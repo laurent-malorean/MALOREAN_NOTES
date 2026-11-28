@@ -2,6 +2,7 @@
 // place de l'éditeur de texte, sur toute la surface de la colonne. Rust lit et écrit le fichier ; l'éditeur
 // garde le texte du fichier, caché, pour l'historique et le suivi des changements venus d'ailleurs.
 import type { CanvasFileItem, CanvasItem, ExportFile, ExportFormatItem } from "../bridge";
+import { t } from "../i18n";
 import { canvasTitle } from "../state/canvas-image";
 import {
   type CanvasSettings,
@@ -101,7 +102,7 @@ class ColumnCanvas implements CanvasPane {
   async goToGroup(): Promise<void> {
     if (this.view === null) return;
     const groups = this.view.groups();
-    if (groups.length === 0) return this.options.notice("Ce canvas n'a aucun groupe.");
+    if (groups.length === 0) return this.options.notice(t("canvas-aucun-groupe"));
     const chosen = await this.options.deps.chooseGroup(groups);
     if (chosen !== null) this.view.goToGroup(chosen);
   }
@@ -110,12 +111,12 @@ class ColumnCanvas implements CanvasPane {
     const { deps, notice } = this.options;
     if (this.view === null || this.path === null) return;
     const png = await canvasImage(this.view.canvas(), this.view.element);
-    if (png === null) return notice("Un canvas vide ne s'exporte pas.");
+    if (png === null) return notice(t("canvas-vide-non-exportable"));
     const title = canvasTitle(this.path);
     const file = await deps.chooseExportFile(title, "png", null, this.path);
     if (file === null) return;
     await deps.exportImage(file.path, png);
-    notice(`« ${title} » exporté dans ${file.path}`);
+    notice(t("canvas-exporte", { titre: title, chemin: file.path }));
   }
 
   async sync(path: string | null): Promise<void> {

@@ -5,6 +5,7 @@
 // l'échelle en CSS, et seules les flèches passent par la transformation SVG (WebKit n'applique pas les mêmes
 // décalages au HTML d'un `foreignObject` et au tracé SVG).
 import type { CanvasItem } from "../bridge";
+import { t } from "../i18n";
 import { canvasFrame } from "../state/canvas-image";
 import { IMAGE_SCALE, type ImageFrame } from "../state/mind-map-image";
 import { SVG, XHTML, backgroundOf, pngOf, withStyles } from "./mind-map-image";
@@ -16,7 +17,7 @@ import { SVG, XHTML, backgroundOf, pngOf, withStyles } from "./mind-map-image";
 async function inlined(src: string, name: string): Promise<string> {
   try {
     const response = await fetch(src);
-    if (!response.ok) throw new Error(`réponse ${response.status}`);
+    if (!response.ok) throw new Error(String(response.status));
     const blob = await response.blob();
     return await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
@@ -25,7 +26,7 @@ async function inlined(src: string, name: string): Promise<string> {
       reader.readAsDataURL(blob);
     });
   } catch {
-    throw new Error(`L'image « ${name} » n'a pas pu être lue : l'export est annulé.`);
+    throw new Error(t("canvas-image-illisible", { nom: name }));
   }
 }
 

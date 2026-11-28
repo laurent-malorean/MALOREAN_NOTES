@@ -1,6 +1,7 @@
 // Ce que le canvas d'une colonne demande à l'application (fiche 0052) : choisir une note, importer un
 // média, saisir un texte, choisir un groupe, copier, ouvrir une adresse.
 import type * as Bridge from "../bridge";
+import { t } from "../i18n";
 import type { CanvasDeps } from "../screens/canvas-pane";
 import type { PaneBackend } from "../screens/note-pane";
 import { askName } from "../screens/name-prompt";
@@ -87,9 +88,9 @@ export function createCanvasHost(deps: CanvasHostDeps): CanvasDeps {
       return new Promise((resolve) => {
         let chosen = false;
         openPicker(deps.picker, {
-          label: "Ajouter une note",
-          placeholder: "Titre de la note",
-          empty: "Aucune note ne correspond",
+          label: t("canvas-choix-note-etiquette"),
+          placeholder: t("canvas-choix-note-saisie"),
+          empty: t("canvas-choix-note-vide"),
           entries: (query) => matchingNotes(notes, query),
           describe: (note) => ({ label: note.title, detail: note.folder }),
           choose: (note) => {
@@ -115,12 +116,14 @@ export function createCanvasHost(deps: CanvasHostDeps): CanvasDeps {
       new Promise((resolve) => {
         let chosen = false;
         openPicker(deps.picker, {
-          label: "Aller à un groupe",
-          placeholder: "Nom du groupe",
-          empty: "Aucun groupe ne correspond",
+          label: t("canvas-aller-groupe"),
+          placeholder: t("canvas-choix-groupe-saisie"),
+          empty: t("canvas-choix-groupe-vide"),
           entries: (query) =>
             groups.filter((g) => g.title.toLowerCase().includes(query.trim().toLowerCase())),
-          describe: (group) => ({ label: group.title === "" ? "Groupe sans nom" : group.title }),
+          describe: (group) => ({
+            label: group.title === "" ? t("canvas-groupe-sans-nom") : group.title,
+          }),
           choose: (group) => {
             chosen = true;
             resolve(group.id);

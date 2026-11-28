@@ -2,6 +2,7 @@
 // supprimer, couleur, zoom sur la sélection, modifier. Pour une flèche, en plus, son sens. Pour plusieurs
 // cartes, « Aligner ».
 import { PALETTE } from "../state/palette";
+import { t } from "../i18n";
 import type { Sense } from "../state/canvas-model";
 import { iconButton } from "./canvas-controls";
 
@@ -61,25 +62,27 @@ export function createSelectionBar(
   const palette = swatches(context.color, actions.color);
   palette.hidden = true;
   bar.append(
-    iconButton("trash", "Supprimer", actions.remove),
-    iconButton("palette", "Couleur", () => {
+    iconButton("trash", t("canvas-selection-supprimer"), actions.remove),
+    iconButton("palette", t("canvas-selection-couleur"), () => {
       palette.hidden = !palette.hidden;
     }),
-    iconButton("focus", "Zoom sur la sélection", actions.zoom),
+    iconButton("focus", t("canvas-selection-zoom"), actions.zoom),
   );
   if (context.sense !== undefined)
     bar.append(
       iconButton(
         context.sense === "none" ? "line" : context.sense === "both" ? "double-arrow" : "arrow",
-        "Sens de la ligne",
+        t("canvas-selection-sens"),
         (e) => actions.sense(e.currentTarget as HTMLElement),
       ),
     );
   if (context.cards >= 2)
     bar.append(
-      iconButton("align", "Aligner", (e) => actions.align(e.currentTarget as HTMLElement)),
+      iconButton("align", t("canvas-selection-aligner"), (e) =>
+        actions.align(e.currentTarget as HTMLElement),
+      ),
     );
-  if (context.editable) bar.append(iconButton("edit", "Modifier", actions.edit));
+  if (context.editable) bar.append(iconButton("edit", t("canvas-modifier"), actions.edit));
   bar.append(palette);
   return bar;
 }
