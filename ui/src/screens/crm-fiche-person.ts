@@ -1,6 +1,7 @@
 // La fiche d'une personne (fiche 0063, spécification § 9.2) : ses champs, son entreprise, ses notes
 // libres, son parcours, toutes ses actions, « Nouvelle action » et « Changer d'entreprise ».
 import type { CrmActionItem, CrmPersonItem } from "../bridge";
+import { t } from "../i18n";
 import { careerLines, crmFichePath, personActions } from "../state/crm-fiche";
 import { actionLine, NODATA } from "../state/crm-lists";
 import { actionList } from "./crm-action-line";
@@ -9,12 +10,13 @@ import { companyForm } from "./crm-fiche-career";
 import { type FicheContext, editable, fieldRow, heading, notesField } from "./crm-fiche-ui";
 
 /** Les champs d'une personne : le nom du champ dans le fichier et son libellé. */
-export const PERSON_FIELDS = [
-  ["role", "Fonction"],
-  ["email", "E-mail"],
-  ["phone", "Téléphone"],
-  ["linkedin", "LinkedIn"],
-] as const;
+const personFields = () =>
+  [
+    ["role", t("crm-fonction")],
+    ["email", t("crm-email")],
+    ["phone", t("crm-telephone")],
+    ["linkedin", "LinkedIn"],
+  ] as const;
 
 const VALUES: Record<string, (person: CrmPersonItem) => string | null> = {
   role: (p) => p.role,
@@ -42,7 +44,7 @@ function companyRow(ctx: FicheContext, person: CrmPersonItem): HTMLElement {
   const row = h("div", "crm-fiche-field crm-fiche-company");
   const title = person.company === null ? undefined : ctx.lookups.companies.get(person.company);
   const company = person.company;
-  row.append(h("span", "crm-fiche-label", "Entreprise"));
+  row.append(h("span", "crm-fiche-label", t("crm-entreprise")));
   if (company === null || title === undefined) row.append(h("span", "crm-name nodata", NODATA));
   else {
     const link = actionButton("crm-name link", title);
@@ -51,7 +53,7 @@ function companyRow(ctx: FicheContext, person: CrmPersonItem): HTMLElement {
     );
     row.append(link);
   }
-  const change = actionButton("crm-new-button", "Changer d'entreprise");
+  const change = actionButton("crm-new-button", t("crm-personne-changer-entreprise"));
   change.addEventListener("click", () => {
     const current = person.company ?? "";
     ctx.state.changing = { company: current, day: ctx.crm.today };
@@ -64,7 +66,13 @@ function companyRow(ctx: FicheContext, person: CrmPersonItem): HTMLElement {
 /** Les actions d'un groupe, en lignes `date · statut · [projet] · titre`. */
 function group(ctx: FicheContext, title: string, actions: readonly CrmActionItem[], empty: string) {
   const section = h("section", "crm-fiche-actions");
-  section.append(h("h3", "crm-fiche-subheading", `${title} (${String(actions.length)})`));
+  section.append(
+    h(
+      "h3",
+      "crm-fiche-subheading",
+      t("crm-groupe-compte", { titre: title, nombre: actions.length }),
+    ),
+  );
   const lines = actions.map((a) => actionLine(a, ctx.lookups, ctx.crm.today, "person"));
   section.append(actionList(lines, ctx.act.openAction, empty));
   return section;
@@ -72,17 +80,11 @@ function group(ctx: FicheContext, title: string, actions: readonly CrmActionItem
 
 /** « Supprimer la personne » : une confirmation, puis la personne est retirée de ses actions (§ 5.2). */
 function deleteButton(ctx: FicheContext, person: CrmPersonItem): HTMLButtonElement {
-  const button = actionButton("crm-fiche-delete", "Supprimer la personne");
+  const button = actionButton("crm-fiche-delete", t("crm-personne-supprimer"));
   button.addEventListener("click", () => {
     const count = person.openActions.length + person.closedActions.length;
-    const effect =
-      count === 0
-        ? ""
-        : count === 1
-          ? " Elle est retirée de son action, qui reste."
-          : ` Elle est retirée de ses ${String(count)} actions, qui restent.`;
-    const question = `Supprimer la personne « ${person.title} » ?${effect}`;
-    void ctx.act.confirm(question, "Supprimer").then((accepted) => {
+    const question = t("crm-personne-supprimer-question", { nom: person.title, actions: count });
+    void ctx.act.confirm(question, t("crm-supprimer")).then((accepted) => {
       if (accepted) void ctx.act.gesture(() => ctx.backend.deleteCrmPerson(ctx.path, person.name));
     });
   });
@@ -95,7 +97,7 @@ function career(ctx: FicheContext, person: CrmPersonItem): HTMLElement[] {
   if (lines.length === 0) return [];
   const list = h("ul", "crm-career");
   for (const line of lines) list.append(h("li", "", line));
-  return [heading("Parcours"), list];
+  return [heading(t("crm-personne-parcours")), list];
 }
 
 /** Tout ce que montre la fiche de la personne `person`. */
@@ -103,12 +105,12 @@ export function personFiche(ctx: FicheContext, person: CrmPersonItem): HTMLEleme
   const title = editable(
     ctx,
     {
-      ...{ key: "name", label: "Nom", value: person.title, required: true },
+      ...{ key: "name", label: t("crm-nom"), value: person.title, required: true },
       save: (name) => ctx.backend.changeCrmPerson(ctx.path, person.name, { kind: "rename", name }),
     },
     "crm-fiche-title",
   );
-  const fields = PERSON_FIELDS.map(([field, label]) =>
+  const fields = personFields().map(([field, label]) =>
     fieldRow(ctx, {
       ...{
         key: field,
@@ -120,16 +122,16 @@ export function personFiche(ctx: FicheContext, person: CrmPersonItem): HTMLEleme
   );
   const warning =
     ctx.state.warned !== null && ctx.state.warned === person.email
-      ? [h("p", "crm-fiche-warning", "Cet e-mail est déjà connu d'une autre personne du CRM.")]
+      ? [h("p", "crm-fiche-warning", t("crm-personne-email-connu"))]
       : [];
   const notes = notesField(ctx, person.notes, (text) =>
     ctx.backend.changeCrmPerson(ctx.path, person.name, { kind: "notes", notes: text }),
   );
   const found = personActions(person, ctx.lookups);
-  const newAction = actionButton("crm-new-button", "Nouvelle action");
+  const newAction = actionButton("crm-new-button", t("crm-nouvelle-action"));
   newAction.addEventListener("click", () => ctx.act.newAction(person.name));
   const head = h("div", "crm-fiche-section-head");
-  head.append(heading("Actions"), newAction);
+  head.append(heading(t("crm-actions")), newAction);
   return [
     ...[title, companyRow(ctx, person)],
     ...(ctx.state.changing === null ? [] : [companyForm(ctx, person)]),
@@ -139,8 +141,8 @@ export function personFiche(ctx: FicheContext, person: CrmPersonItem): HTMLEleme
     ...career(ctx, person),
     notes,
     head,
-    group(ctx, "Ouvertes", found.open, "Aucune action ouverte."),
-    group(ctx, "Terminées", found.closed, "Aucune action terminée."),
+    group(ctx, t("crm-personne-ouvertes"), found.open, t("crm-aucune-action-ouverte")),
+    group(ctx, t("crm-personne-terminees"), found.closed, t("crm-personne-aucune-terminee")),
     deleteButton(ctx, person),
   ];
 }

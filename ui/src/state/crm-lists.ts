@@ -1,6 +1,7 @@
 // Les listes du CRM à l'écran (fiche 0063, spécification §§ 7.3 à 7.6) : ce qui se lit et se formate
 // sans écran. Les compteurs, l'ordre des fiches et les actions de chaque fiche viennent de Rust.
 import type { CrmActionItem, CrmItem, CrmPersonItem } from "../bridge";
+import { t } from "../i18n";
 
 type TallyItem = CrmPersonItem["tally"];
 import { shortDay } from "./crm-days";
@@ -17,15 +18,17 @@ export const fold = (text: string): string =>
 export const matchesName = (title: string, query: string): boolean =>
   fold(title).includes(fold(query.trim()));
 
-/** « 1 personne », « 2 personnes » : le pluriel dès 2. */
-export const countText = (count: number, word: string): string =>
-  `${String(count)} ${word}${count > 1 ? "s" : ""}`;
+/** « 1 personne », « 2 personnes », « 1 ouverte », « 2 ouvertes » : le pluriel dès 2. */
+export const countText = (count: number, word: "personne" | "ouverte"): string =>
+  word === "personne"
+    ? t("crm-compte-personnes", { nombre: count })
+    : t("crm-compte-ouvertes", { nombre: count });
 
 /** Ce que disent, même repliés, une entreprise, une personne ou un projet : le retard (rouge) et le jour (orange). */
 export function tallyBadges(tally: TallyItem): { late: string | null; today: string | null } {
   return {
-    late: tally.late > 0 ? `${String(tally.late)} en retard` : null,
-    today: tally.today > 0 ? `${String(tally.today)} à faire aujourd'hui` : null,
+    late: tally.late > 0 ? t("crm-en-retard", { nombre: tally.late }) : null,
+    today: tally.today > 0 ? t("crm-a-faire-aujourdhui-nombre", { nombre: tally.today }) : null,
   };
 }
 

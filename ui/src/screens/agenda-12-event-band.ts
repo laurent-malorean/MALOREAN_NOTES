@@ -10,6 +10,7 @@ import type {
   CountryItem,
   SavedNote,
 } from "../bridge";
+import { t } from "../i18n";
 import { closedDay, eventSummary } from "../state/agenda-12";
 import { createEventFields, type EventFields } from "./agenda-12-event-fields";
 import { appIcon } from "./app-icons";
@@ -65,18 +66,18 @@ export interface EventBand {
   destroy(): void;
 }
 
-export const CLOSE_TEXT = "Clore";
-export const REOPEN_TEXT = "Rouvrir";
-export const TRASH_TEXT = "Placer dans la corbeille";
-
 class Band implements EventBand {
   readonly element = h("div", "agenda-band");
   private readonly back = actionButton("agenda-back", "");
   private readonly summary = h("p", "agenda-summary");
   private readonly closedText = h("span", "agenda-closed-on");
-  private readonly close = actionButton("agenda-action agenda-close", CLOSE_TEXT);
-  private readonly reopen = actionButton("agenda-action agenda-reopen", REOPEN_TEXT);
-  private readonly trash = actionButton("agenda-icon-action agenda-trash", "", TRASH_TEXT);
+  private readonly close = actionButton("agenda-action agenda-close", t("agenda-bande-clore"));
+  private readonly reopen = actionButton("agenda-action agenda-reopen", t("agenda-rouvrir"));
+  private readonly trash = actionButton(
+    "agenda-icon-action agenda-trash",
+    "",
+    t("agenda-bande-corbeille"),
+  );
   private readonly message = h("p", "agenda-band-message");
   private readonly fields: EventFields;
   private detail: Agenda12EventDetailItem | null = null;
@@ -99,7 +100,7 @@ class Band implements EventBand {
     this.close.addEventListener("click", () => this.go(() => this.closing()));
     this.reopen.addEventListener("click", () => this.go(() => this.reopening()));
     this.trash.addEventListener("click", () => this.go(() => this.trashing()));
-    this.trash.title = TRASH_TEXT;
+    this.trash.title = t("agenda-bande-corbeille");
     this.trash.append(appIcon("trash"));
     const actions = h("div", "agenda-band-actions");
     actions.append(this.close, this.reopen, this.trash);
@@ -137,7 +138,9 @@ class Band implements EventBand {
     this.element.dataset.closed = String(closed);
     this.closedText.hidden = !closed;
     this.closedText.textContent =
-      event.closedOn === null ? "Clos" : `Clos le ${closedDay(event.closedOn)}`;
+      event.closedOn === null
+        ? t("agenda-bande-clos")
+        : t("agenda-bande-clos-le", { jour: closedDay(event.closedOn) });
     this.close.hidden = closed;
     this.reopen.hidden = !closed;
     this.fields.show(event, force);

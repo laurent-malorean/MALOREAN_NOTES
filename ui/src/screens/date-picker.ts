@@ -15,16 +15,11 @@ import {
   parseDate,
   WEEKDAYS,
 } from "../state/date-picker";
+import { t } from "../i18n";
 import { appIcon } from "./app-icons";
 import { actionButton, h } from "./crm-dom";
 import "./date-picker.css";
 
-export const OPEN_CALENDAR = "Ouvrir le calendrier";
-export const PREVIOUS_MONTH = "Mois précédent";
-export const NEXT_MONTH = "Mois suivant";
-export const CLEAR_DATE = "Effacer";
-export const TODAY_TEXT = "Aujourd'hui";
-export const DATE_PLACEHOLDER = "JJ/MM/AAAA";
 /** Le décalage entre le champ et le calendrier, en points. */
 const OFFSET = 4;
 
@@ -48,7 +43,7 @@ export interface DateFieldOptions {
 class DateField {
   readonly root = h("div", "date-field");
   readonly input: HTMLInputElement;
-  private readonly opener = actionButton("date-open", "", OPEN_CALENDAR);
+  private readonly opener = actionButton("date-open", "", t("agenda-calendrier-ouvrir"));
   private popup: HTMLElement | null = null;
   private value: string;
   /** Le jour que le clavier a atteint : le mois montré est le sien. */
@@ -59,7 +54,7 @@ class DateField {
     this.cursor = options.value || options.today;
     this.input = h("input", `date-input ${options.className ?? ""}`.trim());
     this.input.type = "text";
-    this.input.placeholder = DATE_PLACEHOLDER;
+    this.input.placeholder = t("agenda-calendrier-format");
     this.input.autocomplete = "off";
     this.input.spellcheck = false;
     this.input.value = formatDate(options.value);
@@ -143,7 +138,7 @@ class DateField {
     this.cursor = parseDate(this.input.value) ?? (this.value || this.options.today);
     this.popup = h("div", "date-popup");
     this.popup.setAttribute("role", "dialog");
-    this.popup.setAttribute("aria-label", "Calendrier");
+    this.popup.setAttribute("aria-label", t("agenda-calendrier-titre"));
     // Un clic dans le calendrier ne prend pas le curseur au champ : ce qui y est écrit n'est pas validé en route.
     this.popup.addEventListener("mousedown", (event) => event.preventDefault());
     this.input.setAttribute("aria-expanded", "true");
@@ -191,8 +186,8 @@ class DateField {
   }
 
   private header(): HTMLElement {
-    const previous = actionButton("date-nav", "‹", PREVIOUS_MONTH);
-    const next = actionButton("date-nav", "›", NEXT_MONTH);
+    const previous = actionButton("date-nav", "‹", t("agenda-calendrier-mois-precedent"));
+    const next = actionButton("date-nav", "›", t("agenda-calendrier-mois-suivant"));
     previous.addEventListener("click", () => this.go(-1));
     next.addEventListener("click", () => this.go(1));
     const month = h("span", "date-month", monthLabel(this.cursor));
@@ -238,10 +233,10 @@ class DateField {
 
   private footer(): HTMLElement {
     const foot = h("div", "date-foot");
-    const today = actionButton("date-today link", TODAY_TEXT);
+    const today = actionButton("date-today link", t("agenda-calendrier-aujourdhui"));
     today.addEventListener("click", () => this.pick(this.options.today));
     if (this.options.clearable) {
-      const clear = actionButton("date-clear link", CLEAR_DATE);
+      const clear = actionButton("date-clear link", t("agenda-calendrier-effacer"));
       clear.addEventListener("click", () => this.pick(""));
       foot.append(clear);
     }

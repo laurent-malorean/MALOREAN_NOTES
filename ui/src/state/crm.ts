@@ -2,6 +2,7 @@
 // (colonnes, ordre, retard, semaine) sont calculées par Rust ; ici, seulement ce qui se lit et se
 // formate pour l'affichage.
 import type { CrmFiltersItem } from "../bridge";
+import { t } from "../i18n";
 import { declaredType } from "./declared-type";
 
 /** La valeur de `type:` d'un CRM, comme Rust l'écrit. */
@@ -14,11 +15,11 @@ export function isCrmContent(content: string): boolean {
 
 /** Les onglets d'un CRM, dans l'ordre où on les voit (spécification § 7). */
 export const TABS = [
-  { id: "kanban", label: "Kanban" },
-  { id: "week", label: "Ma semaine" },
-  { id: "people", label: "Personnes" },
-  { id: "companies", label: "Entreprises" },
-  { id: "projects", label: "Projets" },
+  { id: "kanban", label: t("crm-onglet-kanban") },
+  { id: "week", label: t("crm-onglet-semaine") },
+  { id: "people", label: t("crm-personnes") },
+  { id: "companies", label: t("crm-onglet-entreprises") },
+  { id: "projects", label: t("crm-onglet-projets") },
 ] as const;
 
 export type CrmTab = (typeof TABS)[number]["id"];

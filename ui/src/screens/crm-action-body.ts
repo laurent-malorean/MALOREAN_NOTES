@@ -3,6 +3,7 @@
 // se désigne à Rust par sa place dans l'ordre écrit.
 import type { ChecklistItem } from "../bridge/generated/ChecklistItem";
 import type { CommentItem } from "../bridge/generated/CommentItem";
+import { t } from "../i18n";
 import { newestFirst, progress, segmentsOf } from "../state/crm-action-window";
 import { actionButton, h } from "./crm-dom";
 import { section, type WindowActions, type WindowModel } from "./crm-action-fields";
@@ -39,10 +40,10 @@ function itemRow(
   const box = h("input", "crm-aw-check");
   box.type = "checkbox";
   box.checked = item.done;
-  box.setAttribute("aria-label", `Cocher ${item.text}`);
+  box.setAttribute("aria-label", t("crm-checklist-cocher", { texte: item.text }));
   const text = editable(
     {
-      label: `Élément ${item.text}`,
+      label: t("crm-checklist-element", { texte: item.text }),
       field: `item-${String(list)}-${String(index)}`,
       className: item.done ? "crm-aw-item-text done" : "crm-aw-item-text",
     },
@@ -53,7 +54,11 @@ function itemRow(
     text.classList.toggle("done", box.checked);
     act.body({ kind: "checkItem", list, item: index, done: box.checked });
   });
-  const remove = actionButton("crm-aw-remove", "×", `Retirer ${item.text}`);
+  const remove = actionButton(
+    "crm-aw-remove",
+    "×",
+    t("crm-checklist-retirer-element", { texte: item.text }),
+  );
   remove.addEventListener("click", () => act.body({ kind: "removeItem", list, item: index }));
   row.append(box, text, remove);
   return row;
@@ -64,7 +69,7 @@ function progressBar(list: ChecklistItem): HTMLElement {
   const percent = progress(list);
   const bar = h("div", "crm-aw-bar");
   bar.setAttribute("role", "progressbar");
-  bar.setAttribute("aria-label", `Avancement de la checklist ${list.name}`);
+  bar.setAttribute("aria-label", t("crm-checklist-avancement", { nom: list.name }));
   bar.setAttribute("aria-valuemin", "0");
   bar.setAttribute("aria-valuemax", "100");
   bar.setAttribute("aria-valuenow", String(percent));
@@ -79,27 +84,35 @@ function checklistBox(list: ChecklistItem, index: number, act: WindowActions): H
   const head = h("div", "crm-aw-checklist-head");
   const name = editable(
     {
-      label: `Nom de la checklist ${list.name}`,
+      label: t("crm-checklist-nom", { nom: list.name }),
       field: `list-${String(index)}`,
       className: "crm-aw-list-name",
     },
     list.name,
     (value) => act.body({ kind: "renameChecklist", list: index, name: value }),
   );
-  const done = h("span", "crm-aw-progress", `${String(progress(list))} %`);
+  const done = h(
+    "span",
+    "crm-aw-progress",
+    t("crm-checklist-pourcentage", { pourcent: progress(list) }),
+  );
   const remove = actionButton(
     "crm-aw-remove crm-aw-remove-list",
     "×",
-    `Supprimer la checklist ${list.name}`,
+    t("crm-checklist-supprimer", { nom: list.name }),
   );
-  remove.title = `Supprimer la checklist ${list.name}`;
+  remove.title = t("crm-checklist-supprimer", { nom: list.name });
   remove.addEventListener("click", () => act.removeChecklist(index, list));
   head.append(name, done, remove);
   const items = h("ul", "crm-aw-items");
   list.items.forEach((item, at) => items.append(itemRow(index, at, item, act)));
   const add = addControl(
     act,
-    { key: `item-new-${String(index)}`, label: "Ajouter un élément", className: "crm-aw-add" },
+    {
+      key: `item-new-${String(index)}`,
+      label: t("crm-checklist-ajouter-element"),
+      className: "crm-aw-add",
+    },
     (text) => text.trim() !== "" && act.body({ kind: "addItem", list: index, text: text.trim() }),
   );
   box.append(head, progressBar(list), items, add);
@@ -113,10 +126,10 @@ export function checklistsSection(model: WindowModel, act: WindowActions): HTMLE
   );
   const add = addControl(
     act,
-    { key: "list-new", label: "Ajouter une checklist", className: "crm-aw-add crm-aw-add-list" },
+    { key: "list-new", label: t("crm-checklist-ajouter"), className: "crm-aw-add crm-aw-add-list" },
     (text) => text.trim() !== "" && act.body({ kind: "addChecklist", name: text.trim() }),
   );
-  return section("crm-aw-checklists", "Checklists", ...lists, add);
+  return section("crm-aw-checklists", t("crm-checklist-titre"), ...lists, add);
 }
 
 /** Un commentaire : le texte, chaque adresse en lien cliquable (ouvert dans le navigateur). */
@@ -144,9 +157,9 @@ function commentEditor(index: number, comment: CommentItem, act: WindowActions):
   area.value = act.drafts.get(key) || comment.text;
   area.rows = 3;
   area.dataset.field = key;
-  area.setAttribute("aria-label", "Modifier le commentaire");
+  area.setAttribute("aria-label", t("crm-commentaire-modifier-champ"));
   area.addEventListener("input", () => act.drafts.set(key, area.value));
-  const save = actionButton("crm-aw-save", "Enregistrer le commentaire");
+  const save = actionButton("crm-aw-save", t("crm-commentaire-enregistrer"));
   save.addEventListener("click", () => {
     const text = area.value.trim();
     if (text === "") return;
@@ -154,7 +167,7 @@ function commentEditor(index: number, comment: CommentItem, act: WindowActions):
     act.editing.set(null);
     act.body({ kind: "editComment", comment: index, text });
   });
-  const cancel = actionButton("crm-aw-cancel link", "Annuler");
+  const cancel = actionButton("crm-aw-cancel link", t("crm-annuler"));
   cancel.addEventListener("click", () => {
     act.drafts.set(key, "");
     act.editing.set(null);
@@ -175,14 +188,14 @@ function commentRow(index: number, comment: CommentItem, act: WindowActions): HT
   }
   const edit = actionButton(
     "crm-aw-edit link",
-    "Modifier",
-    `Modifier le commentaire du ${comment.at}`,
+    t("crm-modifier"),
+    t("crm-commentaire-modifier-date", { moment: comment.at }),
   );
   edit.addEventListener("click", () => act.editing.set(index));
   const remove = actionButton(
     "crm-aw-remove-comment link",
-    "Supprimer",
-    `Supprimer le commentaire du ${comment.at}`,
+    t("crm-supprimer"),
+    t("crm-commentaire-supprimer-date", { moment: comment.at }),
   );
   remove.addEventListener("click", () => act.removeComment(index, comment));
   const buttons = h("div", "crm-aw-comment-buttons");
@@ -196,11 +209,11 @@ export function commentsSection(model: WindowModel, act: WindowActions): HTMLEle
   const area = h("textarea", "crm-aw-comment-new");
   area.rows = 3;
   area.value = act.drafts.get(NEW_COMMENT);
-  area.placeholder = "Ajouter un commentaire";
-  area.setAttribute("aria-label", "Ajouter un commentaire");
+  area.placeholder = t("crm-commentaire-ajouter");
+  area.setAttribute("aria-label", t("crm-commentaire-ajouter"));
   area.dataset.field = NEW_COMMENT;
   area.addEventListener("input", () => act.drafts.set(NEW_COMMENT, area.value));
-  const add = actionButton("crm-aw-add-comment", "Ajouter le commentaire");
+  const add = actionButton("crm-aw-add-comment", t("crm-commentaire-ajouter-bouton"));
   add.addEventListener("click", () => {
     const text = area.value.trim();
     if (text === "") return;
@@ -211,5 +224,5 @@ export function commentsSection(model: WindowModel, act: WindowActions): HTMLEle
   const list = h("ul", "crm-aw-comments");
   for (const { index, comment } of newestFirst(model.action?.comments ?? []))
     list.append(commentRow(index, comment, act));
-  return section("crm-aw-comments-section", "Commentaires", area, add, list);
+  return section("crm-aw-comments-section", t("crm-commentaires"), area, add, list);
 }

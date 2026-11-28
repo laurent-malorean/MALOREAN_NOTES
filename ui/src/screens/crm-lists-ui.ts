@@ -2,6 +2,7 @@
 // et leurs petits éléments (« ▸ », recherche, « Nouvelle … », compteurs).
 import type * as Bridge from "../bridge";
 import type { CrmItem } from "../bridge";
+import { t } from "../i18n";
 import type { Lookups } from "../state/crm-card";
 import { type ActionLine, actionLine, type LineScope, tallyBadges } from "../state/crm-lists";
 import { actionList } from "./crm-action-line";
@@ -76,7 +77,7 @@ export function unfoldButton(ctx: ListsContext, key: string, name: string): HTML
   const button = actionButton(
     "crm-unfold",
     open ? "▾" : "▸",
-    `${open ? "Replier" : "Déplier"} ${name}`,
+    open ? t("crm-replier", { nom: name }) : t("crm-deplier", { nom: name }),
   );
   button.setAttribute("aria-expanded", String(open));
   button.addEventListener("click", () => toggleUnfolded(ctx, key));

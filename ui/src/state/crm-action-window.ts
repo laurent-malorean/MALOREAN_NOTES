@@ -6,6 +6,7 @@ import type { CrmActionChangeItem, CrmActionDraftItem, CrmActionItem, CrmItem } 
 import type { ActionPersonItem } from "../bridge/generated/ActionPersonItem";
 import type { ChecklistItem } from "../bridge/generated/ChecklistItem";
 import type { CommentItem } from "../bridge/generated/CommentItem";
+import { t } from "../i18n";
 
 /** Les sept canaux, dans l'ordre des menus, tels qu'ils s'écrivent dans le fichier et à l'écran. */
 export const CHANNELS = [
@@ -141,9 +142,7 @@ export function progress(list: ChecklistItem): number {
 
 /** La question avant de supprimer une checklist : son nom et, s'il y en a, le nombre de ses éléments. */
 export function removeChecklistQuestion(list: ChecklistItem): string {
-  const count = list.items.length;
-  const items = count === 0 ? "" : ` et ${String(count)} élément${count > 1 ? "s" : ""}`;
-  return `Supprimer la checklist « ${list.name} »${items} ?`;
+  return t("crm-checklist-supprimer-question", { nom: list.name, elements: list.items.length });
 }
 
 /** Le nombre de caractères d'un commentaire rappelé dans la question de suppression. */
@@ -154,7 +153,7 @@ export function removeCommentQuestion(comment: CommentItem): string {
   const text = comment.text.replace(/\s+/g, " ").trim();
   const excerpt =
     text.length > EXCERPT_LENGTH ? `${text.slice(0, EXCERPT_LENGTH).trimEnd()}…` : text;
-  return `Supprimer le commentaire du ${comment.at} : « ${excerpt} » ?`;
+  return t("crm-commentaire-supprimer-question", { moment: comment.at, extrait: excerpt });
 }
 
 /** Les commentaires du plus récent au plus ancien, chacun avec sa place dans l'ordre écrit (c'est elle que Rust attend). */

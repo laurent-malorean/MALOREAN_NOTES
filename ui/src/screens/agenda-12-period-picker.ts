@@ -14,12 +14,12 @@ import {
   pickStart,
   wholeMonth,
 } from "../state/agenda-12-date-pick";
+import { t } from "../i18n";
 import { appIcon } from "./app-icons";
 import { actionButton, h } from "./crm-dom";
-import { CLEAR_END, drawPeriodPopup, type PopupHandlers } from "./agenda-12-period-popup";
+import { drawPeriodPopup, type PopupHandlers } from "./agenda-12-period-popup";
 import "./agenda-12-period-picker.css";
 
-export const PERIOD_TITLE = "Choisir la date";
 /** La largeur utile à partir de laquelle la fenêtre se met en deux colonnes (37 rem, comme sa feuille de style). */
 const WIDE_WIDTH = 592;
 /** La marge entre la fenêtre et le champ, ou le bord de la fenêtre de l'application. */
@@ -55,7 +55,11 @@ export interface PeriodPicker {
 class Period implements PeriodPicker {
   readonly element = h("div", "agenda-period");
   readonly trigger = actionButton("agenda-input agenda-period-trigger", "");
-  readonly clearEndButton = actionButton("agenda-period-clear", "×", CLEAR_END);
+  readonly clearEndButton = actionButton(
+    "agenda-period-clear",
+    "×",
+    t("agenda-periode-effacer-fin"),
+  );
   private readonly text = h("span", "agenda-period-text");
   private popup: HTMLElement | null = null;
   private event: Agenda12EventItem | null = null;
@@ -83,7 +87,7 @@ class Period implements PeriodPicker {
       event.preventDefault();
       this.open();
     });
-    clearEndButton.title = CLEAR_END;
+    clearEndButton.title = t("agenda-periode-effacer-fin");
     clearEndButton.hidden = true;
     clearEndButton.addEventListener("click", () => this.handlers.clearEnd());
     this.element.addEventListener("keydown", (event) => this.key(event));
@@ -121,7 +125,7 @@ class Period implements PeriodPicker {
     this.awaitingEnd = event.day !== null && event.end === null;
     const popup = h("div", "agenda-period-popup");
     popup.setAttribute("role", "dialog");
-    popup.setAttribute("aria-label", PERIOD_TITLE);
+    popup.setAttribute("aria-label", t("agenda-periode-titre"));
     // Un clic dans la fenêtre ne retire pas le curseur d'un bouton avant d'avoir choisi (Safari ne le donne pas au clic).
     popup.addEventListener("mousedown", (mouse) => mouse.preventDefault());
     this.popup = popup;

@@ -1,12 +1,9 @@
 // Le champ « Pays » d'un événement (spécification § 4.1) : le pays montré par son drapeau et son nom ; en
 // tapant, la liste des pays (249, nom en français) se filtre ; un clic, ou Entrée, choisit.
 import type { CountryItem } from "../bridge";
+import { t } from "../i18n";
 import { countryText, matchingCountries } from "../state/agenda-12";
 import { actionButton, h } from "./crm-dom";
-
-export const COUNTRY_LABEL = "Pays";
-export const CLEAR_COUNTRY = "Retirer le pays";
-export const NO_COUNTRY_TEXT = "Aucun pays";
 
 export interface CountryFieldDeps {
   /** Les pays de la norme, lus une fois, à la première ouverture de la liste. */
@@ -27,7 +24,7 @@ class CountryChoice implements CountryField {
   readonly element = h("div", "agenda-country");
   readonly input = h("input", "agenda-input agenda-country-input");
   private readonly list = h("ul", "agenda-country-list");
-  private readonly clear = actionButton("link agenda-country-clear", "×", CLEAR_COUNTRY);
+  private readonly clear = actionButton("link agenda-country-clear", "×", t("agenda-pays-retirer"));
   private countries: readonly CountryItem[] | null = null;
   private current: CountryItem | null = null;
   private found: CountryItem[] = [];
@@ -38,15 +35,15 @@ class CountryChoice implements CountryField {
     input.type = "text";
     input.autocomplete = "off";
     input.spellcheck = false;
-    input.placeholder = NO_COUNTRY_TEXT;
+    input.placeholder = t("agenda-pays-aucun");
     input.setAttribute("role", "combobox");
-    input.setAttribute("aria-label", COUNTRY_LABEL);
+    input.setAttribute("aria-label", t("agenda-pays"));
     input.setAttribute("aria-expanded", "false");
     list.setAttribute("role", "listbox");
-    list.setAttribute("aria-label", "Liste des pays");
+    list.setAttribute("aria-label", t("agenda-pays-liste"));
     list.hidden = true;
     this.clear.hidden = true;
-    this.clear.title = CLEAR_COUNTRY;
+    this.clear.title = t("agenda-pays-retirer");
     this.clear.addEventListener("click", () => deps.change(null));
     input.addEventListener("focus", () => void this.open(""));
     input.addEventListener("input", () => void this.open(input.value));

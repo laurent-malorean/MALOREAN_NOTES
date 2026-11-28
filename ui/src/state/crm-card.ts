@@ -1,15 +1,13 @@
 // Une carte du Kanban (fiche 0060, spécification § 7.1) : ce que l'écran en montre, de haut en bas.
 // Rust a déjà calculé le retard, le jour et l'ordre ; ici, seulement le texte et les couleurs.
 import type { CrmActionItem, CrmItem } from "../bridge";
+import { t } from "../i18n";
 import { shortDay } from "./crm-days";
 import { PALETTE } from "./palette";
 import { type ColorName, tagColor } from "./tag-field";
 
 /** Combien de personnes une carte nomme avant de dire « +N ». */
 export const PEOPLE_SHOWN = 2;
-
-/** Ce qui est écrit à la place de la date d'une action ouverte datée d'aujourd'hui. */
-export const TODAY_BADGE = "À faire aujourd'hui";
 
 /** Ce que dit le haut d'une carte : sa date, ou la pastille de retard ou du jour à la place. */
 export type When =
@@ -38,12 +36,11 @@ export interface CardView {
 }
 
 /** « En retard de 3 jours », « En retard de 1 jour » le lendemain. */
-export const lateText = (days: number): string =>
-  `En retard de ${days} ${days === 1 ? "jour" : "jours"}`;
+export const lateText = (days: number): string => t("crm-carte-en-retard-de", { jours: days });
 
 function whenOf(action: CrmActionItem, today: string): When | null {
   if (action.urgency?.kind === "late") return { kind: "late", text: lateText(action.urgency.days) };
-  if (action.urgency?.kind === "today") return { kind: "today", text: TODAY_BADGE };
+  if (action.urgency?.kind === "today") return { kind: "today", text: t("crm-a-faire-aujourdhui") };
   return action.date === null ? null : { kind: "date", text: shortDay(action.date, today) };
 }
 

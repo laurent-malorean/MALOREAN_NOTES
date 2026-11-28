@@ -1,5 +1,6 @@
 // Une carte du Kanban à l'écran (fiche 0060, spécification § 7.1) : de haut en bas, la date ou la
 // pastille, le projet, le titre, les personnes, les étiquettes, les repères.
+import { t } from "../i18n";
 import type { CardView } from "../state/crm-card";
 import { h } from "./crm-dom";
 
@@ -27,10 +28,10 @@ function marks(card: CardView): HTMLElement {
     element.title = title;
     row.append(element);
   };
-  if (card.hasDescription) mark("≡", "Description");
-  if (card.checklist !== null) mark(card.checklist, "Éléments cochés");
-  if (card.comments > 0) mark(`💬 ${String(card.comments)}`, "Commentaires");
-  if (card.linkedNotes > 0) mark(`⧉ ${String(card.linkedNotes)}`, "Notes liées");
+  if (card.hasDescription) mark("≡", t("crm-description"));
+  if (card.checklist !== null) mark(card.checklist, t("crm-carte-elements-coches"));
+  if (card.comments > 0) mark(`💬 ${String(card.comments)}`, t("crm-commentaires"));
+  if (card.linkedNotes > 0) mark(`⧉ ${String(card.linkedNotes)}`, t("crm-notes-liees"));
   return row;
 }
 

@@ -2,6 +2,7 @@
 // écrit les fichiers ; l'écran affiche la vue complète du CRM, en retient la fiche, et, à chaque
 // geste, la relit. Une saisie en cours (un champ, les notes) est retrouvée après le dessin.
 import type { CrmBackend } from "./crm-view";
+import { t } from "../i18n";
 import { NO_FILTERS } from "../state/crm";
 import { lookupsOf } from "../state/crm-card";
 import type { FicheTarget } from "../state/crm-fiche";
@@ -13,7 +14,7 @@ import { type ActionWindow, createActionWindow, type Start } from "./crm-action-
 import "./crm-lists.css";
 
 /** Ce que dit la fiche dont le fichier n'existe plus (§ 10). */
-export const GONE_TEXT = "Cette fiche n'existe plus.";
+export const GONE_TEXT = t("crm-fiche-disparue");
 
 export interface FicheViewDeps {
   readonly backend: CrmBackend;

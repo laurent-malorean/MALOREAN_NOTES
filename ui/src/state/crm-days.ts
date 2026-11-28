@@ -1,5 +1,6 @@
 // Les jours du CRM à l'écran (fiche 0060) : Rust donne des jours écrits `2026-11-24` ; l'écran les
 // montre en français et passe d'une semaine à l'autre. « Aujourd'hui » vient toujours de Rust.
+import { t } from "../i18n";
 
 /** Les mois abrégés, écrits ici plutôt que demandés à `Intl`, dont le texte varie d'un moteur à l'autre. */
 const MONTHS = [
@@ -41,7 +42,7 @@ export function addDays(day: string, delta: number): string {
 
 /** Le titre de Ma semaine : « Semaine du 23 nov. au 29 nov. ». */
 export function weekTitle(monday: string, sunday: string, today: string): string {
-  return `Semaine du ${shortDay(monday, today)} au ${shortDay(sunday, today)}`;
+  return t("crm-semaine-titre", { debut: shortDay(monday, today), fin: shortDay(sunday, today) });
 }
 
 /** Le lundi de la semaine précédente (`-1`) ou suivante (`1`). */

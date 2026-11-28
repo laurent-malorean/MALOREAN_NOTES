@@ -6,6 +6,7 @@ import type { BodyChangeItem } from "../bridge/generated/BodyChangeItem";
 import type { ChecklistItem } from "../bridge/generated/ChecklistItem";
 import type { CommentItem } from "../bridge/generated/CommentItem";
 import { type ActionFields, CHANNELS, emailsToCopy } from "../state/crm-action-window";
+import { t } from "../i18n";
 import { PALETTE } from "../state/palette";
 import { actionButton, h } from "./crm-dom";
 import { dateField } from "./date-picker";
@@ -48,17 +49,6 @@ export interface WindowActions {
   /** La place du commentaire en cours de modification, dans l'ordre écrit. */
   readonly editing: { get(): number | null; set(index: number | null): void };
 }
-
-/** Le texte de la liste qui ajoute une personne. */
-export const ADD_PERSON = "+ Ajouter une personne";
-/** Le texte du choix « aucun projet ». */
-export const NO_PROJECT = "Sans projet";
-/** Le texte du choix « aucune couleur ». */
-export const NO_COLOR = "Sans couleur";
-/** Le texte du choix « aucun canal ». */
-export const NO_CHANNEL = "Sans canal";
-/** Le texte qui dit que les e-mails sont dans le presse-papiers. */
-export const COPY_EMAILS = "Copier les e-mails";
 
 /** Une partie de la fenêtre : un titre, puis ses contrôles. */
 export function section(className: string, label: string | null, ...content: HTMLElement[]) {
@@ -104,10 +94,10 @@ export function peopleSection(model: WindowModel, act: WindowActions): HTMLEleme
     const row = h("li", "crm-aw-person");
     const name = found?.title ?? person;
     const shown = act.openPerson
-      ? actionButton("crm-aw-person-name link", name, `Fiche de ${name}`)
+      ? actionButton("crm-aw-person-name link", name, t("crm-action-fiche-de", { nom: name }))
       : h("span", "crm-aw-person-name", name);
     if (act.openPerson) shown.addEventListener("click", () => act.openPerson?.(person));
-    const remove = actionButton("crm-aw-remove", "×", `Retirer ${name}`);
+    const remove = actionButton("crm-aw-remove", "×", t("crm-retirer", { nom: name }));
     remove.addEventListener("click", () => act.change({ kind: "removePerson", person }));
     row.append(shown, ...(where === undefined ? [] : [h("span", "crm-aw-company", ` · ${where}`)]));
     row.append(remove);
@@ -116,47 +106,50 @@ export function peopleSection(model: WindowModel, act: WindowActions): HTMLEleme
   const present = new Set(fields.people.map((p) => p.person));
   const choices = personChoices(crm).filter((choice) => !present.has(choice.value));
   const add = selectOf(
-    { label: ADD_PERSON, field: "add-person" },
-    [{ value: "", label: ADD_PERSON }, ...choices],
+    { label: t("crm-action-ajouter-personne"), field: "add-person" },
+    [{ value: "", label: t("crm-action-ajouter-personne") }, ...choices],
     "",
     (value) => value !== "" && act.change({ kind: "addPerson", person: value }),
   );
   const parts: HTMLElement[] = [list, add];
   if (emailsToCopy(fields.people, crm) !== "") {
-    const copy = actionButton("crm-aw-copy link", COPY_EMAILS);
+    const copy = actionButton("crm-aw-copy link", t("crm-action-copier-emails"));
     copy.addEventListener("click", act.copyEmails);
     parts.push(copy);
   }
-  return section("crm-aw-people-section", "Personnes", ...parts);
+  return section("crm-aw-people-section", t("crm-personnes"), ...parts);
 }
 
 /** Le statut (une colonne du CRM), la date et le canal, côte à côte. */
 export function statusSection(model: WindowModel, act: WindowActions): HTMLElement {
   const { crm, fields } = model;
   const statuses = crm.columns.map((c) => ({ value: c.status, label: c.status }));
-  const status = selectOf({ label: "Statut", field: "status" }, statuses, fields.status, (value) =>
-    act.change({ kind: "status", status: value }),
+  const status = selectOf(
+    { label: t("crm-statut"), field: "status" },
+    statuses,
+    fields.status,
+    (value) => act.change({ kind: "status", status: value }),
   );
   const date = dateField({
-    ...{ value: fields.date, label: "Date", today: crm.today, clearable: false },
+    ...{ value: fields.date, label: t("crm-date"), today: crm.today, clearable: false },
     change: (value) => act.change({ kind: "date", date: value }),
     data: { field: "date" },
   });
   const channels = [
-    { value: "", label: NO_CHANNEL },
+    { value: "", label: t("crm-action-sans-canal") },
     ...CHANNELS.map((c) => ({ value: c, label: c })),
   ];
   const channel = selectOf(
-    { label: "Canal", field: "channel" },
+    { label: t("crm-canal"), field: "channel" },
     channels,
     fields.channel ?? "",
     (value) => act.change({ kind: "channel", channel: value === "" ? null : value }),
   );
   const row = h("div", "crm-aw-row");
   row.append(
-    labelled("Statut", status),
-    labelled("Date", date.element),
-    labelled("Canal", channel),
+    labelled(t("crm-statut"), status),
+    labelled(t("crm-date"), date.element),
+    labelled(t("crm-canal"), channel),
   );
   return section("crm-aw-status", null, row);
 }
@@ -167,18 +160,18 @@ export function projectSection(model: WindowModel, act: WindowActions): HTMLElem
   const projects = crm.projects.map((p) => ({ value: p.name, label: p.title }));
   const known = projects.some((p) => p.value === fields.project);
   const select = selectOf(
-    { label: "Projet", field: "project" },
-    [{ value: "", label: NO_PROJECT }, ...projects],
+    { label: t("crm-projet"), field: "project" },
+    [{ value: "", label: t("crm-sans-projet") }, ...projects],
     known ? (fields.project as string) : "",
     (value) => act.change({ kind: "project", project: value === "" ? null : value }),
   );
-  return section("crm-aw-project", null, labelled("Projet", select));
+  return section("crm-aw-project", null, labelled(t("crm-projet"), select));
 }
 
 /** La couleur : une pastille par couleur de la palette, et « Sans couleur ». */
 export function colorSection(model: WindowModel, act: WindowActions): HTMLElement {
   const row = h("div", "crm-aw-colors");
-  const none = actionButton("crm-aw-no-color link", NO_COLOR);
+  const none = actionButton("crm-aw-no-color link", t("crm-action-sans-couleur"));
   none.setAttribute("aria-pressed", String(model.fields.color === null));
   none.addEventListener("click", () => act.change({ kind: "color", color: null }));
   row.append(none);
@@ -189,14 +182,14 @@ export function colorSection(model: WindowModel, act: WindowActions): HTMLElemen
     swatch.addEventListener("click", () => act.change({ kind: "color", color }));
     row.append(swatch);
   }
-  return section("crm-aw-color", "Couleur", row);
+  return section("crm-aw-color", t("crm-couleur"), row);
 }
 
 /** Le titre : une ligne ; Entrée ou quitter le champ l'enregistre. */
 export function titleSection(model: WindowModel, act: WindowActions): HTMLElement {
   const title = h("input", "crm-aw-title");
   title.value = model.fields.title;
-  title.setAttribute("aria-label", "Titre");
+  title.setAttribute("aria-label", t("crm-titre"));
   title.dataset.field = "title";
   title.addEventListener("change", () => act.commit("title", title));
   title.addEventListener("keydown", (event) => {
@@ -204,7 +197,7 @@ export function titleSection(model: WindowModel, act: WindowActions): HTMLElemen
     event.preventDefault();
     act.enter(title);
   });
-  return section("crm-aw-title-section", null, labelled("Titre", title));
+  return section("crm-aw-title-section", null, labelled(t("crm-titre"), title));
 }
 
 /** La description : du Markdown, en saisie de texte ; quitter le champ l'enregistre. */
@@ -212,8 +205,8 @@ export function descriptionSection(model: WindowModel, act: WindowActions): HTML
   const area = h("textarea", "crm-aw-description");
   area.value = model.fields.description;
   area.rows = 6;
-  area.setAttribute("aria-label", "Description");
+  area.setAttribute("aria-label", t("crm-description"));
   area.dataset.field = "description";
   area.addEventListener("change", () => act.commit("description", area));
-  return section("crm-aw-description-section", null, labelled("Description", area));
+  return section("crm-aw-description-section", null, labelled(t("crm-description"), area));
 }

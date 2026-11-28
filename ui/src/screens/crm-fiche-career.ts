@@ -1,6 +1,7 @@
 // « Changer d'entreprise » (fiche 0063, spécification §§ 5.2 et 9.2) : la nouvelle entreprise (ou NODATA)
 // et le jour du changement ; l'ancien passage est fermé à ce jour dans le parcours.
 import type { CrmPersonItem } from "../bridge";
+import { t } from "../i18n";
 import { NODATA } from "../state/crm-lists";
 import { actionButton, h } from "./crm-dom";
 import type { FicheContext } from "./crm-fiche-ui";
@@ -9,7 +10,7 @@ import { dateField } from "./date-picker";
 /** La liste des entreprises : NODATA en tête, puis celles du CRM. */
 function companySelect(ctx: FicheContext, chosen: string): HTMLSelectElement {
   const select = h("select", "crm-fiche-input");
-  select.setAttribute("aria-label", "Nouvelle entreprise");
+  select.setAttribute("aria-label", t("crm-nouvelle-entreprise"));
   const options = [
     { value: "", label: NODATA },
     ...ctx.crm.companies.map((c) => ({ value: c.name, label: c.title })),
@@ -30,7 +31,7 @@ export function companyForm(ctx: FicheContext, person: CrmPersonItem): HTMLEleme
   const select = companySelect(ctx, changing.company);
   let chosen = changing.day;
   const day = dateField({
-    ...{ value: chosen, label: "Jour du changement", today: ctx.crm.today, clearable: false },
+    ...{ value: chosen, label: t("crm-parcours-jour"), today: ctx.crm.today, clearable: false },
     className: "crm-fiche-input",
     change: (date) => {
       chosen = date;
@@ -39,12 +40,12 @@ export function companyForm(ctx: FicheContext, person: CrmPersonItem): HTMLEleme
   });
   const keep = () => void (ctx.state.changing = { company: select.value, day: chosen });
   select.addEventListener("change", keep);
-  const cancel = actionButton("crm-new-button", "Annuler");
+  const cancel = actionButton("crm-new-button", t("crm-annuler"));
   cancel.addEventListener("click", () => {
     ctx.state.changing = null;
     ctx.act.redraw();
   });
-  const confirm = h("button", "crm-new-button", "Valider");
+  const confirm = h("button", "crm-new-button", t("crm-valider"));
   confirm.type = "submit";
   form.addEventListener("submit", (event) => {
     event.preventDefault();
