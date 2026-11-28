@@ -93,40 +93,38 @@ La ligne « Quand » de la bande n'est pas une rangée de petits champs (jour, m
 
 **Le bouton-champ** (large, de la hauteur et de la largeur des champs de « Où ») montre la date en toutes lettres, comme le résumé de la bande : « 5 – 11 octobre 2026 », « 13 septembre 2026 – 23 juin 2027 », « 30 janvier – 2 février 2027 », « octobre 2027 ». Il porte une icône calendrier à gauche et, quand l'événement a une fin, un « × » nommé « Effacer la fin » à droite. Le mois étant obligatoire (§ 4.1), la date n'est jamais absente : sans jour ni année, le champ dit le mois seul (« février »).
 
-**La fenêtre** s'ouvre sous le champ d'un clic (ou d'Entrée, d'Espace, de la flèche du bas) ; une seule fenêtre contient tout, de haut en bas :
+**La fenêtre** s'ouvre sous le champ d'un clic (ou d'Entrée, d'Espace, de la flèche du bas) ; une seule fenêtre contient tout. Elle est **plus large que haute** : en **deux colonnes** quand la colonne de l'écran a la place (environ 592 points de large sur 300 à 340 de haut), séparées par un fin trait vertical.
 
-1. **La barre d'année** : ◀ 2027 ▶. Les flèches changent d'année ; un clic sur l'année ouvre la **liste des années** à la place des mois et du calendrier : « Sans année » (l'année est facultative), l'année en cours et les 10 suivantes, soit 11 années (en 2026 : 2026 à 2036), l'année en cours étant celle de l'horloge du Mac. Une année déjà écrite hors de cette plage (passée, ou plus lointaine) est ajoutée à la liste, reste choisie et affichée : l'écran ne la remplace pas et ne la réécrit pas. Sans année, la barre dit « Sans année » et une flèche part de l'année en cours.
-2. **La grille des 12 mois** : 3 colonnes sur 4 lignes, abrégés (« janv. févr. mars… »). Le mois de l'événement est en évidence (couleur d'accent du thème) ; un clic choisit le mois de début.
-3. **Le calendrier du mois** : « Octobre 2027 » entre deux flèches, les jours de la semaine « l m m j v s d » (lundi en premier), les semaines en lignes (six au plus), cases carrées alignées. Sans année, le calendrier prend une année bissextile de référence : le 29 février existe, comme au § 4.1 ; avec une année, il suit cette année (pas de 29 février en 2027). Un jour n'est dessiné que s'il existe.
-4. **« Mois entier »** (l'événement n'a plus de jour, donc plus de fin) et **« Effacer la fin »** (l'événement tient sur le jour du début), l'un à côté de l'autre.
+- **Colonne de gauche** :
+  1. **La barre d'année** : ◀ 2027 ▶. Les flèches changent d'année ; un clic sur l'année ouvre la **liste des années** à la place de la grille des mois : « Sans année » (l'année est facultative), l'année en cours et les 10 suivantes, soit 11 années (en 2026 : 2026 à 2036), l'année en cours étant celle de l'horloge du Mac. Une année déjà écrite hors de cette plage (passée, ou plus lointaine) est ajoutée à la liste, reste choisie et affichée : l'écran ne la remplace pas et ne la réécrit pas. Sans année, la barre dit « Sans année » et une flèche part de l'année en cours.
+  2. **La grille des 12 mois** : 3 colonnes sur 4 lignes, abrégés (« janv. févr. mars… »). Le mois de l'événement est en évidence (couleur d'accent du thème) ; un clic choisit le mois de début.
+  3. **La consigne** de la plage quand il y en a une (« Choisissez le dernier jour… »), puis **« Mois entier »** (l'événement n'a plus de jour, donc plus de fin) et **« Effacer la fin »** (l'événement tient sur le jour du début), l'un à côté de l'autre, en bas de la colonne.
+- **Colonne de droite** : **le calendrier du mois** : « Octobre 2027 » entre deux flèches, les jours de la semaine « l m m j v s d » (lundi en premier), les semaines en lignes (six au plus), cases carrées alignées. Sans année, le calendrier prend une année bissextile de référence : le 29 février existe, comme au § 4.1 ; avec une année, il suit cette année (pas de 29 février en 2027). Un jour n'est dessiné que s'il existe.
 
-Maquette de la fenêtre (octobre 2027, du 5 au 11) :
+Les cases (mois, années, jours) ont la même taille partout (36 points de haut). **Dans une colonne étroite** (largeur utile, colonne et fenêtre de l'application, inférieure à la largeur de la fenêtre large), la fenêtre retombe sur **une seule colonne**, de haut en bas : barre d'année, mois, calendrier, consigne, « Mois entier » et « Effacer la fin » (352 points de large au plus, environ 545 de haut).
+
+Maquette de la fenêtre large (octobre 2027, du 5 au 11) :
 
 ```
-┌──────────────────────────────────────────────┐
-│   ‹                 2027                 ›   │
-│  [janv.]     [févr.]     [mars ]             │
-│  [avr. ]     [mai  ]     [juin ]             │
-│  [juil.]     [août ]     [sept.]             │
-│  [ OCT.]     [nov. ]     [déc. ]             │
-│   ‹              Octobre 2027             ›  │
-│    l    m    m    j    v    s    d           │
-│                            1    2    3       │
-│    4   [5]  ░6░  ░7░  ░8░  ░9░ ░10░         │
-│  [11]   12   13   14   15   16   17          │
-│   18    19   20   21   22   23   24          │
-│   25    26   27   28   29   30   31          │
-│  [  Mois entier  ]   [ Effacer la fin ]      │
-└──────────────────────────────────────────────┘
+┌───────────────────────────────┬─────────────────────────────────────┐
+│     ‹        2027        ›    │    ‹      Octobre 2027      ›       │
+│                               │  l    m    m    j    v    s    d    │
+│  [janv.]  [févr.]  [mars ]    │                      1    2    3    │
+│  [avr. ]  [mai  ]  [juin ]    │  4   [5]  ░6░  ░7░  ░8░  ░9░  ░10   │
+│  [juil.]  [août ]  [sept.]    │ [11]  12   13   14   15   16   17   │
+│  [ OCT.]  [nov. ]  [déc. ]    │  18   19   20   21   22   23   24   │
+│                               │  25   26   27   28   29   30   31   │
+│  [Mois entier][Effacer la fin]│                                     │
+└───────────────────────────────┴─────────────────────────────────────┘
 ```
 
 **La plage.** Dans le calendrier, un premier clic fixe le **jour de début** (et la fenêtre dit « Choisissez le dernier jour, ou le même jour pour un seul jour. »), un second clic fixe le **jour de fin** et ferme la fenêtre. Les jours entre les deux sont surlignés (le début et la fin en couleur d'accent du thème, l'entre-deux en teinte de cet accent). Un clic sur le **même jour** deux fois fait un seul jour (pas de fin). Un clic sur un jour **avant le début** recommence la plage à ce jour. Pour finir la plage le mois suivant, la flèche ▶ du calendrier montre le mois suivant (jusqu'à onze mois plus loin, de décembre on passe à janvier de l'année suivante) : un clic sur un jour fixe la fin, qui porte un jour et un mois, jamais d'année de fin. La flèche ◀ ne recule pas avant le mois de début. Tant que le début n'a pas de jour, les jours des mois suivants sont grisés (« Choisissez d'abord le jour de début. »). Une plage déjà finie qu'on rouvre : un clic sur un jour du mois de début la recommence, un clic sur un jour d'un mois suivant change la fin.
 
 **Quand les choix s'appliquent.** Chaque choix s'applique **aussitôt** (un geste du moteur, § 13, validé par lui) : la bande relit l'événement, le champ, le résumé et la fenêtre se redessinent ; la fenêtre reste ouverte tant que la plage n'est pas finie, et se ferme à la fin d'une plage, au choix de « Mois entier », à Échap, au Tab, à un clic ou à un défilement ailleurs. Rien n'est écrit dans le fichier avant un choix ; ouvrir et fermer la fenêtre ne change rien. Un choix en cours d'application ignore les clics suivants.
 
-**Clavier.** Entrée, Espace ou la flèche du bas sur le champ ouvrent la fenêtre, le curseur sur le mois de l'événement. Dans la grille des mois, les flèches vont d'un mois à l'autre (gauche et droite) et d'une ligne à l'autre (haut et bas) ; dans le calendrier, d'un jour à l'autre et d'une semaine à l'autre ; dans la liste des années, comme dans les mois. Entrée ou Espace choisissent. Chaque grille est un seul arrêt de Tab (le choisi, sinon le premier possible). Échap ferme la liste des années si elle est ouverte, sinon la fenêtre, et rend le curseur au champ ; Tab hors de la fenêtre la ferme.
+**Clavier.** Entrée, Espace ou la flèche du bas sur le champ ouvrent la fenêtre, le curseur sur le mois de l'événement. Dans la grille des mois, les flèches vont d'un mois à l'autre (gauche et droite) et d'une ligne à l'autre (haut et bas) ; dans le calendrier, d'un jour à l'autre et d'une semaine à l'autre ; dans la liste des années, comme dans les mois. Entrée ou Espace choisissent. Chaque grille est un seul arrêt de Tab (le choisi, sinon le premier possible) ; Tab passe de la colonne de gauche à celle de droite. Échap ferme la liste des années si elle est ouverte, sinon la fenêtre, et rend le curseur au champ ; Tab hors de la fenêtre la ferme.
 
-**Place.** La fenêtre (22 rem de large, soit 352 points) s'ouvre sous le champ, ou au-dessus s'il n'y a pas la place ; si elle ne tient d'aucun côté, elle se pose à la hauteur du champ, qu'elle recouvre, entière dans la fenêtre de l'application. Elle ne déborde ni de la fenêtre ni de la colonne, y compris étroite (420 points : la fenêtre mesure alors au plus la largeur de la colonne).
+**Place.** La fenêtre large (37 rem, soit 592 points) s'ouvre sous le champ, ou au-dessus s'il n'y a pas la place ; si elle ne tient d'aucun côté, elle se pose à la hauteur du champ, qu'elle recouvre, entière dans la fenêtre de l'application. Elle prend la mise en page large quand la colonne et la fenêtre de l'application offrent au moins 592 points de large, sinon la mise en page à une colonne (22 rem, 352 points). Elle ne déborde ni de la fenêtre ni de la colonne, y compris étroite (420 points : la fenêtre mesure alors au plus la largeur de la colonne).
 
 **Noms pour les lecteurs d'écran.** Le champ dit sa date (c'est son texte), la fenêtre s'appelle « Choisir la date ». Les flèches : « Année précédente », « Année suivante », « Mois précédent », « Mois suivant » ; l'année : « Année : 2027 » ; les mois par leur nom complet (« octobre ») ; chaque jour par sa date (« 13 octobre 2027 »).
 
