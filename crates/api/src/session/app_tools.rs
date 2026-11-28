@@ -251,6 +251,9 @@ mod canvas_reading_tests;
 mod canvas_tags_tests;
 
 #[cfg(test)]
+mod canvas_unknown_tests;
+
+#[cfg(test)]
 mod changing_tests;
 
 #[cfg(test)]

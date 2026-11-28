@@ -314,19 +314,20 @@ impl TryFrom<CanvasItem> for Canvas {
     type Error = CanvasError;
 
     fn try_from(item: CanvasItem) -> Result<Self, CanvasError> {
-        Ok(Self {
-            cards: item
-                .cards
-                .into_iter()
-                .map(CanvasCard::try_from)
-                .collect::<Result<_, _>>()?,
-            arrows: item
-                .arrows
-                .into_iter()
-                .map(CanvasArrow::try_from)
-                .collect::<Result<_, _>>()?,
-            extra: extra_of(item.extra)?,
-        })
+        // Les cartes d'une sorte inconnue ne passent pas par l'écran : `SaveCanvas` les reprend du texte lu.
+        let mut canvas = Self::default();
+        canvas.cards = item
+            .cards
+            .into_iter()
+            .map(CanvasCard::try_from)
+            .collect::<Result<_, _>>()?;
+        canvas.arrows = item
+            .arrows
+            .into_iter()
+            .map(CanvasArrow::try_from)
+            .collect::<Result<_, _>>()?;
+        canvas.extra = extra_of(item.extra)?;
+        Ok(canvas)
     }
 }
 

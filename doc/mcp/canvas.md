@@ -49,7 +49,7 @@ Réponse :
 
 ## `read_canvas`
 
-Lit un canvas comme des données, jamais le JSON du fichier. Les propriétés inconnues du fichier ne sont pas montrées (elles sont gardées à l'écriture). Taille bornée : 150 cartes, 150 flèches et 20 000 caractères de texte de cartes pour tout le canvas ; au-delà, la lecture est coupée et le dit. Les cartes et flèches données se changent normalement.
+Lit un canvas comme des données, jamais le JSON du fichier. Les propriétés inconnues du fichier ne sont pas montrées (elles sont gardées à l'écriture). Il en va de même des cartes d'une sorte inconnue (ajoutées par un module d'Obsidian) et des flèches qui les touchent : ni listées ni comptées, jamais changées, réécrites telles quelles ; un identifiant de carte inconnue donné à un outil reçoit le refus d'une carte inexistante (`doc/format/canvas.md`, § 8.1). Une couleur `null` dans le fichier se lit comme aucune couleur. Taille bornée : 150 cartes, 150 flèches et 20 000 caractères de texte de cartes pour tout le canvas ; au-delà, la lecture est coupée et le dit. Les cartes et flèches données se changent normalement.
 
 **Paramètres** :
 

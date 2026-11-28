@@ -106,10 +106,14 @@ impl<'a> SaveCanvas<'a> {
             return Err(AppError::NotACanvas);
         }
         let current = self.store.read(path)?.content;
+        // L'écran ne reçoit pas les cartes d'une sorte inconnue : Rust les reprend du texte lu.
         let canvas = if current == base_text {
-            mine.clone()
+            Canvas::parse(base_text)
+                .map_or_else(|_| mine.clone(), |read| mine.clone().with_kept_of(&read))
         } else {
-            Canvas::merged(&Canvas::parse(base_text)?, mine, &Canvas::parse(&current)?)
+            let base = Canvas::parse(base_text)?;
+            let mine = mine.clone().with_kept_of(&base);
+            Canvas::merged(&base, &mine, &Canvas::parse(&current)?)
         };
         let text = canvas.to_text();
         if text != current {
@@ -244,5 +248,61 @@ mod tests {
             .collect();
         assert_eq!(ids, [("a", 5), ("t", 9)]);
         assert_eq!(store.read(&path("p.canvas")).unwrap().content, saved.text);
+    }
+
+    const WIDGET: &str = r#"{"id":"w","type":"widget","state":{"n":[1,2.50]}}"#;
+    const EDGE: &str =
+        r#"{"id":"e","fromNode":"a","fromSide":"right","toNode":"w","toSide":"left"}"#;
+
+    fn with_widget(other: &str) -> String {
+        format!(
+            "{{\n\t\"nodes\":[\n\t\t{},\n\t\t{WIDGET}{other}\n\t],\n\t\"edges\":[\n\t\t{EDGE}\n\t]\n}}",
+            card("a", 0)
+        )
+    }
+
+    #[test]
+    fn a_canvas_read_with_an_unknown_card_is_saved_with_it_though_the_screen_never_had_it() {
+        let text = with_widget("");
+        let store = InMemoryNoteStore::with_notes(&[("p.canvas", &text)]);
+        let (read, base) = ReadCanvas::new(&store).execute(&path("p.canvas")).unwrap();
+        assert_eq!(read.cards.len(), 1);
+        assert!(read.arrows.is_empty());
+        // L'écran rend ce qu'il montre, une carte déplacée ; rien d'autre.
+        let mut mine = canvas_with(&[("a", 7)]);
+        mine.arrows.clear();
+        let saved = SaveCanvas::new(&store)
+            .execute(&path("p.canvas"), &base, &mine)
+            .unwrap();
+        let expected = text.replace(r#""x":0,"#, r#""x":7,"#);
+        assert_eq!(saved.text, expected);
+        assert_eq!(store.read(&path("p.canvas")).unwrap().content, expected);
+    }
+
+    #[test]
+    fn a_file_changed_meanwhile_keeps_the_unknown_card_of_the_screen_and_of_the_file() {
+        let base = with_widget("");
+        let other = r#"{"id":"z","type":"gizmo"}"#;
+        let elsewhere = with_widget(&format!(",\n\t\t{other}"));
+        let store = InMemoryNoteStore::with_notes(&[("p.canvas", &elsewhere)]);
+        let mine = canvas_with(&[("a", 7)]);
+        let saved = SaveCanvas::new(&store)
+            .execute(&path("p.canvas"), &base, &mine)
+            .unwrap();
+        assert!(saved.text.contains(WIDGET));
+        assert!(saved.text.contains(other));
+        assert!(saved.text.contains(EDGE));
+    }
+
+    #[test]
+    fn deleting_the_shown_end_of_a_hidden_arrow_deletes_the_arrow_not_the_unknown_card() {
+        let text = with_widget("");
+        let store = InMemoryNoteStore::with_notes(&[("p.canvas", &text)]);
+        let saved = SaveCanvas::new(&store)
+            .execute(&path("p.canvas"), &text, &Canvas::default())
+            .unwrap();
+        assert!(saved.text.contains(WIDGET));
+        assert!(!saved.text.contains("\"e\""));
+        assert!(Canvas::parse(&saved.text).is_ok());
     }
 }

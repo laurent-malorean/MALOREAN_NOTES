@@ -4,7 +4,7 @@ Ce document décrit le fichier d'un canvas tel que MALOREAN Notes le lit et l'é
 
 Le format est **JSON Canvas 1.0**, le format ouvert d'Obsidian (<https://jsoncanvas.org/spec/1.0/>). L'application l'écrit comme Obsidian l'écrit, pour qu'un même fichier passe de l'un à l'autre sans changement parasite. Les écarts avec JSON Canvas 1.0 sont rassemblés dans la section « Différences avec JSON Canvas 1.0 ».
 
-Vocabulaire : le fichier parle de **nœuds** (`nodes`) et d'**arêtes** (`edges`) ; l'application les appelle **cartes** et **flèches**. Un **groupe** est une carte.
+Vocabulaire : le fichier parle de **nœuds** (`nodes`) et d'**arêtes** (`edges`) ; l'application les appelle **cartes** et **flèches**. Un **groupe** est une carte. Une **carte inconnue** est un nœud d'une sorte (`type`) que l'application ne connaît pas : elle la garde sans la montrer (section 8).
 
 Règles communes, non reprises ici :
 - nom du fichier, titre tiré du nom, création sans écraser un fichier existant : voir [note.md](note.md) ;
@@ -56,7 +56,7 @@ Le fichier est un document JSON strict (RFC 8259 : pas de commentaires, pas de v
 | Champ | Type | Obligatoire | Valeurs |
 |---|---|---|---|
 | `id` | chaîne | oui | Unique dans le fichier, cartes et flèches confondues. |
-| `type` | chaîne | oui | `text`, `file`, `link` ou `group`. |
+| `type` | chaîne | oui | `text`, `file`, `link` ou `group` ; toute autre chaîne est une carte inconnue (section 8). |
 | `x` | entier | oui | Position horizontale du coin haut gauche. |
 | `y` | entier | oui | Position verticale du coin haut gauche. |
 | `width` | entier | oui | Largeur. |
@@ -166,7 +166,7 @@ L'application n'a qu'une palette, de dix couleurs (celle de la carte mentale). C
 - À la lecture, une valeur désigne une couleur de la palette si elle est égale à l'une des valeurs ci-dessus ; la casse des hexadécimaux est ignorée (`#2563EB` est le bleu).
 - **Toute autre chaîne** (`"#FF5733"`, `"7"`, `""`…) est acceptée, affichée telle quelle quand c'est une couleur affichable, et **réécrite exactement comme elle était écrite**.
 - Choisir dans l'application la couleur que la valeur désignait déjà garde la valeur d'origine (`#2563EB` reste en majuscules) ; choisir une autre couleur écrit la valeur du tableau. On ne peut choisir aucune couleur hors de la palette.
-- Une valeur `color` qui n'est pas une chaîne (nombre, `null`…) rend le fichier invalide.
+- Une valeur `color` qui n'est ni une chaîne ni `null` (un nombre, par exemple) rend le fichier invalide ; `"color":null` se lit comme une couleur absente (section 7.2).
 
 ## 7. Ce que l'application refuse ou tolère à la lecture
 
@@ -178,14 +178,14 @@ L'application refuse le fichier, dit la raison en clair (« ce fichier n'est pas
 - `nodes` ou `edges` est présent sans être un tableau (`null` compris) ;
 - une carte ou une flèche n'est pas un objet ;
 - une carte n'a pas `id`, `type`, `x`, `y`, `width`, `height`, ou le champ obligatoire de sa sorte (`text`, `file`, `url`) ;
-- `type` n'est pas `text`, `file`, `link` ou `group` ;
+- une carte n'a pas de `type`, ou son `type` n'est pas une chaîne (un `type` chaîne inconnu est toléré : section 8) ;
 - `x`, `y`, `width` ou `height` n'est pas un nombre, ou pas un entier (section 3) ;
-- un champ connu qui attend une chaîne en reçoit une autre valeur (`id`, `type`, `text`, `file`, `subpath`, `url`, `label`, `background`, `backgroundStyle`, `color`, `fromNode`, `toNode`, `fromSide`, `toSide`, `fromEnd`, `toEnd`), y compris `null` ;
+- un champ connu qui attend une chaîne en reçoit une autre valeur (`id`, `type`, `text`, `file`, `subpath`, `url`, `label`, `background`, `backgroundStyle`, `color`, `fromNode`, `toNode`, `fromSide`, `toSide`, `fromEnd`, `toEnd`) ; `null` n'est accepté que dans un champ facultatif (section 7.2), jamais dans un champ obligatoire (`id`, `type`, `text`, `file`, `url`, `fromNode`, `toNode`) ni à la place de `nodes`, `edges`, `x`, `y`, `width` ou `height` ;
 - `subpath` ne commence pas par `#` ;
 - un côté, une extrémité ou un style d'arrière-plan a une valeur inconnue ;
 - une flèche n'a pas `id`, `fromNode` ou `toNode` ;
-- deux identifiants sont égaux, entre cartes, entre flèches ou entre une carte et une flèche ;
-- une flèche désigne une carte qui n'existe pas.
+- deux identifiants sont égaux, entre cartes (connues ou inconnues), entre flèches ou entre une carte et une flèche ;
+- une flèche désigne une carte qui n'existe pas (ni carte connue, ni carte inconnue).
 
 ### 7.2 Toléré
 
@@ -194,17 +194,30 @@ L'application refuse le fichier, dit la raison en clair (« ce fichier n'est pas
 - Champs dans n'importe quel ordre.
 - `nodes` ou `edges` absent : lu comme un tableau vide.
 - Couleur hors palette (section 6), `id` de n'importe quelle forme, taille nulle ou négative, flèche d'une carte vers elle-même, fichier ou ancre introuvable, image d'arrière-plan absente.
+- **`null` dans un champ facultatif** : un champ facultatif de carte ou de flèche (`color`, `subpath`, `label`, `background`, `backgroundStyle`, `fromSide`, `toSide`, `fromEnd`, `toEnd`) à `null` se lit comme un champ **absent** (la valeur par défaut s'applique). Le `null` d'origine n'est **pas** gardé : au premier enregistrement le champ disparaît du fichier. Un `null` dans un champ inconnu est, lui, gardé (section 8).
+- **Carte d'une sorte inconnue** (section 8) et flèche qui la désigne.
 - Champ inconnu, partout (section 8).
 - Champ connu d'une autre sorte de carte (un `url` sur une carte texte, par exemple) : traité comme un champ inconnu, donc conservé.
 - Clé répétée dans une carte ou une flèche : la première occurrence est lue comme le champ connu, les suivantes sont gardées comme champs inconnus et réécrites. Clé `nodes` ou `edges` répétée à la racine : la dernière l'emporte.
 
-## 8. Champs inconnus et extensions d'Obsidian
+## 8. Champs inconnus, cartes inconnues et extensions d'Obsidian
 
 - Toute propriété que l'application ne connaît pas est **conservée telle quelle**, à la racine, sur une carte et sur une flèche : propriétés ajoutées par une extension (plugin) d'Obsidian, par une autre version du format, par un autre outil.
 - Sa valeur est gardée entière, quelle qu'en soit la forme (objet, tableau, nombre, booléen, `null`) ; l'ordre des champs d'un objet est gardé ; un nombre garde son écriture exacte (`2.50` reste `2.50`).
 - Seule la mise en forme change : la valeur est réécrite compacte (sans espace) et les chaînes sont réécrites avec l'échappement de la section 9.3 (`é` devient `é`, `\/` devient `/`).
 - Place à l'écriture : sur une carte ou une flèche, les champs inconnus suivent les champs connus, dans leur ordre d'origine ; à la racine, ils suivent `nodes` et `edges`, dans leur ordre d'origine, quelle que soit leur place dans le fichier lu.
 - Obsidian conserve de même les propriétés libres à la racine, sur une carte et sur une flèche (constaté le 25/11/2026).
+
+### 8.1 Carte inconnue
+
+Une **carte inconnue** est un nœud dont `type` est une chaîne autre que `text`, `file`, `link`, `group` (par exemple `"type":"widget"`, ajouté par un module d'Obsidian ou par une version plus récente du format). Une seule carte inconnue ne rend jamais le fichier invalide ; **on ne perd jamais ses données** :
+- elle n'est lue que pour sa sorte : aucun autre champ n'est exigé ni vérifié (même sans `id`, `x` ou `width`) ; seul un nœud qui n'est pas un objet, sans `type` ou dont `type` n'est pas une chaîne reste refusé ;
+- elle n'est **ni montrée à l'écran, ni comptée** parmi les cartes, ni lue par la recherche, ni listée par les outils d'une IA ; elle n'est jamais changée : aucun geste (écran ou outil) ne l'atteint, et un outil qui la désigne par son identifiant reçoit le refus d'une carte inexistante ;
+- elle est **réécrite à l'enregistrement** avec tous ses champs, **à sa place dans `nodes`** : même objet, même ordre des champs, écrit compact comme les champs inconnus (section 8), entre les mêmes cartes connues qu'à la lecture (si la carte qui la précédait est retirée, elle reste entre les cartes voisines) ;
+- elle compte dans l'unicité des identifiants (section 7.1) : une carte connue ou une flèche ne peut pas reprendre son `id`, et un identifiant neuf n'est jamais le sien ;
+- une **flèche qui la désigne** (à l'un de ses bouts ou aux deux) est valide, **gardée et réécrite** à sa place dans `edges`, mais **n'est pas montrée** ni comptée ni listée : on ne montre pas une flèche dont un bout est caché. Ses côtés absents ne sont pas déduits. Si la carte connue de son autre bout est retirée, la flèche l'est aussi (comme toute flèche), pour que le fichier reste valide ; retirer une carte inconnue n'est pas possible depuis l'application ;
+- un groupe ne la compte pas parmi ses membres : déplacer un groupe ne la déplace pas ;
+- à la fusion (section 11), elle est traitée comme une carte, reconnue à son `id` (ou, sans `id`, à son écriture compacte) : ce qui n'a changé que dans le fichier est repris ; si la même identité est devenue carte connue d'un côté et carte inconnue de l'autre, la carte connue de ma version l'emporte.
 
 ## 9. Écriture
 
@@ -307,15 +320,16 @@ Règles de la fusion :
 
 ### 12.2 Ce que l'application refuse alors que JSON Canvas 1.0 ne l'interdit pas expressément
 
-- **Sorte de carte inconnue** : un `type` autre que `text`, `file`, `link`, `group` rend tout le fichier invalide (pas d'ignorance de la seule carte). Un canvas produit par une future version du format avec une nouvelle sorte de carte ne s'ouvrira pas.
 - **Valeur inconnue** de côté, d'extrémité ou de style d'arrière-plan : fichier invalide.
 - **Nombres non entiers** : `100.0` ou `1e2` sont refusés, même s'ils valent un entier.
-- **`null` ou une valeur non chaîne** dans un champ connu facultatif (`"color":null`, `"label":null`) : fichier invalide, au lieu d'un champ absent.
+- **Une valeur qui n'est ni une chaîne ni `null`** dans un champ connu facultatif (`"color":1`) : fichier invalide. (`null` est lu comme absent : section 12.3.)
 - **Flèche vers une carte absente** et **identifiants répétés** : fichier invalide (JSON Canvas demande des identifiants uniques et des flèches vers des cartes existantes, sans dire quoi faire d'un fichier qui ne le respecte pas).
 
 ### 12.3 Ce que l'application tolère au-delà de JSON Canvas 1.0
 
 - **Couleur de toute forme** : JSON Canvas prévoit les préréglages `"1"`–`"6"` et l'hexadécimal ; l'application lit et conserve n'importe quelle chaîne.
+- **Sorte de carte inconnue** : gardée sans être montrée (section 8.1), au lieu d'un fichier refusé.
+- **`null` dans un champ facultatif** de carte ou de flèche : lu comme absent, et non réécrit (section 7.2).
 - **BOM** en tête du fichier : ignoré.
 - **Tailles nulles ou négatives** et **identifiants vides** : lus et conservés.
 

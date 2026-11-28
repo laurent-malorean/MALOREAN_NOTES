@@ -191,10 +191,6 @@ fn an_invalid_file_is_refused_with_the_reason() {
             card(&format!(r#""type":"text",{frame}"#)),
             "n'a pas de « text »",
         ),
-        (
-            card(&format!(r#""type":"png","text":"",{frame}"#)),
-            "type « png » inconnu",
-        ),
         (card(r#""type":"text","text":"""#), "n'a pas de « x »"),
         (
             card(&format!(r#""type":"text","text":1,{frame}"#)),

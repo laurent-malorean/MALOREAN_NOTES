@@ -10,6 +10,7 @@ pub mod canvas;
 pub mod canvas_color;
 pub mod canvas_edit;
 mod canvas_edit_input;
+mod canvas_kept;
 mod canvas_merge;
 pub mod canvas_reading;
 mod canvas_write;
