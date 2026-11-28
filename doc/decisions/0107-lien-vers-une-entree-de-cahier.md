@@ -27,8 +27,22 @@ HTML `page#ancre` : coller la référence dans une note, cliquer, arriver sur l'
 - **Choix écartés** : une ancre de date (`[[Cahier#2026-11-20-09h42]]`, trop longue, et le numéro suffit) ; un
   identifiant écrit dans le fichier ; un lien vers une entrée de note ordinaire (seuls les cahiers ont des entrées).
 
+## Complément (28/11) : un lien écrit dans un cahier vise ce cahier
+
+Bug vu : `[[Cahier de recherche#0003]]` écrit dans un cahier, alors qu'un second cahier porte le même titre dans le même
+dossier, répondait « Plusieurs contenus portent le nom… ». Règle, la même pour tous les types de contenu : quand le nom
+d'un lien est ambigu et que l'un des candidats est le contenu qui porte le lien, le lien vise ce contenu lui-même, avec
+ou sans numéro d'entrée (`[[Titre]]` comme `[[Titre#0003]]`). Écrit dans un autre contenu, le lien reste ambigu, message
+inchangé ; sans ambiguïté, rien ne change ; un dossier écrit devant départage toujours.
+
+- **Qui décide** : Rust, `LinkIndex::resolve_from(cible, contenu)` ; `resolve` (sans contenu) reste ambigu. La commande
+  `resolve_links` reçoit le contenu où les liens sont écrits (`from`, facultatif) ; l'interface le donne au clic (aperçu
+  en direct, carte mentale, CRM) et au soulignement des liens ambigus.
+- **Liens entrants et outils MCP** : inchangés (`linking_notes` donne le même résultat : un lien qui vise son propre
+  contenu n'est jamais un lien entrant d'un autre). Favoris : inchangés.
+
 ## Contrôles
 
 Tests Rust : résolution (numéro, `0000`, au-delà, `#abc`, cahier introuvable, homonymes, titre qui contient `#`,
-canvas et note ordinaire), liens entrants. Tests d'écran : copie de la référence, clic, défilement, évidence, message. Un
+canvas et note ordinaire), liens entrants, lien vers soi-même (deux cahiers de même titre, avec et sans numéro). Tests d'écran : copie de la référence, clic, défilement, évidence, message. Un
 parcours Playwright : copier la référence, la coller dans une note, cliquer, l'entrée est montrée.

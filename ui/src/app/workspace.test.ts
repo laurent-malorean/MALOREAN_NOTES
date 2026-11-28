@@ -38,6 +38,7 @@ function setup(
   const storage = memoryStorage();
   const state = { restored: null as Columns | null };
   const recentMoves: string[] = [];
+  const linkSources: (string | undefined)[] = [];
   const workspace = createWorkspace({
     backend: {
       listFolders: async () => (calls.push("dossiers"), ["projets"]),
@@ -51,8 +52,9 @@ function setup(
       ),
       listTags: async () => (calls.push("étiquettes"), [{ name: "perso", count: 2 }]),
       createNote: async (folder) => (calls.push(`créer dans «${folder}»`), { path: "neuve.md" }),
-      resolveLinks: async ([title = ""]) => (
+      resolveLinks: async ([title = ""], from) => (
         calls.push(`lien ${title}`),
+        linkSources.push(from),
         [
           title === "A"
             ? { kind: "found", path: "a.md" }
@@ -85,7 +87,18 @@ function setup(
       moved: (rename) => void recentMoves.push(`${rename("a.md")} ${rename("b.md")}`),
     },
   });
-  return { workspace, screen, shown, columns, calls, messages, state, storage, recentMoves };
+  return {
+    workspace,
+    screen,
+    shown,
+    columns,
+    calls,
+    messages,
+    state,
+    storage,
+    recentMoves,
+    linkSources,
+  };
 }
 
 /** Le tri demandé, noté seulement s'il n'est pas celui par défaut. */
@@ -265,6 +278,15 @@ describe("espace de travail ouvert", () => {
     await t.workspace.followLink("Inconnu", false);
     expect(t.messages).toEqual(["[info] Aucune note ne porte le titre « Inconnu »."]);
     expect(t.columns.log).toEqual(["suivre a.md", "ouvrir a.md"]);
+  });
+
+  it("dit à Rust dans quelle note le lien est écrit, pour qu'un nom partagé vise cette note", async () => {
+    const t = setup();
+    t.columns.panes.set(t.columns.columns().active, fakePane("b.md", []));
+    await t.workspace.followLink("A", false, "b.md");
+    await t.workspace.followLink("A", true);
+    await t.workspace.followLink("A", true, null);
+    expect(t.linkSources).toEqual(["b.md", undefined, undefined]);
   });
 
   it("un lien vers une entrée ouvre le cahier, comme un lien, et défile jusqu'à l'entrée", async () => {

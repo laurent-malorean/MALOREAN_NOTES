@@ -21,7 +21,8 @@ pub async fn list_linkable(session: SharedSession<'_>) -> Result<Vec<LinkableIte
     in_background(move || session.list_linkable()).await
 }
 
-/// Ce que désigne chacune des cibles de liens (`titre`, `nom.canvas`, `Dossier/titre`).
+/// Ce que désigne chacune des cibles de liens (`titre`, `nom.canvas`, `Dossier/titre`) écrites
+/// dans le contenu `from` (rien : écrites ailleurs).
 ///
 /// # Errors
 ///
@@ -30,9 +31,10 @@ pub async fn list_linkable(session: SharedSession<'_>) -> Result<Vec<LinkableIte
 pub async fn resolve_links(
     session: SharedSession<'_>,
     targets: Vec<String>,
+    from: Option<String>,
 ) -> Result<Vec<LinkResolutionItem>, ApiError> {
     let session = Arc::clone(&session);
-    in_background(move || session.resolve_links(&targets)).await
+    in_background(move || session.resolve_links(&targets, from.as_deref())).await
 }
 
 /// Ouvre ce que vise la cible d'un lien Markdown de la note : une adresse web dans le

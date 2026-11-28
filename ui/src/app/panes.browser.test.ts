@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { agendaItem } from "../../test-support/agenda-12-fixture";
 import { crm } from "../../test-support/crm-fixture";
 import { fakeBackend } from "../../test-support/pane-fixture";
+import type { LinkResolutionItem } from "../bridge";
 import { createSharedNotes } from "../screens/shared-notes";
 import { paneMaker } from "./panes";
 
@@ -380,7 +381,9 @@ describe("menu des liens d'une colonne", () => {
     const listLinkable = vi.fn(async () => [
       { path: "c.md", title: "Courses", folder: "", contentType: "note" as const, link: "Courses" },
     ]);
-    const resolveLinks = vi.fn(async () => []);
+    const resolveLinks = vi.fn<
+      (targets: readonly string[], from?: string) => Promise<LinkResolutionItem[]>
+    >(async () => []);
     const make = paneMaker({
       backend: {
         ...fake.backend,
@@ -410,7 +413,7 @@ describe("menu des liens d'une colonne", () => {
     expect(document.querySelector(".link-menu-label svg")).not.toBeNull();
     expect(listLinkable).toHaveBeenCalledTimes(1);
     // Les liens ambigus sont demandés à Rust.
-    await vi.waitFor(() => expect(resolveLinks).toHaveBeenCalledWith(["Courses"]));
+    await vi.waitFor(() => expect(resolveLinks).toHaveBeenCalledWith(["Courses"], "a.md"));
     pane.destroy();
     document.querySelector(".link-menu")?.remove();
   });

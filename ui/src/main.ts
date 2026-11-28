@@ -124,7 +124,7 @@ const newPane = paneMaker({
   events: {
     ...{ openNote: (path) => actions.open(path), error: messages.error, show: messages.show },
     displayed: () => voice.refresh(),
-    openLink: (title, inNewTab) => run(workspace.followLink(title, inNewTab)),
+    openLink: (title, inNewTab, from) => run(workspace.followLink(title, inNewTab, from)),
   },
   notebook: { ...notebooks, entries: bridge.listEntries, entriesIn: bridge.entriesInText },
   configure: (editor) => (writing.configure(editor), settings.configure(editor)),

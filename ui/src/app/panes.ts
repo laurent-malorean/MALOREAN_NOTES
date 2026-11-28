@@ -103,7 +103,9 @@ function linksOf({ backend, layout, events }: PanesDeps) {
   const choose =
     layout &&
     linkChooser({ backend: { listLinkable }, picker: layout.picker, error: events.error });
-  return { links: { contents: listLinkable, row, choose, resolve: resolveLinks } };
+  const resolve = (targets: readonly string[], from: string | null) =>
+    resolveLinks(targets, from ?? undefined);
+  return { links: { contents: listLinkable, row, choose, resolve } };
 }
 
 /** Ce que le champ d'étiquettes d'une colonne demande à l'application ; rien si le pont manque. */

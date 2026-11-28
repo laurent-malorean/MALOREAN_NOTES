@@ -192,7 +192,7 @@ La **résolution d'un lien** compare la cible à tous les contenus de l'espace d
 Trois issues :
 
 - **un seul contenu** porte ce nom : le lien l'ouvre ;
-- **plusieurs** : c'est un **lien ambigu**. Il n'ouvre aucun contenu au hasard ; l'éditeur le souligne en pointillés et invite à préciser le dossier (`[[Dossier/titre]]` ou `[[/titre]]`) ;
+- **plusieurs** : c'est un **lien ambigu**. Il n'ouvre aucun contenu au hasard ; l'éditeur le souligne en pointillés et invite à préciser le dossier (`[[Dossier/titre]]` ou `[[/titre]]`). Exception : un lien écrit **dans** l'un des contenus qui portent ce nom vise ce contenu lui-même (un cahier de recherche qui contient `[[Cahier#0003]]` désigne sa propre entrée 3, même si un autre cahier porte le même titre) ; écrit dans un autre contenu, le lien reste ambigu ;
 - **aucun** : le lien ne mène nulle part.
 
 Quand l'application écrit elle-même un lien (menu des liens), elle écrit le nom seul s'il désigne un seul contenu, sinon le nom précédé du chemin du dossier (`Vieux/Courses`, ou `/Courses` pour la racine).

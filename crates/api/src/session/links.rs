@@ -24,16 +24,22 @@ impl Session {
     }
 
     /// Ce que désigne chacune des cibles de liens `targets` (`titre`, `nom.canvas`,
-    /// `Dossier/titre`), dans le même ordre.
+    /// `Dossier/titre`), dans le même ordre. `from` est le contenu où les liens sont écrits : un
+    /// nom qu'il partage avec d'autres contenus le désigne lui-même.
     ///
     /// # Errors
     ///
-    /// Un [`ApiError`] dont le message dit ce qui a échoué ; espace de travail illisible, aucun
-    /// espace de travail ouvert.
-    pub fn resolve_links(&self, targets: &[String]) -> Result<Vec<LinkResolutionItem>, ApiError> {
+    /// Un [`ApiError`] dont le message dit ce qui a échoué ; chemin invalide, espace de travail
+    /// illisible, aucun espace de travail ouvert.
+    pub fn resolve_links(
+        &self,
+        targets: &[String],
+        from: Option<&str>,
+    ) -> Result<Vec<LinkResolutionItem>, ApiError> {
         let index = self.index()?;
+        let from = from.map(NotePath::parse).transpose()?;
         Ok(LinkChoices::new(&*index)
-            .resolve(targets)?
+            .resolve(targets, from.as_ref())?
             .into_iter()
             .map(LinkResolutionItem::from)
             .collect())
@@ -102,7 +108,10 @@ mod tests {
             ("Plan.canvas", "{}"),
         ]);
         let resolved = session
-            .resolve_links(&targets(&["crepes", "Courses", "Galettes", "Plan.canvas"]))
+            .resolve_links(
+                &targets(&["crepes", "Courses", "Galettes", "Plan.canvas"]),
+                None,
+            )
             .unwrap();
         assert_eq!(resolved.len(), 4);
         assert_eq!(
@@ -133,7 +142,10 @@ mod tests {
             ("a.md", "# Courses"),
         ]);
         let resolved = session
-            .resolve_links(&targets(&["Levures#0007", "Courses#0007", "Levures#0000"]))
+            .resolve_links(
+                &targets(&["Levures#0007", "Courses#0007", "Levures#0000"]),
+                None,
+            )
             .unwrap();
         assert_eq!(
             resolved,
@@ -149,6 +161,25 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn a_link_written_in_a_notebook_aims_at_that_notebook_though_another_has_its_name() {
+        let notebook = "---\ntype: cahier-de-recherche\n---\n# Cahier de recherche\n";
+        let session = opened(&[("a.md", notebook), ("b.md", notebook)]);
+        let own = ["Cahier de recherche#0003"].map(str::to_owned);
+        assert_eq!(
+            session.resolve_links(&own, Some("b.md")).unwrap(),
+            [LinkResolutionItem::Entry {
+                path: "b.md".into(),
+                number: 3
+            }]
+        );
+        assert!(matches!(
+            session.resolve_links(&own, None).unwrap()[0],
+            LinkResolutionItem::Ambiguous { .. }
+        ));
+        assert!(session.resolve_links(&own, Some("../x.md")).is_err());
     }
 
     #[test]
@@ -286,7 +317,7 @@ mod tests {
             Arc::new(FakePreferences::default()),
             Arc::new(FixedClock::default()),
         );
-        assert!(closed.resolve_links(&targets(&["x"])).is_err());
+        assert!(closed.resolve_links(&targets(&["x"]), None).is_err());
         assert!(closed.list_linkable().is_err());
         assert!(closed.list_backlinks("a.md").is_err());
     }
