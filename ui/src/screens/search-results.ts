@@ -1,4 +1,5 @@
 import type { SearchResultItem } from "../bridge";
+import { t } from "../i18n";
 import { placeLabel } from "../state/content-type";
 import { type ResultSection, resultSections, sectionTitle } from "../state/result-sections";
 import { showContextMenu } from "./context-menu";
@@ -17,8 +18,6 @@ export interface SearchResultActions extends NoteOpening {
   readonly renaming?: NoteRenaming;
 }
 
-const NOTHING_FOUND = "Aucune note trouvée";
-const SEARCHING = "Recherche…";
 const FOLDER_SEPARATOR = " / ";
 
 export function message(text: string): HTMLElement {
@@ -73,8 +72,9 @@ export function renderSearchResults(
   selected: string | null,
   actions: SearchResultActions,
 ): void {
-  if (results === null) return container.replaceChildren(message(SEARCHING));
-  if (results.length === 0) return container.replaceChildren(message(NOTHING_FOUND));
+  if (results === null) return container.replaceChildren(message(t("recherche-en-cours")));
+  if (results.length === 0)
+    return container.replaceChildren(message(t("recherche-aucun-resultat")));
   container.replaceChildren(
     ...resultSections(results).map((section) =>
       sectionElement(section, workspaceName, selected, actions),
