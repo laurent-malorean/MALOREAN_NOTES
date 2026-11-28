@@ -173,7 +173,7 @@ mod tests {
         assert_eq!(created, path("Idees/projet-2.md"));
         assert_eq!(
             store.read(&created).unwrap().content,
-            "---\ntype: carte-mentale\n---\n# Projet\n"
+            "---\ntype: carte-mentale\n---\n# Projet 2\n"
         );
     }
 

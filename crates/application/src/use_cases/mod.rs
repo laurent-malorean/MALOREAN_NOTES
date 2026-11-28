@@ -32,6 +32,7 @@ mod save_note;
 mod search_notes;
 mod tags;
 mod trash;
+mod unique_titles;
 mod voice_input;
 mod workspace;
 mod writing;

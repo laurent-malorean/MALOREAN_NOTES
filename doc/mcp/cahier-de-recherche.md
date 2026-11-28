@@ -8,7 +8,7 @@ Les deux outils acceptent le paramètre facultatif `workspace` ([règles commune
 
 ## `create_research_notebook`
 
-Crée un cahier de recherche neuf, sans entrée, comme « Nouveau cahier de recherche » de l'écran : titre `# title` en tête, nom du fichier tiré du titre (sans écraser une autre note), dans `folder`, créé avec ses parents s'il n'existe pas.
+Crée un cahier de recherche neuf, sans entrée, comme « Nouveau cahier de recherche » de l'écran : titre `# title` en tête, nom du fichier tiré du titre (sans écraser une autre note ; un titre déjà pris dans le dossier reçoit un numéro, « Levures 2 », dans le texte et le nom, fiche 0115), dans `folder`, créé avec ses parents s'il n'existe pas.
 
 **Paramètres** :
 

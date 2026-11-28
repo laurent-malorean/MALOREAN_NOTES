@@ -2,12 +2,14 @@
 //! avec les règles de l'enregistrement. Le titre d'une note, d'une carte mentale, d'un cahier de
 //! recherche et d'un CRM est leur titre `#` ; celui d'un canvas est son nom de fichier.
 
-use domain::crm::{CrmFiches, CrmKind, fiches_folder};
+use domain::crm::CrmKind;
 use domain::saving::plan_save;
 use domain::title::retitled;
+use domain::unique_title::arrival;
 use domain::{ContentType, FileName, Fingerprint, NotePath};
 
 use super::crm_fiches::{fiches_of, move_with};
+use super::unique_titles::taken_in;
 use crate::use_cases::{KeepVersion, SaveNote};
 use crate::{AppError, Clock, History, NoteStore};
 
@@ -20,7 +22,8 @@ pub struct RenamedNote {
     pub content: String,
 }
 
-/// Change le titre d'un contenu ; son fichier le suit, sans jamais écraser un autre contenu.
+/// Change le titre d'un contenu ; son fichier le suit, sans jamais écraser un autre contenu. Un titre
+/// déjà pris dans le dossier reçoit un numéro (`Plan 2`, fiche 0115).
 #[derive(Debug)]
 pub struct RenameNote<'a> {
     store: &'a dyn NoteStore,
@@ -44,13 +47,14 @@ impl<'a> RenameNote<'a> {
     /// Une note, une carte mentale, un cahier de recherche ou un CRM : son titre `#` est changé
     /// (le texte d'avant est gardé en version), son fichier prend le nom du titre en kebab-case ;
     /// un CRM emmène avec lui le dossier de ses fiches. Un canvas n'a pas de texte à lui : son
-    /// fichier prend le nom du titre. Un titre déjà celui du contenu ne change rien.
+    /// fichier prend le nom du titre. Un titre déjà celui du contenu ne change rien. Un titre déjà
+    /// pris par un autre contenu du dossier (ou, pour un CRM, par un dossier) reçoit le premier
+    /// numéro libre : `Plan 2`, `Plan 3`…
     ///
     /// # Errors
     ///
-    /// [`AppError::EmptyTitle`] si le titre est vide, [`AppError::TitleTaken`] si le nom de
-    /// fichier du titre est déjà pris dans le dossier (ou, pour un CRM, le dossier de ses
-    /// fiches), [`AppError::FicheNamedInItsScreen`] pour une fiche de CRM,
+    /// [`AppError::EmptyTitle`] si le titre est vide,
+    /// [`AppError::FicheNamedInItsScreen`] pour une fiche de CRM,
     /// [`AppError::NoteNotFound`] si le contenu n'existe pas, [`AppError::NoteUnreadable`] s'il
     /// n'est pas du texte UTF-8, [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, note: &NotePath, title: &str) -> Result<RenamedNote, AppError> {
@@ -64,12 +68,7 @@ impl<'a> RenameNote<'a> {
             kind if kind.crm_kind().is_some_and(|crm| crm != CrmKind::Crm) => {
                 Err(AppError::FicheNamedInItsScreen)
             }
-            kind => self.rename_text(
-                note,
-                &title,
-                current,
-                matches!(kind, ContentType::Crm | ContentType::Agenda12),
-            ),
+            kind => self.rename_text(note, &title, current, kind),
         }
     }
 
@@ -84,8 +83,10 @@ impl<'a> RenameNote<'a> {
         if &wanted == note.name() {
             return Ok(unchanged(note, content));
         }
-        if self.store.names(note.folder())?.contains(&wanted) {
-            return Err(AppError::TitleTaken);
+        let taken = taken_in(self.store, note.folder(), false, Some(note))?;
+        let wanted = arrival(&content, &wanted, &taken).name;
+        if &wanted == note.name() {
+            return Ok(unchanged(note, content));
         }
         self.store.rename(note, &wanted)?;
         Ok(RenamedNote {
@@ -100,20 +101,25 @@ impl<'a> RenameNote<'a> {
         note: &NotePath,
         title: &str,
         current: String,
-        owns_a_folder: bool,
+        kind: ContentType,
     ) -> Result<RenamedNote, AppError> {
-        let content = retitled(&current, title);
+        let owns_a_folder = matches!(kind, ContentType::Crm | ContentType::Agenda12);
+        let mut content = retitled(&current, title);
         if content == current {
             return Ok(unchanged(note, current));
         }
-        let existing = self.store.names(note.folder())?;
-        let planned = plan_save(note.name(), &content, &existing);
-        if planned.file_name() != plan_save(note.name(), &content, &[]).file_name() {
-            return Err(AppError::TitleTaken);
+        // Un événement d'un agenda 12 garde son titre, même s'il est pris : le même titre peut revenir.
+        if kind.has_unique_title() {
+            let taken = taken_in(self.store, note.folder(), owns_a_folder, Some(note))?;
+            content = arrival(&content, note.name(), &taken).content;
+            if content == current {
+                return Ok(unchanged(note, current));
+            }
         }
+        let planned = plan_save(note.name(), &content, &[]);
         let renamed = note.renamed(planned.file_name().clone());
         let fiches = if owns_a_folder && renamed != *note {
-            self.fiches_to_follow(note, &renamed)?
+            fiches_of(self.store, note)?
         } else {
             None
         };
@@ -137,23 +143,6 @@ impl<'a> RenameNote<'a> {
                 Err(error)
             }
         }
-    }
-
-    /// Les fiches du CRM (ou les événements de l'agenda 12), qui suivent son nouveau nom (la règle est celle de la corbeille et du
-    /// déplacement : `crm_fiches`) ; rien s'il n'a pas encore de fiche.
-    fn fiches_to_follow(
-        &self,
-        crm: &NotePath,
-        renamed: &NotePath,
-    ) -> Result<Option<CrmFiches>, AppError> {
-        let Some(fiches) = fiches_of(self.store, crm)? else {
-            return Ok(None);
-        };
-        let folders = self.store.folders()?;
-        if fiches_folder(renamed).is_some_and(|folder| folders.contains(&folder)) {
-            return Err(AppError::TitleTaken);
-        }
-        Ok(Some(fiches))
     }
 }
 
@@ -271,11 +260,47 @@ mod tests {
     }
 
     #[test]
-    fn a_title_whose_file_name_is_taken_is_refused_and_nothing_changes() {
+    fn a_title_taken_in_the_folder_gets_a_number_and_nothing_else_changes() {
         let w = workspace(&[("a.md", "# Alpha"), ("idee.md", "# Idée")]);
-        assert_eq!(w.rename("a.md", "IDÉE").unwrap_err(), AppError::TitleTaken);
-        assert_eq!(w.text("a.md"), "# Alpha");
+        let renamed = w.rename("a.md", "IDÉE").unwrap();
+        assert_eq!(renamed.path, path("idee-2.md"));
+        assert_eq!(renamed.content, "# IDÉE 2");
+        assert_eq!(w.text("idee-2.md"), "# IDÉE 2");
+        assert!(!w.exists("a.md"));
         assert_eq!(w.text("idee.md"), "# Idée");
+    }
+
+    #[test]
+    fn a_title_taken_by_a_file_of_another_name_gets_the_next_free_number() {
+        let w = workspace(&[
+            ("a.md", "# Alpha"),
+            ("x.md", "# Idée"),
+            ("y.md", "# Idée 2"),
+        ]);
+        let renamed = w.rename("a.md", "Idée").unwrap();
+        assert_eq!(renamed.content, "# Idée 3");
+        assert_eq!(renamed.path, path("idee-3.md"));
+    }
+
+    #[test]
+    fn a_note_renamed_to_the_title_it_already_numbers_changes_nothing() {
+        let w = workspace(&[("idee.md", "# Idée"), ("idee-2.md", "# Idée 2")]);
+        let renamed = w.rename("idee-2.md", "Idée 2").unwrap();
+        assert_eq!(renamed.path, path("idee-2.md"));
+        assert!(w.history.versions(&path("idee-2.md")).unwrap().is_empty());
+    }
+
+    #[test]
+    fn an_agenda_event_keeps_a_title_taken_by_another_event() {
+        let event =
+            |title: &str| format!("---\ntype: agenda-12-evenement\nmois: 2\n---\n# {title}\n");
+        let w = workspace(&[
+            ("s/salon.md", &event("Salon")),
+            ("s/autre.md", &event("Autre")),
+        ]);
+        let renamed = w.rename("s/autre.md", "Salon").unwrap();
+        assert_eq!(renamed.path, path("s/autre.md"));
+        assert_eq!(renamed.content, event("Salon"));
     }
 
     #[test]
@@ -347,20 +372,26 @@ mod tests {
     }
 
     #[test]
-    fn a_canvas_refuses_a_taken_name_and_keeps_its_own_name_for_the_same_title() {
+    fn a_canvas_gets_a_number_for_a_taken_title_and_keeps_its_own_name_for_the_same_title() {
         let w = workspace(&[("a.canvas", "{}"), ("b.canvas", "{}")]);
-        assert_eq!(w.rename("a.canvas", "B").unwrap_err(), AppError::TitleTaken);
-        assert!(w.exists("a.canvas"));
-        assert_eq!(w.rename("a.canvas", "A").unwrap().path, path("a.canvas"));
-        assert_eq!(w.rename("a.canvas", "").unwrap_err(), AppError::EmptyTitle);
+        assert_eq!(w.rename("a.canvas", "B").unwrap().path, path("b-2.canvas"));
+        assert!(!w.exists("a.canvas"));
+        assert_eq!(
+            w.rename("b-2.canvas", "B 2").unwrap().path,
+            path("b-2.canvas")
+        );
+        assert_eq!(
+            w.rename("b-2.canvas", "").unwrap_err(),
+            AppError::EmptyTitle
+        );
     }
 
     #[test]
-    fn a_note_and_a_canvas_with_the_same_stem_do_not_collide() {
+    fn a_note_and_a_canvas_with_the_same_title_collide() {
         let w = workspace(&[("a.canvas", "{}"), ("plan.md", "# Plan")]);
         assert_eq!(
             w.rename("a.canvas", "Plan").unwrap().path,
-            path("plan.canvas")
+            path("plan-2.canvas")
         );
     }
 
@@ -422,31 +453,25 @@ mod tests {
     }
 
     #[test]
-    fn a_crm_whose_new_fiches_folder_exists_is_refused_and_nothing_changes() {
+    fn a_crm_whose_new_fiches_folder_exists_gets_a_number_and_its_folder_too() {
         let w = crm_workspace();
         w.store.create_folder(&folder("toto/prospects")).unwrap();
-        assert_eq!(
-            w.rename("toto/clients.md", "Prospects").unwrap_err(),
-            AppError::TitleTaken
-        );
-        assert_eq!(
-            w.text("toto/clients.md"),
-            "---\ntype: crm\n---\n# Clients\n"
-        );
-        assert!(w.exists("toto/clients/entreprises/acme.md"));
+        let renamed = w.rename("toto/clients.md", "Prospects").unwrap();
+        assert_eq!(renamed.path, path("toto/prospects-2.md"));
+        assert_eq!(renamed.content, "---\ntype: crm\n---\n# Prospects 2\n");
+        assert!(w.exists("toto/prospects-2/entreprises/acme.md"));
+        assert!(!w.exists("toto/clients/entreprises/acme.md"));
     }
 
     #[test]
-    fn a_crm_whose_file_name_is_taken_is_refused() {
+    fn a_crm_whose_title_is_taken_gets_a_number_and_keeps_its_fiches() {
         let w = crm_workspace();
         w.store
             .write(&path("toto/prospects.md"), "# Prospects")
             .unwrap();
-        assert_eq!(
-            w.rename("toto/clients.md", "Prospects").unwrap_err(),
-            AppError::TitleTaken
-        );
-        assert!(w.exists("toto/clients/entreprises/acme.md"));
+        let renamed = w.rename("toto/clients.md", "Prospects").unwrap();
+        assert_eq!(renamed.path, path("toto/prospects-2.md"));
+        assert!(w.exists("toto/prospects-2/entreprises/acme.md"));
     }
 
     #[test]

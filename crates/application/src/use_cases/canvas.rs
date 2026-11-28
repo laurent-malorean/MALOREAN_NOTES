@@ -3,6 +3,7 @@
 use domain::canvas::Canvas;
 use domain::{FileName, Folder, NotePath};
 
+use super::unique_titles::arrive;
 use crate::{AppError, NoteStore};
 
 /// Un nouveau canvas vide, qui n'écrase aucun fichier.
@@ -18,15 +19,21 @@ impl<'a> CreateCanvas<'a> {
         Self { store }
     }
 
-    /// Le chemin du canvas nommé `title` créé dans `folder`, sous le nom tiré de ce titre.
+    /// Le chemin du canvas nommé `title` créé dans `folder`, sous le nom tiré de ce titre ; si ce
+    /// titre est déjà pris dans le dossier, il reçoit un numéro (`plan 2`, fiche 0115).
     ///
     /// # Errors
     ///
     /// [`AppError::StorageUnavailable`] si le dossier ne peut pas être lu ou écrit.
     pub fn execute(&self, folder: &Folder, title: &str) -> Result<NotePath, AppError> {
-        let existing = self.store.names(folder)?;
-        let name = FileName::canvas_from_title(title)
-            .deduplicated(|candidate| existing.contains(candidate));
+        let name = arrive(
+            self.store,
+            folder,
+            "",
+            &FileName::canvas_from_title(title),
+            true,
+        )?
+        .name;
         let path = NotePath::new(folder.clone(), name);
         self.store.write(&path, &Canvas::default().to_text())?;
         Ok(path)

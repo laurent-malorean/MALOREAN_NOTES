@@ -36,7 +36,7 @@ fn a_note_is_created_with_its_title_its_text_and_a_file_name_taken_from_its_titl
         json!({ "title": " Plan ", "folder": "Travail", "text": "Les étapes." }),
     );
     assert_eq!(created, json!({ "path": "Travail/plan-2.md" }));
-    assert_eq!(text(&session, "Travail/plan-2.md"), "# Plan\nLes étapes.");
+    assert_eq!(text(&session, "Travail/plan-2.md"), "# Plan 2\nLes étapes.");
     let at_root = done(&session, "create_note", json!({ "title": "Idée" }));
     assert_eq!(at_root, json!({ "path": "idee.md" }));
     assert_eq!(text(&session, "idee.md"), "# Idée\n");
@@ -127,7 +127,7 @@ fn a_renamed_note_takes_its_new_file_name_and_names_the_notes_whose_links_to_upd
     );
     assert_eq!(
         renamed,
-        json!({ "path": "gamma.md",
+        json!({ "path": "gamma.md", "title": "Gamma",
                 "linking_notes_to_update": [{ "path": "b.md", "title": "Bêta", "folder": "" }] })
     );
     assert_eq!(
@@ -464,7 +464,7 @@ fn a_mind_map_is_created_like_a_note_with_its_starting_list() {
     assert_eq!(created, json!({ "path": "Idees/projet-2.md" }));
     assert_eq!(
         text(&session, "Idees/projet-2.md"),
-        "---\ntype: carte-mentale\nracines: [{x: 0, y: 0}]\n---\n# Projet\n\n- A\n  - B\n"
+        "---\ntype: carte-mentale\nracines: [{x: 0, y: 0}]\n---\n# Projet 2\n\n- A\n  - B\n"
     );
     done(&session, "create_mind_map", json!({ "title": "Vide" }));
     assert_eq!(
@@ -488,7 +488,7 @@ fn a_crm_is_created_with_the_name_taken_from_its_title_in_a_folder_made_on_the_w
     assert_eq!(created, json!({ "path": "Ventes/clients-2.md" }));
     assert_eq!(
         text(&session, "Ventes/clients-2.md"),
-        "---\ntype: crm\n---\n# Clients\n"
+        "---\ntype: crm\n---\n# Clients 2\n"
     );
     let at_root = done(&session, "create_crm", json!({ "title": "Mes clients" }));
     assert_eq!(at_root, json!({ "path": "mes-clients.md" }));

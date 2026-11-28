@@ -12,12 +12,10 @@ mod read;
 mod stages;
 mod view;
 
-use domain::Folder;
-use domain::NotePath;
 use domain::crm::{Crm, Day, Name};
-use domain::saving::created_note_name;
+use domain::{FileName, Folder, NotePath, Title};
 
-use crate::use_cases::crm_fiches::taken_with_folders;
+use crate::use_cases::unique_titles::arrive;
 use crate::{AppError, Clock, NoteStore};
 
 pub use actions::{
@@ -63,9 +61,10 @@ impl<'a> CreateCrm<'a> {
     pub fn execute(&self, folder: &Folder, title: &str) -> Result<NotePath, AppError> {
         let title = Name::parse(title)?;
         let content = Crm::new_content(title.as_str());
-        let taken = taken_with_folders(self.store.names(folder)?, &self.store.folders()?, folder);
-        let crm = NotePath::new(folder.clone(), created_note_name(&content, &taken));
-        self.store.write(&crm, &content)?;
+        let name = FileName::from_title(Title::of(&content).as_ref());
+        let arrived = arrive(self.store, folder, &content, &name, true)?;
+        let crm = NotePath::new(folder.clone(), arrived.name);
+        self.store.write(&crm, &arrived.content)?;
         Ok(crm)
     }
 }

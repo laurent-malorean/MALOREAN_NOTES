@@ -1,10 +1,9 @@
 //! Déplacer une note dans un autre dossier.
 
-use domain::attachments::relink;
-use domain::saving::moved_note;
 use domain::{Folder, NotePath};
 
-use super::crm_fiches::{fiches_of, move_with, taken_with_folders};
+use super::crm_fiches::{fiches_of, move_with};
+use super::unique_titles::arrive;
 use crate::{AppError, NoteStore};
 
 /// Déplace une note, avec ses pièces jointes, dans un autre dossier de l'espace de travail. Un CRM
@@ -21,11 +20,12 @@ impl<'a> MoveNote<'a> {
         Self { store }
     }
 
-    /// Le chemin de la note dans `into` ; inchangé si elle y est déjà. Si son nom y est
-    /// pris, elle reçoit le premier suffixe libre et ses liens vers ses pièces jointes suivent.
-    /// Un CRM déplace ses fiches avec lui : le dossier qui porte son nom s'il ne contient que des
-    /// fiches, sinon les fiches seules ; un nom ou un dossier pris à l'arrivée donne au CRM un
-    /// suffixe, que son dossier des fiches prend aussi.
+    /// Le chemin de la note dans `into` ; inchangé si elle y est déjà. Si son titre y est pris
+    /// (ou, sous un titre libre, son nom), elle reçoit un numéro, `Titre 2` dans son texte et son
+    /// nom, ou le premier suffixe de nom libre ; ses liens vers ses pièces jointes suivent (fiche
+    /// 0115). Un CRM déplace ses fiches avec lui : le dossier qui porte son nom s'il ne contient que
+    /// des fiches, sinon les fiches seules ; un titre, un nom ou un dossier pris à l'arrivée donne au
+    /// CRM un numéro, que son dossier des fiches prend aussi.
     ///
     /// # Errors
     ///
@@ -38,25 +38,26 @@ impl<'a> MoveNote<'a> {
         if note.folder() == into {
             return Ok(note.clone());
         }
+        let content = self.store.read_indexed(note)?.content;
         let fiches = fiches_of(self.store, note)?;
-        let mut taken = self.store.names(into)?;
-        if let Some(fiches) = &fiches {
-            if into.is_within(fiches.folder()) {
-                return Err(AppError::FolderInsideItself(fiches.folder().clone()));
-            }
-            taken = taken_with_folders(taken, &self.store.folders()?, into);
+        if let Some(fiches) = &fiches
+            && into.is_within(fiches.folder())
+        {
+            return Err(AppError::FolderInsideItself(fiches.folder().clone()));
         }
-        let moved = moved_note(note, into, &taken);
+        let arrived = arrive(self.store, into, &content, note.name(), true)?;
+        let moved = NotePath::new(into.clone(), arrived.name);
         if let Some(fiches) = &fiches {
             move_with(self.store, fiches, &moved)?;
         }
-        if moved.name() == note.name() {
-            self.store.move_note(note, &moved)?;
-        } else {
-            let content = self.store.read(note)?.content;
-            self.store.move_note(note, &moved)?;
-            self.store
-                .write(&moved, &relink(&content, note.name(), moved.name()))?;
+        let rewritten = arrived.content != content;
+        if rewritten {
+            // Un texte qu'on réécrit doit être du texte UTF-8, sinon on l'abîmerait.
+            self.store.read(note)?;
+        }
+        self.store.move_note(note, &moved)?;
+        if rewritten {
+            self.store.write(&moved, &arrived.content)?;
         }
         Ok(moved)
     }
@@ -108,6 +109,80 @@ mod tests {
             store.read(&path("Perso/voyage.md")).unwrap().content,
             "autre"
         );
+    }
+
+    #[test]
+    fn a_title_taken_in_the_folder_gets_a_number_in_its_text_and_its_name() {
+        let store = store_with_folder(&[("plan.md", "---\npinned: true\n---\n# Plan\ntexte")]);
+        store.write(&path("Perso/budget.md"), "# PLAN").unwrap();
+        let moved = MoveNote::new(&store)
+            .execute(&path("plan.md"), &folder("Perso"))
+            .unwrap();
+        assert_eq!(moved, path("Perso/plan-2.md"));
+        assert_eq!(
+            store.read(&moved).unwrap().content,
+            "---\npinned: true\n---\n# Plan 2\ntexte"
+        );
+        assert!(store.read(&path("plan.md")).is_err());
+        assert_eq!(
+            store.read(&path("Perso/budget.md")).unwrap().content,
+            "# PLAN"
+        );
+    }
+
+    #[test]
+    fn a_free_title_keeps_the_text_untouched() {
+        let store = store_with_folder(&[("plan.md", "# Plan\ntexte")]);
+        store.write(&path("Perso/budget.md"), "# Budget").unwrap();
+        let moved = MoveNote::new(&store)
+            .execute(&path("plan.md"), &folder("Perso"))
+            .unwrap();
+        assert_eq!(moved, path("Perso/plan.md"));
+        assert_eq!(store.read(&moved).unwrap().content, "# Plan\ntexte");
+    }
+
+    #[test]
+    fn a_taken_file_name_under_a_free_title_only_gets_a_suffix() {
+        let store = store_with_folder(&[("a.md", "# Plan")]);
+        store.write(&path("Perso/a.md"), "# Budget").unwrap();
+        let moved = MoveNote::new(&store)
+            .execute(&path("a.md"), &folder("Perso"))
+            .unwrap();
+        assert_eq!(moved, path("Perso/a-2.md"));
+        assert_eq!(store.read(&moved).unwrap().content, "# Plan");
+    }
+
+    #[test]
+    fn an_untitled_note_moves_in_as_the_next_untitled_note() {
+        let store = store_with_folder(&[("sans-titre.md", "")]);
+        store.write(&path("Perso/sans-titre.md"), "").unwrap();
+        let moved = MoveNote::new(&store)
+            .execute(&path("sans-titre.md"), &folder("Perso"))
+            .unwrap();
+        assert_eq!(moved, path("Perso/sans-titre-2.md"));
+    }
+
+    #[test]
+    fn a_crm_fiche_or_an_event_keeps_its_title_and_only_its_file_name_changes() {
+        let event = "---\ntype: agenda-12-evenement\nmois: 2\n---\n# Salon\n";
+        let store = store_with_folder(&[("salon.md", event)]);
+        store.write(&path("Perso/salon.md"), event).unwrap();
+        let moved = MoveNote::new(&store)
+            .execute(&path("salon.md"), &folder("Perso"))
+            .unwrap();
+        assert_eq!(moved, path("Perso/salon-2.md"));
+        assert_eq!(store.read(&moved).unwrap().content, event);
+    }
+
+    #[test]
+    fn a_canvas_moves_in_under_a_numbered_name() {
+        let store = store_with_folder(&[("plan.canvas", "{}")]);
+        store.write(&path("Perso/plan.canvas"), "{}").unwrap();
+        let moved = MoveNote::new(&store)
+            .execute(&path("plan.canvas"), &folder("Perso"))
+            .unwrap();
+        assert_eq!(moved, path("Perso/plan-2.canvas"));
+        assert_eq!(store.read(&moved).unwrap().content, "{}");
     }
 
     #[test]

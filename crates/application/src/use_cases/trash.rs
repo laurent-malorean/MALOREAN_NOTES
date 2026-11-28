@@ -3,9 +3,11 @@
 use domain::attachments::relink;
 use domain::folder::sort_for_display;
 use domain::saving::moved_note;
+use domain::unique_title::Arrival;
 use domain::{FileName, Folder, NotePath, NoteSummary};
 
 use super::crm_fiches::{fiches_of, owns_a_folder, restore_with, taken_with_folders, trash_with};
+use super::unique_titles::arrive;
 use crate::{AppError, NoteStore, TrashContents};
 
 /// Ce que montre la corbeille : ses dossiers dans l'ordre de l'arbre, ses notes par chemin.
@@ -114,8 +116,9 @@ impl<'a> Trash<'a> {
     }
 
     /// Remet la note `at` de la corbeille à son chemin d'origine, en recréant ses dossiers ;
-    /// si le nom y est pris, elle reçoit le premier suffixe libre et ses liens vers ses pièces
-    /// jointes suivent. Rend son chemin dans l'espace de travail.
+    /// si son titre y est pris (ou, sous un titre libre, son nom), elle reçoit un numéro, `Titre 2`
+    /// dans son texte et son nom, ou le premier suffixe de nom libre (fiche 0115) ; ses liens vers
+    /// ses pièces jointes suivent. Rend son chemin dans l'espace de travail.
     ///
     /// # Errors
     ///
@@ -130,16 +133,20 @@ impl<'a> Trash<'a> {
             .ok_or_else(|| AppError::NoteNotFound(at.clone()))?
             .content
             .clone();
-        let existing = if self.has_folder(at.folder())? {
-            self.store.names(at.folder())?
+        // Un dossier recréé n'a rien de pris. Un CRM restauré fusionne ses fiches dans le dossier
+        // de son nom : ce dossier n'est pas un nom pris.
+        let arrived = if self.has_folder(at.folder())? {
+            arrive(self.store, at.folder(), &content, at.name(), false)?
         } else {
-            Vec::new()
+            Arrival {
+                content: content.clone(),
+                name: at.name().clone(),
+            }
         };
-        let to = moved_note(at, at.folder(), &existing);
+        let to = NotePath::new(at.folder().clone(), arrived.name);
         self.store.restore_note(at, &to)?;
-        if to.name() != at.name() {
-            self.store
-                .write_keeping_date(&to, &relink(&content, at.name(), to.name()))?;
+        if arrived.content != content {
+            self.store.write_keeping_date(&to, &arrived.content)?;
         }
         if owns_a_folder(&content) {
             restore_with(self.store, &trashed, (at, &to))?;
@@ -335,8 +342,42 @@ mod tests {
         assert_eq!(back, note("Travail/lundi-2.md"));
         assert_eq!(
             store.read(&back).unwrap().content,
-            "# Lundi\n![plan](lundi-2.assets/plan.png)"
+            "# Lundi 2\n![plan](lundi-2.assets/plan.png)"
         );
+    }
+
+    #[test]
+    fn a_restored_note_whose_title_is_taken_by_another_file_gets_a_number() {
+        let store = workspace();
+        let trash = Trash::new(&store);
+        trash.put_note(&note("Travail/lundi.md")).unwrap();
+        store.write(&note("Travail/semaine.md"), "# LUNDI").unwrap();
+        let back = trash.restore_note(&note("Travail/lundi.md")).unwrap();
+        assert_eq!(back, note("Travail/lundi-2.md"));
+        assert!(
+            store
+                .read(&back)
+                .unwrap()
+                .content
+                .starts_with("# Lundi 2\n")
+        );
+        assert_eq!(
+            store.read(&note("Travail/semaine.md")).unwrap().content,
+            "# LUNDI"
+        );
+    }
+
+    #[test]
+    fn a_restored_note_whose_title_is_free_is_written_back_untouched() {
+        let store = workspace();
+        let trash = Trash::new(&store);
+        trash.put_note(&note("Travail/lundi.md")).unwrap();
+        store
+            .write(&note("Travail/semaine.md"), "# Semaine")
+            .unwrap();
+        let back = trash.restore_note(&note("Travail/lundi.md")).unwrap();
+        assert_eq!(back, note("Travail/lundi.md"));
+        assert!(store.read(&back).unwrap().content.starts_with("# Lundi\n"));
     }
 
     #[test]
@@ -384,7 +425,7 @@ mod tests {
                 .content
                 .lines()
                 .next(),
-            Some("# Lundi")
+            Some("# Lundi 2")
         );
         assert_eq!(
             store

@@ -114,7 +114,10 @@ mod tests {
             .execute(&Folder::parse("Labo").unwrap(), "Levures")
             .unwrap();
         assert_eq!(created, path("Labo/levures-2.md"));
-        assert_eq!(store.read(&created).unwrap().content, NOTEBOOK);
+        assert_eq!(
+            store.read(&created).unwrap().content,
+            "---\ntype: cahier-de-recherche\n---\n# Levures 2\n"
+        );
     }
 
     #[test]

@@ -164,6 +164,9 @@ impl InMemoryNoteStore {
 impl NoteStore for InMemoryNoteStore {
     fn list(&self, folder: &Folder) -> Result<Vec<StoredNote>, StoreError> {
         let state = self.state();
+        if !state.has_folder(folder) {
+            return Err(StoreError::FolderNotFound(folder.clone()));
+        }
         Ok(state
             .notes
             .iter()

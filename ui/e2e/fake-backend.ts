@@ -24,6 +24,7 @@ import { searchContentType, searchTitle } from "./fake-search-types";
 import { fakeMindMaps, fakeNodeResults } from "./fake-mind-map";
 import { fakeEntryResults, fakeNotebook } from "./fake-notebook";
 import { fakeRenaming } from "./fake-rename";
+import { arrival, numberedTitle, shownTitle } from "./fake-unique-title";
 import { fakeTags } from "./fake-tags";
 import { FIRST, fakeWorkspaces } from "./fake-workspaces";
 import { type FakeWriting, fakeWriting, fakeWritingState } from "./fake-writing";
@@ -161,6 +162,7 @@ const fingerprintOf = (content: string) =>
   [...content].reduce((hash, c) => (hash * 31 + c.charCodeAt(0)) >>> 0, 7).toString(16);
 
 const displayedTitle = (content: string) => titleOf(content) ?? "Sans titre";
+const shownAt = (path: string, content: string) => shownTitle(path, content);
 
 /** Les étiquettes d'un en-tête, seulement sous la forme `tags: [a, b]` (Rust lit toutes les formes). */
 const tagsOf = (content: string) =>
@@ -171,9 +173,7 @@ const tagsOf = (content: string) =>
 
 const listItem = ([path, note]: [string, FakeNote]) => ({
   path,
-  title: path.endsWith(".canvas")
-    ? path.replace(/^.*\//, "").replace(/\.canvas$/, "")
-    : (titleOf(note.content) ?? "Sans titre"),
+  title: shownAt(path, note.content),
   modified: note.modified,
   pinned: note.content.startsWith(PIN_HEADER),
   tags: tagsOf(note.content),
@@ -204,9 +204,7 @@ const noteContent = (path: string, content: string) => ({
   path,
   content,
   // Un canvas n'a pas de titre à lui : son titre est son nom de fichier.
-  title: path.endsWith(".canvas")
-    ? path.replace(/^.*\//, "").replace(/\.canvas$/, "")
-    : displayedTitle(content),
+  title: shownAt(path, content),
   fingerprint: fingerprintOf(content),
 });
 
@@ -263,7 +261,7 @@ function save(path: string, content: string, fingerprint: string) {
   moveFakeVersions(backend, path, target);
   return {
     path: target,
-    title: displayedTitle(content),
+    title: shownAt(target, content),
     fingerprint: fingerprintOf(content),
     conflictCopy,
     tagsChanged,
@@ -465,7 +463,7 @@ const commands: Record<string, (args: Record<string, string>) => unknown> = {
       .sort(([, a], [, b]) => b.modified - a.modified)
       .map(([path, note]) => ({
         path,
-        title: titleOf(note.content) ?? "Sans titre",
+        title: shownAt(path, note.content),
         folder: folderOf(path),
       })),
   ...fakeWorkspaces(params, backend, backend.rememberedWorkspace),
@@ -521,10 +519,10 @@ const commands: Record<string, (args: Record<string, string>) => unknown> = {
     const note = backend.notes[path];
     if (!note) throw { message: `la note « ${path} » n'existe pas` };
     if (folderOf(path) === into) return { path };
-    const target = freeName(into, (path.split("/").at(-1) ?? "").replace(/\.md$/, ""));
+    const arrived = arrival(backend.notes, path, note.content, into);
     Reflect.deleteProperty(backend.notes, path);
-    backend.notes[target] = note;
-    return { path: target };
+    backend.notes[arrived.path] = { ...note, content: arrived.content };
+    return { path: arrived.path };
   },
   create_note_from_template: ({ template = "", folder = "" }) => {
     const model = backend.notes[template];
@@ -534,8 +532,10 @@ const commands: Record<string, (args: Record<string, string>) => unknown> = {
       .replaceAll("{{title}}", displayedTitle(model.content))
       .replaceAll("{{date}}", "16 novembre 2026")
       .replaceAll("{{time}}", "18:30");
-    const path = freeName(folder, slug(titleOf(content)));
-    backend.notes[path] = { content, modified: (clock += 1) };
+    const title = numberedTitle(backend.notes, folder, titleOf(content) ?? "Sans titre");
+    const numbered = titleOf(content) === null ? content : content.replace(/^# .+$/m, `# ${title}`);
+    const path = freeName(folder, slug(title));
+    backend.notes[path] = { content: numbered, modified: (clock += 1) };
     return { path };
   },
   create_daily_note: ({ journal = "", template }) =>

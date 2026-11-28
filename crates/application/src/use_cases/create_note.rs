@@ -1,13 +1,14 @@
 //! Créer une note : vide, depuis un modèle, ou la note du jour du journal.
 
 use domain::journal::{daily_note, daily_note_name};
-use domain::saving::{created_note_name, new_note_name};
 use domain::template::{note_from_template, titled_note_from_template};
-use domain::{Folder, NotePath};
+use domain::{FileName, Folder, NotePath, Title};
 
+use super::unique_titles::arrive;
 use crate::{AppError, Clock, NoteStore};
 
-/// Une nouvelle note vide, sans titre, qui n'écrase aucune autre note.
+/// Une nouvelle note vide, sans titre, qui n'écrase aucune autre note. Son titre est unique dans
+/// son dossier (fiche 0115) : « Sans titre », puis « Sans titre 2 »…
 #[derive(Debug)]
 pub struct CreateNote<'a> {
     store: &'a dyn NoteStore,
@@ -26,22 +27,26 @@ impl<'a> CreateNote<'a> {
     ///
     /// [`AppError::StorageUnavailable`] si le dossier ne peut pas être lu ou écrit.
     pub fn execute(&self, folder: &Folder) -> Result<NotePath, AppError> {
-        let existing = self.store.names(folder)?;
-        let note = NotePath::new(folder.clone(), new_note_name(&existing));
-        self.store.write(&note, "")?;
-        Ok(note)
+        self.create(folder, "")
     }
 
     /// Le chemin de la note créée dans `folder` avec le texte `content`, sous le nom tiré de son
-    /// titre (avec le premier suffixe libre si ce nom est pris).
+    /// titre. Si ce titre est déjà celui d'un autre contenu du dossier, il reçoit un numéro (`Plan
+    /// 2`), dans le texte comme dans le nom. Une fiche de CRM ou un événement d'un agenda 12 garde
+    /// son titre (le même peut revenir) ; son nom de fichier reçoit le premier suffixe libre.
     ///
     /// # Errors
     ///
     /// [`AppError::StorageUnavailable`] si le dossier ne peut pas être lu ou écrit.
     pub fn with_content(&self, folder: &Folder, content: &str) -> Result<NotePath, AppError> {
-        let existing = self.store.names(folder)?;
-        let note = NotePath::new(folder.clone(), created_note_name(content, &existing));
-        self.store.write(&note, content)?;
+        self.create(folder, content)
+    }
+
+    fn create(&self, folder: &Folder, content: &str) -> Result<NotePath, AppError> {
+        let name = FileName::from_title(Title::of(content).as_ref());
+        let arrived = arrive(self.store, folder, content, &name, true)?;
+        let note = NotePath::new(folder.clone(), arrived.name);
+        self.store.write(&note, &arrived.content)?;
         Ok(note)
     }
 }
@@ -144,6 +149,8 @@ impl<'a> CreateDailyNote<'a> {
 
 #[cfg(test)]
 mod tests {
+    use domain::title::displayed_title_of_note;
+
     use super::*;
     use crate::testing::{FixedClock, InMemoryNoteStore};
 
@@ -154,7 +161,7 @@ mod tests {
         let creating = CreateNote::new(&store);
         let created = creating.with_content(&folder, "# Plan\ntexte").unwrap();
         assert_eq!(created.to_path(), "Travail/plan-2.md");
-        assert_eq!(store.read(&created).unwrap().content, "# Plan\ntexte");
+        assert_eq!(store.read(&created).unwrap().content, "# Plan 2\ntexte");
         assert_eq!(
             creating
                 .with_content(&Folder::root(), "")
@@ -243,6 +250,82 @@ mod tests {
         assert_eq!(name.to_path(), "sans-titre-2.md");
         let kept = NotePath::parse("sans-titre.md").unwrap();
         assert_eq!(store.read(&kept).unwrap().content, "garde-moi");
+    }
+
+    #[test]
+    fn a_title_already_taken_in_the_folder_gets_a_number_in_its_text_and_its_name() {
+        let store = InMemoryNoteStore::with_notes(&[
+            ("Travail/cahier-de-recherche.md", "# Cahier de recherche"),
+            ("Travail/cahier-de-recherche-2.md", "# Cahier de recherche"),
+        ]);
+        let folder = Folder::parse("Travail").unwrap();
+        let created = CreateNote::new(&store)
+            .with_content(
+                &folder,
+                "---\ntype: cahier-de-recherche\n---\n# CAHIER de recherche\n",
+            )
+            .unwrap();
+        assert_eq!(created.to_path(), "Travail/cahier-de-recherche-3.md");
+        assert_eq!(
+            store.read(&created).unwrap().content,
+            "---\ntype: cahier-de-recherche\n---\n# CAHIER de recherche 3\n"
+        );
+    }
+
+    #[test]
+    fn the_same_title_in_another_folder_is_kept() {
+        let store = InMemoryNoteStore::with_notes(&[("Autre/plan.md", "# Plan")]);
+        let created = CreateNote::new(&store)
+            .with_content(&Folder::root(), "# Plan")
+            .unwrap();
+        assert_eq!(created.to_path(), "plan.md");
+        assert_eq!(store.read(&created).unwrap().content, "# Plan");
+    }
+
+    #[test]
+    fn new_notes_are_untitled_with_a_growing_number() {
+        let store = InMemoryNoteStore::default();
+        let creating = CreateNote::new(&store);
+        let title = |note: &NotePath| {
+            displayed_title_of_note(&store.read(note).unwrap().content, note.name())
+        };
+        let first = creating.execute(&Folder::root()).unwrap();
+        let second = creating.execute(&Folder::root()).unwrap();
+        let third = creating.execute(&Folder::root()).unwrap();
+        assert_eq!(
+            [title(&first), title(&second), title(&third)],
+            ["Sans titre", "Sans titre 2", "Sans titre 3"]
+        );
+    }
+
+    #[test]
+    fn a_new_note_skips_the_number_of_an_existing_untitled_heading() {
+        let store =
+            InMemoryNoteStore::with_notes(&[("a.md", "# Sans titre"), ("b.md", "# Sans titre 2")]);
+        let created = CreateNote::new(&store).execute(&Folder::root()).unwrap();
+        assert_eq!(created.to_path(), "sans-titre-3.md");
+    }
+
+    #[test]
+    fn an_agenda_event_keeps_its_title_and_only_its_file_name_is_numbered() {
+        let event = "---\ntype: agenda-12-evenement\nmois: 2\n---\n# Salon\n";
+        let store = InMemoryNoteStore::with_notes(&[("Pro/salons/salon.md", event)]);
+        let events = Folder::parse("Pro/salons").unwrap();
+        let created = CreateNote::new(&store)
+            .with_content(&events, event)
+            .unwrap();
+        assert_eq!(created.to_path(), "Pro/salons/salon-2.md");
+        assert_eq!(store.read(&created).unwrap().content, event);
+    }
+
+    #[test]
+    fn a_crm_never_takes_the_name_of_a_folder_of_its_parent() {
+        let store = InMemoryNoteStore::with_notes(&[("Ventes/clients/notes.md", "# Notes")]);
+        let ventes = Folder::parse("Ventes").unwrap();
+        let created = CreateNote::new(&store)
+            .with_content(&ventes, "---\ntype: crm\n---\n# Clients\n")
+            .unwrap();
+        assert_eq!(created.to_path(), "Ventes/clients-2.md");
     }
 
     fn daily(store: &InMemoryNoteStore, folder: &str, template: Option<&str>) -> NotePath {

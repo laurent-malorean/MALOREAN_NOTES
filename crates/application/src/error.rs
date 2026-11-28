@@ -44,9 +44,6 @@ pub enum AppError {
     /// Le titre donné pour renommer un contenu est vide (fiche 0090).
     #[error("le titre est vide")]
     EmptyTitle,
-    /// Le nom de fichier du nouveau titre est déjà pris dans le dossier (fiche 0090).
-    #[error("une note de ce dossier porte déjà ce titre")]
-    TitleTaken,
     /// Une fiche de CRM se renomme dans son écran, jamais par le menu d'une note (fiche 0090).
     #[error("le nom d'une fiche de CRM se change dans son écran")]
     FicheNamedInItsScreen,
@@ -351,10 +348,6 @@ mod tests {
     #[test]
     fn renaming_errors_say_what_to_change() {
         assert_eq!(AppError::EmptyTitle.to_string(), "le titre est vide");
-        assert_eq!(
-            AppError::TitleTaken.to_string(),
-            "une note de ce dossier porte déjà ce titre"
-        );
         assert_eq!(
             AppError::FicheNamedInItsScreen.to_string(),
             "le nom d'une fiche de CRM se change dans son écran"

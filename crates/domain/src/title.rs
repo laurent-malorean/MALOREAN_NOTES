@@ -92,7 +92,8 @@ pub fn displayed_title(content: &str) -> String {
 
 /// Le titre d'une note tel qu'il s'affiche : son titre `#` ; à défaut, le nom de son fichier sans
 /// `.md` (une note importée n'a pas forcément de titre `#`) ; « Sans titre » si ce nom est celui
-/// d'une note neuve (`sans-titre`, `sans-titre-2`…).
+/// d'une note neuve (`sans-titre`), « Sans titre 2 », « Sans titre 3 »… pour ses suivantes
+/// (`sans-titre-2`, `sans-titre-3`…).
 #[must_use]
 pub fn displayed_title_of_note(content: &str, name: &FileName) -> String {
     // Un canvas est du JSON : son titre est son nom, jamais une ligne de son contenu.
@@ -103,8 +104,17 @@ pub fn displayed_title_of_note(content: &str, name: &FileName) -> String {
     };
     match title {
         Some(title) => title.0,
-        None if name.is_untitled() => UNTITLED.to_owned(),
+        None if name.is_untitled() => untitled_title(name),
         None => name.stem().to_owned(),
+    }
+}
+
+/// Le titre d'une note neuve : « Sans titre », suivi du numéro de son nom (`sans-titre-2`) quand elle
+/// en a un, pour que deux notes neuves d'un même dossier n'aient pas le même titre.
+fn untitled_title(name: &FileName) -> String {
+    match name.untitled_number() {
+        Some(number) => format!("{UNTITLED} {number}"),
+        None => UNTITLED.to_owned(),
     }
 }
 
@@ -152,7 +162,7 @@ mod tests {
             displayed("# Pas un titre", "Plan du projet.canvas"),
             "Plan du projet"
         );
-        assert_eq!(displayed("{}", "sans-titre-2.canvas"), "Sans titre");
+        assert_eq!(displayed("{}", "sans-titre-2.canvas"), "Sans titre 2");
     }
 
     #[test]
@@ -176,7 +186,7 @@ mod tests {
     #[test]
     fn a_new_note_without_title_is_untitled() {
         assert_eq!(displayed("", "sans-titre.md"), "Sans titre");
-        assert_eq!(displayed("", "sans-titre-3.md"), "Sans titre");
+        assert_eq!(displayed("", "sans-titre-3.md"), "Sans titre 3");
     }
 
     #[test]

@@ -258,9 +258,10 @@ impl Session {
     }
 
     /// Change le titre d'un contenu par le renommage de l'écran (fiche 0090) : mêmes refus (une
-    /// fiche de CRM, un titre vide ou dont le nom est pris), un CRM emmène le dossier de ses
-    /// fiches, un canvas prend le nom du titre. Les notes dont un lien visait l'ancien titre sont
-    /// rendues, à reprendre par Claude.
+    /// fiche de CRM, un titre vide), un titre déjà pris dans le dossier reçoit un numéro (fiche
+    /// 0115), un CRM emmène le dossier de ses fiches, un canvas prend le nom du titre. Rend le
+    /// titre obtenu (numéroté s'il était pris) et les notes dont un lien visait l'ancien titre, à
+    /// reprendre par Claude.
     pub(super) fn tool_rename_note(&self, arguments: &Value) -> Result<String, String> {
         let (path, title) = (required(arguments, "path")?, required(arguments, "title")?);
         let linking = self.list_backlinks(path).map_err(|error| error.message)?;
@@ -269,6 +270,7 @@ impl Session {
             .map_err(|error| error.message)?;
         written(&json!({
             "path": renamed.path,
+            "title": renamed.title,
             "linking_notes_to_update": linking,
         }))
     }
