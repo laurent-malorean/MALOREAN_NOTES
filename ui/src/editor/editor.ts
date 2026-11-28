@@ -23,6 +23,7 @@ import { openSearchPanel } from "@codemirror/search";
 import { findReplace, openReplacePanel } from "./writing/find-replace";
 import { formatCommand, formattingShortcuts } from "./writing/formatting";
 import { charactersPerPage, statusBar } from "./writing/status-bar";
+import { t } from "../i18n";
 import { DEFAULT_SETTINGS } from "../state/settings";
 import type { FormatCommandId } from "../state/commands";
 import { outlinePanel } from "./outline/outline-panel";
@@ -344,7 +345,7 @@ export function createEditor(
     researchNotebook(fromElsewhere, today, options, entryDictation),
     agendaEventProperties(fromElsewhere),
     history(),
-    [listContinuation, firstTitle, findReplace],
+    [listContinuation, firstTitle, findReplace()],
     // Avant les raccourcis de CodeMirror : Cmd+I y sélectionne l'élément parent.
     formattingShortcuts(linkChooser(options)),
     todayShortcut(today),
@@ -361,7 +362,7 @@ export function createEditor(
     liveTables,
     EditorView.lineWrapping,
     EditorView.contentAttributes.of({ spellcheck: "true", lang: "fr" }),
-    placeholder("# Titre de la note"),
+    placeholder(t("editeur-modele-titre")),
     typingListener(onChange),
   ];
   const view = new EditorView({ parent, state: EditorState.create({ extensions: extensions() }) });

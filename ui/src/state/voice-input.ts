@@ -1,6 +1,7 @@
 // Saisie vocale, côté interface : où elle en est (le micro) et ce que le micro dit, d'après ce que répond le moteur.
 // Les règles du texte (provisoire, fixé, silence) sont celles du moteur : ici, seulement l'état et les mots.
 import type { VoiceEventItem, VoiceInputStatusItem } from "../bridge";
+import { t } from "../i18n";
 import { displayToolTitle } from "./format-bar";
 
 /** Où en est la saisie vocale : `starting` entre le clic et la première réponse du moteur, `ending` entre la demande d'arrêt et sa fin. */
@@ -21,14 +22,9 @@ export function levelOf(value: number): number {
   return Number.isFinite(value) ? Math.min(Math.max(value, 0), 1) : 0;
 }
 
-export const NAME = "Saisie vocale";
-export const PREPARING = "Saisie vocale : préparation de la langue…";
-export const LISTENING = "Arrêter la saisie vocale";
-export const NO_EDITOR = "Saisie vocale : ouvrez une note";
-export const DENIED = "Saisie vocale : accès au micro refusé";
 /** Le message d'un accès refusé (le moteur le dit de la même façon). */
-export const DENIED_MESSAGE = "La saisie vocale a besoin du micro et de la reconnaissance vocale.";
-export const OPEN_MACOS_SETTINGS = "Ouvrir les réglages de macOS";
+export const deniedMessage = (): string => t("saisie-vocale-refus");
+export const openMacosSettings = (): string => t("saisie-vocale-ouvrir-macos");
 
 /** Ce que le micro montre : son état, sa bulle d'aide, et s'il peut être cliqué. */
 export interface Microphone {
@@ -53,15 +49,15 @@ export interface MicrophoneInput {
 export function microphoneOf(input: MicrophoneInput): Microphone {
   const rest = {
     kind: "idle",
-    title: displayToolTitle(NAME, "voice-input"),
+    title: displayToolTitle(t("saisie-vocale-titre"), "voice-input"),
     enabled: true,
   } as const;
   switch (input.session) {
     case "starting":
     case "preparing":
-      return { kind: "preparing", title: PREPARING, enabled: true };
+      return { kind: "preparing", title: t("saisie-vocale-micro-preparation"), enabled: true };
     case "listening":
-      return { kind: "listening", title: LISTENING, enabled: true };
+      return { kind: "listening", title: t("saisie-vocale-micro-arreter"), enabled: true };
     case "ending":
       return { ...rest, enabled: false };
     case "idle":
@@ -69,7 +65,9 @@ export function microphoneOf(input: MicrophoneInput): Microphone {
   }
   if (input.engine?.kind === "unavailable")
     return { kind: "unavailable", title: input.engine.message, enabled: false };
-  if (!input.editable) return { kind: "unavailable", title: NO_EDITOR, enabled: false };
-  if (input.denied) return { kind: "unavailable", title: DENIED, enabled: true };
+  if (!input.editable)
+    return { kind: "unavailable", title: t("saisie-vocale-micro-ouvrir-note"), enabled: false };
+  if (input.denied)
+    return { kind: "unavailable", title: t("saisie-vocale-micro-refuse"), enabled: true };
   return rest;
 }

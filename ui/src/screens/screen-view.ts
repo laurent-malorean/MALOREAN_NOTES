@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { nameOf } from "../state/folders";
 import { type Screen, searchable } from "../state/screen";
 import { type FolderActions, renderFoldersList } from "./folders-list";
@@ -18,9 +19,6 @@ export type ScreenActions = FolderActions &
   RecentActions &
   SearchWindowActions;
 
-const TRASH_TITLE = "Corbeille";
-const RECENT_TITLE = "Récentes";
-
 /** Le nom du dossier affiché : celui de l'espace de travail pour la racine. */
 function folderName(workspaceName: string, folder: string): string {
   return folder === "" ? workspaceName : nameOf(folder);
@@ -30,8 +28,8 @@ type WorkspaceScreen = Extract<Screen, { kind: "workspace" }>;
 
 /** Le titre de la liste : la corbeille, Récentes, l'étiquette du filtre ou le dossier affiché. */
 function listTitle(screen: WorkspaceScreen, tag: string | null, recent: boolean): string {
-  if (screen.trash) return TRASH_TITLE;
-  if (recent) return RECENT_TITLE;
+  if (screen.trash) return t("notes-titre-corbeille");
+  if (recent) return t("notes-titre-recentes");
   return tag === null ? folderName(screen.workspace.name, screen.folder) : `#${tag}`;
 }
 
@@ -73,7 +71,7 @@ function renderWorkspace(layout: Layout, screen: WorkspaceScreen, actions: Scree
   const shown = { tag: aside ? null : screen.tag, recent: !aside && screen.recent };
   layout.workspaceSwitcher.textContent = screen.workspace.name;
   layout.workspaceBarName.textContent = screen.workspace.name;
-  layout.workspaceBar.setAttribute("aria-label", `Espace de travail : ${screen.workspace.name}`);
+  layout.workspaceBar.setAttribute("aria-label", t("notes-espace", { nom: screen.workspace.name }));
   layout.listHeading.textContent = listTitle(screen, shown.tag, shown.recent);
   renderNavigation(layout, screen, shown, actions);
   // La corbeille n'a pas de tri : ses notes sont rangées par chemin ; les récentes, par ouverture.

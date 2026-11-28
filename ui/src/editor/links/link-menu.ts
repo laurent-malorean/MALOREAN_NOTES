@@ -4,6 +4,7 @@
 import { type Extension, Prec } from "@codemirror/state";
 import { EditorView, keymap, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import type { LinkableItem } from "../../bridge";
+import { t } from "../../i18n";
 import { matchingLinkable, writtenLink } from "../../state/link-choice";
 import { type LinkTrigger, linkTrigger } from "./link-trigger";
 import "./link-menu.css";
@@ -21,10 +22,6 @@ export interface LinkMenuSupport {
   readonly row: (item: LinkableItem) => LinkRow;
 }
 
-/** Le titre du menu ouvert par `/`. */
-export const SLASH_MENU_TITLE = "Lien vers…";
-/** Le nom de la liste ouverte par `[[`, lu par les lecteurs d'écran. */
-export const BRACKETS_MENU_LABEL = "Contenus à lier";
 /** Espace, en pixels, entre le curseur et le menu. */
 const GAP = 4;
 const CLOSING = "]]";
@@ -144,14 +141,14 @@ class LinkMenu {
     popup.style.visibility = "hidden";
     if (this.open?.trigger.kind === "slash") {
       popup.append(
-        Object.assign(element("div", "link-menu-title"), { textContent: SLASH_MENU_TITLE }),
+        Object.assign(element("div", "link-menu-title"), { textContent: t("editeur-lien-vers") }),
       );
     }
     const list = element("ul", "link-menu-list");
     list.setAttribute("role", "listbox");
     list.setAttribute(
       "aria-label",
-      this.open?.trigger.kind === "slash" ? SLASH_MENU_TITLE : BRACKETS_MENU_LABEL,
+      this.open?.trigger.kind === "slash" ? t("editeur-lien-vers") : t("editeur-lien-contenus"),
     );
     popup.append(list);
     // Cliquer une ligne ne retire pas le focus de l'éditeur : le curseur reste où il est.

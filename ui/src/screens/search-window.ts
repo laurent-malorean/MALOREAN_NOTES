@@ -1,5 +1,6 @@
 // La fenêtre de recherche : les résultats d'une recherche en deux colonnes, « Recherche match » (les
 // mots tapés) et « Recherche idées » (le sens), posée sous le champ de recherche (doc/specs/recherche-en-fenetre.md).
+import { t } from "../i18n";
 import { meaningNotice, modelMissing } from "../state/meaning";
 import type { Search } from "../state/screen";
 import type { Layout } from "./layout";
@@ -17,9 +18,6 @@ const SPACE_UNDER_FIELD = 24;
 /** Marge, en pixels, entre le bas de la fenêtre et le bas de l'écran. */
 const SPACE_AT_BOTTOM = 24;
 
-/** Le bouton qui mène au téléchargement du modèle, quand c'est lui qui manque. */
-const INDEX_SETTINGS_LABEL = "Ouvrir Réglages > Index";
-
 /** Pourquoi le sens n'a pas répondu, et, si le modèle manque, comment le télécharger. */
 function ideasNotice(text: string, missing: boolean, actions: SearchWindowActions): HTMLElement[] {
   const notice = message(text);
@@ -28,7 +26,7 @@ function ideasNotice(text: string, missing: boolean, actions: SearchWindowAction
   if (!missing) return [notice];
   const button = document.createElement("button");
   button.className = "tool search-index-settings";
-  button.textContent = INDEX_SETTINGS_LABEL;
+  button.textContent = t("recherche-ouvrir-index");
   button.addEventListener("click", () => actions.openIndexSettings());
   return [notice, button];
 }

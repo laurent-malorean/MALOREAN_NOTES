@@ -2,7 +2,10 @@ import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { LinkResolutionItem } from "../../bridge";
 import { createEditor } from "../editor";
-import { AMBIGUOUS_HINT, LINK_CHECK_DELAY_MS } from "./link-status";
+import { LINK_CHECK_DELAY_MS } from "./link-status";
+
+const AMBIGUOUS_HINT =
+  "Plusieurs contenus portent ce nom : écrivez le dossier devant, [[Dossier/nom]]";
 import "../../theme.css";
 import "../../style.css";
 

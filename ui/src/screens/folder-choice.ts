@@ -2,6 +2,7 @@
 // arborescence (« Notes », « ⎿ Travail »…), réutilisé par les réglages qui choisissent un dossier.
 // Selon le réglage : l'entrée « Aucun » en tête, et « Nouveau dossier… » à la fin, qui demande le
 // nom, ou le chemin (« Perso/Carnet »), d'un dossier qui n'existe pas encore.
+import { t } from "../i18n";
 import { folderChoices, newFolderPath } from "../state/folder-choice";
 
 export interface FolderChoiceOptions {
@@ -22,12 +23,9 @@ export interface FolderChoiceOptions {
   readonly choose: (folder: string | null) => void;
 }
 
-const NEW_LABEL = "Nouveau dossier…";
 /** La valeur de « Nouveau dossier… » : un chemin de dossier ne peut pas contenir de caractère nul. */
 const NEW_VALUE = "\0nouveau";
 const NO_FOLDER = "";
-const INVALID_NAME =
-  "Ce nom ne convient pas : chaque dossier du chemin a un nom, ni caché (point au début), ni « .assets », ni « node_modules ».";
 
 function button(text: string, onClick: () => void): HTMLButtonElement {
   const element = document.createElement("button");
@@ -42,14 +40,14 @@ function button(text: string, onClick: () => void): HTMLButtonElement {
 function creationField(done: (name: string | null) => void, id: string) {
   const input = document.createElement("input");
   input.className = "folder-new-input";
-  input.placeholder = "Nom ou chemin (Perso/Carnet)";
-  input.setAttribute("aria-label", "Nom du nouveau dossier");
+  input.placeholder = t("espaces-dossier-champ");
+  input.setAttribute("aria-label", t("espaces-dossier-champ-nom"));
   input.setAttribute("aria-describedby", `${id}-error`);
   input.spellcheck = false;
   const error = document.createElement("p");
   error.id = `${id}-error`;
   error.className = "setting-error";
-  error.textContent = INVALID_NAME;
+  error.textContent = t("espaces-dossier-nom-invalide");
   const row = document.createElement("div");
   row.className = "folder-new";
   row.hidden = true;
@@ -68,7 +66,12 @@ function creationField(done: (name: string | null) => void, id: string) {
     if (event.key === "Enter") validate();
     else close();
   });
-  row.append(input, button("Créer", validate), button("Annuler", close), error);
+  row.append(
+    input,
+    button(t("espaces-creer"), validate),
+    button(t("espaces-annuler"), close),
+    error,
+  );
   const open = () => {
     input.value = "";
     input.setAttribute("aria-invalid", "false");
@@ -92,7 +95,7 @@ export function folderChoiceLine(options: FolderChoiceOptions): HTMLElement {
     select.replaceChildren();
     if (none !== undefined) select.add(new Option(none, NO_FOLDER));
     for (const entry of entries) select.add(new Option(entry.label, entry.value));
-    if (creation) select.add(new Option(NEW_LABEL, NEW_VALUE));
+    if (creation) select.add(new Option(t("espaces-dossier-nouveau"), NEW_VALUE));
     select.value = current ?? NO_FOLDER;
   };
   // Le champ du nom n'existe que pour les réglages qui proposent « Nouveau dossier… ».

@@ -1,5 +1,6 @@
 // Demande d'un nom : petite fenêtre avec un champ déjà rempli. Échap ou « Annuler » ne fait rien ;
 // Entrée ou le bouton de l'action valide le nom tapé.
+import { t } from "../i18n";
 
 export interface NamePromptOptions {
   readonly question: string;
@@ -40,7 +41,7 @@ export function askName(
   input.addEventListener("input", () => (error.textContent = ""));
   const buttons = document.createElement("div");
   buttons.className = "confirmation-buttons";
-  const cancel = button("Annuler", "link");
+  const cancel = button(t("espaces-annuler"), "link");
   cancel.type = "button";
   cancel.addEventListener("click", () => dialog.close());
   buttons.append(cancel, button(confirm, "primary"));

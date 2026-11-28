@@ -1,6 +1,7 @@
 // Historique d'une note : la liste datée de ses versions ; la version choisie est montrée avec ses
 // différences surlignées par rapport à la note actuelle ; « Restaurer » y revient.
 import type { DifferenceItem, VersionItem } from "../bridge";
+import { t } from "../i18n";
 
 export interface HistoryOptions {
   /** Le titre de la note, en tête de la fenêtre. */
@@ -13,9 +14,6 @@ export interface HistoryOptions {
   readonly restore: (version: string) => void;
   readonly error: (error: unknown) => void;
 }
-
-export const NO_VERSION =
-  "Aucune version pour l'instant. Une version est gardée après 5 minutes de frappe, en quittant la note, et avant chaque changement fait hors de l'application.";
 
 function element<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -32,9 +30,9 @@ function element<K extends keyof HTMLElementTagNameMap>(
 function legend(): HTMLElement {
   const paragraph = element("p", "history-legend");
   paragraph.append(
-    element("span", "added", "Seulement dans cette version"),
+    element("span", "added", t("historique-seulement-version")),
     " · ",
-    element("span", "removed", "Seulement dans la note actuelle"),
+    element("span", "removed", t("historique-seulement-actuelle")),
   );
   return paragraph;
 }
@@ -50,7 +48,7 @@ function renderLines(preview: HTMLElement, lines: readonly DifferenceItem[]) {
 function versionsPane(options: HistoryOptions, restore: HTMLButtonElement) {
   const list = element("ul", "history-versions");
   list.setAttribute("role", "listbox");
-  list.setAttribute("aria-label", "Versions");
+  list.setAttribute("aria-label", t("historique-versions"));
   const preview = element("pre", "history-preview");
   let chosen: string | null = null;
   const buttons = options.versions.map((version) => {
@@ -80,18 +78,18 @@ function versionsPane(options: HistoryOptions, restore: HTMLButtonElement) {
 
 /** Ouvre l'historique de la note dans `dialog`, la version la plus récente choisie. */
 export function showHistory(dialog: HTMLDialogElement, options: HistoryOptions): void {
-  const restore = element("button", "", "Restaurer");
+  const restore = element("button", "", t("historique-restaurer"));
   restore.disabled = true;
-  const close = element("button", "link", "Fermer");
+  const close = element("button", "link", t("historique-fermer"));
   const buttons = element("div", "confirmation-buttons");
   buttons.append(close, restore);
   // Chaque bouton d'un formulaire « dialog » ferme la fenêtre, comme Échap.
   const form = document.createElement("form");
   form.method = "dialog";
-  const heading = element("h2", "history-title", `Historique de « ${options.title} »`);
+  const heading = element("h2", "history-title", t("historique-titre", { titre: options.title }));
   const versions = versionsPane(options, restore);
   if (options.versions.length === 0)
-    form.append(heading, element("p", "history-empty", NO_VERSION));
+    form.append(heading, element("p", "history-empty", t("historique-aucune-version")));
   else form.append(heading, versions.body, legend());
   form.append(buttons);
   restore.addEventListener("click", () => {
@@ -100,7 +98,7 @@ export function showHistory(dialog: HTMLDialogElement, options: HistoryOptions):
     dialog.addEventListener("close", () => options.restore(chosen), { once: true });
   });
   dialog.className = "history";
-  dialog.setAttribute("aria-label", "Historique");
+  dialog.setAttribute("aria-label", t("historique-nom"));
   dialog.replaceChildren(form);
   dialog.onclose = null;
   dialog.showModal();

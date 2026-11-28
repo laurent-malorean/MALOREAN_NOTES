@@ -4,6 +4,7 @@
 import type * as Bridge from "../bridge";
 import type { VoiceEventItem, VoiceInputStatusItem, VoiceSettingsItem } from "../bridge";
 import type { Dictation } from "../editor/voice/dictation";
+import { t } from "../i18n";
 import { microphoneButton, showMicrophone } from "../screens/microphone";
 import type { Pane } from "../screens/note-pane";
 import {
@@ -15,10 +16,10 @@ import {
 import { type Columns, shownNote } from "../state/columns";
 import { chooseShortcut } from "../state/commands";
 import {
-  DENIED_MESSAGE,
+  deniedMessage,
   levelOf,
   microphoneOf,
-  OPEN_MACOS_SETTINGS,
+  openMacosSettings,
   sessionAfter,
   type VoiceSession,
 } from "../state/voice-input";
@@ -72,7 +73,6 @@ interface Target {
   readonly dictation: Dictation;
 }
 
-const RETRY = "Réessayer";
 const ACTIVE: ReadonlySet<VoiceSession> = new Set(["starting", "preparing", "listening"]);
 
 class VoiceInputGestures implements VoiceInput {
@@ -258,14 +258,16 @@ class VoiceInputGestures implements VoiceInput {
       return this.showDenied(message);
     }
     const retry =
-      reason === "languageDownload" ? { label: RETRY, run: () => this.start() } : undefined;
+      reason === "languageDownload"
+        ? { label: t("commun-reessayer"), run: () => this.start() }
+        : undefined;
     this.deps.show(message, "error", retry);
   }
 
-  private showDenied(message = DENIED_MESSAGE): void {
+  private showDenied(message = deniedMessage()): void {
     const { backend } = this.deps;
     this.deps.show(message, "error", {
-      label: OPEN_MACOS_SETTINGS,
+      label: openMacosSettings(),
       run: () => backend.openVoicePrivacySettings(),
     });
   }

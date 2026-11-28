@@ -1,6 +1,7 @@
 // Bandeau en bas de la note : mots, caractères et pages de la note, ou de la sélection.
 import { type EditorState, Facet } from "@codemirror/state";
 import { type Panel, showPanel } from "@codemirror/view";
+import { t } from "../../i18n";
 import { DEFAULT_SETTINGS } from "../../state/settings";
 import { countText, describeCounts, readableText } from "./counts";
 
@@ -15,7 +16,7 @@ export function statusText(state: EditorState): string {
   const describe = (text: string) =>
     describeCounts(countText(readableText(text)), state.facet(charactersPerPage));
   if (from === to) return describe(state.doc.toString());
-  return `Sélection : ${describe(state.sliceDoc(from, to))}`;
+  return t("editeur-selection", { comptes: describe(state.sliceDoc(from, to)) });
 }
 
 function statusPanel(view: { state: EditorState }): Panel {

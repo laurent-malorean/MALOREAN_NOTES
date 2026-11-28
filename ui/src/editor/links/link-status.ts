@@ -10,6 +10,7 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 import type { LinkResolutionItem } from "../../bridge";
+import { t } from "../../i18n";
 import { noteLinksIn } from "./note-links";
 import "./link-status.css";
 
@@ -20,29 +21,29 @@ export interface LinkStatusSupport {
 
 /** Délai, en millisecondes, entre la dernière frappe et la question à Rust. */
 export const LINK_CHECK_DELAY_MS = 300;
-/** La bulle d'aide d'un lien ambigu. */
-export const AMBIGUOUS_HINT =
-  "Plusieurs contenus portent ce nom : écrivez le dossier devant, [[Dossier/nom]]";
 
 /** Les cibles de lien que Rust a dites ambiguës. */
 const known = StateEffect.define<ReadonlySet<string>>();
 
-const ambiguousMark = Decoration.mark({
-  class: "cm-note-link-ambiguous",
-  attributes: { title: AMBIGUOUS_HINT },
-});
+/** La marque d'un lien ambigu, avec sa bulle d'aide. */
+const ambiguousMark = () =>
+  Decoration.mark({
+    class: "cm-note-link-ambiguous",
+    attributes: { title: t("editeur-lien-ambigu") },
+  });
 
 /** Les cibles différentes des liens du texte, dans l'ordre. */
 const targetsOf = (text: string) => [...new Set(noteLinksIn(text).map((link) => link.title))];
 
 function decorations(view: EditorView, ambiguous: ReadonlySet<string>): DecorationSet {
   const builder = new RangeSetBuilder<Decoration>();
+  const mark = ambiguousMark();
   for (const { from, to } of view.visibleRanges) {
     const start = view.state.doc.lineAt(from).from;
     const text = view.state.sliceDoc(start, view.state.doc.lineAt(to).to);
     for (const link of noteLinksIn(text)) {
       if (ambiguous.has(link.title)) {
-        builder.add(start + link.textFrom, start + link.textTo, ambiguousMark);
+        builder.add(start + link.textFrom, start + link.textTo, mark);
       }
     }
   }

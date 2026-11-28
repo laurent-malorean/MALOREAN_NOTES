@@ -5,6 +5,7 @@
 // étiquette inconnue se crée toujours (« Créer “mot” »). Le même pour une note, un cahier de recherche,
 // une carte mentale, un canvas, une fiche du CRM et la fenêtre d'une action : l'appelant dit seulement
 // les étiquettes, celles qui existent et le geste.
+import { t } from "../i18n";
 import {
   noteCount,
   type TagChoice,
@@ -17,14 +18,8 @@ import {
 import { actionButton, h } from "./crm-dom";
 import "./tag-field.css";
 
-/** Le nom du champ de saisie, que le clavier et les lecteurs d'écran lisent. */
-export const ADD_TAG = "Ajouter une étiquette";
-/** Le nom du bouton « + », qui valide le texte tapé. */
-export const VALIDATE_TAG = "Valider l'étiquette";
-/** Le nom du groupe des étiquettes. */
-export const TAGS_LABEL = "Étiquettes";
 /** Le nom du bouton « × » d'une étiquette. */
-export const removeLabel = (tag: string): string => `Retirer l'étiquette ${tag}`;
+export const removeLabel = (tag: string): string => t("etiquettes-retirer", { nom: tag });
 
 export interface TagFieldOptions {
   /** Les étiquettes du contenu, dans leur ordre. */
@@ -83,7 +78,7 @@ class Suggestions {
       this.list = h("ul", "tag-suggestions");
       this.list.id = this.id;
       this.list.setAttribute("role", "listbox");
-      this.list.setAttribute("aria-label", "Étiquettes proposées");
+      this.list.setAttribute("aria-label", t("etiquettes-proposees"));
       this.input.parentElement?.append(this.list);
       document.addEventListener("scroll", this.scrolled, true);
       this.input.setAttribute("aria-expanded", "true");
@@ -131,7 +126,7 @@ class Suggestions {
 
   private row(choice: TagChoice, index: number): HTMLElement {
     const create = choice.kind === "create";
-    const text = create ? `Créer « ${choice.name} »` : choice.name;
+    const text = create ? t("etiquettes-creer", { nom: choice.name }) : choice.name;
     const row = h("li", create ? "tag-suggestion create" : "tag-suggestion");
     row.id = `${this.id}-${String(index)}`;
     row.setAttribute("role", "option");
@@ -171,15 +166,15 @@ export function tagField(options: TagFieldOptions): HTMLElement {
   const id = `tag-field-suggestions-${String(++fields)}`;
   const root = h("div", "tag-field");
   root.setAttribute("role", "group");
-  root.setAttribute("aria-label", TAGS_LABEL);
+  root.setAttribute("aria-label", t("etiquettes-titre"));
   root.append(...tags.map((tag) => chip(tag, tags, change)));
   const input = h("input", "tag-input");
-  input.setAttribute("aria-label", ADD_TAG);
+  input.setAttribute("aria-label", t("etiquettes-ajouter"));
   input.setAttribute("role", "combobox");
   input.setAttribute("aria-autocomplete", "list");
   input.setAttribute("aria-expanded", "false");
   input.setAttribute("aria-controls", id);
-  input.placeholder = ADD_TAG;
+  input.placeholder = t("etiquettes-ajouter");
   input.spellcheck = false;
   input.autocomplete = "off";
   input.value = draft?.get() ?? "";
@@ -200,8 +195,8 @@ export function tagField(options: TagFieldOptions): HTMLElement {
     suggestions.show();
   });
   input.addEventListener("keydown", (event) => keyed(event, input, suggestions, add));
-  const validate = actionButton("tag-add", "+", VALIDATE_TAG);
-  validate.title = VALIDATE_TAG;
+  const validate = actionButton("tag-add", "+", t("etiquettes-valider"));
+  validate.title = t("etiquettes-valider");
   validate.addEventListener("click", () =>
     input.value.trim() === "" ? input.focus() : add(input.value),
   );

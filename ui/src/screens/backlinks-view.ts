@@ -1,5 +1,6 @@
 // Liens entrants : sous le texte, les notes qui pointent vers la note ouverte ; un clic en ouvre une.
 import type { LinkingNoteItem } from "../bridge";
+import { t } from "../i18n";
 
 function span(className: string, text: string): HTMLSpanElement {
   const element = document.createElement("span");
@@ -27,6 +28,6 @@ export function renderBacklinks(
   if (notes.length === 0) return container.replaceChildren();
   const title = document.createElement("h2");
   title.className = "backlinks-title";
-  title.textContent = "Liens entrants";
+  title.textContent = t("liens-entrants");
   container.replaceChildren(title, ...notes.map((note) => entry(note, open)));
 }

@@ -3,6 +3,7 @@
 // d'une action du CRM (« + Lier une note ») et au bouton « Lien » de la barre de mise en forme.
 import type * as Bridge from "../bridge";
 import type { LinkableItem } from "../bridge";
+import { t } from "../i18n";
 import { linkEntry } from "../screens/link-entry";
 import { openPicker } from "../screens/picker";
 import { matchingLinkable } from "../state/link-choice";
@@ -20,15 +21,15 @@ export interface LinkChoiceOptions {
 export async function chooseLinkable(
   backend: LinkPickerBackend,
   picker: HTMLDialogElement,
-  { label = "Lier une note", keep = () => true }: LinkChoiceOptions = {},
+  { label = t("liens-lier-note"), keep = () => true }: LinkChoiceOptions = {},
 ): Promise<LinkableItem | null> {
   const items = (await backend.listLinkable()).filter(keep);
   return new Promise((resolve) => {
     let chosen = false;
     openPicker(picker, {
       label,
-      placeholder: "Nom du contenu",
-      empty: "Aucun contenu ne correspond",
+      placeholder: t("liens-nom-contenu"),
+      empty: t("liens-aucun-contenu"),
       entries: (query) => matchingLinkable(items, query),
       describe: linkEntry,
       choose: (item) => {

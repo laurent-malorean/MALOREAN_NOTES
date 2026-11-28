@@ -3,6 +3,7 @@
 // comprise, dès que l'espace de travail a un dossier).
 // Créer, renommer (double-clic) et déplacer (glisser-déposer) passent par un champ ou un geste ;
 // une note glissée depuis la liste se dépose aussi sur un dossier.
+import { t } from "../i18n";
 import { canMoveInto, folderTree } from "../state/folders";
 import { hasSubfolders, visibleFolders } from "../state/folding";
 import { type MenuEntry, showContextMenu } from "./context-menu";
@@ -131,21 +132,29 @@ function item(
 /** Les choix du clic droit sur un dossier : ce qu'on y crée, puis (hors de la racine) sa mise à la corbeille. */
 function folderMenu(path: string, actions: FolderActions): MenuEntry[] {
   return [
-    { label: "Nouvelle note", icon: "note", run: () => actions.newNote(path) },
-    { label: "Nouvelle carte mentale", icon: "mind-map", run: () => actions.newMindMap(path) },
-    { label: "Nouveau canvas", icon: "canvas", run: () => actions.newCanvas(path) },
+    { label: t("espaces-menu-nouvelle-note"), icon: "note", run: () => actions.newNote(path) },
     {
-      label: "Nouveau cahier de recherche",
+      label: t("espaces-menu-nouvelle-carte"),
+      icon: "mind-map",
+      run: () => actions.newMindMap(path),
+    },
+    { label: t("espaces-menu-nouveau-canvas"), icon: "canvas", run: () => actions.newCanvas(path) },
+    {
+      label: t("espaces-menu-nouveau-cahier"),
       icon: "notebook",
       run: () => actions.newNotebook(path),
     },
-    { label: "Nouveau CRM", icon: "crm", run: () => actions.newCrm(path) },
-    { label: "Nouvel agenda 12", icon: "agenda-12", run: () => actions.newAgenda12(path) },
+    { label: t("espaces-menu-nouveau-crm"), icon: "crm", run: () => actions.newCrm(path) },
+    {
+      label: t("espaces-menu-nouvel-agenda"),
+      icon: "agenda-12",
+      run: () => actions.newAgenda12(path),
+    },
     ...(path === ROOT
       ? []
       : [
           {
-            label: "Placer dans la corbeille",
+            label: t("espaces-menu-corbeille"),
             icon: "trash" as const,
             separatorBefore: true,
             run: () => actions.trashFolder(path),
@@ -248,7 +257,7 @@ export function startFolderCreation(
     (name) => create(parent, name),
     () => input.remove(),
   );
-  input.placeholder = "Nom du dossier";
+  input.placeholder = t("espaces-dossier-nom");
   container.prepend(input);
   focus(input);
 }

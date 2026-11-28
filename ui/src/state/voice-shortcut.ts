@@ -1,6 +1,7 @@
 // Raccourci de la saisie vocale, côté interface (fiche 0109) : lire la combinaison que l'utilisateur presse, l'écrire comme les
 // menus du Mac (`Ctrl+Maj+D`) et en symboles (⌃⇧D), refuser celle qu'une autre commande ou macOS a déjà. Que le raccourci soit
 // valide (Ctrl ou Cmd, une lettre, un chiffre ou F1 à F12) est la règle du moteur : la commande qui le garde la dit.
+import { t } from "../i18n";
 import { MENU_COMMANDS, shortcutOf } from "./commands";
 import { isTapShortcut } from "./tap-shortcut";
 
@@ -61,7 +62,9 @@ const SYMBOL_ORDER = ["Ctrl", "Alt", "Maj", "Cmd"];
 export function macSymbols(shortcut: string): string {
   if (isTapShortcut(shortcut)) {
     const [modifier = "", side = ""] = shortcut.split(" ");
-    return `${SYMBOLS[modifier]} ${side}`;
+    const word =
+      side === "gauche" ? t("saisie-vocale-cote-gauche") : t("saisie-vocale-cote-droite");
+    return `${SYMBOLS[modifier]} ${word}`;
   }
   const parts = shortcut.split("+");
   const key = parts.pop() ?? "";
@@ -70,17 +73,17 @@ export function macSymbols(shortcut: string): string {
 }
 
 /** Les touches de macOS et de l'édition que la barre des menus prend déjà, avec le nom de leur commande. */
-const RESERVED: readonly (readonly [string, string])[] = [
-  ["Cmd+Z", "Annuler"],
-  ["Cmd+Maj+Z", "Rétablir"],
-  ["Cmd+X", "Couper"],
-  ["Cmd+C", "Copier"],
-  ["Cmd+V", "Coller"],
-  ["Cmd+A", "Tout sélectionner"],
-  ["Cmd+Q", "Quitter"],
-  ["Cmd+H", "Masquer"],
-  ["Alt+Cmd+H", "Masquer les autres"],
-  ["Cmd+M", "Placer dans le Dock"],
+const reserved = (): readonly (readonly [string, string])[] => [
+  ["Cmd+Z", t("saisie-vocale-reserve-annuler")],
+  ["Cmd+Maj+Z", t("saisie-vocale-reserve-retablir")],
+  ["Cmd+X", t("saisie-vocale-reserve-couper")],
+  ["Cmd+C", t("saisie-vocale-reserve-copier")],
+  ["Cmd+V", t("saisie-vocale-reserve-coller")],
+  ["Cmd+A", t("saisie-vocale-reserve-tout-selectionner")],
+  ["Cmd+Q", t("saisie-vocale-reserve-quitter")],
+  ["Cmd+H", t("saisie-vocale-reserve-masquer")],
+  ["Alt+Cmd+H", t("saisie-vocale-reserve-masquer-autres")],
+  ["Cmd+M", t("saisie-vocale-reserve-dock")],
 ];
 
 /** Une combinaison sans l'ordre ni la casse : les mêmes modificateurs et la même touche, écrits comme on veut. */
@@ -98,7 +101,7 @@ export function conflictOf(shortcut: string): string | null {
       const own = shortcutOf(command);
       return own === undefined ? [] : [[own, command.label] as const];
     }),
-    ...RESERVED,
+    ...reserved(),
   ].find(([own]) => sameKeys(own) === wanted);
-  return taken === undefined ? null : `Ce raccourci est déjà pris par « ${taken[1]} ».`;
+  return taken === undefined ? null : t("saisie-vocale-raccourci-pris", { commande: taken[1] });
 }

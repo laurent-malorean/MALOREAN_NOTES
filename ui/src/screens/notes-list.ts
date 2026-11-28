@@ -1,4 +1,5 @@
 import type { NoteListItem } from "../bridge";
+import { t } from "../i18n";
 import type { Placement } from "../state/columns";
 import { type MenuEntry, showContextMenu } from "./context-menu";
 import {
@@ -49,7 +50,7 @@ const PIN = "📌";
 function pinMark(): HTMLElement {
   const pin = document.createElement("span");
   pin.className = "note-pin";
-  pin.setAttribute("aria-label", "Épinglée");
+  pin.setAttribute("aria-label", t("notes-epinglee"));
   pin.textContent = PIN;
   return pin;
 }
@@ -57,20 +58,20 @@ function pinMark(): HTMLElement {
 /** Les choix du menu d'une note de la liste : le menu d'une note, puis épingler, exporter, copier, historique, corbeille. */
 function menuOf(note: NoteListItem, actions: NoteActions, rename?: () => void): MenuEntry[] {
   const pinning = note.pinned
-    ? { label: "Désépingler", icon: "unpin" as const, run: () => actions.unpin(note.path) }
-    : { label: "Épingler", icon: "pin" as const, run: () => actions.pin(note.path) };
+    ? { label: t("notes-desepingler"), icon: "unpin" as const, run: () => actions.unpin(note.path) }
+    : { label: t("notes-epingler"), icon: "pin" as const, run: () => actions.pin(note.path) };
   const trashing = {
-    label: "Placer dans la corbeille",
+    label: t("notes-corbeille-placer"),
     icon: "trash" as const,
     run: () => actions.trash(note.path),
   };
   const exporting = {
-    label: "Exporter…",
+    label: t("notes-exporter"),
     icon: "export" as const,
     run: () => actions.exportNote(note.path),
   };
   const printing = {
-    label: "Imprimer…",
+    label: t("notes-imprimer"),
     icon: "print" as const,
     run: () => actions.printNote(note.path),
   };

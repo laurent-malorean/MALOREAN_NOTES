@@ -6,6 +6,7 @@ import {
   type Placement,
   type TabDrop,
 } from "../state/columns";
+import { t } from "../i18n";
 import { trailOf, type TrailStep } from "../state/trail";
 import type { NoteRenaming } from "./note-menu";
 import { renderTabs } from "./tabs-view";
@@ -101,9 +102,9 @@ function trailButton(text: string, label: string, onClick: () => void): HTMLButt
 function trailButtons(id: number, handlers: ColumnsHandlers): TrailButtons {
   const group = document.createElement("nav");
   group.className = "note-trail";
-  group.setAttribute("aria-label", "Parcours de l'onglet");
-  const back = trailButton("←", "Revenir à la note précédente", () => handlers.walk(id, -1));
-  const forward = trailButton("→", "Aller à la note suivante", () => handlers.walk(id, 1));
+  group.setAttribute("aria-label", t("notes-parcours"));
+  const back = trailButton("←", t("notes-precedente"), () => handlers.walk(id, -1));
+  const forward = trailButton("→", t("notes-suivante"), () => handlers.walk(id, 1));
   group.append(back, forward);
   return { group, back, forward };
 }
@@ -187,7 +188,7 @@ function columnElement(
 ): ShownColumn {
   const element = document.createElement("section");
   element.className = "column";
-  element.setAttribute("aria-label", "Colonne");
+  element.setAttribute("aria-label", t("notes-colonne"));
   acceptTabs(element, id, dragging, handlers);
   // Avant tout autre effet du clic (Cmd+clic sur un lien, case à cocher) : la colonne est déjà active.
   element.addEventListener("mousedown", () => handlers.activate(id), { capture: true });
@@ -197,10 +198,10 @@ function columnElement(
   const tabs = document.createElement("div");
   tabs.className = "tabs";
   tabs.setAttribute("role", "tablist");
-  tabs.setAttribute("aria-label", "Onglets");
+  tabs.setAttribute("aria-label", t("notes-onglets"));
   const split = document.createElement("button");
   split.className = "icon column-split";
-  split.title = "Diviser la colonne";
+  split.title = t("notes-diviser");
   split.textContent = "◫";
   split.addEventListener("click", () => handlers.split());
   const trail = trailButtons(id, handlers);
@@ -212,11 +213,11 @@ function columnElement(
   tags.hidden = true;
   const backlinks = document.createElement("nav");
   backlinks.className = "backlinks";
-  backlinks.setAttribute("aria-label", "Liens entrants");
+  backlinks.setAttribute("aria-label", t("notes-liens-entrants"));
   backlinks.hidden = true;
   const related = document.createElement("nav");
   related.className = "backlinks related-notes";
-  related.setAttribute("aria-label", "Notes proches");
+  related.setAttribute("aria-label", t("notes-proches"));
   related.hidden = true;
   element.append(header, tags, backlinks, related);
   return {

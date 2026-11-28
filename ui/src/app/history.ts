@@ -1,6 +1,7 @@
 // Historique d'une note : la fenêtre qui liste ses versions, montre les différences de celle qu'on
 // choisit avec la note actuelle, et y revient (Rust garde d'abord le texte actuel en version).
 import type * as Bridge from "../bridge";
+import { t } from "../i18n";
 import { showHistory } from "../screens/history-view";
 import { tabLabel } from "../screens/tabs-view";
 import { activeNote, type Columns } from "../state/columns";
@@ -24,8 +25,6 @@ export interface NoteHistory {
   show(path?: string): void;
 }
 
-export const RESTORED = "Version restaurée";
-
 /** Le titre de la note tel qu'un onglet le montre, sinon son nom de fichier. */
 function titleOf(columns: Columns, path: string): string {
   const tab = columns.list.flatMap((column) => column.tabs).find((t) => t.note === path);
@@ -37,7 +36,7 @@ async function restore(deps: HistoryDeps, path: string, version: string) {
   await deps.backend.restoreVersion(path, version);
   const showing = [...deps.columns.panes().values()].find((pane) => pane.note() === path);
   await showing?.followDisk();
-  deps.show(RESTORED);
+  deps.show(t("historique-restauree"));
 }
 
 async function open(deps: HistoryDeps, path: string) {

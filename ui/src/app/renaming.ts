@@ -4,6 +4,7 @@
 // fenêtre du titre, puis les onglets, les récentes et les listes qui suivent.
 import type * as Bridge from "../bridge";
 import type { SaveResult } from "../bridge";
+import { t } from "../i18n";
 import { askName } from "../screens/name-prompt";
 import type { NoteRenaming } from "../screens/note-menu";
 import { notesMoved, noteTitled } from "../state/columns";
@@ -26,8 +27,6 @@ export interface RenamingDeps {
   run(action: Promise<unknown>): void;
 }
 
-const QUESTION = "Nouveau titre";
-const CONFIRM = "Renommer";
 const CANVAS_EXTENSION = /\.canvas$/i;
 const NOTE_EXTENSION = /\.md$/i;
 const CRM_FICHE = /^crm-/;
@@ -76,9 +75,9 @@ async function start(deps: RenamingDeps, requested: string) {
   const read = await deps.backend.readNote(path);
   let renamed: SaveResult | null = null;
   const title = await askName(deps.dialog, {
-    question: QUESTION,
+    question: t("espaces-nouveau-titre"),
     initial: read.title,
-    confirm: CONFIRM,
+    confirm: t("espaces-renommer"),
     // Rust renomme tout de suite : un refus (titre vide, déjà pris) se lit dans la fenêtre, restée ouverte.
     refuse: async (typed) => {
       try {

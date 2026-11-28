@@ -2,6 +2,7 @@
 // est tapé, et le lien à écrire pour chaque choix. Une seule liste pour la fenêtre de recherche de
 // notes (action du CRM, bouton « Lien ») et pour le menu sous le curseur (`[[`, `/`).
 import type { ContentTypeItem, LinkableItem } from "../bridge";
+import { t } from "../i18n";
 import type { NewContentIcon } from "./new-content-menu";
 import { MAX_QUICK_OPEN_RESULTS, matching } from "./quick-open";
 
@@ -51,6 +52,16 @@ export type LinkKind = "content" | "web";
 
 /** Les deux choix du bouton « Lien », dans l'ordre. */
 export const LINK_KINDS: readonly { readonly kind: LinkKind; readonly label: string }[] = [
-  { kind: "content", label: "Une note ou un contenu" },
-  { kind: "web", label: "Une page web" },
+  {
+    kind: "content",
+    get label() {
+      return t("liens-type-contenu");
+    },
+  },
+  {
+    kind: "web",
+    get label() {
+      return t("liens-type-web");
+    },
+  },
 ];

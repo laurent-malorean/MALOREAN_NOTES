@@ -1,4 +1,4 @@
-# Saisie vocale : l'onglet « Saisie vocale » des réglages. Clés : `saisie-vocale-…`.
+# Saisie vocale : l'onglet « Saisie vocale » des réglages, le micro, le raccourci, le téléchargement du modèle. Clés : `saisie-vocale-…`.
 saisie-vocale-titre = Saisie vocale
 saisie-vocale-lecture = Lecture de l'état de la saisie vocale…
 saisie-vocale-confidentialite = Le son reste sur le Mac : il est traité par macOS, jamais envoyé ni enregistré.
@@ -20,3 +20,24 @@ saisie-vocale-raccourci-attente = Appuyez sur la combinaison…
 saisie-vocale-raccourci-retablir = Rétablir le raccourci par défaut
 saisie-vocale-bips-etiquette = Bip au début et à la fin de la dictée
 saisie-vocale-bips-aide = Un court son quand le micro écoute, et un autre quand la dictée s'arrête.
+saisie-vocale-micro-preparation = Saisie vocale : préparation de la langue…
+saisie-vocale-micro-arreter = Arrêter la saisie vocale
+saisie-vocale-micro-ouvrir-note = Saisie vocale : ouvrez une note
+saisie-vocale-micro-refuse = Saisie vocale : accès au micro refusé
+saisie-vocale-refus = La saisie vocale a besoin du micro et de la reconnaissance vocale.
+saisie-vocale-ouvrir-macos = Ouvrir les réglages de macOS
+saisie-vocale-telechargement = Téléchargement du modèle
+saisie-vocale-telechargement-annuler = Annuler le téléchargement
+saisie-vocale-cote-gauche = gauche
+saisie-vocale-cote-droite = droite
+saisie-vocale-raccourci-pris = Ce raccourci est déjà pris par « { $commande } ».
+saisie-vocale-reserve-annuler = Annuler
+saisie-vocale-reserve-retablir = Rétablir
+saisie-vocale-reserve-couper = Couper
+saisie-vocale-reserve-copier = Copier
+saisie-vocale-reserve-coller = Coller
+saisie-vocale-reserve-tout-selectionner = Tout sélectionner
+saisie-vocale-reserve-quitter = Quitter
+saisie-vocale-reserve-masquer = Masquer
+saisie-vocale-reserve-masquer-autres = Masquer les autres
+saisie-vocale-reserve-dock = Placer dans le Dock

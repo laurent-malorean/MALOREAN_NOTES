@@ -3,7 +3,7 @@ import { COMMANDS } from "./commands";
 import {
   insertionBelow,
   noSelection,
-  SELECTION_CHANGED,
+  selectionChanged,
   WRITING_ACTION,
   WRITING_ACTIONS,
 } from "./writing-assist";
@@ -29,7 +29,7 @@ describe("aide à l'écriture", () => {
   });
 
   it("dit que la note n'a pas changé quand la sélection a changé pendant la demande", () => {
-    expect(SELECTION_CHANGED).toBe(
+    expect(selectionChanged()).toBe(
       "Le texte sélectionné a changé pendant la demande : la note n'a pas été modifiée",
     );
   });

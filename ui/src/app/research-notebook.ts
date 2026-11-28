@@ -3,6 +3,7 @@
 // en bas de sa page. Rust écrit l'entrée ; les colonnes qui
 // montrent le cahier relisent sa nouvelle version et montrent l'entrée ajoutée.
 import type * as Bridge from "../bridge";
+import { t } from "../i18n";
 import { askName } from "../screens/name-prompt";
 import { lineStart } from "../state/research-notebook";
 import { currentFolder } from "../state/screen";
@@ -29,15 +30,15 @@ export interface ResearchNotebooks {
   copyReference(reference: string): Promise<void>;
 }
 
-export const NEW_NOTEBOOK = {
-  question: "Titre du nouveau cahier de recherche",
-  initial: "Cahier de recherche",
-  confirm: "Créer",
-};
+const newNotebook = () => ({
+  question: t("cahier-de-recherche-nouveau-titre"),
+  initial: t("cahier-de-recherche-titre-initial"),
+  confirm: t("cahier-de-recherche-creer"),
+});
 
 async function create(deps: ResearchNotebooksDeps, folder?: string) {
   if (deps.screen.get().kind !== "workspace") return;
-  const title = await askName(deps.dialog, NEW_NOTEBOOK);
+  const title = await askName(deps.dialog, newNotebook());
   if (title === null) return;
   const created = await deps.backend.createResearchNotebook(
     folder ?? currentFolder(deps.screen.get()),
@@ -59,7 +60,7 @@ async function add(deps: ResearchNotebooksDeps, path: string, text: string): Pro
       const at = lineStart(active.editor.content(), entry.line);
       active.editor.restore({ anchor: at, head: at, top: at, offset: 0 });
     }
-    deps.show("Entrée ajoutée au cahier");
+    deps.show(t("cahier-de-recherche-entree-ajoutee"));
     return true;
   } catch (error) {
     deps.error(error);
@@ -70,7 +71,7 @@ async function add(deps: ResearchNotebooksDeps, path: string, text: string): Pro
 async function copyReference(deps: ResearchNotebooksDeps, reference: string): Promise<void> {
   try {
     await deps.backend.copyPlainText(reference);
-    deps.show("Référence copiée");
+    deps.show(t("cahier-de-recherche-reference-copiee"));
   } catch (error) {
     deps.error(error);
   }

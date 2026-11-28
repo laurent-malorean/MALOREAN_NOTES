@@ -1,6 +1,7 @@
 // Tri de la liste : par date de modification ou par titre ; gardé pour
 // chaque espace de travail. Rust range les notes ; l'interface choisit seulement l'ordre.
 import type { NoteOrderItem } from "../bridge";
+import { t } from "../i18n";
 import type { PreferenceStorage } from "./focus-preference";
 
 export type NoteOrder = NoteOrderItem;
@@ -12,8 +13,18 @@ const KEY = "malorean.order:";
 
 /** Les tris proposés, dans l'ordre du choix, avec leur nom. */
 export const NOTE_ORDERS: readonly { readonly order: NoteOrder; readonly label: string }[] = [
-  { order: "modified", label: "Date de modification" },
-  { order: "title", label: "Titre" },
+  {
+    order: "modified",
+    get label() {
+      return t("notes-tri-modification");
+    },
+  },
+  {
+    order: "title",
+    get label() {
+      return t("notes-tri-titre");
+    },
+  },
 ];
 
 /** Le tri gardé pour cet espace de travail ; par défaut s'il n'y en a pas, s'il est illisible ou si le stockage est refusé. */

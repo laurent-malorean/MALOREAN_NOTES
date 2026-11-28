@@ -1,6 +1,7 @@
 // Étiquettes à l'écran : les pastilles d'une note dans la liste, la liste des étiquettes sous les
 // dossiers, et la barre du filtre par étiquette au-dessus de la liste des notes.
 import type { TagItem } from "../bridge";
+import { t } from "../i18n";
 
 /** Ce que l'utilisateur peut demander depuis une étiquette. */
 export interface TagActions {
@@ -27,7 +28,7 @@ export function tagChips(
       const chip = document.createElement("span");
       chip.className = "note-tag";
       chip.textContent = label(tag);
-      chip.title = `Notes portant l'étiquette « ${tag} »`;
+      chip.title = t("etiquettes-notes-portant", { nom: tag });
       // La pastille est dans le bouton de la note : le clic ne l'ouvre pas.
       chip.addEventListener("click", (event) => {
         event.stopPropagation();
@@ -50,7 +51,7 @@ export function renderTagsList(
   if (container.hidden) return container.replaceChildren();
   const heading = document.createElement("div");
   heading.className = "tags-heading";
-  heading.textContent = "Étiquettes";
+  heading.textContent = t("etiquettes-titre");
   container.replaceChildren(
     heading,
     ...tags.map((tag) => {
@@ -80,8 +81,8 @@ export function renderTagFilter(bar: HTMLElement, tag: string | null, clear: () 
   const cross = document.createElement("button");
   cross.className = "tag-filter-clear";
   cross.textContent = "×";
-  cross.title = "Retirer le filtre (Échap)";
-  cross.setAttribute("aria-label", "Retirer le filtre");
+  cross.title = t("etiquettes-retirer-filtre-aide");
+  cross.setAttribute("aria-label", t("etiquettes-retirer-filtre"));
   cross.addEventListener("click", clear);
   bar.replaceChildren(name, cross);
 }

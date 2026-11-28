@@ -5,6 +5,7 @@
 import { isolateHistory } from "@codemirror/commands";
 import type { EditorState, Extension } from "@codemirror/state";
 import { type EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
+import { t } from "../../i18n";
 import { addBlockBelow } from "./add-block";
 import { blockAtHeight, firstLineOf, textColumn } from "./block-geometry";
 import { type BlockDrag, startBlockDrag } from "./block-drag";
@@ -67,8 +68,8 @@ class BlockHandles {
   ) {
     this.tools.className = "cm-block-tools";
     this.tools.hidden = true;
-    const add = button("cm-block-add", "Ajouter un bloc dessous", ADD_ICON);
-    const handle = button("cm-block-handle", "Glisser pour déplacer", HANDLE_ICON);
+    const add = button("cm-block-add", t("editeur-bloc-ajouter"), ADD_ICON);
+    const handle = button("cm-block-handle", t("editeur-bloc-deplacer"), HANDLE_ICON);
     add.addEventListener("click", () => this.addBelow());
     handle.addEventListener("pointerdown", (event) => this.grab(event));
     this.tools.append(add, handle);

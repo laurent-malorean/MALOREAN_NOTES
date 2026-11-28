@@ -3,6 +3,7 @@
 // avec son état) est dans son nom accessible et sa bulle d'aide.
 import type { FocusUnit } from "../editor/focus/focus-range";
 import type { Typewriter } from "../editor/writing/typewriter";
+import { t } from "../i18n";
 import type { CommandId } from "../state/commands";
 import { DISPLAY_TOOLS, displayToolTitle } from "../state/format-bar";
 import { formatIcon } from "./format-icons";
@@ -16,7 +17,7 @@ function nameTool(button: HTMLElement, label: string, command: CommandId): void 
 /** Pose dans le bloc les cinq boutons-icônes, dans l'ordre ; chacun garde le `data-<clé>` que la fenêtre cherche. */
 export function buildDisplayTools(group: HTMLElement): void {
   group.setAttribute("role", "group");
-  group.setAttribute("aria-label", "Affichage");
+  group.setAttribute("aria-label", t("ecriture-affichage"));
   group.replaceChildren(
     ...DISPLAY_TOOLS.map(({ key, label, command, icon }) => {
       const button = document.createElement("button");
@@ -31,20 +32,24 @@ export function buildDisplayTools(group: HTMLElement): void {
   );
 }
 
-const FOCUS_LABELS: Readonly<Record<FocusUnit, string>> = {
-  sentence: "Focus : phrase",
-  paragraph: "Focus : paragraphe",
+const FOCUS_LABELS: Readonly<Record<FocusUnit, () => string>> = {
+  sentence: () => t("ecriture-focus-phrase"),
+  paragraph: () => t("ecriture-focus-paragraphe"),
 };
 
 /** Le bouton dit le mode focus en cours. */
 export function showFocusUnit(button: HTMLElement, unit: FocusUnit | null): void {
-  nameTool(button, unit ? FOCUS_LABELS[unit] : "Focus", "toggle-focus");
+  nameTool(button, unit ? FOCUS_LABELS[unit]() : t("ecriture-focus"), "toggle-focus");
   button.setAttribute("aria-pressed", String(unit !== null));
 }
 
 /** Le bouton dit si la fenêtre est en plein écran ; la disposition, elle, ne change pas. */
 export function showFullScreen(button: HTMLElement, on: boolean): void {
-  nameTool(button, on ? "Quitter le plein écran" : "Plein écran", "toggle-full-screen");
+  nameTool(
+    button,
+    on ? t("ecriture-plein-ecran-quitter") : t("ecriture-plein-ecran"),
+    "toggle-full-screen",
+  );
   button.replaceChildren(formatIcon(on ? "full-screen-exit" : "full-screen"));
   button.setAttribute("aria-pressed", String(on));
 }

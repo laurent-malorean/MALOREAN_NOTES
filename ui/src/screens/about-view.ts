@@ -1,6 +1,7 @@
 // À propos : la fenêtre ouverte par le menu de l'application. Icône, nom, version, auteur, et le
 // site de MALOREAN, ouvert dans le navigateur.
 import icon from "../assets/app-icon.png";
+import { t } from "../i18n";
 import packageInfo from "../../package.json";
 
 /** Le site de MALOREAN. */
@@ -28,7 +29,7 @@ export function openAbout(dialog: HTMLDialogElement, openWebAddress: (address: s
     openWebAddress(MALOREAN_SITE);
   });
   const ok = document.createElement("button");
-  ok.textContent = "OK";
+  ok.textContent = t("fenetre-ok");
   const buttons = document.createElement("div");
   buttons.className = "about-buttons";
   buttons.append(ok);
@@ -37,16 +38,16 @@ export function openAbout(dialog: HTMLDialogElement, openWebAddress: (address: s
   form.method = "dialog";
   form.append(
     image,
-    paragraph("about-name", "MALOREAN Notes"),
-    paragraph("about-version", `Version ${packageInfo.version}`),
-    paragraph("about-author", "Réalisée par Laurent Deséchalliers"),
+    paragraph("about-name", t("fenetre-nom-application")),
+    paragraph("about-version", t("fenetre-version", { version: packageInfo.version })),
+    paragraph("about-author", t("fenetre-auteur")),
     site,
     buttons,
   );
   // La fenêtre de choix, qui partage ce dialogue, se ferme d'un clic sur son fond : pas celle-ci.
   dialog.onclick = null;
   dialog.className = "about";
-  dialog.setAttribute("aria-label", "À propos de MALOREAN Notes");
+  dialog.setAttribute("aria-label", t("fenetre-a-propos"));
   dialog.replaceChildren(form);
   dialog.showModal();
   ok.focus();

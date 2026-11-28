@@ -1,4 +1,5 @@
 // Comptes d'une note : mots, caractères et pages, sur le texte tel qu'on le lit.
+import { t } from "../../i18n";
 import { withoutFrontMatter } from "../front-matter";
 
 export interface Counts {
@@ -41,18 +42,11 @@ export function countText(text: string): Counts {
   return { words, characters };
 }
 
-const number = new Intl.NumberFormat("fr-FR");
-
 /**
  * « 1 234 mots · 5 678 caractères · 4 pages », une page comptant `charactersPerPage`
  * caractères : on compte les pages commencées ; « page » au singulier en dessous de 2.
  */
 export function describeCounts({ words, characters }: Counts, charactersPerPage: number): string {
   const pageCount = Math.ceil(characters / charactersPerPage);
-  const plural = (n: number, word: string) => `${word}${n >= 2 ? "s" : ""}`;
-  return [
-    `${number.format(words)} ${plural(words, "mot")}`,
-    `${number.format(characters)} ${plural(characters, "caractère")}`,
-    `${number.format(pageCount)} ${plural(pageCount, "page")}`,
-  ].join(" · ");
+  return t("editeur-comptes", { mots: words, caracteres: characters, pages: pageCount });
 }

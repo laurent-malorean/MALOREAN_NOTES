@@ -1,6 +1,7 @@
 // Le champ d'étiquettes (spécification des contenus : notes, cahiers, cartes mentales, canvas, CRM) :
 // ce que l'interface sait d'une liste d'étiquettes sans écran. Rust nettoie et écrit ; ici, la couleur
 // d'une pastille et les deux gestes qui préparent la liste à envoyer.
+import { t } from "../i18n";
 import { PALETTE } from "./palette";
 
 /** Un mot de couleur de la palette, par son nom. */
@@ -63,4 +64,4 @@ export function tagChoices(
 }
 
 /** Le texte du nombre de notes d'une étiquette : « 1 note », « 12 notes ». */
-export const noteCount = (count: number): string => `${String(count)} note${count > 1 ? "s" : ""}`;
+export const noteCount = (count: number): string => t("etiquettes-nombre-notes", { nombre: count });

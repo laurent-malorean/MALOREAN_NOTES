@@ -2,6 +2,7 @@
 import { syntaxTree } from "@codemirror/language";
 import type { Extension } from "@codemirror/state";
 import { EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
+import { t } from "../../i18n";
 import { type Heading, outlineOf } from "./outline";
 
 function item(view: EditorView, heading: Heading): HTMLLIElement {
@@ -27,7 +28,7 @@ function render(view: EditorView, container: HTMLElement) {
   list.append(...headings.map((heading) => item(view, heading)));
   const empty = document.createElement("p");
   empty.className = "outline-empty";
-  empty.textContent = "Aucun titre dans cette note";
+  empty.textContent = t("editeur-plan-vide");
   container.replaceChildren(headings.length > 0 ? list : empty);
 }
 

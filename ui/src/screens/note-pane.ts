@@ -6,6 +6,7 @@ import { createEditor, type Editor } from "../editor/editor";
 import type { EditorLinks } from "../editor/links/link-site";
 import type { Dictation } from "../editor/voice/dictation";
 import type { OpenNoteLink } from "../editor/links/note-links";
+import { t } from "../i18n";
 import { entryReference, lineStart, notebookTitle } from "../state/research-notebook";
 import type { TagSuggestion } from "../state/tag-field";
 import { renderBacklinks } from "./backlinks-view";
@@ -480,7 +481,7 @@ class NotePane implements Pane, Viewer {
   /** Montre en haut de l'écran l'entrée du cahier `path` que désigne l'ancre `anchor`. */
   private async showEntry(notebook: NotebookActions, path: string, anchor: string): Promise<void> {
     const entry = (await notebook.entries(path)).find((e) => e.anchor === anchor);
-    if (entry === undefined) throw { message: `Aucune entrée « ${anchor} » dans ce cahier.` };
+    if (entry === undefined) throw { message: t("notes-entree-absente", { ancre: anchor }) };
     if (this.shown !== path) return;
     const at = lineStart(this.editor.content(), entry.line);
     this.editor.restore({ anchor: at, head: at, top: at, offset: 0 });

@@ -1,6 +1,7 @@
 // Confirmation : petite fenêtre qui pose une question avant une action. Échap ou « Annuler » ne
 // fait rien ; Entrée ou le bouton de l'action la lance.
 import type { Agenda12ClosingItem } from "../bridge";
+import { t } from "../i18n";
 
 export interface ConfirmationOptions {
   readonly question: string;
@@ -28,13 +29,13 @@ export function askConfirmation(
   accept.addEventListener("click", () => (accepted = true));
   const buttons = document.createElement("div");
   buttons.className = "confirmation-buttons";
-  buttons.append(button("Annuler", "link"), accept);
+  buttons.append(button(t("notifications-annuler"), "link"), accept);
   // Chaque bouton d'un formulaire « dialog » ferme la fenêtre, comme Échap.
   const form = document.createElement("form");
   form.method = "dialog";
   form.append(text, buttons);
   dialog.className = "confirmation";
-  dialog.setAttribute("aria-label", "Confirmation");
+  dialog.setAttribute("aria-label", t("notifications-confirmation"));
   dialog.replaceChildren(form);
   dialog.showModal();
   accept.focus();
@@ -43,9 +44,6 @@ export function askConfirmation(
   });
 }
 
-export const CLOSE_ALONE = "Clore";
-export const CLOSE_WITH_SUCCESSOR = "Clore et préparer le suivant";
-
 /** Demande comment clore l'événement `title` d'un agenda 12 (spécification § 7) : seul, avec son suivant, ou pas du tout (`null`). */
 export function askClosing(
   dialog: HTMLDialogElement,
@@ -53,23 +51,23 @@ export function askClosing(
 ): Promise<Agenda12ClosingItem | null> {
   const text = document.createElement("p");
   text.className = "confirmation-question";
-  text.textContent = `Clore « ${title} » ? Il passe dans les archives.`;
+  text.textContent = t("notifications-clore-question", { titre: title });
   let chosen: Agenda12ClosingItem | null = null;
-  const alone = button(CLOSE_ALONE, "agenda-closing-choice agenda-closing-alone");
+  const alone = button(t("notifications-clore"), "agenda-closing-choice agenda-closing-alone");
   const withSuccessor = button(
-    CLOSE_WITH_SUCCESSOR,
+    t("notifications-clore-suivant"),
     "agenda-closing-choice agenda-closing-successor",
   );
   alone.addEventListener("click", () => (chosen = "alone"));
   withSuccessor.addEventListener("click", () => (chosen = "withSuccessor"));
   const buttons = document.createElement("div");
   buttons.className = "confirmation-buttons agenda-closing-buttons";
-  buttons.append(button("Annuler", "link"), alone, withSuccessor);
+  buttons.append(button(t("notifications-annuler"), "link"), alone, withSuccessor);
   const form = document.createElement("form");
   form.method = "dialog";
   form.append(text, buttons);
   dialog.className = "confirmation";
-  dialog.setAttribute("aria-label", "Confirmation");
+  dialog.setAttribute("aria-label", t("notifications-confirmation"));
   dialog.replaceChildren(form);
   dialog.showModal();
   withSuccessor.focus();
@@ -78,27 +76,23 @@ export function askClosing(
   });
 }
 
-/** Ce qui part avec un CRM : « et sa fiche », « et ses 3 fiches » ; rien sans fiche. */
-const withFiches = (fiches: number) =>
-  fiches === 0 ? "" : fiches === 1 ? " et sa fiche" : ` et ses ${fiches} fiches`;
-
 /** Demande avant de placer une note ou un dossier, nommé par `name`, dans la corbeille ; un CRM dit combien de `fiches` partent avec lui. */
 export const askTrash = (dialog: HTMLDialogElement, name: string, fiches = 0) =>
   askConfirmation(dialog, {
-    question: `Placer « ${name} »${withFiches(fiches)} dans la corbeille ?`,
-    confirm: "Placer dans la corbeille",
+    question: t("notifications-corbeille-question", { nom: name, fiches }),
+    confirm: t("notifications-corbeille-action"),
   });
 
 /** Demande avant de retirer l'espace de travail `name` de la liste ; ses fichiers restent. */
 export const askWorkspaceRemoval = (dialog: HTMLDialogElement, name: string) =>
   askConfirmation(dialog, {
-    question: `Retirer « ${name} » de la liste des espaces de travail ? Ses notes restent dans leur dossier.`,
-    confirm: "Retirer",
+    question: t("notifications-retrait-question", { nom: name }),
+    confirm: t("notifications-retirer"),
   });
 
 /** Demande avant de supprimer du Mac le modèle de sens `name` : il faudrait le télécharger de nouveau. */
 export const askModelRemoval = (dialog: HTMLDialogElement, name: string) =>
   askConfirmation(dialog, {
-    question: `Supprimer le modèle « ${name} » du Mac ? Pour l'utiliser de nouveau, il faudra le télécharger.`,
-    confirm: "Supprimer",
+    question: t("notifications-modele-question", { nom: name }),
+    confirm: t("notifications-supprimer"),
   });

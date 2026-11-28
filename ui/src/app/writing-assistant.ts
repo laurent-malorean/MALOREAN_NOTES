@@ -7,13 +7,14 @@ import type * as Bridge from "../bridge";
 import type { AssistantStatus, WritingActionItem } from "../bridge";
 import type { AppIcon } from "../screens/app-icons";
 import { showContextMenu } from "../screens/context-menu";
+import { t } from "../i18n";
 import type { Layout } from "../screens/layout";
 import type { Pane } from "../screens/note-pane";
 import { showProposal } from "../screens/proposal-view";
 import {
   insertionBelow,
   noSelection,
-  SELECTION_CHANGED,
+  selectionChanged,
   WRITING_ACTION,
   WRITING_ACTIONS,
   type WritingActionDef,
@@ -44,11 +45,6 @@ export interface WritingAssistance {
   propose(action: WritingActionItem): void;
 }
 
-/** Sous les choix du menu de la sélection : comment retrouver le menu du Mac. */
-export const MAC_MENU_HINT = "Alt+clic droit : menu du Mac (outils d'écriture d'Apple)";
-export const CHECKING = "Recherche de l'assistant d'écriture…";
-export const NOT_ANSWERING = "l'assistant d'écriture ne répond pas";
-
 /** Le texte de la note est-il encore celui qui a été envoyé ? */
 function unchanged(pane: Pane, note: string | null, from: number, to: number, text: string) {
   return pane.note() === note && pane.editor.content().slice(from, to) === text;
@@ -62,7 +58,7 @@ function proposeIn(deps: WritingAssistantDeps, pane: Pane, action: WritingAction
   const { from, to } = editor.selectedRange();
   const note = pane.note();
   const accepted = (change: (proposal: string) => void) => (proposal: string) => {
-    if (!unchanged(pane, note, from, to, text)) return deps.show(SELECTION_CHANGED, "warning");
+    if (!unchanged(pane, note, from, to, text)) return deps.show(selectionChanged(), "warning");
     change(proposal);
     editor.focus();
   };
@@ -84,7 +80,7 @@ export function createWritingAssistant(deps: WritingAssistantDeps): WritingAssis
     (answer) => (known = answer),
     (error: unknown): AssistantStatus => {
       deps.error(error);
-      return (known = { kind: "unavailable", reason: NOT_ANSWERING });
+      return (known = { kind: "unavailable", reason: t("ecriture-ne-repond-pas") });
     },
   );
   /** Rien si l'assistant peut répondre (ou si on ne le sait pas encore) ; sinon pourquoi. */
@@ -100,7 +96,9 @@ export function createWritingAssistant(deps: WritingAssistantDeps): WritingAssis
     if (pane === undefined || pane.editor.selectedText() === "") return;
     event.preventDefault();
     const ready = known?.kind === "available";
-    const why = known === null ? CHECKING : refusal();
+    /** Sous les choix du menu de la sélection : comment retrouver le menu du Mac. */
+    const macMenuHint = t("ecriture-menu-mac");
+    const why = known === null ? t("ecriture-recherche-assistant") : refusal();
     showContextMenu(
       event.clientX,
       event.clientY,
@@ -110,7 +108,7 @@ export function createWritingAssistant(deps: WritingAssistantDeps): WritingAssis
         disabled: !ready,
         run: () => run(pane, action),
       })),
-      why === null ? MAC_MENU_HINT : `${why}\n${MAC_MENU_HINT}`,
+      why === null ? macMenuHint : `${why}\n${macMenuHint}`,
     );
   });
   return {

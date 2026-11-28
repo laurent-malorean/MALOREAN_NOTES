@@ -1,11 +1,9 @@
 // Une ligne de la liste des contenus liables : l'icône de son type, son titre, son dossier.
 import type { LinkableItem } from "../bridge";
+import { t } from "../i18n";
 import { linkIcon } from "../state/link-choice";
 import { appIcon } from "./app-icons";
 import type { PickerEntry } from "./picker";
-
-/** Le dossier montré pour un contenu de la racine dont le nom est aussi celui d'un autre contenu. */
-export const ROOT_FOLDER_LABEL = "Racine";
 
 /**
  * Ce que montre la ligne d'un contenu liable : son icône, son titre et son dossier, qui sépare deux
@@ -15,7 +13,7 @@ export function linkEntry(item: LinkableItem): PickerEntry {
   const root = item.folder === "" && item.link.startsWith("/");
   return {
     label: item.title,
-    detail: root ? ROOT_FOLDER_LABEL : item.folder,
+    detail: root ? t("liens-racine") : item.folder,
     icon: appIcon(linkIcon(item)),
   };
 }
