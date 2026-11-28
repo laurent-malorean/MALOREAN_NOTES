@@ -45,7 +45,7 @@ La sorte d'un fichier est donnée par la propriété `type:` de son en-tête.
 
 - Où l'on veut dans l'espace de travail, avec l'extension `.md`.
 - Son nom de fichier suit les règles de toute note (`doc/format/note.md`). L'application le tire du titre à la création, puis à chaque renommage du CRM.
-- Le dossier `x/` posé à côté d'un fichier `x.md` de type `crm` est son dossier des fiches. À la mise à la corbeille et au déplacement, l'application donne au CRM un suffixe (`x-2.md`, dossier `x-2/`) quand un dossier de ce nom existe déjà à l'arrivée ; un renommage vers un nom dont le dossier existe est refusé. La création d'un CRM ne fait pas ce contrôle : un CRM neuf `x.md` posé à côté d'un dossier `x/` existant le prend pour dossier des fiches.
+- Le dossier `x/` posé à côté d'un fichier `x.md` de type `crm` est son dossier des fiches. À la mise à la corbeille et au déplacement, l'application donne au CRM un suffixe (`x-2.md`, dossier `x-2/`) quand un dossier de ce nom existe déjà à l'arrivée ; un renommage vers un nom dont le dossier existe est refusé. La création d'un CRM fait le même contrôle : un CRM neuf dont le nom de fichier est celui d'un dossier voisin prend le premier suffixe libre (`x-2.md`, puis `x-3.md`), pour ne pas prendre ce dossier pour son dossier des fiches. Un CRM posé à la main (Finder, Obsidian) à côté d'un dossier du même nom le prend, lui, pour dossier des fiches.
 
 ### 3.2 Le dossier des fiches
 
@@ -471,7 +471,7 @@ Un CRM et ses fiches vivent ensemble (fiche 0091). Côté fichiers :
   - dans la corbeille, le CRM et son dossier des fiches portent le même nom : un nom déjà pris donne au CRM un suffixe (`clients-2.md`) que le dossier prend aussi (`clients-2/`).
 - **Restaurer le CRM** : le CRM et ses fiches reviennent au même endroit. Si le disque a repris le nom, le CRM prend un suffixe et ses fiches vont dans le dossier de ce nom ; une fiche dont le nom est pris prend un suffixe comme toute note restaurée. Restaurer une fiche seule la remet seule, sans son CRM.
 - **Déplacer le CRM** : son dossier des fiches suit, selon les mêmes règles (dossier entier, ou fiches seules). Un nom de fichier ou de dossier déjà pris à l'arrivée donne au CRM un suffixe, que son dossier prend aussi. Un CRM ne se déplace pas dans son propre dossier des fiches.
-- **Fiches sans CRM** (un fichier de CRM supprimé ou renommé hors de l'application) : elles ne sont jamais supprimées d'office. Leur dossier redevient un dossier ordinaire ; recréer un CRM du même nom de fichier à côté le leur rend.
+- **Fiches sans CRM** (un fichier de CRM supprimé ou renommé hors de l'application) : elles ne sont jamais supprimées d'office. Leur dossier redevient un dossier ordinaire ; un CRM de même nom de fichier posé à la main à côté le leur rend. Créer un CRM dans l'application ne le fait pas : si le nom est celui du dossier, le CRM prend un suffixe (§ 3.1).
 
 ## 13. Ce que l'application tolère à la lecture
 

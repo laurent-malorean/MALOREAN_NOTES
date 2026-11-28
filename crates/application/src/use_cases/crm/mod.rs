@@ -15,8 +15,9 @@ mod view;
 use domain::Folder;
 use domain::NotePath;
 use domain::crm::{Crm, Day, Name};
+use domain::saving::created_note_name;
 
-use crate::use_cases::CreateNote;
+use crate::use_cases::crm_fiches::taken_with_folders;
 use crate::{AppError, Clock, NoteStore};
 
 pub use actions::{
@@ -50,7 +51,10 @@ impl<'a> CreateCrm<'a> {
         Self { store }
     }
 
-    /// Le chemin du CRM titré `title` créé dans `folder`, sous le nom tiré de son titre.
+    /// Le chemin du CRM titré `title` créé dans `folder`, sous le nom tiré de son titre, avec le
+    /// premier suffixe libre si ce nom est pris par une note ou par un dossier : le dossier des
+    /// fiches du CRM se confondrait avec ce dossier (même règle qu'à la corbeille et au
+    /// déplacement).
     ///
     /// # Errors
     ///
@@ -58,7 +62,11 @@ impl<'a> CreateCrm<'a> {
     /// [`AppError::StorageUnavailable`] si le dossier ne peut pas être lu ou écrit.
     pub fn execute(&self, folder: &Folder, title: &str) -> Result<NotePath, AppError> {
         let title = Name::parse(title)?;
-        CreateNote::new(self.store).with_content(folder, &Crm::new_content(title.as_str()))
+        let content = Crm::new_content(title.as_str());
+        let taken = taken_with_folders(self.store.names(folder)?, &self.store.folders()?, folder);
+        let crm = NotePath::new(folder.clone(), created_note_name(&content, &taken));
+        self.store.write(&crm, &content)?;
+        Ok(crm)
     }
 }
 
@@ -84,6 +92,28 @@ mod tests {
             .execute(&Folder::parse("Ventes").unwrap(), "Clients")
             .unwrap();
         assert_eq!(again, NotePath::parse("Ventes/clients-2.md").unwrap());
+    }
+
+    #[test]
+    fn a_crm_never_takes_an_existing_folder_for_its_folder_of_fiches() {
+        let store = InMemoryNoteStore::with_notes(&[("Ventes/clients/notes.md", "# Notes")]);
+        let ventes = Folder::parse("Ventes").unwrap();
+        let created = CreateCrm::new(&store).execute(&ventes, "Clients").unwrap();
+        assert_eq!(created, NotePath::parse("Ventes/clients-2.md").unwrap());
+        store
+            .create_folder(&Folder::parse("Ventes/clients-2").unwrap())
+            .unwrap();
+        let next = CreateCrm::new(&store).execute(&ventes, "Clients").unwrap();
+        assert_eq!(next, NotePath::parse("Ventes/clients-3.md").unwrap());
+    }
+
+    #[test]
+    fn a_folder_of_another_parent_does_not_take_the_name() {
+        let store = InMemoryNoteStore::with_notes(&[("Autre/clients/notes.md", "# Notes")]);
+        let ventes = Folder::parse("Ventes").unwrap();
+        store.create_folder(&ventes).unwrap();
+        let created = CreateCrm::new(&store).execute(&ventes, "Clients").unwrap();
+        assert_eq!(created, NotePath::parse("Ventes/clients.md").unwrap());
     }
 
     #[test]

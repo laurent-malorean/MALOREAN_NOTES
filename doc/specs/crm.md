@@ -169,6 +169,8 @@ Un geste ne change que le champ touché, dans la version la plus récente du fic
 
 **Par la palette et le menu Fichier** : « Nouveau CRM ». Il est créé dans le dossier affiché.
 
+Quel que soit le chemin (clic droit, palette, outil de Claude), le nom de fichier du CRM est tiré de son titre ; s'il est pris par une note ou par un dossier du même dossier, le CRM prend le premier suffixe libre (`clients-2`), comme à la corbeille et au déplacement : il ne prend jamais pour son dossier des fiches un dossier qui existait déjà.
+
 **Ce qui est créé** :
 - La commande demande le nom ; un nom vide est refusé, Échap annule.
 - Le fichier créé est décrit dans `doc/format/crm.md` (fichier neuf d'un CRM).
