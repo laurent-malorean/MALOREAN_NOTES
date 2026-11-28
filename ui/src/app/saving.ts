@@ -1,5 +1,6 @@
 // Enregistrement : ce que les notes partagées annoncent après une lecture ou un enregistrement.
 import type { SaveResult } from "../bridge";
+import { t } from "../i18n";
 import type { SharedNotesEvents } from "../screens/shared-notes";
 import { notesMoved, noteTitled } from "../state/columns";
 import type { OpenColumns } from "./columns";
@@ -32,10 +33,7 @@ function noteSaved(deps: SavingDeps, from: string, saved: SaveResult) {
     ),
   );
   if (saved.conflictCopy !== null) {
-    deps.messages.show(
-      `Cette note a aussi changé hors de l'application : l'autre version est gardée dans « ${saved.conflictCopy} ».`,
-      "warning",
-    );
+    deps.messages.show(t("notifications-conflit", { copie: saved.conflictCopy }), "warning");
     run(deps.workspace.refreshFolders());
   } else if (saved.tagsChanged) {
     run(deps.workspace.refreshTags());
@@ -49,11 +47,7 @@ export function savingEvents(deps: SavingDeps): SharedNotesEvents {
     saved: (from, saved) => noteSaved(deps, from, saved),
     titled: (path, title) =>
       deps.messages.run(deps.columns.update((now) => noteTitled(now, path, title))),
-    deleted: () =>
-      deps.messages.show(
-        "Cette note a été supprimée hors de l'application : son texte reste ici, et elle sera recréée à la prochaine modification.",
-        "warning",
-      ),
+    deleted: () => deps.messages.show(t("notifications-supprimee"), "warning"),
     error: (error) => deps.messages.error(error),
   };
 }
