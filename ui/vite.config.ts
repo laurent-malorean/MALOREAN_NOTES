@@ -8,12 +8,20 @@ const essai =
   (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env
     .MALOREAN_ESSAI_BUILD === "1";
 
+// Le catalogue de textes (fiche 0110) est à la racine du dépôt, dans locales/ : l'alias `@locales` le désigne, d'où que
+// tourne la configuration (le test de mutation joue une copie de ui/ ailleurs et donne le vrai dossier dans MALOREAN_LOCALES).
+const locales =
+  (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env
+    .MALOREAN_LOCALES ?? decodeURIComponent(new URL("../locales", import.meta.url).pathname);
+
 // Port fixe : Tauri charge l'interface depuis cette adresse en développement.
 export default defineConfig({
   clearScreen: false,
   define: { __ESSAI__: JSON.stringify(essai) },
-  // fs.allow : Vitest écrit les captures d'écran d'un test en échec dans build/vitest, hors de ui/.
-  server: { port: 5173, strictPort: true, fs: { allow: [".", "../build/vitest"] } },
+  resolve: { alias: { "@locales": locales } },
+  // fs.allow : Vitest écrit les captures d'écran d'un test en échec dans build/vitest, hors de ui/ ; le catalogue de
+  // textes (fiche 0110) est à la racine du dépôt, dans locales/.
+  server: { port: 5173, strictPort: true, fs: { allow: [".", "../build/vitest", "../locales"] } },
   // Tout ce que les outils fabriquent va dans build/ à la racine du dépôt, jamais à côté du code (fiche 0055).
   build: { target: "safari16", outDir: "../build/ui-dist", emptyOutDir: true },
   test: {

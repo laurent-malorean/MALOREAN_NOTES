@@ -76,7 +76,8 @@ export function looksLikeText(value, sink = false) {
   if (/^[MmLlHhVvCcSsQqTtAaZz][\dMmLlHhVvCcSsQqTtAaZz\s.,-]*$/.test(text) && /\d/.test(text)) return false;
   if (/^[\w./-]+\.(css|ts|js|json|md|png|svg|html|ftl|wav|mp3)$/i.test(text)) return false;
   if (/<\/?[a-z][^>]*>/i.test(text) || /[a-z-]+:\s*[^;]+;/.test(text) && /[a-z]-?[a-z]*:\s*[{}\w#.-]+;/.test(text) || isClassList(text)) return false;
-  if (ACCENTED.test(text)) return /\s/.test(text) || /[«»…’]/u.test(text) || /^\p{Lu}\p{Ll}+$/u.test(text) || sink;
+  // Un texte accentué est un texte, sauf une table de lettres accentuées (pliage des accents) : aucune lettre ASCII.
+  if (ACCENTED.test(text)) return /[a-zA-Z]/.test(text);
   const words = text.split(/\s+/);
   if (words.length >= 2) return TEXT_CHARACTERS.test(text) && /^(\p{Lu}|\{\})/u.test(text);
   if (/^\p{Lu}\p{Ll}{2,}[.…!?]?$/u.test(text)) return !NOT_TEXT_WORDS.has(text);

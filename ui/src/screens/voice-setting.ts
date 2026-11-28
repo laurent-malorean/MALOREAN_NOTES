@@ -2,6 +2,7 @@
 // téléchargement (« préparation », avec « Réessayer » en cas d'échec) ; le raccourci qui démarre et arrête la dictée
 // et les bips (fiche 0109) ; le son reste sur le Mac (spécification § 7).
 import type { VoiceLanguageItem } from "../bridge";
+import { t } from "../i18n";
 import { TapDetector, tapShortcutOf } from "../state/tap-shortcut";
 import { macSymbols, recordKey } from "../state/voice-shortcut";
 
@@ -55,26 +56,9 @@ export interface VoiceSetting {
   showChoices(choices: VoiceChoices | null): void;
 }
 
-export const TITLE = "Saisie vocale";
-const LOADING = "Lecture de l'état de la saisie vocale…";
-const PRIVACY = "Le son reste sur le Mac : il est traité par macOS, jamais envoyé ni enregistré.";
-const MAC_LANGUAGE = "La langue du Mac";
-const NO_LANGUAGE = "Le Mac ne propose aucune langue de transcription.";
-const READY = "prête";
-const TO_DOWNLOAD = "à télécharger";
-const PREPARING = "Préparation de la langue…";
-const DOWNLOAD = "Télécharger le modèle de langue";
-const RETRY = "Réessayer";
 const SELECT_ID = "setting-voiceLanguage";
 const SHORTCUT_ID = "setting-voiceShortcut";
 const BEEPS_ID = "setting-voiceBeeps";
-const SHORTCUT_LABEL = "Raccourci";
-const SHORTCUT_HELP =
-  "Démarre et arrête la dictée. Cliquez, puis pressez une touche ou une combinaison ; une touche de modificateur (⌘ ⌥ ⌃ ⇧, à gauche ou à droite) se choisit en la pressant puis en la relâchant ; Échap annule. La touche Fn n'est pas lisible par l'application.";
-const RECORDING = "Appuyez sur la combinaison…";
-const RESET = "Rétablir le raccourci par défaut";
-const BEEPS_LABEL = "Bip au début et à la fin de la dictée";
-const BEEPS_HELP = "Un court son quand le micro écoute, et un autre quand la dictée s'arrête.";
 
 function paragraph(className: string, content = ""): HTMLParagraphElement {
   const element = document.createElement("p");
@@ -92,15 +76,25 @@ function button(text: string, onClick: () => void): HTMLButtonElement {
   return element;
 }
 
+/** L'état du modèle d'une langue : prête, ou à télécharger. */
+function modelState(language: VoiceLanguageItem): string {
+  return t(language.ready ? "saisie-vocale-modele-pret" : "saisie-vocale-modele-a-telecharger");
+}
+
 /** La liste : « La langue du Mac », puis chaque langue avec l'état de son modèle. */
 function options(state: VoiceSettingState & { kind: "ready" }): HTMLOptionElement[] {
   const mac =
-    state.chosen === null && state.usedName ? `${MAC_LANGUAGE} (${state.usedName})` : MAC_LANGUAGE;
+    state.chosen === null && state.usedName
+      ? t("saisie-vocale-langue-du-mac-nommee", { nom: state.usedName })
+      : t("saisie-vocale-langue-du-mac");
   return [
     new Option(mac, ""),
     ...state.languages.map(
       (language) =>
-        new Option(`${language.name} (${language.ready ? READY : TO_DOWNLOAD})`, language.id),
+        new Option(
+          t("saisie-vocale-option-langue", { nom: language.name, etat: modelState(language) }),
+          language.id,
+        ),
     ),
   ];
 }
@@ -144,17 +138,17 @@ function takeKeys(key: HTMLElement, capture: TapDetector, taking: Taking): void 
 function shortcutLine(actions: VoiceSettingActions) {
   const label = document.createElement("label");
   label.htmlFor = SHORTCUT_ID;
-  label.textContent = SHORTCUT_LABEL;
+  label.textContent = t("saisie-vocale-raccourci");
   const key = document.createElement("button");
   key.type = "button";
   key.id = SHORTCUT_ID;
   key.className = "shortcut-key";
   key.setAttribute("aria-describedby", `${SHORTCUT_ID}-help`);
-  const reset = button(RESET, () => actions.resetShortcut());
+  const reset = button(t("saisie-vocale-raccourci-retablir"), () => actions.resetShortcut());
   const row = document.createElement("div");
   row.className = "shortcut-row";
   row.append(key, reset);
-  const help = paragraph("setting-help", SHORTCUT_HELP);
+  const help = paragraph("setting-help", t("saisie-vocale-raccourci-aide"));
   help.id = `${SHORTCUT_ID}-help`;
   const error = paragraph("setting-error");
   error.setAttribute("role", "alert");
@@ -166,13 +160,15 @@ function shortcutLine(actions: VoiceSettingActions) {
   // La capture d'une touche seule : pressée puis relâchée sans autre touche entre les deux, quelle que soit la durée.
   const capture = new TapDetector(Number.POSITIVE_INFINITY);
   const paintKey = () => {
-    const text = recording ? RECORDING : macSymbols(current);
+    const text = recording ? t("saisie-vocale-raccourci-attente") : macSymbols(current);
     if (key.textContent !== text) key.textContent = text;
     key.classList.toggle("recording", recording);
     key.setAttribute("aria-pressed", String(recording));
     key.setAttribute(
       "aria-label",
-      recording ? RECORDING : `${SHORTCUT_LABEL} : ${macSymbols(current)}`,
+      recording
+        ? t("saisie-vocale-raccourci-attente")
+        : t("saisie-vocale-raccourci-nom", { touche: macSymbols(current) }),
     );
   };
   const record = (on: boolean) => {
@@ -209,8 +205,8 @@ function beepsLine(actions: VoiceSettingActions) {
   box.addEventListener("change", () => actions.chooseBeeps(box.checked));
   const label = document.createElement("label");
   label.htmlFor = BEEPS_ID;
-  label.textContent = BEEPS_LABEL;
-  const help = paragraph("setting-help", BEEPS_HELP);
+  label.textContent = t("saisie-vocale-bips-etiquette");
+  const help = paragraph("setting-help", t("saisie-vocale-bips-aide"));
   help.id = `${BEEPS_ID}-help`;
   const line = document.createElement("div");
   line.className = "setting voice-beeps";
@@ -221,20 +217,17 @@ function beepsLine(actions: VoiceSettingActions) {
 /** La partie « Saisie vocale » de l'écran de réglages. */
 export function voiceGroup(actions: VoiceSettingActions): VoiceSetting {
   const legend = document.createElement("legend");
-  legend.textContent = TITLE;
+  legend.textContent = t("saisie-vocale-titre");
   const label = document.createElement("label");
   label.htmlFor = SELECT_ID;
-  label.textContent = "Langue";
+  label.textContent = t("saisie-vocale-langue-etiquette");
   const select = document.createElement("select");
   select.id = SELECT_ID;
   select.name = "voiceLanguage";
   select.addEventListener("change", () =>
     actions.choose(select.value === "" ? null : select.value),
   );
-  const help = paragraph(
-    "setting-help",
-    "La langue dans laquelle vous parlez ; par défaut, celle du Mac.",
-  );
+  const help = paragraph("setting-help", t("saisie-vocale-langue-aide"));
   select.setAttribute("aria-describedby", "setting-voiceLanguage-help");
   help.id = "setting-voiceLanguage-help";
   const line = document.createElement("div");
@@ -254,7 +247,7 @@ export function voiceGroup(actions: VoiceSettingActions): VoiceSetting {
   const element = document.createElement("fieldset");
   element.append(
     ...[legend, line, status, failure, buttons, shortcut.line, beeps.line],
-    paragraph("setting-help", PRIVACY),
+    paragraph("setting-help", t("saisie-vocale-confidentialite")),
   );
   const showChoices = (choices: VoiceChoices | null) => {
     shortcut.line.hidden = choices === null;
@@ -268,7 +261,7 @@ export function voiceGroup(actions: VoiceSettingActions): VoiceSetting {
     failure.hidden = true;
     buttons.replaceChildren();
     if (state.kind !== "ready") {
-      status.textContent = state.kind === "loading" ? LOADING : state.message;
+      status.textContent = state.kind === "loading" ? t("saisie-vocale-lecture") : state.message;
       return;
     }
     select.replaceChildren(...options(state));
@@ -289,20 +282,25 @@ function showLanguage(
   const { used } = state;
   const language = state.languages.find((each) => each.id === used);
   if (used === null || language === undefined) {
-    parts.status.textContent = NO_LANGUAGE;
+    parts.status.textContent = t("saisie-vocale-aucune-langue");
     return;
   }
   if (state.preparing !== null) {
-    parts.status.textContent = PREPARING;
+    parts.status.textContent = t("saisie-vocale-preparation");
     return;
   }
-  parts.status.textContent = `${language.name} : ${language.ready ? READY : TO_DOWNLOAD}`;
+  parts.status.textContent = t("saisie-vocale-langue-etat", {
+    nom: language.name,
+    etat: modelState(language),
+  });
   if (state.failure !== null) {
     parts.failure.textContent = state.failure;
     parts.failure.hidden = false;
   }
   if (!language.ready)
     parts.buttons.append(
-      button(state.failure === null ? DOWNLOAD : RETRY, () => actions.prepare(used)),
+      button(state.failure === null ? t("saisie-vocale-telecharger") : t("commun-reessayer"), () =>
+        actions.prepare(used),
+      ),
     );
 }

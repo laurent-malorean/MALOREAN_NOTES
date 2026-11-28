@@ -17,6 +17,8 @@ const TITLE = "Réglages";
 const PLAIN = "Ajouter une étiquette";
 const SINGLE = "Annuler";
 const ICON = "M12 5v14M5 12h14";
+const READY = "prête";
+const FOLD = "àâä";
 const COUNT = (n: number) => `${n} notes sélectionnées`;
 export function build(key: string, n: number): void {
   const element = document.createElement("button");
@@ -71,13 +73,13 @@ result=$(node "$SCRIPT" --racine "$work" --json || true)
 value() { printf '%s' "$result" | jq -r "$1"; }
 check() { [ "$(value "$2")" = "$3" ] || fail "$1 : $(value "$2") au lieu de $3"; }
 
-# Interface : 7 textes (réglages, étiquette, annuler, gabarit, fermer, supprimer + le fichier inconnu) ; rien de technique.
-check "textes de l'interface"        '.interface.texts'                  '7'
-check "le module d'un fichier de CRM" '.interface.modules.crm.texts'      '6'
+# Interface : 8 textes (réglages, étiquette, annuler, prête, gabarit, fermer, supprimer + le fichier inconnu) ; rien de technique.
+check "textes de l'interface"        '.interface.texts'                  '8'
+check "le module d'un fichier de CRM" '.interface.modules.crm.texts'      '7'
 check "un fichier sans module"       '.interface.modules["a-classer"].texts' '1'
-printf '%s' "$result" | jq -e '[.interfaceTexts[].text] | index("Annuler") != null and index("Fermer") != null and index("Supprimer") != null' >/dev/null \
+printf '%s' "$result" | jq -e '[.interfaceTexts[].text] | index("Annuler") != null and index("Fermer") != null and index("Supprimer") != null and index("prête") != null' >/dev/null \
   || fail "les mots seuls écrits là où l'utilisateur les lit (texte d'un bouton, étiquette) doivent être comptés"
-printf '%s' "$result" | jq -e '[.interfaceTexts[].text] | all(. != "Enter" and . != "Escape" and . != "Ceci est un test" and . != "Ceci est un essai" and . != "Ceci est généré" and . != "M12 5v14M5 12h14")' >/dev/null \
+printf '%s' "$result" | jq -e '[.interfaceTexts[].text] | all(. != "Enter" and . != "Escape" and . != "Ceci est un test" and . != "Ceci est un essai" and . != "Ceci est généré" and . != "M12 5v14M5 12h14" and . != "àâä")' >/dev/null \
   || fail "touches, tracés, tests, essai de l'application et types générés ne sont pas des textes"
 # Rust : 2 messages d'erreur, 1 journal, 1 garde-fou, 1 message, 1 texte de fichier (nom « Sans titre » et sans-titre : 2).
 check "attributs #[error]"           '.rust.errorAttributes'             '2'

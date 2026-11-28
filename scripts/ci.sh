@@ -425,7 +425,8 @@ run_barrier() {
     scripts/test-ci-mutation-groupes.sh
   fi
   if [ -f Cargo.toml ] && printf '%s\n' "$changed" | rust_touched; then rust=1; fi
-  if [ -f ui/package.json ] && printf '%s\n' "$changed" | grep -q '^ui/'; then ui=1; fi
+  # locales/ : le catalogue de textes (fiche 0110) est lu par l'interface, ses tests d'affichage le rejouent.
+  if [ -f ui/package.json ] && printf '%s\n' "$changed" | grep -q -E '^(ui|locales)/'; then ui=1; fi
   if [ "$rust" -eq 1 ] && [ "$ui" -eq 1 ]; then
     step "Rust et interface, en parallèle"
     run_both check_rust check_ui_core

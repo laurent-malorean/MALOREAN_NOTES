@@ -16,6 +16,7 @@ crates/
   api/                pont Tauri : commandes et événements, types exportés en TypeScript
   app/                binaire Tauri : assemblage, configuration, permissions, programme annexe (assistant Swift) ; lancé avec `--relais-mcp`, il n'est que le relais des outils de l'application
 build/                tout ce que les outils fabriquent (jamais versionné, un seul dossier, fiche 0055) : ui-dist (interface construite), ui-dist-essai, coverage, reports (mutation de l'interface, résultat incrémental de Stryker), test-results, playwright-report, stryker-tmp, vitest. `ui/` ne contient que le code et ses réglages (et `node_modules/`, que npm impose) ; Rust écrit dans `target/` (Cargo)
+locales/              catalogue de textes, un seul pour tout le produit (fiche 0110) : `locales/<langue>/<module>.ftl` (format Fluent), `fr` (langue de référence) puis `en` et `pt-BR` ; un fichier par module de l'interface (`saisie-vocale.ftl`, `crm.ftl`…), plus `commun.ftl`, `erreurs.ftl` et `outils-mcp.ftl` ; clés en ASCII, `module-élément-nature`
 ui/                   interface TypeScript (Vite)
   src/main.ts         assemblage : crée chaque partie et les relie, sans logique
   src/app/            un module par domaine, branché par main.ts : colonnes et onglets,
@@ -23,11 +24,13 @@ ui/                   interface TypeScript (Vite)
                       modifications extérieures, historique, aide à l'écriture, outils d'écriture, réglages, export, commandes, barre des menus, boutons de la fenêtre
   src/bridge/         seul module qui appelle Rust ; types générés
   src/editor/         éditeur CodeMirror 6, une extension par fonctionnalité
+  src/i18n/           les textes de l'interface : `t(clé, paramètres)` lit le catalogue `locales/` chargé à la construction (import Vite, alias `@locales`), accorde les pluriels, retombe sur le français pour un texte absent d'une langue (`translator.ts` : traducteur pur ; `catalog-files.ts` : les fichiers `.ftl`)
   src/rendering/      rendu HTML d'une note (export PDF, impression, copie mise en forme), styles en ligne, texte brut
   src/screens/        écrans : dossiers, liste des notes, éditeur
   src/state/          état d'écran et transitions, testés sans navigateur
 scripts/ci.sh         CI locale : barrière de commit, `--fonction`, `--livraison`, `--echantillon` (fiches 0047 et 0049)
 scripts/mutation-diff.sh   mutation du domaine après un commit, en arrière-plan, non bloquante (crochet scripts/hooks/post-commit, posé par install-hooks.sh) ; ci-verte.sh : tag git local `ci-verte` ; mutation-rejeu.sh : rejeu des dépassements de délai de la mutation ; mutation-groupes.json, mutation-groupes.sh, mutation-groupe.sh, mutation-resume.sh : mutation par groupes sur GitHub (fiche 0059) ; ci-doc-only.sh : documentation seule ; scénarios : test-ci-gate.sh, test-ci-rejeu.sh, test-ci-copie.sh, test-ci-mutation-groupes.sh, test-ci-doc-only.sh ; version-coherente.sh : le tag, Cargo.toml et ui/package.json portent le même numéro de version (preuves : test-version-coherente.sh, fiche 0083)
+scripts/inventaire-textes.mjs   inventaire et compte des textes écrits en dur, par module (fiche 0110) ; détecteurs dans scripts/lib/ ; preuves : test-inventaire-textes.sh
 scripts/ui-mutations.sh   test de mutation de l'interface (appelé par ci.sh) ; ses scénarios de preuve : test-ui-mutations.sh
 .github/workflows/mutation.yml   mutation de tout le Rust chaque nuit sur GitHub Actions, par groupes parallèles (fiches 0050 et 0059)
 .github/workflows/application.yml   fabrication du .dmg sur un Mac de GitHub et Release GitHub, sur un tag vX.Y.Z (fiche 0083)

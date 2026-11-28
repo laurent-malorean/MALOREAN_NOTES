@@ -14,6 +14,10 @@
 # Scénarios de preuve : scripts/test-ui-mutations.sh.
 set -euo pipefail
 
+# Stryker joue une copie de ui/ dans build/ : le catalogue de textes (locales/, fiche 0110) n'y est pas, on donne son vrai dossier.
+MALOREAN_LOCALES=${MALOREAN_LOCALES:-$(cd "$(dirname "$0")/../locales" 2>/dev/null && pwd || true)}
+export MALOREAN_LOCALES
+
 readonly MUTATION_FILE=${UI_MUTATION_FILE:-../build/reports/stryker-incremental.json}
 
 stryker() { npx --no-install stryker run --incremental --incrementalFile "$MUTATION_FILE" "$@"; }
