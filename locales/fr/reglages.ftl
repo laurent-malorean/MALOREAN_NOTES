@@ -73,3 +73,36 @@ reglages-modeles-aucun-resultat = Aucun modèle ne correspond
 reglages-journal-dossier-etiquette = Dossier du journal
 reglages-journal-dossier-aide = Créé au besoin. La note du jour y est rangée sous sa date, pour « Note du jour ».
 reglages-journal-au-lancement = Créer la note du jour au lancement
+
+# L'index de mots
+reglages-index-lecture = Lecture de l'état de l'index…
+reglages-index-barre = Index des notes
+reglages-index-reconstruire = Reconstruire l'index
+reglages-index-notes-indexees = { $nombre ->
+    [one] { $affiche } note indexée
+   *[other] { $affiche } notes indexées
+  }
+reglages-index-derniere-reconstruction = Dernière reconstruction : { $quand }
+reglages-index-jamais-reconstruit = Dernière reconstruction : aucune depuis le lancement
+reglages-index-ecrit = { $fait } sur { $total }, { $pourcentage } %
+
+# La recherche par le sens
+reglages-sens-lecture = Lecture de l'état du sens…
+reglages-sens-reconstruire = Reconstruire l'index de sens
+reglages-sens-barre = Index de sens
+reglages-sens-annuler-telechargement = Annuler le téléchargement
+reglages-sens-supprimer = Supprimer
+reglages-sens-telecharger = Télécharger
+reglages-sens-utilise = utilisé
+reglages-sens-telecharge = téléchargé
+reglages-sens-non-telecharge = non téléchargé
+reglages-sens-action-nom = { $action } « { $modele } »
+reglages-sens-taille = { $nombre } Mo
+reglages-sens-progression = { $fait } sur { $total } ({ $pourcentage } %)
+reglages-sens-calcul = Calcul du sens : { $fait } / { $total } segments
+reglages-sens-notes = Notes : { $nombre }
+reglages-sens-notes-sans-texte = Notes : { $nombre } ({ $sans } sans texte)
+reglages-sens-segments = Segments : { $nombre }
+reglages-sens-segments-calcules = Segments calculés : { $fait } sur { $total }
+reglages-sens-attente = Le calcul du sens est en attente : le modèle « { $modele } » n'est pas téléchargé. Cliquez sur « Télécharger » ci-dessus.
+reglages-sens-reconstruction-annoncee = Index de sens à reconstruire : le calcul repart.

@@ -1,6 +1,7 @@
 // Recherche par le sens, côté application : ce que l'interface sait des modèles et du calcul (aperçu
 // de Rust et événements), le calcul dit dans la colonne « idées », les réglages du sens et les notes proches.
 import type * as Bridge from "../bridge";
+import { t } from "../i18n";
 import { askModelRemoval } from "../screens/confirmation";
 import type { Layout } from "../screens/layout";
 import { meaningSettingsFrame, renderMeaningSettings } from "../screens/meaning-settings";
@@ -172,7 +173,7 @@ class MeaningApp implements Meaning {
 
   private async rebuild() {
     await this.deps.backend.rebuildMeaning();
-    this.deps.show("Index de sens à reconstruire : le calcul repart.", "info");
+    this.deps.show(t("reglages-sens-reconstruction-annoncee"), "info");
     await this.refresh();
   }
 }
