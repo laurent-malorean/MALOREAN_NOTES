@@ -34,7 +34,7 @@ fn a_notebook_is_created_without_entry_with_the_name_taken_from_its_title_in_a_f
     assert_eq!(in_new_folder, json!({ "path": "Labo/2027/essais.md" }));
     assert_eq!(
         session.read_note("Labo/levures-2.md").unwrap().content,
-        NEW_NOTEBOOK
+        "---\ntype: cahier-de-recherche\n---\n# Levures 2\n"
     );
     assert_eq!(
         session.read_note("Labo/levures.md").unwrap().content,

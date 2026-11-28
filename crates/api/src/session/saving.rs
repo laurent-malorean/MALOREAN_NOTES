@@ -203,11 +203,18 @@ mod tests {
         let session = opened(&[("a.md", "# Alpha"), ("idee.md", "# Idée")]);
         let empty = session.rename_note("a.md", "  ").unwrap_err();
         assert_eq!(empty.message, "le titre est vide");
-        let taken = session.rename_note("a.md", "Idée").unwrap_err();
-        assert_eq!(taken.message, "une note de ce dossier porte déjà ce titre");
         assert_eq!(session.read_note("a.md").unwrap().content, "# Alpha");
         let missing = session.rename_note("../x.md", "Y").unwrap_err();
         assert!(!missing.message.is_empty());
+    }
+
+    #[test]
+    fn a_taken_title_is_numbered_and_the_result_says_the_new_title() {
+        let session = opened(&[("a.md", "# Alpha"), ("idee.md", "# Idée")]);
+        let renamed = session.rename_note("a.md", "Idée").unwrap();
+        assert_eq!(renamed.path, "idee-2.md");
+        assert_eq!(renamed.title, "Idée 2");
+        assert_eq!(session.read_note("idee-2.md").unwrap().content, "# Idée 2");
     }
 
     #[test]

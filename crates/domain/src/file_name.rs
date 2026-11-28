@@ -121,6 +121,15 @@ impl FileName {
         })
     }
 
+    /// Le numéro qui suit `sans-titre-` dans le nom d'une note neuve ; rien pour `sans-titre` ni
+    /// pour un autre nom.
+    #[must_use]
+    pub fn untitled_number(&self) -> Option<&str> {
+        self.is_untitled()
+            .then(|| self.stem().strip_prefix(UNTITLED_STEM)?.strip_prefix('-'))
+            .flatten()
+    }
+
     /// Le nom sans son extension (`.md` ou `.canvas`).
     #[must_use]
     pub fn stem(&self) -> &str {
@@ -198,6 +207,21 @@ mod tests {
         assert!(!untitled("sans-titres.md"));
         assert!(!untitled("Sans titre.md"));
         assert!(!untitled("idee.md"));
+    }
+
+    #[test]
+    fn the_number_of_an_untitled_name_is_its_suffix() {
+        let number = |name: &str| {
+            FileName::parse(name)
+                .unwrap()
+                .untitled_number()
+                .map(str::to_owned)
+        };
+        assert_eq!(number("sans-titre-2.md"), Some("2".to_owned()));
+        assert_eq!(number("sans-titre-12.canvas"), Some("12".to_owned()));
+        assert_eq!(number("sans-titre.md"), None);
+        assert_eq!(number("sans-titre-final.md"), None);
+        assert_eq!(number("idee-2.md"), None);
     }
 
     #[test]

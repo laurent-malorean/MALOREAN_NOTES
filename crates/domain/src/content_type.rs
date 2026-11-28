@@ -125,6 +125,23 @@ impl ContentType {
             .unwrap_or(Self::Note)
     }
 
+    /// Vrai si le titre de ce type de contenu est unique dans son dossier (fiche 0115) : une note,
+    /// une carte mentale, un cahier de recherche, un canvas, un CRM et un agenda 12. Les fiches d'un
+    /// CRM et les événements d'un agenda 12 gardent leurs règles : leur nom de fichier est unique
+    /// dans leur sous-dossier, leur titre peut se répéter.
+    #[must_use]
+    pub fn has_unique_title(self) -> bool {
+        matches!(
+            self,
+            Self::Note
+                | Self::ResearchNotebook
+                | Self::MindMap
+                | Self::Canvas
+                | Self::Crm
+                | Self::Agenda12
+        )
+    }
+
     /// Le type du fichier `name` de texte `content` : un canvas si son nom finit par `.canvas`,
     /// sinon celui que déclare l'en-tête de la note ([`Self::of`]).
     #[must_use]
@@ -151,6 +168,25 @@ impl From<CrmKind> for ContentType {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn only_the_contents_a_user_titles_have_a_unique_title() {
+        let unique: Vec<ContentType> = ContentType::ALL
+            .into_iter()
+            .filter(|kind| kind.has_unique_title())
+            .collect();
+        assert_eq!(
+            unique,
+            [
+                ContentType::Note,
+                ContentType::ResearchNotebook,
+                ContentType::MindMap,
+                ContentType::Canvas,
+                ContentType::Crm,
+                ContentType::Agenda12,
+            ]
+        );
+    }
+
     use super::*;
 
     #[test]

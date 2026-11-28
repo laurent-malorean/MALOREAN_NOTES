@@ -4,6 +4,8 @@ use super::*;
 use crate::testing::InMemoryNoteStore;
 
 const CRM: &str = "---\ntype: crm\n---\n# CRM\n";
+const NEW_CRM: &str = "---\ntype: crm\n---\n# Nouveau CRM\n";
+const CRM_2: &str = "---\ntype: crm\n---\n# CRM 2\n";
 const ACTION: &str = "---\ntype: crm-action\n---\n# Action\n";
 const PERSON: &str = "---\ntype: crm-personne\n---\n# Personne\n";
 const COMPANY: &str = "---\ntype: crm-entreprise\n---\n# Entreprise\n";
@@ -25,7 +27,7 @@ fn workspace() -> InMemoryNoteStore {
         ("toto/crm1/personnes/p.md", PERSON),
         ("toto/crm1/entreprises/e.md", COMPANY),
         ("toto/crm1/projets/j.md", PROJECT),
-        ("toto/crm2.md", CRM),
+        ("toto/crm2.md", CRM_2),
         ("toto/crm2/actions/b.md", ACTION),
         ("toto/ordinaire.md", "# Ordinaire"),
     ])
@@ -207,7 +209,7 @@ fn a_crm_trashed_twice_takes_the_same_suffix_as_its_folder() {
     let store = workspace();
     let trash = Trash::new(&store);
     trash.put_note(&note("toto/crm1.md")).unwrap();
-    store.write(&note("toto/crm1.md"), CRM).unwrap();
+    store.write(&note("toto/crm1.md"), NEW_CRM).unwrap();
     store
         .write(&note("toto/crm1/actions/neuve.md"), ACTION)
         .unwrap();
@@ -222,7 +224,7 @@ fn restoring_the_second_crm_brings_back_its_own_fiches_only() {
     let store = workspace();
     let trash = Trash::new(&store);
     trash.put_note(&note("toto/crm1.md")).unwrap();
-    store.write(&note("toto/crm1.md"), CRM).unwrap();
+    store.write(&note("toto/crm1.md"), NEW_CRM).unwrap();
     store
         .write(&note("toto/crm1/actions/neuve.md"), ACTION)
         .unwrap();
@@ -241,7 +243,7 @@ fn a_crm_restored_under_a_new_name_takes_its_fiches_to_the_folder_of_that_name()
     let store = workspace();
     let trash = Trash::new(&store);
     trash.put_note(&note("toto/crm1.md")).unwrap();
-    store.write(&note("toto/crm1.md"), CRM).unwrap();
+    store.write(&note("toto/crm1.md"), NEW_CRM).unwrap();
     let back = trash.restore_note(&note("toto/crm1.md")).unwrap();
     assert_eq!(back, note("toto/crm1-2.md"));
     assert_eq!(

@@ -99,6 +99,10 @@ fn the_names_of_a_missing_folder_are_not_found(store: &impl NoteStore) {
         store.names(&folder("absent")),
         Err(StoreError::FolderNotFound(folder("absent")))
     );
+    assert_eq!(
+        store.list(&folder("absent")),
+        Err(StoreError::FolderNotFound(folder("absent")))
+    );
 }
 
 fn rewriting_while_keeping_the_date_changes_only_the_content(store: &impl NoteStore) {

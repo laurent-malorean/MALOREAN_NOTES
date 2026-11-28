@@ -207,7 +207,7 @@ test("une image d'une note rangée dans un dossier est cherchée à côté d'ell
   );
 });
 
-test("glisser une note sur un dossier l'y range, et le nom pris reçoit un suffixe", async ({
+test("glisser une note sur un dossier l'y range, et le titre pris reçoit un numéro", async ({
   page,
 }) => {
   await launch(page, {
@@ -217,7 +217,7 @@ test("glisser une note sur un dossier l'y range, et le nom pris reçoit un suffi
   await page.locator(".note-item", { hasText: "Idée" }).dragTo(folderItem(page, "Perso"));
   await expect(titles(page)).toHaveText(["Courses", "Vieille note"]);
   await folderItem(page, "Perso").click();
-  await expect(titles(page)).toHaveText(["Idée", "Idée"]);
+  await expect(titles(page)).toHaveText(["Idée 2", "Idée"]);
   expect(await paths(page)).toEqual([
     "Perso/idee-2.md",
     "Perso/idee.md",

@@ -79,7 +79,7 @@ La carte est créée dans le dossier cliqué.
 **Ce qui est créé** :
 - La commande demande d'abord le nom de la carte ; un nom vide est refusé, Échap annule.
 - Le fichier est celui d'une carte neuve, titrée du nom donné, sans nœud (`doc/format/carte-mentale.md`).
-- Son nom de fichier suit les règles de toute note : le nom en kebab-case, puis `-2`, `-3`… s'il est pris.
+- Son nom de fichier suit les règles de toute note : le nom en kebab-case. Le titre est unique dans le dossier : un nom déjà pris donne « Nom 2 », « Nom 3 »… dans le titre et le nom de fichier (décision 0115).
 - La carte s'ouvre dans la colonne active.
 
 

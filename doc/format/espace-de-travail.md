@@ -105,7 +105,7 @@ Aucune longueur maximale n'est imposée par la règle.
 
 ### Note sans titre
 
-- Une note neuve, vide, s'appelle `sans-titre.md`.
+- Une note neuve, vide, s'appelle `sans-titre.md` (ou `sans-titre-2.md`, `sans-titre-3.md`… si le nom est pris : elle s'affiche alors « Sans titre 2 », « Sans titre 3 »).
 - Un titre qui ne laisse aucun caractère utilisable (`# ???`, `# 🎉`) donne aussi `sans-titre.md`.
 - Une note **qui n'a pas de titre `#`** garde son nom de fichier tel quel à l'enregistrement : une note importée (`Compte rendu Q3.md`) n'est jamais renommée tant qu'on ne lui écrit pas de titre. Dès qu'elle a un titre `#`, son nom le suit.
 
@@ -113,7 +113,8 @@ Aucune longueur maximale n'est imposée par la règle.
 
 - Si le nom voulu est déjà pris par une autre note **du même dossier**, il reçoit le premier suffixe libre : `idee.md`, puis `idee-2.md`, `idee-3.md`… (le suffixe se place avant l'extension). La note elle-même ne compte pas comme une autre.
 - Deux dossiers différents peuvent contenir chacun `idee.md`.
-- La même règle vaut pour une note déplacée dans un dossier où son nom est pris, pour une note mise à la corbeille là où une note du même chemin s'y trouve déjà, et pour une note restaurée à un chemin repris entre-temps.
+- La même règle vaut pour une note mise à la corbeille là où une note du même chemin s'y trouve déjà, et, sous un titre libre, pour une note déplacée ou restaurée dans un dossier où son nom est pris.
+- **Le titre est unique, pas seulement le nom** (fiche 0115) : un contenu créé, renommé, déplacé ou restauré dans un dossier où un autre porte son titre reçoit un numéro dans son titre (« Idée 2 »), et son nom le suit (`idee-2.md`). Voir `doc/format/note.md`, « Titre unique dans un dossier ». Le suffixe `-2` ci-dessus ne s'applique donc seul qu'aux noms pris sous un titre libre (un nom écrit par un autre outil) et à ce qui n'a pas de titre.
 
 ### Quand le nom change
 
@@ -157,7 +158,7 @@ L'application lit toute note dont le nom respecte « Notes et autres fichiers »
 - **Collisions dans la corbeille** :
   - une note mise à la corbeille là où une note du même chemin s'y trouve déjà reçoit le premier suffixe libre (`lundi-2.md`), et les liens vers ses pièces jointes sont réécrits ;
   - un dossier dont le chemin est déjà pris dans la corbeille devient `Nom 2`, `Nom 3`… (une espace puis le numéro, comme le Finder).
-- **Restaurer** remet l'élément à son chemin d'origine, en recréant les dossiers manquants. Une note dont le nom est pris reçoit le premier suffixe libre. Un dossier restauré là où un dossier du même nom existe est fusionné, élément par élément. Les dossiers de la corbeille laissés vides disparaissent (les fichiers cachés comme `.DS_Store` ne comptent pas).
+- **Restaurer** remet l'élément à son chemin d'origine, en recréant les dossiers manquants. Une note dont le titre est pris reçoit un numéro (« Idée 2 »), dont le nom est pris sous un titre libre le premier suffixe libre. Un dossier restauré là où un dossier du même nom existe est fusionné, élément par élément. Les dossiers de la corbeille laissés vides disparaissent (les fichiers cachés comme `.DS_Store` ne comptent pas).
 - La racine de l'espace de travail ne va jamais à la corbeille.
 - La corbeille ne se vide **qu'à la main**, dans l'application (après confirmation) ou en supprimant le dossier `.trash/`. Vider la corbeille supprime `.trash/` entier, historique des notes jetées compris.
 

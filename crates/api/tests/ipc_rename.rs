@@ -74,16 +74,6 @@ fn renaming_a_note_takes_the_path_and_title_arguments_of_the_interface() {
 #[test]
 fn a_refused_title_comes_back_as_a_french_message() {
     let window = window();
-    let taken = call(
-        &window,
-        "rename_note",
-        json!({ "path": "a.md", "title": "Idée" }),
-    )
-    .unwrap_err();
-    assert_eq!(
-        taken["message"],
-        "une note de ce dossier porte déjà ce titre"
-    );
     let empty = call(
         &window,
         "rename_note",
@@ -91,4 +81,17 @@ fn a_refused_title_comes_back_as_a_french_message() {
     )
     .unwrap_err();
     assert_eq!(empty["message"], "le titre est vide");
+}
+
+#[test]
+fn a_taken_title_comes_back_numbered() {
+    let window = window();
+    let renamed = call(
+        &window,
+        "rename_note",
+        json!({ "path": "a.md", "title": "Idée" }),
+    )
+    .unwrap();
+    assert_eq!(renamed["title"], "Idée 2");
+    assert_eq!(renamed["path"], "idee-2.md");
 }

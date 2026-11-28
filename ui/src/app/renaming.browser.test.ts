@@ -130,12 +130,12 @@ describe("renommer un contenu", () => {
 
   it("un titre refusé reste dans la fenêtre : message en français avec une majuscule et un point, rien ne change", async () => {
     const t = setup();
-    t.failures.push("une note de ce dossier porte déjà ce titre", "Déjà dit !");
+    t.failures.push("le titre est vide", "Déjà dit !");
     t.renaming.start("courses.md");
     await settle();
     const alert = () => t.dialog.querySelector(".name-prompt-error")?.textContent;
     await t.validate("Idée");
-    expect(alert()).toBe("Une note de ce dossier porte déjà ce titre.");
+    expect(alert()).toBe("Le titre est vide.");
     expect(t.dialog.open).toBe(true);
     await t.validate("Idée");
     expect(alert()).toBe("Déjà dit !");

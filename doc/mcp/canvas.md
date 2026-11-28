@@ -19,7 +19,7 @@ Tous les outils de cette page acceptent le paramètre facultatif `workspace` ([r
 
 ## `create_canvas`
 
-Crée un canvas vide, comme « Nouveau canvas » de l'interface : nom du fichier tiré du titre en kebab-case avec l'extension `.canvas` (sans écraser un autre canvas), dans `folder`, créé avec ses parents s'il n'existe pas. On le remplit ensuite avec `add_canvas_card`, `add_canvas_arrow` et `add_canvas_group`, jamais en écrivant le fichier.
+Crée un canvas vide, comme « Nouveau canvas » de l'interface : nom du fichier tiré du titre en kebab-case avec l'extension `.canvas` (sans écraser un autre canvas ; un titre déjà pris dans le dossier reçoit un numéro, `plan-2.canvas`, fiche 0115), dans `folder`, créé avec ses parents s'il n'existe pas. On le remplit ensuite avec `add_canvas_card`, `add_canvas_arrow` et `add_canvas_group`, jamais en écrivant le fichier.
 
 **Paramètres** :
 

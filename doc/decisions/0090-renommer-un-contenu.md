@@ -1,5 +1,7 @@
 # 0090 : renommer un contenu par le menu du clic droit
 
+> Mise à jour du 28/11/2026 (fiche 0115) : un titre déjà pris n'est plus refusé, il reçoit un numéro (« Plan 2 ») ; `TitleTaken` n'existe plus. Le reste de la fiche tient.
+
 ## Contexte
 
 L'utilisateur ne trouvait aucun moyen de renommer une note, un CRM, une carte mentale. Seule une note simple se
@@ -21,9 +23,8 @@ action sans contrôle visible.
   règles de l'enregistrement d'une note (`plan_save` : kebab-case, pièces jointes et leurs liens, `SaveNote` :
   index, historique) et `retitled` (le titre `#`, l'en-tête gardé). Le texte d'avant est gardé en version.
   L'outil MCP `rename_note` n'était pas touché à l'origine (suffixe `-2` si le nom est pris) ; corrigé le 28/11/2026 : il passe maintenant par ce même cas d'usage (mêmes refus, un titre pris est refusé, un CRM emmène ses fiches, un canvas prend le nom du titre).
-- **Titre refusé, pas numéroté.** L'enregistrement par le titre tapé donne le suffixe `-2` à un nom pris ; un
-  renommage demandé dans une fenêtre ne doit pas surprendre : un titre vide (`EmptyTitle`) ou dont le nom de
-  fichier est déjà pris dans le dossier (`TitleTaken`) est refusé, rien ne change.
+- **Titre vide refusé.** Un titre vide (`EmptyTitle`) est refusé dans la fenêtre, rien ne change. (À l'origine, un
+  titre dont le nom de fichier était pris l'était aussi, `TitleTaken` ; remplacé par le numéro de la fiche 0115.)
 - **Le titre selon le contenu.** Note, carte mentale, cahier de recherche, CRM : le titre `#` (l'en-tête et le
   reste du texte sont gardés). Canvas : pas de texte à lui, son titre est son nom de fichier (sans `.canvas`) ; le
   titre tapé devient le nom du fichier (« Mon plan » donne `mon-plan.canvas`), le contenu n'est pas touché.

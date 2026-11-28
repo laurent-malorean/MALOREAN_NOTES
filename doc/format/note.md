@@ -134,7 +134,7 @@ L'application ne modifie l'en-tête qu'à la demande de l'utilisateur ou d'une I
 
 ### Renommer par « Renommer… »
 
-La ligne du titre `#` est remplacée par `# <nouveau titre>` ; une note sans titre reçoit `# <nouveau titre>` en première ligne du contenu, après l'en-tête. Le nom du fichier suit (voir `doc/format/espace-de-travail.md`).
+La ligne du titre `#` est remplacée par `# <nouveau titre>` ; une note sans titre reçoit `# <nouveau titre>` en première ligne du contenu, après l'en-tête. Si ce titre est déjà celui d'un autre contenu du dossier, il reçoit un numéro (« Plan 2 », voir « Titre unique dans un dossier »). Le nom du fichier suit (voir `doc/format/espace-de-travail.md`).
 
 ### Liens vers les pièces jointes
 
@@ -159,7 +159,17 @@ Ce que montrent la liste, les onglets, la recherche et les liens `[[ ]]` :
 
 - le titre `#` de la note s'il existe ;
 - sinon, le nom de son fichier sans `.md`, tel quel (`Compte rendu Q3.md` → « Compte rendu Q3 ») ;
-- « Sans titre » pour une note neuve sans titre (`sans-titre.md`, `sans-titre-2.md`…).
+- « Sans titre » pour une note neuve sans titre (`sans-titre.md`), « Sans titre 2 », « Sans titre 3 »… pour les suivantes d'un même dossier (`sans-titre-2.md`, `sans-titre-3.md`…) : le numéro du nom de fichier est lu comme celui du titre.
+
+### Titre unique dans un dossier
+
+Deux contenus d'un même dossier n'ont jamais le même titre (fiche 0115). Un contenu qui arrive dans un dossier où un autre porte déjà son titre reçoit le premier numéro libre : « Plan 2 », « Plan 3 »… (une espace puis le numéro, comme un dossier `Nom 2`).
+
+- **Comparaison** : celle du nom de fichier, sans majuscules, accents ni ponctuation (« Idée », « IDEE » et « idée ! » sont le même titre). Le nom de chaque fichier du dossier (sans extension) est aussi un titre pris, même si le titre du fichier est autre ; pour un CRM ou un agenda 12, le nom de chaque sous-dossier aussi. Le numéro choisi est libre à la fois comme titre et comme nom de fichier.
+- **Quand** : à la création (note vide, note avec un texte, depuis un modèle, carte mentale, cahier de recherche, canvas, CRM, agenda 12, note des favoris), au renommage « Renommer… », au déplacement dans un dossier et à la restauration de la corbeille. L'écran et les outils des IA suivent la même règle.
+- **Ce qui est écrit** : le titre `#` de la note devient `# Plan 2` (l'en-tête et le reste du texte sont gardés, les liens vers les pièces jointes suivent le nouveau nom de fichier). Une note sans titre `#` n'est pas réécrite : son nom de fichier prend le numéro (`compte-rendu-2.md`). Un canvas prend le numéro dans son nom de fichier (`plan-2.canvas`), qui est son titre. Une note neuve vide reste vide : son nom (`sans-titre-2.md`) porte le numéro, et elle s'affiche « Sans titre 2 ».
+- **Périmètre** : un dossier. Le même titre reste permis dans deux dossiers. Les doublons déjà présents ne sont pas renommés d'office.
+- **Hors règle** : ce qu'on tape dans l'éditeur (le titre tapé qui reprend celui d'une autre note ne change que le nom de fichier, `-2`, comme avant), les fiches d'un CRM, les événements d'un agenda 12 et la note du jour (un nom daté, une par jour).
 
 Le nom du fichier suit le titre selon la règle de `doc/format/espace-de-travail.md`. Dans l'éditeur, ce qu'on tape dans une note vide devient son titre : `# ` se place devant.
 
@@ -335,7 +345,7 @@ Un **modèle** est une note ordinaire du **dossier des modèles**, qui sert de p
    1. `{{title}}` par le titre `#` du modèle, ou « Sans titre » s'il n'en a pas ;
    2. `{{date}}` par la date du jour en toutes lettres (`26 novembre 2026`, `1er mars 2027`) ;
    3. `{{time}}` par l'heure, sur deux chiffres : `HH:MM` (`08:05`).
-4. Elle écrit la note dans le dossier affiché, sous le nom tiré de son titre, avec le premier suffixe libre si ce nom est pris.
+4. Elle écrit la note dans le dossier affiché, sous le nom tiré de son titre ; si ce titre est déjà pris dans le dossier, il reçoit un numéro (« Titre unique dans un dossier »), dans le texte comme dans le nom.
 
 Règles d'écriture des variables :
 

@@ -39,7 +39,7 @@ Réponse :
 
 ## `create_note_from_template`
 
-Crée une note depuis un modèle : l'application applique le modèle (date, heure et titre remplacés ; le titre `#` prend `title`), puis crée la note, nom du fichier tiré du titre, sans écraser une autre note. Inutile de lire le modèle avant.
+Crée une note depuis un modèle : l'application applique le modèle (date, heure et titre remplacés ; le titre `#` prend `title`), puis crée la note, nom du fichier tiré du titre, sans écraser une autre note ; un titre déjà pris dans le dossier reçoit un numéro (« Comité 2 », fiche 0115). Inutile de lire le modèle avant.
 
 **Paramètres** :
 

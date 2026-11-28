@@ -54,7 +54,7 @@ Réponse :
 
 ## `create_note`
 
-Crée une note selon les règles de l'application : le titre `# title` en tête, `text` dessous, le nom du fichier tiré du titre (en kebab-case, avec un suffixe `-2`, `-3`… si le nom est pris : jamais une note écrasée). Le dossier est créé avec ses parents s'il n'existe pas. Une note est du Markdown : un canvas se crée avec `create_canvas`, un cahier de recherche avec `create_research_notebook`, une carte mentale avec `create_mind_map`, un CRM avec `create_crm`.
+Crée une note selon les règles de l'application : le titre `# title` en tête, `text` dessous, le nom du fichier tiré du titre (en kebab-case ; jamais une note écrasée). Un titre est unique dans son dossier : un titre déjà pris reçoit un numéro (« Plan 2 », « Plan 3 »…, fiche 0115), dans le texte comme dans le nom du fichier (`plan-2.md`) ; le même titre reste permis dans un autre dossier, et `path` dit le nom obtenu. Le dossier est créé avec ses parents s'il n'existe pas. Une note est du Markdown : un canvas se crée avec `create_canvas`, un cahier de recherche avec `create_research_notebook`, une carte mentale avec `create_mind_map`, un CRM avec `create_crm`.
 
 **Paramètres** :
 
@@ -132,7 +132,7 @@ Réponse :
 
 ## `rename_note`
 
-Change le titre d'un contenu par le même renommage que le choix « Renommer… » de l'écran (fiche 0090) : le titre `#` est remplacé par `# title` (ou ajouté en tête du corps s'il n'y en a pas), le texte d'avant est gardé dans l'historique des versions, et le fichier prend le nom tiré du nouveau titre (en kebab-case) ; son dossier de pièces jointes est renommé et ses liens vers ses pièces jointes suivent. L'outil rend aussi les notes dont un lien `[[ancien titre]]` la visait : ces liens ne sont pas réécrits, à reprendre avec `read_note` et `replace_in_note` si besoin.
+Change le titre d'un contenu par le même renommage que le choix « Renommer… » de l'écran (fiche 0090) : le titre `#` est remplacé par `# title` (ou ajouté en tête du corps s'il n'y en a pas), le texte d'avant est gardé dans l'historique des versions, et le fichier prend le nom tiré du nouveau titre (en kebab-case) ; un titre déjà pris par un autre contenu du dossier reçoit un numéro (« Plan 2 », fiche 0115, comme à l'écran), et l'outil rend le titre obtenu ; son dossier de pièces jointes est renommé et ses liens vers ses pièces jointes suivent. L'outil rend aussi les notes dont un lien `[[ancien titre]]` la visait : ces liens ne sont pas réécrits, à reprendre avec `read_note` et `replace_in_note` si besoin.
 
 Selon le contenu :
 
@@ -142,7 +142,7 @@ Selon le contenu :
 - une fiche de CRM (entreprise, personne, action, projet) : refusée, son nom se change dans son écran ;
 - un événement d'un agenda 12 : seule sa ligne de titre change, le nom de son fichier ne change jamais.
 
-Un titre vide, ou dont le nom de fichier est déjà pris dans le dossier, est refusé et rien ne change : le suffixe `-2`, `-3`… n'est pas donné ici (il l'est à la création et à l'enregistrement d'un texte).
+Un titre vide est refusé et rien ne change ; un titre pris reçoit un numéro (« Plan 2 »). Un CRM ou un agenda 12 dont le nom de dossier de fiches serait pris reçoit aussi un numéro.
 
 **Paramètres** :
 
@@ -155,9 +155,10 @@ Un titre vide, ou dont le nom de fichier est déjà pris dans le dossier, est re
 **Rend** :
 
 - `path` : le nouveau chemin de la note ;
+- `title` : son titre après le renommage (le titre demandé, ou son numéro s'il était pris) ;
 - `linking_notes_to_update` : les notes dont un lien visait l'ancien titre, chacune avec `path`, `title`, `folder` et, pour une fiche de CRM, `contentType` et `crm`.
 
-**Erreurs** (rien n'est changé) : « il manque « path » » ou « il manque « title » » ; titre vide ; nom déjà pris dans le dossier (ou, pour un CRM ou un agenda 12, dossier de ses fiches déjà pris) ; fiche de CRM (« le nom d'une fiche de CRM se change dans son écran ») ; contenu introuvable ; contenu qui n'est pas un texte UTF-8 ; stockage indisponible.
+**Erreurs** (rien n'est changé) : « il manque « path » » ou « il manque « title » » ; titre vide ; fiche de CRM (« le nom d'une fiche de CRM se change dans son écran ») ; contenu introuvable ; contenu qui n'est pas un texte UTF-8 ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 
@@ -176,7 +177,7 @@ Réponse :
 
 ## `move_note`
 
-Range une note dans un autre dossier, avec ses pièces jointes et son historique ; elle garde son nom, ou reçoit le premier suffixe `-2`, `-3`… libre si le nom est pris. Un CRM emporte ses fiches, et un agenda 12 ses événements (archives comprises) : leur dossier le suit et prend le même suffixe que lui ; une note ordinaire rangée dans ce dossier reste en place.
+Range une note dans un autre dossier, avec ses pièces jointes et son historique ; elle garde son nom et son titre, sauf si le titre est déjà pris dans le dossier d'arrivée : elle reçoit alors un numéro (« Plan 2 », fiche 0115, comme au déplacement à l'écran), dans son texte et dans son nom, ou, sous un titre libre, le premier suffixe `-2`, `-3`… libre si le nom est pris. Un CRM emporte ses fiches, et un agenda 12 ses événements (archives comprises) : leur dossier le suit et prend le même numéro que lui ; une note ordinaire rangée dans ce dossier reste en place.
 
 **Paramètres** :
 

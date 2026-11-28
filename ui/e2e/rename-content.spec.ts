@@ -88,7 +88,7 @@ test("Échap ne change rien", async ({ page }) => {
   await expect(tabs(page)).toHaveText(["Courses×"]);
 });
 
-test("un titre vide ou déjà pris est dit dans la fenêtre, qui reste ouverte, et rien ne change", async ({
+test("un titre vide est dit dans la fenêtre, qui reste ouverte, et rien ne change", async ({
   page,
 }) => {
   await launch(page);
@@ -98,20 +98,26 @@ test("un titre vide ou déjà pris est dit dans la fenêtre, qui reste ouverte, 
   await field.fill("   ");
   await page.keyboard.press("Enter");
   await expect(ask(page).getByRole("alert")).toHaveText("Le titre est vide.");
-  await field.fill("Idée");
-  await page.keyboard.press("Enter");
-  await expect(ask(page).getByRole("alert")).toHaveText(
-    "Une note de ce dossier porte déjà ce titre.",
-  );
   await expect(ask(page)).toBeVisible();
   expect(await paths(page)).toContain("courses.md");
-  expect(await content(page, "idee.md")).toBe("# Idée\ntexte");
   // Corriger le titre suffit : le message part à la frappe et la fenêtre accepte.
   await field.fill("Marché");
   await expect(ask(page).locator(".name-prompt-error")).toBeEmpty();
   await page.keyboard.press("Enter");
   await expect(ask(page)).toBeHidden();
   expect(await content(page, "marche.md")).toBe("# Marché\n- pain");
+});
+
+test("un titre déjà pris dans le dossier reçoit un numéro", async ({ page }) => {
+  await launch(page);
+  await item(page, "Courses").click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Renommer…" }).click();
+  await ask(page).getByRole("textbox").fill("idée");
+  await page.keyboard.press("Enter");
+  await expect(ask(page)).toBeHidden();
+  expect(await content(page, "idee-2.md")).toBe("# idée 2\n- pain");
+  expect(await content(page, "idee.md")).toBe("# Idée\ntexte");
+  await expect(item(page, "idée 2")).toBeVisible();
 });
 
 test("le menu d'un onglet renomme aussi, et tous les onglets de la note suivent, même cachés", async ({

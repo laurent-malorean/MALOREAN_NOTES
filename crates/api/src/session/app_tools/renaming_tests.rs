@@ -63,17 +63,26 @@ fn a_canvas_renamed_by_the_tool_keeps_its_json_and_takes_a_canvas_file_name() {
 }
 
 #[test]
-fn a_note_renamed_by_the_tool_to_a_taken_name_is_refused_and_unchanged() {
-    let session = opened(&[("a.md", "# Alpha"), ("gamma.md", "# Gamma")]);
-    assert_eq!(
-        failed(
-            &session,
-            "rename_note",
-            json!({ "path": "a.md", "title": "Gamma" })
-        ),
-        session.rename_note("a.md", "Gamma").unwrap_err().message
+fn a_note_renamed_by_the_tool_to_a_taken_title_gets_a_number_like_on_screen() {
+    let session = opened(&[
+        ("a.md", "# Alpha"),
+        ("gamma.md", "# Gamma"),
+        ("b.md", "# Beta"),
+    ]);
+    let renamed = done(
+        &session,
+        "rename_note",
+        json!({ "path": "a.md", "title": "GAMMA" }),
     );
-    assert_eq!(text(&session, "a.md"), "# Alpha");
+    assert_eq!(renamed["path"], "gamma-2.md");
+    assert_eq!(renamed["title"], "GAMMA 2");
+    assert_eq!(text(&session, "gamma-2.md"), "# GAMMA 2");
+    assert_eq!(text(&session, "gamma.md"), "# Gamma");
+    // L'écran donne le même résultat.
+    assert_eq!(
+        session.rename_note("b.md", "Gamma").unwrap().title,
+        "Gamma 3"
+    );
 }
 
 #[test]
