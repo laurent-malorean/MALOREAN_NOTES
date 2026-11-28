@@ -137,7 +137,7 @@ Une puce est une ligne qui, après son retrait, commence par `-`, `*` ou `+`, pu
 - Une ligne `>` seule est une ligne vide du détail. Une ligne vraiment vide entre deux lignes de détail est ignorée : elle ne fait pas une ligne vide du détail.
 - Les lignes de détail d'un même nœud s'ajoutent dans l'ordre du fichier, même séparées par des enfants : après `- A`, `  - B`, une ligne `  > x` (retrait 2, comme B) appartient à A ; elle sera réécrite avant B.
 - Le détail accepte tout le Markdown : listes (`> - item`), gras, code, liens Markdown, liens entre notes.
-- L'application écrit le détail juste sous la puce, avant les enfants, au retrait des enfants (retrait de la puce + 2 espaces). Chaque ligne commence par `> ` ; une ligne vide du détail s'écrit `>`.
+- L'application écrit le détail juste sous la puce, avant les enfants, au retrait des enfants (retrait de la puce + 2 espaces). Chaque ligne commence par `> ` ; une ligne vide du détail s'écrit `>`, sauf en fin de détail : les lignes vides (ou d'espaces seuls) qui terminent un détail ne sont pas écrites (§ 9.1).
 
 ## 6. Attributs d'un nœud
 
@@ -194,14 +194,14 @@ Quand la carte enregistre (à chaque changement fait à l'écran ou par un outil
 - **Le contenu** est réécrit ainsi : la ligne du titre (s'il y en a un), une ligne vide, puis la liste ; sans titre, la liste suit directement l'en-tête ; sans nœud, rien après le titre.
 - **La liste** est écrite au format du § 5 et du § 6 : `- ` et 2 espaces par niveau, détail en `> ` au retrait des enfants, couleur en commentaire au bout de la puce, aucune ligne vide.
 - **Disparaissent** : les lignes hors format, les puces vides, les commentaires de couleur au nom inconnu. La version d'avant est gardée dans l'historique des versions (`doc/format/espace-de-travail.md`).
-- **Changent de forme** : `*` et `+` deviennent `-` ; les retraits deviennent 2 espaces par niveau ; `>texte` devient `> texte` ; une couleur devient ` <!-- couleur: nom -->` en minuscules ; une ligne de détail rattachée à un nœud après ses enfants remonte avant eux.
+- **Changent de forme** : `*` et `+` deviennent `-` ; les retraits deviennent 2 espaces par niveau ; `>texte` devient `> texte` ; une couleur devient ` <!-- couleur: nom -->` en minuscules ; une ligne de détail rattachée à un nœud après ses enfants remonte avant eux ; les lignes `>` vides en fin de détail disparaissent (un fichier qui en porte ne reste donc pas identique octet pour octet).
 - **Fins de ligne** : le titre et la liste sont écrits avec `\n` ; le fichier finit par un seul retour à la ligne.
 - **Stabilité** : un fichier qui suit déjà cette écriture et que la carte réenregistre sans changement reste identique octet pour octet.
 
 ### 9.1 Ce que fixent l'écran et les outils
 
 - **Titre d'un nœud** : l'écran prend la première ligne tapée, sans ses espaces de début et de fin, et refuse un titre vide ; les outils offerts aux IA refusent un titre vide ou sur plusieurs lignes.
-- **Détail** : à l'écran, les lignes tapées après la première, telles quelles (des lignes vides en fin de détail restent, écrites `>`) ; par les outils, les lignes données, sans les lignes vides de fin.
+- **Détail** : à l'écran, les lignes tapées après la première ; par les outils, les lignes données. Dans les deux cas c'est la même écriture du fichier : les lignes vides ou d'espaces seuls en fin de détail ne sont pas écrites, celles du milieu le sont (`>`). Un détail fait seulement de lignes vides n'écrit aucune ligne.
 - **Couleur** : un nom de la palette, ou aucune ; jamais une couleur libre.
 - **Place d'un nœud racine** : à l'écran, là où il est posé ou glissé ; par les outils, la place donnée, ou la place par défaut de son rang. Un nœud racine ajouté entre d'autres insère sa place au même rang dans `racines`.
 - **Création** : une carte neuve contient l'en-tête `type: carte-mentale` et la ligne `# Titre donné`, sans `racines` ni liste. Créée avec une liste de départ (outil de création offert aux IA), cette liste est lue selon le § 5 puis écrite comme au § 9, avec la place par défaut de chaque nœud racine.

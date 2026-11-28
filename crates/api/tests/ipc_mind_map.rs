@@ -75,7 +75,7 @@ fn a_mind_map_is_created_read_and_saved_with_the_argument_names_used_by_the_inte
     assert_eq!(created, json!({ "path": "projet.md" }));
     let map = json!({
         "roots": [{
-            "title": "Clients", "color": "bleu", "detail": ["un", ""],
+            "title": "Clients", "color": "bleu", "detail": ["un", "", "deux"],
             "children": [{ "title": "Artisans", "color": null, "detail": [], "children": [] }]
         }],
         "places": [{ "x": 10.5, "y": 20.0 }],
