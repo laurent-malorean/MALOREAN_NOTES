@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { fakeColumns, fakePane, settle } from "../../test-support/app-fixture";
 import { createLayout } from "../screens/layout";
 import { columnsStarted, noteOpened, noteTitled } from "../state/columns";
-import { createHistory, RESTORED } from "./history";
+import { createHistory } from "./history";
+
+const RESTORED = "Version restaurée";
 
 function setup(versions = [{ id: "2026-11-18 14h30", label: "18 novembre 2026 à 14:30" }]) {
   const layout = createLayout(document.createElement("div"));

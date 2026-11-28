@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { DifferenceItem } from "../bridge";
-import { NO_VERSION, showHistory } from "./history-view";
+import { showHistory } from "./history-view";
+
+const NO_VERSION =
+  "Aucune version pour l'instant. Une version est gardée après 5 minutes de frappe, en quittant la note, et avant chaque changement fait hors de l'application.";
 
 const versions = [
   { id: "2026-11-18 14h30", label: "18 novembre 2026 à 14:30" },
