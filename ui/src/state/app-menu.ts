@@ -3,99 +3,107 @@
 // commandes, la même que la palette et les raccourcis.
 import type { AppMenu, MenuEntryItem, StandardItem } from "../bridge";
 import { MENU_COMMANDS, type MenuCommandId, shortcutOf } from "./commands";
+import { t } from "../i18n";
 import { isTapShortcut } from "./tap-shortcut";
 
-/** Un élément de menu : une commande (nom de la palette sauf `label`), un élément standard, un trait. */
+/** Un élément de menu : une commande (nom de la palette sauf `label`, lu dans le catalogue au moment de construire la barre), un élément standard, un trait. */
 export type MenuItemDef =
-  | { readonly command: MenuCommandId; readonly label?: string }
-  | { readonly standard: StandardItem; readonly label: string }
+  | { readonly command: MenuCommandId; readonly label?: () => string }
+  | { readonly standard: StandardItem; readonly label: () => string }
   | "separator";
 
 /** Un menu de la barre : son titre, son rôle pour le Mac, ses éléments. */
 export interface MenuDef {
+  /** Le titre du menu, lu dans le catalogue à chaque fois qu'on le demande. */
   readonly title: string;
   readonly role?: "window" | "help";
   readonly items: readonly MenuItemDef[];
 }
 
-const APP_NAME = "MALOREAN Notes";
-
 /** La barre des menus, de gauche à droite. */
 export const APP_MENU: readonly MenuDef[] = [
   {
-    title: APP_NAME,
+    get title() {
+      return t("menus-application");
+    },
     items: [
       { command: "about" },
       "separator",
-      { command: "open-settings", label: "Réglages…" },
+      { command: "open-settings", label: () => t("menus-reglages") },
       "separator",
-      { standard: "services", label: "Services" },
+      { standard: "services", label: () => t("menus-services") },
       "separator",
-      { standard: "hide", label: `Masquer ${APP_NAME}` },
-      { standard: "hideOthers", label: "Masquer les autres" },
-      { standard: "showAll", label: "Tout afficher" },
+      { standard: "hide", label: () => t("menus-masquer", { nom: t("menus-application") }) },
+      { standard: "hideOthers", label: () => t("menus-masquer-les-autres") },
+      { standard: "showAll", label: () => t("menus-tout-afficher") },
       "separator",
-      { standard: "quit", label: `Quitter ${APP_NAME}` },
+      { standard: "quit", label: () => t("menus-quitter", { nom: t("menus-application") }) },
     ],
   },
   {
-    title: "Fichier",
+    get title() {
+      return t("menus-fichier");
+    },
     items: [
       { command: "new-note" },
-      { command: "new-note-from-template", label: "Nouvelle note depuis un modèle…" },
+      { command: "new-note-from-template", label: () => t("menus-nouvelle-note-depuis-un-modele") },
       { command: "daily-note" },
-      { command: "new-research-notebook", label: "Nouveau cahier de recherche…" },
-      { command: "new-mind-map", label: "Nouvelle carte mentale…" },
-      { command: "new-canvas", label: "Nouveau canvas…" },
-      { command: "new-crm", label: "Nouveau CRM…" },
-      { command: "new-agenda-12", label: "Nouvel agenda 12…" },
+      { command: "new-research-notebook", label: () => t("menus-nouveau-cahier-de-recherche") },
+      { command: "new-mind-map", label: () => t("menus-nouvelle-carte-mentale") },
+      { command: "new-canvas", label: () => t("menus-nouveau-canvas") },
+      { command: "new-crm", label: () => t("menus-nouveau-crm") },
+      { command: "new-agenda-12", label: () => t("menus-nouvel-agenda-12") },
       { command: "new-folder" },
       "separator",
-      { command: "quick-open", label: "Ouverture rapide…" },
+      { command: "quick-open", label: () => t("menus-ouverture-rapide") },
       { command: "open-link" },
-      { command: "new-tab", label: "Nouvel onglet…" },
+      { command: "new-tab", label: () => t("menus-nouvel-onglet") },
       { command: "close-tab" },
       "separator",
       { command: "export-note" },
       { command: "print-note" },
       { command: "note-history" },
       "separator",
-      { command: "switch-workspace", label: "Changer d'espace de travail…" },
-      { command: "add-workspace", label: "Ajouter un espace de travail…" },
-      { command: "rename-workspace", label: "Renommer l'espace de travail…" },
-      { command: "remove-workspace", label: "Retirer un espace de travail…" },
+      { command: "switch-workspace", label: () => t("menus-changer-d-espace-de-travail") },
+      { command: "add-workspace", label: () => t("menus-ajouter-un-espace-de-travail") },
+      { command: "rename-workspace", label: () => t("menus-renommer-l-espace-de-travail") },
+      { command: "remove-workspace", label: () => t("menus-retirer-un-espace-de-travail") },
       "separator",
       { command: "show-trash" },
       { command: "rebuild-index" },
     ],
   },
   {
-    title: "Édition",
+    get title() {
+      return t("menus-edition");
+    },
     items: [
-      { standard: "undo", label: "Annuler" },
-      { standard: "redo", label: "Rétablir" },
+      { standard: "undo", label: () => t("menus-annuler") },
+      { standard: "redo", label: () => t("menus-retablir") },
       "separator",
-      { standard: "cut", label: "Couper" },
-      { standard: "copy", label: "Copier" },
-      { standard: "paste", label: "Coller" },
-      { standard: "selectAll", label: "Tout sélectionner" },
+      { standard: "cut", label: () => t("menus-couper") },
+      { standard: "copy", label: () => t("menus-copier") },
+      { standard: "paste", label: () => t("menus-coller") },
+      { standard: "selectAll", label: () => t("menus-tout-selectionner") },
       "separator",
       { command: "copy-note" },
       { command: "copy-markdown" },
       "separator",
-      { command: "find-in-note", label: "Rechercher…" },
-      { command: "find-and-replace", label: "Rechercher et remplacer…" },
-      { command: "search-workspace", label: "Rechercher dans toutes les notes…" },
+      { command: "find-in-note", label: () => t("menus-rechercher") },
+      { command: "find-and-replace", label: () => t("menus-rechercher-et-remplacer") },
+      { command: "search-workspace", label: () => t("menus-rechercher-dans-toutes-les-notes") },
       "separator",
-      { command: "correct-selection", label: "Corriger la sélection…" },
-      { command: "rephrase-selection", label: "Reformuler la sélection…" },
-      { command: "summarize-selection", label: "Résumer la sélection…" },
+      { command: "correct-selection", label: () => t("menus-corriger-la-selection") },
+      { command: "rephrase-selection", label: () => t("menus-reformuler-la-selection") },
+      { command: "summarize-selection", label: () => t("menus-resumer-la-selection") },
       "separator",
       { command: "voice-input" },
     ],
   },
   {
-    title: "Format",
+    get title() {
+      return t("menus-format");
+    },
     items: [
       { command: "bold" },
       { command: "italic" },
@@ -112,7 +120,9 @@ export const APP_MENU: readonly MenuDef[] = [
     ],
   },
   {
-    title: "Présentation",
+    get title() {
+      return t("menus-presentation");
+    },
     items: [
       { command: "toggle-side-panels" },
       { command: "toggle-full-screen" },
@@ -127,27 +137,31 @@ export const APP_MENU: readonly MenuDef[] = [
       { command: "next-tab" },
       { command: "previous-tab" },
       "separator",
-      { command: "sort-notes", label: "Trier la liste…" },
+      { command: "sort-notes", label: () => t("menus-trier-la-liste") },
       "separator",
       { command: "canvas-fit" },
-      { command: "canvas-go-to-group", label: "Canvas : aller à un groupe…" },
-      { command: "canvas-export-image", label: "Canvas : exporter en image…" },
+      { command: "canvas-go-to-group", label: () => t("menus-canvas-aller-a-un-groupe") },
+      { command: "canvas-export-image", label: () => t("menus-canvas-exporter-en-image") },
     ],
   },
   {
-    title: "Fenêtre",
+    get title() {
+      return t("menus-fenetre");
+    },
     role: "window",
     items: [
-      { standard: "minimize", label: "Placer dans le Dock" },
-      { standard: "zoom", label: "Réduire/agrandir" },
+      { standard: "minimize", label: () => t("menus-placer-dans-le-dock") },
+      { standard: "zoom", label: () => t("menus-reduire-agrandir") },
       "separator",
-      { standard: "bringAllToFront", label: "Tout ramener au premier plan" },
+      { standard: "bringAllToFront", label: () => t("menus-tout-ramener-au-premier-plan") },
     ],
   },
   {
-    title: "Aide",
+    get title() {
+      return t("menus-aide");
+    },
     role: "help",
-    items: [{ command: "command-palette", label: "Palette de commandes…" }],
+    items: [{ command: "command-palette", label: () => t("menus-palette-de-commandes") }],
   },
 ];
 
@@ -201,14 +215,14 @@ export function menuCommand(id: string): MenuCommandId | null {
 
 function entry(item: MenuItemDef, noteShown: boolean): MenuEntryItem {
   if (item === "separator") return { kind: "separator" };
-  if ("standard" in item) return { kind: "standard", item: item.standard, label: item.label };
+  if ("standard" in item) return { kind: "standard", item: item.standard, label: item.label() };
   const command = BY_ID.get(item.command);
   if (command === undefined) throw new Error(`commande inconnue : ${item.command}`);
   const shortcut = shortcutOf(command);
   return {
     kind: "command",
     id: command.id,
-    label: item.label ?? command.label,
+    label: item.label?.() ?? command.label,
     // Une touche de modificateur seule n'est pas un raccourci de menu : la fenêtre la lit au tapotement.
     accelerator: shortcut === undefined || isTapShortcut(shortcut) ? null : accelerator(shortcut),
     enabled: (noteShown || !NOTE_COMMANDS.has(command.id)) && !ASSISTANT_COMMANDS.has(command.id),

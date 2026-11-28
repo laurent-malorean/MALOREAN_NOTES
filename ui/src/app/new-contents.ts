@@ -1,7 +1,8 @@
 // Les contenus qu'on crée par un nom ou un titre demandé d'abord : le cahier de recherche
 // (fiche 0041) et la carte mentale (fiche 0050), le canvas (fiche 0052) et le CRM (fiche 0060), dans le dossier cliqué ou, par défaut, affiché.
 import type * as Bridge from "../bridge";
-import { askName } from "../screens/name-prompt";
+import { t } from "../i18n";
+import { askName, type NamePromptOptions } from "../screens/name-prompt";
 import { folderOf } from "../state/folders";
 import { currentFolder } from "../state/screen";
 import {
@@ -26,17 +27,15 @@ export interface NewContents extends ResearchNotebooks {
   createAgenda12(folder?: string): Promise<void>;
 }
 
-export const NEW_MIND_MAP = {
-  question: "Nom de la nouvelle carte mentale",
-  initial: "",
-  confirm: "Créer",
-};
+const newMindMapRequest = () => nameRequest(t("menus-carte-mentale-nom"));
+
+/** La demande d'un nom : sa question, un champ vide, le bouton « Créer ». */
+function nameRequest(question: string): NamePromptOptions {
+  return { question, initial: "", confirm: t("menus-creation-confirmer") };
+}
 
 /** Le nom demandé, redemandé tant qu'il est vide ; `null` si on annule. */
-async function nameOf(
-  deps: NewContentsDeps,
-  options: typeof NEW_MIND_MAP = NEW_MIND_MAP,
-): Promise<string | null> {
+async function nameOf(deps: NewContentsDeps, options: NamePromptOptions): Promise<string | null> {
   for (;;) {
     const name = await askName(deps.dialog, options);
     if (name === null || name.trim() !== "") return name;
@@ -45,7 +44,7 @@ async function nameOf(
 
 async function createMindMap(deps: NewContentsDeps, folder: string | undefined) {
   if (deps.screen.get().kind !== "workspace") return;
-  const title = await nameOf(deps);
+  const title = await nameOf(deps, newMindMapRequest());
   if (title === null) return;
   const where = folder ?? currentFolder(deps.screen.get());
   const created = await deps.backend.createMindMap(where, title);
@@ -53,15 +52,11 @@ async function createMindMap(deps: NewContentsDeps, folder: string | undefined) 
   await deps.columns.openNote(created.path);
 }
 
-export const NEW_CRM = {
-  question: "Nom du nouveau CRM",
-  initial: "",
-  confirm: "Créer",
-};
+const newCrmRequest = () => nameRequest(t("menus-crm-nom"));
 
 async function createCrm(deps: NewContentsDeps, folder: string | undefined) {
   if (deps.screen.get().kind !== "workspace") return;
-  const title = await nameOf(deps, NEW_CRM);
+  const title = await nameOf(deps, newCrmRequest());
   if (title === null) return;
   const where = folder ?? currentFolder(deps.screen.get());
   const created = await deps.backend.createCrm(where, title);
@@ -69,15 +64,11 @@ async function createCrm(deps: NewContentsDeps, folder: string | undefined) {
   await deps.columns.openNote(created.path);
 }
 
-export const NEW_AGENDA_12 = {
-  question: "Titre du nouvel agenda 12",
-  initial: "",
-  confirm: "Créer",
-};
+const newAgenda12Request = () => nameRequest(t("menus-agenda-12-titre"));
 
 async function createAgenda12(deps: NewContentsDeps, folder: string | undefined) {
   if (deps.screen.get().kind !== "workspace") return;
-  const title = await nameOf(deps, NEW_AGENDA_12);
+  const title = await nameOf(deps, newAgenda12Request());
   if (title === null) return;
   const where = folder ?? currentFolder(deps.screen.get());
   const created = await deps.backend.createAgenda12(where, title);
@@ -85,15 +76,11 @@ async function createAgenda12(deps: NewContentsDeps, folder: string | undefined)
   await deps.columns.openNote(created.path);
 }
 
-export const NEW_CANVAS = {
-  question: "Nom du nouveau canvas",
-  initial: "",
-  confirm: "Créer",
-};
+const newCanvasRequest = () => nameRequest(t("menus-canvas-nom"));
 
 async function createCanvas(deps: NewContentsDeps, folder: string | undefined) {
   if (deps.screen.get().kind !== "workspace") return;
-  const title = await nameOf(deps, NEW_CANVAS);
+  const title = await nameOf(deps, newCanvasRequest());
   if (title === null) return;
   const active = deps.columns.activePane().note();
   const where = folder ?? (active === null ? currentFolder(deps.screen.get()) : folderOf(active));
