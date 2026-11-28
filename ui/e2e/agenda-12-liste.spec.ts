@@ -176,7 +176,7 @@ for (const appearance of ["light", "dark"]) {
     expect(empty).toBe("true");
   });
 
-  test(`la liste étroite : la ligne passe sur deux rangs sans rien déborder, un clic ouvre l'événement (thème ${appearance})`, async ({
+  test(`la liste étroite : la ligne reste sur un rang sans rien déborder, un clic ouvre l'événement (thème ${appearance})`, async ({
     page,
   }) => {
     await openSalons(page, RICH, appearance);
@@ -199,10 +199,14 @@ for (const appearance of ["light", "dark"]) {
           row.querySelector(selector)?.getBoundingClientRect() ?? null;
         const date = top(".agenda-date");
         const title = top(".agenda-title");
-        return { dateBottom: date?.bottom ?? null, titleTop: title?.top ?? 0 };
+        return {
+          dateTop: date?.top ?? null,
+          titleTop: title?.top ?? 0,
+          height: title?.height ?? 0,
+        };
       });
-      if (parts.dateBottom !== null)
-        expect(parts.titleTop).toBeGreaterThanOrEqual(parts.dateBottom - 1);
+      if (parts.dateTop !== null)
+        expect(Math.abs(parts.titleTop - parts.dateTop)).toBeLessThan(parts.height);
     }
     await group(page, 10).locator(".agenda-line", { hasText: "WebSubmit" }).click();
     await expect(page.locator(".agenda-band")).toBeVisible();

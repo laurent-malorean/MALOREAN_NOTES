@@ -221,6 +221,7 @@
   padding: var(--space-5);
 }
 .agenda-cell {
+  container: agenda-cell / inline-size;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -294,47 +295,6 @@
   gap: var(--space-3);
 }
 
-/* Une ligne : la date, la pastille de l'année et le lieu en légende, puis le titre. */
-.agenda-line {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  color: var(--text);
-  background: none;
-  border: 0;
-  border-radius: var(--control-radius);
-  text-align: left;
-}
-.agenda-line:hover {
-  background: var(--selected);
-}
-.agenda-line:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-/* Les séparateurs « – » existent pour le texte (copie, lecture) ; à l'écran, l'espace entre les parties les remplace. */
-.agenda-sep {
-  display: none;
-}
-.agenda-date,
-.agenda-place {
-  color: var(--muted);
-  font-size: var(--ui-label-size);
-  line-height: 1.4;
-}
-.agenda-title {
-  flex: 1 0 100%;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-.agenda-flag {
-  font-family: var(--sans);
-}
-
 /* Les archives : une ligne par événement clos, avec son jour de clôture et « Rouvrir » à droite. */
 .agenda-archives {
   display: flex;
@@ -359,29 +319,6 @@
 .agenda-empty {
   margin: var(--space-5);
   color: var(--muted);
-}
-
-/* La pastille de l'année : verte, orange, marron, ou neutre si l'année est passée. */
-.agenda-year {
-  display: inline-block;
-  line-height: 1.4;
-  padding: 0 var(--space-2);
-  border-radius: var(--control-radius);
-  font-size: var(--ui-label-size);
-  background: var(--tag-background);
-  color: var(--tag-text);
-}
-.agenda-year[data-tone="current"] {
-  background: var(--palette-vert);
-  color: var(--on-accent);
-}
-.agenda-year[data-tone="next"] {
-  background: var(--palette-orange);
-  color: var(--on-accent);
-}
-.agenda-year[data-tone="later"] {
-  background: var(--palette-marron);
-  color: var(--on-accent);
 }
 
 /* La fenêtre qui demande comment clore un événement : trois choix l'un sous l'autre, l'action principale en haut. */

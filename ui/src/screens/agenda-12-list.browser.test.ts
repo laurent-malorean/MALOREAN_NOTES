@@ -198,9 +198,7 @@ describe("vue liste d'agenda 12 : sa présentation", () => {
     const titles = lines.map((line) => Math.round(box(parts(line, "title") as Element).left));
     expect(new Set(titles).size).toBe(1);
     const years = lines
-      .filter(
-        (line) => parts(line, "year") !== null && parts(line, "date")?.firstChild?.nodeType === 3,
-      )
+      .filter((line) => parts(line, "year") !== null && parts(line, "day") !== null)
       .map((line) => Math.round(box(parts(line, "year") as Element).left));
     expect(new Set(years).size).toBe(1);
   });
@@ -225,20 +223,21 @@ describe("vue liste d'agenda 12 : sa présentation", () => {
     expect(size("place")).toBeLessThan(size("title"));
   });
 
-  it("étroit : la ligne passe sur deux rangs, la date et le lieu en légende, le titre dessous, sans déborder", async () => {
+  it("étroit : la ligne reste sur un seul rang, en colonnes fixes, sans déborder", async () => {
     await mountList(() => agendaItem(rich()), 340);
     const list = document.querySelector(".agenda-body") as HTMLElement;
     for (const line of document.querySelectorAll(".agenda-list .agenda-line")) {
       const date = parts(line, "date");
       const title = parts(line, "title") as HTMLElement;
-      if (date !== null) expect(box(title).top).toBeGreaterThanOrEqual(box(date).bottom - 1);
+      if (date !== null)
+        expect(Math.abs(box(title).top - box(date).top)).toBeLessThan(box(title).height);
       expect(box(line).right).toBeLessThanOrEqual(box(list).right + 1);
       expect(box(line).left).toBeGreaterThanOrEqual(box(list).left - 1);
     }
     expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
   });
 
-  it("étroit : un long titre passe à la ligne sans déborder", async () => {
+  it("étroit : un long titre se coupe par une ellipse, sans déborder ni passer à la ligne", async () => {
     const long = plainEvent(
       "pro/salons/long.md",
       "Un titre d'événement extraordinairement long ".repeat(4),
@@ -247,6 +246,11 @@ describe("vue liste d'agenda 12 : sa présentation", () => {
     await mountList(() => agendaItem([long]), 320);
     const list = document.querySelector(".agenda-body") as HTMLElement;
     expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+    const title = group(4).querySelector(".agenda-title") as HTMLElement;
+    expect(getComputedStyle(title).textOverflow).toBe("ellipsis");
+    expect(box(title).height).toBeLessThan(
+      Number.parseFloat(getComputedStyle(title).fontSize) * 1.8,
+    );
   });
 
   it("les titres de mois ont de la hiérarchie : plus grands que les lignes, avec un filet dessous", async () => {

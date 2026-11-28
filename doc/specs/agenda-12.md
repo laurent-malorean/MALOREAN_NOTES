@@ -1,6 +1,6 @@
 # Agenda 12
 
-Spécification fonctionnelle rédigée le 27/11, **validée par l'utilisateur le 27/11** (demande de développement) ; **présentation de l'écran d'un événement et de la grille refaite le 28/11 à la demande de l'utilisateur** (§§ 4.2, 5.1, 5.3, 7 et 14) : seuls l'organisation et l'aspect changent, aucun champ, contrôle ni état. **La vue liste (§ 5.5) a été ajoutée le 28/11** à la demande de l'utilisateur. **La ligne « Quand » de la bande (§§ 4.3 et 4.4 : un seul sélecteur de période, cohérence de la fin) a été refaite le 28/11** à la demande de l'utilisateur, ainsi que la couleur des boutons « Clore » (orange) et de la corbeille (rouge au survol). Ce document se lit seul.
+Spécification fonctionnelle rédigée le 27/11, **validée par l'utilisateur le 27/11** (demande de développement) ; **présentation de l'écran d'un événement et de la grille refaite le 28/11 à la demande de l'utilisateur** (§§ 4.2, 5.1, 5.3, 7 et 14) : seuls l'organisation et l'aspect changent, aucun champ, contrôle ni état. **La vue liste (§ 5.5) a été ajoutée le 28/11** à la demande de l'utilisateur. **La ligne d'un événement dans la grille tient sur un seul rang, en colonnes fixes (§ 5.3), refaite le 28/11** à la demande de l'utilisateur. **La ligne « Quand » de la bande (§§ 4.3 et 4.4 : un seul sélecteur de période, cohérence de la fin) a été refaite le 28/11** à la demande de l'utilisateur, ainsi que la couleur des boutons « Clore » (orange) et de la corbeille (rouge au survol). Ce document se lit seul.
 
 ## 1. Idée
 
@@ -177,7 +177,38 @@ Dans cet ordre, chaque partie absente disparaît avec son séparateur :
   - `[2029] – Renouveler malorean.fr`
   - `15/01 – Audit ISO`
 
-Le rendu exact (pastille, tailles, séparateurs) se règle à la réalisation, dans le thème. À l'écran (refonte du 28/11), la ligne se lit en deux rangs alignés à gauche : en légende (petite, discrète) la date, sa pastille d'année et le lieu (drapeau et ville), puis dessous le titre, plus lisible ; l'espace entre les parties remplace le « – », qui reste dans le texte de la ligne (copie, lecture d'écran, info-bulle). Une ligne sans date ni lieu est son titre seul. Rien ne dépasse d'une case étroite : les parties passent à la ligne.
+Le rendu exact (pastille, tailles, séparateurs) se règle à la réalisation, dans le thème. **À l'écran (refonte du 28/11, ligne sur un seul rang)**, une ligne tient sur **un seul rang**, de hauteur compacte (celle d'un élément de liste de l'application, la même pour toutes les lignes), en **colonnes fixes**, de gauche à droite : date (le jour ou l'intervalle), pastille d'année, drapeau, ville entre parenthèses, titre. L'espace entre les colonnes remplace le « – », qui reste dans le texte de la ligne (copie, lecture d'écran). La date, la pastille et la ville sont discrètes (petit corps, couleur atténuée), le titre est lisible.
+
+**Règle des colonnes** (la même partout : grille, liste, archives) :
+
+- **Un élément absent laisse sa place vide** : un événement sans date, sans année, sans pays ou sans ville a le même gabarit que l'événement complet de sa case ; son titre commence au même endroit. Une ligne sans rien d'autre est son titre seul, à cette place.
+- **Largeurs fixes, les mêmes dans toute la grille** : date (la largeur de « 10–13/02 »), pastille d'année (la largeur de « 2027 »), drapeau, ville (largeur fixe d'environ 5 rem) ; le titre prend le reste. Une date d'un mois à l'autre (`30/01 → 02/02`), plus longue, élargit la colonne de date pour la case qui la contient, pour ne jamais être coupée.
+- **Une colonne que nulle ligne de la case n'utilise se réduit à zéro** pour cette case seule (une case sans ville ne réserve pas la place de la ville) : le titre remonte, pour toutes les lignes de la case. Les colonnes sont donc identiques d'une case à l'autre dès que les cases ont les mêmes colonnes utilisées.
+- **Rien ne passe à la ligne ni ne déborde de la case.** La date, la pastille et le drapeau ne se coupent jamais. Le titre se coupe par une ellipse « … » ; la ville aussi, et elle s'abrège la première (le titre garde au moins 3 rem tant que la case le permet).
+- **Case étroite** (largeur de la case, mesurée sur la case et non sur la fenêtre) : sous 18 rem, la ville n'est plus montrée ; sous 12,5 rem (grille à 6 colonnes dans une colonne étroite), le drapeau non plus, et les colonnes de date et de pastille se resserrent : le titre garde ce qui reste, en ellipse. Ce qui est masqué reste dans l'info-bulle.
+- **Info-bulle** : chaque ligne a, en bulle d'aide, son texte complet (`10–13/02 [2027] – 🇩🇪 (Nuremberg) – Salon Embedded World`), pour retrouver ce qui est coupé ou masqué.
+- Survol (la ligne se teinte) et focus clavier (contour d'accent) sont ceux d'un élément de liste. Clair et sombre : valeurs du thème seulement.
+
+Maquette de la ligne dans la grille (3 colonnes, case d'octobre ; une ligne par événement, colonnes : date, année, drapeau, ville, titre) :
+
+```
+Octobre                                                    +
+25/10     [2026] 🇪🇸 (Saint-Ja…  Un titre d'é…
+05–11/10  [2027] 🇵🇹 (Lisbonne)  WebSubmit
+12/10     [2027]    (Paris)      Séminaire interne
+14/10     [2027] 🇩🇪             Salon des entrepreneurs
+          [2027] 🇫🇷 (Lyon)      Renouvellement de la licence
+20/10                            Point d'étape
+                                 Idée
+```
+
+Maquette (6 colonnes, case étroite : ni ville ni drapeau) :
+
+```
+Octobre        +
+25/10   [2026] U…
+05–11/10 [2027] W…
+```
 
 ### 5.4 Filtre par étiquette
 
@@ -195,7 +226,7 @@ Contenu :
 - **Un clic sur une ligne** ouvre l'événement, comme dans la grille.
 - **Un mois sans événement** garde son titre, discret, avec le même « + » que l'en-tête d'une case de la grille (« Ajouter un événement en février », mêmes effet et curseur sur le titre, § 6) : c'est le plus cohérent avec la grille, où chaque mois a son « + », et chaque action garde ainsi un contrôle visible. Un mois qui a des événements a son « + » à droite de son titre, comme une case pleine.
 
-Aspect (valeurs du thème seulement) : la page défile ; les lignes sont **alignées en colonnes d'un mois à l'autre** : la date et sa pastille d'année dans une colonne de largeur commune à toute la liste, puis le lieu (drapeau et ville), puis le titre, qui prend le reste ; une partie absente laisse sa colonne vide, jamais le titre ne glisse. La date, la pastille d'année et le lieu sont discrets (petit corps, couleur atténuée), le titre est lisible. Au survol et au focus clavier, la ligne se teinte. En colonne étroite (moins de 36 rem), une ligne passe sur deux rangs, alignés à gauche, comme dans la grille : la date, sa pastille et le lieu en légende, le titre dessous ; rien ne dépasse. Le texte de la ligne (avec ses « – ») reste celui de la bulle et de la lecture d'écran.
+Aspect (valeurs du thème seulement) : la page défile ; les lignes sont **alignées en colonnes d'un mois à l'autre** : la date et sa pastille d'année dans une colonne de largeur commune à toute la liste, puis le lieu (drapeau et ville), puis le titre, qui prend le reste ; une partie absente laisse sa colonne vide, jamais le titre ne glisse. La date, la pastille d'année et le lieu sont discrets (petit corps, couleur atténuée), le titre est lisible. Au survol et au focus clavier, la ligne se teinte. En colonne étroite (moins de 36 rem), la ligne est celle de la grille (§ 5.3) : un seul rang, colonnes fixes, titre en ellipse ; rien ne dépasse. Le titre d'une ligne de la liste se coupe lui aussi par une ellipse. Le texte de la ligne (avec ses « – ») reste celui de la bulle et de la lecture d'écran.
 
 Maquette (colonne large) :
 
@@ -215,13 +246,12 @@ Mars                                                                         +
 Avril                                                                        +
 ```
 
-Maquette (colonne étroite) :
+Maquette (colonne étroite, un rang par ligne) :
 
 ```
 Octobre                       +
 ─────────────────────────────
-05–11/10 [2026]  🇵🇹 (Lisbonne)
-WebSubmit
+05–11/10 [2026] 🇵🇹 (Lisbo… WebSub…
 ```
 
 ## 6. Créer
@@ -340,7 +370,7 @@ Aucun événement nouveau. Un changement de fichier (écran, IA, éditeur extér
 
 - **Création** : « Agenda 12 » dans le menu de création (le chevron du « + »), « Nouvel agenda 12 » dans le clic droit sur un dossier (et sur la racine), dans le menu Fichier (« Nouvel agenda 12… ») et dans la palette. Un titre vide est redemandé, Échap annule ; l'agenda 12 s'ouvre dans la colonne active.
 - **Grille** : elle prend la place de l'éditeur dans la colonne. Bandeau : titre en grand, puis les outils groupés : pilule « 3 », « 4 », « 6 » (le nombre gardé est enfoncé), liste « Toutes » / étiquettes en pilule, bouton « Archives » (qui devient « Grille »). 12 cases dont les lignes sont celles du moteur, dans son ordre ; une case trop pleine défile, les cases d'une ligne gardent la même hauteur. La ligne est un bouton : `date année – drapeau (ville) – titre`, la pastille de l'année prend ses couleurs dans la palette du thème (vert, orange, marron, neutre). Un événement illisible est signalé au-dessus de la grille (un clic ouvre sa note). La grille se relit après chacun de ses gestes et à chaque changement du disque qui touche l'agenda 12 ou son dossier des événements.
-- **Vue liste** : une pilule « Grille » / « Liste » du bandeau (bulle d'aide « Vue grille », « Vue liste », celle qui est montrée est enfoncée) ; en vue liste, le choix des colonnes est caché. La liste reprend les 12 cases du moteur : titre de mois (le « + » à sa droite, même pour un mois vide), lignes alignées en trois colonnes (date et année, lieu, titre) par une grille CSS commune à toute la liste, deux rangs en colonne étroite (§ 5.5). Le choix est gardé dans la note (`change_agenda_12_layout`).
+- **Vue liste** : une pilule « Grille » / « Liste » du bandeau (bulle d'aide « Vue grille », « Vue liste », celle qui est montrée est enfoncée) ; en vue liste, le choix des colonnes est caché. La liste reprend les 12 cases du moteur : titre de mois (le « + » à sa droite, même pour un mois vide), lignes alignées en trois colonnes (date et année, lieu, titre) par une grille CSS commune à toute la liste, un rang à colonnes fixes en colonne étroite (§§ 5.3 et 5.5). Le choix est gardé dans la note (`change_agenda_12_layout`).
 - **Créer un événement** : le « + » de la case (« Ajouter un événement en février ») crée l'événement « Sans titre » du mois et l'ouvre, le curseur sur son titre, sélectionné.
 - **Écran d'un événement** : la bande au-dessus de la note, organisée comme au § 4.2 (en-tête avec retour, résumé, état et actions ; titre en grand ; groupes « Quand » et « Où »). Champs : Titre, Date (le sélecteur de période : une seule fenêtre pour l'année, le mois et la plage de jours, § 4.3), Pays (champ où l'on tape pour filtrer les 249 pays, drapeau et nom ; « × » pour le retirer), Ville. L'en-tête technique de la note est replié sur « Propriétés » dans l'éditeur. La date se choisit dans le sélecteur de période, où chaque choix s'applique aussitôt et la cohérence de la fin est gardée par construction (§§ 4.3 et 4.4) ; un champ de texte se valide en le quittant ou par Entrée ; le texte tapé dans la note est enregistré avant chaque geste, la note relue après. Un refus du moteur (« Ce jour n'existe pas dans ce mois. »…) est dit tel quel dans la bande et le champ reprend ce qui est écrit . Les étiquettes se règlent dans le champ d'étiquettes de la colonne, sous les onglets, comme pour toute note. Le sélecteur de période est propre à l'agenda 12 : il ne remplace pas le sélecteur de date (« JJ/MM/AAAA ») du reste de l'application, car une date d'événement peut n'avoir ni jour ni année.
 - **Clore** : la fenêtre « Clore « titre » ? Il passe dans les archives. » avec « Clore et préparer le suivant » (bouton plein orange, en haut), « Clore » (même orange) et « Annuler » (neutre), l'un sous l'autre ; ensuite la grille s'ouvre. **Rouvrir** : dans la bande d'un événement clos (état « Clos le 27/11/2026 » en pastille, sa note reste modifiable) et dans les archives ; depuis la bande la note rouverte s'ouvre sous son nouveau chemin, depuis les archives la liste est relue.

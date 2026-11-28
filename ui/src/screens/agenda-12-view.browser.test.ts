@@ -322,20 +322,33 @@ describe("grille d'agenda 12 : sa présentation", () => {
     expect(new Set(tops.map(Math.round)).size).toBe(1);
   });
 
-  it("la ligne montre sa date et son lieu en légende, le titre dessous, sans les « – » à l'écran", async () => {
+  it("la ligne tient sur un rang : date, lieu et titre côte à côte, sans les « – » à l'écran", async () => {
     const m = mount();
     await m.view.reload();
     const line = cell(2).querySelector(".agenda-line") as HTMLElement;
     const date = line.querySelector(".agenda-date") as HTMLElement;
     const title = line.querySelector(".agenda-title") as HTMLElement;
-    expect(title.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-      date.getBoundingClientRect().bottom,
+    expect(date.getBoundingClientRect().right).toBeLessThanOrEqual(
+      title.getBoundingClientRect().left,
     );
+    expect(
+      Math.abs(date.getBoundingClientRect().top - title.getBoundingClientRect().top),
+    ).toBeLessThan(title.getBoundingClientRect().height);
     for (const separator of line.querySelectorAll<HTMLElement>(".agenda-sep"))
       expect(getComputedStyle(separator).display).toBe("none");
     expect(Number.parseFloat(getComputedStyle(date).fontSize)).toBeLessThan(
       Number.parseFloat(getComputedStyle(title).fontSize),
     );
+  });
+
+  it("dans une case, le titre d'un événement sans date ni lieu commence où celui d'un événement complet", async () => {
+    const m = mount();
+    await m.view.reload();
+    const titles = [...cell(2).querySelectorAll<HTMLElement>(".agenda-line .agenda-title")].map(
+      (title) => Math.round(title.getBoundingClientRect().left),
+    );
+    expect(titles).toHaveLength(2);
+    expect(new Set(titles).size).toBe(1);
   });
 
   it("une archive : sa ligne, son jour de clôture et « Rouvrir » sont alignés sur une même rangée", async () => {
