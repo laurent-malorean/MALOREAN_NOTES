@@ -58,6 +58,8 @@ test("cahier de recherche : le raccourci démarre et arrête la dictée, Échap 
   await say(page, { kind: "fixed", text: "un test" });
   await say(page, { kind: "ended" });
   await expect(entryField(page)).toHaveValue("un test");
+  // Une pression, une bascule : une seconde pression à moins de 100 ms de la précédente est ignorée (fiche 0112).
+  await page.waitForTimeout(150);
   await page.keyboard.press("Control+Shift+D");
   await expect(mic(page)).toHaveAttribute("aria-pressed", "true");
   await say(page, { kind: "provisional", text: "et la suite" });
