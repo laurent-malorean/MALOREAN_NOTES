@@ -3,6 +3,7 @@
 // modifiées), sa carte des agents, son modèle et son remplissage du contexte, et son tour en cours.
 // La limite d'utilisation, celle de tout l'abonnement, n'y est pas (fiche 0032).
 import type { ClaudeEventItem } from "../bridge";
+import { t } from "../i18n";
 import { type AgentMap, agentEventReceived, agentTurnEnded, NO_AGENTS } from "./agent-map";
 import {
   type Conversation,
@@ -35,7 +36,7 @@ export interface ConversationTabs {
 }
 
 /** Le titre d'un onglet tant que l'utilisateur n'a rien envoyé. */
-export const NEW_CONVERSATION_TITLE = "Nouvelle conversation";
+export const NEW_CONVERSATION_TITLE = t("claude-nouvelle-conversation");
 
 /** La longueur au-delà de laquelle le titre est raccourci. */
 const TITLE_LENGTH = 30;

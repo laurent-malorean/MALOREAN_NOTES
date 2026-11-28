@@ -1,6 +1,7 @@
 // Serveurs MCP extérieurs de la colonne Claude Code (fiche 0105, spécification « serveurs-mcp » § 3) : les textes de
 // la rubrique et l'état qu'elle montre. Les règles (liste, tri, serveur introuvable, nom montré) sont celles du moteur.
 import type { McpServerItem, ServerStateItem } from "../bridge";
+import { t } from "../i18n";
 
 /** Ce que la rubrique montre : la lecture en cours, la phrase d'un moteur qui ne répond pas, ou la liste. */
 export type McpServersState =
@@ -8,43 +9,53 @@ export type McpServersState =
   | { readonly kind: "unavailable"; readonly message: string }
   | { readonly kind: "listed"; readonly servers: readonly McpServerItem[] };
 
-export const TITLE = "Serveurs MCP";
-export const INTRO =
-  "Les services que Claude peut utiliser dans la colonne Claude Code, en plus des outils de l'application. Seuls les serveurs cochés lui sont ouverts.";
-export const LOADING = "Lecture des serveurs de Claude Code…";
-export const REFRESH = "Actualiser";
-export const EMPTY = "Claude Code ne connaît aucun serveur MCP extérieur.";
+export const TITLE = t("claude-serveurs-titre");
+export const INTRO = t("claude-serveurs-intro");
+export const LOADING = t("claude-serveurs-lecture");
+export const REFRESH = t("claude-serveurs-actualiser");
+export const EMPTY = t("claude-serveurs-vide");
 /** L'aide de la case : cocher donne tout, y compris ce qui écrit dans le service. */
-export const CHECKBOX_HELP =
-  "Claude pourra se servir de tous les outils de ce serveur, y compris ceux qui écrivent dans le service (envoyer un message Slack, créer une page Notion…), sans rien demander.";
+export const CHECKBOX_HELP = t("claude-serveurs-case-aide");
 
 /** L'état d'un serveur, en toutes lettres. */
 export const STATE_LABELS: Readonly<Record<ServerStateItem, string>> = {
-  connected: "Connecté",
-  toConnect: "À connecter",
-  failed: "En échec",
-  notFound: "Introuvable",
+  connected: t("claude-serveurs-etat-connecte"),
+  toConnect: t("claude-serveurs-etat-a-connecter"),
+  failed: t("claude-serveurs-etat-en-echec"),
+  notFound: t("claude-serveurs-etat-introuvable"),
 };
 
 /** La phrase, dite une seule fois pour tous les connecteurs claude.ai « À connecter ». */
-export const CONNECTOR_HINT =
-  "Connectez-les dans les réglages des connecteurs de claude.ai, puis cliquez sur « Actualiser ».";
+export const CONNECTOR_HINT = t("claude-serveurs-aide-connecteurs");
+
+/** Les commandes à taper dans le Terminal, écrites en police de code dans la phrase. */
+const TERMINAL_COMMANDS = ["claude", "/mcp"] as const;
+
+/** La phrase, coupée aux commandes : le texte et les commandes, qui ne se traduisent pas. */
+function withCodeParts(sentence: string, commands: readonly string[]) {
+  const parts: { text: string; code?: true }[] = [];
+  let rest = sentence;
+  for (const command of commands) {
+    const at = rest.indexOf(command);
+    parts.push({ text: rest.slice(0, at) }, { text: command, code: true });
+    rest = rest.slice(at + command.length);
+  }
+  return [...parts, { text: rest }];
+}
 
 /** La phrase, dite une seule fois pour tous les serveurs « À connecter » ajoutés dans le Terminal, en morceaux : le texte et les commandes à taper. */
-export const TERMINAL_HINT: readonly { readonly text: string; readonly code?: true }[] = [
-  { text: "Connectez-les dans le Terminal : tapez " },
-  { text: "claude", code: true },
-  { text: ", puis " },
-  { text: "/mcp", code: true },
-  { text: ", puis cliquez sur « Actualiser »." },
-];
+export const TERMINAL_HINT: readonly { readonly text: string; readonly code?: true }[] =
+  withCodeParts(
+    t("claude-serveurs-aide-terminal", { claude: TERMINAL_COMMANDS[0], mcp: TERMINAL_COMMANDS[1] }),
+    TERMINAL_COMMANDS,
+  );
 
 /** Le titre de chaque groupe d'états. */
 export const GROUP_TITLES: Readonly<Record<ServerStateItem, string>> = {
-  connected: "Connectés",
-  toConnect: "À connecter",
-  failed: "En échec",
-  notFound: "Introuvables",
+  connected: t("claude-serveurs-groupe-connectes"),
+  toConnect: t("claude-serveurs-groupe-a-connecter"),
+  failed: t("claude-serveurs-groupe-en-echec"),
+  notFound: t("claude-serveurs-groupe-introuvables"),
 };
 
 /** L'ordre des groupes : ce qu'on peut cocher d'abord. */
@@ -101,13 +112,13 @@ export function shown(block: ServerBlock, folded: boolean): readonly McpServerIt
 
 /** Le nombre de serveurs dans l'en-tête de la liste. */
 export function countText(servers: readonly McpServerItem[]): string {
-  return `${servers.length} ${servers.length === 1 ? "serveur" : "serveurs"}`;
+  return t("claude-serveurs-nombre", { nombre: servers.length });
 }
 
 /** Le bouton qui déplie ou replie les serveurs « À connecter » non cochés (leur nombre est dit en dépliant). */
 export const unfoldText = (hidden: number): string =>
-  hidden === 1 ? "Afficher le serveur non coché" : `Afficher les ${hidden} serveurs non cochés`;
-export const FOLD_TEXT = "Masquer les serveurs non cochés";
+  t("claude-serveurs-deplier", { nombre: hidden });
+export const FOLD_TEXT = t("claude-serveurs-replier");
 
 /** La liste après un cochage : la ligne `name` est cochée ou décochée ; un serveur introuvable décoché disparaît. */
 export function withAllowed(

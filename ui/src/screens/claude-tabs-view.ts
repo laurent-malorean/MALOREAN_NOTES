@@ -1,6 +1,7 @@
 // La barre des onglets de conversation, en haut de la colonne Claude Code, comme dans le module de
 // VS Code : un onglet par conversation, avec son titre et sa croix ; celui qui répond porte un
 // témoin (fiche 0032). Tout à la souris.
+import { t } from "../i18n";
 
 /** Ce que la barre montre d'un onglet de conversation. */
 export interface ShownConversationTab {
@@ -20,7 +21,7 @@ export interface ConversationTabsHandlers {
 }
 
 /** Ce que dit le témoin de l'onglet qui répond. */
-export const REPLYING = "Claude répond";
+export const REPLYING = t("claude-onglet-repond");
 
 function tabElement(tab: ShownConversationTab, handlers: ConversationTabsHandlers) {
   const element = document.createElement("div");
@@ -28,7 +29,7 @@ function tabElement(tab: ShownConversationTab, handlers: ConversationTabsHandler
   element.setAttribute("role", "tab");
   element.setAttribute("aria-selected", String(tab.active));
   element.dataset.tab = String(tab.id);
-  element.title = tab.running ? `${tab.title} · ${REPLYING}` : tab.title;
+  element.title = tab.running ? t("claude-onglet-titre-repond", { titre: tab.title }) : tab.title;
   if (tab.running) {
     const running = document.createElement("span");
     running.className = "claude-tab-running";
@@ -42,9 +43,9 @@ function tabElement(tab: ShownConversationTab, handlers: ConversationTabsHandler
   close.type = "button";
   close.className = "claude-tab-close";
   close.title = tab.running
-    ? "Arrêter la réponse et fermer l'onglet de conversation"
-    : "Fermer l'onglet de conversation";
-  close.setAttribute("aria-label", `Fermer l'onglet de conversation « ${tab.title} »`);
+    ? t("claude-onglet-fermer-arreter-aide")
+    : t("claude-onglet-fermer-aide");
+  close.setAttribute("aria-label", t("claude-onglet-fermer-nomme", { titre: tab.title }));
   close.textContent = "×";
   close.addEventListener("click", (event) => {
     // L'onglet fermé n'est pas montré au passage.
@@ -58,8 +59,8 @@ function tabElement(tab: ShownConversationTab, handlers: ConversationTabsHandler
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const ARROW_LABELS = {
-  left: "Faire défiler les onglets vers la gauche",
-  right: "Faire défiler les onglets vers la droite",
+  left: t("claude-onglets-defiler-gauche"),
+  right: t("claude-onglets-defiler-droite"),
 } as const;
 type Side = keyof typeof ARROW_LABELS;
 const DIRECTION: Record<Side, number> = { left: -1, right: 1 };
@@ -115,7 +116,7 @@ export function createConversationTabsView(
   const list = document.createElement("div");
   list.className = "claude-tabs";
   list.setAttribute("role", "tablist");
-  list.setAttribute("aria-label", "Onglets de conversation");
+  list.setAttribute("aria-label", t("claude-onglets-etiquette"));
   const scrollBy = (direction: number) => {
     const first = list.querySelector<HTMLElement>(".claude-tab");
     const step = first === null ? 0 : first.getBoundingClientRect().width;

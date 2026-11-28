@@ -2,6 +2,7 @@
 // leur durée, leurs jetons et leur nombre d'actions, construit à partir des seuls événements de
 // Claude (fiche 0032).
 import type { AgentStateItem, ClaudeEventItem } from "../bridge";
+import { t } from "../i18n";
 import { durationText, tokensText } from "./claude-column";
 
 /** Un sous-agent, désigné par l'action qui l'a lancé. */
@@ -33,13 +34,13 @@ export const NO_AGENTS: AgentMap = { agents: [] };
 
 /** Comment l'état d'un sous-agent s'écrit. */
 export const AGENT_STATES: Readonly<Record<AgentStateItem, string>> = {
-  running: "en cours",
-  done: "terminé",
-  failed: "en erreur",
-  stopped: "interrompu",
+  running: t("claude-agent-etat-en-cours"),
+  done: t("claude-agent-etat-termine"),
+  failed: t("claude-agent-etat-en-erreur"),
+  stopped: t("claude-agent-etat-interrompu"),
 };
 
-const DEFAULT_DESCRIPTION = "Sous-agent";
+const DEFAULT_DESCRIPTION = t("claude-sous-agent");
 
 /** Le sous-agent `id` changé ; rien pour Claude lui-même (`null`). */
 const changed = (
@@ -137,7 +138,7 @@ export function agentDetails(agent: SubAgent): string {
   const parts = [AGENT_STATES[agent.state]];
   if (agent.durationMs !== null) parts.push(durationText(agent.durationMs));
   if (agent.tokens !== null) parts.push(tokensText(agent.tokens));
-  parts.push(`${agent.actions} ${agent.actions > 1 ? "actions" : "action"}`);
+  parts.push(t("claude-agent-actions", { nombre: agent.actions }));
   return parts.join(" · ");
 }
 
@@ -145,6 +146,7 @@ export function agentDetails(agent: SubAgent): string {
 export function agentMapHeadline(map: AgentMap): string {
   const count = map.agents.length;
   const working = map.agents.filter((agent) => agent.state === "running").length;
-  const launched = `${count} ${count > 1 ? "sous-agents" : "sous-agent"}`;
-  return working === 0 ? launched : `${launched} · ${working} ${AGENT_STATES.running}`;
+  return working === 0
+    ? t("claude-agents-resume", { nombre: count })
+    : t("claude-agents-resume-actifs", { nombre: count, actifs: working });
 }

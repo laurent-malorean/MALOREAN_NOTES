@@ -4,6 +4,7 @@
 // d'utilisation et remplissage du contexte (bulle d'aide au survol), notes jointes (une croix pour
 // retirer, « + » pour en joindre) (fiche 0032).
 import type { TurnSettingsItem } from "../bridge";
+import { t } from "../i18n";
 import { type AgentMap, NO_AGENTS } from "../state/agent-map";
 import { type ClaudeLoad, contextChip, type LoadChip, limitChip } from "../state/claude-load";
 import {
@@ -43,8 +44,8 @@ export interface InputBarView {
   showAttachments(notes: readonly AttachedNote[]): void;
 }
 
-export const SETTINGS_TITLE = "Choisir le modèle de Claude et le niveau d'effort";
-export const DEFAULT_CHOICE = "Par défaut";
+export const SETTINGS_TITLE = t("claude-reglages-aide");
+export const DEFAULT_CHOICE = t("claude-reglages-defaut");
 
 function button(className: string, text: string, title: string): HTMLButtonElement {
   const created = document.createElement("button");
@@ -100,8 +101,12 @@ function settingsPicker(
   chips.append(chip, menu);
   const fillMenu = () =>
     menu.replaceChildren(
-      group("Modèle", MODELS, settings.model, (model) => choose({ ...settings, model })),
-      group("Effort", EFFORTS, settings.effort, (effort) => choose({ ...settings, effort })),
+      group(t("claude-reglages-modele"), MODELS, settings.model, (model) =>
+        choose({ ...settings, model }),
+      ),
+      group(t("claude-reglages-effort"), EFFORTS, settings.effort, (effort) =>
+        choose({ ...settings, effort }),
+      ),
     );
   const showMenu = (open: boolean) => {
     menu.hidden = !open;
@@ -133,8 +138,9 @@ function attachedChip({ path, title }: AttachedNote, detach: (path: string) => v
   const name = document.createElement("span");
   name.className = "claude-attached-title";
   name.textContent = title;
-  const remove = button("claude-detach", "×", `Retirer « ${title} » du message`);
-  remove.setAttribute("aria-label", `Retirer « ${title} » du message`);
+  const removal = t("claude-note-retirer", { titre: title });
+  const remove = button("claude-detach", "×", removal);
+  remove.setAttribute("aria-label", removal);
   remove.addEventListener("click", () => detach(path));
   chip.append(name, remove);
   return chip;
@@ -164,16 +170,16 @@ export function createInputBarView(chips: HTMLElement, handlers: InputBarHandler
   const agentsChip = button(
     "claude-chip claude-agents-chip",
     runningAgentsText(NO_AGENTS),
-    "Montrer la carte des agents",
+    t("claude-agents-carte-montrer"),
   );
   const elapsed = document.createElement("span");
   elapsed.className = "claude-chip claude-elapsed";
-  elapsed.title = "Durée de la réponse";
+  elapsed.title = t("claude-duree-reponse");
   elapsed.hidden = true;
   const attached = document.createElement("span");
   attached.className = "claude-attachments";
-  const attach = button("claude-chip claude-attach", "+", "Joindre une note");
-  attach.setAttribute("aria-label", "Joindre une note");
+  const attach = button("claude-chip claude-attach", "+", t("claude-joindre-note"));
+  attach.setAttribute("aria-label", t("claude-joindre-note"));
   const limit = loadChip("claude-limit");
   const context = loadChip("claude-context");
   chips.append(agentsChip, elapsed, limit, context, attached, attach);

@@ -2,6 +2,7 @@
 // crée, la copie et la révoque après confirmation, puis relit son état ; coche les espaces de travail
 // que les IA peuvent voir.
 import type * as Bridge from "../bridge";
+import { t } from "../i18n";
 import {
   type ConnectionHandlers,
   connectionSettingsGroup,
@@ -11,9 +12,8 @@ import { askConfirmation, type ConfirmationOptions } from "../screens/confirmati
 import type { Messages } from "./messages";
 
 export const REVOCATION: ConfirmationOptions = {
-  question:
-    "Révoquer la clé de branchement ? Les IA branchées sont coupées tout de suite ; une nouvelle clé n'aura rien à voir avec celle-ci.",
-  confirm: "Révoquer la clé",
+  question: t("claude-revocation-question"),
+  confirm: t("claude-revocation-confirmer"),
 };
 
 export interface ConnectAiDeps extends Pick<Messages, "run"> {

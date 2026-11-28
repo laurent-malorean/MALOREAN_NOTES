@@ -1,6 +1,7 @@
 // Colonne Claude Code : la conversation telle que la colonne la montre (messages, actions de
 // Claude, notes modifiées, bilans), construite à partir des événements de Claude (fiche 0032).
 import type { ActionKindItem, ClaudeEventItem } from "../bridge";
+import { t } from "../i18n";
 import { isLoadEvent, type LoadEvent } from "./claude-load";
 
 /** Où en est une action de Claude. */
@@ -40,89 +41,89 @@ export const NEW_CONVERSATION: Conversation = { entries: [], turn: "idle" };
 
 /** Ce que fait chaque sorte d'action, comme la colonne l'écrit. */
 export const ACTION_LABELS: Readonly<Record<ActionKindItem, string>> = {
-  read: "Lecture",
-  search: "Recherche",
-  write: "Écriture",
-  edit: "Modification",
-  subAgent: "Sous-agent",
-  webSearch: "Recherche sur le web",
-  webPage: "Page web",
-  appTool: "Outil de l’application",
-  other: "Outil",
+  read: t("claude-action-lecture"),
+  search: t("claude-action-recherche"),
+  write: t("claude-action-ecriture"),
+  edit: t("claude-action-modification"),
+  subAgent: t("claude-sous-agent"),
+  webSearch: t("claude-action-recherche-web"),
+  webPage: t("claude-action-page-web"),
+  appTool: t("claude-action-outil-application"),
+  other: t("claude-action-outil"),
 };
 
 /** Ce que fait chaque outil de l'application (fiche 0040), comme la colonne l'écrit. */
 export const APP_TOOL_LABELS: Readonly<Record<string, string>> = {
-  list_workspaces: "Espaces de travail",
-  search_notes: "Recherche dans l’index",
-  search_by_meaning: "Recherche par le sens",
-  list_tags: "Étiquettes",
-  list_folders: "Dossiers",
-  linking_notes: "Liens entrants",
-  read_note: "Lecture d’une note",
-  read_canvas: "Lecture d’un canvas",
-  list_templates: "Modèles",
-  list_versions: "Historique",
-  read_version: "Lecture d’une version",
-  create_note: "Nouvelle note",
-  create_folder: "Nouveau dossier",
-  rename_folder: "Renommage d’un dossier",
-  move_folder: "Déplacement d’un dossier",
-  trash_folder: "Dossier à la corbeille",
-  create_note_from_template: "Note depuis un modèle",
-  trash_note: "Mise à la corbeille",
-  rename_note: "Renommage",
-  move_note: "Déplacement",
-  restore_version: "Restauration d’une version",
-  replace_in_note: "Modification du texte",
-  create_canvas: "Création d’un canvas",
-  add_canvas_card: "Nouvelle carte de canvas",
-  change_canvas_card: "Changement d’une carte de canvas",
-  move_canvas_card: "Déplacement d’une carte de canvas",
-  resize_canvas_card: "Redimensionnement d’une carte de canvas",
-  remove_canvas_card: "Carte de canvas retirée",
-  add_canvas_arrow: "Nouvelle flèche de canvas",
-  change_canvas_arrow: "Changement d’une flèche de canvas",
-  remove_canvas_arrow: "Flèche de canvas retirée",
-  add_canvas_group: "Nouveau groupe de canvas",
-  change_canvas_group: "Changement d’un groupe de canvas",
-  add_tags: "Ajout d’étiquettes",
-  remove_tags: "Retrait d’étiquettes",
-  pin_note: "Épinglage",
-  unpin_note: "Désépinglage",
-  add_favorite: "Ajout aux favoris",
-  remove_favorite: "Retrait des favoris",
-  list_favorites: "Lecture des favoris",
-  add_attachment: "Pièce jointe",
-  create_research_notebook: "Création d’un cahier de recherche",
-  add_entry: "Ajout au cahier",
-  create_mind_map: "Création d’une carte mentale",
-  read_mind_map: "Lecture d’une carte mentale",
-  add_mind_map_child: "Ajout d’un nœud enfant",
-  add_mind_map_sibling: "Ajout d’un nœud frère",
-  add_mind_map_root: "Ajout d’un nœud racine",
-  edit_mind_map_node: "Modification d’un nœud",
-  color_mind_map_node: "Couleur d’un nœud",
-  move_mind_map_node: "Déplacement d’un nœud",
-  delete_mind_map_node: "Suppression d’un nœud",
-  create_crm: "Création d’un CRM",
-  read_crm: "Lecture d’un CRM",
-  create_crm_action: "Nouvelle action de CRM",
-  change_crm_action: "Changement d’une action de CRM",
-  move_crm_action: "Déplacement d’une action de CRM",
-  delete_crm_action: "Action de CRM à la corbeille",
-  create_crm_person: "Nouvelle personne de CRM",
-  change_crm_person: "Changement d’une personne de CRM",
-  delete_crm_person: "Personne de CRM à la corbeille",
-  create_crm_company: "Nouvelle entreprise de CRM",
-  change_crm_company: "Changement d’une entreprise de CRM",
-  delete_crm_company: "Entreprise de CRM à la corbeille",
-  create_crm_project: "Nouveau projet de CRM",
-  change_crm_project: "Changement d’un projet de CRM",
-  delete_crm_project: "Projet de CRM à la corbeille",
-  change_crm_stages: "Changement des étapes d’un CRM",
-  viewed_note: "Note regardée",
-  show_note: "Note montrée",
+  list_workspaces: t("claude-outil-list-workspaces"),
+  search_notes: t("claude-outil-search-notes"),
+  search_by_meaning: t("claude-outil-search-by-meaning"),
+  list_tags: t("claude-outil-list-tags"),
+  list_folders: t("claude-outil-list-folders"),
+  linking_notes: t("claude-outil-linking-notes"),
+  read_note: t("claude-outil-read-note"),
+  read_canvas: t("claude-outil-read-canvas"),
+  list_templates: t("claude-outil-list-templates"),
+  list_versions: t("claude-outil-list-versions"),
+  read_version: t("claude-outil-read-version"),
+  create_note: t("claude-outil-create-note"),
+  create_folder: t("claude-outil-create-folder"),
+  rename_folder: t("claude-outil-rename-folder"),
+  move_folder: t("claude-outil-move-folder"),
+  trash_folder: t("claude-outil-trash-folder"),
+  create_note_from_template: t("claude-outil-create-note-from-template"),
+  trash_note: t("claude-outil-trash-note"),
+  rename_note: t("claude-outil-rename-note"),
+  move_note: t("claude-outil-move-note"),
+  restore_version: t("claude-outil-restore-version"),
+  replace_in_note: t("claude-outil-replace-in-note"),
+  create_canvas: t("claude-outil-create-canvas"),
+  add_canvas_card: t("claude-outil-add-canvas-card"),
+  change_canvas_card: t("claude-outil-change-canvas-card"),
+  move_canvas_card: t("claude-outil-move-canvas-card"),
+  resize_canvas_card: t("claude-outil-resize-canvas-card"),
+  remove_canvas_card: t("claude-outil-remove-canvas-card"),
+  add_canvas_arrow: t("claude-outil-add-canvas-arrow"),
+  change_canvas_arrow: t("claude-outil-change-canvas-arrow"),
+  remove_canvas_arrow: t("claude-outil-remove-canvas-arrow"),
+  add_canvas_group: t("claude-outil-add-canvas-group"),
+  change_canvas_group: t("claude-outil-change-canvas-group"),
+  add_tags: t("claude-outil-add-tags"),
+  remove_tags: t("claude-outil-remove-tags"),
+  pin_note: t("claude-outil-pin-note"),
+  unpin_note: t("claude-outil-unpin-note"),
+  add_favorite: t("claude-outil-add-favorite"),
+  remove_favorite: t("claude-outil-remove-favorite"),
+  list_favorites: t("claude-outil-list-favorites"),
+  add_attachment: t("claude-outil-add-attachment"),
+  create_research_notebook: t("claude-outil-create-research-notebook"),
+  add_entry: t("claude-outil-add-entry"),
+  create_mind_map: t("claude-outil-create-mind-map"),
+  read_mind_map: t("claude-outil-read-mind-map"),
+  add_mind_map_child: t("claude-outil-add-mind-map-child"),
+  add_mind_map_sibling: t("claude-outil-add-mind-map-sibling"),
+  add_mind_map_root: t("claude-outil-add-mind-map-root"),
+  edit_mind_map_node: t("claude-outil-edit-mind-map-node"),
+  color_mind_map_node: t("claude-outil-color-mind-map-node"),
+  move_mind_map_node: t("claude-outil-move-mind-map-node"),
+  delete_mind_map_node: t("claude-outil-delete-mind-map-node"),
+  create_crm: t("claude-outil-create-crm"),
+  read_crm: t("claude-outil-read-crm"),
+  create_crm_action: t("claude-outil-create-crm-action"),
+  change_crm_action: t("claude-outil-change-crm-action"),
+  move_crm_action: t("claude-outil-move-crm-action"),
+  delete_crm_action: t("claude-outil-delete-crm-action"),
+  create_crm_person: t("claude-outil-create-crm-person"),
+  change_crm_person: t("claude-outil-change-crm-person"),
+  delete_crm_person: t("claude-outil-delete-crm-person"),
+  create_crm_company: t("claude-outil-create-crm-company"),
+  change_crm_company: t("claude-outil-change-crm-company"),
+  delete_crm_company: t("claude-outil-delete-crm-company"),
+  create_crm_project: t("claude-outil-create-crm-project"),
+  change_crm_project: t("claude-outil-change-crm-project"),
+  delete_crm_project: t("claude-outil-delete-crm-project"),
+  change_crm_stages: t("claude-outil-change-crm-stages"),
+  viewed_note: t("claude-outil-viewed-note"),
+  show_note: t("claude-outil-show-note"),
 };
 
 /** Le nom d'une action : celui de l'outil de l'application, ou celui de sa sorte, ou l'outil inconnu. */
@@ -135,9 +136,9 @@ function actionLabel({ action, tool }: Extract<ClaudeEventItem, { kind: "actionS
 export const ACTION_STATES: Readonly<Record<ActionState, string | null>> = {
   running: null,
   succeeded: null,
-  failed: "en erreur",
-  refused: "refusée",
-  heldBack: "retenue",
+  failed: t("claude-action-etat-en-erreur"),
+  refused: t("claude-action-etat-refusee"),
+  heldBack: t("claude-action-etat-retenue"),
 };
 
 /** Où commence le tour en cours : après le dernier message de l'utilisateur. */
@@ -286,23 +287,21 @@ export function shownTarget(target: string, workspacePath: string): string {
   return target.startsWith(root) ? target.slice(root.length) : target;
 }
 
-/** Les secondes sont déjà arrondies au dixième : le format n'y ajoute que la virgule. */
-const SECONDS = new Intl.NumberFormat("fr-FR");
-const COUNT = new Intl.NumberFormat("fr-FR");
-
-/** Une durée en français : « 12,3 s », « 2 min 05 s ». */
+/** Une durée en français : « 12,3 s », « 2 min 05 s ». Les secondes sont déjà arrondies au dixième. */
 export function durationText(durationMs: number): string {
   const seconds = Math.round(durationMs / 100) / 10;
   const whole = Math.round(seconds);
   return seconds < 60
-    ? `${SECONDS.format(seconds)} s`
-    : `${Math.floor(whole / 60)} min ${String(whole % 60).padStart(2, "0")} s`;
+    ? t("claude-duree-secondes", { secondes: seconds })
+    : t("claude-duree-minutes", {
+        minutes: String(Math.floor(whole / 60)),
+        secondes: String(whole % 60).padStart(2, "0"),
+      });
 }
 
 /** Un nombre de jetons en français : « 1 234 jetons », « 1 jeton ». */
-export const tokensText = (tokens: number) =>
-  `${COUNT.format(tokens)} ${tokens > 1 ? "jetons" : "jeton"}`;
+export const tokensText = (tokens: number) => t("claude-jetons", { nombre: tokens });
 
 /** La durée et les jetons d'un bilan, en petit sous la réponse : « 12,3 s · 1 234 jetons ». */
 export const summaryText = (durationMs: number, tokens: number) =>
-  `${durationText(durationMs)} · ${tokensText(tokens)}`;
+  t("claude-bilan", { duree: durationText(durationMs), jetons: tokensText(tokens) });

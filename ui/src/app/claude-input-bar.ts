@@ -3,6 +3,7 @@
 // de la réponse en cours et la charge annoncée par Claude Code (version du modèle et remplissage du
 // contexte de l'onglet de conversation montré, limite d'utilisation commune) (fiche 0032).
 import type * as Bridge from "../bridge";
+import { t } from "../i18n";
 import type { InputBarView } from "../screens/claude-input-bar-view";
 import { openPicker } from "../screens/picker";
 import {
@@ -101,9 +102,9 @@ export function createInputBar(deps: InputBarDeps, view: () => InputBarShown): I
   const chooseNote = async () => {
     const notes = await deps.backend.listAllNotes();
     openPicker(deps.picker, {
-      label: "Joindre une note",
-      placeholder: "Titre de la note",
-      empty: "Aucune note ne correspond",
+      label: t("claude-joindre-note"),
+      placeholder: t("claude-joindre-note-recherche"),
+      empty: t("claude-joindre-note-vide"),
       entries: (query) => matchingNotes(notes, query),
       describe: (note) => ({ label: note.title, detail: note.folder }),
       choose: ({ path, title }) => (

@@ -1,5 +1,6 @@
 // Carte des agents, en haut de la colonne Claude Code : repliée, elle dit combien de sous-agents
 // ont été lancés et combien travaillent ; dépliée, l'arbre des sous-agents (fiche 0032).
+import { t } from "../i18n";
 import {
   type AgentBranch,
   type AgentMap,
@@ -8,8 +9,8 @@ import {
   agentTree,
 } from "../state/agent-map";
 
-export const AGENT_MAP_TITLE = "Carte des agents";
-export const NO_SUB_AGENT = "Aucun sous-agent lancé dans cette conversation.";
+export const AGENT_MAP_TITLE = t("claude-carte-agents-titre");
+export const NO_SUB_AGENT = t("claude-carte-agents-vide");
 
 function element(tag: string, className: string, ...children: (string | Node)[]): HTMLElement {
   const created = document.createElement(tag);

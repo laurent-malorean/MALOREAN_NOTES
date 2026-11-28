@@ -2,6 +2,7 @@
 // une connexion ou une déconnexion lancée depuis la colonne (fiche 0032). Le compte n'est gardé
 // qu'à l'écran : jamais écrit dans le stockage de l'interface.
 import type { ClaudeStatusItem } from "../bridge";
+import { t } from "../i18n";
 
 /** Ce que fait le compte Claude : rien (avec le message de la dernière fin), se déconnecter, se connecter. */
 export type AccountActivity =
@@ -19,20 +20,20 @@ export type AccountActivity =
 export const ACCOUNT_IDLE: AccountActivity = { kind: "idle", outcome: null };
 
 /** Ce que le compte vaut aussi hors de l'application, rappelé sous ses boutons. */
-export const EVERYWHERE =
-  "Le compte vaut pour tout le Mac : le changer ici le change aussi pour Claude Code dans le Terminal et VS Code.";
+export const EVERYWHERE = t("claude-compte-partout");
 
-const SIGNED_IN = "Connecté : Claude Code utilise ce compte, aussi dans le Terminal et VS Code.";
-const SIGNED_OUT =
-  "Déconnecté : Claude Code n'a plus de compte, aussi dans le Terminal et VS Code.";
-const CANCELLED = "Connexion annulée.";
+const SIGNED_IN = t("claude-compte-connecte");
+const SIGNED_OUT = t("claude-compte-deconnecte");
+const CANCELLED = t("claude-compte-connexion-annulee");
 
 /** Le titre du compte : avec quel compte Claude Code est connecté (`null` : en cours de vérification). */
 export function accountHeadline(status: ClaudeStatusItem | null): string {
-  if (status === null) return "Compte Claude · vérification…";
-  if (status.kind === "unavailable") return "Compte Claude · non connecté";
+  if (status === null) return t("claude-compte-titre-verification");
+  if (status.kind === "unavailable") return t("claude-compte-titre-non-connecte");
   const parts = [status.email, status.organization].filter((part) => part !== null);
-  return `Compte Claude · ${parts.length === 0 ? "connecté" : parts.join(" · ")}`;
+  return parts.length === 0
+    ? t("claude-compte-titre-connecte")
+    : t("claude-compte-titre-nom", { nom: parts.join(" · ") });
 }
 
 /** Les actions proposées, et si elles sont possibles : ni pendant un tour, ni pendant une autre. */
@@ -82,11 +83,11 @@ export function accountFinished(
 export function accountProgress(activity: AccountActivity): string | null {
   switch (activity.kind) {
     case "loggingOut":
-      return "Déconnexion de Claude Code…";
+      return t("claude-compte-deconnexion-en-cours");
     case "loggingIn":
       return activity.changing
-        ? "Changement de compte : connectez-vous au nouveau compte dans le navigateur qui vient de s'ouvrir…"
-        : "Connexion : terminez-la dans le navigateur qui vient de s'ouvrir…";
+        ? t("claude-compte-changement-navigateur")
+        : t("claude-compte-connexion-navigateur");
     case "idle":
       return activity.outcome;
   }

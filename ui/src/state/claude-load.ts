@@ -2,6 +2,7 @@
 // du modèle qui a répondu, la limite d'utilisation de l'abonnement (session et semaine, avec leur
 // remise à zéro) et le remplissage du contexte de la conversation (fiche 0032).
 import type { ClaudeEventItem, LimitPeriodItem, UsageWindowItem } from "../bridge";
+import { t } from "../i18n";
 
 /** Le remplissage du contexte : les jetons occupés sur la taille maximale du contexte du modèle. */
 export interface ContextFill {
@@ -68,19 +69,17 @@ export interface LoadChip {
 
 const levelOf = (percent: number): LoadLevel => (percent >= CLOSE_PERCENT ? "close" : "normal");
 
-const COUNT = new Intl.NumberFormat("fr-FR");
-
 /** La pastille du contexte : « Contexte 42 % » ; rien avant la première réponse de la conversation. */
 export function contextChip(context: ContextFill | null): LoadChip | null {
   if (context === null) return null;
   const percent = Math.round((context.used / context.size) * 100);
   return {
-    text: `Contexte ${percent} %`,
-    title:
-      `Contexte de la conversation rempli à ${percent} % : ${COUNT.format(context.used)} sur ` +
-      `${COUNT.format(context.size)} jetons à la fin de la dernière réponse.\n` +
-      "Plus il est rempli, plus chaque message use la limite d'utilisation ; " +
-      "« Nouvelle conversation » repart d'un contexte vide.",
+    text: t("claude-contexte-pastille", { pourcent: percent }),
+    title: t("claude-contexte-bulle", {
+      pourcent: percent,
+      utilise: context.used,
+      taille: context.size,
+    }),
     level: levelOf(percent),
   };
 }
@@ -91,15 +90,18 @@ const MINUTE = 60_000;
 export function remainingText(remainingMs: number): string {
   const minutes = Math.ceil(remainingMs / MINUTE);
   const hours = Math.floor(minutes / 60);
-  if (hours === 0) return `${minutes} min`;
-  if (hours < 24) return `${hours} h ${String(minutes % 60).padStart(2, "0")}`;
-  return `${Math.floor(hours / 24)} j ${hours % 24} h`;
+  if (hours === 0) return t("claude-delai-minutes", { minutes: String(minutes) });
+  if (hours < 24) {
+    return t("claude-delai-heures", {
+      heures: String(hours),
+      minutes: String(minutes % 60).padStart(2, "0"),
+    });
+  }
+  return t("claude-delai-jours", {
+    jours: String(Math.floor(hours / 24)),
+    heures: String(hours % 24),
+  });
 }
-
-const PERIODS: Record<LimitPeriodItem, { name: string; detail: string }> = {
-  session: { name: "Session", detail: "Session (5 heures)" },
-  week: { name: "Semaine", detail: "Semaine (7 jours)" },
-};
 
 /** Une période vue à l'instant `nowMs` : remise à zéro passée, elle repart de 0 %. */
 interface Period {
@@ -116,16 +118,36 @@ function periodAt({ period, percent, resetsAt }: UsageWindowItem, nowMs: number)
     : { period, percent: 0, remaining: null };
 }
 
-const periodLine = ({ period, percent, remaining }: Period) =>
-  remaining === null
-    ? `${PERIODS[period].detail} : remise à zéro faite depuis la dernière réponse.`
-    : `${PERIODS[period].detail} : ${percent} % utilisés, remise à zéro dans ${remaining}.`;
+const periodLine = ({ period, percent, remaining }: Period) => {
+  const session = period === "session";
+  if (remaining === null) {
+    return t(session ? "claude-limite-session-remise" : "claude-limite-semaine-remise");
+  }
+  const params = { pourcent: percent, delai: remaining };
+  return t(session ? "claude-limite-session-utilisee" : "claude-limite-semaine-utilisee", params);
+};
 
-export const LIMIT_EXPLAINED =
-  "Limite d'utilisation de votre abonnement Claude, annoncée par Claude Code à chaque réponse.";
-export const LIMIT_CLOSE =
-  "Bientôt la limite : au-delà, Claude ne répond plus jusqu'à la remise à zéro.";
-export const LIMIT_REACHED = "Limite atteinte : Claude ne répond plus jusqu'à la remise à zéro.";
+export const LIMIT_EXPLAINED = t("claude-limite-expliquee");
+export const LIMIT_CLOSE = t("claude-limite-proche");
+export const LIMIT_REACHED = t("claude-limite-atteinte-aide");
+
+/** Le texte de la pastille : la période la plus utilisée, ou la limite atteinte ; le délai (`null` : aucun) suit. */
+function chipText(named: Period | null, delay: string | null): string {
+  if (named === null) {
+    return delay === null
+      ? t("claude-limite-atteinte")
+      : t("claude-limite-atteinte-delai", { delai: delay });
+  }
+  const params = { pourcent: named.percent, delai: delay ?? "" };
+  if (named.period === "session") {
+    return delay === null
+      ? t("claude-limite-session", params)
+      : t("claude-limite-session-delai", params);
+  }
+  return delay === null
+    ? t("claude-limite-semaine", params)
+    : t("claude-limite-semaine-delai", params);
+}
 
 /**
  * La pastille de la limite d'utilisation à l'instant `nowMs`, sur la période la plus utilisée :
@@ -138,16 +160,13 @@ export function limitChip(limits: UsageLimits | null, nowMs: number): LoadChip |
     (best, period) => (best === null || period.percent > best.percent ? period : best),
     null,
   );
-  const time = most?.remaining == null ? "" : ` · ${most.remaining}`;
+  const delay = most?.remaining ?? null;
   // Atteinte, la limite se dit en toutes lettres ; sinon, la période la plus utilisée.
   const named = limits.reached ? null : most;
   const level: LoadLevel = named === null ? "reached" : levelOf(named.percent);
   const warning = { normal: [], close: [LIMIT_CLOSE], reached: [LIMIT_REACHED] }[level];
   return {
-    text:
-      named === null
-        ? `Limite atteinte${time}`
-        : `${PERIODS[named.period].name} ${named.percent} %${time}`,
+    text: chipText(named, delay),
     title: [...warning, LIMIT_EXPLAINED, ...periods.map(periodLine)].join("\n"),
     level,
   };

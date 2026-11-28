@@ -3,6 +3,7 @@
 // connecter », la progression d'une connexion (adresse de connexion, « Annuler ») et le rappel que le
 // compte vaut aussi pour le Terminal et VS Code. Tout se fait à la souris.
 import type { ClaudeStatusItem } from "../bridge";
+import { t } from "../i18n";
 import {
   type AccountActivity,
   accountActions,
@@ -10,6 +11,7 @@ import {
   accountProgress,
   EVERYWHERE,
 } from "../state/claude-account";
+import { escapeHtml } from "./claude-html";
 
 export interface AccountHandlers {
   changeAccount(): void;
@@ -27,30 +29,30 @@ export type ShowAccount = (
   turnRunning: boolean,
 ) => void;
 
-export const DURING_TURN = "Impossible pendant que Claude répond";
+export const DURING_TURN = t("claude-compte-pendant-tour");
 
-const TEMPLATE = `
+const template = () => `
   <summary class="claude-account-summary"></summary>
   <div class="claude-account-actions">
-    <button type="button" class="tool" data-change-account title="Se déconnecter, puis se connecter à un autre compte Claude">Changer de compte</button>
-    <button type="button" class="tool" data-log-out title="Déconnecter Claude Code de ce compte Claude">Se déconnecter</button>
-    <button type="button" class="tool" data-log-in title="Connecter Claude Code à un compte Claude, dans le navigateur">Se connecter</button>
+    <button type="button" class="tool" data-change-account title="${escapeHtml(t("claude-compte-changer-aide"))}">${escapeHtml(t("claude-compte-changer"))}</button>
+    <button type="button" class="tool" data-log-out title="${escapeHtml(t("claude-compte-deconnecter-aide"))}">${escapeHtml(t("claude-compte-deconnecter"))}</button>
+    <button type="button" class="tool" data-log-in title="${escapeHtml(t("claude-compte-connecter-aide"))}">${escapeHtml(t("claude-compte-connecter"))}</button>
   </div>
   <p class="claude-account-progress" role="status" hidden></p>
   <p class="claude-account-address" hidden>
-    Le navigateur ne s'est pas ouvert ? Ouvrez cette adresse :
+    ${escapeHtml(t("claude-compte-navigateur-ferme"))}
     <span class="claude-account-link"></span>
-    <button type="button" class="tool" data-copy-address>Copier le lien</button>
+    <button type="button" class="tool" data-copy-address>${escapeHtml(t("claude-compte-copier-lien"))}</button>
   </p>
-  <button type="button" class="tool" data-cancel-login hidden>Annuler la connexion</button>
-  <p class="claude-account-note">${EVERYWHERE}</p>`;
+  <button type="button" class="tool" data-cancel-login hidden>${escapeHtml(t("claude-compte-annuler"))}</button>
+  <p class="claude-account-note">${escapeHtml(EVERYWHERE)}</p>`;
 
 /** Remplit le bloc `container` du compte Claude et branche ses boutons. */
 export function createAccountView(
   container: HTMLDetailsElement,
   handlers: AccountHandlers,
 ): ShowAccount {
-  container.innerHTML = TEMPLATE;
+  container.innerHTML = template();
   const find = <T extends HTMLElement>(selector: string) => container.querySelector(selector) as T;
   const summary = find<HTMLElement>(".claude-account-summary");
   const progress = find<HTMLElement>(".claude-account-progress");
