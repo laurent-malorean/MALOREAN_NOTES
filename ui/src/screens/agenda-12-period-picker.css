@@ -77,6 +77,50 @@
   border-radius: 12px;
   box-shadow: 0 10px 30px var(--shadow);
 }
+.agenda-period-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+/* En large (la place le permet) : deux colonnes, l'année et les mois à gauche avec la consigne et les deux boutons,
+   le calendrier à droite, une fine séparation entre les deux ; sinon (colonne étroite) une seule colonne. */
+.agenda-period-popup[data-layout="wide"] {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas:
+    "bar calendar"
+    "choice calendar"
+    "hint calendar"
+    "foot calendar";
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+  width: 37rem;
+}
+.agenda-period-popup[data-layout="wide"] > .agenda-period-bar {
+  grid-area: bar;
+}
+.agenda-period-popup[data-layout="wide"] > .agenda-period-months,
+.agenda-period-popup[data-layout="wide"] > .agenda-period-years {
+  grid-area: choice;
+}
+.agenda-period-popup[data-layout="wide"] > .agenda-period-hint {
+  grid-area: hint;
+}
+.agenda-period-popup[data-layout="wide"] > .agenda-period-foot {
+  grid-area: foot;
+  align-self: end;
+}
+.agenda-period-popup[data-layout="wide"] > .agenda-period-calendar {
+  grid-area: calendar;
+  align-self: stretch;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--border);
+}
+.agenda-period-popup[data-layout="wide"] > .agenda-period-hint[hidden] {
+  display: none;
+}
 .agenda-period-bar {
   display: flex;
   align-items: center;
@@ -149,7 +193,7 @@
 }
 .agenda-period-month:hover,
 .agenda-period-option:hover,
-.agenda-period-day:hover:not(:disabled) {
+.agenda-period-day:hover:not(:disabled):not([data-mark="start"]):not([data-mark="end"]) {
   background: var(--selected);
 }
 .agenda-period-month[aria-pressed="true"],

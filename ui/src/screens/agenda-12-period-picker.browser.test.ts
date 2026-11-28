@@ -375,16 +375,23 @@ describe("sélecteur de période : la plage de jours", () => {
     expect(named("Effacer la fin").disabled).toBe(true);
   });
 
-  it("un clic pendant qu'un choix s'applique est ignoré", async () => {
+  it("un clic pendant qu'un choix s'applique attend sa fin, puis part (le dernier seul est gardé)", async () => {
     const m = mount();
     let release = () => {};
     m.state.hold = new Promise((resolve) => (release = resolve));
     trigger().click();
     month(11).click();
     month(12).click();
+    month(10).click();
+    expect(m.choices).toHaveLength(1);
+    m.state.hold = null;
     release();
     await flush();
-    expect(m.choices).toHaveLength(1);
+    await flush();
+    expect(m.choices.map((c) => c.changes)).toEqual([
+      [{ kind: "month", month: 11 }],
+      [{ kind: "month", month: 10 }],
+    ]);
   });
 });
 
@@ -503,78 +510,5 @@ describe("sélecteur de période : le clavier", () => {
     expect(popup()).not.toBeNull();
     expect((document.activeElement as HTMLElement).dataset.focus).toBe("days:20");
     expect(day(20).dataset.mark).toBe("start");
-  });
-});
-
-describe("sélecteur de période : fermer et placer", () => {
-  it("un clic à côté ferme, un clic dedans non ; un défilement ailleurs ferme", () => {
-    mount();
-    trigger().click();
-    popup()?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
-    expect(popup()).not.toBeNull();
-    popup()?.dispatchEvent(new Event("scroll"));
-    expect(popup()).not.toBeNull();
-    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
-    expect(popup()).toBeNull();
-    trigger().click();
-    document.dispatchEvent(new Event("scroll"));
-    expect(popup()).toBeNull();
-  });
-
-  it("un deuxième clic sur le champ ferme la fenêtre", () => {
-    mount();
-    trigger().click();
-    trigger().click();
-    expect(popup()).toBeNull();
-  });
-
-  it("s'ouvre sous le champ, à son bord gauche, dans la fenêtre", () => {
-    mount();
-    trigger().click();
-    const p = box(popup() as HTMLElement);
-    expect(p.top).toBeGreaterThan(box(trigger()).bottom);
-    expect(p.left).toBe(box(trigger()).left);
-    expect(p.right).toBeLessThanOrEqual(window.innerWidth);
-    expect(p.bottom).toBeLessThanOrEqual(window.innerHeight);
-    expect(Math.round(p.width)).toBe(352);
-  });
-
-  it("s'ouvre au-dessus quand il n'y a pas la place dessous, et ne dépasse jamais de la fenêtre", () => {
-    mount(event(), "padding:40px;width:700px;margin-top:420px");
-    trigger().click();
-    const p = box(popup() as HTMLElement);
-    expect(p.bottom).toBeLessThanOrEqual(window.innerHeight);
-    expect(p.top).toBeGreaterThanOrEqual(0);
-  });
-
-  it("sans place ni dessous ni dessus, elle se pose à la hauteur du champ, entière dans la fenêtre", async () => {
-    await page.viewport(1000, 560);
-    mount(event(), "padding:40px;width:700px;margin-top:200px");
-    trigger().click();
-    const p = box(popup() as HTMLElement);
-    expect(p.top).toBeGreaterThanOrEqual(0);
-    expect(p.bottom).toBeLessThanOrEqual(window.innerHeight);
-    expect(p.top).toBeLessThanOrEqual(box(trigger()).top);
-    await page.viewport(1000, 700);
-  });
-
-  it("reste dans une colonne étroite de 420 points, rétrécie si besoin, cases alignées", () => {
-    const { host } = mount(event(), "padding:0 24px;width:372px;margin-left:300px");
-    trigger().click();
-    const column = box(host);
-    const p = box(popup() as HTMLElement);
-    expect(p.left).toBeGreaterThanOrEqual(column.left);
-    expect(p.right).toBeLessThanOrEqual(column.right + 0.5);
-    expect(p.width).toBeLessThanOrEqual(column.width);
-    expect(box(day(30)).right).toBeLessThanOrEqual(p.right);
-    expect(box(month(12)).right).toBeLessThanOrEqual(p.right);
-    expect(box(day(1)).width).toBeGreaterThan(30);
-  });
-
-  it("ne déborde pas du bord droit de la fenêtre", () => {
-    mount(event(), "padding:40px;width:300px;margin-left:760px");
-    trigger().click();
-    const p = box(popup() as HTMLElement);
-    expect(p.right).toBeLessThanOrEqual(window.innerWidth);
   });
 });

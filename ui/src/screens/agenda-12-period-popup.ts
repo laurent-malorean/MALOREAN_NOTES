@@ -1,6 +1,7 @@
-// Ce que montre la fenêtre du sélecteur de période d'un événement (spécification § 4.3), de haut en bas : la barre
-// d'année (◀ 2027 ▶, un clic sur l'année ouvre la liste des années), la grille des 12 mois, le calendrier du mois
-// montré (semaines, lundi en premier) avec sa plage surlignée, puis « Mois entier » et « Effacer la fin ». Chaque
+// Ce que montre la fenêtre du sélecteur de période d'un événement (spécification § 4.3) : la barre d'année
+// (◀ 2027 ▶, un clic sur l'année ouvre la liste des années), la grille des 12 mois, le calendrier du mois montré
+// (semaines, lundi en premier) avec sa plage surlignée, puis « Mois entier » et « Effacer la fin » ; deux colonnes
+// en large, une seule en étroit (voir la feuille de style). Chaque
 // bouton porte `data-focus`, sa place pour que le curseur y revienne après le nouveau dessin, et ceux d'une grille
 // `data-grid` et `data-n`, leur rang pour les flèches.
 import type { Agenda12EventItem } from "../bridge";
@@ -36,7 +37,7 @@ export interface PopupModel {
   readonly offset: number;
   /** Le début est fixé, la fin est attendue. */
   readonly awaitingEnd: boolean;
-  /** La liste des années remplace les mois et le calendrier. */
+  /** La liste des années remplace la grille des mois. */
   readonly yearList: boolean;
 }
 
@@ -207,16 +208,19 @@ function footer({ event }: PopupModel, on: PopupHandlers): HTMLElement {
   return foot;
 }
 
-/** Tout ce que la fenêtre montre, prêt à être posé dedans. */
+/** Le calendrier : son en-tête (mois montré, flèches) et ses jours, dans une seule zone (la colonne de droite en large). */
+function calendar(model: PopupModel, on: PopupHandlers): HTMLElement {
+  const zone = h("div", "agenda-period-calendar");
+  zone.append(calendarBar(model, on), dayGrid(model, on));
+  return zone;
+}
+
+/**
+ * Tout ce que la fenêtre montre, prêt à être posé dedans : la barre d'année, les mois (ou la liste des années), le
+ * calendrier, la consigne, « Mois entier » et « Effacer la fin ». En large la feuille de style les met en deux
+ * colonnes (année et mois à gauche, calendrier à droite) ; en étroit, les uns sous les autres, dans cet ordre.
+ */
 export function drawPeriodPopup(model: PopupModel, on: PopupHandlers): HTMLElement[] {
-  const top = yearBar(model, on);
-  if (model.yearList) return [top, yearOptions(model, on)];
-  return [
-    top,
-    monthGrid(model, on),
-    calendarBar(model, on),
-    dayGrid(model, on),
-    hint(model),
-    footer(model, on),
-  ];
+  const choice = model.yearList ? yearOptions(model, on) : monthGrid(model, on);
+  return [yearBar(model, on), choice, calendar(model, on), hint(model), footer(model, on)];
 }

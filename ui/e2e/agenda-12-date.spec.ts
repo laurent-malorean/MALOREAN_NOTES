@@ -273,6 +273,12 @@ for (const appearance of ["light", "dark"]) {
     await period(page).click();
     await shot(page, `periode-large-${name}`);
     const wide = await box(periodPopup(page));
+    // Plus large que haute : deux colonnes, l'année et les mois à gauche, le calendrier à droite.
+    await expect(periodPopup(page)).toHaveAttribute("data-layout", "wide");
+    expect(wide.width).toBeGreaterThanOrEqual(560);
+    expect(wide.width).toBeLessThanOrEqual(620);
+    expect(wide.height).toBeLessThanOrEqual(340);
+    expect((await box(dayCell(page, 15))).x).toBeGreaterThan((await box(monthCell(page, 12))).x);
     expect(wide.x + wide.width).toBeLessThanOrEqual(1500);
     expect(wide.y + wide.height).toBeLessThanOrEqual(900);
     const accent = await dayCell(page, 5).evaluate((e) => getComputedStyle(e).backgroundColor);
@@ -288,6 +294,7 @@ for (const appearance of ["light", "dark"]) {
     expect(column.width).toBeGreaterThanOrEqual(420);
     await period(page).click();
     await shot(page, `periode-etroit-${name}`);
+    await expect(periodPopup(page)).toHaveAttribute("data-layout", "stacked");
     const narrow = await box(periodPopup(page));
     expect(narrow.x).toBeGreaterThanOrEqual(column.x);
     expect(narrow.x + narrow.width).toBeLessThanOrEqual(column.x + column.width + 0.5);

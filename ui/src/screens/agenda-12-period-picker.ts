@@ -2,7 +2,8 @@
 // en toutes lettres (« 5 – 11 octobre 2026 ») et ouvre une seule fenêtre ancrée où l'on choisit l'année, le mois, le
 // jour de début puis le jour de fin. Chaque choix s'applique aussitôt (le moteur le valide, la bande relit l'événement,
 // la fenêtre se redessine) ; rien n'est écrit avant. Ouverture : un clic, Entrée, Espace, la flèche du bas. Fermeture :
-// Échap (le curseur revient au champ), Tab, un clic ou un défilement ailleurs, la fin de la plage.
+// Échap (le curseur revient au champ), Tab, un clic ou un défilement ailleurs, la fin de la plage. La fenêtre est
+// plus large que haute (deux colonnes : année et mois, calendrier) quand la place le permet, sinon sur une colonne.
 import type { Agenda12EventItem } from "../bridge";
 import { summaryDate } from "../state/agenda-12";
 import { MAX_OFFSET, stepYear } from "../state/agenda-12-calendar";
@@ -19,6 +20,8 @@ import { CLEAR_END, drawPeriodPopup, type PopupHandlers } from "./agenda-12-peri
 import "./agenda-12-period-picker.css";
 
 export const PERIOD_TITLE = "Choisir la date";
+/** La largeur utile à partir de laquelle la fenêtre se met en deux colonnes (37 rem, comme sa feuille de style). */
+const WIDE_WIDTH = 592;
 /** La marge entre la fenêtre et le champ, ou le bord de la fenêtre de l'application. */
 const GAP = 4;
 /** Les pas des flèches dans chaque grille : d'une case à l'autre, et d'une ligne à l'autre. */
@@ -60,6 +63,8 @@ class Period implements PeriodPicker {
   private awaitingEnd = false;
   private yearList = false;
   private busy = false;
+  /** Le choix demandé pendant qu'un autre s'applique : il part quand celui-ci est fini. */
+  private queued: (() => void) | null = null;
   private drawing = false;
 
   constructor(private readonly deps: PeriodPickerDeps) {
@@ -80,7 +85,7 @@ class Period implements PeriodPicker {
     });
     clearEndButton.title = CLEAR_END;
     clearEndButton.hidden = true;
-    clearEndButton.addEventListener("click", () => void this.run(clearEnd(this.current())));
+    clearEndButton.addEventListener("click", () => this.handlers.clearEnd());
     this.element.addEventListener("keydown", (event) => this.key(event));
     this.element.addEventListener("focusin", (event) => this.rove(event.target));
     this.element.addEventListener("focusout", (event) => this.left(event));
@@ -101,7 +106,6 @@ class Period implements PeriodPicker {
 
   /** Ce qui s'applique : les gestes (rien ne part s'il n'y en a pas), puis la main revient à la fenêtre. */
   private async run(pick: Choice): Promise<void> {
-    if (this.busy) return;
     this.busy = true;
     try {
       await this.deps.apply(pick);
@@ -185,47 +189,66 @@ class Period implements PeriodPicker {
     this.drawing = false;
   }
 
+  /** Un choix demandé pendant qu'un autre s'applique attend la fin de celui-ci (il se juge sur l'événement relu). */
+  private deferred(replay: () => void): boolean {
+    if (!this.busy) return false;
+    this.queued = replay;
+    return true;
+  }
+
+  /** Quand le choix est appliqué : la fenêtre se redessine, puis le choix qui attendait part. */
+  private settle(done: Promise<void>, focus: string): void {
+    void done.then(() => {
+      this.draw(focus);
+      const next = this.queued;
+      this.queued = null;
+      next?.();
+    });
+  }
+
   private readonly handlers: PopupHandlers = {
     stepYear: (delta) => {
+      if (this.deferred(() => this.handlers.stepYear(delta))) return;
       const year = stepYear(this.current().year, this.deps.currentYear(), delta);
-      void this.run(pickStart(this.current(), { kind: "year", year })).then(() =>
-        this.draw("year-next"),
-      );
+      this.settle(this.run(pickStart(this.current(), { kind: "year", year })), "year-next");
     },
     toggleYears: () => {
       this.yearList = !this.yearList;
       this.draw(this.yearList ? "years:0" : "year");
     },
     chooseYear: (year) => {
+      if (this.deferred(() => this.handlers.chooseYear(year))) return;
       this.yearList = false;
-      void this.run(pickStart(this.current(), { kind: "year", year })).then(() =>
-        this.draw("year"),
-      );
+      this.settle(this.run(pickStart(this.current(), { kind: "year", year })), "year");
     },
     chooseMonth: (month) => {
+      if (this.deferred(() => this.handlers.chooseMonth(month))) return;
       this.offset = 0;
-      const pick = pickStart(this.current(), { kind: "month", month });
       this.awaitingEnd = false;
-      void this.run(pick).then(() => this.draw(`months:${String(month)}`));
+      const pick = pickStart(this.current(), { kind: "month", month });
+      this.settle(this.run(pick), `months:${String(month)}`);
     },
     stepView: (delta) => {
       this.offset = Math.max(0, Math.min(MAX_OFFSET, this.offset + delta));
       this.draw(delta > 0 ? "view-next" : "view-previous");
     },
     chooseDay: (day) => {
+      if (this.deferred(() => this.handlers.chooseDay(day))) return;
       const pick = pickDay(this.current(), this.offset, this.awaitingEnd, day);
       this.awaitingEnd = pick.awaitingEnd;
       if (pick.close) this.close(true);
-      void this.run(pick).then(() => this.draw(`days:${String(day)}`));
+      this.settle(this.run(pick), `days:${String(day)}`);
     },
     wholeMonth: () => {
+      if (this.deferred(() => this.handlers.wholeMonth())) return;
       this.awaitingEnd = false;
       this.close(true);
-      void this.run(wholeMonth(this.current()));
+      this.settle(this.run(wholeMonth(this.current())), "");
     },
     clearEnd: () => {
+      if (this.deferred(() => this.handlers.clearEnd())) return;
       this.awaitingEnd = this.current().day !== null;
-      void this.run(clearEnd(this.current())).then(() => this.draw("clear-end"));
+      this.settle(this.run(clearEnd(this.current())), "clear-end");
     },
   };
 
@@ -298,6 +321,8 @@ class Period implements PeriodPicker {
     const column = this.element.closest(".agenda-band")?.getBoundingClientRect();
     const left = Math.max(GAP, column?.left ?? 0);
     const right = Math.min(window.innerWidth - GAP, column?.right ?? window.innerWidth);
+    // Large (deux colonnes) quand la colonne et la fenêtre ont la place, sinon étroite (une colonne).
+    popup.dataset.layout = right - left >= WIDE_WIDTH ? "wide" : "stacked";
     const width = Math.min(popup.getBoundingClientRect().width, right - left);
     popup.style.width = `${String(width)}px`;
     const { height } = popup.getBoundingClientRect();
