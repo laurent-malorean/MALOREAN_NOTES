@@ -1,6 +1,5 @@
 // Cahier de recherche dans l'éditeur (fiche 0041) : en lecture seule, avec en bas la zone de saisie.
 // Seul Rust y ajoute des entrées ; l'éditeur montre sa nouvelle version.
-import { syntaxTree } from "@codemirror/language";
 import {
   type AnnotationType,
   EditorState,
@@ -16,8 +15,10 @@ import {
   EditorView,
   type Panel,
   showPanel,
+  ViewPlugin,
   WidgetType,
 } from "@codemirror/view";
+import type { EntryItem } from "../bridge";
 import { formatEntryNumber } from "../state/research-notebook";
 import { frontMatterEnd } from "./front-matter";
 import type { EntryDictation } from "./voice/entry-dictation";
@@ -129,50 +130,100 @@ class EntryNumber extends WidgetType {
 const ENTRY_LINE = Decoration.line({ class: "entry-bar" });
 const ENTRY_FIRST_LINE = Decoration.line({ class: "entry-bar entry-bar-first" });
 
-/** Une entrée du cahier : où elle commence et finit dans le texte. */
+/** Ce que l'éditeur lit d'une entrée que Rust reconnaît : son numéro d'entrée, sa première ligne (à partir de 0) et son texte. */
+export type NotebookEntry = Pick<EntryItem, "number" | "line" | "text">;
+
+/**
+ * Les entrées que Rust reconnaît dans le texte d'un cahier, de la plus ancienne à la plus récente.
+ * L'éditeur ne recompte jamais lui-même : le numéro d'entrée montré est celui que rendent les
+ * outils des IA (doc/format/cahier-de-recherche.md, 4.3).
+ */
+export type EntriesOf = (text: string) => Promise<readonly NotebookEntry[]>;
+
+/** Une entrée du cahier : son numéro d'entrée, où elle commence et finit dans le texte. */
 interface EntrySpan {
+  readonly number: number;
   readonly from: number;
   readonly to: number;
 }
 
 /**
- * Les entrées du cahier, dans l'ordre : chaque élément de liste du premier niveau (hors en-tête).
- * Leur rang, à partir de 1, est leur numéro d'entrée.
+ * L'entrée dans le texte : de son début de ligne à la fin de sa dernière ligne. Chaque ligne du
+ * texte rendu par Rust est une ligne du cahier, ses lignes vides intérieures comprises.
  */
-function entrySpans(state: EditorState): EntrySpan[] {
-  if (!isResearchNotebook(state.doc)) return [];
-  const headerEnd = frontMatterEnd(state.doc);
-  const spans: EntrySpan[] = [];
-  syntaxTree(state).iterate({
-    enter: (node) => {
-      if (node.to <= headerEnd) return false;
-      if (node.name !== "ListItem") return node.name === "Document" || node.name === "BulletList";
-      if (node.node.parent?.parent?.name === "Document")
-        spans.push({ from: node.from, to: node.to });
-      return false;
+function spanOf(doc: Text, entry: NotebookEntry): EntrySpan | null {
+  const first = entry.line + 1;
+  if (first > doc.lines) return null;
+  const last = Math.min(first + entry.text.split("\n").length - 1, doc.lines);
+  return { number: entry.number, from: doc.line(first).from, to: doc.line(last).to };
+}
+
+/** Les entrées dont Rust vient de donner la liste, pour le texte qu'elles décrivent. */
+const setEntries = StateEffect.define<readonly EntrySpan[]>();
+
+/**
+ * Les entrées de la version du texte montrée : celles que Rust a rendues pour elle. Un texte qui
+ * change les efface (elles décrivaient l'ancien) jusqu'à la réponse suivante.
+ */
+const entrySpans = StateField.define<readonly EntrySpan[]>({
+  create: () => [],
+  update(spans, transaction) {
+    for (const effect of transaction.effects) if (effect.is(setEntries)) return effect.value;
+    return transaction.docChanged ? [] : spans;
+  },
+});
+
+/** Demande à Rust les entrées du texte montré, à chaque fois qu'il change ; une réponse pour un texte périmé est ignorée. */
+function entryLoader(entriesOf: EntriesOf): Extension {
+  return ViewPlugin.fromClass(
+    class {
+      private alive = true;
+
+      constructor(view: EditorView) {
+        this.load(view);
+      }
+
+      update(update: { view: EditorView; docChanged: boolean }) {
+        if (update.docChanged) this.load(update.view);
+      }
+
+      destroy() {
+        this.alive = false;
+      }
+
+      private load(view: EditorView) {
+        const { doc } = view.state;
+        if (!isResearchNotebook(doc)) return;
+        void entriesOf(doc.toString()).then((entries) => {
+          if (!this.alive || view.state.doc !== doc) return;
+          const spans = entries.flatMap((entry) => spanOf(doc, entry) ?? []);
+          view.dispatch({ effects: setEntries.of(spans) });
+        });
+      }
     },
-  });
-  return spans;
+  );
 }
 
 /**
  * Les barres d'entrée : toutes les lignes d'une entrée portent la barre, la première en plus la
  * marque `entry-bar-first`. Avec `copy`, la première ligne porte aussi le numéro d'entrée de
- * l'entrée : sa position, à partir de 1.
+ * l'entrée, tel que Rust le donne.
  */
 function entryBars(state: EditorState, copy: CopyReference | undefined): DecorationSet {
   const { doc } = state;
   const ranges: Range<Decoration>[] = [];
-  entrySpans(state).forEach((span, index) => {
+  for (const span of state.field(entrySpans)) {
     const first = doc.lineAt(span.from).number;
     if (copy)
       ranges.push(
-        Decoration.widget({ widget: new EntryNumber(index + 1, copy), side: -1 }).range(span.from),
+        Decoration.widget({ widget: new EntryNumber(span.number, copy), side: -1 }).range(
+          span.from,
+        ),
       );
     for (let n = first; n <= doc.lineAt(span.to).number; n++) {
       ranges.push((n === first ? ENTRY_FIRST_LINE : ENTRY_LINE).range(doc.line(n).from));
     }
-  });
+  }
   return Decoration.set(ranges, true);
 }
 
@@ -203,13 +254,21 @@ const entryFlash = StateField.define<DecorationSet>({
 });
 
 /**
- * Montre l'entrée de ce numéro d'entrée (à partir de 1) : le curseur à son début, l'entrée en haut
- * de l'écran et mise en évidence. Faux, sans rien changer, si le cahier n'a pas cette entrée
- * (numéro 0, au-delà de la dernière, ou note qui n'est pas un cahier).
+ * Montre l'entrée de ce numéro d'entrée : le curseur à son début, l'entrée en haut de l'écran et
+ * mise en évidence. Faux, sans rien changer, si le cahier n'a pas cette entrée (numéro 0, au-delà
+ * de la dernière, ou note qui n'est pas un cahier) ou si son texte a changé pendant la réponse de Rust.
  */
-export function revealEntryIn(view: EditorView, number: number): boolean {
-  const span = entrySpans(view.state)[number - 1];
-  if (span === undefined) return false;
+export async function revealEntryIn(
+  view: EditorView,
+  number: number,
+  entriesOf: EntriesOf | undefined,
+): Promise<boolean> {
+  const { doc } = view.state;
+  if (entriesOf === undefined || !isResearchNotebook(doc)) return false;
+  const entries = await entriesOf(doc.toString());
+  const found = entries.find((entry) => entry.number === number);
+  const span = found && spanOf(doc, found);
+  if (!span || view.state.doc !== doc) return false;
   view.dispatch({
     selection: { anchor: span.from },
     effects: [EditorView.scrollIntoView(span.from, { y: "start" }), flashEntry.of(span)],
@@ -217,19 +276,26 @@ export function revealEntryIn(view: EditorView, number: number): boolean {
   return true;
 }
 
+/** Ce que l'éditeur reçoit de l'application pour un cahier de recherche ; chaque élément est facultatif. */
+export interface NotebookOptions {
+  readonly addEntry?: AddEntry;
+  readonly copyReference?: CopyReference;
+  readonly entriesOf?: EntriesOf;
+}
+
 /**
  * Un cahier de recherche se lit sans se modifier : aucune frappe, aucun collage, aucune mise en
  * forme ; seules passent les transactions marquées `allowed` (version relue sur le disque, frappe
- * d'une autre colonne). Avec `addEntry`, la zone de saisie s'affiche en bas ; avec `copy`, chaque
- * entrée montre son numéro d'entrée dans la marge ; avec `dictation`, la saisie vocale écrit dans la zone de saisie (fiche 0111). Une note ordinaire n'est pas touchée.
+ * d'une autre colonne). Avec `addEntry`, la zone de saisie s'affiche en bas ; avec `copyReference`, chaque
+ * entrée montre son numéro d'entrée dans la marge ; avec `entriesOf`, les entrées (barres, numéros) sont celles que Rust reconnaît ; avec `dictation`, la saisie vocale écrit dans la zone de saisie (fiche 0111). Une note ordinaire n'est pas touchée.
  */
 export function researchNotebook(
   allowed: AnnotationType<boolean>,
-  addEntry: AddEntry | undefined,
   today: () => Date,
-  copy?: CopyReference,
+  options: NotebookOptions,
   dictation?: EntryDictation,
 ): Extension {
+  const { addEntry, copyReference: copy, entriesOf } = options;
   const notebook = (state: EditorState) => isResearchNotebook(state.doc);
   const bar = addEntry && (() => entryArea(addEntry, today, dictation));
   return [
@@ -238,6 +304,8 @@ export function researchNotebook(
       (transaction) =>
         transaction.annotation(allowed) === true || !notebook(transaction.startState),
     ),
+    entrySpans,
+    entriesOf ? entryLoader(entriesOf) : [],
     StateField.define<DecorationSet>({
       create: (state) => entryBars(state, copy),
       update: (_, transaction) => entryBars(transaction.state, copy),

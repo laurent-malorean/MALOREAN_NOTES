@@ -31,19 +31,36 @@ interface FakeEntry {
   label: string;
   text: string;
   line: number;
+  number: number;
 }
 
-/** Les entrées : chaque `- HH:MM - texte`, ses lignes en retrait à la suite. */
+/**
+ * Les entrées : chaque `- HH:MM - texte`, ses lignes en retrait à la suite (les lignes vides qui
+ * les précèdent comprises, une autre ligne finit l'entrée), numérotées dans l'ordre. Un faux : il
+ * ne regarde pas le jour, Rust (`entries_in_text`) le fait ; la source commune des deux
+ * (`ui/test-support/notebook-numbering.json`) joue les vraies règles côté Rust.
+ */
 export function fakeEntries(content: string): FakeEntry[] {
   const entries: FakeEntry[] = [];
+  let open = false;
+  let blanks = 0;
   content.split("\n").forEach((line, index) => {
     const first = /^- \d\d:\d\d - (.*)$/.exec(line);
     const last = entries.at(-1);
     if (first) {
       const rank = entries.length + 1;
       const anchor = rank === 1 ? MOMENT : `${MOMENT}-${rank}`;
-      entries.push({ anchor, label: LABEL, text: first[1] ?? "", line: index });
-    } else if (last && /^ {2}/.test(line)) last.text += `\n${line.slice(2)}`;
+      entries.push({ anchor, label: LABEL, text: first[1] ?? "", line: index, number: rank });
+      open = true;
+      blanks = 0;
+    } else if (line.trim() === "") blanks++;
+    else if (open && last && /^ {2}/.test(line)) {
+      last.text += `${"\n".repeat(blanks + 1)}${line.slice(2)}`;
+      blanks = 0;
+    } else {
+      open = false;
+      blanks = 0;
+    }
   });
   return entries;
 }
@@ -79,6 +96,7 @@ export function fakeNotebook(state: FakeNotes, helpers: NotebookHelpers): Record
       return fakeEntries(state.notes[path].content).at(-1);
     },
     list_entries: ({ path = "" }) => fakeEntries(notebook(path).content),
+    entries_in_text: ({ text = "" }) => (isNotebook(text) ? fakeEntries(text) : []),
   };
 }
 

@@ -126,7 +126,7 @@ const newPane = paneMaker({
     displayed: () => voice.refresh(),
     openLink: (title, inNewTab) => run(workspace.followLink(title, inNewTab)),
   },
-  notebook: { ...notebooks, entries: bridge.listEntries },
+  notebook: { ...notebooks, entries: bridge.listEntries, entriesIn: bridge.entriesInText },
   configure: (editor) => (writing.configure(editor), settings.configure(editor)),
 });
 const actions: ScreenActions = screenActions({

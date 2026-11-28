@@ -1,0 +1,31 @@
+{
+  "lines": [
+    "---",
+    "type: cahier-de-recherche",
+    "---",
+    "# Levures",
+    "",
+    "- une puce ordinaire, avant tout jour",
+    "",
+    "## 2026",
+    "",
+    "- 08:00 - sous un jour incomplet",
+    "",
+    "### Novembre",
+    "",
+    "#### Lundi 16",
+    "",
+    "- 09:00 - première",
+    "  suite de la première",
+    "- 9:02 - mal formée",
+    "- 09:03 - deuxième",
+    "- une autre puce",
+    "- 09:04 - troisième",
+    ""
+  ],
+  "entries": [
+    { "number": 1, "line": 15, "text": "première\nsuite de la première" },
+    { "number": 2, "line": 18, "text": "deuxième" },
+    { "number": 3, "line": 20, "text": "troisième" }
+  ]
+}

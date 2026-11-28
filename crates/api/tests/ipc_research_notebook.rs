@@ -108,6 +108,24 @@ fn a_notebook_is_created_then_receives_entries_with_the_argument_names_used_by_t
 }
 
 #[test]
+fn the_entries_of_a_shown_text_come_with_their_numbers() {
+    let window = window(&[]);
+    let text = "---\ntype: cahier-de-recherche\n---\n# C\n\n- une puce\n\n## 2026\n\n### Novembre\n\n#### Lundi 16\n\n- 09:00 - un\n";
+    let entries = call(&window, "entries_in_text", json!({ "text": text })).unwrap();
+    assert_eq!(entries.as_array().unwrap().len(), 1);
+    assert_eq!(entries[0]["number"], 1);
+    assert_eq!(entries[0]["line"], 13);
+    let none = call(
+        &window,
+        "entries_in_text",
+        json!({ "text": "# Note\n- 09:00 - x" }),
+    )
+    .unwrap();
+    assert_eq!(none, json!([]));
+    assert!(BRIDGE_SOURCE.contains("\"entries_in_text\", { text }"));
+}
+
+#[test]
 fn an_entry_is_refused_to_a_note() {
     let window = with_notebook();
     let refused = call(

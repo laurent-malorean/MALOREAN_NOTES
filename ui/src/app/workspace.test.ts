@@ -293,7 +293,7 @@ describe("espace de travail ouvert", () => {
   it("le message d'une entrée introuvable écrit son numéro sur 4 chiffres, entier au-delà de 9999", async () => {
     const t = setup();
     const pane = fakePane("b.md", []);
-    pane.editor.revealEntry.mockReturnValue(false);
+    pane.editor.revealEntry.mockResolvedValue(false);
     t.columns.panes.set(t.columns.columns().active, pane);
     await t.workspace.followLink("Levures#7", false);
     await t.workspace.followLink("Levures#12345", false);

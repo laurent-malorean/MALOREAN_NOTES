@@ -53,6 +53,7 @@ describe("colonne : un cahier de recherche", () => {
   it("un lien vers une entrée du cahier la montre", async () => {
     const asked: string[] = [];
     const m = mount({
+      entriesIn: async () => [FIRST, SECOND],
       add: async () => true,
       copyReference: async () => {},
       entries: async (path) => (asked.push(path), [SECOND, FIRST]),
@@ -66,6 +67,7 @@ describe("colonne : un cahier de recherche", () => {
 
   it("dit qu'une entrée visée n'est pas dans le cahier", async () => {
     const m = mount({
+      entriesIn: async () => [FIRST, SECOND],
       add: async () => true,
       copyReference: async () => {},
       entries: async () => [],
@@ -80,6 +82,7 @@ describe("colonne : un cahier de recherche", () => {
   it("ne bouge pas si une autre note est montrée entre-temps", async () => {
     let answer: (entries: EntryItem[]) => void = () => {};
     const m = mount({
+      entriesIn: async () => [FIRST, SECOND],
       add: async () => true,
       copyReference: async () => {},
       entries: () => new Promise((resolve) => (answer = resolve)),
@@ -95,6 +98,7 @@ describe("colonne : un cahier de recherche", () => {
   it("sa zone de saisie ajoute l'entrée au cahier montré", async () => {
     const added: string[] = [];
     const m = mount({
+      entriesIn: async () => [FIRST, SECOND],
       add: async (path, text) => (added.push(`${path} : ${text}`), true),
       copyReference: async () => {},
       entries: async () => [],
@@ -110,6 +114,7 @@ describe("colonne : un cahier de recherche", () => {
   it("le numéro d'une entrée copie sa référence : un lien vers elle, le titre du cahier # son numéro", async () => {
     const copied: string[] = [];
     const m = mount({
+      entriesIn: async () => [FIRST, SECOND],
       add: async () => true,
       entries: async () => [],
       copyReference: async (reference) => void copied.push(reference),
@@ -120,6 +125,35 @@ describe("colonne : un cahier de recherche", () => {
     numbers[1]?.click();
     numbers[0]?.click();
     expect(copied).toEqual(["[[Levures#0002]]", "[[Levures#0001]]"]);
+  });
+
+  it("les numéros d'entrée sont ceux que Rust rend pour le texte montré, pas un recomptage", async () => {
+    const asked: string[] = [];
+    const m = mount({
+      add: async () => true,
+      copyReference: async () => {},
+      entries: async () => [],
+      entriesIn: async (text) => (asked.push(text), [{ ...SECOND, number: 7 }]),
+    });
+    await m.pane.load("levures.md");
+    await expect
+      .poll(() => [...m.element.querySelectorAll(".entry-number")].map((n) => n.textContent))
+      .toEqual(["0007"]);
+    expect(asked).toEqual([NOTEBOOK]);
+    expect(m.element.querySelectorAll(".entry-bar-first").length).toBe(1);
+  });
+
+  it("dit l'erreur de Rust qui ne rend pas les entrées, et ne montre alors ni barre ni numéro", async () => {
+    const m = mount({
+      add: async () => true,
+      copyReference: async () => {},
+      entries: async () => [],
+      entriesIn: async () => Promise.reject({ message: "Rust ne répond pas" }),
+    });
+    await m.pane.load("levures.md");
+    await expect.poll(() => m.errors).toEqual([{ message: "Rust ne répond pas" }]);
+    expect(m.element.querySelector(".entry-bar")).toBeNull();
+    expect(m.element.querySelector(".entry-number")).toBeNull();
   });
 
   it("sans action sur les cahiers, le lien est confié à Rust comme les autres", async () => {
@@ -133,6 +167,7 @@ describe("colonne : un cahier de recherche", () => {
 
   it("la saisie vocale écrit dans la zone de saisie du cahier, et dans l'éditeur d'une note ordinaire", async () => {
     const m = mount({
+      entriesIn: async () => [FIRST, SECOND],
       add: async () => true,
       copyReference: async () => {},
       entries: async () => [],
@@ -154,6 +189,7 @@ describe("colonne : un cahier de recherche", () => {
 
   it("quitter le cahier fixe le texte provisoire de la zone de saisie et arrête la dictée", async () => {
     const m = mount({
+      entriesIn: async () => [FIRST, SECOND],
       add: async () => true,
       copyReference: async () => {},
       entries: async () => [],

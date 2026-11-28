@@ -3,6 +3,7 @@
 import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
+import { entriesOf, entriesShown } from "../../test-support/notebook-entries";
 import { createEditor } from "./editor";
 import "../theme.css";
 import "../style.css";
@@ -109,15 +110,16 @@ function band(pixels: Pixels, y: number, color: Rgb) {
   return { x: start / pixels.scale, width: (end - start) / pixels.scale };
 }
 
-function mount() {
+async function mount() {
   const parent = document.createElement("div");
   parent.className = "editor";
   document.body.replaceChildren(parent);
-  const editor = createEditor(parent, () => {}, { copyReference: () => {} });
+  const editor = createEditor(parent, () => {}, { copyReference: () => {}, entriesOf });
   if (!EditorView.findFromDOM(parent.querySelector(".cm-editor") as HTMLElement)) {
     throw new Error("éditeur introuvable");
   }
   editor.show(NOTEBOOK);
+  await entriesShown();
   return parent;
 }
 
@@ -129,7 +131,7 @@ describe("barre d'entrée : continue et alignée sur toutes les lignes", () => {
   for (const appearance of ["light", "dark"]) {
     it(`même position et même couleur du titre à la dernière ligne (thème ${appearance})`, async () => {
       document.documentElement.dataset.appearance = appearance;
-      const parent = mount();
+      const parent = await mount();
       const lines = entryLines(parent);
       expect(lines.length).toBe(FIRST_ENTRY.length);
       FIRST_ENTRY.forEach((text, i) => {
@@ -160,7 +162,7 @@ describe("barre d'entrée : continue et alignée sur toutes les lignes", () => {
   }
 
   it("la barre est continue : aucun pixel d'une autre couleur du titre à la dernière ligne", async () => {
-    const parent = mount();
+    const parent = await mount();
     const lines = entryLines(parent);
     const pixels = await capture(parent);
     const bar = themeColor("--entry-bar");
@@ -184,7 +186,7 @@ describe("barre d'entrée : continue et alignée sur toutes les lignes", () => {
   });
 
   it("le trait d'une citation reste visible à droite de la barre d'entrée, sans la masquer", async () => {
-    const parent = mount();
+    const parent = await mount();
     const lines = entryLines(parent);
     const pixels = await capture(parent);
     const bar = themeColor("--entry-bar");
@@ -203,8 +205,8 @@ describe("barre d'entrée : continue et alignée sur toutes les lignes", () => {
     }
   });
 
-  it("le bloc de code garde son fond dans une entrée", () => {
-    const parent = mount();
+  it("le bloc de code garde son fond dans une entrée", async () => {
+    const parent = await mount();
     const code = entryLines(parent).find((l) => l.textContent?.includes("const code"));
     const probe = document.createElement("div");
     probe.style.background = "var(--code-block-background)";

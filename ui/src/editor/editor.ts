@@ -40,6 +40,7 @@ import { agendaEventProperties } from "./agenda-event-properties";
 import {
   type AddEntry,
   type CopyReference,
+  type EntriesOf,
   researchNotebook,
   revealEntryIn,
 } from "./research-notebook";
@@ -105,8 +106,8 @@ export interface Editor {
   restore(position: NotePosition): void;
   /** Va au premier passage où paraît un mot de la recherche : sélectionné et montré ; faux s'il n'y est pas. */
   reveal(query: string): boolean;
-  /** Montre l'entrée d'un cahier de recherche de ce numéro d'entrée (à partir de 1) : en haut, mise en évidence un instant ; faux, sans rien changer, si elle n'existe pas. */
-  revealEntry(number: number): boolean;
+  /** Montre l'entrée d'un cahier de recherche de ce numéro d'entrée (à partir de 1, celui de Rust) : en haut, mise en évidence un instant ; faux, sans rien changer, si elle n'existe pas. */
+  revealEntry(number: number): Promise<boolean>;
   /** Dessine le plan de la note dans `container` ; `null` arrête de le dessiner. */
   setOutline(container: HTMLElement | null): void;
   /** Retire l'éditeur de l'écran, quand sa colonne disparaît. */
@@ -131,6 +132,8 @@ export interface EditorOptions {
   readonly addEntry?: AddEntry;
   /** Copie la référence d'une entrée du cahier montré (clic sur son numéro) ; sans elle, pas de numéro d'entrée. */
   readonly copyReference?: CopyReference;
+  /** Les entrées que Rust reconnaît dans le texte d'un cahier : les barres, les numéros d'entrée et « montrer une entrée » en dépendent ; sans lui, rien de cela. */
+  readonly entriesOf?: EntriesOf;
 }
 
 /**
@@ -286,12 +289,13 @@ function restoreIn(view: EditorView, position: NotePosition) {
 /** La position dans la note : la prendre, et y revenir. */
 function positionParts(
   view: EditorView,
+  entriesOf: EntriesOf | undefined,
 ): Pick<Editor, "position" | "restore" | "reveal" | "revealEntry"> {
   return {
     position: () => positionIn(view),
     restore: (position) => restoreIn(view, position),
     reveal: (query) => revealIn(view, query),
-    revealEntry: (number) => revealEntryIn(view, number),
+    revealEntry: (number) => revealEntryIn(view, number, entriesOf),
   };
 }
 
@@ -337,7 +341,7 @@ export function createEditor(
     attachmentActions ? attachments(attachmentActions) : [],
     openLink ? noteLinks(openLink) : [],
     options.links ? [linkMenu(options.links), linkStatus(options.links)] : [],
-    researchNotebook(fromElsewhere, options.addEntry, today, options.copyReference, entryDictation),
+    researchNotebook(fromElsewhere, today, options, entryDictation),
     agendaEventProperties(fromElsewhere),
     history(),
     [listContinuation, firstTitle, findReplace],
@@ -380,7 +384,7 @@ export function createEditor(
     ...commandParts(view, options, today),
     ...voice.parts(view),
     entryDictation,
-    ...positionParts(view),
+    ...positionParts(view, options.entriesOf),
     setOutline: (container) => view.dispatch({ effects: outlineArea.change(container) }),
     destroy: () => view.destroy(),
   };

@@ -5,6 +5,7 @@ import { userEvent } from "vitest/browser";
 import { createEditor, type EditorOptions } from "./editor";
 import "../theme.css";
 import "../style.css";
+import { entriesOf, entriesShown } from "../../test-support/notebook-entries";
 import { entryDayLabel, isResearchNotebook } from "./research-notebook";
 
 const NOTEBOOK = "---\ntype: cahier-de-recherche\n---\n# Levures\n\n- 18:30 - un\n";
@@ -13,7 +14,10 @@ function mount(options: EditorOptions = {}) {
   const parent = document.createElement("div");
   document.body.replaceChildren(parent);
   const changes: string[] = [];
-  const editor = createEditor(parent, (content) => changes.push(content), options);
+  const editor = createEditor(parent, (content) => changes.push(content), {
+    entriesOf,
+    ...options,
+  });
   const view = EditorView.findFromDOM(parent.querySelector(".cm-editor") as HTMLElement);
   if (!view) throw new Error("éditeur introuvable");
   return { parent, editor, view, changes };
@@ -142,15 +146,16 @@ describe("cahier de recherche dans l'éditeur", () => {
       if (!found) throw new Error(`ligne introuvable : ${text}`);
       return found;
     };
-    const entry = () => {
+    const entry = async () => {
       const made = mount();
       made.parent.className = "editor";
       made.editor.show(ENTRIES);
+      await entriesShown();
       return made.parent;
     };
 
-    it("pose une barre sur chaque ligne de chaque entrée, et sur rien d'autre", () => {
-      const parent = entry();
+    it("pose une barre sur chaque ligne de chaque entrée, et sur rien d'autre", async () => {
+      const parent = await entry();
       const barred = lines(parent)
         .filter((l) => l.classList.contains("entry-bar"))
         .map((l) => l.textContent);
@@ -170,8 +175,8 @@ describe("cahier de recherche dans l'éditeur", () => {
       expect(line(parent, "- a").classList.contains("entry-bar")).toBe(false);
     });
 
-    it("dessine la barre à gauche, de la couleur du thème, sur toute la hauteur de l'entrée", () => {
-      const parent = entry();
+    it("dessine la barre à gauche, de la couleur du thème, sur toute la hauteur de l'entrée", async () => {
+      const parent = await entry();
       for (const text of ["09:00 - un", "paragraphe en retrait", "sous-puce", "10:00 - deux"]) {
         const style = getComputedStyle(line(parent, text));
         expect(style.backgroundImage).toContain("gradient");
@@ -184,8 +189,8 @@ describe("cahier de recherche dans l'éditeur", () => {
       expect(nextLine.backgroundSize).toMatch(/^\d+(\.\d+)?px 100%$/);
     });
 
-    it("sépare nettement deux entrées : leurs barres ne se touchent pas", () => {
-      const parent = entry();
+    it("sépare nettement deux entrées : leurs barres ne se touchent pas", async () => {
+      const parent = await entry();
       const one = line(parent, "sous-puce").getBoundingClientRect();
       const twoLine = line(parent, "10:00 - deux");
       const two = twoLine.getBoundingClientRect();
@@ -196,18 +201,21 @@ describe("cahier de recherche dans l'éditeur", () => {
       expect(lastOfOne.bottom).toBeGreaterThan(firstOfOne.bottom + 3 * 10);
     });
 
-    it("n'en met pas dans une note ordinaire", () => {
+    it("n'en met pas dans une note ordinaire", async () => {
       const made = mount();
       made.parent.className = "editor";
       made.editor.show("# Note\n\n- un\n- deux\n");
+      await entriesShown();
       expect(made.parent.querySelector(".entry-bar")).toBeNull();
     });
 
-    it("suit la version relue du cahier", () => {
+    it("suit la version relue du cahier", async () => {
       const made = mount();
       made.editor.show(NOTEBOOK);
+      await entriesShown();
       expect(made.parent.querySelectorAll(".entry-bar-first").length).toBe(1);
       made.editor.reload(`${NOTEBOOK}- 18:31 - deux\n`);
+      await entriesShown();
       expect(made.parent.querySelectorAll(".entry-bar-first").length).toBe(2);
     });
   });
@@ -219,16 +227,17 @@ describe("cahier de recherche dans l'éditeur", () => {
     const numbers = (parent: HTMLElement) => [
       ...parent.querySelectorAll<HTMLElement>(".entry-number"),
     ];
-    const shown = (width = 600, copied: number[] = []) => {
+    const shown = async (width = 600, copied: number[] = []) => {
       const made = mount({ copyReference: (number) => copied.push(number) });
       made.parent.className = "editor";
       made.parent.style.width = `${width}px`;
       made.editor.show(ENTRIES);
+      await entriesShown();
       return { ...made, copied };
     };
 
-    it("montre les numéros 0001, 0002… dans l'ordre, un par entrée, sur la première ligne", () => {
-      const { parent } = shown();
+    it("montre les numéros 0001, 0002… dans l'ordre, un par entrée, sur la première ligne", async () => {
+      const { parent } = await shown();
       expect(numbers(parent).map((n) => n.textContent)).toEqual(["0001", "0002", "0003"]);
       const firstLines = [...parent.querySelectorAll(".entry-bar-first")];
       expect(firstLines.map((l) => l.querySelector(".entry-number")?.textContent)).toEqual([
@@ -241,27 +250,31 @@ describe("cahier de recherche dans l'éditeur", () => {
       );
     });
 
-    it("n'en montre aucun dans un cahier vide, une note ordinaire, ni sans moyen de copier", () => {
+    it("n'en montre aucun dans un cahier vide, une note ordinaire, ni sans moyen de copier", async () => {
       const empty = mount({ copyReference: () => {} });
       empty.editor.show(NOTEBOOK.replace("- 18:30 - un\n", ""));
+      await entriesShown();
       expect(numbers(empty.parent)).toEqual([]);
       const note = mount({ copyReference: () => {} });
       note.editor.show("# Note\n\n- un\n- deux\n");
+      await entriesShown();
       expect(numbers(note.parent)).toEqual([]);
       const bare = mount();
       bare.editor.show(ENTRIES);
+      await entriesShown();
       expect(numbers(bare.parent)).toEqual([]);
       expect(bare.parent.querySelector(".cm-numbered-entries")).toBeNull();
     });
 
-    it("suit la version relue : l'entrée ajoutée prend le numéro suivant", () => {
-      const { parent, editor } = shown();
+    it("suit la version relue : l'entrée ajoutée prend le numéro suivant", async () => {
+      const { parent, editor } = await shown();
       editor.reload(`${ENTRIES}- 12:00 - quatre\n`);
+      await entriesShown();
       expect(numbers(parent).map((n) => n.textContent)).toEqual(["0001", "0002", "0003", "0004"]);
     });
 
     it("écrit un nombre de plus de 4 chiffres en entier, sans recouvrir le texte", async () => {
-      const { parent, editor, view } = shown(300);
+      const { parent, editor, view } = await shown(300);
       const many = Array.from({ length: 10000 }, (_, i) => `- 09:00 - n${i}`).join("\n");
       editor.reload(`${NOTEBOOK.slice(0, NOTEBOOK.indexOf("- 18:30"))}${many}\n`);
       view.dispatch({ selection: { anchor: view.state.doc.length }, scrollIntoView: true });
@@ -275,7 +288,7 @@ describe("cahier de recherche dans l'éditeur", () => {
     });
 
     it("est un vrai bouton nommé, qui prend le focus au clavier", async () => {
-      const { parent, copied } = shown();
+      const { parent, copied } = await shown();
       const [first, second] = numbers(parent);
       expect(first?.tagName).toBe("BUTTON");
       expect((first as HTMLButtonElement).type).toBe("button");
@@ -289,7 +302,7 @@ describe("cahier de recherche dans l'éditeur", () => {
     });
 
     it("copie la référence de l'entrée au clic, sans toucher au cahier ni au curseur", async () => {
-      const { parent, copied, view, editor } = shown();
+      const { parent, copied, view, editor } = await shown();
       const before = view.state.selection.main.head;
       await userEvent.click(numbers(parent)[2] as HTMLElement);
       await userEvent.click(numbers(parent)[0] as HTMLElement);
@@ -298,9 +311,9 @@ describe("cahier de recherche dans l'éditeur", () => {
       expect(view.state.selection.main.head).toBe(before);
     });
 
-    it("se place dans la marge, centré sur la première ligne, sans recouvrir le texte", () => {
+    it("se place dans la marge, centré sur la première ligne, sans recouvrir le texte", async () => {
       for (const width of [900, 300]) {
-        const { parent } = shown(width);
+        const { parent } = await shown(width);
         const lineBoxes = [...parent.querySelectorAll<HTMLElement>(".cm-line")].map((l) =>
           l.getBoundingClientRect(),
         );
@@ -319,8 +332,8 @@ describe("cahier de recherche dans l'éditeur", () => {
       }
     });
 
-    it("est assez grand pour se lire et se viser : texte du cahier, hauteur d'une cible", () => {
-      const { parent } = shown();
+    it("est assez grand pour se lire et se viser : texte du cahier, hauteur d'une cible", async () => {
+      const { parent } = await shown();
       const root = getComputedStyle(document.documentElement);
       const target = parseFloat(root.getPropertyValue("--target-size"));
       const textSize = parseFloat(
@@ -339,10 +352,10 @@ describe("cahier de recherche dans l'éditeur", () => {
       }
     });
 
-    it("suit la taille du texte choisie dans les réglages, sans recouvrir le texte ni sortir", () => {
+    it("suit la taille du texte choisie dans les réglages, sans recouvrir le texte ni sortir", async () => {
       document.documentElement.style.setProperty("--text-size", "var(--text-size-larger)");
       try {
-        const { parent } = shown(300);
+        const { parent } = await shown(300);
         const box = numbers(parent)[0] as HTMLElement;
         const line = (box.closest(".cm-line") as HTMLElement).getBoundingClientRect();
         const rect = box.getBoundingClientRect();
@@ -354,8 +367,8 @@ describe("cahier de recherche dans l'éditeur", () => {
       }
     });
 
-    it("garde un espace entre deux numéros d'entrées voisines, sans pousser les lignes", () => {
-      const { parent } = shown();
+    it("garde un espace entre deux numéros d'entrées voisines, sans pousser les lignes", async () => {
+      const { parent } = await shown();
       const [, second, third] = numbers(parent).map((n) => n.getBoundingClientRect());
       expect(second && third && third.top - second.bottom).toBeGreaterThanOrEqual(4);
       const firsts = [...parent.querySelectorAll<HTMLElement>(".entry-bar-first")];
@@ -367,8 +380,8 @@ describe("cahier de recherche dans l'éditeur", () => {
       );
     });
 
-    it("ne décale pas le texte d'une entrée à l'autre, ni la barre", () => {
-      const { parent } = shown();
+    it("ne décale pas le texte d'une entrée à l'autre, ni la barre", async () => {
+      const { parent } = await shown();
       const firsts = [...parent.querySelectorAll<HTMLElement>(".entry-bar-first")];
       const lefts = firsts.map((l) => l.getBoundingClientRect().left);
       expect(new Set(lefts).size).toBe(1);
@@ -376,8 +389,8 @@ describe("cahier de recherche dans l'éditeur", () => {
       expect(text.getBoundingClientRect().left).toBe(lefts[0]);
     });
 
-    it("prend les couleurs du thème, clair et sombre", () => {
-      const { parent } = shown();
+    it("prend les couleurs du thème, clair et sombre", async () => {
+      const { parent } = await shown();
       const box = numbers(parent)[0] as HTMLElement;
       const style = getComputedStyle(box);
       expect(style.borderTopWidth).toBe("1px");
