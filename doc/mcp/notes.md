@@ -54,7 +54,7 @@ Réponse :
 
 ## `create_note`
 
-Crée une note selon les règles de l'application : le titre `# title` en tête, `text` dessous, le nom du fichier tiré du titre (en kebab-case ; jamais une note écrasée). Un titre est unique dans son dossier : un titre déjà pris reçoit un numéro (« Plan 2 », « Plan 3 »…, fiche 0115), dans le texte comme dans le nom du fichier (`plan-2.md`) ; le même titre reste permis dans un autre dossier, et `path` dit le nom obtenu. Le dossier est créé avec ses parents s'il n'existe pas. Une note est du Markdown : un canvas se crée avec `create_canvas`, un cahier de recherche avec `create_research_notebook`, une carte mentale avec `create_mind_map`, un CRM avec `create_crm`.
+Crée une note selon les règles de l'application : le titre `# title` en tête, `text` dessous, le nom du fichier tiré du titre (en kebab-case ; jamais une note écrasée). Un titre est unique dans son dossier : un titre déjà pris reçoit un numéro (« Plan 2 », « Plan 3 »…, fiche 0117), dans le texte comme dans le nom du fichier (`plan-2.md`) ; le même titre reste permis dans un autre dossier, et `path` dit le nom obtenu. Le dossier est créé avec ses parents s'il n'existe pas. Une note est du Markdown : un canvas se crée avec `create_canvas`, un cahier de recherche avec `create_research_notebook`, une carte mentale avec `create_mind_map`, un CRM avec `create_crm`.
 
 **Paramètres** :
 
@@ -132,7 +132,7 @@ Réponse :
 
 ## `rename_note`
 
-Change le titre d'un contenu par le même renommage que le choix « Renommer… » de l'écran (fiche 0090) : le titre `#` est remplacé par `# title` (ou ajouté en tête du corps s'il n'y en a pas), le texte d'avant est gardé dans l'historique des versions, et le fichier prend le nom tiré du nouveau titre (en kebab-case) ; un titre déjà pris par un autre contenu du dossier reçoit un numéro (« Plan 2 », fiche 0115, comme à l'écran), et l'outil rend le titre obtenu ; son dossier de pièces jointes est renommé et ses liens vers ses pièces jointes suivent. L'outil rend aussi les notes dont un lien `[[ancien titre]]` la visait : ces liens ne sont pas réécrits, à reprendre avec `read_note` et `replace_in_note` si besoin.
+Change le titre d'un contenu par le même renommage que le choix « Renommer… » de l'écran (fiche 0090) : le titre `#` est remplacé par `# title` (ou ajouté en tête du corps s'il n'y en a pas), le texte d'avant est gardé dans l'historique des versions, et le fichier prend le nom tiré du nouveau titre (en kebab-case) ; un titre déjà pris par un autre contenu du dossier reçoit un numéro (« Plan 2 », fiche 0117, comme à l'écran), et l'outil rend le titre obtenu ; son dossier de pièces jointes est renommé et ses liens vers ses pièces jointes suivent. L'outil rend aussi les notes dont un lien `[[ancien titre]]` la visait : ces liens ne sont pas réécrits, à reprendre avec `read_note` et `replace_in_note` si besoin.
 
 Selon le contenu :
 
@@ -177,7 +177,7 @@ Réponse :
 
 ## `move_note`
 
-Range une note dans un autre dossier, avec ses pièces jointes et son historique ; elle garde son nom et son titre, sauf si le titre est déjà pris dans le dossier d'arrivée : elle reçoit alors un numéro (« Plan 2 », fiche 0115, comme au déplacement à l'écran), dans son texte et dans son nom, ou, sous un titre libre, le premier suffixe `-2`, `-3`… libre si le nom est pris. Un CRM emporte ses fiches, et un agenda 12 ses événements (archives comprises) : leur dossier le suit et prend le même numéro que lui ; une note ordinaire rangée dans ce dossier reste en place.
+Range une note dans un autre dossier, avec ses pièces jointes et son historique ; elle garde son nom et son titre, sauf si le titre est déjà pris dans le dossier d'arrivée : elle reçoit alors un numéro (« Plan 2 », fiche 0117, comme au déplacement à l'écran), dans son texte et dans son nom, ou, sous un titre libre, le premier suffixe `-2`, `-3`… libre si le nom est pris. Un CRM emporte ses fiches, et un agenda 12 ses événements (archives comprises) : leur dossier le suit et prend le même numéro que lui ; une note ordinaire rangée dans ce dossier reste en place.
 
 **Paramètres** :
 

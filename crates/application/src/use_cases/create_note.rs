@@ -8,7 +8,7 @@ use super::unique_titles::arrive;
 use crate::{AppError, Clock, NoteStore};
 
 /// Une nouvelle note vide, sans titre, qui n'écrase aucune autre note. Son titre est unique dans
-/// son dossier (fiche 0115) : « Sans titre », puis « Sans titre 2 »…
+/// son dossier (fiche 0117) : « Sans titre », puis « Sans titre 2 »…
 #[derive(Debug)]
 pub struct CreateNote<'a> {
     store: &'a dyn NoteStore,

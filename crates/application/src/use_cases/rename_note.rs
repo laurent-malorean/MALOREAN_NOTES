@@ -23,7 +23,7 @@ pub struct RenamedNote {
 }
 
 /// Change le titre d'un contenu ; son fichier le suit, sans jamais écraser un autre contenu. Un titre
-/// déjà pris dans le dossier reçoit un numéro (`Plan 2`, fiche 0115).
+/// déjà pris dans le dossier reçoit un numéro (`Plan 2`, fiche 0117).
 #[derive(Debug)]
 pub struct RenameNote<'a> {
     store: &'a dyn NoteStore,

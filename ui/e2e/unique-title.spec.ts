@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { waitForEmptyNote } from "./journey";
 
-// Un titre est unique dans son dossier (fiche 0115) : une nouvelle note, un déplacement reçoivent un
+// Un titre est unique dans son dossier (fiche 0117) : une nouvelle note, un déplacement reçoivent un
 // numéro ; le même titre reste permis dans deux dossiers. (Le renommage est dans rename-content.spec.ts.)
 
 const NOTES = {

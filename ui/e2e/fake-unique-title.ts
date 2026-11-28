@@ -1,4 +1,4 @@
-// Un titre est unique dans son dossier (fiche 0115), simulé pour les parcours : un contenu qui arrive
+// Un titre est unique dans son dossier (fiche 0117), simulé pour les parcours : un contenu qui arrive
 // dans un dossier où un autre porte déjà son titre reçoit un numéro (`Plan 2`). Doublure simple ; la
 // vraie règle (domain::unique_title) est testée côté Rust.
 

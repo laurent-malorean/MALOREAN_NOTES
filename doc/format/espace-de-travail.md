@@ -114,7 +114,7 @@ Aucune longueur maximale n'est imposée par la règle.
 - Si le nom voulu est déjà pris par une autre note **du même dossier**, il reçoit le premier suffixe libre : `idee.md`, puis `idee-2.md`, `idee-3.md`… (le suffixe se place avant l'extension). La note elle-même ne compte pas comme une autre.
 - Deux dossiers différents peuvent contenir chacun `idee.md`.
 - La même règle vaut pour une note mise à la corbeille là où une note du même chemin s'y trouve déjà, et, sous un titre libre, pour une note déplacée ou restaurée dans un dossier où son nom est pris.
-- **Le titre est unique, pas seulement le nom** (fiche 0115) : un contenu créé, renommé, déplacé ou restauré dans un dossier où un autre porte son titre reçoit un numéro dans son titre (« Idée 2 »), et son nom le suit (`idee-2.md`). Voir `doc/format/note.md`, « Titre unique dans un dossier ». Le suffixe `-2` ci-dessus ne s'applique donc seul qu'aux noms pris sous un titre libre (un nom écrit par un autre outil) et à ce qui n'a pas de titre.
+- **Le titre est unique, pas seulement le nom** (fiche 0117) : un contenu créé, renommé, déplacé ou restauré dans un dossier où un autre porte son titre reçoit un numéro dans son titre (« Idée 2 »), et son nom le suit (`idee-2.md`). Voir `doc/format/note.md`, « Titre unique dans un dossier ». Le suffixe `-2` ci-dessus ne s'applique donc seul qu'aux noms pris sous un titre libre (un nom écrit par un autre outil) et à ce qui n'a pas de titre.
 
 ### Quand le nom change
 

@@ -1,4 +1,4 @@
-//! Un titre est unique dans son dossier (fiche 0115) : ce que les cas d'usage qui créent,
+//! Un titre est unique dans son dossier (fiche 0117) : ce que les cas d'usage qui créent,
 //! renomment, déplacent ou restaurent un contenu savent des titres déjà pris dans le dossier
 //! d'arrivée. La règle (comparaison, numéro) est dans `domain::unique_title`.
 

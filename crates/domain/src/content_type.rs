@@ -125,7 +125,7 @@ impl ContentType {
             .unwrap_or(Self::Note)
     }
 
-    /// Vrai si le titre de ce type de contenu est unique dans son dossier (fiche 0115) : une note,
+    /// Vrai si le titre de ce type de contenu est unique dans son dossier (fiche 0117) : une note,
     /// une carte mentale, un cahier de recherche, un canvas, un CRM et un agenda 12. Les fiches d'un
     /// CRM et les événements d'un agenda 12 gardent leurs règles : leur nom de fichier est unique
     /// dans leur sous-dossier, leur titre peut se répéter.

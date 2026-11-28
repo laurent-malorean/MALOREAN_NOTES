@@ -70,7 +70,7 @@ Un canvas venu d'Obsidian qui contient une autre couleur est affiché tel quel, 
 
 ## 8. Menus du clic droit
 
-- **Renommer le canvas** : un canvas n'a pas de titre dans son contenu, son titre est son nom de fichier (sans `.canvas`). « Renommer… » (menu du clic droit d'une note de la liste, d'un onglet ou d'un résultat de recherche, décision 0090) ouvre une fenêtre préremplie avec ce nom ; le titre tapé devient le nom du fichier en kebab-case (« Mon plan » donne `mon-plan.canvas`). Un nom vide est refusé dans la fenêtre ; un nom déjà pris dans le dossier reçoit un numéro (« plan 2 », `plan-2.canvas`, décision 0115). Le contenu du canvas n'est pas touché.
+- **Renommer le canvas** : un canvas n'a pas de titre dans son contenu, son titre est son nom de fichier (sans `.canvas`). « Renommer… » (menu du clic droit d'une note de la liste, d'un onglet ou d'un résultat de recherche, décision 0090) ouvre une fenêtre préremplie avec ce nom ; le titre tapé devient le nom du fichier en kebab-case (« Mon plan » donne `mon-plan.canvas`). Un nom vide est refusé dans la fenêtre ; un nom déjà pris dans le dossier reçoit un numéro (« plan 2 », `plan-2.canvas`, décision 0117). Le contenu du canvas n'est pas touché.
 
 - **Sur le canvas** : ajouter une note, ajouter un média, ajouter une page web, créer un groupe, aller à un groupe (grisé sans groupe).
 - **Sur une carte** : convertir en fichier, changer le fichier, ouvrir le lien externe, modifier, retirer, zoomer sur la sélection ; pour une page web : copier l'adresse, changer l'adresse, recharger la page.

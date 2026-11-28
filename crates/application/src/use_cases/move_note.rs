@@ -23,7 +23,7 @@ impl<'a> MoveNote<'a> {
     /// Le chemin de la note dans `into` ; inchangé si elle y est déjà. Si son titre y est pris
     /// (ou, sous un titre libre, son nom), elle reçoit un numéro, `Titre 2` dans son texte et son
     /// nom, ou le premier suffixe de nom libre ; ses liens vers ses pièces jointes suivent (fiche
-    /// 0115). Un CRM déplace ses fiches avec lui : le dossier qui porte son nom s'il ne contient que
+    /// 0117). Un CRM déplace ses fiches avec lui : le dossier qui porte son nom s'il ne contient que
     /// des fiches, sinon les fiches seules ; un titre, un nom ou un dossier pris à l'arrivée donne au
     /// CRM un numéro, que son dossier des fiches prend aussi.
     ///

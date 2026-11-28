@@ -1,4 +1,4 @@
-//! Un titre est unique dans son dossier (fiche 0115) : un contenu qui arrive dans un dossier où un
+//! Un titre est unique dans son dossier (fiche 0117) : un contenu qui arrive dans un dossier où un
 //! autre porte déjà son titre reçoit un numéro, `Titre 2`, `Titre 3`… (comme `Nom 2` pour un
 //! dossier). Deux titres sont les mêmes quand leur nom de fichier est le même : sans tenir compte
 //! des majuscules, des accents ni de la ponctuation, comme la règle du nom de fichier.

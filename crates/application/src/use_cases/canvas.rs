@@ -20,7 +20,7 @@ impl<'a> CreateCanvas<'a> {
     }
 
     /// Le chemin du canvas nommé `title` créé dans `folder`, sous le nom tiré de ce titre ; si ce
-    /// titre est déjà pris dans le dossier, il reçoit un numéro (`plan 2`, fiche 0115).
+    /// titre est déjà pris dans le dossier, il reçoit un numéro (`plan 2`, fiche 0117).
     ///
     /// # Errors
     ///

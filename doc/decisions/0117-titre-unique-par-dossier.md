@@ -1,4 +1,4 @@
-# 0115 : un titre est unique dans son dossier
+# 0117 : un titre est unique dans son dossier
 
 Date : 28/11/2026. Fiches voisines : 0090 (renommer un contenu, en partie remplacée : voir plus bas), 0057 et 0091 (le CRM et son dossier de fiches), 0104 (l'agenda 12).
 

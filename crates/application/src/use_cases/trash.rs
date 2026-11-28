@@ -117,7 +117,7 @@ impl<'a> Trash<'a> {
 
     /// Remet la note `at` de la corbeille à son chemin d'origine, en recréant ses dossiers ;
     /// si son titre y est pris (ou, sous un titre libre, son nom), elle reçoit un numéro, `Titre 2`
-    /// dans son texte et son nom, ou le premier suffixe de nom libre (fiche 0115) ; ses liens vers
+    /// dans son texte et son nom, ou le premier suffixe de nom libre (fiche 0117) ; ses liens vers
     /// ses pièces jointes suivent. Rend son chemin dans l'espace de travail.
     ///
     /// # Errors

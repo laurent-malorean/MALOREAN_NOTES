@@ -81,7 +81,7 @@ Le format des fichiers (fichier du CRM, dossier des fiches et ses sous-dossiers,
 
 - Le dossier des fiches n'est pas montré dans la liste des dossiers (ni ses sous-dossiers) : les fiches se gèrent depuis l'écran du CRM, pas à la main ; seul le fichier du CRM s'y voit, dans son dossier. Le dossier existe toujours sur le disque (Finder, Obsidian, iCloud le voient). Si l'on y a rangé une note ordinaire (ou un autre CRM), il reste montré. Un dossier montré ne devient pas introuvable pour autant : si le dossier affiché cesse d'être montré, la liste passe à son dossier parent. Aucun autre comportement ne change : recherche, liens et index voient toujours les fiches ; les outils pour les IA (`list_folders`) suivent la même règle (fiche 0089).
 - **Renommer une fiche change son titre, jamais son nom de fichier** : les autres fiches la désignent par ce nom.
-- **Renommer le CRM** : « Renommer… » dans le menu du clic droit de la liste, d'un onglet ou d'un résultat de recherche (décision 0090). Le titre du CRM change, son fichier et le dossier de ses fiches prennent le nom du nouveau titre (format : `doc/format/crm.md`) : toutes les fiches restent ouvrables, le Kanban montre les mêmes actions. Un titre déjà pris dans le dossier, ou dont le nom est celui d'un dossier voisin, reçoit un numéro (« Prospects 2 », décision 0115). Une fiche (entreprise, personne, action, projet) n'a pas « Renommer… » dans ce menu : elle se renomme dans son écran (§ 9, § 10 et la fenêtre de l'action), et Rust refuse aussi ce renommage.
+- **Renommer le CRM** : « Renommer… » dans le menu du clic droit de la liste, d'un onglet ou d'un résultat de recherche (décision 0090). Le titre du CRM change, son fichier et le dossier de ses fiches prennent le nom du nouveau titre (format : `doc/format/crm.md`) : toutes les fiches restent ouvrables, le Kanban montre les mêmes actions. Un titre déjà pris dans le dossier, ou dont le nom est celui d'un dossier voisin, reçoit un numéro (« Prospects 2 », décision 0117). Une fiche (entreprise, personne, action, projet) n'a pas « Renommer… » dans ce menu : elle se renomme dans son écran (§ 9, § 10 et la fenêtre de l'action), et Rust refuse aussi ce renommage.
 - Une référence à une fiche qui n'existe plus est ignorée à l'affichage.
 
 ### 4.2 Le CRM
@@ -169,7 +169,7 @@ Un geste ne change que le champ touché, dans la version la plus récente du fic
 
 **Par la palette et le menu Fichier** : « Nouveau CRM ». Il est créé dans le dossier affiché.
 
-Quel que soit le chemin (clic droit, palette, outil de Claude), le nom de fichier du CRM est tiré de son titre ; si son titre est pris par un contenu du même dossier, ou son nom par un dossier, le CRM prend le premier numéro libre (« Clients 2 », `clients-2`, décision 0115), comme au déplacement : il ne prend jamais pour son dossier des fiches un dossier qui existait déjà.
+Quel que soit le chemin (clic droit, palette, outil de Claude), le nom de fichier du CRM est tiré de son titre ; si son titre est pris par un contenu du même dossier, ou son nom par un dossier, le CRM prend le premier numéro libre (« Clients 2 », `clients-2`, décision 0117), comme au déplacement : il ne prend jamais pour son dossier des fiches un dossier qui existait déjà.
 
 **Ce qui est créé** :
 - La commande demande le nom ; un nom vide est refusé, Échap annule.

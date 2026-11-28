@@ -1,5 +1,5 @@
 // Renommer un contenu simulé pour les parcours (fiche 0090) : un nouveau titre, le nom du fichier le suit
-// (en kebab-case, jamais d'écrasement), un titre déjà pris dans le dossier reçoit un numéro (fiche 0115),
+// (en kebab-case, jamais d'écrasement), un titre déjà pris dans le dossier reçoit un numéro (fiche 0117),
 // un CRM emmène le dossier de ses fiches, une fiche est refusée.
 // Doublure simple ; les vraies règles sont testées côté Rust.
 import { keepFakeVersion, moveFakeVersions, type FakeHistory } from "./fake-history";

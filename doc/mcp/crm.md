@@ -26,7 +26,7 @@ Tous les outils de cette page acceptent le paramètre facultatif `workspace` ([r
 
 ## `create_crm`
 
-Crée un CRM selon les règles de l'application : titre `# title` en tête, nom du fichier tiré du titre (sans écraser une autre note ; un titre déjà pris dans le dossier, ou un nom de dossier pris, donne un numéro, « Clients 2 », dans le texte et le nom, fiche 0115), dans `folder`, créé avec ses parents s'il n'existe pas. Ensuite, le CRM se lit avec `read_crm` et se change avec les outils du CRM.
+Crée un CRM selon les règles de l'application : titre `# title` en tête, nom du fichier tiré du titre (sans écraser une autre note ; un titre déjà pris dans le dossier, ou un nom de dossier pris, donne un numéro, « Clients 2 », dans le texte et le nom, fiche 0117), dans `folder`, créé avec ses parents s'il n'existe pas. Ensuite, le CRM se lit avec `read_crm` et se change avec les outils du CRM.
 
 **Paramètres** :
 

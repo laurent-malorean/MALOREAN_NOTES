@@ -163,7 +163,7 @@ Ce que montrent la liste, les onglets, la recherche et les liens `[[ ]]` :
 
 ### Titre unique dans un dossier
 
-Deux contenus d'un même dossier n'ont jamais le même titre (fiche 0115). Un contenu qui arrive dans un dossier où un autre porte déjà son titre reçoit le premier numéro libre : « Plan 2 », « Plan 3 »… (une espace puis le numéro, comme un dossier `Nom 2`).
+Deux contenus d'un même dossier n'ont jamais le même titre (fiche 0117). Un contenu qui arrive dans un dossier où un autre porte déjà son titre reçoit le premier numéro libre : « Plan 2 », « Plan 3 »… (une espace puis le numéro, comme un dossier `Nom 2`).
 
 - **Comparaison** : celle du nom de fichier, sans majuscules, accents ni ponctuation (« Idée », « IDEE » et « idée ! » sont le même titre). Le nom de chaque fichier du dossier (sans extension) est aussi un titre pris, même si le titre du fichier est autre ; pour un CRM ou un agenda 12, le nom de chaque sous-dossier aussi. Le numéro choisi est libre à la fois comme titre et comme nom de fichier.
 - **Quand** : à la création (note vide, note avec un texte, depuis un modèle, carte mentale, cahier de recherche, canvas, CRM, agenda 12, note des favoris), au renommage « Renommer… », au déplacement dans un dossier et à la restauration de la corbeille. L'écran et les outils des IA suivent la même règle.
