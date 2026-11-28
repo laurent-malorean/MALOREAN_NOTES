@@ -2,6 +2,7 @@
 // choisit ce qu'on lie, « Une note ou un contenu » ou « Une page web ». Le texte sélectionné
 // devient le lien.
 import type { LinkSite } from "../editor/links/link-site";
+import { t } from "../i18n";
 import { openPicker } from "../screens/picker";
 import { LINK_KINDS } from "../state/link-choice";
 import { matching } from "../state/quick-open";
@@ -18,9 +19,9 @@ export interface LinkChooserDeps {
 export function linkChooser(deps: LinkChooserDeps): (site: LinkSite) => void {
   return (site) =>
     openPicker(deps.picker, {
-      label: "Insérer un lien",
-      placeholder: "Ce qu'on lie",
-      empty: "Aucun type de lien ne correspond",
+      label: t("liens-inserer"),
+      placeholder: t("liens-ce-quon-lie"),
+      empty: t("liens-aucun-type"),
       entries: (query) => matching(LINK_KINDS, query, ({ label }) => label),
       describe: ({ label }) => ({ label }),
       choose: ({ kind }) => {

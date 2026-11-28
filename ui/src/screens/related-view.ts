@@ -1,9 +1,7 @@
 // Notes proches : sous le texte, à la suite des liens entrants, les notes dont le sens ressemble à celui de la note ouverte ; un clic en ouvre une.
 import type { NoteListItem } from "../bridge";
+import { t } from "../i18n";
 import { folderOf } from "../state/folders";
-
-const TITLE = "Notes proches";
-const NONE = "Aucune note proche (le sens n'est pas encore calculé)";
 
 function span(className: string, text: string): HTMLSpanElement {
   const element = document.createElement("span");
@@ -35,8 +33,10 @@ export function renderRelatedNotes(
   if (notes === null) return container.replaceChildren();
   const title = document.createElement("h2");
   title.className = "backlinks-title";
-  title.textContent = TITLE;
+  title.textContent = t("liens-proches");
   const items =
-    notes.length === 0 ? [span("related-none", NONE)] : notes.map((n) => entry(n, open));
+    notes.length === 0
+      ? [span("related-none", t("liens-aucune-proche"))]
+      : notes.map((n) => entry(n, open));
   container.replaceChildren(title, ...items);
 }
