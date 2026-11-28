@@ -1,4 +1,5 @@
 // Écran de réglages : une fenêtre par-dessus l'application, qui applique chaque réglage dès qu'il est changé.
+import { t } from "../i18n";
 import type { PreferenceStorage } from "../state/focus-preference";
 import {
   type ChoiceField,
@@ -61,7 +62,10 @@ function numberField(field: NumberField, { current, apply }: Editing): HTMLEleme
   const error = paragraph(
     `setting-${field.key}-error`,
     "setting-error",
-    `Un nombre entier entre ${number.format(field.min)} et ${number.format(field.max)}.`,
+    t("reglages-vue-nombre-invalide", {
+      min: number.format(field.min),
+      max: number.format(field.max),
+    }),
   );
   const showValid = (valid: boolean) => {
     input.setAttribute("aria-invalid", String(!valid));
@@ -112,7 +116,7 @@ const groupName = (element: HTMLElement) => element.querySelector("legend")?.tex
 function tabs(panels: readonly HTMLElement[][], storage: PreferenceStorage): HTMLElement {
   const list = document.createElement("div");
   list.setAttribute("role", "tablist");
-  list.setAttribute("aria-label", "Parties des réglages");
+  list.setAttribute("aria-label", t("reglages-vue-parties"));
   list.className = "settings-tabs";
   const body = document.createElement("div");
   body.className = "settings-panels";
@@ -186,10 +190,10 @@ export function openSettings(
   const form = document.createElement("form");
   form.method = "dialog";
   const title = document.createElement("h2");
-  title.textContent = "Réglages";
+  title.textContent = t("reglages-vue-titre");
   const close = document.createElement("button");
   close.className = "primary";
-  close.textContent = "Fermer";
+  close.textContent = t("reglages-vue-fermer");
   const footer = document.createElement("footer");
   footer.append(close);
   const names = [...new Set(SETTING_FIELDS.map((f) => f.group))];

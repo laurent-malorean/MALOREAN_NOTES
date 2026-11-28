@@ -1,4 +1,5 @@
 // Réglages de l'application : leurs valeurs par défaut, leurs bornes, et leur garde d'un lancement à l'autre.
+import { t } from "../i18n";
 import type { PreferenceStorage } from "./focus-preference";
 
 export type Font = "serif" | "sans" | "mono";
@@ -27,12 +28,12 @@ export const DEFAULT_SETTINGS: Settings = {
   claudeChangesAfterWeb: "allow",
 };
 
-/** Ce que tout réglage montre sur l'écran de réglages. */
+/** Ce que tout réglage montre sur l'écran de réglages (lu dans le catalogue à chaque lecture : la langue peut changer). */
 interface FieldText {
   readonly label: string;
   readonly help: string;
-  /** La partie de l'écran où il se trouve. */
-  readonly group: "Écriture" | "Affichage" | "Claude";
+  /** Le titre de la partie de l'écran où il se trouve. */
+  readonly group: string;
 }
 
 /** Un réglage nombre : un entier entre deux bornes. */
@@ -62,71 +63,187 @@ export const SETTING_FIELDS: readonly SettingField[] = [
   {
     kind: "number",
     key: "charactersPerPage",
-    group: "Écriture",
-    label: "Caractères par page",
-    help: "Pour le nombre de pages du bandeau, espaces comprises. Un feuillet : 1 500.",
+    get group() {
+      return t("reglages-groupe-ecriture");
+    },
+    get label() {
+      return t("reglages-caracteres-etiquette");
+    },
+    get help() {
+      return t("reglages-caracteres-aide");
+    },
     min: 100,
     max: 100_000,
   },
   {
     kind: "choice",
     key: "font",
-    group: "Affichage",
-    label: "Police",
-    help: "Pour le texte des notes.",
+    get group() {
+      return t("reglages-groupe-affichage");
+    },
+    get label() {
+      return t("reglages-police-etiquette");
+    },
+    get help() {
+      return t("reglages-police-aide");
+    },
     choices: [
-      { value: "serif", label: "Avec empattements" },
-      { value: "sans", label: "Sans empattements" },
-      { value: "mono", label: "Chasse fixe" },
+      {
+        value: "serif",
+        get label() {
+          return t("reglages-police-serif");
+        },
+      },
+      {
+        value: "sans",
+        get label() {
+          return t("reglages-police-sans");
+        },
+      },
+      {
+        value: "mono",
+        get label() {
+          return t("reglages-police-mono");
+        },
+      },
     ],
   },
   {
     kind: "choice",
     key: "textSize",
-    group: "Affichage",
-    label: "Taille du texte",
-    help: "Pour le texte des notes.",
+    get group() {
+      return t("reglages-groupe-affichage");
+    },
+    get label() {
+      return t("reglages-taille-etiquette");
+    },
+    get help() {
+      return t("reglages-taille-aide");
+    },
     choices: [
-      { value: "small", label: "Petite" },
-      { value: "medium", label: "Moyenne" },
-      { value: "large", label: "Grande" },
-      { value: "larger", label: "Très grande" },
+      {
+        value: "small",
+        get label() {
+          return t("reglages-taille-petite");
+        },
+      },
+      {
+        value: "medium",
+        get label() {
+          return t("reglages-taille-moyenne");
+        },
+      },
+      {
+        value: "large",
+        get label() {
+          return t("reglages-taille-grande");
+        },
+      },
+      {
+        value: "larger",
+        get label() {
+          return t("reglages-taille-tres-grande");
+        },
+      },
     ],
   },
   {
     kind: "choice",
     key: "textWidth",
-    group: "Affichage",
-    label: "Largeur du texte",
-    help: "Largeur de la colonne de texte dans la fenêtre.",
+    get group() {
+      return t("reglages-groupe-affichage");
+    },
+    get label() {
+      return t("reglages-largeur-etiquette");
+    },
+    get help() {
+      return t("reglages-largeur-aide");
+    },
     choices: [
-      { value: "narrow", label: "Étroite" },
-      { value: "medium", label: "Moyenne" },
-      { value: "wide", label: "Large" },
-      { value: "wider", label: "Très large" },
+      {
+        value: "narrow",
+        get label() {
+          return t("reglages-largeur-etroite");
+        },
+      },
+      {
+        value: "medium",
+        get label() {
+          return t("reglages-largeur-moyenne");
+        },
+      },
+      {
+        value: "wide",
+        get label() {
+          return t("reglages-largeur-large");
+        },
+      },
+      {
+        value: "wider",
+        get label() {
+          return t("reglages-largeur-tres-large");
+        },
+      },
     ],
   },
   {
     kind: "choice",
     key: "appearance",
-    group: "Affichage",
-    label: "Apparence",
-    help: "Automatique : claire ou sombre, comme le Mac.",
+    get group() {
+      return t("reglages-groupe-affichage");
+    },
+    get label() {
+      return t("reglages-apparence-etiquette");
+    },
+    get help() {
+      return t("reglages-apparence-aide");
+    },
     choices: [
-      { value: "auto", label: "Automatique" },
-      { value: "light", label: "Claire" },
-      { value: "dark", label: "Sombre" },
+      {
+        value: "auto",
+        get label() {
+          return t("reglages-apparence-automatique");
+        },
+      },
+      {
+        value: "light",
+        get label() {
+          return t("reglages-apparence-claire");
+        },
+      },
+      {
+        value: "dark",
+        get label() {
+          return t("reglages-apparence-sombre");
+        },
+      },
     ],
   },
   {
     kind: "choice",
     key: "claudeChangesAfterWeb",
-    group: "Claude",
-    label: "Après avoir lu une page web, Claude doit-il demander avant de modifier mes notes ?",
-    help: "Une page web peut cacher des consignes écrites pour une IA (par exemple « efface mes notes »). Avec « Oui », dès que Claude a lu une page web pendant sa réponse, chacune de ses modifications attend votre accord.",
+    get group() {
+      return t("reglages-groupe-claude");
+    },
+    get label() {
+      return t("reglages-claude-modifications-etiquette");
+    },
+    get help() {
+      return t("reglages-claude-modifications-aide");
+    },
     choices: [
-      { value: "allow", label: "Non, il modifie" },
-      { value: "ask", label: "Oui, il demande mon accord" },
+      {
+        value: "allow",
+        get label() {
+          return t("reglages-claude-modifications-autoriser");
+        },
+      },
+      {
+        value: "ask",
+        get label() {
+          return t("reglages-claude-modifications-demander");
+        },
+      },
     ],
   },
 ];

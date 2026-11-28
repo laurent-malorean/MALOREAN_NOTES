@@ -1,6 +1,7 @@
 // Modèles de note : le dossier des modèles de l'espace de travail, et la note créée depuis un modèle.
 import type { MessageKind } from "./messages";
 import type * as Bridge from "../bridge";
+import { t } from "../i18n";
 import { openPicker } from "../screens/picker";
 import { loadingTemplatesFolderGroup } from "../screens/templates-setting";
 import { notePlaced } from "../state/columns";
@@ -68,15 +69,14 @@ async function createFrom(deps: TemplatesDeps, template: string) {
 async function newNote(deps: TemplatesDeps) {
   if (deps.screen.get().kind !== "workspace") return;
   const folder = await deps.backend.templatesFolder();
-  if (folder === null)
-    return deps.show("Aucun dossier des modèles : choisissez-en un dans les réglages.", "info");
+  if (folder === null) return deps.show(t("reglages-modeles-dossier-absent"), "info");
   const templates = templatesIn(await deps.backend.listAllNotes(), folder);
   if (templates.length === 0)
-    return deps.show(`Le dossier des modèles « ${folder} » ne contient aucune note.`, "info");
+    return deps.show(t("reglages-modeles-dossier-vide", { dossier: folder }), "info");
   openPicker(deps.picker, {
-    label: "Nouvelle note depuis un modèle",
-    placeholder: "Titre du modèle",
-    empty: "Aucun modèle ne correspond",
+    label: t("reglages-modeles-nouvelle-note"),
+    placeholder: t("reglages-modeles-titre"),
+    empty: t("reglages-modeles-aucun-resultat"),
     entries: (query) => matchingNotes(templates, query),
     describe: (template) => ({ label: template.title }),
     choose: (template) => deps.run(createFrom(deps, template.path)),

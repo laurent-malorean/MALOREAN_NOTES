@@ -1,21 +1,89 @@
 // Onglets de l'écran de réglages : quelles parties dans quel onglet, la navigation aux flèches, et
 // le dernier onglet ouvert, gardé d'un lancement à l'autre.
+import { t } from "../i18n";
 import type { PreferenceStorage } from "./focus-preference";
 
-/** Un onglet : son nom, et les parties de l'écran (par leur titre) qu'il regroupe, dans l'ordre. */
+/**
+ * Un onglet : son identifiant, son nom, et les parties de l'écran (par leur titre) qu'il regroupe, dans l'ordre.
+ * L'identifiant ne change jamais, quelle que soit la langue : c'est lui qui est gardé d'un lancement à l'autre
+ * (il vaut le nom français des premières versions) et que `openTab` reçoit ; le nom et les titres sont lus dans le
+ * catalogue à chaque lecture.
+ */
 export interface SettingsTab {
+  readonly id: string;
   readonly name: string;
   readonly groups: readonly string[];
 }
 
 export const SETTINGS_TABS: readonly SettingsTab[] = [
-  { name: "Affichage", groups: ["Affichage"] },
-  { name: "Écriture", groups: ["Écriture", "Modèles", "Journal"] },
-  { name: "Claude", groups: ["Claude", "Serveurs MCP"] },
-  { name: "Index", groups: ["Index", "Recherche par le sens"] },
-  { name: "Saisie vocale", groups: ["Saisie vocale"] },
-  { name: "Favoris", groups: ["Favoris"] },
-  { name: "Brancher une IA", groups: ["Brancher une IA"] },
+  {
+    id: "Affichage",
+    get name() {
+      return t("reglages-onglet-affichage");
+    },
+    get groups() {
+      return [t("reglages-groupe-affichage")];
+    },
+  },
+  {
+    id: "Écriture",
+    get name() {
+      return t("reglages-onglet-ecriture");
+    },
+    get groups() {
+      return [
+        t("reglages-groupe-ecriture"),
+        t("reglages-groupe-modeles"),
+        t("reglages-groupe-journal"),
+      ];
+    },
+  },
+  {
+    id: "Claude",
+    get name() {
+      return t("reglages-onglet-claude");
+    },
+    get groups() {
+      return [t("reglages-groupe-claude"), t("reglages-groupe-serveurs-mcp")];
+    },
+  },
+  {
+    id: "Index",
+    get name() {
+      return t("reglages-onglet-index");
+    },
+    get groups() {
+      return [t("reglages-groupe-index"), t("reglages-groupe-sens")];
+    },
+  },
+  {
+    id: "Saisie vocale",
+    get name() {
+      return t("reglages-onglet-saisie-vocale");
+    },
+    get groups() {
+      // Le titre de la partie vient de son propre module : l'onglet et la partie ne peuvent pas diverger.
+      return [t("saisie-vocale-titre")];
+    },
+  },
+  {
+    id: "Favoris",
+    get name() {
+      return t("reglages-onglet-favoris");
+    },
+    get groups() {
+      return [t("reglages-groupe-favoris")];
+    },
+  },
+  {
+    id: "Brancher une IA",
+    get name() {
+      return t("reglages-onglet-branchement");
+    },
+    get groups() {
+      return [t("reglages-groupe-branchement")];
+    },
+  },
 ];
 
 /** L'événement que reçoit chaque partie d'un onglet quand l'écran de réglages le montre. */
@@ -47,7 +115,7 @@ export function loadSettingsTab(storage: PreferenceStorage): number {
   try {
     const stored = storage.getItem(KEY);
     return Math.max(
-      SETTINGS_TABS.findIndex((tab) => tab.name === stored),
+      SETTINGS_TABS.findIndex((tab) => tab.id === stored),
       0,
     );
   } catch {
@@ -58,7 +126,7 @@ export function loadSettingsTab(storage: PreferenceStorage): number {
 /** Garde l'onglet ouvert ; sans effet si le stockage est refusé. */
 export function saveSettingsTab(storage: PreferenceStorage, index: number): void {
   try {
-    storage.setItem(KEY, (SETTINGS_TABS[index] as SettingsTab).name);
+    storage.setItem(KEY, (SETTINGS_TABS[index] as SettingsTab).id);
   } catch {
     // Préférence de confort : la perdre n'empêche rien.
   }

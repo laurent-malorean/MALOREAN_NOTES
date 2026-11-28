@@ -1,4 +1,5 @@
 // Réglages du journal : une partie de l'écran de réglages, propre à l'espace de travail ouvert.
+import { t } from "../i18n";
 import type { JournalSettings } from "../state/journal";
 import { folderChoiceLine } from "./folder-choice";
 
@@ -23,8 +24,12 @@ export function journalGroup(
   const apply = (next: JournalSettings) => ((settings = next), change(next));
 
   const folder = folderChoiceLine({
-    ...{ id: "setting-journalFolder", name: "journalFolder", label: "Dossier du journal" },
-    help: "Créé au besoin. La note du jour y est rangée sous sa date, pour « Note du jour ».",
+    ...{
+      id: "setting-journalFolder",
+      name: "journalFolder",
+      label: t("reglages-journal-dossier-etiquette"),
+    },
+    help: t("reglages-journal-dossier-aide"),
     ...{ folders, current: settings.folder, creation: true },
     // Sans entrée « Aucun », le choix est toujours un dossier.
     choose: (chosen) => apply({ ...settings, folder: chosen as string }),
@@ -38,14 +43,14 @@ export function journalGroup(
   atLaunch.addEventListener("change", () => apply({ ...settings, atLaunch: atLaunch.checked }));
   const atLaunchLabel = document.createElement("label");
   atLaunchLabel.htmlFor = atLaunch.id;
-  atLaunchLabel.textContent = "Créer la note du jour au lancement";
+  atLaunchLabel.textContent = t("reglages-journal-au-lancement");
   const check = line(atLaunchLabel);
   check.classList.add("setting-check");
   check.prepend(atLaunch);
 
   const fieldset = document.createElement("fieldset");
   const legend = document.createElement("legend");
-  legend.textContent = "Journal";
+  legend.textContent = t("reglages-groupe-journal");
   fieldset.append(legend, folder, check);
   return fieldset;
 }
