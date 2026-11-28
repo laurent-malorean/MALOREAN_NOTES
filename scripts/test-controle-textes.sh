@@ -61,6 +61,8 @@ fresh; sed -i.bak 's/t("commun-fermer");/t("commun-absent");/' "$work/ui/src/scr
 expect_fail "clé utilisée et absente du catalogue" "la clé « commun-absent » n'est pas dans le catalogue fr"
 fresh; printf 'import { t } from "../i18n";\nexport const D = (k: string) => t(k);\n' >> "$work/ui/src/screens/crm-view.ts"; sed -i.bak '1d' "$work/ui/src/screens/crm-view.ts"
 expect_fail "clé qui n'est pas écrite en toutes lettres" "doit être écrite en toutes lettres"
+fresh; printf '// t-dynamique : clé envoyée par Rust (erreurs-…)\nexport const D = (k: string) => t(k);\n' >> "$work/ui/src/screens/crm-view.ts"
+expect_pass "la clé d'une erreur de Rust peut être dynamique, si le code le dit"
 fresh; printf 'crm-orpheline = Orpheline\n' >> "$work/locales/fr/crm.ftl"; printf 'crm-orpheline = Orphan\n' >> "$work/locales/en/crm.ftl"
 expect_fail "clé du catalogue que rien n'utilise" "« crm-orpheline » n'est utilisée nulle part"
 fresh; printf 'outils-mcp-lire = Lit\n' > "$work/locales/fr/outils-mcp.ftl"; printf 'outils-mcp-lire = Reads\n' > "$work/locales/en/outils-mcp.ftl"
@@ -68,6 +70,34 @@ expect_pass "les résumés d'outils sont contrôlés à part"
 fresh; printf 'crm-orpheline = Orpheline\n' >> "$work/locales/fr/crm.ftl"; printf 'crm-orpheline = Orphan\n' >> "$work/locales/en/crm.ftl"
 mkdir -p "$work/crates/api"; printf 'fn k() -> &str { "crm-orpheline" }\n' > "$work/crates/api/erreur.rs"
 expect_pass "une clé que Rust écrit est utilisée"
+
+# Les erreurs de Rust : une clé de erreurs.ftl et les paramètres que le texte nomme (fiche 0118).
+errors() { # $1 le code Rust ; un catalogue d'erreurs sain dans les deux langues
+  fresh
+  printf 'erreurs-demo = Nom { $nom }\nerreurs-sec = Sec\n' > "$work/locales/fr/erreurs.ftl"
+  printf 'erreurs-demo = Name { $nom }\nerreurs-sec = Dry\n' > "$work/locales/en/erreurs.ftl"
+  mkdir -p "$work/crates/api"; printf '%s\n' "$1" > "$work/crates/api/error.rs"
+}
+errors 'fn a() { ErrorText::new("erreurs-demo")
+    .with("nom", name.to_path()); ErrorText::new("erreurs-sec"); }'
+expect_pass "erreurs de Rust saines (appel sur plusieurs lignes, parenthèses dans la valeur)"
+errors 'fn a() { ErrorText::new("erreurs-demo").with("nom", f(a, (b))).with("autre", 1); }'
+expect_fail "paramètre envoyé en trop" "« erreurs-demo » envoie les paramètres [autre,nom] au lieu de [nom]"
+errors 'fn a() { ErrorText::new("erreurs-demo").with("name", x); ErrorText::new("erreurs-sec"); }'
+expect_fail "paramètre envoyé sous un autre nom" "envoie les paramètres [name] au lieu de [nom]"
+errors 'fn a() { ErrorText::new("erreurs-demo"); ErrorText::new("erreurs-sec"); }'
+expect_fail "paramètre oublié" "envoie les paramètres [] au lieu de [nom]"
+errors 'fn a() { ErrorText::new("erreurs-demo").with("nom", x); ErrorText::new("erreurs-sec"); ErrorText::new("erreurs-absente"); }'
+expect_fail "clé d'erreur absente du catalogue" "la clé « erreurs-absente » n'est pas dans locales/fr/erreurs.ftl"
+errors 'fn a() { ErrorText::new("erreurs-demo").with("nom", x); ErrorText::new(match z { 1 => "erreurs-sec", _ => "erreurs-ailleurs" }); }'
+expect_fail "clé d'un choix absente du catalogue" "la clé « erreurs-ailleurs » n'est pas dans locales/fr/erreurs.ftl"
+errors 'fn a() { ErrorText::new("erreurs-demo").with("nom", x); }
+#[cfg(test)]
+mod tests { fn b() { ErrorText::new("erreurs-sec"); ErrorText::new("erreurs-test"); } }'
+expect_pass "une clé écrite dans un module de tests n'est pas contrôlée"
+errors 'fn a() { ErrorText::new("erreurs-demo").with("nom", x); ErrorText::new("erreurs-sec"); }'
+printf 'fn t() { ErrorText::new("erreurs-inconnue"); }\n' > "$work/crates/api/error_tests.rs"
+expect_pass "un fichier de tests n'est pas contrôlé"
 
 fresh; printf 'export const E = "Un autre texte en dur";\n' >> "$work/ui/src/screens/crm-view.ts"
 expect_fail "un texte en dur de plus" "textes en dur, module « crm » : 2 au lieu de 1 au plus"
