@@ -208,6 +208,13 @@ impl fmt::Display for CanvasError {
 
 impl std::error::Error for CanvasError {}
 
+impl crate::HasErrorText for CanvasError {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new("erreurs-canvas-invalide").with("detail", &self.0)
+    }
+}
+
 fn fail<T>(message: impl Into<String>) -> Result<T, CanvasError> {
     Err(CanvasError(message.into()))
 }

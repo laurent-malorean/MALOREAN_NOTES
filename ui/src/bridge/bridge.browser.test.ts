@@ -192,7 +192,23 @@ describe("pont vers Rust : chaque fonction appelle sa commande", () => {
 });
 
 describe("pont vers Rust : message d'erreur", () => {
-  it("prend le message d'une erreur rendue par Rust", () => {
+  it("traduit la clé et les paramètres d'une erreur rendue par Rust, mot pour mot comme avant", () => {
+    expect(bridge.errorMessage({ key: "erreurs-aucun-espace-ouvert", params: {} })).toBe(
+      "aucun espace de travail n'est ouvert",
+    );
+    expect(
+      bridge.errorMessage({ key: "erreurs-note-introuvable", params: { chemin: "a/note.md" } }),
+    ).toBe("la note « a/note.md » n'existe pas");
+    expect(bridge.errorMessage({ key: "erreurs-detail", params: { detail: "boum" } })).toBe("boum");
+  });
+
+  it("dit une erreur interne, jamais une clé nue, quand la clé n'est pas au catalogue", () => {
+    expect(bridge.errorMessage({ key: "erreurs-inventee", params: {} })).toBe(
+      "erreur interne : erreurs-inventee",
+    );
+  });
+
+  it("prend le message d'une erreur sans clé", () => {
     expect(bridge.errorMessage({ message: "disque plein" })).toBe("disque plein");
   });
 

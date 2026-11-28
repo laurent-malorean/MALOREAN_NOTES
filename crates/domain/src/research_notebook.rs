@@ -66,6 +66,16 @@ impl fmt::Display for RefusedEntry {
 
 impl std::error::Error for RefusedEntry {}
 
+impl crate::HasErrorText for RefusedEntry {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new(match self {
+            Self::NotANotebook => "erreurs-entree-pas-un-cahier",
+            Self::Empty => "erreurs-entree-vide",
+        })
+    }
+}
+
 /// Une entrée d'un cahier de recherche, telle que le cahier l'écrit.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {

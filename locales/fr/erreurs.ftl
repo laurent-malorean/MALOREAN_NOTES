@@ -1,0 +1,161 @@
+# Les erreurs que l'utilisateur lit. Clés : `erreurs-…`. Langue de référence : le français (fiches 0110 et 0118).
+# Rust ne rédige aucune phrase pour l'écran : il envoie une clé de ce fichier et ses paramètres, l'interface traduit.
+# Le texte français est celui que Rust garde pour les outils des IA (`#[error("…")]`) : un test (api, error_catalog_tests) les compare.
+
+## Texte dit tel quel : refus réservé aux outils des IA, cause technique
+erreurs-detail = { $detail }
+
+## Noms et chemins refusés
+erreurs-nom-de-dossier-invalide = nom de dossier invalide : « { $nom } »
+erreurs-nom-de-dossier-illisible = le nom du dossier « { $chemin } » est illisible
+erreurs-emplacement-d-export-invalide = emplacement d'export invalide : « { $emplacement } »
+erreurs-empreinte-invalide = empreinte de note invalide : « { $empreinte } »
+erreurs-nom-de-note-invalide = nom de note invalide : « { $nom } »
+erreurs-version-invalide = version invalide : « { $version } »
+erreurs-jour-invalide = jour invalide : « { $jour } » (attendu : AAAA-MM-JJ)
+erreurs-emplacement-vide = l'emplacement de l'espace de travail est vide
+
+## Notes, dossiers, pièces jointes
+erreurs-aucun-espace-ouvert = aucun espace de travail n'est ouvert
+erreurs-note-introuvable = la note « { $chemin } » n'existe pas
+erreurs-nom-pris = le nom « { $chemin } » est déjà pris
+erreurs-renommage-titre-vide = le titre est vide
+erreurs-fiche-renommee-dans-son-ecran = le nom d'une fiche de CRM se change dans son écran
+erreurs-note-illisible = la note « { $chemin } » n'est pas un texte lisible (UTF-8) : elle n'est pas ouverte, pour ne pas l'abîmer
+erreurs-dossier-introuvable = le dossier « { $chemin } » n'existe pas
+erreurs-dossier-existe = un dossier « { $chemin } » existe déjà
+erreurs-dossier-dans-lui-meme = le dossier « { $chemin } » ne peut pas aller dans lui-même ni dans l'un de ses sous-dossiers
+erreurs-racine-fixe = l'espace de travail lui-même ne peut être ni renommé ni déplacé
+erreurs-racine-pas-a-la-corbeille = l'espace de travail lui-même ne peut pas aller dans la corbeille
+erreurs-piece-jointe-refusee = « { $type } » ne peut pas être joint à une note : seulement les images (PNG, JPEG, GIF, WebP, HEIC, TIFF, SVG) et les PDF
+erreurs-piece-jointe-trop-grande = le fichier fait plus de { $limite } Mo : il ne peut pas être joint à une note
+erreurs-piece-jointe-existe = une pièce jointe « { $nom } » existe déjà
+erreurs-piece-jointe-introuvable = la pièce jointe « { $nom } » est introuvable
+erreurs-pas-une-piece-jointe = « { $lien } » n'est pas une pièce jointe de la note
+erreurs-piece-jointe-incomplete = le fichier à joindre n'a pas été reçu en entier
+erreurs-image-incomplete = l'image à enregistrer n'a pas été reçue en entier
+erreurs-version-disparue = la version du { $date } n'existe plus
+erreurs-stockage-indisponible = stockage indisponible : { $raison }
+
+## Espaces de travail
+erreurs-espace-nom-vide = le nom de l'espace de travail est vide
+erreurs-espace-introuvable = aucun espace de travail ne s'appelle « { $nom } »
+erreurs-espace-nom-pris = un espace de travail s'appelle déjà « { $nom } »
+erreurs-espace-dossier-pris = ce dossier est déjà l'espace de travail « { $nom } »
+erreurs-espace-ouvert-a-garder = l'espace de travail « { $nom } » est ouvert : passez à un autre avant de le retirer
+
+## Types de contenu
+erreurs-pas-une-carte-mentale = cette note n'est pas une carte mentale
+erreurs-pas-un-canvas = ce fichier n'est pas un canvas
+erreurs-canvas-invalide = ce fichier n'est pas un canvas valide : { $detail }
+erreurs-pas-un-crm = cette note n'est pas un CRM
+erreurs-entree-pas-un-cahier = cette note n'est pas un cahier de recherche
+erreurs-entree-vide = l'entrée est vide
+
+## CRM
+erreurs-fiche-disparue = Cette fiche n'existe plus.
+erreurs-reference-invalide = « { $reference } » n'est pas une référence valable
+erreurs-couleur-inconnue = « { $couleur } » n'est pas une couleur de la palette
+erreurs-canal-inconnu = « { $canal } » n'est pas un canal
+erreurs-colonne-inconnue = « { $colonne } » n'est pas une colonne de ce CRM
+erreurs-nom-vide = Le nom est vide.
+erreurs-nom-sur-une-ligne = Le nom tient sur une seule ligne.
+erreurs-nom-de-fiche-pris = Une autre fiche porte déjà ce nom.
+erreurs-texte-vide = Le texte est vide.
+erreurs-texte-sur-une-ligne = Le texte tient sur une seule ligne.
+erreurs-liste-a-cocher-disparue = Cette liste à cocher n'existe plus.
+erreurs-element-disparu = Cet élément n'existe plus.
+erreurs-commentaire-disparu = Ce commentaire n'existe plus.
+erreurs-etape-vide = Le nom de l'étape est vide.
+erreurs-etape-sur-une-ligne = Le nom de l'étape tient sur une seule ligne.
+erreurs-etape-trop-longue = Le nom de l'étape fait { $maximum } caractères au plus.
+erreurs-etape-nom-fixe = « { $todo } », « { $done } » et « { $cancel } » sont déjà des colonnes.
+erreurs-etape-prise = Une autre étape porte déjà ce nom.
+erreurs-etape-inconnue = Cette étape n'existe pas.
+
+## Favoris
+erreurs-favoris-aucune-note = Aucune note des favoris n'est choisie.
+erreurs-favoris-pas-une-note-simple = Seule une note simple peut être la note des favoris.
+erreurs-favoris-note-pas-favorite = La note des favoris ne se met pas elle-même en favori.
+erreurs-favoris-fiche-sans-etoile = Une fiche du CRM n'a pas d'étoile : seul le CRM entier se met en favori.
+erreurs-favoris-evenement-sans-etoile = Un événement d'un agenda 12 n'a pas d'étoile : seul l'agenda 12 entier se met en favori.
+
+## Agenda 12
+erreurs-pas-un-agenda-12 = cette note n'est pas un agenda 12
+erreurs-pas-un-evenement-d-agenda-12 = cette note n'est pas un événement d'un agenda 12
+erreurs-mois-inconnu = « { $mois } » n'est pas un mois : un nombre de 1 (janvier) à 12 (décembre) est attendu.
+erreurs-pays-inconnu = « { $pays } » n'est pas un pays connu : un code sur deux lettres (FR, DE, US…) est attendu.
+erreurs-colonnes-inconnues = « { $colonnes } » colonnes : la grille a 3, 4 ou 6 colonnes.
+erreurs-evenement-disparu = Cet événement n'existe plus.
+erreurs-evenement-deja-clos = Cet événement est déjà clos.
+erreurs-evenement-pas-clos = Cet événement n'est pas clos.
+erreurs-evenement-pas-un-evenement = Ce fichier n'est pas un événement d'un agenda 12.
+erreurs-evenement-sans-titre = Cet événement n'a pas de titre.
+erreurs-evenement-sans-mois = Cet événement n'a pas de mois lisible.
+erreurs-titre-vide = Le titre est vide.
+erreurs-titre-sur-une-ligne = Le titre tient sur une seule ligne.
+erreurs-annee-hors-limites = L'année doit être comprise entre 1 et 9999.
+erreurs-jour-inexistant = Ce jour n'existe pas dans ce mois.
+erreurs-fin-sans-debut = La fin exige un jour de début.
+erreurs-fin-avant-debut = La fin est avant le début.
+
+## Aide à l'écriture
+erreurs-selection-trop-longue = la sélection dépasse { $limite } caractères : choisissez un passage plus court
+erreurs-assistant-refus = le modèle d'Apple a refusé de traiter ce texte
+erreurs-assistant-echec = l'aide à l'écriture a échoué : { $raison }
+erreurs-apple-intelligence-materiel = ce Mac ne peut pas utiliser Apple Intelligence
+erreurs-apple-intelligence-systeme-trop-ancien = Apple Intelligence demande macOS 26 ou plus récent
+erreurs-apple-intelligence-desactive = Apple Intelligence n'est pas activé : Réglages Système, « Apple Intelligence et Siri »
+erreurs-apple-intelligence-pas-pret = le modèle d'Apple Intelligence n'est pas encore prêt (téléchargement en cours ?) : réessayez plus tard
+erreurs-assistant-introuvable = l'assistant d'écriture est introuvable : réinstallez l'application
+
+## Saisie vocale
+erreurs-saisie-vocale-systeme-trop-ancien = Saisie vocale : macOS 26 minimum
+erreurs-saisie-vocale-moteur-introuvable = Le moteur de la saisie vocale est introuvable : réinstallez l'application.
+erreurs-saisie-vocale-acces-refuse = La saisie vocale a besoin du micro et de la reconnaissance vocale.
+erreurs-saisie-vocale-pas-de-micro = Aucun micro disponible.
+erreurs-saisie-vocale-arretee = La saisie vocale s'est arrêtée.
+erreurs-saisie-vocale-langue-non-prise-en-charge = Cette langue n'est pas prise en charge par la saisie vocale.
+erreurs-saisie-vocale-telechargement-de-langue = Le modèle de la langue n'a pas pu être téléchargé : vérifiez la connexion, puis réessayez.
+erreurs-saisie-vocale-deja-en-cours = La saisie vocale est déjà en cours.
+erreurs-saisie-vocale-langue-verrouillee = Arrêtez la saisie vocale avant de changer de langue.
+erreurs-raccourci-sans-ctrl-ni-cmd = Cette touche tape du texte : ajoutez Ctrl ou Cmd (avec Option ou Maj si vous voulez). Seules une touche de modificateur (Cmd, Option, Ctrl, Maj) et F1 à F12 servent seules.
+erreurs-raccourci-sans-touche = Un raccourci demande une touche en plus des modificateurs : une lettre, un chiffre ou F1 à F12. Une touche de modificateur se prend seule, avec son côté (gauche ou droite).
+erreurs-raccourci-touche-inconnue = Cette touche ne peut pas servir de raccourci : choisissez une touche de modificateur seule, F1 à F12, ou Ctrl ou Cmd avec une lettre, un chiffre ou F1 à F12.
+erreurs-raccourci-trop-de-touches = Un raccourci ne porte qu'une touche en plus des modificateurs.
+erreurs-raccourci-touche-fn = La touche Fn ne peut pas servir de raccourci : l'application ne la voit pas. Choisissez une autre touche.
+
+## Claude Code
+erreurs-claude-introuvable = Claude Code est introuvable : installez-le, puis rouvrez la colonne Claude Code
+erreurs-claude-occupe = Claude répond déjà : attendez la fin de sa réponse ou arrêtez-la
+erreurs-claude-arrete = la réponse de Claude a été arrêtée
+erreurs-claude-sans-reponse = Claude Code s'est arrêté sans répondre : { $raison }
+erreurs-claude-deconnexion-echouee = la déconnexion n'a pas abouti : réessayez, ou tapez « claude auth logout » dans le Terminal
+erreurs-claude-connexion-echouee = la connexion n'a pas abouti : réessayez, ou tapez « claude auth login » dans le Terminal
+erreurs-conversation-inconnue = la conversation à continuer est inconnue : commencez-en une nouvelle
+erreurs-nom-de-serveur-invalide = « { $nom } » n'est pas un nom de serveur MCP
+erreurs-branchement-indisponible = brancher une IA n'est pas disponible
+
+## Recherche par le sens
+erreurs-question-vide = la question est vide : écrivez ce que vous cherchez
+erreurs-index-indisponible = l'index de sens est indisponible ({ $raison }) : reconstruisez-le dans les réglages
+erreurs-index-dimensions = un vecteur de { $trouvees } dimensions ne vient pas du modèle « { $modele } » ({ $attendues } dimensions)
+erreurs-modele-absent = le modèle « { $modele } » n'est pas téléchargé : téléchargez-le dans les réglages
+erreurs-modele-telechargement-echoue = le téléchargement du modèle « { $modele } » a échoué ({ $raison }) : vérifiez la connexion à Internet et l'espace libre sur le disque, puis réessayez
+erreurs-modele-telechargement-interrompu = le téléchargement du modèle « { $modele } » a été interrompu : relancez-le quand vous voulez
+erreurs-modele-fichier-refuse = le fichier « { $fichier } » du modèle « { $modele } » est refusé (taille ou somme de contrôle fausse) : relancez le téléchargement
+erreurs-modele-suppression-echouee = la suppression du modèle « { $modele } » a échoué ({ $raison }) : vérifiez les droits sur le dossier des modèles
+erreurs-modele-calcul-echoue = le calcul du sens a échoué ({ $raison }) : supprimez le modèle dans les réglages puis téléchargez-le de nouveau
+erreurs-modele-de-sens-inconnu = modèle de sens inconnu : « { $nom } » ; ceux qui existent : « e5-small », « e5-large »
+erreurs-telechargement-deja-en-cours = le téléchargement du modèle « { $modele } » est déjà en cours : attendez qu'il se termine, ou annulez-le
+erreurs-suppression-pendant-telechargement = le modèle « { $modele } » est en cours de téléchargement : annulez le téléchargement avant de le supprimer
+
+## Export, impression, fenêtre, système
+erreurs-export-indisponible = l'export n'est pas disponible
+erreurs-presse-papiers-indisponible = le presse-papiers n'est pas disponible
+erreurs-pdf-echec = le PDF n'a pas pu être écrit : { $raison }
+erreurs-impression-echec = l'impression n'a pas pu commencer : { $raison }
+erreurs-menu-echec = la barre des menus n'a pas pu être construite : { $raison }
+erreurs-pas-une-adresse-web = « { $texte } » n'est pas une adresse web
+erreurs-reglages-macos-pas-ouverts = les réglages de macOS ne se sont pas ouverts : { $raison }
+erreurs-interne = erreur interne : { $raison }

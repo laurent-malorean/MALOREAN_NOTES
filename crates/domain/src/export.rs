@@ -65,6 +65,13 @@ impl fmt::Display for InvalidExportDestination {
 
 impl std::error::Error for InvalidExportDestination {}
 
+impl crate::HasErrorText for InvalidExportDestination {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new("erreurs-emplacement-d-export-invalide").with("emplacement", &self.0)
+    }
+}
+
 impl ExportDestination {
     /// Accepte un chemin complet vers un fichier : commence par `/`, sans élément `..`, avec
     /// un nom de fichier.

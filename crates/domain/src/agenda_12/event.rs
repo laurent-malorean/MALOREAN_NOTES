@@ -48,6 +48,17 @@ impl fmt::Display for EventUnreadable {
 
 impl std::error::Error for EventUnreadable {}
 
+impl crate::HasErrorText for EventUnreadable {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new(match self {
+            Self::WrongType => "erreurs-evenement-pas-un-evenement",
+            Self::NoTitle => "erreurs-evenement-sans-titre",
+            Self::NoMonth => "erreurs-evenement-sans-mois",
+        })
+    }
+}
+
 /// Un événement lu.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Agenda12Event {

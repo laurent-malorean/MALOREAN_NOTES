@@ -53,9 +53,9 @@ impl Session {
     }
 
     fn connection(&self) -> Result<&Connection, ApiError> {
-        self.connection.as_ref().ok_or_else(|| ApiError {
-            message: "brancher une IA n'est pas disponible".to_owned(),
-        })
+        self.connection
+            .as_ref()
+            .ok_or_else(ApiError::connection_unavailable)
     }
 
     /// La clé de branchement, s'il y en a une.

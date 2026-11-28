@@ -33,6 +33,13 @@ impl fmt::Display for InvalidVersion {
 
 impl std::error::Error for InvalidVersion {}
 
+impl crate::HasErrorText for InvalidVersion {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new("erreurs-version-invalide").with("version", &self.0)
+    }
+}
+
 impl Version {
     /// La première version gardée au moment `at`.
     #[must_use]

@@ -1,6 +1,7 @@
 //! Cas d'usage de MALOREAN Notes. Ne parle au stockage que par les ports.
 
 mod claude;
+mod error_text;
 mod connection_ports;
 pub mod error;
 mod favorites_store;

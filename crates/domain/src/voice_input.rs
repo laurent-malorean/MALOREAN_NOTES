@@ -77,6 +77,23 @@ impl fmt::Display for VoiceFailure {
 
 impl std::error::Error for VoiceFailure {}
 
+impl crate::HasErrorText for VoiceFailure {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new(match self {
+            Self::SystemTooOld => "erreurs-saisie-vocale-systeme-trop-ancien",
+            Self::EngineMissing => "erreurs-saisie-vocale-moteur-introuvable",
+            Self::AccessDenied => "erreurs-saisie-vocale-acces-refuse",
+            Self::NoMicrophone => "erreurs-saisie-vocale-pas-de-micro",
+            Self::Stopped => "erreurs-saisie-vocale-arretee",
+            Self::LanguageUnsupported => "erreurs-saisie-vocale-langue-non-prise-en-charge",
+            Self::LanguageDownload => "erreurs-saisie-vocale-telechargement-de-langue",
+            Self::AlreadyListening => "erreurs-saisie-vocale-deja-en-cours",
+            Self::LanguageLocked => "erreurs-saisie-vocale-langue-verrouillee",
+        })
+    }
+}
+
 /// Ce qui arrive pendant une saisie vocale, dans l'ordre.
 #[derive(Debug, Clone, PartialEq)]
 pub enum VoiceEvent {

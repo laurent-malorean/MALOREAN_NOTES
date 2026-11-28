@@ -36,6 +36,16 @@ impl fmt::Display for TitleError {
 
 impl std::error::Error for TitleError {}
 
+impl crate::HasErrorText for TitleError {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new(match self {
+            Self::Empty => "erreurs-titre-vide",
+            Self::NotOneLine => "erreurs-titre-sur-une-ligne",
+        })
+    }
+}
+
 /// Le titre que dit `text`, sans espaces autour.
 ///
 /// # Errors

@@ -24,6 +24,13 @@ impl fmt::Display for InvalidFingerprint {
 
 impl std::error::Error for InvalidFingerprint {}
 
+impl crate::HasErrorText for InvalidFingerprint {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new("erreurs-empreinte-invalide").with("empreinte", &self.0)
+    }
+}
+
 impl Fingerprint {
     /// L'empreinte de `content` (FNV-1a sur 64 bits, en hexadécimal).
     #[must_use]
