@@ -9,9 +9,11 @@ import {
   shownTarget,
   summaryText,
 } from "../state/claude-column";
+import { t } from "../i18n";
 import type { AgentMap } from "../state/agent-map";
 import { createAgentMapView } from "./agent-map-view";
 import { CLAUDE_RAY_COUNT, claudeRay } from "./claude-icon";
+import { escapeHtml } from "./claude-html";
 import {
   type ConversationTabsHandlers,
   createConversationTabsView,
@@ -55,18 +57,15 @@ export interface ClaudeColumnView extends Omit<InputBarView, "showAgents"> {
   showAgents(map: AgentMap): void;
 }
 
-export const CHECKING_CLAUDE = "Vérification de Claude Code…";
-export const WORKING = "Claude travaille…";
-export const STOPPED = "Réponse arrêtée";
+export const CHECKING_CLAUDE = t("claude-verification");
+export const WORKING = t("claude-travaille");
+export const STOPPED = t("claude-reponse-arretee");
 /** Pourquoi on ne peut pas envoyer : un seul tour à la fois (fiche 0032). */
-export const OTHER_TAB_RUNNING =
-  "Claude répond dans un autre onglet de conversation : attendez la fin de sa réponse, ou arrêtez-la depuis cet onglet, pour envoyer un message ici.";
-export const EMPTY =
-  "Demandez à Claude de lire, créer ou modifier les notes de cet espace de travail.";
+export const OTHER_TAB_RUNNING = t("claude-autre-onglet-repond");
+export const EMPTY = t("claude-vide");
 
 /** Ce que dit la colonne quand le garde-fou du web a retenu des modifications (fiche 0032). */
-export const WEB_HELD_BACK =
-  "Claude a lu le web pendant cette réponse : ses modifications de notes ont été retenues, au cas où une page web lui aurait glissé des instructions. Autoriser ses modifications ?";
+export const WEB_HELD_BACK = t("claude-garde-fou-web");
 
 /** Un rayon de l'icône de Claude. */
 function rayLine(index: number) {
@@ -80,11 +79,11 @@ function rayLine(index: number) {
 /** L'icône de Claude : douze rayons autour d'un centre vide, en `currentColor`. */
 const CLAUDE_ICON = `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">${Array.from({ length: CLAUDE_RAY_COUNT }, (_, ray) => rayLine(ray)).join("")}</svg>`;
 
-const TEMPLATE = `
+const template = () => `
   <header class="claude-header">
-    <span class="claude-title">Claude Code</span>
-    <button class="icon claude-new-conversation" data-new-conversation title="Nouvelle conversation : ouvrir un onglet de conversation vide ; les autres conversations restent dans leurs onglets" aria-label="Nouvelle conversation">${CLAUDE_ICON}</button>
-    <button class="icon" data-close title="Masquer la colonne Claude Code (Ctrl+Cmd+L)" aria-label="Masquer la colonne Claude Code">×</button>
+    <span class="claude-title">${escapeHtml(t("claude-colonne-titre"))}</span>
+    <button class="icon claude-new-conversation" data-new-conversation title="${escapeHtml(t("claude-nouvelle-conversation-aide"))}" aria-label="${escapeHtml(t("claude-nouvelle-conversation"))}">${CLAUDE_ICON}</button>
+    <button class="icon" data-close title="${escapeHtml(t("claude-colonne-masquer-aide"))}" aria-label="${escapeHtml(t("claude-colonne-masquer"))}">×</button>
   </header>
   <div class="claude-tabs-bar"></div>
   <details class="claude-account"></details>
@@ -92,11 +91,11 @@ const TEMPLATE = `
   <details class="claude-agents" hidden></details>
   <div class="claude-conversation" role="log" aria-live="polite"></div>
   <form class="claude-form">
-    <textarea class="claude-input" rows="3" placeholder="Votre message à Claude" aria-label="Message à Claude" spellcheck="true"></textarea>
+    <textarea class="claude-input" rows="3" placeholder="${escapeHtml(t("claude-message-placeholder"))}" aria-label="${escapeHtml(t("claude-message-etiquette"))}" spellcheck="true"></textarea>
     <div class="claude-input-bar">
       <div class="claude-chips"></div>
-      <button type="button" class="claude-stop" data-stop hidden title="Arrêter la réponse" aria-label="Arrêter"><span class="claude-stop-square"></span></button>
-      <button type="submit" class="claude-send" data-send title="Envoyer (Entrée)" aria-label="Envoyer">↑</button>
+      <button type="button" class="claude-stop" data-stop hidden title="${escapeHtml(t("claude-arreter-aide"))}" aria-label="${escapeHtml(t("claude-arreter"))}"><span class="claude-stop-square"></span></button>
+      <button type="submit" class="claude-send" data-send title="${escapeHtml(t("claude-envoyer-aide"))}" aria-label="${escapeHtml(t("claude-envoyer"))}">↑</button>
     </div>
   </form>
   `;
@@ -150,9 +149,9 @@ function action(entry: Extract<ChatEntry, { kind: "action" }>, workspacePath: st
 }
 
 function changedNote(path: string, handlers: ClaudeColumnHandlers) {
-  const shown = element("div", "claude-changed-note", "Note modifiée : ");
+  const shown = element("div", "claude-changed-note", t("claude-note-modifiee"));
   const open = element("button", "claude-note-link", path) as HTMLButtonElement;
-  open.title = "Ouvrir la note";
+  open.title = t("claude-note-ouvrir");
   open.addEventListener("click", () => handlers.openNote(path));
   shown.append(open);
   return shown;
@@ -161,7 +160,13 @@ function changedNote(path: string, handlers: ClaudeColumnHandlers) {
 function userMessage({ text, notes }: { text: string; notes: readonly string[] }) {
   const shown = element("div", "claude-entry claude-user", text);
   if (notes.length > 0) {
-    shown.append(element("div", "claude-user-notes", `Notes jointes : ${notes.join(", ")}`));
+    shown.append(
+      element(
+        "div",
+        "claude-user-notes",
+        t("claude-notes-jointes-message", { notes: notes.join(", ") }),
+      ),
+    );
   }
   return shown;
 }
@@ -179,7 +184,7 @@ function entryView(entry: ChatEntry, context: Context) {
     case "summary":
       return entry.failure === null
         ? element("div", "claude-summary", summaryText(entry.durationMs, entry.tokens))
-        : element("div", "claude-error", `Claude n'a pas pu répondre : ${entry.failure}`);
+        : element("div", "claude-error", t("claude-echec", { raison: entry.failure }));
     case "error":
       return element("div", "claude-error", capitalized(entry.message));
     case "stopped":
@@ -194,9 +199,9 @@ function heldBack(handlers: ClaudeColumnHandlers, blocked: boolean) {
   const allow = element(
     "button",
     "tool claude-allow-changes",
-    "Autoriser ses modifications",
+    t("claude-garde-fou-autoriser"),
   ) as HTMLButtonElement;
-  allow.title = "Claude refait les modifications retenues, pour cette réponse seulement";
+  allow.title = t("claude-garde-fou-autoriser-aide");
   allow.disabled = blocked;
   allow.addEventListener("click", () => handlers.allowChanges());
   shown.append(element("p", "claude-held-back-text", WEB_HELD_BACK), allow);
@@ -243,7 +248,7 @@ export function createClaudeColumnView(
   container: HTMLElement,
   handlers: ClaudeColumnHandlers,
 ): ClaudeColumnView {
-  container.innerHTML = TEMPLATE;
+  container.innerHTML = template();
   const find = <T extends HTMLElement>(selector: string) => container.querySelector(selector) as T;
   const unavailable = find<HTMLElement>(".claude-unavailable");
   const log = find<HTMLElement>(".claude-conversation");

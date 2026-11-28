@@ -3,6 +3,7 @@
 // navigateur, son adresse arrive à part, « Annuler » l'arrête. Ensuite, la connexion est revérifiée
 // (fiche 0032).
 import type * as Bridge from "../bridge";
+import { t } from "../i18n";
 import { createAccountView } from "../screens/claude-account-view";
 import {
   ACCOUNT_IDLE,
@@ -14,7 +15,7 @@ import {
 } from "../state/claude-account";
 
 /** Ce que la colonne dit pendant une connexion ou une déconnexion : on ne peut pas écrire à Claude. */
-export const SIGNING_IN = "Changement du compte Claude en cours…";
+export const SIGNING_IN = t("claude-compte-changement-en-cours");
 
 export interface AccountDeps {
   readonly backend: Pick<

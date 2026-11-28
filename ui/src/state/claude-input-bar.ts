@@ -2,6 +2,7 @@
 // d'effort), gardés d'un lancement à l'autre, les notes jointes au message, la durée de la réponse
 // et le nombre de sous-agents en cours, tels que les pastilles les montrent (fiche 0032).
 import type { ClaudeModelItem, EffortItem, TurnSettingsItem } from "../bridge";
+import { t } from "../i18n";
 import type { AgentMap } from "./agent-map";
 import type { PreferenceStorage } from "./focus-preference";
 
@@ -16,22 +17,22 @@ export interface SettingChoice<T> {
 
 /** Les modèles de Claude, du plus léger au plus capable. */
 export const MODELS: readonly SettingChoice<ClaudeModelItem>[] = [
-  { value: "haiku", label: "Haiku" },
-  { value: "sonnet", label: "Sonnet" },
-  { value: "opus", label: "Opus" },
-  { value: "fable", label: "Fable" },
+  { value: "haiku", label: t("claude-modele-haiku") },
+  { value: "sonnet", label: t("claude-modele-sonnet") },
+  { value: "opus", label: t("claude-modele-opus") },
+  { value: "fable", label: t("claude-modele-fable") },
 ];
 
 /** Les niveaux d'effort, du plus bas au plus haut, sous les noms de Claude Code. */
 export const EFFORTS: readonly SettingChoice<EffortItem>[] = [
-  { value: "low", label: "Low" },
-  { value: "medium", label: "Medium" },
-  { value: "high", label: "High" },
-  { value: "extraHigh", label: "Extra high" },
-  { value: "max", label: "Max" },
+  { value: "low", label: t("claude-effort-low") },
+  { value: "medium", label: t("claude-effort-medium") },
+  { value: "high", label: t("claude-effort-high") },
+  { value: "extraHigh", label: t("claude-effort-extra-high") },
+  { value: "max", label: t("claude-effort-max") },
 ];
 
-export const DEFAULT_MODEL = "Modèle par défaut";
+export const DEFAULT_MODEL = t("claude-modele-defaut");
 
 const labelOf = <T>(choices: readonly SettingChoice<T>[], value: T | null) =>
   choices.find((choice) => choice.value === value)?.label;
@@ -97,15 +98,18 @@ export function saveTurnSettings(storage: PreferenceStorage, settings: TurnSetti
 /** Ce que dit la pastille des sous-agents en cours : « ● 0 agent », « ● 2 agents ». */
 export function runningAgentsText(map: AgentMap): string {
   const running = map.agents.filter((agent) => agent.state === "running").length;
-  return `● ${running} ${running > 1 ? "agents" : "agent"}`;
+  return t("claude-agents-pastille", { nombre: running });
 }
 
 /** La durée de la réponse en cours, à la seconde : « 7 s », « 2 min 05 s ». */
 export function elapsedText(elapsedMs: number): string {
   const seconds = Math.floor(elapsedMs / 1000);
   return seconds < 60
-    ? `${seconds} s`
-    : `${Math.floor(seconds / 60)} min ${String(seconds % 60).padStart(2, "0")} s`;
+    ? t("claude-duree-secondes", { secondes: seconds })
+    : t("claude-duree-minutes", {
+        minutes: String(Math.floor(seconds / 60)),
+        secondes: String(seconds % 60).padStart(2, "0"),
+      });
 }
 
 /** Une note jointe au message : son chemin depuis l'espace de travail et son titre. */
