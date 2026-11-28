@@ -9,6 +9,7 @@ import type {
   Agenda12LayoutItem,
   SavedNote,
 } from "../bridge";
+import { t } from "../i18n";
 import { closedDay, COLUMN_CHOICES, LAYOUT_CHOICES, monthName } from "../state/agenda-12";
 import { lineParts } from "./agenda-12-line";
 import { monthList } from "./agenda-12-list";
@@ -40,13 +41,6 @@ export interface Agenda12View {
   destroy(): void;
 }
 
-export const ALL_TAGS = "Toutes";
-export const ARCHIVES_TEXT = "Archives";
-export const GRID_TEXT = "Grille";
-export const LIST_TEXT = "Liste";
-export const NO_ARCHIVES_TEXT = "Aucun événement clos.";
-export const REOPEN_TEXT = "Rouvrir";
-
 /** Une ligne d'événement : un bouton qui ouvre sa note. */
 function lineButton(event: Agenda12EventItem, open: (path: string) => void): HTMLButtonElement {
   const button = actionButton("agenda-line", "");
@@ -65,7 +59,7 @@ class AgendaScreen implements Agenda12View {
   private readonly filter = h("select", "agenda-filter");
   private readonly layout = h("div", "agenda-layout");
   private readonly columns = h("div", "agenda-columns");
-  private readonly archivesButton = actionButton("agenda-archives-link", ARCHIVES_TEXT);
+  private readonly archivesButton = actionButton("agenda-archives-link", t("agenda-archives"));
   private data: Agenda12Item | null = null;
   private tag: string | null = null;
   private archives = false;
@@ -74,12 +68,12 @@ class AgendaScreen implements Agenda12View {
   constructor(private readonly deps: Agenda12ViewDeps) {
     this.element.dataset.path = deps.path;
     this.layout.setAttribute("role", "group");
-    this.layout.setAttribute("aria-label", "Vue");
+    this.layout.setAttribute("aria-label", t("agenda-vue"));
     this.layout.append(...LAYOUT_CHOICES.map((layout) => this.layoutButton(layout)));
     this.columns.setAttribute("role", "group");
-    this.columns.setAttribute("aria-label", "Colonnes");
+    this.columns.setAttribute("aria-label", t("agenda-colonnes"));
     this.columns.append(...COLUMN_CHOICES.map((count) => this.columnButton(count)));
-    this.filter.setAttribute("aria-label", "Étiquette");
+    this.filter.setAttribute("aria-label", t("agenda-etiquette"));
     this.filter.addEventListener("change", () => this.choose(this.filter.value));
     this.archivesButton.addEventListener("click", () => this.toggleArchives());
     const bar = h("header", "agenda-bar");
@@ -122,7 +116,11 @@ class AgendaScreen implements Agenda12View {
   }
 
   private columnButton(count: number): HTMLButtonElement {
-    const button = actionButton("agenda-columns-choice", String(count), `${count} colonnes`);
+    const button = actionButton(
+      "agenda-columns-choice",
+      String(count),
+      t("agenda-colonnes-nombre", { nombre: count }),
+    );
     button.dataset.columns = String(count);
     button.addEventListener("click", () =>
       this.gesture(() => this.deps.backend.changeAgenda12Columns(this.deps.path, count)),
@@ -131,10 +129,12 @@ class AgendaScreen implements Agenda12View {
   }
 
   private layoutButton(layout: Agenda12LayoutItem): HTMLButtonElement {
-    const text = layout === "list" ? LIST_TEXT : GRID_TEXT;
-    const button = actionButton("agenda-layout-choice", text, `Vue ${text.toLowerCase()}`);
+    const list = layout === "list";
+    const text = list ? t("agenda-vue-liste") : t("agenda-vue-grille");
+    const name = list ? t("agenda-vue-liste-nommee") : t("agenda-vue-grille-nommee");
+    const button = actionButton("agenda-layout-choice", text, name);
     button.dataset.layout = layout;
-    button.title = `Vue ${text.toLowerCase()}`;
+    button.title = name;
     button.addEventListener("click", () =>
       this.gesture(() => this.deps.backend.changeAgenda12Layout(this.deps.path, layout)),
     );
@@ -154,8 +154,8 @@ class AgendaScreen implements Agenda12View {
   private render(data: Agenda12Item): void {
     this.title.textContent = data.title;
     this.element.dataset.mode = this.archives ? "archives" : data.layout;
-    const back = data.layout === "list" ? LIST_TEXT : GRID_TEXT;
-    this.archivesButton.textContent = this.archives ? back : ARCHIVES_TEXT;
+    const back = data.layout === "list" ? t("agenda-vue-liste") : t("agenda-vue-grille");
+    this.archivesButton.textContent = this.archives ? back : t("agenda-archives");
     for (const button of this.layout.querySelectorAll("button")) {
       button.setAttribute("aria-pressed", String(button.dataset.layout === data.layout));
     }
@@ -168,7 +168,7 @@ class AgendaScreen implements Agenda12View {
   }
 
   private renderFilter(data: Agenda12Item): void {
-    const all = new Option(ALL_TAGS, "");
+    const all = new Option(t("agenda-toutes"), "");
     this.filter.replaceChildren(all, ...data.tags.map((tag) => new Option(tag, tag)));
     this.filter.value = this.tag ?? "";
     this.filter.hidden = this.archives;
@@ -181,7 +181,10 @@ class AgendaScreen implements Agenda12View {
     this.notice.hidden = data.unreadable.length === 0;
     this.notice.replaceChildren(
       ...data.unreadable.map((path) => {
-        const button = actionButton("agenda-unreadable-item", `Événement illisible : ${path}`);
+        const button = actionButton(
+          "agenda-unreadable-item",
+          t("agenda-evenement-illisible", { chemin: path }),
+        );
         button.addEventListener("click", () => this.deps.open(path, false));
         return button;
       }),
@@ -225,8 +228,8 @@ class AgendaScreen implements Agenda12View {
 
   /** Le « + » d'un mois : crée son événement. */
   private addButton(cell: Agenda12CellItem): HTMLButtonElement {
-    const add = actionButton("agenda-add", "+", `Ajouter un événement en ${cell.name}`);
-    add.title = `Ajouter un événement en ${cell.name}`;
+    const add = actionButton("agenda-add", "+", t("agenda-ajouter-evenement", { mois: cell.name }));
+    add.title = t("agenda-ajouter-evenement", { mois: cell.name });
     add.addEventListener("click", () => void this.create(cell.month));
     return add;
   }
@@ -248,7 +251,7 @@ class AgendaScreen implements Agenda12View {
   }
 
   private archiveList(data: Agenda12Item): HTMLElement {
-    if (data.archives.length === 0) return h("p", "agenda-empty", NO_ARCHIVES_TEXT);
+    if (data.archives.length === 0) return h("p", "agenda-empty", t("agenda-aucune-archive"));
     const list = h("ul", "agenda-archives");
     list.append(...data.archives.map((event) => this.archived(event)));
     return list;
@@ -257,14 +260,15 @@ class AgendaScreen implements Agenda12View {
   private archived(event: Agenda12EventItem): HTMLElement {
     const reopen = actionButton(
       "agenda-action agenda-reopen",
-      REOPEN_TEXT,
-      `Rouvrir « ${event.title} »`,
+      t("agenda-rouvrir"),
+      t("agenda-rouvrir-nom", { titre: event.title }),
     );
     reopen.addEventListener("click", () =>
       this.gesture(() => this.deps.backend.reopenAgenda12Event(event.path)),
     );
     const closed = h("span", "agenda-closed");
-    if (event.closedOn !== null) closed.textContent = `clos le ${closedDay(event.closedOn)}`;
+    if (event.closedOn !== null)
+      closed.textContent = t("agenda-clos-le", { jour: closedDay(event.closedOn) });
     return this.item(
       lineButton(event, (path) => this.deps.open(path, false)),
       closed,

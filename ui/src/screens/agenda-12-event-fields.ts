@@ -3,29 +3,13 @@
 // valide (dates, mois, pays) et l'écran montre sa réponse. L'écran garde en plus la fin cohérente avec le début
 // (§§ 4.3 et 4.4) : il grise les jours impossibles, ramène la fin au début, montre une fin incohérente en erreur.
 import type { Agenda12EventChangeItem, Agenda12EventItem, CountryItem } from "../bridge";
+import { t } from "../i18n";
 import { type Choice } from "../state/agenda-12-date-pick";
 import { endBeforeStart, endWraps } from "../state/agenda-12-when";
 import { type CountryField, createCountryField } from "./agenda-12-country";
 import { createPeriodPicker, type PeriodPicker } from "./agenda-12-period-picker";
 import { h } from "./crm-dom";
 import "./agenda-12-when.css";
-
-/** Ce que l'écran dit d'une fin avant le début qu'il a reçue telle quelle, et d'une fin qui tombe l'année suivante. */
-export const END_BEFORE_START = "La fin est avant le début.";
-export const END_NEXT_YEAR = "Fin l'année suivante.";
-
-export const FIELD_LABELS = {
-  title: "Titre",
-  period: "Date",
-  city: "Ville",
-} as const;
-
-/** Le champ du pays a son propre nom, posé par le champ lui-même. */
-const COUNTRY_FIELD = "Pays";
-
-/** Les deux groupes de champs. */
-export const WHEN_TEXT = "Quand";
-export const WHERE_TEXT = "Où";
 
 /** Ce que les champs demandent à la bande. */
 export interface FieldsDeps {
@@ -112,14 +96,25 @@ class Fields implements EventFields {
     this.endNote.id = `agenda-end-note-${String((notes += 1))}`;
     this.endNote.hidden = true;
     this.wire();
-    const { title, period, city } = FIELD_LABELS;
+    const [title, period, city] = [
+      t("agenda-champs-titre"),
+      t("agenda-champs-date"),
+      t("agenda-champs-ville"),
+    ];
     this.title.setAttribute("aria-label", title);
-    const when = group("when", WHEN_TEXT, labelled(period, this.period.element, false));
+    const when = group(
+      "when",
+      t("agenda-champs-quand"),
+      labelled(period, this.period.element, false),
+    );
     // Le texte d'aide de la fin est à part du groupe des champs : le nom « Quand » reste à la hauteur du champ.
     when.append(this.endNote);
     const place = h("div", "agenda-place-fields");
-    place.append(labelled(COUNTRY_FIELD, this.country.element, false), labelled(city, this.city));
-    this.element.append(this.title, when, group("where", WHERE_TEXT, place));
+    place.append(
+      labelled(t("agenda-pays"), this.country.element, false),
+      labelled(city, this.city),
+    );
+    this.element.append(this.title, when, group("where", t("agenda-champs-ou"), place));
   }
 
   /** Un choix du sélecteur de période : ses gestes partent, et rien ne part s'il n'y en a pas. */
@@ -150,7 +145,11 @@ class Fields implements EventFields {
   /** La fin avant le début est montrée en erreur, sans être corrigée ; une fin de l'année suivante est signalée. */
   private showEndNote(event: Agenda12EventItem): void {
     const invalid = endBeforeStart(event);
-    const text = invalid ? END_BEFORE_START : endWraps(event) ? END_NEXT_YEAR : "";
+    const text = invalid
+      ? t("agenda-champs-fin-avant-debut")
+      : endWraps(event)
+        ? t("agenda-champs-fin-annee-suivante")
+        : "";
     this.endNote.textContent = text;
     this.endNote.hidden = text === "";
     this.endNote.dataset.tone = invalid ? "error" : "hint";

@@ -5,6 +5,7 @@
 // bouton porte `data-focus`, sa place pour que le curseur y revienne après le nouveau dessin, et ceux d'une grille
 // `data-grid` et `data-n`, leur rang pour les flèches.
 import type { Agenda12EventItem } from "../bridge";
+import { t } from "../i18n";
 import { monthName } from "../state/agenda-12";
 import {
   dayEnabled,
@@ -18,16 +19,6 @@ import {
 } from "../state/agenda-12-calendar";
 import { yearChoices } from "../state/agenda-12-when";
 import { actionButton, h } from "./crm-dom";
-
-export const PREVIOUS_YEAR = "Année précédente";
-export const NEXT_YEAR_TEXT = "Année suivante";
-export const NO_YEAR_TEXT = "Sans année";
-export const PREVIOUS_MONTH_TEXT = "Mois précédent";
-export const NEXT_MONTH_TEXT = "Mois suivant";
-export const WHOLE_MONTH = "Mois entier";
-export const CLEAR_END = "Effacer la fin";
-export const AWAITING_END = "Choisissez le dernier jour, ou le même jour pour un seul jour.";
-export const START_FIRST = "Choisissez d'abord le jour de début.";
 
 /** Ce que la fenêtre montre. */
 export interface PopupModel {
@@ -80,17 +71,31 @@ function cell(grid: string, n: number, className: string, text: string): HTMLBut
 function yearBar({ event, yearList }: PopupModel, on: PopupHandlers): HTMLElement {
   const year = control(
     "agenda-period-year",
-    event.year === null ? NO_YEAR_TEXT : String(event.year),
+    event.year === null ? t("agenda-periode-sans-annee") : String(event.year),
     "year",
     on.toggleYears,
-    `Année : ${event.year === null ? NO_YEAR_TEXT.toLowerCase() : String(event.year)}`,
+    event.year === null
+      ? t("agenda-periode-sans-annee-lue")
+      : t("agenda-periode-annee-lue", { annee: String(event.year) }),
   );
   year.setAttribute("aria-expanded", String(yearList));
   const bar = h("div", "agenda-period-bar");
   bar.append(
-    control("agenda-period-step", "‹", "year-previous", () => on.stepYear(-1), PREVIOUS_YEAR),
+    control(
+      "agenda-period-step",
+      "‹",
+      "year-previous",
+      () => on.stepYear(-1),
+      t("agenda-periode-annee-precedente"),
+    ),
     year,
-    control("agenda-period-step", "›", "year-next", () => on.stepYear(1), NEXT_YEAR_TEXT),
+    control(
+      "agenda-period-step",
+      "›",
+      "year-next",
+      () => on.stepYear(1),
+      t("agenda-periode-annee-suivante"),
+    ),
   );
   return bar;
 }
@@ -98,10 +103,10 @@ function yearBar({ event, yearList }: PopupModel, on: PopupHandlers): HTMLElemen
 function yearOptions({ event, currentYear }: PopupModel, on: PopupHandlers): HTMLElement {
   const list = h("div", "agenda-period-years");
   list.setAttribute("role", "listbox");
-  list.setAttribute("aria-label", "Années");
+  list.setAttribute("aria-label", t("agenda-periode-annees"));
   const years: (number | null)[] = [null, ...yearChoices(currentYear, event.year)];
   years.forEach((year, index) => {
-    const text = year === null ? NO_YEAR_TEXT : String(year);
+    const text = year === null ? t("agenda-periode-sans-annee") : String(year);
     const option = cell("years", index, "agenda-period-option", text);
     option.setAttribute("role", "option");
     option.setAttribute("aria-selected", String(year === event.year));
@@ -114,7 +119,7 @@ function yearOptions({ event, currentYear }: PopupModel, on: PopupHandlers): HTM
 function monthGrid({ event }: PopupModel, on: PopupHandlers): HTMLElement {
   const grid = h("div", "agenda-period-months");
   grid.setAttribute("role", "group");
-  grid.setAttribute("aria-label", "Mois");
+  grid.setAttribute("aria-label", t("agenda-periode-mois"));
   MONTH_ABBREVIATIONS.forEach((abbreviation, index) => {
     const month = index + 1;
     const button = cell("months", month, "agenda-period-month", abbreviation);
@@ -140,14 +145,14 @@ function calendarBar(model: PopupModel, on: PopupHandlers): HTMLElement {
     "‹",
     "view-previous",
     () => on.stepView(-1),
-    PREVIOUS_MONTH_TEXT,
+    t("agenda-periode-mois-precedent"),
   );
   const next = control(
     "agenda-period-step",
     "›",
     "view-next",
     () => on.stepView(1),
-    NEXT_MONTH_TEXT,
+    t("agenda-periode-mois-suivant"),
   );
   previous.disabled = model.offset === 0;
   next.disabled = model.offset >= MAX_OFFSET;
@@ -164,7 +169,7 @@ function dayGrid(model: PopupModel, on: PopupHandlers): HTMLElement {
   const year = viewYear(event.year, event.month, offset);
   const grid = h("div", "agenda-period-days");
   grid.setAttribute("role", "group");
-  grid.setAttribute("aria-label", `Jours : ${viewTitle(model)}`);
+  grid.setAttribute("aria-label", t("agenda-periode-jours-lus", { mois: viewTitle(model) }));
   for (const { initial, name } of WEEKDAYS) {
     const weekday = h("span", "agenda-period-weekday", initial);
     weekday.title = name;
@@ -191,7 +196,11 @@ function dayGrid(model: PopupModel, on: PopupHandlers): HTMLElement {
 }
 
 function hint({ awaitingEnd, event, offset }: PopupModel): HTMLElement {
-  const text = awaitingEnd ? AWAITING_END : offset > 0 && event.day === null ? START_FIRST : "";
+  const text = awaitingEnd
+    ? t("agenda-periode-attente-fin")
+    : offset > 0 && event.day === null
+      ? t("agenda-periode-debut-d-abord")
+      : "";
   const element = h("p", "agenda-period-hint", text);
   element.setAttribute("aria-live", "polite");
   element.hidden = text === "";
@@ -199,8 +208,18 @@ function hint({ awaitingEnd, event, offset }: PopupModel): HTMLElement {
 }
 
 function footer({ event }: PopupModel, on: PopupHandlers): HTMLElement {
-  const whole = control("agenda-period-action", WHOLE_MONTH, "whole", on.wholeMonth);
-  const clear = control("agenda-period-action", CLEAR_END, "clear-end", on.clearEnd);
+  const whole = control(
+    "agenda-period-action",
+    t("agenda-periode-mois-entier"),
+    "whole",
+    on.wholeMonth,
+  );
+  const clear = control(
+    "agenda-period-action",
+    t("agenda-periode-effacer-fin"),
+    "clear-end",
+    on.clearEnd,
+  );
   whole.disabled = event.day === null;
   clear.disabled = event.end === null;
   const foot = h("div", "agenda-period-foot");

@@ -9,10 +9,9 @@ import {
   StateField,
 } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, WidgetType } from "@codemirror/view";
+import { t } from "../i18n";
 import { isAgenda12EventContent } from "../state/agenda-12";
 import { frontMatterEnd } from "./front-matter";
-
-export const PROPERTIES_TEXT = "Propriétés";
 
 /** Déplier (vrai) ou replier (faux) l'en-tête. */
 const unfold = StateEffect.define<boolean>();
@@ -31,7 +30,7 @@ class PropertiesLine extends WidgetType {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "agenda-properties";
-    button.textContent = `${this.open ? "▾" : "▸"} ${PROPERTIES_TEXT}`;
+    button.textContent = `${this.open ? "▾" : "▸"} ${t("agenda-proprietes")}`;
     button.setAttribute("aria-expanded", String(this.open));
     button.addEventListener("click", () => view.dispatch({ effects: unfold.of(!this.open) }));
     return button;

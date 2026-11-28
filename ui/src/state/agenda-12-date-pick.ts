@@ -3,15 +3,15 @@
 // quelque chose. Calcul pur : les gestes sont validés par le moteur, mais l'ordre fait qu'aucun ne passe par une
 // date impossible.
 import type { Agenda12EventChangeItem, Agenda12EventItem } from "../bridge";
+import { t } from "../i18n";
 import { viewMonth } from "./agenda-12-calendar";
 import { mustBringEndBack, startDayAvailable } from "./agenda-12-when";
 
 /** Ce que l'écran dit quand il a effacé la fin parce que le début la dépassait. */
-export const END_BROUGHT_BACK = "La fin a été ramenée au début.";
+export const END_BROUGHT_BACK = t("agenda-date-fin-ramenee");
 /** Ce qu'il dit quand le jour n'existe pas dans le nouveau mois (ou la nouvelle année), seul ou avec la fin. */
-export const DAY_REMOVED = "Ce jour n'existe pas dans ce mois : il a été retiré.";
-export const DAY_AND_END_REMOVED =
-  "Ce jour n'existe pas dans ce mois : le jour et la fin ont été retirés.";
+export const DAY_REMOVED = t("agenda-date-jour-retire");
+export const DAY_AND_END_REMOVED = t("agenda-date-jour-et-fin-retires");
 
 type Dated = Pick<Agenda12EventItem, "day" | "month" | "year" | "end">;
 
