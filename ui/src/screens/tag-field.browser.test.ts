@@ -2,14 +2,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import "../theme.css";
 import "../style.css";
 import { tagColor } from "../state/tag-field";
-import {
-  ADD_TAG,
-  removeLabel,
-  TAGS_LABEL,
-  type TagFieldOptions,
-  tagField,
-  VALIDATE_TAG,
-} from "./tag-field";
+import { removeLabel, type TagFieldOptions, tagField } from "./tag-field";
+
+const ADD_TAG = "Ajouter une étiquette";
+const VALIDATE_TAG = "Valider l'étiquette";
+const TAGS_LABEL = "Étiquettes";
 
 afterEach(() => document.body.replaceChildren());
 
