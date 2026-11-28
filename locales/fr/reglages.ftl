@@ -106,3 +106,43 @@ reglages-sens-segments = Segments : { $nombre }
 reglages-sens-segments-calcules = Segments calculés : { $fait } sur { $total }
 reglages-sens-attente = Le calcul du sens est en attente : le modèle « { $modele } » n'est pas téléchargé. Cliquez sur « Télécharger » ci-dessus.
 reglages-sens-reconstruction-annoncee = Index de sens à reconstruire : le calcul repart.
+
+# Les favoris
+reglages-favoris-aucune = Aucune
+reglages-favoris-racine = Racine
+reglages-favoris-note-etiquette = Note des favoris
+reglages-favoris-note-aide = Les favoris tiennent dans une seule note, que vous rangez comme vous voulez. L'étoile d'un contenu y ajoute ou en retire un lien.
+reglages-favoris-nom-etiquette = Nom de la note
+reglages-favoris-nom-propose = Favoris
+reglages-favoris-dossier-etiquette = Dossier
+reglages-favoris-dossier-aide = La note est créée dans ce dossier.
+reglages-favoris-creer = Créer
+reglages-favoris-annuler = Annuler
+reglages-favoris-choisir = Choisir une note
+reglages-favoris-creer-la-note = Créer la note des favoris
+reglages-favoris-arreter = Ne plus utiliser de note des favoris
+reglages-favoris-ajoute = Ajouté aux favoris
+reglages-favoris-retire = Retiré des favoris
+reglages-etoile-nom = Étoile
+reglages-etoile-ajouter = Ajouter aux favoris
+reglages-etoile-retirer = Retirer des favoris
+
+# Brancher une IA
+reglages-branchement-lecture = Lecture de la clé de branchement…
+reglages-branchement-objet = Donne les outils de MALOREAN Notes à une IA extérieure, comme l'extension Claude de VS Code ou Codex. Aucun port réseau n'est ouvert : l'IA n'est écoutée que tant que l'application est lancée.
+reglages-branchement-espaces-titre = Espaces de travail ouverts aux IA
+reglages-branchement-espaces-aide = Les IA branchées ne voient que les espaces cochés ; aucun n'est coché au départ.
+reglages-branchement-espaces-lecture = Lecture des espaces de travail…
+reglages-branchement-espaces-vide = Aucun espace de travail : ajoutez-en un depuis le sélecteur d'espace de travail.
+reglages-branchement-coller-claude = Collez ce bloc tel quel dans le fichier { $fichier }, à la racine du dossier ouvert dans l'éditeur. Si le fichier existe déjà, ajoutez l'entrée du bloc dans « mcpServers ».
+reglages-branchement-coller-codex = Collez ce bloc tel quel à la fin du fichier { $fichier }.
+reglages-branchement-copier = Copier
+reglages-branchement-copie = ✓ Copié
+reglages-branchement-copier-nom = Copier : { $titre }
+reglages-branchement-copie-nom = Copié : { $titre }
+reglages-branchement-cle-creee = Clé de branchement créée le { $date }.
+reglages-branchement-cle = Clé de branchement
+reglages-branchement-config-claude = Configuration pour Claude (extension VS Code, Claude Code hors de l'application)
+reglages-branchement-config-codex = Configuration pour Codex
+reglages-branchement-revoquer = Révoquer la clé
+reglages-branchement-creer = Créer une clé de branchement
