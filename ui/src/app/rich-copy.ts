@@ -2,6 +2,7 @@
 // en HTML aux styles en ligne et en texte brut, prête à coller dans un mail ou un document
 // (fiche 0027). Rust pose les deux formats ; l'interface n'a besoin d'aucun geste de l'utilisateur.
 import type * as Bridge from "../bridge";
+import { t } from "../i18n";
 import { noteHtml } from "../rendering/note-html";
 import { plainText } from "../rendering/note-text";
 import { noteStyles, styledHtml, withEmbeddedImages } from "../rendering/rich-text";
@@ -55,6 +56,11 @@ async function copy(deps: RichCopyDeps, path: string, markdown: string, done: st
  */
 export function copyNote(deps: RichCopyDeps, path?: string): void {
   copyText(deps, path, (text) =>
-    copy(deps, text.path, text.markdown, text.selection ? "Sélection copiée" : "Note copiée"),
+    copy(
+      deps,
+      text.path,
+      text.markdown,
+      text.selection ? t("export-selection-copiee") : t("export-note-copiee"),
+    ),
   );
 }

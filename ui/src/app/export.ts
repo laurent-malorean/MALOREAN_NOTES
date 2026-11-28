@@ -4,6 +4,7 @@
 // Copie en texte mis en forme : le même rendu, aux styles en ligne, dans le presse-papiers.
 // Copie en Markdown : le texte de la note tel quel, en texte brut, dans le presse-papiers.
 import type * as Bridge from "../bridge";
+import { t } from "../i18n";
 import { openPicker } from "../screens/picker";
 import { activeNote } from "../state/columns";
 import { EXPORT_FORMATS, loadExportFolder, saveExportFolder } from "../state/export";
@@ -79,7 +80,7 @@ async function exportAs(deps: ExportDeps, path: string, format: Bridge.ExportFor
   saveExportFolder(deps.storage, file.folder);
   if (format === "markdown") await deps.backend.exportMarkdown(source, file.path);
   else await prepareSheet(deps, note).then(() => deps.backend.exportPdf(file.path));
-  deps.show(`« ${note.title} » exportée dans ${file.path}`);
+  deps.show(t("export-exportee", { titre: note.title, chemin: file.path }));
 }
 
 /** Pose la note enregistrée sur la feuille d'impression, puis ouvre la fenêtre d'impression. */
@@ -92,9 +93,9 @@ async function printNote(deps: ExportDeps, path: string) {
 function exportNote(deps: ExportDeps, path: string | null) {
   if (path === null) return;
   openPicker(deps.picker, {
-    label: "Exporter",
-    placeholder: "Format",
-    empty: "Aucun format ne correspond",
+    label: t("export-titre"),
+    placeholder: t("export-format"),
+    empty: t("export-aucun-format"),
     entries: (query) => matching(EXPORT_FORMATS, query, (choice) => choice.label),
     describe: ({ label }) => ({ label }),
     choose: ({ format }) => deps.run(exportAs(deps, path, format)),

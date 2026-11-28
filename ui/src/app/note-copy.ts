@@ -2,6 +2,7 @@
 // cliquée, enregistrée puis relue ; depuis la palette ou un raccourci, la sélection de la colonne
 // active, ou sa note entière si rien n'y est sélectionné. Copier en Markdown pose ce texte tel quel.
 import type * as Bridge from "../bridge";
+import { t } from "../i18n";
 import { activeNote } from "../state/columns";
 import type { OpenColumns } from "./columns";
 
@@ -53,6 +54,6 @@ export function copyText(
 export function copyMarkdown(deps: MarkdownCopyDeps, path?: string): void {
   copyText(deps, path, async ({ markdown, selection }) => {
     await deps.backend.copyPlainText(markdown);
-    deps.show(selection ? "Sélection copiée" : "Markdown copié");
+    deps.show(selection ? t("export-selection-copiee") : t("export-markdown-copie"));
   });
 }
