@@ -63,6 +63,8 @@ class Period implements PeriodPicker {
   private awaitingEnd = false;
   private yearList = false;
   private busy = false;
+  /** Le choix demandé pendant qu'un autre s'applique : il part quand celui-ci est fini. */
+  private queued: (() => void) | null = null;
   private drawing = false;
 
   constructor(private readonly deps: PeriodPickerDeps) {
@@ -83,7 +85,7 @@ class Period implements PeriodPicker {
     });
     clearEndButton.title = CLEAR_END;
     clearEndButton.hidden = true;
-    clearEndButton.addEventListener("click", () => void this.run(clearEnd(this.current())));
+    clearEndButton.addEventListener("click", () => this.handlers.clearEnd());
     this.element.addEventListener("keydown", (event) => this.key(event));
     this.element.addEventListener("focusin", (event) => this.rove(event.target));
     this.element.addEventListener("focusout", (event) => this.left(event));
@@ -104,7 +106,6 @@ class Period implements PeriodPicker {
 
   /** Ce qui s'applique : les gestes (rien ne part s'il n'y en a pas), puis la main revient à la fenêtre. */
   private async run(pick: Choice): Promise<void> {
-    if (this.busy) return;
     this.busy = true;
     try {
       await this.deps.apply(pick);
@@ -188,47 +189,66 @@ class Period implements PeriodPicker {
     this.drawing = false;
   }
 
+  /** Un choix demandé pendant qu'un autre s'applique attend la fin de celui-ci (il se juge sur l'événement relu). */
+  private deferred(replay: () => void): boolean {
+    if (!this.busy) return false;
+    this.queued = replay;
+    return true;
+  }
+
+  /** Quand le choix est appliqué : la fenêtre se redessine, puis le choix qui attendait part. */
+  private settle(done: Promise<void>, focus: string): void {
+    void done.then(() => {
+      this.draw(focus);
+      const next = this.queued;
+      this.queued = null;
+      next?.();
+    });
+  }
+
   private readonly handlers: PopupHandlers = {
     stepYear: (delta) => {
+      if (this.deferred(() => this.handlers.stepYear(delta))) return;
       const year = stepYear(this.current().year, this.deps.currentYear(), delta);
-      void this.run(pickStart(this.current(), { kind: "year", year })).then(() =>
-        this.draw("year-next"),
-      );
+      this.settle(this.run(pickStart(this.current(), { kind: "year", year })), "year-next");
     },
     toggleYears: () => {
       this.yearList = !this.yearList;
       this.draw(this.yearList ? "years:0" : "year");
     },
     chooseYear: (year) => {
+      if (this.deferred(() => this.handlers.chooseYear(year))) return;
       this.yearList = false;
-      void this.run(pickStart(this.current(), { kind: "year", year })).then(() =>
-        this.draw("year"),
-      );
+      this.settle(this.run(pickStart(this.current(), { kind: "year", year })), "year");
     },
     chooseMonth: (month) => {
+      if (this.deferred(() => this.handlers.chooseMonth(month))) return;
       this.offset = 0;
-      const pick = pickStart(this.current(), { kind: "month", month });
       this.awaitingEnd = false;
-      void this.run(pick).then(() => this.draw(`months:${String(month)}`));
+      const pick = pickStart(this.current(), { kind: "month", month });
+      this.settle(this.run(pick), `months:${String(month)}`);
     },
     stepView: (delta) => {
       this.offset = Math.max(0, Math.min(MAX_OFFSET, this.offset + delta));
       this.draw(delta > 0 ? "view-next" : "view-previous");
     },
     chooseDay: (day) => {
+      if (this.deferred(() => this.handlers.chooseDay(day))) return;
       const pick = pickDay(this.current(), this.offset, this.awaitingEnd, day);
       this.awaitingEnd = pick.awaitingEnd;
       if (pick.close) this.close(true);
-      void this.run(pick).then(() => this.draw(`days:${String(day)}`));
+      this.settle(this.run(pick), `days:${String(day)}`);
     },
     wholeMonth: () => {
+      if (this.deferred(() => this.handlers.wholeMonth())) return;
       this.awaitingEnd = false;
       this.close(true);
-      void this.run(wholeMonth(this.current()));
+      this.settle(this.run(wholeMonth(this.current())), "");
     },
     clearEnd: () => {
+      if (this.deferred(() => this.handlers.clearEnd())) return;
       this.awaitingEnd = this.current().day !== null;
-      void this.run(clearEnd(this.current())).then(() => this.draw("clear-end"));
+      this.settle(this.run(clearEnd(this.current())), "clear-end");
     },
   };
 

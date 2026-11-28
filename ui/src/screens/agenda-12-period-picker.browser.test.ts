@@ -375,16 +375,23 @@ describe("sélecteur de période : la plage de jours", () => {
     expect(named("Effacer la fin").disabled).toBe(true);
   });
 
-  it("un clic pendant qu'un choix s'applique est ignoré", async () => {
+  it("un clic pendant qu'un choix s'applique attend sa fin, puis part (le dernier seul est gardé)", async () => {
     const m = mount();
     let release = () => {};
     m.state.hold = new Promise((resolve) => (release = resolve));
     trigger().click();
     month(11).click();
     month(12).click();
+    month(10).click();
+    expect(m.choices).toHaveLength(1);
+    m.state.hold = null;
     release();
     await flush();
-    expect(m.choices).toHaveLength(1);
+    await flush();
+    expect(m.choices.map((c) => c.changes)).toEqual([
+      [{ kind: "month", month: 11 }],
+      [{ kind: "month", month: 10 }],
+    ]);
   });
 });
 
