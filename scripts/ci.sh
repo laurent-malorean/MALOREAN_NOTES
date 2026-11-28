@@ -412,6 +412,10 @@ run_barrier() {
     scripts/test-ci-copie.sh
     scripts/test-essai-application.sh
   fi
+  if printf '%s\n' "$changed" | grep -q -E '^scripts/(inventaire-textes|lib/(textes|modules)|test-inventaire-textes)'; then
+    step "Inventaire des textes : détecteurs de l'interface et du Rust (fiche 0110)"
+    scripts/test-inventaire-textes.sh
+  fi
   if printf '%s\n' "$changed" | grep -q -E '^(scripts/|\.github/workflows/|Cargo\.toml$|ui/package\.json$)'; then
     step "Numéro de version : Cargo.toml et ui/package.json identiques, fabrication sur GitHub (fiche 0083)"
     scripts/test-version-coherente.sh
@@ -554,6 +558,8 @@ if [ "$MODE" = --tout-le-code ]; then check_mutations; check_ui_mutations comple
 if [ -f Cargo.toml ]; then
   step "Mutation par groupes : chaque fichier de production dans exactement un groupe (fiche 0059)"
   scripts/test-ci-mutation-groupes.sh
+  step "Inventaire des textes : détecteurs de l'interface et du Rust (fiche 0110)"
+  scripts/test-inventaire-textes.sh
   step "Numéro de version : cohérence et fabrication sur GitHub (fiche 0083)"
   scripts/test-version-coherente.sh
 fi
