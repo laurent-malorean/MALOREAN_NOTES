@@ -3,6 +3,7 @@
 - **Date** : 2026-11-26
 - **Statut** : acceptée, demande de l'utilisateur (« centre »)
 - **Complétée** par la fiche 0098 (panneaux cachés, la zone de l'éditeur s'entend à droite de la réserve des boutons du Mac).
+- **Remplacée en partie** par la fiche 0116 : la bande se centre sur la place libre du haut de la fenêtre, plus sur la zone de l'éditeur.
 - **Complète** les fiches 0072 (une ou deux lignes) et 0085 (seuils recalculés).
 
 ## Contexte

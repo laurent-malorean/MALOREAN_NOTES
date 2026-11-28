@@ -2,7 +2,7 @@
 
 - **Date** : 2026-11-26
 - **Statut** : acceptée, demande de l'utilisateur (« On perd une ligne juste pour ça, repense ton design » ; option choisie : « une seule bande avec la barre d'outils »)
-- **Remplace en partie** la fiche 0085 (sa « barre de la fenêtre » séparée disparaît ; le bouton, son nom, son icône, Cmd+0 et le glisser de la fenêtre restent) et complète les fiches 0072 (une ou deux lignes) et 0092 (bande centrée dans la zone de l'éditeur).
+- **Remplace en partie** la fiche 0085 (sa « barre de la fenêtre » séparée disparaît ; le bouton, son nom, son icône, Cmd+0 et le glisser de la fenêtre restent) et complète les fiches 0072 (une ou deux lignes) et 0092 (bande centrée dans la zone de l'éditeur). **Les points 2, 3 et 8 sont complétés par la fiche 0116** : les outils couvrent toute la place libre du haut de la fenêtre (de la réserve à la colonne Claude Code ou au bord droit), qui décide du nombre de lignes et du centrage.
 
 ## Contexte
 

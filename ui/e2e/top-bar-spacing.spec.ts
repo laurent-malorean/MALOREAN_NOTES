@@ -77,7 +77,9 @@ test("sur deux lignes : l'écart entre l'affichage et la recherche et leur haute
   page,
 }) => {
   await launch(page, "light");
+  // À 1100 points, la colonne Claude Code ouverte ramène la place libre à 618 points utiles : deux lignes.
   await page.setViewportSize({ width: 1100, height: 700 });
+  await page.locator(".display-tools").getByRole("button", { name: "Claude", exact: true }).click();
   await expect.poll(async () => (await blocks(page)).search.y).toBeGreaterThan(50);
   const b = await blocks(page);
   // Les deux lignes : la mise en forme au-dessus, l'affichage et la recherche côte à côte dessous.
@@ -92,7 +94,10 @@ test("zone très étroite : la recherche garde la hauteur d'un bloc, rien ne dé
   page,
 }) => {
   await launch(page, "light");
-  await page.locator(".editor-tools").evaluate((row) => (row.style.width = "296px"));
+  // 270 points utiles : la réserve gauche et les marges s'ajoutent à la largeur.
+  await page
+    .locator(".editor-tools")
+    .evaluate((row) => (row.style.width = "calc(270px + var(--window-reserve) + 1.6rem)"));
   const b = await blocks(page);
   expect(b.overflow).toBe(0);
   expect(Math.abs(b.search.height - b.display.height)).toBeLessThanOrEqual(HEIGHT_TOLERANCE);

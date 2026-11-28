@@ -154,13 +154,6 @@ button {
 .main-area.panels-hidden > aside {
   display: none;
 }
-/* Panneaux cachés, la colonne de l'éditeur commence au bord gauche de la fenêtre : la bande y met la réserve
-   des boutons de fenêtre du Mac et du bouton des panneaux, plus la même marge qu'à droite : ses outils se centrent
-   dans ce qui reste à droite de la réserve. */
-.main-area.panels-hidden .editor-tools {
-  grid-column: 1;
-  padding-left: calc(var(--window-reserve) + 0.8rem);
-}
 .main-area[hidden],
 .welcome[hidden] {
   display: none;
@@ -824,13 +817,17 @@ button {
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: minmax(0, 1fr);
 }
-/* Les outils de la bande du haut : dans la colonne de l'éditeur, centrés dans cette zone (fiche 0092). */
+/* Les outils de la bande du haut : sur toute la place libre du haut de la fenêtre, de la fin de la réserve gauche
+   (boutons du Mac et bouton des panneaux) jusqu'à la colonne Claude Code, ou jusqu'au bord droit colonne fermée
+   (fiche 0116, qui complète la fiche 0092). Ils couvrent donc les colonnes des panneaux latéraux (la dernière
+   piste, celle de la colonne Claude Code, est exclue) et se centrent sur cette place libre, panneaux montrés
+   comme cachés : une seule règle, aucun JavaScript. La réserve est une marge gauche, jamais recouverte. */
 .editor-tools {
-  grid-column: 3;
+  grid-column: 1 / -2;
   grid-row: 1;
-  padding: 0 0.8rem;
-  /* Conteneur de requête : le choix entre une et deux lignes suit la largeur de la zone du milieu
-     (colonnes de gauche, colonne Claude Code, réserve gauche), pas celle de la fenêtre. */
+  padding: 0 0.8rem 0 calc(var(--window-reserve) + 0.8rem);
+  /* Conteneur de requête : le choix entre une, deux et trois lignes suit la largeur de la place libre
+     (sans la réserve gauche ni les marges), pas celle de la zone de l'éditeur ni de la fenêtre. */
   container: editor-tools / inline-size;
 }
 /* Une seule ligne tant que la place le permet : mise en forme, copies, affichage, recherche. Les

@@ -1,10 +1,10 @@
 // Essai de l'application réelle (fiche 0054, fiches 0064 et 0072) : la bande du haut dans la vraie fenêtre. Les trois blocs
 // d'icônes (mise en forme, copies, affichage) et le champ de recherche sont sur une seule ligne, rangés de gauche
-// à droite sans se chevaucher ; chaque icône reçoit le pointeur ; quand la place de la zone du milieu manque
+// à droite sans se chevaucher ; chaque icône reçoit le pointeur ; quand la place libre manque
 // (colonne Claude Code ouverte, bande resserrée), deux lignes propres : mise en forme et copies, puis affichage et
-// recherche qui prend toute la largeur restante ; rien ne déborde. Chaque ligne est centrée dans la zone de
-// l'éditeur (à droite de la réserve des boutons de fenêtre du Mac quand les panneaux sont cachés), colonne Claude
-// Code ouverte ou non (fiches 0092 et 0098) ; la bande est unique, aucun bouton ne passe sous la réserve gauche.
+// recherche qui prend toute la largeur restante ; rien ne déborde. Chaque ligne est centrée sur la place
+// libre du haut de la fenêtre (de la réserve des boutons du Mac à la colonne Claude Code ou au bord droit), colonne
+// Claude Code ouverte ou non (fiches 0092, 0098 et 0116) ; la bande est unique, aucun bouton ne passe sous la réserve gauche.
 import type { Scenario, Trial } from "../runner";
 import { type Rect, centreOf, find, findAll, rectOf } from "./env";
 
@@ -24,7 +24,7 @@ const SAME_ROW = 2;
 
 const strip = () => find<HTMLElement>(".editor-tools");
 
-/** Les marges gauche et droite de la bande des outils : celle de gauche contient la réserve quand les panneaux sont cachés. */
+/** Les marges gauche et droite de la bande des outils : celle de gauche contient toujours la réserve. */
 function padding(): number {
   const row = strip();
   if (row === null) return 0;
@@ -231,7 +231,7 @@ function checkNarrowest(trial: Trial, when: string): void {
   );
 }
 
-/** La disposition suit la largeur réelle de la zone du milieu : une ligne au-dessus du seuil, deux dessous, sobre en dessous de la place des deux blocs. */
+/** La disposition suit la largeur réelle de la place libre : une ligne au-dessus du seuil, deux dessous, sobre en dessous de la place des deux blocs. */
 function checkLayoutFollowsWidth(trial: Trial, when: string): void {
   const row = strip();
   const parts = partsOf();
@@ -249,21 +249,24 @@ function checkLayoutFollowsWidth(trial: Trial, when: string): void {
   else checkOneRow(trial, when);
 }
 
-/** Écart toléré entre le milieu d'une ligne de la bande et celui de la zone de l'éditeur (fiche 0092). */
+/** Écart toléré entre le milieu d'une ligne de la bande et celui de la place libre (fiches 0092 et 0116). */
 const CENTRE_TOLERANCE = 1;
 
-/** Chaque ligne de la bande (ses quatre éléments regroupés par leur milieu vertical) est centrée dans la zone de l'éditeur. */
+/**
+ * Chaque ligne de la bande (ses quatre éléments regroupés par leur milieu vertical) est centrée sur la place libre
+ * du haut de la fenêtre : de la fin de la réserve gauche à la colonne Claude Code, ou au bord droit colonne fermée.
+ */
 function checkCentred(trial: Trial, when: string): void {
   const parts = partsOf();
   const row = strip();
-  const editor = find<HTMLElement>(".editor");
+  const claude = find<HTMLElement>(".claude-column");
   const reserve = find<HTMLElement>(".window-left");
-  if (parts === null || row === null || editor === null || reserve === null) {
-    return trial.check(`${when} : la bande et la zone de l'éditeur sont présentes`, false);
+  if (parts === null || row === null || claude === null || reserve === null) {
+    return trial.check(`${when} : la bande et la place libre sont présentes`, false);
   }
-  // La zone de l'éditeur, sans la réserve gauche quand elle la recouvre (panneaux cachés).
-  const left = Math.max(rectOf(editor).x, rectOf(reserve).x + rectOf(reserve).width);
-  const area = { x: left, width: rectOf(editor).x + rectOf(editor).width - left };
+  const left = rectOf(reserve).x + rectOf(reserve).width;
+  const right = claude.hidden ? window.innerWidth : rectOf(claude).x;
+  const area = { x: left, width: right - left };
   const lines: { left: number; right: number; middle: number }[] = [];
   for (const rect of [parts.format, parts.copy, parts.display, parts.search]) {
     const line = lines.find((l) => Math.abs(l.middle - middle(rect)) < SAME_ROW);
@@ -278,12 +281,12 @@ function checkCentred(trial: Trial, when: string): void {
     offsets.map((offset) => Math.round(offset * 100) / 100),
   );
   trial.check(
-    `${when} : chaque ligne de la bande est centrée dans la zone de l'éditeur (${lines.length} ligne(s))`,
+    `${when} : chaque ligne de la bande est centrée sur la place libre (${lines.length} ligne(s))`,
     offsets.every((offset) => Math.abs(offset) <= CENTRE_TOLERANCE),
     JSON.stringify(offsets.map(Math.round)),
   );
   trial.check(
-    `${when} : aucun bouton coupé hors de la zone de l'éditeur`,
+    `${when} : aucun bouton coupé hors de la place libre`,
     findAll<HTMLElement>(".format-bar button, .display-tools button, .search-field").every(
       (element) => {
         const rect = rectOf(element);
@@ -337,7 +340,7 @@ export function displayToolsScenarios(): Scenario[] {
           if (hidden) sidePanels()?.click();
         }
         if (hidden) {
-          // Panneaux montrés : la zone est plus étroite, la bande reste centrée dans ce qui reste.
+          // Panneaux montrés : la place libre est la même, la bande reste centrée.
           await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
           checkCentred(trial, "fenêtre réelle, panneaux montrés");
         }
