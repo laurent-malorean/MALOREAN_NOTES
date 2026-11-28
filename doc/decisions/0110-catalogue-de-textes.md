@@ -73,6 +73,18 @@ Tous les textes que voit l'utilisateur sont écrits en français, en dur, dans l
 - **Clés** : le préfixe d'une clé est le nom de son fichier (`saisie-vocale-titre` dans `saisie-vocale.ftl`, `commun-reessayer` dans `commun.ftl`) : toutes les clés d'une langue forment un seul espace de noms, sans collision possible.
 - **Module pilote** : l'onglet « Saisie vocale » des réglages (`ui/src/screens/voice-setting.ts`, `locales/fr/saisie-vocale.ftl`, `commun.ftl`) ; ses tests d'avant passent sans modification, un test d'affichage (`voice-setting-catalog.browser.test.ts`) montre que l'écran suit la langue et retombe sur le français.
 
+## Contrôles de CI (réalisés le 28/11/2026)
+
+`scripts/controle-textes.mjs`, joué par la barrière quand `ui/` ou `locales/` change et par la fin de fonction (`check_texts` de `scripts/ci.sh`). Il refuse :
+
+- un fichier du catalogue qu'on ne peut pas lire en entier (une ligne que Fluent écarte), une clé mal formée, une clé qui n'a pas le nom de son fichier pour préfixe, une clé écrite deux fois dans une langue ;
+- une langue qui n'a pas exactement les clés du français (manquantes ou en trop) ;
+- une clé dont les paramètres (`$nom`, sélecteurs compris) ne sont pas les mêmes dans toutes les langues ;
+- un `t("clé")` dont la clé n'est pas au catalogue français, ou dont la clé n'est pas écrite en toutes lettres (deux branches d'une condition sont admises) ; une clé du catalogue qu'aucune chaîne de `ui/src` ou de `crates/` n'écrit (`outils-mcp.ftl` est contrôlé à part, à l'étape 2, avec les outils MCP) ;
+- un texte en dur de plus : le compte de chaque module (`scripts/lib/textes-interface.mjs`, la même définition que l'inventaire) ne dépasse pas `scripts/textes-en-dur.json`, qui part du compte mesuré au départ et ne fait que baisser, comme un seuil de couverture. À la fin de fonction (`--serre`), le seuil doit être exactement le compte : on le baisse dans le commit qui déplace les textes. Un seuil par module (une ligne chacun) limite les conflits quand plusieurs branches migrent des modules différents.
+
+`scripts/test-controle-textes.sh` joue les scénarios de preuve sur un petit dépôt fabriqué : le contrôle réussit sur un catalogue sain et échoue, avec son message, pour chaque cas ci-dessus. Seuil de départ (après le module pilote) : 1 039 textes en dur, contre 1 057 au départ.
+
 ## Conséquences
 
 - Les tests existants vérifient des textes français : ils restent valides à l'étape « français à l'identique » et deviennent la preuve d'absence de changement. Les parcours en anglais et en portugais sont rejoués avec leur langue.
