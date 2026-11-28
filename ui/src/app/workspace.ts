@@ -3,6 +3,7 @@
 import type { MessageKind } from "./messages";
 import type * as Bridge from "../bridge";
 import type { WorkspaceInfo, NoteContent } from "../bridge";
+import { t } from "../i18n";
 import { notesMoved, noteShown, notesRemoved } from "../state/columns";
 import { declaredType } from "../state/declared-type";
 import { movedPath } from "../state/folders";
@@ -163,12 +164,9 @@ async function followLink(
   await deps.columns.activePane().flush();
   const [resolution] = await deps.backend.resolveLinks([title], from ?? undefined);
   if (resolution?.kind === "ambiguous")
-    return deps.show(
-      `Plusieurs contenus portent le nom « ${title} » : écrivez le dossier devant, [[Dossier/${title}]].`,
-      "info",
-    );
+    return deps.show(t("espaces-lien-ambigu", { titre: title }), "info");
   if (resolution?.kind !== "found" && resolution?.kind !== "entry")
-    return deps.show(`Aucune note ne porte le titre « ${title} ».`, "info");
+    return deps.show(t("espaces-note-introuvable", { titre: title }), "info");
   const { path } = resolution;
   await (inNewTab ? deps.columns.openNote(path) : deps.columns.followNote(path));
   if (resolution.kind === "entry") await showEntry(deps, resolution.number);
@@ -177,7 +175,7 @@ async function followLink(
 /** Le cahier du lien vers une entrée est montré : défile jusqu'à l'entrée, sinon dit qu'elle n'existe pas. */
 async function showEntry(deps: WorkspaceDeps, number: number) {
   if (!(await deps.columns.activePane().editor.revealEntry(number)))
-    deps.show(`Entrée ${formatEntryNumber(number)} introuvable dans ce cahier`, "info");
+    deps.show(t("espaces-entree-introuvable", { numero: formatEntryNumber(number) }), "info");
 }
 
 async function moveNote(deps: WorkspaceDeps, path: string, into: string) {
@@ -223,7 +221,7 @@ export function createWorkspace(deps: WorkspaceDeps): Workspace {
     await deps.backend.rebuildIndex();
     await refreshFolders();
     await refreshList(deps);
-    deps.show("Index reconstruit");
+    deps.show(t("espaces-index-reconstruit"));
   };
   return {
     path: () => workspacePath,

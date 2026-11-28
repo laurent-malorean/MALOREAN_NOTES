@@ -4,6 +4,7 @@
 // thème, appliqué par la mise en page) et la hauteur choisie est gardée d'un lancement à l'autre,
 // comme la largeur des panneaux. Sans réglage, l'arborescence prend toute la place que le bloc du
 // bas laisse.
+import { t } from "../i18n";
 import type { PreferenceStorage } from "../state/focus-preference";
 import {
   forgetFoldersTreeHeight,
@@ -65,8 +66,8 @@ function createHandle(tree: HTMLElement): HTMLElement {
   handle.tabIndex = 0;
   handle.setAttribute("role", "separator");
   handle.setAttribute("aria-orientation", "horizontal");
-  handle.setAttribute("aria-label", "Hauteur de l'arborescence des dossiers");
-  handle.title = "Tirer pour changer la hauteur ; double-clic : hauteur par défaut";
+  handle.setAttribute("aria-label", t("espaces-arbre-hauteur"));
+  handle.title = t("espaces-arbre-hauteur-aide");
   tree.after(handle);
   return handle;
 }
