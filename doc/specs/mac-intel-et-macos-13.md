@@ -1,6 +1,6 @@
 # Application pour Mac Intel et macOS 13
 
-Spécification fonctionnelle rédigée le 28/11, **à valider par l'utilisateur**. Ce document se lit seul.
+Spécification fonctionnelle rédigée le 28/11, **validée par l'utilisateur le 28/11**. Ce document se lit seul.
 
 ## 1. Idée
 
@@ -67,6 +67,6 @@ Un point qui échoue devient un bug dans `todo.md`.
 - Un remplaçant pour l'aide à l'écriture ou la saisie vocale sur les Mac qui ne les ont pas.
 - Tests automatiques sur un vrai Mac Intel.
 
-## 9. Questions ouvertes
+## 9. Décidé : pas de panneau « Ce Mac »
 
-- Un panneau « Ce Mac » dans les Réglages, qui listerait chaque partie et son état (disponible ou indisponible, avec la raison) ? Recommandation : pas maintenant, les parties grisées disent déjà leur raison là où on les cherche.
+Pas de panneau dans les Réglages qui listerait chaque partie et son état : les parties grisées disent déjà leur raison là où on les cherche.
