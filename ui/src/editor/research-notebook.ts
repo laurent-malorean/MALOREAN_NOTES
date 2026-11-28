@@ -19,6 +19,7 @@ import {
   WidgetType,
 } from "@codemirror/view";
 import type { EntryItem } from "../bridge";
+import { t } from "../i18n";
 import { formatEntryNumber } from "../state/research-notebook";
 import { frontMatterEnd } from "./front-matter";
 import type { EntryDictation } from "./voice/entry-dictation";
@@ -58,24 +59,24 @@ function entryArea(addEntry: AddEntry, today: () => Date, dictation?: EntryDicta
   const message = document.createElement("p");
   message.className = "notebook-entry-message";
   const showDay = () => {
-    message.textContent = `Nouvelle entrée — elle sera datée au moment de l'ajout et rangée sous « ${entryDayLabel(today())} »`;
+    message.textContent = t("cahier-de-recherche-entree-message", { jour: entryDayLabel(today()) });
   };
   showDay();
   const text = document.createElement("textarea");
   text.className = "notebook-entry-text";
   text.rows = ENTRY_ROWS;
-  text.setAttribute("aria-label", "Nouvelle entrée");
+  text.setAttribute("aria-label", t("cahier-de-recherche-entree-nom"));
   text.addEventListener("focus", showDay);
   // La saisie vocale écrit dans ce champ tant que le cahier le montre.
   dictation?.bind(text);
   const footer = document.createElement("div");
   footer.className = "notebook-entry-footer";
   const readOnly = document.createElement("span");
-  readOnly.textContent = "Le reste du cahier est en lecture seule.";
+  readOnly.textContent = t("cahier-de-recherche-lecture-seule");
   const add = document.createElement("button");
   add.type = "button";
   add.className = "primary";
-  add.textContent = "Ajouter l'entrée";
+  add.textContent = t("cahier-de-recherche-ajouter");
   add.addEventListener("click", () => {
     add.disabled = true;
     void addEntry(text.value)
@@ -110,7 +111,7 @@ class EntryNumber extends WidgetType {
 
   override toDOM(): HTMLElement {
     const text = formatEntryNumber(this.number);
-    const label = `Copier la référence de l'entrée ${text}`;
+    const label = t("cahier-de-recherche-copier-reference", { numero: text });
     const button = document.createElement("button");
     button.type = "button";
     button.className = "entry-number";
