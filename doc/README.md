@@ -5,6 +5,10 @@
 - [`produit.md`](produit.md) : vision, principes et périmètre de l'application.
 - [`ontology.md`](ontology.md) : le vocabulaire, un seul mot par notion, employé partout (écrans, documents, code, tests).
 
+## Hors de `doc/`
+
+- [`../locales/`](../locales/) : le catalogue de textes de l'application, un seul pour tout le produit : `locales/<langue>/<module>.ftl` (format Fluent), `fr` d'abord ; décisions : [`decisions/0110-catalogue-de-textes.md`](decisions/0110-catalogue-de-textes.md), spécification : [`specs/multilingue.md`](specs/multilingue.md).
+
 ## Dossiers
 
 - [`specs/`](specs/) : les spécifications fonctionnelles validées, une par fonction : ce que voit et fait l'utilisateur.

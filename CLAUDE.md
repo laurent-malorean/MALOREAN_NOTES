@@ -22,6 +22,7 @@ Application Mac de notes, toutes en Markdown. Rust + Tauri 2 + CodeMirror 6.
 - **Ontologie d'abord** : un nouveau mot s'ajoute à `doc/ontology.md` avant d'apparaître dans le code.
 - **Vocabulaire unique** : un seul mot par notion, partout (écrans, documents, code, tests) ; pas de synonymes ; le mot vient de `doc/ontology.md`.
 - **TDD** : écrire le test qui échoue, puis le code minimal qui le fait passer, puis nettoyer. Pas de code de production sans test qui l'exige.
+- **Aucun texte en dur** dans l'interface : tout texte vu de l'utilisateur vient du catalogue `locales/` par `t("clé")` (`doc/decisions/0110`, `doc/developpement/code.md`) ; le contrôle de la CI refuse un texte en dur de plus.
 - Documentation à jour dans le même commit que l'évolution.
 
 ## Organisation du travail

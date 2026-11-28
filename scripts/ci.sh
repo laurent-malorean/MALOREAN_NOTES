@@ -259,8 +259,17 @@ check_rust() {
   cargo deny check
 }
 
+# Le catalogue de textes (fiche 0110) : mêmes clés et mêmes paramètres dans toutes les langues, clés utilisées présentes
+# et clés présentes utilisées, aucun texte en dur de plus dans l'interface (scripts/textes-en-dur.json, qui ne fait que
+# baisser). À la fin de fonction, le seuil doit aussi être baissé quand des textes ont été déplacés (--serre).
+check_texts() {
+  step "Interface : catalogue de textes complet, clés utilisées, aucun texte en dur de plus"
+  node scripts/controle-textes.mjs ${MODE:+--serre}
+}
+
 check_ui_core() {
   check_theme
+  check_texts
 
   step "Interface : mise en forme, types, lints"
   (cd ui && npx --no-install prettier --check . && npx --no-install tsc --noEmit && npx --no-install eslint .)
@@ -412,6 +421,11 @@ run_barrier() {
     scripts/test-ci-copie.sh
     scripts/test-essai-application.sh
   fi
+  if printf '%s\n' "$changed" | grep -q -E '^scripts/(inventaire-textes|controle-textes|textes-en-dur|lib/(textes|modules)|test-inventaire-textes|test-controle-textes)'; then
+    step "Inventaire et contrôles des textes : détecteurs, catalogue, seuil des textes en dur (fiche 0110)"
+    scripts/test-inventaire-textes.sh
+    scripts/test-controle-textes.sh
+  fi
   if printf '%s\n' "$changed" | grep -q -E '^(scripts/|\.github/workflows/|Cargo\.toml$|ui/package\.json$)'; then
     step "Numéro de version : Cargo.toml et ui/package.json identiques, fabrication sur GitHub (fiche 0083)"
     scripts/test-version-coherente.sh
@@ -421,7 +435,8 @@ run_barrier() {
     scripts/test-ci-mutation-groupes.sh
   fi
   if [ -f Cargo.toml ] && printf '%s\n' "$changed" | rust_touched; then rust=1; fi
-  if [ -f ui/package.json ] && printf '%s\n' "$changed" | grep -q '^ui/'; then ui=1; fi
+  # locales/ : le catalogue de textes (fiche 0110) est lu par l'interface, ses tests d'affichage le rejouent.
+  if [ -f ui/package.json ] && printf '%s\n' "$changed" | grep -q -E '^(ui|locales)/'; then ui=1; fi
   if [ "$rust" -eq 1 ] && [ "$ui" -eq 1 ]; then
     step "Rust et interface, en parallèle"
     run_both check_rust check_ui_core
@@ -554,6 +569,9 @@ if [ "$MODE" = --tout-le-code ]; then check_mutations; check_ui_mutations comple
 if [ -f Cargo.toml ]; then
   step "Mutation par groupes : chaque fichier de production dans exactement un groupe (fiche 0059)"
   scripts/test-ci-mutation-groupes.sh
+  step "Inventaire et contrôles des textes : détecteurs, catalogue, seuil des textes en dur (fiche 0110)"
+  scripts/test-inventaire-textes.sh
+  scripts/test-controle-textes.sh
   step "Numéro de version : cohérence et fabrication sur GitHub (fiche 0083)"
   scripts/test-version-coherente.sh
 fi

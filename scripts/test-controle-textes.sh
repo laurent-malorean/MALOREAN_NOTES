@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Scénarios de preuve de scripts/controle-textes.mjs (doc/decisions/0110) : sur un petit dépôt fabriqué, le contrôle
+# réussit quand le catalogue est complet et cohérent, et échoue, avec son message, dès qu'on casse une clé, un
+# paramètre, un préfixe, un usage ou le seuil des textes en dur. Lancé par scripts/ci.sh quand l'un d'eux change.
+set -euo pipefail
+cd "$(dirname "$0")"
+readonly CONTROL=./controle-textes.mjs
+fail() { printf '✗ %s\n' "$1" >&2; exit 1; }
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# Un dépôt sain : deux langues, une clé à paramètre, un pluriel, un usage de chaque clé, un texte en dur toléré.
+fresh() {
+  rm -rf "$work/ui" "$work/locales" "$work/scripts" "$work/crates"
+  mkdir -p "$work/ui/src/screens" "$work/locales/fr" "$work/locales/en" "$work/scripts" "$work/crates"
+  printf 'commun-fermer = Fermer\ncommun-bonjour = Bonjour { $nom }\n' > "$work/locales/fr/commun.ftl"
+  printf 'commun-fermer = Close\ncommun-bonjour = Hello { $nom }\n' > "$work/locales/en/commun.ftl"
+  printf 'crm-titre = Entreprises\n' > "$work/locales/fr/crm.ftl"
+  printf 'crm-titre = Companies\n' > "$work/locales/en/crm.ftl"
+  cat > "$work/ui/src/screens/crm-view.ts" <<'TS'
+import { t } from "../i18n";
+export const A = t("commun-fermer");
+export const B = (nom: string, ok: boolean) => [t("commun-bonjour", { nom }), t(ok ? "crm-titre" : "commun-fermer")];
+export const C = "Un texte en dur";
+TS
+  printf '{\n  "crm": 1\n}\n' > "$work/scripts/textes-en-dur.json"
+}
+run() { node "$CONTROL" --racine "$work" "$@" 2>&1; }
+expect_pass() { run "${@:2}" >/dev/null || { run "${@:2}"; fail "$1 : devrait réussir"; }; }
+expect_fail() { # $1 nom, $2 extrait du message attendu, le reste : options
+  local out; out=$(run "${@:3}") && fail "$1 : devrait échouer"
+  printf '%s' "$out" | grep -qF -- "$2" || { printf '%s\n' "$out"; fail "$1 : le message devrait contenir « $2 »"; }
+}
+
+fresh; expect_pass "dépôt sain"
+fresh; expect_pass "dépôt sain, seuil exact, mode serré" --serre
+
+fresh; printf 'commun-fermer = Close\n' > "$work/locales/en/commun.ftl"
+expect_fail "clé absente d'une langue" "la clé « commun-bonjour » manque"
+fresh; printf 'commun-fermer = Close\ncommun-bonjour = Hello { $nom }\ncommun-autre = Other\n' > "$work/locales/en/commun.ftl"
+expect_fail "clé en plus dans une langue" "la clé « commun-autre » n'est pas dans fr"
+fresh; printf 'commun-fermer = Close\ncommun-bonjour = Hello { $name }\n' > "$work/locales/en/commun.ftl"
+expect_fail "paramètre différent" "« commun-bonjour » a les paramètres [name]"
+fresh; printf 'commun-fermer = Close\ncommun-bonjour = Hello\n' > "$work/locales/en/commun.ftl"
+expect_fail "paramètre oublié" "« commun-bonjour » a les paramètres []"
+fresh; printf 'commun-fermer = Fermer\ncommun-bonjour = { $n ->\n    [one] { $nom } un\n   *[other] { $nom } deux\n  }\n' > "$work/locales/fr/commun.ftl"
+expect_fail "le paramètre d'un sélecteur compte aussi" "a les paramètres [nom] au lieu de [n,nom]"
+
+fresh; printf 'commun-fermer = Fermer\ncommun-bonjour = Bonjour { $nom }\ncrm-autre = x\n' > "$work/locales/fr/commun.ftl"
+expect_fail "clé qui n'a pas le préfixe de son fichier" "doit commencer par « commun- »"
+fresh; printf 'commun-Fermer = Fermer\n' > "$work/locales/fr/commun.ftl"
+expect_fail "clé mal formée" "mal formée"
+fresh; printf 'commun-titre = x\n' > "$work/locales/fr/commun.ftl"; printf 'commun-titre = y\n' > "$work/locales/fr/commun-bis.ftl"
+expect_fail "fichier au mauvais nom" "doit commencer par « commun-bis- »"
+fresh; printf 'commun-fermer = Fermer\ncommun-fermer = Encore\ncommun-bonjour = Bonjour { $nom }\n' > "$work/locales/fr/commun.ftl"
+expect_fail "clé écrite deux fois" "déjà écrite"
+fresh; printf 'commun-fermer = Fermer\ncommun-bonjour = Bonjour { $nom }\ncommun-casse = { \n' >> "$work/locales/fr/commun.ftl"
+expect_fail "ligne que Fluent ne comprend pas" "entrée(s) que Fluent ne comprend pas"
+
+fresh; sed -i.bak 's/t("commun-fermer");/t("commun-absent");/' "$work/ui/src/screens/crm-view.ts"
+expect_fail "clé utilisée et absente du catalogue" "la clé « commun-absent » n'est pas dans le catalogue fr"
+fresh; printf 'import { t } from "../i18n";\nexport const D = (k: string) => t(k);\n' >> "$work/ui/src/screens/crm-view.ts"; sed -i.bak '1d' "$work/ui/src/screens/crm-view.ts"
+expect_fail "clé qui n'est pas écrite en toutes lettres" "doit être écrite en toutes lettres"
+fresh; printf 'crm-orpheline = Orpheline\n' >> "$work/locales/fr/crm.ftl"; printf 'crm-orpheline = Orphan\n' >> "$work/locales/en/crm.ftl"
+expect_fail "clé du catalogue que rien n'utilise" "« crm-orpheline » n'est utilisée nulle part"
+fresh; printf 'outils-mcp-lire = Lit\n' > "$work/locales/fr/outils-mcp.ftl"; printf 'outils-mcp-lire = Reads\n' > "$work/locales/en/outils-mcp.ftl"
+expect_pass "les résumés d'outils sont contrôlés à part"
+fresh; printf 'crm-orpheline = Orpheline\n' >> "$work/locales/fr/crm.ftl"; printf 'crm-orpheline = Orphan\n' >> "$work/locales/en/crm.ftl"
+mkdir -p "$work/crates/api"; printf 'fn k() -> &str { "crm-orpheline" }\n' > "$work/crates/api/erreur.rs"
+expect_pass "une clé que Rust écrit est utilisée"
+
+fresh; printf 'export const E = "Un autre texte en dur";\n' >> "$work/ui/src/screens/crm-view.ts"
+expect_fail "un texte en dur de plus" "textes en dur, module « crm » : 2 au lieu de 1 au plus"
+fresh; printf '{\n  "crm": 2\n}\n' > "$work/scripts/textes-en-dur.json"
+expect_pass "seuil au-dessus du compte, barrière de commit"
+expect_fail "seuil au-dessus du compte, fin de fonction" "le baisser à 1" --serre
+fresh; printf '{}\n' > "$work/scripts/textes-en-dur.json"
+expect_fail "module sans seuil" "textes en dur, module « crm » : 1 au lieu de 0 au plus"
+
+fresh; rm -rf "$work/locales/en"
+expect_pass "une seule langue"
+printf '✓ controle-textes : tous les cas passent\n'

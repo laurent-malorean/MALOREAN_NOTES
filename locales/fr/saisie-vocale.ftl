@@ -1,0 +1,22 @@
+# Saisie vocale : l'onglet « Saisie vocale » des réglages. Clés : `saisie-vocale-…`.
+saisie-vocale-titre = Saisie vocale
+saisie-vocale-lecture = Lecture de l'état de la saisie vocale…
+saisie-vocale-confidentialite = Le son reste sur le Mac : il est traité par macOS, jamais envoyé ni enregistré.
+saisie-vocale-langue-etiquette = Langue
+saisie-vocale-langue-aide = La langue dans laquelle vous parlez ; par défaut, celle du Mac.
+saisie-vocale-langue-du-mac = La langue du Mac
+saisie-vocale-langue-du-mac-nommee = La langue du Mac ({ $nom })
+saisie-vocale-aucune-langue = Le Mac ne propose aucune langue de transcription.
+saisie-vocale-modele-pret = prête
+saisie-vocale-modele-a-telecharger = à télécharger
+saisie-vocale-option-langue = { $nom } ({ $etat })
+saisie-vocale-langue-etat = { $nom } : { $etat }
+saisie-vocale-preparation = Préparation de la langue…
+saisie-vocale-telecharger = Télécharger le modèle de langue
+saisie-vocale-raccourci = Raccourci
+saisie-vocale-raccourci-nom = Raccourci : { $touche }
+saisie-vocale-raccourci-aide = Démarre et arrête la dictée. Cliquez, puis pressez une touche ou une combinaison ; une touche de modificateur (⌘ ⌥ ⌃ ⇧, à gauche ou à droite) se choisit en la pressant puis en la relâchant ; Échap annule. La touche Fn n'est pas lisible par l'application.
+saisie-vocale-raccourci-attente = Appuyez sur la combinaison…
+saisie-vocale-raccourci-retablir = Rétablir le raccourci par défaut
+saisie-vocale-bips-etiquette = Bip au début et à la fin de la dictée
+saisie-vocale-bips-aide = Un court son quand le micro écoute, et un autre quand la dictée s'arrête.
