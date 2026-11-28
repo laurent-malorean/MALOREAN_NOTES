@@ -70,14 +70,25 @@ impl<'a> LinkChoices<'a> {
             .collect())
     }
 
-    /// Ce que désigne chacune des cibles de liens `targets`, dans le même ordre.
+    /// Ce que désigne chacune des cibles de liens `targets`, dans le même ordre. `from` est le
+    /// contenu où les liens sont écrits : un nom qu'il partage avec d'autres le désigne lui-même.
     ///
     /// # Errors
     ///
     /// [`AppError::StorageUnavailable`] si l'index ne répond pas.
-    pub fn resolve(&self, targets: &[String]) -> Result<Vec<Resolution>, AppError> {
+    pub fn resolve(
+        &self,
+        targets: &[String],
+        from: Option<&NotePath>,
+    ) -> Result<Vec<Resolution>, AppError> {
         let (links, _) = self.links()?;
-        Ok(targets.iter().map(|target| links.resolve(target)).collect())
+        Ok(targets
+            .iter()
+            .map(|target| match from {
+                Some(source) => links.resolve_from(target, source),
+                None => links.resolve(target),
+            })
+            .collect())
     }
 }
 
@@ -167,7 +178,7 @@ mod tests {
         let targets = ["agenda", "Courses", "Absente"].map(str::to_owned);
         assert_eq!(
             LinkChoices::new(&indexed(&store))
-                .resolve(&targets)
+                .resolve(&targets, None)
                 .unwrap(),
             [
                 Resolution::Found(path("a.md")),
@@ -195,7 +206,7 @@ mod tests {
         .map(str::to_owned);
         assert_eq!(
             LinkChoices::new(&indexed(&store))
-                .resolve(&targets)
+                .resolve(&targets, None)
                 .unwrap(),
             [
                 Resolution::Entry {
@@ -210,5 +221,37 @@ mod tests {
                 Resolution::Missing,
             ]
         );
+    }
+
+    #[test]
+    fn a_link_written_in_a_notebook_aims_at_that_notebook_though_another_has_its_name() {
+        let notebook = "---\ntype: cahier-de-recherche\n---\n# Cahier\n";
+        let store = InMemoryNoteStore::with_notes(&[
+            ("Labo/a.md", notebook),
+            ("Labo/b.md", notebook),
+            ("c.md", "# Autre"),
+        ]);
+        let targets = ["Cahier#0003", "Cahier", "Autre"].map(str::to_owned);
+        let index = indexed(&store);
+        let links = LinkChoices::new(&index);
+        assert_eq!(
+            links.resolve(&targets, Some(&path("Labo/b.md"))).unwrap(),
+            [
+                Resolution::Entry {
+                    notebook: path("Labo/b.md"),
+                    number: 3
+                },
+                Resolution::Found(path("Labo/b.md")),
+                Resolution::Found(path("c.md")),
+            ]
+        );
+        assert!(matches!(
+            links.resolve(&targets, Some(&path("c.md"))).unwrap()[0],
+            Resolution::Ambiguous(_)
+        ));
+        assert!(matches!(
+            links.resolve(&targets, None).unwrap()[1],
+            Resolution::Ambiguous(_)
+        ));
     }
 }

@@ -220,9 +220,9 @@ export const changeNoteTags = (path: string, tags: readonly string[]) =>
 /** Reconstruit l'index de l'espace de travail ouvert à partir de ses fichiers. */
 export const rebuildIndex = () => invoke<null>("rebuild_index");
 export const indexOverview = () => invoke<IndexOverviewItem>("index_overview");
-/** Ce que désigne chacune des cibles de liens (`titre`, `nom.canvas`, `Dossier/titre`), dans le même ordre. */
-export const resolveLinks = (targets: readonly string[]) =>
-  invoke<LinkResolutionItem[]>("resolve_links", { targets });
+/** Ce que désigne chacune des cibles de liens (`titre`, `nom.canvas`, `Dossier/titre`), dans le même ordre ; `from` est la note où elles sont écrites. */
+export const resolveLinks = (targets: readonly string[], from?: string) =>
+  invoke<LinkResolutionItem[]>("resolve_links", { targets, from });
 /** Tout ce qu'un lien peut désigner, chacun avec le lien à écrire pour le désigner. */
 export const listLinkable = () => invoke<LinkableItem[]>("list_linkable");
 /** Les liens entrants de la note `path` : les notes qui pointent vers elle. */

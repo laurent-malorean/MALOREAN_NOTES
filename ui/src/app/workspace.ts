@@ -86,7 +86,7 @@ export interface Workspace {
    * Ouvre la note qu'un lien `[[titre]]` désigne, ce qui est tapé étant enregistré d'abord : dans
    * l'onglet actif, qui garde la note quittée dans son parcours, ou dans un nouvel onglet.
    */
-  followLink(title: string, inNewTab: boolean): Promise<void>;
+  followLink(title: string, inNewTab: boolean, from?: string | null): Promise<void>;
   /**
    * Déplace une note dans un autre dossier, dont ceux qui le contiennent se déplient ; la liste
    * reste sur le dossier affiché.
@@ -154,9 +154,14 @@ async function createNote(deps: WorkspaceDeps, folder?: string) {
   deps.columns.activePane().editor.focus();
 }
 
-async function followLink(deps: WorkspaceDeps, title: string, inNewTab: boolean) {
+async function followLink(
+  deps: WorkspaceDeps,
+  title: string,
+  inNewTab: boolean,
+  from: string | null,
+) {
   await deps.columns.activePane().flush();
-  const [resolution] = await deps.backend.resolveLinks([title]);
+  const [resolution] = await deps.backend.resolveLinks([title], from ?? undefined);
   if (resolution?.kind === "ambiguous")
     return deps.show(
       `Plusieurs contenus portent le nom « ${title} » : écrivez le dossier devant, [[Dossier/${title}]].`,
@@ -228,7 +233,7 @@ export function createWorkspace(deps: WorkspaceDeps): Workspace {
     refreshList: () => refreshList(deps),
     sortBy: (order) => sortBy(deps, workspacePath, order),
     createNote: (folder) => createNote(deps, folder),
-    followLink: (title, inNewTab) => followLink(deps, title, inNewTab),
+    followLink: (title, inNewTab, from = null) => followLink(deps, title, inNewTab, from),
     moveNote: (path, into) => moveNote(deps, path, into),
     changePin: (path, change) => changePin(deps, path, change),
     rebuildIndex,

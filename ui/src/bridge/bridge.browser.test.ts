@@ -92,11 +92,11 @@ describe("pont vers Rust : chaque fonction appelle sa commande", () => {
 
   it("suit un lien par son nom, liste ce qu'on peut lier et les liens entrants d'une note", async () => {
     const calls = recordCalls([]);
-    expect(await bridge.resolveLinks(["Courses", "Plan.canvas"])).toEqual([]);
+    expect(await bridge.resolveLinks(["Courses", "Plan.canvas"], "a.md")).toEqual([]);
     await bridge.listLinkable();
     await bridge.listBacklinks("courses.md");
     expect(calls).toEqual([
-      { command: "resolve_links", args: { targets: ["Courses", "Plan.canvas"] } },
+      { command: "resolve_links", args: { targets: ["Courses", "Plan.canvas"], from: "a.md" } },
       { command: "list_linkable", args: {} },
       { command: "list_backlinks", args: { path: "courses.md" } },
     ]);

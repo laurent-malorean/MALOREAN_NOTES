@@ -160,3 +160,25 @@ fn an_entry_found_by_the_search_carries_its_type_and_notebook() {
     assert_eq!(found[1]["container"], "levures.md");
     assert_eq!(found[1]["containerTitle"], "Levures");
 }
+
+#[test]
+fn a_link_to_an_entry_written_in_a_notebook_aims_at_that_notebook_though_another_shares_its_title()
+{
+    let notebook = "---\ntype: cahier-de-recherche\n---\n# Cahier de recherche\n";
+    let window = window(&[("a.md", notebook), ("b.md", notebook)]);
+    call(&window, "reopen_last_workspace", json!({})).unwrap();
+    let target = json!(["Cahier de recherche#0003"]);
+    let own = call(
+        &window,
+        "resolve_links",
+        json!({ "targets": target, "from": "b.md" }),
+    )
+    .unwrap();
+    assert_eq!(
+        own,
+        json!([{ "kind": "entry", "path": "b.md", "number": 3 }])
+    );
+    let elsewhere = call(&window, "resolve_links", json!({ "targets": target })).unwrap();
+    assert_eq!(elsewhere[0]["kind"], "ambiguous");
+    assert!(BRIDGE_SOURCE.contains("\"resolve_links\", { targets, from }"));
+}

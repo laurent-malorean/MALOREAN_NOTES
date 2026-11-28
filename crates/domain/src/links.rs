@@ -5,7 +5,8 @@
 //!   désigne jamais un canvas.
 //! - `[[Dossier/titre]]` précise le dossier quand plusieurs contenus portent le même nom.
 //! - Un nom porté par plusieurs contenus, sans dossier pour les départager, est un lien ambigu :
-//!   il n'ouvre aucun des contenus au hasard ([`Resolution::Ambiguous`]).
+//!   il n'ouvre aucun des contenus au hasard ([`Resolution::Ambiguous`]) ; sauf quand l'un d'eux est
+//!   le contenu qui porte le lien : il vise alors ce contenu lui-même ([`LinkIndex::resolve_from`]).
 //! - `[[Cahier#0007]]` désigne l'entrée numéro 7 d'un cahier de recherche, comme un lien HTML avec
 //!   une ancre ([`Resolution::Entry`]) ; le texte entier est d'abord pris pour un titre.
 
@@ -207,7 +208,19 @@ impl LinkIndex {
     /// Ce que désigne la cible `target` d'un lien : le contenu, plusieurs contenus, ou aucun.
     #[must_use]
     pub fn resolve(&self, target: &str) -> Resolution {
-        let named = self.resolve_name(target);
+        self.resolve_as(target, None)
+    }
+
+    /// Ce que désigne la cible `target` d'un lien écrit dans le contenu `source` : comme
+    /// [`Self::resolve`], sauf que le nom que `source` partage avec d'autres contenus la désigne
+    /// elle-même, avec ou sans numéro d'entrée (fiche 0107).
+    #[must_use]
+    pub fn resolve_from(&self, target: &str, source: &NotePath) -> Resolution {
+        self.resolve_as(target, Some(source))
+    }
+
+    fn resolve_as(&self, target: &str, source: Option<&NotePath>) -> Resolution {
+        let named = self.resolve_name(target, source);
         if named != Resolution::Missing {
             return named;
         }
@@ -216,7 +229,7 @@ impl LinkIndex {
         let Some((notebook, number)) = entry_number_in(target) else {
             return Resolution::Missing;
         };
-        match self.resolve_name(notebook) {
+        match self.resolve_name(notebook, source) {
             Resolution::Found(path) if self.is_notebook(&path) => Resolution::Entry {
                 notebook: path,
                 number,
@@ -233,7 +246,8 @@ impl LinkIndex {
     }
 
     /// Ce que désigne la cible lue comme un nom, `#` compris : un seul contenu, plusieurs, ou aucun.
-    fn resolve_name(&self, target: &str) -> Resolution {
+    /// Parmi plusieurs, le contenu `source` qui porte le lien l'emporte s'il en fait partie.
+    fn resolve_name(&self, target: &str, source: Option<&NotePath>) -> Resolution {
         let target = Target::parse(target);
         let mut found = self.matching(&target.name, target.folder.as_deref(), target.canvas);
         // Un titre qui contient un `/` n'est pas un dossier : le texte entier est alors le titre.
@@ -243,7 +257,10 @@ impl LinkIndex {
         match found.as_slice() {
             [] => Resolution::Missing,
             [only] => Resolution::Found((*only).clone()),
-            _ => Resolution::Ambiguous(found.into_iter().cloned().collect()),
+            _ => match source.filter(|source| found.contains(source)) {
+                Some(own) => Resolution::Found(own.clone()),
+                None => Resolution::Ambiguous(found.into_iter().cloned().collect()),
+            },
         }
     }
 
@@ -305,6 +322,10 @@ fn folded(title: &str) -> Vec<String> {
 #[cfg(test)]
 #[path = "links_entry_tests.rs"]
 mod entry_tests;
+
+#[cfg(test)]
+#[path = "links_own_tests.rs"]
+mod own_tests;
 
 #[cfg(test)]
 mod tests {

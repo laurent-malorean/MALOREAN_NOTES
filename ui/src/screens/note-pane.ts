@@ -1,5 +1,5 @@
 // Une colonne à l'écran : son éditeur, la note qu'il montre, partagée avec les autres colonnes.
-import type { AttachmentOrigin, EntryItem, NoteListItem } from "../bridge";
+import type { AttachmentOrigin, EntryItem, LinkResolutionItem, NoteListItem } from "../bridge";
 import type { AttachedFile } from "../bridge/generated/AttachedFile";
 import type { LinkingNoteItem } from "../bridge/generated/LinkingNoteItem";
 import { createEditor, type Editor } from "../editor/editor";
@@ -32,12 +32,24 @@ export interface PaneBackend extends Partial<MindMapBackend> {
   readonly openLinkTarget: (path: string, target: string) => Promise<unknown>;
 }
 
+/** Ce que la colonne demande à l'application pour les liens : comme l'éditeur, plus la note où les liens sont écrits. */
+export interface PaneLinks extends Omit<EditorLinks, "resolve"> {
+  /** Ce que désigne chaque cible de lien écrite dans la note `from` (`null` : aucune note montrée). */
+  readonly resolve: (
+    targets: readonly string[],
+    from: string | null,
+  ) => Promise<LinkResolutionItem[]>;
+}
+
 /** Ce qu'une colonne annonce à l'application. */
 export interface PaneEvents {
   /** Ouvrir une note des liens entrants. */
   readonly openNote: (path: string) => void;
-  /** Ouvrir la note visée par un lien `[[titre]]`, en la suivant ou dans un nouvel onglet. */
-  readonly openLink: OpenNoteLink;
+  /**
+   * Ouvrir la note visée par un lien `[[titre]]`, en la suivant ou dans un nouvel onglet ; `from`
+   * est la note où le lien est écrit (un nom qu'elle partage avec d'autres la désigne elle-même).
+   */
+  readonly openLink: (title: string, inNewTab: boolean, from: string | null) => void;
   readonly error: (error: unknown) => void;
   /** Montre un message ; sans cela, les messages d'information d'une carte mentale ne sont pas dits. */
   readonly show?: (message: string, kind?: "info" | "success" | "warning" | "error") => void;
@@ -87,7 +99,7 @@ export interface PaneFavorites {
 export interface PaneOptions {
   readonly backend: PaneBackend;
   /** Ce qu'on peut lier, pour le menu des liens sous le curseur ; sans lui, `[[` et `/` n'ouvrent rien. */
-  readonly links?: EditorLinks;
+  readonly links?: PaneLinks;
   readonly events: PaneEvents;
   /** Les notes montrées par toutes les colonnes : lecture, frappe partagée, enregistrement. */
   readonly shared: SharedNotes;
@@ -147,11 +159,11 @@ export interface Pane {
 }
 
 /** Le CRM et les fiches d'entreprise et de personne d'une colonne ; sans CRM, ils restent du texte (fiches 0060 et 0063). */
-function crmPanes(element: HTMLElement, deps: CrmDeps | undefined, events: PaneEvents) {
-  if (deps === undefined) return { crm: null, fiche: null };
+function crmPanes(element: HTMLElement, { crm, events }: PaneOptions, openLink: OpenNoteLink) {
+  if (crm === undefined) return { crm: null, fiche: null };
   const options = {
-    ...{ deps, error: events.error, openFiche: events.openNote },
-    ...{ openNote: (title: string) => events.openLink(title, false) },
+    ...{ deps: crm, error: events.error, openFiche: events.openNote },
+    ...{ openNote: (title: string) => openLink(title, false) },
     notice: (message: string) => events.show?.(message),
   };
   return { crm: createCrmPane(element, options), fiche: createFichePane(element, options) };
@@ -172,6 +184,9 @@ class NotePane implements Pane, Viewer {
   private readonly event: EventPane | null;
   private readonly tags: NoteTags | null;
   private readonly star: FavoriteStar | null;
+  /** Un lien `[[titre]]` s'ouvre en disant dans quelle note il est écrit. */
+  private readonly openLink: OpenNoteLink = (title, inNewTab) =>
+    this.options.events.openLink(title, inNewTab, this.shown);
   /** Ce que l'étoile montre en ce moment : un clic en dépend (ajouter ou retirer). */
   private starState: StarState = "hidden";
 
@@ -179,7 +194,7 @@ class NotePane implements Pane, Viewer {
     private readonly parts: ColumnParts,
     private readonly options: PaneOptions,
   ) {
-    const { backend, events, shared, notebook } = options;
+    const { backend, events, shared, notebook, links } = options;
     const { readMindMap, saveMindMap, chooseExportFile, exportImage } = backend;
     this.map =
       readMindMap && saveMindMap && chooseExportFile && exportImage
@@ -191,7 +206,7 @@ class NotePane implements Pane, Viewer {
               chooseExportFile,
               exportImage,
             },
-            openLink: events.openLink,
+            openLink: this.openLink,
             error: events.error,
             notice: (message) => events.show?.(message, "info"),
             resolveImage: options.resolveImage,
@@ -206,7 +221,7 @@ class NotePane implements Pane, Viewer {
           resolveImage: options.resolveImage,
         })
       : null;
-    ({ crm: this.crm, fiche: this.fiche } = crmPanes(parts.element, options.crm, events));
+    ({ crm: this.crm, fiche: this.fiche } = crmPanes(parts.element, options, this.openLink));
     this.agenda = this.agendaPane(parts.element);
     this.event = this.eventPane(parts.element);
     this.tags = this.tagBar(parts);
@@ -228,8 +243,8 @@ class NotePane implements Pane, Viewer {
             void opening.catch(events.error);
           },
         },
-        openLink: events.openLink,
-        links: options.links,
+        openLink: this.openLink,
+        links: links && { ...links, resolve: (targets) => links.resolve(targets, this.shown) },
         // La zone de saisie n'apparaît que sur un cahier montré : il y a toujours une note.
         addEntry: notebook && ((text) => notebook.add(this.shown as string, text)),
         copyReference: notebook && ((number) => this.copyReference(notebook, number)),
