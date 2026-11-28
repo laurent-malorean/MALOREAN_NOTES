@@ -1,10 +1,8 @@
 // L'ajout rapide (fiche 0060, spécification § 7.1) : la ligne qui crée une action avec son seul
 // titre, au pied d'une colonne ouverte du Kanban. « Plus de détails » ouvre la fenêtre de l'action.
 import type { CrmItem } from "../bridge";
+import { t } from "../i18n";
 import { actionButton, h } from "./crm-dom";
-
-/** Le texte du choix « aucune personne », en tête de la liste. */
-export const NOBODY = "— Sans personne —";
 
 /** La ligne d'ajout rapide ouverte : où, ce qui est tapé, la personne choisie (`""` : aucune). */
 export interface QuickAdd {
@@ -41,7 +39,7 @@ export function personChoices(crm: CrmItem): { value: string; label: string }[] 
 /** La liste « Personne » : « — Sans personne — » en tête, puis chaque personne avec son entreprise. */
 function personSelect(crm: CrmItem, chosen: string, change: (value: string) => void) {
   const select = h("select", "crm-quick-person");
-  select.setAttribute("aria-label", "Personne");
+  select.setAttribute("aria-label", t("crm-saisie-personne"));
   const options = [{ value: "", label: NOBODY }, ...personChoices(crm)];
   for (const { value, label } of options) {
     const option = h("option", "", label);
@@ -53,15 +51,18 @@ function personSelect(crm: CrmItem, chosen: string, change: (value: string) => v
   return select;
 }
 
+/** Le texte du choix « aucune personne », en tête de la liste. */
+export const NOBODY = t("crm-saisie-sans-personne");
+
 /** Le texte du bouton qui ouvre la fenêtre de l'action. */
-export const DETAILS_TEXT = "Plus de détails";
+export const DETAILS_TEXT = t("crm-saisie-plus-de-details");
 
 /** La ligne ouverte : un champ « Titre de l'action », la liste « Personne », « Plus de détails ». Entrée crée, Échap ferme. */
 export function quickAddForm(crm: CrmItem, state: QuickAdd, act: QuickAddActions): HTMLFormElement {
   const form = h("form", "crm-quick-add");
   const title = h("input", "crm-quick-title");
-  title.placeholder = "Titre de l'action";
-  title.setAttribute("aria-label", "Titre de l'action");
+  title.placeholder = t("crm-saisie-titre-action");
+  title.setAttribute("aria-label", t("crm-saisie-titre-action"));
   title.dataset.keep = "quick";
   title.value = state.title;
   title.spellcheck = false;
@@ -84,7 +85,7 @@ export function quickAddForm(crm: CrmItem, state: QuickAdd, act: QuickAddActions
 
 /** Le bouton « + Ajouter une action » qui ouvre la ligne. */
 export function quickAddButton(open: () => void): HTMLButtonElement {
-  const button = actionButton("crm-add-action link", "+ Ajouter une action");
+  const button = actionButton("crm-add-action link", t("crm-saisie-ajouter-action"));
   button.addEventListener("click", open);
   return button;
 }

@@ -2,12 +2,10 @@
 // Ma semaine. Le champ de recherche est créé une fois : le redessiner à chaque frappe lui ferait
 // perdre le curseur. Le reste est refait après chaque lecture.
 import type { CompanyChoiceItem, CrmFiltersItem, CrmItem } from "../bridge";
+import { t } from "../i18n";
 import { tagColor } from "../state/tag-field";
 import { actionButton, h } from "./crm-dom";
 
-export const ALL_PEOPLE = "Toutes les personnes";
-export const ALL_COMPANIES = "Toutes les entreprises";
-export const ALL_PROJECTS = "Tous les projets";
 /** Le nom montré de l'entreprise des personnes qui n'en ont pas. */
 export const NODATA = "NODATA";
 
@@ -75,7 +73,11 @@ function pill(text: string, color: string | null, active: boolean, click: () => 
 function projectRow(crm: CrmItem, filters: CrmFiltersItem, act: FilterActions): HTMLElement | null {
   if (crm.projects.length === 0) return null;
   const row = h("div", "crm-filter-row crm-filter-projects");
-  row.append(pill(ALL_PROJECTS, null, filters.projects.length === 0, () => act.project(null)));
+  row.append(
+    pill(t("crm-filtre-tous-les-projets"), null, filters.projects.length === 0, () =>
+      act.project(null),
+    ),
+  );
   for (const project of crm.projects)
     row.append(
       pill(project.title, project.color, filters.projects.includes(project.name), () =>
@@ -98,8 +100,8 @@ export function createFiltersBar(act: FilterActions): FiltersBar {
   const element = h("div", "crm-filters");
   const search = h("input", "crm-search");
   search.type = "search";
-  search.placeholder = "Rechercher une action";
-  search.setAttribute("aria-label", "Rechercher une action");
+  search.placeholder = t("crm-filtre-rechercher-action");
+  search.setAttribute("aria-label", t("crm-filtre-rechercher-action"));
   search.addEventListener("input", () => act.search(search.value));
   const rest = h("div", "crm-filters-rest");
   element.append(search, rest);
@@ -113,12 +115,16 @@ export function createFiltersBar(act: FilterActions): FiltersBar {
         text: c.title,
       }));
       rest.replaceChildren(
-        select("Filtrer par personne", ALL_PEOPLE, people, filters.person ?? "", (v) =>
-          act.person(v === "" ? null : v),
+        select(
+          t("crm-filtre-par-personne"),
+          t("crm-filtre-toutes-les-personnes"),
+          people,
+          filters.person ?? "",
+          (v) => act.person(v === "" ? null : v),
         ),
         select(
-          "Filtrer par entreprise",
-          ALL_COMPANIES,
+          t("crm-filtre-par-entreprise"),
+          t("crm-filtre-toutes-les-entreprises"),
           [{ value: NODATA_VALUE, text: NODATA }, ...companies.sort(byText)],
           companyValue(filters.company),
           (v) => act.company(companyChoice(v)),

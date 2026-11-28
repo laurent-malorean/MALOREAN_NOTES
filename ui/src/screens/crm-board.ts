@@ -2,6 +2,7 @@
 // pied d'une colonne ouverte (ajout rapide), les étapes. Tout vient de `read_crm` : l'écran ne
 // calcule ni les colonnes, ni l'ordre, ni les compteurs.
 import type { ColumnItem, CrmItem } from "../bridge";
+import { t } from "../i18n";
 import { cardView, type Lookups } from "../state/crm-card";
 import type { Move } from "../state/crm-drop";
 import { cardElement } from "./crm-card";
@@ -86,7 +87,7 @@ function header(ctx: BoardContext, column: ColumnItem, isStage: boolean): HTMLEl
   );
   if (column.late > 0) {
     const late = h("span", "crm-late-count", String(column.late));
-    late.title = `${String(column.late)} en retard`;
+    late.title = t("crm-en-retard", { nombre: column.late });
     head.append(late);
   }
   if (isStage) head.append(removeButton(column.status, ctx.act));
@@ -104,7 +105,7 @@ function shownCards(ctx: BoardContext, column: ColumnItem): readonly string[] {
 function moreButton(ctx: BoardContext, column: ColumnItem, shown: number): HTMLElement | null {
   const left = column.cards.length - shown;
   if (left <= 0) return null;
-  const text = `Afficher ${String(ctx.crm.closedPage)} de plus (${String(left)} restante${left > 1 ? "s" : ""})`;
+  const text = t("crm-kanban-afficher-plus", { page: ctx.crm.closedPage, restantes: left });
   const button = actionButton("crm-more link", text);
   button.addEventListener("click", () => ctx.act.showMore(column.status));
   return button;

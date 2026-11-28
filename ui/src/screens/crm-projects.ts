@@ -4,6 +4,7 @@
 // couleur (les couleurs déjà prises sont grisées, mais choisissables), on change ses étiquettes (le champ
 // d'étiquettes de l'application, sous sa ligne) et on le supprime.
 import type { CrmProjectItem } from "../bridge";
+import { t } from "../i18n";
 import { countText, takenColors } from "../state/crm-lists";
 import { PALETTE } from "../state/palette";
 import type { TagSuggestion } from "../state/tag-field";
@@ -25,10 +26,14 @@ function paletteChoice(ctx: ListsContext, project: CrmProjectItem): HTMLElement 
   const taken = takenColors(ctx.crm.projects, project.name);
   const element = h("div", "crm-palette");
   element.setAttribute("role", "group");
-  element.setAttribute("aria-label", `Couleur de ${project.title}`);
+  element.setAttribute("aria-label", t("crm-projet-couleur-de", { nom: project.title }));
   for (const color of PALETTE) {
     const used = taken.has(color);
-    const button = actionButton("crm-palette-color", "", used ? `${color} (déjà prise)` : color);
+    const button = actionButton(
+      "crm-palette-color",
+      "",
+      used ? t("crm-projet-couleur-prise", { couleur: color }) : color,
+    );
     button.dataset.color = color;
     button.setAttribute("aria-pressed", String(color === project.color));
     button.classList.toggle("taken", used);
@@ -47,7 +52,7 @@ function paletteChoice(ctx: ListsContext, project: CrmProjectItem): HTMLElement 
 /** Le champ du nouveau nom : Entrée valide, Échap ou quitter le champ abandonne. */
 function renameField(ctx: ListsContext, project: CrmProjectItem, value: string): HTMLInputElement {
   const input = h("input", "crm-project-rename");
-  input.setAttribute("aria-label", `Nom du projet ${project.title}`);
+  input.setAttribute("aria-label", t("crm-projet-nom-de", { nom: project.title }));
   input.dataset.keep = "rename";
   input.spellcheck = false;
   input.value = value;
@@ -85,14 +90,8 @@ async function commitRename(ctx: ListsContext, project: CrmProjectItem, name: st
 /** « Supprimer » : une confirmation dit que les actions du projet passent à « Sans projet ». */
 async function removeProject(ctx: ListsContext, project: CrmProjectItem): Promise<void> {
   const count = ctx.crm.actions.filter((action) => action.project === project.name).length;
-  const effect =
-    count === 0
-      ? ""
-      : count === 1
-        ? " Son action passe à « Sans projet »."
-        : ` Ses ${String(count)} actions passent à « Sans projet ».`;
-  if (!(await ctx.act.confirm(`Supprimer le projet « ${project.title} » ?${effect}`, "Supprimer")))
-    return;
+  const question = t("crm-projet-supprimer-question", { nom: project.title, actions: count });
+  if (!(await ctx.act.confirm(question, t("crm-supprimer")))) return;
   await ctx.act.gesture(() => ctx.backend.deleteCrmProject(ctx.path, project.name));
 }
 
@@ -101,9 +100,9 @@ function swatch(ctx: ListsContext, project: CrmProjectItem): HTMLButtonElement {
   const button = actionButton(
     "crm-swatch",
     "",
-    `Changer la couleur de ${project.title} (${project.color})`,
+    t("crm-projet-changer-couleur-de", { nom: project.title, couleur: project.color }),
   );
-  button.title = "Changer la couleur";
+  button.title = t("crm-projet-changer-couleur");
   button.style.setProperty("--label-color", `var(--palette-${project.color})`);
   button.setAttribute("aria-expanded", String(ctx.state.palette === project.name));
   button.addEventListener("click", () => {
@@ -115,24 +114,34 @@ function swatch(ctx: ListsContext, project: CrmProjectItem): HTMLButtonElement {
 
 /** Les compteurs : un clic ouvre le Kanban filtré sur ce projet. */
 function counters(ctx: ListsContext, project: CrmProjectItem): HTMLButtonElement {
-  const label = `Voir les actions de ${project.title}`;
+  const label = t("crm-projet-voir-actions", { nom: project.title });
   const button = actionButton("crm-project-show", "", label);
   button.title = label;
   button.append(countElement("crm-open-count", countText(project.tally.open, "ouverte")));
   if (project.tally.late > 0)
-    button.append(countElement("crm-badge late", `${String(project.tally.late)} en retard`));
+    button.append(
+      countElement("crm-badge late", t("crm-en-retard", { nombre: project.tally.late })),
+    );
   button.addEventListener("click", () => ctx.act.showProject(project.name));
   return button;
 }
 
 function projectButtons(ctx: ListsContext, project: CrmProjectItem): HTMLButtonElement[] {
-  const rename = actionButton("crm-project-rename-button", "Renommer", `Renommer ${project.title}`);
+  const rename = actionButton(
+    "crm-project-rename-button",
+    t("crm-projet-renommer"),
+    t("crm-projet-renommer-nom", { nom: project.title }),
+  );
   rename.addEventListener("click", () => {
     ctx.state.renaming = { project: project.name, value: project.title };
     ctx.act.focus("rename");
     ctx.act.redraw();
   });
-  const remove = actionButton("crm-project-remove", "Supprimer", `Supprimer ${project.title}`);
+  const remove = actionButton(
+    "crm-project-remove",
+    t("crm-supprimer"),
+    t("crm-projet-supprimer-nom", { nom: project.title }),
+  );
   remove.addEventListener("click", () => void removeProject(ctx, project));
   return [rename, remove];
 }
@@ -179,18 +188,21 @@ function projectItem(ctx: ListsContext, project: CrmProjectItem): HTMLElement {
   item.append(row, tagsOf(ctx, project));
   if (ctx.state.palette === project.name) item.append(paletteChoice(ctx, project));
   if (ctx.state.unfolded.has(unfoldKey(project)))
-    item.append(actionsOf(ctx, project.openActions, "project", "Aucune action ouverte."));
+    item.append(actionsOf(ctx, project.openActions, "project", t("crm-aucune-action-ouverte")));
   return item;
 }
 
 /** Ce que montre l'onglet Projets. */
 export function projectsTab(ctx: ListsContext): HTMLElement {
-  const add = newBar(ctx, "project", { button: "Nouveau projet", field: "Nom du projet" }, (name) =>
-    ctx.act.gesture(() => ctx.backend.createCrmProject(ctx.path, name)),
+  const add = newBar(
+    ctx,
+    "project",
+    { button: t("crm-projet-nouveau"), field: t("crm-projet-nom-champ") },
+    (name) => ctx.act.gesture(() => ctx.backend.createCrmProject(ctx.path, name)),
   );
   const list = h("div", "crm-list crm-projects");
   list.append(...listHead([add.button], add.form));
-  if (ctx.crm.projects.length === 0) list.append(h("p", "crm-list-empty", "Aucun projet."));
+  if (ctx.crm.projects.length === 0) list.append(h("p", "crm-list-empty", t("crm-aucun-projet")));
   else {
     const items = h("ul", "crm-project-list");
     items.append(...ctx.crm.projects.map((project) => projectItem(ctx, project)));

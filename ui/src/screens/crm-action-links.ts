@@ -1,11 +1,10 @@
 // Les étiquettes et les notes liées dans la fenêtre d'une action (fiche 0062, spécification § 8).
+import { t } from "../i18n";
 import { appIcon } from "./app-icons";
 import { actionButton, h } from "./crm-dom";
 import { section, type WindowActions, type WindowModel } from "./crm-action-fields";
 import { tagField } from "./tag-field";
 
-/** Le texte du bouton qui lie une note. */
-export const LINK_NOTE = "Lier une note";
 /** La clé du texte en cours de saisie dans le champ des étiquettes. */
 const TAG_KEY = "tag";
 
@@ -57,9 +56,9 @@ export function addControl(
       close();
     }
   });
-  const add = actionButton("crm-aw-add-send", "Ajouter");
+  const add = actionButton("crm-aw-add-send", t("crm-ajouter"));
   add.addEventListener("click", send);
-  const cancel = actionButton("crm-aw-cancel link", "Annuler");
+  const cancel = actionButton("crm-aw-cancel link", t("crm-annuler"));
   cancel.addEventListener("click", close);
   const row = h("div", `crm-aw-add-row ${className}`);
   row.append(input, add, cancel);
@@ -75,7 +74,7 @@ export function tagsSection(model: WindowModel, act: WindowActions): HTMLElement
     draft: { get: () => act.drafts.get(TAG_KEY), set: (text) => act.drafts.set(TAG_KEY, text) },
     data: { field: TAG_KEY, draft: "" },
   });
-  return section("crm-aw-tags-section", "Étiquettes", field);
+  return section("crm-aw-tags-section", t("crm-etiquettes"), field);
 }
 
 /** Les notes liées : chacune s'ouvre d'un clic, « × » la délie ; « + Lier une note » ouvre la recherche de notes. */
@@ -86,14 +85,14 @@ export function linkedNotesSection(model: WindowModel, act: WindowActions): HTML
     const row = h("li", "crm-aw-note");
     const open = actionButton("crm-aw-note-link link", title);
     open.addEventListener("click", () => act.openNote(title));
-    const unlink = actionButton("crm-aw-remove", "×", `Délier ${title}`);
+    const unlink = actionButton("crm-aw-remove", "×", t("crm-action-delier", { titre: title }));
     unlink.addEventListener("click", () =>
       act.change({ kind: "linkedNotes", notes: linkedNotes.filter((n) => n !== title) }),
     );
     row.append(open, unlink);
     list.append(row);
   }
-  const add = plusButton("crm-aw-link-note", LINK_NOTE);
+  const add = plusButton("crm-aw-link-note", t("crm-action-lier-note"));
   add.addEventListener("click", act.linkNote);
-  return section("crm-aw-notes-section", "Notes liées", list, add);
+  return section("crm-aw-notes-section", t("crm-notes-liees"), list, add);
 }

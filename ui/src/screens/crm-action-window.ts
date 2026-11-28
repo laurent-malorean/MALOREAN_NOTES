@@ -5,6 +5,7 @@
 import type { CrmActionChangeItem, CrmActionDraftItem, CrmItem } from "../bridge";
 import type { ChecklistItem } from "../bridge/generated/ChecklistItem";
 import type { CommentItem } from "../bridge/generated/CommentItem";
+import { t } from "../i18n";
 import {
   type ActionFields,
   applyChange,
@@ -68,12 +69,12 @@ export interface ActionWindow {
 }
 
 /** Le texte de la fenêtre d'une nouvelle action, et celui de son bouton. */
-export const NEW_TITLE = "Nouvelle action";
-export const EXISTING_TITLE = "Action";
-export const SAVE_TEXT = "Enregistrer";
-export const DELETE_TEXT = "Supprimer";
-export const CLOSE_TEXT = "Fermer";
-export const EMAILS_COPIED = "E-mails copiés.";
+export const NEW_TITLE = t("crm-nouvelle-action");
+export const EXISTING_TITLE = t("crm-fenetre-action");
+export const SAVE_TEXT = t("crm-fenetre-enregistrer");
+export const DELETE_TEXT = t("crm-supprimer");
+export const CLOSE_TEXT = t("crm-fermer");
+export const EMAILS_COPIED = t("crm-fenetre-emails-copies");
 
 /** Les gestes dont le contrôle montre déjà la valeur : la fenêtre n'a pas à se redessiner quand Rust la confirme. */
 const SELF_SHOWN: ReadonlySet<string> = new Set(["title", "status", "date", "channel", "project"]);
@@ -326,8 +327,8 @@ class Window implements ActionWindow {
   private async remove(): Promise<void> {
     const name = this.name;
     if (name === null) return;
-    const question = `Placer « ${this.shown.fields.title} » dans la corbeille ?`;
-    if (!(await this.env.confirm(question, "Placer dans la corbeille"))) return;
+    const question = t("crm-fenetre-corbeille-question", { titre: this.shown.fields.title });
+    if (!(await this.env.confirm(question, t("crm-fenetre-corbeille")))) return;
     if ((await this.env.remove(name)) && this.open) this.dispose();
   }
 

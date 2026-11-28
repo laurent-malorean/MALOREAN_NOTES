@@ -2,6 +2,7 @@
 // mémoire, ce que l'écran leur prête, un champ modifiable en cliquant dessus, les notes libres.
 import type * as Bridge from "../bridge";
 import type { CrmItem } from "../bridge";
+import { t } from "../i18n";
 import type { Lookups } from "../state/crm-card";
 import { actionButton, h } from "./crm-dom";
 
@@ -114,8 +115,8 @@ export function editable(ctx: FicheContext, spec: FieldSpec, className: string):
   const empty = spec.value === null || spec.value === "";
   const button = actionButton(`${className} crm-fiche-value`, empty ? "—" : (spec.value as string));
   button.classList.toggle("empty", empty);
-  button.setAttribute("aria-label", `Modifier : ${spec.label}`);
-  button.title = "Cliquer pour modifier";
+  button.setAttribute("aria-label", t("crm-fiche-modifier-champ", { libelle: spec.label }));
+  button.title = t("crm-fiche-cliquer-modifier");
   button.addEventListener("click", () => {
     ctx.state.editing = { key: spec.key, value: spec.value ?? "" };
     ctx.act.focus(spec.key);
@@ -139,8 +140,8 @@ export function notesField(
   save: (text: string) => Promise<unknown>,
 ): HTMLTextAreaElement {
   const area = h("textarea", "crm-fiche-notes");
-  area.setAttribute("aria-label", "Notes");
-  area.placeholder = "Notes libres";
+  area.setAttribute("aria-label", t("crm-notes"));
+  area.placeholder = t("crm-fiche-notes-libres");
   area.dataset.keep = "notes";
   area.rows = 6;
   area.value = ctx.state.notes ?? notes;

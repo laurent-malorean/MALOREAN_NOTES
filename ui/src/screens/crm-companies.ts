@@ -4,6 +4,7 @@
 import type { CrmPersonItem } from "../bridge";
 
 type TallyItem = CrmPersonItem["tally"];
+import { t } from "../i18n";
 import { crmFichePath } from "../state/crm-fiche";
 import { countText, matchesName, NODATA } from "../state/crm-lists";
 import { h } from "./crm-dom";
@@ -45,7 +46,7 @@ function personNode(ctx: ListsContext, owner: string, person: CrmPersonItem): HT
   );
   node.append(nodeRow(ctx, { key, title: person.title, name, tally: person.tally }));
   if (ctx.state.unfolded.has(key))
-    node.append(actionsOf(ctx, person.openActions, "person", "Aucune action ouverte."));
+    node.append(actionsOf(ctx, person.openActions, "person", t("crm-aucune-action-ouverte")));
   return node;
 }
 
@@ -56,7 +57,7 @@ function members(ctx: ListsContext, owner: string, references: readonly string[]
     const person = ctx.crm.people.find((p) => p.name === reference);
     if (person !== undefined) list.append(personNode(ctx, owner, person));
   }
-  if (list.childElementCount === 0) return h("p", "crm-list-empty", "Aucune personne.");
+  if (list.childElementCount === 0) return h("p", "crm-list-empty", t("crm-aucune-personne"));
   return list;
 }
 
@@ -81,14 +82,14 @@ function node(
 /** Ce que montre l'onglet Entreprises. */
 export function companiesTab(ctx: ListsContext): HTMLElement {
   const { crm, state } = ctx;
-  const search = searchField("Rechercher une entreprise", state.companies, (value) => {
+  const search = searchField(t("crm-entreprises-rechercher"), state.companies, (value) => {
     state.companies = value;
     ctx.act.redraw();
   });
   const add = newBar(
     ctx,
     "company",
-    { button: "Nouvelle entreprise", field: "Nom de l'entreprise" },
+    { button: t("crm-nouvelle-entreprise"), field: t("crm-entreprise-nom-champ") },
     (name) => ctx.act.gesture(() => ctx.backend.createCrmCompany(ctx.path, name)),
   );
   const tree = h("ul", "crm-tree");

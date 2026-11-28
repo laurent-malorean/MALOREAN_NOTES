@@ -1,13 +1,11 @@
 // Ma semaine à l'écran (fiche 0060, spécification § 7.2) : les actions ouvertes rangées par jour,
 // huit colonnes — « En retard » puis lundi à dimanche —, les flèches, « Aujourd'hui ». Glisser une
 // carte sur un jour change sa date.
+import { t } from "../i18n";
 import { dayOfMonth, weekdayName, weekTitle } from "../state/crm-days";
 import { type BoardContext, cardsElement, footer } from "./crm-board";
 import { type BoardDrag, dragToDay } from "./crm-board-drag";
 import { actionButton, h } from "./crm-dom";
-
-/** Le titre de la colonne des actions d'avant le lundi affiché. */
-export const LATE_TITLE = "En retard";
 
 /** Ce que font les flèches et « Aujourd'hui », dits par l'écran. */
 export interface WeekNavigation {
@@ -20,9 +18,9 @@ export interface WeekNavigation {
 function bar(ctx: BoardContext, nav: WeekNavigation): HTMLElement {
   const { week, today } = ctx.crm;
   const row = h("div", "crm-week-bar");
-  const previous = actionButton("crm-week-arrow", "‹", "Semaine précédente");
-  const next = actionButton("crm-week-arrow", "›", "Semaine suivante");
-  const current = actionButton("crm-week-today", "Aujourd'hui");
+  const previous = actionButton("crm-week-arrow", "‹", t("crm-semaine-precedente"));
+  const next = actionButton("crm-week-arrow", "›", t("crm-semaine-suivante"));
+  const current = actionButton("crm-week-today", t("crm-semaine-aujourdhui"));
   previous.addEventListener("click", nav.previous);
   next.addEventListener("click", nav.next);
   current.addEventListener("click", nav.today);
@@ -61,7 +59,7 @@ export function weekView(ctx: BoardContext, nav: WeekNavigation): HTMLElement {
     ...{ board, columns: ctx.crm.columns, filtered: ctx.filtered },
     ...{ dropCard: ctx.act.dropCard, dropOnDay: ctx.act.dropOnDay, moveStage: ctx.act.moveStage },
   };
-  const late = column("late", LATE_TITLE, week.late, ctx, drag);
+  const late = column("late", t("crm-semaine-en-retard"), week.late, ctx, drag);
   late.classList.add("late");
   board.append(late);
   week.days.forEach(({ day, cards }, index) => {

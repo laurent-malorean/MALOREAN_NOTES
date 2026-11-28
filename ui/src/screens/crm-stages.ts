@@ -1,5 +1,6 @@
 // Les étapes, depuis le Kanban (fiche 0060, spécification § 7.1) : « + Ajouter une étape », cliquer
 // le nom pour le changer, « × » pour retirer. « TODO », « Done » et « Cancel » n'ont rien de tout cela.
+import { t } from "../i18n";
 import { actionButton, h } from "./crm-dom";
 
 /** Le champ d'étape ouvert : le renommage d'une étape, ou l'ajout d'une nouvelle. */
@@ -24,7 +25,7 @@ export function stageInput(
   blurred: () => boolean,
 ): HTMLInputElement {
   const input = h("input", "crm-stage-input");
-  input.setAttribute("aria-label", "Nom de l'étape");
+  input.setAttribute("aria-label", t("crm-etape-nom-champ"));
   input.dataset.keep = "stage";
   input.value = edit.value;
   input.spellcheck = false;
@@ -50,15 +51,15 @@ export function stageName(
 ): HTMLElement {
   if (edit?.kind === "rename" && edit.stage === stage) return stageInput(edit, act, blurred);
   const name = actionButton("crm-column-name crm-stage-name", stage);
-  name.title = "Changer le nom de l'étape";
+  name.title = t("crm-etape-changer-nom");
   name.addEventListener("click", () => act.beginRename(stage));
   return name;
 }
 
 /** « × » : retire l'étape. */
 export function removeButton(stage: string, act: StageActions): HTMLButtonElement {
-  const button = actionButton("crm-stage-remove", "×", `Retirer l'étape ${stage}`);
-  button.title = "Retirer l'étape";
+  const button = actionButton("crm-stage-remove", "×", t("crm-etape-retirer-nom", { nom: stage }));
+  button.title = t("crm-etape-retirer");
   button.addEventListener("click", () => act.remove(stage));
   return button;
 }
@@ -74,7 +75,7 @@ export function addStageTile(
     tile.append(stageInput(edit, act, blurred));
     return tile;
   }
-  const button = actionButton("crm-add-stage-button link", "+ Ajouter une étape");
+  const button = actionButton("crm-add-stage-button link", t("crm-etape-ajouter"));
   button.addEventListener("click", act.beginAdd);
   tile.append(button);
   return tile;

@@ -4,6 +4,7 @@
 // sont les listes de `crm-lists.ts` (fiche 0063).
 import type { CrmActionDraftItem, CrmItem, StageChangeItem } from "../bridge";
 import type * as Bridge from "../bridge";
+import { t } from "../i18n";
 import { lookupsOf } from "../state/crm-card";
 import { weekAround } from "../state/crm-days";
 import type { Move } from "../state/crm-drop";
@@ -73,7 +74,7 @@ export interface CrmView {
 }
 
 /** Ce qui est écrit au centre d'un CRM sans aucune fiche. */
-export const EMPTY_TEXT = "Ajoutez une première action.";
+export const EMPTY_TEXT = t("crm-vide");
 const isEmpty = (crm: CrmItem) =>
   crm.actions.length + crm.people.length + crm.companies.length + crm.projects.length === 0;
 
@@ -108,7 +109,7 @@ class CrmScreen implements CrmView {
     });
     this.lists = this.createLists();
     this.tabsBar.setAttribute("role", "tablist");
-    this.tabsBar.setAttribute("aria-label", "Onglets du CRM");
+    this.tabsBar.setAttribute("aria-label", t("crm-onglets"));
     for (const { id, label } of TABS) this.tabsBar.append(this.tabButton(id, label));
     this.element.append(this.tabsBar, this.filtersBar.element, this.body);
   }
@@ -386,9 +387,8 @@ class CrmScreen implements CrmView {
     const count = (this.data as CrmItem).columns.find((column) => column.status === stage)
       ?.count as number;
     if (count > 0) {
-      const actions = `${String(count)} action${count > 1 ? "s" : ""}`;
-      const question = `Retirer l'étape « ${stage} » ? Ses ${actions} repartent en « TODO ».`;
-      if (!(await this.deps.confirm(question, "Retirer"))) return;
+      const question = t("crm-etape-retirer-question", { nom: stage, actions: count });
+      if (!(await this.deps.confirm(question, t("crm-retirer-bouton")))) return;
     }
     await this.changeStages({ kind: "remove", name: stage });
   }
