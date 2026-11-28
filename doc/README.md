@@ -21,4 +21,5 @@
 - [`developpement/`](developpement/) : pour travailler sur le code :
   - [`architecture.md`](developpement/architecture.md) et son schéma [`architecture.svg`](developpement/architecture.svg) : couches, organisation du projet, parcours d'une action, liste des fiches de décision ;
   - [`code.md`](developpement/code.md) : les règles de qualité et leurs contrôles (TDD, couverture, mutation, temps de la CI) ;
-  - [`travail-en-branches.md`](developpement/travail-en-branches.md) : une branche et un dossier de travail par fonction.
+  - [`travail-en-branches.md`](developpement/travail-en-branches.md) : une branche et un dossier de travail par fonction ;
+  - [`installer-sur-un-autre-mac.md`](developpement/installer-sur-un-autre-mac.md) : ouvrir l'application sur un autre Mac quand macOS la dit « endommagée » (quarantaine, signature locale).
