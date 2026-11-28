@@ -178,6 +178,7 @@ Chaque décision qui engage la structure (technologie, format des données, déc
 | `0102-favoris.md` | Favoris : une note ordinaire choisie par espace de travail (gardée dans les préférences, suit son renommage et son déplacement), l'étoile ajoute ou retire des lignes de lien, retrait sans confirmation avec annulation, outils `add_favorite`, `remove_favorite` et `list_favorites` |
 | `0104-agenda-12.md` | Agenda 12 : un type de contenu, une grille de 12 mois ; un événement par fichier dans le dossier qui porte le nom de son agenda 12, les clos dans `archives/` ; ils suivent leur agenda comme les fiches suivent leur CRM ; nom de fichier jamais changé ; clore, rouvrir ; trois outils pour les IA |
 | `0101-licence-agpl-et-marque.md` | Code sous AGPL-3.0 ou ultérieure (remplace MIT) : chacun reprend le code, les versions dérivées restent open source ; le nom et l'icône restent à l'auteur |
+| `0115-version-pour-mac-intel.md` | Version pour Mac Intel (proposée) : un second `.dmg` `x86_64` à côté de l'`aarch64`, compilation croisée sur le même Mac de GitHub, macOS 13.0 minimum pour les deux versions, contrôle du minimum et de l'architecture après la construction, essai à la main sur le MacBook |
 
 ## Construire l'application (`.app`)
 
@@ -202,6 +203,8 @@ Fiche 0083. Le travail `.github/workflows/application.yml` fabrique l'applicatio
 Pour essayer sans tag : onglet Actions, « application », « Run workflow » : le travail vérifie et fabrique, garde le `.dmg` comme artefact de l'exécution (téléchargeable depuis la page de l'exécution) et ne crée aucune Release.
 
 L'application n'est pas signée par Apple : la Release le dit (« au premier lancement, clic droit sur l'application puis Ouvrir »). La signature et la notarisation restent à faire (« De côté »).
+
+**Prévu (fiche 0115, pas encore fait)** : un second `.dmg` pour les Mac Intel (`MALOREAN-Notes-<numéro>-x86_64.dmg`), fabriqué par le même travail en compilation croisée (`--target x86_64-apple-darwin`) ; macOS 13.0 minimum pour les deux versions (`MACOSX_DEPLOYMENT_TARGET` dans `.cargo/config.toml`, `minimumSystemVersion` dans `crates/app/tauri.conf.json`). Cette section se met à jour avec le code.
 
 ### Construire l'application d'essai
 

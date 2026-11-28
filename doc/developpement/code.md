@@ -169,7 +169,7 @@ Une donnée gardée (mémoire, index, cache, fichier) sert un besoin et ne conti
 - Binaire universel (Apple Silicon et Intel), sauf décision contraire.
 - Application signée, durcie (hardened runtime) et notarisée par Apple avant toute distribution.
 - Numéro de version Majeur.mineur.correctif : `Cargo.toml` (`[workspace.package]`) et `ui/package.json` le portent tous deux et restent identiques ; `scripts/version-coherente.sh` le vérifie (barrière de commit et, avant toute compilation, `.github/workflows/application.yml`). *Vérifié par : `scripts/test-version-coherente.sh`.*
-- Version livrée : un tag `vX.Y.Z` fabrique l'application sur un Mac de GitHub et joint le `.dmg` à la Release du tag (fiche 0083 ; procédure dans `doc/developpement/architecture.md`, « Fabriquer une version »). Pour l'instant : Apple Silicon seulement, non signée ni notarisée (clic droit puis « Ouvrir »), en attendant la signature.
+- Version livrée : un tag `vX.Y.Z` fabrique l'application sur un Mac de GitHub et joint le `.dmg` à la Release du tag (fiche 0083 ; procédure dans `doc/developpement/architecture.md`, « Fabriquer une version »). Pour l'instant : Apple Silicon seulement (un second `.dmg` pour Mac Intel, macOS 13 minimum, est prévu : fiche 0115), non signée ni notarisée (clic droit puis « Ouvrir »), en attendant la signature.
 
 ## 14. Réglages des contrôles
 
