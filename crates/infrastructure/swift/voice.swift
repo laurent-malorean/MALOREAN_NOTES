@@ -15,8 +15,9 @@
 //       {"event": "level", "value": 0.3} {"event": "failed", "reason": "<raison>"}
 //       {"event": "ended"} (toujours la dernière, même après un échec)
 //     « preparing » : seulement si le modèle de la langue n'est pas sur le Mac (téléchargement) ;
-//     « listening » : le micro a capté un son et le modèle est prêt à servir. Le micro s'ouvre
-//     pendant que le modèle se prépare, le son dit entre-temps n'est pas perdu (fiche 0108).
+//     « listening » : le micro est ouvert (la file audio a démarré : ce qui se dit à partir de
+//     là est gardé) et le modèle est prêt à servir. Le micro s'ouvre pendant que le modèle se
+//     prépare, le son dit entre-temps n'est pas perdu (fiches 0108 et 0114).
 //     Avec MALOREAN_VOICE_TRACE=1, chaque étape écrit son temps sur la sortie d'erreur.
 //
 // Raisons : systemTooOld, accessDenied, noMicrophone, languageUnsupported, languageDownload,
@@ -24,7 +25,9 @@
 // silence de trente secondes et les messages sont en Rust. Le premier clic fait demander l'accès au
 // micro par macOS (texte de `voice-Info.plist`, lié au programme).
 
+import AudioToolbox
 import AVFoundation
+import CoreAudio
 import Foundation
 import Speech
 
@@ -180,6 +183,15 @@ final class Feed: @unchecked Sendable {
         }
     }
 
+    /// Le micro est ouvert : tout ce qu'il capte à partir d'ici est gardé ou envoyé. « listening »
+    /// peut sortir, sans attendre le premier tampon (une bonne centaine de millisecondes de gagnée).
+    func microphoneStarted() {
+        lock.lock()
+        captured = true
+        announceIfReady()
+        lock.unlock()
+    }
+
     /// Le modèle se télécharge : ce qui est dit pendant ce temps n'est pas gardé.
     func pauseKeeping() {
         lock.lock()
@@ -289,10 +301,18 @@ struct Recognition {
     let input: AsyncStream<AnalyzerInput>.Continuation
 }
 
+/// Ce que le micro demande à la file audio : 16 kHz, flottants, un tampon de 40 ms (640 trames).
+enum Microphone {
+    static let sampleRate = 16_000.0
+    static let buffers = 3
+    static let bufferBytes: UInt32 = 640 * 4
+}
+
 /// Une écoute : le micro vers l'analyseur, les résultats vers la sortie.
 @available(macOS 26.0, *)
 final class Listener: @unchecked Sendable {
-    private let engine = AVAudioEngine()
+    private var queue: AudioQueueRef?
+    private var defaultMicrophoneWatch: AudioObjectPropertyListenerBlock?
     private let stopped = AsyncStream<Void>.makeStream()
     private let feed = Feed(
         announce: {
@@ -301,8 +321,6 @@ final class Listener: @unchecked Sendable {
         },
         measure: levelEvent
     )
-    private var observer: NSObjectProtocol?
-    private var tapInstalled = false
 
     /// Demande l'arrêt, d'où que ce soit (entrée fermée, échec du moteur).
     func stop() { stopped.continuation.yield() }
@@ -313,45 +331,102 @@ final class Listener: @unchecked Sendable {
         stop()
     }
 
-    /// Ouvre le micro : l'accès (demandé à macOS au premier clic), le moteur audio, le tampon.
-    /// Rend la raison de l'échec. Le micro par défaut n'est pas cherché à part (cela coûte près de
-    /// 0,2 s) : sans micro, le format de l'entrée est vide ou le moteur refuse de démarrer.
-    private func openMicrophone() async -> String? {
+    /// L'accès au micro (demandé à macOS au premier clic) ; rend la raison du refus.
+    private func microphoneAccess() async -> String? {
         var status = AVCaptureDevice.authorizationStatus(for: .audio)
         if status == .notDetermined {
             _ = await AVCaptureDevice.requestAccess(for: .audio)
             status = AVCaptureDevice.authorizationStatus(for: .audio)
         }
-        guard status == .authorized else { return "accessDenied" }
-        trace("micro : accès accordé")
-        let input = engine.inputNode
-        trace("micro : inputNode")
-        let format = input.outputFormat(forBus: 0)
-        trace("micro : format lu")
-        guard format.sampleRate > 0, format.channelCount > 0 else { return "noMicrophone" }
-        feed.setFormat(format)
-        input.installTap(onBus: 0, bufferSize: 4096, format: format) { [feed] buffer, _ in
-            feed.receive(buffer)
+        trace("micro : accès \(status == .authorized ? "accordé" : "refusé")")
+        return status == .authorized ? nil : "accessDenied"
+    }
+
+    /// Crée la file d'entrée audio : le son arrive en flottants à 16 kHz, un tampon de 40 ms à la fois.
+    /// Rend la raison de l'échec. AudioQueue ouvre le micro bien plus vite qu'AVAudioEngine (fiche 0114).
+    private func createQueue() -> String? {
+        var description = AudioStreamBasicDescription(
+            mSampleRate: Microphone.sampleRate, mFormatID: kAudioFormatLinearPCM,
+            mFormatFlags: kLinearPCMFormatFlagIsFloat | kLinearPCMFormatFlagIsPacked,
+            mBytesPerPacket: 4, mFramesPerPacket: 1, mBytesPerFrame: 4, mChannelsPerFrame: 1,
+            mBitsPerChannel: 32, mReserved: 0)
+        guard let format = AVAudioFormat(
+            commonFormat: .pcmFormatFloat32, sampleRate: Microphone.sampleRate, channels: 1,
+            interleaved: false)
+        else { return "noMicrophone" }
+        var created: AudioQueueRef?
+        let status = AudioQueueNewInputWithDispatchQueue(
+            &created, &description, 0, DispatchQueue(label: "malorean-voice.microphone")
+        ) { [feed] queue, buffer, _, _, _ in
+            let frames = AVAudioFrameCount(buffer.pointee.mAudioDataByteSize) / 4
+            if frames > 0, let copy = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames),
+                let channel = copy.floatChannelData
+            {
+                copy.frameLength = frames
+                channel[0].update(
+                    from: buffer.pointee.mAudioData.assumingMemoryBound(to: Float.self),
+                    count: Int(frames))
+                feed.receive(copy)
+            }
+            AudioQueueEnqueueBuffer(queue, buffer, 0, nil)
         }
-        tapInstalled = true
-        trace("micro : tap posé")
-        // Le micro débranché ou changé pendant l'écoute.
-        observer = NotificationCenter.default.addObserver(
-            forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil
-        ) { [self] _ in fail("noMicrophone") }
-        engine.prepare()
-        trace("micro : moteur préparé")
-        do { try engine.start() } catch { return "noMicrophone" }
-        trace("micro : moteur audio démarré")
+        guard status == noErr, let created else { return "noMicrophone" }
+        queue = created
+        for _ in 0..<Microphone.buffers {
+            var buffer: AudioQueueBufferRef?
+            AudioQueueAllocateBuffer(created, Microphone.bufferBytes, &buffer)
+            if let buffer { AudioQueueEnqueueBuffer(created, buffer, 0, nil) }
+        }
+        feed.setFormat(format)
+        trace("micro : file audio créée")
+        return nil
+    }
+
+    /// Le micro par défaut change ou disparaît pendant l'écoute : l'écoute échoue.
+    private func watchDefaultMicrophone() {
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultInputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+        let block: AudioObjectPropertyListenerBlock = { [self] _, _ in fail("noMicrophone") }
+        defaultMicrophoneWatch = block
+        AudioObjectAddPropertyListenerBlock(
+            AudioObjectID(kAudioObjectSystemObject), &address, DispatchQueue.global(), block)
+    }
+
+    /// Ouvre le micro : l'accès se vérifie pendant que la file audio se crée, puis la file démarre ;
+    /// « listening » peut sortir dès ce démarrage, sans attendre un premier tampon. Rend la raison de
+    /// l'échec.
+    private func openMicrophone() async -> String? {
+        async let access = microphoneAccess()
+        let creation = createQueue()
+        if let reason = await access ?? creation {
+            closeMicrophone()
+            return reason
+        }
+        guard let queue, AudioQueueStart(queue, nil) == noErr else {
+            closeMicrophone()
+            return "noMicrophone"
+        }
+        watchDefaultMicrophone()
+        trace("micro : file audio démarrée")
+        feed.microphoneStarted()
         return nil
     }
 
     private func closeMicrophone() {
-        guard tapInstalled else { return }
-        tapInstalled = false
-        if let observer { NotificationCenter.default.removeObserver(observer) }
-        engine.stop()
-        engine.inputNode.removeTap(onBus: 0)
+        if let defaultMicrophoneWatch {
+            var address = AudioObjectPropertyAddress(
+                mSelector: kAudioHardwarePropertyDefaultInputDevice,
+                mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+            AudioObjectRemovePropertyListenerBlock(
+                AudioObjectID(kAudioObjectSystemObject), &address, DispatchQueue.global(),
+                defaultMicrophoneWatch)
+            self.defaultMicrophoneWatch = nil
+        }
+        guard let queue else { return }
+        self.queue = nil
+        AudioQueueStop(queue, true)
+        AudioQueueDispose(queue, true)
     }
 
     /// Prépare la reconnaissance, pendant que le micro s'ouvre : la langue, le modèle (téléchargé

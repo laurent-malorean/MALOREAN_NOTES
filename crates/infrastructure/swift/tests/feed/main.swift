@@ -127,7 +127,39 @@ do {
     check(log.delivered == [1, 2], "ordre des tampons : \(log.delivered)")
 }
 
-// 7. Le format du micro est gardé pour la conversion.
+// 7. « listening » sort dès que le micro est ouvert, sans attendre un premier tampon, mais jamais
+// avant l'ouverture du micro ni avant que le modèle soit prêt à servir (fiche 0114).
+do {
+    let log = Log()
+    let feed = makeFeed(log)
+    feed.clearToAnnounce()
+    check(log.announced == 0, "le modèle est prêt, le micro n'est pas ouvert : pas d'annonce")
+    feed.microphoneStarted()
+    check(log.announced == 1, "annoncé à l'ouverture du micro, sans aucun tampon : \(log.announced)")
+    feed.microphoneStarted()
+    feed.receive(buffer(1))
+    check(log.announced == 1, "annoncé une seule fois, même quand le premier tampon arrive")
+    check(log.measured == [1], "le niveau est mesuré une fois l'écoute annoncée")
+}
+
+do {
+    let log = Log()
+    let feed = makeFeed(log)
+    feed.microphoneStarted()
+    check(log.announced == 0, "le micro est ouvert, le modèle ne l'est pas : pas d'annonce")
+    feed.pauseKeeping()
+    feed.clearToAnnounce()
+    check(log.announced == 1, "annoncé dès que le modèle est prêt, le micro étant ouvert")
+}
+
+do {
+    let log = Log()
+    let feed = makeFeed(log)
+    feed.clearToAnnounce()
+    check(log.announced == 0, "un micro qui ne s'ouvre pas ne fait jamais annoncer l'écoute")
+}
+
+// 8. Le format du micro est gardé pour la conversion.
 do {
     let feed = makeFeed(Log())
     check(feed.format == nil, "pas de format avant le micro")
