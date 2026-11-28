@@ -54,6 +54,25 @@ fn a_file_that_follows_the_application_writing_is_saved_byte_for_byte() {
 }
 
 #[test]
+fn blank_lines_at_the_end_of_a_detail_are_not_written_but_those_inside_are() {
+    let mut map = MindMap::parse(EXAMPLE);
+    map.roots[1].detail = vec![
+        "début".into(),
+        "".into(),
+        "fin".into(),
+        "".into(),
+        "  ".into(),
+    ];
+    map.roots[0].children[0].detail = vec!["".into(), "".into()];
+    let written = map.written_on(EXAMPLE);
+    assert!(
+        written
+            .contains("- Calendrier <!-- couleur: orange -->\n  > début\n  >\n  > fin\n  - Bêta")
+    );
+    assert!(written.contains("  - Artisans\n    - Plombiers"));
+}
+
+#[test]
 fn places_are_read_with_defaults() {
     let places = |racines: &str| {
         let text = format!("---\ntype: carte-mentale\n{racines}\n---\n# T\n\n- A\n- B\n- C\n");

@@ -437,6 +437,17 @@ fn split_color(text: &str) -> (&str, Option<String>) {
     (text, None)
 }
 
+/// Les lignes du détail qui s'écrivent : sans les lignes vides (ou d'espaces) de fin, qui n'ont pas
+/// de sens pour le lecteur. C'est la seule règle d'écriture du détail : l'écran et les outils des
+/// IA l'appellent tous deux en enregistrant la carte.
+fn written_detail(detail: &[String]) -> &[String] {
+    let end = detail
+        .iter()
+        .rposition(|line| !line.trim().is_empty())
+        .map_or(0, |last| last + 1);
+    &detail[..end]
+}
+
 fn write_node(out: &mut String, node: &MindNode, depth: usize) {
     let indent = INDENT.repeat(depth);
     out.push_str(&format!("{indent}- {}", node.title));
@@ -446,7 +457,7 @@ fn write_node(out: &mut String, node: &MindNode, depth: usize) {
         ));
     }
     out.push('\n');
-    for line in &node.detail {
+    for line in written_detail(&node.detail) {
         if line.is_empty() {
             out.push_str(&format!("{indent}{INDENT}{DETAIL_MARK}\n"));
         } else {

@@ -45,7 +45,7 @@ La sorte d'un fichier est donnée par la propriété `type:` de son en-tête.
 
 - Où l'on veut dans l'espace de travail, avec l'extension `.md`.
 - Son nom de fichier suit les règles de toute note (`doc/format/note.md`). L'application le tire du titre à la création, puis à chaque renommage du CRM.
-- Le dossier `x/` posé à côté d'un fichier `x.md` de type `crm` est son dossier des fiches. À la mise à la corbeille et au déplacement, l'application donne au CRM un suffixe (`x-2.md`, dossier `x-2/`) quand un dossier de ce nom existe déjà à l'arrivée ; un renommage vers un nom dont le dossier existe est refusé. La création d'un CRM ne fait pas ce contrôle : un CRM neuf `x.md` posé à côté d'un dossier `x/` existant le prend pour dossier des fiches.
+- Le dossier `x/` posé à côté d'un fichier `x.md` de type `crm` est son dossier des fiches. À la mise à la corbeille et au déplacement, l'application donne au CRM un suffixe (`x-2.md`, dossier `x-2/`) quand un dossier de ce nom existe déjà à l'arrivée ; un renommage vers un nom dont le dossier existe est refusé. La création d'un CRM fait le même contrôle : un CRM neuf dont le nom de fichier est celui d'un dossier voisin prend le premier suffixe libre (`x-2.md`, puis `x-3.md`), pour ne pas prendre ce dossier pour son dossier des fiches. Un CRM posé à la main (Finder, Obsidian) à côté d'un dossier du même nom le prend, lui, pour dossier des fiches.
 
 ### 3.2 Le dossier des fiches
 
@@ -129,7 +129,7 @@ L'application écrit les valeurs ainsi :
 - Des espaces autour de la cible sont permis et retirés (`[[ acme ]]` vaut `[[acme]]`).
 - Un texte montré après une barre est permis et ignoré : `[[acme|Acme SA]]` désigne `acme`.
 - N'est pas une référence : une cible vide, une cible qui contient `[`, `]`, `|` ou un retour à la ligne, un texte avant ou après les crochets (`x [[a]]`), deux références collées (`[[a]][[b]]`). Une valeur qui n'est pas une référence est ignorée à la lecture.
-- **Une référence vers une fiche qui n'existe pas** (fiche supprimée hors de l'application, mal écrite) est ignorée à l'affichage. Elle reste dans le fichier : l'application ne la retire que lorsqu'elle supprime elle-même la fiche visée (§ 10).
+- **Une référence vers une fiche qui n'existe pas** (fiche supprimée hors de l'application, mal écrite) est ignorée à l'affichage. Elle reste dans le fichier de l'action tant que l'application ne l'enregistre pas ; à chaque enregistrement d'une action (tout geste sur elle), l'application retire de ce fichier ses références à une personne ou à un projet dont la fiche n'existe plus ; elle la retire aussi quand elle supprime elle-même la fiche visée (§ 10). L'entreprise du moment d'une personne, le passé d'une action et les notes liées ne sont jamais retirés.
 - Les références d'une fiche ne sont pas des liens entre notes : une note qui porte le titre « Acme » ne reçoit pas de lien entrant des actions de l'entreprise `[[acme]]`.
 
 ### 4.6 Jour et moment
@@ -471,7 +471,7 @@ Un CRM et ses fiches vivent ensemble (fiche 0091). Côté fichiers :
   - dans la corbeille, le CRM et son dossier des fiches portent le même nom : un nom déjà pris donne au CRM un suffixe (`clients-2.md`) que le dossier prend aussi (`clients-2/`).
 - **Restaurer le CRM** : le CRM et ses fiches reviennent au même endroit. Si le disque a repris le nom, le CRM prend un suffixe et ses fiches vont dans le dossier de ce nom ; une fiche dont le nom est pris prend un suffixe comme toute note restaurée. Restaurer une fiche seule la remet seule, sans son CRM.
 - **Déplacer le CRM** : son dossier des fiches suit, selon les mêmes règles (dossier entier, ou fiches seules). Un nom de fichier ou de dossier déjà pris à l'arrivée donne au CRM un suffixe, que son dossier prend aussi. Un CRM ne se déplace pas dans son propre dossier des fiches.
-- **Fiches sans CRM** (un fichier de CRM supprimé ou renommé hors de l'application) : elles ne sont jamais supprimées d'office. Leur dossier redevient un dossier ordinaire ; recréer un CRM du même nom de fichier à côté le leur rend.
+- **Fiches sans CRM** (un fichier de CRM supprimé ou renommé hors de l'application) : elles ne sont jamais supprimées d'office. Leur dossier redevient un dossier ordinaire ; un CRM de même nom de fichier posé à la main à côté le leur rend. Créer un CRM dans l'application ne le fait pas : si le nom est celui du dossier, le CRM prend un suffixe (§ 3.1).
 
 ## 13. Ce que l'application tolère à la lecture
 
@@ -483,7 +483,7 @@ Rien n'est jamais effacé parce qu'il est illisible :
 - **Clé en double** : seule la première compte ; une réécriture ne touche que la première.
 - **Valeur inconnue** (statut, canal, couleur) : la valeur par défaut, le fichier inchangé.
 - **Jour ou moment mal écrit** : ignoré ; un commentaire dont le moment est illisible n'est pas un commentaire (sa ligne va à la description).
-- **Référence illisible ou vers une fiche absente** : ignorée à l'affichage, laissée dans le fichier.
+- **Référence illisible, ou vers une fiche absente** : ignorée à l'affichage. Une référence d'action vers une personne ou un projet absent est retirée au prochain enregistrement de cette action (§ 4.5) ; les autres sont laissées dans le fichier.
 - **Étape invalide ou répétée** dans `etapes` : ignorée.
 - **Doublon de personne** dans `personnes` : seule la première entrée compte.
 - **Passage illisible** dans `parcours` : ignoré et gardé.

@@ -77,6 +77,29 @@ fn a_node_added_with_a_detail_writes_it_under_its_bullet() {
 }
 
 #[test]
+fn the_screen_and_the_tools_write_the_same_file_for_a_detail_ending_with_blank_lines() {
+    let by_tool = opened(&[("p.md", MAP)]);
+    done(
+        &by_tool,
+        "edit_mind_map_node",
+        json!({ "path": "p.md", "node": "1", "detail": "Janvier\n\nFévrier\n\n\n" }),
+    );
+    let by_screen = opened(&[("p.md", MAP)]);
+    let mut map = by_screen.read_mind_map("p.md").unwrap();
+    map.roots[1].detail = vec![
+        "Janvier".into(),
+        "".into(),
+        "Février".into(),
+        "".into(),
+        "".into(),
+        "".into(),
+    ];
+    by_screen.save_mind_map("p.md", map).unwrap();
+    assert_eq!(text(&by_screen, "p.md"), text(&by_tool, "p.md"));
+    assert!(text(&by_tool, "p.md").ends_with("- Calendrier\n  > Janvier\n  >\n  > Février\n"));
+}
+
+#[test]
 fn a_sibling_is_added_right_below_and_the_next_siblings_change_path() {
     let session = opened(&[("p.md", MAP)]);
 

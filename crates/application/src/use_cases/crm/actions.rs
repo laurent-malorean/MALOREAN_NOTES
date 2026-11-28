@@ -1,10 +1,12 @@
 //! Les actions d'un CRM (spécification §§ 5.3, 7.1, 8 et 10) : en créer une, la changer geste par
 //! geste, la déplacer dans le Kanban, la supprimer.
 
+use std::collections::HashSet;
+
 use domain::NotePath;
 use domain::crm::action_write::{
     with_body, with_channel, with_color, with_date, with_linked_notes, with_people, with_project,
-    with_rank, with_status, with_tags, without_person,
+    with_rank, with_status, with_tags, without_missing, without_person,
 };
 use domain::crm::kanban::{columns, placed_ranks};
 use domain::crm::{
@@ -192,12 +194,31 @@ impl<'a> ChangeAction<'a> {
     ) -> Result<(), AppError> {
         let files = CrmFiles::open(self.store, crm)?;
         let fiche = files.read(CrmKind::Action, action)?;
-        let written = changed(&files, &fiche.content, action, change, self.clock)?;
+        let changed = changed(&files, &fiche.content, action, change, self.clock)?;
+        let written = without_lost_references(&files, &changed)?;
         if written != fiche.content {
             self.store.write(&fiche.path, &written)?;
         }
         Ok(())
     }
+}
+
+/// Le texte de l'action `content` sans ses références à une personne ou à un projet dont la fiche
+/// n'existe plus (supprimée hors de l'application) : elles sont retirées à l'enregistrement
+/// (spécification § 10, ontologie « Référence »).
+fn without_lost_references(files: &CrmFiles<'_>, content: &str) -> Result<String, AppError> {
+    let names = |kind| -> Result<HashSet<Reference>, AppError> {
+        Ok(files
+            .read_all(kind)?
+            .into_iter()
+            .map(|fiche| fiche.name)
+            .collect())
+    };
+    Ok(without_missing(
+        content,
+        &names(CrmKind::Person)?,
+        &names(CrmKind::Project)?,
+    ))
 }
 
 /// Le texte de l'action `action`, de texte `content`, une fois ce geste fait.

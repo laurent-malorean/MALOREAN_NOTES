@@ -92,7 +92,7 @@ impl<'a> CrmFiles<'a> {
     }
 
     /// Les fiches de cette sorte : un dossier qui n'existe pas encore n'en a aucune.
-    fn read_all(&self, kind: CrmKind) -> Result<Vec<FicheText>, AppError> {
+    pub(super) fn read_all(&self, kind: CrmKind) -> Result<Vec<FicheText>, AppError> {
         let folder = self.folder(kind);
         let notes = match self.store.list(&folder) {
             Ok(notes) => notes,
