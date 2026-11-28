@@ -1,4 +1,5 @@
 // La barre d'onglets d'une colonne : un onglet par note ouverte, l'onglet actif mis en avant.
+import { t } from "../i18n";
 import type { Column, Placement, Tab } from "../state/columns";
 import { nameOf } from "../state/folders";
 import { showContextMenu } from "./context-menu";
@@ -55,8 +56,8 @@ function tabElement(tab: Tab, active: boolean, actions: TabActions): HTMLElement
   label.textContent = tabLabel(tab);
   const close = document.createElement("button");
   close.className = "tab-close";
-  close.title = "Fermer l'onglet";
-  close.setAttribute("aria-label", "Fermer l'onglet");
+  close.title = t("notes-onglet-fermer");
+  close.setAttribute("aria-label", t("notes-onglet-fermer"));
   close.textContent = "×";
   close.addEventListener("click", (event) => {
     // L'onglet fermé ne devient pas actif au passage.
@@ -67,7 +68,7 @@ function tabElement(tab: Tab, active: boolean, actions: TabActions): HTMLElement
   element.addEventListener("contextmenu", (event) => {
     event.preventDefault();
     const printing = {
-      label: "Imprimer…",
+      label: t("notes-imprimer"),
       icon: "print" as const,
       run: () => actions.print(tab.note),
     };
