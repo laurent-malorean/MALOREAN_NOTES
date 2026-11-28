@@ -301,6 +301,7 @@ Comme tout contenu, elle a, sous les onglets de sa colonne, le **champ d'étique
 - **Historique des versions** : celui de toute note.
 - **Changement venu d'ailleurs** (Claude, Obsidian, iCloud, le même CRM dans une autre colonne) : le CRM ouvert se met à jour aussitôt ; la fenêtre d'une action aussi, sauf pendant la saisie d'un titre, d'une description, d'un nom ou d'un commentaire (la mise à jour attend la fin de la saisie) ; un champ d'ajout (élément, checklist, étiquette) garde son texte à part et ne retient jamais la mise à jour.
 - **Conflit** : un geste ne change que son champ, sur la version la plus récente du fichier (§ 4.8). Si la fiche touchée n'existe plus, le geste est abandonné et le message « Cette fiche n'existe plus. » s'affiche ; la fenêtre d'une action supprimée se ferme.
+- **Fiche supprimée hors de l'application** : une action qui la désigne (personne ou projet) la garde dans son fichier, ignorée à l'affichage, jusqu'à son prochain enregistrement ; chaque geste sur l'action l'enregistre et en retire alors cette référence.
 - **Erreur d'écriture** : un message le dit, le geste est retenté à l'enregistrement suivant.
 - **Type retiré** : si le fichier n'a plus son `type:`, l'onglet le montre comme une note ordinaire.
 

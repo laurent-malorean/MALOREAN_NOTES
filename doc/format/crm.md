@@ -129,7 +129,7 @@ L'application écrit les valeurs ainsi :
 - Des espaces autour de la cible sont permis et retirés (`[[ acme ]]` vaut `[[acme]]`).
 - Un texte montré après une barre est permis et ignoré : `[[acme|Acme SA]]` désigne `acme`.
 - N'est pas une référence : une cible vide, une cible qui contient `[`, `]`, `|` ou un retour à la ligne, un texte avant ou après les crochets (`x [[a]]`), deux références collées (`[[a]][[b]]`). Une valeur qui n'est pas une référence est ignorée à la lecture.
-- **Une référence vers une fiche qui n'existe pas** (fiche supprimée hors de l'application, mal écrite) est ignorée à l'affichage. Elle reste dans le fichier : l'application ne la retire que lorsqu'elle supprime elle-même la fiche visée (§ 10).
+- **Une référence vers une fiche qui n'existe pas** (fiche supprimée hors de l'application, mal écrite) est ignorée à l'affichage. Elle reste dans le fichier de l'action tant que l'application ne l'enregistre pas ; à chaque enregistrement d'une action (tout geste sur elle), l'application retire de ce fichier ses références à une personne ou à un projet dont la fiche n'existe plus ; elle la retire aussi quand elle supprime elle-même la fiche visée (§ 10). L'entreprise du moment d'une personne, le passé d'une action et les notes liées ne sont jamais retirés.
 - Les références d'une fiche ne sont pas des liens entre notes : une note qui porte le titre « Acme » ne reçoit pas de lien entrant des actions de l'entreprise `[[acme]]`.
 
 ### 4.6 Jour et moment
@@ -483,7 +483,7 @@ Rien n'est jamais effacé parce qu'il est illisible :
 - **Clé en double** : seule la première compte ; une réécriture ne touche que la première.
 - **Valeur inconnue** (statut, canal, couleur) : la valeur par défaut, le fichier inchangé.
 - **Jour ou moment mal écrit** : ignoré ; un commentaire dont le moment est illisible n'est pas un commentaire (sa ligne va à la description).
-- **Référence illisible ou vers une fiche absente** : ignorée à l'affichage, laissée dans le fichier.
+- **Référence illisible, ou vers une fiche absente** : ignorée à l'affichage. Une référence d'action vers une personne ou un projet absent est retirée au prochain enregistrement de cette action (§ 4.5) ; les autres sont laissées dans le fichier.
 - **Étape invalide ou répétée** dans `etapes` : ignorée.
 - **Doublon de personne** dans `personnes` : seule la première entrée compte.
 - **Passage illisible** dans `parcours` : ignoré et gardé.

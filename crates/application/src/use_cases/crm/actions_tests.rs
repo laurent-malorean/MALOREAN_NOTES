@@ -308,6 +308,59 @@ fn a_person_is_given_with_her_company_of_the_moment_and_taken_away() {
     );
 }
 
+/// Retire du CRM la fiche `name` comme le ferait l'utilisateur dans le Finder : sans passer par
+/// l'application, donc sans réécrire les fiches qui la désignent.
+fn removed_by_hand(store: &InMemoryNoteStore, name: &str) {
+    store
+        .trash_note(&path(name), &path(&format!("trash/{name}")))
+        .unwrap();
+}
+
+#[test]
+fn saving_an_action_drops_its_references_to_fiches_removed_by_hand() {
+    let store = workspace();
+    removed_by_hand(&store, "clients/personnes/marie-durand.md");
+    removed_by_hand(&store, "clients/projets/refonte.md");
+    change(
+        &store,
+        DEVIS_NAME,
+        ActionChange::Tags(vec!["urgent".to_owned()]),
+    )
+    .unwrap();
+    assert_eq!(
+        text(&store, DEVIS_PATH),
+        "---\ntype: crm-action\npersonnes: ['[[jean-dupont]] · [[acme]]']\nstatut: Progress\ndate: '2026-11-10'\nrang: 1\ntags: [urgent]\n---\n# Demande de devis\n\nPour 3 postes.\n"
+    );
+}
+
+#[test]
+fn saving_an_action_keeps_the_references_to_fiches_that_still_exist_and_the_company_of_the_moment()
+{
+    let store = workspace();
+    removed_by_hand(&store, "clients/entreprises/acme.md");
+    let before = text(&store, DEVIS_PATH);
+    change(
+        &store,
+        DEVIS_NAME,
+        ActionChange::Tags(vec!["urgent".to_owned()]),
+    )
+    .unwrap();
+    assert_eq!(text(&store, DEVIS_PATH), before);
+}
+
+#[test]
+fn a_gesture_that_would_change_nothing_still_cleans_a_reference_to_a_fiche_removed_by_hand() {
+    let store = workspace();
+    removed_by_hand(&store, "clients/projets/refonte.md");
+    change(
+        &store,
+        DEVIS_NAME,
+        ActionChange::Status("Progress".to_owned()),
+    )
+    .unwrap();
+    assert!(!text(&store, DEVIS_PATH).contains("projet:"));
+}
+
 #[test]
 fn the_text_of_an_action_changes_part_by_part_and_a_comment_is_dated_by_the_clock() {
     let store = workspace();
