@@ -2,28 +2,19 @@
 // le mois montré après le mois de début, la plage surlignée entre le jour de début et le jour de fin. Calcul pur :
 // le sélecteur ne fait que dessiner ce que disent ces fonctions.
 import type { Agenda12EventItem } from "../bridge";
+import { lowerCase, monthName, weekdayName } from "../i18n/dates";
 import { daysInMonth, MAX_YEAR, MIN_YEAR } from "./agenda-12-when";
 
-/** Les mois, abrégés comme dans la grille des mois du sélecteur. */
-export const MONTH_ABBREVIATIONS = [
-  ...["janv.", "févr.", "mars", "avr.", "mai", "juin"],
-  ...["juil.", "août", "sept.", "oct.", "nov.", "déc."],
-] as const;
+/** Les mois, abrégés comme dans la grille des mois du sélecteur (« janv. » à « déc. » en français). */
+export const monthAbbreviations = (): string[] =>
+  Array.from({ length: 12 }, (_, index) => monthName(index + 1, "short"));
 
 /** Les jours de la semaine, lundi en premier : l'initiale en en-tête, le nom pour les lecteurs d'écran. */
-export const WEEKDAYS = [
-  ...[
-    { initial: "l", name: "lundi" },
-    { initial: "m", name: "mardi" },
-    { initial: "m", name: "mercredi" },
-    { initial: "j", name: "jeudi" },
-  ],
-  ...[
-    { initial: "v", name: "vendredi" },
-    { initial: "s", name: "samedi" },
-    { initial: "d", name: "dimanche" },
-  ],
-] as const;
+export const weekdayList = (): { readonly initial: string; readonly name: string }[] =>
+  Array.from({ length: 7 }, (_, index) => ({
+    initial: lowerCase(weekdayName(index, "narrow")),
+    name: weekdayName(index),
+  }));
 
 /** Sans année, le calendrier prend une année bissextile pour dessiner les semaines : le 29 février existe (§ 4.1). */
 export const REFERENCE_YEAR = 2024;

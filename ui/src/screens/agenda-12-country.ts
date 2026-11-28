@@ -1,7 +1,8 @@
 // Le champ « Pays » d'un événement (spécification § 4.1) : le pays montré par son drapeau et son nom ; en
-// tapant, la liste des pays (249, nom en français) se filtre ; un clic, ou Entrée, choisit.
+// tapant, la liste des pays (249, nom dans la langue de l'interface) se filtre ; un clic, ou Entrée, choisit.
 import type { CountryItem } from "../bridge";
 import { t } from "../i18n";
+import { sortedCountries } from "../i18n/countries";
 import { countryText, matchingCountries } from "../state/agenda-12";
 import { actionButton, h } from "./crm-dom";
 
@@ -64,7 +65,7 @@ class CountryChoice implements CountryField {
 
   private async open(query: string): Promise<void> {
     try {
-      this.countries ??= await this.deps.load();
+      this.countries ??= sortedCountries(await this.deps.load());
     } catch (error) {
       return this.deps.error(error);
     }

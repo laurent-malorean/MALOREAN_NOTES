@@ -1,29 +1,15 @@
-// Le sélecteur de date de l'application, sans écran (décision 0084) : le calendrier d'un mois en français,
-// la semaine commençant le lundi, les dates écrites « JJ/MM/AAAA », les déplacements au clavier. Une date
+// Le sélecteur de date de l'application, sans écran (décision 0084) : le calendrier d'un mois dans la langue de
+// l'interface, la semaine commençant le lundi, les dates écrites « JJ/MM/AAAA », les déplacements au clavier. Une date
 // se garde et se passe à Rust sous la forme `AAAA-MM-JJ` ; `""` est « pas de date ».
-
-/** Les mois, en lettres. */
-export const MONTHS = [
-  ...["janvier", "février", "mars", "avril", "mai", "juin"],
-  ...["juillet", "août", "septembre", "octobre", "novembre", "décembre"],
-] as const;
+import { dateText, longDateText, weekdayName } from "../i18n/dates";
 
 /** Les jours de la semaine à partir du lundi : leur initiale et leur nom entier (lu par les lecteurs d'écran). */
-export const WEEKDAYS = [
-  ...[
-    { initial: "L", name: "lundi" },
-    { initial: "M", name: "mardi" },
-  ],
-  ...[
-    { initial: "M", name: "mercredi" },
-    { initial: "J", name: "jeudi" },
-  ],
-  ...[
-    { initial: "V", name: "vendredi" },
-    { initial: "S", name: "samedi" },
-  ],
-  { initial: "D", name: "dimanche" },
-] as const;
+export function weekdayList(): { readonly initial: string; readonly name: string }[] {
+  return Array.from({ length: 7 }, (_, index) => ({
+    initial: weekdayName(index, "narrow"),
+    name: weekdayName(index),
+  }));
+}
 
 /** Un jour du calendrier : sa date, son numéro, et s'il est du mois montré. */
 export interface CalendarDay {
@@ -71,9 +57,13 @@ export function formatDate(iso: string): string {
 /** La date en toutes lettres, pour le nom d'un jour : « mercredi 25 novembre 2026 ». */
 export function longDate(iso: string): string {
   const [year, month, day] = split(iso);
-  const weekday = (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
-  const name = WEEKDAYS[weekday]?.name ?? "";
-  return `${name} ${String(day === 1 ? "1er" : day)} ${MONTHS[month - 1] ?? ""} ${String(year)}`;
+  return longDateText(Date.UTC(year, month - 1, day), {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 /** L'année, le mois (1 à 12) et le jour d'une date `AAAA-MM-JJ` qui existe. */
@@ -85,7 +75,11 @@ function split(iso: string): [number, number, number] {
 /** « novembre 2026 ». */
 export function monthLabel(iso: string): string {
   const [year, month] = split(iso);
-  return `${MONTHS[month - 1] ?? ""} ${String(year)}`;
+  return dateText(Date.UTC(year, month - 1, 1), {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 /** La date `days` jours plus tard (ou plus tôt si négatif). */

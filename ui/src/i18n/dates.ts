@@ -1,0 +1,86 @@
+// Les dates, les nombres et le tri des textes suivent la langue de l'interface, par `Intl` (spécification multilingue § 4.2,
+// fiche 0120) : noms des mois et des jours, jour du mois (« 1er »), date en toutes lettres, nombre, ordre alphabétique.
+// Les dates qui entrent dans les fichiers de l'utilisateur ne passent jamais par ici : elles restent en `AAAA-MM-JJ` (`doc/format/`).
+import { currentLanguage, t } from "./index";
+
+/** Un mois ou un jour de la semaine, écrit en toutes lettres (`long`), abrégé (`short`) ou par son initiale (`narrow`). */
+export type NameStyle = "long" | "short" | "narrow";
+
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
+/** Le formateur de dates d'une langue et d'options : un seul par couple, un formateur coûte cher à construire. */
+function dateFormat(options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const language = currentLanguage();
+  const key = `${language}\u0000${JSON.stringify(options)}`;
+  let format = dateFormats.get(key);
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat(language, options);
+    dateFormats.set(key, format);
+  }
+  return format;
+}
+
+/** Le texte avec sa première lettre en majuscule, selon les règles de la langue : « février » devient « Février ». */
+export function upperFirst(text: string): string {
+  const language = currentLanguage();
+  return text.charAt(0).toLocaleUpperCase(language) + text.slice(1);
+}
+
+/** Le texte en minuscules, selon les règles de la langue. */
+export const lowerCase = (text: string): string => text.toLocaleLowerCase(currentLanguage());
+
+/** Le nom du mois `month` (de 1 à 12), comme la langue l'écrit : « novembre », « nov. ». */
+export function monthName(month: number, style: NameStyle = "long"): string {
+  return dateFormat({ month: style, timeZone: "UTC" }).format(Date.UTC(2026, month - 1, 15));
+}
+
+/** Le nom du jour de la semaine `index` (0 le lundi, 6 le dimanche) : « lundi », « lun. », « L ». */
+export function weekdayName(index: number, style: NameStyle = "long"): string {
+  // Le 23 novembre 2026 est un lundi.
+  return dateFormat({ weekday: style, timeZone: "UTC" }).format(Date.UTC(2026, 10, 23 + index));
+}
+
+/** Le jour du mois comme on le dit : « 1er », puis « 2 », « 3 » en français. */
+export function dayOfMonthText(day: number): string {
+  // Fluent ne choisit pas un texte par ordinal : la catégorie du jour (`one`, `two`, `few`, `other`) est calculée ici.
+  const categorie = new Intl.PluralRules(currentLanguage(), { type: "ordinal" }).select(day);
+  return t("commun-jour-du-mois", { jour: day, categorie });
+}
+
+/** La date dans la langue de l'interface, selon ces options (`Intl.DateTimeFormat`). */
+export const dateText = (date: Date | number, options: Intl.DateTimeFormatOptions): string =>
+  dateFormat(options).format(date);
+
+/** Comme `dateText`, avec le jour du mois dit par la langue (« 1er novembre 2026 » : `Intl` écrit « 1 novembre 2026 »). */
+export function longDateText(date: Date | number, options: Intl.DateTimeFormatOptions): string {
+  return dateFormat(options)
+    .formatToParts(date)
+    .map((part) => (part.type === "day" ? dayOfMonthText(Number(part.value)) : part.value))
+    .join("");
+}
+
+const numberFormats = new Map<string, Intl.NumberFormat>();
+
+/** Un nombre avec les séparateurs de la langue : « 1 234 567,5 » en français. */
+export function numberText(value: number): string {
+  const language = currentLanguage();
+  let format = numberFormats.get(language);
+  if (format === undefined) {
+    format = new Intl.NumberFormat(language);
+    numberFormats.set(language, format);
+  }
+  return format.format(value);
+}
+
+const collators = new Map<string, Intl.Collator>();
+
+/** Compare deux textes dans l'ordre alphabétique de la langue (accents et majuscules compris), pour `sort`. */
+export function compareText(a: string, b: string): number {
+  const language = currentLanguage();
+  let collator = collators.get(language);
+  if (collator === undefined) {
+    collator = new Intl.Collator(language);
+    collators.set(language, collator);
+  }
+  return collator.compare(a, b);
+}

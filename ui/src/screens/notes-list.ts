@@ -1,5 +1,6 @@
 import type { NoteListItem } from "../bridge";
 import { t } from "../i18n";
+import { dateText } from "../i18n/dates";
 import type { Placement } from "../state/columns";
 import { type MenuEntry, showContextMenu } from "./context-menu";
 import {
@@ -118,8 +119,6 @@ function offerActions(item: HTMLElement, note: NoteListItem, actions: NoteAction
   });
 }
 
-const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" });
-
 /**
  * Affiche la liste des notes, avec les étiquettes de chacune sous sa date (un clic filtre la
  * liste par l'une d'elles) ; un clic ouvre la note (Cmd+clic : dans un nouvel onglet), un clic droit l'épingle, la désépingle ou
@@ -145,7 +144,7 @@ export function renderNotesList(
       heading.append(...(note.pinned ? [pinMark(), title] : [title]));
       const date = document.createElement("span");
       date.className = "note-date";
-      date.textContent = dateFormat.format(new Date(note.modified));
+      date.textContent = dateText(note.modified, { dateStyle: "short", timeStyle: "short" });
       const tags = tagChips(note.tags, actions.selectTag);
       item.append(...(tags ? [heading, date, tags] : [heading, date]));
       openOnClick(item, note.path, actions);

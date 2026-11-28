@@ -23,7 +23,7 @@ import { openSearchPanel } from "@codemirror/search";
 import { findReplace, openReplacePanel } from "./writing/find-replace";
 import { formatCommand, formattingShortcuts } from "./writing/formatting";
 import { charactersPerPage, statusBar } from "./writing/status-bar";
-import { t } from "../i18n";
+import { currentLanguage, t } from "../i18n";
 import { DEFAULT_SETTINGS } from "../state/settings";
 import type { FormatCommandId } from "../state/commands";
 import { outlinePanel } from "./outline/outline-panel";
@@ -361,7 +361,7 @@ export function createEditor(
     livePreview,
     liveTables,
     EditorView.lineWrapping,
-    EditorView.contentAttributes.of({ spellcheck: "true", lang: "fr" }),
+    EditorView.contentAttributes.of({ spellcheck: "true", lang: currentLanguage() }),
     placeholder(t("editeur-modele-titre")),
     typingListener(onChange),
   ];

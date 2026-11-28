@@ -38,7 +38,7 @@ Ces mots entrent dans `doc/ontology.md` avant le code. « Événement » existe 
   - année : facultative ;
   - fin : facultative, pour un événement sur plusieurs jours (un salon du 10 au 13) : un jour de fin, et un mois de fin s'il diffère du mois (du 30 janvier au 2 février). La fin n'a de sens qu'avec un jour de début : sans jour, elle est refusée.
   - L'événement est toujours rangé dans la case de son mois de début.
-- **Pays** : facultatif, choisi dans la liste des pays (nom en français, filtré en tapant) ; montré par son drapeau.
+- **Pays** : facultatif, choisi dans la liste des pays (nom dans la langue de l'interface, filtré en tapant ; en français, les noms de la norme ISO 3166-1) ; montré par son drapeau.
 - **Ville** : facultative, texte libre.
 - **Étiquettes** : comme toute note, avec le champ d'étiquettes de l'application.
 - **Texte** : le détail de l'événement, en Markdown, comme dans une note (budget, contacts, notes prises sur place…).

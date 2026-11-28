@@ -2,7 +2,7 @@ import { EditorState } from "@codemirror/state";
 import { afterEach, describe, expect, it } from "vitest";
 import { setLanguage, useCatalog } from "../../i18n";
 import { findReplace } from "./find-replace";
-import { frenchLongDate } from "./today";
+import { longDate } from "./today";
 import { statusText } from "./status-bar";
 
 const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
@@ -26,8 +26,8 @@ function shown(): string[] {
   return [
     statusText(state),
     statusText(state.update({ selection: { anchor: 0, head: 2 } }).state),
-    frenchLongDate(new Date(2027, 2, 1)),
-    frenchLongDate(new Date(2026, 7, 16)),
+    longDate(new Date(2027, 2, 1)),
+    longDate(new Date(2026, 7, 16)),
     phrase("Find"),
     phrase("replaced $ matches"),
   ];
@@ -51,15 +51,15 @@ describe("l'éditeur lit ses textes dans le catalogue", () => {
       "/locales/en/editeur.ftl": [
         "editeur-selection = Selection: { $comptes }",
         "editeur-recherche-rechercher = Find",
-        "editeur-mois-aout = August",
-        "editeur-date-longue = { $mois } { $jour }, { $annee }",
       ].join("\n"),
+      "/locales/en/commun.ftl":
+        "commun-jour-du-mois = { $categorie ->\n    [one] { $jour }st\n   *[other] { $jour }\n  }",
     });
     setLanguage("en");
     expect(shown()).toEqual([
       "3 mots · 13 caractères · 1 page",
       "Selection: 1 mot · 2 caractères · 1 page",
-      "1er mars 2027",
+      "March 1st, 2027",
       "August 16, 2026",
       "Find",
       "occurrences remplacées : $",

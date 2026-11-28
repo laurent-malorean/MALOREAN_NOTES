@@ -6,16 +6,17 @@
 // `data-grid` et `data-n`, leur rang pour les flèches.
 import type { Agenda12EventItem } from "../bridge";
 import { t } from "../i18n";
-import { monthName } from "../state/agenda-12";
+import { dateText, monthName } from "../i18n/dates";
 import {
   dayEnabled,
   dayMark,
   MAX_OFFSET,
-  MONTH_ABBREVIATIONS,
+  monthAbbreviations,
   monthWeeks,
+  REFERENCE_YEAR,
   viewMonth,
   viewYear,
-  WEEKDAYS,
+  weekdayList,
 } from "../state/agenda-12-calendar";
 import { yearChoices } from "../state/agenda-12-when";
 import { actionButton, h } from "./crm-dom";
@@ -120,10 +121,10 @@ function monthGrid({ event }: PopupModel, on: PopupHandlers): HTMLElement {
   const grid = h("div", "agenda-period-months");
   grid.setAttribute("role", "group");
   grid.setAttribute("aria-label", t("agenda-periode-mois"));
-  MONTH_ABBREVIATIONS.forEach((abbreviation, index) => {
+  monthAbbreviations().forEach((abbreviation, index) => {
     const month = index + 1;
     const button = cell("months", month, "agenda-period-month", abbreviation);
-    button.setAttribute("aria-label", monthName(month).toLowerCase());
+    button.setAttribute("aria-label", monthName(month));
     button.setAttribute("aria-pressed", String(month === event.month));
     button.addEventListener("click", () => on.chooseMonth(month));
     grid.append(button);
@@ -134,9 +135,22 @@ function monthGrid({ event }: PopupModel, on: PopupHandlers): HTMLElement {
 /** « octobre 2027 » ; sans année, le nom du mois seul. */
 function viewTitle(model: PopupModel): string {
   const { event, offset } = model;
-  const name = monthName(viewMonth(event.month, offset)).toLowerCase();
+  const month = viewMonth(event.month, offset);
   const year = viewYear(event.year, event.month, offset);
-  return year === null ? name : `${name} ${String(year)}`;
+  if (year === null) return monthName(month);
+  return dateText(Date.UTC(year, month - 1, 1), {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/** Le nom d'un jour pour les lecteurs d'écran : « 5 octobre 2027 » ; sans année, « 5 octobre ». */
+function dayLabel(day: number, month: number, year: number | null): string {
+  // Sans année, une année bissextile : le 29 février existe.
+  const at = Date.UTC(year ?? REFERENCE_YEAR, month - 1, day);
+  const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", timeZone: "UTC" };
+  return dateText(at, year === null ? options : { ...options, year: "numeric" });
 }
 
 function calendarBar(model: PopupModel, on: PopupHandlers): HTMLElement {
@@ -170,7 +184,7 @@ function dayGrid(model: PopupModel, on: PopupHandlers): HTMLElement {
   const grid = h("div", "agenda-period-days");
   grid.setAttribute("role", "group");
   grid.setAttribute("aria-label", t("agenda-periode-jours-lus", { mois: viewTitle(model) }));
-  for (const { initial, name } of WEEKDAYS) {
+  for (const { initial, name } of weekdayList()) {
     const weekday = h("span", "agenda-period-weekday", initial);
     weekday.title = name;
     grid.append(weekday);
@@ -185,10 +199,7 @@ function dayGrid(model: PopupModel, on: PopupHandlers): HTMLElement {
     button.dataset.mark = mark;
     button.disabled = !dayEnabled(event, offset);
     button.setAttribute("aria-pressed", String(mark === "start" || mark === "end"));
-    button.setAttribute(
-      "aria-label",
-      `${String(day)} ${monthName(month).toLowerCase()}${year === null ? "" : ` ${String(year)}`}`,
-    );
+    button.setAttribute("aria-label", dayLabel(day, month, year));
     button.addEventListener("click", () => on.chooseDay(day));
     grid.append(button);
   }

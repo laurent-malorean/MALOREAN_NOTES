@@ -20,6 +20,7 @@ import {
 } from "@codemirror/view";
 import type { EntryItem } from "../bridge";
 import { t } from "../i18n";
+import { longDateText, upperFirst } from "../i18n/dates";
 import { formatEntryNumber } from "../state/research-notebook";
 import { frontMatterEnd } from "./front-matter";
 import type { EntryDictation } from "./voice/entry-dictation";
@@ -42,11 +43,7 @@ export function isResearchNotebook(doc: Text): boolean {
 
 /** Le jour sous lequel une entrée ajoutée à `date` est rangée, en toutes lettres : « Lundi 23 novembre ». */
 export function entryDayLabel(date: Date): string {
-  const part = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat("fr-FR", options).format(date);
-  const weekday = part({ weekday: "long" });
-  const day = date.getDate() === 1 ? "1er" : String(date.getDate());
-  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${day} ${part({ month: "long" })}`;
+  return upperFirst(longDateText(date, { weekday: "long", day: "numeric", month: "long" }));
 }
 
 /** Ajoute l'entrée au cahier ; dit si elle l'a été (sinon le texte saisi est gardé). */
