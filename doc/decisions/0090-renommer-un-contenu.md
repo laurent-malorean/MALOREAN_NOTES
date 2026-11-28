@@ -20,7 +20,7 @@ action sans contrôle visible.
 - **Un seul cas d'usage Rust, `RenameNote`**, appelé par la commande `rename_note` de l'interface. Il réutilise les
   règles de l'enregistrement d'une note (`plan_save` : kebab-case, pièces jointes et leurs liens, `SaveNote` :
   index, historique) et `retitled` (le titre `#`, l'en-tête gardé). Le texte d'avant est gardé en version.
-  L'outil MCP `rename_note` n'est pas touché : il garde son comportement (suffixe `-2` si le nom est pris).
+  L'outil MCP `rename_note` n'était pas touché à l'origine (suffixe `-2` si le nom est pris) ; corrigé le 28/11/2026 : il passe maintenant par ce même cas d'usage (mêmes refus, un titre pris est refusé, un CRM emmène ses fiches, un canvas prend le nom du titre).
 - **Titre refusé, pas numéroté.** L'enregistrement par le titre tapé donne le suffixe `-2` à un nom pris ; un
   renommage demandé dans une fenêtre ne doit pas surprendre : un titre vide (`EmptyTitle`) ou dont le nom de
   fichier est déjà pris dans le dossier (`TitleTaken`) est refusé, rien ne change.
