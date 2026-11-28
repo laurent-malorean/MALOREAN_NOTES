@@ -1,6 +1,7 @@
 // Carte mentale : l'image PNG de toute la carte. Les nœuds et les liens affichés sont recopiés,
 // chacun avec son apparence calculée, dans une image SVG (qui n'a pas accès à la feuille de style),
 // dessinée sur un canevas puis lue en PNG. Le zoom et la vue de l'écran ne changent pas l'image.
+import { t } from "../i18n";
 import { IMAGE_SCALE, type ImageFrame } from "../state/mind-map-image";
 
 export const SVG = "http://www.w3.org/2000/svg";
@@ -82,7 +83,7 @@ export function loaded(source: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("L'image n'a pas pu être créée."));
+    image.onerror = () => reject(new Error(t("carte-mentale-image-impossible")));
     image.src = source;
   });
 }
@@ -105,9 +106,9 @@ export async function pngOf(frame: ImageFrame, svg: SVGSVGElement): Promise<Uint
   canvas.width = frame.pixelsWide;
   canvas.height = frame.pixelsHigh;
   const context = canvas.getContext("2d");
-  if (context === null) throw new Error("L'image n'a pas pu être créée.");
+  if (context === null) throw new Error(t("carte-mentale-image-impossible"));
   context.drawImage(image, 0, 0);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-  if (blob === null) throw new Error("L'image n'a pas pu être créée.");
+  if (blob === null) throw new Error(t("carte-mentale-image-impossible"));
   return new Uint8Array(await blob.arrayBuffer());
 }

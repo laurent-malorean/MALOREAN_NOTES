@@ -3,6 +3,7 @@
 // rétablir ; aide) ; au-dessus de la sélection, sa barre (supprimer, couleur, zoom sur la sélection, modifier,
 // et le sens d'une flèche ou l'alignement de plusieurs cartes).
 import { type CanvasIcon, canvasIcon } from "./canvas-icons";
+import { t } from "../i18n";
 
 /** Un bouton carré : une icône, un nom pour les lecteurs d'écran et l'infobulle. */
 export function iconButton(
@@ -23,8 +24,6 @@ export function iconButton(
   button.addEventListener("pointerdown", (event) => event.stopPropagation());
   return button;
 }
-
-const EXPORT_LABEL = "Exporter en image";
 
 export interface ControlActions {
   readonly settings: (at: HTMLElement) => void;
@@ -57,20 +56,22 @@ function column(...buttons: HTMLElement[]): HTMLElement {
 export function createControls(actions: ControlActions): Controls {
   const element = document.createElement("div");
   element.className = "canvas-controls";
-  const settings = iconButton("settings", "Réglages du canvas", (e) =>
+  const settings = iconButton("settings", t("canvas-commande-reglages"), (e) =>
     actions.settings(e.currentTarget as HTMLElement),
   );
-  const undo = iconButton("undo", "Annuler", actions.undo);
-  const redo = iconButton("redo", "Rétablir", actions.redo);
-  const exportImage = iconButton("export", EXPORT_LABEL, actions.exportImage);
-  const help = iconButton("help", "Aide", (e) => actions.help(e.currentTarget as HTMLElement));
+  const undo = iconButton("undo", t("canvas-commande-annuler"), actions.undo);
+  const redo = iconButton("redo", t("canvas-commande-retablir"), actions.redo);
+  const exportImage = iconButton("export", t("canvas-commande-exporter"), actions.exportImage);
+  const help = iconButton("help", t("canvas-commande-aide"), (e) =>
+    actions.help(e.currentTarget as HTMLElement),
+  );
   element.append(
     column(settings),
     column(
-      iconButton("zoom-in", "Zoomer", actions.zoomIn),
-      iconButton("reset-zoom", "Rétablir le zoom", actions.resetZoom),
-      iconButton("fit", "Tout voir", actions.fit),
-      iconButton("zoom-out", "Dézoomer", actions.zoomOut),
+      iconButton("zoom-in", t("canvas-commande-zoomer"), actions.zoomIn),
+      iconButton("reset-zoom", t("canvas-commande-retablir-zoom"), actions.resetZoom),
+      iconButton("fit", t("canvas-commande-tout-voir"), actions.fit),
+      iconButton("zoom-out", t("canvas-commande-dezoomer"), actions.zoomOut),
     ),
     column(exportImage),
     column(undo, redo),
@@ -85,8 +86,8 @@ export function createControls(actions: ControlActions): Controls {
     exportable: (canExport) => {
       exportImage.disabled = !canExport;
       exportImage.title = canExport
-        ? EXPORT_LABEL
-        : `${EXPORT_LABEL} (un canvas vide ne s'exporte pas)`;
+        ? t("canvas-commande-exporter")
+        : t("canvas-commande-exporter-vide");
     },
   };
 }
@@ -127,9 +128,9 @@ export function createBar(actions: BarActions): HTMLElement {
   const bar = document.createElement("div");
   bar.className = "canvas-bar";
   bar.append(
-    barButton("new-card", "Ajouter une carte texte", actions.addText),
-    barButton("note", "Ajouter une note de l'espace de travail", actions.addNote),
-    barButton("image", "Ajouter un média", actions.addMedia),
+    barButton("new-card", t("canvas-barre-carte-texte"), actions.addText),
+    barButton("note", t("canvas-ajouter-note-espace"), actions.addNote),
+    barButton("image", t("canvas-barre-media"), actions.addMedia),
   );
   return bar;
 }

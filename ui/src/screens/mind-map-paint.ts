@@ -1,5 +1,6 @@
 // Carte mentale (fiche 0050) : ce que l'écran dessine d'un nœud, d'un lien, d'une demande de
 // confirmation. Aucune règle : tout vient de la disposition calculée par `state/mind-map-layout.ts`.
+import { t } from "../i18n";
 import { descendantsCount, pathKey } from "../state/mind-map";
 import type { Box, Layout } from "../state/mind-map-layout";
 import type { NodePath } from "../state/mind-map";
@@ -61,7 +62,10 @@ export function nodeElement(
   toggle.type = "button";
   toggle.className = "mind-map-fold";
   toggle.textContent = box.folded ? `+${descendantsCount(box.node)}` : "−";
-  toggle.setAttribute("aria-label", box.folded ? "Déplier la branche" : "Plier la branche");
+  toggle.setAttribute(
+    "aria-label",
+    box.folded ? t("carte-mentale-deplier") : t("carte-mentale-plier"),
+  );
   toggle.addEventListener("click", (event) => {
     event.stopPropagation();
     onFold();
@@ -78,20 +82,21 @@ export function confirmDeletion(host: HTMLElement, count: number): Promise<boole
     const dialog = document.createElement("div");
     dialog.className = "mind-map-confirm";
     dialog.setAttribute("role", "alertdialog");
-    dialog.setAttribute("aria-label", "Supprimer la branche");
+    dialog.setAttribute("aria-label", t("carte-mentale-suppression-titre"));
     const message = document.createElement("p");
-    message.textContent =
-      count === 1
-        ? "Supprimer ce nœud et son descendant ?"
-        : `Supprimer ce nœud et ses ${count} descendants ?`;
+    message.textContent = t("carte-mentale-suppression-question", { nombre: count });
     const answer = (yes: boolean) => () => {
       dialog.remove();
       host.focus();
       resolve(yes);
     };
-    const yes = button("Supprimer", "Supprimer", answer(true));
+    const yes = button(t("carte-mentale-supprimer"), t("carte-mentale-supprimer"), answer(true));
     yes.classList.add("danger");
-    dialog.append(message, yes, button("Annuler", "Annuler", answer(false)));
+    dialog.append(
+      message,
+      yes,
+      button(t("carte-mentale-annuler"), t("carte-mentale-annuler"), answer(false)),
+    );
     host.append(dialog);
     yes.focus();
   });

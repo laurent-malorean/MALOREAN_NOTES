@@ -2,6 +2,7 @@
 // prend la place de l'éditeur de texte, sur toute la surface de la colonne. Rust lit et écrit le
 // fichier ; l'éditeur garde le texte de la note, caché, pour l'enregistrement et l'historique.
 import type { ExportFile, ExportFormatItem, MindMapItem } from "../bridge";
+import { t } from "../i18n";
 import { mapTitle } from "../state/mind-map-image";
 import { isMindMapContent } from "../state/mind-map";
 import { createMindMapView, type MindMapView } from "./mind-map-view";
@@ -121,7 +122,7 @@ class ColumnMindMap implements MindMapPane {
     const file = await backend.chooseExportFile(this.title, "png", null, this.path);
     if (file === null) return;
     await backend.exportImage(file.path, png);
-    notice(`« ${this.title} » exportée dans ${file.path}`);
+    notice(t("carte-mentale-exportee", { titre: this.title, chemin: file.path }));
   }
 
   private close(): void {

@@ -1,4 +1,5 @@
 // Carte mentale (fiche 0050, spécification § 7.2) : le menu du clic droit sur un nœud.
+import { t } from "../i18n";
 import { type NodePath, PALETTE } from "../state/mind-map";
 import type { MenuEntry } from "./context-menu";
 
@@ -19,15 +20,19 @@ export function nodeMenu(host: MenuHost, path: NodePath, current: string | null)
       checked: current === name,
       run: () => host.color(path, name),
     })),
-    { label: "Sans couleur", icon: "no-color", run: () => host.color(path, null) },
+    { label: t("carte-mentale-sans-couleur"), icon: "no-color", run: () => host.color(path, null) },
     {
-      label: "Ajouter un enfant",
+      label: t("carte-mentale-ajouter-enfant"),
       icon: "add-child",
       separatorBefore: true,
       run: () => host.add("child", path),
     },
-    { label: "Ajouter un frère", icon: "add-sibling", run: () => host.add("sibling", path) },
-    { label: "Modifier", icon: "edit", run: () => host.edit(path) },
-    { label: "Supprimer", icon: "trash", run: () => host.remove(path) },
+    {
+      label: t("carte-mentale-ajouter-frere"),
+      icon: "add-sibling",
+      run: () => host.add("sibling", path),
+    },
+    { label: t("carte-mentale-modifier"), icon: "edit", run: () => host.edit(path) },
+    { label: t("carte-mentale-supprimer"), icon: "trash", run: () => host.remove(path) },
   ];
 }

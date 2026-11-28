@@ -2,6 +2,7 @@
 // carte (texte, note, média, page web, groupe), changer le fichier ou l'adresse, grouper, aligner, régler, suivre
 // une connexion ; et le menu du clic droit.
 import type { CanvasItem } from "../bridge";
+import { t } from "../i18n";
 import { type Alignment, type Distribution, aligned, distributed } from "../state/canvas-align";
 import {
   type Selectable,
@@ -143,7 +144,11 @@ export class Actions {
   }
 
   private async addPage(): Promise<void> {
-    const url = await this.host.askText("Adresse de la page web", "https://", "Enregistrer");
+    const url = await this.host.askText(
+      t("canvas-page-adresse-question"),
+      "https://",
+      t("canvas-page-adresse-confirmer"),
+    );
     if (url !== null && url.trim() !== "")
       this.addCard((p) => newLinkCard(p.x, p.y, url.trim()), this.menuScreen());
   }
@@ -151,9 +156,9 @@ export class Actions {
   async changeAddress(id: string): Promise<void> {
     const current = card(this.host.data(), id);
     const url = await this.host.askText(
-      "Adresse de la page web",
+      t("canvas-page-adresse-question"),
       current?.url ?? "",
-      "Enregistrer",
+      t("canvas-page-adresse-confirmer"),
     );
     if (url !== null && url.trim() !== "")
       this.host.change(withCardChanged(this.host.data(), id, { url: url.trim() }));
