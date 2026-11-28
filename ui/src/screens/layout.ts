@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { buildDisplayTools } from "./editor-tools";
 import { buildWindowBar } from "./window-bar";
 
@@ -78,85 +79,117 @@ export interface Layout {
   readonly printSheet: HTMLElement;
 }
 
-/** La fenêtre : accueil, dossiers, liste des notes, outils et colonnes d'édition, message, réglages. */
-const TEMPLATE = `
+/** Un texte du catalogue, écrit dans le HTML du gabarit : ses signes `&`, `<`, `>` et `"` ne sont jamais du HTML. */
+const h = (text: string): string =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** L'accueil : le nom, ce qu'est l'application, le bouton qui choisit un dossier de notes. */
+const welcomeHtml = (): string => `
     <section class="welcome">
       <div class="welcome-drag" data-tauri-drag-region></div>
-      <h1>MALOREAN Notes</h1>
-      <p>Vos notes sont de simples fichiers Markdown, dans le dossier de votre choix.</p>
-      <button class="primary" data-add>Choisir un dossier de notes</button>
-    </section>
-    <section class="main-area" hidden>
+      <h1>${h(t("fenetre-nom-application"))}</h1>
+      <p>${h(t("fenetre-accueil-texte"))}</p>
+      <button class="primary" data-add>${h(t("fenetre-accueil-choisir"))}</button>
+    </section>`;
+
+/** La bande du haut : outils de l'éditeur et champ de recherche. */
+const windowBarHtml = (): string => `
       <header class="window-bar" data-tauri-drag-region>
         <div class="window-left"></div>
         <div class="editor-tools" data-tauri-drag-region>
           <div class="tool-rows" data-tauri-drag-region>
             <div class="format-bar" data-tauri-drag-region></div>
             <div class="display-tools format-group"></div>
-            <input class="search-field" type="search" placeholder="Rechercher dans toutes les notes" aria-label="Rechercher" spellcheck="false" />
+            <input class="search-field" type="search" placeholder="${h(t("fenetre-recherche-placeholder"))}" aria-label="${h(t("fenetre-recherche-nom"))}" spellcheck="false" />
           </div>
         </div>
-      </header>
+      </header>`;
+
+/** Les dossiers : espace de travail, arbre, récentes, étiquettes, pied de colonne. */
+const foldersHtml = (): string => `
       <aside class="folders">
         <header class="side-panel-header">
-          <button class="workspace-switcher" aria-haspopup="menu" title="Changer d'espace de travail (Cmd+Maj+E)"></button>
-          <button class="icon" data-new-folder title="Nouveau dossier">＋</button>
+          <button class="workspace-switcher" aria-haspopup="menu" title="${h(t("fenetre-espace-changer"))}"></button>
+          <button class="icon" data-new-folder title="${h(t("fenetre-dossier-nouveau"))}">＋</button>
         </header>
         <nav class="folders-list"></nav>
-        <button class="recent-item" data-recent title="Les notes ouvertes le plus récemment">Récentes</button>
-        <nav class="tags-list" aria-label="Étiquettes" hidden></nav>
+        <button class="recent-item" data-recent title="${h(t("fenetre-recentes-aide"))}">${h(t("fenetre-recentes"))}</button>
+        <nav class="tags-list" aria-label="${h(t("fenetre-etiquettes"))}" hidden></nav>
         <footer class="side-panel-footer">
-          <button class="trash-item favorites-item" data-favorites title="La note des favoris"><svg class="favorites-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" /></svg>Favoris</button>
-          <button class="trash-item" data-trash>Corbeille</button>
-          <button class="trash-item" data-settings title="Réglages (Cmd+,)">Réglages</button>
+          <button class="trash-item favorites-item" data-favorites title="${h(t("fenetre-favoris-aide"))}"><svg class="favorites-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" /></svg>${h(t("fenetre-favoris"))}</button>
+          <button class="trash-item" data-trash>${h(t("fenetre-corbeille"))}</button>
+          <button class="trash-item" data-settings title="${h(t("fenetre-reglages-aide"))}">${h(t("fenetre-reglages"))}</button>
         </footer>
-        <button class="workspace-bar" aria-haspopup="menu" title="Changer d'espace de travail (Cmd+Maj+E)">
+        <button class="workspace-bar" aria-haspopup="menu" title="${h(t("fenetre-espace-changer"))}">
           <svg class="workspace-bar-chevrons" viewBox="0 0 12 16" aria-hidden="true" focusable="false">
             <path d="M2.5 6.5 6 3l3.5 3.5M2.5 9.5 6 13l3.5-3.5" />
           </svg>
           <span class="workspace-bar-name"></span>
         </button>
-      </aside>
+      </aside>`;
+
+/** La liste des notes : son titre, le bouton de création, le tri. */
+const notesPanelHtml = (): string => `
       <aside class="notes-panel">
         <header class="side-panel-header">
           <span class="list-heading"></span>
           <span class="new-content">
-            <button class="icon" data-new title="Nouvelle note (Cmd+N) ; maintenir pour choisir un autre contenu">＋</button>
-            <button class="icon new-content-chevron" data-new-menu aria-label="Nouveau contenu" aria-haspopup="menu" aria-expanded="false" title="Nouveau contenu : note, modèle, cahier, carte mentale, canvas, CRM"></button>
+            <button class="icon" data-new title="${h(t("fenetre-nouvelle-note-aide"))}">＋</button>
+            <button class="icon new-content-chevron" data-new-menu aria-label="${h(t("fenetre-nouveau-contenu"))}" aria-haspopup="menu" aria-expanded="false" title="${h(t("fenetre-nouveau-contenu-aide"))}"></button>
           </span>
         </header>
         <div class="tag-filter" hidden></div>
-        <label class="note-order">Trier par <select aria-label="Trier la liste"></select></label>
+        <label class="note-order">${h(t("fenetre-tri-etiquette"))} <select aria-label="${h(t("fenetre-tri-liste"))}"></select></label>
         <nav class="notes-list"></nav>
-      </aside>
+      </aside>`;
+
+/** L'éditeur, le plan et la colonne Claude Code ; ferme la zone principale. */
+const editorHtml = (): string => `
       <main class="editor">
         <div class="columns"></div>
-        <nav class="outline" aria-label="Plan de la note" hidden></nav>
+        <nav class="outline" aria-label="${h(t("fenetre-plan"))}" hidden></nav>
       </main>
-      <section class="claude-column" aria-label="Claude Code" hidden></section>
-    </section>
-    <div class="status" role="status"></div>
-    <dialog class="search-window" aria-label="Résultats de la recherche">
-      <button class="icon search-window-close" aria-label="Fermer la recherche" title="Fermer (Échap)">×</button>
+      <section class="claude-column" aria-label="${h(t("fenetre-claude"))}" hidden></section>
+    </section>`;
+
+/** La fenêtre des résultats de la recherche : « Recherche match » et « Recherche idées ». */
+const searchWindowHtml = (): string => `
+    <dialog class="search-window" aria-label="${h(t("fenetre-recherche-resultats"))}">
+      <button class="icon search-window-close" aria-label="${h(t("fenetre-recherche-fermer"))}" title="${h(t("fenetre-recherche-fermer-aide"))}">×</button>
       <div class="search-columns">
         <section class="search-column" aria-labelledby="search-match-title">
-          <h2 id="search-match-title">Recherche match</h2>
+          <h2 id="search-match-title">${h(t("fenetre-recherche-match"))}</h2>
           <div class="search-column-results match-results"></div>
         </section>
         <section class="search-column" aria-labelledby="search-ideas-title">
-          <h2 id="search-ideas-title">Recherche idées</h2>
+          <h2 id="search-ideas-title">${h(t("fenetre-recherche-idees"))}</h2>
           <p class="search-column-note ideas-compute" hidden></p>
           <div class="search-column-results ideas-results"></div>
         </section>
       </div>
-    </dialog>
-    <dialog class="settings" aria-label="Réglages"></dialog>
+    </dialog>`;
+
+/** Les fenêtres de réglages, de choix et de confirmation, et la feuille d'impression. */
+const dialogsHtml = (): string => `
+    <dialog class="settings" aria-label="${h(t("fenetre-reglages"))}"></dialog>
     <dialog class="picker"></dialog>
     <dialog class="confirmation"></dialog>
     <article class="print-sheet" aria-hidden="true"></article>`;
 
+/** La fenêtre : accueil, dossiers, liste des notes, outils et colonnes d'édition, message, réglages. */
+const template = (): string =>
+  `${welcomeHtml()}
+    <section class="main-area" hidden>
+${windowBarHtml()}
+${foldersHtml()}
+${notesPanelHtml()}
+${editorHtml()}
+    <div class="status" role="status"></div>
+${searchWindowHtml()}
+${dialogsHtml()}`;
+
 export function createLayout(root: HTMLElement): Layout {
-  root.innerHTML = TEMPLATE;
+  root.innerHTML = template();
   buildDisplayTools(root.querySelector(".display-tools") as HTMLElement);
   buildWindowBar(root.querySelector(".window-left") as HTMLElement);
   const find = <T extends HTMLElement>(selector: string) => root.querySelector(selector) as T;

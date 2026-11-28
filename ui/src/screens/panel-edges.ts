@@ -3,6 +3,7 @@
 // largeur par défaut. Le minimum et le maximum
 // sont ceux du thème, appliqués par la grille de la fenêtre : la largeur gardée est celle qu'elle
 // a vraiment prise, pour que le bord reparte aussitôt quand le pointeur revient.
+import { t } from "../i18n";
 import type { PreferenceStorage } from "../state/focus-preference";
 import { forgetPanelWidth, loadPanelWidth, type Panel, savePanelWidth } from "../state/panel-width";
 
@@ -15,28 +16,28 @@ const PANELS: readonly {
   panel: Panel;
   selector: string;
   variable: string;
-  label: string;
+  label: () => string;
   side: 1 | -1;
 }[] = [
   {
     panel: "folders",
     selector: ".folders",
     variable: "--folders-width",
-    label: "Largeur des dossiers",
+    label: () => t("fenetre-largeur-dossiers"),
     side: 1,
   },
   {
     panel: "notes",
     selector: ".notes-panel",
     variable: "--notes-panel-width",
-    label: "Largeur de la liste des notes",
+    label: () => t("fenetre-largeur-notes"),
     side: 1,
   },
   {
     panel: "claude",
     selector: ".claude-column",
     variable: "--claude-column-width",
-    label: "Largeur de la colonne Claude Code",
+    label: () => t("fenetre-largeur-claude"),
     side: -1,
   },
 ];
@@ -60,8 +61,8 @@ export function connectPanelEdges(mainArea: HTMLElement, storage: PreferenceStor
     edge.className = "panel-edge";
     edge.setAttribute("role", "separator");
     edge.setAttribute("aria-orientation", "vertical");
-    edge.setAttribute("aria-label", label);
-    edge.title = "Tirer pour changer la largeur ; double-clic : largeur par défaut";
+    edge.setAttribute("aria-label", label());
+    edge.title = t("fenetre-bord-aide");
     // Le bord suit le pointeur depuis là où on l'a pris : un simple clic ne change rien.
     edge.addEventListener("pointerdown", (start) => {
       start.preventDefault();
