@@ -26,6 +26,8 @@ impl Canvas {
             .iter()
             .map(|card| card.id.as_str())
             .chain(self.arrows.iter().map(|arrow| arrow.id.as_str()))
+            .chain(self.kept.card_ids())
+            .chain(self.kept.arrows.iter().map(|kept| kept.arrow.id.as_str()))
             .collect();
         loop {
             let id = format!("{:016x}", draw());
@@ -225,10 +227,12 @@ impl Canvas {
     pub fn remove_card(&mut self, id: &str) -> Result<Vec<String>, CanvasEditError> {
         let at = self.card_at(id)?;
         self.cards.remove(at);
+        self.kept.card_removed_at(at);
         let (gone, kept): (Vec<_>, Vec<_>) = std::mem::take(&mut self.arrows)
             .into_iter()
             .partition(|arrow| arrow.from == id || arrow.to == id);
         self.arrows = kept;
+        self.kept.forget_arrows_of(id);
         Ok(gone.into_iter().map(|arrow| arrow.id).collect())
     }
 
@@ -363,6 +367,7 @@ impl Canvas {
             }
         };
         let id = self.fresh_id();
+        self.kept.card_inserted_at(0);
         self.cards.insert(
             0,
             CanvasCard {

@@ -82,10 +82,21 @@ impl Canvas {
     #[must_use]
     pub fn to_text(&self) -> String {
         let sided = self.clone().with_deduced_sides();
-        let mut sections: Vec<String> = vec![
-            list("nodes", sided.cards.iter().map(card_line).collect()),
-            list("edges", sided.arrows.iter().map(arrow_line).collect()),
-        ];
+        let cards = interleaved(
+            sided.cards.iter().map(card_line).collect(),
+            self.kept
+                .cards
+                .iter()
+                .map(|k| (k.slot, k.json.to_compact())),
+        );
+        let arrows = interleaved(
+            sided.arrows.iter().map(arrow_line).collect(),
+            self.kept
+                .arrows
+                .iter()
+                .map(|k| (k.slot, arrow_line(&k.arrow))),
+        );
+        let mut sections: Vec<String> = vec![list("nodes", cards), list("edges", arrows)];
         for (key, value) in &sided.extra {
             let mut line = String::from("\t");
             write_string(key, &mut line);
@@ -95,6 +106,23 @@ impl Canvas {
         }
         format!("{{\n{}\n}}", sections.join(",\n"))
     }
+}
+
+/// Les lignes montrées, avec les lignes gardées à leur place : une ligne gardée de rang `slot` vient
+/// après `slot` lignes montrées (à la fin s'il y en a moins).
+fn interleaved(shown: Vec<String>, kept: impl Iterator<Item = (usize, String)>) -> Vec<String> {
+    let mut kept: Vec<(usize, String)> = kept.collect();
+    kept.sort_by_key(|(slot, _)| *slot);
+    let mut pending = kept.into_iter().peekable();
+    let mut lines = Vec::new();
+    for (rank, line) in shown.into_iter().enumerate() {
+        while let Some((_, kept_line)) = pending.next_if(|(slot, _)| *slot <= rank) {
+            lines.push(kept_line);
+        }
+        lines.push(line);
+    }
+    lines.extend(pending.map(|(_, line)| line));
+    lines
 }
 
 fn list(key: &str, lines: Vec<String>) -> String {

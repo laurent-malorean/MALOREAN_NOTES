@@ -119,6 +119,24 @@ mod tests {
     }
 
     #[test]
+    fn a_canvas_with_an_unknown_card_is_opened_saved_and_keeps_that_card() {
+        let widget = r#"{"id":"w","type":"widget","state":{"k":[1]}}"#;
+        let text = format!(
+            "{{\n\t\"nodes\":[\n\t\t{{\"id\":\"a\",\"type\":\"text\",\"text\":\"Un\",\"x\":0,\"y\":0,\"width\":10,\"height\":10,\"color\":null}},\n\t\t{widget}\n\t],\n\t\"edges\":[]\n}}"
+        );
+        let session = session(&[("p.canvas", &text)]);
+        session.add_workspace("Notes", "/Users/moi/Notes").unwrap();
+        let read = session.read_canvas("p.canvas").unwrap();
+        assert_eq!(read.canvas.cards.len(), 1);
+        let mut canvas = read.canvas;
+        canvas.cards[0].x = 5.0;
+        let saved = session.save_canvas("p.canvas", &read.text, canvas).unwrap();
+        assert!(saved.text.contains(widget));
+        assert!(saved.text.contains(r#""text":"Un","x":5,"#));
+        assert!(!saved.text.contains("null"));
+    }
+
+    #[test]
     fn a_file_that_is_not_a_canvas_is_refused_with_a_readable_message() {
         let session = session(&[("note.md", "# Note"), ("mauvais.canvas", "{")]);
         session.add_workspace("Notes", "/Users/moi/Notes").unwrap();

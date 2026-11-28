@@ -5,6 +5,7 @@
 use std::collections::HashSet;
 use std::fmt;
 
+use crate::canvas_kept::{Kept, split_nodes};
 use crate::json::Json;
 use crate::tag::distinct;
 
@@ -191,6 +192,8 @@ pub struct Canvas {
     pub arrows: Vec<CanvasArrow>,
     /// Les propriétés inconnues de la racine.
     pub extra: Extra,
+    /// Les cartes d'une sorte inconnue et les flèches qui les touchent : gardées, jamais montrées.
+    pub(crate) kept: Kept,
 }
 
 /// Le fichier n'est pas un canvas valide : ce qui est faux, dit en clair.
@@ -217,8 +220,9 @@ impl Canvas {
     /// [`CanvasError`] si le texte n'est pas du JSON, si la racine n'est pas un objet, si une carte
     /// ou une flèche n'a pas ses champs obligatoires, si un nombre n'est pas entier, si un côté,
     /// une extrémité ou un style est inconnu, si deux identifiants sont les mêmes ou si une flèche
-    /// désigne une carte absente (`doc/specs/canvas.md`, § 8). Une couleur hors des préréglages et
-    /// des hexadécimaux est gardée telle quelle.
+    /// désigne une carte absente (`doc/format/canvas.md`, § 7). Une couleur hors des préréglages et
+    /// des hexadécimaux est gardée telle quelle ; une carte d'une sorte inconnue est gardée sans être
+    /// montrée ([`Canvas::with_kept_of`]) ; `null` dans un champ facultatif se lit comme absent.
     pub fn parse(text: &str) -> Result<Self, CanvasError> {
         let root = Json::parse(text).map_err(|e| CanvasError(e.to_string()))?;
         let Json::Object(fields) = root else {
@@ -228,7 +232,7 @@ impl Canvas {
         for (key, value) in fields {
             match (key.as_str(), value) {
                 ("nodes", Json::Array(items)) => {
-                    canvas.cards = items.iter().map(card).collect::<Result<_, _>>()?;
+                    (canvas.cards, canvas.kept.cards) = split_nodes(&items, card)?;
                 }
                 ("edges", Json::Array(items)) => {
                     canvas.arrows = items.iter().map(arrow).collect::<Result<_, _>>()?;
@@ -238,6 +242,7 @@ impl Canvas {
             }
         }
         canvas.check_links()?;
+        canvas.kept.hide_arrows(&mut canvas.arrows);
         Ok(canvas)
     }
 
@@ -246,16 +251,18 @@ impl Canvas {
         let all = self
             .cards
             .iter()
-            .map(|c| &c.id)
-            .chain(self.arrows.iter().map(|a| &a.id));
+            .map(|c| c.id.as_str())
+            .chain(self.kept.card_ids())
+            .chain(self.arrows.iter().map(|a| a.id.as_str()));
         for id in all {
-            if !ids.insert(id.as_str()) {
+            if !ids.insert(id) {
                 return fail(format!("l'identifiant « {id} » est employé deux fois"));
             }
         }
         for arrow in &self.arrows {
             for end in [&arrow.from, &arrow.to] {
-                if !self.cards.iter().any(|c| &c.id == end) {
+                let known = self.cards.iter().any(|c| &c.id == end);
+                if !known && !self.kept.card_ids().any(|id| id == end) {
                     return fail(format!(
                         "la flèche « {} » désigne la carte « {end} », qui n'existe pas",
                         arrow.id
@@ -364,7 +371,8 @@ fn take(fields: &mut Vec<(String, Json)>, key: &str) -> Option<Json> {
     Some(fields.remove(at).1)
 }
 
-fn text_of(
+/// Un champ obligatoire de texte ; `null` n'est pas un texte.
+fn strict_text(
     fields: &mut Vec<(String, Json)>,
     key: &str,
     owner: &str,
@@ -376,12 +384,26 @@ fn text_of(
     }
 }
 
+/// Un champ facultatif : absent ou `null`, il n'y a rien ; sinon c'est un texte.
+fn text_of(
+    fields: &mut Vec<(String, Json)>,
+    key: &str,
+    owner: &str,
+) -> Result<Option<String>, CanvasError> {
+    if matches!(fields.iter().find(|(k, _)| k == key), Some((_, Json::Null))) {
+        take(fields, key);
+        return Ok(None);
+    }
+    strict_text(fields, key, owner)
+}
+
 fn required(
     fields: &mut Vec<(String, Json)>,
     key: &str,
     owner: &str,
 ) -> Result<String, CanvasError> {
-    text_of(fields, key, owner)?.map_or_else(|| fail(format!("{owner} n'a pas de « {key} »")), Ok)
+    strict_text(fields, key, owner)?
+        .map_or_else(|| fail(format!("{owner} n'a pas de « {key} »")), Ok)
 }
 
 fn whole(fields: &mut Vec<(String, Json)>, key: &str, owner: &str) -> Result<i64, CanvasError> {

@@ -4,6 +4,7 @@
 //! deux côtés prend la version de celui qui enregistre.
 
 use crate::canvas::Canvas;
+use crate::canvas_kept::Kept;
 
 /// Ce qu'on fusionne : un élément qui a un identifiant.
 trait Identified: Clone + PartialEq {
@@ -13,6 +14,18 @@ trait Identified: Clone + PartialEq {
 impl Identified for crate::canvas::CanvasCard {
     fn id(&self) -> &str {
         &self.id
+    }
+}
+
+impl Identified for crate::canvas_kept::KeptCard {
+    fn id(&self) -> &str {
+        &self.key
+    }
+}
+
+impl Identified for crate::canvas_kept::KeptArrow {
+    fn id(&self) -> &str {
+        &self.arrow.id
     }
 }
 
@@ -65,6 +78,13 @@ impl Canvas {
                 .iter()
                 .all(|end| cards.iter().any(|card| &card.id == *end))
         });
+        let mut kept = Kept {
+            cards: merge_items(&base.kept.cards, &mine.kept.cards, &theirs.kept.cards),
+            arrows: merge_items(&base.kept.arrows, &mine.kept.arrows, &theirs.kept.arrows),
+        };
+        kept.cards
+            .retain(|kept_card| !cards.iter().any(|card| card.id == kept_card.key));
+        kept.prune(&cards);
         let extra = if mine.extra == base.extra {
             theirs.extra.clone()
         } else {
@@ -74,6 +94,7 @@ impl Canvas {
             cards,
             arrows,
             extra,
+            kept,
         }
     }
 }
