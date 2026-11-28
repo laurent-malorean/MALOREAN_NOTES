@@ -4,9 +4,10 @@ import type { AssistantStatus, ProposalItem } from "../bridge";
 import { createEditor } from "../editor/editor";
 import { closeContextMenu } from "../screens/context-menu";
 import type { Pane } from "../screens/note-pane";
-import { SELECTION_CHANGED } from "../state/writing-assist";
 import { createWritingAssistant } from "./writing-assistant";
 
+const SELECTION_CHANGED =
+  "Le texte sélectionné a changé pendant la demande : la note n'a pas été modifiée";
 const MAC_MENU_HINT = "Alt+clic droit : menu du Mac (outils d'écriture d'Apple)";
 const CHECKING = "Recherche de l'assistant d'écriture…";
 const NOT_ANSWERING = "l'assistant d'écriture ne répond pas";

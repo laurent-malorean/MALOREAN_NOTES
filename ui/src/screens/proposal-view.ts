@@ -2,6 +2,7 @@
 // différences surlignées ; « Remplacer », « Insérer dessous » ou « Annuler ». Rien ne change dans
 // la note sans l'un des deux premiers boutons (fiche 0031).
 import type { DifferenceItem, ProposalItem } from "../bridge";
+import { t } from "../i18n";
 
 export interface ProposalOptions {
   /** Le nom de l'action : « Corriger », « Reformuler », « Résumer ». */
@@ -15,8 +16,6 @@ export interface ProposalOptions {
   /** La demande a échoué ; la fenêtre est déjà fermée. */
   readonly error: (error: unknown) => void;
 }
-
-export const PENDING = "Proposition en cours…";
 
 function element<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -44,23 +43,27 @@ function parts(differences: readonly DifferenceItem[], kind: "removed" | "added"
 /** Ouvre la fenêtre de la proposition dans `dialog` ; elle attend la réponse de Rust. */
 export function showProposal(dialog: HTMLDialogElement, options: ProposalOptions): void {
   const selection = element("pre", "proposal-text");
-  const proposal = element("pre", "proposal-text", PENDING);
+  const proposal = element("pre", "proposal-text", t("ecriture-proposition-en-cours"));
   proposal.setAttribute("role", "status");
   const body = element(
     "div",
     "proposal-body",
-    side("Sélection", selection),
-    side("Proposition", proposal),
+    side(t("ecriture-selection"), selection),
+    side(t("ecriture-proposition"), proposal),
   );
-  const cancel = element("button", "link", "Annuler");
-  const insert = element("button", "", "Insérer dessous");
-  const replace = element("button", "", "Remplacer");
+  const cancel = element("button", "link", t("ecriture-annuler"));
+  const insert = element("button", "", t("ecriture-inserer-dessous"));
+  const replace = element("button", "", t("ecriture-remplacer"));
   insert.disabled = replace.disabled = true;
   const buttons = element("div", "confirmation-buttons", cancel, insert, replace);
   // Chaque bouton d'un formulaire « dialog » ferme la fenêtre, comme Échap.
   const form = document.createElement("form");
   form.method = "dialog";
-  form.append(element("h2", "proposal-title", `${options.action} la sélection`), body, buttons);
+  form.append(
+    element("h2", "proposal-title", t("ecriture-proposition-titre", { action: options.action })),
+    body,
+    buttons,
+  );
   // Fermée pendant la demande (Annuler, Échap), peut-être rouverte pour autre chose : la réponse
   // est oubliée.
   const waiting = () => dialog.open && form.isConnected;
@@ -85,7 +88,7 @@ export function showProposal(dialog: HTMLDialogElement, options: ProposalOptions
     },
   );
   dialog.className = "proposal";
-  dialog.setAttribute("aria-label", `${options.action} la sélection`);
+  dialog.setAttribute("aria-label", t("ecriture-proposition-titre", { action: options.action }));
   dialog.replaceChildren(form);
   dialog.onclose = null;
   // La fenêtre modale donne le focus à son premier bouton : « Annuler ».

@@ -1,5 +1,6 @@
 // Barre de mise en forme et bloc d'outils d'affichage : leurs boutons, en pilules. Leur raccourci
 // vient de la liste des commandes, la même que la palette et la barre des menus.
+import { t } from "../i18n";
 import { COMMANDS, type Command, type CommandId, shortcutOf } from "./commands";
 
 /** Les icônes dessinées de la barre : une par bouton. */
@@ -74,15 +75,38 @@ export interface DisplayTool {
 
 /** Le troisième bloc, de gauche à droite : les boutons qui changent l'affichage, jamais le texte de la note. */
 export const DISPLAY_TOOLS: readonly DisplayTool[] = [
-  { key: "focus", label: "Focus", command: "toggle-focus", icon: "focus" },
-  { key: "outline", label: "Plan", command: "toggle-outline", icon: "outline" },
+  {
+    key: "focus",
+    get label() {
+      return t("ecriture-focus");
+    },
+    command: "toggle-focus",
+    icon: "focus",
+  },
+  {
+    key: "outline",
+    get label() {
+      return t("ecriture-plan");
+    },
+    command: "toggle-outline",
+    icon: "outline",
+  },
   {
     key: "typewriter",
-    label: "Machine à écrire",
+    get label() {
+      return t("ecriture-machine-a-ecrire");
+    },
     command: "toggle-typewriter",
     icon: "typewriter",
   },
-  { key: "full-screen", label: "Plein écran", command: "toggle-full-screen", icon: "full-screen" },
+  {
+    key: "full-screen",
+    get label() {
+      return t("ecriture-plein-ecran");
+    },
+    command: "toggle-full-screen",
+    icon: "full-screen",
+  },
   { key: "claude", label: "Claude", command: "toggle-claude-column", icon: "claude" },
 ];
 

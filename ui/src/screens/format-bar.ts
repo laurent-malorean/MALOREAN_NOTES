@@ -1,5 +1,6 @@
 // Barre de mise en forme : les boutons de la bande du haut qui lancent les commandes de mise en
 // forme et de copie sur la note de la colonne active, sans prendre le focus de l'éditeur.
+import { t } from "../i18n";
 import type { CommandId } from "../state/commands";
 import { formatIcon } from "./format-icons";
 import { MICROPHONE_COMMAND } from "./microphone";
@@ -8,7 +9,7 @@ import { FORMAT_BAR, formatButtonName, formatButtonTitle } from "../state/format
 /** Pose les pilules de boutons dans la barre ; un clic lance la commande du bouton. */
 export function buildFormatBar(bar: HTMLElement, run: (command: CommandId) => void): void {
   bar.setAttribute("role", "toolbar");
-  bar.setAttribute("aria-label", "Mise en forme");
+  bar.setAttribute("aria-label", t("ecriture-mise-en-forme"));
   // Le bouton enfoncé ne prend pas le focus : l'éditeur garde sa sélection et son curseur.
   bar.addEventListener("mousedown", (event) => event.preventDefault());
   bar.replaceChildren(
