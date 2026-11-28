@@ -1,5 +1,6 @@
 // Ouvrir une note depuis une liste : le clic, le Cmd+clic, et le menu du clic droit (où l'ouvrir,
 // ou la fermer), dans la liste ou sur un onglet.
+import { t } from "../i18n";
 import type { Placement } from "../state/columns";
 import type { MenuEntry } from "./context-menu";
 
@@ -14,14 +15,14 @@ export interface NoteMenuActions {
 }
 
 /** Le choix « Copier en texte mis en forme », dans le menu d'une note et celui d'un onglet. */
-export const COPY_LABEL = "Copier en texte mis en forme";
+export const COPY_LABEL = t("menus-note-copier-en-texte-mis-en-forme");
 /** Le choix « Copier en Markdown », juste après. */
-export const MARKDOWN_COPY_LABEL = "Copier en Markdown";
+export const MARKDOWN_COPY_LABEL = t("menus-note-copier-en-markdown");
 /** Le choix « Historique… », qui ouvre l'historique des versions de la note. */
-export const HISTORY_LABEL = "Historique…";
+export const HISTORY_LABEL = t("menus-note-historique");
 
 /** Le choix « Renommer… », qui ouvre la fenêtre du nouveau titre de la note. */
-export const RENAME_LABEL = "Renommer…";
+export const RENAME_LABEL = t("menus-note-renommer");
 
 /** Ce que demande « Renommer… » à l'application : la note s'y prête-t-elle, puis la renommer. */
 export interface NoteRenaming {
@@ -48,10 +49,18 @@ export function withRename(
 /** Les choix du menu d'une note, dans l'ordre. */
 export function noteMenu(actions: NoteMenuActions): MenuEntry[] {
   return [
-    { label: "Ouvrir dans un nouvel onglet", icon: "new-tab", run: () => actions.place("newTab") },
-    { label: "Ouvrir à gauche", icon: "open-left", run: () => actions.place("left") },
-    { label: "Ouvrir à droite", icon: "open-right", run: () => actions.place("right") },
-    { label: "Fermer", icon: "close", run: () => actions.close() },
+    {
+      label: t("menus-note-ouvrir-dans-un-nouvel-onglet"),
+      icon: "new-tab",
+      run: () => actions.place("newTab"),
+    },
+    { label: t("menus-note-ouvrir-a-gauche"), icon: "open-left", run: () => actions.place("left") },
+    {
+      label: t("menus-note-ouvrir-a-droite"),
+      icon: "open-right",
+      run: () => actions.place("right"),
+    },
+    { label: t("menus-note-fermer"), icon: "close", run: () => actions.close() },
     ...(actions.rename
       ? [{ label: RENAME_LABEL, icon: "edit" as const, run: () => actions.rename?.() }]
       : []),

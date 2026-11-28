@@ -1,5 +1,6 @@
 // Commandes : ce que fait chaque commande de la palette et chaque raccourci clavier, l'ouverture
 // rapide d'une note par son titre et le choix du tri de la liste.
+import { t } from "../i18n";
 import type { NewContents } from "./new-contents";
 import type * as Bridge from "../bridge";
 import { openAbout } from "../screens/about-view";
@@ -82,15 +83,15 @@ export interface CommandsDeps {
  */
 async function quickOpen(
   deps: CommandsDeps,
-  label = "Ouvrir une note",
+  label = t("commandes-ouvrir-une-note"),
   open: (path: string) => Promise<void> = deps.columns.openNote,
 ) {
   if (deps.screen.get().kind !== "workspace") return;
   const notes = await deps.backend.listAllNotes();
   openPicker(deps.picker, {
     label,
-    placeholder: "Titre de la note",
-    empty: "Aucune note ne correspond",
+    placeholder: t("commandes-ouverture-champ"),
+    empty: t("commandes-ouverture-vide"),
     entries: (query) => matchingNotes(notes, query, deps.recent.paths()),
     describe: (note) => ({ label: note.title, detail: note.folder }),
     choose: (note) => deps.run(open(note.path)),
@@ -101,11 +102,14 @@ async function quickOpen(
 function chooseOrder(deps: CommandsDeps) {
   const current = noteOrder(deps.screen.get());
   openPicker(deps.picker, {
-    label: "Trier la liste",
-    placeholder: "Trier par",
-    empty: "Aucun tri ne correspond",
+    label: t("commandes-trier-la-liste"),
+    placeholder: t("commandes-tri-champ"),
+    empty: t("commandes-tri-vide"),
     entries: (query) => matching(NOTE_ORDERS, query, (choice) => choice.label),
-    describe: ({ order, label }) => ({ label, detail: order === current ? "actuel" : undefined }),
+    describe: ({ order, label }) => ({
+      label,
+      detail: order === current ? t("commandes-tri-actuel") : undefined,
+    }),
     choose: ({ order }) => deps.run(deps.workspace.sortBy(order)),
   });
 }
@@ -180,7 +184,7 @@ export function commandActions(deps: CommandsDeps): Readonly<Record<CommandId, (
     "toggle-side-panels": () => deps.window.toggleSidePanels(),
     "new-tab": () =>
       run(
-        quickOpen(deps, "Nouvel onglet", (path) =>
+        quickOpen(deps, t("commandes-nouvel-onglet"), (path) =>
           columns.update((now) => notePlaced(now, path, "newTab")),
         ),
       ),
@@ -209,9 +213,9 @@ export function commandActions(deps: CommandsDeps): Readonly<Record<CommandId, (
 function openPalette(deps: CommandsDeps, actions: Readonly<Record<CommandId, () => void>>) {
   if (deps.screen.get().kind !== "workspace") return;
   openPicker(deps.picker, {
-    label: "Palette de commandes",
-    placeholder: "Nom de la commande",
-    empty: "Aucune commande ne correspond",
+    label: t("commandes-palette-de-commandes"),
+    placeholder: t("commandes-palette-champ"),
+    empty: t("commandes-palette-vide"),
     entries: matchingCommands,
     describe: (command) => ({ label: command.label, detail: shortcutOf(command) }),
     choose: (command) => actions[command.id](),

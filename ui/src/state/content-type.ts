@@ -1,32 +1,32 @@
 import type { ContentTypeItem } from "../bridge";
+import { t } from "../i18n";
 
 /** Le nom montré de chaque type de contenu (fiches 0034, 0037, 0041, 0050, 0052, 0058 et 0104). */
-const LABELS: Record<ContentTypeItem, string> = {
-  note: "Note",
-  researchNotebook: "Cahier de recherche",
-  mindMap: "Carte mentale",
-  canvas: "Canvas",
-  entry: "Entrée",
-  node: "Nœud",
-  crm: "CRM",
-  crmCompany: "Entreprise",
-  crmPerson: "Personne",
-  crmAction: "Action",
-  crmProject: "Projet",
-  agenda12: "Agenda 12",
-  agenda12Event: "Événement",
+const LABELS: Record<ContentTypeItem, () => string> = {
+  note: () => t("menus-type-note"),
+  researchNotebook: () => t("menus-type-cahier-de-recherche"),
+  mindMap: () => t("menus-type-carte-mentale"),
+  canvas: () => t("menus-type-canvas"),
+  entry: () => t("menus-type-entree"),
+  node: () => t("menus-type-noeud"),
+  crm: () => t("menus-type-crm"),
+  crmCompany: () => t("menus-type-entreprise"),
+  crmPerson: () => t("menus-type-personne"),
+  crmAction: () => t("menus-type-action"),
+  crmProject: () => t("menus-type-projet"),
+  agenda12: () => t("menus-type-agenda-12"),
+  agenda12Event: () => t("menus-type-evenement"),
 };
-
-/** Ce qui sépare le type de contenu du titre de son conteneur : « Entrée · Levures ». */
-const CONTAINER_SEPARATOR = " · ";
 
 /** Le nom montré d'un type de contenu, sur chaque résultat de recherche. */
 export function contentTypeLabel(contentType: ContentTypeItem): string {
-  return LABELS[contentType];
+  return LABELS[contentType]();
 }
 
-/** Le type de contenu d'un élément trouvé, suivi du titre de son conteneur s'il en a un. */
+/** Le type de contenu d'un élément trouvé, suivi du titre de son conteneur s'il en a un (« Entrée · Levures »). */
 export function placeLabel(contentType: ContentTypeItem, containerTitle: string | null): string {
   const label = contentTypeLabel(contentType);
-  return containerTitle === null ? label : `${label}${CONTAINER_SEPARATOR}${containerTitle}`;
+  return containerTitle === null
+    ? label
+    : t("menus-type-et-conteneur", { type: label, conteneur: containerTitle });
 }
