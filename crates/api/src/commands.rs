@@ -525,6 +525,7 @@ pub fn invoke_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         research_notebook::create_research_notebook,
         research_notebook::add_entry,
         research_notebook::list_entries,
+        research_notebook::entries_in_text,
         export::choose_export_file,
         export::export_markdown,
         export::export_pdf,

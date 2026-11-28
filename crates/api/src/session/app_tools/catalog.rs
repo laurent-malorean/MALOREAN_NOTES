@@ -318,10 +318,13 @@ fn trash_note() -> Described {
 
 fn rename_note() -> Described {
     (
-        "Change le titre d'une note : son fichier et son dossier de pièces jointes sont \
-         renommés, ses liens vers ses pièces jointes suivent. Rend son nouveau chemin et les \
-         notes dont un lien `[[ancien titre]]` la visait (à reprendre avec \
-         `read_note` et `replace_in_note` si besoin).",
+        "Change le titre d'un contenu comme le fait « Renommer… » à l'écran : son fichier et \
+         son dossier de pièces jointes sont renommés, ses liens vers ses pièces jointes \
+         suivent ; un CRM ou un agenda 12 emmène le dossier de ses fiches ou de ses \
+         événements, un canvas prend le nom du titre. Refuse une fiche de CRM, un titre vide \
+         ou un nom déjà pris. Rend son nouveau chemin et les notes dont un lien \
+         `[[ancien titre]]` la visait (à reprendre avec `read_note` et `replace_in_note` si \
+         besoin).",
         input(
             json!({ "path": note_path(), "title": text("Le nouveau titre.") }),
             &["path", "title"],

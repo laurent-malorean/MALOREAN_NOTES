@@ -48,3 +48,20 @@ pub async fn list_entries(
     let session = Arc::clone(&session);
     in_background(move || session.list_entries(&path)).await
 }
+
+/// Les entrées que Rust reconnaît dans le texte d'un cahier, avec leur numéro d'entrée.
+///
+/// Le texte est celui que montre l'écran, pas celui du disque : le numéro vu est celui de
+/// [`list_entries`].
+///
+/// # Errors
+///
+/// Le message de l'erreur, prêt à afficher : seulement si le travail en arrière-plan échoue.
+#[tauri::command]
+pub async fn entries_in_text(
+    session: SharedSession<'_>,
+    text: String,
+) -> Result<Vec<EntryItem>, ApiError> {
+    let session = Arc::clone(&session);
+    in_background(move || Ok(session.entries_in_text(&text))).await
+}

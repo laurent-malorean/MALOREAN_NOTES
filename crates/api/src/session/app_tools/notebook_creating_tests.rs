@@ -109,6 +109,35 @@ fn an_entry_is_added_to_a_notebook_just_created_and_the_entries_are_read_back() 
     );
 }
 
+/// Le cahier que partage ce test avec l'écran (`ui/src/editor/research-notebook-numbering.browser.test.ts`) :
+/// trois entrées reconnues parmi des puces ordinaires, une entrée mal formée et une entrée sous un
+/// jour incomplet.
+#[test]
+fn the_entry_added_by_the_tool_takes_the_number_the_screen_counts_after_the_recognized_entries() {
+    let shared: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../../ui/test-support/notebook-numbering.json"
+    ))
+    .unwrap();
+    let lines: Vec<&str> = shared["lines"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|line| line.as_str().unwrap())
+        .collect();
+    let recognized = shared["entries"].as_array().unwrap().len() as u64;
+    let content = lines.join("\n");
+    let session = opened(&[("levures.md", content.as_str())]);
+
+    let added = done(
+        &session,
+        "add_entry",
+        json!({ "path": "levures.md", "text": "quatrième" }),
+    );
+
+    assert_eq!(added["entry"]["number"], recognized + 1);
+    assert_eq!(added["entry"]["number"], 4);
+}
+
 #[test]
 fn a_notebook_is_created_in_another_workspace_without_touching_the_open_one() {
     let world = super::workspaces_tests::world();

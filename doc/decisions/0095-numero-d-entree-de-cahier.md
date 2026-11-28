@@ -19,8 +19,11 @@ L'utilisateur veut un numéro court, croissant, visible à côté de chaque entr
   voisines sont au moins à 44 px l'une de l'autre (ligne + espace avant l'entrée), soit 12 px de vide entre deux
   numéros : pas de chevauchement. Le cahier a une marge gauche élargie (92 px, avant 66 px) pour que le bouton ne
   recouvre jamais le texte, y compris un nombre de 5 chiffres (colonne étroite comprise).
-- **Où il est calculé** : à l'écran, par l'éditeur, au même endroit que la barre d'entrée (le n-ième élément de liste
-  du premier niveau du cahier) ; l'écran lit le texte du cahier, pas la liste d'entrées de Rust. L'outil `add_entry`
+- **Où il est calculé** : Rust seul (le domaine, `Entry`). À l'origine l'éditeur recomptait le n-ième élément de
+  liste du premier niveau du texte, ce qui donnait un autre numéro que les outils des IA dès qu'un cahier avait une
+  puce ordinaire, une entrée mal formée ou une entrée sous un jour incomplet ; corrigé le 28/11/2026 : l'éditeur
+  reçoit de Rust, pour le texte qu'il montre, les entrées reconnues (commande `entries_in_text` : numéro d'entrée et
+  première ligne de chacune) et pose barres et numéros d'après elles, sans rien recompter. L'outil `add_entry`
   rend en plus le numéro de l'entrée ajoutée (`number`, calculé par le domaine dans `Entry`), peu coûteux puisque le
   domaine lit déjà les entrées.
 - **Le numéro est un bouton** (focus clavier, infobulle et nom accessible « Copier la référence de l'entrée 0007 »).

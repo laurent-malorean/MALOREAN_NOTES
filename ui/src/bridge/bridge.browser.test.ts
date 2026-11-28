@@ -161,15 +161,17 @@ describe("pont vers Rust : chaque fonction appelle sa commande", () => {
     ]);
   });
 
-  it("crée un cahier de recherche, y ajoute une entrée, liste ses entrées", async () => {
+  it("crée un cahier de recherche, y ajoute une entrée, liste ses entrées, demande celles d'un texte", async () => {
     const calls = recordCalls({ path: "levures.md" });
     expect(await bridge.createResearchNotebook("Labo", "Levures")).toEqual({ path: "levures.md" });
     expect(await bridge.addEntry("levures.md", "un")).toEqual({ path: "levures.md" });
     expect(await bridge.listEntries("levures.md")).toEqual({ path: "levures.md" });
+    expect(await bridge.entriesInText("# Levures\n- 09:00 - un")).toEqual({ path: "levures.md" });
     expect(calls).toEqual([
       { command: "create_research_notebook", args: { folder: "Labo", title: "Levures" } },
       { command: "add_entry", args: { path: "levures.md", text: "un" } },
       { command: "list_entries", args: { path: "levures.md" } },
+      { command: "entries_in_text", args: { text: "# Levures\n- 09:00 - un" } },
     ]);
   });
 

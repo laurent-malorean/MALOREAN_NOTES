@@ -113,6 +113,8 @@ Chaque entrée reconnue a :
 - une **ancre d'une entrée** : `AAAA-MM-JJ-HHhMM`, par exemple `2026-11-20-09h42` ; la deuxième, la troisième entrée du même moment (même date, même heure et même minute, où qu'elles soient dans le fichier) prennent le suffixe `-2`, `-3`… : `2026-11-20-09h42-2` ;
 - un **numéro d'entrée** : sa position parmi les entrées reconnues du cahier, dans l'ordre du fichier, à partir de 1. Il se montre sur 4 chiffres (`0001`, `0007`) et en entier au-delà de 9999 (`10000`).
 
+Le numéro est compté par Rust seul, sur les seules entrées reconnues (section 6) : une puce ordinaire, une entrée mal formée et une entrée sous un jour incomplet n'en ont pas et ne décalent pas les suivantes. L'écran ne recompte rien : il montre celui que lui rend Rust pour le texte du cahier (commande `entries_in_text`), le même que celui des outils des IA.
+
 L'ancre et le numéro ne sont **jamais écrits dans le fichier** : ils se calculent à la lecture. Comme on n'ajoute qu'à la fin, ils ne changent jamais pour une entrée déjà écrite. Un fichier modifié à la main (entrée retirée ou insérée) les décale : l'application ne le vérifie pas.
 
 ### 4.4 Ordre et séparation

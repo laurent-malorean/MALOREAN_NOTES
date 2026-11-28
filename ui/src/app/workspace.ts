@@ -166,12 +166,12 @@ async function followLink(deps: WorkspaceDeps, title: string, inNewTab: boolean)
     return deps.show(`Aucune note ne porte le titre « ${title} ».`, "info");
   const { path } = resolution;
   await (inNewTab ? deps.columns.openNote(path) : deps.columns.followNote(path));
-  if (resolution.kind === "entry") showEntry(deps, resolution.number);
+  if (resolution.kind === "entry") await showEntry(deps, resolution.number);
 }
 
 /** Le cahier du lien vers une entrée est montré : défile jusqu'à l'entrée, sinon dit qu'elle n'existe pas. */
-function showEntry(deps: WorkspaceDeps, number: number) {
-  if (!deps.columns.activePane().editor.revealEntry(number))
+async function showEntry(deps: WorkspaceDeps, number: number) {
+  if (!(await deps.columns.activePane().editor.revealEntry(number)))
     deps.show(`Entrée ${formatEntryNumber(number)} introuvable dans ce cahier`, "info");
 }
 

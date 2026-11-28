@@ -290,6 +290,9 @@ mod folders_tests;
 mod reading_tests;
 
 #[cfg(test)]
+mod renaming_tests;
+
+#[cfg(test)]
 mod replacing_tests;
 
 #[cfg(test)]

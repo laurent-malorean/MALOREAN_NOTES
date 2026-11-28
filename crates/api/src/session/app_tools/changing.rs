@@ -257,21 +257,18 @@ impl Session {
         })
     }
 
-    /// Change le titre d'une note : son fichier et son dossier de pièces jointes suivent ; les
-    /// notes dont un lien visait l'ancien titre sont rendues, à reprendre par Claude.
+    /// Change le titre d'un contenu par le renommage de l'écran (fiche 0090) : mêmes refus (une
+    /// fiche de CRM, un titre vide ou dont le nom est pris), un CRM emmène le dossier de ses
+    /// fiches, un canvas prend le nom du titre. Les notes dont un lien visait l'ancien titre sont
+    /// rendues, à reprendre par Claude.
     pub(super) fn tool_rename_note(&self, arguments: &Value) -> Result<String, String> {
         let (path, title) = (required(arguments, "path")?, required(arguments, "title")?);
-        let read = self.read_note(path).map_err(|error| error.message)?;
         let linking = self.list_backlinks(path).map_err(|error| error.message)?;
-        let saved = self
-            .save_note(
-                path,
-                &retitled(&read.content, title.trim()),
-                &read.fingerprint,
-            )
+        let renamed = self
+            .rename_note(path, title.trim())
             .map_err(|error| error.message)?;
         written(&json!({
-            "path": saved.path,
+            "path": renamed.path,
             "linking_notes_to_update": linking,
         }))
     }

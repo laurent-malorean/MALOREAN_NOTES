@@ -132,9 +132,17 @@ Réponse :
 
 ## `rename_note`
 
-Change le titre d'une note : la ligne du titre `#` est remplacée par `# title` (ou ajoutée en tête du corps s'il n'y en a pas), puis la note est enregistrée comme par la saisie : son fichier prend le nom tiré du nouveau titre (suffixe `-2`, `-3`… si le nom est pris), son dossier de pièces jointes est renommé et ses liens vers ses pièces jointes suivent. L'outil rend aussi les notes dont un lien `[[ancien titre]]` la visait : ces liens ne sont pas réécrits, à reprendre avec `read_note` et `replace_in_note` si besoin.
+Change le titre d'un contenu par le même renommage que le choix « Renommer… » de l'écran (fiche 0090) : le titre `#` est remplacé par `# title` (ou ajouté en tête du corps s'il n'y en a pas), le texte d'avant est gardé dans l'historique des versions, et le fichier prend le nom tiré du nouveau titre (en kebab-case) ; son dossier de pièces jointes est renommé et ses liens vers ses pièces jointes suivent. L'outil rend aussi les notes dont un lien `[[ancien titre]]` la visait : ces liens ne sont pas réécrits, à reprendre avec `read_note` et `replace_in_note` si besoin.
 
-> **À n'utiliser que sur une note simple.** L'outil passe par l'enregistrement d'une note, pas par le renommage de l'écran : il ne refuse aucune sorte de contenu. Sur une fiche de CRM, il renomme son fichier (que les autres fiches désignent par son nom) ; sur un CRM, il renomme la note sans son dossier de fiches ; sur un canvas, il écrit une ligne `# titre` dans le fichier JSON et lui donne un nom en `.md`. Pour un CRM et ses fiches, passer par les outils du CRM (`change_crm_person` avec `rename`…). Sur un agenda 12, de même, il renomme la note sans son dossier des événements ; sur un événement, il ne change que sa ligne de titre, le nom de son fichier ne change jamais.
+Selon le contenu :
+
+- une note simple, une carte mentale, un cahier de recherche : le titre `#` change ;
+- un canvas : il n'a pas de titre `#`, son fichier prend le nom du titre (« Mon plan » donne `mon-plan.canvas`) et son contenu n'est pas touché ;
+- un CRM ou un agenda 12 : le dossier de ses fiches (ou de ses événements) le suit sous son nouveau nom, sans qu'aucune fiche soit réécrite ;
+- une fiche de CRM (entreprise, personne, action, projet) : refusée, son nom se change dans son écran ;
+- un événement d'un agenda 12 : seule sa ligne de titre change, le nom de son fichier ne change jamais.
+
+Un titre vide, ou dont le nom de fichier est déjà pris dans le dossier, est refusé et rien ne change : le suffixe `-2`, `-3`… n'est pas donné ici (il l'est à la création et à l'enregistrement d'un texte).
 
 **Paramètres** :
 
@@ -149,7 +157,7 @@ Change le titre d'une note : la ligne du titre `#` est remplacée par `# title` 
 - `path` : le nouveau chemin de la note ;
 - `linking_notes_to_update` : les notes dont un lien visait l'ancien titre, chacune avec `path`, `title`, `folder` et, pour une fiche de CRM, `contentType` et `crm`.
 
-**Erreurs** : « il manque « path » » ou « il manque « title » » ; note introuvable ; nom pris entre-temps (« le nom « … » est déjà pris ») ; stockage indisponible.
+**Erreurs** (rien n'est changé) : « il manque « path » » ou « il manque « title » » ; titre vide ; nom déjà pris dans le dossier (ou, pour un CRM ou un agenda 12, dossier de ses fiches déjà pris) ; fiche de CRM (« le nom d'une fiche de CRM se change dans son écran ») ; contenu introuvable ; contenu qui n'est pas un texte UTF-8 ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 
@@ -230,5 +238,5 @@ Réponse :
 - [0040](../decisions/0040-outils-de-l-application-pour-claude.md) : les outils de l'application.
 - [0075](../decisions/0075-modifier-le-texte-d-une-note-par-le-mcp.md) : `replace_in_note`.
 - [0076](../decisions/0076-lire-le-texte-d-une-note-par-le-mcp.md) : `read_note`.
-- [0090](../decisions/0090-renommer-un-contenu.md) : renommer un contenu à l'écran (que `rename_note` ne suit pas).
+- [0090](../decisions/0090-renommer-un-contenu.md) : renommer un contenu à l'écran (que `rename_note` suit depuis le 28/11/2026).
 - [0091](../decisions/0091-supprimer-un-crm-avec-ses-fiches.md) : jeter et déplacer un CRM avec ses fiches.

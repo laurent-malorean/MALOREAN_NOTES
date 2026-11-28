@@ -51,6 +51,8 @@ export interface NotebookActions {
   add(path: string, text: string): Promise<boolean>;
   /** Ses entrées, pour montrer celle que vise un lien `#ancre`. */
   entries(path: string): Promise<EntryItem[]>;
+  /** Les entrées que Rust reconnaît dans le texte montré du cahier : leur numéro d'entrée est celui des outils des IA. */
+  entriesIn(text: string): Promise<EntryItem[]>;
   /** Copier la référence d'une entrée (`[[Levures#0007]]`) : le clic sur son numéro d'entrée. */
   copyReference(reference: string): Promise<void>;
 }
@@ -231,6 +233,7 @@ class NotePane implements Pane, Viewer {
         // La zone de saisie n'apparaît que sur un cahier montré : il y a toujours une note.
         addEntry: notebook && ((text) => notebook.add(this.shown as string, text)),
         copyReference: notebook && ((number) => this.copyReference(notebook, number)),
+        entriesOf: notebook && ((text) => this.entriesIn(notebook, text)),
       },
     );
   }
@@ -441,6 +444,16 @@ class NotePane implements Pane, Viewer {
     this.event?.destroy();
     this.tags?.destroy();
     this.editor.destroy();
+  }
+
+  /** Les entrées que Rust reconnaît dans le texte montré ; aucune, l'erreur affichée, si Rust ne répond pas. */
+  private async entriesIn(notebook: NotebookActions, text: string): Promise<EntryItem[]> {
+    try {
+      return await notebook.entriesIn(text);
+    } catch (error) {
+      this.options.events.error(error);
+      return [];
+    }
   }
 
   /** Copie la référence de l'entrée numéro `number` du cahier montré : son titre, puis son numéro. */

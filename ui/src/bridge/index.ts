@@ -308,6 +308,8 @@ export const deleteCrmProject = (crm: string, project: string) =>
 export const changeCrmStages = (crm: string, change: StageChangeItem) =>
   invoke<string[]>("change_crm_stages", { crm, change });
 export const listEntries = (path: string) => invoke<EntryItem[]>("list_entries", { path });
+/** Les entrées que Rust reconnaît dans `text`, le texte d'un cahier tel que l'écran le montre : leur numéro d'entrée et leur première ligne. */
+export const entriesInText = (text: string) => invoke<EntryItem[]>("entries_in_text", { text });
 /** L'adresse qui charge dans la fenêtre un fichier de l'espace de travail, comme une image. */
 export const fileAddress = (path: string) => convertFileSrc(path);
 export const listFolders = () => invoke<string[]>("list_folders");
