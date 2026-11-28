@@ -28,7 +28,7 @@ const button = () => find<HTMLButtonElement>('.window-bar button[aria-label="Pan
 const folders = () => find<HTMLElement>(".folders");
 const notes = () => find<HTMLElement>(".notes-panel");
 
-/** La largeur utile des outils (la zone de l'éditeur sans ses marges) : c'est elle qui décide d'une ou de deux lignes. */
+/** La largeur utile des outils (la place libre du haut de la fenêtre, sans la réserve ni les marges) : c'est elle qui décide d'une ou de deux lignes. */
 function toolsWidth(): number {
   const tools = find<HTMLElement>(".editor-tools");
   if (tools === null) return 0;
@@ -37,9 +37,9 @@ function toolsWidth(): number {
 }
 
 /**
- * La bande tient sur une ligne d'outils quand la zone de l'éditeur a la place (722 points) : sinon deux lignes
- * (fiche 0072), qui ne dépassent jamais deux lignes d'outils. À 1100 points avec les deux listes montrées, la zone
- * n'a que 620 points : deux lignes, voulues ; les listes cachées, elle en a plus de 900 : une ligne.
+ * La bande tient sur une ligne d'outils quand la place libre a 722 points utiles : sinon deux lignes (fiches 0072
+ * et 0116), qui ne dépassent jamais deux lignes d'outils. La place libre ne dépend pas des listes : à 1100 points,
+ * une ligne tant que la colonne Claude Code est fermée.
  */
 function checkHeight(trial: Trial, when: string): void {
   const strip = bar();
@@ -155,7 +155,7 @@ async function checkHide(trial: Trial, element: HTMLButtonElement): Promise<void
     "panneaux cachés, le bouton le dit (non enfoncé, autre icône)",
     after?.getAttribute("aria-pressed") === "false" && after.innerHTML !== iconShown,
   );
-  // Les listes cachées, la zone de l'éditeur s'élargit : la bande tient sur une ligne d'outils.
+  // Les listes cachées, la place libre est la même : la bande tient sur une ligne d'outils.
   trial.check(
     "panneaux cachés, la bande tient sur une ligne d'outils",
     toolsWidth() >= SINGLE_ROW_WIDTH && rectOf(bar() as HTMLElement).height <= MAXIMUM_HEIGHT,

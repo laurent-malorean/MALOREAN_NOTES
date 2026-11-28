@@ -130,9 +130,9 @@ test("on saisit la bande par un vide pour déplacer la fenêtre, jamais par un b
       [x, y],
     );
   const middle = (await box(bar(page))).height / 2;
-  // Dans la réserve des boutons de fenêtre du Mac, au-dessus de la liste des notes, dans la marge du haut, entre les blocs.
+  // Dans la réserve des boutons de fenêtre du Mac, entre la réserve et les outils, dans la marge du haut, entre les blocs.
   expect(await dragRegionAt(30, middle)).toBe(true);
-  expect(await dragRegionAt(300, middle)).toBe(true);
+  expect(await dragRegionAt(125, middle)).toBe(true);
   expect(await dragRegionAt(700, 3)).toBe(true);
   const first = await box(page.locator(".format-bar > :nth-child(1)"));
   const second = await box(page.locator(".format-bar > :nth-child(2)"));
@@ -226,16 +226,19 @@ test("fenêtre étroite et colonne Claude Code ouverte : le bouton reste visible
   await expect(sidePanelsButton(page)).toBeInViewport({ ratio: 1 });
 });
 
-test("fenêtre de 1100 × 720 : deux lignes d'outils panneaux montrés (la zone n'a que 620 points), une ligne panneaux cachés", async ({
+test("fenêtre de 1100 × 720 : une ligne d'outils tant que la place libre suffit, deux lignes avec la colonne Claude Code ouverte", async ({
   page,
 }) => {
   await launch(page, 1100, 720);
-  // Les deux listes (200 et 280 points) laissent 620 points : moins que les 722 qu'il faut pour une ligne (fiche 0072).
-  const tight = await box(bar(page));
-  expect(tight.height).toBeGreaterThan(90);
-  expect(tight.height).toBeLessThanOrEqual(100);
-  // Les listes cachées, la zone de l'éditeur a plus de 900 points : une seule ligne, la bande à sa hauteur d'une ligne.
+  // La place libre (de la réserve au bord droit) a 958 points utiles : une ligne, panneaux montrés comme cachés (fiche 0116).
+  expect((await box(bar(page))).height).toBeCloseTo(54.2, 0);
   await sidePanelsButton(page).click();
   await expect.poll(async () => (await box(bar(page))).height).toBeLessThanOrEqual(56);
   expect((await box(bar(page))).height).toBeCloseTo(54.2, 0);
+  await sidePanelsButton(page).click();
+  // La colonne Claude Code ouverte (340 points) ramène la place libre à 618 points utiles, sous les 722 d'une ligne.
+  await page.locator(".display-tools").getByRole("button", { name: "Claude", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Claude Code" })).toBeVisible();
+  await expect.poll(async () => (await box(bar(page))).height).toBeGreaterThan(90);
+  expect((await box(bar(page))).height).toBeLessThanOrEqual(100);
 });

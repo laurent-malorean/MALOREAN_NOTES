@@ -115,7 +115,9 @@ test("la zone du milieu large : tout sur une seule ligne, la recherche à sa lar
 test("colonne Claude Code ouverte, la zone du milieu étroite : deux lignes propres", async ({
   page,
 }) => {
-  await launch(page, 1400);
+  // Fenêtre de 1100 points : fermée, la place libre (958 points utiles) suffit à une ligne ; la colonne Claude
+  // Code ouverte (340 points) la ramène à 618 points utiles, sous les 722 d'une ligne (fiche 0116).
+  await launch(page, 1100);
   await expectOneRowAt(page);
   await tool(page, "Claude").click();
   await expect(page.getByRole("region", { name: "Claude Code" })).toBeVisible();
@@ -190,7 +192,15 @@ test("zone du milieu plus étroite que l'affichage et la recherche à leur minim
 }) => {
   await launch(page, 1800);
   // Bande resserrée à 270 points utiles (l'affichage et la recherche minimale en demandent 283).
-  await page.locator(".editor-tools").evaluate((row) => (row.style.width = "296px"));
+  // La largeur totale ajoute la réserve gauche et les marges aux points utiles demandés.
+  const give = (inner: number) =>
+    page
+      .locator(".editor-tools")
+      .evaluate(
+        (row, value) => (row.style.width = `calc(${value}px + var(--window-reserve) + 1.6rem)`),
+        inner,
+      );
+  await give(270);
   const s = await strip(page);
   expect(Math.round(s.inner.width)).toBe(270);
   expect(s.overflow).toBe(0);
@@ -203,6 +213,6 @@ test("zone du milieu plus étroite que l'affichage et la recherche à leur minim
   expect(Math.abs(right(s.search) - right(s.inner))).toBeLessThan(1);
   expect(s.search.width).toBeGreaterThanOrEqual(SEARCH_MINIMUM);
   // Assez large pour la mise en forme et les copies sur une ligne (427 points) : les deux lignes propres.
-  await page.locator(".editor-tools").evaluate((row) => (row.style.width = "470px"));
+  await give(444);
   expectTwoRows(await strip(page));
 });
