@@ -20,6 +20,7 @@ import {
   typedOf,
   updateNode,
 } from "../state/mind-map";
+import { t } from "../i18n";
 import { imageFrame } from "../state/mind-map-image";
 import { type Op, typedOp } from "../state/mind-map-ops";
 import { changed, EMPTY_HISTORY, type MapHistory, redone, undone } from "../state/mind-map-history";
@@ -88,7 +89,6 @@ export interface MindMapView {
   destroy(): void;
 }
 
-const EMPTY_MESSAGE = "Double-cliquez pour ajouter une idée.";
 /** Sous un nœud racine ajouté par Entrée : l'écart sous le bas de sa branche. */
 const ROOT_GAP = 40;
 const SVG = "http://www.w3.org/2000/svg";
@@ -140,15 +140,17 @@ class MindMapScreen implements MindMapView {
     this.links.setAttribute("class", "mind-map-links");
     this.probe.className = "mind-map-node mind-map-probe";
     this.empty.className = "mind-map-empty";
-    this.empty.textContent = EMPTY_MESSAGE;
+    this.empty.textContent = t("carte-mentale-vide");
     this.world.append(this.links, this.probe);
     const controls = document.createElement("div");
     controls.className = "mind-map-controls";
     controls.append(
-      button("Réduire", "−", () => this.zoomBy(1 / ZOOM_STEP)),
-      button("Agrandir", "+", () => this.zoomBy(ZOOM_STEP)),
-      button("Tout afficher", "Tout afficher", () => this.fit()),
-      button("Exporter en image", "Image", () => this.exportImage()),
+      button(t("carte-mentale-reduire"), "−", () => this.zoomBy(1 / ZOOM_STEP)),
+      button(t("carte-mentale-agrandir"), "+", () => this.zoomBy(ZOOM_STEP)),
+      button(t("carte-mentale-tout-afficher"), t("carte-mentale-tout-afficher"), () => this.fit()),
+      button(t("carte-mentale-exporter"), t("carte-mentale-exporter-bouton"), () =>
+        this.exportImage(),
+      ),
     );
     this.element.append(this.world, this.empty, controls);
     this.listen();
@@ -271,7 +273,7 @@ class MindMapScreen implements MindMapView {
 
   private exportImage(): void {
     const frame = imageFrame(bounds(this.boxes));
-    if (frame === null) return this.deps.notice("La carte est vide : rien à exporter.");
+    if (frame === null) return this.deps.notice(t("carte-mentale-vide-rien-a-exporter"));
     mapImage(frame, this.element, this.world, this.links)
       .then((png) => this.deps.exportImage(png))
       .catch(this.deps.error);
@@ -324,7 +326,7 @@ class MindMapScreen implements MindMapView {
     this.history = EMPTY_HISTORY;
     if (this.chosen !== null && nodeAt(disk, this.chosen) === null) this.chosen = null;
     this.draw();
-    this.deps.notice("La carte est rechargée.");
+    this.deps.notice(t("carte-mentale-rechargee"));
   }
 
   private undo(redo: boolean): void {
@@ -388,7 +390,7 @@ class MindMapScreen implements MindMapView {
     const area = document.createElement("textarea");
     area.className = "mind-map-input";
     area.value = typedOf(node);
-    area.setAttribute("aria-label", "Texte du nœud");
+    area.setAttribute("aria-label", t("carte-mentale-texte-noeud"));
     this.editing = { path, before, isNew, area };
     area.addEventListener("keydown", (event) => this.editKey(event, area));
     area.addEventListener("pointerdown", (event) => event.stopPropagation());
