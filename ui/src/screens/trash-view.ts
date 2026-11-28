@@ -1,6 +1,7 @@
 // La corbeille, montrée à la place des notes : chaque élément avec son emplacement d'origine
 // et de quoi le restaurer ; la vider demande une confirmation, car c'est définitif.
 import type { TrashInfo } from "../bridge";
+import { t } from "../i18n";
 import { nameOf, parentOf } from "../state/folders";
 
 /** Ce que l'utilisateur peut demander depuis la corbeille. */
@@ -10,7 +11,6 @@ export interface TrashActions {
   readonly empty: () => void;
 }
 
-const EMPTY = "La corbeille est vide";
 const PLACE_SEPARATOR = " / ";
 
 /** L'emplacement d'origine d'un élément rangé dans `folder`, depuis l'espace de travail. */
@@ -32,7 +32,7 @@ function row(kind: "note" | "folder", label: string, place: string, restore: () 
   text.append(name, where);
   const button = document.createElement("button");
   button.className = "link";
-  button.textContent = "Restaurer";
+  button.textContent = t("corbeille-restaurer");
   button.addEventListener("click", restore);
   element.append(text, button);
   return element;
@@ -54,15 +54,15 @@ function emptyButton(empty: () => void): HTMLElement {
     const confirm = document.createElement("div");
     confirm.className = "trash-confirm";
     const question = document.createElement("span");
-    question.textContent = "Supprimer définitivement tout ce que contient la corbeille ?";
+    question.textContent = t("corbeille-confirmer-question");
     confirm.append(
       question,
-      button("Vider définitivement", "danger", empty),
-      button("Annuler", "link", idle),
+      button(t("corbeille-confirmer-vider"), "danger", empty),
+      button(t("corbeille-confirmer-annuler"), "link", idle),
     );
     bar.replaceChildren(confirm);
   };
-  const idle = () => bar.replaceChildren(button("Vider la corbeille", "link", ask));
+  const idle = () => bar.replaceChildren(button(t("corbeille-vider"), "link", ask));
   idle();
   return bar;
 }
@@ -77,7 +77,7 @@ export function renderTrash(
   if (trash.folders.length === 0 && trash.notes.length === 0) {
     const message = document.createElement("p");
     message.className = "search-message";
-    message.textContent = EMPTY;
+    message.textContent = t("corbeille-vide");
     return container.replaceChildren(message);
   }
   const notesIn = (folder: string) =>
