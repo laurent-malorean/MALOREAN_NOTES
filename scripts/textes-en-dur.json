@@ -3,7 +3,7 @@
   "cahier-de-recherche": 0,
   "canvas": 0,
   "carte-mentale": 0,
-  "claude": 2,
+  "claude": 0,
   "commandes": 1,
   "corbeille": 0,
   "crm": 1,
@@ -19,6 +19,6 @@
   "notes": 0,
   "notifications": 0,
   "recherche": 0,
-  "reglages": 3,
+  "reglages": 1,
   "saisie-vocale": 14
 }

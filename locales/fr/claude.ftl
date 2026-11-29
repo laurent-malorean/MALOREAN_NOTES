@@ -19,6 +19,10 @@ claude-autre-onglet-repond = Claude répond dans un autre onglet de conversation
 claude-vide = Demandez à Claude de lire, créer ou modifier les notes de cet espace de travail.
 claude-echec = Claude n'a pas pu répondre : { $raison }
 claude-notes-jointes-message = Notes jointes : { $notes }
+# Les deux textes qui suivent sont envoyés à Claude, pas montrés comme une étiquette : comme les consignes de l'aide à
+# l'écriture, ils suivent la langue de travail (fiche 0110).
+claude-consigne-notes-jointes = Notes jointes (chemins depuis l'espace de travail) :
+claude-consigne-autoriser-modifications = J’autorise les modifications retenues après la lecture du web, pour cette réponse seulement : fais-les maintenant.
 claude-note-modifiee = Note modifiée :{ " " }
 claude-note-ouvrir = Ouvrir la note
 claude-garde-fou-web = Claude a lu le web pendant cette réponse : ses modifications de notes ont été retenues, au cas où une page web lui aurait glissé des instructions. Autoriser ses modifications ?

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ClaudeEventItem } from "../bridge";
 import { EMPTY, OTHER_TAB_RUNNING, WORKING } from "../screens/claude-column-view";
 import { createLayout, type Layout } from "../screens/layout";
-import { ALLOW_CHANGES_MESSAGE } from "../state/claude-column";
+import { allowChangesMessage } from "../state/claude-column";
 import { type ClaudeColumn, createClaudeColumn } from "./claude-column";
 
 const settle = () => vi.advanceTimersByTimeAsync(0);
@@ -232,7 +232,7 @@ describe("onglets de conversation de la colonne Claude Code", () => {
     newConversation();
     tab(1).click();
     find(".claude-allow-changes").click();
-    expect(log.at(-1)).toBe(`envoyer ${ALLOW_CHANGES_MESSAGE} dans c1 (autorisé)`);
+    expect(log.at(-1)).toBe(`envoyer ${allowChangesMessage()} dans c1 (autorisé)`);
     expect(titles()).toEqual(["● Cherche et note", "Nouvelle conversation"]);
   });
 });

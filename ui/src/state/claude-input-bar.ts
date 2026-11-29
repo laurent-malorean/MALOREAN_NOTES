@@ -170,7 +170,7 @@ export function attachmentsSent(attachments: Attachments): Attachments {
 export function messageWithNotes(text: string, notes: readonly AttachedNote[]): string {
   if (notes.length === 0) return text;
   const paths = notes.map((note) => `- ${note.path}`).join("\n");
-  return `${text}\n\nNotes jointes (chemins depuis l'espace de travail) :\n${paths}`;
+  return `${text}\n\n${t("claude-consigne-notes-jointes")}\n${paths}`;
 }
 
 /** Le titre d'une note dont on ne connaît que le chemin : le nom de son fichier, sans `.md`. */

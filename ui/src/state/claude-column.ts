@@ -278,8 +278,7 @@ function heldBack(entry: ChatEntry): boolean {
 }
 
 /** Le message qui autorise les modifications retenues, pour le seul tour qu'il commence. */
-export const ALLOW_CHANGES_MESSAGE =
-  "J’autorise les modifications retenues après la lecture du web, pour cette réponse seulement : fais-les maintenant.";
+export const allowChangesMessage = () => t("claude-consigne-autoriser-modifications");
 
 /** La cible d'une action telle que la colonne l'écrit : un fichier de l'espace de travail, depuis lui. */
 export function shownTarget(target: string, workspacePath: string): string {

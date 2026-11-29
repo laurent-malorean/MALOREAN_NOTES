@@ -3,7 +3,7 @@ import type { ClaudeEventItem } from "../bridge";
 import {
   ACTION_LABELS,
   ACTION_STATES,
-  ALLOW_CHANGES_MESSAGE,
+  allowChangesMessage,
   changesHeldBack,
   type Conversation,
   eventReceived,
@@ -309,7 +309,7 @@ describe("conversation de la colonne Claude Code", () => {
     // Le tour suivant ne propose plus celles d'avant.
     expect(changesHeldBack(turnEnded(messageSent(ended, "Encore"), null))).toBe(false);
     expect(changesHeldBack(NEW_CONVERSATION)).toBe(false);
-    expect(ALLOW_CHANGES_MESSAGE).toBe(
+    expect(allowChangesMessage()).toBe(
       "J’autorise les modifications retenues après la lecture du web, pour cette réponse seulement : fais-les maintenant.",
     );
   });

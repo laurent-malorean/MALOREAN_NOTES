@@ -4,7 +4,7 @@ import { detailText } from "../bridge/error-message";
 import type { Columns } from "../state/columns";
 import { createLayout, type Layout } from "../screens/layout";
 import { CHECKING_CLAUDE, EMPTY, OTHER_TAB_RUNNING } from "../screens/claude-column-view";
-import { ALLOW_CHANGES_MESSAGE } from "../state/claude-column";
+import { allowChangesMessage } from "../state/claude-column";
 import { NO_SETTINGS } from "../state/claude-input-bar";
 import { type ClaudeColumn, createClaudeColumn } from "./claude-column";
 
@@ -223,10 +223,10 @@ describe("colonne Claude Code : un tour", () => {
       "Modificationa.mdretenue",
     ]);
     find<HTMLButtonElement>(".claude-allow-changes").click();
-    expect(log.at(-1)).toBe(`envoyer ${ALLOW_CHANGES_MESSAGE}`);
+    expect(log.at(-1)).toBe(`envoyer ${allowChangesMessage()}`);
     expect(changesAllowed).toEqual([false, true]);
     expect(sentSettings).toEqual([NO_SETTINGS, NO_SETTINGS]);
-    expect(shown().at(-2)).toBe(ALLOW_CHANGES_MESSAGE);
+    expect(shown().at(-2)).toBe(allowChangesMessage());
     expect(find(".claude-held-back")).toBeNull();
     turn.resolve();
     await settle();
