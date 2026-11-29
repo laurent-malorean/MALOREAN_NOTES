@@ -2798,6 +2798,50 @@ button.claude-chip:hover {
   align-items: center;
   gap: 0.5rem;
 }
+/* Ce que les IA peuvent faire : une partie repliable par groupe d'outils, un outil par ligne */
+.connection-tools > p.setting-help {
+  margin: 0 0 0.75rem;
+}
+.ai-tools-part {
+  border-top: 1px solid var(--border);
+}
+.ai-tools-part:last-of-type {
+  border-bottom: 1px solid var(--border);
+}
+.ai-tools-part-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.5rem 0.25rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.ai-tools-part-count {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.9em;
+}
+.ai-tools-list {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.ai-tool {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.ai-tool-name {
+  font-family: var(--mono);
+  font-size: 0.85em;
+}
+.ai-tool-summary {
+  overflow-wrap: anywhere;
+}
 .connection-copyable {
   display: flex;
   flex-direction: column;

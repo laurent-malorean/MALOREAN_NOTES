@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { AiWorkspaceItem, ConnectionInfo } from "../bridge";
+import type { AiWorkspaceItem, AppToolItem, ConnectionInfo } from "../bridge";
 import { createConnectAi, REVOCATION } from "./connect-ai";
 
 afterEach(() => document.body.replaceChildren());
@@ -11,6 +11,11 @@ const KEY = {
   codexConfig: "bloc codex",
 };
 
+const TOOLS: AppToolItem[] = [
+  { name: "read_note", part: "notes", summaryKey: "outils-mcp-read-note" },
+  { name: "read_crm", part: "crm", summaryKey: "outils-mcp-read-crm" },
+];
+
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function setup(initial: ConnectionInfo, options: { failCopy?: boolean } = {}) {
@@ -21,6 +26,7 @@ function setup(initial: ConnectionInfo, options: { failCopy?: boolean } = {}) {
     { name: "Travail", allowed: false },
   ];
   const events: string[] = [];
+  const toolReads: string[] = [];
   const failures: unknown[] = [];
   const dialog = document.createElement("dialog");
   document.body.append(dialog);
@@ -30,6 +36,7 @@ function setup(initial: ConnectionInfo, options: { failCopy?: boolean } = {}) {
       createConnectionKey: async () => (events.push("créer"), (info = { key: KEY })),
       revokeConnectionKey: async () => (events.push("révoquer"), (info = { key: null }), null),
       listAiWorkspaces: async () => (events.push("espaces"), workspaces),
+      listAppTools: async () => (toolReads.push("outils"), TOOLS),
       setWorkspaceAllowed: async (name, allowed) => {
         if (fail.setAllowed) throw new Error("préférences illisibles");
         events.push(`${allowed ? "autoriser" : "retirer"} ${name}`);
@@ -45,8 +52,8 @@ function setup(initial: ConnectionInfo, options: { failCopy?: boolean } = {}) {
     dialog,
     run: (action) => void action.catch((error) => failures.push(error)),
   });
-  const [frame] = ai.settingsGroups() as [HTMLElement];
-  document.body.append(frame);
+  const [frame, toolsFrame] = ai.settingsGroups() as [HTMLElement, HTMLElement];
+  document.body.append(frame, toolsFrame);
   const button = (label: string) =>
     [...frame.querySelectorAll("button")].find(
       (b) => b.getAttribute("aria-label") === label,
@@ -56,7 +63,19 @@ function setup(initial: ConnectionInfo, options: { failCopy?: boolean } = {}) {
     [...frame.querySelectorAll<HTMLInputElement>(".allowed-workspace input")].map((b) => b.checked);
   const box = (index: number) =>
     frame.querySelectorAll<HTMLInputElement>(".allowed-workspace input")[index] as HTMLInputElement;
-  return { frame, dialog, events, failures, button, buttons, boxes, box, fail };
+  return {
+    frame,
+    toolsFrame,
+    dialog,
+    events,
+    toolReads,
+    failures,
+    button,
+    buttons,
+    boxes,
+    box,
+    fail,
+  };
 }
 
 describe("« Brancher une IA » côté application", () => {
@@ -175,5 +194,26 @@ describe("« Brancher une IA » côté application", () => {
     t.box(0).click();
     await settled();
     expect(t.failures).toHaveLength(1);
+  });
+
+  it("lit les outils offerts aux IA une fois, et les montre sous « Ce que les IA peuvent faire »", async () => {
+    const t = setup({ key: null });
+    expect(t.toolsFrame.querySelector("legend")?.textContent).toBe("Ce que les IA peuvent faire");
+    expect(t.toolsFrame.textContent).toContain("Lecture des outils…");
+    await settled();
+    expect(t.toolReads).toEqual(["outils"]);
+    expect(
+      [...t.toolsFrame.querySelectorAll(".ai-tools-part-name")].map((part) => part.textContent),
+    ).toEqual(["Notes", "CRM"]);
+    expect(t.toolsFrame.textContent).not.toContain("Lecture des outils…");
+  });
+
+  it("garde les outils quand la clé est créée ou révoquée", async () => {
+    const t = setup({ key: null });
+    await settled();
+    t.button("Créer une clé de branchement").click();
+    await settled();
+    expect(t.toolsFrame.querySelectorAll(".ai-tool")).toHaveLength(2);
+    expect(t.toolReads).toHaveLength(1);
   });
 });

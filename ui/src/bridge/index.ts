@@ -13,6 +13,7 @@ import type { LimitPeriodItem } from "./generated/LimitPeriodItem";
 import type { UsageWindowItem } from "./generated/UsageWindowItem";
 import type { ClaudeStatusItem } from "./generated/ClaudeStatusItem";
 import type { AiWorkspaceItem } from "./generated/AiWorkspaceItem";
+import type { AppToolItem } from "./generated/AppToolItem";
 import type { ConnectionInfo } from "./generated/ConnectionInfo";
 import type { ConnectionKeyItem } from "./generated/ConnectionKeyItem";
 import type { ClaudeModelItem } from "./generated/ClaudeModelItem";
@@ -97,6 +98,7 @@ export type {
   AgentStateItem,
   AiWorkspaceItem,
   AppMenu,
+  AppToolItem,
   AssistantStatus,
   AttachedFile,
   ChosenFolder,
@@ -490,6 +492,8 @@ export const stopClaude = () => invoke<null>("stop_claude");
 export const connectionInfo = () => invoke<ConnectionInfo>("connection_info");
 export const createConnectionKey = () => invoke<ConnectionInfo>("create_connection_key");
 export const revokeConnectionKey = () => invoke<null>("revoke_connection_key");
+/** Les outils offerts aux IA, par partie : nom, partie et clé du résumé du catalogue (fiche 0110). */
+export const listAppTools = () => invoke<AppToolItem[]>("list_app_tools");
 /** Les espaces de travail et leur case « autorisé pour les IA » (fiche 0074). */
 export const listAiWorkspaces = () => invoke<AiWorkspaceItem[]>("list_ai_workspaces");
 /** Coche ou décoche un espace de travail pour les IA ; rend la liste à jour. */

@@ -75,8 +75,10 @@ Le serveur MCP offre 73 outils (`doc/mcp/`). Deux lecteurs, deux textes :
 
 - **Pour l'IA** : la description de chaque outil est en **anglais**, précise et technique (paramètres, règles). Elle n'est pas traduite : le comportement de l'IA ne dépend pas de la langue de l'interface.
 - **Pour l'humain** : un **résumé** d'une phrase par outil, dans le catalogue, dans chaque langue. Il dit à quoi sert l'outil, sans reprendre la description de l'IA.
-- Un écran « Ce que les IA peuvent faire » montre ces résumés, regroupés par partie comme `doc/mcp/`. Il se trouve dans l'onglet « Brancher une IA » des Réglages.
-- Un outil sans résumé dans chaque langue fait échouer la CI.
+- Un écran « Ce que les IA peuvent faire » montre ces résumés, regroupés par partie comme `doc/mcp/`. Il se trouve dans l'onglet « Brancher une IA » des Réglages, sous le bloc de la clé de branchement (spécification : `doc/specs/brancher-une-ia.md`). Chaque partie est repliable (toutes repliées au départ) ; chaque outil montre son nom, qui ne change pas avec la langue, et son résumé. L'écran se lit seulement.
+- Les parties sont : espaces de travail et écran, recherche, notes, dossiers, étiquettes et épingles, favoris, historique des versions, modèles de note, pièces jointes, cahier de recherche, carte mentale, canvas, CRM, agenda 12. Leurs titres sont dans le catalogue (`reglages.ftl`).
+- Les refus qui viennent de l'application (un cas d'usage) restent des textes d'erreur du catalogue, dans la langue de l'utilisateur ; les refus propres à un outil (paramètre manquant ou mal formé, lecture coupée, refus du canvas ou de la carte mentale) sont en anglais, comme la description de l'outil.
+- Un outil sans résumé dans chaque langue fait échouer la CI, comme un résumé qui ne correspond à aucun outil (`scripts/controle-textes.mjs`).
 
 ## 8. Contrôles
 
