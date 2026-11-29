@@ -39,7 +39,6 @@ reglages-largeur-large = Wide
 reglages-largeur-tres-large = Extra wide
 reglages-apparence-etiquette = Appearance
 reglages-apparence-aide = Automatic: light or dark, like the Mac.
-reglages-apparence-automatique = Automatic
 reglages-apparence-claire = Light
 reglages-apparence-sombre = Dark
 reglages-claude-modifications-etiquette = After reading a web page, should Claude ask before editing my notes?
@@ -144,3 +143,12 @@ reglages-outils-ia-partie-historique = Version history
 reglages-outils-ia-partie-modeles = Note templates
 reglages-outils-ia-partie-pieces-jointes = Attachments
 reglages-outils-ia-partie-cahier-de-recherche = Research notebook
+
+# La langue de l'interface (fiche 0122) : chaque langue est écrite dans sa propre langue, pour qu'on la reconnaisse
+# sans comprendre la langue actuelle ; ce sont des noms de langue, les mêmes dans toutes les langues du catalogue.
+reglages-langue-etiquette = Interface language
+reglages-langue-aide = “Automatic” follows the language of your Mac. Changing the language saves what you are typing, then reloads the window. Your notes do not change.
+reglages-langue-francais = Français
+reglages-langue-anglais = English
+reglages-langue-refus-saisie-vocale = Finish voice input before changing the language.
+reglages-langue-refus-telechargement = Wait for the model download to finish before changing the language.

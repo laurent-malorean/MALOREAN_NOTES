@@ -1,5 +1,6 @@
 // Menu contextuel (clic droit) : quelques choix, fermé dès qu'on choisit, clique ailleurs ou tape Échap.
 // Chaque choix a son icône devant son nom, toutes dans une même colonne (vide pour un choix sans icône).
+import { shortcutText } from "../state/shortcut-text";
 import { type AppIcon, appIcon } from "./app-icons";
 
 /** Un choix du menu. */
@@ -87,7 +88,7 @@ function shortcutSpan(shortcut: string): HTMLSpanElement {
   const span = document.createElement("span");
   span.className = "context-menu-shortcut";
   span.setAttribute("aria-hidden", "true");
-  span.textContent = shortcut;
+  span.textContent = shortcutText(shortcut);
   return span;
 }
 

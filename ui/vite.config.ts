@@ -60,7 +60,7 @@ export default defineConfig({
       // L'essai de l'application réelle (index.ts, scenarios/) ne se joue que dans la vraie fenêtre :
       // sa logique (runner, png, conduct, wait) est testée, ses scénarios sont le test.
       exclude: [
-        ...["src/**/*.test.ts", "src/bridge/generated/**", "src/main.ts"],
+        ...["src/**/*.test.ts", "src/bridge/generated/**", "src/main.ts", "src/entry.ts"],
         ...["src/essai/index.ts", "src/essai/scenarios/**"],
       ],
       // main.ts (assemblage) est couvert par les parcours complets (e2e/).

@@ -5,6 +5,7 @@ import { CATALOG_FILES } from "./catalog-files";
 import {
   type CatalogSources,
   createTranslator,
+  languagesOf,
   REFERENCE_LANGUAGE,
   type TextParams,
   type Translator,
@@ -24,6 +25,11 @@ export function t(key: string, params?: TextParams): string {
 /** La langue de l'interface. */
 export function currentLanguage(): string {
   return translator.language;
+}
+
+/** Les langues que le catalogue sait parler (celles de `locales/`), dans l'ordre alphabétique. */
+export function supportedLanguages(): string[] {
+  return languagesOf(sources);
 }
 
 /** Change la langue de l'interface : les textes lus ensuite sont dans cette langue. */

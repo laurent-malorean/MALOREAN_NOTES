@@ -35,6 +35,8 @@ mod trash;
 mod unique_titles;
 mod voice_input;
 mod workspace;
+#[cfg(test)]
+mod workspace_unwritable_tests;
 mod writing;
 
 pub use agenda_12::{

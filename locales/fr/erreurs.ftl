@@ -158,6 +158,7 @@ erreurs-modele-fichier-refuse = le fichier « { $fichier } » du modèle « { $m
 erreurs-modele-suppression-echouee = la suppression du modèle « { $modele } » a échoué ({ $raison }) : vérifiez les droits sur le dossier des modèles
 erreurs-modele-calcul-echoue = le calcul du sens a échoué ({ $raison }) : supprimez le modèle dans les réglages puis téléchargez-le de nouveau
 erreurs-modele-de-sens-inconnu = modèle de sens inconnu : « { $nom } » ; ceux qui existent : « e5-small », « e5-large »
+erreurs-langue-inconnue = langue de l'interface inconnue : « { $nom } »
 erreurs-telechargement-deja-en-cours = le téléchargement du modèle « { $modele } » est déjà en cours : attendez qu'il se termine, ou annulez-le
 erreurs-suppression-pendant-telechargement = le modèle « { $modele } » est en cours de téléchargement : annulez le téléchargement avant de le supprimer
 erreurs-sens-modele-absent = le modèle « { $modele } » n'est pas téléchargé : téléchargez-le dans les réglages ; en attendant, seule la recherche par mots répond

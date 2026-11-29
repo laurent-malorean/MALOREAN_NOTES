@@ -47,6 +47,10 @@ struct Stored {
     /// du Mac.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     voice_language: Option<String>,
+    /// Le code de la langue de l'interface (ex. `en`) ; absent tant que c'est la langue
+    /// automatique, celle du Mac.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    interface_language: Option<String>,
     /// Le raccourci de la saisie vocale (fiche 0109), ex. `Ctrl+Maj+E` ; absent tant que c'est
     /// Ctrl+Maj+D. Un raccourci illisible vaut le raccourci par défaut.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -129,6 +133,7 @@ impl Stored {
             active: workspaces.active().map(|w| w.name.as_str().to_owned()),
             meaning_model: None,
             voice_language: None,
+            interface_language: None,
             voice_shortcut: None,
             voice_beeps: false,
             allowed_mcp_servers: Vec::new(),
@@ -148,6 +153,7 @@ impl Stored {
         Self {
             meaning_model: self.meaning_model,
             voice_language: self.voice_language,
+            interface_language: self.interface_language,
             voice_shortcut: self.voice_shortcut,
             voice_beeps: self.voice_beeps,
             allowed_mcp_servers: self.allowed_mcp_servers,
@@ -241,6 +247,16 @@ impl Preferences for JsonPreferences {
     fn save_voice_language(&self, language: Option<&str>) -> Result<(), StoreError> {
         let mut kept = self.load()?;
         kept.voice_language = language.map(str::to_owned);
+        self.save(&kept.rewritten())
+    }
+
+    fn interface_language(&self) -> Result<Option<String>, StoreError> {
+        Ok(self.load()?.interface_language)
+    }
+
+    fn save_interface_language(&self, language: Option<&str>) -> Result<(), StoreError> {
+        let mut kept = self.load()?;
+        kept.interface_language = language.map(str::to_owned);
         self.save(&kept.rewritten())
     }
 

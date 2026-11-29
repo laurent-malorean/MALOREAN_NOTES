@@ -1,4 +1,4 @@
-// Assemblage : crée chaque partie de l'interface et les relie, sans logique (le fonctionnement vit sous app/, doc/developpement/code.md).
+// Assemblage (chargé par entry.ts, après le choix de la langue) : crée chaque partie de l'interface et les relie, sans logique (le fonctionnement vit sous app/, doc/developpement/code.md).
 import * as bridge from "./bridge";
 import { createClaudeColumn } from "./app/claude-column";
 import { createConnectAi } from "./app/connect-ai";
@@ -80,7 +80,7 @@ const writing = connectWritingModes(layout, { columns, storage: localStorage });
 const settings = connectSettings(
   { documentElement: document.documentElement, ...layout },
   {
-    ...{ columns, storage: localStorage, systemDark: matchMedia("(prefers-color-scheme: dark)") },
+    ...{ ...messages, backend: bridge, columns, storage: localStorage },
     groups: () => [templates, journal, workspace, search.meaning, voice, favorites, mcp, ai],
   },
 );
@@ -146,5 +146,5 @@ const commands = connectCommands({
 });
 const formatBar = connectFormatBar(layout.formatBar, commands);
 const menu = connectAppMenu({ backend: bridge, actions: commands, assistant, ...messages });
-void start({ messages, bridge, screen, columns, templates, workspace, journal });
+void start({ messages, bridge, screen, columns, templates, workspace, journal, settings });
 if (__ESSAI__) void import("./essai").then((e) => e.start({ bridge, actions, workspace, columns }));

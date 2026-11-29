@@ -10,6 +10,13 @@ commun-jour-du-mois = { $categorie ->
 # Une date et une heure ensemble : « 18 novembre 2026 à 14:30 ».
 commun-date-heure = { $date } à { $heure }
 
+# La touche Majuscule dans un raccourci (`Cmd+Maj+N`) : seul nom de touche qui change avec la langue.
+commun-touche-maj = Maj
+
+# Un réglage qui suit le Mac (apparence, langue) et le mot « Langue ».
+commun-automatique = Automatique
+commun-langue = Langue
+
 # Boutons et actions : le même mot partout
 commun-ajouter = Ajouter
 commun-aide = Aide

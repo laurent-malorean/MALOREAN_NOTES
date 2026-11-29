@@ -44,7 +44,7 @@ describe("onglets des réglages", () => {
 
   it("regroupent chaque onglet avec ses parties, dans l'ordre", () => {
     expect(SETTINGS_TABS.map((tab) => tab.groups)).toEqual([
-      ["Affichage"],
+      ["Affichage", "Langue"],
       ["Écriture", "Modèles", "Journal"],
       ["Claude", "Serveurs MCP"],
       ["Index", "Recherche par le sens"],

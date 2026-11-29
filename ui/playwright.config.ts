@@ -8,7 +8,8 @@ export default defineConfig({
   outputDir: "../build/test-results",
   fullyParallel: true,
   reporter: "list",
-  use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
+  // Les parcours sont en français : la langue automatique de l'interface suit celle du navigateur (un parcours en anglais la change).
+  use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure", locale: "fr-FR" },
   projects: [{ name: "webkit", use: { ...devices["Desktop Safari"] } }],
   webServer: {
     command: `npx vite --port ${PORT} --strictPort`,

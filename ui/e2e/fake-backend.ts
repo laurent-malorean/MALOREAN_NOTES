@@ -558,6 +558,13 @@ const windowCommands: Record<string, (args: Record<string, unknown>) => unknown>
 
 commands.set_working_language = ({ language = "fr" }) => language;
 commands.journal_names = () => ["Journal"];
+// La langue de l'interface gardée par Rust : elle survit au rechargement de la page, comme preferences.json.
+const LANGUAGE_KEY = "fake.interface-language";
+commands.interface_language = () => sessionStorage.getItem(LANGUAGE_KEY);
+commands.choose_interface_language = ({ language }) =>
+  void (language
+    ? sessionStorage.setItem(LANGUAGE_KEY, language)
+    : sessionStorage.removeItem(LANGUAGE_KEY));
 commands.open_link_target = ({ target = "" }) => void backend.opened.push(target);
 commands.open_web_address = ({ address = "" }) => void backend.opened.push(address);
 

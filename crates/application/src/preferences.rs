@@ -55,6 +55,23 @@ pub trait Preferences: Send + Sync + Debug {
     /// [`StoreError::Unavailable`] si les préférences ne peuvent pas être écrites.
     fn save_voice_language(&self, language: Option<&str>) -> Result<(), StoreError>;
 
+    /// La langue de l'interface choisie pour toute l'application (code de langue du catalogue,
+    /// ex. `en`) ; rien tant qu'aucune n'est choisie : c'est alors la langue automatique, celle
+    /// du Mac.
+    ///
+    /// # Errors
+    ///
+    /// [`StoreError::Unavailable`] si les préférences ne peuvent pas être lues.
+    fn interface_language(&self) -> Result<Option<String>, StoreError>;
+
+    /// Garde cette langue pour l'interface, ou, avec `None`, revient à la langue automatique,
+    /// sans toucher au reste des préférences.
+    ///
+    /// # Errors
+    ///
+    /// [`StoreError::Unavailable`] si les préférences ne peuvent pas être écrites.
+    fn save_interface_language(&self, language: Option<&str>) -> Result<(), StoreError>;
+
     /// Le raccourci qui démarre et arrête la saisie vocale (fiche 0109) ; Ctrl+Maj+D tant que rien
     /// n'est choisi, ou si le raccourci gardé n'est plus valide.
     ///

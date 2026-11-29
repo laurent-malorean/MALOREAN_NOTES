@@ -285,6 +285,14 @@ impl Preferences for BrokenPreferences {
         self.0.save_voice_language(language)
     }
 
+    fn interface_language(&self) -> Result<Option<String>, StoreError> {
+        self.0.interface_language()
+    }
+
+    fn save_interface_language(&self, language: Option<&str>) -> Result<(), StoreError> {
+        self.0.save_interface_language(language)
+    }
+
     fn voice_shortcut(&self) -> Result<VoiceShortcut, StoreError> {
         self.0.voice_shortcut()
     }

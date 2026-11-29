@@ -220,7 +220,7 @@ export function voiceGroup(actions: VoiceSettingActions): VoiceSetting {
   legend.textContent = t("commun-saisie-vocale");
   const label = document.createElement("label");
   label.htmlFor = SELECT_ID;
-  label.textContent = t("saisie-vocale-langue-etiquette");
+  label.textContent = t("commun-langue");
   const select = document.createElement("select");
   select.id = SELECT_ID;
   select.name = "voiceLanguage";

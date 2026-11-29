@@ -6,10 +6,12 @@ import type * as Bridge from "../bridge";
 import { connectExternalChanges, type ExternalChangesDeps } from "./external-changes";
 import { launch, type LaunchDeps } from "./launch";
 import type { Messages } from "./messages";
+import type { AppSettings } from "./settings";
 import { fixWorkingLanguage } from "./working-language";
 
-export type StartDeps = Omit<LaunchDeps, "error" | "bridge"> &
-  Omit<ExternalChangesDeps, "backend" | "messages"> & {
+export type StartDeps = Omit<LaunchDeps, "error" | "bridge"> & {
+  readonly settings: Pick<AppSettings, "reconcileLanguage">;
+} & Omit<ExternalChangesDeps, "backend" | "messages"> & {
     readonly bridge: Pick<
       typeof Bridge,
       | "reopenLastWorkspace"
@@ -25,6 +27,7 @@ export type StartDeps = Omit<LaunchDeps, "error" | "bridge"> &
 export function start(deps: StartDeps): Promise<void> {
   const { bridge, messages } = deps;
   connectExternalChanges({ ...deps, backend: bridge, messages });
+  deps.settings.reconcileLanguage().catch(messages.error);
   return fixWorkingLanguage({ bridge, error: messages.error }).then(() =>
     launch({ ...deps, bridge, error: messages.error }),
   );

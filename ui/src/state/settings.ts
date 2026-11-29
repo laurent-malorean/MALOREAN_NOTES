@@ -202,7 +202,7 @@ export const SETTING_FIELDS: readonly SettingField[] = [
       {
         value: "auto",
         get label() {
-          return t("reglages-apparence-automatique");
+          return t("commun-automatique");
         },
       },
       {

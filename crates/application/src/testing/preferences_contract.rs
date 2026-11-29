@@ -34,11 +34,49 @@ pub fn preferences_contract<P: Preferences>(fresh: impl Fn() -> P) {
     favorites_notes_follow_a_renaming_and_a_removal(&fresh());
     the_voice_language_is_the_macs_at_first_launch_and_is_read_back(&fresh());
     the_voice_language_survives_the_other_preferences(&fresh());
+    the_interface_language_is_automatic_at_first_launch_and_is_read_back(&fresh());
+    the_interface_language_survives_the_other_preferences(&fresh());
     the_voice_shortcut_is_the_default_at_first_launch_and_is_read_back(&fresh());
     the_voice_beeps_are_off_at_first_launch_and_are_read_back(&fresh());
     the_voice_shortcut_and_beeps_survive_the_other_preferences(&fresh());
     no_server_is_allowed_at_first_launch_and_the_allowed_ones_are_read_back(&fresh());
     the_allowed_servers_survive_the_other_preferences(&fresh());
+}
+
+fn the_interface_language_is_automatic_at_first_launch_and_is_read_back(
+    preferences: &impl Preferences,
+) {
+    assert_eq!(preferences.interface_language().unwrap(), None);
+    preferences.save_interface_language(Some("en")).unwrap();
+    assert_eq!(
+        preferences.interface_language().unwrap().as_deref(),
+        Some("en")
+    );
+    preferences.save_interface_language(None).unwrap();
+    assert_eq!(preferences.interface_language().unwrap(), None);
+}
+
+fn the_interface_language_survives_the_other_preferences(preferences: &impl Preferences) {
+    let workspaces = Workspaces::default()
+        .added(workspace("Notes", "/Users/moi/Notes"))
+        .unwrap();
+    preferences.save_interface_language(Some("en")).unwrap();
+    preferences.save_workspaces(&workspaces).unwrap();
+    preferences.save_meaning_model(MeaningModel::Large).unwrap();
+    preferences.save_voice_language(Some("de-DE")).unwrap();
+    preferences.save_voice_beeps(true).unwrap();
+    assert_eq!(
+        preferences.interface_language().unwrap().as_deref(),
+        Some("en")
+    );
+    preferences.save_interface_language(None).unwrap();
+    assert_eq!(preferences.workspaces().unwrap(), workspaces);
+    assert_eq!(preferences.meaning_model().unwrap(), MeaningModel::Large);
+    assert_eq!(
+        preferences.voice_language().unwrap().as_deref(),
+        Some("de-DE")
+    );
+    assert!(preferences.voice_beeps().unwrap());
 }
 
 fn shortcut(written: &str) -> VoiceShortcut {

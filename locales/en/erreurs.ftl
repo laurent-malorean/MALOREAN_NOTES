@@ -158,6 +158,7 @@ erreurs-modele-fichier-refuse = The file “{ $fichier }” of the model “{ $m
 erreurs-modele-suppression-echouee = Deleting the model “{ $modele }” failed ({ $raison }): check the permissions on the models folder
 erreurs-modele-calcul-echoue = Computing the meaning failed ({ $raison }): delete the model in Settings, then download it again
 erreurs-modele-de-sens-inconnu = Unknown meaning model: “{ $nom }”; available models: “e5-small”, “e5-large”
+erreurs-langue-inconnue = Unknown interface language: “{ $nom }”
 erreurs-telechargement-deja-en-cours = Downloading the model “{ $modele }” is already in progress: wait for it to finish, or cancel it
 erreurs-suppression-pendant-telechargement = The model “{ $modele }” is being downloaded: cancel the download before deleting it
 erreurs-sens-modele-absent = The model “{ $modele }” isn’t downloaded: download it in Settings; meanwhile, only the word search answers

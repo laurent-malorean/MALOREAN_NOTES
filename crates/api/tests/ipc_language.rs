@@ -5,28 +5,52 @@
     reason = "code de test : un échec doit arrêter le test"
 )]
 
+mod common;
+
+use std::sync::Arc;
+
+use api::Session;
 use api::commands::invoke_handler;
+use application::Preferences;
+use application::testing::{FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore};
 use serde_json::{Value, json};
 use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{
     INVOKE_KEY, MockRuntime, get_ipc_response, mock_builder, mock_context, noop_assets,
 };
 use tauri::webview::InvokeRequest;
-use tauri::{WebviewWindow, WebviewWindowBuilder};
+use tauri::{Manager, WebviewWindow, WebviewWindowBuilder};
 
 const BRIDGE_SOURCE: &str = include_str!("../../../ui/src/bridge/language.ts");
 
 fn window() -> WebviewWindow<MockRuntime> {
+    window_with_preferences().0
+}
+
+/// Une fenêtre simulée avec une session ; rend aussi ses préférences.
+fn window_with_preferences() -> (WebviewWindow<MockRuntime>, Arc<FakePreferences>) {
+    let preferences = Arc::new(FakePreferences::default());
+    let session = Session::new(
+        Arc::new(FakeOpener::new(Arc::new(InMemoryNoteStore::default()))),
+        Arc::clone(&preferences) as Arc<dyn Preferences>,
+        Arc::new(FixedClock::default()),
+    );
     let app = mock_builder()
         .invoke_handler(invoke_handler())
         .build(mock_context(noop_assets()))
         .unwrap();
-    WebviewWindowBuilder::new(&app, "main", Default::default())
+    app.manage(Arc::new(session));
+    let window = WebviewWindowBuilder::new(&app, "main", Default::default())
         .build()
-        .unwrap()
+        .unwrap();
+    (window, preferences)
 }
 
 fn call(window: &WebviewWindow<MockRuntime>, cmd: &str, args: Value) -> Value {
+    try_call(window, cmd, args).unwrap()
+}
+
+fn try_call(window: &WebviewWindow<MockRuntime>, cmd: &str, args: Value) -> Result<Value, Value> {
     let request = InvokeRequest {
         cmd: cmd.into(),
         callback: CallbackFn(0),
@@ -37,9 +61,8 @@ fn call(window: &WebviewWindow<MockRuntime>, cmd: &str, args: Value) -> Value {
         invoke_key: INVOKE_KEY.to_string(),
     };
     get_ipc_response(window, request)
-        .unwrap()
-        .deserialize::<Value>()
-        .unwrap()
+        .map(|body| body.deserialize::<Value>().unwrap())
+        .map_err(common::as_shown)
 }
 
 fn set(window: &WebviewWindow<MockRuntime>, language: &str) -> Value {
@@ -66,4 +89,52 @@ fn the_interface_gets_the_journal_names_working_language_first() {
         json!(["Journal"])
     );
     assert!(BRIDGE_SOURCE.contains("\"journal_names\""));
+}
+
+#[test]
+fn the_interface_language_is_automatic_until_chosen_and_kept_in_the_preferences() {
+    let (window, preferences) = window_with_preferences();
+    assert_eq!(call(&window, "interface_language", json!({})), Value::Null);
+    call(
+        &window,
+        "choose_interface_language",
+        json!({ "language": "en" }),
+    );
+    assert_eq!(call(&window, "interface_language", json!({})), json!("en"));
+    assert_eq!(
+        preferences.interface_language().unwrap().as_deref(),
+        Some("en")
+    );
+    call(
+        &window,
+        "choose_interface_language",
+        json!({ "language": null }),
+    );
+    assert_eq!(call(&window, "interface_language", json!({})), Value::Null);
+    assert_eq!(preferences.interface_language().unwrap(), None);
+    assert!(BRIDGE_SOURCE.contains("\"interface_language\""));
+    assert!(BRIDGE_SOURCE.contains("\"choose_interface_language\", { language }"));
+}
+
+#[test]
+fn a_language_the_catalog_does_not_have_is_refused_and_nothing_is_kept() {
+    let (window, preferences) = window_with_preferences();
+    let refused = try_call(
+        &window,
+        "choose_interface_language",
+        json!({ "language": "de" }),
+    )
+    .unwrap_err();
+    assert_eq!(
+        refused["message"],
+        "langue de l'interface inconnue : « de »"
+    );
+    assert_eq!(preferences.interface_language().unwrap(), None);
+}
+
+#[test]
+fn a_kept_language_the_catalog_no_longer_has_reads_as_automatic() {
+    let (window, preferences) = window_with_preferences();
+    preferences.save_interface_language(Some("de")).unwrap();
+    assert_eq!(call(&window, "interface_language", json!({})), Value::Null);
 }

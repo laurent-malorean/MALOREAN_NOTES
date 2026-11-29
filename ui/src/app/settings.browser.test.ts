@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fakeColumns, fakePane } from "../../test-support/app-fixture";
 import { createLayout } from "../screens/layout";
 import { connectSettings, type SettingsGroups } from "./settings";
@@ -26,11 +26,31 @@ function setup(
     addEventListener: (type: string, listener: () => void) =>
       void (type === "change" && listeners.push(listener)),
   };
+  const backend = {
+    interfaceLanguage: vi.fn(async () => null as string | null),
+    chooseInterfaceLanguage: vi.fn(async () => null),
+  };
+  const reload = vi.fn();
+  const shown: string[] = [];
   const settings = connectSettings(
     { documentElement, settings: layout.settings, settingsButton: layout.settingsButton },
-    { columns: columns.open, storage, systemDark, groups },
+    {
+      ...{ columns: columns.open, storage, systemDark, groups, reload },
+      ...{ backend, show: (message: string) => void shown.push(message), error: () => undefined },
+    },
   );
-  return { layout, documentElement, pane, items, systemDark, listeners, settings };
+  return {
+    layout,
+    documentElement,
+    pane,
+    items,
+    systemDark,
+    listeners,
+    settings,
+    backend,
+    reload,
+    shown,
+  };
 }
 
 describe("réglages", () => {
@@ -115,5 +135,54 @@ describe("réglages", () => {
     opened = 1;
     t.layout.settingsButton.click();
     expect(ids()).toEqual(["un-1", "deux-1", "trois-1"]);
+  });
+
+  it("la fenêtre a la partie « Langue » en premier, dans l'onglet de l'affichage", () => {
+    const t = setup();
+    t.settings.open();
+    const select = t.layout.settings.querySelector<HTMLSelectElement>("#setting-interfaceLanguage");
+    expect(select?.closest("fieldset")?.querySelector("legend")?.textContent).toBe("Langue");
+    expect(select?.closest('[role="tabpanel"]')?.id).toBe("settings-panel-0");
+    t.layout.settings.close();
+  });
+
+  it("changer de langue demande à Rust, garde la copie et recharge la fenêtre", async () => {
+    const t = setup();
+    t.settings.open();
+    const select = t.layout.settings.querySelector(
+      "#setting-interfaceLanguage",
+    ) as HTMLSelectElement;
+    select.value = "en";
+    select.dispatchEvent(new Event("change"));
+    await vi.waitFor(() => expect(t.reload).toHaveBeenCalledTimes(1));
+    expect(t.backend.chooseInterfaceLanguage).toHaveBeenCalledWith("en");
+    expect(t.items.get("malorean.language")).toBe("en");
+    t.layout.settings.close();
+  });
+
+  it("une source de réglages qui refuse empêche le changement de langue, avec son message", async () => {
+    const t = setup({}, () => [
+      { settingsGroups: () => [], languageRefusal: () => null },
+      { settingsGroups: () => [], languageRefusal: () => "Pas maintenant." },
+    ]);
+    t.settings.open();
+    const select = t.layout.settings.querySelector(
+      "#setting-interfaceLanguage",
+    ) as HTMLSelectElement;
+    select.value = "en";
+    select.dispatchEvent(new Event("change"));
+    await vi.waitFor(() => expect(select.value).toBe("auto"));
+    expect(t.backend.chooseInterfaceLanguage).not.toHaveBeenCalled();
+    expect(t.reload).not.toHaveBeenCalled();
+    expect(t.shown).toEqual(["Pas maintenant."]);
+    t.layout.settings.close();
+  });
+
+  it("au démarrage, la langue gardée par Rust prend la place de la copie, et recharge", async () => {
+    const t = setup();
+    t.backend.interfaceLanguage.mockResolvedValue("en");
+    await t.settings.reconcileLanguage();
+    expect(t.items.get("malorean.language")).toBe("en");
+    expect(t.reload).toHaveBeenCalledTimes(1);
   });
 });

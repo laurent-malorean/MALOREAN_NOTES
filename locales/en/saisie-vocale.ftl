@@ -1,7 +1,6 @@
 # Saisie vocale : l'onglet « Saisie vocale » des réglages, le micro, le raccourci, le téléchargement du modèle. Clés : `saisie-vocale-…`.
 saisie-vocale-lecture = Reading the voice input status…
 saisie-vocale-confidentialite = Sound stays on the Mac: it is processed by macOS, never sent or recorded.
-saisie-vocale-langue-etiquette = Language
 saisie-vocale-langue-aide = The language you speak; by default, the Mac’s language.
 saisie-vocale-langue-du-mac = The Mac’s language
 saisie-vocale-langue-du-mac-nommee = The Mac’s language ({ $nom })

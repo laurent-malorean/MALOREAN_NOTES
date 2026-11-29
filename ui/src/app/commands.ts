@@ -1,5 +1,6 @@
 // Commandes : ce que fait chaque commande de la palette et chaque raccourci clavier, l'ouverture
 // rapide d'une note par son titre et le choix du tri de la liste.
+import { shortcutText } from "../state/shortcut-text";
 import { t } from "../i18n";
 import type { NewContents } from "./new-contents";
 import type * as Bridge from "../bridge";
@@ -217,7 +218,10 @@ function openPalette(deps: CommandsDeps, actions: Readonly<Record<CommandId, () 
     placeholder: t("commandes-palette-champ"),
     empty: t("commandes-palette-vide"),
     entries: matchingCommands,
-    describe: (command) => ({ label: command.label, detail: shortcutOf(command) }),
+    describe: (command) => ({
+      label: command.label,
+      detail: shortcutText(shortcutOf(command) ?? ""),
+    }),
     choose: (command) => actions[command.id](),
   });
 }

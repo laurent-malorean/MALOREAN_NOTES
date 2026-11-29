@@ -47,6 +47,8 @@ export interface Meaning extends RelatedNotes {
   toggleRelated(): void;
   /** La partie « Recherche par le sens » de l'écran des réglages, redessinée à chaque changement. */
   settingsGroups(): HTMLElement[];
+  /** Pourquoi la langue de l'interface ne peut pas changer maintenant (un modèle se télécharge), ou rien. */
+  languageRefusal(): string | null;
   /** Lit l'aperçu du sens, et écoute le calcul des vecteurs et les téléchargements. */
   start(): void;
 }
@@ -76,6 +78,9 @@ class MeaningApp implements Meaning {
     this.deps.run(this.refresh());
     return [frame];
   };
+
+  languageRefusal = () =>
+    this.state.download === null ? null : t("reglages-langue-refus-telechargement");
 
   start = () => {
     const { backend, run } = this.deps;

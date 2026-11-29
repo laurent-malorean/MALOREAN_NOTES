@@ -15,6 +15,7 @@ mod folders;
 mod gestures;
 mod history;
 mod index;
+mod interface_language;
 mod items;
 mod journal;
 mod links;

@@ -10,6 +10,7 @@ const MODULES = import.meta.glob<Record<string, unknown>>([
   "../**/*.ts",
   "!../**/*.test.ts",
   "!../main.ts",
+  "!../entry.ts",
   "!../essai/**",
   "!../bridge/generated/**",
 ]);

@@ -63,6 +63,8 @@ export interface VoiceInput {
   follow(columns: Columns): void;
   /** Ce que montre la colonne active a changé : le micro se règle (éditeur de texte ou non). */
   refresh(): void;
+  /** Pourquoi la langue de l'interface ne peut pas changer maintenant (une écoute dure ou se prépare), ou rien. */
+  languageRefusal(): string | null;
   /** L'onglet « Saisie vocale » des réglages. */
   settingsGroups(): HTMLElement[];
 }
@@ -136,6 +138,11 @@ class VoiceInputGestures implements VoiceInput {
     target.dictation.end();
     this.target = null;
     this.stop();
+  }
+
+  languageRefusal(): string | null {
+    const busy = ACTIVE.has(this.session) || this.preparing !== null;
+    return busy ? t("reglages-langue-refus-saisie-vocale") : null;
   }
 
   settingsGroups(): HTMLElement[] {

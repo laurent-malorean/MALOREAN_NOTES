@@ -14,6 +14,7 @@ pub struct FakePreferences {
     workspaces: Mutex<Workspaces>,
     meaning_model: Mutex<MeaningModel>,
     voice_language: Mutex<Option<String>>,
+    interface_language: Mutex<Option<String>>,
     voice_shortcut: Mutex<VoiceShortcut>,
     voice_beeps: Mutex<bool>,
     allowed_servers: Mutex<Vec<ServerName>>,
@@ -25,6 +26,7 @@ impl Default for FakePreferences {
             workspaces: Mutex::default(),
             meaning_model: Mutex::new(MeaningModel::DEFAULT),
             voice_language: Mutex::new(None),
+            interface_language: Mutex::new(None),
             voice_shortcut: Mutex::default(),
             voice_beeps: Mutex::new(false),
             allowed_servers: Mutex::default(),
@@ -75,6 +77,22 @@ impl Preferences for FakePreferences {
     fn save_voice_language(&self, language: Option<&str>) -> Result<(), StoreError> {
         *self
             .voice_language
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = language.map(str::to_owned);
+        Ok(())
+    }
+
+    fn interface_language(&self) -> Result<Option<String>, StoreError> {
+        Ok(self
+            .interface_language
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone())
+    }
+
+    fn save_interface_language(&self, language: Option<&str>) -> Result<(), StoreError> {
+        *self
+            .interface_language
             .lock()
             .unwrap_or_else(PoisonError::into_inner) = language.map(str::to_owned);
         Ok(())
