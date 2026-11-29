@@ -65,6 +65,7 @@ test("les réglages, onglet par onglet", async ({ page }) => {
     "Automatic",
     "Français",
     "English",
+    "Português (Brasil)",
   ]);
 });
 

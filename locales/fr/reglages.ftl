@@ -150,5 +150,6 @@ reglages-langue-etiquette = Langue de l'interface
 reglages-langue-aide = « Automatique » suit la langue du Mac. Changer de langue enregistre ce que vous écrivez, puis recharge la fenêtre. Vos notes ne changent pas.
 reglages-langue-francais = Français
 reglages-langue-anglais = English
+reglages-langue-portugues-do-brasil = Português (Brasil)
 reglages-langue-refus-saisie-vocale = Terminez la saisie vocale avant de changer de langue.
 reglages-langue-refus-telechargement = Attendez la fin du téléchargement du modèle avant de changer de langue.

@@ -150,5 +150,6 @@ reglages-langue-etiquette = Interface language
 reglages-langue-aide = “Automatic” follows the language of your Mac. Changing the language saves what you are typing, then reloads the window. Your notes do not change.
 reglages-langue-francais = Français
 reglages-langue-anglais = English
+reglages-langue-portugues-do-brasil = Português (Brasil)
 reglages-langue-refus-saisie-vocale = Finish voice input before changing the language.
 reglages-langue-refus-telechargement = Wait for the model download to finish before changing the language.

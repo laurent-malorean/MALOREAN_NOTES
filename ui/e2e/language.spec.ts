@@ -25,6 +25,7 @@ test("la liste des langues : Automatique, puis chaque langue écrite dans sa pro
     "Automatique",
     "Français",
     "English",
+    "Português (Brasil)",
   ]);
   await expect(languageList(page)).toHaveValue("auto");
   await expect(page.getByRole("combobox", { name: "Langue de l'interface" })).toBeVisible();
@@ -69,6 +70,7 @@ test("choisir English enregistre ce qui est tapé, garde le choix, puis recharge
     "Automatic",
     "Français",
     "English",
+    "Português (Brasil)",
   ]);
   await expect(languageList(page)).toHaveValue("en");
 });
@@ -95,6 +97,41 @@ test.describe("Automatique avec un Mac en anglais", () => {
     await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeVisible();
   });
 });
+
+test("choisir Português (Brasil) recharge la fenêtre en portugais, les notes ne changent pas", async ({
+  page,
+}) => {
+  await launch(page);
+  await page.getByRole("button", { name: "Réglages" }).click();
+  await languageList(page).selectOption("pt-BR");
+  await expect(page.getByRole("button", { name: "Ajustes", exact: true })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+  expect(await page.evaluate(() => localStorage.getItem("malorean.language"))).toBe("pt-BR");
+  expect(await page.evaluate(() => sessionStorage.getItem("fake.interface-language"))).toBe(
+    "pt-BR",
+  );
+  await expect(page.locator(".note-item", { hasText: "Courses" })).toBeVisible();
+  await page.getByRole("button", { name: "Ajustes", exact: true }).click();
+  await expect(languageList(page)).toHaveValue("pt-BR");
+  await expect(languageList(page).locator("option")).toHaveText([
+    "Automático",
+    "Français",
+    "English",
+    "Português (Brasil)",
+  ]);
+});
+
+for (const mac of ["pt-BR", "pt-PT"]) {
+  test.describe(`Automatique avec un Mac en ${mac}`, () => {
+    test.use({ locale: mac });
+
+    test("l'interface parle portugais du Brésil sans rien avoir choisi", async ({ page }) => {
+      await launch(page);
+      await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+      await expect(page.getByRole("button", { name: "Ajustes", exact: true })).toBeVisible();
+    });
+  });
+}
 
 test.describe("Automatique avec un Mac dans une langue que l'application ne parle pas", () => {
   test.use({ locale: "de-DE" });
