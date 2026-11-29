@@ -160,6 +160,7 @@ Ce que montrent la liste, les onglets, la recherche et les liens `[[ ]]` :
 - le titre `#` de la note s'il existe ;
 - sinon, le nom de son fichier sans `.md`, tel quel (`Compte rendu Q3.md` → « Compte rendu Q3 ») ;
 - « Sans titre » pour une note neuve sans titre (`sans-titre.md`), « Sans titre 2 », « Sans titre 3 »… pour les suivantes d'un même dossier (`sans-titre-2.md`, `sans-titre-3.md`…) : le numéro du nom de fichier est lu comme celui du titre.
+- Ce nom par défaut est celui de la langue de travail au moment de la création (`Sans titre` et `sans-titre` en français ; fiche 0119) : le fichier ne change plus de nom ni de contenu si la langue change. La note reste reconnue neuve, quelle que soit la langue qui l'a nommée : les noms par défaut de toutes les langues du catalogue (`fichiers.ftl`) sont reconnus, avec ou sans numéro.
 
 ### Titre unique dans un dossier
 
