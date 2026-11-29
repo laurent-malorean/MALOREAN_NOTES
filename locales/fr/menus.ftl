@@ -55,6 +55,8 @@ menus-note-renommer = Renommer…
 menus-note-ouvrir-dans-un-nouvel-onglet = Ouvrir dans un nouvel onglet
 menus-note-ouvrir-a-gauche = Ouvrir à gauche
 menus-note-ouvrir-a-droite = Ouvrir à droite
+menus-note-fermer-les-autres = Fermer les autres
+menus-note-fermer-tout = Fermer tout
 
 # Type de contenu, sur chaque résultat de recherche
 menus-type-entree = Entrée

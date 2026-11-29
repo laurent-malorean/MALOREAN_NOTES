@@ -55,6 +55,8 @@ menus-note-renommer = Rinomina…
 menus-note-ouvrir-dans-un-nouvel-onglet = Apri in una nuova scheda
 menus-note-ouvrir-a-gauche = Apri a sinistra
 menus-note-ouvrir-a-droite = Apri a destra
+menus-note-fermer-les-autres = Chiudi le altre
+menus-note-fermer-tout = Chiudi tutte
 
 # Type de contenu, sur chaque résultat de recherche
 menus-type-entree = Voce

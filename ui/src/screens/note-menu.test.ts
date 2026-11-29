@@ -18,6 +18,58 @@ describe("menu d'une note", () => {
     expect(asked).toEqual(["newTab", "left", "right", "fermer"]);
   });
 
+  it("sur un onglet, propose « Fermer les autres » puis « Fermer tout » juste sous « Fermer », avec l'icône de la croix", () => {
+    const asked: string[] = [];
+    const entries = noteMenu({
+      place: () => undefined,
+      close: () => undefined,
+      closing: {
+        others: () => asked.push("les autres"),
+        all: () => asked.push("tout"),
+        alone: false,
+      },
+      rename: () => undefined,
+    });
+    expect(entries.map((entry) => entry.label)).toEqual([
+      "Ouvrir dans un nouvel onglet",
+      "Ouvrir à gauche",
+      "Ouvrir à droite",
+      "Fermer",
+      "Fermer les autres",
+      "Fermer tout",
+      "Renommer…",
+    ]);
+    expect(entries.slice(4, 6).map((entry) => entry.icon)).toEqual(["close", "close"]);
+    expect(entries.map((entry) => entry.disabled === true)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+    entries[4]?.run();
+    entries[5]?.run();
+    expect(asked).toEqual(["les autres", "tout"]);
+  });
+
+  it("pour un onglet seul dans sa colonne, « Fermer les autres » est grisé et « Fermer tout » reste", () => {
+    const entries = noteMenu({
+      place: () => undefined,
+      close: () => undefined,
+      closing: { others: () => undefined, all: () => undefined, alone: true },
+    });
+    expect(entries.map((entry) => [entry.label, entry.disabled === true])).toEqual([
+      ["Ouvrir dans un nouvel onglet", false],
+      ["Ouvrir à gauche", false],
+      ["Ouvrir à droite", false],
+      ["Fermer", false],
+      ["Fermer les autres", true],
+      ["Fermer tout", false],
+    ]);
+  });
+
   it("propose « Renommer… », avec l'icône du crayon, quand on peut renommer la note", () => {
     const asked: string[] = [];
     const entries = noteMenu({

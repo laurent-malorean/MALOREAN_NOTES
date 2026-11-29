@@ -34,6 +34,10 @@ export interface ColumnsHandlers {
   activateTab(tabId: number): void;
   /** Fermer un onglet. */
   closeTab(tabId: number): void;
+  /** Fermer les autres onglets de la colonne de cet onglet (menu de l'onglet). */
+  closeOtherTabs(tabId: number): void;
+  /** Fermer tous les onglets de la colonne de cet onglet (menu de l'onglet). */
+  closeColumnTabs(tabId: number): void;
   /** Ouvrir la note d'un onglet à cet emplacement (menu de l'onglet). */
   placeTab(tabId: number, placement: Placement): void;
   /** Imprimer la note d'un onglet (menu de l'onglet). */
@@ -288,6 +292,8 @@ export function createColumnsView(container: HTMLElement, handlers: ColumnsHandl
         renderTabs(entry.tabs, column, {
           activate: handlers.activateTab,
           close: handlers.closeTab,
+          closeOthers: handlers.closeOtherTabs,
+          closeAll: handlers.closeColumnTabs,
           place: handlers.placeTab,
           print: handlers.printNote,
           copy: handlers.copyNote,

@@ -4,12 +4,24 @@ import { t } from "../i18n";
 import type { Placement } from "../state/columns";
 import type { MenuEntry } from "./context-menu";
 
+/** Ce que le menu d'un onglet ajoute à « Fermer » : fermer les autres onglets de la colonne, ou tous. */
+export interface TabClosing {
+  /** Fermer les autres onglets de la colonne. */
+  others(): void;
+  /** Fermer tous les onglets de la colonne. */
+  all(): void;
+  /** L'onglet est seul dans sa colonne : « Fermer les autres » est grisé. */
+  readonly alone: boolean;
+}
+
 /** Ce que le menu d'une note peut demander. */
 export interface NoteMenuActions {
   /** Ouvrir la note à cet emplacement. */
   place(placement: Placement): void;
   /** Fermer l'onglet de la note. */
   close(): void;
+  /** « Fermer les autres » et « Fermer tout » ; absent hors d'un onglet (liste des notes, résultats de recherche). */
+  closing?: TabClosing;
   /** Renommer la note ; absent quand elle ne se renomme pas par son menu (une fiche de CRM). */
   rename?(): void;
 }
@@ -46,6 +58,19 @@ export function withRename(
     .then((offered) => show(offered ? () => renaming.start(path) : undefined));
 }
 
+/** « Fermer les autres » (grisé pour un onglet seul) et « Fermer tout », juste sous « Fermer ». */
+function tabClosingEntries(closing: TabClosing): MenuEntry[] {
+  return [
+    {
+      label: t("menus-note-fermer-les-autres"),
+      icon: "close",
+      disabled: closing.alone,
+      run: () => closing.others(),
+    },
+    { label: t("menus-note-fermer-tout"), icon: "close", run: () => closing.all() },
+  ];
+}
+
 /** Les choix du menu d'une note, dans l'ordre. */
 export function noteMenu(actions: NoteMenuActions): MenuEntry[] {
   return [
@@ -61,6 +86,7 @@ export function noteMenu(actions: NoteMenuActions): MenuEntry[] {
       run: () => actions.place("right"),
     },
     { label: t("commun-fermer"), icon: "close", run: () => actions.close() },
+    ...(actions.closing ? tabClosingEntries(actions.closing) : []),
     ...(actions.rename
       ? [{ label: renameLabel(), icon: "edit" as const, run: () => actions.rename?.() }]
       : []),

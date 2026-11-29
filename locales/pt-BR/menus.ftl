@@ -55,6 +55,8 @@ menus-note-renommer = Renomear…
 menus-note-ouvrir-dans-un-nouvel-onglet = Abrir em uma nova aba
 menus-note-ouvrir-a-gauche = Abrir à esquerda
 menus-note-ouvrir-a-droite = Abrir à direita
+menus-note-fermer-les-autres = Fechar outras
+menus-note-fermer-tout = Fechar todas
 
 # Type de contenu, sur chaque résultat de recherche
 menus-type-entree = Entrada

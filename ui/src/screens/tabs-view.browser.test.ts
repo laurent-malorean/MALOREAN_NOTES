@@ -22,6 +22,8 @@ function mount() {
   renderTabs(list, column, {
     activate: (tab) => asked.push(`activer ${tab}`),
     close: (tab) => asked.push(`fermer ${tab}`),
+    closeOthers: (tab) => asked.push(`fermer les autres ${tab}`),
+    closeAll: (tab) => asked.push(`fermer tout ${tab}`),
     place: (tab, placement) => asked.push(`placer ${tab} ${placement}`),
     drag: (tab) => asked.push(`glisser ${tab}`),
     print: (note) => asked.push(`imprimer ${note}`),
@@ -71,6 +73,8 @@ describe("onglets d'une colonne", () => {
       {
         activate: () => {},
         close: () => {},
+        closeOthers: () => {},
+        closeAll: () => {},
         place: () => {},
         drag: () => {},
         print: () => {},
@@ -87,6 +91,8 @@ describe("onglets d'une colonne", () => {
     const actions = {
       activate: () => {},
       close: () => {},
+      closeOthers: () => {},
+      closeAll: () => {},
       place: () => {},
       drag: () => {},
       print: () => {},
@@ -121,6 +127,8 @@ describe("onglets d'une colonne", () => {
       "Ouvrir à gauche",
       "Ouvrir à droite",
       "Fermer",
+      "Fermer les autres",
+      "Fermer tout",
       "Imprimer…",
       "Copier en texte mis en forme",
       "Copier en Markdown",
@@ -129,10 +137,10 @@ describe("onglets d'une colonne", () => {
     entries()[2]?.click();
     for (const [tab, entry] of [
       [1, 3],
-      [1, 4],
-      [0, 5],
       [1, 6],
       [0, 7],
+      [1, 8],
+      [0, 9],
     ] as const) {
       tabs[tab]?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
       entries()[entry]?.click();
@@ -145,6 +153,51 @@ describe("onglets d'une colonne", () => {
       "copier en Markdown Travail/liste-de-noel.md",
       "historique Travail/reunion.md",
     ]);
+  });
+
+  it("« Fermer les autres » et « Fermer tout » visent l'onglet cliqué", () => {
+    const { tabs, asked } = mount();
+    const entries = () => [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")];
+    for (const [tab, entry] of [
+      [0, 4],
+      [1, 5],
+    ] as const) {
+      tabs[tab]?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+      entries()[entry]?.click();
+    }
+    expect(asked).toEqual(["fermer les autres 1", "fermer tout 2"]);
+  });
+
+  it("dans une colonne à un seul onglet, « Fermer les autres » est grisé ; « Fermer tout » ferme l'onglet", () => {
+    const list = document.createElement("div");
+    document.body.replaceChildren(list);
+    const asked: string[] = [];
+    renderTabs(
+      list,
+      { ...column, tabs: [{ id: 1, note: "a.md", title: "A" }], activeTab: 1 },
+      {
+        activate: () => {},
+        close: () => {},
+        closeOthers: (tab) => asked.push(`fermer les autres ${tab}`),
+        closeAll: (tab) => asked.push(`fermer tout ${tab}`),
+        place: () => {},
+        drag: () => {},
+        print: () => {},
+        copy: () => {},
+        copyMarkdown: () => {},
+        history: () => {},
+      },
+    );
+    list
+      .querySelector('[role="tab"]')
+      ?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    const entries = [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")];
+    expect(entries[4]?.textContent).toBe("Fermer les autres");
+    expect(entries[4]?.disabled).toBe(true);
+    expect(entries[5]?.disabled).toBe(false);
+    entries[4]?.click();
+    entries[5]?.click();
+    expect(asked).toEqual(["fermer tout 1"]);
   });
 
   it("un onglet se glisse : son début et sa fin sont annoncés, il porte son identifiant", () => {
@@ -169,6 +222,8 @@ describe("onglets d'une colonne", () => {
       renderTabs(list, column, {
         activate: () => {},
         close: () => {},
+        closeOthers: () => {},
+        closeAll: () => {},
         place: () => {},
         drag: () => {},
         print: () => {},
@@ -192,13 +247,15 @@ describe("onglets d'une colonne", () => {
         "Ouvrir à gauche",
         "Ouvrir à droite",
         "Fermer",
+        "Fermer les autres",
+        "Fermer tout",
         "Renommer…",
         "Imprimer…",
         "Copier en texte mis en forme",
         "Copier en Markdown",
         "Historique…",
       ]);
-      [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")][4]?.click();
+      [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")][6]?.click();
       expect(t.started).toEqual(["Travail/reunion.md"]);
     });
 

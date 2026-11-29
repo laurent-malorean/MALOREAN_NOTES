@@ -15,6 +15,7 @@ function mount() {
   const view = createColumnsView(container, {
     ...{ created: ignore, removed: ignore, activate: ignore, split: ignore, resize: ignore },
     ...{ activateTab: ignore, closeTab: ignore, placeTab: ignore, printNote: ignore },
+    ...{ closeOtherTabs: ignore, closeColumnTabs: ignore },
     ...{ copyNote: ignore, copyMarkdown: ignore, showHistory: ignore, dropTab: ignore },
     walk: (id, step) => asked.push(`colonne ${id} : ${step}`),
   });

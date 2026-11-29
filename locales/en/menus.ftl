@@ -55,6 +55,8 @@ menus-note-renommer = Rename…
 menus-note-ouvrir-dans-un-nouvel-onglet = Open in a New Tab
 menus-note-ouvrir-a-gauche = Open on the Left
 menus-note-ouvrir-a-droite = Open on the Right
+menus-note-fermer-les-autres = Close Others
+menus-note-fermer-tout = Close All
 
 # Type de contenu, sur chaque résultat de recherche
 menus-type-entree = Entry
