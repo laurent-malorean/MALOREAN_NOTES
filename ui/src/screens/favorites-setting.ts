@@ -73,7 +73,7 @@ function creationForm(actions: FavoritesSettingActions) {
       label: t("reglages-favoris-dossier-etiquette"),
     },
     help: t("reglages-favoris-dossier-aide"),
-    ...{ folders: actions.folders, current: null, none: t("reglages-favoris-racine") },
+    ...{ folders: actions.folders, current: null, none: t("commun-racine") },
     choose: (chosen) => (folder = chosen ?? ""),
   });
   const form = document.createElement("div");

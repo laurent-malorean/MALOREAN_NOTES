@@ -89,8 +89,8 @@ export function createCanvasHost(deps: CanvasHostDeps): CanvasDeps {
         let chosen = false;
         openPicker(deps.picker, {
           label: t("canvas-choix-note-etiquette"),
-          placeholder: t("canvas-choix-note-saisie"),
-          empty: t("canvas-choix-note-vide"),
+          placeholder: t("commun-titre-de-la-note"),
+          empty: t("commun-aucune-note-ne-correspond"),
           entries: (query) => matchingNotes(notes, query),
           describe: (note) => ({ label: note.title, detail: note.folder }),
           choose: (note) => {

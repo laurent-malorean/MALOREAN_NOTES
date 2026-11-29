@@ -21,5 +21,4 @@ ecriture-focus-phrase = Focus : phrase
 ecriture-focus-paragraphe = Focus : paragraphe
 ecriture-plan = Plan
 ecriture-machine-a-ecrire = Machine à écrire
-ecriture-plein-ecran = Plein écran
 ecriture-plein-ecran-quitter = Quitter le plein écran

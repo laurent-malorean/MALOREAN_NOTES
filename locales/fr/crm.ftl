@@ -17,7 +17,6 @@ crm-sans-projet = Sans projet
 crm-fonction = Fonction
 crm-email = E-mail
 crm-telephone = Téléphone
-crm-etiquettes = Étiquettes
 crm-notes = Notes
 crm-notes-liees = Notes liées
 crm-commentaires = Commentaires
@@ -154,7 +153,6 @@ crm-fiche-disparue = Cette fiche n'existe plus.
 
 # Fenêtre d'une action
 crm-fenetre-emails-copies = E-mails copiés.
-crm-fenetre-corbeille = Placer dans la corbeille
 crm-fenetre-corbeille-question = Placer « { $titre } » dans la corbeille ?
 crm-action-ajouter-personne = + Ajouter une personne
 crm-action-copier-emails = Copier les e-mails

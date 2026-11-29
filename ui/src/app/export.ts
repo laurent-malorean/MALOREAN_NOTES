@@ -80,7 +80,7 @@ async function exportAs(deps: ExportDeps, path: string, format: Bridge.ExportFor
   saveExportFolder(deps.storage, file.folder);
   if (format === "markdown") await deps.backend.exportMarkdown(source, file.path);
   else await prepareSheet(deps, note).then(() => deps.backend.exportPdf(file.path));
-  deps.show(t("export-exportee", { titre: note.title, chemin: file.path }));
+  deps.show(t("commun-exportee-dans", { titre: note.title, chemin: file.path }));
 }
 
 /** Pose la note enregistrée sur la feuille d'impression, puis ouvre la fenêtre d'impression. */

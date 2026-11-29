@@ -132,21 +132,21 @@ function item(
 /** Les choix du clic droit sur un dossier : ce qu'on y crée, puis (hors de la racine) sa mise à la corbeille. */
 function folderMenu(path: string, actions: FolderActions): MenuEntry[] {
   return [
-    { label: t("espaces-menu-nouvelle-note"), icon: "note", run: () => actions.newNote(path) },
+    { label: t("commun-nouvelle-note"), icon: "note", run: () => actions.newNote(path) },
     {
-      label: t("espaces-menu-nouvelle-carte"),
+      label: t("commun-nouvelle-carte-mentale"),
       icon: "mind-map",
       run: () => actions.newMindMap(path),
     },
     { label: t("espaces-menu-nouveau-canvas"), icon: "canvas", run: () => actions.newCanvas(path) },
     {
-      label: t("espaces-menu-nouveau-cahier"),
+      label: t("commun-nouveau-cahier-de-recherche"),
       icon: "notebook",
       run: () => actions.newNotebook(path),
     },
-    { label: t("espaces-menu-nouveau-crm"), icon: "crm", run: () => actions.newCrm(path) },
+    { label: t("commun-nouveau-crm"), icon: "crm", run: () => actions.newCrm(path) },
     {
-      label: t("espaces-menu-nouvel-agenda"),
+      label: t("commun-nouvel-agenda-12"),
       icon: "agenda-12",
       run: () => actions.newAgenda12(path),
     },
@@ -154,7 +154,7 @@ function folderMenu(path: string, actions: FolderActions): MenuEntry[] {
       ? []
       : [
           {
-            label: t("espaces-menu-corbeille"),
+            label: t("commun-placer-dans-la-corbeille"),
             icon: "trash" as const,
             separatorBefore: true,
             run: () => actions.trashFolder(path),

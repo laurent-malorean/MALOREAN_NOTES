@@ -18,5 +18,4 @@ carte-mentale-exporter-bouton = Image
 carte-mentale-vide-rien-a-exporter = La carte est vide : rien à exporter.
 carte-mentale-rechargee = La carte est rechargée.
 carte-mentale-texte-noeud = Texte du nœud
-carte-mentale-exportee = « { $titre } » exportée dans { $chemin }
 carte-mentale-image-impossible = L'image n'a pas pu être créée.

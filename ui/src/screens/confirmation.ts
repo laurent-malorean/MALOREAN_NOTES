@@ -80,7 +80,7 @@ export function askClosing(
 export const askTrash = (dialog: HTMLDialogElement, name: string, fiches = 0) =>
   askConfirmation(dialog, {
     question: t("notifications-corbeille-question", { nom: name, fiches }),
-    confirm: t("notifications-corbeille-action"),
+    confirm: t("commun-placer-dans-la-corbeille"),
   });
 
 /** Demande avant de retirer l'espace de travail `name` de la liste ; ses fichiers restent. */

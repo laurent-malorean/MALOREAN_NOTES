@@ -44,7 +44,7 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
       return t("reglages-onglet-claude");
     },
     get groups() {
-      return [t("reglages-groupe-claude"), t("reglages-groupe-serveurs-mcp")];
+      return [t("reglages-groupe-claude"), t("commun-serveurs-mcp")];
     },
   },
   {
@@ -59,11 +59,11 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
   {
     id: "Saisie vocale",
     get name() {
-      return t("reglages-onglet-saisie-vocale");
+      return t("commun-saisie-vocale");
     },
     get groups() {
       // Le titre de la partie vient de son propre module : l'onglet et la partie ne peuvent pas diverger.
-      return [t("saisie-vocale-titre")];
+      return [t("commun-saisie-vocale")];
     },
   },
   {

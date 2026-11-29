@@ -328,7 +328,7 @@ class Window implements ActionWindow {
     const name = this.name;
     if (name === null) return;
     const question = t("crm-fenetre-corbeille-question", { titre: this.shown.fields.title });
-    if (!(await this.env.confirm(question, t("crm-fenetre-corbeille")))) return;
+    if (!(await this.env.confirm(question, t("commun-placer-dans-la-corbeille")))) return;
     if ((await this.env.remove(name)) && this.open) this.dispose();
   }
 

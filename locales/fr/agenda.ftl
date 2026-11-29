@@ -22,7 +22,6 @@ agenda-ajouter-evenement = Ajouter un événement en { $mois }
 # Bande d'un événement
 agenda-bande-clos = Clos
 agenda-bande-clos-le = Clos le { $jour }
-agenda-bande-corbeille = Placer dans la corbeille
 agenda-champs-titre = Titre
 agenda-champs-date = Date
 agenda-champs-ville = Ville

@@ -74,7 +74,7 @@ async function newNote(deps: TemplatesDeps) {
   if (templates.length === 0)
     return deps.show(t("reglages-modeles-dossier-vide", { dossier: folder }), "info");
   openPicker(deps.picker, {
-    label: t("reglages-modeles-nouvelle-note"),
+    label: t("commun-nouvelle-note-depuis-un-modele"),
     placeholder: t("reglages-modeles-titre"),
     empty: t("reglages-modeles-aucun-resultat"),
     entries: (query) => matchingNotes(templates, query),

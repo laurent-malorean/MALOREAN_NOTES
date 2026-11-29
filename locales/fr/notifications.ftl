@@ -9,6 +9,5 @@ notifications-corbeille-question = { $fiches ->
         [one] Placer « { $nom } » et sa fiche dans la corbeille ?
        *[other] Placer « { $nom } » et ses { NUMBER($fiches, useGrouping: 0) } fiches dans la corbeille ?
     }
-notifications-corbeille-action = Placer dans la corbeille
 notifications-retrait-question = Retirer « { $nom } » de la liste des espaces de travail ? Ses notes restent dans leur dossier.
 notifications-modele-question = Supprimer le modèle « { $nom } » du Mac ? Pour l'utiliser de nouveau, il faudra le télécharger.

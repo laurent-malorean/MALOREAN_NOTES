@@ -2,7 +2,6 @@
 # Ce que l'application envoie à Claude (consignes, invites) n'est pas ici : ce ne sont pas des textes vus de l'utilisateur.
 
 ## La colonne
-claude-colonne-titre = Claude Code
 claude-colonne-masquer = Masquer la colonne Claude Code
 claude-colonne-masquer-aide = Masquer la colonne Claude Code (Ctrl+Cmd+L)
 claude-nouvelle-conversation = Nouvelle conversation
@@ -204,8 +203,6 @@ claude-agents-pastille =
 claude-agents-carte-montrer = Montrer la carte des agents
 claude-duree-reponse = Durée de la réponse
 claude-joindre-note = Joindre une note
-claude-joindre-note-recherche = Titre de la note
-claude-joindre-note-vide = Aucune note ne correspond
 claude-note-retirer = Retirer « { $titre } » du message
 
 ## La charge : contexte et limite d'utilisation
@@ -231,7 +228,6 @@ claude-limite-semaine-remise = Semaine (7 jours) : remise à zéro faite depuis 
 claude-limite-semaine-utilisee = Semaine (7 jours) : { $pourcent } % utilisés, remise à zéro dans { $delai }.
 
 ## Réglages : serveurs MCP
-claude-serveurs-titre = Serveurs MCP
 claude-serveurs-intro = Les services que Claude peut utiliser dans la colonne Claude Code, en plus des outils de l'application. Seuls les serveurs cochés lui sont ouverts.
 claude-serveurs-lecture = Lecture des serveurs de Claude Code…
 claude-serveurs-actualiser = Actualiser

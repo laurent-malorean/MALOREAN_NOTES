@@ -23,9 +23,9 @@ const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
 function translatedCatalog() {
   return {
     ...FRENCH,
+    "/locales/en/commun.ftl": ["commun-reconstruire-l-index = Rebuild the index"].join("\n"),
     "/locales/en/reglages.ftl": [
       "reglages-groupe-index = Index",
-      "reglages-index-reconstruire = Rebuild the index",
       "reglages-index-notes-indexees = { $nombre ->",
       "    [one] { $affiche } note indexed",
       "   *[other] { $affiche } notes indexed",

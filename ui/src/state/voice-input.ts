@@ -49,7 +49,7 @@ export interface MicrophoneInput {
 export function microphoneOf(input: MicrophoneInput): Microphone {
   const rest = {
     kind: "idle",
-    title: displayToolTitle(t("saisie-vocale-titre"), "voice-input"),
+    title: displayToolTitle(t("commun-saisie-vocale"), "voice-input"),
     enabled: true,
   } as const;
   switch (input.session) {

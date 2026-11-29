@@ -1,5 +1,4 @@
 # Saisie vocale : l'onglet « Saisie vocale » des réglages, le micro, le raccourci, le téléchargement du modèle. Clés : `saisie-vocale-…`.
-saisie-vocale-titre = Saisie vocale
 saisie-vocale-lecture = Lecture de l'état de la saisie vocale…
 saisie-vocale-confidentialite = Le son reste sur le Mac : il est traité par macOS, jamais envoyé ni enregistré.
 saisie-vocale-langue-etiquette = Langue

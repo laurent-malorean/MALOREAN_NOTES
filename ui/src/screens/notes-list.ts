@@ -62,17 +62,17 @@ function menuOf(note: NoteListItem, actions: NoteActions, rename?: () => void): 
     ? { label: t("notes-desepingler"), icon: "unpin" as const, run: () => actions.unpin(note.path) }
     : { label: t("notes-epingler"), icon: "pin" as const, run: () => actions.pin(note.path) };
   const trashing = {
-    label: t("notes-corbeille-placer"),
+    label: t("commun-placer-dans-la-corbeille"),
     icon: "trash" as const,
     run: () => actions.trash(note.path),
   };
   const exporting = {
-    label: t("notes-exporter"),
+    label: t("commun-exporter-ellipse"),
     icon: "export" as const,
     run: () => actions.exportNote(note.path),
   };
   const printing = {
-    label: t("notes-imprimer"),
+    label: t("commun-imprimer-ellipse"),
     icon: "print" as const,
     run: () => actions.printNote(note.path),
   };

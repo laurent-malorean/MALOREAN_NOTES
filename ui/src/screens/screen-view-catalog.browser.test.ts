@@ -62,11 +62,13 @@ describe("les notes lisent leurs textes dans le catalogue", () => {
   it("suit la langue de l'interface, et garde le français pour ce qui n'est pas traduit", () => {
     useCatalog({
       ...FRENCH,
+      "/locales/en/commun.ftl": [
+        "commun-corbeille = Trash",
+        "commun-fermer-l-onglet = Close the tab",
+      ].join("\n"),
       "/locales/en/notes.ftl": [
         "notes-espace = Workspace: { $nom }",
         "notes-tri-titre = Title",
-        "notes-titre-corbeille = Trash",
-        "notes-onglet-fermer = Close the tab",
       ].join("\n"),
     });
     setLanguage("en");

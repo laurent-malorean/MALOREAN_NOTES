@@ -87,7 +87,7 @@ const h = (text: string): string =>
 const welcomeHtml = (): string => `
     <section class="welcome">
       <div class="welcome-drag" data-tauri-drag-region></div>
-      <h1>${h(t("fenetre-nom-application"))}</h1>
+      <h1>${h(t("commun-nom-application"))}</h1>
       <p>${h(t("fenetre-accueil-texte"))}</p>
       <button class="primary" data-add>${h(t("fenetre-accueil-choisir"))}</button>
     </section>`;
@@ -100,7 +100,7 @@ const windowBarHtml = (): string => `
           <div class="tool-rows" data-tauri-drag-region>
             <div class="format-bar" data-tauri-drag-region></div>
             <div class="display-tools format-group"></div>
-            <input class="search-field" type="search" placeholder="${h(t("fenetre-recherche-placeholder"))}" aria-label="${h(t("fenetre-recherche-nom"))}" spellcheck="false" />
+            <input class="search-field" type="search" placeholder="${h(t("commun-rechercher-dans-toutes-les-notes"))}" aria-label="${h(t("fenetre-recherche-nom"))}" spellcheck="false" />
           </div>
         </div>
       </header>`;
@@ -110,15 +110,15 @@ const foldersHtml = (): string => `
       <aside class="folders">
         <header class="side-panel-header">
           <button class="workspace-switcher" aria-haspopup="menu" title="${h(t("fenetre-espace-changer"))}"></button>
-          <button class="icon" data-new-folder title="${h(t("fenetre-dossier-nouveau"))}">＋</button>
+          <button class="icon" data-new-folder title="${h(t("commun-nouveau-dossier"))}">＋</button>
         </header>
         <nav class="folders-list"></nav>
-        <button class="recent-item" data-recent title="${h(t("fenetre-recentes-aide"))}">${h(t("fenetre-recentes"))}</button>
-        <nav class="tags-list" aria-label="${h(t("fenetre-etiquettes"))}" hidden></nav>
+        <button class="recent-item" data-recent title="${h(t("fenetre-recentes-aide"))}">${h(t("commun-recentes"))}</button>
+        <nav class="tags-list" aria-label="${h(t("commun-etiquettes"))}" hidden></nav>
         <footer class="side-panel-footer">
           <button class="trash-item favorites-item" data-favorites title="${h(t("fenetre-favoris-aide"))}"><svg class="favorites-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" /></svg>${h(t("fenetre-favoris"))}</button>
-          <button class="trash-item" data-trash>${h(t("fenetre-corbeille"))}</button>
-          <button class="trash-item" data-settings title="${h(t("fenetre-reglages-aide"))}">${h(t("fenetre-reglages"))}</button>
+          <button class="trash-item" data-trash>${h(t("commun-corbeille"))}</button>
+          <button class="trash-item" data-settings title="${h(t("fenetre-reglages-aide"))}">${h(t("commun-reglages"))}</button>
         </footer>
         <button class="workspace-bar" aria-haspopup="menu" title="${h(t("fenetre-espace-changer"))}">
           <svg class="workspace-bar-chevrons" viewBox="0 0 12 16" aria-hidden="true" focusable="false">
@@ -139,7 +139,7 @@ const notesPanelHtml = (): string => `
           </span>
         </header>
         <div class="tag-filter" hidden></div>
-        <label class="note-order">${h(t("fenetre-tri-etiquette"))} <select aria-label="${h(t("fenetre-tri-liste"))}"></select></label>
+        <label class="note-order">${h(t("commun-trier-par"))} <select aria-label="${h(t("commun-trier-la-liste"))}"></select></label>
         <nav class="notes-list"></nav>
       </aside>`;
 
@@ -147,9 +147,9 @@ const notesPanelHtml = (): string => `
 const editorHtml = (): string => `
       <main class="editor">
         <div class="columns"></div>
-        <nav class="outline" aria-label="${h(t("fenetre-plan"))}" hidden></nav>
+        <nav class="outline" aria-label="${h(t("commun-plan-de-la-note"))}" hidden></nav>
       </main>
-      <section class="claude-column" aria-label="${h(t("fenetre-claude"))}" hidden></section>
+      <section class="claude-column" aria-label="${h(t("commun-claude-code"))}" hidden></section>
     </section>`;
 
 /** La fenêtre des résultats de la recherche : « Recherche match » et « Recherche idées ». */
@@ -171,7 +171,7 @@ const searchWindowHtml = (): string => `
 
 /** Les fenêtres de réglages, de choix et de confirmation, et la feuille d'impression. */
 const dialogsHtml = (): string => `
-    <dialog class="settings" aria-label="${h(t("fenetre-reglages"))}"></dialog>
+    <dialog class="settings" aria-label="${h(t("commun-reglages"))}"></dialog>
     <dialog class="picker"></dialog>
     <dialog class="confirmation"></dialog>
     <article class="print-sheet" aria-hidden="true"></article>`;

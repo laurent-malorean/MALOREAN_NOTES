@@ -24,7 +24,7 @@ export interface MenuDef {
 export const APP_MENU: readonly MenuDef[] = [
   {
     get title() {
-      return t("menus-application");
+      return t("commun-nom-application");
     },
     items: [
       { command: "about" },
@@ -33,11 +33,11 @@ export const APP_MENU: readonly MenuDef[] = [
       "separator",
       { standard: "services", label: () => t("menus-services") },
       "separator",
-      { standard: "hide", label: () => t("menus-masquer", { nom: t("menus-application") }) },
+      { standard: "hide", label: () => t("menus-masquer", { nom: t("commun-nom-application") }) },
       { standard: "hideOthers", label: () => t("commun-masquer-les-autres") },
       { standard: "showAll", label: () => t("menus-tout-afficher") },
       "separator",
-      { standard: "quit", label: () => t("menus-quitter", { nom: t("menus-application") }) },
+      { standard: "quit", label: () => t("menus-quitter", { nom: t("commun-nom-application") }) },
     ],
   },
   {
@@ -65,8 +65,11 @@ export const APP_MENU: readonly MenuDef[] = [
       { command: "note-history" },
       "separator",
       { command: "switch-workspace", label: () => t("menus-changer-d-espace-de-travail") },
-      { command: "add-workspace", label: () => t("menus-ajouter-un-espace-de-travail") },
-      { command: "rename-workspace", label: () => t("menus-renommer-l-espace-de-travail") },
+      { command: "add-workspace", label: () => t("commun-ajouter-un-espace-de-travail-ellipse") },
+      {
+        command: "rename-workspace",
+        label: () => t("commun-renommer-l-espace-de-travail-ellipse"),
+      },
       { command: "remove-workspace", label: () => t("menus-retirer-un-espace-de-travail") },
       "separator",
       { command: "show-trash" },

@@ -13,7 +13,6 @@ reglages-onglet-affichage = Affichage
 reglages-onglet-ecriture = Écriture
 reglages-onglet-claude = Claude
 reglages-onglet-index = Index
-reglages-onglet-saisie-vocale = Saisie vocale
 reglages-onglet-favoris = Favoris
 reglages-onglet-branchement = Brancher une IA
 
@@ -23,7 +22,6 @@ reglages-groupe-ecriture = Écriture
 reglages-groupe-claude = Claude
 reglages-groupe-modeles = Modèles
 reglages-groupe-journal = Journal
-reglages-groupe-serveurs-mcp = Serveurs MCP
 reglages-groupe-index = Index
 reglages-groupe-sens = Recherche par le sens
 reglages-groupe-favoris = Favoris
@@ -65,7 +63,6 @@ reglages-modeles-dossier-aide = Chaque note de ce dossier est un modèle, pour �
 reglages-modeles-aucun = Aucun
 reglages-modeles-dossier-absent = Aucun dossier des modèles : choisissez-en un dans les réglages.
 reglages-modeles-dossier-vide = Le dossier des modèles « { $dossier } » ne contient aucune note.
-reglages-modeles-nouvelle-note = Nouvelle note depuis un modèle
 reglages-modeles-titre = Titre du modèle
 reglages-modeles-aucun-resultat = Aucun modèle ne correspond
 
@@ -77,7 +74,6 @@ reglages-journal-au-lancement = Créer la note du jour au lancement
 # L'index de mots
 reglages-index-lecture = Lecture de l'état de l'index…
 reglages-index-barre = Index des notes
-reglages-index-reconstruire = Reconstruire l'index
 reglages-index-notes-indexees = { $nombre ->
     [one] { $affiche } note indexée
    *[other] { $affiche } notes indexées
@@ -107,7 +103,6 @@ reglages-sens-reconstruction-annoncee = Index de sens à reconstruire : le calcu
 
 # Les favoris
 reglages-favoris-aucune = Aucune
-reglages-favoris-racine = Racine
 reglages-favoris-note-etiquette = Note des favoris
 reglages-favoris-note-aide = Les favoris tiennent dans une seule note, que vous rangez comme vous voulez. L'étoile d'un contenu y ajoute ou en retire un lien.
 reglages-favoris-nom-etiquette = Nom de la note

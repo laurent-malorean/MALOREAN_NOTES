@@ -13,7 +13,7 @@ export function linkEntry(item: LinkableItem): PickerEntry {
   const root = item.folder === "" && item.link.startsWith("/");
   return {
     label: item.title,
-    detail: root ? t("liens-racine") : item.folder,
+    detail: root ? t("commun-racine") : item.folder,
     icon: appIcon(linkIcon(item)),
   };
 }

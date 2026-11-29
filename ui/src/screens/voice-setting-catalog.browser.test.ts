@@ -40,9 +40,11 @@ const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
 function translatedCatalog() {
   return {
     ...FRENCH,
-    "/locales/en/commun.ftl": "commun-reessayer = Try again",
+    "/locales/en/commun.ftl": [
+      "commun-reessayer = Try again",
+      "commun-saisie-vocale = Voice input",
+    ].join("\n"),
     "/locales/en/saisie-vocale.ftl": [
-      "saisie-vocale-titre = Voice input",
       "saisie-vocale-langue-etiquette = Language",
       "saisie-vocale-modele-pret = ready",
       "saisie-vocale-modele-a-telecharger = to download",

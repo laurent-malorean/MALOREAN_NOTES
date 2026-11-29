@@ -47,7 +47,7 @@ export function showFocusUnit(button: HTMLElement, unit: FocusUnit | null): void
 export function showFullScreen(button: HTMLElement, on: boolean): void {
   nameTool(
     button,
-    on ? t("ecriture-plein-ecran-quitter") : t("ecriture-plein-ecran"),
+    on ? t("ecriture-plein-ecran-quitter") : t("commun-plein-ecran"),
     "toggle-full-screen",
   );
   button.replaceChildren(formatIcon(on ? "full-screen-exit" : "full-screen"));

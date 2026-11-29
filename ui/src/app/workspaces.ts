@@ -109,13 +109,13 @@ function menuEntries(deps: WorkspacesDeps, list: readonly WorkspaceItem[]): Menu
       run: () => run(switchTo(deps, item.name)),
     })),
     {
-      label: t("espaces-menu-ajouter"),
+      label: t("commun-ajouter-un-espace-de-travail-ellipse"),
       icon: "add" as const,
       separatorBefore: true,
       run: () => run(add(deps)),
     },
     {
-      label: t("espaces-menu-renommer"),
+      label: t("commun-renommer-l-espace-de-travail-ellipse"),
       icon: "edit" as const,
       run: () => run(rename(deps)),
     },
@@ -156,12 +156,12 @@ export function createWorkspaces(deps: WorkspacesDeps): Workspaces {
     menu: async () => menuEntries(deps, await deps.backend.listWorkspaces()),
     choose: async () => {
       const list = await deps.backend.listWorkspaces();
-      pick(deps, t("espaces-changer"), list, (name) => switchTo(deps, name));
+      pick(deps, t("commun-changer-d-espace-de-travail"), list, (name) => switchTo(deps, name));
     },
     chooseRemoval: async () => {
       const list = await deps.backend.listWorkspaces();
       const others = list.filter((item) => !item.active);
-      pick(deps, t("espaces-retirer"), others, (name) => remove(deps, name));
+      pick(deps, t("commun-retirer-un-espace-de-travail"), others, (name) => remove(deps, name));
     },
   };
 }

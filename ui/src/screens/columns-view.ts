@@ -213,11 +213,11 @@ function columnElement(
   tags.hidden = true;
   const backlinks = document.createElement("nav");
   backlinks.className = "backlinks";
-  backlinks.setAttribute("aria-label", t("notes-liens-entrants"));
+  backlinks.setAttribute("aria-label", t("commun-liens-entrants"));
   backlinks.hidden = true;
   const related = document.createElement("nav");
   related.className = "backlinks related-notes";
-  related.setAttribute("aria-label", t("notes-proches"));
+  related.setAttribute("aria-label", t("commun-notes-proches"));
   related.hidden = true;
   element.append(header, tags, backlinks, related);
   return {

@@ -26,13 +26,12 @@ function translatedCatalog() {
       "commun-type-note = Note",
       "commun-type-cahier-de-recherche = Research notebook",
       "commun-type-agenda-12 = Agenda 12",
+      "\n",
+      "commun-nouvelle-note = New note",
+      "commun-nom-application = MALOREAN Notes",
     ].join("\n"),
-    "/locales/en/commandes.ftl": [
-      "commandes-nouvelle-note = New note",
-      "commandes-palette-de-commandes = Command palette",
-    ].join("\n"),
+    "/locales/en/commandes.ftl": ["commandes-palette-de-commandes = Command palette"].join("\n"),
     "/locales/en/menus.ftl": [
-      "menus-application = MALOREAN Notes",
       "menus-fichier = File",
       "menus-quitter = Quit { $nom }",
       "menus-note-ouvrir-a-gauche = Open on the left",

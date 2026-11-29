@@ -81,7 +81,7 @@ const CLAUDE_ICON = `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidd
 
 const template = () => `
   <header class="claude-header">
-    <span class="claude-title">${escapeHtml(t("claude-colonne-titre"))}</span>
+    <span class="claude-title">${escapeHtml(t("commun-claude-code"))}</span>
     <button class="icon claude-new-conversation" data-new-conversation title="${escapeHtml(t("claude-nouvelle-conversation-aide"))}" aria-label="${escapeHtml(t("claude-nouvelle-conversation"))}">${CLAUDE_ICON}</button>
     <button class="icon" data-close title="${escapeHtml(t("claude-colonne-masquer-aide"))}" aria-label="${escapeHtml(t("claude-colonne-masquer"))}">×</button>
   </header>

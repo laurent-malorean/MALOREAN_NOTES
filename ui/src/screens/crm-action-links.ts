@@ -74,7 +74,7 @@ export function tagsSection(model: WindowModel, act: WindowActions): HTMLElement
     draft: { get: () => act.drafts.get(TAG_KEY), set: (text) => act.drafts.set(TAG_KEY, text) },
     data: { field: TAG_KEY, draft: "" },
   });
-  return section("crm-aw-tags-section", t("crm-etiquettes"), field);
+  return section("crm-aw-tags-section", t("commun-etiquettes"), field);
 }
 
 /** Les notes liées : chacune s'ouvre d'un clic, « × » la délie ; « + Lier une note » ouvre la recherche de notes. */
