@@ -6,13 +6,13 @@ import { t } from "../i18n";
 
 // Les textes de cette partie tels que le catalogue les donne à la lecture du module, pour les tests ;
 // l'écran, lui, les lit à chaque rendu (la langue peut changer).
-export const CONNECTION_LOADING = t("reglages-branchement-lecture");
-export const CONNECTION_PURPOSE = t("reglages-branchement-objet");
+export const connectionLoading = () => t("reglages-branchement-lecture");
+export const connectionPurpose = () => t("reglages-branchement-objet");
 
-export const WORKSPACES_TITLE = t("reglages-branchement-espaces-titre");
-export const WORKSPACES_HELP = t("reglages-branchement-espaces-aide");
-export const WORKSPACES_LOADING = t("reglages-branchement-espaces-lecture");
-export const WORKSPACES_EMPTY = t("reglages-branchement-espaces-vide");
+export const workspacesTitle = () => t("reglages-branchement-espaces-titre");
+export const workspacesHelp = () => t("reglages-branchement-espaces-aide");
+export const workspacesLoading = () => t("reglages-branchement-espaces-lecture");
+export const workspacesEmpty = () => t("reglages-branchement-espaces-vide");
 
 /** Les fichiers où coller les blocs de configuration (documentation de Claude Code et de Codex). */
 export const CLAUDE_CONFIG_FILE = ".mcp.json";
@@ -36,12 +36,14 @@ const claudeWhere = () =>
 const codexWhere = () =>
   whereOf(t("reglages-branchement-coller-codex", { fichier: FILE_MARK }), CODEX_CONFIG_FILE);
 /** Les phrases entières, nom du fichier compris, telles que le catalogue les donne à la lecture du module : pour les tests. */
-export const CLAUDE_CONFIG_WHERE = t("reglages-branchement-coller-claude", {
-  fichier: CLAUDE_CONFIG_FILE,
-});
-export const CODEX_CONFIG_WHERE = t("reglages-branchement-coller-codex", {
-  fichier: CODEX_CONFIG_FILE,
-});
+export const claudeConfigWhere = () =>
+  t("reglages-branchement-coller-claude", {
+    fichier: CLAUDE_CONFIG_FILE,
+  });
+export const codexConfigWhere = () =>
+  t("reglages-branchement-coller-codex", {
+    fichier: CODEX_CONFIG_FILE,
+  });
 
 /** Ce que l'on copie : la clé, ou l'un des deux blocs de configuration. */
 export type Copyable = "key" | "claude" | "codex";

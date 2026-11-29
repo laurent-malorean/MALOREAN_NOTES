@@ -21,7 +21,7 @@ export interface ConversationTabsHandlers {
 }
 
 /** Ce que dit le témoin de l'onglet qui répond. */
-export const REPLYING = t("claude-onglet-repond");
+export const replyingText = () => t("claude-onglet-repond");
 
 function tabElement(tab: ShownConversationTab, handlers: ConversationTabsHandlers) {
   const element = document.createElement("div");
@@ -33,7 +33,7 @@ function tabElement(tab: ShownConversationTab, handlers: ConversationTabsHandler
   if (tab.running) {
     const running = document.createElement("span");
     running.className = "claude-tab-running";
-    running.setAttribute("aria-label", REPLYING);
+    running.setAttribute("aria-label", replyingText());
     element.append(running);
   }
   const label = document.createElement("span");
@@ -58,11 +58,12 @@ function tabElement(tab: ShownConversationTab, handlers: ConversationTabsHandler
 }
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const ARROW_LABELS = {
-  left: t("claude-onglets-defiler-gauche"),
-  right: t("claude-onglets-defiler-droite"),
-} as const;
-type Side = keyof typeof ARROW_LABELS;
+const arrowLabels = () =>
+  ({
+    left: t("claude-onglets-defiler-gauche"),
+    right: t("claude-onglets-defiler-droite"),
+  }) as const;
+type Side = keyof ReturnType<typeof arrowLabels>;
 const DIRECTION: Record<Side, number> = { left: -1, right: 1 };
 
 /** Un petit chevron « < » ou « > », dessiné en `currentColor`. */
@@ -87,8 +88,8 @@ function arrowButton(side: Side, scrollBy: (direction: number) => void) {
   button.type = "button";
   button.className = "icon claude-tabs-arrow";
   button.dataset.tabsScroll = side;
-  button.title = ARROW_LABELS[side];
-  button.setAttribute("aria-label", ARROW_LABELS[side]);
+  button.title = arrowLabels()[side];
+  button.setAttribute("aria-label", arrowLabels()[side]);
   button.hidden = true;
   button.append(chevron(side));
   button.addEventListener("click", () => scrollBy(DIRECTION[side]));

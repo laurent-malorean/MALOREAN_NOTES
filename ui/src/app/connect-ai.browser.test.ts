@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { AiWorkspaceItem, AppToolItem, ConnectionInfo } from "../bridge";
-import { createConnectAi, REVOCATION } from "./connect-ai";
+import { createConnectAi, revocation } from "./connect-ai";
 
 afterEach(() => document.body.replaceChildren());
 
@@ -127,7 +127,9 @@ describe("« Brancher une IA » côté application", () => {
     t.button("Révoquer la clé").click();
     await settled();
     expect(t.dialog.open).toBe(true);
-    expect(t.dialog.querySelector(".confirmation-question")?.textContent).toBe(REVOCATION.question);
+    expect(t.dialog.querySelector(".confirmation-question")?.textContent).toBe(
+      revocation().question,
+    );
     expect(t.events).toEqual(["état", "espaces"]);
     (t.dialog.querySelector("button.danger") as HTMLButtonElement).click();
     await settled();
@@ -147,8 +149,8 @@ describe("« Brancher une IA » côté application", () => {
   });
 
   it("la question dit que les IA branchées sont coupées et que la nouvelle clé est autre", () => {
-    expect(REVOCATION.question).toContain("coupées tout de suite");
-    expect(REVOCATION.confirm).toBe("Révoquer la clé");
+    expect(revocation().question).toContain("coupées tout de suite");
+    expect(revocation().confirm).toBe("Révoquer la clé");
   });
 
   it("lit les espaces de travail avec la clé et montre leurs cases, décochées au départ", async () => {

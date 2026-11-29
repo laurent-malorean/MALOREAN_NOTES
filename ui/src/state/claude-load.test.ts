@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { ClaudeEventItem } from "../bridge";
 import {
   contextChip,
-  LIMIT_CLOSE,
-  LIMIT_EXPLAINED,
-  LIMIT_REACHED,
+  limitClose,
+  limitExplained,
+  limitReached,
   limitChip,
   loadEventReceived,
   NO_LOAD,
@@ -88,7 +88,7 @@ describe("pastille de la limite d'utilisation", () => {
     expect(limitChip(limits, NOW)).toEqual({
       text: "Semaine 43 % · 5 j 3 h",
       title: [
-        LIMIT_EXPLAINED,
+        limitExplained(),
         "Session (5 heures) : 16 % utilisés, remise à zéro dans 59 min.",
         "Semaine (7 jours) : 43 % utilisés, remise à zéro dans 5 j 3 h.",
       ].join("\n"),
@@ -101,7 +101,7 @@ describe("pastille de la limite d'utilisation", () => {
   it("à partir de 80 %, elle prend la couleur d'alerte et prévient", () => {
     const chip = limitChip({ reached: false, windows: [session(80, 30)] }, NOW);
     expect(chip?.level).toBe("close");
-    expect(chip?.title.split("\n")[0]).toBe(LIMIT_CLOSE);
+    expect(chip?.title.split("\n")[0]).toBe(limitClose());
     expect(limitChip({ reached: false, windows: [session(79, 30)] }, NOW)?.level).toBe("normal");
   });
 
@@ -109,10 +109,10 @@ describe("pastille de la limite d'utilisation", () => {
     const chip = limitChip({ reached: true, windows: [session(100, 30), week(60, 7380)] }, NOW);
     expect(chip?.text).toBe("Limite atteinte · 30 min");
     expect(chip?.level).toBe("reached");
-    expect(chip?.title.split("\n")[0]).toBe(LIMIT_REACHED);
+    expect(chip?.title.split("\n")[0]).toBe(limitReached());
     expect(limitChip({ reached: true, windows: [] }, NOW)).toEqual({
       text: "Limite atteinte",
-      title: [LIMIT_REACHED, LIMIT_EXPLAINED].join("\n"),
+      title: [limitReached(), limitExplained()].join("\n"),
       level: "reached",
     });
   });
@@ -127,13 +127,15 @@ describe("pastille de la limite d'utilisation", () => {
   });
 
   it("ses bulles d'aide expliquent la limite, et préviennent quand elle approche ou est atteinte", () => {
-    expect(LIMIT_EXPLAINED).toBe(
+    expect(limitExplained()).toBe(
       "Limite d'utilisation de votre abonnement Claude, annoncée par Claude Code à chaque réponse.",
     );
-    expect(LIMIT_CLOSE).toBe(
+    expect(limitClose()).toBe(
       "Bientôt la limite : au-delà, Claude ne répond plus jusqu'à la remise à zéro.",
     );
-    expect(LIMIT_REACHED).toBe("Limite atteinte : Claude ne répond plus jusqu'à la remise à zéro.");
+    expect(limitReached()).toBe(
+      "Limite atteinte : Claude ne répond plus jusqu'à la remise à zéro.",
+    );
   });
 
   it("elle se cache tant que Claude Code ne l'a pas annoncée", () => {

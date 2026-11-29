@@ -22,7 +22,7 @@ export interface FavoritesSetting {
 }
 
 /** Le nom proposé à la création : la note des favoris s'appelle « Favoris », sauf avis contraire. */
-export const PROPOSED_TITLE = t("reglages-favoris-nom-propose");
+export const proposedTitle = () => t("reglages-favoris-nom-propose");
 
 function button(text: string, onClick: () => void): HTMLButtonElement {
   const element = document.createElement("button");
@@ -60,7 +60,7 @@ function creationForm(actions: FavoritesSettingActions) {
   const input = document.createElement("input");
   input.id = id;
   input.name = "favoritesName";
-  input.value = PROPOSED_TITLE;
+  input.value = proposedTitle();
   input.spellcheck = false;
   const name = document.createElement("div");
   name.className = "setting";

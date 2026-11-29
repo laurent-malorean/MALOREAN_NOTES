@@ -18,6 +18,7 @@
 //   - un mot ou un court libellé (moins de 3 mots) écrit dans deux clés du catalogue de référence : il va une seule fois dans
 //     `commun.ftl`, sauf exception justifiée dans `scripts/doublons-textes-exceptions.json` ; une exception qui ne correspond
 //     plus à un doublon est refusée aussi (les erreurs, les noms de fichiers et les outils MCP ne sont pas comparés) ;
+//   - un `t(…)` lu à l'import d'un module (hors d'une fonction) : le texte serait figé avant le choix de la langue ;
 //   - un texte en dur de plus dans l'interface : un module ne peut avoir plus de textes que `scripts/textes-en-dur.json` ;
 //     avec `--serre` (fin de fonction), il ne peut pas en avoir moins non plus : le seuil se baisse dans le même commit.
 //   node scripts/controle-textes.mjs [--racine DIR] [--serre]
@@ -134,18 +135,21 @@ function readUses() {
   for (const path of files) {
     const source = ts.createSourceFile(path, readFileSync(path, "utf8"), ts.ScriptTarget.ES2022, true);
     const production = !/\.test\.ts$/.test(path);
-    const visit = (node) => {
+    const visit = (node, inFunction = false) => {
       if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) strings.add(node.text);
       if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "t" && production) {
         const keys = keysOfCall(node.arguments[0]);
         const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+        if (!inFunction) problem(`${relative(root, path)}:${line} : t(…) est lu à l'import du module : le texte serait figé avant le choix de la langue, l'écrire dans une fonction`);
         const lines = source.text.split("\n");
         const sentByRust = /t-dynamique : clé envoyée par Rust \((erreurs|outils-mcp)-/.test(`${lines[line - 2] ?? ""}${lines[line - 1] ?? ""}`);
-        if (keys === null && sentByRust) return ts.forEachChild(node, visit);
+        if (keys === null && sentByRust) return ts.forEachChild(node, (child) => visit(child, inFunction));
         if (keys === null) problem(`${relative(root, path)}:${line} : la clé de t(…) doit être écrite en toutes lettres`);
         else keys.forEach((key) => asked.push({ key, where: `${relative(root, path)}:${line}` }));
       }
-      ts.forEachChild(node, visit);
+      // Une propriété d'instance se lit à la construction, pas à l'import ; une propriété statique, si.
+      const later = inFunction || ts.isFunctionLike(node) || (ts.isPropertyDeclaration(node) && !(ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Static));
+      ts.forEachChild(node, (child) => visit(child, later));
     };
     visit(source);
   }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { LIMIT_EXPLAINED, NO_LOAD } from "../state/claude-load";
+import { limitExplained, NO_LOAD } from "../state/claude-load";
 import { createInputBarView, type InputBarView } from "./claude-input-bar-view";
 
 let chips: HTMLElement;
@@ -38,7 +38,7 @@ describe("barre de saisie : la charge annoncée par Claude Code", () => {
     const limit = find(".claude-limit");
     expect(limit.hidden).toBe(false);
     expect(limit.textContent).toBe("Session 16 % · 59 min");
-    expect(limit.title.split("\n")[0]).toBe(LIMIT_EXPLAINED);
+    expect(limit.title.split("\n")[0]).toBe(limitExplained());
     expect(limit.dataset["level"]).toBe("normal");
     const context = find(".claude-context");
     expect(context.hidden).toBe(false);

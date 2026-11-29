@@ -5,7 +5,7 @@ import { press, type } from "../../test-support/crm-view-fixture";
 import { field as windowField } from "../../test-support/crm-window-fixture";
 import "../theme.css";
 import "../style.css";
-import { GONE_TEXT } from "./crm-fiche-view";
+import { goneText } from "./crm-fiche-view";
 
 const q = (selector: string) => document.querySelector(selector) as HTMLElement;
 const field = (key: string) => q(`.crm-fiche-field[data-field="${key}"]`);
@@ -341,8 +341,8 @@ describe("fiche d'entreprise : supprimer", () => {
     const m = await mountFiche("company", "acme");
     m.disk.crm.companies = [];
     await m.view.reload();
-    expect(q(".crm-fiche-gone").textContent).toBe(GONE_TEXT);
-    expect(GONE_TEXT).toBe("Cette fiche n'existe plus.");
+    expect(q(".crm-fiche-gone").textContent).toBe(goneText());
+    expect(goneText()).toBe("Cette fiche n'existe plus.");
   });
 
   it("ne dessine plus rien une fois détruite", async () => {

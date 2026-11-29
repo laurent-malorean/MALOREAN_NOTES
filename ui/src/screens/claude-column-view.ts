@@ -2,7 +2,7 @@
 // (messages, actions de Claude, notes modifiées, bilans), et la zone où l'on écrit son message
 // (Entrée envoie, Maj+Entrée va à la ligne).
 import {
-  ACTION_STATES,
+  actionStates,
   changesHeldBack,
   type ChatEntry,
   type Conversation,
@@ -57,15 +57,15 @@ export interface ClaudeColumnView extends Omit<InputBarView, "showAgents"> {
   showAgents(map: AgentMap): void;
 }
 
-export const CHECKING_CLAUDE = t("claude-verification");
-export const WORKING = t("claude-travaille");
-export const STOPPED = t("claude-reponse-arretee");
+export const checkingClaude = () => t("claude-verification");
+export const workingText = () => t("claude-travaille");
+export const stoppedText = () => t("claude-reponse-arretee");
 /** Pourquoi on ne peut pas envoyer : un seul tour à la fois (fiche 0032). */
-export const OTHER_TAB_RUNNING = t("claude-autre-onglet-repond");
-export const EMPTY = t("claude-vide");
+export const otherTabRunningText = () => t("claude-autre-onglet-repond");
+export const emptyText = () => t("claude-vide");
 
 /** Ce que dit la colonne quand le garde-fou du web a retenu des modifications (fiche 0032). */
-export const WEB_HELD_BACK = t("claude-garde-fou-web");
+export const webHeldBack = () => t("claude-garde-fou-web");
 
 /** Un rayon de l'icône de Claude. */
 function rayLine(index: number) {
@@ -143,7 +143,7 @@ function action(entry: Extract<ChatEntry, { kind: "action" }>, workspacePath: st
   if (entry.target !== null) {
     shown.append(element("span", "claude-action-target", shownTarget(entry.target, workspacePath)));
   }
-  const state = ACTION_STATES[entry.state];
+  const state = actionStates()[entry.state];
   if (state !== null) shown.append(element("span", "claude-action-state", state));
   return shown;
 }
@@ -188,7 +188,7 @@ function entryView(entry: ChatEntry, context: Context) {
     case "error":
       return element("div", "claude-error", capitalized(entry.message));
     case "stopped":
-      return element("div", "claude-summary", STOPPED);
+      return element("div", "claude-summary", stoppedText());
   }
 }
 
@@ -204,7 +204,7 @@ function heldBack(handlers: ClaudeColumnHandlers, blocked: boolean) {
   allow.title = t("claude-garde-fou-autoriser-aide");
   allow.disabled = blocked;
   allow.addEventListener("click", () => handlers.allowChanges());
-  shown.append(element("p", "claude-held-back-text", WEB_HELD_BACK), allow);
+  shown.append(element("p", "claude-held-back-text", webHeldBack()), allow);
   return shown;
 }
 
@@ -281,10 +281,10 @@ export function createClaudeColumnView(
       otherRunning = otherTabRunning;
       const context = { workspacePath, handlers, rendered };
       const entries = conversation.entries.map((entry) => entryView(entry, context));
-      if (entries.length === 0) entries.push(element("p", "claude-empty", EMPTY));
-      if (running) entries.push(element("div", "claude-working", WORKING));
+      if (entries.length === 0) entries.push(element("p", "claude-empty", emptyText()));
+      if (running) entries.push(element("div", "claude-working", workingText()));
       if (changesHeldBack(conversation)) entries.push(heldBack(handlers, otherRunning));
-      if (otherRunning) entries.push(element("p", "claude-other-tab", OTHER_TAB_RUNNING));
+      if (otherRunning) entries.push(element("p", "claude-other-tab", otherTabRunningText()));
       log.replaceChildren(...entries);
       log.scrollTop = log.scrollHeight;
       stop.hidden = !running;

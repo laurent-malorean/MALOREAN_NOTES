@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   createConversationTabsView,
-  REPLYING,
+  replyingText,
   type ShownConversationTab,
 } from "./claude-tabs-view";
 
@@ -47,8 +47,10 @@ describe("barre des onglets de conversation", () => {
   it("l'onglet qui répond porte un témoin, et sa croix dit qu'elle arrête la réponse", () => {
     show(TWO);
     const [running, idle] = tabs() as [HTMLElement, HTMLElement];
-    expect(running.querySelector(".claude-tab-running")?.getAttribute("aria-label")).toBe(REPLYING);
-    expect(REPLYING).toBe("Claude répond");
+    expect(running.querySelector(".claude-tab-running")?.getAttribute("aria-label")).toBe(
+      replyingText(),
+    );
+    expect(replyingText()).toBe("Claude répond");
     expect(running.title).toBe("Range mes notes · Claude répond");
     expect(running.querySelector(".claude-tab-close")?.getAttribute("title")).toBe(
       "Arrêter la réponse et fermer l'onglet de conversation",

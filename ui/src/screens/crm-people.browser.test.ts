@@ -13,7 +13,7 @@ import {
 import { field } from "../../test-support/crm-window-fixture";
 import "../theme.css";
 import "../style.css";
-import { PEOPLE_COLUMNS } from "./crm-people";
+import { peopleColumns } from "./crm-people";
 
 const rows = () => [...document.querySelectorAll<HTMLElement>(".crm-row")];
 const cells = (row: Element) => [...row.querySelectorAll("td")].map((c) => c.textContent);
@@ -29,9 +29,9 @@ async function open(options: Parameters<typeof mountCrm>[0] = {}) {
 describe("onglet Personnes : le tableau", () => {
   it("dit nom, fonction, entreprise et actions ouvertes, dans l'ordre", async () => {
     await open();
-    expect(PEOPLE_COLUMNS).toEqual(["Nom", "Fonction", "Entreprise", "Actions ouvertes"]);
+    expect(peopleColumns()).toEqual(["Nom", "Fonction", "Entreprise", "Actions ouvertes"]);
     expect([...document.querySelectorAll("th")].map((th) => th.textContent)).toEqual([
-      ...PEOPLE_COLUMNS,
+      ...peopleColumns(),
     ]);
     expect(rows().map((row) => cells(row))).toEqual([
       ["▸Jean Dupont", "Responsable maintenance", "Acme", "2"],

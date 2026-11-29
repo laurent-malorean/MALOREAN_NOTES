@@ -69,12 +69,12 @@ export interface ActionWindow {
 }
 
 /** Le texte de la fenêtre d'une nouvelle action, et celui de son bouton. */
-export const NEW_TITLE = t("crm-nouvelle-action");
-export const EXISTING_TITLE = t("commun-type-action");
-export const SAVE_TEXT = t("commun-enregistrer");
-export const DELETE_TEXT = t("commun-supprimer");
-export const CLOSE_TEXT = t("commun-fermer");
-export const EMAILS_COPIED = t("crm-fenetre-emails-copies");
+export const newTitle = () => t("crm-nouvelle-action");
+export const existingTitle = () => t("commun-type-action");
+export const saveText = () => t("commun-enregistrer");
+export const deleteText = () => t("commun-supprimer");
+export const closeText = () => t("commun-fermer");
+export const emailsCopied = () => t("crm-fenetre-emails-copies");
 
 /** Les gestes dont le contrôle montre déjà la valeur : la fenêtre n'a pas à se redessiner quand Rust la confirme. */
 const SELF_SHOWN: ReadonlySet<string> = new Set(["title", "status", "date", "channel", "project"]);
@@ -126,7 +126,7 @@ class Window implements ActionWindow {
     this.shown = this.model() as WindowModel;
     this.actions = this.makeActions();
     this.panel.tabIndex = -1;
-    this.panel.setAttribute("aria-label", this.name === null ? NEW_TITLE : EXISTING_TITLE);
+    this.panel.setAttribute("aria-label", this.name === null ? newTitle() : existingTitle());
     this.panel.append(this.head(), this.body, this.foot());
     const backdrop = h("div", "crm-aw-backdrop");
     backdrop.addEventListener("click", () => this.close());
@@ -189,20 +189,23 @@ class Window implements ActionWindow {
 
   private head(): HTMLElement {
     const head = h("header", "crm-aw-head");
-    const close = actionButton("crm-aw-close link", CLOSE_TEXT);
+    const close = actionButton("crm-aw-close link", closeText());
     close.addEventListener("click", () => this.close());
-    head.append(h("h2", "crm-aw-heading", this.name === null ? NEW_TITLE : EXISTING_TITLE), close);
+    head.append(
+      h("h2", "crm-aw-heading", this.name === null ? newTitle() : existingTitle()),
+      close,
+    );
     return head;
   }
 
   private foot(): HTMLElement {
     const foot = h("footer", "crm-aw-foot");
     if (this.name === null) {
-      const save = actionButton("crm-aw-save-action", SAVE_TEXT);
+      const save = actionButton("crm-aw-save-action", saveText());
       save.addEventListener("click", () => void this.save());
       foot.append(save);
     } else {
-      const remove = actionButton("crm-aw-delete danger", DELETE_TEXT);
+      const remove = actionButton("crm-aw-delete danger", deleteText());
       remove.addEventListener("click", () => void this.remove());
       foot.append(remove);
     }
@@ -334,7 +337,7 @@ class Window implements ActionWindow {
 
   /** Supprime la checklist après confirmation ; si elle a bougé entre-temps (changement venu d'ailleurs), rien n'est supprimé. */
   private async removeChecklist(index: number, list: ChecklistItem): Promise<void> {
-    const confirmed = await this.env.confirm(removeChecklistQuestion(list), DELETE_TEXT);
+    const confirmed = await this.env.confirm(removeChecklistQuestion(list), deleteText());
     const current = this.shown.action?.checklists[index];
     if (!confirmed || current?.name !== list.name) return;
     this.change({ kind: "body", change: { kind: "removeChecklist", list: index } });
@@ -342,7 +345,7 @@ class Window implements ActionWindow {
 
   /** Supprime le commentaire après confirmation ; s'il a changé ou disparu entre-temps (changement venu d'ailleurs), rien n'est supprimé. */
   private async removeComment(index: number, comment: CommentItem): Promise<void> {
-    const confirmed = await this.env.confirm(removeCommentQuestion(comment), DELETE_TEXT);
+    const confirmed = await this.env.confirm(removeCommentQuestion(comment), deleteText());
     const current = this.shown.action?.comments[index];
     if (!confirmed || current?.at !== comment.at || current.text !== comment.text) return;
     this.change({ kind: "body", change: { kind: "removeComment", comment: index } });
@@ -360,7 +363,7 @@ class Window implements ActionWindow {
     if (emails === "") return;
     try {
       await this.env.copy(emails);
-      this.env.notice(EMAILS_COPIED);
+      this.env.notice(emailsCopied());
     } catch (error) {
       this.env.error(error);
     }

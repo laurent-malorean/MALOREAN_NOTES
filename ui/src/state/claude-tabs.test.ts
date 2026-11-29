@@ -3,7 +3,7 @@ import type { ClaudeEventItem } from "../bridge";
 import {
   activeConversationTab,
   conversationTitle,
-  NEW_CONVERSATION_TITLE,
+  newConversationTitle,
   NO_CONVERSATION_TABS,
   runningConversationTab,
   tabClosed,
@@ -34,7 +34,7 @@ describe("onglets de conversation", () => {
     expect(first.agents).toEqual({ agents: [] });
     expect(first.load).toEqual({ model: null, context: null, limits: null });
     expect(tabTitle(first)).toBe("Nouvelle conversation");
-    expect(NEW_CONVERSATION_TITLE).toBe("Nouvelle conversation");
+    expect(newConversationTitle()).toBe("Nouvelle conversation");
   });
 
   it("« Nouvelle conversation » ouvre un onglet vide à la fin, et le montre", () => {

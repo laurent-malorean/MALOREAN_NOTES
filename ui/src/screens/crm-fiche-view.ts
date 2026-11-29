@@ -14,7 +14,7 @@ import { type ActionWindow, createActionWindow, type Start } from "./crm-action-
 import "./crm-lists.css";
 
 /** Ce que dit la fiche dont le fichier n'existe plus (§ 10). */
-export const GONE_TEXT = t("crm-fiche-disparue");
+export const goneText = () => t("crm-fiche-disparue");
 
 export interface FicheViewDeps {
   readonly backend: CrmBackend;
@@ -125,7 +125,7 @@ class FicheScreen implements FicheView {
     const person = kind === "person" ? data.people.find((p) => p.name === name) : undefined;
     if (company !== undefined) return companyFiche(ctx, company);
     if (person !== undefined) return personFiche(ctx, person);
-    return [h("p", "crm-fiche-gone", GONE_TEXT)];
+    return [h("p", "crm-fiche-gone", goneText())];
   }
 
   private render(): void {

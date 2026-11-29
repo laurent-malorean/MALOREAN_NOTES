@@ -19,15 +19,15 @@ import {
 } from "../../test-support/crm-window-fixture";
 import "../theme.css";
 import "../style.css";
-import { CLOSE_TEXT, DELETE_TEXT, EXISTING_TITLE } from "./crm-action-window";
+import { closeText, deleteText, existingTitle } from "./crm-action-window";
 
 const text = (selector: string) => found(selector)?.textContent ?? null;
 
 describe("fenêtre d'une action : ouverture et fermeture", () => {
   it("s'ouvre d'un clic sur une carte du Kanban, sur l'action de la carte", async () => {
     await openedWindow("appel");
-    expect(text(".crm-aw-heading")).toBe(EXISTING_TITLE);
-    expect(EXISTING_TITLE).toBe("Action");
+    expect(text(".crm-aw-heading")).toBe(existingTitle());
+    expect(existingTitle()).toBe("Action");
     expect(field<HTMLInputElement>("title").value).toBe("Appeler Marie");
     expect(panel().getAttribute("aria-label")).toBe("Action");
   });
@@ -61,7 +61,7 @@ describe("fenêtre d'une action : ouverture et fermeture", () => {
 
   it("se ferme par « Fermer », par Échap, par un clic à côté, jamais par un clic dedans", async () => {
     await openedWindow();
-    expect(CLOSE_TEXT).toBe("Fermer");
+    expect(closeText()).toBe("Fermer");
     panel().click();
     field<HTMLElement>("title").click();
     expect(document.querySelector(".crm-aw")).not.toBeNull();
@@ -106,8 +106,8 @@ describe("fenêtre d'une action : ce qu'elle montre", () => {
       ...["crm-aw-color", "crm-aw-description-section", "crm-aw-checklists"],
       ...["crm-aw-tags-section", "crm-aw-notes-section", "crm-aw-comments-section"],
     ]);
-    expect(buttonIn(DELETE_TEXT)).not.toBeUndefined();
-    expect(DELETE_TEXT).toBe("Supprimer");
+    expect(buttonIn(deleteText())).not.toBeUndefined();
+    expect(deleteText()).toBe("Supprimer");
     expect(document.querySelector(".crm-aw-save-action")).toBeNull();
   });
 

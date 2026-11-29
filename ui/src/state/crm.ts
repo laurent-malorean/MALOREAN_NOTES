@@ -14,22 +14,23 @@ export function isCrmContent(content: string): boolean {
 }
 
 /** Les onglets d'un CRM, dans l'ordre où on les voit (spécification § 7). */
-export const TABS = [
-  { id: "kanban", label: t("crm-onglet-kanban") },
-  { id: "week", label: t("crm-onglet-semaine") },
-  { id: "people", label: t("crm-personnes") },
-  { id: "companies", label: t("crm-onglet-entreprises") },
-  { id: "projects", label: t("crm-onglet-projets") },
-] as const;
+export const tabsText = () =>
+  [
+    { id: "kanban", label: t("crm-onglet-kanban") },
+    { id: "week", label: t("crm-onglet-semaine") },
+    { id: "people", label: t("crm-personnes") },
+    { id: "companies", label: t("crm-onglet-entreprises") },
+    { id: "projects", label: t("crm-onglet-projets") },
+  ] as const;
 
-export type CrmTab = (typeof TABS)[number]["id"];
+export type CrmTab = ReturnType<typeof tabsText>[number]["id"];
 
 /** L'onglet ouvert d'office. */
 export const DEFAULT_TAB: CrmTab = "kanban";
 
 /** L'onglet gardé sur ce Mac, ou le Kanban si ce qui est gardé n'en est pas un. */
 export function storedTab(value: unknown): CrmTab {
-  return TABS.find((tab) => tab.id === value)?.id ?? DEFAULT_TAB;
+  return tabsText().find((tab) => tab.id === value)?.id ?? DEFAULT_TAB;
 }
 
 /** La rangée de recherche et de filtres, au repos : tout passe. */

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_TAB, isCrmContent, isFiltered, NO_FILTERS, storedTab, TABS, toggled } from "./crm";
+import {
+  DEFAULT_TAB,
+  isCrmContent,
+  isFiltered,
+  NO_FILTERS,
+  storedTab,
+  tabsText,
+  toggled,
+} from "./crm";
 
 describe("note CRM", () => {
   it("est un CRM quand l'en-tête déclare type: crm, guillemets permis", () => {
@@ -16,7 +24,7 @@ describe("note CRM", () => {
 
 describe("onglets du CRM", () => {
   it("sont cinq, dans l'ordre, le Kanban d'abord", () => {
-    expect(TABS.map((tab) => tab.label)).toEqual([
+    expect(tabsText().map((tab) => tab.label)).toEqual([
       "Kanban",
       "Ma semaine",
       "Personnes",

@@ -3,20 +3,20 @@
 // spécification « serveurs-mcp » § 3). La phrase qui dit quoi faire pour un serveur « À connecter » est dite une seule fois.
 import type { McpServerItem } from "../bridge";
 import {
-  CHECKBOX_HELP,
+  checkboxHelp,
   countText,
-  EMPTY,
-  FOLD_TEXT,
+  emptyText,
+  foldText,
   groupServers,
-  INTRO,
-  LOADING,
+  introText,
+  loadingText,
   type McpServersState,
-  REFRESH,
+  refreshText,
   type ServerBlock,
   type ServerGroup,
-  STATE_LABELS,
+  stateLabels,
   shown,
-  TITLE,
+  titleText,
   unfoldText,
 } from "../state/mcp-servers";
 import "./mcp-servers.css";
@@ -66,7 +66,7 @@ function line(
   checkbox.type = "checkbox";
   checkbox.id = id;
   checkbox.checked = server.allowed;
-  checkbox.title = CHECKBOX_HELP;
+  checkbox.title = checkboxHelp();
   checkbox.setAttribute("aria-labelledby", `${id}-name`);
   checkbox.addEventListener("change", () => actions.toggle(server.name, checkbox.checked));
   const name = document.createElement("label");
@@ -77,7 +77,7 @@ function line(
   const state = document.createElement("span");
   state.id = `${id}-state`;
   state.className = `mcp-server-state mcp-server-${server.state}`;
-  state.textContent = STATE_LABELS[server.state];
+  state.textContent = stateLabels()[server.state];
   checkbox.setAttribute("aria-describedby", [state.id, hintId].filter(Boolean).join(" "));
   const item = document.createElement("li");
   item.className = "mcp-server";
@@ -112,7 +112,7 @@ function foldButton(hidden: number, folded: boolean, onClick: () => void): HTMLB
   const button = document.createElement("button");
   button.type = "button";
   button.className = "tool mcp-fold";
-  button.textContent = folded ? unfoldText(hidden) : FOLD_TEXT;
+  button.textContent = folded ? unfoldText(hidden) : foldText();
   button.setAttribute("aria-expanded", String(!folded));
   button.addEventListener("click", onClick);
   return button;
@@ -147,14 +147,14 @@ function section(
 /** La partie « Serveurs MCP » de l'écran de réglages. */
 export function mcpServersGroup(actions: McpServersActions): McpServersSetting {
   const legend = document.createElement("legend");
-  legend.textContent = TITLE;
+  legend.textContent = titleText();
   const intro = document.createElement("p");
   intro.className = "setting-help mcp-intro";
-  intro.textContent = INTRO;
+  intro.textContent = introText();
   const refresh = document.createElement("button");
   refresh.type = "button";
   refresh.className = "tool mcp-refresh";
-  refresh.textContent = REFRESH;
+  refresh.textContent = refreshText();
   refresh.addEventListener("click", actions.refresh);
   const status = document.createElement("p");
   status.className = "mcp-status";
@@ -175,9 +175,9 @@ export function mcpServersGroup(actions: McpServersActions): McpServersSetting {
     refresh.disabled = state.kind === "loading";
     status.classList.toggle("setting-error", state.kind === "unavailable");
     list.hidden = state.kind !== "listed" || state.servers.length === 0;
-    if (state.kind === "loading") status.textContent = LOADING;
+    if (state.kind === "loading") status.textContent = loadingText();
     else if (state.kind === "unavailable") status.textContent = state.message;
-    else if (state.servers.length === 0) status.textContent = EMPTY;
+    else if (state.servers.length === 0) status.textContent = emptyText();
     else status.textContent = countText(state.servers);
     const servers = state.kind === "listed" ? state.servers : [];
     let index = 0;

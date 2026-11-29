@@ -15,14 +15,14 @@ export interface NoteMenuActions {
 }
 
 /** Le choix « Copier en texte mis en forme », dans le menu d'une note et celui d'un onglet. */
-export const COPY_LABEL = t("commun-copier-en-texte-mis-en-forme");
+export const copyLabel = () => t("commun-copier-en-texte-mis-en-forme");
 /** Le choix « Copier en Markdown », juste après. */
-export const MARKDOWN_COPY_LABEL = t("commun-copier-en-markdown");
+export const markdownCopyLabel = () => t("commun-copier-en-markdown");
 /** Le choix « Historique… », qui ouvre l'historique des versions de la note. */
-export const HISTORY_LABEL = t("commun-historique-ellipse");
+export const historyLabel = () => t("commun-historique-ellipse");
 
 /** Le choix « Renommer… », qui ouvre la fenêtre du nouveau titre de la note. */
-export const RENAME_LABEL = t("menus-note-renommer");
+export const renameLabel = () => t("menus-note-renommer");
 
 /** Ce que demande « Renommer… » à l'application : la note s'y prête-t-elle, puis la renommer. */
 export interface NoteRenaming {
@@ -62,7 +62,7 @@ export function noteMenu(actions: NoteMenuActions): MenuEntry[] {
     },
     { label: t("commun-fermer"), icon: "close", run: () => actions.close() },
     ...(actions.rename
-      ? [{ label: RENAME_LABEL, icon: "edit" as const, run: () => actions.rename?.() }]
+      ? [{ label: renameLabel(), icon: "edit" as const, run: () => actions.rename?.() }]
       : []),
   ];
 }

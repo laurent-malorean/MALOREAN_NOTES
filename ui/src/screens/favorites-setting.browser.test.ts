@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { favoritesGroup, PROPOSED_TITLE } from "./favorites-setting";
+import { favoritesGroup, proposedTitle } from "./favorites-setting";
 import "../theme.css";
 import "../style.css";
 
@@ -63,7 +63,7 @@ describe("réglages : l'onglet « Favoris »", () => {
     m.button("Créer la note des favoris").click();
     expect(m.form().hidden).toBe(false);
     expect(m.input().value).toBe("Favoris");
-    expect(PROPOSED_TITLE).toBe("Favoris");
+    expect(proposedTitle()).toBe("Favoris");
     const folder = m.group.element.querySelector<HTMLSelectElement>(
       "#setting-favoritesFolder",
     ) as HTMLSelectElement;

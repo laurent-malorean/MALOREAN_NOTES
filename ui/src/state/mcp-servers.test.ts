@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { McpServerItem } from "../bridge";
 import {
-  CONNECTOR_HINT,
+  connectorHint,
   countText,
   FOLD_ABOVE,
-  GROUP_TITLES,
+  groupTitles,
   groupServers,
   shown,
-  STATE_LABELS,
-  TERMINAL_HINT,
+  stateLabels,
+  terminalHint,
   unfoldText,
   withAllowed,
 } from "./mcp-servers";
@@ -24,7 +24,7 @@ const server = (changes: Partial<McpServerItem> = {}): McpServerItem => ({
 
 describe("serveurs MCP : les textes de la rubrique", () => {
   it("dit chaque état en toutes lettres", () => {
-    expect(STATE_LABELS).toEqual({
+    expect(stateLabels()).toEqual({
       connected: "Connecté",
       toConnect: "À connecter",
       failed: "En échec",
@@ -33,19 +33,24 @@ describe("serveurs MCP : les textes de la rubrique", () => {
   });
 
   it("dit en une phrase au pluriel quoi faire pour les connecteurs claude.ai « À connecter »", () => {
-    expect(CONNECTOR_HINT).toBe(
+    expect(connectorHint()).toBe(
       "Connectez-les dans les réglages des connecteurs de claude.ai, puis cliquez sur « Actualiser ».",
     );
   });
 
   it("dit en une phrase au pluriel quoi faire pour les serveurs du Terminal « À connecter », avec les commandes à part", () => {
-    expect(TERMINAL_HINT.map((part) => part.text).join("")).toBe(
+    expect(
+      terminalHint()
+        .map((part) => part.text)
+        .join(""),
+    ).toBe(
       "Connectez-les dans le Terminal : tapez claude, puis /mcp, puis cliquez sur « Actualiser ».",
     );
-    expect(TERMINAL_HINT.filter((part) => part.code).map((part) => part.text)).toEqual([
-      "claude",
-      "/mcp",
-    ]);
+    expect(
+      terminalHint()
+        .filter((part) => part.code)
+        .map((part) => part.text),
+    ).toEqual(["claude", "/mcp"]);
   });
 
   it("compte les serveurs au singulier ou au pluriel", () => {
@@ -83,7 +88,7 @@ describe("serveurs MCP : le regroupement par état", () => {
       "En échec",
       "Introuvables",
     ]);
-    expect(GROUP_TITLES.toConnect).toBe("À connecter");
+    expect(groupTitles().toConnect).toBe("À connecter");
   });
 
   it("n'a pas de groupe vide, et garde l'ordre de la liste dans un groupe", () => {
@@ -98,7 +103,7 @@ describe("serveurs MCP : le regroupement par état", () => {
     const groups = groupServers([named("a"), named("b", { state: "toConnect" })]);
     expect(groups.map((group) => group.blocks.map((block) => block.hint))).toEqual([
       [null],
-      [CONNECTOR_HINT],
+      [connectorHint()],
     ]);
   });
 
@@ -112,8 +117,8 @@ describe("serveurs MCP : le regroupement par état", () => {
     expect(
       group?.blocks.map((block) => [block.hint, block.servers.map((each) => each.name)]),
     ).toEqual([
-      [CONNECTOR_HINT, ["c"]],
-      [TERMINAL_HINT, ["t", "u"]],
+      [connectorHint(), ["c"]],
+      [terminalHint(), ["t", "u"]],
     ]);
     const [only] = groupServers([named("c", toConnect)]);
     expect(only?.blocks).toHaveLength(1);

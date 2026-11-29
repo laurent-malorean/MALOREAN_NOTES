@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { type AgentMap, NO_AGENTS, type SubAgent } from "../state/agent-map";
-import { AGENT_MAP_TITLE, createAgentMapView, NO_SUB_AGENT } from "./agent-map-view";
+import { agentMapTitle, createAgentMapView, noSubAgent } from "./agent-map-view";
 
 let details: HTMLDetailsElement;
 let show: (map: AgentMap) => void;
@@ -46,7 +46,7 @@ describe("carte des agents : la vue", () => {
     details.open = true;
     show(NO_AGENTS);
     expect(details.hidden).toBe(false);
-    expect(find(".claude-agents-empty").textContent).toBe(NO_SUB_AGENT);
+    expect(find(".claude-agents-empty").textContent).toBe(noSubAgent());
     expect(find(".claude-agent-tree")).toBeNull();
     await folded();
     show(MAP);
@@ -75,10 +75,10 @@ describe("carte des agents : la vue", () => {
     expect(details.open).toBe(false);
     expect(details.firstElementChild?.className).toBe("claude-agents-summary");
     expect(find(".claude-agents-summary").textContent).toBe(
-      `${AGENT_MAP_TITLE}3 sous-agents · 1 en cours`,
+      `${agentMapTitle()}3 sous-agents · 1 en cours`,
     );
-    expect(find(".claude-agents-title").textContent).toBe(AGENT_MAP_TITLE);
-    expect(AGENT_MAP_TITLE).toBe("Carte des agents");
+    expect(find(".claude-agents-title").textContent).toBe(agentMapTitle());
+    expect(agentMapTitle()).toBe("Carte des agents");
     expect(find(".claude-agents-headline").textContent).toBe("3 sous-agents · 1 en cours");
   });
 

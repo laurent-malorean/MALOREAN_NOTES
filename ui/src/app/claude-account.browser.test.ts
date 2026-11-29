@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { detailText } from "../bridge/error-message";
 import type { ClaudeStatusItem } from "../bridge";
-import { DURING_TURN } from "../screens/claude-account-view";
-import { EVERYWHERE } from "../state/claude-account";
-import { type Account, createAccount, SIGNING_IN } from "./claude-account";
+import { duringTurn } from "../screens/claude-account-view";
+import { everywhere } from "../state/claude-account";
+import { type Account, createAccount, signingIn } from "./claude-account";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const READY: ClaudeStatusItem = { kind: "ready", email: "moi@example.com", organization: "Moi" };
@@ -68,8 +68,8 @@ describe("compte Claude : ce qui est montré", () => {
     expect(find(".claude-account-link").textContent).toBe("");
     expect(find(".claude-account-address").hidden).toBe(true);
     expect(button("[data-cancel-login]").hidden).toBe(true);
-    expect(find(".claude-account-note").textContent).toBe(EVERYWHERE);
-    expect(EVERYWHERE).toContain("Terminal et VS Code");
+    expect(find(".claude-account-note").textContent).toBe(everywhere());
+    expect(everywhere()).toContain("Terminal et VS Code");
   });
 
   it("connecté : le compte, « Changer de compte » et « Se déconnecter »", () => {
@@ -91,8 +91,8 @@ describe("compte Claude : ce qui est montré", () => {
     account.showStatus(READY);
     account.turnRunning(true);
     expect(button("[data-log-out]").disabled).toBe(true);
-    expect(container.title).toBe(DURING_TURN);
-    expect(DURING_TURN).toBe("Impossible pendant que Claude répond");
+    expect(container.title).toBe(duringTurn());
+    expect(duringTurn()).toBe("Impossible pendant que Claude répond");
     account.turnRunning(false);
     expect(button("[data-log-out]").disabled).toBe(false);
     expect(container.title).toBe("");
@@ -104,7 +104,7 @@ describe("compte Claude : se connecter, se déconnecter, changer de compte", () 
     account.showStatus(LOGGED_OUT);
     button("[data-log-in]").click();
     expect(container.open).toBe(true);
-    expect(log).toEqual([`occupé ${SIGNING_IN}`, "connecter"]);
+    expect(log).toEqual([`occupé ${signingIn()}`, "connecter"]);
     expect(progress().hidden).toBe(false);
     expect(progress().textContent).toBe(
       "Connexion : terminez-la dans le navigateur qui vient de s'ouvrir…",
@@ -132,7 +132,7 @@ describe("compte Claude : se connecter, se déconnecter, changer de compte", () 
     button("[data-cancel-login]").click();
     login.reject({ message: "la réponse de Claude a été arrêtée" });
     await settle();
-    expect(log).toEqual([`occupé ${SIGNING_IN}`, "connecter", "arrêter", "vérifier"]);
+    expect(log).toEqual([`occupé ${signingIn()}`, "connecter", "arrêter", "vérifier"]);
     expect(progress().textContent).toBe("Connexion annulée.");
   });
 
@@ -154,7 +154,7 @@ describe("compte Claude : se connecter, se déconnecter, changer de compte", () 
     button("[data-log-out]").click();
     expect(progress().textContent).toBe("Déconnexion de Claude Code…");
     await settle();
-    expect(log).toEqual([`occupé ${SIGNING_IN}`, "déconnecter", "oublier", "vérifier"]);
+    expect(log).toEqual([`occupé ${signingIn()}`, "déconnecter", "oublier", "vérifier"]);
     expect(progress().textContent).toBe(
       "Déconnecté : Claude Code n'a plus de compte, aussi dans le Terminal et VS Code.",
     );
@@ -165,10 +165,10 @@ describe("compte Claude : se connecter, se déconnecter, changer de compte", () 
     button("[data-change-account]").click();
     await settle();
     expect(log).toEqual([
-      `occupé ${SIGNING_IN}`,
+      `occupé ${signingIn()}`,
       "déconnecter",
       "oublier",
-      `occupé ${SIGNING_IN}`,
+      `occupé ${signingIn()}`,
       "connecter",
     ]);
     expect(progress().textContent).toBe(
@@ -184,7 +184,7 @@ describe("compte Claude : se connecter, se déconnecter, changer de compte", () 
     account.showStatus(READY);
     button("[data-change-account]").click();
     await settle();
-    expect(log).toEqual([`occupé ${SIGNING_IN}`, "déconnecter", "vérifier"]);
+    expect(log).toEqual([`occupé ${signingIn()}`, "déconnecter", "vérifier"]);
     expect(progress().textContent).toBe("La déconnexion n'a pas abouti");
   });
 

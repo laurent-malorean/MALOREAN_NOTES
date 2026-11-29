@@ -10,7 +10,7 @@ import type * as Bridge from "../bridge";
 import { detailText, errorMessage } from "../bridge/error-message";
 import { noteHtml } from "../rendering/note-html";
 import {
-  CHECKING_CLAUDE,
+  checkingClaude,
   type ClaudeColumnView,
   createClaudeColumnView,
 } from "../screens/claude-column-view";
@@ -91,7 +91,7 @@ async function checkStatus(
   backend: ClaudeColumnDeps["backend"],
   account: Account,
 ) {
-  view.showUnavailable(CHECKING_CLAUDE);
+  view.showUnavailable(checkingClaude());
   account.showStatus(null);
   const status = await backend.claudeStatus().catch((error: unknown): Bridge.ClaudeStatusItem => ({
     kind: "unavailable",

@@ -12,10 +12,10 @@ import {
 import { askConfirmation, type ConfirmationOptions } from "../screens/confirmation";
 import type { Messages } from "./messages";
 
-export const REVOCATION: ConfirmationOptions = {
+export const revocation = (): ConfirmationOptions => ({
   question: t("claude-revocation-question"),
   confirm: t("commun-revoquer-la-cle"),
-};
+});
 
 export interface ConnectAiDeps extends Pick<Messages, "run"> {
   readonly backend: Pick<
@@ -56,7 +56,7 @@ export function createConnectAi(deps: ConnectAiDeps): ConnectAi {
       create: () => deps.run(backend.createConnectionKey().then(draw)),
       revoke: () =>
         deps.run(
-          askConfirmation(deps.dialog, REVOCATION).then((accepted) =>
+          askConfirmation(deps.dialog, revocation()).then((accepted) =>
             accepted ? backend.revokeConnectionKey().then(backend.connectionInfo).then(draw) : null,
           ),
         ),

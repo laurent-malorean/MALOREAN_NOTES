@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ClaudeEventItem } from "../bridge";
-import { EMPTY, OTHER_TAB_RUNNING, WORKING } from "../screens/claude-column-view";
+import { emptyText, otherTabRunningText, workingText } from "../screens/claude-column-view";
 import { createLayout, type Layout } from "../screens/layout";
 import { allowChangesMessage } from "../state/claude-column";
 import { type ClaudeColumn, createClaudeColumn } from "./claude-column";
@@ -102,7 +102,7 @@ describe("onglets de conversation de la colonne Claude Code", () => {
     await answeredIn("c1", "Un");
     newConversation();
     expect(titles()).toEqual(["Un", "Nouvelle conversation"]);
-    expect(shown()).toEqual([EMPTY]);
+    expect(shown()).toEqual([emptyText()]);
     await answeredIn("c2", "Deux");
     tab(1).click();
     expect(shown()).toEqual(["Un"]);
@@ -123,10 +123,10 @@ describe("onglets de conversation de la colonne Claude Code", () => {
     send("Un");
     newConversation();
     announce({ kind: "message", agent: null, text: "Réponse" });
-    expect(shown()).toEqual([EMPTY, OTHER_TAB_RUNNING]);
+    expect(shown()).toEqual([emptyText(), otherTabRunningText()]);
     expect(titles()).toEqual(["● Un", "Nouvelle conversation"]);
     tab(1).click();
-    expect(shown()).toEqual(["Un", "Réponse", WORKING]);
+    expect(shown()).toEqual(["Un", "Réponse", workingText()]);
   });
 
   it("pendant le tour d'un onglet, les autres refusent d'envoyer ; Arrêter vise celui qui répond", async () => {
@@ -168,10 +168,10 @@ describe("onglets de conversation de la colonne Claude Code", () => {
     expect(log).toEqual(["envoyer Un dans une neuve", "arrêter"]);
     expect(titles()).toEqual(["Nouvelle conversation"]);
     announce({ kind: "message", agent: null, text: "Trop tard" });
-    expect(shown()).toEqual([EMPTY, OTHER_TAB_RUNNING]);
+    expect(shown()).toEqual([emptyText(), otherTabRunningText()]);
     turns[0]?.reject({ message: "arrêtée" });
     await settle();
-    expect(shown()).toEqual([EMPTY]);
+    expect(shown()).toEqual([emptyText()]);
   });
 
   it("fermer un autre onglet n'arrête rien ; fermer le dernier laisse un onglet vide", async () => {
@@ -182,7 +182,7 @@ describe("onglets de conversation de la colonne Claude Code", () => {
     await answeredIn("c2", "Deux");
     find(`[data-tab="2"] .claude-tab-close`).click();
     expect(titles()).toEqual(["Nouvelle conversation"]);
-    expect(shown()).toEqual([EMPTY]);
+    expect(shown()).toEqual([emptyText()]);
     send("Trois");
     expect(log).toEqual([
       "envoyer Un dans une neuve",

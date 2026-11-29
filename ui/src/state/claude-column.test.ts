@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { ClaudeEventItem } from "../bridge";
 import {
-  ACTION_LABELS,
-  ACTION_STATES,
+  actionLabels,
+  actionStates,
   allowChangesMessage,
   changesHeldBack,
   type Conversation,
@@ -70,7 +70,7 @@ describe("conversation de la colonne Claude Code", () => {
   });
 
   it("chaque sorte d'action a son nom ; une action lancée tourne", () => {
-    expect(ACTION_LABELS).toEqual({
+    expect(actionLabels()).toEqual({
       read: "Lecture",
       search: "Recherche",
       write: "Écriture",
@@ -295,7 +295,7 @@ describe("conversation de la colonne Claude Code", () => {
       { kind: "actionFinished", id: "w", succeeded: false },
     );
     expect(now.entries.at(-1)).toMatchObject({ id: "w", state: "heldBack" });
-    expect(ACTION_STATES.heldBack).toBe("retenue");
+    expect(actionStates().heldBack).toBe("retenue");
   });
 
   it("des modifications retenues se proposent à l'autorisation une fois le tour fini", () => {

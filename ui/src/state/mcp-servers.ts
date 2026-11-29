@@ -9,24 +9,24 @@ export type McpServersState =
   | { readonly kind: "unavailable"; readonly message: string }
   | { readonly kind: "listed"; readonly servers: readonly McpServerItem[] };
 
-export const TITLE = t("commun-serveurs-mcp");
-export const INTRO = t("claude-serveurs-intro");
-export const LOADING = t("claude-serveurs-lecture");
-export const REFRESH = t("claude-serveurs-actualiser");
-export const EMPTY = t("claude-serveurs-vide");
+export const titleText = () => t("commun-serveurs-mcp");
+export const introText = () => t("claude-serveurs-intro");
+export const loadingText = () => t("claude-serveurs-lecture");
+export const refreshText = () => t("claude-serveurs-actualiser");
+export const emptyText = () => t("claude-serveurs-vide");
 /** L'aide de la case : cocher donne tout, y compris ce qui écrit dans le service. */
-export const CHECKBOX_HELP = t("claude-serveurs-case-aide");
+export const checkboxHelp = () => t("claude-serveurs-case-aide");
 
 /** L'état d'un serveur, en toutes lettres. */
-export const STATE_LABELS: Readonly<Record<ServerStateItem, string>> = {
+export const stateLabels = (): Readonly<Record<ServerStateItem, string>> => ({
   connected: t("claude-serveurs-etat-connecte"),
   toConnect: t("claude-serveurs-etat-a-connecter"),
   failed: t("claude-serveurs-etat-en-echec"),
   notFound: t("claude-serveurs-etat-introuvable"),
-};
+});
 
 /** La phrase, dite une seule fois pour tous les connecteurs claude.ai « À connecter ». */
-export const CONNECTOR_HINT = t("claude-serveurs-aide-connecteurs");
+export const connectorHint = () => t("claude-serveurs-aide-connecteurs");
 
 /** Les commandes à taper dans le Terminal, écrites en police de code dans la phrase. */
 const TERMINAL_COMMANDS = ["claude", "/mcp"] as const;
@@ -44,19 +44,19 @@ function withCodeParts(sentence: string, commands: readonly string[]) {
 }
 
 /** La phrase, dite une seule fois pour tous les serveurs « À connecter » ajoutés dans le Terminal, en morceaux : le texte et les commandes à taper. */
-export const TERMINAL_HINT: readonly { readonly text: string; readonly code?: true }[] =
+export const terminalHint = (): readonly { readonly text: string; readonly code?: true }[] =>
   withCodeParts(
     t("claude-serveurs-aide-terminal", { claude: TERMINAL_COMMANDS[0], mcp: TERMINAL_COMMANDS[1] }),
     TERMINAL_COMMANDS,
   );
 
 /** Le titre de chaque groupe d'états. */
-export const GROUP_TITLES: Readonly<Record<ServerStateItem, string>> = {
+export const groupTitles = (): Readonly<Record<ServerStateItem, string>> => ({
   connected: t("claude-serveurs-groupe-connectes"),
   toConnect: t("claude-serveurs-groupe-a-connecter"),
   failed: t("claude-serveurs-groupe-en-echec"),
   notFound: t("claude-serveurs-groupe-introuvables"),
-};
+});
 
 /** L'ordre des groupes : ce qu'on peut cocher d'abord. */
 const GROUP_ORDER: readonly ServerStateItem[] = ["connected", "toConnect", "failed", "notFound"];
@@ -64,7 +64,7 @@ const GROUP_ORDER: readonly ServerStateItem[] = ["connected", "toConnect", "fail
 /** Au-delà de ce nombre, les serveurs « À connecter » non cochés sont repliés au départ. */
 export const FOLD_ABOVE = 5;
 
-export type ConnectHint = typeof CONNECTOR_HINT | typeof TERMINAL_HINT;
+export type ConnectHint = ReturnType<typeof connectorHint> | ReturnType<typeof terminalHint>;
 
 /** Des serveurs de même état et de même origine, avec la phrase qui les concerne (seulement s'ils sont « À connecter »). */
 export interface ServerBlock {
@@ -86,8 +86,8 @@ function blocksOf(state: ServerStateItem, servers: readonly McpServerItem[]): Se
   const connectors = servers.filter((server) => server.connector);
   const others = servers.filter((server) => !server.connector);
   const blocks: ServerBlock[] = [
-    { hint: CONNECTOR_HINT, servers: connectors },
-    { hint: TERMINAL_HINT, servers: others },
+    { hint: connectorHint(), servers: connectors },
+    { hint: terminalHint(), servers: others },
   ];
   return blocks.filter((block) => block.servers.length > 0);
 }
@@ -98,7 +98,7 @@ export function groupServers(servers: readonly McpServerItem[]): ServerGroup[] {
     .filter(({ servers: listed }) => listed.length > 0)
     .map(({ state, servers: listed }) => ({
       state,
-      title: GROUP_TITLES[state],
+      title: groupTitles()[state],
       count: listed.length,
       foldable: state === "toConnect" && listed.length > FOLD_ABOVE,
       blocks: blocksOf(state, listed),
@@ -118,7 +118,7 @@ export function countText(servers: readonly McpServerItem[]): string {
 /** Le bouton qui déplie ou replie les serveurs « À connecter » non cochés (leur nombre est dit en dépliant). */
 export const unfoldText = (hidden: number): string =>
   t("claude-serveurs-deplier", { nombre: hidden });
-export const FOLD_TEXT = t("claude-serveurs-replier");
+export const foldText = () => t("claude-serveurs-replier");
 
 /** La liste après un cochage : la ligne `name` est cochée ou décochée ; un serveur introuvable décoché disparaît. */
 export function withAllowed(
