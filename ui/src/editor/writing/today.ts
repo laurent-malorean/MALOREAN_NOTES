@@ -1,33 +1,12 @@
-// Insertion de la date du jour, en toutes lettres : « 16 novembre 2026 », « 1er mars 2027 ».
+// Insertion de la date du jour, en toutes lettres : « 16 novembre 2026 », « 1er mars 2027 » en français.
 import { EditorSelection } from "@codemirror/state";
 import { type Command, keymap } from "@codemirror/view";
-import { t } from "../../i18n";
+import { longDateText } from "../../i18n/dates";
 import { commandKeys } from "./command-keys";
 
-const MONTHS: readonly (() => string)[] = [
-  () => t("editeur-mois-janvier"),
-  () => t("editeur-mois-fevrier"),
-  () => t("editeur-mois-mars"),
-  () => t("editeur-mois-avril"),
-  () => t("editeur-mois-mai"),
-  () => t("editeur-mois-juin"),
-  () => t("editeur-mois-juillet"),
-  () => t("editeur-mois-aout"),
-  () => t("editeur-mois-septembre"),
-  () => t("editeur-mois-octobre"),
-  () => t("editeur-mois-novembre"),
-  () => t("editeur-mois-decembre"),
-];
-
-/** La date en toutes lettres, comme on l'écrit en français ; le premier du mois s'écrit « 1er ». */
-export function frenchLongDate(date: Date): string {
-  const month = (MONTHS[date.getMonth()] as () => string)();
-  const year = String(date.getFullYear());
-  const day = date.getDate();
-  return day === 1
-    ? t("editeur-date-premier", { mois: month, annee: year })
-    : t("editeur-date-longue", { jour: String(day), mois: month, annee: year });
-}
+/** La date en toutes lettres, dans la langue de l'interface (« 16 novembre 2026 ») ; le premier du mois s'écrit « 1er » en français. */
+export const longDate = (date: Date): string =>
+  longDateText(date, { day: "numeric", month: "long", year: "numeric" });
 
 /** Donne la date du jour ; remplacée dans les tests par une date fixe. */
 export type Today = () => Date;
@@ -36,7 +15,7 @@ export type Today = () => Date;
 export const insertToday =
   (today: Today): Command =>
   (view) => {
-    const text = frenchLongDate(today());
+    const text = longDate(today());
     view.dispatch(
       view.state.changeByRange((range) => ({
         changes: { from: range.from, to: range.to, insert: text },

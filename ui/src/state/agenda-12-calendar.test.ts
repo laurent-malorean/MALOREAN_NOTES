@@ -4,12 +4,12 @@ import {
   dayMark,
   endOffset,
   MAX_OFFSET,
-  MONTH_ABBREVIATIONS,
+  monthAbbreviations,
   monthWeeks,
   stepYear,
   viewMonth,
   viewYear,
-  WEEKDAYS,
+  weekdayList,
 } from "./agenda-12-calendar";
 
 const event = (
@@ -21,17 +21,21 @@ const event = (
 
 describe("les mois et les jours de la semaine", () => {
   it("12 abréviations, de « janv. » à « déc. »", () => {
-    expect(MONTH_ABBREVIATIONS).toHaveLength(12);
-    expect(MONTH_ABBREVIATIONS[0]).toBe("janv.");
-    expect(MONTH_ABBREVIATIONS[1]).toBe("févr.");
-    expect(MONTH_ABBREVIATIONS[2]).toBe("mars");
-    expect(MONTH_ABBREVIATIONS[11]).toBe("déc.");
+    expect(monthAbbreviations()).toHaveLength(12);
+    expect(monthAbbreviations()[0]).toBe("janv.");
+    expect(monthAbbreviations()[1]).toBe("févr.");
+    expect(monthAbbreviations()[2]).toBe("mars");
+    expect(monthAbbreviations()[11]).toBe("déc.");
   });
 
   it("la semaine commence le lundi : l m m j v s d", () => {
-    expect(WEEKDAYS.map((d) => d.initial).join("")).toBe("lmmjvsd");
-    expect(WEEKDAYS[0]?.name).toBe("lundi");
-    expect(WEEKDAYS[6]?.name).toBe("dimanche");
+    expect(
+      weekdayList()
+        .map((d) => d.initial)
+        .join(""),
+    ).toBe("lmmjvsd");
+    expect(weekdayList()[0]?.name).toBe("lundi");
+    expect(weekdayList()[6]?.name).toBe("dimanche");
   });
 });
 

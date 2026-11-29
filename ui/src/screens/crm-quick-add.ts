@@ -2,6 +2,7 @@
 // titre, au pied d'une colonne ouverte du Kanban. « Plus de détails » ouvre la fenêtre de l'action.
 import type { CrmItem } from "../bridge";
 import { t } from "../i18n";
+import { compareText } from "../i18n/dates";
 import { actionButton, h } from "./crm-dom";
 
 /** La ligne d'ajout rapide ouverte : où, ce qui est tapé, la personne choisie (`""` : aucune). */
@@ -33,7 +34,7 @@ export function personChoices(crm: CrmItem): { value: string; label: string }[] 
         label: company === undefined ? person.title : `${person.title} · ${company}`,
       };
     })
-    .sort((a, b) => a.label.localeCompare(b.label, "fr"));
+    .sort((a, b) => compareText(a.label, b.label));
 }
 
 /** La liste « Personne » : « — Sans personne — » en tête, puis chaque personne avec son entreprise. */

@@ -65,7 +65,7 @@ describe("le cahier de recherche lit ses textes dans le catalogue", () => {
     });
     setLanguage("en");
     expect(texts(await notebook())).toEqual([
-      "New entry, filed under “Lundi 23 novembre”",
+      "New entry, filed under “Monday, November 23”",
       "Nouvelle entrée",
       "Le reste du cahier est en lecture seule.",
       "Add the entry",

@@ -1,5 +1,5 @@
 # Agenda 12 : l'agenda, le sélecteur de période, la ligne d'événement, la vue liste, le sélecteur de date. Clés : `agenda-…`.
-# Les noms de mois et de jours, « 1er » et la mise en forme des dates restent dans le code (étape « dates, nombres, pays »).
+# Les noms de mois et de jours viennent d'`Intl` (`ui/src/i18n/dates.ts`) ; ici, l'ordre des morceaux d'une date.
 
 # Écran de l'agenda
 agenda-vue = Vue
@@ -69,3 +69,11 @@ agenda-calendrier-mois-suivant = Mois suivant
 agenda-calendrier-effacer = Effacer
 agenda-calendrier-aujourdhui = Aujourd'hui
 agenda-calendrier-format = JJ/MM/AAAA
+
+# Dates d'un événement (le résumé de la bande) : `$jour`, `$debut` et `$fin` sont dits par la langue (« 1er », « 2 »…).
+agenda-date-mois-annee = { $mois } { $annee }
+agenda-date-jour-mois = { $jour } { $mois }
+agenda-date-jour-mois-annee = { $jour } { $mois } { $annee }
+agenda-date-jours-mois = { $debut } – { $fin } { $mois }
+agenda-date-jours-mois-annee = { $debut } – { $fin } { $mois } { $annee }
+agenda-date-intervalle = { $debut } – { $fin }

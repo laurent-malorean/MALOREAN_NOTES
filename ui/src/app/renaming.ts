@@ -5,6 +5,7 @@
 import type * as Bridge from "../bridge";
 import type { SaveResult } from "../bridge";
 import { t } from "../i18n";
+import { upperFirst } from "../i18n/dates";
 import { askName } from "../screens/name-prompt";
 import type { NoteRenaming } from "../screens/note-menu";
 import { notesMoved, noteTitled } from "../state/columns";
@@ -35,7 +36,7 @@ const CRM = "crm";
 /** « le titre est vide » devient « Le titre est vide. », comme une phrase de la fenêtre. */
 function sentence(message: string): string {
   const text = message.trim();
-  const capital = text.charAt(0).toLocaleUpperCase("fr") + text.slice(1);
+  const capital = upperFirst(text);
   return /[.!?]$/.test(capital) ? capital : `${capital}.`;
 }
 

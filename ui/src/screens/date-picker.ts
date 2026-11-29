@@ -1,5 +1,5 @@
 // Le sélecteur de date de l'application (décision 0084) : un champ où l'on écrit « JJ/MM/AAAA » et un
-// calendrier en français (grand, mois en lettres avec flèches, semaine commençant le lundi), le même partout
+// calendrier dans la langue de l'interface (grand, mois en lettres avec flèches, semaine commençant le lundi), le même partout
 // où l'interface demande une date. Il remplace le sélecteur natif du moteur web, petit et en anglais.
 // Ouverture : le bouton, un clic ou une saisie dans le champ, la flèche du bas. Fermeture : Échap, un clic
 // à côté, Tab, ou le choix d'un jour. Clavier : flèches (jour, semaine), PageHaut et PageBas (mois), Entrée.
@@ -13,7 +13,7 @@ import {
   monthLabel,
   movedBy,
   parseDate,
-  WEEKDAYS,
+  weekdayList,
 } from "../state/date-picker";
 import { t } from "../i18n";
 import { appIcon } from "./app-icons";
@@ -204,7 +204,7 @@ class DateField {
 
   private weekdays(): HTMLElement {
     const row = h("div", "date-weekdays");
-    for (const { initial, name } of WEEKDAYS) {
+    for (const { initial, name } of weekdayList()) {
       const cell = h("span", "date-weekday", initial);
       cell.title = name;
       row.append(cell);

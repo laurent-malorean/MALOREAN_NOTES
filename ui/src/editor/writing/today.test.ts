@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { frenchLongDate } from "./today";
+import { longDate } from "./today";
 
 describe("date du jour en toutes lettres", () => {
   it("écrit le jour, le mois en lettres et l'année", () => {
-    expect(frenchLongDate(new Date(2026, 10, 16))).toBe("16 novembre 2026");
+    expect(longDate(new Date(2026, 10, 16))).toBe("16 novembre 2026");
   });
 
   it("écrit chaque mois en français", () => {
-    const months = Array.from({ length: 12 }, (_, m) => frenchLongDate(new Date(2027, m, 15)));
+    const months = Array.from({ length: 12 }, (_, m) => longDate(new Date(2027, m, 15)));
     expect(months).toEqual([
       "15 janvier 2027",
       "15 février 2027",
@@ -25,7 +25,7 @@ describe("date du jour en toutes lettres", () => {
   });
 
   it("écrit « 1er » pour le premier du mois", () => {
-    expect(frenchLongDate(new Date(2027, 2, 1))).toBe("1er mars 2027");
-    expect(frenchLongDate(new Date(2027, 2, 2))).toBe("2 mars 2027");
+    expect(longDate(new Date(2027, 2, 1))).toBe("1er mars 2027");
+    expect(longDate(new Date(2027, 2, 2))).toBe("2 mars 2027");
   });
 });

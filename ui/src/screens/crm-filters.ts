@@ -3,6 +3,7 @@
 // perdre le curseur. Le reste est refait après chaque lecture.
 import type { CompanyChoiceItem, CrmFiltersItem, CrmItem } from "../bridge";
 import { t } from "../i18n";
+import { compareText } from "../i18n/dates";
 import { tagColor } from "../state/tag-field";
 import { actionButton, h } from "./crm-dom";
 
@@ -47,7 +48,7 @@ function select(
   return list;
 }
 
-const byText = (a: { text: string }, b: { text: string }) => a.text.localeCompare(b.text, "fr");
+const byText = (a: { text: string }, b: { text: string }) => compareText(a.text, b.text);
 
 function companyValue(choice: CompanyChoiceItem | null): string {
   if (choice === null) return "";

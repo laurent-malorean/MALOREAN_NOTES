@@ -1,0 +1,137 @@
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  compareText,
+  dateText,
+  dayOfMonthText,
+  longDateText,
+  lowerCase,
+  monthName,
+  numberText,
+  upperFirst,
+  weekdayName,
+} from "./dates";
+import { setLanguage, useCatalog } from "./index";
+
+afterEach(() => {
+  useCatalog();
+  setLanguage("fr");
+});
+
+describe("les mois et les jours en français, comme avant", () => {
+  it("les mois en toutes lettres", () => {
+    expect(Array.from({ length: 12 }, (_, i) => monthName(i + 1))).toEqual([
+      ...["janvier", "février", "mars", "avril", "mai", "juin"],
+      ...["juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+    ]);
+  });
+
+  it("les mois abrégés", () => {
+    expect(Array.from({ length: 12 }, (_, i) => monthName(i + 1, "short"))).toEqual([
+      ...["janv.", "févr.", "mars", "avr.", "mai", "juin"],
+      ...["juil.", "août", "sept.", "oct.", "nov.", "déc."],
+    ]);
+  });
+
+  it("les jours de la semaine, du lundi au dimanche, en toutes lettres et par leur initiale", () => {
+    expect(Array.from({ length: 7 }, (_, i) => weekdayName(i))).toEqual([
+      ...["lundi", "mardi", "mercredi", "jeudi"],
+      ...["vendredi", "samedi", "dimanche"],
+    ]);
+    expect(Array.from({ length: 7 }, (_, i) => weekdayName(i, "narrow")).join("")).toBe("LMMJVSD");
+  });
+
+  it("le jour du mois : « 1er » le premier seulement", () => {
+    expect([1, 2, 11, 21, 31].map(dayOfMonthText)).toEqual(["1er", "2", "11", "21", "31"]);
+  });
+
+  it("la date en toutes lettres, avec « 1er »", () => {
+    const options: Intl.DateTimeFormatOptions = {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    };
+    expect(longDateText(Date.UTC(2026, 10, 25), options)).toBe("mercredi 25 novembre 2026");
+    expect(longDateText(Date.UTC(2026, 10, 1), options)).toBe("dimanche 1er novembre 2026");
+  });
+
+  it("une date courte avec l'heure", () => {
+    expect(dateText(new Date(2026, 10, 5, 9, 7), { dateStyle: "short", timeStyle: "short" })).toBe(
+      "05/11/2026 09:07",
+    );
+  });
+
+  it("un nombre avec les séparateurs français", () => {
+    // Espace fine insécable (U+202F) entre les milliers, comme l'ancien `Intl.NumberFormat("fr-FR")`.
+    expect(numberText(1234567.5)).toBe("1\u202f234\u202f567,5");
+    expect(numberText(1234567.5)).toBe(new Intl.NumberFormat("fr-FR").format(1234567.5));
+    expect(numberText(12)).toBe("12");
+  });
+
+  it("l'ordre alphabétique compte les accents comme le français", () => {
+    expect(["b", "é", "e", "a", "Z"].sort(compareText)).toEqual(["a", "b", "e", "é", "Z"]);
+  });
+
+  it("la majuscule et la minuscule de la langue", () => {
+    expect(upperFirst("février")).toBe("Février");
+    expect(upperFirst("")).toBe("");
+    expect(lowerCase("Février")).toBe("février");
+  });
+});
+
+describe("les dates suivent la langue de l'interface", () => {
+  it("en anglais : mois, jours, nombres et ordre propres à l'anglais", () => {
+    setLanguage("en");
+    expect(monthName(11)).toBe("November");
+    expect(monthName(11, "short")).toBe("Nov");
+    expect(weekdayName(0)).toBe("Monday");
+    expect(numberText(1234567.5)).toBe("1,234,567.5");
+    expect(dateText(Date.UTC(2026, 10, 28), { dateStyle: "medium", timeZone: "UTC" })).toBe(
+      "Nov 28, 2026",
+    );
+  });
+
+  it("en portugais du Brésil", () => {
+    setLanguage("pt-BR");
+    expect(monthName(11)).toBe("novembro");
+    expect(weekdayName(2)).toBe("quarta-feira");
+    expect(numberText(1234567.5)).toBe("1.234.567,5");
+  });
+
+  it("le jour du mois suit l'ordinal du catalogue de la langue", () => {
+    useCatalog({
+      "/locales/fr/commun.ftl": `commun-jour-du-mois = { $categorie ->
+    [one] { $jour }er
+   *[other] { $jour }
+  }`,
+      "/locales/en/commun.ftl": `commun-jour-du-mois = { $categorie ->
+    [one] { $jour }st
+    [two] { $jour }nd
+    [few] { $jour }rd
+   *[other] { $jour }th
+  }`,
+    });
+    setLanguage("en");
+    expect([1, 2, 3, 4, 11, 21, 22].map(dayOfMonthText)).toEqual([
+      "1st",
+      "2nd",
+      "3rd",
+      "4th",
+      "11th",
+      "21st",
+      "22nd",
+    ]);
+    expect(
+      longDateText(Date.UTC(2026, 10, 1), { month: "long", day: "numeric", timeZone: "UTC" }),
+    ).toBe("November 1st");
+  });
+
+  it("un formateur est refait quand la langue change", () => {
+    expect(monthName(1)).toBe("janvier");
+    setLanguage("en");
+    expect(monthName(1)).toBe("January");
+    setLanguage("fr");
+    expect(monthName(1)).toBe("janvier");
+  });
+});

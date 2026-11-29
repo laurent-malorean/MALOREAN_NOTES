@@ -79,7 +79,8 @@ describe("le CRM lit ses textes dans le catalogue", () => {
     expect(lateText(1)).toBe("Late by 1 day");
     expect(lateText(2)).toBe("Late by 2 days");
     expect(tallyBadges({ open: 1, late: 2, today: 0 }).late).toBe("2 late");
-    expect(weekTitle("2026-11-23", "2026-11-29", "2026-11-25")).toBe("Week of 23 nov. to 29 nov.");
+    // Les dates suivent la langue (Intl), le reste du texte vient du catalogue.
+    expect(weekTitle("2026-11-23", "2026-11-29", "2026-11-25")).toBe("Week of Nov 23 to Nov 29");
     // Pas encore traduit : le français prend le relais.
     expect(countText(2, "ouverte")).toBe("2 ouvertes");
   });
