@@ -29,7 +29,7 @@ export function askConfirmation(
   accept.addEventListener("click", () => (accepted = true));
   const buttons = document.createElement("div");
   buttons.className = "confirmation-buttons";
-  buttons.append(button(t("notifications-annuler"), "link"), accept);
+  buttons.append(button(t("commun-annuler"), "link"), accept);
   // Chaque bouton d'un formulaire « dialog » ferme la fenêtre, comme Échap.
   const form = document.createElement("form");
   form.method = "dialog";
@@ -53,7 +53,7 @@ export function askClosing(
   text.className = "confirmation-question";
   text.textContent = t("notifications-clore-question", { titre: title });
   let chosen: Agenda12ClosingItem | null = null;
-  const alone = button(t("notifications-clore"), "agenda-closing-choice agenda-closing-alone");
+  const alone = button(t("commun-clore"), "agenda-closing-choice agenda-closing-alone");
   const withSuccessor = button(
     t("notifications-clore-suivant"),
     "agenda-closing-choice agenda-closing-successor",
@@ -62,7 +62,7 @@ export function askClosing(
   withSuccessor.addEventListener("click", () => (chosen = "withSuccessor"));
   const buttons = document.createElement("div");
   buttons.className = "confirmation-buttons agenda-closing-buttons";
-  buttons.append(button(t("notifications-annuler"), "link"), alone, withSuccessor);
+  buttons.append(button(t("commun-annuler"), "link"), alone, withSuccessor);
   const form = document.createElement("form");
   form.method = "dialog";
   form.append(text, buttons);
@@ -87,12 +87,12 @@ export const askTrash = (dialog: HTMLDialogElement, name: string, fiches = 0) =>
 export const askWorkspaceRemoval = (dialog: HTMLDialogElement, name: string) =>
   askConfirmation(dialog, {
     question: t("notifications-retrait-question", { nom: name }),
-    confirm: t("notifications-retirer"),
+    confirm: t("commun-retirer"),
   });
 
 /** Demande avant de supprimer du Mac le modèle de sens `name` : il faudrait le télécharger de nouveau. */
 export const askModelRemoval = (dialog: HTMLDialogElement, name: string) =>
   askConfirmation(dialog, {
     question: t("notifications-modele-question", { nom: name }),
-    confirm: t("notifications-supprimer"),
+    confirm: t("commun-supprimer"),
   });

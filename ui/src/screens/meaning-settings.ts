@@ -45,10 +45,10 @@ function button(label: string, name: string, act: () => void): HTMLButtonElement
 function action(row: ModelRow, actions: MeaningSettingsActions): HTMLElement {
   if (row.progress !== null) return downloadProgress(row.progress, actions.cancelDownload);
   if (row.downloading) {
-    return button(t("reglages-sens-annuler-telechargement"), row.label, actions.cancelDownload);
+    return button(t("commun-annuler-le-telechargement"), row.label, actions.cancelDownload);
   }
   return row.downloaded
-    ? button(t("reglages-sens-supprimer"), row.label, () => actions.remove(row.model, row.label))
+    ? button(t("commun-supprimer"), row.label, () => actions.remove(row.model, row.label))
     : button(t("reglages-sens-telecharger"), row.label, () => actions.download(row.model));
 }
 

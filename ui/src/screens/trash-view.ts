@@ -32,7 +32,7 @@ function row(kind: "note" | "folder", label: string, place: string, restore: () 
   text.append(name, where);
   const button = document.createElement("button");
   button.className = "link";
-  button.textContent = t("corbeille-restaurer");
+  button.textContent = t("commun-restaurer");
   button.addEventListener("click", restore);
   element.append(text, button);
   return element;
@@ -58,7 +58,7 @@ function emptyButton(empty: () => void): HTMLElement {
     confirm.append(
       question,
       button(t("corbeille-confirmer-vider"), "danger", empty),
-      button(t("corbeille-confirmer-annuler"), "link", idle),
+      button(t("commun-annuler"), "link", idle),
     );
     bar.replaceChildren(confirm);
   };

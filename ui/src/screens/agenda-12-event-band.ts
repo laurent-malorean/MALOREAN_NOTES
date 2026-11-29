@@ -71,7 +71,7 @@ class Band implements EventBand {
   private readonly back = actionButton("agenda-back", "");
   private readonly summary = h("p", "agenda-summary");
   private readonly closedText = h("span", "agenda-closed-on");
-  private readonly close = actionButton("agenda-action agenda-close", t("agenda-bande-clore"));
+  private readonly close = actionButton("agenda-action agenda-close", t("commun-clore"));
   private readonly reopen = actionButton("agenda-action agenda-reopen", t("agenda-rouvrir"));
   private readonly trash = actionButton(
     "agenda-icon-action agenda-trash",

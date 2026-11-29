@@ -84,7 +84,7 @@ function deleteButton(ctx: FicheContext, person: CrmPersonItem): HTMLButtonEleme
   button.addEventListener("click", () => {
     const count = person.openActions.length + person.closedActions.length;
     const question = t("crm-personne-supprimer-question", { nom: person.title, actions: count });
-    void ctx.act.confirm(question, t("crm-supprimer")).then((accepted) => {
+    void ctx.act.confirm(question, t("commun-supprimer")).then((accepted) => {
       if (accepted) void ctx.act.gesture(() => ctx.backend.deleteCrmPerson(ctx.path, person.name));
     });
   });

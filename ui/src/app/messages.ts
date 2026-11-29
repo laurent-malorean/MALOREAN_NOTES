@@ -49,7 +49,7 @@ function toastFor(
   const close = document.createElement("button");
   close.className = "toast-close";
   close.type = "button";
-  close.setAttribute("aria-label", t("notifications-fermer"));
+  close.setAttribute("aria-label", t("commun-fermer"));
   close.addEventListener("click", remove);
   toast.append(close);
   return toast;

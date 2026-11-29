@@ -2,14 +2,8 @@
 # Les valeurs écrites dans les fichiers (les canaux « appel », « e-mail »…, NODATA, TODO) ne sont pas des textes : elles restent dans le code.
 
 # Mots du CRM, repris par plusieurs écrans
-crm-ajouter = Ajouter
-crm-annuler = Annuler
 crm-valider = Valider
-crm-supprimer = Supprimer
-crm-modifier = Modifier
-crm-fermer = Fermer
 crm-retirer = Retirer { $nom }
-crm-retirer-bouton = Retirer
 crm-replier = Replier { $nom }
 crm-deplier = Déplier { $nom }
 crm-nom = Nom
@@ -120,7 +114,6 @@ crm-projet-couleur-prise = { $couleur } (déjà prise)
 crm-projet-changer-couleur = Changer la couleur
 crm-projet-changer-couleur-de = Changer la couleur de { $nom } ({ $couleur })
 crm-projet-voir-actions = Voir les actions de { $nom }
-crm-projet-renommer = Renommer
 crm-projet-renommer-nom = Renommer { $nom }
 crm-projet-supprimer-nom = Supprimer { $nom }
 crm-projet-supprimer-question = { $actions ->
@@ -164,7 +157,6 @@ crm-fiche-disparue = Cette fiche n'existe plus.
 
 # Fenêtre d'une action
 crm-fenetre-action = Action
-crm-fenetre-enregistrer = Enregistrer
 crm-fenetre-emails-copies = E-mails copiés.
 crm-fenetre-corbeille = Placer dans la corbeille
 crm-fenetre-corbeille-question = Placer « { $titre } » dans la corbeille ?
@@ -173,7 +165,6 @@ crm-action-copier-emails = Copier les e-mails
 crm-action-fiche-de = Fiche de { $nom }
 crm-action-sans-canal = Sans canal
 crm-action-sans-couleur = Sans couleur
-crm-action-lier-note = Lier une note
 crm-action-delier = Délier { $titre }
 
 # Fenêtre d'une action : les checklists

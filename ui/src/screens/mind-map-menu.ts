@@ -32,7 +32,7 @@ export function nodeMenu(host: MenuHost, path: NodePath, current: string | null)
       icon: "add-sibling",
       run: () => host.add("sibling", path),
     },
-    { label: t("carte-mentale-modifier"), icon: "edit", run: () => host.edit(path) },
-    { label: t("carte-mentale-supprimer"), icon: "trash", run: () => host.remove(path) },
+    { label: t("commun-modifier"), icon: "edit", run: () => host.edit(path) },
+    { label: t("commun-supprimer"), icon: "trash", run: () => host.remove(path) },
   ];
 }

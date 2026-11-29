@@ -67,7 +67,7 @@ async function add(deps: WorkspacesDeps) {
   const name = await deps.askName({
     question: t("espaces-nom"),
     initial: folder.name,
-    confirm: t("espaces-ajouter"),
+    confirm: t("commun-ajouter"),
   });
   if (name === null) return;
   await deps.columns.flushAll();
@@ -86,7 +86,7 @@ async function rename(deps: WorkspacesDeps) {
   const name = await deps.askName({
     question: t("espaces-nouveau-nom"),
     initial: current,
-    confirm: t("espaces-renommer"),
+    confirm: t("commun-renommer"),
   });
   if (name === null) return;
   const kept = await deps.backend.renameWorkspace(current, name);

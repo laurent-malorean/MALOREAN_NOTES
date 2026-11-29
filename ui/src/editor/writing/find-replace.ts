@@ -7,7 +7,7 @@ import { t } from "../../i18n";
 /** Les textes du panneau de recherche, traduits : la phrase de CodeMirror (en anglais) et son texte du catalogue. */
 const phrases = (): Readonly<Record<string, string>> => ({
   Find: t("editeur-recherche-rechercher"),
-  Replace: t("editeur-recherche-remplacer"),
+  Replace: t("commun-remplacer"),
   next: t("editeur-recherche-suivant"),
   previous: t("editeur-recherche-precedent"),
   all: t("editeur-recherche-tout"),

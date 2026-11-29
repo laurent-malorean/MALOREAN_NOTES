@@ -261,4 +261,3 @@ claude-serveurs-replier = Masquer les serveurs non cochés
 
 ## Réglages : clé de branchement
 claude-revocation-question = Révoquer la clé de branchement ? Les IA branchées sont coupées tout de suite ; une nouvelle clé n'aura rien à voir avec celle-ci.
-claude-revocation-confirmer = Révoquer la clé

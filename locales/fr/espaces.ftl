@@ -2,10 +2,6 @@
 espaces-nom = Nom de l'espace de travail
 espaces-nouveau-nom = Nouveau nom de l'espace de travail
 espaces-nouveau-titre = Nouveau titre
-espaces-ajouter = Ajouter
-espaces-renommer = Renommer
-espaces-annuler = Annuler
-espaces-creer = Créer
 espaces-ouvert = ouvert
 espaces-menu-ajouter = Ajouter un espace de travail…
 espaces-menu-renommer = Renommer l'espace de travail…

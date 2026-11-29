@@ -60,7 +60,7 @@ export function noteMenu(actions: NoteMenuActions): MenuEntry[] {
       icon: "open-right",
       run: () => actions.place("right"),
     },
-    { label: t("menus-note-fermer"), icon: "close", run: () => actions.close() },
+    { label: t("commun-fermer"), icon: "close", run: () => actions.close() },
     ...(actions.rename
       ? [{ label: RENAME_LABEL, icon: "edit" as const, run: () => actions.rename?.() }]
       : []),

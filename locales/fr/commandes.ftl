@@ -41,7 +41,6 @@ commandes-nouvel-onglet = Nouvel onglet
 commandes-fermer-l-onglet = Fermer l'onglet
 commandes-onglet-suivant = Onglet suivant
 commandes-onglet-precedent = Onglet précédent
-commandes-diviser-la-colonne = Diviser la colonne
 commandes-exporter = Exporter…
 commandes-imprimer = Imprimer…
 commandes-copier-en-texte-mis-en-forme = Copier en texte mis en forme

@@ -34,7 +34,7 @@ export const APP_MENU: readonly MenuDef[] = [
       { standard: "services", label: () => t("menus-services") },
       "separator",
       { standard: "hide", label: () => t("menus-masquer", { nom: t("menus-application") }) },
-      { standard: "hideOthers", label: () => t("menus-masquer-les-autres") },
+      { standard: "hideOthers", label: () => t("commun-masquer-les-autres") },
       { standard: "showAll", label: () => t("menus-tout-afficher") },
       "separator",
       { standard: "quit", label: () => t("menus-quitter", { nom: t("menus-application") }) },
@@ -78,13 +78,13 @@ export const APP_MENU: readonly MenuDef[] = [
       return t("menus-edition");
     },
     items: [
-      { standard: "undo", label: () => t("menus-annuler") },
-      { standard: "redo", label: () => t("menus-retablir") },
+      { standard: "undo", label: () => t("commun-defaire") },
+      { standard: "redo", label: () => t("commun-retablir") },
       "separator",
-      { standard: "cut", label: () => t("menus-couper") },
-      { standard: "copy", label: () => t("menus-copier") },
-      { standard: "paste", label: () => t("menus-coller") },
-      { standard: "selectAll", label: () => t("menus-tout-selectionner") },
+      { standard: "cut", label: () => t("commun-couper") },
+      { standard: "copy", label: () => t("commun-copier") },
+      { standard: "paste", label: () => t("commun-coller") },
+      { standard: "selectAll", label: () => t("commun-tout-selectionner") },
       "separator",
       { command: "copy-note" },
       { command: "copy-markdown" },
@@ -150,7 +150,7 @@ export const APP_MENU: readonly MenuDef[] = [
     },
     role: "window",
     items: [
-      { standard: "minimize", label: () => t("menus-placer-dans-le-dock") },
+      { standard: "minimize", label: () => t("commun-placer-dans-le-dock") },
       { standard: "zoom", label: () => t("menus-reduire-agrandir") },
       "separator",
       { standard: "bringAllToFront", label: () => t("menus-tout-ramener-au-premier-plan") },
@@ -158,7 +158,7 @@ export const APP_MENU: readonly MenuDef[] = [
   },
   {
     get title() {
-      return t("menus-aide");
+      return t("commun-aide");
     },
     role: "help",
     items: [{ command: "command-palette", label: () => t("menus-palette-de-commandes") }],

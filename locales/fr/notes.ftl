@@ -4,7 +4,6 @@ notes-precedente = Revenir à la note précédente
 notes-suivante = Aller à la note suivante
 notes-colonne = Colonne
 notes-onglets = Onglets
-notes-diviser = Diviser la colonne
 notes-liens-entrants = Liens entrants
 notes-proches = Notes proches
 notes-entree-absente = Aucune entrée « { $ancre } » dans ce cahier.

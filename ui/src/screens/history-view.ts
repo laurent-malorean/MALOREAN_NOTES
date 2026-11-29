@@ -78,9 +78,9 @@ function versionsPane(options: HistoryOptions, restore: HTMLButtonElement) {
 
 /** Ouvre l'historique de la note dans `dialog`, la version la plus récente choisie. */
 export function showHistory(dialog: HTMLDialogElement, options: HistoryOptions): void {
-  const restore = element("button", "", t("historique-restaurer"));
+  const restore = element("button", "", t("commun-restaurer"));
   restore.disabled = true;
-  const close = element("button", "link", t("historique-fermer"));
+  const close = element("button", "link", t("commun-fermer"));
   const buttons = element("div", "confirmation-buttons");
   buttons.append(close, restore);
   // Chaque bouton d'un formulaire « dialog » ferme la fenêtre, comme Échap.

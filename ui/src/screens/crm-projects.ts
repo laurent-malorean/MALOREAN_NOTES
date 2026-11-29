@@ -91,7 +91,7 @@ async function commitRename(ctx: ListsContext, project: CrmProjectItem, name: st
 async function removeProject(ctx: ListsContext, project: CrmProjectItem): Promise<void> {
   const count = ctx.crm.actions.filter((action) => action.project === project.name).length;
   const question = t("crm-projet-supprimer-question", { nom: project.title, actions: count });
-  if (!(await ctx.act.confirm(question, t("crm-supprimer")))) return;
+  if (!(await ctx.act.confirm(question, t("commun-supprimer")))) return;
   await ctx.act.gesture(() => ctx.backend.deleteCrmProject(ctx.path, project.name));
 }
 
@@ -129,7 +129,7 @@ function counters(ctx: ListsContext, project: CrmProjectItem): HTMLButtonElement
 function projectButtons(ctx: ListsContext, project: CrmProjectItem): HTMLButtonElement[] {
   const rename = actionButton(
     "crm-project-rename-button",
-    t("crm-projet-renommer"),
+    t("commun-renommer"),
     t("crm-projet-renommer-nom", { nom: project.title }),
   );
   rename.addEventListener("click", () => {
@@ -139,7 +139,7 @@ function projectButtons(ctx: ListsContext, project: CrmProjectItem): HTMLButtonE
   });
   const remove = actionButton(
     "crm-project-remove",
-    t("crm-supprimer"),
+    t("commun-supprimer"),
     t("crm-projet-supprimer-nom", { nom: project.title }),
   );
   remove.addEventListener("click", () => void removeProject(ctx, project));

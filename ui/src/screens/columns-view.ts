@@ -201,7 +201,7 @@ function columnElement(
   tabs.setAttribute("aria-label", t("notes-onglets"));
   const split = document.createElement("button");
   split.className = "icon column-split";
-  split.title = t("notes-diviser");
+  split.title = t("commun-diviser-la-colonne");
   split.textContent = "◫";
   split.addEventListener("click", () => handlers.split());
   const trail = trailButtons(id, handlers);

@@ -6,3 +6,34 @@ commun-jour-du-mois = { $categorie ->
     [one] { $jour }er
    *[other] { $jour }
   }
+
+# Boutons et actions : le même mot partout
+commun-ajouter = Ajouter
+commun-aide = Aide
+commun-annuler = Annuler
+# « Annuler » au sens de défaire la dernière modification (Cmd+Z), à ne pas confondre avec renoncer (`commun-annuler`) : d'autres langues les écrivent autrement.
+commun-defaire = Annuler
+commun-clore = Clore
+commun-creer = Créer
+commun-enregistrer = Enregistrer
+commun-fermer = Fermer
+commun-modifier = Modifier
+commun-remplacer = Remplacer
+commun-renommer = Renommer
+commun-restaurer = Restaurer
+commun-retirer = Retirer
+commun-supprimer = Supprimer
+commun-annuler-le-telechargement = Annuler le téléchargement
+commun-diviser-la-colonne = Diviser la colonne
+commun-exporter-en-image = Exporter en image
+commun-lier-une-note = Lier une note
+commun-revoquer-la-cle = Révoquer la clé
+
+# Menu Édition et réserve de la saisie vocale : les mots du système
+commun-coller = Coller
+commun-copier = Copier
+commun-couper = Couper
+commun-retablir = Rétablir
+commun-tout-selectionner = Tout sélectionner
+commun-masquer-les-autres = Masquer les autres
+commun-placer-dans-le-dock = Placer dans le Dock

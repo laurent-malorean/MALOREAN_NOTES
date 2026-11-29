@@ -56,9 +56,9 @@ export function addControl(
       close();
     }
   });
-  const add = actionButton("crm-aw-add-send", t("crm-ajouter"));
+  const add = actionButton("crm-aw-add-send", t("commun-ajouter"));
   add.addEventListener("click", send);
-  const cancel = actionButton("crm-aw-cancel link", t("crm-annuler"));
+  const cancel = actionButton("crm-aw-cancel link", t("commun-annuler"));
   cancel.addEventListener("click", close);
   const row = h("div", `crm-aw-add-row ${className}`);
   row.append(input, add, cancel);
@@ -92,7 +92,7 @@ export function linkedNotesSection(model: WindowModel, act: WindowActions): HTML
     row.append(open, unlink);
     list.append(row);
   }
-  const add = plusButton("crm-aw-link-note", t("crm-action-lier-note"));
+  const add = plusButton("crm-aw-link-note", t("commun-lier-une-note"));
   add.addEventListener("click", act.linkNote);
   return section("crm-aw-notes-section", t("crm-notes-liees"), list, add);
 }

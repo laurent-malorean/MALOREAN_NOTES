@@ -2,7 +2,6 @@
 liens-inserer = Insérer un lien
 liens-ce-quon-lie = Ce qu'on lie
 liens-aucun-type = Aucun type de lien ne correspond
-liens-lier-note = Lier une note
 liens-nom-contenu = Nom du contenu
 liens-aucun-contenu = Aucun contenu ne correspond
 liens-entrants = Liens entrants

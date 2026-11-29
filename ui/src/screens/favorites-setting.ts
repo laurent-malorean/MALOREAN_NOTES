@@ -86,10 +86,7 @@ function creationForm(actions: FavoritesSettingActions) {
   };
   const buttons = document.createElement("div");
   buttons.className = "folder-new";
-  buttons.append(
-    button(t("reglages-favoris-creer"), create),
-    button(t("reglages-favoris-annuler"), close),
-  );
+  buttons.append(button(t("commun-creer"), create), button(t("commun-annuler"), close));
   // Le formulaire est dans celui des réglages : Entrée et Échap ne doivent ni l'envoyer ni fermer la fenêtre.
   input.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== "Escape") return;

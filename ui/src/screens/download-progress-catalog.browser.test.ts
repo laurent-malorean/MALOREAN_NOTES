@@ -50,11 +50,11 @@ describe("la saisie vocale lit ses textes dans le catalogue", () => {
   it("suit la langue de l'interface, et garde le français pour ce qui n'est pas traduit", () => {
     useCatalog({
       ...FRENCH,
+      "/locales/en/commun.ftl": "commun-copier = Copy",
       "/locales/en/saisie-vocale.ftl": [
         "saisie-vocale-telechargement = Downloading the model",
         "saisie-vocale-cote-droite = right",
         "saisie-vocale-raccourci-pris = This shortcut is already used by “{ $commande }”.",
-        "saisie-vocale-reserve-copier = Copy",
       ].join("\n"),
     });
     setLanguage("en");

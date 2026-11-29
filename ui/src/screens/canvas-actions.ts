@@ -147,7 +147,7 @@ export class Actions {
     const url = await this.host.askText(
       t("canvas-page-adresse-question"),
       "https://",
-      t("canvas-page-adresse-confirmer"),
+      t("commun-enregistrer"),
     );
     if (url !== null && url.trim() !== "")
       this.addCard((p) => newLinkCard(p.x, p.y, url.trim()), this.menuScreen());
@@ -158,7 +158,7 @@ export class Actions {
     const url = await this.host.askText(
       t("canvas-page-adresse-question"),
       current?.url ?? "",
-      t("canvas-page-adresse-confirmer"),
+      t("commun-enregistrer"),
     );
     if (url !== null && url.trim() !== "")
       this.host.change(withCardChanged(this.host.data(), id, { url: url.trim() }));

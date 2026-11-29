@@ -13,7 +13,7 @@ export function downloadProgress(progress: Progress, cancel: () => void): HTMLEl
   text.textContent = progress.text;
   const stop = document.createElement("button");
   stop.className = "link";
-  stop.textContent = t("saisie-vocale-telechargement-annuler");
+  stop.textContent = t("commun-annuler-le-telechargement");
   stop.addEventListener("click", cancel);
   const element = document.createElement("div");
   element.className = "download-progress";
