@@ -88,6 +88,13 @@ Tous les textes que voit l'utilisateur sont écrits en français, en dur, dans l
 
 `scripts/test-controle-textes.sh` joue les scénarios de preuve sur un petit dépôt fabriqué : le contrôle réussit sur un catalogue sain et échoue, avec son message, pour chaque cas ci-dessus. Seuil de départ (après le module pilote) : 1 039 textes en dur, contre 1 057 au départ.
 
+## Clôture de l'étape 1 (réalisée le 29/11/2026)
+
+- **Textes en dur : zéro** dans tous les modules (`scripts/textes-en-dur.json`), `node scripts/controle-textes.mjs --serre` réussit. Exceptions justifiées dans `scripts/lib/textes-interface.mjs`, qui ne sont pas des textes : les noms de modificateurs du raccourci écrit (`Ctrl`, `Cmd`, `Maj`, `Alt`, `Cmd droite`…), un format gardé dans les préférences dont l'écran montre les symboles du Mac, et le nom du format `PDF`. Une valeur écrite dans un fichier de l'utilisateur reste une valeur : le canal `réseau social` d'une action du CRM s'écrit ainsi dans le fichier, son nom à l'écran est la clé `crm-canal-reseau-social` ; les identifiants des onglets des réglages (`Favoris`, `Index`) sont gardés d'un lancement à l'autre et ne s'affichent pas.
+- **Le journal** : « Journal » est un nom par défaut lu par Rust (fiche 0119), comme « Sans titre ».
+- **Les deux textes envoyés à Claude** (autoriser les modifications retenues, début de la liste des notes jointes) sont au catalogue, dans la langue de travail.
+- **Rien de figé à l'import** : voir « Socle de l'interface ».
+
 ## Mise en commun des mots (réalisée le 29/11/2026)
 
 À l'étape « français à l'identique », chaque module avait recopié les mots partagés sous son préfixe. `scripts/doublons-textes.mjs` les repère (même valeur, casse et ponctuation comprises) ; ils ont été réunis dans `commun.ftl`, qui passe de 2 à 86 clés, et le catalogue français de 1 158 à 1 039 clés, sans aucune différence visible.

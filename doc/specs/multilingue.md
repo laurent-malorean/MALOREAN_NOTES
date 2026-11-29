@@ -93,7 +93,7 @@ La CI refuse :
 
 ## 9. Étapes et critères
 
-- **Étape 1 — français à l'identique** : tous les textes viennent du catalogue `fr` ; les tests existants et les parcours passent sans changement de texte ; aucun texte en dur ; essai de l'application réelle sans différence visible.
+- **Étape 1 — français à l'identique (terminée le 29/11/2026)** : tous les textes viennent du catalogue `fr` ; les tests existants et les parcours passent sans changement de texte ; aucun texte en dur ; essai de l'application réelle sans différence visible. État de clôture : 0 texte en dur dans `ui/src` (`scripts/textes-en-dur.json` à zéro partout, contrôle `--serre`), aucun texte lu à l'import d'un module (le choix de la langue peut précéder le chargement), les noms par défaut écrits dans les fichiers (« Sans titre », « Journal ») lus par Rust dans la langue de travail. Restent à l'étape 2 : le réglage « Langue » et le catalogue `en`.
 - **Étape 2 — anglais** : le réglage « Langue » ; le catalogue `en` complet ; les descriptions d'outils en anglais ; les résumés d'outils et leur écran ; les parcours rejoués en anglais.
 - **Étape 3 — portugais du Brésil** : le catalogue `pt-BR` complet ; les parcours rejoués en portugais ; un contrôle que les textes plus longs ne débordent pas des boutons et des colonnes.
 

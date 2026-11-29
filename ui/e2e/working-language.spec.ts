@@ -15,4 +15,7 @@ test("l'interface fixe la langue de travail de Rust avant de rouvrir l'espace de
   expect(calls.indexOf("set_working_language")).toBeLessThan(
     calls.indexOf("reopen_last_workspace"),
   );
+  // Rust donne aussi le nom du journal, qu'il écrit dans les fichiers : avant l'ouverture, lui aussi.
+  expect(calls.indexOf("journal_names")).toBeGreaterThan(calls.indexOf("set_working_language"));
+  expect(calls.indexOf("journal_names")).toBeLessThan(calls.indexOf("reopen_last_workspace"));
 });
