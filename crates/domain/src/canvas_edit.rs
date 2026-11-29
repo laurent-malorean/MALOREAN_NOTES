@@ -38,16 +38,19 @@ impl Canvas {
     }
 
     fn card_at(&self, id: &str) -> Result<usize, CanvasEditError> {
-        self.cards.iter().position(|card| card.id == id).map_or_else(
-            || {
-                refuse(format!(
-                    "la carte « {id} » n'existe pas dans ce canvas (cartes : {}) : lisez-le avec \
+        self.cards
+            .iter()
+            .position(|card| card.id == id)
+            .map_or_else(
+                || {
+                    refuse(format!(
+                        "the card `{id}` does not exist in this canvas (cards: {}): read it with \
                      read_canvas",
-                    listed(self.cards.iter().map(|card| card.id.clone()))
-                ))
-            },
-            Ok,
-        )
+                        listed(self.cards.iter().map(|card| card.id.clone()))
+                    ))
+                },
+                Ok,
+            )
     }
 
     fn arrow_at(&self, id: &str) -> Result<usize, CanvasEditError> {
@@ -57,8 +60,8 @@ impl Canvas {
             .map_or_else(
                 || {
                     refuse(format!(
-                        "la flèche « {id} » n'existe pas dans ce canvas (flèches : {}) : lisez-le \
-                     avec read_canvas",
+                        "the arrow `{id}` does not exist in this canvas (arrows: {}): read it \
+                     with read_canvas",
                         listed(self.arrows.iter().map(|arrow| arrow.id.clone()))
                     ))
                 },
@@ -70,7 +73,7 @@ impl Canvas {
         let card = &self.cards[at];
         if matches!(card.kind, CardKind::Group { .. }) {
             return refuse(format!(
-                "la carte « {} » est un groupe : {tool} ne s'applique pas à un groupe",
+                "the card `{}` is a group: {tool} does not apply to a group",
                 card.id
             ));
         }
@@ -101,7 +104,7 @@ impl Canvas {
                 FILE_SIZE,
             ),
             CardKind::Group { .. } => {
-                return refuse("un groupe se crée avec add_canvas_group, pas comme une carte");
+                return refuse("a group is created with add_canvas_group, not as a card");
             }
         };
         let size = size_of(new.width, new.height, default)?;
@@ -128,27 +131,27 @@ impl Canvas {
     /// ne va pas avec le type de la carte ou si l'adresse ou le fichier est refusé.
     pub fn change_card(&mut self, id: &str, change: CardChange) -> Result<(), CanvasEditError> {
         let at = self.card_at(id)?;
-        self.not_a_group(at, "change_canvas_card (utilisez change_canvas_group)")?;
+        self.not_a_group(at, "change_canvas_card (use change_canvas_group)")?;
         if change == CardChange::default() {
             return refuse(
-                "rien à changer : donnez au moins l'un de « text », « url », « file » ou « color »",
+                "nothing to change: give at least one of `text`, `url`, `file` or `color`",
             );
         }
         let card = &self.cards[at];
         let (kind_name, field) = match &card.kind {
-            CardKind::Text { .. } => ("texte", "text"),
-            CardKind::File { .. } => ("fichier", "file"),
-            CardKind::Link { .. } => ("page web", "url"),
+            CardKind::Text { .. } => ("text", "text"),
+            CardKind::File { .. } => ("file", "file"),
+            CardKind::Link { .. } => ("web page", "url"),
             CardKind::Group { .. } => unreachable!("un groupe est refusé plus haut"),
         };
         for (given, name, wanted) in [
-            (change.text.is_some(), "text", "une carte texte"),
-            (change.url.is_some(), "url", "une carte de page web"),
-            (change.file.is_some(), "file", "une carte de fichier"),
+            (change.text.is_some(), "text", "a text card"),
+            (change.url.is_some(), "url", "a web page card"),
+            (change.file.is_some(), "file", "a file card"),
         ] {
             if given && name != field {
                 return refuse(format!(
-                    "la carte « {id} » est une carte {kind_name} : « {name} » ne s'applique qu'à \
+                    "the card `{id}` is a {kind_name} card: `{name}` only applies to \
                      {wanted}"
                 ));
             }
@@ -248,7 +251,7 @@ impl Canvas {
     pub fn add_arrow(&mut self, new: NewArrow) -> Result<String, CanvasEditError> {
         let (from, to) = (self.rect_of(&new.from)?, self.rect_of(&new.to)?);
         if new.from == new.to {
-            return refuse("une flèche relie deux cartes différentes");
+            return refuse("an arrow links two different cards");
         }
         let (deduced_from, deduced_to) = crate::canvas::deduce_sides(from, to);
         let (from_end, to_end) = new.sense.unwrap_or(ArrowSense::Single).ends();
@@ -280,8 +283,8 @@ impl Canvas {
         let at = self.arrow_at(id)?;
         if change == ArrowChange::default() {
             return refuse(
-                "rien à changer : donnez au moins l'un de « sense », « label », « color », « from », \
-                 « from_side », « to » ou « to_side »",
+                "nothing to change: give at least one of `sense`, `label`, `color`, `from`, \
+                 `from_side`, `to` or `to_side`",
             );
         }
         let arrow = &self.arrows[at];
@@ -289,7 +292,7 @@ impl Canvas {
         let to = change.to.clone().unwrap_or_else(|| arrow.to.clone());
         let (from_rect, to_rect) = (self.rect_of(&from)?, self.rect_of(&to)?);
         if from == to {
-            return refuse("une flèche relie deux cartes différentes");
+            return refuse("an arrow links two different cards");
         }
         let (deduced_from, deduced_to) = crate::canvas::deduce_sides(from_rect, to_rect);
         let from_side = change.from_side.or_else(|| {
@@ -354,7 +357,7 @@ impl Canvas {
                     .map(|id| self.rect_of(id))
                     .collect::<Result<Vec<_>, _>>()?;
                 let Some(frame) = bounds(&rects) else {
-                    return refuse("« cards » est vide : donnez les cartes à entourer");
+                    return refuse("`cards` is empty: give the cards to surround");
                 };
                 (
                     frame.x - GROUP_MARGIN,
@@ -402,12 +405,12 @@ impl Canvas {
         let at = self.card_at(id)?;
         if !matches!(self.cards[at].kind, CardKind::Group { .. }) {
             return refuse(format!(
-                "la carte « {id} » n'est pas un groupe : change_canvas_group ne change que les \
-                 groupes (utilisez change_canvas_card)"
+                "the card `{id}` is not a group: change_canvas_group only changes groups (use \
+                 change_canvas_card)"
             ));
         }
         if label.is_none() && color.is_none() {
-            return refuse("rien à changer : donnez au moins l'un de « label » ou « color »");
+            return refuse("nothing to change: give at least one of `label` or `color`");
         }
         let card = &mut self.cards[at];
         if let (Some(label), CardKind::Group { label: current, .. }) = (label, &mut card.kind) {

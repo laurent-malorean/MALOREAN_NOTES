@@ -63,8 +63,8 @@ fn with_the_application_closed_each_request_is_answered_that_it_is_not_running()
 
     connect(home.path(), "clé", Cursor::new(input), &mut output).unwrap();
 
-    let message = "MALOREAN Notes n'est pas lancée : ouvrez l'application, puis réessayez (et \
-                   vérifiez que la clé de branchement existe dans ses réglages)";
+    let message = "MALOREAN Notes is not running: open the application, then try again (and \
+                   check that the connection key exists in its settings)";
     let error = |id: Value| {
         json!({ "jsonrpc": "2.0", "id": id,
                 "error": { "code": -32002, "message": message } })

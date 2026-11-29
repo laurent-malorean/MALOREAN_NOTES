@@ -19,7 +19,7 @@ L'historique des versions d'une note : chaque version gardée par l'application,
 
 **Rend** : une liste ; chaque version avec `id` (son identifiant, à donner à `read_version` et `restore_version` : `2026-11-18 14h30`) et `label` (sa date telle que l'historique la montre : `18 novembre 2026 à 14:30`). Une liste vide si la note n'a pas de version.
 
-**Erreurs** : « il manque « path » » ; chemin invalide ; stockage indisponible.
+**Erreurs** : « `path` is missing » ; chemin invalide ; stockage indisponible.
 
 **Garde-fou du web** : non retenu.
 
@@ -50,7 +50,7 @@ Le texte d'une version d'une note, désignée par l'identifiant que donne `list_
 
 **Rend** : le texte brut de la version, tel qu'il était dans le fichier (pas un objet JSON : c'est le seul outil dans ce cas).
 
-**Erreurs** : « il manque « path » » ou « il manque « version » » ; identifiant invalide ; version disparue : « la version du … n'existe plus ».
+**Erreurs** : « `path` is missing » ou « `version` is missing » ; identifiant invalide ; version disparue : « la version du … n'existe plus ».
 
 **Garde-fou du web** : non retenu.
 
@@ -85,7 +85,7 @@ Remet dans une note le texte d'une de ses versions ; son texte actuel est d'abor
 
 **Rend** : `path`, le chemin de la note restaurée.
 
-**Erreurs** : « il manque « path » » ou « il manque « version » » ; note introuvable ; identifiant invalide ; version disparue : « la version du … n'existe plus ».
+**Erreurs** : « `path` is missing » ou « `version` is missing » ; note introuvable ; identifiant invalide ; version disparue : « la version du … n'existe plus ».
 
 **Garde-fou du web** : retenu.
 

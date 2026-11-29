@@ -81,8 +81,8 @@ impl Drop for OpenTools<'_> {
 }
 
 /// Ce que l'application répond à une demande sans la clé du tour en cours.
-const TURN_KEY_REFUSED: &str = "clé refusée : les outils de MALOREAN Notes ne servent que pendant \
-     un tour de la colonne Claude Code";
+const TURN_KEY_REFUSED: &str = "key refused: the tools of MALOREAN Notes only serve during a \
+     turn of the Claude Code column";
 
 /// Les clés déjà tirées : chacune hache un nombre différent.
 static KEYS_DRAWN: AtomicU64 = AtomicU64::new(0);
@@ -101,7 +101,7 @@ fn new_key() -> AppToolsKey {
 
 /// Le texte d'un argument que l'outil exige.
 fn required<'a>(arguments: &'a Value, field: &str) -> Result<&'a str, String> {
-    optional(arguments, field).ok_or_else(|| format!("il manque « {field} »"))
+    optional(arguments, field).ok_or_else(|| format!("`{field}` is missing"))
 }
 
 /// Le texte d'un argument que l'outil n'exige pas, s'il est donné et non vide.
@@ -116,7 +116,7 @@ fn optional<'a>(arguments: &'a Value, field: &str) -> Option<&'a str> {
 fn given<'a>(arguments: &'a Value, field: &str) -> Result<&'a str, String> {
     arguments[field]
         .as_str()
-        .ok_or_else(|| format!("il manque « {field} »"))
+        .ok_or_else(|| format!("`{field}` is missing"))
 }
 
 /// Ce que rend un outil, écrit pour Claude.
@@ -177,8 +177,8 @@ impl Session {
             Aim::Elsewhere(name) => {
                 if tool.uses_screen() {
                     return Err(format!(
-                        "« {} » parle de l'écran de l'utilisateur : il ne vise que l'espace de \
-                         travail ouvert chez lui",
+                        "`{}` speaks of the user's screen: it only aims at the workspace open \
+                         on their side",
                         tool.name()
                     ));
                 }

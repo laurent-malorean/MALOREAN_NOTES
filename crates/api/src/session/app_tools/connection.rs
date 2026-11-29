@@ -17,8 +17,8 @@ use super::{Fallback, ToolsScope, mcp};
 use crate::{ApiError, ConnectionInfo, ConnectionKeyItem, Session};
 
 /// Ce que l'application répond à une demande sans clé de branchement valable.
-const CONNECTION_KEY_REFUSED: &str = "clé refusée : cette clé de branchement n'existe pas ou a \
-     été révoquée";
+const CONNECTION_KEY_REFUSED: &str = "key refused: this connection key does not exist or has been \
+     revoked";
 
 /// Ce qu'il faut pour brancher une IA : où garder la clé, d'où tirer son secret, la prise qui la
 /// reçoit, et le programme de l'application, que l'IA lance (la commande de branchement).

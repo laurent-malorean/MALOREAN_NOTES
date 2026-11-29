@@ -164,7 +164,7 @@ fn the_search_by_meaning_takes_a_question_and_a_limit_and_tells_when_to_use_it()
     fields.sort();
     assert_eq!(fields, ["limit", "question", "workspace"]);
     let description = described["description"].as_str().unwrap();
-    assert!(description.contains("mots exacts"), "{description}");
+    assert!(description.contains("exact words"), "{description}");
     assert!(description.contains("`reason`"), "{description}");
 }
 
@@ -176,7 +176,7 @@ fn the_searches_say_that_they_find_the_crms_and_their_cards_with_the_path_of_the
             .unwrap()
             .to_owned();
         assert!(
-            description.contains("`crm`, le chemin de son CRM"),
+            description.contains("`crm`, the path of its CRM"),
             "{description}"
         );
     }
@@ -204,8 +204,8 @@ fn the_linking_notes_tell_that_an_action_links_by_its_notes_and_gives_its_crm() 
         .as_str()
         .unwrap()
         .to_owned();
-    assert!(description.contains("notes liées, sa description ou un commentaire"));
-    assert!(description.contains("`type` et `crm`"));
+    assert!(description.contains("linked notes, its description or a comment"));
+    assert!(description.contains("`type` and `crm`"));
 }
 
 #[test]
@@ -224,22 +224,22 @@ fn replacing_a_text_takes_a_note_two_texts_and_an_option_and_tells_every_refusal
     );
     let description = described["description"].as_str().unwrap();
     for expected in [
-        "historique des versions",
-        "à l'identique",
-        "jamais un motif",
-        "`new_text` vide",
-        "introuvable ou vide ou identique",
-        "nombre d'occurrences et leurs lignes",
-        "`replace_all` à true",
-        "cahier de recherche (utilisez `add_entry` ; `create_research_notebook` en crée un)",
-        "une carte mentale (lisez-la avec `read_mind_map`, modifiez-la avec `add_mind_map_child`",
-        "un canvas",
-        "utilisez `read_canvas` et les outils du canvas",
-        "`create_canvas` en crée un",
-        "une fiche de CRM (utilisez `read_crm` et les outils du CRM)",
-        "utilisez ensuite le `path` rendu",
-        "`path`, `title` et `replacements`",
-        "lisez d'abord la note avec `read_note`",
+        "version history",
+        "copied identically",
+        "never a pattern",
+        "an empty `new_text`",
+        "not found or empty or identical",
+        "number of occurrences and their lines",
+        "`replace_all` as true",
+        "research notebook (use `add_entry`; `create_research_notebook` creates one)",
+        "a mind map (read it with `read_mind_map`, change it with `add_mind_map_child`",
+        "a canvas",
+        "use `read_canvas` and the canvas tools",
+        "`create_canvas` creates one",
+        "a CRM record (use `read_crm` and the CRM tools)",
+        "then use the `path` returned",
+        "`path`, `title` and `replacements`",
+        "read the note first with `read_note`",
     ] {
         assert!(description.contains(expected), "{expected}");
     }
@@ -272,29 +272,29 @@ fn the_folder_tools_tell_the_ai_their_inputs_what_follows_and_what_is_refused() 
     };
     said(
         AppTool::ListFolders,
-        &["`folders`", "node_modules", "corbeille"],
+        &["`folders`", "node_modules", "trash"],
     );
     said(
         AppTool::RenameFolder,
         &[
-            "historique des versions",
-            "`[[Dossier/titre]]`",
+            "version history",
+            "`[[Folder/title]]`",
             "`.assets`",
-            "la racine",
+            "the workspace root",
         ],
     );
     said(
         AppTool::MoveFolder,
         &[
-            "historique des versions",
-            "lui-même",
-            "du même nom",
-            "la racine",
+            "version history",
+            "the folder itself",
+            "of the same name",
+            "the workspace root",
         ],
     );
     said(
         AppTool::TrashFolder,
-        &["jamais effacé", "`trashed`", "la racine"],
+        &["never erased", "`trashed`", "the workspace root"],
     );
 }
 
@@ -311,16 +311,16 @@ fn reading_a_note_takes_a_path_and_tells_the_header_the_limit_and_every_refusal(
     assert_eq!(fields, ["path", "workspace"]);
     let description = described["description"].as_str().unwrap();
     for expected in [
-        "`old_text` de `replace_in_note`",
+        "`old_text` of `replace_in_note`",
         "`header`",
-        "lignes `---` comprises",
-        "`header` suivi de `body` redonne le fichier à l'identique",
-        "60 000 caractères",
-        "`truncated` vaut alors true et `message` le dit",
-        "cahier de recherche (il se crée avec `create_research_notebook`, on y ajoute des entrées avec `add_entry`",
-        "une carte mentale (lisez-la avec `read_mind_map`), un CRM",
-        "un canvas se lit avec `read_canvas` (il se crée avec `create_canvas`), un CRM et ses fiches avec `read_crm`",
-        "introuvable",
+        "`---` lines included",
+        "`header` followed by `body` gives back the file identically",
+        "60,000 characters",
+        "`truncated` is then true and `message` says so",
+        "research notebook (it is created with `create_research_notebook`, entries are added with `add_entry`",
+        "a mind map (read it with `read_mind_map`), a CRM",
+        "a canvas is read with `read_canvas` (it is created with `create_canvas`), a CRM and its records with `read_crm`",
+        "not found",
     ] {
         assert!(description.contains(expected), "{expected}");
     }
@@ -339,18 +339,18 @@ fn reading_a_mind_map_takes_a_path_and_tells_the_tree_the_limit_and_the_tools_th
     assert_eq!(fields, ["path", "workspace"]);
     let description = described["description"].as_str().unwrap();
     for expected in [
-        "en arbre, pas en texte de fichier",
-        "`node` (son chemin dans la carte",
+        "as a tree, not as file text",
+        "`node` (its path in the map",
         "`1.0.2`",
         "`color`",
         "turquoise",
         "`detail`",
         "`children`",
         "`place`",
-        "50 000 caractères d'arbre",
-        "`truncated` vaut true et `message` le dit",
-        "relisez la carte",
-        "branches pliées",
+        "50,000 characters of tree",
+        "`truncated` is true and `message` says so",
+        "read the map again",
+        "Branches folded on screen",
         "`add_mind_map_child`",
         "`delete_mind_map_node`",
     ] {
@@ -381,9 +381,9 @@ fn the_tools_that_add_a_node_take_its_text_and_say_where_it_goes_and_what_they_g
         ["detail", "path", "place_x", "place_y", "title", "workspace"]
     );
     for (tool, expected) in [
-        (AppTool::AddMindMapChild, "dernier enfant"),
-        (AppTool::AddMindMapSibling, "juste en dessous"),
-        (AppTool::AddMindMapRoot, "à la fin"),
+        (AppTool::AddMindMapChild, "last child"),
+        (AppTool::AddMindMapSibling, "just below"),
+        (AppTool::AddMindMapRoot, "at the end"),
     ] {
         let description = tool_description(tool)["description"]
             .as_str()
@@ -391,15 +391,15 @@ fn the_tools_that_add_a_node_take_its_text_and_say_where_it_goes_and_what_they_g
             .to_owned();
         for phrase in [
             expected,
-            "`node` (le chemin du nœud ajouté)",
-            "Refusé, sans rien changer",
+            "`node` (the path of the added node)",
+            "Refused, changing nothing",
         ] {
             assert!(description.contains(phrase), "{tool:?} : {phrase}");
         }
     }
     let place = &tool_description(AppTool::AddMindMapRoot)["inputSchema"]["properties"]["place_x"];
     assert_eq!(place["type"], "number");
-    assert!(place["description"].as_str().unwrap().contains("ensemble"));
+    assert!(place["description"].as_str().unwrap().contains("together"));
 }
 
 #[test]
@@ -417,10 +417,10 @@ fn the_tools_that_change_a_node_say_what_stays_and_what_they_refuse() {
         .unwrap()
         .to_owned();
     for phrase in [
-        "reste tel quel",
-        "`detail` vide efface",
-        "ses enfants et sa couleur",
-        "ni `title` ni `detail`",
+        "stays as it is",
+        "empty `detail` clears",
+        "its children and its color",
+        "neither `title` nor `detail`",
     ] {
         assert!(edit.contains(phrase), "{phrase}");
     }
@@ -429,11 +429,11 @@ fn the_tools_that_change_a_node_say_what_stays_and_what_they_refuse() {
         .unwrap()
         .to_owned();
     for phrase in [
-        "10 couleurs de la palette",
+        "10 colors of the application palette",
         "ardoise",
         "`aucune`",
-        "Pas de couleur libre",
-        "l'erreur donne la palette",
+        "No free color",
+        "the error gives the palette",
     ] {
         assert!(color.contains(phrase), "{phrase}");
     }
@@ -463,11 +463,11 @@ fn the_tools_that_move_or_delete_a_node_name_their_options_and_say_what_they_ref
         .to_owned();
     for phrase in [
         "`child`",
-        "`before` ou `after`",
+        "`before` or `after`",
         "`root`",
-        "seulement déplacé sur la carte",
-        "sa propre branche",
-        "relisez la carte",
+        "only moved on the map",
+        "its own branch",
+        "read the map again",
     ] {
         assert!(moving.contains(phrase), "{phrase}");
     }
@@ -476,9 +476,9 @@ fn the_tools_that_move_or_delete_a_node_name_their_options_and_say_what_they_ref
         .unwrap()
         .to_owned();
     for phrase in [
-        "toute sa branche",
-        "rien ne la demande",
-        "historique des versions",
+        "whole branch",
+        "here nothing asks",
+        "version history",
         "`deleted`",
     ] {
         assert!(deleting.contains(phrase), "{phrase}");
@@ -522,10 +522,10 @@ fn the_list_of_workspaces_says_that_it_shows_names_and_the_open_one_and_points_t
     let described = tool_description(AppTool::ListWorkspaces);
     let description = described["description"].as_str().unwrap();
     for expected in [
-        "autorisés pour les IA",
+        "allowed for AIs",
         "`open`",
-        "« Brancher une IA »",
-        "paramètre `workspace`",
+        "\"Connect an AI\"",
+        "`workspace` parameter",
     ] {
         assert!(description.contains(expected), "{expected}");
     }

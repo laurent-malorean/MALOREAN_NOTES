@@ -20,7 +20,7 @@ Crée un cahier de recherche neuf, sans entrée, comme « Nouveau cahier de rech
 
 **Rend** : `path`, le chemin du cahier créé.
 
-**Erreurs** : « il manque « title » » (absent ou vide) ; dossier invalide ou refusé (rien n'est créé) ; stockage indisponible.
+**Erreurs** : « `title` is missing » (absent ou vide) ; dossier invalide ou refusé (rien n'est créé) ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 
@@ -60,7 +60,7 @@ Ajoute une entrée à la fin d'un cahier de recherche, à l'heure qu'il est sur 
 
 **Erreurs** :
 
-- « il manque « path » » ou « il manque « text » » (absent ou vide) ;
+- « `path` is missing » ou « `text` is missing » (absent ou vide) ;
 - la note n'est pas un cahier : « cette note n'est pas un cahier de recherche » ;
 - cahier introuvable (« la note « … » n'existe pas ») ; stockage indisponible.
 

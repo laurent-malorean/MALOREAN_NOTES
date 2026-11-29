@@ -71,8 +71,8 @@ impl<'a> ChangeCanvas<'a> {
         let file = file.trim();
         let absent = || {
             AppError::from(CanvasEditError(format!(
-                "le fichier « {file} » n'existe pas dans l'espace de travail : donnez son chemin \
-                 depuis la racine de l'espace (`Dossier/note.md`)"
+                "the file `{file}` does not exist in the workspace: give its path from the \
+                 workspace root (`Folder/note.md`)"
             )))
         };
         if let Ok(note) = NotePath::parse(file) {
@@ -86,8 +86,8 @@ impl<'a> ChangeCanvas<'a> {
         let (Ok(folder), Some(name)) = (Folder::parse(folder), AttachmentName::existing(name))
         else {
             return Err(CanvasEditError(format!(
-                "« {file} » n'est pas un fichier qu'une carte peut montrer : une note (`.md`), un \
-                 canvas (`.canvas`), une image ou un PDF de l'espace de travail"
+                "`{file}` is not a file a card can show: a note (`.md`), a canvas (`.canvas`), an \
+                 image or a PDF of the workspace"
             ))
             .into());
         };

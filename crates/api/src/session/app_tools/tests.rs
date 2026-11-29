@@ -150,7 +150,7 @@ fn the_tools_only_act_in_the_workspace_of_the_turn() {
     session.add_workspace("Autre", "/Users/moi/Autre").unwrap();
     assert_eq!(
         refused(&session, &key, "list_tags", json!({})),
-        "l'espace de travail « Notes » de ce tour n'est plus ouvert : rien n'a été fait"
+        "the workspace `Notes` of this turn is no longer open: nothing was done"
     );
     session.open_workspace("Notes").unwrap();
     assert_eq!(found(&session, &key, "list_tags", json!({})), json!([]));
@@ -306,9 +306,9 @@ fn a_search_by_an_unknown_content_type_or_an_invalid_folder_is_refused() {
             "search_notes",
             json!({ "content_type": "kanban" })
         ),
-        "type de contenu inconnu : « kanban » ; ceux d'une note : « note », « cahier-de-recherche », « carte-mentale », \
-         « crm », « crm-entreprise », « crm-personne », « crm-action », « crm-projet », \
-         « agenda-12 », « agenda-12-evenement »"
+        "unknown content type: `kanban`; those of a note: `note`, `cahier-de-recherche`, `carte-mentale`, \
+         `crm`, `crm-entreprise`, `crm-personne`, `crm-action`, `crm-projet`, \
+         `agenda-12`, `agenda-12-evenement`"
     );
     assert!(
         refused(
@@ -317,7 +317,7 @@ fn a_search_by_an_unknown_content_type_or_an_invalid_folder_is_refused() {
             "search_notes",
             json!({ "content_type": "entree" })
         )
-        .starts_with("type de contenu inconnu : « entree »")
+        .starts_with("unknown content type: `entree`")
     );
     assert_eq!(
         refused(&session, key, "search_notes", json!({ "folder": "../x" })),
@@ -352,11 +352,11 @@ fn the_linking_notes_of_a_note_are_given() {
     );
     assert_eq!(
         refused(&session, key, "linking_notes", json!({})),
-        "il manque « path »"
+        "`path` is missing"
     );
     assert_eq!(
         refused(&session, key, "linking_notes", json!({ "path": " " })),
-        "il manque « path »"
+        "`path` is missing"
     );
 }
 
@@ -376,8 +376,8 @@ fn template_names_come_from_the_templates_folder_chosen_for_the_workspace() {
             "list_templates",
             json!({})
         ),
-        "aucun dossier des modèles n'est choisi pour l'espace de travail « Notes » : \
-         l'utilisateur peut en choisir un dans les Réglages de MALOREAN Notes, onglet « Écriture »"
+        "no templates folder is chosen for the workspace `Notes`: the user can choose one \
+         in the Settings of MALOREAN Notes, \"Writing\" tab"
     );
     drop(without);
     session.set_templates_folder(Some("Modèles")).unwrap();
@@ -407,7 +407,7 @@ fn the_versions_of_a_note_are_listed_and_read() {
     assert_eq!((text.as_str(), failed), ("# A\nancien", false));
     assert_eq!(
         refused(&session, key, "read_version", json!({ "path": "a.md" })),
-        "il manque « version »"
+        "`version` is missing"
     );
     assert_eq!(
         refused(&session, key, "list_versions", json!({ "path": "../a.md" })),

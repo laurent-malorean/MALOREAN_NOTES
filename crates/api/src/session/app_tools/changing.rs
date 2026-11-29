@@ -39,12 +39,12 @@ fn tags_given(arguments: &Value) -> Result<Vec<String>, String> {
     let given = arguments["tags"]
         .as_array()
         .filter(|tags| !tags.is_empty())
-        .ok_or_else(|| "il manque « tags » : une liste d'étiquettes".to_owned())?;
+        .ok_or_else(|| "`tags` is missing: a list of tags".to_owned())?;
     given
         .iter()
         .map(|tag| {
             let raw = tag.as_str().unwrap_or_default();
-            writable_tag(raw).ok_or_else(|| format!("étiquette invalide : « {raw} »"))
+            writable_tag(raw).ok_or_else(|| format!("invalid tag: `{raw}`"))
         })
         .collect()
 }
@@ -247,7 +247,7 @@ impl Session {
                 same_title(template.title(), name)
                     || template.path().name().as_str().strip_suffix(".md") == Some(name)
             })
-            .ok_or_else(|| format!("aucun modèle « {name} » : voyez list_templates"))?;
+            .ok_or_else(|| format!("no template `{name}`: see list_templates"))?;
         let store = self.store().map_err(|error| error.message)?;
         let created = CreateNoteFromTemplate::new(&*store, &*self.clock)
             .titled(template.path(), &folder, title.trim())
@@ -283,7 +283,7 @@ impl Session {
         let exact = |field: &str| {
             arguments[field]
                 .as_str()
-                .ok_or_else(|| format!("il manque « {field} »"))
+                .ok_or_else(|| format!("`{field}` is missing"))
         };
         let (old_text, new_text) = (exact("old_text")?, exact("new_text")?);
         let replace_all = arguments["replace_all"].as_bool().unwrap_or(false);

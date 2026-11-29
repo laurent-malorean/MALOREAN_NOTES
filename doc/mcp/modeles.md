@@ -20,7 +20,7 @@ Les noms des modèles de note de l'espace visé, sans leur texte, par ordre de t
 
 **Erreurs** :
 
-- aucun dossier des modèles choisi : « aucun dossier des modèles n'est choisi pour l'espace de travail « … » : l'utilisateur peut en choisir un dans les Réglages de MALOREAN Notes, onglet « Écriture » » ;
+- aucun dossier des modèles choisi : « no templates folder is chosen for the workspace `…`: the user can choose one in the Settings of MALOREAN Notes, "Writing" tab » ;
 - index indisponible.
 
 **Garde-fou du web** : non retenu.
@@ -54,8 +54,8 @@ Crée une note depuis un modèle : l'application applique le modèle (date, heur
 
 **Erreurs** :
 
-- « il manque « template » » ou « il manque « title » » ;
-- modèle inconnu : « aucun modèle « … » : voyez list_templates » ;
+- « `template` is missing » ou « `title` is missing » ;
+- modèle inconnu : « no template `…`: see list_templates » ;
 - aucun dossier des modèles choisi (même message que `list_templates`) ;
 - dossier invalide ; stockage indisponible.
 

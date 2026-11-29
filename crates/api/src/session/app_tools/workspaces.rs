@@ -12,13 +12,13 @@ use crate::ApiError;
 use crate::session::{Session, redirect};
 
 /// Ce que dit la liste quand aucun espace n'est autorisé.
-const NONE_ALLOWED: &str = "aucun espace de travail n'est autorisé pour les IA : l'utilisateur \
-     doit en cocher un dans les Réglages de MALOREAN Notes, onglet « Brancher une IA »";
+const NONE_ALLOWED: &str = "no workspace is allowed for AIs: the user must check one in the \
+     Settings of MALOREAN Notes, \"Connect an AI\" tab";
 
 /// Ce que dit l'appel quand aucun espace n'est ouvert chez l'utilisateur et que l'IA n'en nomme
 /// pas.
-const NONE_OPEN: &str = "aucun espace de travail n'est ouvert chez l'utilisateur : nommez-en un \
-     avec le paramètre « workspace » (voir `list_workspaces`)";
+const NONE_OPEN: &str = "no workspace is open on the user's side: name one with the \
+     `workspace` parameter (see `list_workspaces`)";
 
 /// L'espace de travail sur lequel un appel d'outil agit.
 #[derive(Debug, PartialEq, Eq)]
@@ -112,7 +112,7 @@ impl Session {
         match opened {
             Some(opened) if opened.same_as(turn) => Ok(Aim::Opened),
             Some(_) => Err(format!(
-                "l'espace de travail « {} » de ce tour n'est plus ouvert : rien n'a été fait",
+                "the workspace `{}` of this turn is no longer open: nothing was done",
                 turn.as_str()
             )),
             None => Err(said(application::AppError::NoWorkspaceOpen)),

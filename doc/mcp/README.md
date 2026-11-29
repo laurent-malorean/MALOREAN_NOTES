@@ -40,13 +40,13 @@ Tout se fait dans les Réglages, onglet **« Brancher une IA »**.
 - **Ne pas commiter `.mcp.json`** : il contient la clé de branchement.
 - **Cocher les espaces de travail** : sous l'introduction de l'onglet, la liste « Espaces de travail ouverts aux IA » montre une case par espace de travail. **Aucune n'est cochée au départ** : une IA branchée ne voit alors aucun espace. Cocher un espace le rend visible et utilisable ; le décocher le retire tout de suite. L'état se garde d'un lancement à l'autre ; créer ou révoquer la clé ne le change pas. Les réglages de l'application ne sont jamais ouverts à une IA.
 - **Révoquer** : « Révoquer la clé », après confirmation, efface la clé, coupe tout de suite les IA branchées et referme la prise. Une nouvelle clé n'a rien à voir avec l'ancienne : les blocs sont à recoller.
-- **L'application doit être lancée** : une IA extérieure n'est écoutée que tant que MALOREAN Notes est ouverte. Fermée, la commande de branchement répond à chaque demande : « MALOREAN Notes n'est pas lancée : ouvrez l'application, puis réessayez (et vérifiez que la clé de branchement existe dans ses réglages) » (code d'erreur JSON-RPC `-32002`).
+- **L'application doit être lancée** : une IA extérieure n'est écoutée que tant que MALOREAN Notes est ouverte. Fermée, la commande de branchement répond à chaque demande : « MALOREAN Notes is not running: open the application, then try again (and check that the connection key exists in its settings) » (code d'erreur JSON-RPC `-32002`).
 - **Aucun port réseau** : la commande de branchement joint l'application par une prise locale du Mac, dans un dossier réservé au compte de l'utilisateur.
-- **Clé refusée** : une demande sans la bonne clé reçoit l'erreur `-32001` : « clé refusée : cette clé de branchement n'existe pas ou a été révoquée ». Dans la colonne Claude Code, la clé est celle du tour, refusée une fois le tour fini.
+- **Clé refusée** : une demande sans la bonne clé reçoit l'erreur `-32001` : « key refused: this connection key does not exist or has been revoked ». Dans la colonne Claude Code, la clé est celle du tour, refusée une fois le tour fini.
 
 ## Le protocole
 
-Une demande JSON-RPC par ligne, une réponse par ligne. Le serveur comprend `initialize` (sa présentation, avec la consigne générale sur les outils), `ping`, `tools/list` (les 73 outils, leur description et le schéma de leur entrée) et `tools/call`. Une autre méthode reçoit l'erreur `-32601` « méthode inconnue ».
+Une demande JSON-RPC par ligne, une réponse par ligne. Le serveur comprend `initialize` (sa présentation, avec la consigne générale sur les outils), `ping`, `tools/list` (les 73 outils, leur description et le schéma de leur entrée) et `tools/call`. Une autre méthode reçoit l'erreur `-32601` « unknown method ».
 
 Un appel d'outil :
 
@@ -55,26 +55,27 @@ Un appel d'outil :
  "params": {"name": "search_notes", "arguments": {"query": "budget"}}}
 ```
 
-La réponse porte un seul texte. Si l'outil a réussi, c'est son résultat en JSON (sauf `read_version`, qui rend le texte brut de la version) et `isError` vaut `false`. S'il a échoué, c'est la phrase d'erreur en français et `isError` vaut `true`. Un nom d'outil inconnu donne « outil inconnu de MALOREAN Notes ».
+La réponse porte un seul texte. Si l'outil a réussi, c'est son résultat en JSON (sauf `read_version`, qui rend le texte brut de la version) et `isError` vaut `false`. S'il a échoué, c'est la phrase d'erreur (dans la langue de l'utilisateur quand elle vient de l'application, en anglais quand elle vient de l'outil lui-même) et `isError` vaut `true`. Un nom d'outil inconnu donne « unknown tool of MALOREAN Notes ».
 
 Dans les pages de ce dossier, les exemples donnent la partie `params` d'un appel : le nom de l'outil et ses arguments.
 
 ## Règles communes
 
+- **Les textes pour l'IA sont en anglais** (fiche 0110, `doc/specs/multilingue.md` § 7) : le nom de chaque outil, sa description, celle de ses paramètres, la consigne générale de `initialize` et les refus propres aux outils ne changent pas avec la langue de l'interface (une IA lit l'anglais ; son comportement ne dépend pas de la langue de l'utilisateur). Les pages de ce dossier sont en français ; quand elles citent un texte lu par l'IA, elles le citent en anglais. L'humain, lui, lit un **résumé d'une phrase** de chaque outil, dans le catalogue de textes (`locales/<langue>/outils-mcp.ftl`), montré par l'écran « Ce que les IA peuvent faire » de l'onglet « Brancher une IA » des Réglages.
 - **Le paramètre `workspace`** : chaque outil, sauf `list_workspaces`, accepte un paramètre facultatif `workspace`, le nom d'un espace de travail tel que `list_workspaces` le donne.
-  - Sans lui, une IA branchée vise l'espace ouvert chez l'utilisateur, s'il est coché. S'il n'y en a pas : « aucun espace de travail n'est ouvert chez l'utilisateur : nommez-en un avec le paramètre « workspace » (voir `list_workspaces`) ».
-  - Sans lui, la colonne Claude Code vise l'espace de travail de son tour, coché ou non. Si l'utilisateur en a ouvert un autre entre-temps : « l'espace de travail « … » de ce tour n'est plus ouvert : rien n'a été fait ».
+  - Sans lui, une IA branchée vise l'espace ouvert chez l'utilisateur, s'il est coché. S'il n'y en a pas : « no workspace is open on the user's side: name one with the `workspace` parameter (see `list_workspaces`) ».
+  - Sans lui, la colonne Claude Code vise l'espace de travail de son tour, coché ou non. Si l'utilisateur en a ouvert un autre entre-temps : « the workspace `…` of this turn is no longer open: nothing was done ».
   - Un nom inconnu ou non coché est refusé, avec la liste des noms permis : « aucun espace de travail autorisé ne s'appelle « … » ; ceux que les IA peuvent utiliser : … ».
   - Un autre espace que celui ouvert s'ouvre en arrière-plan le temps de l'appel : l'écran et l'espace de l'utilisateur ne changent pas. L'autorisation est relue à chaque appel : un espace décoché ou disparu entre deux appels refuse l'appel suivant, sans rien écrire.
-  - `viewed_note` et `show_note`, qui parlent de l'écran, ne visent que l'espace ouvert ; sur un autre : « « viewed_note » parle de l'écran de l'utilisateur : il ne vise que l'espace de travail ouvert chez lui ».
+  - `viewed_note` et `show_note`, qui parlent de l'écran, ne visent que l'espace ouvert ; sur un autre : « `viewed_note` speaks of the user's screen: it only aims at the workspace open on their side ».
 - **Les chemins** : une note, un canvas, un CRM ou un dossier se désigne par son chemin depuis la racine de l'espace de travail, séparé par `/` : `Travail/Projets/budget.md`, `Travail/Projets`. Jamais un chemin du disque ; un chemin qui sort de l'espace est refusé. La racine est le chemin vide.
-- **Un champ texte vide est un champ absent** : un texte exigé vide ou fait d'espaces est refusé par « il manque « champ » ». Quelques champs acceptent le vide exprès, et leur page le dit : `new_text` de `replace_in_note`, les chemins des outils de dossier (la racine), les champs « vide pour retirer » des outils du CRM et du canvas.
+- **Un champ texte vide est un champ absent** : un texte exigé vide ou fait d'espaces est refusé par « `champ` is missing ». Quelques champs acceptent le vide exprès, et leur page le dit : `new_text` de `replace_in_note`, les chemins des outils de dossier (la racine), les champs « vide pour retirer » des outils du CRM et du canvas.
 - **Le garde-fou du web** : dans la colonne Claude Code, quand le réglage « Après avoir lu une page web, Claude doit-il demander avant de modifier mes notes ? » vaut « Oui, il demande mon accord », chaque outil qui crée, change, déplace ou jette quelque chose est retenu après une lecture du web dans le même tour ; l'utilisateur l'autorise d'un clic. Les outils qui ne font que lire ou montrer ne sont jamais retenus. Chaque page dit, outil par outil, s'il est retenu. Le garde-fou est un crochet du tour de la colonne : il ne s'applique pas à une IA extérieure branchée.
 - **La corbeille, jamais l'effacement** : jeter une note, un dossier ou une fiche de CRM les met dans la corbeille de l'application, à leur chemin d'origine ; l'utilisateur les restaure. Aucun outil n'efface un fichier.
 - **L'historique des versions** : un changement fait par un outil garde le texte d'avant comme version ; `list_versions` et `restore_version` l'annulent.
 - **Le cahier de recherche est en ajout seul** : on y écrit uniquement avec `add_entry`, une entrée à la fin ; `read_note` et `replace_in_note` le refusent.
 - **Un outil par sorte de contenu** : une note simple se lit avec `read_note` et se change avec `replace_in_note` ; une carte mentale, un canvas, un CRM et un agenda 12 ont leurs propres outils, et les outils des notes simples les refusent en nommant les bons (les événements d'un agenda 12 sont des notes simples pour eux).
-- **Les messages d'erreur sont en français** et disent quoi faire ; ce sont ceux de l'interface quand le geste existe à l'écran. Un appel refusé ne change rien.
+- **Les messages d'erreur disent quoi faire.** Ceux qui viennent de l'application (le geste existe à l'écran) sont ceux de l'interface, dans la langue de l'utilisateur ; ceux qui sont propres aux outils (paramètre manquant ou mal formé, refus d'un outil, coupure d'une lecture, consigne) sont en anglais, comme les descriptions des outils. Un appel refusé ne change rien.
 
 ## Liste des outils
 

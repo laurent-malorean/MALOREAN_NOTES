@@ -106,7 +106,7 @@ fn limit_of(arguments: &Value) -> Result<usize, String> {
         .and_then(|limit| usize::try_from(limit).ok())
         .filter(|limit| *limit >= 1)
         .map(|limit| limit.min(MAX_RESULTS))
-        .ok_or_else(|| "« limit » est un nombre entier d'au moins 1".to_owned())
+        .ok_or_else(|| "`limit` is a whole number of at least 1".to_owned())
 }
 
 impl Session {

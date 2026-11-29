@@ -41,23 +41,21 @@ impl fmt::Display for RefusedReplacement {
         match self {
             Self::NotANote(kind) => f.write_str(&not_a_note(*kind)),
             Self::EmptyText => f.write_str(
-                "le texte à remplacer (old_text) est vide : recopiez à l'identique le texte à \
-                 changer",
+                "the text to replace (old_text) is empty: copy the text to change identically",
             ),
             Self::SameText => f.write_str(
-                "le nouveau texte (new_text) est identique au texte à remplacer (old_text) : rien \
-                 à changer",
+                "the new text (new_text) is identical to the text to replace (old_text): nothing \
+                 to change",
             ),
             Self::NotFound => f.write_str(
-                "le texte à remplacer (old_text) est introuvable dans la note : recopiez-le à \
-                 l'identique, avec ses majuscules, ses accents, ses espaces et ses retours à la \
-                 ligne ; rien n'a été changé",
+                "the text to replace (old_text) is not found in the note: copy it identically, \
+                 with its capitals, accents, spaces and line breaks; nothing was changed",
             ),
             Self::Repeated { count, lines } => write!(
                 f,
-                "le texte à remplacer (old_text) apparaît {count} fois ({}) : ajoutez du texte \
-                 autour pour qu'il n'apparaisse qu'une fois, ou passez replace_all à true pour \
-                 remplacer toutes les occurrences ; rien n'a été changé",
+                "the text to replace (old_text) appears {count} times ({}): add text around it so \
+                 that it appears only once, or pass replace_all as true to replace all the \
+                 occurrences; nothing was changed",
                 lines_said(lines, *count)
             ),
         }
@@ -71,60 +69,62 @@ impl std::error::Error for RefusedReplacement {}
 fn not_a_note(kind: ContentType) -> String {
     match kind {
         ContentType::ResearchNotebook => {
-            "cette note est un cahier de recherche : on n'y ajoute que \
-             des entrées (add_entry), son texte ne se remplace jamais"
+            "this note is a research notebook: only entries are added to it (add_entry), its \
+             text is never replaced"
                 .to_owned()
         }
-        ContentType::MindMap => "cette note est une carte mentale : replace_in_note ne change que \
-             le texte des notes simples ; lisez la carte avec read_mind_map et modifiez-la avec \
+        ContentType::MindMap => {
+            "this note is a mind map: replace_in_note only changes the text of \
+             simple notes; read the map with read_mind_map and change it with \
              add_mind_map_child, add_mind_map_sibling, add_mind_map_root, edit_mind_map_node, \
-             color_mind_map_node, move_mind_map_node ou delete_mind_map_node"
-            .to_owned(),
-        ContentType::Canvas => "cette note est un canvas : replace_in_note ne change que le texte \
-             des notes simples ; lisez le canvas avec read_canvas et changez-le avec \
+             color_mind_map_node, move_mind_map_node or delete_mind_map_node"
+                .to_owned()
+        }
+        ContentType::Canvas => "this note is a canvas: replace_in_note only changes the text \
+             of simple notes; read the canvas with read_canvas and change it with \
              add_canvas_card, change_canvas_card, move_canvas_card, resize_canvas_card, \
              remove_canvas_card, add_canvas_arrow, change_canvas_arrow, remove_canvas_arrow, \
-             add_canvas_group ou change_canvas_group"
+             add_canvas_group or change_canvas_group"
             .to_owned(),
         ContentType::Crm => format!(
-            "cette note est un CRM : replace_in_note ne change que le texte des notes simples ; \
-             lisez-le avec read_crm et changez-le avec {}",
+            "this note is a CRM: replace_in_note only changes the text of simple notes; \
+             read it with read_crm and change it with {}",
             crm_changing_tools_said()
         ),
         ContentType::CrmCompany
         | ContentType::CrmPerson
         | ContentType::CrmAction
         | ContentType::CrmProject => format!(
-            "cette note est une fiche de CRM, de type « {} » : replace_in_note ne change que le \
-             texte des notes simples ; lisez le CRM qui la contient avec read_crm (la fiche y a \
-             sa `ref`) et changez-la avec {}",
+            "this note is a CRM record, of type `{}`: replace_in_note only changes the \
+             text of simple notes; read the CRM that contains it with read_crm (the record has \
+             its `ref` there) and change it with {}",
             kind.name(),
             crm_changing_tools_said()
         ),
-        ContentType::Agenda12 => "cette note est un agenda 12 : replace_in_note ne change que le \
-             texte des notes simples ; lisez-le avec read_agenda_12, ajoutez-y un événement avec \
-             add_agenda_12_event et clôturez-en un avec close_agenda_12_event ; le texte d'un \
-             événement se change avec replace_in_note"
+        ContentType::Agenda12 => "this note is an agenda 12: replace_in_note only changes the \
+             text of simple notes; read it with read_agenda_12, add an event to it with \
+             add_agenda_12_event and close one with close_agenda_12_event; the text of an \
+             event is changed with replace_in_note"
             .to_owned(),
         _ => format!(
-            "cette note est de type « {} » : replace_in_note ne change que le texte des notes \
-             simples",
+            "this note is of type `{}`: replace_in_note only changes the text of simple \
+             notes",
             kind.name()
         ),
     }
 }
 
-/// Les lignes citées, dites en français : `ligne 4`, `lignes 4 et 9`, `lignes 4, 9 et 12`,
-/// `lignes 4, 9, 12, 15, 20 et d'autres` quand il y en a plus que celles citées.
+/// Les lignes citées, dites en anglais : `line 4`, `lines 4 and 9`, `lines 4, 9 and 12`,
+/// `lines 4, 9, 12, 15, 20 and others` quand il y en a plus que celles citées.
 fn lines_said(lines: &[usize], count: usize) -> String {
     let numbers: Vec<String> = lines.iter().map(ToString::to_string).collect();
     let (last, first) = numbers.split_last().map_or(("", &[][..]), |(l, f)| (l, f));
     if lines.len() < count {
-        format!("lignes {} et d'autres", numbers.join(", "))
+        format!("lines {} and others", numbers.join(", "))
     } else if first.is_empty() {
-        format!("ligne {last}")
+        format!("line {last}")
     } else {
-        format!("lignes {} et {last}", first.join(", "))
+        format!("lines {} and {last}", first.join(", "))
     }
 }
 
@@ -375,7 +375,7 @@ mod tests {
     fn a_canvas_is_sent_to_the_canvas_tools() {
         let said = RefusedReplacement::NotANote(ContentType::Canvas).to_string();
         for expected in [
-            "cette note est un canvas",
+            "this note is a canvas",
             "read_canvas",
             "add_canvas_card",
             "change_canvas_card",
@@ -396,10 +396,10 @@ mod tests {
     fn a_crm_and_its_fiches_are_sent_to_the_crm_tools() {
         let crm = RefusedReplacement::NotANote(ContentType::Crm).to_string();
         for expected in [
-            "cette note est un CRM",
-            "replace_in_note ne change que le texte des notes simples",
-            "lisez-le avec read_crm et changez-le avec create_crm_action",
-            "ou change_crm_stages",
+            "this note is a CRM",
+            "replace_in_note only changes the text of simple notes",
+            "read it with read_crm and change it with create_crm_action",
+            "or change_crm_stages",
         ] {
             assert!(crm.contains(expected), "{expected} : {crm}");
         }
@@ -411,11 +411,14 @@ mod tests {
         ] {
             let said = RefusedReplacement::NotANote(kind).to_string();
             assert!(
-                said.contains(&format!("fiche de CRM, de type « {name} »")),
+                said.contains(&format!("CRM record, of type `{name}`")),
                 "{said}"
             );
-            assert!(said.contains("read_crm (la fiche y a sa `ref`)"), "{said}");
-            assert!(said.contains("ou change_crm_stages"), "{said}");
+            assert!(
+                said.contains("read_crm (the record has its `ref` there)"),
+                "{said}"
+            );
+            assert!(said.contains("or change_crm_stages"), "{said}");
         }
     }
 
@@ -425,8 +428,8 @@ mod tests {
         assert_eq!(done.content, "# T\ndeux");
         let said = RefusedReplacement::NotANote(ContentType::Agenda12).to_string();
         for expected in [
-            "cette note est un agenda 12",
-            "replace_in_note ne change que le texte des notes simples",
+            "this note is an agenda 12",
+            "replace_in_note only changes the text of simple notes",
             "read_agenda_12",
             "add_agenda_12_event",
             "close_agenda_12_event",
@@ -440,51 +443,50 @@ mod tests {
         let said = |refusal: RefusedReplacement| refusal.to_string();
         assert_eq!(
             said(RefusedReplacement::NotANote(ContentType::ResearchNotebook)),
-            "cette note est un cahier de recherche : on n'y ajoute que des entrées (add_entry), \
-             son texte ne se remplace jamais"
+            "this note is a research notebook: only entries are added to it (add_entry), its \
+             text is never replaced"
         );
         assert_eq!(
             said(RefusedReplacement::NotANote(ContentType::MindMap)),
-            "cette note est une carte mentale : replace_in_note ne change que le texte des notes \
-             simples ; lisez la carte avec read_mind_map et modifiez-la avec add_mind_map_child, \
+            "this note is a mind map: replace_in_note only changes the text of simple notes; \
+             read the map with read_mind_map and change it with add_mind_map_child, \
              add_mind_map_sibling, add_mind_map_root, edit_mind_map_node, color_mind_map_node, \
-             move_mind_map_node ou delete_mind_map_node"
+             move_mind_map_node or delete_mind_map_node"
         );
         assert_eq!(
             said(RefusedReplacement::EmptyText),
-            "le texte à remplacer (old_text) est vide : recopiez à l'identique le texte à changer"
+            "the text to replace (old_text) is empty: copy the text to change identically"
         );
         assert_eq!(
             said(RefusedReplacement::SameText),
-            "le nouveau texte (new_text) est identique au texte à remplacer (old_text) : rien à \
-             changer"
+            "the new text (new_text) is identical to the text to replace (old_text): nothing to \
+             change"
         );
         assert_eq!(
             said(RefusedReplacement::NotFound),
-            "le texte à remplacer (old_text) est introuvable dans la note : recopiez-le à \
-             l'identique, avec ses majuscules, ses accents, ses espaces et ses retours à la ligne ; \
-             rien n'a été changé"
+            "the text to replace (old_text) is not found in the note: copy it identically, with \
+             its capitals, accents, spaces and line breaks; nothing was changed"
         );
         assert_eq!(
             said(RefusedReplacement::Repeated {
                 count: 3,
                 lines: vec![2, 4, 6]
             }),
-            "le texte à remplacer (old_text) apparaît 3 fois (lignes 2, 4 et 6) : ajoutez du \
-             texte autour pour qu'il n'apparaisse qu'une fois, ou passez replace_all à true pour \
-             remplacer toutes les occurrences ; rien n'a été changé"
+            "the text to replace (old_text) appears 3 times (lines 2, 4 and 6): add text around \
+             it so that it appears only once, or pass replace_all as true to replace all the \
+             occurrences; nothing was changed"
         );
     }
 
     #[test]
-    fn the_cited_lines_are_said_in_french() {
-        assert_eq!(lines_said(&[4], 1), "ligne 4");
-        assert_eq!(lines_said(&[4, 9], 2), "lignes 4 et 9");
-        assert_eq!(lines_said(&[4, 9, 12], 3), "lignes 4, 9 et 12");
+    fn the_cited_lines_are_said_in_english() {
+        assert_eq!(lines_said(&[4], 1), "line 4");
+        assert_eq!(lines_said(&[4, 9], 2), "lines 4 and 9");
+        assert_eq!(lines_said(&[4, 9, 12], 3), "lines 4, 9 and 12");
         assert_eq!(
             lines_said(&[1, 2, 3, 4, 5], 7),
-            "lignes 1, 2, 3, 4, 5 et d'autres"
+            "lines 1, 2, 3, 4, 5 and others"
         );
-        assert_eq!(lines_said(&[1, 2, 3, 4, 5], 5), "lignes 1, 2, 3, 4 et 5");
+        assert_eq!(lines_said(&[1, 2, 3, 4, 5], 5), "lines 1, 2, 3, 4 and 5");
     }
 }

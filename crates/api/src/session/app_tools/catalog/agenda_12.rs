@@ -1,5 +1,5 @@
-//! Ce que l'IA lit des outils de l'agenda 12 (fiche 0104) : leurs descriptions, dans les mots de
-//! l'application (agenda 12, événement, case, clore, archives), et l'entrée qu'ils attendent.
+//! Ce que l'IA lit des outils de l'agenda 12 (fiche 0104) : leurs descriptions (en anglais, fiche 0110), dans
+//! les mots de l'application (agenda 12, événement, case, clore, archives), et l'entrée qu'ils attendent.
 
 use domain::app_tools::AppTool;
 use serde_json::{Value, json};
@@ -8,7 +8,7 @@ use super::{Described, input, text};
 
 fn agenda_path() -> Value {
     text(
-        "Chemin de l'agenda 12 depuis l'espace de travail : `dossier/salons.md` (une note \
+        "Path of the agenda 12 from the workspace: `folder/trade-shows.md` (a note \
          `type: agenda-12`).",
     )
 }
@@ -32,28 +32,27 @@ pub(super) fn described(tool: AppTool) -> Described {
 
 fn read_agenda_12() -> Described {
     (
-        "Lit un agenda 12 comme des données : la grille de 12 mois de janvier à décembre, ce que \
-         montre l'écran. Rend `path`, `title`, `columns` (3, 4 ou 6), `tags` (les étiquettes des \
-         événements de la grille), `cells` (les 12 cases dans l'ordre, chacune avec `month` de 1 à \
-         12, `name` et `events`, dans l'ordre de la case : année croissante, puis jour, puis titre ; \
-         les événements sans année viennent en dernier), `unreadable` (événements illisibles, \
-         laissés de côté). Chaque événement : `path` (sa note, pour `read_note`, \
-         `replace_in_note`, `add_tags`, `remove_tags`, `close_agenda_12_event`), `title`, `month`, \
-         `day`, `year`, `end_day`, `end_month` (la fin d'un événement sur plusieurs jours), \
-         `country` (code ISO 3166-1), `country_name`, `city`, `tags`, `line` (la ligne de l'écran : \
-         `10–13/02 [2027] – 🇩🇪 (Nuremberg) – Salon Embedded World`) et, pour un événement clos, \
-         `closed_on` ; ce qui est vide manque. Le texte d'un événement n'y est pas : lisez-le avec \
-         `read_note`. `tag` ne garde que les événements qui portent cette étiquette ; \
-         `include_archives` ajoute `archives`, les événements clos, du plus récemment clos au plus \
-         ancien. Borné à 60 000 caractères ; au-delà, `truncated` vaut true et `message` dit ce qui \
-         manque (jamais de coupure silencieuse). Refusé si la note n'est pas un agenda 12.",
+        "Reads an agenda 12 as data: the 12-month grid from January to December, as the screen \
+         shows it. Returns `path`, `title`, `columns` (3, 4 or 6), `tags` (the tags of the events \
+         in the grid), `cells` (the 12 cells in order, each with `month` from 1 to 12, `name` and \
+         `events`, in cell order: ascending year, then day, then title; events without a year come \
+         last), `unreadable` (unreadable events, left aside). Each event: `path` (its note, for \
+         `read_note`, `replace_in_note`, `add_tags`, `remove_tags`, `close_agenda_12_event`), \
+         `title`, `month`, `day`, `year`, `end_day`, `end_month` (the end of a multi-day event), \
+         `country` (ISO 3166-1 code), `country_name`, `city`, `tags`, `line` (the screen line: \
+         `10–13/02 [2027] – 🇩🇪 (Nuremberg) – Embedded World trade show`) and, for a closed \
+         event, `closed_on`; whatever is empty is missing. The text of an event is not included: \
+         read it with `read_note`. `tag` keeps only the events that carry that tag; \
+         `include_archives` adds `archives`, the closed events, from the most recently closed to \
+         the oldest. Limited to 60,000 characters; beyond that, `truncated` is true and `message` \
+         says what is missing (never a silent cut). Refused if the note is not an agenda 12.",
         input(
             json!({
                 "path": agenda_path(),
-                "tag": text("Une étiquette : seuls les événements de la grille qui la portent."),
+                "tag": text("A tag: only the events of the grid that carry it."),
                 "include_archives": json!({
                     "type": "boolean",
-                    "description": "Ajouter les événements clos (`archives`). Faux par défaut.",
+                    "description": "Add the closed events (`archives`). False by default.",
                 }),
             }),
             &["path"],
@@ -63,31 +62,31 @@ fn read_agenda_12() -> Described {
 
 fn add_agenda_12_event() -> Described {
     (
-        "Crée un événement dans un agenda 12 : une note rangée dans son dossier des événements, \
-         nommée d'après son titre, dans la case de son mois. Un événement a un titre et un mois \
-         (`month`, de 1 pour janvier à 12 pour décembre) ; le jour (`day`), l'année (`year`), la fin \
-         (`end_day`, avec `end_month` si elle tombe un autre mois que le début ; une fin exige un \
-         jour de début), le pays (`country`, code ISO 3166-1 sur deux lettres : `FR`, `DE`), la \
-         ville (`city`) et les étiquettes (`tags`) sont facultatifs. Mêmes refus qu'à l'écran : \
-         titre vide, jour qui n'existe pas dans le mois (31 février, 29 février d'une année non \
-         bissextile), fin avant le début ou sans jour de début, pays inconnu. Le texte de \
-         l'événement s'écrit ensuite avec `replace_in_note`. Rend `path` (la note de l'événement), \
-         `agenda` et `event` (tous ses champs, comme `read_agenda_12`).",
+        "Creates an event in an agenda 12: a note stored in its events folder, named after its \
+         title, in the cell of its month. An event has a title and a month (`month`, from 1 for \
+         January to 12 for December); the day (`day`), the year (`year`), the end (`end_day`, with \
+         `end_month` if it falls in a different month than the start; an end requires a start \
+         day), the country (`country`, two-letter ISO 3166-1 code: `FR`, `DE`), the city (`city`) \
+         and the tags (`tags`) are optional. Same refusals as on screen: empty title, a day that \
+         does not exist in the month (31 February, 29 February of a non-leap year), an end before \
+         the start or without a start day, unknown country. The text of the event is then written \
+         with `replace_in_note`. Returns `path` (the event's note), `agenda` and `event` (all its \
+         fields, as in `read_agenda_12`).",
         input(
             json!({
                 "path": agenda_path(),
-                "title": text("Le titre de l'événement."),
-                "month": integer("Le mois de début, de 1 (janvier) à 12 (décembre) : sa case."),
-                "day": integer("Le jour de début."),
-                "year": integer("L'année de début."),
-                "end_day": integer("Le jour de fin d'un événement sur plusieurs jours."),
-                "end_month": integer("Le mois de fin, de 1 à 12, s'il diffère du mois de début."),
-                "country": text("Le code du pays : `FR`, `DE`, `US`."),
-                "city": text("La ville."),
+                "title": text("The title of the event."),
+                "month": integer("The start month, from 1 (January) to 12 (December): its cell."),
+                "day": integer("The start day."),
+                "year": integer("The start year."),
+                "end_day": integer("The end day of a multi-day event."),
+                "end_month": integer("The end month, from 1 to 12, if it differs from the start month."),
+                "country": text("The country code: `FR`, `DE`, `US`."),
+                "city": text("The city."),
                 "tags": json!({
                     "type": "array",
                     "items": { "type": "string" },
-                    "description": "Les étiquettes, sans `#`.",
+                    "description": "The tags, without `#`.",
                 }),
             }),
             &["path", "title", "month"],
@@ -97,24 +96,23 @@ fn add_agenda_12_event() -> Described {
 
 fn close_agenda_12_event() -> Described {
     (
-        "Clôt un événement d'un agenda 12, comme le bouton « Clore » : il sort de la grille et \
-         passe dans les archives de son agenda 12 (le sous-dossier `archives/` de son dossier des \
-         événements), en retenant le jour de sa clôture ; il garde tous ses champs et son texte. \
-         Avec `prepare_next` à true (« Clore et préparer le suivant »), une copie reprend son titre, \
-         son mois, son pays, sa ville et ses étiquettes, sans jour, sans année, sans fin et sans \
-         texte, et apparaît dans la grille : à faire quand l'événement revient chaque année. Ne \
-         clôturez rien sans que l'utilisateur le demande. Refusé si l'événement est déjà clos. \
-         Rend `closed` (le nouveau chemin de la note, dans les archives) et `successor` (le \
-         chemin de la copie, ou null).",
+        "Closes an event of an agenda 12, like the Close button: it leaves the grid and goes into \
+         the archives of its agenda 12 (the `archives/` subfolder of its events folder), keeping \
+         the day it was closed; it keeps all its fields and its text. With `prepare_next` set to \
+         true (\"Close and prepare the next one\"), a copy takes over its title, its month, its \
+         country, its city and its tags, with no day, no year, no end and no text, and appears in \
+         the grid: do this when the event comes back every year. Never close anything unless the \
+         user asks. Refused if the event is already closed. Returns `closed` (the new path of the \
+         note, in the archives) and `successor` (the path of the copy, or null).",
         input(
             json!({
                 "path": text(
-                    "Chemin de la note de l'événement : `dossier/salons/salon-embedded-world.md` \
-                     (`path` d'un événement de `read_agenda_12`)."
+                    "Path of the event's note: `folder/trade-shows/embedded-world-trade-show.md` \
+                     (the `path` of an event from `read_agenda_12`)."
                 ),
                 "prepare_next": json!({
                     "type": "boolean",
-                    "description": "Créer la copie qui prépare le suivant. Faux par défaut.",
+                    "description": "Create the copy that prepares the next one. False by default.",
                 }),
             }),
             &["path"],

@@ -115,10 +115,10 @@ fn a_map_over_the_limit_is_cut_and_the_answer_says_how() {
     assert_eq!(
         result["message"],
         format!(
-            "la carte est coupée : {shown} nœuds sur 1500 sont donnés (la limite est de 50000 \
-             caractères d'arbre) ; les nœuds qui suivent le nœud {} dans l'ordre du fichier ne \
-             sont pas donnés, mais les chemins donnés restent valables : cherchez un autre nœud \
-             avec search_notes, qui rend son chemin (`node`)",
+            "the map is cut: {shown} nodes out of 1500 are given (the limit is 50000 \
+             characters of tree); the nodes that follow node {} in file order are not given, but \
+             the paths given stay valid: look for another node with search_notes, which returns \
+             its path (`node`)",
             shown - 1
         )
     );
@@ -140,7 +140,7 @@ fn a_note_that_is_not_a_map_a_missing_note_and_a_bad_path_are_refused() {
         unread(&session, json!({ "path": "../x.md" })),
         session.read_note("../x.md").unwrap_err().message
     );
-    assert_eq!(unread(&session, json!({})), "il manque « path »");
+    assert_eq!(unread(&session, json!({})), "`path` is missing");
 }
 
 #[test]

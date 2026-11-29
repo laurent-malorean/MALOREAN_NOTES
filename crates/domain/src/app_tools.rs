@@ -467,7 +467,7 @@ pub fn crm_changing_tools_said() -> String {
         .map(AppTool::name)
         .collect();
     match names.split_last() {
-        Some((last, first)) => format!("{} ou {last}", first.join(", ")),
+        Some((last, first)) => format!("{} or {last}", first.join(", ")),
         None => String::new(),
     }
 }

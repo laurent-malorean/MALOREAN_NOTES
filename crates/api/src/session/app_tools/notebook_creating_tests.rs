@@ -54,7 +54,7 @@ fn a_notebook_without_a_title_or_with_a_bad_folder_is_refused_and_nothing_is_wri
 
     assert_eq!(
         failed(&session, "create_research_notebook", json!({})),
-        "il manque « title »"
+        "`title` is missing"
     );
     assert_eq!(
         failed(
@@ -62,7 +62,7 @@ fn a_notebook_without_a_title_or_with_a_bad_folder_is_refused_and_nothing_is_wri
             "create_research_notebook",
             json!({ "title": "  ", "folder": "Labo" })
         ),
-        "il manque « title »"
+        "`title` is missing"
     );
     assert_eq!(
         failed(
@@ -181,13 +181,13 @@ fn the_catalog_tells_how_to_create_a_notebook_and_where_the_entries_go() {
     fields.sort();
     assert_eq!(fields, ["folder", "title", "workspace"]);
     for expected in [
-        "Crée un cahier de recherche",
+        "Creates a research notebook",
         "type: cahier-de-recherche",
-        "nom du fichier tiré du titre",
-        "sans écraser",
-        "créé avec ses parents",
-        "sans entrée",
-        "Rend son chemin",
+        "file name derived from the title",
+        "never overwriting",
+        "created with its parents",
+        "with no entry",
+        "Returns its path",
         "`add_entry`",
     ] {
         assert!(
@@ -195,9 +195,9 @@ fn the_catalog_tells_how_to_create_a_notebook_and_where_the_entries_go() {
             "{expected}"
         );
     }
-    assert!(describe(AppTool::AddEntry).contains("créé par `create_research_notebook`"));
+    assert!(describe(AppTool::AddEntry).contains("created by `create_research_notebook`"));
     assert!(
         describe(AppTool::CreateNote)
-            .contains("un cahier de recherche avec `create_research_notebook`")
+            .contains("a research notebook with `create_research_notebook`")
     );
 }

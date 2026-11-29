@@ -109,8 +109,8 @@ fn a_long_note_is_cut_at_a_whole_line_and_the_answer_says_so() {
     assert_eq!(result["truncated"], true);
     assert_eq!(result["characters"], 7 + 70 * 1000);
     let message = result["message"].as_str().unwrap();
-    let counted = format!("{} caractères sur 70007", shown.chars().count());
-    for expected in [counted.as_str(), "la limite est de 60000", "search_notes"] {
+    let counted = format!("{} characters out of 70007", shown.chars().count());
+    for expected in [counted.as_str(), "the limit is 60000", "search_notes"] {
         assert!(message.contains(expected), "{expected} : {message}");
     }
 }
@@ -126,10 +126,10 @@ fn a_note_that_fits_has_no_message() {
 fn a_missing_or_invalid_path_and_a_missing_note_are_refused() {
     let session = opened(&[("a.md", "# A")]);
 
-    assert_eq!(unread(&session, json!({})), "il manque « path »");
+    assert_eq!(unread(&session, json!({})), "`path` is missing");
     assert_eq!(
         unread(&session, json!({ "path": " " })),
-        "il manque « path »"
+        "`path` is missing"
     );
     assert_eq!(
         unread(&session, json!({ "path": "../a.md" })),
@@ -151,8 +151,8 @@ fn a_research_notebook_is_sent_to_add_entry_and_the_search() {
 
     assert_eq!(
         unread(&session, json!({ "path": "c.md" })),
-        "cette note est un cahier de recherche : read_note ne lit que les notes simples ; on y \
-         ajoute une entrée avec add_entry, et ses entrées se retrouvent avec search_notes ou \
+        "this note is a research notebook: read_note only reads simple notes; add an \
+         entry to it with add_entry, and its entries are found with search_notes or \
          search_by_meaning"
     );
 }
@@ -170,9 +170,9 @@ fn a_crm_and_its_fiches_are_sent_to_read_crm_and_the_tools_that_change_them() {
     let crm = unread(&session, json!({ "path": "clients.md" }));
     let fiche = unread(&session, json!({ "path": "clients/actions/a.md" }));
 
-    assert!(crm.starts_with("cette note est un CRM : read_note ne lit que les notes simples"));
+    assert!(crm.starts_with("this note is a CRM: read_note only reads simple notes"));
     assert!(fiche.starts_with(
-        "cette note est une fiche de CRM, de type « crm-action » : read_note ne lit que les notes simples"
+        "this note is a CRM record, of type `crm-action`: read_note only reads simple notes"
     ));
     for said in [crm, fiche] {
         for tool in [
@@ -183,7 +183,7 @@ fn a_crm_and_its_fiches_are_sent_to_read_crm_and_the_tools_that_change_them() {
         ] {
             assert!(said.contains(tool), "{tool} : {said}");
         }
-        assert!(!said.contains("pas encore"), "{said}");
+        assert!(!said.contains("no reading tool yet"), "{said}");
     }
 }
 
@@ -193,8 +193,8 @@ fn a_mind_map_is_refused_with_the_name_of_the_tool_that_reads_it() {
 
     assert_eq!(
         unread(&session, json!({ "path": "m.md" })),
-        "cette note est une carte mentale : read_note ne lit que les notes simples ; lisez la \
-         carte en arbre avec read_mind_map (le même chemin dans path)"
+        "this note is a mind map: read_note only reads simple notes; read the map as a \
+         tree with read_mind_map (the same path in path)"
     );
 }
 
@@ -204,7 +204,7 @@ fn a_canvas_is_sent_to_read_canvas_and_the_tools_that_change_it() {
 
     let said = unread(&session, json!({ "path": "x.canvas" }));
 
-    assert!(said.starts_with("cette note est un canvas : read_note ne lit que les notes simples"));
+    assert!(said.starts_with("this note is a canvas: read_note only reads simple notes"));
     for tool in ["read_canvas", "add_canvas_card", "change_canvas_group"] {
         assert!(said.contains(tool), "{tool} : {said}");
     }

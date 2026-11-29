@@ -15,7 +15,7 @@ Les espaces de travail que l'utilisateur a cochés pour les IA (onglet « Branch
 - `workspaces` : une liste, un élément par espace coché :
   - `name` : le nom de l'espace, à donner dans le paramètre `workspace` des autres outils ;
   - `open` : `true` pour l'espace ouvert chez l'utilisateur.
-- `message` : seulement si la liste est vide : « aucun espace de travail n'est autorisé pour les IA : l'utilisateur doit en cocher un dans les Réglages de MALOREAN Notes, onglet « Brancher une IA » ».
+- `message` : seulement si la liste est vide : « no workspace is allowed for AIs: the user must check one in the Settings of MALOREAN Notes, "Connect an AI" tab ».
 
 **Erreurs** : la liste des espaces illisible (préférences de l'application inaccessibles).
 
@@ -51,9 +51,9 @@ Ce que l'utilisateur regarde : la note ouverte dans la colonne active et le text
 
 **Erreurs** :
 
-- « l'interface n'a pas répondu : réessayez » (rien reçu en 2 secondes) ;
-- « l'interface de MALOREAN Notes n'est pas là pour répondre » ;
-- un `workspace` qui n'est pas l'espace ouvert : « « viewed_note » parle de l'écran de l'utilisateur : il ne vise que l'espace de travail ouvert chez lui » ;
+- « the interface did not answer: try again » (rien reçu en 2 secondes) ;
+- « the interface of MALOREAN Notes is not there to answer » ;
+- un `workspace` qui n'est pas l'espace ouvert : « `viewed_note` speaks of the user's screen: it only aims at the workspace open on their side » ;
 - « aucun espace de travail n'est ouvert ».
 
 **Garde-fou du web** : non retenu.
@@ -85,10 +85,10 @@ Montre une note à l'utilisateur : l'application l'ouvre dans la colonne active 
 
 **Erreurs** :
 
-- « il manque « path » » ;
+- « `path` is missing » ;
 - note introuvable : « la note « … » n'existe pas » ;
-- « l'interface de MALOREAN Notes n'est pas là pour répondre » ;
-- un `workspace` qui n'est pas l'espace ouvert : « « show_note » parle de l'écran de l'utilisateur : il ne vise que l'espace de travail ouvert chez lui ».
+- « the interface of MALOREAN Notes is not there to answer » ;
+- un `workspace` qui n'est pas l'espace ouvert : « `show_note` speaks of the user's screen: it only aims at the workspace open on their side ».
 
 **Garde-fou du web** : non retenu (montrer ne change rien).
 

@@ -55,7 +55,7 @@ fn a_canvas_without_a_title_or_with_a_bad_folder_is_refused_and_nothing_is_writt
 
     assert_eq!(
         failed(&session, "create_canvas", json!({})),
-        "il manque « title »"
+        "`title` is missing"
     );
     assert_eq!(
         failed(
@@ -63,7 +63,7 @@ fn a_canvas_without_a_title_or_with_a_bad_folder_is_refused_and_nothing_is_writt
             "create_canvas",
             json!({ "title": "  ", "folder": "Ventes" })
         ),
-        "il manque « title »"
+        "`title` is missing"
     );
     assert_eq!(
         failed(

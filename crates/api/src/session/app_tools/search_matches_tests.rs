@@ -116,17 +116,14 @@ fn the_description_says_that_a_word_is_also_found_inside_a_longer_word() {
         .as_str()
         .unwrap();
     for phrase in [
-        "à l'intérieur d'un mot plus long",
-        "« tomy » trouve « anatomy »",
-        "majuscules et accents ignorés",
+        "inside a longer word",
+        "\"tomy\" finds \"anatomy\"",
+        "capitals and accents ignored",
         "`matches`",
-        "nombre d'occurrences",
+        "number of occurrences",
         "`read_note`",
     ] {
         assert!(description.contains(phrase), "{phrase} : {description}");
     }
-    assert!(
-        query.contains("à l'intérieur d'un mot plus long"),
-        "{query}"
-    );
+    assert!(query.contains("inside a longer word"), "{query}");
 }

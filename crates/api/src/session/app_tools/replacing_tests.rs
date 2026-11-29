@@ -103,9 +103,9 @@ fn a_repeated_text_is_refused_with_its_lines_unless_all_the_occurrences_are_aske
 
     assert_eq!(
         error,
-        "le texte à remplacer (old_text) apparaît 2 fois (lignes 2 et 4) : ajoutez du texte \
-         autour pour qu'il n'apparaisse qu'une fois, ou passez replace_all à true pour \
-         remplacer toutes les occurrences ; rien n'a été changé"
+        "the text to replace (old_text) appears 2 times (lines 2 and 4): add text around \
+         it so that it appears only once, or pass replace_all as true to replace all the \
+         occurrences; nothing was changed"
     );
     assert_eq!(text(&session, "a.md"), "# A\nun\ndeux\nun\n");
     let all = done(
@@ -123,7 +123,7 @@ fn a_replace_all_that_is_not_true_does_not_replace_every_occurrence() {
     for value in [json!(false), json!("true"), json!(null), json!(1)] {
         let arguments = json!({ "path": "a.md", "old_text": "un", "new_text": "1",
                                 "replace_all": value });
-        assert!(failed(&session, arguments).contains("apparaît 2 fois"));
+        assert!(failed(&session, arguments).contains("appears 2 times"));
     }
 
     assert_eq!(text(&session, "a.md"), "# A\nun\nun");
@@ -133,9 +133,9 @@ fn a_replace_all_that_is_not_true_does_not_replace_every_occurrence() {
 fn a_text_that_is_not_there_empty_or_identical_is_refused_and_nothing_is_written() {
     let session = opened(&[("a.md", "# A\nun")]);
 
-    assert!(failed(&session, replace("a.md", "deux", "x")).contains("introuvable"));
-    assert!(failed(&session, replace("a.md", "", "x")).contains("est vide"));
-    assert!(failed(&session, replace("a.md", "un", "un")).contains("identique"));
+    assert!(failed(&session, replace("a.md", "deux", "x")).contains("is not found"));
+    assert!(failed(&session, replace("a.md", "", "x")).contains("is empty"));
+    assert!(failed(&session, replace("a.md", "un", "un")).contains("identical"));
 
     assert_eq!(text(&session, "a.md"), "# A\nun");
     assert!(session.list_versions("a.md").unwrap().is_empty());
@@ -147,15 +147,15 @@ fn a_missing_argument_is_named() {
 
     assert_eq!(
         failed(&session, json!({ "old_text": "a", "new_text": "b" })),
-        "il manque « path »"
+        "`path` is missing"
     );
     assert_eq!(
         failed(&session, json!({ "path": "a.md", "new_text": "b" })),
-        "il manque « old_text »"
+        "`old_text` is missing"
     );
     assert_eq!(
         failed(&session, json!({ "path": "a.md", "old_text": "A" })),
-        "il manque « new_text »"
+        "`new_text` is missing"
     );
 }
 
@@ -181,18 +181,18 @@ fn a_research_notebook_a_mind_map_and_a_canvas_are_refused_untouched() {
 
     assert_eq!(
         failed(&session, replace("c.md", "Levures", "Autre")),
-        "cette note est un cahier de recherche : on n'y ajoute que des entrées (add_entry), son \
-         texte ne se remplace jamais"
+        "this note is a research notebook: only entries are added to it (add_entry), its \
+         text is never replaced"
     );
     assert_eq!(
         failed(&session, replace("m.md", "un", "deux")),
-        "cette note est une carte mentale : replace_in_note ne change que le texte des notes \
-         simples ; lisez la carte avec read_mind_map et modifiez-la avec add_mind_map_child, \
+        "this note is a mind map: replace_in_note only changes the text of simple notes; \
+         read the map with read_mind_map and change it with add_mind_map_child, \
          add_mind_map_sibling, add_mind_map_root, edit_mind_map_node, color_mind_map_node, \
-         move_mind_map_node ou delete_mind_map_node"
+         move_mind_map_node or delete_mind_map_node"
     );
     let canvas = failed(&session, replace("x.canvas", "{}", "[]"));
-    assert!(canvas.starts_with("cette note est un canvas : replace_in_note ne change que"));
+    assert!(canvas.starts_with("this note is a canvas: replace_in_note only changes"));
     assert!(canvas.contains("read_canvas") && canvas.contains("add_canvas_card"));
 
     assert_eq!(text(&session, "c.md"), notebook);
@@ -242,9 +242,9 @@ fn a_crm_and_its_fiches_are_refused_untouched_and_sent_to_the_crm_tools() {
         replace("clients/actions/a.md", "Appeler", "Autre"),
     );
 
-    assert!(said_crm.starts_with("cette note est un CRM : replace_in_note ne change que"));
+    assert!(said_crm.starts_with("this note is a CRM: replace_in_note only changes"));
     assert!(said_action.starts_with(
-        "cette note est une fiche de CRM, de type « crm-action » : replace_in_note ne change que"
+        "this note is a CRM record, of type `crm-action`: replace_in_note only changes"
     ));
     for said in [said_crm, said_action] {
         assert!(

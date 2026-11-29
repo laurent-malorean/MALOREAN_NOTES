@@ -28,8 +28,8 @@ Le texte entier d'une note simple, pour le lire ou en recopier un texte exact (l
 
 **Erreurs** :
 
-- « il manque « path » » ; chemin invalide ; note introuvable (« la note « … » n'existe pas ») ;
-- un cahier de recherche : « cette note est un cahier de recherche : read_note ne lit que les notes simples ; on y ajoute une entrée avec add_entry, et ses entrées se retrouvent avec search_notes ou search_by_meaning » ;
+- « `path` is missing » ; chemin invalide ; note introuvable (« la note « … » n'existe pas ») ;
+- un cahier de recherche : « this note is a research notebook: read_note only reads simple notes; add an entry to it with add_entry, and its entries are found with search_notes or search_by_meaning » ;
 - une carte mentale : la phrase renvoie à `read_mind_map` ;
 - un canvas : la phrase renvoie à `read_canvas` et aux outils du canvas ;
 - un CRM ou une fiche de CRM : la phrase renvoie à `read_crm` et aux outils du CRM (pour une fiche, avec son type) ;
@@ -67,7 +67,7 @@ Crée une note selon les règles de l'application : le titre `# title` en tête,
 
 **Rend** : `path`, le chemin de la note créée.
 
-**Erreurs** : « il manque « title » » (titre absent ou vide) ; dossier invalide ou refusé (mêmes règles que [`create_folder`](dossiers.md#create_folder)) ; stockage indisponible.
+**Erreurs** : « `title` is missing » (titre absent ou vide) ; dossier invalide ou refusé (mêmes règles que [`create_folder`](dossiers.md#create_folder)) ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 
@@ -106,12 +106,12 @@ Remplace un texte par un autre dans une note simple, avec les règles de la sais
 
 **Erreurs** (rien n'est changé) :
 
-- « il manque « old_text » » ou « il manque « new_text » » (champ absent) ;
-- `old_text` vide : « le texte à remplacer (old_text) est vide : recopiez à l'identique le texte à changer » ;
-- identique à `new_text` : « le nouveau texte (new_text) est identique au texte à remplacer (old_text) : rien à changer » ;
-- introuvable : « le texte à remplacer (old_text) est introuvable dans la note : recopiez-le à l'identique, avec ses majuscules, ses accents, ses espaces et ses retours à la ligne ; rien n'a été changé » ;
-- répété sans `replace_all` : « le texte à remplacer (old_text) apparaît N fois (…) : ajoutez du texte autour pour qu'il n'apparaisse qu'une fois, ou passez replace_all à true pour remplacer toutes les occurrences ; rien n'a été changé » ; la parenthèse donne les premières lignes où il commence, 5 au plus ;
-- un cahier de recherche : « cette note est un cahier de recherche : on n'y ajoute que des entrées (add_entry), son texte ne se remplace jamais » ;
+- « `old_text` is missing » ou « `new_text` is missing » (champ absent) ;
+- `old_text` vide : « the text to replace (old_text) is empty: copy the text to change identically » ;
+- identique à `new_text` : « the new text (new_text) is identical to the text to replace (old_text): nothing to change » ;
+- introuvable : « the text to replace (old_text) is not found in the note: copy it identically, with its capitals, accents, spaces and line breaks; nothing was changed » ;
+- répété sans `replace_all` : « the text to replace (old_text) appears N times (…): add text around it so that it appears only once, or pass replace_all as true to replace all the occurrences; nothing was changed » ; la parenthèse donne les premières lignes où il commence, 5 au plus ;
+- un cahier de recherche : « this note is a research notebook: only entries are added to it (add_entry), its text is never replaced » ;
 - une carte mentale, un canvas, un CRM, une fiche de CRM ou un agenda 12 : la phrase nomme les outils à utiliser à la place (un événement d'un agenda 12 se change comme une note simple) ;
 - note introuvable.
 
@@ -158,7 +158,7 @@ Un titre vide est refusé et rien ne change ; un titre pris reçoit un numéro (
 - `title` : son titre après le renommage (le titre demandé, ou son numéro s'il était pris) ;
 - `linking_notes_to_update` : les notes dont un lien visait l'ancien titre, chacune avec `path`, `title`, `folder` et, pour une fiche de CRM, `contentType` et `crm`.
 
-**Erreurs** (rien n'est changé) : « il manque « path » » ou « il manque « title » » ; titre vide ; fiche de CRM (« le nom d'une fiche de CRM se change dans son écran ») ; contenu introuvable ; contenu qui n'est pas un texte UTF-8 ; stockage indisponible.
+**Erreurs** (rien n'est changé) : « `path` is missing » ou « `title` is missing » ; titre vide ; fiche de CRM (« le nom d'une fiche de CRM se change dans son écran ») ; contenu introuvable ; contenu qui n'est pas un texte UTF-8 ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 
@@ -189,7 +189,7 @@ Range une note dans un autre dossier, avec ses pièces jointes et son historique
 
 **Rend** : `path`, le nouveau chemin.
 
-**Erreurs** : « il manque « path » » ; note introuvable ; dossier d'arrivée invalide ou introuvable (« le dossier « … » n'existe pas ») ; note illisible ; stockage indisponible.
+**Erreurs** : « `path` is missing » ; note introuvable ; dossier d'arrivée invalide ou introuvable (« le dossier « … » n'existe pas ») ; note illisible ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 
@@ -218,7 +218,7 @@ Met une note à la corbeille de l'application, avec ses pièces jointes et son h
 
 **Rend** : `trashed`, le chemin de la note dans la corbeille : son chemin d'origine, avec le premier suffixe `-2`, `-3`… libre si une note jetée avant elle y porte déjà ce nom.
 
-**Erreurs** : « il manque « path » » ; note introuvable ; stockage indisponible.
+**Erreurs** : « `path` is missing » ; note introuvable ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 

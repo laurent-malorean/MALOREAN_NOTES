@@ -140,11 +140,11 @@ fn the_tools_need_a_path_and_keep_the_text_before_the_change_as_a_version() {
     let session = with_favorites();
     assert_eq!(
         failed(&session, "add_favorite", json!({})),
-        "il manque « path »"
+        "`path` is missing"
     );
     assert_eq!(
         failed(&session, "remove_favorite", json!({ "path": " " })),
-        "il manque « path »"
+        "`path` is missing"
     );
     done(&session, "add_favorite", json!({ "path": "courses.md" }));
     let versions = session.list_versions("favoris.md").unwrap();

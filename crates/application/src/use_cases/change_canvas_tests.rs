@@ -99,7 +99,7 @@ fn a_refused_gesture_writes_and_keeps_nothing_and_says_why() {
     assert!(
         refused
             .to_string()
-            .starts_with("la carte « zz » n'existe pas")
+            .starts_with("the card `zz` does not exist")
     );
     assert_eq!(store.read(&path("p.canvas")).unwrap().content, EMPTY);
     assert!(history.versions(&path("p.canvas")).unwrap().is_empty());
@@ -194,14 +194,14 @@ fn a_note_a_canvas_an_image_and_a_pdf_of_the_workspace_exist_and_the_rest_does_n
     ] {
         let said = change.ensure_file(absent).unwrap_err().to_string();
         assert!(
-            said.contains(&format!("« {absent} » n'existe pas")),
+            said.contains(&format!("the file `{absent}` does not exist")),
             "{said}"
         );
     }
     for refused in ["liste.txt", "sans-extension", "../x.png", "a/.cache.png"] {
         let said = change.ensure_file(refused).unwrap_err().to_string();
         assert!(
-            said.contains("n'est pas un fichier qu'une carte peut montrer"),
+            said.contains("is not a file a card can show"),
             "{refused} : {said}"
         );
     }

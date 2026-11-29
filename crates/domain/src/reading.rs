@@ -24,25 +24,25 @@ impl fmt::Display for RefusedReading {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NotANote(ContentType::ResearchNotebook) => f.write_str(
-                "cette note est un cahier de recherche : read_note ne lit que les notes simples ; \
-                 on y ajoute une entrée avec add_entry, et ses entrées se retrouvent avec \
-                 search_notes ou search_by_meaning",
+                "this note is a research notebook: read_note only reads simple notes; add an \
+                 entry to it with add_entry, and its entries are found with search_notes or \
+                 search_by_meaning",
             ),
             Self::NotANote(ContentType::MindMap) => f.write_str(
-                "cette note est une carte mentale : read_note ne lit que les notes simples ; \
-                 lisez la carte en arbre avec read_mind_map (le même chemin dans path)",
+                "this note is a mind map: read_note only reads simple notes; read the map as a \
+                 tree with read_mind_map (the same path in path)",
             ),
             Self::NotANote(ContentType::Canvas) => f.write_str(
-                "cette note est un canvas : read_note ne lit que les notes simples ; lisez-le avec \
-                 read_canvas, et changez-le avec add_canvas_card, change_canvas_card, \
+                "this note is a canvas: read_note only reads simple notes; read it with \
+                 read_canvas, and change it with add_canvas_card, change_canvas_card, \
                  move_canvas_card, resize_canvas_card, remove_canvas_card, add_canvas_arrow, \
-                 change_canvas_arrow, remove_canvas_arrow, add_canvas_group ou \
+                 change_canvas_arrow, remove_canvas_arrow, add_canvas_group or \
                  change_canvas_group",
             ),
             Self::NotANote(ContentType::Crm) => write!(
                 f,
-                "cette note est un CRM : read_note ne lit que les notes simples ; lisez-le avec \
-                 read_crm, et changez-le avec {}",
+                "this note is a CRM: read_note only reads simple notes; read it with \
+                 read_crm, and change it with {}",
                 crm_changing_tools_said()
             ),
             Self::NotANote(
@@ -52,22 +52,22 @@ impl fmt::Display for RefusedReading {
                 | ContentType::CrmProject),
             ) => write!(
                 f,
-                "cette note est une fiche de CRM, de type « {} » : read_note ne lit que les notes \
-                 simples ; lisez le CRM qui la contient avec read_crm (la fiche y a sa `ref`), et \
-                 changez-la avec {}",
+                "this note is a CRM record, of type `{}`: read_note only reads simple notes; \
+                 read the CRM that contains it with read_crm (the record has its `ref` there), \
+                 and change it with {}",
                 kind.name(),
                 crm_changing_tools_said()
             ),
             Self::NotANote(ContentType::Agenda12) => f.write_str(
-                "cette note est un agenda 12 : read_note ne lit que les notes simples ; lisez-le \
-                 avec read_agenda_12 (le même chemin dans path), ajoutez-y un événement avec \
-                 add_agenda_12_event et clôturez-en un avec close_agenda_12_event ; le texte d'un \
-                 événement se lit avec read_note",
+                "this note is an agenda 12: read_note only reads simple notes; read it with \
+                 read_agenda_12 (the same path in path), add an event to it with \
+                 add_agenda_12_event and close one with close_agenda_12_event; the text of an \
+                 event is read with read_note",
             ),
             Self::NotANote(kind) => write!(
                 f,
-                "cette note est de type « {} » : read_note ne lit que les notes simples ; ce type \
-                 n'a pas encore d'outil de lecture",
+                "this note is of type `{}`: read_note only reads simple notes; this type has no \
+                 reading tool yet",
                 kind.name()
             ),
         }
@@ -186,23 +186,23 @@ mod tests {
     fn an_agenda_12_is_sent_to_its_tools() {
         let said = RefusedReading::NotANote(ContentType::Agenda12).to_string();
         for expected in [
-            "cette note est un agenda 12",
-            "read_note ne lit que les notes simples",
-            "read_agenda_12 (le même chemin dans path)",
+            "this note is an agenda 12",
+            "read_note only reads simple notes",
+            "read_agenda_12 (the same path in path)",
             "add_agenda_12_event",
             "close_agenda_12_event",
-            "le texte d'un événement se lit avec read_note",
+            "the text of an event is read with read_note",
         ] {
             assert!(said.contains(expected), "{expected} : {said}");
         }
-        assert!(!said.contains("pas encore"), "{said}");
+        assert!(!said.contains("no reading tool yet"), "{said}");
     }
 
     #[test]
     fn a_research_notebook_is_sent_to_add_entry_and_the_search() {
         let said = RefusedReading::NotANote(ContentType::ResearchNotebook).to_string();
         for expected in [
-            "cahier de recherche",
+            "research notebook",
             "add_entry",
             "search_notes",
             "search_by_meaning",
@@ -214,30 +214,27 @@ mod tests {
     #[test]
     fn another_type_is_named_and_said_to_have_no_reading_tool_yet() {
         let said = RefusedReading::NotANote(ContentType::Note).to_string();
-        assert!(said.contains("« note »"), "{said}");
-        assert!(
-            said.contains("read_note ne lit que les notes simples"),
-            "{said}"
-        );
-        assert!(said.contains("pas encore d'outil de lecture"), "{said}");
+        assert!(said.contains("`note`"), "{said}");
+        assert!(said.contains("read_note only reads simple notes"), "{said}");
+        assert!(said.contains("no reading tool yet"), "{said}");
     }
 
     #[test]
     fn a_crm_is_sent_to_the_crm_tools() {
         let said = RefusedReading::NotANote(ContentType::Crm).to_string();
         for expected in [
-            "cette note est un CRM",
-            "read_note ne lit que les notes simples",
-            "lisez-le avec read_crm",
+            "this note is a CRM",
+            "read_note only reads simple notes",
+            "read it with read_crm",
             "create_crm_action, change_crm_action, move_crm_action, delete_crm_action",
             "create_crm_person, change_crm_person, delete_crm_person",
             "create_crm_company, change_crm_company, delete_crm_company",
             "create_crm_project, change_crm_project, delete_crm_project",
-            "ou change_crm_stages",
+            "or change_crm_stages",
         ] {
             assert!(said.contains(expected), "{expected} : {said}");
         }
-        assert!(!said.contains("pas encore"), "{said}");
+        assert!(!said.contains("no reading tool yet"), "{said}");
     }
 
     #[test]
@@ -250,12 +247,15 @@ mod tests {
         ] {
             let said = RefusedReading::NotANote(kind).to_string();
             assert!(
-                said.contains(&format!("fiche de CRM, de type « {name} »")),
+                said.contains(&format!("CRM record, of type `{name}`")),
                 "{said}"
             );
-            assert!(said.contains("read_crm (la fiche y a sa `ref`)"), "{said}");
-            assert!(said.contains("ou change_crm_stages"), "{said}");
-            assert!(!said.contains("pas encore"), "{said}");
+            assert!(
+                said.contains("read_crm (the record has its `ref` there)"),
+                "{said}"
+            );
+            assert!(said.contains("or change_crm_stages"), "{said}");
+            assert!(!said.contains("no reading tool yet"), "{said}");
         }
     }
 
@@ -263,8 +263,8 @@ mod tests {
     fn a_mind_map_is_sent_to_the_tool_that_reads_it() {
         assert_eq!(
             RefusedReading::NotANote(ContentType::MindMap).to_string(),
-            "cette note est une carte mentale : read_note ne lit que les notes simples ; lisez \
-             la carte en arbre avec read_mind_map (le même chemin dans path)"
+            "this note is a mind map: read_note only reads simple notes; read the map as a \
+             tree with read_mind_map (the same path in path)"
         );
     }
 
@@ -272,8 +272,8 @@ mod tests {
     fn a_canvas_is_sent_to_the_canvas_tools() {
         let said = RefusedReading::NotANote(ContentType::Canvas).to_string();
         for expected in [
-            "cette note est un canvas",
-            "read_note ne lit que les notes simples",
+            "this note is a canvas",
+            "read_note only reads simple notes",
             "read_canvas",
             "add_canvas_card",
             "change_canvas_card",
@@ -288,7 +288,7 @@ mod tests {
         ] {
             assert!(said.contains(expected), "{expected} : {said}");
         }
-        assert!(!said.contains("pas encore"), "{said}");
+        assert!(!said.contains("no reading tool yet"), "{said}");
     }
 
     fn lines_of(width: usize, count: usize) -> String {

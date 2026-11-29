@@ -66,14 +66,14 @@ fn reading_a_crm_tells_what_it_gives_how_it_is_cut_and_how_to_list_the_crms() {
             "`index`",
             "`tally`",
             "`career`",
-            "34 000 caractères pour les actions",
+            "34,000 characters for the actions",
             "`truncated`",
             "`message`",
-            "jamais de coupure silencieuse",
-            "NODATA : les personnes sans entreprise",
+            "never a silent cut",
+            "NODATA: the people without a company",
             "`search_notes`",
-            "`content_type` : `crm`",
-            "Refusé si la note n'est pas un CRM",
+            "`content_type`: `crm`",
+            "Refused if the note is not a CRM",
         ],
     );
 }
@@ -190,11 +190,10 @@ fn creating_an_action_tells_the_defaults_the_refusals_and_what_it_gives_back() {
     says(
         AppTool::CreateCrmAction,
         &[
-            "`title` seul suffit",
-            "aujourd'hui et le statut `TODO`",
-            "titre vide ou sur plusieurs lignes",
-            "`Cette fiche n'existe plus.`",
-            "couleur hors palette",
+            "`title` alone is enough",
+            "today and the status `TODO`",
+            "empty title or title on several lines",
+            "color outside the palette",
             "`ref`",
             "`fiche`",
             "`add_tags`",
@@ -227,11 +226,11 @@ fn changing_an_action_lists_every_operation_and_where_the_status_and_the_tags_go
             "`add_comment`",
             "`edit_comment`",
             "`remove_comment`",
-            "compte rendu, ajoutez un commentaire",
+            "report on an action, add a comment",
             "`index`",
-            "avec `move_crm_action`",
-            "`add_tags` et `remove_tags`",
-            "historique des versions",
+            "with `move_crm_action`",
+            "`add_tags` and `remove_tags`",
+            "version history",
         ],
     );
 }
@@ -241,11 +240,11 @@ fn moving_an_action_tells_the_places_and_the_closed_columns() {
     says(
         AppTool::MoveCrmAction,
         &[
-            "comme glisser sa carte",
+            "like dragging its card",
             "`before`",
             "`at_end`",
-            "`Done`, `Cancel`) ne se range pas",
-            "`status` qui n'est pas une colonne de ce CRM",
+            "`Done`, `Cancel`) is not ordered",
+            "`status` that is not a column of this CRM",
         ],
     );
 }
@@ -261,9 +260,8 @@ fn deleting_a_fiche_goes_to_the_trash_and_asks_for_the_users_request() {
         says(
             tool,
             &[
-                "corbeille de MALOREAN Notes",
-                "Ne supprimez rien sans que l'utilisateur le demande",
-                "`Cette fiche n'existe plus.`",
+                "trash of MALOREAN Notes",
+                "Never delete anything unless the user asks",
                 "`deleted`",
             ],
         );
@@ -277,10 +275,10 @@ fn people_companies_projects_and_stages_tell_their_operations_and_effects() {
         &[
             "`rename`",
             "`field`",
-            "`role`, `email`, `phone` ou `linkedin`",
+            "`role`, `email`, `phone` or `linkedin`",
             "`notes`",
             "`company`",
-            "« Changer d'entreprise »",
+            "\"Change company\"",
             "`warning`",
         ],
     );
@@ -289,13 +287,13 @@ fn people_companies_projects_and_stages_tell_their_operations_and_effects() {
         &[
             "`rename`",
             "`field`",
-            "`site`, `sector`, `address` ou `phone`",
+            "`site`, `sector`, `address` or `phone`",
             "`notes`",
         ],
     );
     says(
         AppTool::ChangeCrmProject,
-        &["`rename`", "`color`", "couleur de la palette"],
+        &["`rename`", "`color`", "palette color"],
     );
     says(
         AppTool::ChangeCrmStages,
@@ -305,21 +303,21 @@ fn people_companies_projects_and_stages_tell_their_operations_and_effects() {
             "`remove`",
             "`move`",
             "`index`",
-            "tous ensemble, ou aucun",
-            "40 caractères au plus",
-            "repartent en `TODO`",
+            "all together, or none",
+            "at most 40 characters",
+            "go back to `TODO`",
         ],
     );
     says(
         AppTool::DeleteCrmCompany,
-        &["Chacune de ses personnes passe à NODATA"],
+        &["Each of its people moves to NODATA"],
     );
-    says(AppTool::DeleteCrmProject, &["« Sans projet »"]);
+    says(AppTool::DeleteCrmProject, &["\"No project\""]);
     says(
         AppTool::DeleteCrmPerson,
-        &["retire de la liste des personnes"],
+        &["removes them from the list of people"],
     );
-    says(AppTool::CreateCrmProject, &["la moins utilisée"]);
+    says(AppTool::CreateCrmProject, &["the least used"]);
 }
 
 #[test]
@@ -328,24 +326,27 @@ fn creating_a_crm_and_the_note_tools_send_to_the_crm_tools_not_to_the_file_tools
         AppTool::CreateCrm,
         &[
             "`read_crm`",
-            "outils du CRM",
+            "CRM tools",
             "`create_crm_action`",
-            "jamais à la main",
+            "never written by hand",
         ],
     );
-    assert!(!description(AppTool::CreateCrm).contains("outils de fichiers"));
-    says(AppTool::ReadNote, &["un CRM et ses fiches avec `read_crm`"]);
+    assert!(!description(AppTool::CreateCrm).contains("file tools"));
+    says(
+        AppTool::ReadNote,
+        &["a CRM and its records with `read_crm`"],
+    );
     says(
         AppTool::ReplaceInNote,
-        &["une fiche de CRM (utilisez `read_crm` et les outils du CRM)"],
+        &["a CRM record (use `read_crm` and the CRM tools)"],
     );
-    assert!(!description(AppTool::RenameNote).contains("outils de fichiers"));
+    assert!(!description(AppTool::RenameNote).contains("file tools"));
 }
 
 #[test]
 fn the_folder_tree_tells_that_the_folders_of_the_fiches_of_a_crm_are_not_in_it() {
     says(
         AppTool::ListFolders,
-        &["dossiers des fiches d'un CRM", "outils du CRM"],
+        &["folders of the records of a CRM", "CRM tools"],
     );
 }

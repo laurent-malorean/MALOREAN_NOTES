@@ -7,8 +7,8 @@ Un CRM est une note (`type: crm`) ; ses entreprises, personnes, actions et proje
 Règles communes :
 
 - **Un CRM se désigne par son chemin** (`path`) ; les CRM d'un espace se listent avec `search_notes` (`content_type` : `crm`).
-- **Une fiche se désigne par sa référence** (`ref`), rendue par `read_crm` : le nom de son fichier sans extension (`2026-11-26-relance-du-devis-acme`, `jean-dupont`). Une référence inconnue donne : « Cette fiche n'existe plus. Vérifiez la référence avec read_crm : c'est le `ref` de la fiche. »
-- **Un seul geste par appel** : le changement d'une fiche prend une `operation` qui nomme le geste de l'interface ; une opération inconnue donne « « … » n'est pas une opération de change_crm_… : … » avec la liste des opérations.
+- **Une fiche se désigne par sa référence** (`ref`), rendue par `read_crm` : le nom de son fichier sans extension (`2026-11-26-relance-du-devis-acme`, `jean-dupont`). Une référence inconnue donne le message de l'application (« Cette fiche n'existe plus. », dans la langue de l'utilisateur) suivi, en anglais, de : « Check the reference with read_crm: it is the `ref` of the record. »
+- **Un seul geste par appel** : le changement d'une fiche prend une `operation` qui nomme le geste de l'interface ; une opération inconnue donne « `…` is not an operation of change_crm_…: … » avec la liste des opérations.
 - **Les colonnes du Kanban** sont `TODO`, les étapes du CRM, `Done` et `Cancel` ; le statut d'une action se change avec `move_crm_action`, avec le nom exact d'une colonne.
 - **Une couleur** est un nom de la palette de l'application (rouge, orange, jaune, vert, turquoise, bleu, violet, rose, marron, ardoise ; majuscules et espaces ignorés), jamais un hexadécimal.
 - **Un jour** s'écrit `2026-11-24`.
@@ -20,7 +20,7 @@ Règles communes :
 - **Le nom d'un fichier de fiche** ne se change jamais, et les dossiers de fiches ne se renomment, ne se déplacent ni ne se jettent à la main. Un CRM se range avec `move_note` et se jette avec `trash_note`, qui emportent ses fiches.
 - Les messages d'erreur sont ceux de l'interface, en français. Un appel refusé ne change rien.
 - `create_crm` et les quatorze outils qui changent un CRM sont **retenus par le garde-fou du web** ; `read_crm` ne l'est pas.
-- Erreurs communes : « il manque « path » » ; « cette note n'est pas un CRM » ; CRM introuvable ; un champ liste qui n'est pas une liste de textes (« « people » est une liste de textes »).
+- Erreurs communes : « `path` is missing » ; « cette note n'est pas un CRM » ; CRM introuvable ; un champ liste qui n'est pas une liste de textes (« `people` is a list of texts »).
 
 Tous les outils de cette page acceptent le paramètre facultatif `workspace` ([règles communes](README.md#règles-communes)).
 
@@ -38,7 +38,7 @@ Crée un CRM selon les règles de l'application : titre `# title` en tête, nom 
 
 **Rend** : `path`, le chemin du CRM créé.
 
-**Erreurs** : « il manque « title » » ; titre sur plusieurs lignes (« Le nom tient sur une seule ligne. » ; rien n'est créé, pas même le dossier) ; dossier invalide ou refusé ; stockage indisponible.
+**Erreurs** : « `title` is missing » ; titre sur plusieurs lignes (« Le nom tient sur une seule ligne. » ; rien n'est créé, pas même le dossier) ; dossier invalide ou refusé ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 
@@ -86,7 +86,7 @@ Taille bornée en caractères écrits, partie par partie : 34 000 pour les actio
 - `unreadable` : les fiches illisibles laissées de côté, s'il y en a ;
 - `truncated` et, si la lecture est coupée, `message`.
 
-**Erreurs** : celles communes ; « « projects » est une liste de textes » ou « « tags » est une liste de textes ».
+**Erreurs** : celles communes ; « `projects` is a list of texts » ou « `tags` is a list of texts ».
 
 **Garde-fou du web** : non retenu.
 
@@ -138,7 +138,7 @@ Crée une action, comme la fenêtre d'une action de l'interface : `title` seul s
 
 **Rend** : `path`, `ref` (la référence de l'action) et `fiche` (le chemin de sa note).
 
-**Erreurs** : celles communes ; « il manque « title » » (champ absent) ; titre vide ou sur plusieurs lignes ; `status` qui n'est pas une colonne du CRM (« « … » n'est pas une colonne de ce CRM ») ; personne ou projet qui n'existe pas (« Cette fiche n'existe plus. … ») ; couleur hors palette (« « … » n'est pas une couleur de la palette ») ; canal inconnu (« « … » n'est pas un canal ») ; jour invalide.
+**Erreurs** : celles communes ; « `title` is missing » (champ absent) ; titre vide ou sur plusieurs lignes ; `status` qui n'est pas une colonne du CRM (« « … » n'est pas une colonne de ce CRM ») ; personne ou projet qui n'existe pas (« Cette fiche n'existe plus. … ») ; couleur hors palette (« « … » n'est pas une couleur de la palette ») ; canal inconnu (« « … » n'est pas un canal ») ; jour invalide.
 
 **Garde-fou du web** : retenu.
 
@@ -207,7 +207,7 @@ Les champs de texte d'une opération sont exigés présents ; ceux qu'on peut vi
 
 **Rend** : `path` et `action`, l'action comme `read_crm` la donne ensuite.
 
-**Erreurs** : celles communes ; « il manque « action » », « il manque « operation » » ; opération inconnue ; champ de l'opération absent (« il manque « text » ») ; index qui n'est pas un entier à partir de 0 (« « list » doit être un entier à partir de 0 ») ; « il manque « done » (true pour cocher, false pour décocher) » ; action introuvable ; titre vide ; jour invalide ; couleur ou canal inconnu ; personne ou projet introuvable ; liste, élément ou commentaire qui n'existe pas.
+**Erreurs** : celles communes ; « `action` is missing », « `operation` is missing » ; opération inconnue ; champ de l'opération absent (« `text` is missing ») ; index qui n'est pas un entier à partir de 0 (« `list` must be an integer from 0 ») ; « `done` is missing (true to check, false to uncheck) » ; action introuvable ; titre vide ; jour invalide ; couleur ou canal inconnu ; personne ou projet introuvable ; liste, élément ou commentaire qui n'existe pas.
 
 **Garde-fou du web** : retenu.
 
@@ -242,7 +242,7 @@ Met une action dans une colonne du Kanban, comme glisser sa carte : son statut d
 
 **Rend** : `path` et `action`, l'action comme `read_crm` la donne ensuite.
 
-**Erreurs** : celles communes ; action introuvable ; `status` qui n'est pas une colonne de ce CRM ; `before` avec `at_end` : « donnez soit « before » (juste avant cette carte), soit « at_end » (tout en bas), pas les deux » ; `at_end` qui n'est pas un booléen (« « at_end » doit être true ou false »).
+**Erreurs** : celles communes ; action introuvable ; `status` qui n'est pas une colonne de ce CRM ; `before` avec `at_end` : « give either `before` (just before that card), or `at_end` (at the very bottom), not both » ; `at_end` qui n'est pas un booléen (« `at_end` must be true or false »).
 
 **Garde-fou du web** : retenu.
 
@@ -272,7 +272,7 @@ Met une action à la corbeille de l'application, avec ses pièces jointes : jama
 
 **Rend** : `path` et `deleted`, la référence.
 
-**Erreurs** : celles communes ; « il manque « action » » ; action introuvable.
+**Erreurs** : celles communes ; « `action` is missing » ; action introuvable.
 
 **Garde-fou du web** : retenu.
 
@@ -303,7 +303,7 @@ Crée une personne, comme « Nouvelle personne » de l'interface. Avec `company`
 
 **Rend** : `path`, `ref` (la référence de la personne) et `fiche` (le chemin de sa note).
 
-**Erreurs** : celles communes ; « il manque « name » » (champ absent) ; « Le nom est vide. » ; « Le nom tient sur une seule ligne. » ; « Une autre fiche porte déjà ce nom. » ; entreprise introuvable.
+**Erreurs** : celles communes ; « `name` is missing » (champ absent) ; « Le nom est vide. » ; « Le nom tient sur une seule ligne. » ; « Une autre fiche porte déjà ce nom. » ; entreprise introuvable.
 
 **Garde-fou du web** : retenu.
 
@@ -328,7 +328,7 @@ Change une personne par un geste de l'interface ; un seul par appel, désigné p
 - `notes` : `notes` remplace les notes libres (Markdown) ;
 - `company` (« Changer d'entreprise ») : `company`, la référence de la nouvelle entreprise, vide pour NODATA ; `day`, le jour du changement, aujourd'hui si absent ; l'ancien passage du parcours est fermé à ce jour.
 
-Un e-mail déjà celui d'une autre personne n'est pas refusé : la réponse porte `warning` (« cet e-mail est déjà celui d'une autre personne du CRM (risque de doublon) ; il est gardé »).
+Un e-mail déjà celui d'une autre personne n'est pas refusé : la réponse porte `warning` (« this email is already that of another person of the CRM (risk of duplicate); it is kept »).
 
 **Paramètres** :
 
@@ -347,7 +347,7 @@ Un e-mail déjà celui d'une autre personne n'est pas refusé : la réponse port
 
 **Rend** : `path`, `person` (la personne comme `read_crm` la donne ensuite) et, si l'e-mail est déjà connu, `warning`.
 
-**Erreurs** : celles communes ; « il manque « person » », « il manque « operation » » ; opération inconnue ; champ de l'opération absent ; personne ou entreprise introuvable ; nom refusé ; champ inconnu ; jour invalide.
+**Erreurs** : celles communes ; « `person` is missing », « `operation` is missing » ; opération inconnue ; champ de l'opération absent ; personne ou entreprise introuvable ; nom refusé ; champ inconnu ; jour invalide.
 
 **Garde-fou du web** : retenu.
 
@@ -379,7 +379,7 @@ Met une personne à la corbeille (jamais effacée : l'utilisateur la restaure) e
 
 **Rend** : `path` et `deleted`, la référence.
 
-**Erreurs** : celles communes ; « il manque « person » » ; personne introuvable.
+**Erreurs** : celles communes ; « `person` is missing » ; personne introuvable.
 
 **Garde-fou du web** : retenu.
 
@@ -409,7 +409,7 @@ Crée une entreprise, comme « Nouvelle entreprise » de l'interface. Les autres
 
 **Rend** : `path`, `ref` (la référence de l'entreprise) et `fiche` (le chemin de sa note).
 
-**Erreurs** : celles communes ; « il manque « name » » ; « Le nom est vide. » ; « Le nom tient sur une seule ligne. » ; « Une autre fiche porte déjà ce nom. ».
+**Erreurs** : celles communes ; « `name` is missing » ; « Le nom est vide. » ; « Le nom tient sur une seule ligne. » ; « Une autre fiche porte déjà ce nom. ».
 
 **Garde-fou du web** : retenu.
 
@@ -448,7 +448,7 @@ Change une entreprise par un geste de l'interface ; un seul par appel, désigné
 
 **Rend** : `path` et `company`, l'entreprise comme `read_crm` la donne ensuite.
 
-**Erreurs** : celles communes ; « il manque « company » », « il manque « operation » » ; opération inconnue ; champ de l'opération absent ; entreprise introuvable ; nom refusé ; champ inconnu.
+**Erreurs** : celles communes ; « `company` is missing », « `operation` is missing » ; opération inconnue ; champ de l'opération absent ; entreprise introuvable ; nom refusé ; champ inconnu.
 
 **Garde-fou du web** : retenu.
 
@@ -480,7 +480,7 @@ Met une entreprise à la corbeille (jamais effacée : l'utilisateur la restaure)
 
 **Rend** : `path` et `deleted`, la référence.
 
-**Erreurs** : celles communes ; « il manque « company » » ; entreprise introuvable.
+**Erreurs** : celles communes ; « `company` is missing » ; entreprise introuvable.
 
 **Garde-fou du web** : retenu.
 
@@ -510,7 +510,7 @@ Crée un projet, comme « Nouveau projet » de l'interface. Sa couleur est la mo
 
 **Rend** : `path`, `ref` (la référence du projet) et `fiche` (le chemin de sa note).
 
-**Erreurs** : celles communes ; « il manque « name » » ; « Le nom est vide. » ; « Le nom tient sur une seule ligne. » ; « Une autre fiche porte déjà ce nom. ».
+**Erreurs** : celles communes ; « `name` is missing » ; « Le nom est vide. » ; « Le nom tient sur une seule ligne. » ; « Une autre fiche porte déjà ce nom. ».
 
 **Garde-fou du web** : retenu.
 
@@ -546,7 +546,7 @@ Change un projet par un geste de l'interface ; un seul par appel, désigné par 
 
 **Rend** : `path` et `project`, le projet comme `read_crm` le donne ensuite.
 
-**Erreurs** : celles communes ; « il manque « project » », « il manque « operation » » ; opération inconnue ; champ de l'opération absent ; projet introuvable ; nom refusé ; couleur hors palette.
+**Erreurs** : celles communes ; « `project` is missing », « `operation` is missing » ; opération inconnue ; champ de l'opération absent ; projet introuvable ; nom refusé ; couleur hors palette.
 
 **Garde-fou du web** : retenu.
 
@@ -578,7 +578,7 @@ Met un projet à la corbeille (jamais effacé : l'utilisateur le restaure) ; ses
 
 **Rend** : `path` et `deleted`, la référence.
 
-**Erreurs** : celles communes ; « il manque « project » » ; projet introuvable.
+**Erreurs** : celles communes ; « `project` is missing » ; projet introuvable.
 
 **Garde-fou du web** : retenu.
 
@@ -619,7 +619,7 @@ Le changement touche plusieurs fichiers (le CRM et les actions) : tous ensemble,
 
 **Rend** : `path` et `stages`, les étapes après le changement.
 
-**Erreurs** : celles communes ; « il manque « operation » » ; opération inconnue ; champ de l'opération absent ; « Le nom de l'étape est vide. » ; « Le nom de l'étape tient sur une seule ligne. » ; « Le nom de l'étape fait 40 caractères au plus. » ; « « TODO », « Done » et « Cancel » sont déjà des colonnes. » ; « Une autre étape porte déjà ce nom. » ; « Cette étape n'existe pas. ».
+**Erreurs** : celles communes ; « `operation` is missing » ; opération inconnue ; champ de l'opération absent ; « Le nom de l'étape est vide. » ; « Le nom de l'étape tient sur une seule ligne. » ; « Le nom de l'étape fait 40 caractères au plus. » ; « « TODO », « Done » et « Cancel » sont déjà des colonnes. » ; « Une autre étape porte déjà ce nom. » ; « Cette étape n'existe pas. ».
 
 **Garde-fou du web** : retenu.
 

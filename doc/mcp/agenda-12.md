@@ -45,9 +45,9 @@ Chaque événement : `path` (sa note), `title`, `month`, et ce qui n'est pas vid
 
 **Erreurs** :
 
-- « il manque « path » » ;
+- « `path` is missing » ;
 - « cette note n'est pas un agenda 12 » ;
-- « « include_archives » est true ou false » ;
+- « `include_archives` is true or false » ;
 - la note n'existe pas.
 
 **Garde-fou du web** : non retenu.
@@ -97,10 +97,10 @@ Crée un événement dans un agenda 12 : une note rangée dans son dossier des �
 
 **Erreurs** :
 
-- « il manque « path » », « il manque « title » », « il manque « month » : un nombre de 1 à 12 » ;
+- « `path` is missing », « `title` is missing », « `month` is missing: a number from 1 to 12 » ;
 - « cette note n'est pas un agenda 12 » ;
-- les messages de date et de mois ci-dessus, « « end_month » exige « end_day » » ;
-- « « day » doit être un entier », « « day » doit être un entier positif », « « tags » est une liste de textes ».
+- les messages de date et de mois ci-dessus, « `end_month` requires `end_day` » ;
+- « `day` must be an integer », « `day` must be a positive integer », « `tags` is a list of texts ».
 
 **Garde-fou du web** : retenu.
 
@@ -138,11 +138,11 @@ Clôt un événement, comme le bouton « Clore » : il sort de la grille et pass
 
 **Erreurs** :
 
-- « il manque « path » » ;
+- « `path` is missing » ;
 - « Cet événement n'existe plus. » ;
 - « cette note n'est pas un événement d'un agenda 12 » ;
 - « Cet événement est déjà clos. » ;
-- « « prepare_next » est true ou false » ;
+- « `prepare_next` is true or false » ;
 - un événement illisible (sans titre ou sans mois lisible) est refusé avec sa raison : « Cet événement n'a pas de titre. », « Cet événement n'a pas de mois lisible. ».
 
 **Garde-fou du web** : retenu.

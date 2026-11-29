@@ -25,7 +25,7 @@ Met un contenu en favori : une ligne `- [[lien]]` est ajoutée à la fin de la n
 
 **Erreurs** :
 
-- « il manque « path » » ;
+- « `path` is missing » ;
 - « Aucune note des favoris n'est choisie. » ;
 - « la note « … » n'existe pas » ;
 - « Une fiche du CRM n'a pas d'étoile : seul le CRM entier se met en favori. » ;
@@ -60,7 +60,7 @@ Retire un contenu des favoris : toutes les lignes de la note des favoris faites 
 
 **Erreurs** :
 
-- « il manque « path » » ;
+- « `path` is missing » ;
 - « Aucune note des favoris n'est choisie. ».
 
 **Garde-fou du web** : retenu.

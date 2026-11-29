@@ -94,7 +94,7 @@ fn an_interface_that_does_not_answer_makes_the_tool_fail_in_time() {
     let tools = session.open_tools(notes_workspace()).unwrap();
     assert_eq!(
         refused(&session, tools.key().as_str(), "viewed_note", json!({})),
-        "l'interface n'a pas répondu : réessayez"
+        "the interface did not answer: try again"
     );
     assert!(session.views.lock().unwrap().is_empty());
     // Une réponse arrivée trop tard, ou à une demande inconnue, ne change rien.
@@ -114,7 +114,7 @@ fn a_note_is_shown_to_the_user_only_if_it_exists() {
     assert!(refused(&session, key, "show_note", json!({ "path": "b.md" })).contains("b.md"));
     assert_eq!(
         refused(&session, key, "show_note", json!({})),
-        "il manque « path »"
+        "`path` is missing"
     );
     assert_eq!(*screen.shown.lock().unwrap(), ["a.md"]);
 }
@@ -124,7 +124,7 @@ fn without_an_interface_the_screen_tools_say_so() {
     let session = super::tests::opened(&[("a.md", "# A")]);
     let tools = session.open_tools(notes_workspace()).unwrap();
     let key = tools.key().as_str();
-    let absent = "l'interface de MALOREAN Notes n'est pas là pour répondre";
+    let absent = "the interface of MALOREAN Notes is not there to answer";
     assert_eq!(refused(&session, key, "viewed_note", json!({})), absent);
     assert_eq!(
         refused(&session, key, "show_note", json!({ "path": "a.md" })),

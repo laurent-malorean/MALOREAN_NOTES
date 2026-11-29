@@ -76,7 +76,7 @@ fn a_move_refused_says_why() {
         "move_crm_action",
         json!({ "path": "clients.md", "action": DEVIS_REF, "status": "TODO", "before": APPEL_REF, "at_end": true }),
     );
-    assert!(both.contains("soit « before »"), "{both}");
+    assert!(both.contains("give either `before`"), "{both}");
     let status = failed(
         &session,
         "move_crm_action",

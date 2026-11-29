@@ -445,7 +445,7 @@ fn each_folder_tool_names_what_it_lacks() {
     ] {
         assert_eq!(
             fails(&session, tool, arguments),
-            format!("il manque « {missing} »"),
+            format!("`{missing}` is missing"),
             "{tool}"
         );
     }

@@ -29,7 +29,7 @@ const FICHE_GONE: &str = "Cette fiche n'existe plus.";
 fn said(error: impl Into<ApiError>) -> String {
     let message = error.into().message;
     if message == FICHE_GONE {
-        format!("{FICHE_GONE} Vérifiez la référence avec read_crm : c'est le `ref` de la fiche.")
+        format!("{FICHE_GONE} Check the reference with read_crm: it is the `ref` of the record.")
     } else {
         message
     }
@@ -49,7 +49,7 @@ fn clearable(arguments: &Value, field: &str) -> Result<Option<String>, String> {
 
 /// Une liste de textes, vide si absente.
 fn texts_of(arguments: &Value, field: &str) -> Result<Vec<String>, String> {
-    let wrong = || format!("« {field} » est une liste de textes");
+    let wrong = || format!("`{field}` is a list of texts");
     match &arguments[field] {
         Value::Null => Ok(Vec::new()),
         Value::Array(items) => items
@@ -67,9 +67,9 @@ fn place_of(arguments: &Value, field: &str) -> Result<u32, String> {
         .and_then(|place| u32::try_from(place).ok());
     place.ok_or_else(|| {
         if arguments[field].is_null() {
-            format!("il manque « {field} »")
+            format!("`{field}` is missing")
         } else {
-            format!("« {field} » doit être un entier à partir de 0")
+            format!("`{field}` must be an integer from 0")
         }
     })
 }
@@ -79,7 +79,7 @@ fn flag(arguments: &Value, field: &str) -> Result<bool, String> {
     match &arguments[field] {
         Value::Null => Ok(false),
         Value::Bool(value) => Ok(*value),
-        _ => Err(format!("« {field} » doit être true ou false")),
+        _ => Err(format!("`{field}` must be true or false")),
     }
 }
 
@@ -95,7 +95,7 @@ fn operation_of<'a>(
     } else {
         let named: Vec<String> = known.iter().map(|name| format!("`{name}`")).collect();
         Err(format!(
-            "« {operation} » n'est pas une opération de {} : {}",
+            "`{operation}` is not an operation of {}: {}",
             tool.name(),
             named.join(", ")
         ))
@@ -191,7 +191,7 @@ fn action_body_change(operation: &str, arguments: &Value) -> Result<BodyChangeIt
             item: item()?,
             done: arguments["done"]
                 .as_bool()
-                .ok_or("il manque « done » (true pour cocher, false pour décocher)")?,
+                .ok_or("`done` is missing (true to check, false to uncheck)")?,
         },
         "remove_item" => Body::RemoveItem {
             list: list()?,
@@ -285,7 +285,7 @@ fn placement_of(arguments: &Value) -> Result<PlacementItem, String> {
     let before = optional(arguments, "before");
     match (before, flag(arguments, "at_end")?) {
         (Some(_), true) => {
-            Err("donnez soit « before » (juste avant cette carte), soit « at_end » (tout en bas), pas les deux".to_owned())
+            Err("give either `before` (just before that card), or `at_end` (at the very bottom), not both".to_owned())
         }
         (Some(card), false) => Ok(PlacementItem::Before {
             card: Some(card.to_owned()),
@@ -496,7 +496,7 @@ impl Session {
         let mut answer = self.fiche_changed(path, "person", person)?;
         if duplicate {
             answer["warning"] = json!(
-                "cet e-mail est déjà celui d'une autre personne du CRM (risque de doublon) ; il est gardé"
+                "this email is already that of another person of the CRM (risk of duplicate); it is kept"
             );
         }
         written(&answer)

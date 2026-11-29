@@ -261,7 +261,7 @@ fn a_connected_ai_reads_and_changes_a_canvas_with_the_rules_of_the_application()
         refused_color["result"]["content"][0]["text"]
             .as_str()
             .unwrap()
-            .contains("n'est pas une couleur de la palette")
+            .contains("is not a palette color")
     );
     assert_eq!(session.list_versions("idees.canvas").unwrap().len(), 3);
 }
@@ -278,9 +278,7 @@ fn the_tools_name_the_workspace_and_say_it_has_no_templates_folder_until_the_use
         templates["result"]["content"][0]["text"]
             .as_str()
             .unwrap()
-            .starts_with(
-                "aucun dossier des modèles n'est choisi pour l'espace de travail « Notes »"
-            )
+            .starts_with("no templates folder is chosen for the workspace `Notes`")
     );
 }
 
@@ -296,7 +294,7 @@ fn a_wrong_key_is_refused_even_when_another_exists_and_the_answer_says_why() {
     assert!(refused(&empty));
     assert_eq!(
         wrong["error"]["message"],
-        "clé refusée : cette clé de branchement n'existe pas ou a été révoquée"
+        "key refused: this connection key does not exist or has been revoked"
     );
     assert!(!refused(&asked(&session, key.secret(), &listing())));
 }
@@ -473,8 +471,8 @@ fn without_a_workspace_the_ai_can_still_list_the_tools_but_a_tool_says_why_it_ca
     assert_eq!(searched["result"]["isError"], true);
     assert_eq!(
         searched["result"]["content"][0]["text"],
-        "aucun espace de travail n'est ouvert chez l'utilisateur : nommez-en un avec le \
-         paramètre « workspace » (voir `list_workspaces`)"
+        "no workspace is open on the user's side: name one with the \
+         `workspace` parameter (see `list_workspaces`)"
     );
 }
 

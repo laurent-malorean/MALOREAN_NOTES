@@ -8,12 +8,12 @@ Règles communes aux dix gestes :
 
 - **Les règles de l'interface** : le canvas est lu, sa version d'avant est gardée dans l'historique des versions (`list_versions` et `restore_version` annulent un changement), le geste est appliqué, puis le canvas est enregistré comme par l'interface (fusion si le fichier a changé entre-temps) ; l'index suit et le canvas ouvert à l'écran se met à jour. Un geste refusé n'écrit rien.
 - **Les identifiants** sont ceux du format (16 chiffres hexadécimaux), donnés par `read_canvas` ; ils ne sont jamais réutilisés.
-- **Une couleur** est un nom exact de la palette de l'application : rouge, orange, jaune, vert, turquoise, bleu, violet, rose, marron, ardoise ; `aucune` retire la couleur. Jamais un hexadécimal. Sinon : « « … » n'est pas une couleur de la palette : rouge, orange, …, ou « aucune » pour retirer la couleur ».
+- **Une couleur** est un nom exact de la palette de l'application : rouge, orange, jaune, vert, turquoise, bleu, violet, rose, marron, ardoise ; `aucune` retire la couleur. Jamais un hexadécimal. Sinon : « `…` is not a palette color: rouge, orange, …, or `aucune` to remove the color ».
 - **Positions et tailles** sont des entiers de -1 000 000 000 à 1 000 000 000 ; une taille vaut au moins 1. `x`, `y` désignent le coin haut gauche, l'axe `y` vers le bas.
 - **Un groupe** est une carte de type `group` ; les cartes qui en font partie sont celles entièrement dans son cadre.
 - Les étiquettes d'un canvas (propriété `tags` à la racine du fichier) se changent avec [`add_tags` et `remove_tags`](etiquettes-et-epingles.md).
 - Les onze outils qui écrivent (`create_canvas` et les dix gestes) sont **retenus par le garde-fou du web** ; `read_canvas` ne l'est pas.
-- Erreurs communes aux gestes : « il manque « path » » ; « ce fichier n'est pas un canvas » ; canvas introuvable ; carte ou flèche introuvable (l'erreur donne la liste des identifiants) ; un nombre qui n'est pas entier (« « x » doit être un nombre entier ») ; un texte qui n'en est pas un (« « label » doit être un texte »).
+- Erreurs communes aux gestes : « `path` is missing » ; « ce fichier n'est pas un canvas » ; canvas introuvable ; carte ou flèche introuvable (l'erreur donne la liste des identifiants) ; un nombre qui n'est pas entier (« `x` must be a whole number ») ; un texte qui n'en est pas un (« `label` must be a text »).
 
 Tous les outils de cette page acceptent le paramètre facultatif `workspace` ([règles communes](README.md#règles-communes)).
 
@@ -31,7 +31,7 @@ Crée un canvas vide, comme « Nouveau canvas » de l'interface : nom du fichier
 
 **Rend** : `path`, le chemin du canvas créé.
 
-**Erreurs** : « il manque « title » » ; dossier invalide ou refusé (rien n'est créé) ; stockage indisponible.
+**Erreurs** : « `title` is missing » ; dossier invalide ou refusé (rien n'est créé) ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 
@@ -72,7 +72,7 @@ Lit un canvas comme des données, jamais le JSON du fichier. Les propriétés in
 - `arrows` : les flèches ; chacune avec `id`, `from` et `to` (identifiants de cartes), `from_side` et `to_side` (`top`, `right`, `bottom`, `left`, ou `null`), `from_end` et `to_end` (`none` ou `arrow`), `sense` (`none`, `single`, `both`, ou `null` pour une pointe au seul départ), `label`, `color` et `other_color` ;
 - `truncated` ; `message` : seulement si la lecture est coupée, ce qui manque (cartes, flèches, textes coupés).
 
-**Erreurs** : « il manque « path » » ; « ce fichier n'est pas un canvas » ; canvas introuvable.
+**Erreurs** : « `path` is missing » ; « ce fichier n'est pas un canvas » ; canvas introuvable.
 
 **Garde-fou du web** : non retenu.
 
@@ -116,7 +116,7 @@ Ajoute une carte au premier plan, comme l'interface : une carte texte, une carte
 
 **Rend** : `path` et `card`, la carte comme `read_canvas` la donne, avec son nouvel `id`.
 
-**Erreurs** : celles des gestes ; « il manque « type » », « il manque « x » »… ; type inconnu : « « … » n'est pas un type de carte : « text », « file » ou « link » (un groupe s'ajoute avec add_canvas_group) » ; fichier absent ; adresse invalide ; position ou taille hors limites ; couleur hors palette.
+**Erreurs** : celles des gestes ; « `type` is missing », « `x` is missing »… ; type inconnu : « `…` is not a card type: `text`, `file` or `link` (a group is added with add_canvas_group) » ; fichier absent ; adresse invalide ; position ou taille hors limites ; couleur hors palette.
 
 **Garde-fou du web** : retenu.
 
@@ -152,7 +152,7 @@ Change une carte : son `text` (carte texte), son `url` (carte de page web), son 
 
 **Rend** : `path` et `card`.
 
-**Erreurs** : celles des gestes ; aucun champ donné : « rien à changer : donnez au moins l'un de « text », « url », « file », « color » » ; champ qui ne va pas avec le type ; fichier absent ; adresse invalide ; couleur hors palette.
+**Erreurs** : celles des gestes ; aucun champ donné : « nothing to change: give at least one of `text`, `url`, `file` or `color` » ; champ qui ne va pas avec le type ; fichier absent ; adresse invalide ; couleur hors palette.
 
 **Garde-fou du web** : retenu.
 
@@ -285,7 +285,7 @@ Ajoute une flèche entre deux cartes différentes (un groupe compris). Sans `sen
 
 **Rend** : `path` et `arrow`, la flèche comme `read_canvas` la donne, avec son nouvel `id`.
 
-**Erreurs** : celles des gestes ; « il manque « from » » ou « il manque « to » » ; même carte aux deux bouts ; côté inconnu (« « … » n'est pas un côté (« from_side ») : « top », « right », « bottom » ou « left » ») ; sens inconnu ; couleur hors palette.
+**Erreurs** : celles des gestes ; « `from` is missing » ou « `to` is missing » ; même carte aux deux bouts ; côté inconnu (« `…` is not a side (`from_side`): `top`, `right`, `bottom` or `left` ») ; sens inconnu ; couleur hors palette.
 
 **Garde-fou du web** : retenu.
 
@@ -325,7 +325,7 @@ Change une flèche, au moins un champ : `sense`, `label` (vide : la retire), `co
 
 **Rend** : `path` et `arrow`.
 
-**Erreurs** : celles des gestes ; aucun champ donné : « rien à changer : donnez au moins l'un de « sense », « label », « color », « from », « from_side », « to », « to_side » » ; même carte aux deux bouts ; côté ou sens inconnu ; couleur hors palette.
+**Erreurs** : celles des gestes ; aucun champ donné : « nothing to change: give at least one of `sense`, `label`, `color`, `from`, `from_side`, `to` or `to_side` » ; même carte aux deux bouts ; côté ou sens inconnu ; couleur hors palette.
 
 **Garde-fou du web** : retenu.
 
@@ -394,7 +394,7 @@ Ajoute un groupe (un cadre), sous les autres cartes. Soit `cards`, une liste d'i
 
 **Rend** : `path` et `card`, le groupe avec ses `members`.
 
-**Erreurs** : celles des gestes ; `cards` avec `x`, `y`, `width` ou `height` : « donnez soit « cards » (le groupe entoure ces cartes), soit « x » et « y » (un groupe vide à cet endroit), pas les deux » ; ni l'un ni l'autre : « donnez soit « cards » (le groupe entoure ces cartes), soit « x » et « y » (un groupe vide à cet endroit) » ; `cards` qui n'est pas une liste de textes ; liste vide ; carte à entourer introuvable ; position ou taille hors limites ; couleur hors palette.
+**Erreurs** : celles des gestes ; `cards` avec `x`, `y`, `width` ou `height` : « give either `cards` (the group surrounds these cards), or `x` and `y` (an empty group at that place), not both » ; ni l'un ni l'autre : « give either `cards` (the group surrounds these cards), or `x` and `y` (an empty group at that place) » ; `cards` qui n'est pas une liste de textes ; liste vide ; carte à entourer introuvable ; position ou taille hors limites ; couleur hors palette.
 
 **Garde-fou du web** : retenu.
 
@@ -429,7 +429,7 @@ Change un groupe : son nom `label` (vide : le retire) et/ou sa `color`, au moins
 
 **Rend** : `path` et `card`.
 
-**Erreurs** : celles des gestes ; aucun champ donné : « rien à changer : donnez au moins l'un de « label », « color » » ; la carte n'est pas un groupe ; couleur hors palette.
+**Erreurs** : celles des gestes ; aucun champ donné : « nothing to change: give at least one of `label` or `color` » ; la carte n'est pas un groupe ; couleur hors palette.
 
 **Garde-fou du web** : retenu.
 

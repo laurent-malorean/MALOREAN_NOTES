@@ -48,13 +48,13 @@ fn integer(arguments: &Value, field: &str) -> Result<Option<i64>, String> {
         value => value
             .as_i64()
             .map(Some)
-            .ok_or_else(|| format!("« {field} » doit être un nombre entier")),
+            .ok_or_else(|| format!("`{field}` must be a whole number")),
     }
 }
 
 /// Un nombre entier que l'outil exige.
 fn required_integer(arguments: &Value, field: &str) -> Result<i64, String> {
-    integer(arguments, field)?.ok_or_else(|| format!("il manque « {field} »"))
+    integer(arguments, field)?.ok_or_else(|| format!("`{field}` is missing"))
 }
 
 /// Un texte facultatif, pris tel quel : vide permis.
@@ -62,7 +62,7 @@ fn text_of(arguments: &Value, field: &str) -> Result<Option<String>, String> {
     match &arguments[field] {
         Value::Null => Ok(None),
         Value::String(text) => Ok(Some(text.clone())),
-        _ => Err(format!("« {field} » doit être un texte")),
+        _ => Err(format!("`{field}` must be a text")),
     }
 }
 
@@ -78,10 +78,7 @@ fn side_of(arguments: &Value, field: &str) -> Result<Option<Side>, String> {
     text_of(arguments, field)?
         .map(|name| {
             Side::from_name(&name).ok_or_else(|| {
-                format!(
-                    "« {name} » n'est pas un côté (« {field} ») : « top », « right », « bottom » \
-                     ou « left »"
-                )
+                format!("`{name}` is not a side (`{field}`): `top`, `right`, `bottom` or `left`")
             })
         })
         .transpose()
@@ -104,9 +101,9 @@ fn something(arguments: &Value, fields: &[&str]) -> Result<(), String> {
     if fields.iter().any(|field| !arguments[*field].is_null()) {
         return Ok(());
     }
-    let named: Vec<String> = fields.iter().map(|field| format!("« {field} »")).collect();
+    let named: Vec<String> = fields.iter().map(|field| format!("`{field}`")).collect();
     Err(format!(
-        "rien à changer : donnez au moins l'un de {}",
+        "nothing to change: give at least one of {}",
         named.join(", ")
     ))
 }
@@ -193,8 +190,8 @@ impl Session {
             ),
             other => {
                 return Err(format!(
-                    "« {other} » n'est pas un type de carte : « text », « file » ou « link » (un \
-                     groupe s'ajoute avec add_canvas_group)"
+                    "`{other}` is not a card type: `text`, `file` or `link` (a group is added \
+                     with add_canvas_group)"
                 ));
             }
         };
@@ -338,21 +335,21 @@ impl Session {
             Value::Array(ids) => Some(
                 ids.iter()
                     .map(|id| {
-                        id.as_str().map(str::to_owned).ok_or_else(|| {
-                            "« cards » est une liste d'identifiants de cartes".to_owned()
-                        })
+                        id.as_str()
+                            .map(str::to_owned)
+                            .ok_or_else(|| "`cards` is a list of card ids".to_owned())
                     })
                     .collect::<Result<Vec<_>, _>>()?,
             ),
-            _ => return Err("« cards » est une liste d'identifiants de cartes".to_owned()),
+            _ => return Err("`cards` is a list of card ids".to_owned()),
         };
         match (cards, x, y) {
             (Some(ids), None, None) if width.is_none() && height.is_none() => {
                 Ok(GroupPlace::Around(ids))
             }
             (Some(_), ..) => Err(
-                "donnez soit « cards » (le groupe entoure ces cartes), soit « x » et « y » (un \
-                 groupe vide à cet endroit), pas les deux"
+                "give either `cards` (the group surrounds these cards), or `x` and `y` (an \
+                 empty group at that place), not both"
                     .to_owned(),
             ),
             (None, Some(x), Some(y)) => Ok(GroupPlace::At {
@@ -362,8 +359,8 @@ impl Session {
                 height,
             }),
             (None, ..) => Err(
-                "donnez soit « cards » (le groupe entoure ces cartes), soit « x » et « y » (un \
-                 groupe vide à cet endroit)"
+                "give either `cards` (the group surrounds these cards), or `x` and `y` (an \
+                 empty group at that place)"
                     .to_owned(),
             ),
         }
