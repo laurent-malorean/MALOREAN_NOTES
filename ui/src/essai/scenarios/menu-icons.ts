@@ -11,8 +11,8 @@ const MIN_ICON = 12;
 
 const NOTE_ENTRIES = 12;
 const TAB_ENTRIES = 9;
-/** Le clic droit sur la racine : pas de « Placer dans la corbeille ». */
-const ROOT_FOLDER_ENTRIES = 5;
+/** Le clic droit sur la racine : les six contenus à créer, pas de « Placer dans la corbeille ». */
+const ROOT_FOLDER_ENTRIES = 6;
 
 const menu = () => find<HTMLElement>(".context-menu");
 const entries = () => findAll<HTMLButtonElement>(".context-menu button");

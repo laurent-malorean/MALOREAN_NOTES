@@ -26,6 +26,7 @@ const ENTRIES = [
   "Carte mentale",
   "Canvas",
   "CRM",
+  "Agenda 12",
 ];
 
 const menu = () => find<HTMLElement>(".context-menu");
@@ -82,7 +83,7 @@ function checkChevron(trial: Trial): void {
   );
 }
 
-/** Le menu est tenu entier dans la fenêtre, a ses six entrées dans l'ordre, et chacune reçoit le pointeur. */
+/** Le menu est tenu entier dans la fenêtre, a ses sept entrées dans l'ordre, et chacune reçoit le pointeur. */
 function checkMenu(trial: Trial, where: string): void {
   const shown = menu();
   const rect = shown === null ? null : rectOf(shown);
@@ -96,7 +97,7 @@ function checkMenu(trial: Trial, where: string): void {
     JSON.stringify(rect),
   );
   trial.check(
-    `${where} : les six entrées, dans l'ordre`,
+    `${where} : les sept entrées, dans l'ordre`,
     entries().map(label).join("|") === ENTRIES.join("|"),
     entries().map(label).join("|"),
   );
