@@ -41,13 +41,27 @@ const TECHNICAL_PROPERTIES = new Set([
   ...["method", "mode", "event", "selector", "pattern", "icon", "tag", "tagName", "lang", "locale", "format"],
 ]);
 
-/** Mots seuls, capitalisés, qui sont des noms de touches ou de technologies, jamais des textes. */
+/**
+ * Mots seuls, capitalisés, qui sont des noms de touches ou de technologies, jamais des textes. Exceptions justifiées
+ * (doc/developpement/code.md) :
+ *   - `Ctrl`, `Cmd`, `Maj` (avec `Alt`, `Shift`, `Mod`) : les noms de modificateurs du raccourci tel qu'il s'écrit
+ *     (`Cmd+Maj+8`), format gardé dans les préférences et lu par la palette ; l'utilisateur voit les symboles du Mac
+ *     (⌘ ⇧ ⌃ ⌥), pas ces mots ;
+ *   - `PDF` : le nom du format, le même dans toutes les langues (comme `Markdown`).
+ */
 const NOT_TEXT_WORDS = new Set([
   ...["Enter", "Escape", "Backspace", "Tab", "Delete", "Home", "End", "Shift", "Control", "Alt", "Meta"],
   ...["Space", "Dead", "Process", "Insert", "Clear", "Help", "Pause", "Cancel", "Menlo", "Monaco", "Consolas"],
   ...["Helvetica", "Arial", "Georgia", "Courier", "Markdown", "Canvas", "Claude", "Tauri", "WebKit", "Json"],
-  ...["Link", "Image", "Files", "Task", "Table", "Comment", "Paragraph", "Mod"],
+  ...["Link", "Image", "Files", "Task", "Table", "Comment", "Paragraph", "Mod", "Ctrl", "Cmd", "Maj", "PDF"],
 ]);
+
+/**
+ * Une touche de modificateur seule, côté gauche ou droit, telle que le raccourci de la saisie vocale l'écrit
+ * (`Cmd droite`) : un format gardé dans les préférences, pas un texte ; l'écran en montre le symbole et le côté lu au
+ * catalogue (`saisie-vocale-cote-gauche`).
+ */
+const WRITTEN_TAP_KEY = /^(Ctrl|Alt|Cmd|Maj) (gauche|droite)$/;
 
 /** Mots qui, seuls autour d'une valeur insérée, sont des noms de classes CSS (`${classe} link`), pas des textes. */
 const CLASS_WORDS = new Set(["link", "empty", "active", "hidden", "selected", "disabled"]);
@@ -71,7 +85,7 @@ function isClassList(text) {
  */
 export function looksLikeText(value, sink = false) {
   const text = value.trim();
-  if (!LETTER.test(text)) return false;
+  if (!LETTER.test(text) || WRITTEN_TAP_KEY.test(text)) return false;
   if (/^(https?:|\/|\.|#|--|[a-z]+:\/\/)/.test(text)) return false;
   if (/^[MmLlHhVvCcSsQqTtAaZz][\dMmLlHhVvCcSsQqTtAaZz\s.,-]*$/.test(text) && /\d/.test(text)) return false;
   if (/^[\w./-]+\.(css|ts|js|json|md|png|svg|html|ftl|wav|mp3)$/i.test(text)) return false;

@@ -8,10 +8,10 @@ import { viewMonth } from "./agenda-12-calendar";
 import { mustBringEndBack, startDayAvailable } from "./agenda-12-when";
 
 /** Ce que l'écran dit quand il a effacé la fin parce que le début la dépassait. */
-export const END_BROUGHT_BACK = t("agenda-date-fin-ramenee");
+export const endBroughtBack = () => t("agenda-date-fin-ramenee");
 /** Ce qu'il dit quand le jour n'existe pas dans le nouveau mois (ou la nouvelle année), seul ou avec la fin. */
-export const DAY_REMOVED = t("agenda-date-jour-retire");
-export const DAY_AND_END_REMOVED = t("agenda-date-jour-et-fin-retires");
+export const dayRemoved = () => t("agenda-date-jour-retire");
+export const dayAndEndRemoved = () => t("agenda-date-jour-et-fin-retires");
 
 type Dated = Pick<Agenda12EventItem, "day" | "month" | "year" | "end">;
 
@@ -41,11 +41,11 @@ export function pickStart(
   const year = gesture.kind === "year" ? gesture.year : event.year;
   if (month === event.month && year === event.year) return { changes: [] };
   if (event.day !== null && !startDayAvailable(event.day, month, year)) {
-    const notice = event.end === null ? DAY_REMOVED : DAY_AND_END_REMOVED;
+    const notice = event.end === null ? dayRemoved() : dayAndEndRemoved();
     return { changes: [...withEnd(event), DAY_NULL, gesture], notice };
   }
   if (mustBringEndBack(event, gesture))
-    return { changes: [END_NULL, gesture], notice: END_BROUGHT_BACK };
+    return { changes: [END_NULL, gesture], notice: endBroughtBack() };
   return { changes: [gesture] };
 }
 

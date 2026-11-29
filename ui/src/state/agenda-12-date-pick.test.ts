@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   clearEnd,
-  DAY_AND_END_REMOVED,
-  DAY_REMOVED,
-  END_BROUGHT_BACK,
+  dayAndEndRemoved,
+  dayRemoved,
+  endBroughtBack,
   pickDay,
   pickStart,
   wholeMonth,
@@ -98,7 +98,7 @@ describe("la grille des mois et l'année : le début change", () => {
       { kind: "day", day: null },
       { kind: "month", month: 4 },
     ]);
-    expect(pick.notice).toBe(DAY_REMOVED);
+    expect(pick.notice).toBe(dayRemoved());
   });
 
   it("avec une fin, le jour et la fin sont retirés, avec leur message", () => {
@@ -108,7 +108,7 @@ describe("la grille des mois et l'année : le début change", () => {
       { kind: "day", day: null },
       { kind: "month", month: 4 },
     ]);
-    expect(pick.notice).toBe(DAY_AND_END_REMOVED);
+    expect(pick.notice).toBe(dayAndEndRemoved());
   });
 
   it("le 29 février d'une année qui n'est plus bissextile retire le jour ; sans année, il reste", () => {
@@ -117,7 +117,7 @@ describe("la grille des mois et l'année : le début change", () => {
       { kind: "day", day: null },
       { kind: "year", year: 2027 },
     ]);
-    expect(pick.notice).toBe(DAY_REMOVED);
+    expect(pick.notice).toBe(dayRemoved());
     expect(pickStart(event(29, 2, 2028, null), { kind: "year", year: null }).changes).toEqual([
       { kind: "year", year: null },
     ]);
@@ -126,7 +126,7 @@ describe("la grille des mois et l'année : le début change", () => {
   it("un début qui dépasse la fin la ramène au début, avec son message", () => {
     const pick = pickStart(event(10, 2, 2027, [2, 3]), { kind: "month", month: 4 });
     expect(pick.changes).toEqual([END_NULL, { kind: "month", month: 4 }]);
-    expect(pick.notice).toBe(END_BROUGHT_BACK);
+    expect(pick.notice).toBe(endBroughtBack());
   });
 
   it("une fin du mois du début le suit sans rien dire", () => {

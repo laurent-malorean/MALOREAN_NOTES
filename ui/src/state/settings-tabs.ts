@@ -15,6 +15,10 @@ export interface SettingsTab {
   readonly groups: readonly string[];
 }
 
+/** Les onglets que d'autres parties de l'interface ouvrent (`openTab`) : leur identifiant, le même dans toutes les langues. */
+export const FAVORITES_TAB = { id: "Favoris" } as const;
+export const INDEX_TAB = { id: "Index" } as const;
+
 export const SETTINGS_TABS: readonly SettingsTab[] = [
   {
     id: "Affichage",
@@ -48,7 +52,7 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
     },
   },
   {
-    id: "Index",
+    id: INDEX_TAB.id,
     get name() {
       return t("reglages-onglet-index");
     },
@@ -67,7 +71,7 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
     },
   },
   {
-    id: "Favoris",
+    id: FAVORITES_TAB.id,
     get name() {
       return t("commun-favoris");
     },

@@ -78,6 +78,7 @@ Le serveur MCP offre 73 outils (`doc/mcp/`). Deux lecteurs, deux textes :
 - Un écran « Ce que les IA peuvent faire » montre ces résumés, regroupés par partie comme `doc/mcp/`. Il se trouve dans l'onglet « Brancher une IA » des Réglages, sous le bloc de la clé de branchement (spécification : `doc/specs/brancher-une-ia.md`). La liste entière est repliée au départ sous un titre « Voir les outils (N) » ; chaque partie est repliable (toutes repliées) ; chaque outil montre son nom, qui ne change pas avec la langue, et son résumé. L'écran se lit seulement.
 - Les parties sont : espaces de travail et écran, recherche, notes, dossiers, étiquettes et épingles, favoris, historique des versions, modèles de note, pièces jointes, cahier de recherche, carte mentale, canvas, CRM, agenda 12. Leurs titres sont dans le catalogue (`reglages.ftl`).
 - Les refus qui viennent de l'application (un cas d'usage) restent des textes d'erreur du catalogue, dans la langue de l'utilisateur ; les refus propres à un outil (paramètre manquant ou mal formé, lecture coupée, refus du canvas ou de la carte mentale) sont en anglais, comme la description de l'outil.
+- Les textes que la colonne Claude envoie à Claude lui-même (autoriser les modifications retenues par le garde-fou du web, début de la liste des notes jointes) sont des textes du catalogue, dans la langue de travail, comme les consignes de l'aide à l'écriture : ce sont des instructions, pas des libellés, mais ils suivent la langue de l'utilisateur et non celle des outils.
 - Un outil sans résumé dans chaque langue fait échouer la CI, comme un résumé qui ne correspond à aucun outil (`scripts/controle-textes.mjs`).
 
 ## 8. Contrôles
@@ -92,7 +93,7 @@ La CI refuse :
 
 ## 9. Étapes et critères
 
-- **Étape 1 — français à l'identique** : tous les textes viennent du catalogue `fr` ; les tests existants et les parcours passent sans changement de texte ; aucun texte en dur ; essai de l'application réelle sans différence visible.
+- **Étape 1 — français à l'identique (terminée le 29/11/2026)** : tous les textes viennent du catalogue `fr` ; les tests existants et les parcours passent sans changement de texte ; aucun texte en dur ; essai de l'application réelle sans différence visible. État de clôture : 0 texte en dur dans `ui/src` (`scripts/textes-en-dur.json` à zéro partout, contrôle `--serre`), aucun texte lu à l'import d'un module (le choix de la langue peut précéder le chargement), les noms par défaut écrits dans les fichiers (« Sans titre », « Journal ») lus par Rust dans la langue de travail. Restent à l'étape 2 : le réglage « Langue » et le catalogue `en`.
 - **Étape 2 — anglais** : le réglage « Langue » ; le catalogue `en` complet ; les descriptions d'outils en anglais ; les résumés d'outils et leur écran ; les parcours rejoués en anglais.
 - **Étape 3 — portugais du Brésil** : le catalogue `pt-BR` complet ; les parcours rejoués en portugais ; un contrôle que les textes plus longs ne débordent pas des boutons et des colonnes.
 

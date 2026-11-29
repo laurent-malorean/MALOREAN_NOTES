@@ -3,13 +3,13 @@ import { type ChatEntry, type Conversation, NEW_CONVERSATION } from "../state/cl
 import {
   type ClaudeColumnView,
   createClaudeColumnView,
-  EMPTY,
-  OTHER_TAB_RUNNING,
-  STOPPED,
-  WEB_HELD_BACK,
-  WORKING,
+  emptyText,
+  otherTabRunningText,
+  stoppedText,
+  webHeldBack,
+  workingText,
 } from "./claude-column-view";
-import { NO_SUB_AGENT } from "./agent-map-view";
+import { noSubAgent } from "./agent-map-view";
 
 const log: string[] = [];
 let container: HTMLElement;
@@ -94,8 +94,8 @@ describe("colonne Claude Code : le garde-fou du web", () => {
     view.render(idle(user, held), "/Notes");
     const notice = find(".claude-held-back");
     expect(notice.getAttribute("role")).toBe("alert");
-    expect(notice.querySelector(".claude-held-back-text")?.textContent).toBe(WEB_HELD_BACK);
-    expect(WEB_HELD_BACK).toBe(
+    expect(notice.querySelector(".claude-held-back-text")?.textContent).toBe(webHeldBack());
+    expect(webHeldBack()).toBe(
       "Claude a lu le web pendant cette réponse : ses modifications de notes ont été retenues, au cas où une page web lui aurait glissé des instructions. Autoriser ses modifications ?",
     );
     const allow = notice.querySelector<HTMLButtonElement>(".claude-allow-changes");
@@ -137,9 +137,9 @@ describe("colonne Claude Code : les onglets de conversation", () => {
 
   it("pendant le tour d'un autre onglet, rien ne part d'ici et la colonne dit pourquoi", () => {
     view.render(NEW_CONVERSATION, "/Notes", true);
-    expect(shown()).toEqual([EMPTY, OTHER_TAB_RUNNING]);
-    expect(find(".claude-other-tab").textContent).toBe(OTHER_TAB_RUNNING);
-    expect(OTHER_TAB_RUNNING).toBe(
+    expect(shown()).toEqual([emptyText(), otherTabRunningText()]);
+    expect(find(".claude-other-tab").textContent).toBe(otherTabRunningText());
+    expect(otherTabRunningText()).toBe(
       "Claude répond dans un autre onglet de conversation : attendez la fin de sa réponse, ou arrêtez-la depuis cet onglet, pour envoyer un message ici.",
     );
     expect(button("send").hidden).toBe(false);
@@ -184,8 +184,8 @@ describe("colonne Claude Code : la carte des agents", () => {
 describe("colonne Claude Code : la conversation", () => {
   it("vide, elle dit ce qu'on peut demander", () => {
     view.render(NEW_CONVERSATION, "/Notes");
-    expect(shown()).toEqual([EMPTY]);
-    expect(EMPTY).toBe(
+    expect(shown()).toEqual([emptyText()]);
+    expect(emptyText()).toBe(
       "Demandez à Claude de lire, créer ou modifier les notes de cet espace de travail.",
     );
   });
@@ -279,7 +279,7 @@ describe("colonne Claude Code : la conversation", () => {
       "2 s · 12 jetons",
       "Claude n'a pas pu répondre : conversation inconnue",
       "Claude répond déjà",
-      STOPPED,
+      stoppedText(),
     ]);
     expect(container.querySelectorAll(".claude-error")).toHaveLength(2);
     expect(container.querySelectorAll(".claude-summary")).toHaveLength(2);
@@ -322,8 +322,8 @@ describe("colonne Claude Code : écrire et piloter le tour", () => {
 
   it("pendant un tour : Arrêter à la place d'Envoyer, rien ne part, Nouvelle conversation possible", () => {
     view.render({ entries: [{ kind: "user", text: "Un", notes: [] }], turn: "running" }, "/Notes");
-    expect(shown()).toEqual(["Un", WORKING]);
-    expect(find(".claude-working").textContent).toBe(WORKING);
+    expect(shown()).toEqual(["Un", workingText()]);
+    expect(find(".claude-working").textContent).toBe(workingText());
     expect(button("send").hidden).toBe(true);
     expect(button("stop").hidden).toBe(false);
     expect(button("stop").disabled).toBe(false);
@@ -444,8 +444,8 @@ describe("colonne Claude Code : la barre de saisie", () => {
     find<HTMLButtonElement>(".claude-agents-chip").click();
     expect(map.hidden).toBe(false);
     expect(map.open).toBe(true);
-    expect(map.querySelector(".claude-agents-empty")?.textContent).toBe(NO_SUB_AGENT);
-    expect(NO_SUB_AGENT).toBe("Aucun sous-agent lancé dans cette conversation.");
+    expect(map.querySelector(".claude-agents-empty")?.textContent).toBe(noSubAgent());
+    expect(noSubAgent()).toBe("Aucun sous-agent lancé dans cette conversation.");
     view.showAgents({ agents: [] });
     expect(map.hidden).toBe(false);
     map.open = false;

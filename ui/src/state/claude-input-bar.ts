@@ -16,7 +16,7 @@ export interface SettingChoice<T> {
 }
 
 /** Les modèles de Claude, du plus léger au plus capable. */
-export const MODELS: readonly SettingChoice<ClaudeModelItem>[] = [
+export const modelsText = (): readonly SettingChoice<ClaudeModelItem>[] => [
   { value: "haiku", label: t("claude-modele-haiku") },
   { value: "sonnet", label: t("claude-modele-sonnet") },
   { value: "opus", label: t("claude-modele-opus") },
@@ -24,7 +24,7 @@ export const MODELS: readonly SettingChoice<ClaudeModelItem>[] = [
 ];
 
 /** Les niveaux d'effort, du plus bas au plus haut, sous les noms de Claude Code. */
-export const EFFORTS: readonly SettingChoice<EffortItem>[] = [
+export const efforts = (): readonly SettingChoice<EffortItem>[] => [
   { value: "low", label: t("claude-effort-low") },
   { value: "medium", label: t("claude-effort-medium") },
   { value: "high", label: t("claude-effort-high") },
@@ -32,7 +32,7 @@ export const EFFORTS: readonly SettingChoice<EffortItem>[] = [
   { value: "max", label: t("claude-effort-max") },
 ];
 
-export const DEFAULT_MODEL = t("claude-modele-defaut");
+export const defaultModel = () => t("claude-modele-defaut");
 
 const labelOf = <T>(choices: readonly SettingChoice<T>[], value: T | null) =>
   choices.find((choice) => choice.value === value)?.label;
@@ -40,7 +40,7 @@ const labelOf = <T>(choices: readonly SettingChoice<T>[], value: T | null) =>
 /** La version d'un modèle lue dans son nom complet (`claude-opus-5-5`) : « Opus 5.5 » ; rien pour une famille inconnue. */
 export function modelVersion(id: string): { family: ClaudeModelItem; label: string } | null {
   const parts = id.split(/[-[]/);
-  const family = MODELS.find(({ value }) => parts.includes(value));
+  const family = modelsText().find(({ value }) => parts.includes(value));
   if (family === undefined) return null;
   const version = parts.filter((part) => /^\d{1,2}$/.test(part)).join(".");
   return {
@@ -62,8 +62,8 @@ export function settingsText(
   const modelText =
     version !== null && (model === null || version.family === model)
       ? version.label
-      : (labelOf(MODELS, model) ?? DEFAULT_MODEL);
-  const effortText = labelOf(EFFORTS, effort);
+      : (labelOf(modelsText(), model) ?? defaultModel());
+  const effortText = labelOf(efforts(), effort);
   return effortText === undefined ? modelText : `${modelText} · ${effortText}`;
 }
 
@@ -79,7 +79,10 @@ export function loadTurnSettings(storage: PreferenceStorage): TurnSettingsItem {
   try {
     // Rien de gardé se lit « null », un objet vide : rien de choisi.
     const stored = Object(JSON.parse(String(storage.getItem(KEY)))) as Record<string, unknown>;
-    return { model: known(MODELS, stored["model"]), effort: known(EFFORTS, stored["effort"]) };
+    return {
+      model: known(modelsText(), stored["model"]),
+      effort: known(efforts(), stored["effort"]),
+    };
   } catch {
     return NO_SETTINGS;
   }
@@ -170,7 +173,7 @@ export function attachmentsSent(attachments: Attachments): Attachments {
 export function messageWithNotes(text: string, notes: readonly AttachedNote[]): string {
   if (notes.length === 0) return text;
   const paths = notes.map((note) => `- ${note.path}`).join("\n");
-  return `${text}\n\nNotes jointes (chemins depuis l'espace de travail) :\n${paths}`;
+  return `${text}\n\n${t("claude-consigne-notes-jointes")}\n${paths}`;
 }
 
 /** Le titre d'une note dont on ne connaît que le chemin : le nom de son fichier, sans `.md`. */

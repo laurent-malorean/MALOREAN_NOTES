@@ -15,7 +15,7 @@ import {
 } from "../state/claude-account";
 
 /** Ce que la colonne dit pendant une connexion ou une déconnexion : on ne peut pas écrire à Claude. */
-export const SIGNING_IN = t("claude-compte-changement-en-cours");
+export const signingIn = () => t("claude-compte-changement-en-cours");
 
 export interface AccountDeps {
   readonly backend: Pick<
@@ -53,7 +53,7 @@ export function createAccount(container: HTMLDetailsElement, deps: AccountDeps):
   const begin = (next: AccountActivity) => {
     activity = next;
     redraw();
-    deps.busy(SIGNING_IN);
+    deps.busy(signingIn());
   };
   const finish = (error: string | null) => {
     if (error === null) deps.changed();

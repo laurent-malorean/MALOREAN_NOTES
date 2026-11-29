@@ -26,13 +26,13 @@ fn window() -> WebviewWindow<MockRuntime> {
         .unwrap()
 }
 
-fn set(window: &WebviewWindow<MockRuntime>, language: &str) -> Value {
+fn call(window: &WebviewWindow<MockRuntime>, cmd: &str, args: Value) -> Value {
     let request = InvokeRequest {
-        cmd: "set_working_language".into(),
+        cmd: cmd.into(),
         callback: CallbackFn(0),
         error: CallbackFn(1),
         url: "tauri://localhost".parse().unwrap(),
-        body: InvokeBody::Json(json!({ "language": language })),
+        body: InvokeBody::Json(args),
         headers: Default::default(),
         invoke_key: INVOKE_KEY.to_string(),
     };
@@ -42,10 +42,28 @@ fn set(window: &WebviewWindow<MockRuntime>, language: &str) -> Value {
         .unwrap()
 }
 
+fn set(window: &WebviewWindow<MockRuntime>, language: &str) -> Value {
+    call(
+        window,
+        "set_working_language",
+        json!({ "language": language }),
+    )
+}
+
 #[test]
 fn the_interface_sets_the_working_language_and_gets_the_one_taken() {
     let window = window();
     assert_eq!(set(&window, "fr"), json!("fr"));
     assert_eq!(set(&window, "de"), json!("fr"));
     assert!(BRIDGE_SOURCE.contains("\"set_working_language\", { language }"));
+}
+
+#[test]
+fn the_interface_gets_the_journal_names_working_language_first() {
+    let window = window();
+    assert_eq!(
+        call(&window, "journal_names", json!({})),
+        json!(["Journal"])
+    );
+    assert!(BRIDGE_SOURCE.contains("\"journal_names\""));
 }

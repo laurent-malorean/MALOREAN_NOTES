@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { useJournalNames } from "./default-names";
 import type { PreferenceStorage } from "./focus-preference";
-import { DEFAULT_JOURNAL, journalTemplate, loadJournal, saveJournal } from "./journal";
+import { defaultJournal, journalTemplate, loadJournal, saveJournal } from "./journal";
 
 function memoryStorage(refused = false) {
   const items = new Map<string, string>();
@@ -15,10 +16,20 @@ function memoryStorage(refused = false) {
   return { storage, items };
 }
 
+afterEach(() => useJournalNames([]));
+
 describe("réglages du journal", () => {
   it("par défaut, le dossier Journal et la note du jour créée au lancement", () => {
-    expect(DEFAULT_JOURNAL).toEqual({ folder: "Journal", atLaunch: true });
-    expect(loadJournal(memoryStorage().storage, "/notes")).toEqual(DEFAULT_JOURNAL);
+    expect(defaultJournal()).toEqual({ folder: "Journal", atLaunch: true });
+    expect(loadJournal(memoryStorage().storage, "/notes")).toEqual(defaultJournal());
+  });
+
+  it("le dossier par défaut porte le nom du journal dans la langue de travail, donné par Rust", () => {
+    useJournalNames(["Diário", "Journal"]);
+    expect(loadJournal(memoryStorage().storage, "/notes")).toEqual({
+      folder: "Diário",
+      atLaunch: true,
+    });
   });
 
   it("chaque espace de travail garde les siens", () => {
@@ -39,10 +50,10 @@ describe("réglages du journal", () => {
       items.set("malorean.journal:/notes", value),
       loadJournal(storage, "/notes")
     );
-    expect(stored("{pas du json")).toEqual(DEFAULT_JOURNAL);
-    expect(stored("null")).toEqual(DEFAULT_JOURNAL);
-    expect(stored("3")).toEqual(DEFAULT_JOURNAL);
-    expect(stored('{"folder": 3, "atLaunch": "oui"}')).toEqual(DEFAULT_JOURNAL);
+    expect(stored("{pas du json")).toEqual(defaultJournal());
+    expect(stored("null")).toEqual(defaultJournal());
+    expect(stored("3")).toEqual(defaultJournal());
+    expect(stored('{"folder": 3, "atLaunch": "oui"}')).toEqual(defaultJournal());
     expect(stored('{"folder": "", "atLaunch": false}')).toEqual({
       folder: "Journal",
       atLaunch: false,
@@ -52,8 +63,8 @@ describe("réglages du journal", () => {
 
   it("un stockage refusé redonne les réglages par défaut et n'empêche rien", () => {
     const { storage } = memoryStorage(true);
-    expect(() => saveJournal(storage, "/notes", DEFAULT_JOURNAL)).not.toThrow();
-    expect(loadJournal(storage, "/notes")).toEqual(DEFAULT_JOURNAL);
+    expect(() => saveJournal(storage, "/notes", defaultJournal())).not.toThrow();
+    expect(loadJournal(storage, "/notes")).toEqual(defaultJournal());
   });
 });
 
@@ -69,5 +80,14 @@ describe("modèle du journal", () => {
     expect(journalTemplate(notes, "Modèles")).toBe("Modèles/jour.md");
     expect(journalTemplate(notes, "Travail")).toBeNull();
     expect(journalTemplate(notes.slice(0, 2), "Modèles")).toBeNull();
+  });
+
+  it("se reconnaît sous le nom du journal de n'importe quelle langue", () => {
+    useJournalNames(["Diário", "Journal"]);
+    const other = [{ path: "Modèles/dia.md", title: "Diário", folder: "Modèles" }];
+    expect(journalTemplate(other, "Modèles")).toBe("Modèles/dia.md");
+    expect(journalTemplate(notes, "Modèles")).toBe("Modèles/jour.md");
+    useJournalNames(["Diary"]);
+    expect(journalTemplate(notes, "Modèles")).toBeNull();
   });
 });

@@ -11,7 +11,7 @@ import {
 } from "../../test-support/crm-view-fixture";
 import "../theme.css";
 import "../style.css";
-import { NOBODY } from "./crm-quick-add";
+import { nobody } from "./crm-quick-add";
 
 const title = () =>
   document.querySelector<HTMLInputElement>(".crm-quick-title") as HTMLInputElement;
@@ -47,12 +47,12 @@ describe("CRM : ajout rapide", () => {
     await mountCrm();
     open("TODO");
     expect([...person().options].map((o) => o.textContent)).toEqual([
-      NOBODY,
+      nobody(),
       "Jean Dupont · Acme",
       "Marie Durand",
     ]);
     expect(person().value).toBe("");
-    expect(NOBODY).toBe("— Sans personne —");
+    expect(nobody()).toBe("— Sans personne —");
     expect(person().getAttribute("aria-label")).toBe("Personne");
   });
 

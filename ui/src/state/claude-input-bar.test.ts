@@ -3,10 +3,10 @@ import { NO_AGENTS, type SubAgent } from "./agent-map";
 import {
   attachedNotes,
   attachmentsSent,
-  EFFORTS,
+  efforts,
   elapsedText,
   loadTurnSettings,
-  MODELS,
+  modelsText,
   messageWithNotes,
   modelVersion,
   NO_ATTACHMENTS,
@@ -44,15 +44,20 @@ const refusing = {
 
 describe("réglages du tour", () => {
   it("les modèles vont du plus léger au plus capable, les efforts du plus bas au plus haut", () => {
-    expect(MODELS.map((choice) => choice.label)).toEqual(["Haiku", "Sonnet", "Opus", "Fable"]);
-    expect(EFFORTS.map((choice) => choice.value)).toEqual([
+    expect(modelsText().map((choice) => choice.label)).toEqual([
+      "Haiku",
+      "Sonnet",
+      "Opus",
+      "Fable",
+    ]);
+    expect(efforts().map((choice) => choice.value)).toEqual([
       "low",
       "medium",
       "high",
       "extraHigh",
       "max",
     ]);
-    expect(EFFORTS.map((choice) => choice.label)).toEqual([
+    expect(efforts().map((choice) => choice.label)).toEqual([
       "Low",
       "Medium",
       "High",

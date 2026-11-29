@@ -4,19 +4,19 @@ import "../style.css";
 import type { AiWorkspaceItem, ConnectionInfo } from "../bridge";
 import {
   CLAUDE_CONFIG_FILE,
-  CLAUDE_CONFIG_WHERE,
+  claudeConfigWhere,
   CODEX_CONFIG_FILE,
-  CODEX_CONFIG_WHERE,
-  CONNECTION_LOADING,
+  codexConfigWhere,
+  connectionLoading,
   COPIED_FOR_MS,
-  CONNECTION_PURPOSE,
+  connectionPurpose,
   type Copyable,
   connectionSettingsGroup,
   renderConnectionSettings,
-  WORKSPACES_EMPTY,
-  WORKSPACES_HELP,
-  WORKSPACES_LOADING,
-  WORKSPACES_TITLE,
+  workspacesEmpty,
+  workspacesHelp,
+  workspacesLoading,
+  workspacesTitle,
 } from "./connection-settings";
 
 afterEach(() => document.body.replaceChildren());
@@ -64,17 +64,17 @@ describe("partie « Brancher une IA » de l'écran de réglages", () => {
     const t = setup(null);
     expect(t.frame.querySelector("legend")?.textContent).toBe("Brancher une IA");
     expect([...t.frame.querySelectorAll("p")].map((p) => p.textContent)).toEqual([
-      CONNECTION_PURPOSE,
-      WORKSPACES_TITLE,
-      WORKSPACES_HELP,
-      CONNECTION_LOADING,
+      connectionPurpose(),
+      workspacesTitle(),
+      workspacesHelp(),
+      connectionLoading(),
     ]);
     expect(t.buttons()).toEqual([]);
   });
 
   it("sans clé, explique à quoi elle sert et ne montre qu'un bouton pour en créer une", () => {
     const t = setup({ key: null });
-    expect(t.frame.querySelector("p")?.textContent).toBe(CONNECTION_PURPOSE);
+    expect(t.frame.querySelector("p")?.textContent).toBe(connectionPurpose());
     expect(t.buttons().map((b) => b.textContent)).toEqual(["Créer une clé de branchement"]);
     t.buttons()[0]?.click();
     expect(t.calls).toEqual(["créer"]);
@@ -83,15 +83,15 @@ describe("partie « Brancher une IA » de l'écran de réglages", () => {
   it("avec une clé, montre sa date, la clé, les deux blocs et « Révoquer la clé »", () => {
     const t = setup(KEY);
     expect([...t.frame.querySelectorAll("p")].map((p) => p.textContent)).toEqual([
-      CONNECTION_PURPOSE,
-      WORKSPACES_TITLE,
-      WORKSPACES_HELP,
+      connectionPurpose(),
+      workspacesTitle(),
+      workspacesHelp(),
       "Clé de branchement créée le 25 novembre 2026.",
       "Clé de branchement",
       "Configuration pour Claude (extension VS Code, Claude Code hors de l'application)",
-      CLAUDE_CONFIG_WHERE,
+      claudeConfigWhere(),
       "Configuration pour Codex",
-      CODEX_CONFIG_WHERE,
+      codexConfigWhere(),
     ]);
     const texts = [...t.frame.querySelectorAll(".connection-text")];
     expect(texts.map((text) => text.tagName)).toEqual(["CODE", "PRE", "PRE"]);
@@ -112,17 +112,17 @@ describe("partie « Brancher une IA » de l'écran de réglages", () => {
   it("dit sous chaque bloc dans quel fichier le coller, le nom du fichier en style code", () => {
     expect(CLAUDE_CONFIG_FILE).toBe(".mcp.json");
     expect(CODEX_CONFIG_FILE).toBe("~/.codex/config.toml");
-    expect(CLAUDE_CONFIG_WHERE).toBe(
+    expect(claudeConfigWhere()).toBe(
       "Collez ce bloc tel quel dans le fichier .mcp.json, à la racine du dossier ouvert dans l'éditeur. Si le fichier existe déjà, ajoutez l'entrée du bloc dans « mcpServers ».",
     );
-    expect(CODEX_CONFIG_WHERE).toBe(
+    expect(codexConfigWhere()).toBe(
       "Collez ce bloc tel quel à la fin du fichier ~/.codex/config.toml.",
     );
     const t = setup(KEY);
     const blocks = [...t.frame.querySelectorAll(".connection-copyable")].slice(1);
     expect(blocks.map((block) => block.querySelector(".connection-where")?.textContent)).toEqual([
-      CLAUDE_CONFIG_WHERE,
-      CODEX_CONFIG_WHERE,
+      claudeConfigWhere(),
+      codexConfigWhere(),
     ]);
     expect(
       blocks.map((block) =>
@@ -277,8 +277,8 @@ describe("partie « Brancher une IA » de l'écran de réglages", () => {
         const t = setup(info);
         expect(boxes(t)).toHaveLength(2);
         const block = t.frame.querySelector(".allowed-workspaces") as HTMLElement;
-        expect(block.nextElementSibling?.textContent).not.toBe(WORKSPACES_TITLE);
-        expect(block.previousElementSibling?.textContent).toBe(CONNECTION_PURPOSE);
+        expect(block.nextElementSibling?.textContent).not.toBe(workspacesTitle());
+        expect(block.previousElementSibling?.textContent).toBe(connectionPurpose());
       }
     });
 
@@ -295,18 +295,18 @@ describe("partie « Brancher une IA » de l'écran de réglages", () => {
     it("dit que la lecture est en cours, ou qu'il n'y a aucun espace de travail", () => {
       const loading = setup({ key: null }, true, null);
       expect(boxes(loading)).toEqual([]);
-      expect(loading.frame.textContent).toContain(WORKSPACES_LOADING);
-      expect(loading.frame.textContent).not.toContain(WORKSPACES_EMPTY);
+      expect(loading.frame.textContent).toContain(workspacesLoading());
+      expect(loading.frame.textContent).not.toContain(workspacesEmpty());
       const empty = setup({ key: null }, true, []);
       expect(boxes(empty)).toEqual([]);
-      expect(empty.frame.textContent).toContain(WORKSPACES_EMPTY);
-      expect(empty.frame.textContent).not.toContain(WORKSPACES_LOADING);
+      expect(empty.frame.textContent).toContain(workspacesEmpty());
+      expect(empty.frame.textContent).not.toContain(workspacesLoading());
     });
 
     it("explique que les IA ne voient que les espaces cochés, aucun au départ", () => {
-      expect(WORKSPACES_TITLE).toBe("Espaces de travail ouverts aux IA");
-      expect(WORKSPACES_HELP).toContain("ne voient que les espaces cochés");
-      expect(WORKSPACES_HELP).toContain("aucun n'est coché au départ");
+      expect(workspacesTitle()).toBe("Espaces de travail ouverts aux IA");
+      expect(workspacesHelp()).toContain("ne voient que les espaces cochés");
+      expect(workspacesHelp()).toContain("aucun n'est coché au départ");
     });
 
     it("aligne la case et le nom sur une ligne", () => {

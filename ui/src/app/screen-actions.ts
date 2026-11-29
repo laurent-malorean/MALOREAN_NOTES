@@ -5,6 +5,7 @@ import type { NoteRenaming } from "../screens/note-menu";
 import type { ScreenActions } from "../screens/screen-view";
 import { noteClosed, notePlaced } from "../state/columns";
 import { searchedQuery, searchTyped } from "../state/screen";
+import { INDEX_TAB } from "../state/settings-tabs";
 import type { OpenColumns } from "./columns";
 import type { CurrentScreen } from "./current-screen";
 import type { Exporting } from "./export";
@@ -106,7 +107,7 @@ export function screenActions(deps: ScreenActionsDeps): ScreenActions {
     place: (path, placement) =>
       run(columns.update((now) => notePlaced(now, path, placement)).then(closeSearch)),
     closeSearch,
-    openIndexSettings: () => settings.openTab("Index"),
+    openIndexSettings: () => settings.openTab(INDEX_TAB.id),
     closeNote: (path) => run(columns.update((now) => noteClosed(now, path))),
     exportNote: (path) => exporting.exportNote(path),
     printNote: (path) => exporting.printNote(path),

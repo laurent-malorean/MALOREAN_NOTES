@@ -4,9 +4,9 @@ import type { Column, Placement, Tab } from "../state/columns";
 import { nameOf } from "../state/folders";
 import { showContextMenu } from "./context-menu";
 import {
-  COPY_LABEL,
-  HISTORY_LABEL,
-  MARKDOWN_COPY_LABEL,
+  copyLabel,
+  historyLabel,
+  markdownCopyLabel,
   type NoteRenaming,
   noteMenu,
   withRename,
@@ -72,14 +72,18 @@ function tabElement(tab: Tab, active: boolean, actions: TabActions): HTMLElement
       icon: "print" as const,
       run: () => actions.print(tab.note),
     };
-    const copying = { label: COPY_LABEL, icon: "copy" as const, run: () => actions.copy(tab.note) };
+    const copying = {
+      label: copyLabel(),
+      icon: "copy" as const,
+      run: () => actions.copy(tab.note),
+    };
     const markdown = {
-      label: MARKDOWN_COPY_LABEL,
+      label: markdownCopyLabel(),
       icon: "markdown" as const,
       run: () => actions.copyMarkdown(tab.note),
     };
     const history = {
-      label: HISTORY_LABEL,
+      label: historyLabel(),
       icon: "history" as const,
       run: () => actions.history(tab.note),
     };

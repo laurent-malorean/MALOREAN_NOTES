@@ -36,7 +36,7 @@ export interface ConversationTabs {
 }
 
 /** Le titre d'un onglet tant que l'utilisateur n'a rien envoyé. */
-export const NEW_CONVERSATION_TITLE = t("claude-nouvelle-conversation");
+export const newConversationTitle = () => t("claude-nouvelle-conversation");
 
 /** La longueur au-delà de laquelle le titre est raccourci. */
 const TITLE_LENGTH = 30;
@@ -59,7 +59,7 @@ export function conversationTitle(text: string): string {
   return line.length > TITLE_LENGTH ? `${line.slice(0, TITLE_LENGTH).trimEnd()}…` : line;
 }
 
-export const tabTitle = (tab: ConversationTab) => tab.title ?? NEW_CONVERSATION_TITLE;
+export const tabTitle = (tab: ConversationTab) => tab.title ?? newConversationTitle();
 
 /** L'onglet montré. */
 export const activeConversationTab = (tabs: ConversationTabs) =>

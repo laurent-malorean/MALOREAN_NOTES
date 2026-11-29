@@ -10,6 +10,14 @@ crm-nom = Nom
 crm-description = Description
 crm-statut = Statut
 crm-canal = Canal
+# Le nom à l'écran de chaque canal d'une action ; la valeur écrite dans le fichier (`appel`, `réseau social`…) ne change pas.
+crm-canal-appel = appel
+crm-canal-e-mail = e-mail
+crm-canal-rendez-vous = rendez-vous
+crm-canal-courrier = courrier
+crm-canal-salon = salon
+crm-canal-reseau-social = réseau social
+crm-canal-autre = autre
 crm-sans-projet = Sans projet
 crm-fonction = Fonction
 crm-email = E-mail

@@ -40,7 +40,7 @@ export interface Conversation {
 export const NEW_CONVERSATION: Conversation = { entries: [], turn: "idle" };
 
 /** Ce que fait chaque sorte d'action, comme la colonne l'écrit. */
-export const ACTION_LABELS: Readonly<Record<ActionKindItem, string>> = {
+export const actionLabels = (): Readonly<Record<ActionKindItem, string>> => ({
   read: t("claude-action-lecture"),
   search: t("claude-action-recherche"),
   write: t("claude-action-ecriture"),
@@ -50,10 +50,10 @@ export const ACTION_LABELS: Readonly<Record<ActionKindItem, string>> = {
   webPage: t("claude-action-page-web"),
   appTool: t("claude-action-outil-application"),
   other: t("claude-action-outil"),
-};
+});
 
-/** Ce que fait chaque outil de l'application (fiche 0040), comme la colonne l'écrit. */
-export const APP_TOOL_LABELS: Readonly<Record<string, string>> = {
+/** Ce que fait chaque outil de l'application pour les espaces, la recherche, les notes, les dossiers et leurs versions. */
+const noteToolLabels = (): Record<string, string> => ({
   list_workspaces: t("claude-outil-list-workspaces"),
   search_notes: t("claude-outil-search-notes"),
   search_by_meaning: t("claude-outil-search-by-meaning"),
@@ -76,6 +76,10 @@ export const APP_TOOL_LABELS: Readonly<Record<string, string>> = {
   move_note: t("claude-outil-move-note"),
   restore_version: t("claude-outil-restore-version"),
   replace_in_note: t("claude-outil-replace-in-note"),
+});
+
+/** Ce que fait chaque outil de l'application pour le canvas. */
+const canvasToolLabels = (): Record<string, string> => ({
   create_canvas: t("claude-outil-create-canvas"),
   add_canvas_card: t("claude-outil-add-canvas-card"),
   change_canvas_card: t("claude-outil-change-canvas-card"),
@@ -87,6 +91,10 @@ export const APP_TOOL_LABELS: Readonly<Record<string, string>> = {
   remove_canvas_arrow: t("claude-outil-remove-canvas-arrow"),
   add_canvas_group: t("claude-outil-add-canvas-group"),
   change_canvas_group: t("claude-outil-change-canvas-group"),
+});
+
+/** Ce que fait chaque outil de l'application pour les étiquettes, les favoris, les pièces jointes, le cahier de recherche et la carte mentale. */
+const contentToolLabels = (): Record<string, string> => ({
   add_tags: t("claude-outil-add-tags"),
   remove_tags: t("claude-outil-remove-tags"),
   pin_note: t("claude-outil-pin-note"),
@@ -106,6 +114,10 @@ export const APP_TOOL_LABELS: Readonly<Record<string, string>> = {
   color_mind_map_node: t("claude-outil-color-mind-map-node"),
   move_mind_map_node: t("claude-outil-move-mind-map-node"),
   delete_mind_map_node: t("claude-outil-delete-mind-map-node"),
+});
+
+/** Ce que fait chaque outil de l'application pour le CRM et l'affichage d'une note. */
+const crmToolLabels = (): Record<string, string> => ({
   create_crm: t("claude-outil-create-crm"),
   read_crm: t("claude-outil-read-crm"),
   create_crm_action: t("claude-outil-create-crm-action"),
@@ -124,22 +136,30 @@ export const APP_TOOL_LABELS: Readonly<Record<string, string>> = {
   change_crm_stages: t("claude-outil-change-crm-stages"),
   viewed_note: t("claude-outil-viewed-note"),
   show_note: t("claude-outil-show-note"),
-};
+});
+
+/** Ce que fait chaque outil de l'application (fiche 0040), comme la colonne l'écrit. */
+export const appToolLabels = (): Readonly<Record<string, string>> => ({
+  ...noteToolLabels(),
+  ...canvasToolLabels(),
+  ...contentToolLabels(),
+  ...crmToolLabels(),
+});
 
 /** Le nom d'une action : celui de l'outil de l'application, ou celui de sa sorte, ou l'outil inconnu. */
 function actionLabel({ action, tool }: Extract<ClaudeEventItem, { kind: "actionStarted" }>) {
-  if (action === "appTool") return APP_TOOL_LABELS[String(tool)] ?? ACTION_LABELS.appTool;
-  return tool ?? ACTION_LABELS[action];
+  if (action === "appTool") return appToolLabels()[String(tool)] ?? actionLabels().appTool;
+  return tool ?? actionLabels()[action];
 }
 
 /** Le mot qui suit une action selon son état ; rien tant qu'elle tourne ou si elle a réussi. */
-export const ACTION_STATES: Readonly<Record<ActionState, string | null>> = {
+export const actionStates = (): Readonly<Record<ActionState, string | null>> => ({
   running: null,
   succeeded: null,
   failed: t("claude-action-etat-en-erreur"),
   refused: t("claude-action-etat-refusee"),
   heldBack: t("claude-action-etat-retenue"),
-};
+});
 
 /** Où commence le tour en cours : après le dernier message de l'utilisateur. */
 const turnStart = (entries: readonly ChatEntry[]) =>
@@ -278,8 +298,7 @@ function heldBack(entry: ChatEntry): boolean {
 }
 
 /** Le message qui autorise les modifications retenues, pour le seul tour qu'il commence. */
-export const ALLOW_CHANGES_MESSAGE =
-  "J’autorise les modifications retenues après la lecture du web, pour cette réponse seulement : fais-les maintenant.";
+export const allowChangesMessage = () => t("claude-consigne-autoriser-modifications");
 
 /** La cible d'une action telle que la colonne l'écrit : un fichier de l'espace de travail, depuis lui. */
 export function shownTarget(target: string, workspacePath: string): string {

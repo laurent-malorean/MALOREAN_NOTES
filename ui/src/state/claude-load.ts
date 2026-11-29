@@ -127,9 +127,9 @@ const periodLine = ({ period, percent, remaining }: Period) => {
   return t(session ? "claude-limite-session-utilisee" : "claude-limite-semaine-utilisee", params);
 };
 
-export const LIMIT_EXPLAINED = t("claude-limite-expliquee");
-export const LIMIT_CLOSE = t("claude-limite-proche");
-export const LIMIT_REACHED = t("claude-limite-atteinte-aide");
+export const limitExplained = () => t("claude-limite-expliquee");
+export const limitClose = () => t("claude-limite-proche");
+export const limitReached = () => t("claude-limite-atteinte-aide");
 
 /** Le texte de la pastille : la période la plus utilisée, ou la limite atteinte ; le délai (`null` : aucun) suit. */
 function chipText(named: Period | null, delay: string | null): string {
@@ -164,10 +164,10 @@ export function limitChip(limits: UsageLimits | null, nowMs: number): LoadChip |
   // Atteinte, la limite se dit en toutes lettres ; sinon, la période la plus utilisée.
   const named = limits.reached ? null : most;
   const level: LoadLevel = named === null ? "reached" : levelOf(named.percent);
-  const warning = { normal: [], close: [LIMIT_CLOSE], reached: [LIMIT_REACHED] }[level];
+  const warning = { normal: [], close: [limitClose()], reached: [limitReached()] }[level];
   return {
     text: chipText(named, delay),
-    title: [...warning, LIMIT_EXPLAINED, ...periods.map(periodLine)].join("\n"),
+    title: [...warning, limitExplained(), ...periods.map(periodLine)].join("\n"),
     level,
   };
 }

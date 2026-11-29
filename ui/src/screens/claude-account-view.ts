@@ -9,7 +9,7 @@ import {
   accountActions,
   accountHeadline,
   accountProgress,
-  EVERYWHERE,
+  everywhere,
 } from "../state/claude-account";
 import { escapeHtml } from "./claude-html";
 
@@ -29,7 +29,7 @@ export type ShowAccount = (
   turnRunning: boolean,
 ) => void;
 
-export const DURING_TURN = t("claude-compte-pendant-tour");
+export const duringTurn = () => t("claude-compte-pendant-tour");
 
 const template = () => `
   <summary class="claude-account-summary"></summary>
@@ -45,7 +45,7 @@ const template = () => `
     <button type="button" class="tool" data-copy-address>${escapeHtml(t("claude-compte-copier-lien"))}</button>
   </p>
   <button type="button" class="tool" data-cancel-login hidden>${escapeHtml(t("claude-compte-annuler"))}</button>
-  <p class="claude-account-note">${escapeHtml(EVERYWHERE)}</p>`;
+  <p class="claude-account-note">${escapeHtml(everywhere())}</p>`;
 
 /** Remplit le bloc `container` du compte Claude et branche ses boutons. */
 export function createAccountView(
@@ -78,7 +78,7 @@ export function createAccountView(
       button.hidden = !actions[name as keyof typeof buttons];
       button.disabled = !actions.enabled;
     }
-    container.title = turnRunning ? DURING_TURN : "";
+    container.title = turnRunning ? duringTurn() : "";
     const text = accountProgress(activity);
     progress.hidden = text === null;
     progress.textContent = text ?? "";

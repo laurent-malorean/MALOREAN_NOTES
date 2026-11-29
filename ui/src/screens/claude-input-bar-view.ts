@@ -9,9 +9,9 @@ import { type AgentMap, NO_AGENTS } from "../state/agent-map";
 import { type ClaudeLoad, contextChip, type LoadChip, limitChip } from "../state/claude-load";
 import {
   type AttachedNote,
-  EFFORTS,
+  efforts,
   elapsedText,
-  MODELS,
+  modelsText,
   NO_SETTINGS,
   runningAgentsText,
   type SettingChoice,
@@ -44,8 +44,8 @@ export interface InputBarView {
   showAttachments(notes: readonly AttachedNote[]): void;
 }
 
-export const SETTINGS_TITLE = t("claude-reglages-aide");
-export const DEFAULT_CHOICE = t("claude-reglages-defaut");
+export const settingsTitle = () => t("claude-reglages-aide");
+export const defaultChoice = () => t("claude-reglages-defaut");
 
 function button(className: string, text: string, title: string): HTMLButtonElement {
   const created = document.createElement("button");
@@ -71,7 +71,7 @@ function group<T>(
   heading.className = "claude-settings-heading";
   heading.textContent = name;
   section.append(heading);
-  for (const { value, label } of [{ value: null, label: DEFAULT_CHOICE }, ...choices]) {
+  for (const { value, label } of [{ value: null, label: defaultChoice() }, ...choices]) {
     const item = button("claude-settings-choice", label, label);
     item.setAttribute("role", "menuitemradio");
     item.setAttribute("aria-checked", String(value === current));
@@ -90,21 +90,21 @@ function settingsPicker(
   choose: InputBarHandlers["chooseSettings"],
 ): (settings: TurnSettingsItem, model: string | null) => void {
   let settings: TurnSettingsItem = NO_SETTINGS;
-  const chip = button("claude-chip claude-settings-chip", "", SETTINGS_TITLE);
+  const chip = button("claude-chip claude-settings-chip", "", settingsTitle());
   chip.setAttribute("aria-haspopup", "menu");
   chip.setAttribute("aria-expanded", "false");
   const menu = document.createElement("div");
   menu.className = "claude-settings-menu";
   menu.setAttribute("role", "menu");
-  menu.setAttribute("aria-label", SETTINGS_TITLE);
+  menu.setAttribute("aria-label", settingsTitle());
   menu.hidden = true;
   chips.append(chip, menu);
   const fillMenu = () =>
     menu.replaceChildren(
-      group(t("claude-reglages-modele"), MODELS, settings.model, (model) =>
+      group(t("claude-reglages-modele"), modelsText(), settings.model, (model) =>
         choose({ ...settings, model }),
       ),
-      group(t("claude-reglages-effort"), EFFORTS, settings.effort, (effort) =>
+      group(t("claude-reglages-effort"), efforts(), settings.effort, (effort) =>
         choose({ ...settings, effort }),
       ),
     );

@@ -33,14 +33,14 @@ export interface AgentBranch {
 export const NO_AGENTS: AgentMap = { agents: [] };
 
 /** Comment l'état d'un sous-agent s'écrit. */
-export const AGENT_STATES: Readonly<Record<AgentStateItem, string>> = {
+export const agentStates = (): Readonly<Record<AgentStateItem, string>> => ({
   running: t("claude-agent-etat-en-cours"),
   done: t("claude-agent-etat-termine"),
   failed: t("claude-agent-etat-en-erreur"),
   stopped: t("claude-agent-etat-interrompu"),
-};
+});
 
-const DEFAULT_DESCRIPTION = t("claude-sous-agent");
+const defaultDescription = () => t("claude-sous-agent");
 
 /** Le sous-agent `id` changé ; rien pour Claude lui-même (`null`). */
 const changed = (
@@ -58,7 +58,7 @@ function withAction(map: AgentMap, event: Extract<ClaudeEventItem, { kind: "acti
   const launched: SubAgent = {
     id: event.id,
     parent: event.agent,
-    description: event.target ?? DEFAULT_DESCRIPTION,
+    description: event.target ?? defaultDescription(),
     state: "running",
     durationMs: null,
     tokens: null,
@@ -135,7 +135,7 @@ export function agentTree(map: AgentMap): readonly AgentBranch[] {
 
 /** Le détail d'un sous-agent : « terminé · 3,3 s · 8 523 jetons · 2 actions ». */
 export function agentDetails(agent: SubAgent): string {
-  const parts = [AGENT_STATES[agent.state]];
+  const parts = [agentStates()[agent.state]];
   if (agent.durationMs !== null) parts.push(durationText(agent.durationMs));
   if (agent.tokens !== null) parts.push(tokensText(agent.tokens));
   parts.push(t("claude-agent-actions", { nombre: agent.actions }));

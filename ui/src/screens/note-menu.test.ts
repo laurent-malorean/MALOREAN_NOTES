@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { noteMenu, RENAME_LABEL, withRename } from "./note-menu";
+import { noteMenu, renameLabel, withRename } from "./note-menu";
 
 describe("menu d'une note", () => {
   it("propose de l'ouvrir dans un nouvel onglet, à gauche, à droite, ou de la fermer", () => {
@@ -25,7 +25,7 @@ describe("menu d'une note", () => {
       close: () => undefined,
       rename: () => asked.push("renommer"),
     });
-    expect(RENAME_LABEL).toBe("Renommer…");
+    expect(renameLabel()).toBe("Renommer…");
     expect(entries.map((entry) => entry.label)).toEqual([
       "Ouvrir dans un nouvel onglet",
       "Ouvrir à gauche",

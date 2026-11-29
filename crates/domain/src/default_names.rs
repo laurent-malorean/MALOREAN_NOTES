@@ -1,6 +1,7 @@
 //! Les noms par défaut que l'application écrit dans les fichiers de l'utilisateur (fiche 0119) :
 //! le titre d'une note sans titre (« Sans titre »), le nom de son fichier (`sans-titre.md`), le nom
-//! proposé à un export, le titre d'un événement créé d'un « + ».
+//! proposé à un export, le titre d'un événement créé d'un « + », le nom du dossier du journal et
+//! celui de son modèle (« Journal »).
 //!
 //! Ils sont lus au catalogue de textes (`locales/<langue>/fichiers.ftl`, fiche 0110), embarqué à la
 //! compilation : aucun accès au disque au lancement. La langue de travail est fixée une fois par
@@ -22,6 +23,7 @@ use crate::file_name::kebab_case;
 /// de plus s'ajoute ici et dans `locales/` ; le test de ce module refuse un dossier de langue oublié.
 const CATALOGS: [(&str, &str); 1] = [("fr", include_str!("../../../locales/fr/fichiers.ftl"))];
 const UNTITLED_KEY: &str = "fichiers-sans-titre";
+const JOURNAL_KEY: &str = "fichiers-journal";
 const NUMBER_SEPARATOR: char = '-';
 
 static EMBEDDED: LazyLock<Selection> = LazyLock::new(|| {
@@ -46,7 +48,7 @@ pub(crate) enum UntitledStem<'a> {
 enum CatalogError {
     /// Aucune langue.
     NoLanguage,
-    /// Le fichier de cette langue n'a pas la clé du nom « sans titre ».
+    /// Le fichier de cette langue n'a pas la clé d'un nom par défaut.
     Missing(String),
     /// Le texte de cette langue sort de ce que Rust lit : une ligne, sans paramètre, non vide.
     Unsupported(String),
@@ -60,6 +62,7 @@ struct Names {
     code: String,
     untitled: String,
     stem: String,
+    journal: String,
 }
 
 /// Les noms par défaut de toutes les langues, et celle qui est la langue de travail.
@@ -110,6 +113,22 @@ impl Selection {
         &self.working().stem
     }
 
+    fn journal(&self) -> &str {
+        &self.working().journal
+    }
+
+    /// Le nom du journal dans chaque langue, sans doublon, la langue de travail d'abord.
+    fn journal_names(&self) -> Vec<&str> {
+        let working = self.working();
+        let mut names = vec![working.journal.as_str()];
+        for language in &self.languages {
+            if !names.contains(&language.journal.as_str()) {
+                names.push(&language.journal);
+            }
+        }
+        names
+    }
+
     /// Le nom d'une note neuve dans l'une des langues, avec son numéro s'il en a un.
     fn recognize<'a>(&self, stem: &'a str) -> Option<UntitledStem<'a>> {
         self.languages
@@ -124,10 +143,12 @@ fn names_of(code: &str, catalog: &str) -> Result<Names, CatalogError> {
     if stem.is_empty() {
         return Err(CatalogError::NoStem(code.to_owned()));
     }
+    let journal = text_of(catalog, JOURNAL_KEY).map_err(|error| error.of(code))?;
     Ok(Names {
         code: code.to_owned(),
         untitled: untitled.to_owned(),
         stem,
+        journal: journal.to_owned(),
     })
 }
 
@@ -200,6 +221,19 @@ pub fn untitled_stem() -> &'static str {
     EMBEDDED.untitled_stem()
 }
 
+/// Le nom du dossier du journal, et du modèle dont part sa note du jour, dans la langue de travail : « Journal ».
+#[must_use]
+pub fn journal() -> &'static str {
+    EMBEDDED.journal()
+}
+
+/// Le nom du journal dans chaque langue du catalogue, la langue de travail d'abord : un modèle de journal écrit
+/// dans une autre langue que la langue de travail se reconnaît encore.
+#[must_use]
+pub fn journal_names() -> Vec<&'static str> {
+    EMBEDDED.journal_names()
+}
+
 /// `stem` est-il le nom d'une note neuve, dans une langue du catalogue, et quel numéro porte-t-il ?
 pub(crate) fn recognize_untitled(stem: &str) -> Option<UntitledStem<'_>> {
     EMBEDDED.recognize(stem)
@@ -209,10 +243,9 @@ pub(crate) fn recognize_untitled(stem: &str) -> Option<UntitledStem<'_>> {
 mod tests {
     use super::*;
 
-    const FR: &str =
-        "# commentaire = piège\nfichiers-autre = Autre\nfichiers-sans-titre = Sans titre\n";
-    const EN: &str = "fichiers-sans-titre = Untitled\n";
-    const PT: &str = "fichiers-sans-titre = Sem título\n";
+    const FR: &str = "# commentaire = piège\nfichiers-autre = Autre\nfichiers-sans-titre = Sans titre\nfichiers-journal = Journal\n";
+    const EN: &str = "fichiers-sans-titre = Untitled\nfichiers-journal = Journal\n";
+    const PT: &str = "fichiers-sans-titre = Sem título\nfichiers-journal = Diário\n";
 
     fn all() -> Selection {
         Selection::read(&[("fr", FR), ("en", EN), ("pt-BR", PT)]).unwrap()
@@ -256,6 +289,22 @@ mod tests {
     }
 
     #[test]
+    fn the_journal_name_follows_the_working_language() {
+        let names = all();
+        assert_eq!(names.journal(), "Journal");
+        names.select("pt-BR");
+        assert_eq!(names.journal(), "Diário");
+    }
+
+    #[test]
+    fn the_journal_names_of_all_languages_come_working_language_first_without_repeats() {
+        let names = all();
+        assert_eq!(names.journal_names(), ["Journal", "Diário"]);
+        names.select("pt-BR");
+        assert_eq!(names.journal_names(), ["Diário", "Journal"]);
+    }
+
+    #[test]
     fn a_new_note_is_recognized_whatever_the_language_that_named_it() {
         let names = all();
         names.select("en");
@@ -293,6 +342,10 @@ mod tests {
         assert_eq!(
             Selection::read(&[("fr", FR), ("en", "fichiers-autre = Other\n")]).unwrap_err(),
             CatalogError::Missing("en".to_owned())
+        );
+        assert_eq!(
+            Selection::read(&[("fr", "fichiers-sans-titre = Sans titre\n")]).unwrap_err(),
+            CatalogError::Missing("fr".to_owned())
         );
     }
 
@@ -333,7 +386,7 @@ mod tests {
     fn a_text_followed_by_a_blank_line_is_read_whole() {
         let names = Selection::read(&[(
             "fr",
-            "fichiers-sans-titre = Sans titre\n\nfichiers-autre = x\n",
+            "fichiers-sans-titre = Sans titre\n\nfichiers-journal = Journal\nfichiers-autre = x\n",
         )])
         .unwrap();
         assert_eq!(names.untitled(), "Sans titre");

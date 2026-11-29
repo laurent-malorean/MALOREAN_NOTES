@@ -137,7 +137,7 @@ export function statusSection(model: WindowModel, act: WindowActions): HTMLEleme
   });
   const channels = [
     { value: "", label: t("crm-action-sans-canal") },
-    ...CHANNELS.map((c) => ({ value: c, label: c })),
+    ...CHANNELS.map((c) => ({ value: c.value, label: c.label() })),
   ];
   const channel = selectOf(
     { label: t("crm-canal"), field: "channel" },

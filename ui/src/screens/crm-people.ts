@@ -18,12 +18,13 @@ import {
 } from "./crm-lists-ui";
 
 /** Ce qui est écrit en tête de chaque colonne du tableau. */
-export const PEOPLE_COLUMNS = [
-  t("crm-nom"),
-  t("crm-fonction"),
-  t("commun-type-entreprise"),
-  t("crm-personnes-actions-ouvertes"),
-] as const;
+export const peopleColumns = () =>
+  [
+    t("crm-nom"),
+    t("crm-fonction"),
+    t("commun-type-entreprise"),
+    t("crm-personnes-actions-ouvertes"),
+  ] as const;
 
 const unfoldKey = (person: CrmPersonItem) => `people:${person.name}`;
 
@@ -49,7 +50,7 @@ function row(ctx: ListsContext, person: CrmPersonItem): HTMLElement[] {
   if (!ctx.state.unfolded.has(unfoldKey(person))) return [tr];
   const sub = h("tr", "crm-sub");
   const cell = h("td", "crm-sub-cell");
-  cell.colSpan = PEOPLE_COLUMNS.length;
+  cell.colSpan = peopleColumns().length;
   const references = [...person.openActions, ...person.closedActions];
   cell.append(actionsOf(ctx, references, "person", t("crm-aucune-action")));
   sub.append(cell);
@@ -60,7 +61,7 @@ function table(ctx: ListsContext, people: readonly CrmPersonItem[]): HTMLElement
   const element = h("table", "crm-table");
   const head = h("thead", "");
   const headRow = h("tr", "");
-  for (const label of PEOPLE_COLUMNS) headRow.append(h("th", "", label));
+  for (const label of peopleColumns()) headRow.append(h("th", "", label));
   head.append(headRow);
   const body = h("tbody", "");
   for (const person of people) body.append(...row(ctx, person));

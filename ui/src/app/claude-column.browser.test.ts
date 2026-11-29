@@ -3,8 +3,8 @@ import type { ClaudeEventItem, ClaudeStatusItem, TurnSettingsItem } from "../bri
 import { detailText } from "../bridge/error-message";
 import type { Columns } from "../state/columns";
 import { createLayout, type Layout } from "../screens/layout";
-import { CHECKING_CLAUDE, EMPTY, OTHER_TAB_RUNNING } from "../screens/claude-column-view";
-import { ALLOW_CHANGES_MESSAGE } from "../state/claude-column";
+import { checkingClaude, emptyText, otherTabRunningText } from "../screens/claude-column-view";
+import { allowChangesMessage } from "../state/claude-column";
 import { NO_SETTINGS } from "../state/claude-input-bar";
 import { type ClaudeColumn, createClaudeColumn } from "./claude-column";
 
@@ -124,8 +124,8 @@ describe("colonne Claude Code : affichée ou masquée", () => {
     let answer: (status: ClaudeStatusItem) => void = () => {};
     status = new Promise((resolve) => (answer = resolve));
     column.toggle();
-    expect(unavailable().textContent).toBe(CHECKING_CLAUDE);
-    expect(CHECKING_CLAUDE).toBe("Vérification de Claude Code…");
+    expect(unavailable().textContent).toBe(checkingClaude());
+    expect(checkingClaude()).toBe("Vérification de Claude Code…");
     answer(READY);
     await settle();
     expect(unavailable().hidden).toBe(true);
@@ -151,7 +151,7 @@ describe("colonne Claude Code : affichée ou masquée", () => {
 
 describe("colonne Claude Code : un tour", () => {
   it("vide au départ, elle dit ce qu'on peut demander", () => {
-    expect(shown()).toEqual([EMPTY]);
+    expect(shown()).toEqual([emptyText()]);
   });
 
   it("met en forme le Markdown de Claude, sans charger ses images", async () => {
@@ -223,10 +223,10 @@ describe("colonne Claude Code : un tour", () => {
       "Modificationa.mdretenue",
     ]);
     find<HTMLButtonElement>(".claude-allow-changes").click();
-    expect(log.at(-1)).toBe(`envoyer ${ALLOW_CHANGES_MESSAGE}`);
+    expect(log.at(-1)).toBe(`envoyer ${allowChangesMessage()}`);
     expect(changesAllowed).toEqual([false, true]);
     expect(sentSettings).toEqual([NO_SETTINGS, NO_SETTINGS]);
-    expect(shown().at(-2)).toBe(ALLOW_CHANGES_MESSAGE);
+    expect(shown().at(-2)).toBe(allowChangesMessage());
     expect(find(".claude-held-back")).toBeNull();
     turn.resolve();
     await settle();
@@ -319,9 +319,9 @@ describe("colonne Claude Code : un tour", () => {
     send("Bonjour");
     workspacePath = "/Users/moi/Travail";
     column.follow();
-    expect(shown()).toEqual([EMPTY, OTHER_TAB_RUNNING]);
+    expect(shown()).toEqual([emptyText(), otherTabRunningText()]);
     announce({ kind: "message", agent: null, text: "Fait" });
-    expect(shown()).toEqual([EMPTY, OTHER_TAB_RUNNING]);
+    expect(shown()).toEqual([emptyText(), otherTabRunningText()]);
     workspacePath = "/Users/moi/Notes";
     column.follow();
     expect(shown()).toEqual(["Bonjour", "Fait", "Claude travaille…"]);
@@ -593,7 +593,7 @@ describe("colonne Claude Code : compte Claude", () => {
     expect(find<HTMLTextAreaElement>(".claude-input").disabled).toBe(true);
     await settle();
     expect(log).toEqual(["déconnecter", "vérifier"]);
-    expect(shown()).toEqual([EMPTY]);
+    expect(shown()).toEqual([emptyText()]);
     expect(unavailable().textContent).toBe("pas connecté");
     expect(summary()).toBe("Compte Claude · non connecté");
   });

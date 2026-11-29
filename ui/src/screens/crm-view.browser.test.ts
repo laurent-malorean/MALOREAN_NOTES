@@ -11,7 +11,7 @@ import {
 } from "../../test-support/crm-view-fixture";
 import "../theme.css";
 import "../style.css";
-import { EMPTY_TEXT } from "./crm-view";
+import { emptyText } from "./crm-view";
 
 const names = (selector: string) =>
   [...document.querySelectorAll(selector)].map((element) => element.textContent);
@@ -292,8 +292,8 @@ describe("CRM : carte du Kanban", () => {
 describe("CRM : sans fiche", () => {
   it("dit « Ajoutez une première action. » au centre, en couleur atténuée", async () => {
     await mountCrm({ crm: crm() });
-    expect(text(document, ".crm-empty")).toBe(EMPTY_TEXT);
-    expect(EMPTY_TEXT).toBe("Ajoutez une première action.");
+    expect(text(document, ".crm-empty")).toBe(emptyText());
+    expect(emptyText()).toBe("Ajoutez une première action.");
     const message = document.querySelector(".crm-empty") as HTMLElement;
     expect(getComputedStyle(message).opacity).toBe("0.7");
   });

@@ -8,7 +8,7 @@ import { t } from "../i18n";
 import { lookupsOf } from "../state/crm-card";
 import { weekAround } from "../state/crm-days";
 import type { Move } from "../state/crm-drop";
-import { type CrmTab, isFiltered, NO_FILTERS, storedTab, TABS, toggled } from "../state/crm";
+import { type CrmTab, isFiltered, NO_FILTERS, storedTab, tabsText, toggled } from "../state/crm";
 import {
   type ActionWindow,
   createActionWindow,
@@ -74,7 +74,7 @@ export interface CrmView {
 }
 
 /** Ce qui est écrit au centre d'un CRM sans aucune fiche. */
-export const EMPTY_TEXT = t("crm-vide");
+export const emptyText = () => t("crm-vide");
 const isEmpty = (crm: CrmItem) =>
   crm.actions.length + crm.people.length + crm.companies.length + crm.projects.length === 0;
 
@@ -110,7 +110,7 @@ class CrmScreen implements CrmView {
     this.lists = this.createLists();
     this.tabsBar.setAttribute("role", "tablist");
     this.tabsBar.setAttribute("aria-label", t("crm-onglets"));
-    for (const { id, label } of TABS) this.tabsBar.append(this.tabButton(id, label));
+    for (const { id, label } of tabsText()) this.tabsBar.append(this.tabButton(id, label));
     this.element.append(this.tabsBar, this.filtersBar.element, this.body);
   }
 
@@ -212,7 +212,7 @@ class CrmScreen implements CrmView {
     const ctx = this.context(data);
     const shown =
       this.current === "kanban" ? kanbanBoard(ctx) : weekView(ctx, this.weekNavigation(data));
-    return isEmpty(data) ? [shown, h("p", "crm-empty", EMPTY_TEXT)] : [shown];
+    return isEmpty(data) ? [shown, h("p", "crm-empty", emptyText())] : [shown];
   }
 
   private context(data: CrmItem): BoardContext {

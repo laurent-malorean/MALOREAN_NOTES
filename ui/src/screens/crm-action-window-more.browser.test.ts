@@ -26,7 +26,7 @@ import {
 } from "../../test-support/crm-view-fixture";
 import "../theme.css";
 import "../style.css";
-import { EMAILS_COPIED, NEW_TITLE, SAVE_TEXT } from "./crm-action-window";
+import { emailsCopied, newTitle, saveText } from "./crm-action-window";
 
 const entered = (input: HTMLElement) => press(input, "Enter");
 const typedIn = (name: string, value: string) => {
@@ -102,9 +102,9 @@ describe("fenêtre d'une action : copier les e-mails", () => {
   it("copie les e-mails des personnes qui en ont, séparés par « , », et le dit", async () => {
     const m = await openedWindow();
     buttonIn("Copier les e-mails").click();
-    await vi.waitFor(() => expect(m.notices).toEqual([EMAILS_COPIED]));
+    await vi.waitFor(() => expect(m.notices).toEqual([emailsCopied()]));
     expect(m.copied).toEqual(["jean@acme.fr"]);
-    expect(EMAILS_COPIED).toBe("E-mails copiés.");
+    expect(emailsCopied()).toBe("E-mails copiés.");
     choose(control("+ Ajouter une personne"), "paul-martin");
     const people = windowCrm().actions[0]?.people ?? [];
     m.disk.crm = changedCrm({ people: [...people, { person: "paul-martin", company: "globex" }] });
@@ -173,13 +173,13 @@ describe("fenêtre d'une nouvelle action", () => {
 
   it("s'ouvre depuis un jour de Ma semaine, à la date du jour, statut TODO, un bouton « Enregistrer »", async () => {
     await openForDay();
-    expect(found(".crm-aw-heading")?.textContent).toBe(NEW_TITLE);
-    expect(NEW_TITLE).toBe("Nouvelle action");
+    expect(found(".crm-aw-heading")?.textContent).toBe(newTitle());
+    expect(newTitle()).toBe("Nouvelle action");
     expect(control<HTMLInputElement>("Date").value).toBe("27/11/2026");
     expect(control<HTMLSelectElement>("Statut").value).toBe("TODO");
     expect(field<HTMLInputElement>("title").value).toBe("");
-    expect(buttonIn(SAVE_TEXT)).not.toBeUndefined();
-    expect(SAVE_TEXT).toBe("Enregistrer");
+    expect(buttonIn(saveText())).not.toBeUndefined();
+    expect(saveText()).toBe("Enregistrer");
     expect(document.querySelector(".crm-aw-delete")).toBeNull();
     expect(panel().getAttribute("aria-label")).toBe("Nouvelle action");
   });

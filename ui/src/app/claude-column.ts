@@ -10,7 +10,7 @@ import type * as Bridge from "../bridge";
 import { detailText, errorMessage } from "../bridge/error-message";
 import { noteHtml } from "../rendering/note-html";
 import {
-  CHECKING_CLAUDE,
+  checkingClaude,
   type ClaudeColumnView,
   createClaudeColumnView,
 } from "../screens/claude-column-view";
@@ -18,7 +18,7 @@ import type { Layout } from "../screens/layout";
 import { type Account, createAccount } from "./claude-account";
 import { type AppToolsDeps, connectAppTools } from "./claude-app-tools";
 import { createInputBar, type InputBar } from "./claude-input-bar";
-import { ALLOW_CHANGES_MESSAGE } from "../state/claude-column";
+import { allowChangesMessage } from "../state/claude-column";
 import { messageWithNotes } from "../state/claude-input-bar";
 import { type ConversationTabsKeeper, createConversationTabsKeeper } from "./claude-tabs";
 import {
@@ -91,7 +91,7 @@ async function checkStatus(
   backend: ClaudeColumnDeps["backend"],
   account: Account,
 ) {
-  view.showUnavailable(CHECKING_CLAUDE);
+  view.showUnavailable(checkingClaude());
   account.showStatus(null);
   const status = await backend.claudeStatus().catch((error: unknown): Bridge.ClaudeStatusItem => ({
     kind: "unavailable",
@@ -207,7 +207,7 @@ export function createClaudeColumn(deps: ClaudeColumnDeps): ClaudeColumn {
     ...{ send, openNote: deps.openNote, markdown, close: () => toggle() },
     ...{ chooseSettings: bar.chooseSettings, attach: bar.attach, detach: bar.detach },
     // Les modifications retenues par le garde-fou du web, autorisées pour ce seul tour.
-    allowChanges: () => play(ALLOW_CHANGES_MESSAGE, [], ALLOW_CHANGES_MESSAGE, true),
+    allowChanges: () => play(allowChangesMessage(), [], allowChangesMessage(), true),
     stop: () => {
       tabs.changeShown((shown) => tabUpdated(shown, shown.active, tabStopAsked));
       backend.stopClaude().catch(deps.error);

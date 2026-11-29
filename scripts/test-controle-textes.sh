@@ -19,7 +19,7 @@ fresh() {
   printf 'crm-titre = Companies\n' > "$work/locales/en/crm.ftl"
   cat > "$work/ui/src/screens/crm-view.ts" <<'TS'
 import { t } from "../i18n";
-export const A = t("commun-fermer");
+export const A = () => t("commun-fermer");
 export const B = (nom: string, ok: boolean) => [t("commun-bonjour", { nom }), t(ok ? "crm-titre" : "commun-fermer")];
 export const C = "Un texte en dur";
 TS
@@ -63,6 +63,14 @@ fresh; printf 'import { t } from "../i18n";\nexport const D = (k: string) => t(k
 expect_fail "clé qui n'est pas écrite en toutes lettres" "doit être écrite en toutes lettres"
 fresh; printf '// t-dynamique : clé envoyée par Rust (erreurs-…)\nexport const D = (k: string) => t(k);\n' >> "$work/ui/src/screens/crm-view.ts"
 expect_pass "la clé d'une erreur de Rust peut être dynamique, si le code le dit"
+# Un texte lu à l'import est figé avant le choix de la langue : `t(…)` ne s'appelle que dans une fonction (un accesseur, une
+# propriété d'instance), jamais au niveau du module ni dans une propriété statique.
+fresh; printf 'export const F = t("commun-fermer");\n' >> "$work/ui/src/screens/crm-view.ts"
+expect_fail "texte lu à l'import" "crm-view.ts:5 : t(…) est lu à l'import du module"
+fresh; printf 'export const G = { get fermer() { return t("commun-fermer"); } };\nexport class H { readonly un = t("commun-fermer"); static deux = () => t("commun-fermer"); }\n' >> "$work/ui/src/screens/crm-view.ts"
+expect_pass "un accesseur, une propriété d'instance ou une fonction statique lisent le texte plus tard"
+fresh; printf 'export class H { static un = t("commun-fermer"); }\n' >> "$work/ui/src/screens/crm-view.ts"
+expect_fail "propriété statique lue à l'import" "t(…) est lu à l'import du module"
 fresh; printf 'crm-orpheline = Orpheline\n' >> "$work/locales/fr/crm.ftl"; printf 'crm-orpheline = Orphan\n' >> "$work/locales/en/crm.ftl"
 expect_fail "clé du catalogue que rien n'utilise" "« crm-orpheline » n'est utilisée nulle part"
 # Les outils MCP : chaque outil déclaré en Rust a un résumé dans chaque langue, et chaque résumé a son outil (§ 7 de
@@ -147,7 +155,7 @@ twin() { # $1 texte français de commun-fermer et de la clé `crm-double` (utili
   printf 'commun-fermer = %s\ncommun-bonjour = Bonjour { $nom }\n' "$1" > "$work/locales/fr/commun.ftl"
   printf 'commun-fermer = %s\ncommun-bonjour = Hello { $nom }\n' "$2" > "$work/locales/en/commun.ftl"
   printf 'crm-double = %s\n' "$1" >> "$work/locales/fr/crm.ftl"; printf 'crm-double = %s\n' "$2" >> "$work/locales/en/crm.ftl"
-  printf 'export const F = t("crm-double");\n' >> "$work/ui/src/screens/crm-view.ts"
+  printf 'export const F = () => t("crm-double");\n' >> "$work/ui/src/screens/crm-view.ts"
 }
 exceptions() { printf '%s\n' "$1" > "$work/scripts/doublons-textes-exceptions.json"; }
 twin "Fermer" "Close"

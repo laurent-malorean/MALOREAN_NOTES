@@ -4,9 +4,9 @@ import { dateText } from "../i18n/dates";
 import type { Placement } from "../state/columns";
 import { type MenuEntry, showContextMenu } from "./context-menu";
 import {
-  COPY_LABEL,
-  HISTORY_LABEL,
-  MARKDOWN_COPY_LABEL,
+  copyLabel,
+  historyLabel,
+  markdownCopyLabel,
   type NoteRenaming,
   noteMenu,
   openOnClick,
@@ -77,17 +77,17 @@ function menuOf(note: NoteListItem, actions: NoteActions, rename?: () => void): 
     run: () => actions.printNote(note.path),
   };
   const copying = {
-    label: COPY_LABEL,
+    label: copyLabel(),
     icon: "copy" as const,
     run: () => actions.copyNote(note.path),
   };
   const markdown = {
-    label: MARKDOWN_COPY_LABEL,
+    label: markdownCopyLabel(),
     icon: "markdown" as const,
     run: () => actions.copyMarkdown(note.path),
   };
   const history = {
-    label: HISTORY_LABEL,
+    label: historyLabel(),
     icon: "history" as const,
     run: () => actions.showHistory(note.path),
   };

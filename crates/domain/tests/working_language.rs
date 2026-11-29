@@ -2,7 +2,9 @@
 //! processus, ce test a donc son propre binaire, que les tests du crate ne partagent pas.
 
 use domain::FileName;
-use domain::default_names::{set_working_language, untitled, untitled_stem};
+use domain::default_names::{
+    journal, journal_names, set_working_language, untitled, untitled_stem,
+};
 use domain::export::{ExportFormat, export_file_name};
 use domain::title::displayed_title_of_note;
 
@@ -10,6 +12,8 @@ use domain::title::displayed_title_of_note;
 fn the_working_language_is_french_until_the_interface_sets_it() {
     assert_eq!(untitled(), "Sans titre");
     assert_eq!(untitled_stem(), "sans-titre");
+    assert_eq!(journal(), "Journal");
+    assert_eq!(journal_names(), ["Journal"]);
     assert_eq!(FileName::from_title(None).as_str(), "sans-titre.md");
     assert_eq!(export_file_name("", ExportFormat::Pdf), "Sans titre.pdf");
     let name = FileName::parse("sans-titre-2.md").unwrap();

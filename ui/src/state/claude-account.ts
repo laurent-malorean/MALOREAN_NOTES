@@ -20,11 +20,11 @@ export type AccountActivity =
 export const ACCOUNT_IDLE: AccountActivity = { kind: "idle", outcome: null };
 
 /** Ce que le compte vaut aussi hors de l'application, rappelé sous ses boutons. */
-export const EVERYWHERE = t("claude-compte-partout");
+export const everywhere = () => t("claude-compte-partout");
 
-const SIGNED_IN = t("claude-compte-connecte");
-const SIGNED_OUT = t("claude-compte-deconnecte");
-const CANCELLED = t("claude-compte-connexion-annulee");
+const signedIn = () => t("claude-compte-connecte");
+const signedOut = () => t("claude-compte-deconnecte");
+const cancelledText = () => t("claude-compte-connexion-annulee");
 
 /** Le titre du compte : avec quel compte Claude Code est connecté (`null` : en cours de vérification). */
 export function accountHeadline(status: ClaudeStatusItem | null): string {
@@ -72,11 +72,11 @@ export function accountFinished(
   error: string | null,
   cancelled: boolean,
 ): AccountActivity {
-  if (cancelled) return { kind: "idle", outcome: CANCELLED };
+  if (cancelled) return { kind: "idle", outcome: cancelledText() };
   if (error !== null) {
     return { kind: "idle", outcome: error.charAt(0).toUpperCase() + error.slice(1) };
   }
-  return { kind: "idle", outcome: activity.kind === "loggingOut" ? SIGNED_OUT : SIGNED_IN };
+  return { kind: "idle", outcome: activity.kind === "loggingOut" ? signedOut() : signedIn() };
 }
 
 /** Où en est la connexion ou la déconnexion, ou comment s'est finie la dernière ; rien sinon. */

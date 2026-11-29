@@ -9,8 +9,8 @@ import {
   agentTree,
 } from "../state/agent-map";
 
-export const AGENT_MAP_TITLE = t("claude-carte-agents-titre");
-export const NO_SUB_AGENT = t("claude-carte-agents-vide");
+export const agentMapTitle = () => t("claude-carte-agents-titre");
+export const noSubAgent = () => t("claude-carte-agents-vide");
 
 function element(tag: string, className: string, ...children: (string | Node)[]): HTMLElement {
   const created = document.createElement(tag);
@@ -41,7 +41,7 @@ function tree(branches: readonly AgentBranch[]): HTMLElement {
 export function createAgentMapView(details: HTMLDetailsElement): (map: AgentMap) => void {
   const summary = element("summary", "claude-agents-summary");
   const headline = element("span", "claude-agents-headline");
-  summary.append(element("span", "claude-agents-title", AGENT_MAP_TITLE), headline);
+  summary.append(element("span", "claude-agents-title", agentMapTitle()), headline);
   let empty = true;
   details.addEventListener("toggle", () => {
     if (!details.open && empty) details.hidden = true;
@@ -53,7 +53,7 @@ export function createAgentMapView(details: HTMLDetailsElement): (map: AgentMap)
     details.hidden = empty && !details.open;
     headline.textContent = agentMapHeadline(map);
     const content = empty
-      ? element("p", "claude-agents-empty", NO_SUB_AGENT)
+      ? element("p", "claude-agents-empty", noSubAgent())
       : tree(agentTree(map));
     details.replaceChildren(summary, content);
   };

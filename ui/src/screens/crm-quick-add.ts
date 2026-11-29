@@ -41,7 +41,7 @@ export function personChoices(crm: CrmItem): { value: string; label: string }[] 
 function personSelect(crm: CrmItem, chosen: string, change: (value: string) => void) {
   const select = h("select", "crm-quick-person");
   select.setAttribute("aria-label", t("commun-type-personne"));
-  const options = [{ value: "", label: NOBODY }, ...personChoices(crm)];
+  const options = [{ value: "", label: nobody() }, ...personChoices(crm)];
   for (const { value, label } of options) {
     const option = h("option", "", label);
     option.value = value;
@@ -53,10 +53,10 @@ function personSelect(crm: CrmItem, chosen: string, change: (value: string) => v
 }
 
 /** Le texte du choix « aucune personne », en tête de la liste. */
-export const NOBODY = t("crm-saisie-sans-personne");
+export const nobody = () => t("crm-saisie-sans-personne");
 
 /** Le texte du bouton qui ouvre la fenêtre de l'action. */
-export const DETAILS_TEXT = t("crm-saisie-plus-de-details");
+export const detailsText = () => t("crm-saisie-plus-de-details");
 
 /** La ligne ouverte : un champ « Titre de l'action », la liste « Personne », « Plus de détails ». Entrée crée, Échap ferme. */
 export function quickAddForm(crm: CrmItem, state: QuickAdd, act: QuickAddActions): HTMLFormElement {
@@ -78,7 +78,7 @@ export function quickAddForm(crm: CrmItem, state: QuickAdd, act: QuickAddActions
     event.preventDefault();
     act.submit();
   });
-  const details = actionButton("crm-quick-details link", DETAILS_TEXT);
+  const details = actionButton("crm-quick-details link", detailsText());
   details.addEventListener("click", act.details);
   form.append(title, personSelect(crm, state.person, act.person), details);
   return form;

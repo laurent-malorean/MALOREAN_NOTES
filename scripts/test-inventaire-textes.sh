@@ -31,6 +31,7 @@ export function build(key: string, n: number): void {
   if (key === "Enter" || key === "Escape") return;
   switch (key) { case "Annuler": break; }
   void [TITLE, PLAIN, SINGLE, ICON, COUNT(n), `${key} link`, "claude", "ok"];
+  void ["Ctrl", "Cmd", "Maj", "Alt", "Ctrl gauche", "Cmd droite", { label: "PDF" }];
 }
 TS
 cat > "$work/ui/src/screens/zzz-inconnu.ts" <<'TS'
@@ -81,6 +82,8 @@ printf '%s' "$result" | jq -e '[.interfaceTexts[].text] | index("Annuler") != nu
   || fail "les mots seuls écrits là où l'utilisateur les lit (texte d'un bouton, étiquette) doivent être comptés"
 printf '%s' "$result" | jq -e '[.interfaceTexts[].text] | all(. != "Enter" and . != "Escape" and . != "Ceci est un test" and . != "Ceci est un essai" and . != "Ceci est généré" and . != "M12 5v14M5 12h14" and . != "àâä")' >/dev/null \
   || fail "touches, tracés, tests, essai de l'application et types générés ne sont pas des textes"
+printf '%s' "$result" | jq -e '[.interfaceTexts[].text] | all(. != "Ctrl" and . != "Cmd" and . != "Maj" and . != "Alt" and . != "PDF" and . != "Ctrl gauche" and . != "Cmd droite")' >/dev/null \
+  || fail "les noms de modificateurs du raccourci écrit et le nom du format PDF ne sont pas des textes (exceptions de scripts/lib/textes-interface.mjs)"
 # Rust : 2 messages d'erreur, 1 journal, 1 garde-fou, 1 message, 1 texte de fichier (nom « Sans titre » et sans-titre : 2).
 check "attributs #[error]"           '.rust.errorAttributes'             '2'
 check "erreurs typées"               '.rust.byNature.erreur'             '1'
