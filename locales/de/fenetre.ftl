@@ -1,0 +1,23 @@
+# Fenêtre : la fenêtre « À propos » et les bords des panneaux. Clés : `fenetre-…`.
+fenetre-ok = OK
+fenetre-version = Version { $version }
+fenetre-auteur = Erstellt von Laurent Deséchalliers
+fenetre-largeur-dossiers = Breite der Ordner
+fenetre-largeur-notes = Breite der Notizliste
+fenetre-largeur-claude = Breite der Claude-Code-Spalte
+fenetre-bord-aide = Ziehen, um die Breite zu ändern; Doppelklick: Standardbreite
+fenetre-accueil-texte = Deine Notizen sind einfache Markdown-Dateien in einem Ordner deiner Wahl.
+fenetre-accueil-choisir = Notizordner wählen
+fenetre-recherche-nom = Suchen
+fenetre-espace-changer = Arbeitsbereich wechseln (Cmd+Umschalt+E)
+fenetre-recentes-aide = Die zuletzt geöffneten Notizen
+fenetre-favoris-aide = Die Notiz der Favoriten
+fenetre-reglages-aide = Einstellungen (Cmd+,)
+fenetre-nouvelle-note-aide = Neue Notiz (Cmd+N); gedrückt halten, um einen anderen Inhalt zu wählen
+fenetre-nouveau-contenu = Neuer Inhalt
+fenetre-nouveau-contenu-aide = Neuer Inhalt: Notiz, Vorlage, Forschungsheft, Mindmap, Canvas, CRM
+fenetre-recherche-resultats = Suchergebnisse
+fenetre-recherche-fermer = Suche schließen
+fenetre-recherche-fermer-aide = Schließen (Esc)
+fenetre-recherche-match = Treffersuche
+fenetre-recherche-idees = Ideensuche

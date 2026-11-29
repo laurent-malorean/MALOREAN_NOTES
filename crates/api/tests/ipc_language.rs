@@ -77,7 +77,7 @@ fn set(window: &WebviewWindow<MockRuntime>, language: &str) -> Value {
 fn the_interface_sets_the_working_language_and_gets_the_one_taken() {
     let window = window();
     assert_eq!(set(&window, "fr"), json!("fr"));
-    assert_eq!(set(&window, "de"), json!("fr"));
+    assert_eq!(set(&window, "ja"), json!("fr"));
     assert!(BRIDGE_SOURCE.contains("\"set_working_language\", { language }"));
 }
 
@@ -86,9 +86,30 @@ fn the_interface_gets_the_journal_names_working_language_first() {
     let window = window();
     assert_eq!(
         call(&window, "journal_names", json!({})),
-        json!(["Journal", "Diário"])
+        json!(["Journal", "Diário", "Diario", "Tagebuch"])
     );
     assert!(BRIDGE_SOURCE.contains("\"journal_names\""));
+}
+
+/// Choisit une langue et vérifie que Rust la rend et la garde dans les préférences.
+fn choose_and_check(
+    window: &WebviewWindow<MockRuntime>,
+    preferences: &FakePreferences,
+    language: &str,
+) {
+    call(
+        window,
+        "choose_interface_language",
+        json!({ "language": language }),
+    );
+    assert_eq!(
+        call(window, "interface_language", json!({})),
+        json!(language)
+    );
+    assert_eq!(
+        preferences.interface_language().unwrap().as_deref(),
+        Some(language)
+    );
 }
 
 #[test]
@@ -105,19 +126,9 @@ fn the_interface_language_is_automatic_until_chosen_and_kept_in_the_preferences(
         preferences.interface_language().unwrap().as_deref(),
         Some("en")
     );
-    call(
-        &window,
-        "choose_interface_language",
-        json!({ "language": "pt-BR" }),
-    );
-    assert_eq!(
-        call(&window, "interface_language", json!({})),
-        json!("pt-BR")
-    );
-    assert_eq!(
-        preferences.interface_language().unwrap().as_deref(),
-        Some("pt-BR")
-    );
+    for language in ["pt-BR", "it", "es", "de"] {
+        choose_and_check(&window, &preferences, language);
+    }
     call(
         &window,
         "choose_interface_language",
@@ -135,12 +146,12 @@ fn a_language_the_catalog_does_not_have_is_refused_and_nothing_is_kept() {
     let refused = try_call(
         &window,
         "choose_interface_language",
-        json!({ "language": "de" }),
+        json!({ "language": "ja" }),
     )
     .unwrap_err();
     assert_eq!(
         refused["message"],
-        "langue de l'interface inconnue : « de »"
+        "langue de l'interface inconnue : « ja »"
     );
     assert_eq!(preferences.interface_language().unwrap(), None);
 }
@@ -148,6 +159,6 @@ fn a_language_the_catalog_does_not_have_is_refused_and_nothing_is_kept() {
 #[test]
 fn a_kept_language_the_catalog_no_longer_has_reads_as_automatic() {
     let (window, preferences) = window_with_preferences();
-    preferences.save_interface_language(Some("de")).unwrap();
+    preferences.save_interface_language(Some("ja")).unwrap();
     assert_eq!(call(&window, "interface_language", json!({})), Value::Null);
 }

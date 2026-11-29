@@ -118,6 +118,58 @@ describe("les dates suivent la langue de l'interface", () => {
     ).toBe("2 de dezembro");
   });
 
+  it("en italien, « 1º » le premier jour seulement, et la date à l'italienne", () => {
+    setLanguage("it");
+    expect(monthName(11)).toBe("novembre");
+    expect(weekdayName(2)).toBe("mercoledì");
+    expect(numberText(1234567.5)).toBe("1.234.567,5");
+    // 11, 8 et 80 sont des ordinaux « many » pour Intl : seul le premier jour prend « º ».
+    expect([1, 2, 8, 11, 21, 31].map(dayOfMonthText)).toEqual(["1º", "2", "8", "11", "21", "31"]);
+    expect(
+      longDateText(Date.UTC(2026, 11, 1), { day: "numeric", month: "long", timeZone: "UTC" }),
+    ).toBe("1º dicembre");
+    expect(
+      longDateText(Date.UTC(2026, 11, 11), {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }),
+    ).toBe("11 dicembre 2026");
+  });
+
+  it("en espagnol, le jour sans ordinal et la date avec « de »", () => {
+    setLanguage("es");
+    expect(monthName(11)).toBe("noviembre");
+    expect(weekdayName(2)).toBe("miércoles");
+    expect(numberText(1234567.5)).toBe("1.234.567,5");
+    expect([1, 2, 31].map(dayOfMonthText)).toEqual(["1", "2", "31"]);
+    expect(
+      longDateText(Date.UTC(2026, 11, 1), {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }),
+    ).toBe("1 de diciembre de 2026");
+  });
+
+  it("en allemand, le jour sans ordinal (le point vient d'Intl et des textes de date)", () => {
+    setLanguage("de");
+    expect(monthName(11)).toBe("November");
+    expect(weekdayName(2)).toBe("Mittwoch");
+    expect(numberText(1234567.5)).toBe("1.234.567,5");
+    expect([1, 2, 31].map(dayOfMonthText)).toEqual(["1", "2", "31"]);
+    expect(
+      longDateText(Date.UTC(2026, 11, 1), {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }),
+    ).toBe("1. Dezember 2026");
+  });
+
   it("le jour du mois suit l'ordinal du catalogue de la langue", () => {
     useCatalog({
       "/locales/fr/commun.ftl": `commun-jour-du-mois = { $categorie ->

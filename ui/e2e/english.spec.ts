@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { expectNoFrench, frenchOnlyTexts } from "./french-texts";
 import { waitForNote } from "./journey";
+import { LANGUAGE_NAMES } from "./languages";
 
 // Les écrans principaux en anglais (fiche 0122) : réglages, menus, création de chaque type de contenu, une erreur, une
 // date. Chaque écran est lu en entier ; le parcours échoue s'il y trouve un texte français connu du catalogue `fr`.
@@ -63,9 +64,7 @@ test("les réglages, onglet par onglet", async ({ page }) => {
   await expect(settings.getByRole("combobox", { name: "Interface language" })).toHaveValue("auto");
   await expect(settings.locator("#setting-interfaceLanguage option")).toHaveText([
     "Automatic",
-    "Français",
-    "English",
-    "Português (Brasil)",
+    ...LANGUAGE_NAMES,
   ]);
 });
 

@@ -6,7 +6,7 @@ use std::sync::Arc;
 use super::{SharedSession, in_background};
 use crate::ApiError;
 
-/// Fixe la langue de travail (`fr`, `en`, `pt-BR`) et rend celle qui est prise : une langue que le
+/// Fixe la langue de travail (`fr`, `en`, `pt-BR`, `it`, `es`, `de`) et rend celle qui est prise : une langue que le
 /// catalogue des noms par défaut n'a pas donne le français, la langue de référence.
 #[tauri::command]
 #[must_use]

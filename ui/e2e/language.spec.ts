@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { waitForLaunchedNote } from "./journey";
+import { AUTOMATIC, LANGUAGE_NAMES, LANGUAGES } from "./languages";
 
 // Le réglage « Langue » (fiche 0122) : choisir une langue enregistre d'abord ce qui est tapé, garde le choix pour toute
 // l'application (Rust, et une copie lue avant tout au démarrage), puis recharge la fenêtre dans la nouvelle langue.
@@ -21,12 +22,7 @@ test("la liste des langues : Automatique, puis chaque langue écrite dans sa pro
   await launch(page);
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await page.getByRole("button", { name: "Réglages" }).click();
-  await expect(languageList(page).locator("option")).toHaveText([
-    "Automatique",
-    "Français",
-    "English",
-    "Português (Brasil)",
-  ]);
+  await expect(languageList(page).locator("option")).toHaveText(["Automatique", ...LANGUAGE_NAMES]);
   await expect(languageList(page)).toHaveValue("auto");
   await expect(page.getByRole("combobox", { name: "Langue de l'interface" })).toBeVisible();
 });
@@ -66,12 +62,7 @@ test("choisir English enregistre ce qui est tapé, garde le choix, puis recharge
   // Les notes ne changent pas avec la langue.
   await expect(page.locator(".note-item", { hasText: "Courses" })).toBeVisible();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await expect(languageList(page).locator("option")).toHaveText([
-    "Automatic",
-    "Français",
-    "English",
-    "Português (Brasil)",
-  ]);
+  await expect(languageList(page).locator("option")).toHaveText(["Automatic", ...LANGUAGE_NAMES]);
   await expect(languageList(page)).toHaveValue("en");
 });
 
@@ -98,43 +89,49 @@ test.describe("Automatique avec un Mac en anglais", () => {
   });
 });
 
-test("choisir Português (Brasil) recharge la fenêtre en portugais, les notes ne changent pas", async ({
-  page,
-}) => {
-  await launch(page);
-  await page.getByRole("button", { name: "Réglages" }).click();
-  await languageList(page).selectOption("pt-BR");
-  await expect(page.getByRole("button", { name: "Ajustes", exact: true })).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
-  expect(await page.evaluate(() => localStorage.getItem("malorean.language"))).toBe("pt-BR");
-  expect(await page.evaluate(() => sessionStorage.getItem("fake.interface-language"))).toBe(
-    "pt-BR",
-  );
-  await expect(page.locator(".note-item", { hasText: "Courses" })).toBeVisible();
-  await page.getByRole("button", { name: "Ajustes", exact: true }).click();
-  await expect(languageList(page)).toHaveValue("pt-BR");
-  await expect(languageList(page).locator("option")).toHaveText([
-    "Automático",
-    "Français",
-    "English",
-    "Português (Brasil)",
-  ]);
-});
-
-for (const mac of ["pt-BR", "pt-PT"]) {
-  test.describe(`Automatique avec un Mac en ${mac}`, () => {
-    test.use({ locale: mac });
-
-    test("l'interface parle portugais du Brésil sans rien avoir choisi", async ({ page }) => {
-      await launch(page);
-      await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
-      await expect(page.getByRole("button", { name: "Ajustes", exact: true })).toBeVisible();
-    });
+for (const language of LANGUAGES) {
+  test(`choisir ${language.name} recharge la fenêtre dans la langue, les notes ne changent pas`, async ({
+    page,
+  }) => {
+    await launch(page);
+    await page.getByRole("button", { name: "Réglages" }).click();
+    await languageList(page).selectOption(language.code);
+    const settings = page.getByRole("button", { name: language.settings, exact: true });
+    await expect(settings).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", language.code);
+    expect(await page.evaluate(() => localStorage.getItem("malorean.language"))).toBe(
+      language.code,
+    );
+    expect(await page.evaluate(() => sessionStorage.getItem("fake.interface-language"))).toBe(
+      language.code,
+    );
+    await expect(page.locator(".note-item", { hasText: "Courses" })).toBeVisible();
+    await settings.click();
+    await expect(languageList(page)).toHaveValue(language.code);
+    await expect(languageList(page).locator("option")).toHaveText([
+      AUTOMATIC[language.code] ?? "",
+      ...LANGUAGE_NAMES,
+    ]);
   });
+
+  // Le code exact, puis ses variantes : le Mac peut être réglé sur `it-CH`, `es-MX`, `es-419`, `de-AT`…
+  for (const mac of language.macs) {
+    test.describe(`Automatique avec un Mac en ${mac}`, () => {
+      test.use({ locale: mac });
+
+      test(`l'interface parle ${language.name} sans rien avoir choisi`, async ({ page }) => {
+        await launch(page);
+        await expect(page.locator("html")).toHaveAttribute("lang", language.code);
+        await expect(
+          page.getByRole("button", { name: language.settings, exact: true }),
+        ).toBeVisible();
+      });
+    });
+  }
 }
 
 test.describe("Automatique avec un Mac dans une langue que l'application ne parle pas", () => {
-  test.use({ locale: "de-DE" });
+  test.use({ locale: "ja-JP" });
 
   test("l'interface parle anglais", async ({ page }) => {
     await launch(page);

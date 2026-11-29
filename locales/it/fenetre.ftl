@@ -1,0 +1,23 @@
+# Fenêtre : la fenêtre « À propos » et les bords des panneaux. Clés : `fenetre-…`.
+fenetre-ok = OK
+fenetre-version = Versione { $version }
+fenetre-auteur = Realizzato da Laurent Deséchalliers
+fenetre-largeur-dossiers = Larghezza delle cartelle
+fenetre-largeur-notes = Larghezza dell’elenco delle note
+fenetre-largeur-claude = Larghezza della colonna Claude Code
+fenetre-bord-aide = Trascina per cambiare la larghezza; doppio clic: larghezza predefinita
+fenetre-accueil-texte = Le tue note sono semplici file Markdown, nella cartella che scegli.
+fenetre-accueil-choisir = Scegli una cartella di note
+fenetre-recherche-nom = Cerca
+fenetre-espace-changer = Cambia spazio di lavoro (Cmd+Maiusc+E)
+fenetre-recentes-aide = Le note aperte più di recente
+fenetre-favoris-aide = La nota dei preferiti
+fenetre-reglages-aide = Impostazioni (Cmd+,)
+fenetre-nouvelle-note-aide = Nuova nota (Cmd+N); tieni premuto per scegliere un altro contenuto
+fenetre-nouveau-contenu = Nuovo contenuto
+fenetre-nouveau-contenu-aide = Nuovo contenuto: nota, modello, quaderno, mappa mentale, canvas, CRM
+fenetre-recherche-resultats = Risultati della ricerca
+fenetre-recherche-fermer = Chiudi la ricerca
+fenetre-recherche-fermer-aide = Chiudi (Esc)
+fenetre-recherche-match = Ricerca per corrispondenza
+fenetre-recherche-idees = Ricerca per idee
