@@ -37,11 +37,13 @@ S'il manque un élément, voir le dépôt dont la fonction s'inspire : https://g
 
 Elle est la même en thème clair et en thème sombre.
 
+**Règle (30/11/2026) : ces 10 couleurs sont communes à plusieurs produits (carte mentale, canvas, CRM, liste des notes). Seul l'utilisateur décide d'en modifier une valeur ; aucun agent ne le fait.**
+
 | Nom (dans le fichier et à l'écran) | Valeur |
 |---|---|
 | rouge | `#dc2626` |
 | orange | `#f97316` |
-| jaune | `#c99a00` |
+| jaune | `#e3c400` |
 | vert | `#22a447` |
 | turquoise | `#14b8b0` |
 | bleu | `#2563eb` |

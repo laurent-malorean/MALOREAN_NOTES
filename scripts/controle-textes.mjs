@@ -71,7 +71,8 @@ function readCatalog() {
   const catalog = {};
   const base = join(root, "locales");
   if (!existsSync(base)) return catalog;
-  for (const language of readdirSync(base).sort()) {
+  const languages = readdirSync(base, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  for (const language of languages.sort()) {
     catalog[language] = {};
     for (const name of readdirSync(join(base, language)).filter((file) => file.endsWith(".ftl")).sort()) {
       const module = name.replace(/\.ftl$/, "");

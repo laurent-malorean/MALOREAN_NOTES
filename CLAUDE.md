@@ -47,6 +47,10 @@ Application Mac de notes, toutes en Markdown. Rust + Tauri 2 + CodeMirror 6.
 - **Écrire les tests qui tuent les erreurs introduites en même temps que le code** : chaque valeur littérale, borne et cas limite a un test qui l'affirme. Constats, durées et pièges : `doc/developpement/code.md`, section « Temps de la CI ».
 - L'envoi (push) ne relance pas la CI.
 
+## Palette des 10 couleurs
+
+- **Intouchable sans l'accord de l'utilisateur** : la palette (rouge, orange, jaune, vert, turquoise, bleu, violet, rose, marron, ardoise ; valeurs dans `ui/src/theme.css`, décrites dans `doc/specs/carte-mentale.md`) est commune à plusieurs produits (carte mentale, canvas, CRM, liste des notes). Aucun agent ni aucune tâche ne change l'une de ses valeurs ni n'en ajoute une : seul l'utilisateur décide de la modifier. Besoin d'un contraste ou d'une teinte à part : le dire à l'utilisateur, ne pas toucher à la palette.
+
 ## Secrets
 
 - Aucun secret dans le code ni dans l'historique. `_SECRET/` reste toujours dans `.gitignore`.

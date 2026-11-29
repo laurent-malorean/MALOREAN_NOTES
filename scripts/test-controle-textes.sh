@@ -34,6 +34,8 @@ expect_fail() { # $1 nom, $2 extrait du message attendu, le reste : options
 
 fresh; expect_pass "dépôt sain"
 fresh; expect_pass "dépôt sain, seuil exact, mode serré" --serre
+# Un fichier posé par le Finder dans locales/ (.DS_Store) n'est pas une langue : il ne casse pas le contrôle.
+fresh; printf 'x' > "$work/locales/.DS_Store"; expect_pass "fichier parasite dans locales/"
 
 fresh; printf 'commun-fermer = Close\n' > "$work/locales/en/commun.ftl"
 expect_fail "clé absente d'une langue" "la clé « commun-bonjour » manque"
