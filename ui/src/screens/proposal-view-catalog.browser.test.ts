@@ -88,10 +88,10 @@ describe("l'écriture lit ses textes dans le catalogue", () => {
   it("suit la langue de l'interface, et garde le français pour ce qui n'est pas traduit", () => {
     useCatalog({
       ...FRENCH,
+      "/locales/en/commun.ftl": "commun-annuler = Cancel",
       "/locales/en/ecriture.ftl": [
         "ecriture-corriger = Correct",
         "ecriture-proposition-titre = { $action } the selection",
-        "ecriture-annuler = Cancel",
         "ecriture-plan = Outline",
         "ecriture-selectionner-corriger = Select the text to correct first",
       ].join("\n"),

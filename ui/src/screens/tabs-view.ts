@@ -56,8 +56,8 @@ function tabElement(tab: Tab, active: boolean, actions: TabActions): HTMLElement
   label.textContent = tabLabel(tab);
   const close = document.createElement("button");
   close.className = "tab-close";
-  close.title = t("notes-onglet-fermer");
-  close.setAttribute("aria-label", t("notes-onglet-fermer"));
+  close.title = t("commun-fermer-l-onglet");
+  close.setAttribute("aria-label", t("commun-fermer-l-onglet"));
   close.textContent = "×";
   close.addEventListener("click", (event) => {
     // L'onglet fermé ne devient pas actif au passage.
@@ -68,7 +68,7 @@ function tabElement(tab: Tab, active: boolean, actions: TabActions): HTMLElement
   element.addEventListener("contextmenu", (event) => {
     event.preventDefault();
     const printing = {
-      label: t("notes-imprimer"),
+      label: t("commun-imprimer-ellipse"),
       icon: "print" as const,
       run: () => actions.print(tab.note),
     };

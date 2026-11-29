@@ -9,25 +9,15 @@ reglages-vue-parties = Parties des réglages
 reglages-vue-nombre-invalide = Un nombre entier entre { $min } et { $max }.
 
 # Les onglets (leur identifiant, gardé d'un lancement à l'autre, ne change pas avec la langue)
-reglages-onglet-affichage = Affichage
 reglages-onglet-ecriture = Écriture
 reglages-onglet-claude = Claude
 reglages-onglet-index = Index
-reglages-onglet-saisie-vocale = Saisie vocale
-reglages-onglet-favoris = Favoris
 reglages-onglet-branchement = Brancher une IA
 
 # Les titres des parties : lus par l'onglet qui les range et par la partie qui les montre
-reglages-groupe-affichage = Affichage
-reglages-groupe-ecriture = Écriture
-reglages-groupe-claude = Claude
 reglages-groupe-modeles = Modèles
 reglages-groupe-journal = Journal
-reglages-groupe-serveurs-mcp = Serveurs MCP
-reglages-groupe-index = Index
 reglages-groupe-sens = Recherche par le sens
-reglages-groupe-favoris = Favoris
-reglages-groupe-branchement = Brancher une IA
 
 # Les réglages d'affichage, d'écriture et de Claude
 reglages-caracteres-etiquette = Caractères par page
@@ -65,7 +55,6 @@ reglages-modeles-dossier-aide = Chaque note de ce dossier est un modèle, pour �
 reglages-modeles-aucun = Aucun
 reglages-modeles-dossier-absent = Aucun dossier des modèles : choisissez-en un dans les réglages.
 reglages-modeles-dossier-vide = Le dossier des modèles « { $dossier } » ne contient aucune note.
-reglages-modeles-nouvelle-note = Nouvelle note depuis un modèle
 reglages-modeles-titre = Titre du modèle
 reglages-modeles-aucun-resultat = Aucun modèle ne correspond
 
@@ -77,7 +66,6 @@ reglages-journal-au-lancement = Créer la note du jour au lancement
 # L'index de mots
 reglages-index-lecture = Lecture de l'état de l'index…
 reglages-index-barre = Index des notes
-reglages-index-reconstruire = Reconstruire l'index
 reglages-index-notes-indexees = { $nombre ->
     [one] { $affiche } note indexée
    *[other] { $affiche } notes indexées
@@ -90,8 +78,6 @@ reglages-index-ecrit = { $fait } sur { $total }, { $pourcentage } %
 reglages-sens-lecture = Lecture de l'état du sens…
 reglages-sens-reconstruire = Reconstruire l'index de sens
 reglages-sens-barre = Index de sens
-reglages-sens-annuler-telechargement = Annuler le téléchargement
-reglages-sens-supprimer = Supprimer
 reglages-sens-telecharger = Télécharger
 reglages-sens-utilise = utilisé
 reglages-sens-telecharge = téléchargé
@@ -109,15 +95,12 @@ reglages-sens-reconstruction-annoncee = Index de sens à reconstruire : le calcu
 
 # Les favoris
 reglages-favoris-aucune = Aucune
-reglages-favoris-racine = Racine
 reglages-favoris-note-etiquette = Note des favoris
 reglages-favoris-note-aide = Les favoris tiennent dans une seule note, que vous rangez comme vous voulez. L'étoile d'un contenu y ajoute ou en retire un lien.
 reglages-favoris-nom-etiquette = Nom de la note
 reglages-favoris-nom-propose = Favoris
 reglages-favoris-dossier-etiquette = Dossier
 reglages-favoris-dossier-aide = La note est créée dans ce dossier.
-reglages-favoris-creer = Créer
-reglages-favoris-annuler = Annuler
 reglages-favoris-choisir = Choisir une note
 reglages-favoris-creer-la-note = Créer la note des favoris
 reglages-favoris-arreter = Ne plus utiliser de note des favoris
@@ -136,7 +119,6 @@ reglages-branchement-espaces-lecture = Lecture des espaces de travail…
 reglages-branchement-espaces-vide = Aucun espace de travail : ajoutez-en un depuis le sélecteur d'espace de travail.
 reglages-branchement-coller-claude = Collez ce bloc tel quel dans le fichier { $fichier }, à la racine du dossier ouvert dans l'éditeur. Si le fichier existe déjà, ajoutez l'entrée du bloc dans « mcpServers ».
 reglages-branchement-coller-codex = Collez ce bloc tel quel à la fin du fichier { $fichier }.
-reglages-branchement-copier = Copier
 reglages-branchement-copie = ✓ Copié
 reglages-branchement-copier-nom = Copier : { $titre }
 reglages-branchement-copie-nom = Copié : { $titre }
@@ -144,5 +126,4 @@ reglages-branchement-cle-creee = Clé de branchement créée le { $date }.
 reglages-branchement-cle = Clé de branchement
 reglages-branchement-config-claude = Configuration pour Claude (extension VS Code, Claude Code hors de l'application)
 reglages-branchement-config-codex = Configuration pour Codex
-reglages-branchement-revoquer = Révoquer la clé
 reglages-branchement-creer = Créer une clé de branchement

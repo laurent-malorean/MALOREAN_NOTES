@@ -103,8 +103,8 @@ export function createInputBar(deps: InputBarDeps, view: () => InputBarShown): I
     const notes = await deps.backend.listAllNotes();
     openPicker(deps.picker, {
       label: t("claude-joindre-note"),
-      placeholder: t("claude-joindre-note-recherche"),
-      empty: t("claude-joindre-note-vide"),
+      placeholder: t("commun-titre-de-la-note"),
+      empty: t("commun-aucune-note-ne-correspond"),
       entries: (query) => matchingNotes(notes, query),
       describe: (note) => ({ label: note.title, detail: note.folder }),
       choose: ({ path, title }) => (

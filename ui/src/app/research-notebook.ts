@@ -33,7 +33,7 @@ export interface ResearchNotebooks {
 const newNotebook = () => ({
   question: t("cahier-de-recherche-nouveau-titre"),
   initial: t("cahier-de-recherche-titre-initial"),
-  confirm: t("cahier-de-recherche-creer"),
+  confirm: t("commun-creer"),
 });
 
 async function create(deps: ResearchNotebooksDeps, folder?: string) {

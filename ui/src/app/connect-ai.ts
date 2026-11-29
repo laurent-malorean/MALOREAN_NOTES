@@ -13,7 +13,7 @@ import type { Messages } from "./messages";
 
 export const REVOCATION: ConfirmationOptions = {
   question: t("claude-revocation-question"),
-  confirm: t("claude-revocation-confirmer"),
+  confirm: t("commun-revoquer-la-cle"),
 };
 
 export interface ConnectAiDeps extends Pick<Messages, "run"> {

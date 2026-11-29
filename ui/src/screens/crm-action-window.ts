@@ -70,10 +70,10 @@ export interface ActionWindow {
 
 /** Le texte de la fenêtre d'une nouvelle action, et celui de son bouton. */
 export const NEW_TITLE = t("crm-nouvelle-action");
-export const EXISTING_TITLE = t("crm-fenetre-action");
-export const SAVE_TEXT = t("crm-fenetre-enregistrer");
-export const DELETE_TEXT = t("crm-supprimer");
-export const CLOSE_TEXT = t("crm-fermer");
+export const EXISTING_TITLE = t("commun-type-action");
+export const SAVE_TEXT = t("commun-enregistrer");
+export const DELETE_TEXT = t("commun-supprimer");
+export const CLOSE_TEXT = t("commun-fermer");
 export const EMAILS_COPIED = t("crm-fenetre-emails-copies");
 
 /** Les gestes dont le contrôle montre déjà la valeur : la fenêtre n'a pas à se redessiner quand Rust la confirme. */
@@ -328,7 +328,7 @@ class Window implements ActionWindow {
     const name = this.name;
     if (name === null) return;
     const question = t("crm-fenetre-corbeille-question", { titre: this.shown.fields.title });
-    if (!(await this.env.confirm(question, t("crm-fenetre-corbeille")))) return;
+    if (!(await this.env.confirm(question, t("commun-placer-dans-la-corbeille")))) return;
     if ((await this.env.remove(name)) && this.open) this.dispose();
   }
 

@@ -159,14 +159,14 @@ function calendarBar(model: PopupModel, on: PopupHandlers): HTMLElement {
     "‹",
     "view-previous",
     () => on.stepView(-1),
-    t("agenda-periode-mois-precedent"),
+    t("commun-mois-precedent"),
   );
   const next = control(
     "agenda-period-step",
     "›",
     "view-next",
     () => on.stepView(1),
-    t("agenda-periode-mois-suivant"),
+    t("commun-mois-suivant"),
   );
   previous.disabled = model.offset === 0;
   next.disabled = model.offset >= MAX_OFFSET;

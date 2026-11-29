@@ -15,11 +15,11 @@ export interface NoteMenuActions {
 }
 
 /** Le choix « Copier en texte mis en forme », dans le menu d'une note et celui d'un onglet. */
-export const COPY_LABEL = t("menus-note-copier-en-texte-mis-en-forme");
+export const COPY_LABEL = t("commun-copier-en-texte-mis-en-forme");
 /** Le choix « Copier en Markdown », juste après. */
-export const MARKDOWN_COPY_LABEL = t("menus-note-copier-en-markdown");
+export const MARKDOWN_COPY_LABEL = t("commun-copier-en-markdown");
 /** Le choix « Historique… », qui ouvre l'historique des versions de la note. */
-export const HISTORY_LABEL = t("menus-note-historique");
+export const HISTORY_LABEL = t("commun-historique-ellipse");
 
 /** Le choix « Renommer… », qui ouvre la fenêtre du nouveau titre de la note. */
 export const RENAME_LABEL = t("menus-note-renommer");
@@ -60,7 +60,7 @@ export function noteMenu(actions: NoteMenuActions): MenuEntry[] {
       icon: "open-right",
       run: () => actions.place("right"),
     },
-    { label: t("menus-note-fermer"), icon: "close", run: () => actions.close() },
+    { label: t("commun-fermer"), icon: "close", run: () => actions.close() },
     ...(actions.rename
       ? [{ label: RENAME_LABEL, icon: "edit" as const, run: () => actions.rename?.() }]
       : []),

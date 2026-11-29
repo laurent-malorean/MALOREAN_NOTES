@@ -166,7 +166,7 @@ export function tagField(options: TagFieldOptions): HTMLElement {
   const id = `tag-field-suggestions-${String(++fields)}`;
   const root = h("div", "tag-field");
   root.setAttribute("role", "group");
-  root.setAttribute("aria-label", t("etiquettes-titre"));
+  root.setAttribute("aria-label", t("commun-etiquettes"));
   root.append(...tags.map((tag) => chip(tag, tags, change)));
   const input = h("input", "tag-input");
   input.setAttribute("aria-label", t("etiquettes-ajouter"));

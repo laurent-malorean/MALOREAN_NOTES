@@ -71,12 +71,12 @@ class Band implements EventBand {
   private readonly back = actionButton("agenda-back", "");
   private readonly summary = h("p", "agenda-summary");
   private readonly closedText = h("span", "agenda-closed-on");
-  private readonly close = actionButton("agenda-action agenda-close", t("agenda-bande-clore"));
+  private readonly close = actionButton("agenda-action agenda-close", t("commun-clore"));
   private readonly reopen = actionButton("agenda-action agenda-reopen", t("agenda-rouvrir"));
   private readonly trash = actionButton(
     "agenda-icon-action agenda-trash",
     "",
-    t("agenda-bande-corbeille"),
+    t("commun-placer-dans-la-corbeille"),
   );
   private readonly message = h("p", "agenda-band-message");
   private readonly fields: EventFields;
@@ -100,7 +100,7 @@ class Band implements EventBand {
     this.close.addEventListener("click", () => this.go(() => this.closing()));
     this.reopen.addEventListener("click", () => this.go(() => this.reopening()));
     this.trash.addEventListener("click", () => this.go(() => this.trashing()));
-    this.trash.title = t("agenda-bande-corbeille");
+    this.trash.title = t("commun-placer-dans-la-corbeille");
     this.trash.append(appIcon("trash"));
     const actions = h("div", "agenda-band-actions");
     actions.append(this.close, this.reopen, this.trash);

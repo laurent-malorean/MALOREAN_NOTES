@@ -44,7 +44,7 @@ function companyRow(ctx: FicheContext, person: CrmPersonItem): HTMLElement {
   const row = h("div", "crm-fiche-field crm-fiche-company");
   const title = person.company === null ? undefined : ctx.lookups.companies.get(person.company);
   const company = person.company;
-  row.append(h("span", "crm-fiche-label", t("crm-entreprise")));
+  row.append(h("span", "crm-fiche-label", t("commun-type-entreprise")));
   if (company === null || title === undefined) row.append(h("span", "crm-name nodata", NODATA));
   else {
     const link = actionButton("crm-name link", title);
@@ -84,7 +84,7 @@ function deleteButton(ctx: FicheContext, person: CrmPersonItem): HTMLButtonEleme
   button.addEventListener("click", () => {
     const count = person.openActions.length + person.closedActions.length;
     const question = t("crm-personne-supprimer-question", { nom: person.title, actions: count });
-    void ctx.act.confirm(question, t("crm-supprimer")).then((accepted) => {
+    void ctx.act.confirm(question, t("commun-supprimer")).then((accepted) => {
       if (accepted) void ctx.act.gesture(() => ctx.backend.deleteCrmPerson(ctx.path, person.name));
     });
   });

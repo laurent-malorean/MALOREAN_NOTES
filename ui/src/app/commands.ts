@@ -90,8 +90,8 @@ async function quickOpen(
   const notes = await deps.backend.listAllNotes();
   openPicker(deps.picker, {
     label,
-    placeholder: t("commandes-ouverture-champ"),
-    empty: t("commandes-ouverture-vide"),
+    placeholder: t("commun-titre-de-la-note"),
+    empty: t("commun-aucune-note-ne-correspond"),
     entries: (query) => matchingNotes(notes, query, deps.recent.paths()),
     describe: (note) => ({ label: note.title, detail: note.folder }),
     choose: (note) => deps.run(open(note.path)),
@@ -102,8 +102,8 @@ async function quickOpen(
 function chooseOrder(deps: CommandsDeps) {
   const current = noteOrder(deps.screen.get());
   openPicker(deps.picker, {
-    label: t("commandes-trier-la-liste"),
-    placeholder: t("commandes-tri-champ"),
+    label: t("commun-trier-la-liste"),
+    placeholder: t("commun-trier-par"),
     empty: t("commandes-tri-vide"),
     entries: (query) => matching(NOTE_ORDERS, query, (choice) => choice.label),
     describe: ({ order, label }) => ({

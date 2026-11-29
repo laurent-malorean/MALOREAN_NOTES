@@ -31,7 +31,7 @@ const newMindMapRequest = () => nameRequest(t("menus-carte-mentale-nom"));
 
 /** La demande d'un nom : sa question, un champ vide, le bouton « Créer ». */
 function nameRequest(question: string): NamePromptOptions {
-  return { question, initial: "", confirm: t("menus-creation-confirmer") };
+  return { question, initial: "", confirm: t("commun-creer") };
 }
 
 /** Le nom demandé, redemandé tant qu'il est vide ; `null` si on annule. */

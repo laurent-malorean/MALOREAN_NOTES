@@ -9,7 +9,7 @@ export type McpServersState =
   | { readonly kind: "unavailable"; readonly message: string }
   | { readonly kind: "listed"; readonly servers: readonly McpServerItem[] };
 
-export const TITLE = t("claude-serveurs-titre");
+export const TITLE = t("commun-serveurs-mcp");
 export const INTRO = t("claude-serveurs-intro");
 export const LOADING = t("claude-serveurs-lecture");
 export const REFRESH = t("claude-serveurs-actualiser");

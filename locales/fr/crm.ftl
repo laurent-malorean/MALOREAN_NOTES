@@ -2,30 +2,18 @@
 # Les valeurs écrites dans les fichiers (les canaux « appel », « e-mail »…, NODATA, TODO) ne sont pas des textes : elles restent dans le code.
 
 # Mots du CRM, repris par plusieurs écrans
-crm-ajouter = Ajouter
-crm-annuler = Annuler
 crm-valider = Valider
-crm-supprimer = Supprimer
-crm-modifier = Modifier
-crm-fermer = Fermer
 crm-retirer = Retirer { $nom }
-crm-retirer-bouton = Retirer
 crm-replier = Replier { $nom }
 crm-deplier = Déplier { $nom }
 crm-nom = Nom
-crm-titre = Titre
 crm-description = Description
-crm-date = Date
 crm-statut = Statut
 crm-canal = Canal
-crm-couleur = Couleur
-crm-projet = Projet
 crm-sans-projet = Sans projet
 crm-fonction = Fonction
 crm-email = E-mail
 crm-telephone = Téléphone
-crm-entreprise = Entreprise
-crm-etiquettes = Étiquettes
 crm-notes = Notes
 crm-notes-liees = Notes liées
 crm-commentaires = Commentaires
@@ -88,7 +76,6 @@ crm-carte-en-retard-de = { $jours ->
    *[other] En retard de { $jours } jours
   }
 crm-carte-elements-coches = Éléments cochés
-crm-saisie-personne = Personne
 crm-saisie-sans-personne = — Sans personne —
 crm-saisie-titre-action = Titre de l'action
 crm-saisie-plus-de-details = Plus de détails
@@ -97,7 +84,6 @@ crm-saisie-ajouter-action = + Ajouter une action
 # Ma semaine
 crm-semaine-precedente = Semaine précédente
 crm-semaine-suivante = Semaine suivante
-crm-semaine-aujourdhui = Aujourd'hui
 crm-semaine-en-retard = En retard
 crm-semaine-titre = Semaine du { $debut } au { $fin }
 
@@ -120,7 +106,6 @@ crm-projet-couleur-prise = { $couleur } (déjà prise)
 crm-projet-changer-couleur = Changer la couleur
 crm-projet-changer-couleur-de = Changer la couleur de { $nom } ({ $couleur })
 crm-projet-voir-actions = Voir les actions de { $nom }
-crm-projet-renommer = Renommer
 crm-projet-renommer-nom = Renommer { $nom }
 crm-projet-supprimer-nom = Supprimer { $nom }
 crm-projet-supprimer-question = { $actions ->
@@ -163,17 +148,12 @@ crm-fiche-notes-libres = Notes libres
 crm-fiche-disparue = Cette fiche n'existe plus.
 
 # Fenêtre d'une action
-crm-fenetre-action = Action
-crm-fenetre-enregistrer = Enregistrer
 crm-fenetre-emails-copies = E-mails copiés.
-crm-fenetre-corbeille = Placer dans la corbeille
 crm-fenetre-corbeille-question = Placer « { $titre } » dans la corbeille ?
 crm-action-ajouter-personne = + Ajouter une personne
 crm-action-copier-emails = Copier les e-mails
 crm-action-fiche-de = Fiche de { $nom }
 crm-action-sans-canal = Sans canal
-crm-action-sans-couleur = Sans couleur
-crm-action-lier-note = Lier une note
 crm-action-delier = Délier { $titre }
 
 # Fenêtre d'une action : les checklists

@@ -62,8 +62,8 @@ export function createSelectionBar(
   const palette = swatches(context.color, actions.color);
   palette.hidden = true;
   bar.append(
-    iconButton("trash", t("canvas-selection-supprimer"), actions.remove),
-    iconButton("palette", t("canvas-selection-couleur"), () => {
+    iconButton("trash", t("commun-supprimer"), actions.remove),
+    iconButton("palette", t("commun-couleur"), () => {
       palette.hidden = !palette.hidden;
     }),
     iconButton("focus", t("canvas-selection-zoom"), actions.zoom),
@@ -82,7 +82,7 @@ export function createSelectionBar(
         actions.align(e.currentTarget as HTMLElement),
       ),
     );
-  if (context.editable) bar.append(iconButton("edit", t("canvas-modifier"), actions.edit));
+  if (context.editable) bar.append(iconButton("edit", t("commun-modifier"), actions.edit));
   bar.append(palette);
   return bar;
 }

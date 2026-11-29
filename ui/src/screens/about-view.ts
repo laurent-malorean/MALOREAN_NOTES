@@ -38,7 +38,7 @@ export function openAbout(dialog: HTMLDialogElement, openWebAddress: (address: s
   form.method = "dialog";
   form.append(
     image,
-    paragraph("about-name", t("fenetre-nom-application")),
+    paragraph("about-name", t("commun-nom-application")),
     paragraph("about-version", t("fenetre-version", { version: packageInfo.version })),
     paragraph("about-author", t("fenetre-auteur")),
     site,
@@ -47,7 +47,7 @@ export function openAbout(dialog: HTMLDialogElement, openWebAddress: (address: s
   // La fenêtre de choix, qui partage ce dialogue, se ferme d'un clic sur son fond : pas celle-ci.
   dialog.onclick = null;
   dialog.className = "about";
-  dialog.setAttribute("aria-label", t("fenetre-a-propos"));
+  dialog.setAttribute("aria-label", t("commun-a-propos"));
   dialog.replaceChildren(form);
   dialog.showModal();
   ok.focus();

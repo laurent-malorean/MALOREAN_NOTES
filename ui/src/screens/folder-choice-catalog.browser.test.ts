@@ -53,9 +53,9 @@ describe("le choix de dossier lit ses textes dans le catalogue", () => {
   it("suit la langue de l'interface, et garde le français pour ce qui n'est pas traduit", () => {
     useCatalog({
       ...FRENCH,
+      "/locales/en/commun.ftl": "commun-creer = Create",
       "/locales/en/espaces.ftl": [
         "espaces-dossier-nouveau = New folder…",
-        "espaces-creer = Create",
         "espaces-dossier-nom = Folder name",
       ].join("\n"),
     });

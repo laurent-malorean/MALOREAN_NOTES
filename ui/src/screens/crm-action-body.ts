@@ -167,7 +167,7 @@ function commentEditor(index: number, comment: CommentItem, act: WindowActions):
     act.editing.set(null);
     act.body({ kind: "editComment", comment: index, text });
   });
-  const cancel = actionButton("crm-aw-cancel link", t("crm-annuler"));
+  const cancel = actionButton("crm-aw-cancel link", t("commun-annuler"));
   cancel.addEventListener("click", () => {
     act.drafts.set(key, "");
     act.editing.set(null);
@@ -188,13 +188,13 @@ function commentRow(index: number, comment: CommentItem, act: WindowActions): HT
   }
   const edit = actionButton(
     "crm-aw-edit link",
-    t("crm-modifier"),
+    t("commun-modifier"),
     t("crm-commentaire-modifier-date", { moment: comment.at }),
   );
   edit.addEventListener("click", () => act.editing.set(index));
   const remove = actionButton(
     "crm-aw-remove-comment link",
-    t("crm-supprimer"),
+    t("commun-supprimer"),
     t("crm-commentaire-supprimer-date", { moment: comment.at }),
   );
   remove.addEventListener("click", () => act.removeComment(index, comment));

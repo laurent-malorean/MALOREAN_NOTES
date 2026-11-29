@@ -66,7 +66,7 @@ export function cardMenu(a: MenuActions, kind: CardMenuKind, several: boolean): 
       { label: t("canvas-changer-adresse"), icon: "edit", run: a.changeAddress },
     );
   if (kind === "text" || kind === "file" || kind === "group") {
-    entries.push({ label: t("canvas-modifier"), icon: "edit", run: a.edit });
+    entries.push({ label: t("commun-modifier"), icon: "edit", run: a.edit });
   }
   entries.push({
     label: t("canvas-zoomer-selection"),
@@ -77,7 +77,7 @@ export function cardMenu(a: MenuActions, kind: CardMenuKind, several: boolean): 
   if (several)
     entries.push({ label: t("canvas-creer-groupe"), icon: "group", run: a.groupSelection });
   entries.push({
-    label: t("canvas-retirer"),
+    label: t("commun-retirer"),
     icon: "remove",
     separatorBefore: true,
     run: a.remove,
@@ -92,7 +92,7 @@ export const arrowMenu = (a: MenuActions, hasLabel: boolean): CanvasEntry[] => [
   ...(hasLabel
     ? [{ label: t("canvas-retirer-etiquette"), icon: "remove" as const, run: a.removeLabel }]
     : []),
-  { label: t("canvas-retirer"), icon: "remove", separatorBefore: true, run: a.remove },
+  { label: t("commun-retirer"), icon: "remove", separatorBefore: true, run: a.remove },
 ];
 
 const senses = (): readonly { sense: Sense; label: string; icon: AppIcon }[] => [

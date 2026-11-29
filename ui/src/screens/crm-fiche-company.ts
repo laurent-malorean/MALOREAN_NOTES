@@ -97,7 +97,7 @@ function deleteButton(ctx: FicheContext, company: CrmCompanyItem): HTMLButtonEle
       nom: company.title,
       personnes: company.people.length,
     });
-    void ctx.act.confirm(question, t("crm-supprimer")).then((accepted) => {
+    void ctx.act.confirm(question, t("commun-supprimer")).then((accepted) => {
       if (accepted)
         void ctx.act.gesture(() => ctx.backend.deleteCrmCompany(ctx.path, company.name));
     });

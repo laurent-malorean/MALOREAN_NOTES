@@ -41,7 +41,7 @@ export function askName(
   input.addEventListener("input", () => (error.textContent = ""));
   const buttons = document.createElement("div");
   buttons.className = "confirmation-buttons";
-  const cancel = button(t("espaces-annuler"), "link");
+  const cancel = button(t("commun-annuler"), "link");
   cancel.type = "button";
   cancel.addEventListener("click", () => dialog.close());
   buttons.append(cancel, button(confirm, "primary"));

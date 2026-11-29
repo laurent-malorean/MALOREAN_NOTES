@@ -96,11 +96,7 @@ class Fields implements EventFields {
     this.endNote.id = `agenda-end-note-${String((notes += 1))}`;
     this.endNote.hidden = true;
     this.wire();
-    const [title, period, city] = [
-      t("agenda-champs-titre"),
-      t("agenda-champs-date"),
-      t("agenda-champs-ville"),
-    ];
+    const [title, period, city] = [t("commun-titre"), t("commun-date"), t("agenda-champs-ville")];
     this.title.setAttribute("aria-label", title);
     const when = group(
       "when",

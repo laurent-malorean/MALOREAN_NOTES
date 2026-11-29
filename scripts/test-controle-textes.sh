@@ -116,6 +116,43 @@ expect_fail "seuil au-dessus du compte, fin de fonction" "le baisser à 1" --ser
 fresh; printf '{}\n' > "$work/scripts/textes-en-dur.json"
 expect_fail "module sans seuil" "textes en dur, module « crm » : 1 au lieu de 0 au plus"
 
+# Un mot ou un court libellé identique dans deux clés du catalogue de référence : une seule clé dans commun.ftl, ou une
+# exception justifiée (scripts/doublons-textes-exceptions.json). Les textes de trois mots et plus, les autres langues et
+# les fichiers lus par un autre programme (erreurs.ftl) ne sont pas concernés.
+twin() { # $1 texte français de commun-fermer et de la clé `crm-double` (utilisée par le code), $2 son anglais
+  fresh
+  printf 'commun-fermer = %s\ncommun-bonjour = Bonjour { $nom }\n' "$1" > "$work/locales/fr/commun.ftl"
+  printf 'commun-fermer = %s\ncommun-bonjour = Hello { $nom }\n' "$2" > "$work/locales/en/commun.ftl"
+  printf 'crm-double = %s\n' "$1" >> "$work/locales/fr/crm.ftl"; printf 'crm-double = %s\n' "$2" >> "$work/locales/en/crm.ftl"
+  printf 'export const F = t("crm-double");\n' >> "$work/ui/src/screens/crm-view.ts"
+}
+exceptions() { printf '%s\n' "$1" > "$work/scripts/doublons-textes-exceptions.json"; }
+twin "Fermer" "Close"
+expect_fail "un mot écrit dans deux clés" "« Fermer » est écrit dans commun-fermer, crm-double"
+twin "Fermer tout" "Close all"
+expect_fail "un libellé de deux mots écrit dans deux clés" "« Fermer tout » est écrit dans commun-fermer, crm-double"
+twin "Fermer toute la fenêtre" "Close the whole window"
+expect_pass "trois mots et plus : pas de contrôle"
+twin "Fermer" "Close"; exceptions '[{ "cles": ["commun-fermer", "crm-double"], "pourquoi": "fermer une fenêtre n est pas fermer un dossier" }]'
+expect_pass "un doublon justifié par une exception"
+twin "Fermer" "Close"; exceptions '[{ "cles": ["commun-fermer", "crm-double"], "pourquoi": "" }]'
+expect_fail "une exception sans justification" "doit dire pourquoi"
+twin "Fermer" "Close"; exceptions '[{ "cles": ["commun-fermer"], "pourquoi": "une seule clé" }]'
+expect_fail "une exception d'une seule clé" "au moins deux clés"
+twin "Fermer" "Close"; exceptions '[{ "cles": ["commun-fermer", "crm-titre"], "pourquoi": "autre couple" }]'
+expect_fail "une exception qui ne couvre pas le doublon" "« Fermer » est écrit dans commun-fermer, crm-double"
+fresh; exceptions '[{ "cles": ["commun-fermer", "crm-titre"], "pourquoi": "ces deux textes diffèrent" }]'
+expect_fail "une exception qui ne correspond plus à un doublon" "l'exception [commun-fermer, crm-titre] ne correspond plus à un doublon : la retirer"
+twin "Fermer" "Close"; exceptions '[{ "cles": ["commun-fermer", "crm-double", "crm-titre"], "pourquoi": "trop de clés" }]'
+expect_fail "une exception plus large que le doublon" "ne correspond plus à un doublon"
+twin "Fermer" "Close"; printf 'commun-fermer = Fermer\ncommun-bonjour = Bonjour { $nom }\n' > "$work/locales/fr/commun.ftl"; printf 'crm-double = Fermeture\n' >> "$work/locales/fr/crm.ftl"
+printf 'commun-fermer = Close\ncommun-bonjour = Hello { $nom }\n' > "$work/locales/en/commun.ftl"
+sed -i.bak '/crm-double = Fermer$/d' "$work/locales/fr/crm.ftl"
+expect_pass "le même texte dans deux clés d'une autre langue seulement : le français de référence est seul contrôlé"
+fresh; printf 'erreurs-fermer = Fermer\n' > "$work/locales/fr/erreurs.ftl"; printf 'erreurs-fermer = Close\n' > "$work/locales/en/erreurs.ftl"
+mkdir -p "$work/crates/api"; printf 'fn k() -> &str { "erreurs-fermer" }\n' > "$work/crates/api/erreur.rs"
+expect_pass "un texte d'erreurs.ftl n'est pas comparé aux autres"
+
 fresh; rm -rf "$work/locales/en"
 expect_pass "une seule langue"
 printf '✓ controle-textes : tous les cas passent\n'

@@ -23,8 +23,8 @@ const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
 function translatedCatalog() {
   return {
     ...FRENCH,
+    "/locales/en/commun.ftl": ["commun-claude-code = Claude Code"].join("\n"),
     "/locales/en/claude.ftl": [
-      "claude-colonne-titre = Claude Code",
       "claude-message-placeholder = Your message to Claude",
       "claude-envoyer-aide = Send (Enter)",
       "claude-compte-changer = Switch account",

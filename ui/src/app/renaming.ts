@@ -78,7 +78,7 @@ async function start(deps: RenamingDeps, requested: string) {
   const title = await askName(deps.dialog, {
     question: t("espaces-nouveau-titre"),
     initial: read.title,
-    confirm: t("espaces-renommer"),
+    confirm: t("commun-renommer"),
     // Rust renomme tout de suite : un refus (titre vide, déjà pris) se lit dans la fenêtre, restée ouverte.
     refuse: async (typed) => {
       try {

@@ -20,12 +20,8 @@ agenda-evenement-illisible = Événement illisible : { $chemin }
 agenda-ajouter-evenement = Ajouter un événement en { $mois }
 
 # Bande d'un événement
-agenda-bande-clore = Clore
 agenda-bande-clos = Clos
 agenda-bande-clos-le = Clos le { $jour }
-agenda-bande-corbeille = Placer dans la corbeille
-agenda-champs-titre = Titre
-agenda-champs-date = Date
 agenda-champs-ville = Ville
 agenda-champs-quand = Quand
 agenda-champs-ou = Où
@@ -48,8 +44,6 @@ agenda-periode-annee-lue = Année : { $annee }
 agenda-periode-sans-annee-lue = Année : sans année
 agenda-periode-annees = Années
 agenda-periode-mois = Mois
-agenda-periode-mois-precedent = Mois précédent
-agenda-periode-mois-suivant = Mois suivant
 agenda-periode-mois-entier = Mois entier
 agenda-periode-effacer-fin = Effacer la fin
 agenda-periode-jours-lus = Jours : { $mois }
@@ -64,10 +58,7 @@ agenda-date-jour-et-fin-retires = Ce jour n'existe pas dans ce mois : le jour et
 # Sélecteur de date
 agenda-calendrier-titre = Calendrier
 agenda-calendrier-ouvrir = Ouvrir le calendrier
-agenda-calendrier-mois-precedent = Mois précédent
-agenda-calendrier-mois-suivant = Mois suivant
 agenda-calendrier-effacer = Effacer
-agenda-calendrier-aujourdhui = Aujourd'hui
 agenda-calendrier-format = JJ/MM/AAAA
 
 # Dates d'un événement (le résumé de la bande) : `$jour`, `$debut` et `$fin` sont dits par la langue (« 1er », « 2 »…).

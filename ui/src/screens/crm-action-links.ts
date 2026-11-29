@@ -56,9 +56,9 @@ export function addControl(
       close();
     }
   });
-  const add = actionButton("crm-aw-add-send", t("crm-ajouter"));
+  const add = actionButton("crm-aw-add-send", t("commun-ajouter"));
   add.addEventListener("click", send);
-  const cancel = actionButton("crm-aw-cancel link", t("crm-annuler"));
+  const cancel = actionButton("crm-aw-cancel link", t("commun-annuler"));
   cancel.addEventListener("click", close);
   const row = h("div", `crm-aw-add-row ${className}`);
   row.append(input, add, cancel);
@@ -74,7 +74,7 @@ export function tagsSection(model: WindowModel, act: WindowActions): HTMLElement
     draft: { get: () => act.drafts.get(TAG_KEY), set: (text) => act.drafts.set(TAG_KEY, text) },
     data: { field: TAG_KEY, draft: "" },
   });
-  return section("crm-aw-tags-section", t("crm-etiquettes"), field);
+  return section("crm-aw-tags-section", t("commun-etiquettes"), field);
 }
 
 /** Les notes liées : chacune s'ouvre d'un clic, « × » la délie ; « + Lier une note » ouvre la recherche de notes. */
@@ -92,7 +92,7 @@ export function linkedNotesSection(model: WindowModel, act: WindowActions): HTML
     row.append(open, unlink);
     list.append(row);
   }
-  const add = plusButton("crm-aw-link-note", t("crm-action-lier-note"));
+  const add = plusButton("crm-aw-link-note", t("commun-lier-une-note"));
   add.addEventListener("click", act.linkNote);
   return section("crm-aw-notes-section", t("crm-notes-liees"), list, add);
 }

@@ -42,9 +42,9 @@ describe("l'historique lit ses textes dans le catalogue", () => {
   it("suit la langue de l'interface, et garde le français pour ce qui n'est pas traduit", () => {
     useCatalog({
       ...FRENCH,
+      "/locales/en/commun.ftl": "commun-restaurer = Restore",
       "/locales/en/historique.ftl": [
         "historique-titre = History of “{ $titre }”",
-        "historique-restaurer = Restore",
         "historique-aucune-version = No version yet.",
       ].join("\n"),
     });
