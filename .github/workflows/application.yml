@@ -1,8 +1,12 @@
-# Fabrication de l'application sur un Mac de GitHub, et dépôt du .dmg dans les Releases (doc/decisions/0083).
-# Sur un tag vX.Y.Z : vérifie le numéro, fabrique le .dmg, crée la Release du tag et y joint le .dmg.
-# À la demande (onglet Actions, « Run workflow »), sans tag : vérifie et fabrique, garde le .dmg comme artefact
+# Fabrication de l'application sur un Mac de GitHub, et dépôt des .dmg dans les Releases (doc/decisions/0083 et 0115).
+# Deux cibles, par compilation croisée sur le même Mac (macos-latest, Apple Silicon) : aarch64-apple-darwin
+# (MALOREAN-Notes-<numéro>-aarch64.dmg) et x86_64-apple-darwin (MALOREAN-Notes-<numéro>-x86_64.dmg, Mac Intel).
+# Sur un tag vX.Y.Z : vérifie le numéro, fabrique les deux .dmg, crée la Release du tag et y joint les deux.
+# À la demande (onglet Actions, « Run workflow »), sans tag : vérifie et fabrique, garde les .dmg comme artefacts
 # de l'exécution, ne crée aucune Release. Application non signée par Apple (aucun secret de signature).
-# Même chaîne que scripts/essai-application.sh, sans ses options d'essai : interface par Vite, puis `tauri build`.
+# Même chaîne que scripts/essai-application.sh, sans ses options d'essai : interface par Vite, puis `tauri build`
+# (l'application seule), contrôle du macOS minimum et de l'architecture, puis dmg composé par scripts/fabriquer-dmg.sh.
+# Aucun test n'est joué sur Intel : la version Intel se vérifie à la main (doc/specs/mac-intel-et-macos-13.md, § 7).
 name: application
 
 on:
@@ -37,18 +41,29 @@ jobs:
         run: echo "numero=$(scripts/version-coherente.sh "$TAG")" >> "$GITHUB_OUTPUT"
 
   fabriquer:
-    name: Fabriquer le .dmg
+    name: Fabriquer le .dmg (${{ matrix.architecture }})
     needs: verifier
     runs-on: macos-latest
     timeout-minutes: 60
+    strategy:
+      # Une cible qui échoue n'arrête pas l'autre : on voit laquelle casse.
+      fail-fast: false
+      matrix:
+        include:
+          - cible: aarch64-apple-darwin
+            architecture: aarch64
+          - cible: x86_64-apple-darwin
+            architecture: x86_64
     steps:
       - uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
-      - name: Installer Rust stable
-        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Installer Rust stable et la cible ${{ matrix.cible }}
+        run: rustup toolchain install stable --profile minimal --target ${{ matrix.cible }} && rustup default stable
       - name: Garder la compilation de Rust
         uses: Swatinem/rust-cache@v2.7.5
+        with:
+          key: ${{ matrix.cible }}
       - name: Installer Node
         uses: actions/setup-node@v4.1.0
         with:
@@ -62,25 +77,27 @@ jobs:
         # Écrit l'interface dans build/ui-dist (frontendDist de crates/app/tauri.conf.json).
         run: npm run build
         working-directory: ui
-      - name: Construire l'application et le .dmg
+      - name: Construire l'application (.app)
         # Depuis la racine : Tauri ne trouve pas crates/app/tauri.conf.json depuis ui/. beforeBuildCommand est vidé :
-        # l'interface vient d'être construite ci-dessus. Le programme annexe (assistant d'écriture, Swift) est
-        # construit par crates/app/build.rs avec le swiftc du Mac.
-        run: ui/node_modules/.bin/tauri build --bundles app,dmg --config '{"build":{"beforeBuildCommand":""}}'
-      - name: Nommer le .dmg
+        # l'interface vient d'être construite ci-dessus. Les assistants Swift (écriture, voix) sont construits par
+        # crates/app/build.rs avec le swiftc du Mac, pour l'architecture de la cible. Le résultat est dans
+        # target/<cible>/release/bundle/macos. MACOSX_DEPLOYMENT_TARGET (13.0) vient de .cargo/config.toml.
+        run: ui/node_modules/.bin/tauri build --target ${{ matrix.cible }} --bundles app --config '{"build":{"beforeBuildCommand":""}}'
+      - name: Contrôler le macOS minimum et l'architecture
+        # Échoue si le programme ou un assistant demande plus que macOS 13.0, ou n'est pas de l'architecture de la cible.
+        run: scripts/controle-macos-minimum.sh ${{ matrix.architecture }} "target/${{ matrix.cible }}/release/bundle/macos/MALOREAN Notes.app"
+      - name: Composer et nommer le .dmg
         env:
           NUMERO: ${{ needs.verifier.outputs.numero }}
         run: |
           set -euo pipefail
           mkdir -p livraison
-          dmg=$(find target/release/bundle/dmg -name '*.dmg' | head -n 1)
-          [ -n "$dmg" ] || { echo "aucun .dmg fabriqué" >&2; exit 1; }
-          cp "$dmg" "livraison/MALOREAN-Notes-${NUMERO}-aarch64.dmg"
+          scripts/fabriquer-dmg.sh "target/${{ matrix.cible }}/release/bundle/macos/MALOREAN Notes.app" "livraison/MALOREAN-Notes-${NUMERO}-${{ matrix.architecture }}.dmg"
           ls -l livraison
       - name: Joindre le .dmg à l'exécution
         uses: actions/upload-artifact@v4.4.3
         with:
-          name: MALOREAN-Notes-dmg
+          name: MALOREAN-Notes-dmg-${{ matrix.architecture }}
           path: livraison/*.dmg
           if-no-files-found: error
 
@@ -93,22 +110,34 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Télécharger le .dmg
+      - name: Télécharger les deux .dmg
         uses: actions/download-artifact@v4.1.8
         with:
-          name: MALOREAN-Notes-dmg
+          pattern: MALOREAN-Notes-dmg-*
+          merge-multiple: true
           path: livraison
-      - name: Créer la Release du tag et y joindre le .dmg
+      - name: Créer la Release du tag et y joindre les deux .dmg
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           NUMERO: ${{ needs.verifier.outputs.numero }}
         run: |
           set -euo pipefail
+          ls -l livraison
+          [ -f "livraison/MALOREAN-Notes-${NUMERO}-aarch64.dmg" ] || { echo "dmg aarch64 absent" >&2; exit 1; }
+          [ -f "livraison/MALOREAN-Notes-${NUMERO}-x86_64.dmg" ] || { echo "dmg x86_64 absent" >&2; exit 1; }
+          cat > notes.md <<NOTES
+          Application non signée : au premier lancement, clic droit sur l'application puis Ouvrir (le fichier LISEZ-MOI.txt du .dmg l'explique).
+
+          Quel fichier télécharger ? Menu Pomme, « À propos de ce Mac » :
+
+          - « Puce Apple M… » : MALOREAN-Notes-${NUMERO}-aarch64.dmg (Mac avec puce Apple) ;
+          - « Processeur Intel » : MALOREAN-Notes-${NUMERO}-x86_64.dmg (Mac Intel).
+
+          macOS 13 (Ventura) ou plus récent, pour les deux.
+          NOTES
           gh release create "$TAG" livraison/*.dmg \
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
             --title "MALOREAN Notes $NUMERO" \
-            --notes "Application non signée : au premier lancement, clic droit sur l'application puis Ouvrir.
-
-          Pour Mac avec puce Apple (Apple Silicon)."
+            --notes-file notes.md

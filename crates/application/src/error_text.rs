@@ -83,6 +83,9 @@ impl HasErrorText for AppError {
                 ErrorText::new("erreurs-assistant-echec").with("raison", reason)
             }
             Self::NotAMindMap => ErrorText::new("erreurs-pas-une-carte-mentale"),
+            Self::MindMapEditRefused(refused) => {
+                ErrorText::new("erreurs-carte-mentale-geste-refuse").with("detail", refused)
+            }
             Self::NotACanvas => ErrorText::new("erreurs-pas-un-canvas"),
             Self::NotACrm => ErrorText::new("erreurs-pas-un-crm"),
             Self::FicheGone => ErrorText::new("erreurs-fiche-disparue"),
@@ -136,7 +139,6 @@ impl HasErrorText for AppError {
             Self::WorkspaceNotAllowed { .. }
             | Self::ReplacementRefused(_)
             | Self::ReadingRefused(_)
-            | Self::MindMapEditRefused(_)
             | Self::CanvasEditRefused(_) => ErrorText::detail(self),
         }
     }

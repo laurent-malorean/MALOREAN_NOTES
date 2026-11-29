@@ -23,6 +23,7 @@ use tauri::webview::InvokeRequest;
 use tauri::{WebviewWindow, WebviewWindowBuilder};
 
 const BRIDGE_SOURCE: &str = include_str!("../../../ui/src/bridge/index.ts");
+const GESTURE_BRIDGE_SOURCE: &str = include_str!("../../../ui/src/bridge/mind-map.ts");
 
 /// Une fenêtre simulée sur un espace de travail en mémoire, déjà rouvrable.
 fn window(notes: &[(&str, &str)]) -> WebviewWindow<MockRuntime> {
@@ -107,5 +108,71 @@ fn a_note_that_is_not_a_mind_map_is_refused() {
     assert_eq!(
         refused.unwrap_err()["message"],
         "cette note n'est pas une carte mentale"
+    );
+}
+
+#[test]
+fn a_gesture_is_played_with_the_names_the_interface_uses_and_answers_the_map_and_the_node() {
+    let window = window(&[(
+        "p.md",
+        "---\ntype: carte-mentale\n---\n# Projet\n\n- Clients\n  - Artisans\n",
+    )]);
+    call(&window, "reopen_last_workspace", json!({})).unwrap();
+    let gestures = [
+        json!({ "kind": "addChild", "node": "0", "title": "Grands comptes", "detail": "un\ndeux" }),
+        json!({ "kind": "addSibling", "node": "0.0", "title": "Frère", "detail": "" }),
+        json!({ "kind": "addRoot", "title": "Posé", "detail": "", "place": { "x": 5.0, "y": 6.0 } }),
+        json!({ "kind": "addRoot", "title": "Sans place", "detail": "" }),
+        json!({ "kind": "edit", "node": "1", "title": "Posé ici", "detail": "" }),
+        json!({ "kind": "color", "node": "1", "color": "bleu" }),
+        json!({ "kind": "color", "node": "1", "color": null }),
+        json!({ "kind": "move", "node": "0.2", "drop": { "kind": "before", "target": "0.0" } }),
+        json!({ "kind": "move", "node": "0.0", "drop": { "kind": "after", "target": "0.1" } }),
+        json!({ "kind": "move", "node": "0.1", "drop": { "kind": "child", "target": "0.0" } }),
+        json!({ "kind": "move", "node": "0.0.0", "drop": { "kind": "root", "place": { "x": 1.5, "y": 2.5 } } }),
+        json!({ "kind": "delete", "node": "3" }),
+    ];
+    let nodes: Vec<Value> = gestures
+        .into_iter()
+        .map(|gesture| {
+            let done = call(
+                &window,
+                "edit_mind_map",
+                json!({ "path": "p.md", "gesture": gesture }),
+            )
+            .unwrap();
+            done["node"].clone()
+        })
+        .collect();
+    assert_eq!(
+        nodes,
+        [
+            "0.1", "0.1", "1", "2", "1", "1", "1", "0.0", "0.1", "0.0.0", "3", "3"
+        ]
+        .map(Value::from)
+    );
+    let read = call(&window, "read_mind_map", json!({ "path": "p.md" })).unwrap();
+    assert_eq!(read["roots"].as_array().unwrap().len(), 3);
+    assert_eq!(read["places"][1], json!({ "x": 5.0, "y": 6.0 }));
+    assert!(GESTURE_BRIDGE_SOURCE.contains("\"edit_mind_map\", { path, gesture }"));
+}
+
+#[test]
+fn a_refused_gesture_says_why() {
+    let window = window(&[(
+        "p.md",
+        "---\ntype: carte-mentale\n---\n# Projet\n\n- Clients\n",
+    )]);
+    call(&window, "reopen_last_workspace", json!({})).unwrap();
+    let refused = call(
+        &window,
+        "edit_mind_map",
+        json!({ "path": "p.md", "gesture": { "kind": "delete", "node": "4" } }),
+    );
+    assert!(
+        refused.unwrap_err()["message"]
+            .as_str()
+            .unwrap()
+            .starts_with("the node `4` does not exist in the map (1 node)")
     );
 }

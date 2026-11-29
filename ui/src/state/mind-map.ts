@@ -1,5 +1,6 @@
-// Carte mentale (fiche 0050) : l'arbre des nœuds et ses changements, des fonctions pures. L'écran
-// enregistre l'arbre entier après chaque changement ; Rust seul connaît le format du fichier.
+// Carte mentale (fiche 0050) : l'arbre des nœuds, des fonctions pures pour le lire, le parcourir et le
+// montrer. Aucune règle de geste ici (fiche 0124) : ajouter, saisir, colorer, déplacer et supprimer
+// sont joués par Rust (`editMindMap`), l'écran montre la carte qu'il rend.
 import type { MindMapItem, MindNodeItem, PlaceItem } from "../bridge";
 import { declaredType } from "./declared-type";
 import { PALETTE } from "./palette";
@@ -9,9 +10,6 @@ export type NodePath = readonly number[];
 
 export { PALETTE };
 
-/** L'écart vertical par défaut entre deux nœuds racines. */
-const ROOT_ROW = 160;
-
 /** Le rang d'un nœud chez son parent : le dernier du chemin. */
 function lastRank(path: NodePath): number {
   return path[path.length - 1] ?? 0;
@@ -19,10 +17,6 @@ function lastRank(path: NodePath): number {
 
 export function pathKey(path: NodePath): string {
   return path.join(".");
-}
-
-export function samePath(a: NodePath, b: NodePath): boolean {
-  return a.length === b.length && a.every((rank, at) => rank === b[at]);
 }
 
 /** Le nœud désigné, s'il existe. */
@@ -42,32 +36,18 @@ export function descendantsCount(node: MindNodeItem): number {
   return node.children.reduce((sum, child) => sum + 1 + descendantsCount(child), 0);
 }
 
-/** Le chemin de chaque nœud de la carte, dans l'ordre du fichier. */
-export function allPaths(map: MindMapItem): NodePath[] {
-  const paths: NodePath[] = [];
-  const visit = (nodes: readonly MindNodeItem[], above: NodePath) =>
-    nodes.forEach((node, rank) => {
-      const path = [...above, rank];
-      paths.push(path);
-      visit(node.children, path);
-    });
-  visit(map.roots, []);
-  return paths;
-}
-
+/** Un nœud neuf, sans couleur ni enfant. */
 export function newNode(title: string, detail: string[] = []): MindNodeItem {
   return { title, color: null, detail, children: [] };
 }
 
-/** La place par défaut du nœud racine de rang `rank`. */
-export function defaultPlace(rank: number): PlaceItem {
-  return { x: 0, y: rank * ROOT_ROW };
-}
+/** Où le nœud en saisie sera ajouté : dernier enfant de `parent`, frère juste sous `after`, ou nœud racine posé à `place`. */
+export type Anchor =
+  | { readonly kind: "child"; readonly parent: NodePath }
+  | { readonly kind: "sibling"; readonly after: NodePath }
+  | { readonly kind: "root"; readonly place: PlaceItem };
 
-/**
- * Une copie de l'arbre dont les enfants de `above` passent par `change`. La place des nœuds
- * racines ne change pas : un changement des nœuds racines eux-mêmes règle les places lui-même.
- */
+/** Une copie de l'arbre dont les enfants de `above` passent par `change`. */
 function withSiblings(
   map: MindMapItem,
   above: NodePath,
@@ -82,87 +62,41 @@ function withSiblings(
   return { roots: rebuild(map.roots, 0), places: map.places };
 }
 
-/** Le nœud ajouté comme dernier enfant de `parent`. */
-export function addChild(
-  map: MindMapItem,
-  parent: NodePath,
-  node: MindNodeItem,
-): { map: MindMapItem; path: NodePath } {
-  const added = withSiblings(map, parent, (children) => [...children, node]);
-  const rank = (nodeAt(added, parent)?.children.length ?? 1) - 1;
-  return { map: added, path: [...parent, rank] };
-}
-
 /**
- * Le nœud ajouté juste sous `path` (même parent). Entre nœuds racines, `place` est celle du nœud
- * ajouté (la place par défaut de son rang sinon).
+ * La carte montrée pendant la saisie d'un nœud neuf, et son chemin : un nœud vide à l'endroit où Rust l'ajoutera à la
+ * validation. Un brouillon d'affichage : rien n'est écrit, et le chemin du nœud ajouté est celui que Rust rend.
  */
-export function addSibling(
-  map: MindMapItem,
-  path: NodePath,
-  node: MindNodeItem,
-  place?: PlaceItem,
-): { map: MindMapItem; path: NodePath } {
-  return insertAt(map, path.slice(0, -1), lastRank(path) + 1, node, place);
-}
-
-/** Le nœud inséré au rang `rank` des enfants de `above` (les nœuds racines si vide). */
-export function insertAt(
-  map: MindMapItem,
-  above: NodePath,
-  rank: number,
-  node: MindNodeItem,
-  place: PlaceItem | undefined,
-): { map: MindMapItem; path: NodePath } {
+export function withDraft(map: MindMapItem, anchor: Anchor): { map: MindMapItem; path: NodePath } {
+  const draft = newNode("");
+  if (anchor.kind === "root") {
+    return {
+      map: { roots: [...map.roots, draft], places: [...map.places, anchor.place] },
+      path: [map.roots.length],
+    };
+  }
+  const above = anchor.kind === "child" ? anchor.parent : anchor.after.slice(0, -1);
+  const rank =
+    anchor.kind === "child"
+      ? (nodeAt(map, anchor.parent)?.children.length ?? 0)
+      : lastRank(anchor.after) + 1;
   const added = withSiblings(map, above, (siblings) => [
     ...siblings.slice(0, rank),
-    node,
+    draft,
     ...siblings.slice(rank),
   ]);
-  const places =
-    above.length > 0
-      ? added.places
-      : [...map.places.slice(0, rank), place ?? defaultPlace(rank), ...map.places.slice(rank)];
-  return { map: { ...added, places }, path: [...above, rank] };
+  return { map: added, path: [...above, rank] };
 }
 
-/** Un nœud racine ajouté à la fin, posé à `place`. */
-export function addRoot(
-  map: MindMapItem,
-  node: MindNodeItem,
-  place: PlaceItem,
-): { map: MindMapItem; path: NodePath } {
-  return {
-    map: { roots: [...map.roots, node], places: [...map.places, place] },
-    path: [map.roots.length],
-  };
-}
-
-/** La carte sans la branche de `path`. */
-export function removeAt(map: MindMapItem, path: NodePath): MindMapItem {
-  const rank = lastRank(path);
-  const removed = withSiblings(map, path.slice(0, -1), (siblings) =>
-    siblings.filter((_, at) => at !== rank),
-  );
-  if (path.length > 1) return removed;
-  return { ...removed, places: map.places.filter((_, at) => at !== rank) };
-}
-
-/** Le nœud `path` modifié par `patch` ; ses enfants ne changent pas. */
-export function updateNode(
+/** La carte montrée pendant que Rust joue la saisie : le texte tapé est déjà dans le nœud. */
+export function withText(
   map: MindMapItem,
   path: NodePath,
-  patch: Partial<Pick<MindNodeItem, "title" | "detail" | "color">>,
+  typed: { title: string; detail: string[] },
 ): MindMapItem {
   const rank = lastRank(path);
   return withSiblings(map, path.slice(0, -1), (siblings) =>
-    siblings.map((node, at) => (at === rank ? { ...node, ...patch } : node)),
+    siblings.map((node, at) => (at === rank ? { ...node, ...typed } : node)),
   );
-}
-
-/** La place du nœud racine `rank` changée. */
-export function placeRoot(map: MindMapItem, rank: number, place: PlaceItem): MindMapItem {
-  return { ...map, places: map.places.map((was, at) => (at === rank ? place : was)) };
 }
 
 /** Où un nœud glissé est déposé. */
@@ -174,41 +108,6 @@ export type Drop =
 /** Le chemin `inner` est dans la branche de `outer` (ou est `outer`). */
 export function inBranch(outer: NodePath, inner: NodePath): boolean {
   return inner.length >= outer.length && outer.every((rank, at) => rank === inner[at]);
-}
-
-/**
- * La carte une fois la branche `from` déposée en `drop` ; `null` si c'est refusé (dans sa propre
- * branche, ou sur elle-même) : rien ne change. Un nœud racine déposé sur le fond est seulement
- * déplacé. Rend aussi le nouveau chemin du nœud déplacé.
- */
-export function moveBranch(
-  map: MindMapItem,
-  from: NodePath,
-  drop: Drop,
-): { map: MindMapItem; path: NodePath } | null {
-  const moving = nodeAt(map, from);
-  if (moving === null) return null;
-  if (drop.kind === "root") {
-    if (from.length === 1) return { map: placeRoot(map, lastRank(from), drop.place), path: from };
-    return addRoot(removeAt(map, from), moving, drop.place);
-  }
-  if (inBranch(from, drop.target)) return null;
-  // Le nœud retiré, les chemins d'après le sien dans la même fratrie reculent d'un rang.
-  const target = shiftedAfterRemoval(from, drop.target);
-  const without = removeAt(map, from);
-  if (drop.kind === "child") return addChild(without, target, moving);
-  // Un nœud racine déplacé entre nœuds racines garde sa place.
-  const own = from.length === 1 ? map.places[lastRank(from)] : undefined;
-  const rank = lastRank(target) + (drop.kind === "after" ? 1 : 0);
-  return insertAt(without, target.slice(0, -1), rank, moving, own);
-}
-
-function shiftedAfterRemoval(removed: NodePath, path: NodePath): NodePath {
-  const depth = removed.length - 1;
-  const sameParent = removed.slice(0, depth).every((rank, at) => rank === path[at]);
-  if (!sameParent || path.length <= depth || (path[depth] ?? 0) <= (removed[depth] ?? 0))
-    return path;
-  return path.map((rank, at) => (at === depth ? rank - 1 : rank));
 }
 
 /** Les mouvements de la sélection au clavier. */
@@ -231,6 +130,11 @@ export function siblingOf(map: MindMapItem, path: NodePath, step: -1 | 1): NodeP
 /** Les chemins des ancêtres de `path` (sans lui), pour les déplier. */
 export function ancestorsOf(path: NodePath): NodePath[] {
   return path.slice(0, -1).map((_, at) => path.slice(0, at + 1));
+}
+
+/** Le chemin que dit `text` (`1.0.2`), comme Rust l'écrit. */
+export function pathOfText(text: string): NodePath {
+  return text.split(".").map(Number);
 }
 
 /** Le texte d'une saisie : sa première ligne est le titre, les suivantes le détail. */

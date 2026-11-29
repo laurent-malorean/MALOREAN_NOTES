@@ -192,6 +192,10 @@
   --workspace-switcher-text-size: 14px;
   --workspace-bar-text-size: 13px;
   --note-order-text-size: 12px;
+  /* Repère de type de la liste des notes (fiche 0125) : ligne arrondie dans le retrait gauche de l'élément (0,7 rem), à 0,3 rem du bord haut et bas ; sa couleur est une couleur de la palette, choisie par la table de `state/type-colors.ts` */
+  --type-mark-width: 3px;
+  --type-mark-inset: 0.3rem;
+  --type-mark-margin: 0.3rem;
   /* Type de contenu montré sur chaque résultat de recherche, discret */
   --content-type-text-size: 11px;
   --notes-panel-width: 280px;

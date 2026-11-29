@@ -1,9 +1,10 @@
 // Cartes mentales simulées pour les parcours : le format du fichier (liste à puces, détail en `>`,
 // couleur en commentaire, `racines` dans l'en-tête) comme Rust l'écrit. Les vraies règles (retraits
 // mêlés, lignes hors format, valeurs par défaut) sont testées côté Rust.
-import type { MindMapItem, MindNodeItem } from "../src/bridge";
+import type { MindMapGestureItem, MindMapItem, MindNodeItem } from "../src/bridge";
 import { isCrmContent } from "../src/state/crm";
 import { isMindMapContent } from "../src/state/mind-map";
+import { playGesture } from "../test-support/fake-mind-map-gestures";
 
 type Handler = (args: Record<string, string>) => unknown;
 
@@ -125,6 +126,14 @@ export function fakeMindMaps(state: FakeNotes, helpers: MindMapHelpers): Record<
       return { path };
     },
     read_mind_map: ({ path = "" }) => parse(map(path).content),
+    // Les gestes de l'écran : le faux de Rust (`ui/test-support/fake-mind-map-gestures.ts`) joue les mêmes cas que le domaine.
+    edit_mind_map: ({ path = "", gesture }: Record<string, unknown>) => {
+      const note = map(path as string);
+      const done = playGesture(parse(note.content), gesture as MindMapGestureItem);
+      note.content = written(note.content, done.map);
+      note.modified = helpers.tick();
+      return done;
+    },
     save_mind_map: ({ path = "", map: item }: Record<string, unknown>) => {
       const note = map(path as string);
       note.content = written(note.content, item as MindMapItem);

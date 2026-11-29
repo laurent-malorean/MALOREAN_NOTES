@@ -100,6 +100,7 @@ export const listed = (path: string, title = path): NoteListItem => ({
   title,
   modified: 0,
   pinned: false,
+  contentType: "note" as const,
   tags: [],
 });
 

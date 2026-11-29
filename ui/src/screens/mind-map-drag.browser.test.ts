@@ -36,7 +36,7 @@ describe("carte mentale : glisser", () => {
     pointer(document, "pointermove", from.x + 2, from.y);
     pointer(document, "pointerup", from.x + 2, from.y);
     expect(m.view.selected()).toEqual([1]);
-    expect(m.saved).toHaveLength(0);
+    expect(m.edits).toEqual([]);
   });
 
   it("sur la moitié centrale d'un nœud, il devient son dernier enfant, la cible surlignée", async () => {
@@ -47,9 +47,10 @@ describe("carte mentale : glisser", () => {
     expect(document.querySelector(".mind-map-ghost")).not.toBeNull();
     drop(target);
     expect(document.querySelector(".mind-map-ghost")).toBeNull();
-    expect(m.view.map().roots.map((r) => r.title)).toEqual(["Clients"]);
+    await vi.waitFor(() => expect(m.view.map().roots.map((r) => r.title)).toEqual(["Clients"]));
+    expect(m.edits).toEqual([{ kind: "move", node: "1", drop: { kind: "child", target: "0.1" } }]);
     expect(m.view.map().roots[0]?.children[1]?.children[0]?.title).toBe("Calendrier");
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
+    expect(m.view.selected()).toEqual([0, 1, 0]);
   });
 
   it("sur le quart haut ou bas, il devient un frère, un trait le montre", async () => {
@@ -57,20 +58,29 @@ describe("carte mentale : glisser", () => {
     drag("Calendrier", at("Artisans", 0.1));
     expect(find("Artisans").classList.contains("drop-before")).toBe(true);
     drop(at("Artisans", 0.1));
-    expect(m.view.map().roots[0]?.children.map((c) => c.title)).toEqual([
-      "Calendrier",
-      "Artisans",
-      "Grands comptes",
-    ]);
-    await vi.waitFor(() => expect(find("Calendrier")).toBeDefined());
+    await vi.waitFor(() => expect(m.edits).toHaveLength(1));
+    expect(m.edits[0]).toEqual({
+      kind: "move",
+      node: "1",
+      drop: { kind: "before", target: "0.0" },
+    });
+    await vi.waitFor(() => expect(m.view.selected()).toEqual([0, 0]));
     drag("Grands comptes", at("Calendrier", 0.9));
     expect(find("Calendrier").classList.contains("drop-after")).toBe(true);
     drop(at("Calendrier", 0.9));
-    expect(m.view.map().roots[0]?.children.map((c) => c.title)).toEqual([
-      "Calendrier",
-      "Grands comptes",
-      "Artisans",
-    ]);
+    await vi.waitFor(() => expect(m.edits).toHaveLength(2));
+    expect(m.edits[1]).toEqual({
+      kind: "move",
+      node: "0.2",
+      drop: { kind: "after", target: "0.0" },
+    });
+    await vi.waitFor(() =>
+      expect(m.view.map().roots[0]?.children.map((c) => c.title)).toEqual([
+        "Calendrier",
+        "Grands comptes",
+        "Artisans",
+      ]),
+    );
   });
 
   it("sur le fond, il devient un nœud racine posé là où il est lâché", async () => {
@@ -79,10 +89,13 @@ describe("carte mentale : glisser", () => {
     const target = { x: rect.left + 20, y: rect.bottom - 20 };
     drag("Artisans", target);
     drop(target);
+    await vi.waitFor(() => expect(m.edits).toHaveLength(1));
+    const gesture = m.edits[0];
+    expect(gesture).toMatchObject({ kind: "move", node: "0.0", drop: { kind: "root" } });
+    await vi.waitFor(() => expect(m.view.map().roots).toHaveLength(3));
     const map = m.view.map();
-    expect(map.roots.map((r) => r.title)).toEqual(["Clients", "Calendrier", "Artisans"]);
     expect(map.roots[2]?.children[0]?.title).toBe("Plombiers");
-    expect(map.places[2]).toBeDefined();
+    expect(map.places[2]).toEqual((gesture as { drop: { place: unknown } }).drop.place);
   });
 
   it("un nœud racine lâché sur le fond est seulement déplacé", async () => {
@@ -91,9 +104,10 @@ describe("carte mentale : glisser", () => {
     const target = { x: rect.left + 30, y: rect.bottom - 30 };
     drag("Calendrier", target);
     drop(target);
-    const map = m.view.map();
-    expect(map.roots.map((r) => r.title)).toEqual(["Clients", "Calendrier"]);
-    expect(map.places[1]).not.toEqual({ x: 0, y: 300 });
+    await vi.waitFor(() => expect(m.edits).toHaveLength(1));
+    expect(m.edits[0]).toMatchObject({ kind: "move", node: "1", drop: { kind: "root" } });
+    await vi.waitFor(() => expect(m.view.map().places[1]).not.toEqual({ x: 0, y: 300 }));
+    expect(m.view.map().roots.map((r) => r.title)).toEqual(["Clients", "Calendrier"]);
   });
 
   it("déposer dans sa propre branche est refusé", async () => {
@@ -102,7 +116,7 @@ describe("carte mentale : glisser", () => {
     drag("Clients", target);
     expect(document.querySelector(".drop-child")).toBeNull();
     drop(target);
-    expect(m.saved).toHaveLength(0);
+    expect(m.edits).toEqual([]);
     expect(m.view.map()).toEqual(sample());
   });
 });
@@ -112,7 +126,7 @@ describe("carte mentale : changements venus d'ailleurs", () => {
     const m = await mount();
     click(find("Grands comptes"));
     key(m.view.element, "Delete");
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
+    await vi.waitFor(() => expect(m.view.map().roots[0]?.children).toHaveLength(1));
     const other = sample();
     other.roots[1] = node("Autre");
     m.view.setMap(other);

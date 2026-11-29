@@ -117,8 +117,22 @@ describe("icônes de tous les menus du clic droit", () => {
     const container = document.createElement("div");
     document.body.append(container);
     const notes = [
-      { path: "a.md", title: "A", modified: 0, pinned: true, tags: [] },
-      { path: "b.md", title: "B", modified: 0, pinned: false, tags: [] },
+      {
+        path: "a.md",
+        title: "A",
+        modified: 0,
+        pinned: true,
+        contentType: "note" as const,
+        tags: [],
+      },
+      {
+        path: "b.md",
+        title: "B",
+        modified: 0,
+        pinned: false,
+        contentType: "note" as const,
+        tags: [],
+      },
     ];
     renderNotesList(container, notes, null, nothing);
     for (const item of container.querySelectorAll(".note-item")) {
@@ -166,7 +180,16 @@ describe("icônes de tous les menus du clic droit", () => {
     document.body.append(container);
     renderNotesList(
       container,
-      [{ path: "a.md", title: "A", modified: 0, pinned: false, tags: [] }],
+      [
+        {
+          path: "a.md",
+          title: "A",
+          modified: 0,
+          pinned: false,
+          contentType: "note" as const,
+          tags: [],
+        },
+      ],
       null,
       renamable,
     );
@@ -196,7 +219,7 @@ describe("icônes de tous les menus du clic droit", () => {
       path: "a.md",
       title: "A",
       folder: "",
-      contentType: "note",
+      contentType: "note" as const,
       container: null,
       containerTitle: null,
       node: null,

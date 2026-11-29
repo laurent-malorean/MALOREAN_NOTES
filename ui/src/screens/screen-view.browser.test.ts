@@ -72,7 +72,16 @@ describe("affichage de l'écran", () => {
     const screen = workspaceOpened(
       workspace,
       ["Travail"],
-      [{ path: "a.md", title: "Alpha", modified: 0, pinned: false, tags: [] }],
+      [
+        {
+          path: "a.md",
+          title: "Alpha",
+          modified: 0,
+          pinned: false,
+          contentType: "note" as const,
+          tags: [],
+        },
+      ],
     );
     renderScreen(view, screen, ignore);
     expect([view.welcome.hidden, view.mainArea.hidden]).toEqual([true, false]);
@@ -103,6 +112,7 @@ describe("affichage de l'écran", () => {
       title: "A",
       modified: 0,
       pinned: false,
+      contentType: "note" as const,
       tags: [],
     };
     const sorted = workspaceOpened(workspace, [], [note], [], "title");
@@ -152,7 +162,16 @@ describe("affichage de l'écran", () => {
       workspaceOpened(
         workspace,
         ["Travail"],
-        [{ path: "a.md", title: "A", modified: 0, pinned: false, tags: [] }],
+        [
+          {
+            path: "a.md",
+            title: "A",
+            modified: 0,
+            pinned: false,
+            contentType: "note" as const,
+            tags: [],
+          },
+        ],
       ),
       actions,
     );
@@ -166,13 +185,22 @@ describe("affichage de l'écran", () => {
     const opened = workspaceOpened(
       workspace,
       [],
-      [{ path: "a.md", title: "Alpha", modified: 0, pinned: false, tags: [] }],
+      [
+        {
+          path: "a.md",
+          title: "Alpha",
+          modified: 0,
+          pinned: false,
+          contentType: "note" as const,
+          tags: [],
+        },
+      ],
     );
     const result: SearchResultItem = {
       path: "b.md",
       title: "Bêta",
       folder: "",
-      contentType: "note",
+      contentType: "note" as const,
       container: null,
       containerTitle: null,
       node: null,
@@ -212,7 +240,16 @@ describe("affichage de l'écran", () => {
     const opened = workspaceOpened(
       workspace,
       [],
-      [{ path: "a.md", title: "Alpha", modified: 0, pinned: false, tags: [] }],
+      [
+        {
+          path: "a.md",
+          title: "Alpha",
+          modified: 0,
+          pinned: false,
+          contentType: "note" as const,
+          tags: [],
+        },
+      ],
     );
     renderScreen(view, searchTyped(opened, "pa"), ignore);
     expect(view.searchField.value).toBe("pa");
@@ -250,7 +287,16 @@ describe("affichage de la corbeille", () => {
     const opened = workspaceOpened(
       workspace,
       ["Travail"],
-      [{ path: "a.md", title: "Alpha", modified: 0, pinned: false, tags: [] }],
+      [
+        {
+          path: "a.md",
+          title: "Alpha",
+          modified: 0,
+          pinned: false,
+          contentType: "note" as const,
+          tags: [],
+        },
+      ],
     );
     const screen = trashShown(opened, {
       folders: [],
@@ -273,6 +319,7 @@ describe("affichage du filtre par étiquette", () => {
     title: "Bêta",
     modified: 0,
     pinned: false,
+    contentType: "note" as const,
     tags: ["perso"],
   };
   const opened = tagsRefreshed(workspaceOpened(workspace, ["Travail"], []), [
@@ -322,6 +369,7 @@ describe("affichage de Récentes", () => {
     title,
     modified: 0,
     pinned: false,
+    contentType: "note" as const,
     tags: [],
   });
   const opened = workspaceOpened(workspace, ["Travail"], [note("a.md", "Alpha")]);

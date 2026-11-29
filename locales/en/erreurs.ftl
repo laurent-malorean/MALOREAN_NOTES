@@ -46,6 +46,7 @@ erreurs-espace-ouvert-a-garder = The workspace “{ $nom }” is open: switch to
 
 ## Types de contenu
 erreurs-pas-une-carte-mentale = This note isn’t a mind map
+erreurs-carte-mentale-geste-refuse = { $detail }
 erreurs-pas-un-canvas = This file isn’t a canvas
 erreurs-canvas-invalide = This file isn’t a valid canvas: { $detail }
 erreurs-pas-un-crm = This note isn’t a CRM

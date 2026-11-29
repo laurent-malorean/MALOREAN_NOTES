@@ -53,7 +53,9 @@ pub use meaning::{
     MeaningOverviewItem, MeaningProgressItem, MeaningSearchItem, MeaningUseItem, ModelDownloadItem,
     ModelOverviewItem,
 };
-pub use mind_map::{MindMapItem, MindNodeItem, PlaceItem};
+pub use mind_map::{
+    MindMapDropItem, MindMapEditItem, MindMapGestureItem, MindMapItem, MindNodeItem, PlaceItem,
+};
 pub use templates::TemplatesFolderItem;
 pub use turn_settings::{ClaudeModelItem, EffortItem, TurnSettingsItem};
 pub(crate) use turn_settings::{continued_conversation, turn_settings};
@@ -110,6 +112,8 @@ pub struct NoteListItem {
     pub pinned: bool,
     /// Les étiquettes de son en-tête, dans l'ordre où elles sont écrites.
     pub tags: Vec<String>,
+    /// Son type de contenu, que l'index garde : l'interface en tire le repère de type.
+    pub content_type: ContentTypeItem,
 }
 
 /// Le tri de la liste choisi dans l'interface.

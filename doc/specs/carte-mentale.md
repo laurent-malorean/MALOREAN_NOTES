@@ -224,16 +224,17 @@ Chaque action de la carte se lance aussi sans clavier, par le clic droit.
 
 ## 8. Enregistrer et changements venus d'ailleurs
 
-- **Quand** : la carte est enregistrée aussitôt après chaque changement : ajout, saisie validée, suppression, déplacement, couleur, place d'un nœud racine. Plier ou déplier n'enregistre rien.
-- **Historique des versions** : celui de toute note.
+- **Quand** : chaque changement est joué par l'application sur le fichier aussitôt : ajout, saisie validée, suppression, déplacement, couleur, place d'un nœud racine (fiche 0124 : les règles sont celles du domaine, les mêmes que pour les outils de Claude). Annuler et rétablir remplacent la carte entière. Plier ou déplier n'enregistre rien.
+- **Historique des versions** : celui de toute note (une version est gardée en quittant la note, pas à chaque changement).
 - **Changement venu d'ailleurs** (Claude, Obsidian, iCloud, la même carte dans une autre colonne) : une carte ouverte se met à jour aussitôt. Pendant une saisie, la mise à jour attend la fin de la saisie.
-- **Conflit** : un changement fait sur une version que le fichier a dépassée est refait sur la nouvelle version.
+- **Conflit** : un changement est joué sur la version du fichier telle qu'elle est quand il part, pas sur celle que l'écran montrait ; la carte montrée devient celle du fichier après le changement.
   - Titre, détail, couleur : appliqués au même nœud s'il existe encore ; sinon, abandonnés.
-  - Ajout : refait sous le même parent s'il existe encore ; sinon, en nœud racine.
-  - Suppression : refaite si le nœud existe encore.
-  - Déplacement : refait si le nœud et sa cible existent encore ; sinon, abandonné.
+  - Ajout : sous le même parent s'il existe encore ; sinon, en nœud racine.
+  - Suppression : faite si le nœud existe encore ; sinon, abandonnée.
+  - Déplacement : fait si le nœud et sa cible existent encore ; sinon, abandonné.
   - Quand un changement est abandonné, la carte est rechargée et le message « La carte est rechargée. » s'affiche.
-- **Erreur d'écriture** : un message le dit, et le changement est retenté à l'enregistrement suivant.
+  - Annuler ou rétablir après un changement venu d'ailleurs n'est pas refait : la carte est rechargée, avec le même message.
+- **Erreur d'écriture** : un message le dit, le changement n'est pas fait et la carte montre le fichier tel qu'il est.
 - **Type retiré** : si le fichier n'a plus `type: carte-mentale`, l'onglet le montre comme une note ordinaire.
 
 ## 9. Recherche

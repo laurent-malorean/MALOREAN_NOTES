@@ -25,6 +25,8 @@ mod meaning;
 mod meaning_fakes;
 mod meaning_worker;
 mod mind_map;
+#[cfg(test)]
+mod mind_map_contract_tests;
 mod quick_open;
 mod recent_notes;
 mod redirect;

@@ -4,7 +4,9 @@
 #   numéros identiques -> 0 et le numéro écrit ; Cargo.toml et package.json différents -> 1 ; tag identique -> 0 ;
 #   tag différent, sans `v`, avec un suffixe ou incomplet -> 1 ; numéro incomplet ou absent -> 1 ; la version d'une
 #   dépendance n'est jamais prise pour celle du paquet ; le vrai dépôt est cohérent ; le workflow de fabrication
-#   joue ce script avant toute compilation, ne publie que sur un tag et ne donne `contents: write` qu'à la publication.
+#   joue ce script avant toute compilation, ne publie que sur un tag, ne donne `contents: write` qu'à la publication,
+#   fabrique deux cibles (Apple Silicon, Intel) par une matrice, contrôle le macOS minimum avant de composer chaque dmg
+#   `MALOREAN-Notes-<numéro>-<architecture>.dmg`, et joint les deux à la Release qui dit comment choisir (fiche 0115).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -71,9 +73,30 @@ assert writers == ["publier"], f"contents: write seulement pour la publication, 
 assert jobs["publier"]["if"] == "startsWith(github.ref, 'refs/tags/v')", "publication sur un tag seulement"
 assert "fabriquer" in jobs["publier"]["needs"], "la publication attend la fabrication"
 assert "verifier" in jobs["fabriquer"]["needs"], "la fabrication attend la vérification du numéro"
-assert jobs["fabriquer"]["runs-on"] == "macos-latest", "fabrication sur macOS"
-build = "\n".join(step.get("run", "") for step in jobs["fabriquer"]["steps"])
-assert "--bundles app,dmg" in build, "bundles app et dmg"
+fab = jobs["fabriquer"]
+assert fab["runs-on"] == "macos-latest", "fabrication sur macOS"
+# Une matrice de deux cibles : Apple Silicon et Intel (compilation croisée sur le même Mac de GitHub, fiche 0115).
+matrix = fab["strategy"]["matrix"]["include"]
+assert sorted((m["cible"], m["architecture"]) for m in matrix) == [("aarch64-apple-darwin", "aarch64"), ("x86_64-apple-darwin", "x86_64")], f"matrice des deux cibles, trouvé {matrix}"
+assert fab["strategy"].get("fail-fast") is False, "une cible qui échoue n'arrête pas l'autre"
+build = "\n".join(step.get("run", "") for step in fab["steps"])
+assert "--target ${{ matrix.cible }}" in build, "tauri build pour la cible de la matrice"
+assert "target add" not in build or "${{ matrix.cible }}" in build, "la cible Rust vient de la matrice"
+assert "--bundles app" in build and "dmg" not in build.split("tauri build")[1].split("\n")[0], "tauri fabrique l'application ; le dmg vient de scripts/fabriquer-dmg.sh"
 assert "essai" not in build, "aucune option d'essai dans la fabrication livrée"
+assert build.index("scripts/controle-macos-minimum.sh") < build.index("scripts/fabriquer-dmg.sh"), "le contrôle du macOS minimum précède la composition du dmg"
+assert "scripts/controle-macos-minimum.sh ${{ matrix.architecture }}" in build, "contrôle de l'architecture de la matrice"
+assert "MALOREAN-Notes-${NUMERO}-${{ matrix.architecture }}.dmg" in build, "nom du dmg : MALOREAN-Notes-<numéro>-<architecture>.dmg"
+names = [step.get("with", {}).get("name", "") for step in fab["steps"] if "upload-artifact" in step.get("uses", "")]
+assert names == ["MALOREAN-Notes-dmg-${{ matrix.architecture }}"], f"un artefact par architecture, trouvé {names}"
+# La Release porte les deux dmg et dit comment choisir.
+publish = jobs["publier"]["steps"]
+download = [step["with"] for step in publish if "download-artifact" in step.get("uses", "")]
+assert download and download[0]["pattern"] == "MALOREAN-Notes-dmg-*" and download[0]["merge-multiple"] is True, "la publication reprend les deux artefacts"
+release = "\n".join(step.get("run", "") for step in publish)
+assert "livraison/*.dmg" in release, "tous les dmg de livraison/ sont joints"
+assert "-aarch64.dmg" in release and "-x86_64.dmg" in release, "la Release nomme les deux fichiers"
+assert "Puce Apple" in release and "Processeur Intel" in release, "la Release dit comment choisir"
+assert "À propos de ce Mac" in release, "la Release dit où lire le processeur"
 PY
 printf '✓ version-coherente : tous les cas passent\n'
