@@ -54,6 +54,25 @@ impl fmt::Display for StageError {
 
 impl std::error::Error for StageError {}
 
+impl crate::HasErrorText for StageError {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        match self {
+            Self::Empty => ErrorText::new("erreurs-etape-vide"),
+            Self::NotOneLine => ErrorText::new("erreurs-etape-sur-une-ligne"),
+            Self::TooLong => {
+                ErrorText::new("erreurs-etape-trop-longue").with("maximum", MAX_STAGE_NAME)
+            }
+            Self::FixedName => ErrorText::new("erreurs-etape-nom-fixe")
+                .with("todo", TODO)
+                .with("done", DONE)
+                .with("cancel", CANCEL),
+            Self::Taken => ErrorText::new("erreurs-etape-prise"),
+            Self::Unknown => ErrorText::new("erreurs-etape-inconnue"),
+        }
+    }
+}
+
 /// Le nom d'une étape : une ligne, 40 caractères au plus, qui n'est pas celui d'une colonne fixe.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Stage(String);

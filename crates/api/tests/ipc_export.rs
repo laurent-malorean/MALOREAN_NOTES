@@ -5,6 +5,8 @@
     reason = "code de test : un échec doit arrêter le test"
 )]
 
+mod common;
+
 use std::sync::Arc;
 
 use api::Session;
@@ -78,7 +80,9 @@ fn send(
         headers: map,
         invoke_key: INVOKE_KEY.to_string(),
     };
-    get_ipc_response(window, request).map(|body| body.deserialize::<Value>().unwrap())
+    get_ipc_response(window, request)
+        .map(|body| body.deserialize::<Value>().unwrap())
+        .map_err(common::as_shown)
 }
 
 #[test]

@@ -54,7 +54,7 @@ Sens des dépendances : `api` → `application` → `domain` ; `infrastructure` 
 4. Le cas d'usage publie un événement « ce qui a changé » ; `api` le relaie à l'interface.
 5. L'écran met à jour son état ; l'affichage suit l'état.
 
-En cas d'erreur : le cas d'usage rend une erreur typée ; `api` la traduit en message à un seul endroit.
+En cas d'erreur : le cas d'usage rend une erreur typée ; `api` la traduit en `ApiError` à un seul endroit (`crates/api/src/error.rs`) : une clé de `locales/<langue>/erreurs.ftl` et ses paramètres (`domain::ErrorText`, fiche 0118), que l'interface traduit par `t()` ; le texte français de Rust ne sert qu'aux outils MCP, aux journaux et aux tests.
 
 ## Fils d'exécution
 

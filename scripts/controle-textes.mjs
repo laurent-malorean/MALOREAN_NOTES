@@ -7,6 +7,9 @@
 //   - un texte à paramètres dont les paramètres ne sont pas les mêmes dans toutes les langues ;
 //   - une clé utilisée dans le code (`t("clé")`) et absente du catalogue, ou un appel `t(…)` dont la clé n'est pas écrite en
 //     toutes lettres ; une clé du catalogue que rien n'utilise (`outils-mcp.ftl` : contrôlé à part, avec les outils MCP) ;
+//     (exception : la clé que Rust envoie dans une erreur, marquée `// t-dynamique : clé envoyée par Rust (erreurs-…)`) ;
+//   - une erreur de Rust (`ErrorText::new("erreurs-…")`, fiche 0118) dont la clé n'est pas dans le catalogue fr, ou dont les
+//     paramètres envoyés (`.with("nom", …)`) ne sont pas ceux du texte ;
 //   - un texte en dur de plus dans l'interface : un module ne peut avoir plus de textes que `scripts/textes-en-dur.json` ;
 //     avec `--serre` (fin de fonction), il ne peut pas en avoir moins non plus : le seuil se baisse dans le même commit.
 //   node scripts/controle-textes.mjs [--racine DIR] [--serre]
@@ -115,6 +118,9 @@ function readUses() {
       if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "t" && production) {
         const keys = keysOfCall(node.arguments[0]);
         const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+        const lines = source.text.split("\n");
+        const sentByRust = /t-dynamique : clé envoyée par Rust \(erreurs-/.test(`${lines[line - 2] ?? ""}${lines[line - 1] ?? ""}`);
+        if (keys === null && sentByRust) return ts.forEachChild(node, visit);
         if (keys === null) problem(`${relative(root, path)}:${line} : la clé de t(…) doit être écrite en toutes lettres`);
         else keys.forEach((key) => asked.push({ key, where: `${relative(root, path)}:${line}` }));
       }
@@ -137,6 +143,58 @@ function checkUses(catalog) {
   }
 }
 
+/** La fin de la parenthèse ouverte en `open` dans `source` (les chaînes sont sautées) ; `-1` si elle ne se ferme pas. */
+function closingParenthesis(source, open) {
+  let depth = 0;
+  for (let at = open; at < source.length; at += 1) {
+    const char = source[at];
+    if (char === '"') {
+      at += 1;
+      while (at < source.length && source[at] !== '"') at += source[at] === "\\" ? 2 : 1;
+    } else if (char === "(") depth += 1;
+    else if (char === ")" && (depth -= 1) === 0) return at;
+  }
+  return -1;
+}
+
+/** Les erreurs que Rust envoie (`ErrorText::new("clé").with("nom", …)`) : `{ key, where, params }`, `params` vide pour une clé écrite sans `.with`. */
+function readErrorKeys() {
+  const found = [];
+  const skipped = (path) => /(^|\/)(tests?|testing)(\/|\.rs$)|_tests?\.rs$/.test(relative(root, path));
+  for (const path of listFiles(join(root, "crates"), ".rs", () => false)) {
+    if (skipped(path)) continue;
+    const lines = readFileSync(path, "utf8").split("\n");
+    const end = lines.findIndex((line) => /^\s*#\[cfg\(test\)\]/.test(line));
+    const source = (end === -1 ? lines : lines.slice(0, end)).join("\n");
+    for (const match of source.matchAll(/"(erreurs-[a-z0-9]+(?:-[a-z0-9]+)*)"/g)) {
+      const line = source.slice(0, match.index).split("\n").length;
+      const params = [];
+      if (/(?:ErrorText|Self)::new\(\s*$/.test(source.slice(0, match.index))) {
+        let at = match.index + match[0].length + 1;
+        for (;;) {
+          const call = /^\s*\.with\(\s*"([a-z0-9]+)"/.exec(source.slice(at));
+          if (!call) break;
+          params.push(call[1]);
+          const open = at + call[0].indexOf("(");
+          at = closingParenthesis(source, open) + 1;
+        }
+      }
+      found.push({ key: match[1], where: `${relative(root, path)}:${line}`, params: params.sort() });
+    }
+  }
+  return found;
+}
+
+function checkErrors(catalog) {
+  const reference = catalog[REFERENCE] ?? {};
+  for (const { key, where, params } of readErrorKeys()) {
+    if (!(key in reference)) problem(`${where} : la clé « ${key} » n'est pas dans locales/${REFERENCE}/erreurs.ftl`);
+    else if (reference[key].variables.join() !== params.join()) {
+      problem(`${where} : « ${key} » envoie les paramètres [${params}] au lieu de [${reference[key].variables}] (locales/${REFERENCE}/erreurs.ftl)`);
+    }
+  }
+}
+
 function checkHardCoded() {
   const limitsPath = join(root, "scripts", "textes-en-dur.json");
   const limits = existsSync(limitsPath) ? JSON.parse(readFileSync(limitsPath, "utf8")) : {};
@@ -154,6 +212,7 @@ function checkHardCoded() {
 const catalog = readCatalog();
 compareLanguages(catalog);
 checkUses(catalog);
+checkErrors(catalog);
 const hardCoded = checkHardCoded();
 if (problems.length > 0) {
   console.error(`✗ catalogue de textes : ${problems.length} problème(s)\n${problems.map((text) => `  - ${text}`).join("\n")}`);

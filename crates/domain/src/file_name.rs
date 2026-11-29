@@ -31,6 +31,13 @@ impl fmt::Display for InvalidFileName {
 
 impl std::error::Error for InvalidFileName {}
 
+impl crate::HasErrorText for InvalidFileName {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new("erreurs-nom-de-note-invalide").with("nom", &self.0)
+    }
+}
+
 impl FileName {
     /// Accepte un nom existant s'il est sûr : pas de séparateur, pas caché, extension `.md` ou
     /// `.canvas`.

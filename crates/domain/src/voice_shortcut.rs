@@ -161,6 +161,19 @@ impl fmt::Display for ShortcutError {
 
 impl std::error::Error for ShortcutError {}
 
+impl crate::HasErrorText for ShortcutError {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new(match self {
+            Self::NoControlOrCommand => "erreurs-raccourci-sans-ctrl-ni-cmd",
+            Self::NoKey => "erreurs-raccourci-sans-touche",
+            Self::UnknownKey => "erreurs-raccourci-touche-inconnue",
+            Self::TooManyKeys => "erreurs-raccourci-trop-de-touches",
+            Self::FnKey => "erreurs-raccourci-touche-fn",
+        })
+    }
+}
+
 /// Ce que déclenche le raccourci.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 enum Form {

@@ -36,6 +36,19 @@ impl fmt::Display for BodyError {
 
 impl std::error::Error for BodyError {}
 
+impl crate::HasErrorText for BodyError {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new(match self {
+            Self::Empty => "erreurs-texte-vide",
+            Self::NotOneLine => "erreurs-texte-sur-une-ligne",
+            Self::NoSuchChecklist => "erreurs-liste-a-cocher-disparue",
+            Self::NoSuchItem => "erreurs-element-disparu",
+            Self::NoSuchComment => "erreurs-commentaire-disparu",
+        })
+    }
+}
+
 /// Un geste sur le texte d'une action.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BodyChange {

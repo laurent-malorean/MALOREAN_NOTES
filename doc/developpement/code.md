@@ -63,7 +63,7 @@ Une donnée gardée (mémoire, index, cache, fichier) sert un besoin et ne conti
 
 ## 5. Erreurs
 
-- **Erreurs métier typées** : un `enum` d'erreurs par crate (`thiserror`), une variante par cas (`AlreadyExists`, `VersionConflict`, `NoteNotFound`…), traduit en message pour l'utilisateur **à un seul endroit** de l'interface. `anyhow` n'est permis que dans `app`.
+- **Erreurs métier typées** : un `enum` d'erreurs par crate (`thiserror`), une variante par cas (`AlreadyExists`, `VersionConflict`, `NoteNotFound`…), traduit en **clé de texte et paramètres** (`HasErrorText`, `locales/<langue>/erreurs.ftl`, fiche 0118) pour l'utilisateur **à un seul endroit** (`ApiError`) ; l'interface traduit. Une variante nouvelle a sa clé dans `erreurs.ftl` et son exemple dans `crates/api/src/error_catalog_tests.rs`. *Vérifié par : `scripts/controle-textes.mjs` (clé d'erreur présente, mêmes paramètres) et le test de contrat des erreurs.* `anyhow` n'est permis que dans `app`.
 - **Pas de plantage caché** : pas d'`unwrap`, `expect`, `panic!`, `todo!` hors des tests. *Vérifié par : Clippy (`unwrap_used`, `expect_used`, `panic`, `todo`).*
 - **Pas d'erreur avalée en silence** : un `Result` n'est jamais jeté (`let _ = …`). Il est propagé (`?`), journalisé, ou ignoré avec sa raison écrite. *Vérifié par : Clippy (`let_underscore_must_use`) et `#[must_use]`.*
 - **Nettoyer en cas d'échec** : une écriture ratée ne laisse pas de demi-état (fichier temporaire puis renommage atomique).

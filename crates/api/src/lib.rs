@@ -4,6 +4,8 @@
 pub mod commands;
 mod dto;
 mod error;
+#[cfg(test)]
+mod error_catalog_tests;
 #[cfg(target_os = "macos")]
 mod pdf;
 mod session;

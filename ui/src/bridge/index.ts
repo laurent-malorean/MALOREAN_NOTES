@@ -2,7 +2,6 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { ApiError } from "./generated/ApiError";
 import type { AppMenu } from "./generated/AppMenu";
 import type { AssistantStatus } from "./generated/AssistantStatus";
 import type { AttachedFile } from "./generated/AttachedFile";
@@ -170,13 +169,7 @@ export type {
   WritingActionItem,
 };
 
-/** Le message lisible d'une erreur rendue par Rust, ou de toute autre erreur. */
-export function errorMessage(error: unknown): string {
-  if (typeof error === "object" && error !== null && "message" in error) {
-    return String((error as ApiError).message);
-  }
-  return String(error);
-}
+export { errorMessage } from "./error-message";
 
 export const reopenLastWorkspace = () => invoke<WorkspaceInfo | null>("reopen_last_workspace");
 /** Les espaces de travail, dans l'ordre où on les a ajoutés, l'ouvert marqué. */

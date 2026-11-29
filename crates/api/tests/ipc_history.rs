@@ -5,6 +5,8 @@
     reason = "code de test : un échec doit arrêter le test"
 )]
 
+mod common;
+
 use std::sync::Arc;
 
 use api::Session;
@@ -49,6 +51,15 @@ fn window(notes: &[(&str, &str)]) -> WebviewWindow<MockRuntime> {
 }
 
 fn call(window: &WebviewWindow<MockRuntime>, command: &str, args: Value) -> Result<Value, Value> {
+    call_raw(window, command, args).map_err(common::as_shown)
+}
+
+/// L'IPC tel qu'il part vers l'interface : une erreur est une clé de texte et ses paramètres.
+fn call_raw(
+    window: &WebviewWindow<MockRuntime>,
+    command: &str,
+    args: Value,
+) -> Result<Value, Value> {
     let request = InvokeRequest {
         cmd: command.into(),
         callback: CallbackFn(0),
@@ -105,5 +116,20 @@ fn a_bad_version_from_the_interface_is_refused() {
     assert_eq!(
         refused.unwrap_err()["message"],
         "version invalide : « hier »"
+    );
+}
+
+#[test]
+fn an_error_goes_to_the_interface_as_a_text_key_and_its_parameters_never_as_a_sentence() {
+    let window = window(&[("a.md", "# A")]);
+    call(&window, "reopen_last_workspace", json!({})).unwrap();
+    let refused = call_raw(
+        &window,
+        "restore_version",
+        json!({ "path": "a.md", "version": "hier" }),
+    );
+    assert_eq!(
+        refused,
+        Err(json!({ "key": "erreurs-version-invalide", "params": { "version": "hier" } }))
     );
 }

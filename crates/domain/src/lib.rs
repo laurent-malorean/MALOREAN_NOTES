@@ -20,6 +20,7 @@ pub mod connection_key;
 pub mod content_type;
 pub mod crm;
 pub mod diff;
+pub mod error_text;
 pub mod export;
 pub mod external_servers;
 pub mod favorites;
@@ -58,6 +59,7 @@ pub use attachment_name::{
 };
 pub use conflict::{Fingerprint, InvalidFingerprint};
 pub use content_type::ContentType;
+pub use error_text::{ErrorText, HasErrorText};
 pub use file_name::{FileName, InvalidFileName};
 pub use folder::{Folder, FolderName, InvalidFolderName, NotePath};
 pub use meaning::{Architecture, MeaningModel, ModelFile, ModelFileInfo};

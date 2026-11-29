@@ -1,193 +1,209 @@
-//! Traduction des erreurs en message pour l'interface : le seul endroit où cela se fait.
+//! Traduction des erreurs pour l'interface : le seul endroit où cela se fait. Une erreur arrive à
+//! l'interface comme une clé du catalogue de textes et ses paramètres (fiche 0118) ; l'interface
+//! la traduit. Le texte français que Rust garde ne sert qu'aux outils des IA, aux journaux et aux
+//! tests : il n'est jamais envoyé à l'interface.
+
+use std::collections::BTreeMap;
+use std::fmt::Display;
 
 use application::{AppError, ClaudeError, EmptyLocation};
 use domain::export::InvalidExportDestination;
 use domain::history::InvalidVersion;
-use domain::{InvalidFileName, InvalidFingerprint, InvalidFolderName};
-use serde::{Deserialize, Serialize};
+use domain::{ErrorText, HasErrorText, InvalidFileName, InvalidFingerprint, InvalidFolderName};
+use serde::Serialize;
 use ts_rs::TS;
 
-/// Erreur rendue à l'interface : un message lisible.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+/// Erreur rendue à l'interface : la clé du texte qui la dit (`erreurs-…`, dans `locales/`) et les
+/// valeurs que ce texte nomme `{ $nom }`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
 pub struct ApiError {
-    /// Ce qui s'est passé, en clair, pour la personne qui utilise l'application.
+    /// Le texte lisible en français, pour les outils des IA, les journaux et les tests ; jamais
+    /// envoyé à l'interface.
+    #[serde(skip)]
+    #[ts(skip)]
     pub message: String,
+    /// La clé du texte de l'erreur dans le catalogue (`erreurs-note-introuvable`).
+    pub key: String,
+    /// Les valeurs du texte (le nom de la note, un nombre), par nom de paramètre.
+    #[ts(type = "Record<string, string>")]
+    pub params: BTreeMap<String, String>,
 }
 
 impl ApiError {
+    /// L'erreur dite par `text`, avec `message` pour les IA et les journaux.
+    fn said(text: &ErrorText, message: String) -> Self {
+        Self {
+            message,
+            key: text.key().to_owned(),
+            params: text
+                .params()
+                .iter()
+                .map(|(name, value)| ((*name).to_owned(), value.clone()))
+                .collect(),
+        }
+    }
+
     /// Le dossier choisi a un nom qui n'est pas du texte lisible : on ne peut pas s'en souvenir.
     pub(crate) fn unreadable_folder_name(path: &std::path::Path) -> Self {
-        Self {
-            message: format!("le nom du dossier « {} » est illisible", path.display()),
-        }
+        let path = path.display();
+        Self::said(
+            &ErrorText::new("erreurs-nom-de-dossier-illisible").with("chemin", &path),
+            format!("le nom du dossier « {path} » est illisible"),
+        )
     }
 
     /// L'interface a envoyé une pièce jointe sans son contenu ou sans dire à quelle note elle va.
     pub(crate) fn incomplete_attachment() -> Self {
-        Self {
-            message: "le fichier à joindre n'a pas été reçu en entier".to_owned(),
-        }
+        Self::said(
+            &ErrorText::new("erreurs-piece-jointe-incomplete"),
+            "le fichier à joindre n'a pas été reçu en entier".to_owned(),
+        )
     }
 
     /// L'interface a envoyé l'image d'une carte sans son contenu ou sans dire où l'écrire.
     pub(crate) fn incomplete_export_image() -> Self {
-        Self {
-            message: "l'image à enregistrer n'a pas été reçue en entier".to_owned(),
-        }
+        Self::said(
+            &ErrorText::new("erreurs-image-incomplete"),
+            "l'image à enregistrer n'a pas été reçue en entier".to_owned(),
+        )
     }
 
     /// L'interface demande de continuer une conversation dont l'identifiant ne ressemble pas à
     /// ceux de Claude Code.
     pub(crate) fn unknown_conversation() -> Self {
-        Self {
-            message: "la conversation à continuer est inconnue : commencez-en une nouvelle"
-                .to_owned(),
-        }
+        Self::said(
+            &ErrorText::new("erreurs-conversation-inconnue"),
+            "la conversation à continuer est inconnue : commencez-en une nouvelle".to_owned(),
+        )
     }
 
     /// La session n'a pas de quoi écrire les exports.
     pub(crate) fn exports_unavailable() -> Self {
-        Self {
-            message: "l'export n'est pas disponible".to_owned(),
-        }
+        Self::said(
+            &ErrorText::new("erreurs-export-indisponible"),
+            "l'export n'est pas disponible".to_owned(),
+        )
     }
 
     /// La session n'a pas de presse-papiers où copier.
     pub(crate) fn clipboard_unavailable() -> Self {
-        Self {
-            message: "le presse-papiers n'est pas disponible".to_owned(),
-        }
+        Self::said(
+            &ErrorText::new("erreurs-presse-papiers-indisponible"),
+            "le presse-papiers n'est pas disponible".to_owned(),
+        )
     }
 
     /// WebKit n'a pas pu imprimer l'interface en PDF.
     pub(crate) fn pdf_failed(reason: &str) -> Self {
-        Self {
-            message: format!("le PDF n'a pas pu être écrit : {reason}"),
-        }
+        Self::said(
+            &ErrorText::new("erreurs-pdf-echec").with("raison", reason),
+            format!("le PDF n'a pas pu être écrit : {reason}"),
+        )
     }
 
     /// WebKit n'a pas pu ouvrir la fenêtre d'impression.
     pub(crate) fn print_failed(reason: &str) -> Self {
-        Self {
-            message: format!("l'impression n'a pas pu commencer : {reason}"),
-        }
+        Self::said(
+            &ErrorText::new("erreurs-impression-echec").with("raison", reason),
+            format!("l'impression n'a pas pu commencer : {reason}"),
+        )
     }
 
     /// Le Mac n'a pas pu construire ou modifier la barre des menus.
-    pub(crate) fn menu_failed(reason: &impl std::fmt::Display) -> Self {
-        Self {
-            message: format!("la barre des menus n'a pas pu être construite : {reason}"),
-        }
+    pub(crate) fn menu_failed(reason: &impl Display) -> Self {
+        Self::said(
+            &ErrorText::new("erreurs-menu-echec").with("raison", reason),
+            format!("la barre des menus n'a pas pu être construite : {reason}"),
+        )
+    }
+
+    /// macOS n'a pas ouvert la page Confidentialité de ses réglages.
+    pub(crate) fn privacy_settings_failed(reason: &impl Display) -> Self {
+        Self::said(
+            &ErrorText::new("erreurs-reglages-macos-pas-ouverts").with("raison", reason),
+            format!("les réglages de macOS ne se sont pas ouverts : {reason}"),
+        )
+    }
+
+    /// Cette session n'a pas de quoi brancher une IA.
+    pub(crate) fn connection_unavailable() -> Self {
+        Self::said(
+            &ErrorText::new("erreurs-branchement-indisponible"),
+            "brancher une IA n'est pas disponible".to_owned(),
+        )
     }
 
     /// L'interface a demandé d'ouvrir dans le navigateur ce qui n'est pas une adresse web.
     pub(crate) fn not_a_web_address(text: &str) -> Self {
-        Self {
-            message: format!("« {text} » n'est pas une adresse web"),
-        }
+        Self::said(
+            &ErrorText::new("erreurs-pas-une-adresse-web").with("texte", text),
+            format!("« {text} » n'est pas une adresse web"),
+        )
     }
 
     /// L'interface désigne un modèle de sens qui n'existe pas.
     pub(crate) fn unknown_meaning_model(name: &str) -> Self {
-        Self {
-            message: format!(
+        Self::said(
+            &ErrorText::new("erreurs-modele-de-sens-inconnu").with("nom", name),
+            format!(
                 "modèle de sens inconnu : « {name} » ; ceux qui existent : « e5-small », « e5-large »"
             ),
-        }
+        )
     }
 
     /// Un téléchargement de modèle de sens est déjà en cours : un seul à la fois.
     pub(crate) fn download_running(model: domain::MeaningModel) -> Self {
-        Self {
-            message: format!(
-                "le téléchargement du modèle « {} » est déjà en cours : attendez qu'il se termine, ou annulez-le",
-                model.label()
+        let label = model.label();
+        Self::said(
+            &ErrorText::new("erreurs-telechargement-deja-en-cours").with("modele", label),
+            format!(
+                "le téléchargement du modèle « {label} » est déjà en cours : attendez qu'il se termine, ou annulez-le"
             ),
-        }
+        )
     }
 
     /// L'interface demande de supprimer le modèle de sens qu'elle est en train de télécharger.
     pub(crate) fn removing_while_downloading(model: domain::MeaningModel) -> Self {
-        Self {
-            message: format!(
-                "le modèle « {} » est en cours de téléchargement : annulez le téléchargement avant de le supprimer",
-                model.label()
+        let label = model.label();
+        Self::said(
+            &ErrorText::new("erreurs-suppression-pendant-telechargement").with("modele", label),
+            format!(
+                "le modèle « {label} » est en cours de téléchargement : annulez le téléchargement avant de le supprimer"
             ),
-        }
+        )
     }
 
-    pub(crate) fn internal(reason: &impl std::fmt::Display) -> Self {
+    pub(crate) fn internal(reason: &impl Display) -> Self {
         tracing::error!(%reason, "erreur interne");
-        Self {
-            message: format!("erreur interne : {reason}"),
-        }
+        Self::said(
+            &ErrorText::new("erreurs-interne").with("raison", reason),
+            format!("erreur interne : {reason}"),
+        )
     }
 }
 
-impl From<AppError> for ApiError {
-    fn from(error: AppError) -> Self {
-        Self {
-            message: error.to_string(),
+/// Dit une erreur : son texte pour l'interface et sa phrase française pour les IA et les journaux.
+macro_rules! said_by_its_text {
+    ($($error:ty),+ $(,)?) => {$(
+        impl From<$error> for ApiError {
+            fn from(error: $error) -> Self {
+                Self::said(&error.error_text(), error.to_string())
+            }
         }
-    }
+    )+};
 }
 
-impl From<ClaudeError> for ApiError {
-    fn from(error: ClaudeError) -> Self {
-        Self {
-            message: error.to_string(),
-        }
-    }
-}
-
-impl From<EmptyLocation> for ApiError {
-    fn from(error: EmptyLocation) -> Self {
-        Self {
-            message: error.to_string(),
-        }
-    }
-}
-
-impl From<InvalidFingerprint> for ApiError {
-    fn from(error: InvalidFingerprint) -> Self {
-        Self {
-            message: error.to_string(),
-        }
-    }
-}
-
-impl From<InvalidFileName> for ApiError {
-    fn from(error: InvalidFileName) -> Self {
-        Self {
-            message: error.to_string(),
-        }
-    }
-}
-
-impl From<InvalidFolderName> for ApiError {
-    fn from(error: InvalidFolderName) -> Self {
-        Self {
-            message: error.to_string(),
-        }
-    }
-}
-
-impl From<InvalidVersion> for ApiError {
-    fn from(error: InvalidVersion) -> Self {
-        Self {
-            message: error.to_string(),
-        }
-    }
-}
-
-impl From<InvalidExportDestination> for ApiError {
-    fn from(error: InvalidExportDestination) -> Self {
-        Self {
-            message: error.to_string(),
-        }
-    }
-}
+said_by_its_text!(
+    AppError,
+    ClaudeError,
+    EmptyLocation,
+    InvalidFingerprint,
+    InvalidFileName,
+    InvalidFolderName,
+    InvalidVersion,
+    InvalidExportDestination,
+);
 
 #[cfg(test)]
 mod tests {
@@ -219,6 +235,47 @@ mod tests {
             ApiError::print_failed("la fenêtre n'est pas prête").message,
             "l'impression n'a pas pu commencer : la fenêtre n'est pas prête"
         );
+    }
+
+    #[test]
+    fn an_error_reaches_the_interface_as_a_key_and_its_values() {
+        let error = ApiError::from(AppError::NoteNotFound(
+            domain::NotePath::parse("a/note.md").unwrap(),
+        ));
+        assert_eq!(error.key, "erreurs-note-introuvable");
+        assert_eq!(
+            error.params,
+            BTreeMap::from([("chemin".to_owned(), "a/note.md".to_owned())])
+        );
+        let none = ApiError::from(AppError::NoWorkspaceOpen);
+        assert_eq!(none.key, "erreurs-aucun-espace-ouvert");
+        assert!(none.params.is_empty());
+    }
+
+    #[test]
+    fn a_nested_error_says_its_own_key() {
+        let error = ApiError::from(AppError::from(domain::crm::NameError::Taken));
+        assert_eq!(error.key, "erreurs-nom-de-fiche-pris");
+        assert_eq!(error.message, "Une autre fiche porte déjà ce nom.");
+    }
+
+    #[test]
+    fn the_message_for_the_ais_never_goes_to_the_interface() {
+        let json = serde_json::to_value(ApiError::exports_unavailable()).unwrap();
+        assert_eq!(
+            json,
+            serde_json::json!({ "key": "erreurs-export-indisponible", "params": {} })
+        );
+    }
+
+    #[test]
+    fn an_error_made_for_the_ais_is_said_as_it_is() {
+        let error = ApiError::from(AppError::WorkspaceNotAllowed {
+            name: "Perso".to_owned(),
+            allowed: Vec::new(),
+        });
+        assert_eq!(error.key, "erreurs-detail");
+        assert_eq!(error.params["detail"], error.message);
     }
 
     #[test]

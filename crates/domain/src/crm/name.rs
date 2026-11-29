@@ -33,6 +33,17 @@ impl fmt::Display for NameError {
 
 impl std::error::Error for NameError {}
 
+impl crate::HasErrorText for NameError {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new(match self {
+            Self::Empty => "erreurs-nom-vide",
+            Self::NotOneLine => "erreurs-nom-sur-une-ligne",
+            Self::Taken => "erreurs-nom-de-fiche-pris",
+        })
+    }
+}
+
 /// Le titre d'une fiche : son nom pour une entreprise, une personne ou un projet, son titre pour
 /// une action. Une ligne, jamais vide, sans espaces autour.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

@@ -26,6 +26,13 @@ impl fmt::Display for InvalidFolderName {
 
 impl std::error::Error for InvalidFolderName {}
 
+impl crate::HasErrorText for InvalidFolderName {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new("erreurs-nom-de-dossier-invalide").with("nom", &self.0)
+    }
+}
+
 impl FolderName {
     /// Accepte un nom de dossier s'il est sûr ; les espaces autour sont retirés.
     ///

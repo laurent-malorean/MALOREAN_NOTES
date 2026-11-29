@@ -26,6 +26,13 @@ impl fmt::Display for InvalidDay {
 
 impl std::error::Error for InvalidDay {}
 
+impl crate::HasErrorText for InvalidDay {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new("erreurs-jour-invalide").with("jour", &self.0)
+    }
+}
+
 const MIN_YEAR: i32 = 1;
 const MAX_YEAR: i32 = 9999;
 const DAYS_PER_WEEK: i64 = 7;

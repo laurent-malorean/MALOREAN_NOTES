@@ -148,7 +148,5 @@ pub async fn stop_voice_input(session: SharedSession<'_>) -> Result<(), ApiError
 pub async fn open_voice_privacy_settings<R: Runtime>(app: AppHandle<R>) -> Result<(), ApiError> {
     app.opener()
         .open_url(MICROPHONE_PRIVACY, None::<&str>)
-        .map_err(|error| ApiError {
-            message: format!("les réglages de macOS ne se sont pas ouverts : {error}"),
-        })
+        .map_err(|error| ApiError::privacy_settings_failed(&error))
 }

@@ -3,6 +3,7 @@
 mod claude;
 mod connection_ports;
 pub mod error;
+mod error_text;
 mod favorites_store;
 mod gestures;
 mod history;

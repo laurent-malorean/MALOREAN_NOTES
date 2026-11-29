@@ -36,6 +36,18 @@ impl fmt::Display for DateError {
 
 impl std::error::Error for DateError {}
 
+impl crate::HasErrorText for DateError {
+    fn error_text(&self) -> crate::ErrorText {
+        use crate::ErrorText;
+        ErrorText::new(match self {
+            Self::YearOutOfRange => "erreurs-annee-hors-limites",
+            Self::NoSuchDay => "erreurs-jour-inexistant",
+            Self::EndWithoutDay => "erreurs-fin-sans-debut",
+            Self::EndBeforeStart => "erreurs-fin-avant-debut",
+        })
+    }
+}
+
 /// La fin d'un événement sur plusieurs jours : un jour, dans un mois.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EventEnd {
