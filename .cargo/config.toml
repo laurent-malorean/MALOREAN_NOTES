@@ -1,3 +1,6 @@
 [env]
 # Les types échangés avec l'interface sont générés ici par `cargo test` (ts-rs).
 TS_RS_EXPORT_DIR = { value = "ui/src/bridge/generated", relative = true }
+# macOS 13.0 (Ventura) minimum pour Rust et ses dépendances, sur le Mac comme sur GitHub (fiche 0115) ;
+# crates/app/tauri.conf.json (minimumSystemVersion) déclare la même valeur à macOS.
+MACOSX_DEPLOYMENT_TARGET = "13.0"

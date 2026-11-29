@@ -15,10 +15,11 @@ log=$(mktemp)
 trap 'rm -rf -- "$work" "$snap" "$log"' EXIT
 cp -R scripts "$work/scripts"
 printf '_SECRET\nCLAUDE.local.md\ntmp/\n' > "$work/.gitignore"
-# Contrôles joués par la barrière quand .github/workflows/ change : remplacés par des faux, dont l'un écrit
+# Contrôles joués par la barrière quand .github/workflows/ ou .cargo/ change : remplacés par des faux, dont l'un écrit
 # dans le fichier que STUB_ECRIT désigne, comme le ferait quelqu'un qui travaille pendant le passage.
 printf '#!/usr/bin/env bash\n[ -z "${STUB_ECRIT:-}" ] || echo "écrit pendant le passage" >> "$STUB_ECRIT"\n' > "$work/scripts/test-version-coherente.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$work/scripts/test-ci-mutation-groupes.sh"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$work/scripts/test-macos-minimum.sh"
 cd "$work"
 export CI_SANS_MENAGE=1 CI_SNAPSHOT_DIR="$snap"
 git init -q . && git add -A && git -c user.name=t -c user.email=t@t commit -qm init
