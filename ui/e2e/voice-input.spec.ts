@@ -2,7 +2,7 @@
 // le texte fixé, l'annulation, l'arrêt, les erreurs, et l'onglet « Saisie vocale » des réglages. Le moteur est
 // remplacé par le faux : les événements sont écrits d'avance (`window.backend.emitVoice`), aucun vrai micro.
 import { expect, type Page, test } from "@playwright/test";
-import { detailText } from "../src/bridge/error-message";
+import { detailText } from "./detail-text";
 import {
   cursorAtEnd,
   grey,

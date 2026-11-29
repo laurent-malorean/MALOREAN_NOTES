@@ -4,7 +4,7 @@
 // `ended`. Paramètre d'adresse `voice` : `old` (macOS trop ancien), `denied` (accès refusé), `undecided` (le
 // premier clic fait demander l'accès, accordé).
 import { emit } from "@tauri-apps/api/event";
-import { detailText } from "../src/bridge/error-message";
+import { detailText } from "./detail-text";
 import type {
   VoiceEventItem,
   VoiceInputStatusItem,

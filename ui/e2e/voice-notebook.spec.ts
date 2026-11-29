@@ -1,7 +1,7 @@
 // Saisie vocale dans la zone de saisie d'un cahier de recherche (fiche 0111) : le micro est actif, la dictée écrit dans le champ,
 // le texte provisoire est remplacé, rien n'est ajouté au cahier avant « Ajouter l'entrée ». Le moteur est le faux.
 import { expect, type Page, test } from "@playwright/test";
-import { detailText } from "../src/bridge/error-message";
+import { detailText } from "./detail-text";
 import { launch, mic, say, toast, voice } from "./voice-journey";
 
 const entryField = (page: Page) => page.locator(".notebook-entry-text");
