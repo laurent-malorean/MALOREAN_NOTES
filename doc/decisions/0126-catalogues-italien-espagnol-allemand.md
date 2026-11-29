@@ -31,10 +31,21 @@ Date : 29/11/2026. Spécification : `doc/specs/multilingue.md` (§ 9, étape 4 ;
 - **Champs étroits** : « Buscar en notas » (champ de recherche de la barre du haut à 900 points) et « Etiqueta » (champ d'une étiquette), plus courts que leur traduction littérale ; le reste tient aux trois largeurs de `languages-layout.spec.ts`.
 - **Date et heure** : « 18 de noviembre de 2026 a las 14:30 » ; à une heure du matin on lirait « a las 1:00 » au lieu de « a la 1:00 » : accepté.
 
+## Allemand
+
+- **Style** : « du » comme macOS (« Wähle », « Gib … ein »). Tout nom commun garde sa majuscule (« Neue Notiz », « Notiz in den Papierkorb legen ») ; les composés prennent le trait d'union quand l'un des mots est un sigle ou un nom étranger (« MCP-Server », « App-Werkzeuge »).
+- **Mots** : « Einstellungen », « Papierkorb », menus « Datei Bearbeiten Darstellung Fenster », « Widerrufen » (défaire) et « Abbrechen » (renoncer), « Löschen », « In den Papierkorb legen », « Sichern » (enregistrer, comme macOS), « Tag » pour l'étiquette, « Befehlspalette », « Forschungsheft » pour le cahier de recherche, « Mindmap », « Datensatz » pour la fiche du CRM, « Anzeige » pour l'onglet « Affichage » (« Darstellung » est le menu de présentation), « KI » pour l'IA, « Abschließen » pour clore, « Veranstaltung » pour l'événement de l'agenda 12.
+- **Jour du mois** : le jour est écrit seul (`commun-jour-du-mois` sans point) ; le point d'ordinal vient d'`Intl` dans « 1. Dezember 2026 » et est écrit par les textes `agenda-date-…` (« 5.–11. Oktober 2026 », « 30. Januar – 2. Februar 2027 » : `agenda-date-intervalle` reçoit deux dates déjà écrites, il ne met pas de point). `ui/src/state/agenda-12-dates.test.ts` joue les dates d'un événement avec le vrai catalogue de chaque langue. La touche Maj est « Umschalt ».
+- **Noms par défaut** : « Ohne Titel » (`ohne-titel.md`) et « Tagebuch » pour le journal (« Journal » est celui du français et de l'anglais).
+- **Pluriels** : « 0 Notizen », « 1 Notiz », « 2 Notizen ».
+- **Date et heure** : « 18. November 2026 um 14:30 ».
+- **Champs étroits** : « Notizen suchen » (champ de recherche de la barre du haut à 900 points) et « Tag » (champ d'une étiquette) ; le reste tient aux trois largeurs de `languages-layout.spec.ts`.
+- **Parcours** : un mot d'une autre langue qui est aussi un mot de la langue jouée n'est pas une fuite (`foreign-texts.ts` compare aux mots des textes de la langue : « alle » est allemand et italien, « Medium » anglais et allemand).
+
 ## Preuves
 
 - Rust : `crates/domain/src/default_names.rs` (langues du catalogue, noms, reconnaissance), `crates/domain/tests/working_language.rs`, `crates/api/tests/ipc_language.rs` (le choix gardé).
-- Interface : `ui/src/i18n/catalog-languages.test.ts`, `dates.test.ts`, `countries.test.ts`, `language-choice.test.ts`, `interface-language.browser.test.ts`.
+- Interface : `ui/src/i18n/catalog-languages.test.ts`, `dates.test.ts`, `countries.test.ts`, `language-choice.test.ts`, `ui/src/state/agenda-12-dates.test.ts`, `interface-language.browser.test.ts`.
 - Parcours : `ui/e2e/languages.spec.ts`, `ui/e2e/language.spec.ts`, `ui/e2e/languages-layout.spec.ts`.
 
 ## Hors de cette fiche

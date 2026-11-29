@@ -46,6 +46,7 @@ const names: Readonly<Record<string, () => string>> = {
   "pt-BR": () => t("reglages-langue-portugues-do-brasil"),
   it: () => t("reglages-langue-italiano"),
   es: () => t("reglages-langue-espanol"),
+  de: () => t("reglages-langue-deutsch"),
 };
 
 /** « Automatique » (dans la langue de l'interface), puis chaque langue du catalogue dans sa propre langue. */

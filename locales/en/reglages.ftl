@@ -153,5 +153,6 @@ reglages-langue-anglais = English
 reglages-langue-portugues-do-brasil = Português (Brasil)
 reglages-langue-italiano = Italiano
 reglages-langue-espanol = Español
+reglages-langue-deutsch = Deutsch
 reglages-langue-refus-saisie-vocale = Finish voice input before changing the language.
 reglages-langue-refus-telechargement = Wait for the model download to finish before changing the language.

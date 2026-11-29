@@ -1,0 +1,37 @@
+# Commandes : le nom de chaque commande de la palette (et de la barre des menus), et les fenêtres de choix au clavier
+# (ouverture rapide, tri de la liste, palette). Clés : `commandes-…`.
+commandes-ouvrir-une-note = Notiz öffnen
+commandes-ouvrir-le-lien = Link öffnen
+commandes-note-du-jour = Tagesnotiz
+commandes-canvas-creer = Canvas: Canvas erstellen
+commandes-canvas-tout-voir = Canvas: Alles zeigen
+commandes-canvas-aller-a-un-groupe = Canvas: Zu einer Gruppe gehen
+commandes-canvas-exporter-en-image = Canvas: Als Bild exportieren
+commandes-rechercher-dans-la-note = In der Notiz suchen
+commandes-rechercher-et-remplacer = Suchen und ersetzen
+commandes-gras = Fett
+commandes-italique = Kursiv
+commandes-lien = Link
+commandes-titre-1 = Überschrift 1
+commandes-titre-2 = Überschrift 2
+commandes-titre-3 = Überschrift 3
+commandes-liste-a-puces = Aufzählung
+commandes-liste-numerotee = Nummerierte Liste
+commandes-inserer-la-date-du-jour = Heutiges Datum einfügen
+commandes-corriger-la-selection = Auswahl korrigieren
+commandes-reformuler-la-selection = Auswahl umformulieren
+commandes-resumer-la-selection = Auswahl zusammenfassen
+commandes-mode-focus = Fokusmodus
+commandes-mode-machine-a-ecrire = Schreibmaschinenmodus
+commandes-colonne-claude-code = Claude-Code-Spalte
+commandes-panneaux-lateraux = Seitenleisten
+commandes-nouvel-onglet = Neuer Tab
+commandes-onglet-suivant = Nächster Tab
+commandes-onglet-precedent = Vorheriger Tab
+commandes-ajouter-un-espace-de-travail = Arbeitsbereich hinzufügen
+commandes-renommer-l-espace-de-travail = Arbeitsbereich umbenennen
+commandes-palette-de-commandes = Befehlspalette
+commandes-palette-champ = Name des Befehls
+commandes-palette-vide = Kein Befehl passt
+commandes-tri-vide = Keine Sortierung passt
+commandes-tri-actuel = aktuell

@@ -49,6 +49,7 @@ const NAMES = [
   ["pt-BR", "Português (Brasil)"],
   ["it", "Italiano"],
   ["es", "Español"],
+  ["de", "Deutsch"],
 ];
 
 describe("les choix de langue", () => {
@@ -59,6 +60,7 @@ describe("les choix de langue", () => {
       ["pt-BR", "Automático"],
       ["it", "Automatico"],
       ["es", "Automático"],
+      ["de", "Automatisch"],
     ] as const) {
       setLanguage(language);
       expect(languageOptions().map((o) => [o.value, o.label])).toEqual([

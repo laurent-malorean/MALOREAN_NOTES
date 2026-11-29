@@ -153,5 +153,6 @@ reglages-langue-anglais = English
 reglages-langue-portugues-do-brasil = Português (Brasil)
 reglages-langue-italiano = Italiano
 reglages-langue-espanol = Español
+reglages-langue-deutsch = Deutsch
 reglages-langue-refus-saisie-vocale = Termina l’input vocale prima di cambiare lingua.
 reglages-langue-refus-telechargement = Attendi la fine del download del modello prima di cambiare lingua.

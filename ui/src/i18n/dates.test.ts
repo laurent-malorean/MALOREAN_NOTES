@@ -154,6 +154,22 @@ describe("les dates suivent la langue de l'interface", () => {
     ).toBe("1 de diciembre de 2026");
   });
 
+  it("en allemand, le jour sans ordinal (le point vient d'Intl et des textes de date)", () => {
+    setLanguage("de");
+    expect(monthName(11)).toBe("November");
+    expect(weekdayName(2)).toBe("Mittwoch");
+    expect(numberText(1234567.5)).toBe("1.234.567,5");
+    expect([1, 2, 31].map(dayOfMonthText)).toEqual(["1", "2", "31"]);
+    expect(
+      longDateText(Date.UTC(2026, 11, 1), {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }),
+    ).toBe("1. Dezember 2026");
+  });
+
   it("le jour du mois suit l'ordinal du catalogue de la langue", () => {
     useCatalog({
       "/locales/fr/commun.ftl": `commun-jour-du-mois = { $categorie ->

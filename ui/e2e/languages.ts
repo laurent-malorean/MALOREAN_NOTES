@@ -4,7 +4,14 @@
 // `languages-layout.spec.ts`, `language.spec.ts`) la rejouent sans autre ligne.
 
 /** Les noms des langues de la liste du réglage « Langue », chacun dans sa propre langue, dans l'ordre de la liste. */
-export const LANGUAGE_NAMES = ["Français", "English", "Português (Brasil)", "Italiano", "Español"];
+export const LANGUAGE_NAMES = [
+  "Français",
+  "English",
+  "Português (Brasil)",
+  "Italiano",
+  "Español",
+  "Deutsch",
+];
 
 /** « Automatique » dans chaque langue de l'interface (le premier choix de la liste). */
 export const AUTOMATIC: Readonly<Record<string, string>> = {
@@ -13,6 +20,7 @@ export const AUTOMATIC: Readonly<Record<string, string>> = {
   "pt-BR": "Automático",
   it: "Automatico",
   es: "Automático",
+  de: "Automatisch",
 };
 
 export interface Language {
@@ -197,5 +205,39 @@ export const LANGUAGES: readonly Language[] = [
     ],
     question: "Cuenta los artículos",
     date: /\d{1,2} de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de \d{4}/,
+  },
+  {
+    code: "de",
+    macs: ["de", "de-DE", "de-AT", "de-CH"],
+    name: "Deutsch",
+    settings: "Einstellungen",
+    shift: "Umschalt",
+    trash: "Papierkorb",
+    tabs: ["Anzeige", "Schreiben", "Claude", "Index", "Spracheingabe", "Favoriten", "KI verbinden"],
+    languageField: "Sprache der Oberfläche",
+    newContent: "Neuer Inhalt",
+    creation: [
+      "Notiz",
+      "Notiz aus Vorlage",
+      "Forschungsheft",
+      "Mindmap",
+      "Canvas",
+      "CRM",
+      "Agenda 12",
+    ],
+    palette: "Befehlspalette",
+    create: "Erstellen",
+    agentMap: "Agentenkarte",
+    noTemplates: "Kein Vorlagenordner",
+    notes: {
+      first: "Einkauf",
+      firstText: "Brot",
+      folder: "Projekte",
+      second: "Ideen",
+      secondText: "schreiben",
+    },
+    names: ["Plantafel", "Ideenkarte", "Vertriebs-CRM", "Laborheft", "Messen"],
+    question: "Zähle die Artikel",
+    date: /\d{1,2}\. (Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) \d{4}/,
   },
 ];

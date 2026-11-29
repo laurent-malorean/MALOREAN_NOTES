@@ -10,7 +10,7 @@ import {
   startLanguage,
 } from "./language-choice";
 
-const SUPPORTED = ["en", "es", "fr", "it", "pt-BR"];
+const SUPPORTED = ["de", "en", "es", "fr", "it", "pt-BR"];
 
 function memory(initial: Record<string, string> = {}) {
   const values = new Map(Object.entries(initial));
@@ -45,6 +45,8 @@ describe("la langue automatique", () => {
     expect(automaticLanguage(["PT-br"], SUPPORTED)).toBe("pt-BR");
     expect(automaticLanguage(["pt-PT"], SUPPORTED)).toBe("pt-BR");
     expect(automaticLanguage(["it-CH", "fr"], SUPPORTED)).toBe("it");
+    for (const mac of ["de-DE", "de-AT", "de-CH"])
+      expect(automaticLanguage([mac, "fr"], SUPPORTED)).toBe("de");
     for (const mac of ["es-ES", "es-MX", "es-419", "ES-ar"])
       expect(automaticLanguage([mac, "fr"], SUPPORTED)).toBe("es");
   });

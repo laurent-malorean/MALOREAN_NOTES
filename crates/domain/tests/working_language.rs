@@ -13,7 +13,7 @@ fn the_working_language_is_french_until_the_interface_sets_it() {
     assert_eq!(untitled(), "Sans titre");
     assert_eq!(untitled_stem(), "sans-titre");
     assert_eq!(journal(), "Journal");
-    assert_eq!(journal_names(), ["Journal", "Diário", "Diario"]);
+    assert_eq!(journal_names(), ["Journal", "Diário", "Diario", "Tagebuch"]);
     assert_eq!(FileName::from_title(None).as_str(), "sans-titre.md");
     assert_eq!(export_file_name("", ExportFormat::Pdf), "Sans titre.pdf");
     let name = FileName::parse("sans-titre-2.md").unwrap();
@@ -22,7 +22,7 @@ fn the_working_language_is_french_until_the_interface_sets_it() {
 
 #[test]
 fn a_language_the_catalog_does_not_have_leaves_the_names_in_french() {
-    assert_eq!(set_working_language("de"), "fr");
+    assert_eq!(set_working_language("ja"), "fr");
     assert_eq!(untitled(), "Sans titre");
     assert_eq!(set_working_language("FR"), "fr");
     assert_eq!(untitled(), "Sans titre");

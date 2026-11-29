@@ -47,6 +47,15 @@ const LANGUAGES: Readonly<Record<string, Expected>> = {
     automatic: "Automático",
     shift: "Mayús",
   },
+  de: {
+    macs: ["de", "de-DE", "de-AT", "de-CH"],
+    notes: ["0 Notizen", "1 Notiz", "2 Notizen", "21 Notizen", "1000000 Notizen"],
+    untitled: "Ohne Titel",
+    journal: "Tagebuch",
+    name: "Deutsch",
+    automatic: "Automatisch",
+    shift: "Umschalt",
+  },
 };
 
 describe.each(Object.entries(LANGUAGES))("le catalogue %s", (language, expected) => {
@@ -75,7 +84,9 @@ describe.each(Object.entries(LANGUAGES))("le catalogue %s", (language, expected)
 });
 
 function nameKey(language: string): string {
-  return { "pt-BR": "portugues-do-brasil", it: "italiano", es: "espanol" }[language] as string;
+  return { "pt-BR": "portugues-do-brasil", it: "italiano", es: "espanol", de: "deutsch" }[
+    language
+  ] as string;
 }
 
 describe("la langue automatique d'un Mac dans une langue que le catalogue ne parle pas", () => {

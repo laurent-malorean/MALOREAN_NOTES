@@ -1,6 +1,6 @@
 // Les textes d'une autre langue du catalogue qu'un écran ne doit pas montrer (étapes 3 et 4 du multilingue) : pour une
 // langue, les textes de toutes les autres langues du catalogue dont la valeur est autre. Même principe que `french-texts.ts`.
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import {
   LOCALES,
@@ -25,6 +25,23 @@ const catalogLanguages = (): string[] =>
 const found = new Map<string, Map<string, string>>();
 
 /**
+ * Les mots des textes de la langue (sans les commentaires, qui sont en français) : un mot d'une autre langue qui est aussi
+ * un mot de celle-ci (« alle » allemand, « alle » italien ; « Medium » anglais, « Medium » allemand) n'est pas une fuite.
+ */
+function wordsOf(language: string, files: readonly string[]): Set<string> {
+  const words = new Set<string>();
+  for (const file of files) {
+    const content = readFileSync(new URL(`${language}/${file}`, LOCALES), "utf8");
+    for (const line of content.split("\n")) {
+      if (line.startsWith("#")) continue;
+      for (const word of line.replace(/^[a-z][\w-]* =/, "").match(/\p{L}[\p{L}'’-]*/gu) ?? [])
+        words.add(word);
+    }
+  }
+  return words;
+}
+
+/**
  * Chaque texte (d'une ligne, sans paramètre, de 4 lettres au moins) d'une autre langue que `language`, dont la valeur
  * n'est pas celle de la même clé dans `language`, ni celle d'aucune clé de `language` (un mot qui s'écrit pareil dans
  * deux langues, « Status », n'est pas une fuite) ; avec sa langue et sa clé.
@@ -34,13 +51,15 @@ export function foreignTexts(language: string): Map<string, string> {
   if (cached !== undefined) return cached;
   const texts = new Map<string, string>();
   const files = readdirSync(new URL("fr/", LOCALES)).filter((file) => !SKIPPED_FILES.has(file));
+  const ownWords = wordsOf(language, files);
   // Un mot qui s'écrit pareil dans deux fichiers (« Note » : l'anglais en un lieu, l'italien en un autre) n'est pas une fuite.
   const ownValues = new Set(files.flatMap((file) => [...plainTexts(language, file).values()]));
   for (const file of files) {
     const own = plainTexts(language, file);
     for (const other of catalogLanguages().filter((code) => code !== language)) {
       for (const [key, text] of plainTexts(other, file)) {
-        if (text.length >= MIN_LENGTH && own.get(key) !== text && !ownValues.has(text)) {
+        const spelledAlike = ownValues.has(text) || ownWords.has(text);
+        if (text.length >= MIN_LENGTH && own.get(key) !== text && !spelledAlike) {
           if (!texts.has(text)) texts.set(text, `${other}:${key}`);
         }
       }

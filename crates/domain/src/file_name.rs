@@ -118,7 +118,7 @@ impl FileName {
     }
 
     /// Le nom d'une note neuve ou sans titre : le nom par défaut (`sans-titre`), ou son premier suffixe
-    /// `-2`, `-3`… Le nom de toutes les langues du catalogue compte (`untitled`, `sem-titulo`, `senza-titolo`, `sin-titulo`), pas
+    /// `-2`, `-3`… Le nom de toutes les langues du catalogue compte (`untitled`, `sem-titulo`, `senza-titolo`, `sin-titulo`, `ohne-titel`), pas
     /// seulement celui de la langue de travail (fiche 0119).
     #[must_use]
     pub fn is_untitled(&self) -> bool {
