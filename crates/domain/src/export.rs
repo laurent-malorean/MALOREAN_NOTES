@@ -5,11 +5,11 @@ use std::fmt;
 
 use crate::FileName;
 use crate::attachment_name::encoded;
+use crate::default_names::untitled;
 
 /// Ce qu'un nom de fichier du Mac ne peut pas contenir, remplacé dans le nom proposé.
 const REFUSED_IN_NAME: [char; 2] = ['/', ':'];
 const NAME_REPLACEMENT: &str = "-";
-const UNTITLED_NAME: &str = "Sans titre";
 const ATTACHMENT_SUFFIX: &str = ".assets";
 
 /// Le format d'un fichier exporté.
@@ -41,7 +41,7 @@ impl ExportFormat {
 pub fn export_file_name(title: &str, format: ExportFormat) -> String {
     let name = title.replace(REFUSED_IN_NAME, NAME_REPLACEMENT);
     let name = name.trim();
-    let name = if name.is_empty() { UNTITLED_NAME } else { name };
+    let name = if name.is_empty() { untitled() } else { name };
     format!("{name}.{}", format.extension())
 }
 

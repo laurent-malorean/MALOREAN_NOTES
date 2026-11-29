@@ -6,19 +6,22 @@ import type * as Bridge from "../bridge";
 import { connectExternalChanges, type ExternalChangesDeps } from "./external-changes";
 import { launch, type LaunchDeps } from "./launch";
 import type { Messages } from "./messages";
+import { fixWorkingLanguage } from "./working-language";
 
 export type StartDeps = Omit<LaunchDeps, "error" | "bridge"> &
   Omit<ExternalChangesDeps, "backend" | "messages"> & {
     readonly bridge: Pick<
       typeof Bridge,
-      "reopenLastWorkspace" | "onWorkspaceChanged" | "listAllNotes"
+      "reopenLastWorkspace" | "onWorkspaceChanged" | "listAllNotes" | "setWorkingLanguage"
     >;
     readonly messages: Messages;
   };
 
-/** Surveille les modifications extérieures, puis lance l'application. */
+/** Surveille les modifications extérieures, donne à Rust la langue de l'interface, puis lance l'application. */
 export function start(deps: StartDeps): Promise<void> {
   const { bridge, messages } = deps;
   connectExternalChanges({ ...deps, backend: bridge, messages });
-  return launch({ ...deps, bridge, error: messages.error });
+  return fixWorkingLanguage({ bridge, error: messages.error }).then(() =>
+    launch({ ...deps, bridge, error: messages.error }),
+  );
 }

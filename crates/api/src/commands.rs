@@ -26,6 +26,7 @@ pub mod crm_fiches;
 pub mod export;
 pub mod favorites;
 pub mod history;
+pub mod language;
 pub mod links;
 pub mod mcp_servers;
 pub mod meaning;
@@ -533,6 +534,7 @@ pub fn invoke_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         export::print_page,
         export::copy_rich_text,
         export::copy_plain_text,
+        language::set_working_language,
         menu::install_menu,
         menu::enable_menu_items,
         writing::assistant_status,

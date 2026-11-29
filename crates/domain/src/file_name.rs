@@ -7,10 +7,10 @@ use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
 
 use crate::Title;
+use crate::default_names::{UntitledStem, recognize_untitled, untitled_stem};
 
 const EXTENSION: &str = ".md";
 const CANVAS_EXTENSION: &str = ".canvas";
-const UNTITLED_STEM: &str = "sans-titre";
 const ATTACHMENT_SUFFIX: &str = ".assets";
 const FIRST_DUPLICATE_SUFFIX: u32 = 2;
 
@@ -54,7 +54,7 @@ impl FileName {
     pub fn from_title(title: Option<&Title>) -> Self {
         let stem = title.map(|t| kebab_case(t.as_str())).unwrap_or_default();
         let stem = if stem.is_empty() {
-            UNTITLED_STEM.to_owned()
+            untitled_stem().to_owned()
         } else {
             stem
         };
@@ -67,7 +67,7 @@ impl FileName {
     pub fn canvas_from_title(title: &str) -> Self {
         let stem = kebab_case(title);
         let stem = if stem.is_empty() {
-            UNTITLED_STEM
+            untitled_stem()
         } else {
             &stem
         };
@@ -79,7 +79,7 @@ impl FileName {
     pub fn from_text(text: &str) -> Self {
         let stem = kebab_case(text);
         let stem = if stem.is_empty() {
-            UNTITLED_STEM
+            untitled_stem()
         } else {
             &stem
         };
@@ -110,24 +110,22 @@ impl FileName {
         format!("{}{ATTACHMENT_SUFFIX}", self.stem())
     }
 
-    /// Le nom d'une note neuve ou sans titre : `sans-titre`, ou son premier suffixe `-2`, `-3`…
+    /// Le nom d'une note neuve ou sans titre : le nom par défaut (`sans-titre`), ou son premier suffixe
+    /// `-2`, `-3`… Le nom de toutes les langues du catalogue compte (`untitled`, `sem-titulo`), pas
+    /// seulement celui de la langue de travail (fiche 0119).
     #[must_use]
     pub fn is_untitled(&self) -> bool {
-        self.stem().strip_prefix(UNTITLED_STEM).is_some_and(|rest| {
-            rest.is_empty()
-                || rest
-                    .strip_prefix('-')
-                    .is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
-        })
+        recognize_untitled(self.stem()).is_some()
     }
 
-    /// Le numéro qui suit `sans-titre-` dans le nom d'une note neuve ; rien pour `sans-titre` ni
-    /// pour un autre nom.
+    /// Le numéro qui suit le nom par défaut dans le nom d'une note neuve (`sans-titre-2`) ; rien pour
+    /// `sans-titre` ni pour un autre nom.
     #[must_use]
     pub fn untitled_number(&self) -> Option<&str> {
-        self.is_untitled()
-            .then(|| self.stem().strip_prefix(UNTITLED_STEM)?.strip_prefix('-'))
-            .flatten()
+        match recognize_untitled(self.stem()) {
+            Some(UntitledStem::Numbered(number)) => Some(number),
+            Some(UntitledStem::Bare) | None => None,
+        }
     }
 
     /// Le nom sans son extension (`.md` ou `.canvas`).
@@ -158,7 +156,8 @@ fn extension_of(name: &str) -> Option<&str> {
         })
 }
 
-fn kebab_case(text: &str) -> String {
+/// Le texte en minuscules sans accent, ses mots réunis par `-` (`Sem título` donne `sem-titulo`).
+pub(crate) fn kebab_case(text: &str) -> String {
     let ascii: String = text
         .nfd()
         .filter(|c| !is_combining_mark(*c))

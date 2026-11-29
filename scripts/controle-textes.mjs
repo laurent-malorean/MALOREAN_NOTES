@@ -7,6 +7,7 @@
 //   - un texte à paramètres dont les paramètres ne sont pas les mêmes dans toutes les langues ;
 //   - une clé utilisée dans le code (`t("clé")`) et absente du catalogue, ou un appel `t(…)` dont la clé n'est pas écrite en
 //     toutes lettres ; une clé du catalogue que rien n'utilise (`outils-mcp.ftl` : contrôlé à part, avec les outils MCP) ;
+//   - un texte de `fichiers.ftl` (lu par Rust, fiche 0119) qui n'est pas du texte brut sur une ligne ;
 //   - un texte en dur de plus dans l'interface : un module ne peut avoir plus de textes que `scripts/textes-en-dur.json` ;
 //     avec `--serre` (fin de fonction), il ne peut pas en avoir moins non plus : le seuil se baisse dans le même commit.
 //   node scripts/controle-textes.mjs [--racine DIR] [--serre]
@@ -22,6 +23,8 @@ const ts = require("../ui/node_modules/typescript");
 
 const REFERENCE = "fr";
 const KEY = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
+/** Fichiers que Rust lit lui-même (doc/decisions/0119) : un texte brut sur une ligne, sans paramètre ni attribut. */
+const READ_BY_RUST = new Set(["fichiers"]);
 /** Fichiers dont les clés sont lues ailleurs que par `t("…")` : leurs outils ont leur propre contrôle (étape 2). */
 const UNCHECKED_FOR_USE = new Set(["outils-mcp"]);
 
@@ -42,6 +45,12 @@ function variablesOf(node, found = new Set()) {
   return found;
 }
 
+/** Un message qui n'est que du texte sur une ligne (le lecteur de Rust ne comprend rien de plus). */
+function isPlainLine(message) {
+  const attributes = message.attributes ? Object.keys(message.attributes).length : 0;
+  return typeof message.value === "string" && !message.value.includes("\n") && attributes === 0;
+}
+
 /** Le catalogue : `{ langue: { clé: { file, variables } } }`, avec les problèmes de forme relevés au passage. */
 function readCatalog() {
   const catalog = {};
@@ -59,6 +68,7 @@ function readCatalog() {
       for (const message of messages) {
         if (!KEY.test(message.id)) problem(`${path} : clé « ${message.id} » mal formée (minuscules, chiffres et tirets, sans accent)`);
         else if (!message.id.startsWith(`${module}-`)) problem(`${path} : la clé « ${message.id} » doit commencer par « ${module}- »`);
+        if (READ_BY_RUST.has(module) && !isPlainLine(message)) problem(`${path} : « ${message.id} » est lu par Rust : un texte sur une ligne, sans paramètre ni attribut`);
         if (message.id in catalog[language]) problem(`${path} : clé « ${message.id} » déjà écrite dans ${catalog[language][message.id].file}`);
         catalog[language][message.id] = { file: path, module, variables: [...variablesOf([message.value, message.attributes])].sort() };
       }

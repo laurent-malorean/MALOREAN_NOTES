@@ -1,10 +1,8 @@
 //! Titre d'une note : son premier titre `#`.
 
 use crate::FileName;
+use crate::default_names::untitled;
 use crate::front_matter;
-
-/// Titre affiché quand une note n'a pas de titre `#`.
-pub const UNTITLED: &str = "Sans titre";
 
 const HEADING_PREFIX: &str = "# ";
 const CODE_FENCES: [&str; 2] = ["```", "~~~"];
@@ -87,7 +85,7 @@ fn heading_text(line: &str) -> Option<String> {
 /// Le titre tel qu'il s'affiche : le titre `#`, ou « Sans titre ».
 #[must_use]
 pub fn displayed_title(content: &str) -> String {
-    Title::of(content).map_or_else(|| UNTITLED.to_owned(), |t| t.0)
+    Title::of(content).map_or_else(|| untitled().to_owned(), |t| t.0)
 }
 
 /// Le titre d'une note tel qu'il s'affiche : son titre `#` ; à défaut, le nom de son fichier sans
@@ -113,8 +111,8 @@ pub fn displayed_title_of_note(content: &str, name: &FileName) -> String {
 /// en a un, pour que deux notes neuves d'un même dossier n'aient pas le même titre.
 fn untitled_title(name: &FileName) -> String {
     match name.untitled_number() {
-        Some(number) => format!("{UNTITLED} {number}"),
-        None => UNTITLED.to_owned(),
+        Some(number) => format!("{} {number}", untitled()),
+        None => untitled().to_owned(),
     }
 }
 
@@ -254,7 +252,7 @@ mod tests {
 
     #[test]
     fn displayed_title_falls_back_to_untitled() {
-        assert_eq!(displayed_title("pas de titre"), UNTITLED);
+        assert_eq!(displayed_title("pas de titre"), untitled());
         assert_eq!(displayed_title("# Courses"), "Courses");
     }
 
