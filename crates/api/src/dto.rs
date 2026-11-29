@@ -53,7 +53,9 @@ pub use meaning::{
     MeaningOverviewItem, MeaningProgressItem, MeaningSearchItem, MeaningUseItem, ModelDownloadItem,
     ModelOverviewItem,
 };
-pub use mind_map::{MindMapItem, MindNodeItem, PlaceItem};
+pub use mind_map::{
+    MindMapDropItem, MindMapEditItem, MindMapGestureItem, MindMapItem, MindNodeItem, PlaceItem,
+};
 pub use templates::TemplatesFolderItem;
 pub use turn_settings::{ClaudeModelItem, EffortItem, TurnSettingsItem};
 pub(crate) use turn_settings::{continued_conversation, turn_settings};

@@ -110,11 +110,12 @@ pub struct EditedMindMap<T> {
 
 /// Un geste de l'interface sur une carte mentale (fiche 0080), joué avec les règles de
 /// l'enregistrement d'une carte : la liste et `racines` réécrites, le reste du fichier inchangé,
-/// la version d'avant gardée.
+/// la version d'avant gardée (sauf pour les gestes de l'écran, fiche 0124 : la note attend sa
+/// version comme après tout enregistrement).
 #[derive(Debug)]
 pub struct EditMindMap<'a> {
     store: &'a dyn NoteStore,
-    keeping: KeepVersion<'a>,
+    keeping: Option<KeepVersion<'a>>,
 }
 
 impl<'a> EditMindMap<'a> {
@@ -123,12 +124,23 @@ impl<'a> EditMindMap<'a> {
     pub fn new(store: &'a dyn NoteStore, history: &'a dyn History, clock: &'a dyn Clock) -> Self {
         Self {
             store,
-            keeping: KeepVersion::new(store, history, clock),
+            keeping: Some(KeepVersion::new(store, history, clock)),
+        }
+    }
+
+    /// Le cas d'usage des gestes de l'écran : aucune version n'est gardée à chaque geste (la
+    /// note en attend une, comme après un enregistrement).
+    #[must_use]
+    pub fn without_version(store: &'a dyn NoteStore) -> Self {
+        Self {
+            store,
+            keeping: None,
         }
     }
 
     /// Joue `gesture` sur la carte de la note `path` ; si le geste est refusé, rien n'est écrit.
-    /// Le texte d'avant est d'abord gardé comme version (s'il diffère de la dernière).
+    /// Le texte d'avant est d'abord gardé comme version (s'il diffère de la dernière), sauf pour
+    /// [`Self::without_version`].
     ///
     /// # Errors
     ///
@@ -147,7 +159,9 @@ impl<'a> EditMindMap<'a> {
         let mut map = MindMap::parse(&original);
         let outcome = gesture(&mut map)?;
         let content = map.written_on(&original);
-        self.keeping.keep(path, &original)?;
+        if let Some(keeping) = &self.keeping {
+            keeping.keep(path, &original)?;
+        }
         self.store.write(path, &content)?;
         Ok(EditedMindMap { outcome, content })
     }
@@ -274,6 +288,19 @@ mod tests {
                 history.read_version(&path("p.md"), &versions[0]).unwrap(),
                 TEXT
             );
+        }
+
+        #[test]
+        fn a_gesture_of_the_screen_is_written_without_keeping_a_version() {
+            let store = InMemoryNoteStore::with_notes(&[("p.md", TEXT)]);
+            let edited = EditMindMap::without_version(&store)
+                .execute(&path("p.md"), |map| {
+                    map.add_child(&domain::mind_map::NodePath(vec![0]), new_node("A2", "")?)
+                })
+                .unwrap();
+            let expected = "---\ntype: carte-mentale\ntags: [a]\nautre: x\nracines: [{x: 0, y: 0}]\n---\n# Projet\n\n- A\n  - A1\n  - A2\n";
+            assert_eq!(edited.content, expected);
+            assert_eq!(store.read(&path("p.md")).unwrap().content, expected);
         }
 
         #[test]

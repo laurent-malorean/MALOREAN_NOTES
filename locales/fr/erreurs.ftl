@@ -46,6 +46,7 @@ erreurs-espace-ouvert-a-garder = l'espace de travail « { $nom } » est ouvert :
 
 ## Types de contenu
 erreurs-pas-une-carte-mentale = cette note n'est pas une carte mentale
+erreurs-carte-mentale-geste-refuse = { $detail }
 erreurs-pas-un-canvas = ce fichier n'est pas un canvas
 erreurs-canvas-invalide = ce fichier n'est pas un canvas valide : { $detail }
 erreurs-pas-un-crm = cette note n'est pas un CRM

@@ -109,6 +109,7 @@ fn app_errors() -> Vec<AppError> {
         AppError::AssistantRefused,
         AppError::AssistantFailed("trop long".into()),
         AppError::NotAMindMap,
+        domain::mind_map_editing::RefusedMindMapEdit::EmptyTitle.into(),
         AppError::NotACanvas,
         AppError::NotACrm,
         AppError::FicheGone,

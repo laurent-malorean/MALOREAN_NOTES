@@ -88,6 +88,7 @@ import type { WritingActionItem } from "./generated/WritingActionItem";
 export * from "./agenda-12";
 export * from "./language";
 export * from "./mcp-servers";
+export * from "./mind-map";
 
 export type {
   VoiceEventItem,

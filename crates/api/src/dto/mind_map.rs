@@ -30,6 +30,111 @@ pub struct PlaceItem {
     pub y: f64,
 }
 
+/// Où un nœud déplacé est déposé : les dépôts du glisser-déposer (fiche 0124).
+#[derive(Debug, Clone, PartialEq, Deserialize, TS)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+#[ts(export)]
+pub enum MindMapDropItem {
+    /// Dernier enfant de la cible.
+    Child {
+        /// Le chemin de la cible (`1.0`).
+        target: String,
+    },
+    /// Frère de la cible, juste au-dessus.
+    Before {
+        /// Le chemin de la cible.
+        target: String,
+    },
+    /// Frère de la cible, juste en dessous.
+    After {
+        /// Le chemin de la cible.
+        target: String,
+    },
+    /// Nœud racine, posé à cette place.
+    Root {
+        /// La place du nœud racine.
+        place: PlaceItem,
+    },
+}
+
+/// Un geste de l'écran sur une carte mentale (fiche 0124) : un nœud se désigne par son chemin
+/// (`1.0.2`), un texte saisi est donné d'un bloc (le détail : lignes séparées par des retours à la
+/// ligne).
+#[derive(Debug, Clone, PartialEq, Deserialize, TS)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+#[ts(export)]
+pub enum MindMapGestureItem {
+    /// Un dernier enfant au nœud.
+    AddChild {
+        /// Le chemin du parent.
+        node: String,
+        /// Le titre, sur une ligne.
+        title: String,
+        /// Le détail, vide pour aucun.
+        detail: String,
+    },
+    /// Un frère juste en dessous du nœud.
+    AddSibling {
+        /// Le chemin du nœud.
+        node: String,
+        /// Le titre, sur une ligne.
+        title: String,
+        /// Le détail, vide pour aucun.
+        detail: String,
+    },
+    /// Un nœud racine à la fin.
+    AddRoot {
+        /// Le titre, sur une ligne.
+        title: String,
+        /// Le détail, vide pour aucun.
+        detail: String,
+        /// Sa place ; la place par défaut de son rang si elle manque.
+        #[serde(default)]
+        #[ts(optional)]
+        place: Option<PlaceItem>,
+    },
+    /// Le titre et le détail du nœud remplacés par la saisie.
+    Edit {
+        /// Le chemin du nœud.
+        node: String,
+        /// Le titre, sur une ligne.
+        title: String,
+        /// Le détail, vide pour aucun.
+        detail: String,
+    },
+    /// La couleur du nœud, un nom de la palette ; aucune pour la retirer.
+    Color {
+        /// Le chemin du nœud.
+        node: String,
+        /// Le nom de la couleur.
+        color: Option<String>,
+    },
+    /// La branche du nœud déplacée.
+    Move {
+        /// Le chemin du nœud.
+        node: String,
+        /// Où elle est déposée.
+        drop: MindMapDropItem,
+    },
+    /// La branche du nœud supprimée.
+    Delete {
+        /// Le chemin du nœud.
+        node: String,
+    },
+}
+
+/// La carte après un geste de l'écran, et le chemin du nœud touché (celui d'avant pour une
+/// suppression).
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct MindMapEditItem {
+    /// La carte telle que le fichier la dit maintenant.
+    pub map: MindMapItem,
+    /// Le chemin du nœud touché (`1.0.2`).
+    pub node: String,
+}
+
 /// Une carte mentale : ses nœuds racines et leur place.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
