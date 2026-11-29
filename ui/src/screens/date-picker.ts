@@ -186,8 +186,8 @@ class DateField {
   }
 
   private header(): HTMLElement {
-    const previous = actionButton("date-nav", "‹", t("agenda-calendrier-mois-precedent"));
-    const next = actionButton("date-nav", "›", t("agenda-calendrier-mois-suivant"));
+    const previous = actionButton("date-nav", "‹", t("commun-mois-precedent"));
+    const next = actionButton("date-nav", "›", t("commun-mois-suivant"));
     previous.addEventListener("click", () => this.go(-1));
     next.addEventListener("click", () => this.go(1));
     const month = h("span", "date-month", monthLabel(this.cursor));
@@ -233,7 +233,7 @@ class DateField {
 
   private footer(): HTMLElement {
     const foot = h("div", "date-foot");
-    const today = actionButton("date-today link", t("agenda-calendrier-aujourdhui"));
+    const today = actionButton("date-today link", t("commun-aujourdhui"));
     today.addEventListener("click", () => this.pick(this.options.today));
     if (this.options.clearable) {
       const clear = actionButton("date-clear link", t("agenda-calendrier-effacer"));

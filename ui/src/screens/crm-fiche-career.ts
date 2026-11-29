@@ -40,7 +40,7 @@ export function companyForm(ctx: FicheContext, person: CrmPersonItem): HTMLEleme
   });
   const keep = () => void (ctx.state.changing = { company: select.value, day: chosen });
   select.addEventListener("change", keep);
-  const cancel = actionButton("crm-new-button", t("crm-annuler"));
+  const cancel = actionButton("crm-new-button", t("commun-annuler"));
   cancel.addEventListener("click", () => {
     ctx.state.changing = null;
     ctx.act.redraw();

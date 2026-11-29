@@ -217,7 +217,7 @@ function beepsLine(actions: VoiceSettingActions) {
 /** La partie « Saisie vocale » de l'écran de réglages. */
 export function voiceGroup(actions: VoiceSettingActions): VoiceSetting {
   const legend = document.createElement("legend");
-  legend.textContent = t("saisie-vocale-titre");
+  legend.textContent = t("commun-saisie-vocale");
   const label = document.createElement("label");
   label.htmlFor = SELECT_ID;
   label.textContent = t("saisie-vocale-langue-etiquette");

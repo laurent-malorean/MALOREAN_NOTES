@@ -28,8 +28,8 @@ type WorkspaceScreen = Extract<Screen, { kind: "workspace" }>;
 
 /** Le titre de la liste : la corbeille, Récentes, l'étiquette du filtre ou le dossier affiché. */
 function listTitle(screen: WorkspaceScreen, tag: string | null, recent: boolean): string {
-  if (screen.trash) return t("notes-titre-corbeille");
-  if (recent) return t("notes-titre-recentes");
+  if (screen.trash) return t("commun-corbeille");
+  if (recent) return t("commun-recentes");
   return tag === null ? folderName(screen.workspace.name, screen.folder) : `#${tag}`;
 }
 

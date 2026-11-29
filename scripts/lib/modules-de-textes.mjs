@@ -1,6 +1,6 @@
 // Le découpage du catalogue de textes en modules (doc/decisions/0110) : à quel fichier de `locales/<langue>/` va
 // chaque fichier de l'interface. La liste des modules ci-dessous est celle des fichiers de `locales/fr/` (plus
-// `commun`, `erreurs` et `outils-mcp`, qui ne viennent pas d'un fichier de l'interface). Le premier motif qui
+// `commun`, `erreurs`, `fichiers` et `outils-mcp`, qui ne viennent pas d'un fichier de l'interface). Le premier motif qui
 // reconnaît le chemin (relatif à `ui/src`) donne le module ; un chemin que rien ne reconnaît est « a-classer » :
 // l'inventaire le montre, le contrôle de la CI le refuse. Les motifs se lisent sur le nom du fichier seul (jamais sur
 // le dossier : `screens/` ne reconnaît pas « screen ») ; seul le dossier `editor/` fait exception.
@@ -39,5 +39,5 @@ export function moduleOf(file) {
 
 /** Les fichiers de `locales/fr/` : les modules de l'interface plus ceux qui ne viennent pas de l'interface. */
 export function catalogFiles() {
-  return ["commun", ...INTERFACE_MODULES.map(([name]) => name), "erreurs", "outils-mcp"].sort();
+  return ["commun", ...INTERFACE_MODULES.map(([name]) => name), "erreurs", "fichiers", "outils-mcp"].sort();
 }

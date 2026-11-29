@@ -556,6 +556,7 @@ const windowCommands: Record<string, (args: Record<string, unknown>) => unknown>
   ...fakeClaude(backend, (path, content) => backend.changeOutside(path, content)),
 };
 
+commands.set_working_language = ({ language = "fr" }) => language;
 commands.open_link_target = ({ target = "" }) => void backend.opened.push(target);
 commands.open_web_address = ({ address = "" }) => void backend.opened.push(address);
 

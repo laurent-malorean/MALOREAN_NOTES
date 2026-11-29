@@ -1,0 +1,82 @@
+[
+  {
+    "cles": ["commun-annuler", "commun-defaire"],
+    "pourquoi": "« Annuler » renonce (Cancel) dans une fenêtre, et défait la dernière modification (Undo) dans le menu Édition : d'autres langues écrivent deux mots."
+  },
+  {
+    "cles": ["claude-outil-list-tags", "commun-etiquettes"],
+    "pourquoi": "Nom de l'activité d'un outil MCP dans la colonne Claude : une langue peut l'écrire comme un verbe (« Lister les étiquettes »), pas comme le titre d'une liste."
+  },
+  {
+    "cles": ["claude-outil-linking-notes", "commun-liens-entrants"],
+    "pourquoi": "Nom de l'activité d'un outil MCP dans la colonne Claude : une langue peut l'écrire comme un verbe, pas comme le titre d'une liste."
+  },
+  {
+    "cles": ["claude-outil-create-folder", "commun-nouveau-dossier"],
+    "pourquoi": "Nom de l'activité d'un outil MCP dans la colonne Claude : une langue peut l'écrire au passé (« Dossier créé »), pas comme une commande."
+  },
+  {
+    "cles": ["claude-outil-create-note", "commun-nouvelle-note"],
+    "pourquoi": "Nom de l'activité d'un outil MCP dans la colonne Claude : une langue peut l'écrire au passé (« Note créée »), pas comme une commande."
+  },
+  {
+    "cles": ["claude-outil-list-versions", "historique-nom"],
+    "pourquoi": "Nom de l'activité d'un outil MCP dans la colonne Claude, distinct du nom de la fenêtre d'historique d'une note."
+  },
+  {
+    "cles": ["claude-outil-list-templates", "reglages-groupe-modeles"],
+    "pourquoi": "Nom de l'activité d'un outil MCP dans la colonne Claude, distinct du titre d'une partie des réglages."
+  },
+  {
+    "cles": ["claude-action-ecriture", "reglages-onglet-ecriture"],
+    "pourquoi": "Une sorte d'action de Claude (écrire dans les notes) et l'onglet des réglages d'écriture : deux sens, deux traductions possibles."
+  },
+  {
+    "cles": ["claude-action-etat-en-erreur", "claude-agent-etat-en-erreur"],
+    "pourquoi": "L'état d'une action et celui d'un agent s'accordent avec un nom de genre différent dans certaines langues."
+  },
+  {
+    "cles": ["claude-serveurs-etat-a-connecter", "claude-serveurs-groupe-a-connecter"],
+    "pourquoi": "L'état d'un serveur (singulier) et le titre du groupe de serveurs (pluriel) s'accordent différemment dans certaines langues."
+  },
+  {
+    "cles": ["claude-serveurs-etat-en-echec", "claude-serveurs-groupe-en-echec"],
+    "pourquoi": "L'état d'un serveur (singulier) et le titre du groupe de serveurs (pluriel) s'accordent différemment dans certaines langues."
+  },
+  {
+    "cles": ["crm-groupe-compte", "recherche-section-titre"],
+    "pourquoi": "Une mise en forme (titre suivi d'un compte entre parenthèses), pas un mot : chaque langue peut l'écrire autrement."
+  },
+  {
+    "cles": ["carte-mentale-tout-afficher", "menus-tout-afficher"],
+    "pourquoi": "Le bouton de la carte mentale (déplier tous les nœuds) et l'entrée du menu Fenêtre du système (Tout afficher) n'ont pas le même sens."
+  },
+  {
+    "cles": ["export-format", "menus-format"],
+    "pourquoi": "Le format d'un fichier exporté et le menu de mise en forme du texte n'ont pas le même sens."
+  },
+  {
+    "cles": ["crm-notes", "recherche-section-notes"],
+    "pourquoi": "Le champ de remarques d'une fiche du CRM et la section des notes d'un résultat de recherche n'ont pas le même sens."
+  },
+  {
+    "cles": ["editeur-recherche-rechercher", "fenetre-recherche-nom"],
+    "pourquoi": "Chercher dans la note ouverte (Find) et chercher dans toutes les notes (Search) : l'anglais et d'autres langues emploient deux mots."
+  },
+  {
+    "cles": ["reglages-largeur-moyenne", "reglages-taille-moyenne"],
+    "pourquoi": "L'adjectif s'accorde avec un nom différent (la largeur, la taille) dans plusieurs langues."
+  },
+  {
+    "cles": ["commun-favoris", "reglages-favoris-nom-propose"],
+    "pourquoi": "Le nom proposé pour un nouveau favori est écrit dans l'espace de travail de l'utilisateur : il doit rester stable même si le libellé affiché change."
+  },
+  {
+    "cles": ["commun-fermer", "reglages-vue-fermer"],
+    "pourquoi": "Provisoire : l'écran des réglages (settings-view.ts) est en cours de modification dans la branche i18n-etats-nombres. À remplacer par commun-fermer dès sa fusion, puis retirer cette exception."
+  },
+  {
+    "cles": ["commun-reglages", "reglages-vue-titre"],
+    "pourquoi": "Provisoire : l'écran des réglages (settings-view.ts) est en cours de modification dans la branche i18n-etats-nombres. À remplacer par commun-reglages dès sa fusion, puis retirer cette exception."
+  }
+]

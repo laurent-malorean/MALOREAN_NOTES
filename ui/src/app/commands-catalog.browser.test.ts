@@ -34,15 +34,17 @@ const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
 function translatedCatalog() {
   return {
     ...FRENCH,
+    "/locales/en/commun.ftl": [
+      "commun-trier-par = Sort by",
+      "commun-trier-la-liste = Sort the list",
+      "commun-aucune-note-ne-correspond = No note matches",
+      "commun-titre-de-la-note = Note title",
+    ].join("\n"),
     "/locales/en/commandes.ftl": [
       "commandes-palette-de-commandes = Command palette",
       "commandes-palette-champ = Command name",
       "commandes-palette-vide = No command matches",
       "commandes-ouvrir-une-note = Open a note",
-      "commandes-ouverture-champ = Note title",
-      "commandes-ouverture-vide = No note matches",
-      "commandes-trier-la-liste = Sort the list",
-      "commandes-tri-champ = Sort by",
       "commandes-tri-actuel = current",
       "commandes-nouvel-onglet = New tab",
     ].join("\n"),

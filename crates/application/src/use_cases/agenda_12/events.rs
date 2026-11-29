@@ -6,7 +6,7 @@ use domain::agenda_12::{
     clean_title, new_event_content, with_city, with_columns, with_country, with_day, with_end,
     with_layout, with_tags, with_title, with_year,
 };
-use domain::title::UNTITLED;
+use domain::default_names::untitled;
 use domain::{Folder, NotePath};
 
 use super::files::{AgendaFiles, read_event};
@@ -127,7 +127,7 @@ impl EventDraft {
     #[must_use]
     pub fn untitled(month: Month) -> Self {
         Self {
-            title: UNTITLED.to_owned(),
+            title: untitled().to_owned(),
             month,
             day: None,
             year: None,

@@ -90,13 +90,9 @@ export function confirmDeletion(host: HTMLElement, count: number): Promise<boole
       host.focus();
       resolve(yes);
     };
-    const yes = button(t("carte-mentale-supprimer"), t("carte-mentale-supprimer"), answer(true));
+    const yes = button(t("commun-supprimer"), t("commun-supprimer"), answer(true));
     yes.classList.add("danger");
-    dialog.append(
-      message,
-      yes,
-      button(t("carte-mentale-annuler"), t("carte-mentale-annuler"), answer(false)),
-    );
+    dialog.append(message, yes, button(t("commun-annuler"), t("commun-annuler"), answer(false)));
     host.append(dialog);
     yes.focus();
   });

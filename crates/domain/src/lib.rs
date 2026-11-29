@@ -19,6 +19,7 @@ pub mod conflict;
 pub mod connection_key;
 pub mod content_type;
 pub mod crm;
+pub mod default_names;
 pub mod diff;
 pub mod error_text;
 pub mod export;

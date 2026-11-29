@@ -421,10 +421,11 @@ run_barrier() {
     scripts/test-ci-copie.sh
     scripts/test-essai-application.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^scripts/(inventaire-textes|controle-textes|textes-en-dur|lib/(textes|modules)|test-inventaire-textes|test-controle-textes)'; then
+  if printf '%s\n' "$changed" | grep -q -E '^scripts/(inventaire-textes|controle-textes|doublons-textes|textes-en-dur|lib/(textes|modules|doublons)|test-inventaire-textes|test-controle-textes|test-doublons-textes)'; then
     step "Inventaire et contrôles des textes : détecteurs, catalogue, seuil des textes en dur (fiche 0110)"
     scripts/test-inventaire-textes.sh
     scripts/test-controle-textes.sh
+    scripts/test-doublons-textes.sh
   fi
   if printf '%s\n' "$changed" | grep -q -E '^(scripts/|\.github/workflows/|Cargo\.toml$|ui/package\.json$)'; then
     step "Numéro de version : Cargo.toml et ui/package.json identiques, fabrication sur GitHub (fiche 0083)"
@@ -572,6 +573,7 @@ if [ -f Cargo.toml ]; then
   step "Inventaire et contrôles des textes : détecteurs, catalogue, seuil des textes en dur (fiche 0110)"
   scripts/test-inventaire-textes.sh
   scripts/test-controle-textes.sh
+  scripts/test-doublons-textes.sh
   step "Numéro de version : cohérence et fabrication sur GitHub (fiche 0083)"
   scripts/test-version-coherente.sh
 fi

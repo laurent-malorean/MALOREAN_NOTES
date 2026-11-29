@@ -107,6 +107,7 @@ Aucune longueur maximale n'est imposée par la règle.
 
 - Une note neuve, vide, s'appelle `sans-titre.md` (ou `sans-titre-2.md`, `sans-titre-3.md`… si le nom est pris : elle s'affiche alors « Sans titre 2 », « Sans titre 3 »).
 - Un titre qui ne laisse aucun caractère utilisable (`# ???`, `# 🎉`) donne aussi `sans-titre.md`.
+- `sans-titre` est le nom par défaut en français, celui de la langue de travail au moment de la création (fiche 0119) ; les noms par défaut de toutes les langues du catalogue (`locales/<langue>/fichiers.ftl`) sont reconnus comme celui d'une note neuve, avec ou sans numéro.
 - Une note **qui n'a pas de titre `#`** garde son nom de fichier tel quel à l'enregistrement : une note importée (`Compte rendu Q3.md`) n'est jamais renommée tant qu'on ne lui écrit pas de titre. Dès qu'elle a un titre `#`, son nom le suit.
 
 ### Nom déjà pris : suffixes `-2`, `-3`…

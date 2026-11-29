@@ -22,7 +22,7 @@ export const NOTE_ORDERS: readonly { readonly order: NoteOrder; readonly label: 
   {
     order: "title",
     get label() {
-      return t("notes-tri-titre");
+      return t("commun-titre");
     },
   },
 ];

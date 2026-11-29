@@ -19,7 +19,6 @@ editeur-comptes =
     }
 editeur-selection = Sélection : { $comptes }
 editeur-recherche-rechercher = Rechercher
-editeur-recherche-remplacer = Remplacer
 editeur-recherche-suivant = suivant
 editeur-recherche-precedent = précédent
 editeur-recherche-tout = tout

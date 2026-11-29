@@ -66,12 +66,7 @@ function creationField(done: (name: string | null) => void, id: string) {
     if (event.key === "Enter") validate();
     else close();
   });
-  row.append(
-    input,
-    button(t("espaces-creer"), validate),
-    button(t("espaces-annuler"), close),
-    error,
-  );
+  row.append(input, button(t("commun-creer"), validate), button(t("commun-annuler"), close), error);
   const open = () => {
     input.value = "";
     input.setAttribute("aria-invalid", "false");

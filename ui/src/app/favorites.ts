@@ -113,7 +113,7 @@ class FavoritesGestures implements Favorites {
     // Rien retiré : le contenu n'était plus en favori ; l'étoile se corrige, sans « Annuler ».
     if (removed.length > 0)
       this.deps.show(t("reglages-favoris-retire"), "success", {
-        label: t("reglages-favoris-annuler"),
+        label: t("commun-annuler"),
         run: () => this.restore(removed),
       });
     await this.changed();

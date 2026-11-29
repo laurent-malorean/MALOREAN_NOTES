@@ -10,12 +10,17 @@
 //     (exception : la clé que Rust envoie dans une erreur, marquée `// t-dynamique : clé envoyée par Rust (erreurs-…)`) ;
 //   - une erreur de Rust (`ErrorText::new("erreurs-…")`, fiche 0118) dont la clé n'est pas dans le catalogue fr, ou dont les
 //     paramètres envoyés (`.with("nom", …)`) ne sont pas ceux du texte ;
+//   - un texte de `fichiers.ftl` (lu par Rust, fiche 0119) qui n'est pas du texte brut sur une ligne ;
+//   - un mot ou un court libellé (moins de 3 mots) écrit dans deux clés du catalogue de référence : il va une seule fois dans
+//     `commun.ftl`, sauf exception justifiée dans `scripts/doublons-textes-exceptions.json` ; une exception qui ne correspond
+//     plus à un doublon est refusée aussi (les erreurs, les noms de fichiers et les outils MCP ne sont pas comparés) ;
 //   - un texte en dur de plus dans l'interface : un module ne peut avoir plus de textes que `scripts/textes-en-dur.json` ;
 //     avec `--serre` (fin de fonction), il ne peut pas en avoir moins non plus : le seuil se baisse dans le même commit.
 //   node scripts/controle-textes.mjs [--racine DIR] [--serre]
 import { createRequire } from "node:module";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { SHORT_TEXT_WORDS, findDuplicates, readExceptions, readLanguage } from "./lib/doublons-textes.mjs";
 import { moduleOf } from "./lib/modules-de-textes.mjs";
 import { detectInterfaceTexts } from "./lib/textes-interface.mjs";
 
@@ -25,6 +30,8 @@ const ts = require("../ui/node_modules/typescript");
 
 const REFERENCE = "fr";
 const KEY = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
+/** Fichiers que Rust lit lui-même (doc/decisions/0119) : un texte brut sur une ligne, sans paramètre ni attribut. */
+const READ_BY_RUST = new Set(["fichiers"]);
 /** Fichiers dont les clés sont lues ailleurs que par `t("…")` : leurs outils ont leur propre contrôle (étape 2). */
 const UNCHECKED_FOR_USE = new Set(["outils-mcp"]);
 
@@ -45,6 +52,12 @@ function variablesOf(node, found = new Set()) {
   return found;
 }
 
+/** Un message qui n'est que du texte sur une ligne (le lecteur de Rust ne comprend rien de plus). */
+function isPlainLine(message) {
+  const attributes = message.attributes ? Object.keys(message.attributes).length : 0;
+  return typeof message.value === "string" && !message.value.includes("\n") && attributes === 0;
+}
+
 /** Le catalogue : `{ langue: { clé: { file, variables } } }`, avec les problèmes de forme relevés au passage. */
 function readCatalog() {
   const catalog = {};
@@ -62,6 +75,7 @@ function readCatalog() {
       for (const message of messages) {
         if (!KEY.test(message.id)) problem(`${path} : clé « ${message.id} » mal formée (minuscules, chiffres et tirets, sans accent)`);
         else if (!message.id.startsWith(`${module}-`)) problem(`${path} : la clé « ${message.id} » doit commencer par « ${module}- »`);
+        if (READ_BY_RUST.has(module) && !isPlainLine(message)) problem(`${path} : « ${message.id} » est lu par Rust : un texte sur une ligne, sans paramètre ni attribut`);
         if (message.id in catalog[language]) problem(`${path} : clé « ${message.id} » déjà écrite dans ${catalog[language][message.id].file}`);
         catalog[language][message.id] = { file: path, module, variables: [...variablesOf([message.value, message.attributes])].sort() };
       }
@@ -195,6 +209,29 @@ function checkErrors(catalog) {
   }
 }
 
+/** Deux clés du catalogue de référence qui disent la même chose en moins de 3 mots : une seule clé, ou une exception qui dit pourquoi. */
+function checkDuplicates() {
+  const exceptions = readExceptions(root);
+  const path = "scripts/doublons-textes-exceptions.json";
+  const keysOf = (keys) => [...keys].sort().join(", ");
+  for (const exception of exceptions) {
+    if (!Array.isArray(exception.cles) || exception.cles.length < 2) problem(`${path} : une exception doit nommer au moins deux clés`);
+    if (typeof exception.pourquoi !== "string" || exception.pourquoi.trim() === "") problem(`${path} : l'exception [${exception.cles}] doit dire pourquoi`);
+  }
+  const groups = findDuplicates(readLanguage(root, REFERENCE));
+  const allowed = new Set(exceptions.map((exception) => keysOf(exception.cles ?? [])));
+  const found = new Set(groups.map((group) => keysOf(group.messages.map((message) => message.key))));
+  for (const group of groups) {
+    const keys = keysOf(group.messages.map((message) => message.key));
+    if (group.words < SHORT_TEXT_WORDS && !allowed.has(keys)) {
+      problem(`locales/${REFERENCE} : « ${group.text} » est écrit dans ${keys} : une seule clé dans locales/${REFERENCE}/commun.ftl (commun-…), ou une exception justifiée dans ${path}`);
+    }
+  }
+  for (const exception of exceptions) {
+    if (!found.has(keysOf(exception.cles ?? []))) problem(`${path} : l'exception [${keysOf(exception.cles ?? [])}] ne correspond plus à un doublon : la retirer`);
+  }
+}
+
 function checkHardCoded() {
   const limitsPath = join(root, "scripts", "textes-en-dur.json");
   const limits = existsSync(limitsPath) ? JSON.parse(readFileSync(limitsPath, "utf8")) : {};
@@ -213,6 +250,7 @@ const catalog = readCatalog();
 compareLanguages(catalog);
 checkUses(catalog);
 checkErrors(catalog);
+checkDuplicates();
 const hardCoded = checkHardCoded();
 if (problems.length > 0) {
   console.error(`✗ catalogue de textes : ${problems.length} problème(s)\n${problems.map((text) => `  - ${text}`).join("\n")}`);

@@ -51,9 +51,9 @@ export function showProposal(dialog: HTMLDialogElement, options: ProposalOptions
     side(t("ecriture-selection"), selection),
     side(t("ecriture-proposition"), proposal),
   );
-  const cancel = element("button", "link", t("ecriture-annuler"));
+  const cancel = element("button", "link", t("commun-annuler"));
   const insert = element("button", "", t("ecriture-inserer-dessous"));
-  const replace = element("button", "", t("ecriture-remplacer"));
+  const replace = element("button", "", t("commun-remplacer"));
   insert.disabled = replace.disabled = true;
   const buttons = element("div", "confirmation-buttons", cancel, insert, replace);
   // Chaque bouton d'un formulaire « dialog » ferme la fenêtre, comme Échap.

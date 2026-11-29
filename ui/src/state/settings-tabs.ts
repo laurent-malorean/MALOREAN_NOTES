@@ -19,10 +19,10 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
   {
     id: "Affichage",
     get name() {
-      return t("reglages-onglet-affichage");
+      return t("commun-affichage");
     },
     get groups() {
-      return [t("reglages-groupe-affichage")];
+      return [t("commun-affichage")];
     },
   },
   {
@@ -32,7 +32,7 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
     },
     get groups() {
       return [
-        t("reglages-groupe-ecriture"),
+        t("reglages-onglet-ecriture"),
         t("reglages-groupe-modeles"),
         t("reglages-groupe-journal"),
       ];
@@ -44,7 +44,7 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
       return t("reglages-onglet-claude");
     },
     get groups() {
-      return [t("reglages-groupe-claude"), t("reglages-groupe-serveurs-mcp")];
+      return [t("reglages-onglet-claude"), t("commun-serveurs-mcp")];
     },
   },
   {
@@ -53,26 +53,26 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
       return t("reglages-onglet-index");
     },
     get groups() {
-      return [t("reglages-groupe-index"), t("reglages-groupe-sens")];
+      return [t("reglages-onglet-index"), t("reglages-groupe-sens")];
     },
   },
   {
     id: "Saisie vocale",
     get name() {
-      return t("reglages-onglet-saisie-vocale");
+      return t("commun-saisie-vocale");
     },
     get groups() {
       // Le titre de la partie vient de son propre module : l'onglet et la partie ne peuvent pas diverger.
-      return [t("saisie-vocale-titre")];
+      return [t("commun-saisie-vocale")];
     },
   },
   {
     id: "Favoris",
     get name() {
-      return t("reglages-onglet-favoris");
+      return t("commun-favoris");
     },
     get groups() {
-      return [t("reglages-groupe-favoris")];
+      return [t("commun-favoris")];
     },
   },
   {
@@ -81,7 +81,7 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
       return t("reglages-onglet-branchement");
     },
     get groups() {
-      return [t("reglages-groupe-branchement")];
+      return [t("reglages-onglet-branchement")];
     },
   },
 ];

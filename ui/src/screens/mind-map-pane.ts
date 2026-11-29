@@ -122,7 +122,7 @@ class ColumnMindMap implements MindMapPane {
     const file = await backend.chooseExportFile(this.title, "png", null, this.path);
     if (file === null) return;
     await backend.exportImage(file.path, png);
-    notice(t("carte-mentale-exportee", { titre: this.title, chemin: file.path }));
+    notice(t("commun-exportee-dans", { titre: this.title, chemin: file.path }));
   }
 
   private close(): void {

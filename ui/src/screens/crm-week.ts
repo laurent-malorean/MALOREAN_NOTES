@@ -20,7 +20,7 @@ function bar(ctx: BoardContext, nav: WeekNavigation): HTMLElement {
   const row = h("div", "crm-week-bar");
   const previous = actionButton("crm-week-arrow", "‹", t("crm-semaine-precedente"));
   const next = actionButton("crm-week-arrow", "›", t("crm-semaine-suivante"));
-  const current = actionButton("crm-week-today", t("crm-semaine-aujourdhui"));
+  const current = actionButton("crm-week-today", t("commun-aujourdhui"));
   previous.addEventListener("click", nav.previous);
   next.addEventListener("click", nav.next);
   current.addEventListener("click", nav.today);

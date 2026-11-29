@@ -21,7 +21,7 @@ export interface LinkChoiceOptions {
 export async function chooseLinkable(
   backend: LinkPickerBackend,
   picker: HTMLDialogElement,
-  { label = t("liens-lier-note"), keep = () => true }: LinkChoiceOptions = {},
+  { label = t("commun-lier-une-note"), keep = () => true }: LinkChoiceOptions = {},
 ): Promise<LinkableItem | null> {
   const items = (await backend.listLinkable()).filter(keep);
   return new Promise((resolve) => {

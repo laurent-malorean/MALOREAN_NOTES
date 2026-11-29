@@ -28,11 +28,11 @@ export function renderIndexSettings(
   bar: IndexBarView | null = null,
 ): void {
   const legend = document.createElement("legend");
-  legend.textContent = t("reglages-groupe-index");
+  legend.textContent = t("reglages-onglet-index");
   const button = document.createElement("button");
   button.type = "button";
   button.className = "tool";
-  button.textContent = t("reglages-index-reconstruire");
+  button.textContent = t("commun-reconstruire-l-index");
   button.addEventListener("click", rebuild);
   const progress =
     bar === null ? [] : [indexBar(t("reglages-index-barre"), bar.percent, bar.written)];

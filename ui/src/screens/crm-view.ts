@@ -388,7 +388,7 @@ class CrmScreen implements CrmView {
       ?.count as number;
     if (count > 0) {
       const question = t("crm-etape-retirer-question", { nom: stage, actions: count });
-      if (!(await this.deps.confirm(question, t("crm-retirer-bouton")))) return;
+      if (!(await this.deps.confirm(question, t("commun-retirer")))) return;
     }
     await this.changeStages({ kind: "remove", name: stage });
   }

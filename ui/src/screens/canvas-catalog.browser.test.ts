@@ -30,13 +30,12 @@ const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
 function translatedCatalog() {
   return {
     ...FRENCH,
+    "/locales/en/commun.ftl": ["commun-defaire = Undo", "commun-supprimer = Delete"].join("\n"),
     "/locales/en/canvas.ftl": [
       "canvas-ajouter-note-espace = Add a workspace note",
       "canvas-creer-groupe = Create a group",
       "canvas-sens-simple = One-way",
-      "canvas-commande-annuler = Undo",
       "canvas-commande-exporter-vide = Export as image (an empty canvas cannot be exported)",
-      "canvas-selection-supprimer = Delete",
       "canvas-aide-double-clic = Double-click the canvas: a text card.",
     ].join("\n"),
   };

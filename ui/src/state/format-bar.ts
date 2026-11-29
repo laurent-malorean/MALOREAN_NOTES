@@ -102,7 +102,7 @@ export const DISPLAY_TOOLS: readonly DisplayTool[] = [
   {
     key: "full-screen",
     get label() {
-      return t("ecriture-plein-ecran");
+      return t("commun-plein-ecran");
     },
     command: "toggle-full-screen",
     icon: "full-screen",

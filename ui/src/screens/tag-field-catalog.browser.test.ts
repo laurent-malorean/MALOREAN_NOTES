@@ -60,8 +60,8 @@ describe("les étiquettes lisent leurs textes dans le catalogue", () => {
   it("suit la langue de l'interface, et garde le français pour ce qui n'est pas traduit", () => {
     useCatalog({
       ...FRENCH,
+      "/locales/en/commun.ftl": ["commun-etiquettes = Tags"].join("\n"),
       "/locales/en/etiquettes.ftl": [
-        "etiquettes-titre = Tags",
         "etiquettes-retirer = Remove the tag { $nom }",
         "etiquettes-nombre-notes = { $nombre ->",
         "        [one] { $nombre } note",

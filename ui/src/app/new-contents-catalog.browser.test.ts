@@ -29,8 +29,8 @@ const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
 function translatedCatalog() {
   return {
     ...FRENCH,
+    "/locales/en/commun.ftl": "commun-creer = Create",
     "/locales/en/menus.ftl": [
-      "menus-creation-confirmer = Create",
       "menus-carte-mentale-nom = Name of the new mind map",
       "menus-crm-nom = Name of the new CRM",
       "menus-agenda-12-titre = Title of the new agenda 12",

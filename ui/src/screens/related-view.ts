@@ -33,7 +33,7 @@ export function renderRelatedNotes(
   if (notes === null) return container.replaceChildren();
   const title = document.createElement("h2");
   title.className = "backlinks-title";
-  title.textContent = t("liens-proches");
+  title.textContent = t("commun-notes-proches");
   const items =
     notes.length === 0
       ? [span("related-none", t("liens-aucune-proche"))]

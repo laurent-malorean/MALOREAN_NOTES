@@ -13,11 +13,11 @@ const SECTIONS: readonly {
   readonly title: () => string;
   readonly types: readonly ContentTypeItem[];
 }[] = [
-  { title: () => t("recherche-section-canvas"), types: ["canvas"] },
+  { title: () => t("commun-type-canvas"), types: ["canvas"] },
   { title: () => t("recherche-section-cartes-mentales"), types: ["mindMap", "node"] },
   { title: () => t("recherche-section-cahiers"), types: ["researchNotebook", "entry"] },
   {
-    title: () => t("recherche-section-crm"),
+    title: () => t("commun-type-crm"),
     types: ["crm", "crmAction", "crmProject", "crmPerson", "crmCompany"],
   },
   { title: () => t("recherche-section-agendas"), types: ["agenda12", "agenda12Event"] },
