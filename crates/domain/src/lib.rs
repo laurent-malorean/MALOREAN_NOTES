@@ -3,6 +3,7 @@
 //! Aucun accès au disque, à l'horloge ni au réseau.
 
 pub mod agenda_12;
+pub mod app_tool_part;
 pub mod app_tools;
 pub mod attachment_name;
 pub mod attachments;

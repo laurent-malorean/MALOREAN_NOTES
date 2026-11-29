@@ -202,3 +202,30 @@ fn the_interface_unchecks_a_workspace_and_an_unknown_one_is_refused() {
         "aucun espace de travail ne s'appelle « Perso »"
     );
 }
+
+#[test]
+fn the_interface_lists_the_tools_by_part_with_the_key_of_their_summary() {
+    let window = window(&Arc::new(FakeConnectionSocket::default()));
+
+    let listed = call(&window, "list_app_tools").unwrap();
+
+    let tools = listed.as_array().unwrap();
+    assert_eq!(tools.len(), 73);
+    assert_eq!(
+        tools[0],
+        json!({ "name": "list_workspaces", "part": "workspaces-and-screen",
+                "summaryKey": "outils-mcp-list-workspaces" })
+    );
+    let parts: Vec<&str> = tools
+        .iter()
+        .map(|tool| tool["part"].as_str().unwrap())
+        .collect();
+    let mut grouped = parts.clone();
+    grouped.dedup();
+    assert_eq!(grouped.len(), 14);
+    assert_eq!(parts.last(), Some(&"agenda-12"));
+    assert_eq!(
+        tools.last().unwrap()["summaryKey"],
+        "outils-mcp-close-agenda-12-event"
+    );
+}

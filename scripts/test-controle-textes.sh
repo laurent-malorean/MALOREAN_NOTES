@@ -65,8 +65,31 @@ fresh; printf '// t-dynamique : clé envoyée par Rust (erreurs-…)\nexport con
 expect_pass "la clé d'une erreur de Rust peut être dynamique, si le code le dit"
 fresh; printf 'crm-orpheline = Orpheline\n' >> "$work/locales/fr/crm.ftl"; printf 'crm-orpheline = Orphan\n' >> "$work/locales/en/crm.ftl"
 expect_fail "clé du catalogue que rien n'utilise" "« crm-orpheline » n'est utilisée nulle part"
+# Les outils MCP : chaque outil déclaré en Rust a un résumé dans chaque langue, et chaque résumé a son outil (§ 7 de
+# doc/specs/multilingue.md). La clé d'un résumé : `outils-mcp-` et le nom de l'outil, tirets à la place des soulignés.
+tools() { # $1 le code Rust des outils ; deux outils sains dont un nom à souligné, résumés dans les deux langues
+  fresh
+  mkdir -p "$work/crates/domain/src"
+  printf '%s\n' "$1" > "$work/crates/domain/src/app_tools.rs"
+  printf 'outils-mcp-lire = Lit\noutils-mcp-lire-une-note = Lit une note\n' > "$work/locales/fr/outils-mcp.ftl"
+  printf 'outils-mcp-lire = Reads\noutils-mcp-lire-une-note = Reads a note\n' > "$work/locales/en/outils-mcp.ftl"
+}
+HEALTHY_TOOLS='fn name(self) -> &str { match self { Self::Lire => "lire", Self::LireUneNote => "lire_une_note", _ => "" } }'
+tools "$HEALTHY_TOOLS"; expect_pass "chaque outil a son résumé dans chaque langue"
+tools "$HEALTHY_TOOLS"; printf 'outils-mcp-lire = Lit\n' > "$work/locales/en/outils-mcp.ftl"
+expect_fail "outil sans résumé dans une langue" "locales/en/outils-mcp.ftl : l'outil « lire_une_note » n'a pas de résumé (clé « outils-mcp-lire-une-note »)"
+tools "$HEALTHY_TOOLS"; printf 'outils-mcp-lire = Lit\n' > "$work/locales/fr/outils-mcp.ftl"; printf 'outils-mcp-lire = Reads\n' > "$work/locales/en/outils-mcp.ftl"
+expect_fail "outil sans résumé dans la langue de référence" "locales/fr/outils-mcp.ftl : l'outil « lire_une_note » n'a pas de résumé"
+tools "$HEALTHY_TOOLS"; printf 'outils-mcp-effacer = Efface\n' >> "$work/locales/fr/outils-mcp.ftl"; printf 'outils-mcp-effacer = Erases\n' >> "$work/locales/en/outils-mcp.ftl"
+expect_fail "résumé sans outil" "le résumé « outils-mcp-effacer » ne correspond à aucun outil MCP"
+tools "$HEALTHY_TOOLS"; printf 'outils-mcp-lire_une_note = Lit\n' >> "$work/locales/fr/outils-mcp.ftl"
+expect_fail "clé de résumé avec un souligné au lieu de tirets" "mal formée"
+tools "$HEALTHY_TOOLS"; printf 'outils-mcp-lire = Lit\n' > "$work/locales/en/outils-mcp.ftl"; printf 'import { t } from "../i18n";\nexport const R = (key: string) => t(key);\n' >> "$work/ui/src/screens/crm-view.ts"; sed -i.bak '1d' "$work/ui/src/screens/crm-view.ts"
+expect_fail "clé dynamique sans le marquage de Rust" "doit être écrite en toutes lettres"
+tools "$HEALTHY_TOOLS"; printf '// t-dynamique : clé envoyée par Rust (outils-mcp-…)\nexport const R = (key: string) => t(key);\n' >> "$work/ui/src/screens/crm-view.ts"
+expect_pass "la clé du résumé d'un outil, envoyée par Rust, peut être dynamique si le code le dit"
 fresh; printf 'outils-mcp-lire = Lit\n' > "$work/locales/fr/outils-mcp.ftl"; printf 'outils-mcp-lire = Reads\n' > "$work/locales/en/outils-mcp.ftl"
-expect_pass "les résumés d'outils sont contrôlés à part"
+expect_pass "sans fichier des outils, aucun résumé n'est contrôlé"
 fresh; printf 'fichiers-sans-titre = Sans titre\n' > "$work/locales/fr/fichiers.ftl"; printf 'fichiers-sans-titre = Untitled\n' > "$work/locales/en/fichiers.ftl"
 mkdir -p "$work/crates/domain"; printf 'const K: &str = "fichiers-sans-titre";\n' > "$work/crates/domain/names.rs"
 expect_pass "un texte brut sur une ligne, lu par Rust"

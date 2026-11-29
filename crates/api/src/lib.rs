@@ -14,7 +14,7 @@ pub use dto::{
     ActionKindItem, ActionPersonItem, Agenda12CellItem, Agenda12ClosedItem, Agenda12ClosingItem,
     Agenda12EndItem, Agenda12EventChangeItem, Agenda12EventDetailItem, Agenda12EventItem,
     Agenda12Item, Agenda12LayoutItem, Agenda12LineItem, AgentStateItem, AiWorkspaceItem, AppMenu,
-    AssistantStatus, AttachedFile, BodyChangeItem, CanvasArrowItem, CanvasCardItem,
+    AppToolItem, AssistantStatus, AttachedFile, BodyChangeItem, CanvasArrowItem, CanvasCardItem,
     CanvasExtraItem, CanvasFileItem, CanvasItem, ChecklistEntryItem, ChecklistItem, ChosenFolder,
     ClaudeEventItem, ClaudeModelItem, ClaudeStatusItem, ColumnItem, CommentItem, CompanyChoiceItem,
     ConnectionInfo, ConnectionKeyItem, ContentTypeItem, CountryItem, CrmActionChangeItem,

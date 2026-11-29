@@ -6,8 +6,12 @@
 //   - une clé présente dans une langue et absente d'une autre (le français est la référence), ou en plus ;
 //   - un texte à paramètres dont les paramètres ne sont pas les mêmes dans toutes les langues ;
 //   - une clé utilisée dans le code (`t("clé")`) et absente du catalogue, ou un appel `t(…)` dont la clé n'est pas écrite en
-//     toutes lettres ; une clé du catalogue que rien n'utilise (`outils-mcp.ftl` : contrôlé à part, avec les outils MCP) ;
-//     (exception : la clé que Rust envoie dans une erreur, marquée `// t-dynamique : clé envoyée par Rust (erreurs-…)`) ;
+//     toutes lettres ; une clé du catalogue que rien n'utilise (`outils-mcp.ftl` : contrôlé à part, voir ci-dessous) ;
+//     (exception : la clé que Rust envoie, dans une erreur ou pour le résumé d'un outil, marquée
+//     `// t-dynamique : clé envoyée par Rust (erreurs-…)` ou `(outils-mcp-…)`) ;
+//   - un outil MCP déclaré en Rust (`crates/domain/src/app_tools.rs`) sans résumé dans une langue du catalogue
+//     (`outils-mcp-` + son nom, tirets à la place des soulignés), ou un résumé qui ne correspond à aucun outil
+//     (doc/specs/multilingue.md § 7) ;
 //   - une erreur de Rust (`ErrorText::new("erreurs-…")`, fiche 0118) dont la clé n'est pas dans le catalogue fr, ou dont les
 //     paramètres envoyés (`.with("nom", …)`) ne sont pas ceux du texte ;
 //   - un texte de `fichiers.ftl` (lu par Rust, fiche 0119) qui n'est pas du texte brut sur une ligne ;
@@ -32,8 +36,11 @@ const REFERENCE = "fr";
 const KEY = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 /** Fichiers que Rust lit lui-même (doc/decisions/0119) : un texte brut sur une ligne, sans paramètre ni attribut. */
 const READ_BY_RUST = new Set(["fichiers"]);
-/** Fichiers dont les clés sont lues ailleurs que par `t("…")` : leurs outils ont leur propre contrôle (étape 2). */
+/** Fichiers dont les clés sont lues ailleurs que par `t("…")` : les résumés des outils MCP ont leur propre contrôle (`checkTools`). */
 const UNCHECKED_FOR_USE = new Set(["outils-mcp"]);
+/** Où Rust déclare les outils MCP (`Self::ReadNote => "read_note"`), et le préfixe de la clé du résumé de chacun. */
+const TOOLS_FILE = "crates/domain/src/app_tools.rs";
+const SUMMARY_PREFIX = "outils-mcp-";
 
 const args = process.argv.slice(2);
 const rootIndex = args.indexOf("--racine");
@@ -133,7 +140,7 @@ function readUses() {
         const keys = keysOfCall(node.arguments[0]);
         const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
         const lines = source.text.split("\n");
-        const sentByRust = /t-dynamique : clé envoyée par Rust \(erreurs-/.test(`${lines[line - 2] ?? ""}${lines[line - 1] ?? ""}`);
+        const sentByRust = /t-dynamique : clé envoyée par Rust \((erreurs|outils-mcp)-/.test(`${lines[line - 2] ?? ""}${lines[line - 1] ?? ""}`);
         if (keys === null && sentByRust) return ts.forEachChild(node, visit);
         if (keys === null) problem(`${relative(root, path)}:${line} : la clé de t(…) doit être écrite en toutes lettres`);
         else keys.forEach((key) => asked.push({ key, where: `${relative(root, path)}:${line}` }));
@@ -232,6 +239,29 @@ function checkDuplicates() {
   }
 }
 
+/** Les noms des outils MCP déclarés en Rust : `Self::Variante => "nom_de_l_outil"`. */
+function readToolNames() {
+  const path = join(root, TOOLS_FILE);
+  if (!existsSync(path)) return [];
+  const names = [...readFileSync(path, "utf8").matchAll(/Self::\w+ => "([a-z][a-z0-9_]*)"/g)].map((match) => match[1]);
+  return [...new Set(names)];
+}
+
+/** Chaque outil a un résumé dans chaque langue, et chaque résumé a son outil. */
+function checkTools(catalog) {
+  const tools = readToolNames();
+  if (tools.length === 0) return;
+  const keys = new Map(tools.map((name) => [`${SUMMARY_PREFIX}${name.replaceAll("_", "-")}`, name]));
+  for (const [language, messages] of Object.entries(catalog)) {
+    for (const [key, name] of keys) {
+      if (!(key in messages)) problem(`locales/${language}/outils-mcp.ftl : l'outil « ${name} » n'a pas de résumé (clé « ${key} »)`);
+    }
+    for (const [key, { file }] of Object.entries(messages)) {
+      if (key.startsWith(SUMMARY_PREFIX) && !keys.has(key)) problem(`${file} : le résumé « ${key} » ne correspond à aucun outil MCP`);
+    }
+  }
+}
+
 function checkHardCoded() {
   const limitsPath = join(root, "scripts", "textes-en-dur.json");
   const limits = existsSync(limitsPath) ? JSON.parse(readFileSync(limitsPath, "utf8")) : {};
@@ -251,6 +281,7 @@ compareLanguages(catalog);
 checkUses(catalog);
 checkErrors(catalog);
 checkDuplicates();
+checkTools(catalog);
 const hardCoded = checkHardCoded();
 if (problems.length > 0) {
   console.error(`✗ catalogue de textes : ${problems.length} problème(s)\n${problems.map((text) => `  - ${text}`).join("\n")}`);
