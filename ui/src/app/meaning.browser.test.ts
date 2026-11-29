@@ -79,7 +79,16 @@ describe("recherche par le sens : notes proches", () => {
 
   it("lit les notes proches d'une note par Rust", async () => {
     const t = setup();
-    t.related["a.md"] = [{ path: "b.md", title: "B", modified: 0, pinned: false, tags: [] }];
+    t.related["a.md"] = [
+      {
+        path: "b.md",
+        title: "B",
+        modified: 0,
+        pinned: false,
+        contentType: "note" as const,
+        tags: [],
+      },
+    ];
     expect(await t.meaning.notes("a.md")).toEqual(t.related["a.md"]);
     expect(t.calls).toContain("proches a.md");
   });

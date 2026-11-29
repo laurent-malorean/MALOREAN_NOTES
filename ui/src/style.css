@@ -501,6 +501,21 @@ button {
   border-radius: 8px;
   padding: 0.55rem 0.7rem;
 }
+.note-item {
+  position: relative;
+}
+/* Repère de type (fiche 0125) : une ligne de la couleur du type, dans le retrait gauche de l'élément, sans pousser le texte */
+.note-item::before {
+  content: "";
+  position: absolute;
+  left: var(--type-mark-inset);
+  top: var(--type-mark-margin);
+  bottom: var(--type-mark-margin);
+  width: var(--type-mark-width);
+  border-radius: var(--type-mark-width);
+  background: var(--type-mark-color, var(--palette-jaune));
+  pointer-events: none;
+}
 .note-item:hover,
 .search-result:hover {
   background: color-mix(in srgb, var(--selected) 50%, transparent);

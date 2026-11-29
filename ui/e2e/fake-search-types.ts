@@ -1,6 +1,7 @@
 // Le type de contenu que le faux Rust donne à un résultat de recherche, comme l'index : le canvas par son
 // extension, une fiche de CRM par le type de son en-tête, le reste par `fakeContentType`.
 import type { ContentTypeItem } from "../src/bridge";
+import { isAgenda12Content, isAgenda12EventContent } from "../src/state/agenda-12";
 import { fakeContentType } from "./fake-mind-map";
 
 const FICHE_TYPES: Record<string, ContentTypeItem> = {
@@ -22,3 +23,10 @@ export const searchTitle = (path: string, noteTitle: string | null): string =>
   path.endsWith(".canvas")
     ? path.replace(/^.*\//, "").replace(/\.canvas$/, "")
     : (noteTitle ?? "Sans titre");
+
+/** Le type de contenu d'un élément de la liste des notes : celui de la recherche, et l'agenda 12 et ses événements. */
+export function listContentType(path: string, content: string): ContentTypeItem {
+  if (isAgenda12Content(content)) return "agenda12";
+  if (isAgenda12EventContent(content)) return "agenda12Event";
+  return searchContentType(path, content);
+}
