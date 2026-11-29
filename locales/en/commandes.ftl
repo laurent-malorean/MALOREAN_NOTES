@@ -1,0 +1,37 @@
+# Commandes : le nom de chaque commande de la palette (et de la barre des menus), et les fenêtres de choix au clavier
+# (ouverture rapide, tri de la liste, palette). Clés : `commandes-…`.
+commandes-ouvrir-une-note = Open a Note
+commandes-ouvrir-le-lien = Open the Link
+commandes-note-du-jour = Daily Note
+commandes-canvas-creer = Canvas: Create a Canvas
+commandes-canvas-tout-voir = Canvas: Show All
+commandes-canvas-aller-a-un-groupe = Canvas: Go to a Group
+commandes-canvas-exporter-en-image = Canvas: Export as Image
+commandes-rechercher-dans-la-note = Search in the Note
+commandes-rechercher-et-remplacer = Search and Replace
+commandes-gras = Bold
+commandes-italique = Italic
+commandes-lien = Link
+commandes-titre-1 = Title 1
+commandes-titre-2 = Title 2
+commandes-titre-3 = Title 3
+commandes-liste-a-puces = Bulleted List
+commandes-liste-numerotee = Numbered List
+commandes-inserer-la-date-du-jour = Insert Today’s Date
+commandes-corriger-la-selection = Proofread the Selection
+commandes-reformuler-la-selection = Rephrase the Selection
+commandes-resumer-la-selection = Summarize the Selection
+commandes-mode-focus = Focus Mode
+commandes-mode-machine-a-ecrire = Typewriter Mode
+commandes-colonne-claude-code = Claude Code Column
+commandes-panneaux-lateraux = Side Panels
+commandes-nouvel-onglet = New Tab
+commandes-onglet-suivant = Next Tab
+commandes-onglet-precedent = Previous Tab
+commandes-ajouter-un-espace-de-travail = Add a Workspace
+commandes-renommer-l-espace-de-travail = Rename the Workspace
+commandes-palette-de-commandes = Command Palette
+commandes-palette-champ = Command name
+commandes-palette-vide = No matching command
+commandes-tri-vide = No matching sort order
+commandes-tri-actuel = current

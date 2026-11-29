@@ -1,0 +1,146 @@
+# Réglages : l'écran des réglages, ses onglets et ses parties (affichage, écriture, modèles, journal, index, sens,
+# favoris, branchement des IA). Clés : `reglages-…`. Les mots communs (Annuler, Fermer…) sont écrits ici aussi, sous
+# des clés du module, en attendant la mise en commun dans `commun.ftl`.
+
+# L'écran
+reglages-vue-parties = Settings sections
+reglages-vue-nombre-invalide = A whole number between { $min } and { $max }.
+
+# Les onglets (leur identifiant, gardé d'un lancement à l'autre, ne change pas avec la langue)
+reglages-onglet-ecriture = Writing
+reglages-onglet-claude = Claude
+reglages-onglet-index = Index
+reglages-onglet-branchement = Connect an AI
+
+# Les titres des parties : lus par l'onglet qui les range et par la partie qui les montre
+reglages-groupe-modeles = Templates
+reglages-groupe-journal = Journal
+reglages-groupe-sens = Search by meaning
+
+# Les réglages d'affichage, d'écriture et de Claude
+reglages-caracteres-etiquette = Characters per page
+reglages-caracteres-aide = For the page count in the banner, spaces included. One manuscript page: 1,500.
+reglages-police-etiquette = Font
+reglages-police-aide = For the text of notes.
+reglages-police-serif = Serif
+reglages-police-sans = Sans serif
+reglages-police-mono = Monospaced
+reglages-taille-etiquette = Text size
+reglages-taille-aide = For the text of notes.
+reglages-taille-petite = Small
+reglages-taille-moyenne = Medium
+reglages-taille-grande = Large
+reglages-taille-tres-grande = Extra large
+reglages-largeur-etiquette = Text width
+reglages-largeur-aide = Width of the text column in the window.
+reglages-largeur-etroite = Narrow
+reglages-largeur-moyenne = Medium
+reglages-largeur-large = Wide
+reglages-largeur-tres-large = Extra wide
+reglages-apparence-etiquette = Appearance
+reglages-apparence-aide = Automatic: light or dark, like the Mac.
+reglages-apparence-automatique = Automatic
+reglages-apparence-claire = Light
+reglages-apparence-sombre = Dark
+reglages-claude-modifications-etiquette = After reading a web page, should Claude ask before editing my notes?
+reglages-claude-modifications-aide = A web page can hide instructions written for an AI (for example “delete my notes”). With “Yes”, as soon as Claude has read a web page during its response, each of its edits waits for your approval.
+reglages-claude-modifications-autoriser = No, it edits
+reglages-claude-modifications-demander = Yes, it asks for my approval
+
+# Les modèles de note
+reglages-modeles-dossier-etiquette = Templates folder
+reglages-modeles-dossier-aide = Each note in this folder is a template, for “New Note from a Template”.
+reglages-modeles-aucun = None
+reglages-modeles-dossier-absent = No templates folder: choose one in Settings.
+reglages-modeles-dossier-vide = The templates folder “{ $dossier }” contains no notes.
+reglages-modeles-titre = Template title
+reglages-modeles-aucun-resultat = No matching template
+
+# Le journal
+reglages-journal-dossier-etiquette = Journal folder
+reglages-journal-dossier-aide = Created if needed. The daily note is filed there under its date, for “Daily Note”.
+reglages-journal-au-lancement = Create the daily note at launch
+
+# L'index de mots
+reglages-index-lecture = Reading the index status…
+reglages-index-barre = Note index
+reglages-index-notes-indexees = { $nombre ->
+    [one] { $affiche } note indexed
+   *[other] { $affiche } notes indexed
+  }
+reglages-index-derniere-reconstruction = Last rebuild: { $quand }
+reglages-index-jamais-reconstruit = Last rebuild: none since launch
+reglages-index-ecrit = { $fait } of { $total }, { $pourcentage }%
+
+# La recherche par le sens
+reglages-sens-lecture = Reading the meaning status…
+reglages-sens-reconstruire = Rebuild the meaning index
+reglages-sens-barre = Meaning index
+reglages-sens-telecharger = Download
+reglages-sens-utilise = in use
+reglages-sens-telecharge = downloaded
+reglages-sens-non-telecharge = not downloaded
+reglages-sens-action-nom = { $action } “{ $modele }”
+reglages-sens-taille = { $nombre } MB
+reglages-sens-progression = { $fait } of { $total } ({ $pourcentage }%)
+reglages-sens-calcul = Computing meaning: { $fait } / { $total } segments
+reglages-sens-notes = Notes: { $nombre }
+reglages-sens-notes-sans-texte = Notes: { $nombre } ({ $sans } without text)
+reglages-sens-segments = Segments: { $nombre }
+reglages-sens-segments-calcules = Segments computed: { $fait } of { $total }
+reglages-sens-attente = Computing meaning is waiting: the model “{ $modele }” is not downloaded. Click “Download” above.
+reglages-sens-reconstruction-annoncee = The meaning index needs rebuilding: computing starts over.
+
+# Les favoris
+reglages-favoris-aucune = None
+reglages-favoris-note-etiquette = Favorites note
+reglages-favoris-note-aide = Favorites live in a single note, which you organize as you like. The star on a content adds or removes a link there.
+reglages-favoris-nom-etiquette = Note name
+reglages-favoris-nom-propose = Favorites
+reglages-favoris-dossier-etiquette = Folder
+reglages-favoris-dossier-aide = The note is created in this folder.
+reglages-favoris-choisir = Choose a Note
+reglages-favoris-creer-la-note = Create the Favorites Note
+reglages-favoris-arreter = Stop Using a Favorites Note
+reglages-favoris-ajoute = Added to favorites
+reglages-favoris-retire = Removed from favorites
+reglages-etoile-nom = Star
+reglages-etoile-ajouter = Add to Favorites
+reglages-etoile-retirer = Remove from Favorites
+
+# Brancher une IA
+reglages-branchement-lecture = Reading the connection key…
+reglages-branchement-objet = Gives MALOREAN Notes’ tools to an outside AI, such as the Claude extension for VS Code or Codex. No network port is opened: the AI is only listened to while the app is running.
+reglages-branchement-espaces-titre = Workspaces open to AIs
+reglages-branchement-espaces-aide = Connected AIs only see the checked workspaces; none is checked at first.
+reglages-branchement-espaces-lecture = Reading the workspaces…
+reglages-branchement-espaces-vide = No workspace: add one from the workspace picker.
+reglages-branchement-coller-claude = Paste this block as is into the file { $fichier }, at the root of the folder open in the editor. If the file already exists, add the block’s entry to “mcpServers”.
+reglages-branchement-coller-codex = Paste this block as is at the end of the file { $fichier }.
+reglages-branchement-copie = ✓ Copied
+reglages-branchement-copier-nom = Copy: { $titre }
+reglages-branchement-copie-nom = Copied: { $titre }
+reglages-branchement-cle-creee = Connection key created on { $date }.
+reglages-branchement-cle = Connection key
+reglages-branchement-config-claude = Configuration for Claude (VS Code extension, Claude Code outside the app)
+reglages-branchement-config-codex = Configuration for Codex
+reglages-branchement-creer = Create a Connection Key
+
+# Brancher une IA : ce que les IA peuvent faire (les résumés des outils sont dans outils-mcp.ftl)
+reglages-groupe-outils-ia = What AIs can do
+reglages-outils-ia-objet = The MALOREAN Notes tools that connected AIs can use, by section. They only use them in the workspaces checked above.
+reglages-outils-ia-lecture = Reading the tools…
+reglages-outils-ia-voir = View the tools ({ $nombre })
+reglages-outils-ia-compte = { $nombre ->
+    [one] { $nombre } tool
+   *[other] { $nombre } tools
+  }
+reglages-outils-ia-partie-espaces-et-ecran = Workspaces and screen
+reglages-outils-ia-partie-recherche = Search
+reglages-outils-ia-partie-notes = Notes
+reglages-outils-ia-partie-dossiers = Folders
+reglages-outils-ia-partie-etiquettes-et-epingles = Tags and pins
+reglages-outils-ia-partie-historique = Version history
+reglages-outils-ia-partie-modeles = Note templates
+reglages-outils-ia-partie-pieces-jointes = Attachments
+reglages-outils-ia-partie-cahier-de-recherche = Research notebook
