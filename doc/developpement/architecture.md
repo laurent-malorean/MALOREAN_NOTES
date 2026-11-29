@@ -30,7 +30,7 @@ ui/                   interface TypeScript (Vite)
   src/screens/        écrans : dossiers, liste des notes, éditeur
   src/state/          état d'écran et transitions, testés sans navigateur
 scripts/ci.sh         CI locale : barrière de commit, `--fonction`, `--livraison`, `--echantillon` (fiches 0047 et 0049)
-scripts/mutation-diff.sh   mutation du domaine après un commit, en arrière-plan, non bloquante (crochet scripts/hooks/post-commit, posé par install-hooks.sh) ; ci-verte.sh : tag git local `ci-verte` ; mutation-rejeu.sh : rejeu des dépassements de délai de la mutation ; mutation-groupes.json, mutation-groupes.sh, mutation-groupe.sh, mutation-resume.sh : mutation par groupes sur GitHub (fiche 0059) ; ci-doc-only.sh : documentation seule ; scénarios : test-ci-gate.sh, test-ci-rejeu.sh, test-ci-copie.sh, test-ci-mutation-groupes.sh, test-ci-doc-only.sh ; version-coherente.sh : le tag, Cargo.toml et ui/package.json portent le même numéro de version (preuves : test-version-coherente.sh, fiche 0083) ; test-macos-minimum.sh : macOS minimum 13.0 déclaré (fiche 0115)
+scripts/mutation-diff.sh   mutation du domaine après un commit, en arrière-plan, non bloquante (crochet scripts/hooks/post-commit, posé par install-hooks.sh) ; ci-verte.sh : tag git local `ci-verte` ; mutation-rejeu.sh : rejeu des dépassements de délai de la mutation ; mutation-groupes.json, mutation-groupes.sh, mutation-groupe.sh, mutation-resume.sh : mutation par groupes sur GitHub (fiche 0059) ; ci-doc-only.sh : documentation seule ; scénarios : test-ci-gate.sh, test-ci-rejeu.sh, test-ci-copie.sh, test-ci-mutation-groupes.sh, test-ci-doc-only.sh ; version-coherente.sh : le tag, Cargo.toml et ui/package.json portent le même numéro de version (preuves : test-version-coherente.sh, fiche 0083) ; controle-macos-minimum.sh : macOS minimum et architecture du programme et des assistants construits (preuves : test-macos-minimum.sh, fiche 0115)
 scripts/inventaire-textes.mjs   inventaire et compte des textes écrits en dur, par module (fiche 0110) ; détecteurs dans scripts/lib/ ; preuves : test-inventaire-textes.sh ; controle-textes.mjs : contrôles du catalogue de la CI (clés, paramètres, usage, textes en dur ; seuil par module : textes-en-dur.json ; preuves : test-controle-textes.sh)
 scripts/ui-mutations.sh   test de mutation de l'interface (appelé par ci.sh) ; ses scénarios de preuve : test-ui-mutations.sh
 .github/workflows/mutation.yml   mutation de tout le Rust chaque nuit sur GitHub Actions, par groupes parallèles (fiches 0050 et 0059)
@@ -213,7 +213,7 @@ L'application n'est pas signée par Apple : la Release le dit (« au premier lan
 
 ### Construire l'application d'essai
 
-`scripts/essai-application.sh` fait la même construction avec un autre identifiant (`com.malorean.notes.essai`, nom « MALOREAN Notes Essai »), la fonctionnalité Cargo `essai` et l'interface construite avec `MALOREAN_ESSAI_BUILD=1` (dossier `build/ui-dist-essai`) ; voir la fiche 0054. L'application livrée ne contient ni ce code ni ses commandes.
+`scripts/essai-application.sh` fait la même construction avec un autre identifiant (`com.malorean.notes.essai`, nom « MALOREAN Notes Essai »), la fonctionnalité Cargo `essai` et l'interface construite avec `MALOREAN_ESSAI_BUILD=1` (dossier `build/ui-dist-essai`) ; voir la fiche 0054. Après la construction, il joue `scripts/controle-macos-minimum.sh` (macOS 13.0 au plus et architecture du Mac, pour le programme et les deux assistants Swift ; fiche 0115). L'application livrée ne contient ni ce code ni ses commandes.
 
 ## Décisions ouvertes
 
