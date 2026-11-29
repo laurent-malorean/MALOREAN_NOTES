@@ -64,7 +64,7 @@ export const SETTING_FIELDS: readonly SettingField[] = [
     kind: "number",
     key: "charactersPerPage",
     get group() {
-      return t("reglages-groupe-ecriture");
+      return t("reglages-onglet-ecriture");
     },
     get label() {
       return t("reglages-caracteres-etiquette");
@@ -79,7 +79,7 @@ export const SETTING_FIELDS: readonly SettingField[] = [
     kind: "choice",
     key: "font",
     get group() {
-      return t("reglages-groupe-affichage");
+      return t("commun-affichage");
     },
     get label() {
       return t("reglages-police-etiquette");
@@ -112,7 +112,7 @@ export const SETTING_FIELDS: readonly SettingField[] = [
     kind: "choice",
     key: "textSize",
     get group() {
-      return t("reglages-groupe-affichage");
+      return t("commun-affichage");
     },
     get label() {
       return t("reglages-taille-etiquette");
@@ -151,7 +151,7 @@ export const SETTING_FIELDS: readonly SettingField[] = [
     kind: "choice",
     key: "textWidth",
     get group() {
-      return t("reglages-groupe-affichage");
+      return t("commun-affichage");
     },
     get label() {
       return t("reglages-largeur-etiquette");
@@ -190,7 +190,7 @@ export const SETTING_FIELDS: readonly SettingField[] = [
     kind: "choice",
     key: "appearance",
     get group() {
-      return t("reglages-groupe-affichage");
+      return t("commun-affichage");
     },
     get label() {
       return t("reglages-apparence-etiquette");
@@ -223,7 +223,7 @@ export const SETTING_FIELDS: readonly SettingField[] = [
     kind: "choice",
     key: "claudeChangesAfterWeb",
     get group() {
-      return t("reglages-groupe-claude");
+      return t("reglages-onglet-claude");
     },
     get label() {
       return t("reglages-claude-modifications-etiquette");

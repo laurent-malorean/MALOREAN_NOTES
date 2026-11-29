@@ -80,7 +80,7 @@ function button(text: string, label: string, onClick: () => void): HTMLButtonEle
 /** Le bouton « Copier » d'un texte : après la copie il passe au vert, « ✓ Copié », puis redevient « Copier ». */
 function copyButton(title: string, copy: () => Promise<boolean>): HTMLButtonElement {
   const created = button(
-    t("reglages-branchement-copier"),
+    t("commun-copier"),
     t("reglages-branchement-copier-nom", { titre: title }),
     () => {
       void copy().then((copied) => {
@@ -93,7 +93,7 @@ function copyButton(title: string, copy: () => Promise<boolean>): HTMLButtonElem
   // Lu à voix haute quand le bouton change de nom.
   created.setAttribute("aria-live", "polite");
   const show = (done: boolean) => {
-    created.textContent = done ? t("reglages-branchement-copie") : t("reglages-branchement-copier");
+    created.textContent = done ? t("reglages-branchement-copie") : t("commun-copier");
     created.setAttribute(
       "aria-label",
       done
@@ -172,7 +172,7 @@ function withKey(key: ConnectionKeyItem, handlers: ConnectionHandlers): HTMLElem
       () => handlers.copy("codex"),
       codexWhere(),
     ),
-    button(t("reglages-branchement-revoquer"), t("reglages-branchement-revoquer"), handlers.revoke),
+    button(t("commun-revoquer-la-cle"), t("commun-revoquer-la-cle"), handlers.revoke),
   ];
 }
 
@@ -191,7 +191,7 @@ export function renderConnectionSettings(
   handlers: ConnectionHandlers,
 ): void {
   const legend = document.createElement("legend");
-  legend.textContent = t("reglages-groupe-branchement");
+  legend.textContent = t("reglages-onglet-branchement");
   const purpose = element("p", "setting-help", t("reglages-branchement-objet"));
   const body = !info
     ? [element("p", "setting-help", t("reglages-branchement-lecture"))]

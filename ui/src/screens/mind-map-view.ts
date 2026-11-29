@@ -148,7 +148,7 @@ class MindMapScreen implements MindMapView {
       button(t("carte-mentale-reduire"), "−", () => this.zoomBy(1 / ZOOM_STEP)),
       button(t("carte-mentale-agrandir"), "+", () => this.zoomBy(ZOOM_STEP)),
       button(t("carte-mentale-tout-afficher"), t("carte-mentale-tout-afficher"), () => this.fit()),
-      button(t("carte-mentale-exporter"), t("carte-mentale-exporter-bouton"), () =>
+      button(t("commun-exporter-en-image"), t("carte-mentale-exporter-bouton"), () =>
         this.exportImage(),
       ),
     );

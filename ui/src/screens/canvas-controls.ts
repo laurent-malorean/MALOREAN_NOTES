@@ -59,10 +59,10 @@ export function createControls(actions: ControlActions): Controls {
   const settings = iconButton("settings", t("canvas-commande-reglages"), (e) =>
     actions.settings(e.currentTarget as HTMLElement),
   );
-  const undo = iconButton("undo", t("canvas-commande-annuler"), actions.undo);
-  const redo = iconButton("redo", t("canvas-commande-retablir"), actions.redo);
-  const exportImage = iconButton("export", t("canvas-commande-exporter"), actions.exportImage);
-  const help = iconButton("help", t("canvas-commande-aide"), (e) =>
+  const undo = iconButton("undo", t("commun-defaire"), actions.undo);
+  const redo = iconButton("redo", t("commun-retablir"), actions.redo);
+  const exportImage = iconButton("export", t("commun-exporter-en-image"), actions.exportImage);
+  const help = iconButton("help", t("commun-aide"), (e) =>
     actions.help(e.currentTarget as HTMLElement),
   );
   element.append(
@@ -86,7 +86,7 @@ export function createControls(actions: ControlActions): Controls {
     exportable: (canExport) => {
       exportImage.disabled = !canExport;
       exportImage.title = canExport
-        ? t("canvas-commande-exporter")
+        ? t("commun-exporter-en-image")
         : t("canvas-commande-exporter-vide");
     },
   };

@@ -28,6 +28,6 @@ export function renderBacklinks(
   if (notes.length === 0) return container.replaceChildren();
   const title = document.createElement("h2");
   title.className = "backlinks-title";
-  title.textContent = t("liens-entrants");
+  title.textContent = t("commun-liens-entrants");
   container.replaceChildren(title, ...notes.map((note) => entry(note, open)));
 }

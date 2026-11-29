@@ -21,18 +21,18 @@ const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
 function translatedCatalog() {
   return {
     ...FRENCH,
-    "/locales/en/commandes.ftl": [
-      "commandes-nouvelle-note = New note",
-      "commandes-palette-de-commandes = Command palette",
+    "/locales/en/commun.ftl": [
+      "commun-defaire = Undo",
+      "commun-type-note = Note",
+      "commun-type-cahier-de-recherche = Research notebook",
+      "commun-type-agenda-12 = Agenda 12",
+      "commun-nouvelle-note = New note",
+      "commun-nom-application = MALOREAN Notes",
     ].join("\n"),
+    "/locales/en/commandes.ftl": ["commandes-palette-de-commandes = Command palette"].join("\n"),
     "/locales/en/menus.ftl": [
-      "menus-application = MALOREAN Notes",
       "menus-fichier = File",
       "menus-quitter = Quit { $nom }",
-      "menus-annuler = Undo",
-      "menus-creation-note = Note",
-      "menus-creation-agenda-12 = Agenda 12",
-      "menus-creation-cahier-de-recherche = Research notebook",
       "menus-note-ouvrir-a-gauche = Open on the left",
       "menus-type-entree = Entry",
       "menus-type-et-conteneur = { $type } - { $conteneur }",

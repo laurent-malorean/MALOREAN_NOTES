@@ -73,7 +73,7 @@ function creationForm(actions: FavoritesSettingActions) {
       label: t("reglages-favoris-dossier-etiquette"),
     },
     help: t("reglages-favoris-dossier-aide"),
-    ...{ folders: actions.folders, current: null, none: t("reglages-favoris-racine") },
+    ...{ folders: actions.folders, current: null, none: t("commun-racine") },
     choose: (chosen) => (folder = chosen ?? ""),
   });
   const form = document.createElement("div");
@@ -86,10 +86,7 @@ function creationForm(actions: FavoritesSettingActions) {
   };
   const buttons = document.createElement("div");
   buttons.className = "folder-new";
-  buttons.append(
-    button(t("reglages-favoris-creer"), create),
-    button(t("reglages-favoris-annuler"), close),
-  );
+  buttons.append(button(t("commun-creer"), create), button(t("commun-annuler"), close));
   // Le formulaire est dans celui des réglages : Entrée et Échap ne doivent ni l'envoyer ni fermer la fenêtre.
   input.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== "Escape") return;
@@ -115,7 +112,7 @@ export function favoritesGroup(actions: FavoritesSettingActions): FavoritesSetti
     stop,
   );
   const legend = document.createElement("legend");
-  legend.textContent = t("reglages-groupe-favoris");
+  legend.textContent = t("commun-favoris");
   const element = document.createElement("fieldset");
   element.append(legend, current.line, buttons, creation.form);
   return {

@@ -21,7 +21,7 @@ import {
 export const PEOPLE_COLUMNS = [
   t("crm-nom"),
   t("crm-fonction"),
-  t("crm-entreprise"),
+  t("commun-type-entreprise"),
   t("crm-personnes-actions-ouvertes"),
 ] as const;
 

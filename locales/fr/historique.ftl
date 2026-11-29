@@ -5,6 +5,4 @@ historique-aucune-version = Aucune version pour l'instant. Une version est gard√
 historique-versions = Versions
 historique-seulement-version = Seulement dans cette version
 historique-seulement-actuelle = Seulement dans la note actuelle
-historique-restaurer = Restaurer
-historique-fermer = Fermer
 historique-restauree = Version restaur√©e

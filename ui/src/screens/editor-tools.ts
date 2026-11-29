@@ -17,7 +17,7 @@ function nameTool(button: HTMLElement, label: string, command: CommandId): void 
 /** Pose dans le bloc les cinq boutons-icônes, dans l'ordre ; chacun garde le `data-<clé>` que la fenêtre cherche. */
 export function buildDisplayTools(group: HTMLElement): void {
   group.setAttribute("role", "group");
-  group.setAttribute("aria-label", t("ecriture-affichage"));
+  group.setAttribute("aria-label", t("commun-affichage"));
   group.replaceChildren(
     ...DISPLAY_TOOLS.map(({ key, label, command, icon }) => {
       const button = document.createElement("button");
@@ -47,7 +47,7 @@ export function showFocusUnit(button: HTMLElement, unit: FocusUnit | null): void
 export function showFullScreen(button: HTMLElement, on: boolean): void {
   nameTool(
     button,
-    on ? t("ecriture-plein-ecran-quitter") : t("ecriture-plein-ecran"),
+    on ? t("ecriture-plein-ecran-quitter") : t("commun-plein-ecran"),
     "toggle-full-screen",
   );
   button.replaceChildren(formatIcon(on ? "full-screen-exit" : "full-screen"));

@@ -201,7 +201,7 @@ function columnElement(
   tabs.setAttribute("aria-label", t("notes-onglets"));
   const split = document.createElement("button");
   split.className = "icon column-split";
-  split.title = t("notes-diviser");
+  split.title = t("commun-diviser-la-colonne");
   split.textContent = "◫";
   split.addEventListener("click", () => handlers.split());
   const trail = trailButtons(id, handlers);
@@ -213,11 +213,11 @@ function columnElement(
   tags.hidden = true;
   const backlinks = document.createElement("nav");
   backlinks.className = "backlinks";
-  backlinks.setAttribute("aria-label", t("notes-liens-entrants"));
+  backlinks.setAttribute("aria-label", t("commun-liens-entrants"));
   backlinks.hidden = true;
   const related = document.createElement("nav");
   related.className = "backlinks related-notes";
-  related.setAttribute("aria-label", t("notes-proches"));
+  related.setAttribute("aria-label", t("commun-notes-proches"));
   related.hidden = true;
   element.append(header, tags, backlinks, related);
   return {

@@ -51,7 +51,7 @@ export function renderTagsList(
   if (container.hidden) return container.replaceChildren();
   const heading = document.createElement("div");
   heading.className = "tags-heading";
-  heading.textContent = t("etiquettes-titre");
+  heading.textContent = t("commun-etiquettes");
   container.replaceChildren(
     heading,
     ...tags.map((tag) => {

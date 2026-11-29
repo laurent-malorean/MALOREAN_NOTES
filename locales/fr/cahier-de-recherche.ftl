@@ -1,7 +1,6 @@
 # Cahier de recherche : créer un cahier, écrire une entrée, copier sa référence. Clés : `cahier-de-recherche-…`.
 cahier-de-recherche-nouveau-titre = Titre du nouveau cahier de recherche
 cahier-de-recherche-titre-initial = Cahier de recherche
-cahier-de-recherche-creer = Créer
 cahier-de-recherche-entree-ajoutee = Entrée ajoutée au cahier
 cahier-de-recherche-reference-copiee = Référence copiée
 cahier-de-recherche-entree-message = Nouvelle entrée — elle sera datée au moment de l'ajout et rangée sous « { $jour } »

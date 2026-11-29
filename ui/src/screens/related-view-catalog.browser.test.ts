@@ -51,11 +51,11 @@ describe("les liens lisent leurs textes dans le catalogue", () => {
   it("suit la langue de l'interface, et garde le français pour ce qui n'est pas traduit", () => {
     useCatalog({
       ...FRENCH,
-      "/locales/en/liens.ftl": [
-        "liens-proches = Related notes",
-        "liens-racine = Root",
-        "liens-type-web = A web page",
+      "/locales/en/commun.ftl": [
+        "commun-notes-proches = Related notes",
+        "commun-racine = Root",
       ].join("\n"),
+      "/locales/en/liens.ftl": ["liens-type-web = A web page"].join("\n"),
     });
     setLanguage("en");
     expect(shown()).toEqual([

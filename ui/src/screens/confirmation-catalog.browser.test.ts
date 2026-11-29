@@ -63,9 +63,8 @@ describe("les confirmations lisent leurs textes dans le catalogue", () => {
   it("suit la langue de l'interface, et garde le français pour ce qui n'est pas traduit", () => {
     useCatalog({
       ...FRENCH,
+      "/locales/en/commun.ftl": ["commun-annuler = Cancel", "commun-clore = Close"].join("\n"),
       "/locales/en/notifications.ftl": [
-        "notifications-annuler = Cancel",
-        "notifications-clore = Close",
         "notifications-corbeille-question = { $fiches ->",
         "        [0] Move “{ $nom }” to the trash?",
         "       *[other] Move “{ $nom }” and its { $fiches } records to the trash?",

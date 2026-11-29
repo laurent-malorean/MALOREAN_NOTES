@@ -74,16 +74,16 @@ export function macSymbols(shortcut: string): string {
 
 /** Les touches de macOS et de l'édition que la barre des menus prend déjà, avec le nom de leur commande. */
 const reserved = (): readonly (readonly [string, string])[] => [
-  ["Cmd+Z", t("saisie-vocale-reserve-annuler")],
-  ["Cmd+Maj+Z", t("saisie-vocale-reserve-retablir")],
-  ["Cmd+X", t("saisie-vocale-reserve-couper")],
-  ["Cmd+C", t("saisie-vocale-reserve-copier")],
-  ["Cmd+V", t("saisie-vocale-reserve-coller")],
-  ["Cmd+A", t("saisie-vocale-reserve-tout-selectionner")],
+  ["Cmd+Z", t("commun-defaire")],
+  ["Cmd+Maj+Z", t("commun-retablir")],
+  ["Cmd+X", t("commun-couper")],
+  ["Cmd+C", t("commun-copier")],
+  ["Cmd+V", t("commun-coller")],
+  ["Cmd+A", t("commun-tout-selectionner")],
   ["Cmd+Q", t("saisie-vocale-reserve-quitter")],
   ["Cmd+H", t("saisie-vocale-reserve-masquer")],
-  ["Alt+Cmd+H", t("saisie-vocale-reserve-masquer-autres")],
-  ["Cmd+M", t("saisie-vocale-reserve-dock")],
+  ["Alt+Cmd+H", t("commun-masquer-les-autres")],
+  ["Cmd+M", t("commun-placer-dans-le-dock")],
 ];
 
 /** Une combinaison sans l'ordre ni la casse : les mêmes modificateurs et la même touche, écrits comme on veut. */

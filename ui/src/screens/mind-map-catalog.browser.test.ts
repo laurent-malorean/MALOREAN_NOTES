@@ -25,9 +25,9 @@ const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
 function translatedCatalog() {
   return {
     ...FRENCH,
+    "/locales/en/commun.ftl": "commun-supprimer = Delete",
     "/locales/en/carte-mentale.ftl": [
       "carte-mentale-ajouter-enfant = Add a child",
-      "carte-mentale-supprimer = Delete",
       "carte-mentale-suppression-question =",
       "    { $nombre ->",
       "        [1] Delete this node and its descendant?",

@@ -48,11 +48,11 @@ function item(
 
 /** Les entrées, dans l'ordre du menu. */
 export const NEW_CONTENT_MENU: readonly NewContentItem[] = [
-  item("new-note", () => t("menus-creation-note"), "note"),
+  item("new-note", () => t("commun-type-note"), "note"),
   item("new-note-from-template", () => t("menus-creation-note-depuis-un-modele"), "template"),
-  item("new-research-notebook", () => t("menus-creation-cahier-de-recherche"), "notebook"),
-  item("new-mind-map", () => t("menus-creation-carte-mentale"), "mind-map"),
-  item("new-canvas", () => t("menus-creation-canvas"), "canvas"),
-  item("new-crm", () => t("menus-creation-crm"), "crm"),
-  item("new-agenda-12", () => t("menus-creation-agenda-12"), "agenda-12"),
+  item("new-research-notebook", () => t("commun-type-cahier-de-recherche"), "notebook"),
+  item("new-mind-map", () => t("commun-type-carte-mentale"), "mind-map"),
+  item("new-canvas", () => t("commun-type-canvas"), "canvas"),
+  item("new-crm", () => t("commun-type-crm"), "crm"),
+  item("new-agenda-12", () => t("commun-type-agenda-12"), "agenda-12"),
 ];
