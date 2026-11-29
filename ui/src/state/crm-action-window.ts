@@ -8,15 +8,18 @@ import type { ChecklistItem } from "../bridge/generated/ChecklistItem";
 import type { CommentItem } from "../bridge/generated/CommentItem";
 import { t } from "../i18n";
 
-/** Les sept canaux, dans l'ordre des menus, tels qu'ils s'écrivent dans le fichier et à l'écran. */
+/**
+ * Les sept canaux, dans l'ordre des menus : la valeur telle qu'elle s'écrit dans le fichier (le format n'est jamais
+ * traduit, `doc/format/`) et son nom à l'écran, lu au catalogue.
+ */
 export const CHANNELS = [
-  "appel",
-  "e-mail",
-  "rendez-vous",
-  "courrier",
-  "salon",
-  "réseau social",
-  "autre",
+  { value: "appel", label: () => t("crm-canal-appel") },
+  { value: "e-mail", label: () => t("crm-canal-e-mail") },
+  { value: "rendez-vous", label: () => t("crm-canal-rendez-vous") },
+  { value: "courrier", label: () => t("crm-canal-courrier") },
+  { value: "salon", label: () => t("crm-canal-salon") },
+  { value: "réseau social", label: () => t("crm-canal-reseau-social") },
+  { value: "autre", label: () => t("crm-canal-autre") },
 ] as const;
 
 /** Ce qui sépare les e-mails copiés. */

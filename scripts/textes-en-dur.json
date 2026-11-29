@@ -4,14 +4,14 @@
   "canvas": 0,
   "carte-mentale": 0,
   "claude": 0,
-  "commandes": 1,
+  "commandes": 0,
   "corbeille": 0,
-  "crm": 1,
+  "crm": 0,
   "ecriture": 0,
-  "editeur": 1,
+  "editeur": 0,
   "espaces": 0,
   "etiquettes": 0,
-  "export": 1,
+  "export": 0,
   "fenetre": 0,
   "historique": 0,
   "liens": 0,
@@ -19,6 +19,6 @@
   "notes": 0,
   "notifications": 0,
   "recherche": 0,
-  "reglages": 1,
-  "saisie-vocale": 14
+  "reglages": 0,
+  "saisie-vocale": 0
 }

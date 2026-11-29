@@ -29,7 +29,7 @@ const change = (c: CrmActionChangeItem, fields = devis()) => applyChange(fields,
 
 describe("canaux", () => {
   it("sont les sept canaux, dans l'ordre des menus, tels qu'écrits dans le fichier", () => {
-    expect(CHANNELS).toEqual([
+    expect(CHANNELS.map((channel) => channel.value)).toEqual([
       "appel",
       "e-mail",
       "rendez-vous",
@@ -38,6 +38,12 @@ describe("canaux", () => {
       "réseau social",
       "autre",
     ]);
+  });
+
+  it("s'écrivent à l'écran comme dans le fichier, sauf si la langue les dit autrement", () => {
+    expect(CHANNELS.map((channel) => channel.label())).toEqual(
+      CHANNELS.map((channel) => channel.value),
+    );
   });
 });
 

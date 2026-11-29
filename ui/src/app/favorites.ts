@@ -7,6 +7,7 @@ import { t } from "../i18n";
 import { favoritesGroup } from "../screens/favorites-setting";
 import type { StarState } from "../screens/favorite-star";
 import type { PaneFavorites } from "../screens/note-pane";
+import { FAVORITES_TAB } from "../state/settings-tabs";
 import type { OpenColumns } from "./columns";
 import type { CurrentScreen } from "./current-screen";
 import { chooseLinkable } from "./link-picker";
@@ -48,7 +49,7 @@ export interface Favorites {
   settingsGroups(): HTMLElement[];
 }
 
-const TAB = "Favoris";
+const TAB = FAVORITES_TAB.id;
 
 /** Les gestes des favoris. `pending` : le contenu dont l'étoile a mené aux réglages, à ajouter une fois la note choisie ou créée. */
 class FavoritesGestures implements Favorites {
