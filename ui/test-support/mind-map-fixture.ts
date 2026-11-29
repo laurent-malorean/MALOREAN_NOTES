@@ -1,7 +1,8 @@
 // Une carte mentale montée dans une page de test : sa carte d'exemple, ses événements, ses recherches.
 import { expect, vi } from "vitest";
-import type { MindMapItem, MindNodeItem } from "../src/bridge";
+import type { MindMapGestureItem, MindMapItem, MindNodeItem } from "../src/bridge";
 import { createMindMapView, type MindMapView } from "../src/screens/mind-map-view";
+import { playGesture } from "./fake-mind-map-gestures";
 
 export const node = (title: string, children: MindNodeItem[] = [], detail: string[] = []) => ({
   title,
@@ -24,13 +25,16 @@ export const sample = (): MindMapItem => ({
 
 export interface Mounted {
   view: MindMapView;
+  /** Les cartes enregistrées en entier : annuler et rétablir seulement. */
   saved: MindMapItem[];
+  /** Les gestes que l'écran a dits à Rust, dans l'ordre. */
+  edits: MindMapGestureItem[];
   errors: unknown[];
   wiki: [string, boolean][];
   links: string[];
   stored: string[][];
-  /** Le fichier : la carte que la lecture rend et que l'enregistrement remplace. */
-  disk: { map: MindMapItem };
+  /** Le fichier : la carte que la lecture rend, que le faux de Rust change à chaque geste et que l'enregistrement remplace ; `failing` : l'erreur que Rust rend à la place du geste. */
+  disk: { map: MindMapItem; failing: unknown };
   notices: string[];
   /** Les images PNG enregistrées. */
   images: Uint8Array[];
@@ -67,14 +71,22 @@ export async function mount(map: MindMapItem = sample(), folded: string[] = []) 
   host.style.cssText = "width:900px;height:600px;position:relative;display:flex";
   document.body.replaceChildren(host);
   const saved: MindMapItem[] = [];
+  const edits: MindMapGestureItem[] = [];
   const errors: unknown[] = [];
   const wiki: [string, boolean][] = [];
   const links: string[] = [];
   const stored: string[][] = [];
   const notices: string[] = [];
   const images: Uint8Array[] = [];
-  const disk = { map: structuredClone(map) };
+  const disk = { map: structuredClone(map), failing: null as unknown };
   const view = createMindMapView({
+    edit: async (gesture) => {
+      if (disk.failing !== null) throw disk.failing;
+      const done = playGesture(disk.map, gesture);
+      edits.push(gesture);
+      disk.map = structuredClone(done.map);
+      return done;
+    },
     save: async (m) => {
       saved.push(m);
       disk.map = structuredClone(m);
@@ -93,5 +105,5 @@ export async function mount(map: MindMapItem = sample(), folded: string[] = []) 
   view.setMap(map);
   view.show();
   if (map.roots.length > 0) await settle();
-  return { view, saved, errors, wiki, links, stored, disk, notices, images };
+  return { view, saved, edits, errors, wiki, links, stored, disk, notices, images };
 }

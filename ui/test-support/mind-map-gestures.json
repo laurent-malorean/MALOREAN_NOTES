@@ -1,0 +1,516 @@
+{
+  "start": {
+    "roots": [
+      {
+        "title": "A",
+        "color": null,
+        "detail": [],
+        "children": [
+          {
+            "title": "B",
+            "color": null,
+            "detail": [],
+            "children": [{ "title": "D", "color": null, "detail": [], "children": [] }]
+          },
+          { "title": "C", "color": null, "detail": [], "children": [] }
+        ]
+      },
+      { "title": "E", "color": "rouge", "detail": [], "children": [] }
+    ],
+    "places": [
+      { "x": 0, "y": 0 },
+      { "x": 40, "y": 300 }
+    ]
+  },
+  "cases": [
+    {
+      "name": "a child is added last, its title trimmed and its detail cut into lines",
+      "gesture": { "kind": "addChild", "node": "0.0", "title": " X ", "detail": "l1\nl2\n" },
+      "expected": {
+        "map": {
+          "roots": [
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [
+                {
+                  "title": "B",
+                  "color": null,
+                  "detail": [],
+                  "children": [
+                    { "title": "D", "color": null, "detail": [], "children": [] },
+                    { "title": "X", "color": null, "detail": ["l1", "l2"], "children": [] }
+                  ]
+                },
+                { "title": "C", "color": null, "detail": [], "children": [] }
+              ]
+            },
+            { "title": "E", "color": "rouge", "detail": [], "children": [] }
+          ],
+          "places": [
+            { "x": 0, "y": 0 },
+            { "x": 40, "y": 300 }
+          ]
+        },
+        "node": "0.0.1"
+      }
+    },
+    {
+      "name": "a sibling is added just below",
+      "gesture": { "kind": "addSibling", "node": "0.0", "title": "Y", "detail": "" },
+      "expected": {
+        "map": {
+          "roots": [
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [
+                {
+                  "title": "B",
+                  "color": null,
+                  "detail": [],
+                  "children": [{ "title": "D", "color": null, "detail": [], "children": [] }]
+                },
+                { "title": "Y", "color": null, "detail": [], "children": [] },
+                { "title": "C", "color": null, "detail": [], "children": [] }
+              ]
+            },
+            { "title": "E", "color": "rouge", "detail": [], "children": [] }
+          ],
+          "places": [
+            { "x": 0, "y": 0 },
+            { "x": 40, "y": 300 }
+          ]
+        },
+        "node": "0.1"
+      }
+    },
+    {
+      "name": "a sibling of a root node takes the default place of its rank",
+      "gesture": { "kind": "addSibling", "node": "0", "title": "Z", "detail": "" },
+      "expected": {
+        "map": {
+          "roots": [
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [
+                {
+                  "title": "B",
+                  "color": null,
+                  "detail": [],
+                  "children": [{ "title": "D", "color": null, "detail": [], "children": [] }]
+                },
+                { "title": "C", "color": null, "detail": [], "children": [] }
+              ]
+            },
+            { "title": "Z", "color": null, "detail": [], "children": [] },
+            { "title": "E", "color": "rouge", "detail": [], "children": [] }
+          ],
+          "places": [
+            { "x": 0, "y": 0 },
+            { "x": 0, "y": 160 },
+            { "x": 40, "y": 300 }
+          ]
+        },
+        "node": "1"
+      }
+    },
+    {
+      "name": "a root node is added last at the place given",
+      "gesture": { "kind": "addRoot", "title": "W", "detail": "", "place": { "x": 5, "y": 6 } },
+      "expected": {
+        "map": {
+          "roots": [
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [
+                {
+                  "title": "B",
+                  "color": null,
+                  "detail": [],
+                  "children": [{ "title": "D", "color": null, "detail": [], "children": [] }]
+                },
+                { "title": "C", "color": null, "detail": [], "children": [] }
+              ]
+            },
+            { "title": "E", "color": "rouge", "detail": [], "children": [] },
+            { "title": "W", "color": null, "detail": [], "children": [] }
+          ],
+          "places": [
+            { "x": 0, "y": 0 },
+            { "x": 40, "y": 300 },
+            { "x": 5, "y": 6 }
+          ]
+        },
+        "node": "2"
+      }
+    },
+    {
+      "name": "a root node without place takes the default place of its rank",
+      "gesture": { "kind": "addRoot", "title": "W", "detail": "" },
+      "expected": {
+        "map": {
+          "roots": [
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [
+                {
+                  "title": "B",
+                  "color": null,
+                  "detail": [],
+                  "children": [{ "title": "D", "color": null, "detail": [], "children": [] }]
+                },
+                { "title": "C", "color": null, "detail": [], "children": [] }
+              ]
+            },
+            { "title": "E", "color": "rouge", "detail": [], "children": [] },
+            { "title": "W", "color": null, "detail": [], "children": [] }
+          ],
+          "places": [
+            { "x": 0, "y": 0 },
+            { "x": 40, "y": 300 },
+            { "x": 0, "y": 320 }
+          ]
+        },
+        "node": "2"
+      }
+    },
+    {
+      "name": "the text of a node is replaced, its color kept",
+      "gesture": { "kind": "edit", "node": "1", "title": "Agenda", "detail": "un\n\ndeux" },
+      "expected": {
+        "map": {
+          "roots": [
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [
+                {
+                  "title": "B",
+                  "color": null,
+                  "detail": [],
+                  "children": [{ "title": "D", "color": null, "detail": [], "children": [] }]
+                },
+                { "title": "C", "color": null, "detail": [], "children": [] }
+              ]
+            },
+            { "title": "Agenda", "color": "rouge", "detail": ["un", "", "deux"], "children": [] }
+          ],
+          "places": [
+            { "x": 0, "y": 0 },
+            { "x": 40, "y": 300 }
+          ]
+        },
+        "node": "1"
+      }
+    },
+    {
+      "name": "a color of the palette is given, whatever its case",
+      "gesture": { "kind": "color", "node": "0.1", "color": "BLEU " },
+      "expected": {
+        "map": {
+          "roots": [
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [
+                {
+                  "title": "B",
+                  "color": null,
+                  "detail": [],
+                  "children": [{ "title": "D", "color": null, "detail": [], "children": [] }]
+                },
+                { "title": "C", "color": "bleu", "detail": [], "children": [] }
+              ]
+            },
+            { "title": "E", "color": "rouge", "detail": [], "children": [] }
+          ],
+          "places": [
+            { "x": 0, "y": 0 },
+            { "x": 40, "y": 300 }
+          ]
+        },
+        "node": "0.1"
+      }
+    },
+    {
+      "name": "no color removes the color",
+      "gesture": { "kind": "color", "node": "1", "color": null },
+      "expected": {
+        "map": {
+          "roots": [
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [
+                {
+                  "title": "B",
+                  "color": null,
+                  "detail": [],
+                  "children": [{ "title": "D", "color": null, "detail": [], "children": [] }]
+                },
+                { "title": "C", "color": null, "detail": [], "children": [] }
+              ]
+            },
+            { "title": "E", "color": null, "detail": [], "children": [] }
+          ],
+          "places": [
+            { "x": 0, "y": 0 },
+            { "x": 40, "y": 300 }
+          ]
+        },
+        "node": "1"
+      }
+    },
+    {
+      "name": "a branch is deleted",
+      "gesture": { "kind": "delete", "node": "0.0" },
+      "expected": {
+        "map": {
+          "roots": [
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [{ "title": "C", "color": null, "detail": [], "children": [] }]
+            },
+            { "title": "E", "color": "rouge", "detail": [], "children": [] }
+          ],
+          "places": [
+            { "x": 0, "y": 0 },
+            { "x": 40, "y": 300 }
+          ]
+        },
+        "node": "0.0"
+      }
+    },
+    {
+      "name": "deleting a root node deletes its place",
+      "gesture": { "kind": "delete", "node": "0" },
+      "expected": {
+        "map": {
+          "roots": [{ "title": "E", "color": "rouge", "detail": [], "children": [] }],
+          "places": [{ "x": 40, "y": 300 }]
+        },
+        "node": "0"
+      }
+    },
+    {
+      "name": "a branch dropped as a child becomes the last child",
+      "gesture": { "kind": "move", "node": "1", "drop": { "kind": "child", "target": "0.1" } },
+      "expected": {
+        "map": {
+          "roots": [
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [
+                {
+                  "title": "B",
+                  "color": null,
+                  "detail": [],
+                  "children": [{ "title": "D", "color": null, "detail": [], "children": [] }]
+                },
+                {
+                  "title": "C",
+                  "color": null,
+                  "detail": [],
+                  "children": [{ "title": "E", "color": "rouge", "detail": [], "children": [] }]
+                }
+              ]
+            }
+          ],
+          "places": [{ "x": 0, "y": 0 }]
+        },
+        "node": "0.1.0"
+      }
+    },
+    {
+      "name": "a branch dropped before a node becomes its sibling above",
+      "gesture": { "kind": "move", "node": "0.0.0", "drop": { "kind": "before", "target": "0.1" } },
+      "expected": {
+        "map": {
+          "roots": [
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [
+                { "title": "B", "color": null, "detail": [], "children": [] },
+                { "title": "D", "color": null, "detail": [], "children": [] },
+                { "title": "C", "color": null, "detail": [], "children": [] }
+              ]
+            },
+            { "title": "E", "color": "rouge", "detail": [], "children": [] }
+          ],
+          "places": [
+            { "x": 0, "y": 0 },
+            { "x": 40, "y": 300 }
+          ]
+        },
+        "node": "0.1"
+      }
+    },
+    {
+      "name": "the rank of the target steps back when the moved node comes before it",
+      "gesture": { "kind": "move", "node": "0.0", "drop": { "kind": "after", "target": "0.1" } },
+      "expected": {
+        "map": {
+          "roots": [
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [
+                { "title": "C", "color": null, "detail": [], "children": [] },
+                {
+                  "title": "B",
+                  "color": null,
+                  "detail": [],
+                  "children": [{ "title": "D", "color": null, "detail": [], "children": [] }]
+                }
+              ]
+            },
+            { "title": "E", "color": "rouge", "detail": [], "children": [] }
+          ],
+          "places": [
+            { "x": 0, "y": 0 },
+            { "x": 40, "y": 300 }
+          ]
+        },
+        "node": "0.1"
+      }
+    },
+    {
+      "name": "a root node dropped beside a root node keeps its place",
+      "gesture": { "kind": "move", "node": "0", "drop": { "kind": "after", "target": "1" } },
+      "expected": {
+        "map": {
+          "roots": [
+            { "title": "E", "color": "rouge", "detail": [], "children": [] },
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [
+                {
+                  "title": "B",
+                  "color": null,
+                  "detail": [],
+                  "children": [{ "title": "D", "color": null, "detail": [], "children": [] }]
+                },
+                { "title": "C", "color": null, "detail": [], "children": [] }
+              ]
+            }
+          ],
+          "places": [
+            { "x": 40, "y": 300 },
+            { "x": 0, "y": 0 }
+          ]
+        },
+        "node": "1"
+      }
+    },
+    {
+      "name": "a root node dropped on the background is only moved",
+      "gesture": {
+        "kind": "move",
+        "node": "1",
+        "drop": { "kind": "root", "place": { "x": 7, "y": 8 } }
+      },
+      "expected": {
+        "map": {
+          "roots": [
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [
+                {
+                  "title": "B",
+                  "color": null,
+                  "detail": [],
+                  "children": [{ "title": "D", "color": null, "detail": [], "children": [] }]
+                },
+                { "title": "C", "color": null, "detail": [], "children": [] }
+              ]
+            },
+            { "title": "E", "color": "rouge", "detail": [], "children": [] }
+          ],
+          "places": [
+            { "x": 0, "y": 0 },
+            { "x": 7, "y": 8 }
+          ]
+        },
+        "node": "1"
+      }
+    },
+    {
+      "name": "a branch dropped on the background becomes a root node at that place",
+      "gesture": {
+        "kind": "move",
+        "node": "0.1",
+        "drop": { "kind": "root", "place": { "x": 1, "y": 2 } }
+      },
+      "expected": {
+        "map": {
+          "roots": [
+            {
+              "title": "A",
+              "color": null,
+              "detail": [],
+              "children": [
+                {
+                  "title": "B",
+                  "color": null,
+                  "detail": [],
+                  "children": [{ "title": "D", "color": null, "detail": [], "children": [] }]
+                }
+              ]
+            },
+            { "title": "E", "color": "rouge", "detail": [], "children": [] },
+            { "title": "C", "color": null, "detail": [], "children": [] }
+          ],
+          "places": [
+            { "x": 0, "y": 0 },
+            { "x": 40, "y": 300 },
+            { "x": 1, "y": 2 }
+          ]
+        },
+        "node": "2"
+      }
+    },
+    {
+      "name": "a branch cannot be dropped into its own branch",
+      "gesture": { "kind": "move", "node": "0", "drop": { "kind": "child", "target": "0.0" } },
+      "refused": true
+    },
+    {
+      "name": "a node that does not exist is refused",
+      "gesture": { "kind": "delete", "node": "9" },
+      "refused": true
+    },
+    {
+      "name": "an empty title is refused",
+      "gesture": { "kind": "addChild", "node": "0", "title": "  ", "detail": "" },
+      "refused": true
+    },
+    {
+      "name": "a color outside the palette is refused",
+      "gesture": { "kind": "color", "node": "0", "color": "fuchsia" },
+      "refused": true
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MindMapItem, MindNodeItem } from "../bridge";
 import { newNode } from "./mind-map";
-import { type Box, bounds, layoutMap, type Measure } from "./mind-map-layout";
+import { type Box, bounds, layoutMap, type Measure, placeBelow } from "./mind-map-layout";
 
 const leaf = (title: string, children: MindNodeItem[] = [], detail: string[] = []) => ({
   ...newNode(title, detail),
@@ -92,5 +92,27 @@ describe("la disposition d'une carte mentale", () => {
     expect(rect).toMatchObject({ x: 10, y: 20 });
     expect(rect.w).toBe(100 + 48 + 100);
     expect(rect.h).toBe(30);
+  });
+});
+
+describe("la place d'un nœud racine ajouté sous une branche", () => {
+  it("est sous le bas de la branche, à l'abscisse du nœud racine", () => {
+    const map = {
+      roots: [leaf("A", [leaf("B"), leaf("C")]), leaf("D")],
+      places: [
+        { x: 10, y: 20 },
+        { x: 0, y: 500 },
+      ],
+    };
+    const { layout, box } = byTitle(map);
+    const bottom = Math.max(
+      ...layout.boxes.filter((b) => b.path[0] === 0).map((b) => b.y + b.height),
+    );
+    expect(placeBelow(layout.boxes, [0])).toEqual({ x: box("A").x, y: bottom + 40 });
+    expect(placeBelow(layout.boxes, [1])).toEqual({ x: 0, y: 500 + 30 + 40 });
+  });
+
+  it("garde l'abscisse 0 et l'ordonnée 40 sans aucune boîte", () => {
+    expect(placeBelow([], [3])).toEqual({ x: 0, y: 40 });
   });
 });

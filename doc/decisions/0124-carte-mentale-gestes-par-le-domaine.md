@@ -1,0 +1,43 @@
+# 0124 — Les gestes de la carte mentale sont joués par le domaine : l'écran n'a plus de règles de geste
+
+- **Date** : 2026-11-29
+- **Statut** : acceptée (spécification : `doc/specs/carte-mentale.md`, § 7 et § 8)
+- **Complète** la fiche 0080 (la phrase « la reprise de ces gestes par les commandes de l'interface est à décider à part » est réalisée) et la fiche 0050 (l'interface n'enregistre plus l'arbre entier après chaque changement). S'appuie sur la fiche 0118 (erreurs : une clé de texte et des paramètres).
+
+## Contexte
+
+Les règles des gestes d'une carte (ajouter un enfant, un frère, un nœud racine ; saisir ; colorer ; déplacer dans les cinq sortes de dépôt ; supprimer) existaient deux fois : en TypeScript (`ui/src/state/mind-map.ts`, `mind-map-ops.ts`), qui enregistrait l'arbre entier après chaque changement, et en Rust (`domain::mind_map_editing`, cas d'usage `EditMindMap`), que les outils MCP appellent (fiche 0080). Chaque règle ajoutée devait l'être aux deux endroits. Décision de l'utilisateur (« option A ») : il ne reste qu'une implémentation, celle de Rust.
+
+## Décision
+
+- **Une commande, `edit_mind_map`** (`path`, `gesture`), joue un geste de l'écran sur le fichier. `gesture` est un `MindMapGestureItem` (type TypeScript généré) : `addChild`, `addSibling`, `addRoot` (place facultative), `edit` (titre et détail d'une saisie), `color` (une couleur de la palette, `null` pour la retirer), `move` (un `MindMapDropItem` : `child`, `before`, `after` ou `root` avec sa place) et `delete`. Un nœud se désigne par son chemin écrit `1.0.2`, un détail se donne d'un bloc (lignes séparées par des retours à la ligne). La commande rend un `MindMapEditItem` : la carte telle que le fichier la dit après le geste (relue du texte écrit) et le chemin du nœud touché. Pont mince : `commands/mind_map.rs` appelle `Session::edit_mind_map_on_screen`, qui traduit le geste en appel du domaine (`MindMap::add_child`… les mêmes méthodes que les outils des IA), le joue par `EditMindMap`, marque la note en attente de version (`saved_since_version`, comme tout enregistrement) et demande le recalcul du sens.
+- **Pas de version à chaque geste.** `EditMindMap::new` garde le texte d'avant comme version (outils des IA, fiche 0080) ; `EditMindMap::without_version` ne la garde pas : les gestes de l'écran se comportent comme l'enregistrement d'une carte, la version est gardée en quittant la note, pas à chaque couleur ou saisie.
+- **Le geste est joué sur le fichier tel qu'il est**, pas sur la carte que l'écran montrait : un changement venu d'ailleurs entre-temps ne se perd pas, et la carte rendue remplace celle de l'écran. Les gestes se jouent l'un après l'autre (`MapEditor.run`, une file) : chacun part de la carte que le précédent a rendue ; quand la file est vide, le fichier est relu pour montrer ce qui a changé ailleurs.
+- **Refus** : `RefusedMindMapEdit` a maintenant sa clé d'erreur, `erreurs-carte-mentale-geste-refuse` (`{ $detail }`, la phrase du refus, comme `erreurs-detail` mais reconnaissable ; les trois catalogues, un exemple dans le test de contrat des erreurs). L'écran n'en produit aucun tout seul : un refus veut dire que le fichier a changé ailleurs (nœud ou cible disparu). L'écran recharge alors la carte du fichier et affiche « La carte est rechargée. » (message de conflit existant). Exception : un ajout sous un nœud (ou à côté d'un nœud) qui a disparu est rejoué en nœud racine, à la place par défaut, comme le disait la spécification.
+- **Ce qui reste à l'écran** : la disposition (`state/mind-map-layout.ts`, avec la place d'un nœud racine ajouté sous une branche), la vue, l'annulation et le rétablissement (`mind-map-history.ts`, qui remplacent la carte entière par `save_mind_map`, après avoir vérifié que le fichier n'a pas changé ailleurs), le pliage (jamais dans le fichier), l'image, la sélection et la saisie. Pendant la saisie d'un nœud neuf, l'écran montre un **brouillon** (un nœud vide à sa future place, `withDraft` : un affichage, rien n'est écrit, et le chemin du nœud ajouté est celui que Rust rend) ; le texte validé reste montré pendant que Rust joue le geste.
+- **Code supprimé** : `ui/src/state/mind-map-ops.ts` (les changements refaits sur une nouvelle version), et de `state/mind-map.ts` : `addChild`, `addSibling`, `insertAt`, `addRoot`, `removeAt`, `updateNode`, `placeRoot`, `moveBranch` et leurs aides. Leurs tests sont remplacés par les tests de l'écran sur les gestes dits à Rust (`mind-map-view.browser.test.ts`, `mind-map-drag.browser.test.ts`), ceux de l'éditeur (`mind-map-editor.test.ts`) et de la traduction (`state/mind-map-gestures.test.ts`) ; les règles elles-mêmes sont testées en Rust (domaine, cas d'usage, session).
+- **Un faux de Rust, vérifié** : les tests de l'écran et les parcours (`ui/e2e/fake-mind-map.ts`) branchent `ui/test-support/fake-mind-map-gestures.ts` à la place de la commande. Il joue les mêmes cas que le domaine : `ui/test-support/mind-map-gestures.json` (20 cas : chaque sorte d'ajout, saisie, couleur, suppression, les cinq dépôts, quatre refus) est joué par `crates/api/src/session/mind_map_contract_tests.rs` (le vrai domaine) et par `ui/src/screens/mind-map-gestures-contract.test.ts` (le faux) ; un faux qui s'écarte de Rust fait échouer l'un des deux.
+
+## Écarts trouvés entre l'écran (TypeScript) et le domaine (Rust), et comment ils sont tranchés
+
+Règle : le comportement de l'écran, que l'utilisateur connaît, l'emporte.
+
+- **Entrée sur un nœud racine** : l'écran ajoute un nœud racine **à la fin**, posé sous le bas de sa branche (place calculée par la disposition) ; l'outil `add_mind_map_sibling` sur un nœud racine insère un nœud racine **juste dessous**, à la place par défaut (x = 0, y = rang × 160). Tranché pour l'écran : il joue `addRoot` avec sa place, jamais `addSibling`, pour un nœud racine ; l'outil des IA ne change pas (fiche 0080).
+- **Place d'un nœud racine neuf** : l'écran la donne toujours (sous la branche ou sous le pointeur au double-clic) ; Rust prend la place par défaut quand elle manque. L'écran passe donc sa place explicitement (`addRoot.place`), et pour un déplacement sur le fond (`move`, `root`).
+- **Ajout dont le parent a disparu** (conflit) : l'écran le faisait en nœud racine à la place par défaut ; Rust refuse. L'écran rejoue donc l'ajout en `addRoot` sans place (même résultat qu'avant).
+- **Suppression d'un nœud déjà disparu** (conflit) : l'écran l'ignorait en silence ; Rust la refuse comme tout nœud introuvable, et l'écran recharge la carte avec « La carte est rechargée. ». Écart voulu, mineur : la carte montrée est la même.
+- **Détail avec des lignes vides à la fin** : l'écran les gardait en mémoire jusqu'à la relecture du fichier (que l'écriture ne contient pas) ; Rust les retire. L'écran montre donc tout de suite ce que dit le fichier.
+- **Titre** : l'écran et Rust rognent et refusent un titre vide ; Rust refuse aussi un titre sur plusieurs lignes (impossible à l'écran : la première ligne est le titre).
+- **Erreur d'écriture** : l'écran retentait tous les changements non enregistrés au suivant (il enregistrait l'arbre entier) ; un geste en erreur n'est plus retenté : l'erreur est montrée et la carte montre le fichier tel qu'il est (spécification § 8, mise à jour).
+- **Version et sens** : enregistrer une carte depuis l'écran ne marquait pas la note en attente de version et ne demandait pas le recalcul du sens ; un geste le fait, comme l'enregistrement d'une note.
+
+## Conséquences
+
+- Une règle de geste s'ajoute à un seul endroit (Rust) ; l'écran, les outils MCP et la colonne Claude Code jouent les mêmes.
+- Un geste de l'écran fait un aller-retour vers Rust (lecture du fichier, écriture) avant que la carte montrée change ; le texte tapé reste montré pendant ce temps. Les gestes sont mis en file : des gestes enchaînés vite (Tab après une saisie) restent dans l'ordre.
+- L'écran ne peut plus montrer une carte que Rust n'a pas écrite, sauf le brouillon et le texte en cours de validation.
+
+## Preuves
+
+- Rust : les gestes de l'écran un par un et les cinq dépôts (`session/mind_map.rs`), le cas d'usage sans version (`use_cases/mind_map.rs`), les 20 cas partagés (`session/mind_map_contract_tests.rs`), la commande par IPC avec les noms d'arguments de l'interface (`tests/ipc_mind_map.rs`), l'exemple d'erreur du contrat des erreurs.
+- Interface : `state/mind-map-gestures.test.ts` (traduction des intentions en gestes), `screens/mind-map-editor.test.ts` (file, refus, rejeu, annulation), `screens/mind-map-view.browser.test.ts` et `mind-map-drag.browser.test.ts` (chaque geste dit à Rust, conflits, annulation), `screens/mind-map-gestures-contract.test.ts` (le faux), parcours `ui/e2e/mind-map*.spec.ts` inchangés.

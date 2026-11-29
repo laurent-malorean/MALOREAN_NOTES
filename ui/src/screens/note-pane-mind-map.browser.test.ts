@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fakeBackend } from "../../test-support/pane-fixture";
-import type { MindMapItem } from "../bridge";
+import type { MindMapGestureItem, MindMapItem } from "../bridge";
 import { createPane } from "./note-pane";
 import { createSharedNotes } from "./shared-notes";
 
@@ -24,7 +24,8 @@ function mount(withMaps = true, failing = false) {
   element.append(backlinks, related);
   document.body.replaceChildren(element);
   const fake = fakeBackend({ "projet.md": MAP_NOTE, "autre.md": "# Autre\n\ntexte" });
-  const saved: MindMapItem[] = [];
+  const edits: [string, MindMapGestureItem][] = [];
+  const saved: [string, MindMapItem][] = [];
   const read: string[] = [];
   const ignore = () => {};
   const errors: unknown[] = [];
@@ -44,7 +45,11 @@ function mount(withMaps = true, failing = false) {
           if (failing) throw new Error("carte illisible");
           return structuredClone(MAP);
         },
-        saveMindMap: async (_path: string, map: MindMapItem) => void saved.push(map),
+        saveMindMap: async (path: string, map: MindMapItem) => void saved.push([path, map]),
+        editMindMap: async (path: string, gesture: MindMapGestureItem) => {
+          edits.push([path, gesture]);
+          return { map: structuredClone(MAP), node: "0" };
+        },
         chooseExportFile: async (
           title: string,
           format: string,
@@ -79,6 +84,7 @@ function mount(withMaps = true, failing = false) {
   return {
     pane,
     element,
+    edits,
     saved,
     read,
     errors,
@@ -109,7 +115,7 @@ describe("colonne : une carte mentale", () => {
     expect(mapShown(m.element)).toBe(false);
   });
 
-  it("enregistre la carte par Rust, sans toucher au texte de la note", async () => {
+  it("joue chaque geste par Rust sur la carte de la colonne, sans toucher au texte de la note", async () => {
     const m = mount();
     await m.pane.load("projet.md");
     await vi.waitFor(() =>
@@ -118,9 +124,27 @@ describe("colonne : une carte mentale", () => {
     const node = m.element.querySelector(".mind-map-node[data-path='1']") as HTMLElement;
     node.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     (document.querySelectorAll(".context-menu button")[0] as HTMLElement).click();
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
-    expect(m.saved[0]?.roots[1]?.color).toBe("rouge");
+    await vi.waitFor(() =>
+      expect(m.edits).toEqual([["projet.md", { kind: "color", node: "1", color: "rouge" }]]),
+    );
     expect(m.fake.calls.some((c) => c.startsWith("enregistrer"))).toBe(false);
+  });
+
+  it("annuler remplace la carte entière de la colonne par Rust", async () => {
+    const m = mount();
+    await m.pane.load("projet.md");
+    await vi.waitFor(() =>
+      expect(m.element.querySelectorAll(".mind-map-node[data-path]")).toHaveLength(2),
+    );
+    const node = m.element.querySelector(".mind-map-node[data-path='1']") as HTMLElement;
+    node.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    (document.querySelectorAll(".context-menu button")[0] as HTMLElement).click();
+    await vi.waitFor(() => expect(m.edits).toHaveLength(1));
+    const view = m.element.querySelector(".mind-map") as HTMLElement;
+    await vi.waitFor(() => expect(m.read.length).toBeGreaterThan(1));
+    view.dispatchEvent(new KeyboardEvent("keydown", { key: "z", metaKey: true, bubbles: true }));
+    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
+    expect(m.saved[0]?.[0]).toBe("projet.md");
   });
 
   it("l'image de la carte est écrite là où la fenêtre d'enregistrement l'a désignée, qui s'ouvre toujours dans le dossier de la carte", async () => {

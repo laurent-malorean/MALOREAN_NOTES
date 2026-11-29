@@ -1,30 +1,33 @@
 // Carte mentale à l'écran (fiche 0050) : les nœuds, les liens, la vue, la sélection, la saisie et
-// le glisser-déposer. L'arbre et ses changements sont ceux de `state/mind-map.ts` ; l'écran
-// enregistre l'arbre entier après chaque changement.
-import type { MindMapItem } from "../bridge";
+// le glisser-déposer. Aucune règle de geste ici (fiche 0124) : chaque geste est joué par Rust sur le
+// fichier, l'écran montre la carte qu'il rend, et garde la disposition, la vue et l'annulation.
+import type { MindMapEditItem, MindMapGestureItem, MindMapItem } from "../bridge";
 import {
-  addChild,
-  addRoot,
-  addSibling,
+  type Anchor,
   ancestorsOf,
   descendantsCount,
-  moveBranch,
-  newNode,
   type NodePath,
   nodeAt,
   parentOf,
   parseTyped,
   pathKey,
-  removeAt,
+  pathOfText,
   siblingOf,
   typedOf,
-  updateNode,
+  withDraft,
+  withText,
 } from "../state/mind-map";
 import { t } from "../i18n";
 import { imageFrame } from "../state/mind-map-image";
-import { type Op, typedOp } from "../state/mind-map-ops";
+import {
+  colorGesture,
+  deleteGesture,
+  dropGesture,
+  insteadGesture,
+  typedGesture,
+} from "../state/mind-map-gestures";
 import { changed, EMPTY_HISTORY, type MapHistory, redone, undone } from "../state/mind-map-history";
-import { type Box, bounds, layoutMap } from "../state/mind-map-layout";
+import { type Box, bounds, layoutMap, placeBelow } from "../state/mind-map-layout";
 import {
   centredOn,
   fitted,
@@ -40,7 +43,8 @@ import {
 import { mapImage } from "./mind-map-image";
 import { showContextMenu } from "./context-menu";
 import { nodeMenu } from "./mind-map-menu";
-import { MapSaver } from "./mind-map-saver";
+import { MapEditor } from "./mind-map-editor";
+import { inputOf, placedInput } from "./mind-map-input";
 import { nodeKey, type KeyHost } from "./mind-map-keys";
 import { createNodeRenderer } from "./mind-map-nodes";
 import {
@@ -55,7 +59,9 @@ import { dropTarget, startDrag, startPan } from "./mind-map-drag";
 import "./mind-map.css";
 
 export interface MindMapDeps {
-  /** Enregistre la carte ; une erreur est montrée par `error`, et l'enregistrement suivant reprend tout. */
+  /** Joue un geste sur le fichier : rend la carte qu'il dit ensuite et le chemin du nœud touché. */
+  readonly edit: (gesture: MindMapGestureItem) => Promise<MindMapEditItem>;
+  /** Enregistre la carte entière : annuler et rétablir seulement. */
   readonly save: (map: MindMapItem) => Promise<void>;
   /** La carte telle que le fichier la dit maintenant. */
   readonly read: () => Promise<MindMapItem>;
@@ -89,15 +95,14 @@ export interface MindMapView {
   destroy(): void;
 }
 
-/** Sous un nœud racine ajouté par Entrée : l'écart sous le bas de sa branche. */
-const ROOT_GAP = 40;
 const SVG = "http://www.w3.org/2000/svg";
 
 interface Editing {
   readonly path: NodePath;
   /** La carte avant l'ajout du nœud, ou avant sa modification. */
   readonly before: MindMapItem;
-  readonly isNew: boolean;
+  /** Où le nœud neuf sera ajouté ; rien pour un nœud qui existe. */
+  readonly anchor: Anchor | null;
   readonly area: HTMLTextAreaElement;
 }
 
@@ -109,7 +114,7 @@ class MindMapScreen implements MindMapView {
   private readonly empty = document.createElement("p");
   private readonly renderer = createNodeRenderer((src) => this.deps.resolveImage(src));
   private current: MindMapItem = { roots: [], places: [] };
-  private readonly saver: MapSaver;
+  private readonly editor: MapEditor;
   private history: MapHistory = EMPTY_HISTORY;
   private chosen: NodePath | null = null;
   private readonly folded: Set<string>;
@@ -123,12 +128,7 @@ class MindMapScreen implements MindMapView {
 
   constructor(private readonly deps: MindMapDeps) {
     this.folded = new Set(deps.folded.load());
-    this.saver = new MapSaver(deps, {
-      current: () => this.current,
-      merged: (map) => {
-        this.current = map;
-        this.draw();
-      },
+    this.editor = new MapEditor(deps, {
       reloaded: (disk) => this.reload(disk),
       refreshed: (disk) => this.setMap(disk),
     });
@@ -184,9 +184,9 @@ class MindMapScreen implements MindMapView {
       this.deferred = map;
       return;
     }
-    // Ce qui va être enregistré est déjà montré ; l'enregistrement relit le fichier.
-    if (this.saver.busy()) return;
-    this.saver.reset(map);
+    // Ce qui est en train d'être joué est déjà montré ; la fin des gestes relit le fichier.
+    if (this.editor.busy()) return;
+    this.editor.reset(map);
     if (JSON.stringify(map) === JSON.stringify(this.current) && !this.needsFit) return;
     this.current = map;
     this.history = EMPTY_HISTORY;
@@ -243,7 +243,11 @@ class MindMapScreen implements MindMapView {
       };
       this.world.append(nodeElement(this.renderer, box, state, () => this.toggleFold(box.path)));
     }
-    if (this.editing) this.placeEditor(this.editing, byKey);
+    if (this.editing) {
+      this.world.append(
+        placedInput(this.editing.area, byKey.get(pathKey(this.editing.path)) ?? this.boxes[0]),
+      );
+    }
     if (this.needsFit && this.size().w > 0) {
       this.needsFit = false;
       this.viewport = fitted(bounds(layout.boxes), this.size());
@@ -311,18 +315,26 @@ class MindMapScreen implements MindMapView {
 
   // --- Changements ----------------------------------------------------------------------
 
-  private commit(next: MindMapItem, choose: NodePath | null, op: Op): void {
-    this.history = changed(this.history, this.current);
-    this.current = next;
-    this.saver.record(op);
-    this.choose(choose);
-    void this.saver.persist();
+  /** Joue le geste par Rust : la carte qu'il rend remplace la nôtre, et le nœud que `choose` dit est choisi. */
+  private commit(
+    gesture: MindMapGestureItem,
+    choose: (done: MindMapEditItem) => NodePath | null,
+    options: { before?: MindMapItem; instead?: MindMapGestureItem } = {},
+  ): void {
+    this.editor.run(async () => {
+      const before = options.before ?? this.current;
+      const done = await this.editor.play(gesture, options.instead);
+      if (done === null) return;
+      this.history = changed(this.history, before);
+      this.current = done.map;
+      this.choose(choose(done));
+    });
   }
 
-  /** Un changement n'a pas pu être refait : la carte du fichier remplace la nôtre. */
+  /** Un geste n'a pas pu être joué : la carte du fichier remplace la nôtre. */
   private reload(disk: MindMapItem): void {
     this.current = disk;
-    this.saver.reset(disk);
+    this.editor.reset(disk);
     this.history = EMPTY_HISTORY;
     if (this.chosen !== null && nodeAt(disk, this.chosen) === null) this.chosen = null;
     this.draw();
@@ -330,14 +342,15 @@ class MindMapScreen implements MindMapView {
   }
 
   private undo(redo: boolean): void {
-    const result = (redo ? redone : undone)(this.history, this.current);
-    if (result === null) return;
-    this.current = result.map;
-    this.history = result.history;
-    this.saver.record({ kind: "replace" });
-    if (this.chosen !== null && nodeAt(this.current, this.chosen) === null) this.chosen = null;
-    this.draw();
-    void this.saver.persist();
+    this.editor.run(async () => {
+      const result = (redo ? redone : undone)(this.history, this.current);
+      if (result === null) return;
+      this.current = result.map;
+      this.history = result.history;
+      if (this.chosen !== null && nodeAt(this.current, this.chosen) === null) this.chosen = null;
+      this.draw();
+      await this.editor.replace(result.map);
+    });
   }
 
   private async remove(path: NodePath): Promise<void> {
@@ -346,55 +359,47 @@ class MindMapScreen implements MindMapView {
     const count = descendantsCount(node);
     if (count > 0 && !(await confirmDeletion(this.element, count))) return;
     // Le nœud qui prend sa place : le frère de dessous, sinon celui de dessus, sinon le parent.
-    const after =
-      siblingOf(this.current, path, 1) !== null
-        ? path
-        : (siblingOf(this.current, path, -1) ?? parentOf(path));
-    this.commit(removeAt(this.current, path), after, { kind: "remove", path });
+    const below = siblingOf(this.current, path, 1) !== null;
+    const after = below ? path : (siblingOf(this.current, path, -1) ?? parentOf(path));
+    this.commit(deleteGesture(path), () => after);
   }
 
   private setColor(path: NodePath, color: string | null): void {
-    this.commit(updateNode(this.current, path, { color }), path, {
-      kind: "update",
-      path,
-      patch: { color },
-    });
+    this.commit(colorGesture(path, color), () => path);
   }
 
   // --- Saisie ---------------------------------------------------------------------------
 
   /** Ajoute un nœud vide et le met en saisie ; il n'existe qu'une fois validé. */
   private add(kind: "child" | "sibling", path: NodePath): void {
-    const before = this.current;
     if (kind === "child") this.folded.delete(pathKey(path));
-    let added: { map: MindMapItem; path: NodePath };
-    if (kind === "child") added = addChild(before, path, newNode(""));
-    else if (path.length > 1) added = addSibling(before, path, newNode(""));
-    else added = addRoot(before, newNode(""), this.placeBelow(path));
-    this.current = added.map;
-    this.chosen = added.path;
-    this.beginEdit(added.path, before, true);
+    // Entrée sur un nœud racine ajoute un nœud racine, posé sous sa branche.
+    if (kind === "child") this.draft({ kind: "child", parent: path });
+    else if (path.length > 1) this.draft({ kind: "sibling", after: path });
+    else this.draft({ kind: "root", place: placeBelow(this.boxes, path) });
   }
 
-  private placeBelow(root: NodePath): { x: number; y: number } {
-    const own = this.boxes.filter((box) => box.path[0] === root[0]);
-    const base = this.boxOf(root);
-    const bottom = Math.max(...own.map((box) => box.y + box.height), base?.y ?? 0);
-    return { x: base?.x ?? 0, y: bottom + ROOT_GAP };
+  /** Le brouillon du nœud neuf, après les gestes en cours : celui qui le précède a pu changer la carte. */
+  private draft(anchor: Anchor): void {
+    this.editor.run(async () => {
+      const parent =
+        anchor.kind === "root" ? [] : anchor.kind === "child" ? anchor.parent : anchor.after;
+      if (parent.length > 0 && nodeAt(this.current, parent) === null) return;
+      const before = this.current;
+      const drafted = withDraft(before, anchor);
+      this.current = drafted.map;
+      this.chosen = drafted.path;
+      this.beginEdit(drafted.path, before, anchor);
+    });
   }
 
-  private beginEdit(path: NodePath, before: MindMapItem, isNew: boolean): void {
+  private beginEdit(path: NodePath, before: MindMapItem, anchor: Anchor | null): void {
     this.finishEdit(false);
     const node = nodeAt(this.current, path);
     if (node === null) return;
-    const area = document.createElement("textarea");
-    area.className = "mind-map-input";
-    area.value = typedOf(node);
-    area.setAttribute("aria-label", t("carte-mentale-texte-noeud"));
-    this.editing = { path, before, isNew, area };
+    const area = inputOf(typedOf(node));
+    this.editing = { path, before, anchor, area };
     area.addEventListener("keydown", (event) => this.editKey(event, area));
-    area.addEventListener("pointerdown", (event) => event.stopPropagation());
-    area.addEventListener("dblclick", (event) => event.stopPropagation());
     area.addEventListener("blur", () => {
       if (this.editing?.area === area) this.validate(false);
     });
@@ -407,17 +412,6 @@ class MindMapScreen implements MindMapView {
         this.apply();
       }
     });
-  }
-
-  private placeEditor(editing: Editing, byKey: Map<string, Box>): void {
-    const box = byKey.get(pathKey(editing.path));
-    const root = box ?? this.boxes[0];
-    const { area } = editing;
-    area.style.left = `${root?.x ?? 0}px`;
-    area.style.top = `${root?.y ?? 0}px`;
-    area.style.minWidth = `${root?.width ?? 0}px`;
-    area.style.minHeight = `${root?.height ?? 0}px`;
-    this.world.append(area);
   }
 
   private editKey(event: KeyboardEvent, area: HTMLTextAreaElement): void {
@@ -449,11 +443,23 @@ class MindMapScreen implements MindMapView {
     }
     this.editing = null;
     editing.area.remove();
-    const next = updateNode(this.current, editing.path, typed);
-    const unchanged = JSON.stringify(next) === JSON.stringify(editing.before);
-    this.current = editing.before;
-    if (unchanged) this.choose(editing.path);
-    else this.commit(next, editing.path, typedOp(next, editing.path, editing.isNew, typed));
+    const next = withText(this.current, editing.path, typed);
+    if (editing.anchor === null && JSON.stringify(next) === JSON.stringify(editing.before)) {
+      this.current = editing.before;
+      this.choose(editing.path);
+    } else {
+      // Le texte tapé reste montré pendant que Rust joue le geste.
+      this.current = next;
+      this.draw();
+      this.commit(
+        typedGesture(editing.anchor, editing.path, typed),
+        (done) => pathOfText(done.node),
+        {
+          before: editing.before,
+          instead: insteadGesture(editing.anchor, typed),
+        },
+      );
+    }
     this.afterEdit(keepFocus);
     return true;
   }
@@ -464,9 +470,9 @@ class MindMapScreen implements MindMapView {
     if (editing === null) return;
     this.editing = null;
     editing.area.remove();
-    if (cancel || editing.isNew) {
+    if (cancel || editing.anchor !== null) {
       this.current = editing.before;
-      this.chosen = editing.isNew ? parentOf(editing.path) : editing.path;
+      this.chosen = editing.anchor !== null ? parentOf(editing.path) : editing.path;
       this.draw();
     }
     this.afterEdit(true);
@@ -534,10 +540,7 @@ class MindMapScreen implements MindMapView {
       from: box,
       point: (e) => this.mapPoint(e),
       onClick: () => this.choose(path),
-      onDrop: (drop) => {
-        const moved = moveBranch(this.current, path, drop);
-        if (moved !== null) this.commit(moved.map, moved.path, { kind: "move", from: path, drop });
-      },
+      onDrop: (drop) => this.commit(dropGesture(path, drop), (done) => pathOfText(done.node)),
       dropAt: (at, dragged) => dropTarget(this.boxes, at, dragged),
     });
   }
@@ -550,15 +553,11 @@ class MindMapScreen implements MindMapView {
       pathOfTarget(document.elementFromPoint(event.clientX, event.clientY)) ?? pathOfTarget(target);
     if (path !== null) {
       this.chosen = path;
-      this.beginEdit(path, this.current, false);
+      this.beginEdit(path, this.current, null);
       return;
     }
     const at = this.mapPoint(event);
-    const before = this.current;
-    const added = addRoot(before, newNode(""), { x: at.x, y: at.y });
-    this.current = added.map;
-    this.chosen = added.path;
-    this.beginEdit(added.path, before, true);
+    this.draft({ kind: "root", place: { x: at.x, y: at.y } });
   }
 
   private contextMenu(event: MouseEvent): void {
@@ -584,7 +583,7 @@ class MindMapScreen implements MindMapView {
   private readonly keyHost: KeyHost = {
     map: () => this.current,
     add: (kind, path) => this.add(kind, path),
-    edit: (path) => this.beginEdit(path, this.current, false),
+    edit: (path) => this.beginEdit(path, this.current, null),
     remove: (path) => void this.remove(path),
     choose: (path) => this.choose(path),
     color: (path, color) => this.setColor(path, color),
