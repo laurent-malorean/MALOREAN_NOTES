@@ -183,3 +183,14 @@ export function bounds(
   const bottom = Math.max(...boxes.map((b) => b.y + b.height));
   return { x: left, y: top, w: right - left, h: bottom - top };
 }
+
+/** L'écart entre le bas d'une branche et le nœud racine ajouté sous elle. */
+const ROOT_GAP = 40;
+
+/** La place du nœud racine ajouté par Entrée sur le nœud racine `root` : sous le bas de sa branche, à la même abscisse. */
+export function placeBelow(boxes: readonly Box[], root: NodePath): { x: number; y: number } {
+  const own = boxes.filter((box) => box.path[0] === root[0]);
+  const base = boxes.find((box) => pathKey(box.path) === pathKey(root));
+  const bottom = Math.max(...own.map((box) => box.y + box.height), base?.y ?? 0);
+  return { x: base?.x ?? 0, y: bottom + ROOT_GAP };
+}

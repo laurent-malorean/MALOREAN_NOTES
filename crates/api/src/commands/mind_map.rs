@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use super::{SharedSession, in_background};
-use crate::{ApiError, MindMapItem, SavedNote};
+use crate::{ApiError, MindMapEditItem, MindMapGestureItem, MindMapItem, SavedNote};
 
 /// Crée dans `folder` une carte mentale titrée `title`.
 ///
@@ -47,4 +47,19 @@ pub async fn save_mind_map(
 ) -> Result<(), ApiError> {
     let session = Arc::clone(&session);
     in_background(move || session.save_mind_map(&path, map)).await
+}
+
+/// Joue un geste de l'écran sur la carte mentale de la note (fiche 0124).
+///
+/// # Errors
+///
+/// Le message de l'erreur, prêt à afficher : voir [`crate::Session::edit_mind_map_on_screen`].
+#[tauri::command]
+pub async fn edit_mind_map(
+    session: SharedSession<'_>,
+    path: String,
+    gesture: MindMapGestureItem,
+) -> Result<MindMapEditItem, ApiError> {
+    let session = Arc::clone(&session);
+    in_background(move || session.edit_mind_map_on_screen(&path, gesture)).await
 }

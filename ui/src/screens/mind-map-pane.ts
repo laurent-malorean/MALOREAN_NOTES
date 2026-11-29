@@ -1,7 +1,13 @@
 // Carte mentale d'une colonne (fiche 0050) : quand la note montrée est une carte mentale, la carte
 // prend la place de l'éditeur de texte, sur toute la surface de la colonne. Rust lit et écrit le
-// fichier ; l'éditeur garde le texte de la note, caché, pour l'enregistrement et l'historique.
-import type { ExportFile, ExportFormatItem, MindMapItem } from "../bridge";
+// fichier, et joue chaque geste (fiche 0124) ; l'éditeur garde le texte de la note, caché, pour l'enregistrement et l'historique.
+import type {
+  ExportFile,
+  ExportFormatItem,
+  MindMapEditItem,
+  MindMapGestureItem,
+  MindMapItem,
+} from "../bridge";
 import { t } from "../i18n";
 import { mapTitle } from "../state/mind-map-image";
 import { isMindMapContent } from "../state/mind-map";
@@ -10,7 +16,10 @@ import { createMindMapView, type MindMapView } from "./mind-map-view";
 /** Ce que la carte d'une colonne demande à Rust, par le pont. */
 export interface MindMapBackend {
   readonly readMindMap: (path: string) => Promise<MindMapItem>;
+  /** Enregistre la carte entière : annuler et rétablir seulement. */
   readonly saveMindMap: (path: string, map: MindMapItem) => Promise<unknown>;
+  /** Joue un geste sur la carte par Rust (fiche 0124). */
+  readonly editMindMap: (path: string, gesture: MindMapGestureItem) => Promise<MindMapEditItem>;
   readonly openLinkTarget: (path: string, target: string) => Promise<unknown>;
   readonly chooseExportFile: (
     title: string,
@@ -101,6 +110,7 @@ class ColumnMindMap implements MindMapPane {
     const { backend, openLink, error, notice, resolveImage } = this.options;
     this.path = path;
     this.view = createMindMapView({
+      edit: (gesture) => backend.editMindMap(path, gesture),
       save: (map) => backend.saveMindMap(path, map).then(() => undefined),
       read: () => backend.readMindMap(path),
       notice,

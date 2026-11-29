@@ -1,7 +1,7 @@
 //! Modifier une carte mentale (fiche 0080) : les gestes de l'interface (ajouter un nœud enfant,
 //! frère ou racine, changer le texte ou la couleur d'un nœud, déplacer ou supprimer une branche),
-//! avec les règles de l'écran (`ui/src/state/mind-map.ts`) écrites en Rust pour que les IA les
-//! jouent à l'identique. Règles pures : rien n'est écrit ici.
+//! écrits une seule fois, ici : les outils des IA (fiche 0080) et l'écran (fiche 0124) jouent les
+//! mêmes règles. Règles pures : rien n'est écrit ici.
 
 use std::fmt;
 

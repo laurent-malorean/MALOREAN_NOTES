@@ -9,12 +9,9 @@ import {
   nodes,
   pointer,
   sample,
-  settle,
   titles,
 } from "../../test-support/mind-map-fixture";
-import type { MindMapItem } from "../bridge";
 import { closeContextMenu } from "./context-menu";
-import { createMindMapView } from "./mind-map-view";
 
 beforeEach(() => closeContextMenu());
 afterEach(() => closeContextMenu());
@@ -208,18 +205,20 @@ describe("carte mentale : sélection au clavier", () => {
 });
 
 describe("carte mentale : modifier", () => {
-  it("Tab ajoute un enfant en saisie ; Entrée valide et enregistre", async () => {
+  it("Tab ajoute un enfant en saisie ; Entrée valide : Rust joue l'ajout et l'écran montre sa carte", async () => {
     const m = await mount();
     click(find("Calendrier"));
     key(m.view.element, "Tab");
     await vi.waitFor(() => expect(input()).not.toBeNull());
-    expect(m.saved).toHaveLength(0);
+    expect(m.edits).toEqual([]);
     input().value = "Bêta";
     key(input(), "Enter");
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
-    expect(m.saved[0]?.roots[1]?.children[0]?.title).toBe("Bêta");
+    await vi.waitFor(() => expect(m.edits).toHaveLength(1));
+    expect(m.edits[0]).toEqual({ kind: "addChild", node: "1", title: "Bêta", detail: "" });
+    await vi.waitFor(() => expect(m.view.map().roots[1]?.children[0]?.title).toBe("Bêta"));
     expect(m.view.selected()).toEqual([1, 0]);
     await vi.waitFor(() => expect(titles()).toContain("Bêta"));
+    expect(m.saved).toEqual([]);
   });
 
   it("Maj+Entrée va à la ligne : la première ligne est le titre, les suivantes le détail", async () => {
@@ -230,10 +229,39 @@ describe("carte mentale : modifier", () => {
     expect(input().value).toBe("Calendrier");
     input().value = "Agenda\nun\n\ndeux";
     key(input(), "Enter", { shiftKey: true });
-    expect(m.saved).toHaveLength(0);
+    expect(m.edits).toEqual([]);
     key(input(), "Enter");
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
-    expect(m.saved[0]?.roots[1]).toMatchObject({ title: "Agenda", detail: ["un", "", "deux"] });
+    await vi.waitFor(() => expect(m.edits).toHaveLength(1));
+    expect(m.edits[0]).toEqual({ kind: "edit", node: "1", title: "Agenda", detail: "un\n\ndeux" });
+    await vi.waitFor(() =>
+      expect(m.view.map().roots[1]).toMatchObject({ title: "Agenda", detail: ["un", "", "deux"] }),
+    );
+  });
+
+  it("un texte inchangé ne joue aucun geste", async () => {
+    const m = await mount();
+    click(find("Calendrier"));
+    key(m.view.element, "F2");
+    await vi.waitFor(() => expect(input()).not.toBeNull());
+    key(input(), "Enter");
+    expect(input()).toBeNull();
+    expect(m.view.selected()).toEqual([1]);
+    expect(m.edits).toEqual([]);
+  });
+
+  it("perdre le focus valide la saisie ; un clic dans la saisie ne la ferme pas", async () => {
+    const m = await mount();
+    click(find("Calendrier"));
+    key(m.view.element, "F2");
+    await vi.waitFor(() => expect(input()).not.toBeNull());
+    input().value = "Agenda";
+    pointer(input(), "pointerdown", 5, 5);
+    input().dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    expect(input()).not.toBeNull();
+    expect(m.edits).toEqual([]);
+    input().blur();
+    await vi.waitFor(() => expect(m.edits).toHaveLength(1));
+    expect(m.edits[0]).toMatchObject({ kind: "edit", node: "1", title: "Agenda" });
   });
 
   it("une première ligne vide est refusée : le nœud reste en saisie", async () => {
@@ -244,7 +272,7 @@ describe("carte mentale : modifier", () => {
     input().value = "  \nsuite";
     key(input(), "Enter");
     expect(input().classList.contains("refused")).toBe(true);
-    expect(m.saved).toHaveLength(0);
+    expect(m.edits).toEqual([]);
   });
 
   it("Échap annule : un nœud neuf est retiré, un nœud existant garde son texte", async () => {
@@ -260,7 +288,7 @@ describe("carte mentale : modifier", () => {
     input().value = "Autre";
     key(input(), "Escape");
     expect(m.view.map().roots[1]?.title).toBe("Calendrier");
-    expect(m.saved).toHaveLength(0);
+    expect(m.edits).toEqual([]);
   });
 
   it("Tab dans la saisie valide puis ajoute un enfant ; Entrée ajoute un frère", async () => {
@@ -273,15 +301,23 @@ describe("carte mentale : modifier", () => {
     await vi.waitFor(() => expect(input()).not.toBeNull());
     input().value = "Détail";
     key(input(), "Enter");
-    expect(m.view.map().roots[1]?.children[0]?.children[0]?.title).toBe("Détail");
+    await vi.waitFor(() => expect(m.edits).toHaveLength(2));
     key(m.view.element, "Enter");
     await vi.waitFor(() => expect(input()).not.toBeNull());
     input().value = "Sœur";
     key(input(), "Enter");
-    expect(m.view.map().roots[1]?.children[0]?.children.map((c) => c.title)).toEqual([
-      "Détail",
-      "Sœur",
+    await vi.waitFor(() => expect(m.edits).toHaveLength(3));
+    expect(m.edits).toEqual([
+      { kind: "addChild", node: "1", title: "Bêta", detail: "" },
+      { kind: "addChild", node: "1.0", title: "Détail", detail: "" },
+      { kind: "addSibling", node: "1.0.0", title: "Sœur", detail: "" },
     ]);
+    await vi.waitFor(() =>
+      expect(m.view.map().roots[1]?.children[0]?.children.map((c) => c.title)).toEqual([
+        "Détail",
+        "Sœur",
+      ]),
+    );
   });
 
   it("Entrée sur un nœud racine ajoute un nœud racine sous le bas de sa branche", async () => {
@@ -291,10 +327,16 @@ describe("carte mentale : modifier", () => {
     await vi.waitFor(() => expect(input()).not.toBeNull());
     input().value = "Nouveau";
     key(input(), "Enter");
-    const map = m.view.map();
-    expect(map.roots.map((r) => r.title)).toEqual(["Clients", "Calendrier", "Nouveau"]);
-    expect(map.places[2]?.x).toBe(0);
-    expect(map.places[2]?.y).toBeGreaterThan(0);
+    await vi.waitFor(() => expect(m.edits).toHaveLength(1));
+    const gesture = m.edits[0];
+    expect(gesture).toMatchObject({ kind: "addRoot", title: "Nouveau", detail: "" });
+    const place = (gesture as { place: { x: number; y: number } }).place;
+    expect(place.x).toBe(0);
+    expect(place.y).toBeGreaterThan(0);
+    await vi.waitFor(() =>
+      expect(m.view.map().roots.map((r) => r.title)).toEqual(["Clients", "Calendrier", "Nouveau"]),
+    );
+    expect(m.view.map().places[2]).toEqual(place);
   });
 
   it("un double-clic sur le fond crée un nœud racine sous le pointeur ; sur un nœud, le modifie", async () => {
@@ -307,10 +349,13 @@ describe("carte mentale : modifier", () => {
     await vi.waitFor(() => expect(input()).not.toBeNull());
     input().value = "Idée";
     key(input(), "Enter");
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
-    expect(m.saved[0]?.roots[0]?.title).toBe("Idée");
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
-    expect(m.saved[0]?.places[0]).toEqual({ x: 100 - 450, y: 80 - 300 });
+    await vi.waitFor(() => expect(m.edits).toHaveLength(1));
+    expect(m.edits[0]).toEqual({
+      kind: "addRoot",
+      title: "Idée",
+      detail: "",
+      place: { x: 100 - 450, y: 80 - 300 },
+    });
     await vi.waitFor(() => expect(titles()).toEqual(["Idée"]));
     find("Idée").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     await vi.waitFor(() => expect(input()).not.toBeNull());
@@ -321,21 +366,24 @@ describe("carte mentale : modifier", () => {
     const m = await mount();
     click(find("Grands comptes"));
     key(m.view.element, "Delete");
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
-    expect(m.view.selected()).toEqual([0, 0]);
+    await vi.waitFor(() => expect(m.edits).toHaveLength(1));
+    expect(m.edits[0]).toEqual({ kind: "delete", node: "0.1" });
+    await vi.waitFor(() => expect(m.view.selected()).toEqual([0, 0]));
     click(find("Artisans"));
     key(m.view.element, "Backspace");
     await vi.waitFor(() => expect(document.querySelector(".mind-map-confirm")).not.toBeNull());
     expect(document.querySelector(".mind-map-confirm")?.textContent).toContain("son descendant");
     (document.querySelector(".mind-map-confirm button[aria-label=Annuler]") as HTMLElement).click();
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
+    await vi.waitFor(() => expect(document.querySelector(".mind-map-confirm")).toBeNull());
+    expect(m.edits).toHaveLength(1);
     key(m.view.element, "Delete");
     await vi.waitFor(() => expect(document.querySelector(".mind-map-confirm")).not.toBeNull());
     (
       document.querySelector(".mind-map-confirm button[aria-label=Supprimer]") as HTMLElement
     ).click();
-    await vi.waitFor(() => expect(m.saved).toHaveLength(2));
-    expect(m.view.map().roots[0]?.children).toEqual([]);
+    await vi.waitFor(() => expect(m.edits).toHaveLength(2));
+    expect(m.edits[1]).toEqual({ kind: "delete", node: "0.0" });
+    await vi.waitFor(() => expect(m.view.map().roots[0]?.children).toEqual([]));
     expect(m.view.selected()).toEqual([0]);
   });
 
@@ -343,54 +391,37 @@ describe("carte mentale : modifier", () => {
     const m = await mount();
     click(find("Grands comptes"));
     key(m.view.element, "Delete");
-    expect(m.view.map().roots[0]?.children).toHaveLength(1);
+    await vi.waitFor(() => expect(m.view.map().roots[0]?.children).toHaveLength(1));
+    key(m.view.element, "z", { metaKey: true });
     await vi.waitFor(() => expect(m.saved).toHaveLength(1));
-    key(m.view.element, "z", { metaKey: true });
     expect(m.view.map().roots[0]?.children).toHaveLength(2);
-    await vi.waitFor(() => expect(m.saved).toHaveLength(2));
+    expect(m.saved[0]?.roots[0]?.children).toHaveLength(2);
     key(m.view.element, "z", { metaKey: true, shiftKey: true });
+    await vi.waitFor(() => expect(m.saved).toHaveLength(2));
     expect(m.view.map().roots[0]?.children).toHaveLength(1);
+    expect(m.saved[1]?.roots[0]?.children).toHaveLength(1);
     key(m.view.element, "z", { metaKey: true });
     key(m.view.element, "z", { metaKey: true });
-    await vi.waitFor(() => expect(m.saved).toHaveLength(4));
+    await vi.waitFor(() => expect(m.saved).toHaveLength(3));
     key(m.view.element, "z", { metaKey: true, shiftKey: true });
     key(m.view.element, "z", { metaKey: true, shiftKey: true });
     key(m.view.element, "x");
+    await vi.waitFor(() => expect(m.saved).toHaveLength(4));
   });
 
-  it("une erreur d'enregistrement est montrée, l'enregistrement suivant reprend tout", async () => {
-    const saved: MindMapItem[] = [];
-    const errors: unknown[] = [];
-    let failing = true;
-    const view = createMindMapView({
-      save: async (m) => {
-        if (failing) throw new Error("disque plein");
-        saved.push(m);
-      },
-      read: async () => sample(),
-      notice: () => {},
-      openWikiLink: () => {},
-      openLink: () => {},
-      error: (e) => errors.push(e),
-      resolveImage: (s) => s,
-      exportImage: async () => {},
-      folded: { load: () => [], store: () => {} },
-    });
-    const host = document.createElement("div");
-    host.style.cssText = "width:900px;height:600px;display:flex";
-    document.body.replaceChildren(host);
-    host.append(view.element);
-    view.setMap(sample());
-    view.show();
-    await settle();
+  it("une erreur est montrée, le geste suivant se joue normalement", async () => {
+    const m = await mount();
+    const failing = new Error("disque plein");
+    m.disk.failing = failing;
     click(find("Grands comptes"));
-    key(view.element, "Delete");
-    await vi.waitFor(() => expect(errors).toHaveLength(1));
-    failing = false;
+    key(m.view.element, "Delete");
+    await vi.waitFor(() => expect(m.errors).toEqual([failing]));
+    expect(m.view.map()).toEqual(sample());
+    m.disk.failing = null;
     click(find("Calendrier"));
-    key(view.element, "Delete");
-    await vi.waitFor(() => expect(saved).toHaveLength(1));
-    expect(saved[0]?.roots.map((r) => r.title)).toEqual(["Clients"]);
+    key(m.view.element, "Delete");
+    await vi.waitFor(() => expect(m.edits).toHaveLength(1));
+    await vi.waitFor(() => expect(m.view.map().roots.map((r) => r.title)).toEqual(["Clients"]));
   });
 });
 
@@ -422,16 +453,18 @@ describe("carte mentale : menu et couleurs", () => {
     ]);
     expect(menu()[0]?.querySelector(".context-menu-swatch")).not.toBeNull();
     menu()[5]?.click();
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
-    expect(m.saved[0]?.roots[1]?.color).toBe("bleu");
+    await vi.waitFor(() => expect(m.edits).toHaveLength(1));
+    expect(m.edits[0]).toEqual({ kind: "color", node: "1", color: "bleu" });
+    await vi.waitFor(() => expect(m.view.map().roots[1]?.color).toBe("bleu"));
     find("Calendrier").dispatchEvent(
       new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
     );
     expect(menu()[5]?.getAttribute("aria-checked")).toBe("true");
     expect(menu()[4]?.getAttribute("aria-checked")).toBeNull();
     menu()[10]?.click();
-    await vi.waitFor(() => expect(m.saved).toHaveLength(2));
-    expect(m.saved[1]?.roots[1]?.color).toBeNull();
+    await vi.waitFor(() => expect(m.edits).toHaveLength(2));
+    expect(m.edits[1]).toEqual({ kind: "color", node: "1", color: null });
+    await vi.waitFor(() => expect(m.view.map().roots[1]?.color).toBeNull());
   });
 
   it("le menu ajoute un enfant, un frère, modifie et supprime", async () => {
@@ -450,7 +483,7 @@ describe("carte mentale : menu et couleurs", () => {
     await vi.waitFor(() => expect(input()?.value).toBe("Calendrier"));
     key(input(), "Escape");
     open("Calendrier", 14);
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
+    await vi.waitFor(() => expect(m.edits).toEqual([{ kind: "delete", node: "1" }]));
   });
 
   it("le clic droit sur le fond ne fait rien", async () => {
@@ -477,7 +510,7 @@ describe("carte mentale : branches pliées", () => {
     fold("Clients").click();
     await vi.waitFor(() => expect(titles()).toHaveLength(5));
     expect(m.stored.at(-1)).toEqual([]);
-    expect(m.saved).toHaveLength(0);
+    expect(m.edits).toEqual([]);
   });
 
   it("les branches pliées gardées sont pliées à l'ouverture ; → déplie et choisit le premier enfant", async () => {
@@ -495,86 +528,5 @@ describe("carte mentale : branches pliées", () => {
     await vi.waitFor(() => expect(titles()).toHaveLength(5));
     expect(m.view.selected()).toEqual([0, 0, 0]);
     expect(m.stored.at(-1)).toEqual([]);
-  });
-});
-
-describe("carte mentale : le fichier a changé ailleurs pendant un changement", () => {
-  const changeElsewhere = (m: Awaited<ReturnType<typeof mount>>) => {
-    const other = structuredClone(m.disk.map);
-    other.roots.push(node("Ajouté ailleurs"));
-    other.places.push({ x: 0, y: 600 });
-    m.disk.map = other;
-  };
-
-  it("refait le changement sur la nouvelle version, sans rien perdre", async () => {
-    const m = await mount();
-    changeElsewhere(m);
-    click(find("Grands comptes"));
-    key(m.view.element, "Delete");
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
-    expect(m.saved[0]?.roots.map((r) => r.title)).toEqual([
-      "Clients",
-      "Calendrier",
-      "Ajouté ailleurs",
-    ]);
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
-    expect(m.saved[0]?.roots[0]?.children.map((c) => c.title)).toEqual(["Artisans"]);
-    expect(m.notices).toEqual([]);
-    await vi.waitFor(() => expect(titles()).toContain("Ajouté ailleurs"));
-  });
-
-  it("abandonne le changement dont le nœud a disparu, recharge la carte et le dit", async () => {
-    const m = await mount();
-    const other = structuredClone(m.disk.map);
-    other.roots.pop();
-    other.places.pop();
-    m.disk.map = other;
-    click(find("Calendrier"));
-    key(m.view.element, "F2");
-    await vi.waitFor(() => expect(input()).not.toBeNull());
-    input().value = "Agenda";
-    key(input(), "Enter");
-    await vi.waitFor(() => expect(m.notices).toEqual(["La carte est rechargée."]));
-    expect(m.saved).toHaveLength(0);
-    await vi.waitFor(() => expect(titles()).not.toContain("Agenda"));
-    expect(titles()).not.toContain("Calendrier");
-  });
-
-  it("un ajout dont le parent a disparu devient un nœud racine", async () => {
-    const m = await mount();
-    const other = structuredClone(m.disk.map);
-    other.roots[0] = node("Clients");
-    m.disk.map = other;
-    click(find("Artisans"));
-    key(m.view.element, "Tab");
-    await vi.waitFor(() => expect(input()).not.toBeNull());
-    input().value = "Neuf";
-    key(input(), "Enter");
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
-    expect(m.saved[0]?.roots.map((r) => r.title)).toEqual(["Clients", "Calendrier", "Neuf"]);
-  });
-
-  it("annuler après un changement venu d'ailleurs n'est pas refait : la carte est rechargée", async () => {
-    const m = await mount();
-    click(find("Grands comptes"));
-    key(m.view.element, "Delete");
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
-    changeElsewhere(m);
-    key(m.view.element, "z", { metaKey: true });
-    await vi.waitFor(() => expect(m.notices).toEqual(["La carte est rechargée."]));
-  });
-
-  it("un changement venu d'ailleurs pendant un enregistrement est montré ensuite", async () => {
-    const m = await mount();
-    click(find("Grands comptes"));
-    key(m.view.element, "Delete");
-    m.view.setMap({ ...sample(), roots: [node("Étranger")], places: [{ x: 0, y: 0 }] });
-    await vi.waitFor(() => expect(m.saved).toHaveLength(1));
-    const other = structuredClone(m.disk.map);
-    other.roots.push(node("Plus tard"));
-    other.places.push({ x: 0, y: 700 });
-    m.disk.map = other;
-    m.view.setMap(sample());
-    await vi.waitFor(() => expect(titles()).toBeDefined());
   });
 });

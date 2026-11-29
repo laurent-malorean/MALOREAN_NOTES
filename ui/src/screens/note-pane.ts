@@ -170,6 +170,27 @@ function crmPanes(element: HTMLElement, { crm, events }: PaneOptions, openLink: 
   return { crm: createCrmPane(element, options), fiche: createFichePane(element, options) };
 }
 
+/** La carte mentale d'une colonne ; sans ses commandes (pont partiel des tests), la note reste du texte (fiche 0050). */
+function mapPane(
+  element: HTMLElement,
+  { backend, events, resolveImage }: PaneOptions,
+  openLink: OpenNoteLink,
+): MindMapPane | null {
+  const { readMindMap, saveMindMap, editMindMap, chooseExportFile, exportImage } = backend;
+  if (!(readMindMap && saveMindMap && editMindMap && chooseExportFile && exportImage)) return null;
+  const mapBackend = {
+    ...{ readMindMap, saveMindMap, editMindMap, chooseExportFile, exportImage },
+    openLinkTarget: backend.openLinkTarget,
+  };
+  return createMindMapPane(element, {
+    backend: mapBackend,
+    openLink,
+    error: events.error,
+    notice: (message) => events.show?.(message, "info"),
+    resolveImage,
+  });
+}
+
 /** Ce qui commence la cible d'un lien vers une entrée du cahier montré : `#2026-11-20-09h42`. */
 const ANCHOR_MARK = "#";
 
@@ -196,23 +217,7 @@ class NotePane implements Pane, Viewer {
     private readonly options: PaneOptions,
   ) {
     const { backend, events, shared, notebook, links } = options;
-    const { readMindMap, saveMindMap, chooseExportFile, exportImage } = backend;
-    this.map =
-      readMindMap && saveMindMap && chooseExportFile && exportImage
-        ? createMindMapPane(parts.element, {
-            backend: {
-              readMindMap,
-              saveMindMap,
-              openLinkTarget: backend.openLinkTarget,
-              chooseExportFile,
-              exportImage,
-            },
-            openLink: this.openLink,
-            error: events.error,
-            notice: (message) => events.show?.(message, "info"),
-            resolveImage: options.resolveImage,
-          })
-        : null;
+    this.map = mapPane(parts.element, options, this.openLink);
     this.canvas = options.canvas
       ? createCanvasPane(parts.element, {
           deps: options.canvas,
