@@ -17,7 +17,7 @@ const TOOLS: AppToolItem[] = [
   { name: "trash_note", part: "notes", summaryKey: "outils-mcp-trash-note" },
 ];
 
-function setup(tools: AppToolItem[] | null) {
+function setup(tools: AppToolItem[] | null, open = true) {
   const frame = aiToolsGroup();
   // Comme dans la fenêtre des réglages, dont le style règle la mise en page.
   const host = document.createElement("div");
@@ -25,8 +25,11 @@ function setup(tools: AppToolItem[] | null) {
   host.append(frame);
   document.body.append(host);
   renderAiTools(frame, tools);
+  // La liste entière est repliée au départ : les tests des parties la déplient d'abord.
+  const all = frame.querySelector<HTMLDetailsElement>("details.ai-tools");
+  if (all && open) all.open = true;
   const parts = () => [...frame.querySelectorAll<HTMLDetailsElement>("details.ai-tools-part")];
-  return { frame, parts };
+  return { frame, parts, all };
 }
 
 describe("partie « Ce que les IA peuvent faire » de l'onglet « Brancher une IA »", () => {
@@ -39,6 +42,18 @@ describe("partie « Ce que les IA peuvent faire » de l'onglet « Brancher une I
     ]);
     expect(t.parts()).toEqual([]);
     expect(t.frame.querySelectorAll("button")).toHaveLength(0);
+  });
+
+  it("replie toute la liste au départ, sous un titre qui dit combien d'outils elle contient", () => {
+    const t = setup(TOOLS, false);
+    expect(t.all?.open).toBe(false);
+    expect(t.all?.querySelector("summary")?.textContent).toBe("Voir les outils (4)");
+    expect(t.frame.querySelectorAll("details.ai-tools")).toHaveLength(1);
+    const title = t.all?.querySelector("summary") as HTMLElement;
+    title.click();
+    expect(t.all?.open).toBe(true);
+    title.click();
+    expect(t.all?.open).toBe(false);
   });
 
   it("regroupe les outils par partie, dans l'ordre reçu, chaque partie avec son nombre d'outils", () => {

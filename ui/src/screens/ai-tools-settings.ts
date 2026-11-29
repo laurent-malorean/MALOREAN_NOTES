@@ -1,6 +1,7 @@
 // La partie « Ce que les IA peuvent faire » de l'onglet « Brancher une IA » (fiche 0110, spécification
 // `doc/specs/multilingue.md` § 7) : les outils que l'application offre aux IA, regroupés par partie comme `doc/mcp/`.
-// Chaque partie se déplie d'un clic (elles sont toutes repliées au départ) ; chaque outil montre son nom, qui ne change
+// La liste entière est repliée au départ (l'onglet reste de la taille des autres), puis chaque partie se déplie d'un clic
+// (elles sont toutes repliées à l'ouverture) ; chaque outil montre son nom, qui ne change
 // pas avec la langue, et son résumé d'une phrase, lu dans le catalogue. Rien ne s'y change : l'écran se lit seulement.
 import type { AppToolItem } from "../bridge";
 import { t } from "../i18n";
@@ -75,6 +76,16 @@ function partDetails(part: { id: string; tools: AppToolItem[] }): HTMLElement {
   return details;
 }
 
+/** Toute la liste sous un seul titre, replié au départ : les parties, chacune repliable. */
+function allTools(tools: readonly AppToolItem[]): HTMLElement {
+  const details = element("details", "ai-tools", "");
+  details.append(
+    element("summary", "ai-tools-title", t("reglages-outils-ia-voir", { nombre: tools.length })),
+  );
+  details.append(...byPart(tools).map(partDetails));
+  return details;
+}
+
 /** Le cadre de cette partie, que `renderAiTools` remplit. */
 export function aiToolsGroup(): HTMLElement {
   const fieldset = document.createElement("fieldset");
@@ -88,7 +99,7 @@ export function renderAiTools(fieldset: HTMLElement, tools: readonly AppToolItem
   legend.textContent = t("reglages-groupe-outils-ia");
   const purpose = element("p", "setting-help", t("reglages-outils-ia-objet"));
   const body = tools
-    ? byPart(tools).map(partDetails)
+    ? [allTools(tools)]
     : [element("p", "setting-help", t("reglages-outils-ia-lecture"))];
   fieldset.replaceChildren(legend, purpose, ...body);
 }

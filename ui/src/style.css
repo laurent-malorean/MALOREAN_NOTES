@@ -2802,6 +2802,14 @@ button.claude-chip:hover {
 .connection-tools > p.setting-help {
   margin: 0 0 0.75rem;
 }
+.ai-tools-title {
+  cursor: pointer;
+  padding: 0.25rem 0;
+  font-weight: 600;
+}
+.ai-tools[open] > .ai-tools-title {
+  margin-bottom: 0.5rem;
+}
 .ai-tools-part {
   border-top: 1px solid var(--border);
 }

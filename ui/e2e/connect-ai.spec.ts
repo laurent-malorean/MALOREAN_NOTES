@@ -178,6 +178,10 @@ test("« Ce que les IA peuvent faire » : les outils par partie, repliés, chacu
   const settings = await launch(page);
   const tools = settings.locator(".connection-tools");
   await expect(tools.locator("legend")).toHaveText("Ce que les IA peuvent faire");
+  // Toute la liste est repliée au départ ; un clic sur son titre la déplie.
+  await expect(tools.locator("summary.ai-tools-title")).toHaveText("Voir les outils (7)");
+  await expect(tools.locator(".ai-tools-part-name").first()).toBeHidden();
+  await tools.locator("summary.ai-tools-title").click();
   const parts = tools.locator("details.ai-tools-part");
   await expect(parts.locator(".ai-tools-part-name")).toHaveText([
     "Espaces de travail et écran",

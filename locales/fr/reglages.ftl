@@ -132,6 +132,7 @@ reglages-branchement-creer = Créer une clé de branchement
 reglages-groupe-outils-ia = Ce que les IA peuvent faire
 reglages-outils-ia-objet = Les outils de MALOREAN Notes que les IA branchées peuvent utiliser, par partie. Elles ne s'en servent que dans les espaces de travail cochés ci-dessus.
 reglages-outils-ia-lecture = Lecture des outils…
+reglages-outils-ia-voir = Voir les outils ({ $nombre })
 reglages-outils-ia-compte = { $nombre ->
     [one] { $nombre } outil
    *[other] { $nombre } outils
