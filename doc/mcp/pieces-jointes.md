@@ -18,7 +18,7 @@ Ajoute à une note, comme pièce jointe, une image ou un PDF déjà rangé dans 
 
 **Erreurs** :
 
-- « il manque « path » » ou « il manque « file » » ;
+- « `path` is missing » ou « `file` is missing » ;
 - ni une image ni un PDF : « « … » ne peut pas être joint à une note : seulement les images (PNG, JPEG, GIF, WebP, HEIC, TIFF, SVG) et les PDF » ;
 - fichier de plus de 50 Mo : « le fichier fait plus de 50 Mo : il ne peut pas être joint à une note » ;
 - fichier ou note introuvable ; chemin invalide ; stockage indisponible.

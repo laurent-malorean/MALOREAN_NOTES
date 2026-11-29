@@ -142,12 +142,12 @@ fn the_message_says_how_many_actions_are_given_and_how_to_go_on() {
 
     assert_eq!(read["truncated"], true);
     let message = read["message"].as_str().unwrap();
-    assert!(message.contains(&format!("{given} actions sur 201 sont données")));
-    assert!(message.contains("la réponse en donne 34000 caractères au plus pour les actions"));
-    assert!(message.contains("filtrez par `person`, `company`, `projects`, `tags` ou `search`"));
+    assert!(message.contains(&format!("{given} actions out of 201 are given")));
+    assert!(message.contains("the answer gives 34000 characters at most for the actions"));
+    assert!(message.contains("filter by `person`, `company`, `projects`, `tags` or `search`"));
     assert!(message.contains("`search_notes`"));
-    assert!(!message.contains("personnes sur"));
-    assert!(!message.contains("fiche(s) ont un texte coupé"));
+    assert!(!message.contains("people out of"));
+    assert!(!message.contains("record(s) have a cut text"));
 }
 
 #[test]
@@ -165,10 +165,10 @@ fn people_companies_and_projects_beyond_their_place_are_cut_and_each_part_is_nam
     assert!(people > 20 && companies > 20 && projects > 20);
     assert_eq!(read["truncated"], true);
     let message = read["message"].as_str().unwrap();
-    assert!(message.contains(&format!("{people} personnes sur 200 sont données")));
-    assert!(message.contains(&format!("{companies} entreprises sur 200 sont données")));
-    assert!(message.contains(&format!("{projects} projets sur 200 sont données")));
-    assert!(!message.contains("actions sur"));
+    assert!(message.contains(&format!("{people} people out of 200 are given")));
+    assert!(message.contains(&format!("{companies} companies out of 200 are given")));
+    assert!(message.contains(&format!("{projects} projects out of 200 are given")));
+    assert!(!message.contains("actions out of"));
 }
 
 #[test]
@@ -185,8 +185,8 @@ fn a_text_longer_than_the_place_is_cut_and_marked_and_the_next_action_is_left_ou
     assert_eq!(progress[0]["text_truncated"], true);
     assert_eq!(read["truncated"], true);
     let message = read["message"].as_str().unwrap();
-    assert!(message.contains("1 actions sur 2 sont données"));
-    assert!(message.contains("1 fiche(s) ont un texte coupé : elles portent `text_truncated`"));
+    assert!(message.contains("1 actions out of 2 are given"));
+    assert!(message.contains("1 record(s) have a cut text: they carry `text_truncated`"));
 }
 
 #[test]

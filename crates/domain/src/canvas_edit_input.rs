@@ -81,8 +81,7 @@ impl ColorChoice {
         match PALETTE.into_iter().find(|known| *known == name) {
             Some(known) => Ok(Self::Palette(known)),
             None => refuse(format!(
-                "« {name} » n'est pas une couleur de la palette : {}, ou « {NO_COLOR} » pour \
-                 retirer la couleur",
+                "`{name}` is not a palette color: {}, or `{NO_COLOR}` to remove the color",
                 PALETTE.join(", ")
             )),
         }
@@ -144,8 +143,8 @@ impl ArrowSense {
             .map_or_else(
                 || {
                     refuse(format!(
-                        "« {name} » n'est pas un sens de flèche : « none » (un trait), « single » \
-                         (une pointe vers la seconde carte) ou « both » (une pointe à chaque bout)"
+                        "`{name}` is not an arrow direction: `none` (a line), `single` (an \
+                         arrowhead towards the second card) or `both` (an arrowhead at each end)"
                     ))
                 },
                 Ok,
@@ -277,14 +276,14 @@ fn in_limits(what: &str, value: i64, lowest: i64) -> Result<i64, CanvasEditError
         Ok(value)
     } else {
         refuse(format!(
-            "{what} vaut {value} : elle doit être un entier entre {lowest} et {LIMIT}"
+            "{what} is {value}: it must be an integer between {lowest} and {LIMIT}"
         ))
     }
 }
 
 pub(super) fn position(x: i64, y: i64) -> Result<(), CanvasEditError> {
-    in_limits("la position x", x, -LIMIT)?;
-    in_limits("la position y", y, -LIMIT)?;
+    in_limits("the x position", x, -LIMIT)?;
+    in_limits("the y position", y, -LIMIT)?;
     Ok(())
 }
 
@@ -294,8 +293,8 @@ pub(super) fn size_of(
     default: Size,
 ) -> Result<Size, CanvasEditError> {
     Ok(Size {
-        width: in_limits("la largeur", width.unwrap_or(default.width), 1)?,
-        height: in_limits("la hauteur", height.unwrap_or(default.height), 1)?,
+        width: in_limits("the width", width.unwrap_or(default.width), 1)?,
+        height: in_limits("the height", height.unwrap_or(default.height), 1)?,
     })
 }
 
@@ -304,8 +303,8 @@ pub(super) fn address(url: &str) -> Result<String, CanvasEditError> {
     WebAddress::in_link(url).map_or_else(
         || {
             refuse(format!(
-                "« {url} » n'est pas une adresse web : elle commence par http://, https:// ou \
-                 mailto: et ne contient ni espace ni retour à la ligne"
+                "`{url}` is not a web address: it starts with http://, https:// or mailto: and \
+                 contains no space or line break"
             ))
         },
         |address| Ok(address.as_str().to_owned()),
@@ -315,7 +314,7 @@ pub(super) fn address(url: &str) -> Result<String, CanvasEditError> {
 pub(super) fn file_path(file: &str) -> Result<String, CanvasEditError> {
     let file = file.trim();
     if file.is_empty() {
-        return refuse("le chemin du fichier est vide : donnez un fichier de l'espace de travail");
+        return refuse("the file path is empty: give a file of the workspace");
     }
     Ok(file.to_owned())
 }
@@ -326,7 +325,7 @@ pub(super) fn listed(ids: impl Iterator<Item = String>) -> String {
     let all: Vec<String> = ids.collect();
     let shown: Vec<&str> = all.iter().take(SHOWN).map(String::as_str).collect();
     let more = if all.len() > SHOWN {
-        format!(", … ({} au total)", all.len())
+        format!(", … ({} in total)", all.len())
     } else {
         String::new()
     };

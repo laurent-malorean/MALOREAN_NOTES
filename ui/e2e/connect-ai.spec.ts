@@ -171,3 +171,59 @@ test("les espaces de travail : une case chacun, décochée au départ, avec ou s
   await panel.locator(".allowed-workspace input").first().uncheck();
   await expect(panel.locator(".allowed-workspace input").first()).not.toBeChecked();
 });
+
+test("« Ce que les IA peuvent faire » : les outils par partie, repliés, chacun avec son nom et son résumé", async ({
+  page,
+}) => {
+  const settings = await launch(page);
+  const tools = settings.locator(".connection-tools");
+  await expect(tools.locator("legend")).toHaveText("Ce que les IA peuvent faire");
+  // Toute la liste est repliée au départ ; un clic sur son titre la déplie.
+  await expect(tools.locator("summary.ai-tools-title")).toHaveText("Voir les outils (7)");
+  await expect(tools.locator(".ai-tools-part-name").first()).toBeHidden();
+  await tools.locator("summary.ai-tools-title").click();
+  const parts = tools.locator("details.ai-tools-part");
+  await expect(parts.locator(".ai-tools-part-name")).toHaveText([
+    "Espaces de travail et écran",
+    "Recherche",
+    "Notes",
+    "Carte mentale",
+    "CRM",
+  ]);
+  await expect(parts.locator(".ai-tools-part-count")).toHaveText([
+    "2 outils",
+    "1 outil",
+    "2 outils",
+    "1 outil",
+    "1 outil",
+  ]);
+  // Tout est replié au départ : aucun nom d'outil n'est visible.
+  await expect(tools.locator(".ai-tool-name").first()).toBeHidden();
+
+  const notes = tools.locator('details[data-part="notes"]');
+  await notes.locator("summary").click();
+  await expect(notes.locator(".ai-tool-name")).toHaveText(["read_note", "create_note"]);
+  await expect(notes.locator(".ai-tool-summary")).toHaveText([
+    "Lit le texte d'une note.",
+    "Crée une note, avec son titre et son texte.",
+  ]);
+  await expect(tools.locator('details[data-part="search"] .ai-tool-name')).toBeHidden();
+
+  // Au clavier : le titre reçoit le focus, Entrée replie la partie.
+  await notes.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(notes.locator(".ai-tool-name").first()).toBeHidden();
+});
+
+test("« Ce que les IA peuvent faire » ne change rien et reste sous le bloc de la clé, avec ou sans clé", async ({
+  page,
+}) => {
+  for (const connection of ["none", "key"]) {
+    const settings = await launch(page, connection);
+    await expect(
+      settings.locator(".connection-settings > legend, .connection-tools > legend"),
+    ).toHaveText(["Brancher une IA", "Ce que les IA peuvent faire"]);
+    await expect(settings.locator(".connection-tools button")).toHaveCount(0);
+    await expect(settings.locator(".connection-tools input")).toHaveCount(0);
+  }
+});

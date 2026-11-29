@@ -55,41 +55,41 @@ impl fmt::Display for RefusedMindMapEdit {
         match self {
             Self::InvalidPath(text) => write!(
                 f,
-                "chemin de nœud invalide : « {text} » ; un chemin est fait des rangs depuis 0 \
-                 séparés par des points (`0` le premier nœud racine, `0.1` son deuxième enfant, \
-                 `1.0.2`) : read_mind_map donne celui de chaque nœud"
+                "invalid node path: `{text}`; a path is made of ranks from 0 separated by dots \
+                 (`0` the first root node, `0.1` its second child, `1.0.2`): read_mind_map gives \
+                 that of each node"
             ),
             Self::NoSuchNode { path, nodes } => write!(
                 f,
-                "le nœud « {path} » n'existe pas dans la carte ({nodes} nœud{}) : relisez la \
-                 carte avec read_mind_map, les chemins se renumérotent après un ajout, un \
-                 déplacement ou une suppression ; rien n'a été changé",
+                "the node `{path}` does not exist in the map ({nodes} node{}): read the map again \
+                 with read_mind_map, the paths are renumbered after an addition, a move or a \
+                 deletion; nothing was changed",
                 if *nodes > 1 { "s" } else { "" }
             ),
             Self::EmptyTitle => {
-                f.write_str("le titre d'un nœud ne peut pas être vide ; rien n'a été changé")
+                f.write_str("the title of a node cannot be empty; nothing was changed")
             }
             Self::MultilineTitle => f.write_str(
-                "le titre d'un nœud tient sur une seule ligne : mettez le reste dans son détail \
-                 (detail) ; rien n'a été changé",
+                "the title of a node fits on a single line: put the rest in its detail (detail); \
+                 nothing was changed",
             ),
             Self::NothingToChange => f.write_str(
-                "rien à changer : donnez le nouveau titre (title) ou le nouveau détail (detail) du \
-                 nœud",
+                "nothing to change: give the new title (title) or the new detail (detail) of the \
+                 node",
             ),
             Self::UnknownColor(name) => write!(
                 f,
-                "couleur inconnue : « {name} » ; les couleurs de la palette sont {}, et « {NO_COLOR} » \
-                 retire la couleur ; rien n'a été changé",
+                "unknown color: `{name}`; the palette colors are {}, and `{NO_COLOR}` removes the \
+                 color; nothing was changed",
                 PALETTE.join(", ")
             ),
             Self::IntoOwnBranch => f.write_str(
-                "un nœud ne se déplace ni sur lui-même ni dans sa propre branche ; rien n'a été \
-                 changé",
+                "a node cannot be moved onto itself or into its own branch; nothing was \
+                 changed",
             ),
             Self::RootNeedsPlace => f.write_str(
-                "un nœud racine déplacé sur le fond a besoin de sa nouvelle place : donnez place_x \
-                 et place_y ; rien n'a été changé",
+                "a root node moved onto the background needs its new place: give place_x and \
+                 place_y; nothing was changed",
             ),
         }
     }

@@ -287,7 +287,7 @@ mod tests {
             ));
             assert_eq!(
                 error.to_string(),
-                "le titre d'un nœud ne peut pas être vide ; rien n'a été changé"
+                "the title of a node cannot be empty; nothing was changed"
             );
             assert_eq!(store.read(&path("p.md")).unwrap().content, TEXT);
             assert!(history.versions(&path("p.md")).unwrap().is_empty());

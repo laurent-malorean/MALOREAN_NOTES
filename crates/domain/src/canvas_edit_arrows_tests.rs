@@ -78,9 +78,9 @@ fn an_arrow_takes_the_sides_the_sense_the_label_and_the_color_that_are_given() {
 fn an_arrow_between_unknown_or_identical_cards_is_refused() {
     let mut canvas = base();
     let before = canvas.clone();
-    assert!(said(canvas.add_arrow(arrow("a", "zz"))).contains("la carte « zz »"));
-    assert!(said(canvas.add_arrow(arrow("zz", "a"))).contains("la carte « zz »"));
-    assert!(said(canvas.add_arrow(arrow("a", "a"))).contains("deux cartes différentes"));
+    assert!(said(canvas.add_arrow(arrow("a", "zz"))).contains("the card `zz`"));
+    assert!(said(canvas.add_arrow(arrow("zz", "a"))).contains("the card `zz`"));
+    assert!(said(canvas.add_arrow(arrow("a", "a"))).contains("two different cards"));
     assert_eq!(canvas, before);
 }
 
@@ -176,18 +176,18 @@ fn a_change_of_an_arrow_that_is_refused_changes_nothing() {
         to: Some(id.into()),
         ..ArrowChange::default()
     };
-    assert!(said(canvas.change_arrow("zz", to("a"))).contains("la flèche « zz » n'existe pas"));
-    assert!(said(canvas.change_arrow("e1", to("zz"))).contains("la carte « zz »"));
-    assert!(said(canvas.change_arrow("e1", to("a"))).contains("deux cartes différentes"));
+    assert!(said(canvas.change_arrow("zz", to("a"))).contains("the arrow `zz` does not exist"));
+    assert!(said(canvas.change_arrow("e1", to("zz"))).contains("the card `zz`"));
+    assert!(said(canvas.change_arrow("e1", to("a"))).contains("two different cards"));
     let from = ArrowChange {
         from: Some("b".into()),
         ..ArrowChange::default()
     };
-    assert!(said(canvas.change_arrow("e1", from)).contains("deux cartes différentes"));
-    assert!(said(canvas.change_arrow("e1", ArrowChange::default())).contains("rien à changer"));
+    assert!(said(canvas.change_arrow("e1", from)).contains("two different cards"));
+    assert!(said(canvas.change_arrow("e1", ArrowChange::default())).contains("nothing to change"));
     assert_eq!(canvas, before);
     let refused = said(canvas.remove_arrow("zz"));
-    assert!(refused.contains("(flèches : e1, e2)"), "{refused}");
+    assert!(refused.contains("(arrows: e1, e2)"), "{refused}");
 }
 
 #[test]
@@ -280,8 +280,8 @@ fn a_group_that_is_refused_changes_nothing() {
         label: None,
         color: None,
     };
-    assert!(said(canvas.add_group(around(&["a", "zz"]))).contains("la carte « zz »"));
-    assert!(said(canvas.add_group(around(&[]))).contains("« cards » est vide"));
+    assert!(said(canvas.add_group(around(&["a", "zz"]))).contains("the card `zz`"));
+    assert!(said(canvas.add_group(around(&[]))).contains("`cards` is empty"));
     let at = |width, x| NewGroup {
         place: GroupPlace::At {
             x,
@@ -292,8 +292,8 @@ fn a_group_that_is_refused_changes_nothing() {
         label: None,
         color: None,
     };
-    assert!(said(canvas.add_group(at(Some(0), 0))).contains("la largeur"));
-    assert!(said(canvas.add_group(at(None, LIMIT + 1))).contains("la position x"));
+    assert!(said(canvas.add_group(at(Some(0), 0))).contains("the width"));
+    assert!(said(canvas.add_group(at(None, LIMIT + 1))).contains("the x position"));
     assert_eq!(canvas, before);
 }
 
@@ -326,9 +326,9 @@ fn the_name_and_the_color_of_a_group_change() {
 fn a_change_of_a_group_that_is_refused_changes_nothing() {
     let mut canvas = base();
     let before = canvas.clone();
-    assert!(said(canvas.change_group("a", Some("x".into()), None)).contains("n'est pas un groupe"));
-    assert!(said(canvas.change_group("zz", Some("x".into()), None)).contains("n'existe pas"));
-    assert!(said(canvas.change_group("g", None, None)).contains("rien à changer"));
+    assert!(said(canvas.change_group("a", Some("x".into()), None)).contains("is not a group"));
+    assert!(said(canvas.change_group("zz", Some("x".into()), None)).contains("does not exist"));
+    assert!(said(canvas.change_group("g", None, None)).contains("nothing to change"));
     assert_eq!(canvas, before);
 }
 

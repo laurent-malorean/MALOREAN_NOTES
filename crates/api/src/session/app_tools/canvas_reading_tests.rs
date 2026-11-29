@@ -112,7 +112,7 @@ fn a_note_and_an_invalid_canvas_and_a_missing_one_are_refused_with_the_message_o
     let tools = session.open_tools(notes_workspace()).unwrap();
     assert_eq!(
         refused(&session, tools.key().as_str(), "read_canvas", json!({})),
-        "il manque « path »"
+        "`path` is missing"
     );
 }
 
@@ -150,9 +150,9 @@ fn more_cards_than_the_limit_are_cut_and_the_message_says_how_many() {
     assert_eq!(read["card_count"], 151);
     assert_eq!(read["truncated"], true);
     let message = read["message"].as_str().unwrap();
-    assert!(message.contains("150 cartes sur 151 sont données (la limite est de 150)"));
-    assert!(!message.contains("flèches sur"));
-    assert!(!message.contains("texte(s) de carte"));
+    assert!(message.contains("150 cards out of 151 are given (the limit is 150)"));
+    assert!(!message.contains("arrows out of"));
+    assert!(!message.contains("card text(s)"));
 }
 
 fn many_arrows(count: usize) -> String {
@@ -181,9 +181,9 @@ fn arrows_are_cut_at_their_limit_and_the_message_says_so() {
     assert_eq!(cut["arrow_count"], 151);
     assert_eq!(cut["truncated"], true);
     let message = cut["message"].as_str().unwrap();
-    assert!(message.contains("150 flèches sur 151 sont données (la limite est de 150)"));
-    assert!(!message.contains("cartes sur"));
-    assert!(!message.contains("texte(s) de carte"));
+    assert!(message.contains("150 arrows out of 151 are given (the limit is 150)"));
+    assert!(!message.contains("cards out of"));
+    assert!(!message.contains("card text(s)"));
 }
 
 #[test]
@@ -202,8 +202,8 @@ fn the_texts_of_the_cards_share_a_budget_of_characters_and_a_cut_text_is_marked(
     assert_eq!(second["text_truncated"], true);
     assert_eq!(read["truncated"], true);
     let message = read["message"].as_str().unwrap();
-    assert!(message.contains("1 texte(s) de carte sont coupés"));
-    assert!(message.contains("20000 caractères de texte pour tout le canvas"));
+    assert!(message.contains("1 card text(s) are cut"));
+    assert!(message.contains("20000 characters of text for the whole canvas"));
     assert!(message.contains("`text_truncated`"));
 }
 

@@ -148,8 +148,8 @@ fn a_root_node_dropped_on_the_background_without_a_place_is_refused() {
 
     assert_eq!(
         not_moved(&session, json!({ "node": "1", "position": "root" })),
-        "un nœud racine déplacé sur le fond a besoin de sa nouvelle place : donnez place_x et \
-         place_y ; rien n'a été changé"
+        "a root node moved onto the background needs its new place: give place_x and \
+         place_y; nothing was changed"
     );
     assert_eq!(text(&session, "p.md"), MAP);
 }
@@ -169,7 +169,7 @@ fn a_drop_on_itself_or_in_its_own_branch_is_refused_and_nothing_is_written() {
                 &session,
                 json!({ "node": "0", "position": position, "target": target })
             ),
-            "un nœud ne se déplace ni sur lui-même ni dans sa propre branche ; rien n'a été changé"
+            "a node cannot be moved onto itself or into its own branch; nothing was changed"
         );
     }
     assert_eq!(text(&session, "p.md"), MAP);
@@ -185,35 +185,35 @@ fn a_bad_position_a_missing_target_or_a_misplaced_place_is_refused() {
             &session,
             json!({ "node": "0.0", "position": "dessous", "target": "1" })
         ),
-        "position inconnue : « dessous » ; `child` (dernier enfant de target), `before` ou \
-         `after` (frère de target, juste au-dessus ou en dessous) ou `root` (nœud racine)"
+        "unknown position: `dessous`; `child` (last child of target), `before` or \
+         `after` (sibling of target, just above or below) or `root` (root node)"
     );
     assert_eq!(
         not_moved(&session, json!({ "node": "0.0", "position": "child" })),
-        "il manque « target »"
+        "`target` is missing"
     );
     assert_eq!(
         not_moved(&session, json!({ "node": "0.0" })),
-        "il manque « position »"
+        "`position` is missing"
     );
     assert_eq!(
         not_moved(&session, json!({ "position": "root" })),
-        "il manque « node »"
+        "`node` is missing"
     );
     assert_eq!(
         not_moved(
             &session,
             json!({ "node": "0.0", "position": "child", "target": "1", "place_x": 1, "place_y": 2 })
         ),
-        "place_x et place_y ne servent qu'avec position root : sur un autre nœud, la place vient \
-         de la cible"
+        "place_x and place_y only go with position root: on another node, the place comes \
+         from the target"
     );
     assert!(
         not_moved(
             &session,
             json!({ "node": "0.0", "position": "root", "place_x": 1 })
         )
-        .starts_with("place_x et place_y vont ensemble")
+        .starts_with("place_x and place_y go together")
     );
     assert_eq!(text(&session, "p.md"), MAP);
 }
@@ -227,14 +227,14 @@ fn a_missing_node_or_target_is_refused() {
             &session,
             json!({ "node": "4", "position": "child", "target": "0" })
         )
-        .starts_with("le nœud « 4 » n'existe pas dans la carte (5 nœuds)")
+        .starts_with("the node `4` does not exist in the map (5 nodes)")
     );
     assert!(
         not_moved(
             &session,
             json!({ "node": "0", "position": "after", "target": "3.1" })
         )
-        .starts_with("le nœud « 3.1 » n'existe pas")
+        .starts_with("the node `3.1` does not exist")
     );
     assert_eq!(
         failed(
@@ -318,15 +318,15 @@ fn deleting_a_missing_node_or_in_a_note_that_is_not_a_map_is_refused() {
         )
     };
 
-    assert!(delete("p.md", json!("2")).starts_with("le nœud « 2 » n'existe pas"));
-    assert!(delete("p.md", json!("x")).starts_with("chemin de nœud invalide"));
+    assert!(delete("p.md", json!("2")).starts_with("the node `2` does not exist"));
+    assert!(delete("p.md", json!("x")).starts_with("invalid node path"));
     assert_eq!(
         delete("n.md", json!("0")),
         "cette note n'est pas une carte mentale"
     );
     assert_eq!(
         failed(&session, "delete_mind_map_node", json!({ "path": "p.md" })),
-        "il manque « node »"
+        "`node` is missing"
     );
     assert_eq!(text(&session, "p.md"), MAP);
     assert!(session.list_versions("p.md").unwrap().is_empty());

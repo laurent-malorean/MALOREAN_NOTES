@@ -34,7 +34,7 @@ Les nœuds de carte mentale ne sont cherchés qu'avec `query` et sans `content_t
 
 **Erreurs** :
 
-- type inconnu : « type de contenu inconnu : « … » ; ceux d'une note : « note », « cahier-de-recherche », « carte-mentale », « crm », « crm-entreprise », « crm-personne », « crm-action », « crm-projet », « agenda-12 », « agenda-12-evenement » » ;
+- type inconnu : « unknown content type: `…`; those of a note: `note`, `cahier-de-recherche`, `carte-mentale`, `crm`, `crm-entreprise`, `crm-personne`, `crm-action`, `crm-projet`, `agenda-12`, `agenda-12-evenement` » ;
 - « dossier invalide » ;
 - index indisponible (« stockage indisponible : … »).
 
@@ -73,8 +73,8 @@ Cherche des notes par ce qu'elles disent plutôt que par leurs mots exacts : à 
 
 **Erreurs** :
 
-- « il manque « question » » ;
-- `limit` qui n'est pas un entier d'au moins 1 : « « limit » est un nombre entier d'au moins 1 ».
+- « `question` is missing » ;
+- `limit` qui n'est pas un entier d'au moins 1 : « `limit` is a whole number of at least 1 ».
 
 **Garde-fou du web** : non retenu.
 
@@ -104,7 +104,7 @@ Les liens entrants d'une note : les notes dont un lien `[[titre]]` la désigne. 
 
 **Rend** : une liste ; chaque note avec `path`, `title`, `folder`, et, pour une fiche de CRM ou un événement d'un agenda 12, `type` (`crm-action`, `agenda-12-evenement`…) et `crm` (le chemin de son CRM) ou `agenda` (le chemin de son agenda 12).
 
-**Erreurs** : « il manque « path » » ; note introuvable (« la note « … » n'existe pas ») ; chemin invalide.
+**Erreurs** : « `path` is missing » ; note introuvable (« la note « … » n'existe pas ») ; chemin invalide.
 
 **Garde-fou du web** : non retenu.
 

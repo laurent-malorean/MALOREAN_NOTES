@@ -42,7 +42,7 @@ fn a_note_is_created_with_its_title_its_text_and_a_file_name_taken_from_its_titl
     assert_eq!(text(&session, "idee.md"), "# Idée\n");
     assert_eq!(
         failed(&session, "create_note", json!({})),
-        "il manque « title »"
+        "`title` is missing"
     );
     assert_eq!(
         failed(
@@ -84,7 +84,7 @@ fn a_note_is_created_from_a_template_named_by_its_title_or_its_file_name() {
             "create_note_from_template",
             json!({ "template": "Journal", "title": "X" })
         ),
-        "aucun modèle « Journal » : voyez list_templates"
+        "no template `Journal`: see list_templates"
     );
     drop(tools);
     session.set_templates_folder(None).unwrap();
@@ -94,8 +94,8 @@ fn a_note_is_created_from_a_template_named_by_its_title_or_its_file_name() {
             "create_note_from_template",
             json!({ "template": "reunion", "title": "X" })
         ),
-        "aucun dossier des modèles n'est choisi pour l'espace de travail « Notes » : \
-         l'utilisateur peut en choisir un dans les Réglages de MALOREAN Notes, onglet « Écriture »"
+        "no templates folder is chosen for the workspace `Notes`: the user can choose one \
+         in the Settings of MALOREAN Notes, \"Writing\" tab"
     );
 }
 
@@ -136,7 +136,7 @@ fn a_renamed_note_takes_its_new_file_name_and_names_the_notes_whose_links_to_upd
     );
     assert_eq!(
         failed(&session, "rename_note", json!({ "path": "gamma.md" })),
-        "il manque « title »"
+        "`title` is missing"
     );
     assert!(
         failed(
@@ -179,7 +179,7 @@ fn a_version_is_restored_after_the_current_text_is_kept() {
     assert_eq!(session.list_versions("a.md").unwrap().len(), 2);
     assert_eq!(
         failed(&session, "restore_version", json!({ "path": "a.md" })),
-        "il manque « version »"
+        "`version` is missing"
     );
 }
 
@@ -236,7 +236,7 @@ fn unchanged_tags_leave_the_note_as_it_is() {
 #[test]
 fn tags_must_be_a_list_of_writable_tags() {
     let session = opened(&[("a.md", "# A")]);
-    let missing = "il manque « tags » : une liste d'étiquettes";
+    let missing = "`tags` is missing: a list of tags";
     assert_eq!(
         failed(&session, "add_tags", json!({ "path": "a.md" })),
         missing
@@ -255,11 +255,11 @@ fn tags_must_be_a_list_of_writable_tags() {
             "add_tags",
             json!({ "path": "a.md", "tags": ["a, b"] })
         ),
-        "étiquette invalide : « a, b »"
+        "invalid tag: `a, b`"
     );
     assert_eq!(
         failed(&session, "add_tags", json!({ "path": "a.md", "tags": [3] })),
-        "étiquette invalide : «  »"
+        "invalid tag: ``"
     );
     assert_eq!(text(&session, "a.md"), "# A");
 }
@@ -346,7 +346,7 @@ fn every_changing_tool_needs_the_note_it_changes() {
     ] {
         assert_eq!(
             failed(&session, tool, json!({})),
-            "il manque « path »",
+            "`path` is missing",
             "{tool}"
         );
     }
@@ -392,7 +392,7 @@ fn an_entry_is_only_ever_added_at_the_end_of_a_research_notebook() {
     assert_eq!(text(&session, "note.md"), "# Note");
     assert_eq!(
         failed(&session, "add_entry", json!({ "path": "levures.md" })),
-        "il manque « text »"
+        "`text` is missing"
     );
 }
 
@@ -445,7 +445,7 @@ fn a_folder_with_an_invalid_name_is_refused() {
     let session = opened(&[]);
     assert_eq!(
         failed(&session, "create_folder", json!({})),
-        "il manque « path »"
+        "`path` is missing"
     );
     assert_eq!(
         failed(&session, "create_folder", json!({ "path": "../x" })),
@@ -473,7 +473,7 @@ fn a_mind_map_is_created_like_a_note_with_its_starting_list() {
     );
     assert_eq!(
         failed(&session, "create_mind_map", json!({})),
-        "il manque « title »"
+        "`title` is missing"
     );
 }
 
@@ -511,7 +511,7 @@ fn a_crm_without_a_valid_title_or_folder_is_refused_and_nothing_is_written() {
     let session = opened(&[]);
     assert_eq!(
         failed(&session, "create_crm", json!({})),
-        "il manque « title »"
+        "`title` is missing"
     );
     assert_eq!(
         failed(
@@ -519,7 +519,7 @@ fn a_crm_without_a_valid_title_or_folder_is_refused_and_nothing_is_written() {
             "create_crm",
             json!({ "title": "  ", "folder": "Ventes" })
         ),
-        "il manque « title »"
+        "`title` is missing"
     );
     assert_eq!(
         failed(

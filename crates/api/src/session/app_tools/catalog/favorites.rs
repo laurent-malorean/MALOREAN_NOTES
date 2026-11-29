@@ -1,5 +1,5 @@
 //! Ce que l'IA lit des outils des favoris (fiche 0102) : mettre un contenu en favori, l'en
-//! retirer, lister les favoris.
+//! retirer, lister les favoris. Descriptions en anglais (fiche 0110).
 
 use serde_json::json;
 
@@ -8,46 +8,44 @@ use super::{Described, input, text};
 /// Le chemin d'un contenu qu'on met en favori ou qu'on retire des favoris.
 fn content_path() -> serde_json::Value {
     text(
-        "Chemin du contenu depuis l'espace de travail : `dossier/nom.md`, `dossier/nom.canvas`. Une \
-         note, un cahier de recherche, une carte mentale, un canvas ou un CRM ; jamais une fiche \
-         de CRM.",
+        "Path of the content from the workspace: `folder/name.md`, `folder/name.canvas`. A note, \
+         a research notebook, a mind map, a canvas or a CRM; never a CRM record.",
     )
 }
 
 pub(super) fn add_favorite() -> Described {
     (
-        "Met un contenu en favori, comme l'étoile de MALOREAN Notes : une ligne `- [[lien]]` est \
-         ajoutée à la fin de la note des favoris, avec le lien du menu des liens (`[[titre]]`, \
-         `[[Dossier/titre]]` si un autre contenu porte le même titre, `[[nom.canvas]]` pour un \
-         canvas). Le texte d'avant est gardé dans l'historique des versions. Un contenu déjà en \
-         favori n'est pas ajouté deux fois. La note des favoris est celle que l'utilisateur a \
-         choisie dans les Réglages, onglet « Favoris » ; sans elle, l'outil échoue (« Aucune note \
-         des favoris n'est choisie. ») : dites-le à l'utilisateur, ne créez pas de note à sa \
-         place. Refusé aussi : une fiche de CRM (seul le CRM entier a une étoile) et la note des \
-         favoris elle-même. Rend `path` et `favorite` (true).",
+        "Marks a content as a favorite, like the star in MALOREAN Notes: a `- [[link]]` line is \
+         added at the end of the favorites note, with the link from the links menu (`[[title]]`, \
+         `[[Folder/title]]` if another content has the same title, `[[name.canvas]]` for a \
+         canvas). The previous text is kept in the version history. A content that is already a \
+         favorite is not added twice. The favorites note is the one the user chose in the \
+         Settings, \"Favorites\" tab; without it, the tool fails with an error saying no favorites \
+         note is chosen: tell the user, do not create a note in their place. Also refused: a CRM \
+         record (only the whole CRM has a star) and the favorites note itself. Returns `path` and `favorite` \
+         (true).",
         input(json!({ "path": content_path() }), &["path"]),
     )
 }
 
 pub(super) fn remove_favorite() -> Described {
     (
-        "Retire un contenu des favoris, comme l'étoile : toutes les lignes de la note des favoris \
-         faites uniquement d'un lien qui le désigne (avec ou sans marque de liste, doublons \
-         compris) sont retirées ; un lien au milieu d'une phrase reste. Le texte d'avant est \
-         gardé dans l'historique des versions. Un contenu qui n'était pas en favori ne change \
-         rien (`removed_lines` vaut 0). Échoue sans note des favoris choisie (« Aucune note des \
-         favoris n'est choisie. »). Rend `path`, `favorite` (false) et `removed_lines`.",
+        "Removes a content from the favorites, like the star: every line of the favorites note \
+         made only of a link to it (with or without a list marker, duplicates included) is \
+         removed; a link in the middle of a sentence stays. The previous text is kept in the \
+         version history. A content that was not a favorite changes nothing (`removed_lines` is \
+         0). Fails when no favorites note is chosen. Returns `path`, `favorite` (false) and \
+         `removed_lines`.",
         input(json!({ "path": content_path() }), &["path"]),
     )
 }
 
 pub(super) fn list_favorites() -> Described {
     (
-        "Les favoris de l'espace de travail : `note`, la note des favoris (`path`, `title`), et \
-         `favorites`, les contenus qu'elle désigne par une ligne faite d'un lien seul, dans \
-         l'ordre de la note, chacun une fois (`path`, `title`, `type`). Un lien sans cible, ou \
-         ambigu, n'est pas listé. Échoue sans note des favoris choisie (« Aucune note des \
-         favoris n'est choisie. »).",
+        "The favorites of the workspace: `note`, the favorites note (`path`, `title`), and \
+         `favorites`, the contents it designates with a line made of a single link, in the order \
+         of the note, each once (`path`, `title`, `type`). A link without a target, or an \
+         ambiguous one, is not listed. Fails when no favorites note is chosen.",
         input(json!({}), &[]),
     )
 }

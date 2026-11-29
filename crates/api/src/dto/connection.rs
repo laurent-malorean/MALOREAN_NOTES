@@ -28,6 +28,20 @@ pub struct ConnectionKeyItem {
     pub codex_config: String,
 }
 
+/// Un outil offert aux IA, pour l'écran « Ce que les IA peuvent faire » (fiche 0110, spécification
+/// `doc/specs/multilingue.md` § 7) : l'interface écrit son nom et son résumé, qu'elle lit dans le catalogue.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct AppToolItem {
+    /// Le nom de l'outil, tel que l'IA le voit (`read_note`) ; il ne change pas avec la langue.
+    pub name: String,
+    /// L'identifiant de sa partie (`notes`, `crm`…), dont l'interface tire le titre dans le catalogue.
+    pub part: String,
+    /// La clé de son résumé dans le catalogue de textes (`outils-mcp-read-note`).
+    pub summary_key: String,
+}
+
 /// Un espace de travail de l'utilisateur et sa case « autorisé pour les IA » (fiche 0074).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]

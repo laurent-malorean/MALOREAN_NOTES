@@ -81,7 +81,7 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
       return t("reglages-onglet-branchement");
     },
     get groups() {
-      return [t("reglages-onglet-branchement")];
+      return [t("reglages-onglet-branchement"), t("reglages-groupe-outils-ia")];
     },
   },
 ];

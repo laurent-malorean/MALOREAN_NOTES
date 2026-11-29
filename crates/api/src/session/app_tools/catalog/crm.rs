@@ -1,5 +1,5 @@
-//! Ce que l'IA lit des outils du CRM (fiche 0081) : leurs descriptions, dans les mots de
-//! l'application (action, personne, entreprise, projet, étape, statut, colonne), et l'entrée
+//! Ce que l'IA lit des outils du CRM (fiche 0081) : leurs descriptions (en anglais, fiche 0110), dans les mots
+//! de l'application (action, personne, entreprise, projet, étape, statut, colonne), et l'entrée
 //! qu'ils attendent.
 
 use domain::app_tools::AppTool;
@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use super::{Described, input, text};
 
 fn crm_path() -> Value {
-    text("Chemin du CRM depuis l'espace de travail : `dossier/clients.md` (une note `type: crm`).")
+    text("Path of the CRM from the workspace: `folder/clients.md` (a note `type: crm`).")
 }
 
 fn texts(description: &str) -> Value {
@@ -18,40 +18,40 @@ fn texts(description: &str) -> Value {
 
 pub(super) fn read_crm() -> Described {
     (
-        "Lit un CRM comme des données, sans les fichiers de ses fiches : ce que montre l'écran. \
-         Rend `path`, `title`, `today` (le jour du Mac), `stages` (les étapes, entre `TODO` et \
-         `Done`), `tags` (les étiquettes des actions), `columns` (une par statut, dans l'ordre : \
-         `TODO`, les étapes, `Done`, `Cancel`), `people`, `companies`, `projects`, `nodata` (NODATA : les \
-         personnes sans entreprise), `unreadable` (fiches illisibles laissées de côté), \
-         `truncated`. Chaque colonne : `status` (le nom à donner à `move_crm_action`), `closed`, \
-         `count` et `late` (les cartes de la colonne et celles en retard, filtres ou non) et \
-         `actions` (les cartes visibles, dans l'ordre de la colonne). Chaque action : `ref` (sa \
-         référence, pour les autres outils), `fiche` (le chemin de sa note, pour `add_tags` et \
-         `remove_tags`), `title`, `status`, `date`, `late_days` (en retard de tant de jours) ou \
-         `due_today`, `people` (chacune avec `ref` et `company`, l'entreprise du moment où on l'a \
-         donnée), `project` (référence), `channel`, `color` (nom de la palette), `tags`, \
-         `linked_notes` (titres de notes), `description`, `checklists` (`index`, `name`, `items` \
-         avec `index`, `done`, `text`) et `comments` (`index`, `at`, `text`, dans l'ordre écrit) ; \
-         ce qui est vide manque. Chaque personne : `ref`, `fiche`, `name`, `role`, `company` \
-         (référence ; rien pour NODATA), `career` (`company`, `from`, `to`), `email`, `phone`, \
-         `linkedin`, `notes`, `tally` (`open`, `late`, `today`). Chaque entreprise : `ref`, \
-         `fiche`, `name`, `site`, `sector`, `address`, `phone`, `notes`, `people`, `tally`. \
-         Chaque projet : `ref`, `fiche`, `name`, `color`, `tags`, `tally`. Les filtres de \
-         l'écran sont facultatifs et s'ajoutent : une action n'est rendue que si elle répond à \
-         tous. Borné : 34 000 caractères pour les actions, 16 000 pour les personnes, 10 000 \
-         pour les entreprises, 6 000 pour les projets ; au-delà, `truncated` vaut true et `message` dit ce \
-         qui manque et comment avancer (jamais de coupure silencieuse). Les CRM d'un espace se \
-         listent avec `search_notes` (`content_type` : `crm`). Refusé si la note n'est pas un CRM.",
+        "Reads a CRM as data, without the files of its records: what the screen shows. Returns \
+         `path`, `title`, `today` (the day on the Mac), `stages` (the stages, between `TODO` and \
+         `Done`), `tags` (the tags of the actions), `columns` (one per status, in order: `TODO`, \
+         the stages, `Done`, `Cancel`), `people`, `companies`, `projects`, `nodata` (NODATA: the \
+         people without a company), `unreadable` (unreadable records left aside), `truncated`. \
+         Each column: `status` (the name to give to `move_crm_action`), `closed`, `count` and \
+         `late` (the cards of the column and the late ones, filtered or not) and `actions` (the \
+         visible cards, in column order). Each action: `ref` (its reference, for the other \
+         tools), `fiche` (the path of its note, for `add_tags` and `remove_tags`), `title`, \
+         `status`, `date`, `late_days` (late by that many days) or `due_today`, `people` (each \
+         with `ref` and `company`, the company at the time it was given), `project` (reference), \
+         `channel`, `color` (palette name), `tags`, `linked_notes` (note titles), `description`, \
+         `checklists` (`index`, `name`, `items` with `index`, `done`, `text`) and `comments` \
+         (`index`, `at`, `text`, in written order); whatever is empty is missing. Each person: \
+         `ref`, `fiche`, `name`, `role`, `company` (reference; nothing for NODATA), `career` \
+         (`company`, `from`, `to`), `email`, `phone`, `linkedin`, `notes`, `tally` (`open`, \
+         `late`, `today`). Each company: `ref`, `fiche`, `name`, `site`, `sector`, `address`, \
+         `phone`, `notes`, `people`, `tally`. Each project: `ref`, `fiche`, `name`, `color`, \
+         `tags`, `tally`. The screen filters are optional and add up: an action is returned only \
+         if it matches all of them. Limited: 34,000 characters for the actions, 16,000 for the \
+         people, 10,000 for the companies, 6,000 for the projects; beyond that, `truncated` is \
+         true and `message` says what is missing and how to go further (never a silent cut). The \
+         CRMs of a workspace are listed with `search_notes` (`content_type`: `crm`). Refused if \
+         the note is not a CRM.",
         input(
             json!({
                 "path": crm_path(),
-                "search": text("Un mot cherché dans le titre, la description et les commentaires des actions."),
-                "person": text("La référence d'une personne : seules ses actions."),
+                "search": text("A word searched in the title, the description and the comments of the actions."),
+                "person": text("The reference of a person: only their actions."),
                 "company": text(
-                    "La référence d'une entreprise, ou `NODATA` pour les personnes sans entreprise : seules les actions d'une de ses personnes (au moment où elles ont été données)."
+                    "The reference of a company, or `NODATA` for the people without a company: only the actions of one of its people (at the time they were given)."
                 ),
-                "projects": texts("Les références de projets : seules leurs actions (une action sans projet est alors masquée)."),
-                "tags": texts("Des étiquettes : les actions qui portent au moins l'une d'elles."),
+                "projects": texts("The references of projects: only their actions (an action without a project is then hidden)."),
+                "tags": texts("Tags: the actions that carry at least one of them."),
             }),
             &["path"],
         ),
@@ -60,13 +60,13 @@ pub(super) fn read_crm() -> Described {
 
 fn reference(what: &str) -> Value {
     text(&format!(
-        "La référence {what}, le `ref` que `read_crm` donne (le nom de son fichier sans extension)."
+        "The reference {what}, the `ref` that `read_crm` gives (the name of its file without extension)."
     ))
 }
 
 fn operation(operations: &str) -> Value {
     text(&format!(
-        "Le geste de l'interface à faire, un seul par appel : {operations}."
+        "The interface gesture to perform, only one per call: {operations}."
     ))
 }
 
@@ -76,35 +76,34 @@ fn integer(description: &str) -> Value {
 
 fn color() -> Value {
     text(&format!(
-        "Une couleur de la palette de l'application : {}. Aucune autre couleur (pas d'hexadécimal).",
+        "A color of the application palette: {}. No other color (no hexadecimal).",
         PALETTE.join(", ")
     ))
 }
 
 pub(super) fn create_crm_action() -> Described {
     (
-        "Crée une action dans un CRM, comme la fenêtre d'une action de MALOREAN Notes : \
-         `title` seul suffit (une ligne, non vide) ; la date est aujourd'hui et le statut `TODO` \
-         sans `status`. Mêmes refus que l'interface, dits en français : titre vide ou sur \
-         plusieurs lignes, `status` qui n'est pas une colonne du CRM (`read_crm` donne les \
-         colonnes), personne ou projet qui n'existe pas (`Cette fiche n'existe plus.`), couleur \
-         hors palette, canal inconnu, jour invalide. Chaque personne donnée entre avec son \
-         entreprise de ce moment. Rend `path`, `ref` (la référence de l'action) et `fiche` (le \
-         chemin de sa note, pour `add_tags`). Les étiquettes s'ajoutent aussi plus tard avec \
-         `add_tags` et `remove_tags` sur `fiche`.",
+        "Creates an action in a CRM, like the action window of MALOREAN Notes: `title` alone is \
+         enough (one line, not empty); the date is today and the status `TODO` without `status`. \
+         Same refusals as the interface: empty title or title on several lines, `status` that is \
+         not a column of the CRM (`read_crm` gives the columns), a person or project that does \
+         not exist, color outside the palette, unknown \
+         channel, invalid day. Each person given joins with their company at that time. Returns \
+         `path`, `ref` (the reference of the action) and `fiche` (the path of its note, for \
+         `add_tags`). Tags can also be added later with `add_tags` and `remove_tags` on `fiche`.",
         input(
             json!({
                 "path": crm_path(),
-                "title": text("Le titre de l'action, sur une ligne."),
-                "status": text("Le nom d'une colonne du CRM (`TODO`, une étape, `Done`, `Cancel`) ; `TODO` si absent."),
-                "date": text("Le jour où l'action est à faire, ou a été faite : `2026-11-24` ; aujourd'hui si absent."),
-                "people": texts("Les références des personnes de l'action."),
-                "channel": text("Le canal : appel, e-mail, rendez-vous, courrier, salon, réseau social ou autre."),
-                "project": reference("du projet de l'action"),
+                "title": text("The title of the action, on one line."),
+                "status": text("The name of a column of the CRM (`TODO`, a stage, `Done`, `Cancel`); `TODO` if absent."),
+                "date": text("The day the action is due, or was done: `2026-11-24`; today if absent."),
+                "people": texts("The references of the people of the action."),
+                "channel": text("The channel, one of `appel` (call), `e-mail`, `rendez-vous` (meeting), `courrier` (mail), `salon` (trade show), `réseau social` (social network) or `autre` (other)."),
+                "project": reference("of the project of the action"),
                 "color": color(),
-                "tags": texts("Les étiquettes de l'action, sans `#`."),
-                "linked_notes": texts("Les titres des notes liées à l'action."),
-                "description": text("La description, en Markdown."),
+                "tags": texts("The tags of the action, without `#`."),
+                "linked_notes": texts("The titles of the notes linked to the action."),
+                "description": text("The description, in Markdown."),
             }),
             &["path", "title"],
         ),
@@ -113,48 +112,46 @@ pub(super) fn create_crm_action() -> Described {
 
 pub(super) fn change_crm_action() -> Described {
     (
-        "Change une action d'un CRM par un geste de la fenêtre d'une action, avec les règles et \
-         les messages de l'interface ; un seul geste par appel, désigné par `operation`. Champs : \
-         `title` (`title`), `date` (`date`, `2026-11-24`), `channel` (`channel` ; vide pour le \
-         retirer), `project` (`project`, une référence ; vide pour « Sans projet »), `color` \
-         (`color` ; vide pour la retirer), `linked_notes` (`linked_notes`, la liste entière des \
-         titres de notes), `add_person` et `remove_person` (`person`, une référence). Texte : \
-         `description` (`text` remplace la description), `add_checklist` (`name`), \
-         `rename_checklist` (`list`, `name`), `remove_checklist` (`list`), `add_item` (`list`, \
-         `text`), `edit_item` (`list`, `item`, `text`), `check_item` (`list`, `item`, `done`), \
-         `remove_item` (`list`, `item`), `add_comment` (`text`, daté de maintenant : pour un \
-         compte rendu, ajoutez un commentaire plutôt que de réécrire la description), \
-         `edit_comment` (`comment`, `text`), `remove_comment` (`comment`). Une liste, un élément \
-         et un commentaire se désignent par leur `index` (à partir de 0) tel que `read_crm` le \
-         donne. Le statut se change avec `move_crm_action`, les étiquettes avec `add_tags` et \
-         `remove_tags`. Refusé, sans rien changer : action introuvable (`Cette fiche n'existe \
-         plus.`), titre vide, jour invalide, couleur ou canal inconnu, personne ou projet \
-         introuvable, liste, élément ou commentaire qui n'existe pas. Rend `path` et `action` \
-         (l'action comme `read_crm` la donne ensuite). Le texte d'avant est gardé dans \
-         l'historique des versions de la fiche.",
+        "Changes an action of a CRM by a gesture of the action window, with the rules and \
+         messages of the interface; only one gesture per call, named by `operation`. Fields: \
+         `title` (`title`), `date` (`date`, `2026-11-24`), `channel` (`channel`; empty to remove \
+         it), `project` (`project`, a reference; empty for \"No project\"), `color` (`color`; \
+         empty to remove it), `linked_notes` (`linked_notes`, the whole list of note titles), \
+         `add_person` and `remove_person` (`person`, a reference). Text: `description` (`text` \
+         replaces the description), `add_checklist` (`name`), `rename_checklist` (`list`, \
+         `name`), `remove_checklist` (`list`), `add_item` (`list`, `text`), `edit_item` (`list`, \
+         `item`, `text`), `check_item` (`list`, `item`, `done`), `remove_item` (`list`, `item`), \
+         `add_comment` (`text`, dated now: for a report on an action, add a comment rather than \
+         rewriting the description), `edit_comment` (`comment`, `text`), `remove_comment` \
+         (`comment`). A list, an item and a comment are designated by their `index` (starting at \
+         0) as `read_crm` gives it. The status is changed with `move_crm_action`, the tags with \
+         `add_tags` and `remove_tags`. Refused, changing nothing: action not found, empty title, invalid day, unknown color or \
+         channel, person or project not found, list, item or comment that does not exist. Returns `path` and \
+         `action` (the action as `read_crm` then gives it). The previous text is kept in the \
+         version history of the record.",
         input(
             json!({
                 "path": crm_path(),
-                "action": reference("de l'action"),
+                "action": reference("of the action"),
                 "operation": operation(
                     "`title`, `date`, `channel`, `project`, `color`, `linked_notes`, `add_person`, \
                      `remove_person`, `description`, `add_checklist`, `rename_checklist`, \
                      `remove_checklist`, `add_item`, `edit_item`, `check_item`, `remove_item`, \
                      `add_comment`, `edit_comment`, `remove_comment`"
                 ),
-                "title": text("Le nouveau titre (`title`)."),
-                "date": text("Le nouveau jour, `2026-11-24` (`date`)."),
-                "channel": text("Le canal (`channel`) ; vide pour le retirer."),
-                "project": text("La référence du projet (`project`) ; vide pour « Sans projet »."),
-                "color": text("Le nom d'une couleur de la palette (`color`) ; vide pour la retirer."),
-                "linked_notes": texts("La liste entière des titres de notes liées (`linked_notes`)."),
-                "person": reference("de la personne (`add_person`, `remove_person`)"),
-                "text": text("Le texte : description, élément ou commentaire."),
-                "name": text("Le nom de la liste à cocher."),
-                "list": integer("L'`index` de la liste à cocher (à partir de 0)."),
-                "item": integer("L'`index` de l'élément dans sa liste (à partir de 0)."),
-                "done": json!({ "type": "boolean", "description": "`true` pour cocher l'élément, `false` pour le décocher (`check_item`)." }),
-                "comment": integer("L'`index` du commentaire (à partir de 0, dans l'ordre écrit)."),
+                "title": text("The new title (`title`)."),
+                "date": text("The new day, `2026-11-24` (`date`)."),
+                "channel": text("The channel (`channel`); empty to remove it."),
+                "project": text("The reference of the project (`project`); empty for \"No project\"."),
+                "color": text("The name of a palette color (`color`); empty to remove it."),
+                "linked_notes": texts("The whole list of linked note titles (`linked_notes`)."),
+                "person": reference("of the person (`add_person`, `remove_person`)"),
+                "text": text("The text: description, item or comment."),
+                "name": text("The name of the checklist."),
+                "list": integer("The `index` of the checklist (starting at 0)."),
+                "item": integer("The `index` of the item in its list (starting at 0)."),
+                "done": json!({ "type": "boolean", "description": "`true` to check the item, `false` to uncheck it (`check_item`)." }),
+                "comment": integer("The `index` of the comment (starting at 0, in written order)."),
             }),
             &["path", "action", "operation"],
         ),
@@ -163,21 +160,20 @@ pub(super) fn change_crm_action() -> Described {
 
 pub(super) fn move_crm_action() -> Described {
     (
-        "Met une action dans une colonne du Kanban d'un CRM, comme glisser sa carte : son statut \
-         devient `status` (le nom d'une colonne : `TODO`, une étape, `Done`, `Cancel`) et son rang \
-         s'efface. Sans `before` ni `at_end`, la carte prend sa place par sa date ; avec `before` \
-         (la référence d'une carte de la colonne), elle se place juste avant elle ; avec \
-         `at_end`, tout en bas. Une colonne terminée (`Done`, `Cancel`) ne se range pas à la \
-         main : la place demandée y est ignorée. Refusé : action introuvable (`Cette fiche \
-         n'existe plus.`), `status` qui n'est pas une colonne de ce CRM, `before` avec `at_end`. \
-         Rend `path` et `action` (l'action comme `read_crm` la donne ensuite).",
+        "Puts an action in a column of the Kanban of a CRM, like dragging its card: its status \
+         becomes `status` (the name of a column: `TODO`, a stage, `Done`, `Cancel`) and its rank \
+         is cleared. Without `before` or `at_end`, the card takes its place by its date; with \
+         `before` (the reference of a card of the column), it is placed just before it; with \
+         `at_end`, at the very bottom. A finished column (`Done`, `Cancel`) is not ordered by \
+         hand: the requested place is ignored there. Refused: action not found, `status` that is not a column of this CRM, `before` with \
+         `at_end`. Returns `path` and `action` (the action as `read_crm` then gives it).",
         input(
             json!({
                 "path": crm_path(),
-                "action": reference("de l'action"),
-                "status": text("Le nom de la colonne d'arrivée (majuscules et accents ignorés)."),
-                "before": reference("de la carte devant laquelle placer l'action"),
-                "at_end": json!({ "type": "boolean", "description": "`true` pour placer l'action tout en bas de la colonne." }),
+                "action": reference("of the action"),
+                "status": text("The name of the destination column (capitals and accents ignored)."),
+                "before": reference("of the card in front of which to place the action"),
+                "at_end": json!({ "type": "boolean", "description": "`true` to place the action at the very bottom of the column." }),
             }),
             &["path", "action", "status"],
         ),
@@ -186,12 +182,11 @@ pub(super) fn move_crm_action() -> Described {
 
 pub(super) fn delete_crm_action() -> Described {
     (
-        "Met une action d'un CRM à la corbeille de MALOREAN Notes, avec ses pièces jointes (jamais \
-         effacée : l'utilisateur peut la restaurer comme une note). Ne supprimez rien sans que \
-         l'utilisateur le demande. Refusé : action introuvable (`Cette fiche n'existe plus.`). \
-         Rend `path` et `deleted` (la référence).",
+        "Puts an action of a CRM in the trash of MALOREAN Notes, with its attachments (never \
+         erased: the user can restore it like a note). Never delete anything unless the user \
+         asks. Refused: action not found. Returns `path` and `deleted` (the reference).",
         input(
-            json!({ "path": crm_path(), "action": reference("de l'action") }),
+            json!({ "path": crm_path(), "action": reference("of the action") }),
             &["path", "action"],
         ),
     )
@@ -199,18 +194,18 @@ pub(super) fn delete_crm_action() -> Described {
 
 pub(super) fn create_crm_person() -> Described {
     (
-        "Crée une personne dans un CRM, comme « Nouvelle personne » de l'interface : `name` est \
-         son nom entier (prénom et nom), refusé s'il est vide, sur plusieurs lignes ou déjà celui \
-         d'une autre personne du CRM (majuscules, accents et ponctuation ignorés). Avec \
-         `company`, la personne entre dans cette entreprise le jour même et son parcours le dit ; \
-         sans elle, elle est dans NODATA. Les autres champs se donnent ensuite avec \
-         `change_crm_person`. Rend `path`, `ref` (la référence de la personne) et `fiche` (le \
-         chemin de sa note, pour `add_tags`).",
+        "Creates a person in a CRM, like \"New person\" in the interface: `name` is their full \
+         name (first and last name), refused if it is empty, on several lines or already that of \
+         another person of the CRM (capitals, accents and punctuation ignored). With `company`, \
+         the person joins that company the same day and their career says so; without it, they \
+         are in NODATA. The other fields are given afterwards with `change_crm_person`. Returns \
+         `path`, `ref` (the reference of the person) and `fiche` (the path of their note, for \
+         `add_tags`).",
         input(
             json!({
                 "path": crm_path(),
-                "name": text("Le nom entier de la personne."),
-                "company": reference("de l'entreprise de la personne ; NODATA si absent"),
+                "name": text("The full name of the person."),
+                "company": reference("of the company of the person; NODATA if absent"),
             }),
             &["path", "name"],
         ),
@@ -219,28 +214,27 @@ pub(super) fn create_crm_person() -> Described {
 
 pub(super) fn change_crm_person() -> Described {
     (
-        "Change une personne d'un CRM par un geste de l'interface, avec ses règles et ses \
-         messages ; un seul geste par appel, désigné par `operation` : `rename` (`name`, le nom \
-         entier ; refusé s'il est vide ou déjà pris), `field` (`field` : `role`, `email`, `phone` \
-         ou `linkedin`, et `value` ; vide, le champ est retiré), `notes` (`notes` remplace les \
-         notes libres), `company` (« Changer d'entreprise » : `company`, la référence de la \
-         nouvelle entreprise, vide pour NODATA ; `day` le jour du changement, `2026-11-24`, \
-         aujourd'hui si absent ; l'ancien passage du parcours est fermé à ce jour). Un e-mail déjà \
-         celui d'une autre personne n'est pas refusé : la réponse porte `warning`. Les étiquettes \
-         se changent avec `add_tags` et `remove_tags`. Refusé, sans rien changer : personne ou \
-         entreprise introuvable (`Cette fiche n'existe plus.`), nom refusé, champ inconnu, jour \
-         invalide. Rend `path` et `person` (la personne comme `read_crm` la donne ensuite).",
+        "Changes a person of a CRM by an interface gesture, with its rules and messages; only one \
+         gesture per call, named by `operation`: `rename` (`name`, the full name; refused if \
+         empty or already taken), `field` (`field`: `role`, `email`, `phone` or `linkedin`, and \
+         `value`; empty, the field is removed), `notes` (`notes` replaces the free notes), \
+         `company` (\"Change company\": `company`, the reference of the new company, empty for \
+         NODATA; `day` the day of the change, `2026-11-24`, today if absent; the previous period \
+         of the career is closed on that day). An email that is already that of another person is \
+         not refused: the reply carries `warning`. The tags are changed with `add_tags` and \
+         `remove_tags`. Refused, changing nothing: person or company not found, name refused, unknown field, \
+         invalid day. Returns `path` and `person` (the person as `read_crm` then gives it).",
         input(
             json!({
                 "path": crm_path(),
-                "person": reference("de la personne"),
+                "person": reference("of the person"),
                 "operation": operation("`rename`, `field`, `notes`, `company`"),
-                "name": text("Le nouveau nom entier (`rename`)."),
-                "field": text("Le champ : `role`, `email`, `phone` ou `linkedin` (`field`)."),
-                "value": text("La valeur du champ (`field`) ; vide pour le retirer."),
-                "notes": text("Les notes libres, en Markdown (`notes`)."),
-                "company": text("La référence de la nouvelle entreprise (`company`) ; vide pour NODATA."),
-                "day": text("Le jour du changement d'entreprise, `2026-11-24` ; aujourd'hui si absent."),
+                "name": text("The new full name (`rename`)."),
+                "field": text("The field: `role`, `email`, `phone` or `linkedin` (`field`)."),
+                "value": text("The value of the field (`field`); empty to remove it."),
+                "notes": text("The free notes, in Markdown (`notes`)."),
+                "company": text("The reference of the new company (`company`); empty for NODATA."),
+                "day": text("The day of the company change, `2026-11-24`; today if absent."),
             }),
             &["path", "person", "operation"],
         ),
@@ -249,12 +243,12 @@ pub(super) fn change_crm_person() -> Described {
 
 pub(super) fn delete_crm_person() -> Described {
     (
-        "Met une personne d'un CRM à la corbeille de MALOREAN Notes (jamais effacée : l'utilisateur \
-         peut la restaurer), et la retire de la liste des personnes de chacune de ses actions ; les \
-         actions restent. Ne supprimez rien sans que l'utilisateur le demande. Refusé : personne \
-         introuvable (`Cette fiche n'existe plus.`). Rend `path` et `deleted` (la référence).",
+        "Puts a person of a CRM in the trash of MALOREAN Notes (never erased: the user can \
+         restore it), and removes them from the list of people of each of their actions; the \
+         actions stay. Never delete anything unless the user asks. Refused: person not found. \
+         Returns `path` and `deleted` (the reference).",
         input(
-            json!({ "path": crm_path(), "person": reference("de la personne") }),
+            json!({ "path": crm_path(), "person": reference("of the person") }),
             &["path", "person"],
         ),
     )
@@ -262,13 +256,13 @@ pub(super) fn delete_crm_person() -> Described {
 
 pub(super) fn create_crm_company() -> Described {
     (
-        "Crée une entreprise dans un CRM, comme « Nouvelle entreprise » de l'interface : `name` est \
-         son nom, refusé s'il est vide, sur plusieurs lignes ou déjà celui d'une autre entreprise \
-         du CRM (majuscules, accents et ponctuation ignorés). Les autres champs se donnent ensuite \
-         avec `change_crm_company`. Rend `path`, `ref` (la référence de l'entreprise) et `fiche` \
-         (le chemin de sa note, pour `add_tags`).",
+        "Creates a company in a CRM, like \"New company\" in the interface: `name` is its name, \
+         refused if it is empty, on several lines or already that of another company of the CRM \
+         (capitals, accents and punctuation ignored). The other fields are given afterwards with \
+         `change_crm_company`. Returns `path`, `ref` (the reference of the company) and `fiche` \
+         (the path of its note, for `add_tags`).",
         input(
-            json!({ "path": crm_path(), "name": text("Le nom de l'entreprise.") }),
+            json!({ "path": crm_path(), "name": text("The name of the company.") }),
             &["path", "name"],
         ),
     )
@@ -276,22 +270,21 @@ pub(super) fn create_crm_company() -> Described {
 
 pub(super) fn change_crm_company() -> Described {
     (
-        "Change une entreprise d'un CRM par un geste de l'interface, avec ses règles et ses \
-         messages ; un seul geste par appel, désigné par `operation` : `rename` (`name` ; refusé \
-         s'il est vide ou déjà pris), `field` (`field` : `site`, `sector`, `address` ou `phone`, \
-         et `value` ; vide, le champ est retiré), `notes` (`notes` remplace les notes libres). Les \
-         étiquettes se changent avec `add_tags` et `remove_tags`. Refusé, sans rien changer : \
-         entreprise introuvable (`Cette fiche n'existe plus.`), nom refusé, champ inconnu. Rend \
-         `path` et `company` (l'entreprise comme `read_crm` la donne ensuite).",
+        "Changes a company of a CRM by an interface gesture, with its rules and messages; only \
+         one gesture per call, named by `operation`: `rename` (`name`; refused if empty or \
+         already taken), `field` (`field`: `site`, `sector`, `address` or `phone`, and `value`; \
+         empty, the field is removed), `notes` (`notes` replaces the free notes). The tags are \
+         changed with `add_tags` and `remove_tags`. Refused, changing nothing: company not found, name refused, unknown field. Returns `path` and \
+         `company` (the company as `read_crm` then gives it).",
         input(
             json!({
                 "path": crm_path(),
-                "company": reference("de l'entreprise"),
+                "company": reference("of the company"),
                 "operation": operation("`rename`, `field`, `notes`"),
-                "name": text("Le nouveau nom (`rename`)."),
-                "field": text("Le champ : `site`, `sector`, `address` ou `phone` (`field`)."),
-                "value": text("La valeur du champ (`field`) ; vide pour le retirer."),
-                "notes": text("Les notes libres, en Markdown (`notes`)."),
+                "name": text("The new name (`rename`)."),
+                "field": text("The field: `site`, `sector`, `address` or `phone` (`field`)."),
+                "value": text("The value of the field (`field`); empty to remove it."),
+                "notes": text("The free notes, in Markdown (`notes`)."),
             }),
             &["path", "company", "operation"],
         ),
@@ -300,13 +293,13 @@ pub(super) fn change_crm_company() -> Described {
 
 pub(super) fn delete_crm_company() -> Described {
     (
-        "Met une entreprise d'un CRM à la corbeille de MALOREAN Notes (jamais effacée : \
-         l'utilisateur peut la restaurer). Chacune de ses personnes passe à NODATA (son parcours \
-         garde l'entreprise, fermée ce jour-là) ; les actions gardent l'entreprise du moment. Ne \
-         supprimez rien sans que l'utilisateur le demande. Refusé : entreprise introuvable \
-         (`Cette fiche n'existe plus.`). Rend `path` et `deleted` (la référence).",
+        "Puts a company of a CRM in the trash of MALOREAN Notes (never erased: the user can \
+         restore it). Each of its people moves to NODATA (their career keeps the company, closed \
+         on that day); the actions keep the company of the time. Never delete anything unless the \
+         user asks. Refused: company not found. Returns \
+         `path` and `deleted` (the reference).",
         input(
-            json!({ "path": crm_path(), "company": reference("de l'entreprise") }),
+            json!({ "path": crm_path(), "company": reference("of the company") }),
             &["path", "company"],
         ),
     )
@@ -314,13 +307,13 @@ pub(super) fn delete_crm_company() -> Described {
 
 pub(super) fn create_crm_project() -> Described {
     (
-        "Crée un projet dans un CRM, comme « Nouveau projet » de l'interface : `name` est son nom, \
-         refusé s'il est vide, sur plusieurs lignes ou déjà celui d'un autre projet du CRM \
-         (majuscules, accents et ponctuation ignorés). Sa couleur est la moins utilisée du CRM, \
-         comme dans l'interface ; `change_crm_project` la change. Rend `path`, `ref` (la \
-         référence du projet) et `fiche` (le chemin de sa note, pour `add_tags`).",
+        "Creates a project in a CRM, like \"New project\" in the interface: `name` is its name, \
+         refused if it is empty, on several lines or already that of another project of the CRM \
+         (capitals, accents and punctuation ignored). Its color is the least used in the CRM, as \
+         in the interface; `change_crm_project` changes it. Returns `path`, `ref` (the reference \
+         of the project) and `fiche` (the path of its note, for `add_tags`).",
         input(
-            json!({ "path": crm_path(), "name": text("Le nom du projet.") }),
+            json!({ "path": crm_path(), "name": text("The name of the project.") }),
             &["path", "name"],
         ),
     )
@@ -328,19 +321,19 @@ pub(super) fn create_crm_project() -> Described {
 
 pub(super) fn change_crm_project() -> Described {
     (
-        "Change un projet d'un CRM par un geste de l'interface, avec ses règles et ses messages ; \
-         un seul geste par appel, désigné par `operation` : `rename` (`name` ; refusé s'il est \
-         vide ou déjà pris ; ses actions le suivent sans rien changer) ou `color` (`color`, une \
-         couleur de la palette). Les étiquettes se changent avec `add_tags` et `remove_tags`. \
-         Refusé, sans rien changer : projet introuvable (`Cette fiche n'existe plus.`), nom \
-         refusé, couleur hors palette. Rend `path` et `project` (le projet comme `read_crm` le \
-         donne ensuite).",
+        "Changes a project of a CRM by an interface gesture, with its rules and messages; only \
+         one gesture per call, named by `operation`: `rename` (`name`; refused if empty or \
+         already taken; its actions follow without any change) or `color` (`color`, a palette \
+         color). The tags are changed with `add_tags` and `remove_tags`. Refused, changing \
+         nothing: project not found, name refused, color \
+         outside the palette. Returns `path` and `project` (the project as `read_crm` then gives \
+         it).",
         input(
             json!({
                 "path": crm_path(),
-                "project": reference("du projet"),
+                "project": reference("of the project"),
                 "operation": operation("`rename`, `color`"),
-                "name": text("Le nouveau nom (`rename`)."),
+                "name": text("The new name (`rename`)."),
                 "color": color(),
             }),
             &["path", "project", "operation"],
@@ -350,12 +343,12 @@ pub(super) fn change_crm_project() -> Described {
 
 pub(super) fn delete_crm_project() -> Described {
     (
-        "Met un projet d'un CRM à la corbeille de MALOREAN Notes (jamais effacé : l'utilisateur \
-         peut le restaurer) ; ses actions passent à « Sans projet », jamais supprimées. Ne \
-         supprimez rien sans que l'utilisateur le demande. Refusé : projet introuvable (`Cette \
-         fiche n'existe plus.`). Rend `path` et `deleted` (la référence).",
+        "Puts a project of a CRM in the trash of MALOREAN Notes (never erased: the user can \
+         restore it); its actions move to \"No project\", never deleted. Never delete anything \
+         unless the user asks. Refused: project not found. \
+         Returns `path` and `deleted` (the reference).",
         input(
-            json!({ "path": crm_path(), "project": reference("du projet") }),
+            json!({ "path": crm_path(), "project": reference("of the project") }),
             &["path", "project"],
         ),
     )
@@ -363,23 +356,23 @@ pub(super) fn delete_crm_project() -> Described {
 
 pub(super) fn change_crm_stages() -> Described {
     (
-        "Change les étapes d'un CRM, les colonnes du Kanban entre `TODO` et `Done` ; un seul geste \
-         par appel, désigné par `operation` : `add` (`name` : une nouvelle étape, avant `Done`), \
-         `rename` (`from` le nom actuel, `to` le nouveau ; les actions de l'étape la suivent et \
-         gardent leur rang), `remove` (`name` ; ses actions repartent en `TODO`, leur rang \
-         s'efface), `move` (`name` et `index`, la place à partir de 0 parmi les étapes). Le changement \
-         touche plusieurs fichiers : tous ensemble, ou aucun. Un nom d'étape tient sur une ligne, \
-         fait 40 caractères au plus, n'est ni `TODO`, `Done` ou `Cancel` ni celui d'une autre \
-         étape (majuscules et accents ignorés). Refusé, sans rien changer, avec le message de \
-         l'interface : nom refusé, étape inconnue. Rend `path` et `stages` (les étapes).",
+        "Changes the stages of a CRM, the Kanban columns between `TODO` and `Done`; only one \
+         gesture per call, named by `operation`: `add` (`name`: a new stage, before `Done`), \
+         `rename` (`from` the current name, `to` the new one; the actions of the stage follow it \
+         and keep their rank), `remove` (`name`; its actions go back to `TODO`, their rank is \
+         cleared), `move` (`name` and `index`, the place among the stages starting at 0). The \
+         change touches several files: all together, or none. A stage name fits on one line, is \
+         at most 40 characters long, is neither `TODO`, `Done` nor `Cancel` nor that of another \
+         stage (capitals and accents ignored). Refused, changing nothing, with the message of the \
+         interface: name refused, unknown stage. Returns `path` and `stages` (the stages).",
         input(
             json!({
                 "path": crm_path(),
                 "operation": operation("`add`, `rename`, `remove`, `move`"),
-                "name": text("Le nom de l'étape (`add`, `remove`, `move`)."),
-                "from": text("Le nom actuel de l'étape (`rename`)."),
-                "to": text("Le nouveau nom de l'étape (`rename`)."),
-                "index": integer("La place de l'étape parmi les étapes, à partir de 0 (`move`)."),
+                "name": text("The name of the stage (`add`, `remove`, `move`)."),
+                "from": text("The current name of the stage (`rename`)."),
+                "to": text("The new name of the stage (`rename`)."),
+                "index": integer("The place of the stage among the stages, starting at 0 (`move`)."),
             }),
             &["path", "operation"],
         ),

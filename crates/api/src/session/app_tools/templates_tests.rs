@@ -109,9 +109,8 @@ fn a_note_is_created_from_a_template_of_another_workspace_without_touching_the_o
 fn a_workspace_without_a_templates_folder_says_so_with_its_name_even_if_another_has_one() {
     let world = with_templates();
     choose(&world, "Travail", Some("Modèles"));
-    let expected = "aucun dossier des modèles n'est choisi pour l'espace de travail « Notes » : \
-                    l'utilisateur peut en choisir un dans les Réglages de MALOREAN Notes, onglet \
-                    « Écriture »";
+    let expected = "no templates folder is chosen for the workspace `Notes`: the user can choose \
+                    one in the Settings of MALOREAN Notes, \"Writing\" tab";
 
     let listed = world.refused("list_templates", json!({ "workspace": "Notes" }));
     let created = world.refused(
@@ -137,7 +136,7 @@ fn the_folder_is_read_again_at_each_call() {
     let none = world.refused("list_templates", json!({}));
     choose(&world, "Travail", Some("Modèles/Vieux"));
 
-    assert!(none.contains("« Travail »"), "{none}");
+    assert!(none.contains("`Travail`"), "{none}");
     assert_eq!(names(&world.found("list_templates", json!({}))), ["Vieux"]);
 }
 
@@ -152,7 +151,7 @@ fn a_folder_that_no_longer_exists_gives_no_template() {
             "create_note_from_template",
             json!({ "template": "Réunion", "title": "X" })
         ),
-        "aucun modèle « Réunion » : voyez list_templates"
+        "no template `Réunion`: see list_templates"
     );
 }
 

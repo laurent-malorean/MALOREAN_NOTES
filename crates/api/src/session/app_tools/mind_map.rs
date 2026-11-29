@@ -91,10 +91,10 @@ fn cut_message(read: &ReadableMindMap) -> String {
         .map(ToString::to_string)
         .unwrap_or_default();
     format!(
-        "la carte est coupée : {} nœuds sur {} sont donnés (la limite est de \
-         {MAX_READ_MAP_CHARACTERS} caractères d'arbre) ; les nœuds qui suivent le nœud {last} \
-         dans l'ordre du fichier ne sont pas donnés, mais les chemins donnés restent valables : \
-         cherchez un autre nœud avec search_notes, qui rend son chemin (`node`)",
+        "the map is cut: {} nodes out of {} are given (the limit is \
+         {MAX_READ_MAP_CHARACTERS} characters of tree); the nodes that follow node {last} in \
+         file order are not given, but the paths given stay valid: look for another node with \
+         search_notes, which returns its path (`node`)",
         read.shown, read.total
     )
 }
@@ -144,7 +144,7 @@ fn number(arguments: &Value, field: &str) -> Result<Option<f64>, String> {
         Some(value) => value
             .as_f64()
             .map(Some)
-            .ok_or_else(|| format!("« {field} » doit être un nombre")),
+            .ok_or_else(|| format!("`{field}` must be a number")),
     }
 }
 
@@ -154,7 +154,7 @@ fn place_given(arguments: &Value) -> Result<Option<Place>, String> {
     match (number(arguments, "place_x")?, number(arguments, "place_y")?) {
         (None, None) => Ok(None),
         (Some(x), Some(y)) => Ok(Some(Place { x, y })),
-        _ => Err("place_x et place_y vont ensemble : donnez les deux nombres, ou aucun".to_owned()),
+        _ => Err("place_x and place_y go together: give both numbers, or neither".to_owned()),
     }
 }
 
@@ -276,8 +276,8 @@ fn drop_given(arguments: &Value) -> Result<NodeDrop, String> {
     let place = place_given(arguments)?;
     if position != "root" && place.is_some() {
         return Err(
-            "place_x et place_y ne servent qu'avec position root : sur un autre nœud, la place \
-             vient de la cible"
+            "place_x and place_y only go with position root: on another node, the place comes \
+             from the target"
                 .to_owned(),
         );
     }
@@ -287,8 +287,8 @@ fn drop_given(arguments: &Value) -> Result<NodeDrop, String> {
         "after" => Ok(NodeDrop::After(node_path(arguments, "target")?)),
         "root" => Ok(NodeDrop::Root(place)),
         other => Err(format!(
-            "position inconnue : « {other} » ; `child` (dernier enfant de target), `before` ou \
-             `after` (frère de target, juste au-dessus ou en dessous) ou `root` (nœud racine)"
+            "unknown position: `{other}`; `child` (last child of target), `before` or \
+             `after` (sibling of target, just above or below) or `root` (root node)"
         )),
     }
 }

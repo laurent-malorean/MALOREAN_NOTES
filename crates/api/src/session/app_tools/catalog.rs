@@ -1,5 +1,7 @@
 //! Ce que Claude lit de chaque outil de l'application : son nom, ce qu'il fait, et ce qu'il
-//! attend (schéma JSON de son entrée), dans les mots de l'application (fiche 0040).
+//! attend (schéma JSON de son entrée), dans les mots de l'application (fiche 0040). Ces textes sont
+//! écrits pour les IA, en anglais, dans toutes les langues de l'interface (fiche 0110) ; le résumé
+//! que lit l'humain est dans le catalogue de textes (`locales/<langue>/outils-mcp.ftl`).
 
 use domain::app_tools::AppTool;
 use serde_json::{Value, json};
@@ -22,17 +24,17 @@ pub(super) fn text(description: &str) -> Value {
 
 /// Le chemin d'une note, tel que les outils l'attendent.
 fn note_path() -> Value {
-    text("Chemin de la note depuis l'espace de travail : `dossier/nom.md`.")
+    text("Path of the note from the workspace: `folder/name.md`.")
 }
 
 /// Un dossier depuis l'espace de travail, la racine par défaut.
 fn folder() -> Value {
-    text("Le dossier depuis l'espace de travail : `Travail/Projets` ; la racine si absent.")
+    text("The folder from the workspace: `Work/Projects`; the root if absent.")
 }
 
 /// L'identifiant d'une version.
 fn version() -> Value {
-    text("L'identifiant de la version, tel que `list_versions` le donne : `2026-11-18 14h30`.")
+    text("The id of the version, as `list_versions` gives it: `2026-11-18 14h30`.")
 }
 
 /// Une liste d'étiquettes.
@@ -40,7 +42,7 @@ fn tag_list() -> Value {
     json!({
         "type": "array",
         "items": { "type": "string" },
-        "description": "Les étiquettes, sans `#` : `[\"maison\", \"jardin\"]`.",
+        "description": "The tags, without `#`: `[\"home\", \"garden\"]`.",
     })
 }
 
@@ -54,40 +56,39 @@ pub(super) type Described = (&'static str, Value);
 
 fn list_workspaces() -> Described {
     (
-        "Les espaces de travail que l'utilisateur a autorisés pour les IA (cases à cocher de \
-         l'onglet « Brancher une IA » des Réglages), par leur nom : `name`, et `open` pour celui \
-         qui est ouvert chez l'utilisateur. Aucun autre espace n'est visible. Si la liste est \
-         vide, `message` dit que l'utilisateur doit en cocher un. Les autres outils visent \
-         l'espace ouvert ; pour en viser un autre de cette liste, donnez son nom dans leur \
-         paramètre `workspace`.",
+        "The workspaces the user allowed for AIs (checkboxes of the \"Connect an AI\" tab of the \
+         Settings), by name: `name`, and `open` for the one that is open on the user's side. No \
+         other workspace is visible. If the list is empty, `message` says the user must check \
+         one. The other tools aim at the open workspace; to aim at another one from this list, \
+         give its name in their `workspace` parameter.",
         input(json!({}), &[]),
     )
 }
 
 fn search_notes() -> Described {
     (
-        "Cherche des notes de l'espace de travail avec l'index de MALOREAN Notes, sans \
-         parcourir les fichiers : les notes qui contiennent tous les mots de `query` \
-         (majuscules et accents ignorés ; chaque mot est cherché aussi à l'intérieur d'un mot \
-         plus long : « tomy » trouve « anatomy », ce n'est pas une recherche de mot entier), et/ou qui portent l'étiquette `tag`, et/ou rangées \
-         dans `folder` (sous-dossiers compris), et/ou d'un type de contenu (`note`, \
-         `cahier-de-recherche`, `carte-mentale`, `crm` ou une fiche d'un CRM : `crm-entreprise`, \
-         `crm-personne`, `crm-action`, `crm-projet`, ou `agenda-12` et son événement \
-         `agenda-12-evenement`). Rend 100 notes au plus : chemin, titre, \
-         dossier, étiquettes, et un extrait autour des mots trouvés ; avec `query`, aussi \
-         `matches`, le nombre d'occurrences des mots cherchés dans le texte entier de la note \
-         (à l'intérieur des mots aussi) : il aide à juger la pertinence, un seul résultat est \
-         peut-être un mot trouvé par hasard dans un mot plus long, et `read_note` lit la note \
-         entière pour le confirmer ; pour un CRM ou une fiche, \
-         aussi `type` et, pour une fiche, `crm`, le chemin de son CRM ; pour un agenda 12 ou un événement, aussi `type` et, pour un événement, `agenda`, le chemin de son agenda 12.",
+        "Searches the notes of the workspace with the MALOREAN Notes index, without browsing the \
+         files: the notes that contain all the words of `query` (capitals and accents ignored; \
+         each word is also searched inside a longer word: \"tomy\" finds \"anatomy\", this is not \
+         a whole-word search), and/or that carry the tag `tag`, and/or stored in `folder` \
+         (subfolders included), and/or of a content type (`note`, `cahier-de-recherche`, \
+         `carte-mentale`, `crm` or a CRM record: `crm-entreprise`, `crm-personne`, `crm-action`, \
+         `crm-projet`, or `agenda-12` and its event `agenda-12-evenement`). Returns 100 notes at \
+         most: path, title, folder, tags, and an excerpt around the words found; with `query`, \
+         also `matches`, the number of occurrences of the searched words in the whole text of \
+         the note (inside words too): it helps to judge relevance, a single result may be a word \
+         found by chance inside a longer word, and `read_note` reads the whole note to confirm \
+         it; for a CRM or a record, also `type` and, for a record, `crm`, the path of its CRM; \
+         for an agenda 12 or an event, also `type` and, for an event, `agenda`, the path of its \
+         agenda 12.",
         input(
             json!({
-                "query": text("Les mots cherchés dans le texte des notes, chacun aussi à l'intérieur d'un mot plus long (`tomy` trouve `anatomy`)."),
-                "tag": text("Une étiquette que les notes doivent porter."),
-                "folder": text("Un dossier depuis l'espace de travail : `Travail/Projets`."),
+                "query": text("The words searched in the text of the notes, each also inside a longer word (`tomy` finds `anatomy`)."),
+                "tag": text("A tag the notes must carry."),
+                "folder": text("A folder from the workspace: `Work/Projects`."),
                 "content_type": text(
-                    "Un type de contenu : `note`, `cahier-de-recherche`, `carte-mentale`, `crm`, \
-                     `crm-entreprise`, `crm-personne`, `crm-action`, `crm-projet`, `agenda-12` ou \
+                    "A content type: `note`, `cahier-de-recherche`, `carte-mentale`, `crm`, \
+                     `crm-entreprise`, `crm-personne`, `crm-action`, `crm-projet`, `agenda-12` or \
                      `agenda-12-evenement`."
                 ),
             }),
@@ -98,20 +99,19 @@ fn search_notes() -> Described {
 
 fn search_by_meaning() -> Described {
     (
-        "Cherche des notes par ce qu'elles disent, pas par leurs mots exacts : à utiliser quand \
-         on ne connaît pas les mots employés dans les notes (une idée, une question, un \
-         synonyme). `question` s'écrit en une phrase naturelle. Rend les notes les plus proches, \
-         la mieux classée d'abord : chemin, titre, et l'extrait trouvé (titre de la section, \
-         puis le début de son texte) ; pour un CRM ou une fiche d'un CRM, aussi `type` et, pour \
-         une fiche, `crm`, le chemin de son CRM. Si le sens n'est pas disponible (modèle non téléchargé, \
-         calcul pas fini), la recherche par mots répond seule, et `reason` dit pourquoi : \
-         dis-le à l'utilisateur.",
+        "Searches notes by what they say, not by their exact words: to use when you do not know \
+         the words used in the notes (an idea, a question, a synonym). `question` is written as a \
+         natural sentence. Returns the closest notes, best ranked first: path, title, and the \
+         excerpt found (title of the section, then the beginning of its text); for a CRM or a \
+         CRM record, also `type` and, for a record, `crm`, the path of its CRM. If meaning is not \
+         available (model not downloaded, computation not finished), the search by words answers \
+         alone, and `reason` says why: tell the user.",
         input(
             json!({
-                "question": text("Ce qu'on cherche, en une phrase : `comment j'ai décidé du budget`."),
+                "question": text("What is searched, in one sentence: `how I decided on the budget`."),
                 "limit": json!({
                     "type": "integer",
-                    "description": "Combien de notes au plus (10 par défaut, 100 au plus).",
+                    "description": "How many notes at most (10 by default, 100 at most).",
                 }),
             }),
             &["question"],
@@ -121,72 +121,72 @@ fn search_by_meaning() -> Described {
 
 fn list_tags() -> Described {
     (
-        "Liste les étiquettes de l'espace de travail, chacune avec son nombre de notes.",
+        "Lists the tags of the workspace, each with its number of notes.",
         input(json!({}), &[]),
     )
 }
 
 fn list_folders() -> Described {
     (
-        "L'arbre des dossiers de l'espace de travail : `folders`, les chemins de tous les \
-         dossiers depuis la racine de l'espace (`Animaux`, `Animaux/Chiens`), dans l'ordre de \
-         l'arbre de MALOREAN Notes (chaque dossier suivi de ses sous-dossiers, par ordre \
-         alphabétique), sans la racine ; un dossier vide y est aussi. Les dossiers cachés, les \
-         dossiers de pièces jointes (`….assets`), `node_modules` et la corbeille n'en font pas \
-         partie, ni les dossiers des fiches d'un CRM (`clients/` pour `clients.md`) : un CRM se \
-         lit et se change avec les outils du CRM. Les notes d'un dossier se listent avec \
-         `search_notes` (paramètre `folder`).",
+        "The folder tree of the workspace: `folders`, the paths of all the folders from the \
+         workspace root (`Animals`, `Animals/Dogs`), in the order of the MALOREAN Notes tree \
+         (each folder followed by its subfolders, in alphabetical order), without the root; an \
+         empty folder is there too. Hidden folders, attachment folders (`….assets`), \
+         `node_modules` and the trash are not part of it, nor are the folders of the records of \
+         a CRM (`clients/` for `clients.md`): a CRM is read and changed with the CRM tools. The \
+         notes of a folder are listed with `search_notes` (`folder` parameter).",
         input(json!({}), &[]),
     )
 }
 
 fn linking_notes() -> Described {
     (
-        "Les liens entrants d'une note : les notes dont un lien `[[titre]]` la désigne ; une \
-         action d'un CRM la désigne par ses notes liées, sa description ou un commentaire. Pour \
-         une fiche d'un CRM, `type` et `crm` (le chemin de son CRM) s'ajoutent.",
+        "The incoming links of a note: the notes where a `[[title]]` link designates it; an \
+         action of a CRM designates it by its linked notes, its description or a comment. For a \
+         CRM record, `type` and `crm` (the path of its CRM) are added.",
         input(json!({ "path": note_path() }), &["path"]),
     )
 }
 
 fn read_note() -> Described {
     (
-        "Le texte entier d'une note simple, pour le lire ou en recopier un texte exact (par \
-         exemple l'`old_text` de `replace_in_note`). Rend `path`, `title`, `header` (l'en-tête, \
-         c'est-à-dire les propriétés, tel qu'il est écrit dans le fichier, lignes `---` \
-         comprises ; vide si la note n'en a pas), `body` (tout le reste ; `header` suivi de `body` \
-         redonne le fichier à l'identique), `characters` (le nombre de caractères du corps entier) \
-         et `truncated`. Un corps de plus de 60 000 caractères est coupé à la fin d'une ligne : \
-         `truncated` vaut alors true et `message` le dit, la suite ne se lit pas avec cet outil \
-         (cherchez-la avec `search_notes`). Refusé, avec une erreur qui dit quoi faire, pour un \
-         cahier de recherche (il se crée avec `create_research_notebook`, on y ajoute des entrées avec `add_entry` ; `search_notes` retrouve \
-         ses entrées), une carte mentale (lisez-la avec `read_mind_map`), un CRM ou une fiche de \
-         CRM, une note introuvable ; un canvas se lit avec `read_canvas` (il se crée avec `create_canvas`), un CRM et ses fiches \
-         avec `read_crm`.",
+        "The whole text of a simple note, to read it or to copy an exact text from it (for \
+         example the `old_text` of `replace_in_note`). Returns `path`, `title`, `header` (the \
+         header, that is the properties, as written in the file, `---` lines included; empty if \
+         the note has none), `body` (all the rest; `header` followed by `body` gives back the \
+         file identically), `characters` (the number of characters of the whole body) and \
+         `truncated`. A body of more than 60,000 characters is cut at the end of a line: \
+         `truncated` is then true and `message` says so, the rest cannot be read with this tool \
+         (look for it with `search_notes`). Refused, with an error that says what to do, for a \
+         research notebook (it is created with `create_research_notebook`, entries are added \
+         with `add_entry`; `search_notes` finds its entries), a mind map (read it with \
+         `read_mind_map`), a CRM or a CRM record, a note not found; a canvas is read with \
+         `read_canvas` (it is created with `create_canvas`), a CRM and its records with \
+         `read_crm`.",
         input(json!({ "path": note_path() }), &["path"]),
     )
 }
 
 fn list_templates() -> Described {
     (
-        "Les noms des modèles de note (les notes du dossier des modèles choisi par \
-         l'utilisateur), sans leur texte.",
+        "The names of the note templates (the notes of the templates folder chosen by the user), \
+         without their text.",
         input(json!({}), &[]),
     )
 }
 
 fn list_versions() -> Described {
     (
-        "L'historique des versions d'une note : chaque version gardée par MALOREAN Notes, \
-         la plus récente d'abord, avec son identifiant et sa date.",
+        "The version history of a note: each version kept by MALOREAN Notes, the most recent \
+         first, with its id and its date.",
         input(json!({ "path": note_path() }), &["path"]),
     )
 }
 
 fn read_version() -> Described {
     (
-        "Le texte d'une version d'une note, désignée par l'identifiant que donne \
-         `list_versions` (`2026-11-18 14h30`).",
+        "The text of a version of a note, designated by the id that `list_versions` gives \
+         (`2026-11-18 14h30`).",
         input(
             json!({
                 "path": note_path(),
@@ -199,17 +199,17 @@ fn read_version() -> Described {
 
 fn create_note() -> Described {
     (
-        "Crée une note selon les règles de MALOREAN Notes : titre `# title` en tête, nom du \
-         fichier tiré du titre (sans écraser une autre note), dans `folder` (la racine par \
-         défaut ; créé avec ses parents s'il n'existe pas), avec `text` sous le titre. Rend son chemin. \
-         Une note est du Markdown : un canvas se crée avec `create_canvas`, un cahier de recherche \
-         avec `create_research_notebook`, une carte mentale avec `create_mind_map`, un CRM avec \
-         `create_crm`.",
+        "Creates a note following the rules of MALOREAN Notes: title `# title` at the top, file \
+         name derived from the title (without overwriting another note), in `folder` (the root \
+         by default; created with its parents if it does not exist), with `text` under the \
+         title. Returns its path. A note is Markdown: a canvas is created with `create_canvas`, \
+         a research notebook with `create_research_notebook`, a mind map with `create_mind_map`, \
+         a CRM with `create_crm`.",
         input(
             json!({
-                "title": text("Le titre de la note."),
+                "title": text("The title of the note."),
                 "folder": folder(),
-                "text": text("Le texte de la note, en Markdown, sous son titre."),
+                "text": text("The text of the note, in Markdown, under its title."),
             }),
             &["title"],
         ),
@@ -218,14 +218,14 @@ fn create_note() -> Described {
 
 fn create_folder() -> Described {
     (
-        "Crée un dossier dans l'espace de travail, avec chacun des dossiers qui manquent sur son \
-         chemin ; un dossier qui existe déjà est laissé tel quel. À appeler avant `create_note` \
-         pour un dossier neuf. Rend son chemin.",
+        "Creates a folder in the workspace, with each of the folders missing on its path; a \
+         folder that already exists is left as it is. To call before `create_note` for a new \
+         folder. Returns its path.",
         input(
             json!({
                 "path": text(
-                    "Le chemin du dossier depuis la racine de l'espace de travail, séparé par `/` \
-                     (`Animaux/Chiens`).",
+                    "The path of the folder from the workspace root, separated by `/` \
+                     (`Animals/Dogs`).",
                 ),
             }),
             &["path"],
@@ -235,25 +235,23 @@ fn create_folder() -> Described {
 
 /// Le chemin d'un dossier, tel que les outils de dossier l'attendent.
 fn folder_path() -> Value {
-    text(
-        "Le chemin du dossier depuis la racine de l'espace de travail, séparé par `/` : `Animaux/Chiens`.",
-    )
+    text("The path of the folder from the workspace root, separated by `/`: `Animals/Dogs`.")
 }
 
 fn rename_folder() -> Described {
     (
-        "Renomme un dossier : il reste à sa place, avec tout ce qu'il contient (notes, sous-dossiers, \
-         pièces jointes, historique des versions ; l'index de recherche suit). Les liens \
-         `[[Dossier/titre]]` qui l'écrivent ne sont pas réécrits, comme dans l'application : le \
-         dossier n'y est qu'une précision, le lien reste valable tant que le titre est unique. \
-         Refusé, sans rien changer, avec le message de l'application : nom vide, caché (commence \
-         par `.`), terminé par `.assets`, `node_modules`, contenant `/` ou `\\` ; nom déjà pris par \
-         un dossier voisin ; dossier introuvable ; la racine de l'espace (chemin vide). Rend le \
-         nouveau chemin du dossier.",
+        "Renames a folder: it stays in place, with everything it contains (notes, subfolders, \
+         attachments, version history; the search index follows). The `[[Folder/title]]` links \
+         that write it are not rewritten, as in the application: the folder is only a precision \
+         there, the link stays valid as long as the title is unique. Refused, changing nothing, \
+         with the message of the application: empty name, hidden (starts with `.`), ending with \
+         `.assets`, `node_modules`, containing `/` or `\\`; name already taken by a neighbor \
+         folder; folder not found; the workspace root (empty path). Returns the new path of the \
+         folder.",
         input(
             json!({
                 "path": folder_path(),
-                "name": text("Le nouveau nom du dossier, sans `/` : `Chiens de chasse`."),
+                "name": text("The new name of the folder, without `/`: `Hunting dogs`."),
             }),
             &["path", "name"],
         ),
@@ -262,16 +260,16 @@ fn rename_folder() -> Described {
 
 fn move_folder() -> Described {
     (
-        "Déplace un dossier dans un autre, avec tout ce qu'il contient (notes, sous-dossiers, pièces \
-         jointes, historique des versions ; l'index de recherche suit). Il garde son nom. Les liens \
-         `[[Dossier/titre]]` ne sont pas réécrits (voir `rename_folder`). Refusé, sans rien \
-         changer : dossier introuvable ou dossier d'arrivée introuvable ; dossier d'arrivée qui \
-         est le dossier lui-même ou l'un de ses sous-dossiers ; un dossier du même nom déjà dans \
-         le dossier d'arrivée ; la racine de l'espace. Rend le nouveau chemin du dossier.",
+        "Moves a folder into another one, with everything it contains (notes, subfolders, \
+         attachments, version history; the search index follows). It keeps its name. The \
+         `[[Folder/title]]` links are not rewritten (see `rename_folder`). Refused, changing \
+         nothing: folder not found or destination folder not found; destination folder that is \
+         the folder itself or one of its subfolders; a folder of the same name already in the \
+         destination folder; the workspace root. Returns the new path of the folder.",
         input(
             json!({
                 "path": folder_path(),
-                "folder": text("Le dossier d'arrivée depuis la racine de l'espace de travail ; `` pour la racine."),
+                "folder": text("The destination folder from the workspace root; `` for the root."),
             }),
             &["path", "folder"],
         ),
@@ -280,24 +278,24 @@ fn move_folder() -> Described {
 
 fn trash_folder() -> Described {
     (
-        "Met un dossier, avec tout ce qu'il contient (notes, sous-dossiers, pièces jointes, \
-         historique), à la corbeille de MALOREAN Notes, à son chemin d'origine (`Nom 2` s'il y est \
-         déjà) : jamais effacé, l'utilisateur peut le restaurer ; un CRM du dossier part avec ses \
-         fiches quand leur dossier est dans celui-ci. Refusé : dossier introuvable ; la \
-         racine de l'espace (chemin vide). Rend `trashed`, son chemin dans la corbeille.",
+        "Puts a folder, with everything it contains (notes, subfolders, attachments, history), \
+         in the MALOREAN Notes trash, at its original path (`Name 2` if it is already there): \
+         never erased, the user can restore it; a CRM of the folder goes with its records when \
+         their folder is inside this one. Refused: folder not found; the workspace root (empty \
+         path). Returns `trashed`, its path in the trash.",
         input(json!({ "path": folder_path() }), &["path"]),
     )
 }
 
 fn create_note_from_template() -> Described {
     (
-        "Crée une note depuis un modèle de note : MALOREAN Notes applique le modèle (date, \
-         heure et titre remplacés) ; inutile de lire le modèle. `template` est le nom que \
-         donne `list_templates`. Rend son chemin.",
+        "Creates a note from a note template: MALOREAN Notes applies the template (date, time \
+         and title replaced); no need to read the template. `template` is the name that \
+         `list_templates` gives. Returns its path.",
         input(
             json!({
-                "template": text("Le nom du modèle, tel que `list_templates` le donne."),
-                "title": text("Le titre de la nouvelle note."),
+                "template": text("The name of the template, as `list_templates` gives it."),
+                "title": text("The title of the new note."),
                 "folder": folder(),
             }),
             &["template", "title"],
@@ -307,26 +305,24 @@ fn create_note_from_template() -> Described {
 
 fn trash_note() -> Described {
     (
-        "Met une note à la corbeille de MALOREAN Notes (jamais effacée : l'utilisateur peut \
-         la restaurer), avec ses pièces jointes et son historique. Un CRM part avec ses fiches \
-         (entreprises, personnes, actions, projets, avec leurs pièces jointes) et revient avec \
-         elles à la restauration ; une note ordinaire rangée dans le dossier des fiches reste \
-         en place.",
+        "Puts a note in the MALOREAN Notes trash (never erased: the user can restore it), with \
+         its attachments and its history. A CRM goes with its records (companies, people, \
+         actions, projects, with their attachments) and comes back with them on restore; an \
+         ordinary note stored in the records folder stays in place.",
         input(json!({ "path": note_path() }), &["path"]),
     )
 }
 
 fn rename_note() -> Described {
     (
-        "Change le titre d'un contenu comme le fait « Renommer… » à l'écran : son fichier et \
-         son dossier de pièces jointes sont renommés, ses liens vers ses pièces jointes \
-         suivent ; un CRM ou un agenda 12 emmène le dossier de ses fiches ou de ses \
-         événements, un canvas prend le nom du titre. Refuse une fiche de CRM, un titre vide \
-         ou un nom déjà pris. Rend son nouveau chemin et les notes dont un lien \
-         `[[ancien titre]]` la visait (à reprendre avec `read_note` et `replace_in_note` si \
-         besoin).",
+        "Changes the title of a content as \"Rename…\" does on screen: its file and its \
+         attachments folder are renamed, its links to its attachments follow; a CRM or an agenda \
+         12 takes along the folder of its records or of its events, a canvas takes the name of \
+         the title. Refuses a CRM record, an empty title or a name already taken. Returns its \
+         new path and the notes where a `[[old title]]` link pointed to it (to be fixed with \
+         `read_note` and `replace_in_note` if needed).",
         input(
-            json!({ "path": note_path(), "title": text("Le nouveau titre.") }),
+            json!({ "path": note_path(), "title": text("The new title.") }),
             &["path", "title"],
         ),
     )
@@ -334,12 +330,12 @@ fn rename_note() -> Described {
 
 fn move_note() -> Described {
     (
-        "Range une note dans un autre dossier, avec ses pièces jointes et son historique ; un \
-         nom pris reçoit un suffixe. Un CRM emporte ses fiches (son dossier des fiches prend le \
-         même suffixe que lui) ; une note ordinaire rangée dans le dossier des fiches reste en \
-         place. Rend son nouveau chemin.",
+        "Moves a note into another folder, with its attachments and its history; a name already \
+         taken gets a suffix. A CRM takes its records along (its records folder gets the same \
+         suffix as it); an ordinary note stored in the records folder stays in place. Returns \
+         its new path.",
         input(
-            json!({ "path": note_path(), "folder": text("Le dossier d'arrivée depuis l'espace de travail ; `` pour la racine.") }),
+            json!({ "path": note_path(), "folder": text("The destination folder from the workspace; `` for the root.") }),
             &["path", "folder"],
         ),
     )
@@ -347,8 +343,8 @@ fn move_note() -> Described {
 
 fn restore_version() -> Described {
     (
-        "Remet dans une note le texte d'une de ses versions (identifiant de `list_versions`) ; \
-         son texte actuel est d'abord gardé comme version.",
+        "Puts back into a note the text of one of its versions (id from `list_versions`); its \
+         current text is first kept as a version.",
         input(
             json!({ "path": note_path(), "version": version() }),
             &["path", "version"],
@@ -358,32 +354,31 @@ fn restore_version() -> Described {
 
 fn replace_in_note() -> Described {
     (
-        "Remplace un texte par un autre dans le texte d'une note simple, avec les règles de \
-         MALOREAN Notes : le texte d'avant est gardé dans l'historique des versions, l'index de \
-         recherche suit, l'en-tête (propriétés) et le reste de la note ne bougent pas. \
-         `old_text` est recopié à l'identique (majuscules, accents, espaces, retours à la ligne ; \
-         jamais un motif) et cherché dans tout le fichier, en-tête compris : lisez d'abord la \
-         note avec `read_note` pour le recopier exactement. Pour insérer, \
-         remplacez une ligne par elle-même suivie du nouveau texte ; pour supprimer, donnez un \
-         `new_text` vide. Refusé, sans rien changer, avec une erreur qui dit quoi faire : \
-         `old_text` introuvable ou vide ou identique à `new_text` ; `old_text` répété (l'erreur \
-         donne le nombre d'occurrences et leurs lignes : ajoutez du texte autour pour qu'il \
-         n'apparaisse qu'une fois, ou passez `replace_all` à true pour toutes les remplacer) ; la \
-         note est un cahier de recherche (utilisez `add_entry` ; `create_research_notebook` en crée un), une carte mentale (lisez-la \
-         avec `read_mind_map`, modifiez-la avec `add_mind_map_child` et les autres outils de la \
-         carte mentale), un canvas (utilisez `read_canvas` et les outils du canvas ; `create_canvas` en crée un) ou un CRM ou \
-         une fiche de CRM (utilisez `read_crm` et les outils du CRM). \
-         Si le remplacement change le titre `# …`, le fichier est renommé d'après le \
-         nouveau titre : utilisez ensuite le `path` rendu, et pensez aux notes qui la lient (voir \
-         `rename_note`). Rend `path`, `title` et `replacements` (le nombre de remplacements).",
+        "Replaces a text with another in the text of a simple note, with the rules of MALOREAN \
+         Notes: the previous text is kept in the version history, the search index follows, the \
+         header (properties) and the rest of the note do not move. `old_text` is copied \
+         identically (capitals, accents, spaces, line breaks; never a pattern) and searched in \
+         the whole file, header included: read the note first with `read_note` to copy it \
+         exactly. To insert, replace a line with itself followed by the new text; to delete, \
+         give an empty `new_text`. Refused, changing nothing, with an error that says what to \
+         do: `old_text` not found or empty or identical to `new_text`; `old_text` repeated (the \
+         error gives the number of occurrences and their lines: add text around it so that it \
+         appears only once, or pass `replace_all` as true to replace them all); the note is a \
+         research notebook (use `add_entry`; `create_research_notebook` creates one), a mind map \
+         (read it with `read_mind_map`, change it with `add_mind_map_child` and the other mind \
+         map tools), a canvas (use `read_canvas` and the canvas tools; `create_canvas` creates \
+         one) or a CRM or a CRM record (use `read_crm` and the CRM tools). If the replacement \
+         changes the `# …` title, the file is renamed after the new title: then use the `path` \
+         returned, and think of the notes that link to it (see `rename_note`). Returns `path`, \
+         `title` and `replacements` (the number of replacements).",
         input(
             json!({
                 "path": note_path(),
-                "old_text": text("Le texte à remplacer, exact, sur une ou plusieurs lignes ; jamais vide."),
-                "new_text": text("Le nouveau texte ; vide pour supprimer `old_text`."),
+                "old_text": text("The text to replace, exact, on one or several lines; never empty."),
+                "new_text": text("The new text; empty to delete `old_text`."),
                 "replace_all": json!({
                     "type": "boolean",
-                    "description": "true pour remplacer toutes les occurrences de `old_text` ; false (par défaut) refuse un texte qui apparaît plusieurs fois.",
+                    "description": "true to replace all the occurrences of `old_text`; false (the default) refuses a text that appears several times.",
                 }),
             }),
             &["path", "old_text", "new_text"],
@@ -393,7 +388,7 @@ fn replace_in_note() -> Described {
 
 fn add_tags() -> Described {
     (
-        "Ajoute des étiquettes dans l'en-tête d'une note, sans toucher au reste.",
+        "Adds tags to the header of a note, without touching the rest.",
         input(
             json!({ "path": note_path(), "tags": tag_list() }),
             &["path", "tags"],
@@ -403,7 +398,7 @@ fn add_tags() -> Described {
 
 fn remove_tags() -> Described {
     (
-        "Retire des étiquettes de l'en-tête d'une note, sans toucher au reste.",
+        "Removes tags from the header of a note, without touching the rest.",
         input(
             json!({ "path": note_path(), "tags": tag_list() }),
             &["path", "tags"],
@@ -413,27 +408,27 @@ fn remove_tags() -> Described {
 
 fn pin_note() -> Described {
     (
-        "Épingle une note en tête de la liste des notes.",
+        "Pins a note at the top of the list of notes.",
         input(json!({ "path": note_path() }), &["path"]),
     )
 }
 
 fn unpin_note() -> Described {
     (
-        "Désépingle une note.",
+        "Unpins a note.",
         input(json!({ "path": note_path() }), &["path"]),
     )
 }
 
 fn add_attachment() -> Described {
     (
-        "Ajoute à une note, comme pièce jointe, une image ou un PDF déjà rangé dans l'espace \
-         de travail : il est copié dans le dossier de pièces jointes de la note (le fichier \
-         d'origine reste où il est) et son lien est ajouté à la fin de la note.",
+        "Adds to a note, as an attachment, an image or a PDF already stored in the workspace: it \
+         is copied into the attachments folder of the note (the original file stays where it \
+         is) and its link is added at the end of the note.",
         input(
             json!({
                 "path": note_path(),
-                "file": text("Le fichier à joindre, depuis l'espace de travail : `Documents/plan.pdf`."),
+                "file": text("The file to attach, from the workspace: `Documents/plan.pdf`."),
             }),
             &["path", "file"],
         ),
@@ -442,22 +437,23 @@ fn add_attachment() -> Described {
 
 fn create_mind_map() -> Described {
     (
-        "Crée une carte mentale (une note dont l'en-tête porte `type: carte-mentale`) selon les \
-         règles de MALOREAN Notes : titre `# title` en tête, nom du fichier tiré du titre (sans \
-         écraser une autre note), dans `folder` (la racine par défaut ; créé avec ses parents \
-         s'il n'existe pas). `content`, facultatif, est la liste de départ : une puce `- ` par \
-         nœud, 2 espaces de retrait par niveau, `> texte` sous une puce pour son détail, \
-         ` <!-- couleur: rouge -->` au bout d'une puce pour sa couleur (rouge, orange, jaune, \
-         vert, turquoise, bleu, violet, rose, marron, ardoise). Rend son chemin. Ensuite, la \
-         carte se lit avec `read_mind_map` et se modifie avec `add_mind_map_child`, \
-         `add_mind_map_sibling`, `add_mind_map_root`, `edit_mind_map_node`, \
-         `color_mind_map_node`, `move_mind_map_node` et `delete_mind_map_node` ; la propriété \
-         `racines` de l'en-tête est tenue par l'application.",
+        "Creates a mind map (a note whose header carries `type: carte-mentale`) following the \
+         rules of MALOREAN Notes: title `# title` at the top, file name derived from the title \
+         (without overwriting another note), in `folder` (the root by default; created with its \
+         parents if it does not exist). `content`, optional, is the starting list: one `- ` \
+         bullet per node, 2 spaces of indentation per level, `> text` under a bullet for its \
+         detail, ` <!-- couleur: rouge -->` at the end of a bullet for its color (rouge, orange, \
+         jaune, vert, turquoise, bleu, violet, rose, marron, ardoise). Returns its path. \
+         Afterwards, the map is read with `read_mind_map` and changed with \
+         `add_mind_map_child`, `add_mind_map_sibling`, `add_mind_map_root`, \
+         `edit_mind_map_node`, `color_mind_map_node`, `move_mind_map_node` and \
+         `delete_mind_map_node`; the `racines` property of the header is kept by the \
+         application.",
         input(
             json!({
-                "title": text("Le titre de la carte."),
+                "title": text("The title of the map."),
                 "folder": folder(),
-                "content": text("La liste à puces de départ ; une carte vide si absent."),
+                "content": text("The starting bullet list; an empty map if absent."),
             }),
             &["title"],
         ),
@@ -466,15 +462,16 @@ fn create_mind_map() -> Described {
 
 fn create_crm() -> Described {
     (
-        "Crée un CRM (une note dont l'en-tête porte `type: crm`) selon les règles de MALOREAN \
-         Notes : titre `# title` en tête, nom du fichier tiré du titre (sans écraser une autre \
-         note), dans `folder` (la racine par défaut ; créé avec ses parents s'il n'existe pas). \
-         Le titre tient sur une ligne et n'est pas vide. Rend son chemin. Ensuite, le CRM se lit \
-         avec `read_crm` et se change avec les outils du CRM (`create_crm_action`, \
-         `change_crm_action`, `create_crm_person`…) : ses fiches ne s'écrivent jamais à la main.",
+        "Creates a CRM (a note whose header carries `type: crm`) following the rules of \
+         MALOREAN Notes: title `# title` at the top, file name derived from the title (without \
+         overwriting another note), in `folder` (the root by default; created with its parents \
+         if it does not exist). The title fits on one line and is not empty. Returns its path. \
+         Afterwards, the CRM is read with `read_crm` and changed with the CRM tools \
+         (`create_crm_action`, `change_crm_action`, `create_crm_person`…): its records are never \
+         written by hand.",
         input(
             json!({
-                "title": text("Le titre du CRM."),
+                "title": text("The title of the CRM."),
                 "folder": folder(),
             }),
             &["title"],
@@ -484,18 +481,17 @@ fn create_crm() -> Described {
 
 fn viewed_note() -> Described {
     (
-        "Ce que l'utilisateur regarde dans MALOREAN Notes : la note ouverte dans la colonne \
-         active (chemin et titre, ou rien) et le texte qu'il y a sélectionné (vide s'il n'y en a \
-         pas), avec le nom de l'espace de travail. Utile quand il parle de « cette note » ou de \
-         « ce passage ».",
+        "What the user is looking at in MALOREAN Notes: the note open in the active column (path \
+         and title, or nothing) and the text selected in it (empty if none), with the name of \
+         the workspace. Useful when they speak of \"this note\" or \"this passage\".",
         input(json!({}), &[]),
     )
 }
 
 fn show_note() -> Described {
     (
-        "Montre une note à l'utilisateur : MALOREAN Notes l'ouvre dans la colonne active (par \
-         exemple la note que vous venez de créer ou de trouver).",
+        "Shows a note to the user: MALOREAN Notes opens it in the active column (for example the \
+         note you just created or found).",
         input(json!({ "path": note_path() }), &["path"]),
     )
 }
@@ -565,8 +561,8 @@ fn described(tool: AppTool) -> Described {
 /// Le paramètre facultatif qui choisit l'espace de travail d'un outil (fiche 0074).
 fn workspace() -> Value {
     text(
-        "Le nom d'un espace de travail autorisé pour les IA (voir `list_workspaces`) ; l'espace \
-         ouvert chez l'utilisateur si absent. Un nom inconnu ou non autorisé est refusé.",
+        "The name of a workspace allowed for AIs (see `list_workspaces`); the workspace open on \
+         the user's side if absent. An unknown or non-allowed name is refused.",
     )
 }
 

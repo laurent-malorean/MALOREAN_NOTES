@@ -318,11 +318,11 @@ fn a_filter_with_a_bad_reference_or_a_bad_list_is_refused() {
             &session,
             json!({ "path": "clients.md", "projects": "refonte" })
         ),
-        "« projects » est une liste de textes"
+        "`projects` is a list of texts"
     );
     assert_eq!(
         unread(&session, json!({ "path": "clients.md", "tags": [1] })),
-        "« tags » est une liste de textes"
+        "`tags` is a list of texts"
     );
 }
 
@@ -345,7 +345,7 @@ fn a_note_a_missing_crm_and_a_missing_path_are_refused() {
         "cette note n'est pas un CRM"
     );
     assert!(unread(&session, json!({ "path": "absent.md" })).contains("absent.md"));
-    assert_eq!(unread(&session, json!({})), "il manque « path »");
+    assert_eq!(unread(&session, json!({})), "`path` is missing");
 }
 
 #[test]

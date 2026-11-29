@@ -183,7 +183,7 @@ fn an_email_that_belongs_to_another_person_is_kept_with_a_warning() {
         shared["warning"]
             .as_str()
             .unwrap()
-            .contains("déjà celui d'une autre personne")
+            .contains("already that of another person")
     );
 }
 
@@ -252,7 +252,7 @@ fn a_refused_change_of_a_person_says_why() {
             "change_crm_person",
             json!({ "person": "jean-dupont", "operation": "delete" })
         )
-        .starts_with("« delete » n'est pas une opération de change_crm_person")
+        .starts_with("`delete` is not an operation of change_crm_person")
     );
 }
 
@@ -546,11 +546,11 @@ fn a_refused_change_of_stages_says_why_and_changes_nothing() {
         ),
         (
             json!({ "operation": "move", "name": "Progress" }),
-            "il manque « index »",
+            "`index` is missing",
         ),
         (
             json!({ "operation": "fusionner" }),
-            "n'est pas une opération de change_crm_stages",
+            "is not an operation of change_crm_stages",
         ),
     ] {
         let text = refuse(&session, "change_crm_stages", arguments);

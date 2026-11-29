@@ -50,9 +50,9 @@ Ajoute des étiquettes à une note, sans toucher au reste. Une étiquette déjà
 
 **Erreurs** :
 
-- « il manque « path » » ;
-- `tags` absent, vide ou qui n'est pas une liste : « il manque « tags » : une liste d'étiquettes » ;
-- une étiquette vide ou contenant `,`, `[`, `]`, `{`, `}`, `:`, `"`, `'` ou un retour à la ligne : « étiquette invalide : « … » » ;
+- « `path` is missing » ;
+- `tags` absent, vide ou qui n'est pas une liste : « `tags` is missing: a list of tags » ;
+- une étiquette vide ou contenant `,`, `[`, `]`, `{`, `}`, `:`, `"`, `'` ou un retour à la ligne : « invalid tag: `…` » ;
 - note introuvable.
 
 **Garde-fou du web** : retenu.
@@ -112,7 +112,7 @@ Réponse :
 
 **Rend** : `path` et `pinned` (`true`).
 
-**Erreurs** : « il manque « path » » ; note introuvable ; note qui n'est pas du texte UTF-8 ; stockage indisponible.
+**Erreurs** : « `path` is missing » ; note introuvable ; note qui n'est pas du texte UTF-8 ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 

@@ -31,7 +31,7 @@ pub(crate) use agenda_12_change::{
 };
 pub use canvas::{CanvasArrowItem, CanvasCardItem, CanvasExtraItem, CanvasFileItem, CanvasItem};
 pub use claude::{ActionKindItem, AgentStateItem, ClaudeEventItem, ClaudeStatusItem};
-pub use connection::{AiWorkspaceItem, ConnectionInfo, ConnectionKeyItem};
+pub use connection::{AiWorkspaceItem, AppToolItem, ConnectionInfo, ConnectionKeyItem};
 pub use content_type::ContentTypeItem;
 pub use crm::{
     ActionPersonItem, ChecklistEntryItem, ChecklistItem, ColumnItem, CommentItem, CrmActionItem,

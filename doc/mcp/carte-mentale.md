@@ -13,7 +13,7 @@ Règles communes aux sept gestes :
 - **Plier et déplier** n'ont pas d'outil : cet état n'est gardé que sur le Mac, les branches pliées sont dans le fichier comme les autres.
 - Les étiquettes d'une carte se changent avec [`add_tags` et `remove_tags`](etiquettes-et-epingles.md).
 - Les sept gestes sont **retenus par le garde-fou du web** ; `read_mind_map` ne l'est pas.
-- Erreurs communes aux gestes, sans rien changer : « il manque « path » » ; « cette note n'est pas une carte mentale » ; note introuvable ; chemin de nœud mal écrit (« chemin de nœud invalide : « … » ; un chemin est fait des rangs depuis 0 séparés par des points… ») ; nœud absent (« le nœud « … » n'existe pas dans la carte (N nœuds) : relisez la carte avec read_mind_map… »).
+- Erreurs communes aux gestes, sans rien changer : « `path` is missing » ; « cette note n'est pas une carte mentale » ; note introuvable ; chemin de nœud mal écrit (« invalid node path: `…`; a path is made of ranks from 0 separated by dots… ») ; nœud absent (« the node `…` does not exist in the map (N nodes): read the map again with read_mind_map… »).
 
 Tous les outils de cette page acceptent le paramètre facultatif `workspace` ([règles communes](README.md#règles-communes)).
 
@@ -32,7 +32,7 @@ Crée une carte mentale selon les règles de l'application : titre `# title` en 
 
 **Rend** : `path`, le chemin de la carte créée.
 
-**Erreurs** : « il manque « title » » ; dossier invalide ou refusé ; stockage indisponible.
+**Erreurs** : « `title` is missing » ; dossier invalide ou refusé ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 
@@ -74,7 +74,7 @@ Lit une carte mentale en arbre, pas en texte de fichier. Au plus 50 000 caractè
 - `truncated` : `true` si la carte est coupée ;
 - `message` : seulement si elle est coupée, combien de nœuds sont donnés et après quel nœud la suite manque.
 
-**Erreurs** : « il manque « path » » ; « cette note n'est pas une carte mentale » ; note introuvable.
+**Erreurs** : « `path` is missing » ; « cette note n'est pas une carte mentale » ; note introuvable.
 
 **Garde-fou du web** : non retenu.
 
@@ -110,7 +110,7 @@ Ajoute un nœud comme dernier enfant d'un nœud (la touche Tab de l'écran).
 
 **Rend** : `path`, `node` (le chemin du nœud ajouté) et `title`.
 
-**Erreurs** : celles des gestes ; « il manque « title » » ; titre vide (« le titre d'un nœud ne peut pas être vide ; rien n'a été changé ») ou sur plusieurs lignes (« le titre d'un nœud tient sur une seule ligne : mettez le reste dans son détail (detail) ; rien n'a été changé ») ; parent introuvable.
+**Erreurs** : celles des gestes ; « `title` is missing » ; titre vide (« the title of a node cannot be empty; nothing was changed ») ou sur plusieurs lignes (« the title of a node fits on a single line: put the rest in its detail (detail); nothing was changed ») ; parent introuvable.
 
 **Garde-fou du web** : retenu.
 
@@ -176,7 +176,7 @@ Ajoute un nœud racine à la fin de la carte (le double-clic sur le fond de l'é
 
 **Rend** : `path`, `node` (le chemin du nœud ajouté) et `title`.
 
-**Erreurs** : titre absent, vide ou sur plusieurs lignes ; une seule des deux coordonnées : « place_x et place_y vont ensemble : donnez les deux nombres, ou aucun » ; une coordonnée qui n'est pas un nombre : « « place_x » doit être un nombre ».
+**Erreurs** : titre absent, vide ou sur plusieurs lignes ; une seule des deux coordonnées : « place_x and place_y go together: give both numbers, or neither » ; une coordonnée qui n'est pas un nombre : « `place_x` must be a number ».
 
 **Garde-fou du web** : retenu.
 
@@ -211,7 +211,7 @@ Au moins `title` ou `detail` est donné.
 
 **Rend** : `path`, `node` et `title` (le titre du nœud après le changement).
 
-**Erreurs** : celles des gestes ; ni `title` ni `detail` : « rien à changer : donnez le nouveau titre (title) ou le nouveau détail (detail) du nœud » ; titre vide ou sur plusieurs lignes.
+**Erreurs** : celles des gestes ; ni `title` ni `detail` : « nothing to change: give the new title (title) or the new detail (detail) of the node » ; titre vide ou sur plusieurs lignes.
 
 **Garde-fou du web** : retenu.
 
@@ -243,7 +243,7 @@ Change la couleur d'un nœud (le menu des couleurs de l'écran) : une couleur de
 
 **Rend** : `path`, `node`, `title` et `color` (la couleur donnée, `aucune` si retirée).
 
-**Erreurs** : celles des gestes ; « il manque « color » » ; couleur inconnue : « couleur inconnue : « … » ; les couleurs de la palette sont rouge, orange, jaune, vert, turquoise, bleu, violet, rose, marron, ardoise, et « aucune » retire la couleur ; rien n'a été changé ».
+**Erreurs** : celles des gestes ; « `color` is missing » ; couleur inconnue : « unknown color: `…`; the palette colors are rouge, orange, jaune, vert, turquoise, bleu, violet, rose, marron, ardoise, and `aucune` removes the color; nothing was changed ».
 
 **Garde-fou du web** : retenu.
 
@@ -283,7 +283,7 @@ Un nœud racine déposé près d'un autre nœud garde sa place s'il reste nœud 
 
 **Rend** : `path`, `node` (le nouveau chemin du nœud déplacé) et `title`.
 
-**Erreurs** : celles des gestes ; « il manque « position » » ; position inconnue : « position inconnue : « … » ; `child` (dernier enfant de target), `before` ou `after` (frère de target, juste au-dessus ou en dessous) ou `root` (nœud racine) » ; « il manque « target » » ; dépôt sur lui-même ou dans sa propre branche : « un nœud ne se déplace ni sur lui-même ni dans sa propre branche ; rien n'a été changé » ; `place_x` ou `place_y` avec une autre position que `root` : « place_x et place_y ne servent qu'avec position root : sur un autre nœud, la place vient de la cible » ; nœud racine déposé avec `root` sans place : « un nœud racine déplacé sur le fond a besoin de sa nouvelle place : donnez place_x et place_y ; rien n'a été changé ».
+**Erreurs** : celles des gestes ; « `position` is missing » ; position inconnue : « unknown position: `…`; `child` (last child of target), `before` or `after` (sibling of target, just above or below) or `root` (root node) » ; « `target` is missing » ; dépôt sur lui-même ou dans sa propre branche : « a node cannot be moved onto itself or into its own branch; nothing was changed » ; `place_x` ou `place_y` avec une autre position que `root` : « place_x et place_y ne servent qu'avec position root : sur un autre nœud, la place vient de la cible » ; nœud racine déposé avec `root` sans place : « a root node moved onto the background needs its new place: give place_x and place_y; nothing was changed ».
 
 **Garde-fou du web** : retenu.
 

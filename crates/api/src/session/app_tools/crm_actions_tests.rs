@@ -259,7 +259,7 @@ fn an_empty_value_removes_the_channel_and_the_color_and_a_missing_one_is_an_erro
     assert!(action(&session, DEVIS_REF).get("color").is_none());
     assert_eq!(
         refusal(&session, json!({ "operation": "channel" })),
-        "il manque « channel »"
+        "`channel` is missing"
     );
 }
 
@@ -376,11 +376,11 @@ fn a_refused_change_says_why_and_changes_nothing() {
 
     let unknown = refusal(&session, json!({ "operation": "rename" }));
     assert!(
-        unknown.starts_with("« rename » n'est pas une opération de change_crm_action : `title`"),
+        unknown.starts_with("`rename` is not an operation of change_crm_action: `title`"),
         "{unknown}"
     );
     assert!(refusal(&session, json!({ "operation": "title", "title": "" })).contains("vide"));
-    assert_eq!(refusal(&session, json!({})), "il manque « operation »");
+    assert_eq!(refusal(&session, json!({})), "`operation` is missing");
     assert!(refusal(&session, json!({ "operation": "date", "date": "demain" })).contains("demain"));
     assert!(
         refusal(
@@ -391,21 +391,21 @@ fn a_refused_change_says_why_and_changes_nothing() {
     );
     assert_eq!(
         refusal(&session, json!({ "operation": "remove_item", "list": 0 })),
-        "il manque « item »"
+        "`item` is missing"
     );
     assert_eq!(
         refusal(
             &session,
             json!({ "operation": "remove_item", "list": 0, "item": -1 })
         ),
-        "« item » doit être un entier à partir de 0"
+        "`item` must be an integer from 0"
     );
     assert_eq!(
         refusal(
             &session,
             json!({ "operation": "check_item", "list": 0, "item": 0 })
         ),
-        "il manque « done » (true pour cocher, false pour décocher)"
+        "`done` is missing (true to check, false to uncheck)"
     );
     assert_eq!(fiche(&session, DEVIS_PATH), DEVIS);
 }
@@ -435,7 +435,7 @@ fn an_action_or_a_person_that_does_not_exist_is_refused_with_a_hint_to_read_the_
         json!({ "path": "clients.md", "action": "inconnue", "operation": "title", "title": "A" }),
     );
     assert!(
-        gone.starts_with("Cette fiche n'existe plus. Vérifiez la référence avec read_crm"),
+        gone.starts_with("Cette fiche n'existe plus. Check the reference with read_crm"),
         "{gone}"
     );
     let person = refusal(

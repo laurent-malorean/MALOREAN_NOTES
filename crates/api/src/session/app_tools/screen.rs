@@ -66,7 +66,7 @@ impl Session {
         screen.ask_view(request);
         let view = receiver.recv_timeout(VIEW_DELAY);
         self.views().remove(&request);
-        let view = view.map_err(|_| "l'interface n'a pas répondu : réessayez".to_owned())?;
+        let view = view.map_err(|_| "the interface did not answer: try again".to_owned())?;
         let note = view
             .note
             .and_then(|path| self.read_note(&path).ok())
@@ -89,5 +89,5 @@ impl Session {
 }
 
 fn no_screen() -> String {
-    "l'interface de MALOREAN Notes n'est pas là pour répondre".to_owned()
+    "the interface of MALOREAN Notes is not there to answer".to_owned()
 }

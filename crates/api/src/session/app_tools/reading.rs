@@ -99,12 +99,12 @@ fn content_types(arguments: &Value) -> Result<Vec<ContentType>, String> {
                 .map(|kind| vec![kind])
                 .ok_or_else(|| {
                     let crm_types = CrmKind::ALL
-                        .map(|kind| format!("« {} »", kind.name()))
+                        .map(|kind| format!("`{}`", kind.name()))
                         .join(", ");
                     format!(
-                        "type de contenu inconnu : « {name} » ; ceux d'une note : « note », \
-                         « cahier-de-recherche », « carte-mentale », {crm_types}, \
-                         « agenda-12 », « agenda-12-evenement »"
+                        "unknown content type: `{name}`; those of a note: `note`, \
+                         `cahier-de-recherche`, `carte-mentale`, {crm_types}, \
+                         `agenda-12`, `agenda-12-evenement`"
                     )
                 })
         },
@@ -312,10 +312,10 @@ impl Session {
             truncated: read.text.truncated,
             message: read.text.truncated.then(|| {
                 format!(
-                    "le corps de la note est coupé : {shown} caractères sur {entire} sont donnés \
-                     (la limite est de {MAX_READ_CHARACTERS}, coupée à la fin d'une ligne) ; la \
-                     suite ne se lit pas avec cet outil : cherchez-la avec search_notes, qui donne \
-                     des extraits"
+                    "the body of the note is cut: {shown} characters out of {entire} are given \
+                     (the limit is {MAX_READ_CHARACTERS}, cut at the end of a line); the rest \
+                     cannot be read with this tool: look for it with search_notes, which gives \
+                     excerpts"
                 )
             }),
         })
@@ -328,9 +328,8 @@ impl Session {
         let workspace = self.opened().map_err(said)?.name;
         self.templates_folder().map_err(said)?.ok_or_else(|| {
             format!(
-                "aucun dossier des modèles n'est choisi pour l'espace de travail « {} » : \
-                 l'utilisateur peut en choisir un dans les Réglages de MALOREAN Notes, onglet \
-                 « Écriture »",
+                "no templates folder is chosen for the workspace `{}`: the user can choose one \
+                 in the Settings of MALOREAN Notes, \"Writing\" tab",
                 workspace.as_str()
             )
         })

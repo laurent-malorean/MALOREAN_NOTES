@@ -127,3 +127,22 @@ reglages-branchement-cle = Clé de branchement
 reglages-branchement-config-claude = Configuration pour Claude (extension VS Code, Claude Code hors de l'application)
 reglages-branchement-config-codex = Configuration pour Codex
 reglages-branchement-creer = Créer une clé de branchement
+
+# Brancher une IA : ce que les IA peuvent faire (les résumés des outils sont dans outils-mcp.ftl)
+reglages-groupe-outils-ia = Ce que les IA peuvent faire
+reglages-outils-ia-objet = Les outils de MALOREAN Notes que les IA branchées peuvent utiliser, par partie. Elles ne s'en servent que dans les espaces de travail cochés ci-dessus.
+reglages-outils-ia-lecture = Lecture des outils…
+reglages-outils-ia-voir = Voir les outils ({ $nombre })
+reglages-outils-ia-compte = { $nombre ->
+    [one] { $nombre } outil
+   *[other] { $nombre } outils
+  }
+reglages-outils-ia-partie-espaces-et-ecran = Espaces de travail et écran
+reglages-outils-ia-partie-recherche = Recherche
+reglages-outils-ia-partie-notes = Notes
+reglages-outils-ia-partie-dossiers = Dossiers
+reglages-outils-ia-partie-etiquettes-et-epingles = Étiquettes et épingles
+reglages-outils-ia-partie-historique = Historique des versions
+reglages-outils-ia-partie-modeles = Modèles de note
+reglages-outils-ia-partie-pieces-jointes = Pièces jointes
+reglages-outils-ia-partie-cahier-de-recherche = Cahier de recherche

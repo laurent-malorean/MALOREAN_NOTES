@@ -60,10 +60,7 @@ fn a_text_that_is_not_a_path_is_refused_with_how_to_write_one() {
         assert_eq!(error, RefusedMindMapEdit::InvalidPath(text.to_owned()));
     }
     let said = NodePath::parse("x").unwrap_err().to_string();
-    assert!(
-        said.starts_with("chemin de nœud invalide : « x »"),
-        "{said}"
-    );
+    assert!(said.starts_with("invalid node path: `x`"), "{said}");
     assert!(said.contains("`1.0.2`") && said.contains("read_mind_map"));
     assert!(NodePath::parse("99999999999999999999999").is_err());
 }
@@ -116,12 +113,12 @@ fn a_title_must_be_on_one_line_and_not_empty() {
     assert!(
         RefusedMindMapEdit::MultilineTitle
             .to_string()
-            .contains("détail (detail)")
+            .contains("its detail (detail)")
     );
     assert!(
         RefusedMindMapEdit::EmptyTitle
             .to_string()
-            .contains("ne peut pas être vide")
+            .contains("cannot be empty")
     );
 }
 
@@ -151,16 +148,13 @@ fn a_child_of_a_missing_node_is_refused_and_nothing_changes() {
     );
     assert_eq!(map, before);
     let said = error.to_string();
-    assert!(
-        said.contains("« 5 »") && said.contains("(7 nœuds)"),
-        "{said}"
-    );
-    assert!(said.contains("read_mind_map") && said.contains("rien n'a été changé"));
+    assert!(said.contains("`5`") && said.contains("(7 nodes)"), "{said}");
+    assert!(said.contains("read_mind_map") && said.contains("nothing was changed"));
     let one = RefusedMindMapEdit::NoSuchNode {
         path: path("1"),
         nodes: 1,
     };
-    assert!(one.to_string().contains("(1 nœud)"));
+    assert!(one.to_string().contains("(1 node)"));
 }
 
 #[test]
@@ -283,9 +277,9 @@ fn a_color_outside_the_palette_is_refused_with_the_palette() {
     assert_eq!(error, RefusedMindMapEdit::UnknownColor("#ff0000".into()));
     assert_eq!(
         error.to_string(),
-        "couleur inconnue : « #ff0000 » ; les couleurs de la palette sont rouge, orange, jaune, \
-         vert, turquoise, bleu, violet, rose, marron, ardoise, et « aucune » retire la couleur ; \
-         rien n'a été changé"
+        "unknown color: `#ff0000`; the palette colors are rouge, orange, jaune, vert, \
+         turquoise, bleu, violet, rose, marron, ardoise, and `aucune` removes the color; \
+         nothing was changed"
     );
     assert!(map.recolor(&path("9"), "rouge").is_err());
     assert!(map.recolor(&path("9"), "pourpre").is_err());
@@ -516,7 +510,7 @@ fn a_drop_on_itself_or_in_its_own_branch_is_refused_and_nothing_changes() {
     assert!(
         RefusedMindMapEdit::IntoOwnBranch
             .to_string()
-            .contains("sa propre branche")
+            .contains("its own branch")
     );
 }
 

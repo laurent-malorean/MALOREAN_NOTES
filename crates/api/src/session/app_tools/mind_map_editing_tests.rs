@@ -189,12 +189,12 @@ fn a_place_given_by_one_coordinate_only_or_not_a_number_is_refused() {
         failed(&session, "add_mind_map_root", arguments)
     };
 
-    let together = "place_x et place_y vont ensemble : donnez les deux nombres, ou aucun";
+    let together = "place_x and place_y go together: give both numbers, or neither";
     assert_eq!(root(json!({ "place_x": 1 })), together);
     assert_eq!(root(json!({ "place_y": 1 })), together);
     assert_eq!(
         root(json!({ "place_x": "1", "place_y": 2 })),
-        "« place_x » doit être un nombre"
+        "`place_x` must be a number"
     );
     assert_eq!(text(&session, "p.md"), MAP);
 }
@@ -219,31 +219,31 @@ fn a_bad_title_a_bad_node_or_a_missing_argument_is_refused_and_nothing_is_writte
 
     assert_eq!(
         child(json!({ "path": "p.md", "node": "0", "title": "" })),
-        "le titre d'un nœud ne peut pas être vide ; rien n'a été changé"
+        "the title of a node cannot be empty; nothing was changed"
     );
     assert!(
         child(json!({ "path": "p.md", "node": "0", "title": "a\nb" }))
-            .contains("tient sur une seule ligne")
+            .contains("fits on a single line")
     );
     assert!(
         child(json!({ "path": "p.md", "node": "7", "title": "x" }))
-            .starts_with("le nœud « 7 » n'existe pas dans la carte (5 nœuds)")
+            .starts_with("the node `7` does not exist in the map (5 nodes)")
     );
     assert!(
         child(json!({ "path": "p.md", "node": "a.b", "title": "x" }))
-            .starts_with("chemin de nœud invalide : « a.b »")
+            .starts_with("invalid node path: `a.b`")
     );
     assert_eq!(
         child(json!({ "path": "p.md", "title": "x" })),
-        "il manque « node »"
+        "`node` is missing"
     );
     assert_eq!(
         child(json!({ "path": "p.md", "node": "0" })),
-        "il manque « title »"
+        "`title` is missing"
     );
     assert_eq!(
         child(json!({ "node": "0", "title": "x" })),
-        "il manque « path »"
+        "`path` is missing"
     );
     assert_eq!(text(&session, "p.md"), MAP);
     assert!(session.list_versions("p.md").unwrap().is_empty());

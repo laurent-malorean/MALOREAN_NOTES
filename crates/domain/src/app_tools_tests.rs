@@ -448,7 +448,7 @@ fn the_crm_changing_tools_are_said_in_one_sentence() {
         "create_crm_action, change_crm_action, move_crm_action, delete_crm_action, \
          create_crm_person, change_crm_person, delete_crm_person, create_crm_company, \
          change_crm_company, delete_crm_company, create_crm_project, change_crm_project, \
-         delete_crm_project ou change_crm_stages"
+         delete_crm_project or change_crm_stages"
     );
 }
 

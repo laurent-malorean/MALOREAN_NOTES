@@ -31,10 +31,27 @@ export function fakeConnectionState(params: URLSearchParams): FakeConnection {
   return { connection: { key: withKey ? keyItem(1) : null, created: withKey ? 1 : 0, revoked: 0 } };
 }
 
+/** Quelques outils de plusieurs parties, avec leur vraie clé de résumé : le faux n'offre pas les 73. */
+const TOOLS = [
+  ["list_workspaces", "workspaces-and-screen"],
+  ["viewed_note", "workspaces-and-screen"],
+  ["search_notes", "search"],
+  ["read_note", "notes"],
+  ["create_note", "notes"],
+  ["create_mind_map", "mind-map"],
+  ["read_crm", "crm"],
+] as const;
+
 export function fakeConnectionCommands(backend: FakeConnection): Record<string, Handler> {
   const info = (): ConnectionInfo => ({ key: backend.connection.key });
   return {
     connection_info: info,
+    list_app_tools: () =>
+      TOOLS.map(([name, part]) => ({
+        name,
+        part,
+        summaryKey: `outils-mcp-${name.replaceAll("_", "-")}`,
+      })),
     create_connection_key: () => {
       backend.connection.key ??= keyItem(++backend.connection.created);
       return info();

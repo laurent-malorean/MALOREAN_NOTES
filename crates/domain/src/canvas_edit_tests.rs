@@ -76,11 +76,11 @@ fn a_color_is_written_as_the_interface_writes_it_and_none_writes_nothing() {
 #[test]
 fn a_color_outside_the_palette_is_refused_with_the_names_that_are_allowed() {
     let refused = said(ColorChoice::parse("fuchsia"));
-    assert!(refused.contains("« fuchsia » n'est pas une couleur de la palette"));
+    assert!(refused.contains("`fuchsia` is not a palette color"));
     for name in PALETTE {
         assert!(refused.contains(name), "{name}");
     }
-    assert!(refused.contains("« aucune »"));
+    assert!(refused.contains("`aucune`"));
     assert!(ColorChoice::parse("#FF5733").is_err());
     assert!(ColorChoice::parse("1").is_err());
 }
@@ -125,7 +125,7 @@ fn the_three_senses_are_the_ones_of_the_menu_and_are_read_back_from_the_ends() {
         assert_eq!(sense.ends(), ends);
     }
     let refused = said(ArrowSense::parse("double"));
-    for expected in ["« double »", "none", "single", "both"] {
+    for expected in ["`double`", "none", "single", "both"] {
         assert!(refused.contains(expected), "{refused}");
     }
 }
@@ -221,7 +221,7 @@ fn a_card_with_a_wrong_kind_address_or_file_is_refused_and_changes_nothing() {
     };
     assert!(said(canvas.add_card(group)).contains("add_canvas_group"));
     for url in ["javascript:alert(1)", "https://a b", "", "ftp://x.fr"] {
-        assert!(said(canvas.add_card(link_card(url))).contains("n'est pas une adresse web"));
+        assert!(said(canvas.add_card(link_card(url))).contains("is not a web address"));
     }
     let file = NewCard {
         kind: CardKind::File {
@@ -230,7 +230,7 @@ fn a_card_with_a_wrong_kind_address_or_file_is_refused_and_changes_nothing() {
         },
         ..text_card(0, 0)
     };
-    assert!(said(canvas.add_card(file)).contains("chemin du fichier est vide"));
+    assert!(said(canvas.add_card(file)).contains("file path is empty"));
     assert_eq!(canvas, before);
 }
 
@@ -238,11 +238,11 @@ fn a_card_with_a_wrong_kind_address_or_file_is_refused_and_changes_nothing() {
 fn a_card_out_of_the_limits_is_refused_and_one_on_the_limits_is_added() {
     let mut canvas = base();
     let before = canvas.clone();
-    assert!(said(canvas.add_card(text_card(LIMIT + 1, 0))).contains("la position x"));
-    assert!(said(canvas.add_card(text_card(0, -LIMIT - 1))).contains("la position y"));
-    assert!(said(canvas.add_card(sized_card(Some(0), None))).contains("la largeur vaut 0"));
-    assert!(said(canvas.add_card(sized_card(None, Some(-5)))).contains("la hauteur vaut -5"));
-    assert!(said(canvas.add_card(sized_card(Some(LIMIT + 1), None))).contains("la largeur"));
+    assert!(said(canvas.add_card(text_card(LIMIT + 1, 0))).contains("the x position"));
+    assert!(said(canvas.add_card(text_card(0, -LIMIT - 1))).contains("the y position"));
+    assert!(said(canvas.add_card(sized_card(Some(0), None))).contains("the width is 0"));
+    assert!(said(canvas.add_card(sized_card(None, Some(-5)))).contains("the height is -5"));
+    assert!(said(canvas.add_card(sized_card(Some(LIMIT + 1), None))).contains("the width"));
     assert_eq!(canvas, before);
     assert!(canvas.add_card(text_card(LIMIT, -LIMIT)).is_ok());
     assert!(canvas.add_card(sized_card(Some(LIMIT), Some(1))).is_ok());
@@ -328,20 +328,17 @@ fn a_change_that_does_not_fit_the_card_is_refused_and_names_its_type() {
     let mut canvas = base();
     let before = canvas.clone();
     let refused = said(canvas.change_card("c", text_change("x")));
-    assert!(
-        refused.contains("la carte « c » est une carte fichier"),
-        "{refused}"
-    );
-    assert!(refused.contains("« text » ne s'applique qu'à une carte texte"));
+    assert!(refused.contains("the card `c` is a file card"), "{refused}");
+    assert!(refused.contains("`text` only applies to a text card"));
     let refused = said(canvas.change_card("a", url_change("https://x.fr")));
-    assert!(refused.contains("carte texte") && refused.contains("« url »"));
-    assert!(said(canvas.change_card("d", file_change("x.md"))).contains("carte page web"));
-    assert!(said(canvas.change_card("a", file_change("x.md"))).contains("« file »"));
+    assert!(refused.contains("text card") && refused.contains("`url`"));
+    assert!(said(canvas.change_card("d", file_change("x.md"))).contains("web page card"));
+    assert!(said(canvas.change_card("a", file_change("x.md"))).contains("`file`"));
     let both = CardChange {
         url: Some("https://x.fr".into()),
         ..text_change("x")
     };
-    assert!(said(canvas.change_card("a", both)).contains("« url »"));
+    assert!(said(canvas.change_card("a", both)).contains("`url`"));
     assert_eq!(canvas, before);
 }
 
@@ -350,12 +347,12 @@ fn a_change_with_nothing_to_change_a_bad_value_a_group_or_an_unknown_card_is_ref
     let mut canvas = base();
     let before = canvas.clone();
     let bad = said(canvas.change_card("d", url_change("pas une adresse")));
-    assert!(bad.contains("adresse web"));
-    assert!(said(canvas.change_card("c", file_change(" "))).contains("vide"));
-    assert!(said(canvas.change_card("a", CardChange::default())).contains("rien à changer"));
+    assert!(bad.contains("web address"));
+    assert!(said(canvas.change_card("c", file_change(" "))).contains("empty"));
+    assert!(said(canvas.change_card("a", CardChange::default())).contains("nothing to change"));
     assert!(said(canvas.change_card("g", text_change("x"))).contains("change_canvas_group"));
     let unknown = said(canvas.change_card("zz", text_change("x")));
-    assert!(unknown.contains("la carte « zz » n'existe pas"));
+    assert!(unknown.contains("the card `zz` does not exist"));
     assert_eq!(canvas, before);
 }
 
@@ -363,7 +360,7 @@ fn a_change_with_nothing_to_change_a_bad_value_a_group_or_an_unknown_card_is_ref
 fn an_unknown_card_is_refused_with_the_ids_that_exist() {
     let mut canvas = base();
     let refused = said(canvas.move_card("zz", 0, 0));
-    assert!(refused.contains("(cartes : g, a, b, c, d)"), "{refused}");
+    assert!(refused.contains("(cards: g, a, b, c, d)"), "{refused}");
     assert!(refused.contains("read_canvas"));
     let many = Canvas::parse(&format!(
         r#"{{"nodes":[{}]}}"#,
@@ -376,7 +373,7 @@ fn an_unknown_card_is_refused_with_the_ids_that_exist() {
     ))
     .unwrap();
     let refused = said(many.clone().remove_card("zz"));
-    assert!(refused.contains("n0, n1, n2, n3, n4, n5, n6, n7, n8, n9, … (12 au total)"));
+    assert!(refused.contains("n0, n1, n2, n3, n4, n5, n6, n7, n8, n9, … (12 in total)"));
     assert!(!refused.contains("n10"));
     let ten = Canvas::parse(&format!(
         r#"{{"nodes":[{}]}}"#,
@@ -410,8 +407,8 @@ fn a_card_moves_to_its_new_corner_and_the_cards_of_a_group_follow_their_group() 
 fn a_move_out_of_the_limits_changes_nothing() {
     let mut canvas = base();
     let before = canvas.clone();
-    assert!(said(canvas.move_card("a", LIMIT + 1, 0)).contains("la position x"));
-    assert!(said(canvas.move_card("a", 0, LIMIT + 1)).contains("la position y"));
+    assert!(said(canvas.move_card("a", LIMIT + 1, 0)).contains("the x position"));
+    assert!(said(canvas.move_card("a", 0, LIMIT + 1)).contains("the y position"));
     assert_eq!(canvas, before);
     assert!(canvas.move_card("a", -LIMIT, LIMIT).is_ok());
 }
@@ -423,9 +420,9 @@ fn a_card_is_resized_from_its_top_left_corner_and_moves_no_other_card() {
     assert_eq!(frame(&canvas, "g"), (0, 0, 100, 90));
     assert_eq!(frame(&canvas, "a"), (10, 10, 100, 50));
     let before = canvas.clone();
-    assert!(said(canvas.resize_card("a", 0, 5)).contains("la largeur vaut 0"));
-    assert!(said(canvas.resize_card("a", 5, 0)).contains("la hauteur vaut 0"));
-    assert!(said(canvas.resize_card("zz", 5, 5)).contains("n'existe pas"));
+    assert!(said(canvas.resize_card("a", 0, 5)).contains("the width is 0"));
+    assert!(said(canvas.resize_card("a", 5, 0)).contains("the height is 0"));
+    assert!(said(canvas.resize_card("zz", 5, 5)).contains("does not exist"));
     assert_eq!(canvas, before);
     assert!(canvas.resize_card("a", 1, LIMIT).is_ok());
     assert_eq!(frame(&canvas, "a"), (10, 10, 1, LIMIT));

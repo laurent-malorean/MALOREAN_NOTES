@@ -108,6 +108,9 @@ test("dans une grande fenêtre, aucun onglet ne défile pour rien", async ({ pag
   for (const name of TABS) {
     await settings.getByRole("tab", { name }).click();
     const panel = settings.getByRole("tabpanel");
-    expect(await panel.evaluate((p) => p.scrollHeight - p.clientHeight)).toBeLessThanOrEqual(1);
+    const overflow = await panel.evaluate((p) => p.scrollHeight - p.clientHeight);
+    // « Brancher une IA » avec une clé montre la clé, ses deux blocs de configuration, la liste des espaces et celle
+    // des outils : elle dépasse vraiment et défile dans sa zone, ce qui n'est pas « pour rien ».
+    if (name !== "Brancher une IA") expect(overflow).toBeLessThanOrEqual(1);
   }
 });

@@ -167,7 +167,7 @@ fn reading_a_note_that_is_not_an_agenda_is_refused_and_so_is_a_missing_path() {
     );
     assert_eq!(
         failed(&session, "read_agenda_12", json!({})),
-        "il manque « path »"
+        "`path` is missing"
     );
     assert_eq!(
         failed(
@@ -175,7 +175,7 @@ fn reading_a_note_that_is_not_an_agenda_is_refused_and_so_is_a_missing_path() {
             "read_agenda_12",
             json!({ "path": "pro/salons.md", "include_archives": "oui" })
         ),
-        "« include_archives » est true ou false"
+        "`include_archives` is true or false"
     );
 }
 
@@ -205,7 +205,7 @@ fn a_huge_agenda_is_cut_cleanly_and_the_cut_is_told() {
     assert!(kept > 0 && kept < 120, "{kept}");
     let message = read["message"].as_str().unwrap();
     assert!(
-        message.contains(&format!("{} événement(s) ne sont pas rendus", 120 - kept)),
+        message.contains(&format!("{} event(s) are not returned", 120 - kept)),
         "{message}"
     );
     assert!(message.contains("60000"), "{message}");
@@ -298,7 +298,7 @@ fn adding_an_event_with_an_impossible_date_is_refused_with_the_messages_of_the_s
     );
     assert_eq!(
         refused_with(json!({ "end_month": 3 })),
-        "« end_month » exige « end_day »"
+        "`end_month` requires `end_day`"
     );
 }
 
@@ -312,13 +312,10 @@ fn adding_an_event_with_a_wrong_month_country_or_title_is_refused() {
         refused_with(json!({ "country": "ZZ" })),
         "« ZZ » n'est pas un pays connu : un code sur deux lettres (FR, DE, US…) est attendu."
     );
-    assert_eq!(
-        refused_with(json!({ "title": "  " })),
-        "il manque « title »"
-    );
+    assert_eq!(refused_with(json!({ "title": "  " })), "`title` is missing");
     assert_eq!(
         refused_with(json!({ "month": null })),
-        "il manque « month » : un nombre de 1 à 12"
+        "`month` is missing: a number from 1 to 12"
     );
 }
 
@@ -326,19 +323,19 @@ fn adding_an_event_with_a_wrong_month_country_or_title_is_refused() {
 fn adding_an_event_with_badly_typed_arguments_is_refused() {
     assert_eq!(
         refused_with(json!({ "day": "dix" })),
-        "« day » doit être un entier"
+        "`day` must be an integer"
     );
     assert_eq!(
         refused_with(json!({ "day": -3 })),
-        "« day » doit être un entier positif"
+        "`day` must be a positive integer"
     );
     assert_eq!(
         refused_with(json!({ "tags": "salon" })),
-        "« tags » est une liste de textes"
+        "`tags` is a list of texts"
     );
     assert_eq!(
         refused_with(json!({ "tags": [3] })),
-        "« tags » est une liste de textes"
+        "`tags` is a list of texts"
     );
 }
 
@@ -422,7 +419,7 @@ fn closing_is_refused_for_a_closed_gone_or_foreign_note() {
             "close_agenda_12_event",
             json!({ "path": "pro/salons/audit.md", "prepare_next": "oui" })
         ),
-        "« prepare_next » est true ou false"
+        "`prepare_next` is true or false"
     );
     assert!(session.read_note("pro/salons/audit.md").is_ok());
 }
@@ -494,7 +491,7 @@ fn an_unknown_content_type_names_the_agenda_12_types_too() {
         json!({ "content_type": "kanban" }),
     );
     assert!(
-        said.contains("« agenda-12 », « agenda-12-evenement »"),
+        said.contains("`agenda-12`, `agenda-12-evenement`"),
         "{said}"
     );
 }

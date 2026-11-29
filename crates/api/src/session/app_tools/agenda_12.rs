@@ -156,9 +156,9 @@ impl AgendaRead {
             truncated: room.omitted > 0,
             message: (room.omitted > 0).then(|| {
                 format!(
-                    "La réponse est coupée : {} événement(s) ne sont pas rendus (la limite est de \
-                     {MAX_READ_AGENDA_12_CHARACTERS} caractères). Filtrez avec `tag`, ou ne \
-                     demandez pas les archives.",
+                    "The answer is cut: {} event(s) are not returned (the limit is \
+                     {MAX_READ_AGENDA_12_CHARACTERS} characters). Filter with `tag`, or do not \
+                     ask for the archives.",
                     room.omitted
                 )
             }),
@@ -173,7 +173,7 @@ fn number(arguments: &Value, field: &str) -> Result<Option<i64>, String> {
         value => value
             .as_i64()
             .map(Some)
-            .ok_or_else(|| format!("« {field} » doit être un entier")),
+            .ok_or_else(|| format!("`{field}` must be an integer")),
     }
 }
 
@@ -181,7 +181,7 @@ fn number(arguments: &Value, field: &str) -> Result<Option<i64>, String> {
 fn unsigned(arguments: &Value, field: &str) -> Result<Option<u32>, String> {
     number(arguments, field)?
         .map(|value| {
-            u32::try_from(value).map_err(|_| format!("« {field} » doit être un entier positif"))
+            u32::try_from(value).map_err(|_| format!("`{field}` must be a positive integer"))
         })
         .transpose()
 }
@@ -189,13 +189,13 @@ fn unsigned(arguments: &Value, field: &str) -> Result<Option<u32>, String> {
 /// L'année facultative, telle que l'application la lit.
 fn year(arguments: &Value) -> Result<Option<i32>, String> {
     number(arguments, "year")?
-        .map(|value| i32::try_from(value).map_err(|_| "« year » est hors des limites".to_owned()))
+        .map(|value| i32::try_from(value).map_err(|_| "`year` is out of limits".to_owned()))
         .transpose()
 }
 
 /// Les étiquettes facultatives : une liste de textes.
 fn tags(arguments: &Value) -> Result<Vec<String>, String> {
-    let wrong = || "« tags » est une liste de textes".to_owned();
+    let wrong = || "`tags` is a list of texts".to_owned();
     match &arguments["tags"] {
         Value::Null => Ok(Vec::new()),
         Value::Array(items) => items
@@ -211,7 +211,7 @@ fn flag(arguments: &Value, field: &str) -> Result<bool, String> {
     match &arguments[field] {
         Value::Null => Ok(false),
         Value::Bool(value) => Ok(*value),
-        _ => Err(format!("« {field} » est true ou false")),
+        _ => Err(format!("`{field}` is true or false")),
     }
 }
 
@@ -219,7 +219,7 @@ fn flag(arguments: &Value, field: &str) -> Result<bool, String> {
 fn draft_of(arguments: &Value) -> Result<EventDraft, String> {
     let title = required(arguments, "title")?.to_owned();
     let month = number(arguments, "month")?
-        .ok_or_else(|| "il manque « month » : un nombre de 1 à 12".to_owned())?;
+        .ok_or_else(|| "`month` is missing: a number from 1 to 12".to_owned())?;
     let month = agenda_12_month(u32::try_from(month).unwrap_or(0)).map_err(said)?;
     let end = match (
         unsigned(arguments, "end_day")?,
@@ -229,7 +229,7 @@ fn draft_of(arguments: &Value) -> Result<EventDraft, String> {
             day,
             month: end_month.map_or(Ok(month), agenda_12_month).map_err(said)?,
         }),
-        (None, Some(_)) => return Err("« end_month » exige « end_day »".to_owned()),
+        (None, Some(_)) => return Err("`end_month` requires `end_day`".to_owned()),
         (None, None) => None,
     };
     Ok(EventDraft {

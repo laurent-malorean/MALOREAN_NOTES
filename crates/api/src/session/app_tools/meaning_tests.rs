@@ -170,7 +170,7 @@ fn a_blank_or_missing_question_is_refused() {
     ] {
         assert_eq!(
             refused(&session, key, "search_by_meaning", arguments),
-            "il manque « question »"
+            "`question` is missing"
         );
     }
 }
@@ -216,7 +216,7 @@ fn an_invalid_limit_is_refused_with_what_is_expected() {
                 "search_by_meaning",
                 json!({ "question": "pommes", "limit": limit })
             ),
-            "« limit » est un nombre entier d'au moins 1"
+            "`limit` is a whole number of at least 1"
         );
     }
 }

@@ -49,15 +49,15 @@
   },
   {
     "cles": ["carte-mentale-tout-afficher", "menus-tout-afficher"],
-    "pourquoi": "Le bouton de la carte mentale (déplier tous les nœuds) et l'entrée du menu Fenêtre du système (Tout afficher) n'ont pas le même sens."
+    "pourquoi": "Le bouton de la carte mentale (déplier tous les nœuds) et l'entrée du menu Fenêtre du système (Tout afficher) n'ont pas le même sens ; le titre de la partie « Notes » des outils offerts aux IA (Réglages) est un titre de liste, qu'une langue peut écrire autrement."
   },
   {
     "cles": ["export-format", "menus-format"],
-    "pourquoi": "Le format d'un fichier exporté et le menu de mise en forme du texte n'ont pas le même sens."
+    "pourquoi": "Le format d'un fichier exporté et le menu de mise en forme du texte n'ont pas le même sens ; le titre de la partie « Notes » des outils offerts aux IA (Réglages) est un titre de liste, qu'une langue peut écrire autrement."
   },
   {
-    "cles": ["crm-notes", "recherche-section-notes"],
-    "pourquoi": "Le champ de remarques d'une fiche du CRM et la section des notes d'un résultat de recherche n'ont pas le même sens."
+    "cles": ["crm-notes", "recherche-section-notes", "reglages-outils-ia-partie-notes"],
+    "pourquoi": "Le champ de remarques d'une fiche du CRM et la section des notes d'un résultat de recherche n'ont pas le même sens ; le titre de la partie « Notes » des outils offerts aux IA (Réglages) est un titre de liste, qu'une langue peut écrire autrement."
   },
   {
     "cles": ["editeur-recherche-rechercher", "fenetre-recherche-nom"],
@@ -78,5 +78,13 @@
   {
     "cles": ["commun-reglages", "reglages-vue-titre"],
     "pourquoi": "Provisoire : l'écran des réglages (settings-view.ts) est en cours de modification dans la branche i18n-etats-nombres. À remplacer par commun-reglages dès sa fusion, puis retirer cette exception."
+  },
+  {
+    "cles": ["claude-outil-list-folders", "reglages-outils-ia-partie-dossiers"],
+    "pourquoi": "Titre de la partie « Dossiers » des outils offerts aux IA (Réglages), distinct du nom de l'activité d'un outil MCP dans la colonne Claude."
+  },
+  {
+    "cles": ["claude-action-recherche", "reglages-outils-ia-partie-recherche"],
+    "pourquoi": "Titre de la partie « Recherche » des outils offerts aux IA (Réglages), distinct du nom d'une action de Claude dans sa colonne."
   }
 ]

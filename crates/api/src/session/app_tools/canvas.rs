@@ -172,30 +172,30 @@ fn cut_message(cards: (usize, usize), arrows: (usize, usize), texts: usize) -> O
     let mut parts = Vec::new();
     if cards.0 < cards.1 {
         parts.push(format!(
-            "{} cartes sur {} sont données (la limite est de {MAX_READ_CANVAS_CARDS}) : les \
-             suivantes ne sont pas listées",
+            "{} cards out of {} are given (the limit is {MAX_READ_CANVAS_CARDS}): the following \
+             ones are not listed",
             cards.0, cards.1
         ));
     }
     if arrows.0 < arrows.1 {
         parts.push(format!(
-            "{} flèches sur {} sont données (la limite est de {MAX_READ_CANVAS_ARROWS}) : les \
-             suivantes ne sont pas listées",
+            "{} arrows out of {} are given (the limit is {MAX_READ_CANVAS_ARROWS}): the following \
+             ones are not listed",
             arrows.0, arrows.1
         ));
     }
     if texts > 0 {
         parts.push(format!(
-            "{texts} texte(s) de carte sont coupés (la limite est de \
-             {MAX_READ_CANVAS_TEXT_CHARACTERS} caractères de texte pour tout le canvas) : les \
-             cartes concernées portent `text_truncated`"
+            "{texts} card text(s) are cut (the limit is \
+             {MAX_READ_CANVAS_TEXT_CHARACTERS} characters of text for the whole canvas): the \
+             cards concerned carry `text_truncated`"
         ));
     }
     (!parts.is_empty()).then(|| {
         format!(
-            "la lecture est coupée : {} ; les cartes et les flèches données se changent \
-             normalement, les autres ne se lisent pas avec cet outil",
-            parts.join(" ; ")
+            "the reading is cut: {}; the cards and arrows given can be changed normally, the \
+             others cannot be read with this tool",
+            parts.join("; ")
         )
     })
 }

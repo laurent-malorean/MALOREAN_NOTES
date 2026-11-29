@@ -23,8 +23,8 @@ pub const RELAY_OPTION: &str = "--relais-mcp";
 pub const CONNECT_OPTION: &str = "--brancher";
 
 /// Ce que la commande de branchement répond à l'IA quand l'application n'est pas lancée.
-const NOT_RUNNING: &str = "MALOREAN Notes n'est pas lancée : ouvrez l'application, puis \
-     réessayez (et vérifiez que la clé de branchement existe dans ses réglages)";
+const NOT_RUNNING: &str = "MALOREAN Notes is not running: open the application, then try \
+     again (and check that the connection key exists in its settings)";
 
 /// Le code d'erreur de JSON-RPC rendu quand l'application n'est pas lancée.
 const NOT_RUNNING_CODE: i64 = -32002;

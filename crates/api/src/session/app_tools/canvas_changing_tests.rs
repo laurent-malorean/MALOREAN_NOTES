@@ -104,7 +104,7 @@ fn a_file_card_needs_a_file_of_the_workspace() {
     );
 
     assert!(
-        said.contains("« absent.md » n'existe pas dans l'espace de travail"),
+        said.contains("the file `absent.md` does not exist in the workspace"),
         "{said}"
     );
     assert_eq!(text(&session), BOARD);
@@ -351,27 +351,27 @@ fn refusals() -> [(&'static str, Value, &'static str); 6] {
         (
             "move_canvas_card",
             json!({ "id": "zz", "x": 0, "y": 0 }),
-            "la carte « zz » n'existe pas dans ce canvas (cartes : g, a, b, c, d)",
+            "the card `zz` does not exist in this canvas (cards: g, a, b, c, d)",
         ),
         (
             "remove_canvas_arrow",
             json!({ "id": "zz" }),
-            "la flèche « zz » n'existe pas dans ce canvas (flèches : e1, e2)",
+            "the arrow `zz` does not exist in this canvas (arrows: e1, e2)",
         ),
         (
             "change_canvas_card",
             json!({ "id": "a", "color": "fuchsia" }),
-            "« fuchsia » n'est pas une couleur de la palette",
+            "`fuchsia` is not a palette color",
         ),
         (
             "change_canvas_card",
             json!({ "id": "a", "color": "#FF5733" }),
-            "n'est pas une couleur de la palette",
+            "is not a palette color",
         ),
         (
             "change_canvas_card",
             json!({ "id": "c", "text": "x" }),
-            "la carte « c » est une carte fichier",
+            "the card `c` is a file card",
         ),
         (
             "change_canvas_card",
@@ -386,32 +386,32 @@ fn more_refusals() -> [(&'static str, Value, &'static str); 6] {
         (
             "change_canvas_group",
             json!({ "id": "a", "label": "x" }),
-            "n'est pas un groupe",
+            "is not a group",
         ),
         (
             "resize_canvas_card",
             json!({ "id": "a", "width": 0, "height": 5 }),
-            "la largeur vaut 0",
+            "the width is 0",
         ),
         (
             "add_canvas_arrow",
             json!({ "from": "a", "to": "a" }),
-            "deux cartes différentes",
+            "two different cards",
         ),
         (
             "add_canvas_card",
             json!({ "type": "link", "url": "javascript:x", "x": 0, "y": 0 }),
-            "n'est pas une adresse web",
+            "is not a web address",
         ),
         (
             "add_canvas_group",
             json!({ "cards": ["a", "zz"] }),
-            "la carte « zz »",
+            "the card `zz`",
         ),
         (
             "move_canvas_card",
             json!({ "id": "a", "x": 2_000_000_000_i64, "y": 0 }),
-            "la position x",
+            "the x position",
         ),
     ]
 }
@@ -433,59 +433,55 @@ fn mistakes() -> [(&'static str, Value, &'static str); 12] {
         (
             "add_canvas_card",
             json!({ "type": "text", "y": 0 }),
-            "il manque « x »",
+            "`x` is missing",
         ),
         (
             "add_canvas_card",
             json!({ "x": 0, "y": 0 }),
-            "il manque « type »",
+            "`type` is missing",
         ),
         (
             "add_canvas_card",
             json!({ "type": "group", "x": 0, "y": 0 }),
-            "« group » n'est pas un type de carte",
+            "`group` is not a card type",
         ),
         (
             "add_canvas_card",
             json!({ "type": "file", "x": 0, "y": 0 }),
-            "il manque « file »",
+            "`file` is missing",
         ),
         (
             "add_canvas_card",
             json!({ "type": "text", "x": 1.5, "y": 0 }),
-            "« x » doit être un nombre entier",
+            "`x` must be a whole number",
         ),
         (
             "change_canvas_card",
             json!({ "id": "a" }),
-            "rien à changer : donnez au moins l'un de « text »",
+            "nothing to change: give at least one of `text`",
         ),
         (
             "change_canvas_arrow",
             json!({ "id": "e1" }),
-            "rien à changer",
+            "nothing to change",
         ),
         (
             "change_canvas_arrow",
             json!({ "id": "e1", "sense": "double" }),
-            "« double » n'est pas un sens de flèche",
+            "`double` is not an arrow direction",
         ),
         (
             "change_canvas_arrow",
             json!({ "id": "e1", "to_side": "middle" }),
-            "« middle » n'est pas un côté",
+            "`middle` is not a side",
         ),
-        ("add_canvas_group", json!({}), "donnez soit « cards »"),
+        ("add_canvas_group", json!({}), "give either `cards`"),
         (
             "add_canvas_group",
             json!({ "cards": ["a"], "x": 1, "y": 2 }),
-            "pas les deux",
+            "not both",
         ),
-        (
-            "add_canvas_group",
-            json!({ "x": 1 }),
-            "donnez soit « cards »",
-        ),
+        ("add_canvas_group", json!({ "x": 1 }), "give either `cards`"),
     ]
 }
 

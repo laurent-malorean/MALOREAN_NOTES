@@ -143,8 +143,8 @@ fn has(store: &InMemoryNoteStore, path: &str) -> bool {
     store.read(&NotePath::parse(path).unwrap()).is_ok()
 }
 
-const NOTHING_ALLOWED: &str = "aucun espace de travail n'est autorisé pour les IA : \
-    l'utilisateur doit en cocher un dans les Réglages de MALOREAN Notes, onglet « Brancher une IA »";
+const NOTHING_ALLOWED: &str = "no workspace is allowed for AIs: the user must check one in the \
+    Settings of MALOREAN Notes, \"Connect an AI\" tab";
 
 #[test]
 fn at_first_the_ai_sees_no_workspace_and_is_sent_to_the_settings() {
@@ -354,8 +354,8 @@ fn the_tools_about_the_screen_only_aim_at_the_open_workspace() {
         assert_eq!(
             error,
             format!(
-                "« {tool} » parle de l'écran de l'utilisateur : il ne vise que l'espace de \
-                 travail ouvert chez lui"
+                "`{tool}` speaks of the user's screen: it only aims at the workspace open \
+                 on their side"
             )
         );
     }
@@ -408,8 +408,8 @@ fn with_no_workspace_open_the_ai_must_name_one() {
     assert_eq!(without["result"]["isError"], true);
     assert_eq!(
         without["result"]["content"][0]["text"],
-        "aucun espace de travail n'est ouvert chez l'utilisateur : nommez-en un avec le \
-         paramètre « workspace » (voir `list_workspaces`)"
+        "no workspace is open on the user's side: name one with the \
+         `workspace` parameter (see `list_workspaces`)"
     );
     assert_eq!(named["result"]["isError"], false);
     assert!(
@@ -499,7 +499,7 @@ fn the_claude_column_still_refuses_a_turn_whose_workspace_is_no_longer_open() {
 
     assert_eq!(
         error,
-        "l'espace de travail « Notes » de ce tour n'est plus ouvert : rien n'a été fait"
+        "the workspace `Notes` of this turn is no longer open: nothing was done"
     );
 }
 

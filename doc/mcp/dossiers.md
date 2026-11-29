@@ -56,7 +56,7 @@ Crée un dossier, avec chacun des dossiers qui manquent sur son chemin ; un doss
 
 **Rend** : `path`, le chemin du dossier.
 
-**Erreurs** : « il manque « path » » (absent ou vide) ; nom refusé (« nom de dossier invalide : « … » ») ; stockage indisponible.
+**Erreurs** : « `path` is missing » (absent ou vide) ; nom refusé (« nom de dossier invalide : « … » ») ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 
@@ -88,7 +88,7 @@ Renomme un dossier : il reste à sa place, avec tout ce qu'il contient.
 
 **Erreurs** (rien n'est changé) :
 
-- « il manque « path » » ou « il manque « name » » (champ absent) ;
+- « `path` is missing » ou « `name` is missing » (champ absent) ;
 - nom refusé : « nom de dossier invalide : « … » » ;
 - nom pris par un dossier voisin : « un dossier « … » existe déjà » ;
 - dossier introuvable : « le dossier « … » n'existe pas » ;
@@ -124,7 +124,7 @@ Déplace un dossier dans un autre, avec tout ce qu'il contient ; il garde son no
 
 **Erreurs** (rien n'est changé) :
 
-- « il manque « path » » ou « il manque « folder » » (champ absent) ;
+- « `path` is missing » ou « `folder` is missing » (champ absent) ;
 - dossier ou dossier d'arrivée introuvable : « le dossier « … » n'existe pas » ;
 - dossier d'arrivée qui est le dossier lui-même ou l'un de ses sous-dossiers : « le dossier « … » ne peut pas aller dans lui-même ni dans l'un de ses sous-dossiers » ;
 - un dossier du même nom déjà dans le dossier d'arrivée : « un dossier « … » existe déjà » ;
@@ -159,7 +159,7 @@ Met un dossier, avec tout ce qu'il contient (notes, sous-dossiers, pièces joint
 
 **Erreurs** :
 
-- « il manque « path » » (champ absent) ;
+- « `path` is missing » (champ absent) ;
 - dossier introuvable : « le dossier « … » n'existe pas » ;
 - la racine : « l'espace de travail lui-même ne peut pas aller dans la corbeille ».
 

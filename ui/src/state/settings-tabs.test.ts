@@ -50,7 +50,7 @@ describe("onglets des réglages", () => {
       ["Index", "Recherche par le sens"],
       ["Saisie vocale"],
       ["Favoris"],
-      ["Brancher une IA"],
+      ["Brancher une IA", "Ce que les IA peuvent faire"],
     ]);
   });
 
@@ -63,6 +63,7 @@ describe("onglets des réglages", () => {
       "Modèles",
       "Journal",
       "Brancher une IA",
+      "Ce que les IA peuvent faire",
       "Favoris",
       "Saisie vocale",
       "Index",
@@ -75,7 +76,7 @@ describe("onglets des réglages", () => {
       ["Index", "Recherche par le sens"],
       ["Saisie vocale"],
       ["Favoris"],
-      ["Brancher une IA"],
+      ["Brancher une IA", "Ce que les IA peuvent faire"],
     ]);
   });
 

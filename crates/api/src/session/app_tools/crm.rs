@@ -373,8 +373,8 @@ fn cut_message(parts: &[(&str, &Section, usize)], texts: usize) -> Option<String
         .filter(|(_, part, _)| part.given() < part.seen())
         .map(|(what, part, limit)| {
             format!(
-                "{} {what} sur {} sont données (la réponse en donne {limit} caractères au plus \
-                 pour les {what}) : les suivantes ne sont pas listées",
+                "{} {what} out of {} are given (the answer gives {limit} characters at most for \
+                 the {what}): the following ones are not listed",
                 part.given(),
                 part.seen()
             )
@@ -382,15 +382,15 @@ fn cut_message(parts: &[(&str, &Section, usize)], texts: usize) -> Option<String
         .collect();
     if texts > 0 {
         said.push(format!(
-            "{texts} fiche(s) ont un texte coupé : elles portent `text_truncated`"
+            "{texts} record(s) have a cut text: they carry `text_truncated`"
         ));
     }
     (!said.is_empty()).then(|| {
         format!(
-            "la lecture est coupée : {} ; pour la suite, filtrez par `person`, `company`, \
-             `projects`, `tags` ou `search`, ou cherchez avec `search_notes` ; les fiches données \
-             se changent normalement",
-            said.join(" ; ")
+            "the reading is cut: {}; for the rest, filter by `person`, `company`, `projects`, \
+             `tags` or `search`, or search with `search_notes`; the records given can be changed \
+             normally",
+            said.join("; ")
         )
     })
 }
@@ -406,10 +406,10 @@ fn filters_of(arguments: &Value) -> Result<CrmFiltersItem, String> {
                 .map(|item| {
                     item.as_str()
                         .map(str::to_owned)
-                        .ok_or_else(|| format!("« {field} » est une liste de textes"))
+                        .ok_or_else(|| format!("`{field}` is a list of texts"))
                 })
                 .collect(),
-            _ => Err(format!("« {field} » est une liste de textes")),
+            _ => Err(format!("`{field}` is a list of texts")),
         }
     };
     Ok(CrmFiltersItem {
@@ -477,13 +477,13 @@ impl Parts {
         cut_message(
             &[
                 ("actions", &self.actions, MAX_READ_CRM_ACTION_CHARACTERS),
-                ("personnes", &self.people, MAX_READ_CRM_PERSON_CHARACTERS),
+                ("people", &self.people, MAX_READ_CRM_PERSON_CHARACTERS),
                 (
-                    "entreprises",
+                    "companies",
                     &self.companies,
                     MAX_READ_CRM_COMPANY_CHARACTERS,
                 ),
-                ("projets", &self.projects, MAX_READ_CRM_PROJECT_CHARACTERS),
+                ("projects", &self.projects, MAX_READ_CRM_PROJECT_CHARACTERS),
             ],
             texts,
         )

@@ -80,19 +80,19 @@ fn a_tool_cannot_reach_the_unknown_card_and_says_so_like_for_any_missing_card() 
         "change_canvas_card",
         json!({ "path": "board.canvas", "id": "w", "text": "x" }),
     );
-    assert!(refused.contains("« w » n'existe pas"));
+    assert!(refused.contains("`w` does not exist"));
     let moved = failed(
         &session,
         "move_canvas_card",
         json!({ "path": "board.canvas", "id": "w", "x": 1, "y": 1 }),
     );
-    assert!(moved.contains("« w » n'existe pas"));
+    assert!(moved.contains("`w` does not exist"));
     let arrow = failed(
         &session,
         "add_canvas_arrow",
         json!({ "path": "board.canvas", "from": "a", "to": "w" }),
     );
-    assert!(arrow.contains("« w » n'existe pas"));
+    assert!(arrow.contains("`w` does not exist"));
     assert_eq!(text(&session), file);
 }
 

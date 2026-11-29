@@ -72,13 +72,13 @@ fn a_text_change_with_nothing_given_an_empty_title_or_several_lines_is_refused()
         failed(&session, "edit_mind_map_node", arguments)
     };
 
-    assert!(edit(json!({})).starts_with("rien à changer : donnez le nouveau titre (title)"));
+    assert!(edit(json!({})).starts_with("nothing to change: give the new title (title)"));
     assert_eq!(
         edit(json!({ "title": "  " })),
-        "le titre d'un nœud ne peut pas être vide ; rien n'a été changé"
+        "the title of a node cannot be empty; nothing was changed"
     );
-    assert!(edit(json!({ "title": "a\nb" })).contains("tient sur une seule ligne"));
-    assert!(edit(json!({ "title": 3 })).starts_with("rien à changer"));
+    assert!(edit(json!({ "title": "a\nb" })).contains("fits on a single line"));
+    assert!(edit(json!({ "title": 3 })).starts_with("nothing to change"));
     assert_eq!(text(&session, "p.md"), MAP);
     assert!(session.list_versions("p.md").unwrap().is_empty());
 }
@@ -93,7 +93,7 @@ fn a_missing_node_or_a_bad_path_or_a_note_that_is_not_a_map_is_refused() {
             "edit_mind_map_node",
             json!({ "path": "p.md", "node": "0.9", "title": "x" })
         )
-        .starts_with("le nœud « 0.9 » n'existe pas dans la carte (5 nœuds)")
+        .starts_with("the node `0.9` does not exist in the map (5 nodes)")
     );
     assert_eq!(
         failed(
@@ -101,7 +101,7 @@ fn a_missing_node_or_a_bad_path_or_a_note_that_is_not_a_map_is_refused() {
             "edit_mind_map_node",
             json!({ "path": "p.md", "title": "x" })
         ),
-        "il manque « node »"
+        "`node` is missing"
     );
     assert_eq!(
         failed(
@@ -154,17 +154,17 @@ fn a_free_color_an_unknown_name_or_a_missing_color_is_refused_with_the_palette()
         let error = color(json!({ "path": "p.md", "node": "0", "color": name }));
         assert!(
             error.starts_with(&format!(
-                "couleur inconnue : « {name} » ; les couleurs de la palette sont rouge, orange"
+                "unknown color: `{name}`; the palette colors are rouge, orange"
             )),
             "{error}"
         );
     }
     assert_eq!(
         color(json!({ "path": "p.md", "node": "0" })),
-        "il manque « color »"
+        "`color` is missing"
     );
     assert!(
-        color(json!({ "path": "p.md", "node": "8", "color": "rouge" })).contains("n'existe pas")
+        color(json!({ "path": "p.md", "node": "8", "color": "rouge" })).contains("does not exist")
     );
     assert_eq!(text(&session, "p.md"), MAP);
     assert!(session.list_versions("p.md").unwrap().is_empty());

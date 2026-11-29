@@ -128,11 +128,11 @@ fn creating_a_canvas_takes_a_title_and_a_folder_and_sends_to_the_tools_that_fill
     says(
         AppTool::CreateCanvas,
         &[
-            "Crée un canvas vide",
-            "nom du fichier tiré du titre",
-            "sans écraser",
-            "créé avec ses parents",
-            "Rend son chemin",
+            "Creates an empty canvas",
+            "file name derived from the title",
+            "never overwriting",
+            "created with its parents",
+            "Returns its path",
             "`add_canvas_card`",
             "`add_canvas_arrow`",
             "`add_canvas_group`",
@@ -141,7 +141,7 @@ fn creating_a_canvas_takes_a_title_and_a_folder_and_sends_to_the_tools_that_fill
     );
     says(
         AppTool::CreateNote,
-        &["un canvas se crée avec `create_canvas`"],
+        &["a canvas is created with `create_canvas`"],
     );
 }
 
@@ -150,7 +150,7 @@ fn reading_a_canvas_tells_what_it_gives_its_limits_and_that_it_is_cut_aloud() {
     says(
         AppTool::ReadCanvas,
         &[
-            "sans le JSON du fichier",
+            "without the JSON of the file",
             "`cards`",
             "`arrows`",
             "`members`",
@@ -158,9 +158,9 @@ fn reading_a_canvas_tells_what_it_gives_its_limits_and_that_it_is_cut_aloud() {
             "`sense`",
             "`from_side`",
             "`tags`",
-            "150 cartes, 150 flèches et 20 000 caractères",
-            "`truncated` vaut true et `message` dit ce qui manque",
-            "jamais de coupure silencieuse",
+            "150 cards, 150 arrows and 20,000 characters",
+            "`truncated` is true and `message` says what is missing",
+            "never a silent cut",
         ],
     );
 }
@@ -179,9 +179,9 @@ fn the_tools_that_change_a_canvas_name_their_results_and_keep_the_previous_text_
         AppTool::AddCanvasGroup,
         AppTool::ChangeCanvasGroup,
     ] {
-        says(tool, &["historique des versions", "Rend `path`", "Refusé"]);
+        says(tool, &["version history", "Returns `path`", "Refused"]);
     }
-    says(AppTool::MoveCanvasCard, &["`moved`", "suivent"]);
+    says(AppTool::MoveCanvasCard, &["`moved`", "follow"]);
     says(
         AppTool::RemoveCanvasCard,
         &["`removed_arrows`", "`restore_version`"],
@@ -192,11 +192,11 @@ fn the_tools_that_change_a_canvas_name_their_results_and_keep_the_previous_text_
     );
     says(
         AppTool::AddCanvasGroup,
-        &["marge de 20", "400 × 300", "Pas les deux"],
+        &["margin of 20", "400 × 300", "Not both"],
     );
     says(
         AppTool::AddCanvasArrow,
-        &["deux cartes différentes", "pointe à l'arrivée"],
+        &["two different cards", "an arrowhead at the end"],
     );
 }
 
@@ -218,7 +218,7 @@ fn the_color_is_a_name_of_the_palette_and_never_free() {
             assert!(color.contains(name), "{tool:?} : {name}");
         }
         assert!(color.contains("`aucune`"));
-        assert!(color.contains("pas d'hexadécimal"));
+        assert!(color.contains("no hexadecimal"));
     }
 }
 
