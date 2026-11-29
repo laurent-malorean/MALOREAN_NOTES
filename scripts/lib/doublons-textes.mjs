@@ -64,8 +64,8 @@ export function findDuplicates(messages) {
     .sort((a, b) => b.messages.length - a.messages.length || a.text.localeCompare(b.text));
 }
 
-/** Les exceptions justifiées : `{ "texte": "pourquoi on le garde en double" }` (scripts/doublons-textes-exceptions.json). */
+/** Les exceptions justifiées : `[{ "cles": [clé, clé…], "pourquoi": "…" }]` (scripts/doublons-textes-exceptions.json). */
 export function readExceptions(root) {
   const path = join(root, "scripts", "doublons-textes-exceptions.json");
-  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : [];
 }
