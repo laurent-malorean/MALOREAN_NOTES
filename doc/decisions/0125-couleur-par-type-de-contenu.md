@@ -19,4 +19,4 @@ Date : 29/11/2026. Spécification : `doc/specs/repere-de-type.md`.
 
 ## Constat
 
-- Le jaune de la palette (`#e3c400`) est peu contrasté sur le fond clair de la liste ; il reste lisible comme repère de 3 px mais la couleur ne porte jamais seule l'information.
+- Le jaune de la palette est passé de `#e3c400` (contraste 1,7 sur 1 sur fond blanc) à `#c99a00` (2,6 sur 1, comme l’orange) le 29/11/2026, à la demande de l’utilisateur ; ce jaune sert aussi aux nœuds de la carte mentale et aux cartes du canvas. La couleur ne porte jamais seule l’information.
