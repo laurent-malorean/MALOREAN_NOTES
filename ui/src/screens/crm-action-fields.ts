@@ -160,12 +160,12 @@ export function projectSection(model: WindowModel, act: WindowActions): HTMLElem
   const projects = crm.projects.map((p) => ({ value: p.name, label: p.title }));
   const known = projects.some((p) => p.value === fields.project);
   const select = selectOf(
-    { label: t("crm-projet"), field: "project" },
+    { label: t("commun-type-projet"), field: "project" },
     [{ value: "", label: t("crm-sans-projet") }, ...projects],
     known ? (fields.project as string) : "",
     (value) => act.change({ kind: "project", project: value === "" ? null : value }),
   );
-  return section("crm-aw-project", null, labelled(t("crm-projet"), select));
+  return section("crm-aw-project", null, labelled(t("commun-type-projet"), select));
 }
 
 /** La couleur : une pastille par couleur de la palette, et « Sans couleur ». */

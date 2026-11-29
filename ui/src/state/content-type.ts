@@ -3,18 +3,18 @@ import { t } from "../i18n";
 
 /** Le nom montré de chaque type de contenu (fiches 0034, 0037, 0041, 0050, 0052, 0058 et 0104). */
 const LABELS: Record<ContentTypeItem, () => string> = {
-  note: () => t("menus-type-note"),
-  researchNotebook: () => t("menus-type-cahier-de-recherche"),
-  mindMap: () => t("menus-type-carte-mentale"),
-  canvas: () => t("menus-type-canvas"),
+  note: () => t("commun-type-note"),
+  researchNotebook: () => t("commun-type-cahier-de-recherche"),
+  mindMap: () => t("commun-type-carte-mentale"),
+  canvas: () => t("commun-type-canvas"),
   entry: () => t("menus-type-entree"),
   node: () => t("menus-type-noeud"),
-  crm: () => t("menus-type-crm"),
-  crmCompany: () => t("menus-type-entreprise"),
-  crmPerson: () => t("menus-type-personne"),
-  crmAction: () => t("menus-type-action"),
-  crmProject: () => t("menus-type-projet"),
-  agenda12: () => t("menus-type-agenda-12"),
+  crm: () => t("commun-type-crm"),
+  crmCompany: () => t("commun-type-entreprise"),
+  crmPerson: () => t("commun-type-personne"),
+  crmAction: () => t("commun-type-action"),
+  crmProject: () => t("commun-type-projet"),
+  agenda12: () => t("commun-type-agenda-12"),
   agenda12Event: () => t("menus-type-evenement"),
 };
 

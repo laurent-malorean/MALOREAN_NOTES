@@ -70,7 +70,7 @@ export interface ActionWindow {
 
 /** Le texte de la fenêtre d'une nouvelle action, et celui de son bouton. */
 export const NEW_TITLE = t("crm-nouvelle-action");
-export const EXISTING_TITLE = t("crm-fenetre-action");
+export const EXISTING_TITLE = t("commun-type-action");
 export const SAVE_TEXT = t("commun-enregistrer");
 export const DELETE_TEXT = t("commun-supprimer");
 export const CLOSE_TEXT = t("commun-fermer");

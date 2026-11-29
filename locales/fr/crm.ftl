@@ -13,12 +13,10 @@ crm-date = Date
 crm-statut = Statut
 crm-canal = Canal
 crm-couleur = Couleur
-crm-projet = Projet
 crm-sans-projet = Sans projet
 crm-fonction = Fonction
 crm-email = E-mail
 crm-telephone = Téléphone
-crm-entreprise = Entreprise
 crm-etiquettes = Étiquettes
 crm-notes = Notes
 crm-notes-liees = Notes liées
@@ -82,7 +80,6 @@ crm-carte-en-retard-de = { $jours ->
    *[other] En retard de { $jours } jours
   }
 crm-carte-elements-coches = Éléments cochés
-crm-saisie-personne = Personne
 crm-saisie-sans-personne = — Sans personne —
 crm-saisie-titre-action = Titre de l'action
 crm-saisie-plus-de-details = Plus de détails
@@ -156,7 +153,6 @@ crm-fiche-notes-libres = Notes libres
 crm-fiche-disparue = Cette fiche n'existe plus.
 
 # Fenêtre d'une action
-crm-fenetre-action = Action
 crm-fenetre-emails-copies = E-mails copiés.
 crm-fenetre-corbeille = Placer dans la corbeille
 crm-fenetre-corbeille-question = Placer « { $titre } » dans la corbeille ?

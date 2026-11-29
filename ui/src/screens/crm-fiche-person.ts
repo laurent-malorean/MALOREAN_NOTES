@@ -44,7 +44,7 @@ function companyRow(ctx: FicheContext, person: CrmPersonItem): HTMLElement {
   const row = h("div", "crm-fiche-field crm-fiche-company");
   const title = person.company === null ? undefined : ctx.lookups.companies.get(person.company);
   const company = person.company;
-  row.append(h("span", "crm-fiche-label", t("crm-entreprise")));
+  row.append(h("span", "crm-fiche-label", t("commun-type-entreprise")));
   if (company === null || title === undefined) row.append(h("span", "crm-name nodata", NODATA));
   else {
     const link = actionButton("crm-name link", title);

@@ -45,13 +45,7 @@ menus-tout-ramener-au-premier-plan = Tout ramener au premier plan
 menus-palette-de-commandes = Palette de commandes…
 
 # Menu de création (« + » de la liste des notes)
-menus-creation-note = Note
 menus-creation-note-depuis-un-modele = Note depuis un modèle
-menus-creation-cahier-de-recherche = Cahier de recherche
-menus-creation-carte-mentale = Carte mentale
-menus-creation-canvas = Canvas
-menus-creation-crm = CRM
-menus-creation-agenda-12 = Agenda 12
 
 # Nom demandé à la création
 menus-carte-mentale-nom = Nom de la nouvelle carte mentale
@@ -69,17 +63,7 @@ menus-note-ouvrir-a-gauche = Ouvrir à gauche
 menus-note-ouvrir-a-droite = Ouvrir à droite
 
 # Type de contenu, sur chaque résultat de recherche
-menus-type-note = Note
-menus-type-cahier-de-recherche = Cahier de recherche
-menus-type-carte-mentale = Carte mentale
-menus-type-canvas = Canvas
 menus-type-entree = Entrée
 menus-type-noeud = Nœud
-menus-type-crm = CRM
-menus-type-entreprise = Entreprise
-menus-type-personne = Personne
-menus-type-action = Action
-menus-type-projet = Projet
-menus-type-agenda-12 = Agenda 12
 menus-type-evenement = Événement
 menus-type-et-conteneur = { $type } · { $conteneur }

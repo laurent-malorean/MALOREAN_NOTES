@@ -37,3 +37,15 @@ commun-retablir = Rétablir
 commun-tout-selectionner = Tout sélectionner
 commun-masquer-les-autres = Masquer les autres
 commun-placer-dans-le-dock = Placer dans le Dock
+
+# Les types de contenu : leur nom, partout où on le montre
+commun-type-note = Note
+commun-type-cahier-de-recherche = Cahier de recherche
+commun-type-carte-mentale = Carte mentale
+commun-type-canvas = Canvas
+commun-type-crm = CRM
+commun-type-agenda-12 = Agenda 12
+commun-type-entreprise = Entreprise
+commun-type-personne = Personne
+commun-type-projet = Projet
+commun-type-action = Action

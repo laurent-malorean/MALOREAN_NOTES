@@ -40,7 +40,7 @@ export function personChoices(crm: CrmItem): { value: string; label: string }[] 
 /** La liste « Personne » : « — Sans personne — » en tête, puis chaque personne avec son entreprise. */
 function personSelect(crm: CrmItem, chosen: string, change: (value: string) => void) {
   const select = h("select", "crm-quick-person");
-  select.setAttribute("aria-label", t("crm-saisie-personne"));
+  select.setAttribute("aria-label", t("commun-type-personne"));
   const options = [{ value: "", label: NOBODY }, ...personChoices(crm)];
   for (const { value, label } of options) {
     const option = h("option", "", label);
