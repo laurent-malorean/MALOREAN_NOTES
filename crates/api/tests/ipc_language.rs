@@ -126,7 +126,7 @@ fn the_interface_language_is_automatic_until_chosen_and_kept_in_the_preferences(
         preferences.interface_language().unwrap().as_deref(),
         Some("en")
     );
-    for language in ["pt-BR", "it"] {
+    for language in ["pt-BR", "it", "es"] {
         choose_and_check(&window, &preferences, language);
     }
     call(

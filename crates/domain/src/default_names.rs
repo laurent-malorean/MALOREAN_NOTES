@@ -10,7 +10,7 @@
 //! d'usage, qui n'ont pas à porter la langue. Sans langue fixée, ou pour une langue inconnue, c'est le
 //! français, la langue de référence.
 //!
-//! Une note neuve est reconnue à son nom (`sans-titre`, `untitled`, `sem-titulo`, `senza-titolo`, avec ou sans numéro) dans
+//! Une note neuve est reconnue à son nom (`sans-titre`, `untitled`, `sem-titulo`, `senza-titolo`, `sin-titulo`, avec ou sans numéro) dans
 //! **toutes** les langues du catalogue, pas seulement dans la langue de travail : une note créée en
 //! français reste neuve quand la langue passe à l'anglais.
 
@@ -21,11 +21,12 @@ use crate::file_name::kebab_case;
 
 /// Le catalogue `fichiers.ftl` de chaque langue embarquée, la langue de référence en premier. Une langue
 /// de plus s'ajoute ici et dans `locales/` ; le test de ce module refuse un dossier de langue oublié.
-const CATALOGS: [(&str, &str); 4] = [
+const CATALOGS: [(&str, &str); 5] = [
     ("fr", include_str!("../../../locales/fr/fichiers.ftl")),
     ("en", include_str!("../../../locales/en/fichiers.ftl")),
     ("pt-BR", include_str!("../../../locales/pt-BR/fichiers.ftl")),
     ("it", include_str!("../../../locales/it/fichiers.ftl")),
+    ("es", include_str!("../../../locales/es/fichiers.ftl")),
 ];
 const UNTITLED_KEY: &str = "fichiers-sans-titre";
 const JOURNAL_KEY: &str = "fichiers-journal";
@@ -412,8 +413,8 @@ mod tests {
     }
 
     #[test]
-    fn the_embedded_catalog_speaks_french_english_brazilian_portuguese_then_italian() {
-        assert_eq!(language_codes(), ["fr", "en", "pt-BR", "it"]);
+    fn the_embedded_catalog_speaks_french_english_portuguese_italian_then_spanish() {
+        assert_eq!(language_codes(), ["fr", "en", "pt-BR", "it", "es"]);
         let english = Selection::read(&CATALOGS).unwrap();
         assert_eq!(english.select("en"), "en");
         assert_eq!(
@@ -480,6 +481,33 @@ mod tests {
         assert_eq!(italian.recognize("senza-titolo"), Some(UntitledStem::Bare));
         assert_eq!(italian.select("IT"), "it");
         assert_eq!(italian.select("it-CH"), "fr");
+    }
+
+    #[test]
+    fn spanish_names_and_recognizes_an_untitled_note() {
+        let spanish = Selection::read(&CATALOGS).unwrap();
+        assert_eq!(spanish.select("es"), "es");
+        assert_eq!(
+            (
+                spanish.untitled(),
+                spanish.untitled_stem(),
+                spanish.journal()
+            ),
+            ("Sin título", "sin-titulo", "Diario")
+        );
+        for stem in [
+            "sans-titre-3",
+            "untitled-3",
+            "senza-titolo-3",
+            "sin-titulo-3",
+        ] {
+            assert_eq!(spanish.recognize(stem), Some(UntitledStem::Numbered("3")));
+        }
+        assert_eq!(spanish.recognize("sin-titulo"), Some(UntitledStem::Bare));
+        // Le journal italien et le journal espagnol s'écrivent pareil : un seul nom.
+        assert_eq!(spanish.journal_names(), ["Diario", "Journal", "Diário"]);
+        assert_eq!(spanish.select("ES"), "es");
+        assert_eq!(spanish.select("es-MX"), "fr");
     }
 
     #[test]

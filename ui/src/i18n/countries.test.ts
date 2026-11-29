@@ -24,6 +24,8 @@ describe("le nom d'un pays dans la langue de l'interface", () => {
     expect(countryName(GERMANY)).toBe("Alemanha");
     setLanguage("it");
     expect(countryName(GERMANY)).toBe("Germania");
+    setLanguage("es");
+    expect(countryName(GERMANY)).toBe("Alemania");
   });
 
   it("un code qu'Intl ne connaît pas garde le nom français", () => {
@@ -61,6 +63,9 @@ describe("la recherche écrite avec le nom d'un pays dans la langue de l'interfa
     setLanguage("it");
     expect(searchedWithFrenchCountries("fiera Germania", countries)).toBe("fiera Allemagne");
     expect(searchedWithFrenchCountries("Stati Uniti", countries)).toBe("États-Unis");
+    setLanguage("es");
+    expect(searchedWithFrenchCountries("feria Alemania", countries)).toBe("feria Allemagne");
+    expect(searchedWithFrenchCountries("Estados Unidos", countries)).toBe("États-Unis");
     setLanguage("en");
     expect(searchedWithFrenchCountries("United States fair", countries)).toBe("États-Unis fair");
     expect(searchedWithFrenchCountries("Germanyx", countries)).toBe("Germanyx");

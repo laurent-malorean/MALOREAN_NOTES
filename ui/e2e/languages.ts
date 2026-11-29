@@ -4,7 +4,7 @@
 // `languages-layout.spec.ts`, `language.spec.ts`) la rejouent sans autre ligne.
 
 /** Les noms des langues de la liste du réglage « Langue », chacun dans sa propre langue, dans l'ordre de la liste. */
-export const LANGUAGE_NAMES = ["Français", "English", "Português (Brasil)", "Italiano"];
+export const LANGUAGE_NAMES = ["Français", "English", "Português (Brasil)", "Italiano", "Español"];
 
 /** « Automatique » dans chaque langue de l'interface (le premier choix de la liste). */
 export const AUTOMATIC: Readonly<Record<string, string>> = {
@@ -12,6 +12,7 @@ export const AUTOMATIC: Readonly<Record<string, string>> = {
   en: "Automatic",
   "pt-BR": "Automático",
   it: "Automatico",
+  es: "Automático",
 };
 
 export interface Language {
@@ -148,5 +149,53 @@ export const LANGUAGES: readonly Language[] = [
     ],
     question: "Conta gli articoli",
     date: /\d{1,2}º? (gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre) \d{4}/,
+  },
+  {
+    code: "es",
+    macs: ["es", "es-ES", "es-MX", "es-419"],
+    name: "Español",
+    settings: "Ajustes",
+    shift: "Mayús",
+    trash: "Papelera",
+    tabs: [
+      "Pantalla",
+      "Escritura",
+      "Claude",
+      "Índice",
+      "Entrada de voz",
+      "Favoritos",
+      "Conectar una IA",
+    ],
+    languageField: "Idioma de la interfaz",
+    newContent: "Nuevo contenido",
+    creation: [
+      "Nota",
+      "Nota desde una plantilla",
+      "Cuaderno de investigación",
+      "Mapa mental",
+      "Canvas",
+      "CRM",
+      "Agenda 12",
+    ],
+    palette: "Paleta de comandos",
+    create: "Crear",
+    agentMap: "Mapa de agentes",
+    noTemplates: "Ninguna carpeta de plantillas",
+    notes: {
+      first: "Compra",
+      firstText: "pan",
+      folder: "Proyectos",
+      second: "Ideas",
+      secondText: "escribir",
+    },
+    names: [
+      "Pizarra del plan",
+      "Mapa de ideas",
+      "CRM de ventas",
+      "Cuaderno del laboratorio",
+      "Ferias",
+    ],
+    question: "Cuenta los artículos",
+    date: /\d{1,2} de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de \d{4}/,
   },
 ];

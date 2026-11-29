@@ -52,7 +52,7 @@ Tous les textes que voit l'utilisateur sont écrits en français, en dur, dans l
 
 ## Décision
 
-- **Un seul catalogue pour tout le produit**, à la racine : `locales/<langue>/<module>.ftl`, langues `fr`, `en`, `pt-BR`, `it`. Il n'appartient ni à `ui/` ni à un crate.
+- **Un seul catalogue pour tout le produit**, à la racine : `locales/<langue>/<module>.ftl`, langues `fr`, `en`, `pt-BR`, `it`, `es`. Il n'appartient ni à `ui/` ni à un crate.
 - **Format Fluent (`.ftl`)** : ses implémentations officielles existent en Rust (`fluent-bundle`) et en JavaScript (`@fluent/bundle`), avec la même syntaxe et les mêmes règles de pluriel. Choisi plutôt que du JSON : en JSON, les pluriels et les paramètres se réécrivent des deux côtés et doivent être testés pour donner le même résultat. Défaut accepté : outillage de traduction moins répandu.
 - **Découpage par module**, sur le modèle de `ui/src/app/` ; plus `commun.ftl` (mots partagés), `erreurs.ftl` et `outils-mcp.ftl` (résumés des outils). Un module de plus ne touche qu'un fichier par langue.
 - **Clés en ASCII**, en français, sans accent (Fluent n'accepte pas les accents dans un identifiant) : `reglages-titre`, `note-supprimee`. Forme `module-élément-nature`. La langue de référence est `fr` ; tout texte manquant retombe sur `fr`.
@@ -61,7 +61,7 @@ Tous les textes que voit l'utilisateur sont écrits en français, en dur, dans l
 - **Erreurs** : les cas d'usage rendent déjà une erreur typée. `ApiError` porte désormais une clé et des paramètres, au lieu d'un message ; l'interface traduit. Les `#[error("…")]` restent, en anglais technique, pour les journaux et les tests Rust.
 - **Langue choisie** : gardée dans `preferences.json` (Rust), `auto` par défaut. Changer de langue recharge la fenêtre (pas de bascule à chaud : les textes sont lus à la construction des écrans).
 - **Dates, nombres, noms de pays** : par `Intl` du WebView, selon la langue (réalisé le 29/11/2026, fiche 0120) ; les 249 noms de pays français restent dans le domaine (recherche, outils des IA) et l'interface les montre tels quels en français, par `Intl.DisplayNames` dans les autres langues.
-- **Reconnaissance des noms par défaut** : une seule liste, tirée du catalogue, de tous les « sans titre » de toutes les langues (`sans-titre`, `untitled`, `sem-titulo`, `senza-titolo`).
+- **Reconnaissance des noms par défaut** : une seule liste, tirée du catalogue, de tous les « sans titre » de toutes les langues (`sans-titre`, `untitled`, `sem-titulo`, `senza-titolo`, `sin-titulo`).
 - **Outils MCP** : descriptions pour l'IA en anglais, dans le code de l'outil ; résumé humain d'une phrase par outil dans le catalogue ; un contrôle de CI refuse un outil sans résumé dans chaque langue.
 - **Contrôles de CI** : mêmes clés dans toutes les langues, clés utilisées présentes et clés présentes utilisées, mêmes paramètres, aucun texte en dur dans `ui/src` (compte qui ne peut que baisser puis zéro, comme un seuil de couverture).
 

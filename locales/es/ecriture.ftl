@@ -1,0 +1,23 @@
+# Écriture : l'aide à l'écriture (corriger, reformuler, résumer), les outils d'affichage de l'éditeur, la barre de mise en forme. Clés : `ecriture-…`.
+ecriture-menu-mac = Alt + clic derecho: menú del Mac (herramientas de escritura de Apple)
+ecriture-recherche-assistant = Buscando el asistente de escritura…
+ecriture-ne-repond-pas = el asistente de escritura no responde
+ecriture-corriger = Corregir
+ecriture-reformuler = Reformular
+ecriture-resumer = Resumir
+ecriture-selectionner-corriger = Selecciona primero el texto que quieres corregir
+ecriture-selectionner-reformuler = Selecciona primero el texto que quieres reformular
+ecriture-selectionner-resumer = Selecciona primero el texto que quieres resumir
+ecriture-selection-changee = El texto seleccionado ha cambiado durante la solicitud: la nota no se ha modificado
+ecriture-proposition-en-cours = Sugerencia en curso…
+ecriture-proposition-titre = { $action } la selección
+ecriture-selection = Selección
+ecriture-proposition = Sugerencia
+ecriture-inserer-dessous = Insertar debajo
+ecriture-mise-en-forme = Formato
+ecriture-focus = Enfoque
+ecriture-focus-phrase = Enfoque: frase
+ecriture-focus-paragraphe = Enfoque: párrafo
+ecriture-plan = Esquema
+ecriture-machine-a-ecrire = Máquina de escribir
+ecriture-plein-ecran-quitter = Salir de pantalla completa

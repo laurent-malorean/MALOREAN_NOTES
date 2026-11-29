@@ -1,4 +1,4 @@
-# 0125 — Les catalogues italien, espagnol et allemand
+# 0126 — Les catalogues italien, espagnol et allemand
 
 Date : 29/11/2026. Spécification : `doc/specs/multilingue.md` (§ 9, étape 4 ; table des mots au § 11). Complète les fiches 0122 (réglage « Langue » et catalogue anglais) et 0123 (portugais du Brésil), dont elle suit la manière de faire : une langue de plus est surtout un dossier de textes.
 
@@ -20,6 +20,16 @@ Date : 29/11/2026. Spécification : `doc/specs/multilingue.md` (§ 9, étape 4 ;
 - **Noms par défaut** : « Senza titolo » (`senza-titolo.md`) et « Diario ».
 - **Date et heure** : « 18 novembre 2026 alle 14:30 ».
 - **Champs étroits** : la recherche dans toutes les notes (`commun-rechercher-dans-toutes-les-notes` = « Cerca nelle note », titre du champ de la barre du haut à 900 points) et le champ d'une étiquette (`etiquettes-ajouter` = « Etichetta ») sont plus courts que leur traduction littérale, comme en portugais. L'onglet d'une conversation de la colonne Claude passe de 9 à 10 rem (`--claude-tab-width`) pour que « Nuova conversazione » ne soit pas coupé ; le contrôle de mise en page (`languages-layout.spec.ts`) le garde.
+
+## Espagnol
+
+- **Espagnol neutre** : tutoiement et impératif comme macOS (« Elige », « Escribe »), jamais « vosotros » ni « vos » ; pas de régionalisme (« Mac », pas « ordenador » ni « computadora »). La langue automatique donne `es` pour `es-ES`, `es-MX`, `es-419`, `es-AR`… (langue de base).
+- **Mots** : « Ajustes » (macOS en Espagne ; « Configuración » en Amérique latine : à relire), « Papelera », menus « Archivo Edición Visualización Ventana », « Deshacer » (défaire) et « Cancelar » (renoncer), « Eliminar », « Mover a la Papelera », « Paleta de comandos », « Cuaderno de investigación », « Pantalla » pour l'onglet « Affichage » (« Visualización » est déjà le menu de présentation), « Finalizar » pour clore (« Cerrar » est fermer), « Ficha » pour la fiche du CRM, « Tarjeta » pour la carte du canvas.
+- **Jour du mois** : pas d'ordinal, le jour est écrit seul (« 1 de diciembre », « 2 de diciembre ») ; le texte garde ses deux paramètres comme en portugais. Les dates d'événement s'assemblent avec « de » et « al » (« 5 al 11 de octubre de 2026 »).
+- **Noms par défaut** : « Sin título » (`sin-titulo.md`) et « Diario » (le même nom que l'italien : un seul dossier de journal reconnu pour les deux).
+- **Pluriels** : `[one]` pour 1, `*[other]` pour le reste (0 compris) ; un million est `many` pour `Intl.PluralRules("es")` et tombe sur la branche par défaut (« 1000000 notas », testé).
+- **Champs étroits** : « Buscar en notas » (champ de recherche de la barre du haut à 900 points) et « Etiqueta » (champ d'une étiquette), plus courts que leur traduction littérale ; le reste tient aux trois largeurs de `languages-layout.spec.ts`.
+- **Date et heure** : « 18 de noviembre de 2026 a las 14:30 » ; à une heure du matin on lirait « a las 1:00 » au lieu de « a la 1:00 » : accepté.
 
 ## Preuves
 
