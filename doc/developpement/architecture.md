@@ -198,18 +198,16 @@ Le résultat est `target/release/bundle/macos/MALOREAN Notes.app` (sans `.dmg`, 
 
 ### Fabriquer une version (`.dmg` dans les Releases GitHub)
 
-Fiche 0083. Le travail `.github/workflows/application.yml` fabrique l'application sur un Mac de GitHub (`macos-latest`, Apple Silicon) et dépose le `.dmg` dans les Releases du dépôt. Pour livrer une version :
+Fiches 0083 et 0115. Le travail `.github/workflows/application.yml` fabrique l'application sur un Mac de GitHub (`macos-latest`, Apple Silicon) pour **deux cibles** (matrice : `aarch64-apple-darwin` et `x86_64-apple-darwin`, la seconde en compilation croisée) et dépose les deux `.dmg` dans les Releases du dépôt. Pour livrer une version :
 
 1. Monter le numéro (Majeur.mineur.correctif) **dans les deux fichiers** : `version` de `[workspace.package]` dans `Cargo.toml` et `version` de `ui/package.json` ; mettre `Cargo.lock` à jour (`cargo check`).
 2. Commiter, fusionner dans `main` (`./scripts/version-coherente.sh` vérifie que les deux numéros sont identiques ; la barrière le rejoue).
 3. Poser le tag du même numéro, précédé de `v`, puis l'envoyer : `git tag v0.2.0 && git push origin v0.2.0`.
-4. Le travail vérifie que le tag, `Cargo.toml` et `ui/package.json` portent le même numéro (il échoue sinon, avant toute compilation), fabrique le `.dmg`, crée la Release du tag et y joint `MALOREAN-Notes-<numéro>-aarch64.dmg`.
+4. Le travail vérifie que le tag, `Cargo.toml` et `ui/package.json` portent le même numéro (il échoue sinon, avant toute compilation). Puis, pour chaque cible : construction de l'interface, de l'application (`tauri build --target <cible> --bundles app`, macOS 13.0 minimum par `MACOSX_DEPLOYMENT_TARGET`), contrôle du macOS minimum et de l'architecture du programme et des deux assistants Swift (`scripts/controle-macos-minimum.sh`), composition du `.dmg` (`scripts/fabriquer-dmg.sh` : application, raccourci vers Applications, `LISEZ-MOI.txt`). Enfin il crée la Release du tag et y joint `MALOREAN-Notes-<numéro>-aarch64.dmg` (Mac à puce Apple) et `MALOREAN-Notes-<numéro>-x86_64.dmg` (Mac Intel) ; la description de la Release dit comment choisir (menu Pomme, « À propos de ce Mac »).
 
-Pour essayer sans tag : onglet Actions, « application », « Run workflow » : le travail vérifie et fabrique, garde le `.dmg` comme artefact de l'exécution (téléchargeable depuis la page de l'exécution) et ne crée aucune Release.
+Pour essayer sans tag : onglet Actions, « application », « Run workflow » : le travail vérifie et fabrique les deux cibles, garde les `.dmg` comme artefacts de l'exécution (`MALOREAN-Notes-dmg-aarch64`, `MALOREAN-Notes-dmg-x86_64`, téléchargeables depuis la page de l'exécution) et ne crée aucune Release. Durée avec deux cibles : à mesurer au premier essai.
 
-L'application n'est pas signée par Apple : la Release le dit (« au premier lancement, clic droit sur l'application puis Ouvrir »). La signature et la notarisation restent à faire (« De côté »).
-
-**Prévu (fiche 0115, pas encore fait)** : un second `.dmg` pour les Mac Intel (`MALOREAN-Notes-<numéro>-x86_64.dmg`), fabriqué par le même travail en compilation croisée (`--target x86_64-apple-darwin`) ; macOS 13.0 minimum pour les deux versions (fait : `MACOSX_DEPLOYMENT_TARGET` dans `.cargo/config.toml`, `minimumSystemVersion` dans `crates/app/tauri.conf.json`, preuve : `scripts/test-macos-minimum.sh`). Cette section se met à jour avec le code.
+L'application n'est pas signée par Apple : la Release le dit (« au premier lancement, clic droit sur l'application puis Ouvrir »). La signature et la notarisation restent à faire (« De côté »). Aucun test n'est joué sur un Mac Intel : la version Intel se vérifie à la main sur le MacBook, avec la liste du § 7 de `doc/specs/mac-intel-et-macos-13.md`.
 
 ### Construire l'application d'essai
 

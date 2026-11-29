@@ -6,7 +6,8 @@
 #   le contrôle de la construction (scripts/controle-macos-minimum.sh), joué sur de vrais petits programmes
 #   compilés ici pour chaque macOS minimum et chaque architecture : réussit pour 13.0 ou moins, échoue pour plus
 #   haut, pour une autre architecture, pour un programme universel, pour un assistant absent ou qui n'est pas un
-#   programme macOS ; il est joué par scripts/essai-application.sh (construction locale).
+#   programme macOS ; il est joué par scripts/essai-application.sh (construction locale) et par
+#   .github/workflows/application.yml (construction sur GitHub).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 fail() { printf '✗ %s\n' "$1" >&2; exit 1; }
@@ -97,5 +98,7 @@ control aarch64 "$work/arm13" | grep -q '✓' || fail "le succès doit être dit
 
 # La construction locale (essai de l'application) fait passer l'application construite par ce contrôle.
 grep -q "scripts/controle-macos-minimum.sh" scripts/essai-application.sh || fail "scripts/essai-application.sh ne joue pas le contrôle"
+# Le travail de fabrication GitHub aussi (sa forme est vérifiée par scripts/test-version-coherente.sh).
+grep -q "scripts/controle-macos-minimum.sh" .github/workflows/application.yml || fail "le travail de fabrication GitHub ne joue pas le contrôle"
 
 printf '✓ macOS minimum : tous les cas passent\n'

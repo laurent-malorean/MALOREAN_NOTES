@@ -4,7 +4,7 @@
 
 Sur un autre Mac, l'application refuse de s'ouvrir : « MALOREAN Notes est endommagé et ne peut pas être ouvert. Vous devriez placer cet élément dans la corbeille. »
 
-L'application n'est ni signée avec un compte développeur Apple ni notarisée. Dès qu'elle arrive par iCloud, un téléchargement ou un mail, macOS la met en quarantaine et Gatekeeper la refuse. L'architecture du Mac n'est pas en cause : un Mac Apple Silicon (M1 à M4) lit l'application telle qu'elle est construite.
+L'application n'est ni signée avec un compte développeur Apple ni notarisée. Dès qu'elle arrive par iCloud, un téléchargement ou un mail, macOS la met en quarantaine et Gatekeeper la refuse. L'architecture du Mac n'est pas en cause, à condition de prendre le bon fichier : `MALOREAN-Notes-<numéro>-aarch64.dmg` pour un Mac Apple Silicon (M1 et suivantes), `MALOREAN-Notes-<numéro>-x86_64.dmg` pour un Mac Intel (macOS 13 minimum pour les deux). Le dmg contient un `LISEZ-MOI.txt` qui reprend la méthode ci-dessous.
 
 ## La méthode
 
