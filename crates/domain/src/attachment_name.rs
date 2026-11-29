@@ -224,14 +224,6 @@ impl fmt::Display for RefusedAttachment {
 
 impl std::error::Error for RefusedAttachment {}
 
-impl crate::HasErrorText for RefusedAttachment {
-    fn error_text(&self) -> crate::ErrorText {
-        use crate::ErrorText;
-        let Self::UnsupportedType(kind) = self;
-        ErrorText::new("erreurs-piece-jointe-refusee").with("type", kind)
-    }
-}
-
 /// Nom du fichier d'une pièce jointe : un seul élément de chemin, image ou PDF.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AttachmentName {

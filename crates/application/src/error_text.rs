@@ -3,7 +3,7 @@
 //! gestes sur une carte mentale ou un canvas, espace non autorisé) ne sont jamais traduits : leur
 //! phrase est dite telle quelle.
 
-use domain::{ErrorText, HasErrorText};
+use domain::{ErrorText, HasErrorText, RefusedAttachment};
 
 use crate::{
     AppError, ClaudeError, EmptyLocation, MeaningError, MeaningIndexError, Unavailability,
@@ -24,9 +24,7 @@ impl HasErrorText for AppError {
                 ErrorText::new("erreurs-nom-pris").with("chemin", path.to_path())
             }
             Self::EmptyTitle => ErrorText::new("erreurs-renommage-titre-vide"),
-            Self::FicheNamedInItsScreen => {
-                ErrorText::new("erreurs-fiche-renommee-dans-son-ecran")
-            }
+            Self::FicheNamedInItsScreen => ErrorText::new("erreurs-fiche-renommee-dans-son-ecran"),
             Self::NoteUnreadable(path) => {
                 ErrorText::new("erreurs-note-illisible").with("chemin", path.to_path())
             }
@@ -41,7 +39,9 @@ impl HasErrorText for AppError {
             }
             Self::RootIsFixed => ErrorText::new("erreurs-racine-fixe"),
             Self::RootCannotBeTrashed => ErrorText::new("erreurs-racine-pas-a-la-corbeille"),
-            Self::AttachmentRefused(refused) => refused.error_text(),
+            Self::AttachmentRefused(RefusedAttachment::UnsupportedType(kind)) => {
+                ErrorText::new("erreurs-piece-jointe-refusee").with("type", kind)
+            }
             Self::AttachmentTooLarge { limit_megabytes } => {
                 ErrorText::new("erreurs-piece-jointe-trop-grande").with("limite", limit_megabytes)
             }
@@ -101,16 +101,12 @@ impl HasErrorText for AppError {
             }
             Self::NoFavoritesNote => ErrorText::new("erreurs-favoris-aucune-note"),
             Self::NotAFavoritesNote => ErrorText::new("erreurs-favoris-pas-une-note-simple"),
-            Self::FavoritesNoteIsNoFavorite => {
-                ErrorText::new("erreurs-favoris-note-pas-favorite")
-            }
+            Self::FavoritesNoteIsNoFavorite => ErrorText::new("erreurs-favoris-note-pas-favorite"),
             Self::FicheHasNoStar => ErrorText::new("erreurs-favoris-fiche-sans-etoile"),
             Self::EventHasNoStar => ErrorText::new("erreurs-favoris-evenement-sans-etoile"),
             Self::NotAnAgenda12 => ErrorText::new("erreurs-pas-un-agenda-12"),
             Self::NotAnAgenda12Event => ErrorText::new("erreurs-pas-un-evenement-d-agenda-12"),
-            Self::UnknownMonth(month) => {
-                ErrorText::new("erreurs-mois-inconnu").with("mois", month)
-            }
+            Self::UnknownMonth(month) => ErrorText::new("erreurs-mois-inconnu").with("mois", month),
             Self::UnknownCountry(country) => {
                 ErrorText::new("erreurs-pays-inconnu").with("pays", country)
             }
@@ -162,7 +158,9 @@ impl HasErrorText for ClaudeError {
             Self::Missing => ErrorText::new("erreurs-claude-introuvable"),
             Self::Busy => ErrorText::new("erreurs-claude-occupe"),
             Self::Stopped => ErrorText::new("erreurs-claude-arrete"),
-            Self::Failed(reason) => ErrorText::new("erreurs-claude-sans-reponse").with("raison", reason),
+            Self::Failed(reason) => {
+                ErrorText::new("erreurs-claude-sans-reponse").with("raison", reason)
+            }
             Self::LogoutFailed => ErrorText::new("erreurs-claude-deconnexion-echouee"),
             Self::LoginFailed => ErrorText::new("erreurs-claude-connexion-echouee"),
         }

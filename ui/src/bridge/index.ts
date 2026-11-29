@@ -2,8 +2,6 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { t } from "../i18n";
-import type { ApiError } from "./generated/ApiError";
 import type { AppMenu } from "./generated/AppMenu";
 import type { AssistantStatus } from "./generated/AssistantStatus";
 import type { AttachedFile } from "./generated/AttachedFile";
@@ -171,25 +169,7 @@ export type {
   WritingActionItem,
 };
 
-/**
- * Le message lisible d'une erreur : une erreur de Rust porte la clé d'un texte du catalogue et ses paramètres (fiche
- * 0118), traduits ici ; toute autre erreur (une erreur de l'interface, un refus de Tauri) dit son message.
- */
-export function errorMessage(error: unknown): string {
-  if (typeof error === "object" && error !== null && "key" in error) {
-    const { key, params } = error as ApiError;
-    try {
-      // t-dynamique : clé envoyée par Rust (erreurs-…)
-      return t(key, params);
-    } catch {
-      return t("erreurs-interne", { raison: key });
-    }
-  }
-  if (typeof error === "object" && error !== null && "message" in error) {
-    return String((error as { message: unknown }).message);
-  }
-  return String(error);
-}
+export { errorMessage } from "./error-message";
 
 export const reopenLastWorkspace = () => invoke<WorkspaceInfo | null>("reopen_last_workspace");
 /** Les espaces de travail, dans l'ordre où on les a ajoutés, l'ouvert marqué. */

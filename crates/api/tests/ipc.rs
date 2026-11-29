@@ -5,6 +5,7 @@
     reason = "code de test : un échec doit arrêter le test"
 )]
 
+mod common;
 use std::sync::Arc;
 
 use api::commands::{WORKSPACE_CHANGED_EVENT, invoke_handler};
@@ -68,10 +69,8 @@ fn window_watched_by(
 }
 
 fn call(window: &WebviewWindow<MockRuntime>, command: &str, args: Value) -> Result<Value, Value> {
-    call_from(window, APP_ORIGIN, command, args)
+    call_from(window, "tauri://localhost", command, args)
 }
-
-const APP_ORIGIN: &str = "tauri://localhost";
 
 fn call_from(
     window: &WebviewWindow<MockRuntime>,
@@ -88,7 +87,9 @@ fn call_from(
         headers: Default::default(),
         invoke_key: INVOKE_KEY.to_string(),
     };
-    get_ipc_response(window, request).map(|body| body.deserialize::<Value>().unwrap())
+    get_ipc_response(window, request)
+        .map(|body| body.deserialize::<Value>().unwrap())
+        .map_err(common::as_shown)
 }
 
 fn ok<T: DeserializeOwned>(result: Result<Value, Value>) -> T {

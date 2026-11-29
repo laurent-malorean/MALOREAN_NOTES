@@ -60,7 +60,9 @@ impl crate::HasErrorText for StageError {
         match self {
             Self::Empty => ErrorText::new("erreurs-etape-vide"),
             Self::NotOneLine => ErrorText::new("erreurs-etape-sur-une-ligne"),
-            Self::TooLong => ErrorText::new("erreurs-etape-trop-longue").with("maximum", MAX_STAGE_NAME),
+            Self::TooLong => {
+                ErrorText::new("erreurs-etape-trop-longue").with("maximum", MAX_STAGE_NAME)
+            }
             Self::FixedName => ErrorText::new("erreurs-etape-nom-fixe")
                 .with("todo", TODO)
                 .with("done", DONE)

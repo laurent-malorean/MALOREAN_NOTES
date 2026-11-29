@@ -6,6 +6,8 @@
     reason = "code de test : un échec doit arrêter le test"
 )]
 
+mod common;
+
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
@@ -67,7 +69,9 @@ fn call(window: &WebviewWindow<MockRuntime>, command: &str, args: Value) -> Resu
         headers: Default::default(),
         invoke_key: INVOKE_KEY.to_string(),
     };
-    get_ipc_response(window, request).map(|body| body.deserialize::<Value>().unwrap())
+    get_ipc_response(window, request)
+        .map(|body| body.deserialize::<Value>().unwrap())
+        .map_err(common::as_shown)
 }
 
 fn error_message(result: Result<Value, Value>) -> String {

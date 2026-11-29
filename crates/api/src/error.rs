@@ -9,9 +9,7 @@ use std::fmt::Display;
 use application::{AppError, ClaudeError, EmptyLocation};
 use domain::export::InvalidExportDestination;
 use domain::history::InvalidVersion;
-use domain::{
-    ErrorText, HasErrorText, InvalidFileName, InvalidFingerprint, InvalidFolderName,
-};
+use domain::{ErrorText, HasErrorText, InvalidFileName, InvalidFingerprint, InvalidFolderName};
 use serde::Serialize;
 use ts_rs::TS;
 

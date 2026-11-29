@@ -6,8 +6,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use application::{
-    AppError, AssistError, ClaudeError, EmptyLocation, MeaningError, MeaningIndexError,
-    StoreError, Unavailability,
+    AppError, AssistError, ClaudeError, EmptyLocation, MeaningError, MeaningIndexError, StoreError,
+    Unavailability,
 };
 use domain::agenda_12::{DateError, EventUnreadable, TitleError};
 use domain::crm::{BodyError, InvalidDay, NameError, StageError};
@@ -40,7 +40,12 @@ fn catalog() -> BTreeMap<String, String> {
 fn variables(text: &str) -> BTreeSet<String> {
     text.split("{ $")
         .skip(1)
-        .map(|rest| rest.split(" }").next().expect("un paramètre fermé").to_owned())
+        .map(|rest| {
+            rest.split(" }")
+                .next()
+                .expect("un paramètre fermé")
+                .to_owned()
+        })
         .collect()
 }
 
@@ -78,7 +83,9 @@ fn app_errors() -> Vec<AppError> {
         AppError::RootIsFixed,
         AppError::RootCannotBeTrashed,
         AppError::AttachmentRefused(RefusedAttachment::UnsupportedType("a.txt".into())),
-        AppError::AttachmentTooLarge { limit_megabytes: 50 },
+        AppError::AttachmentTooLarge {
+            limit_megabytes: 50,
+        },
         AppError::AttachmentNameTaken("a.png".into()),
         AppError::AttachmentNotFound("a.pdf".into()),
         AppError::NotAnAttachment("https://a.fr".into()),
@@ -124,7 +131,7 @@ fn app_errors() -> Vec<AppError> {
     ]
 }
 
-fn nested_errors() -> Vec<AppError> {
+fn voice_and_crm_errors() -> Vec<AppError> {
     let mut errors: Vec<AppError> = Vec::new();
     for failure in [
         VoiceFailure::SystemTooOld,
@@ -174,6 +181,11 @@ fn nested_errors() -> Vec<AppError> {
     ] {
         errors.push(body.into());
     }
+    errors
+}
+
+fn agenda_and_meaning_errors() -> Vec<AppError> {
+    let mut errors: Vec<AppError> = Vec::new();
     for unreadable in [
         EventUnreadable::WrongType,
         EventUnreadable::NoTitle,
@@ -224,6 +236,11 @@ fn nested_errors() -> Vec<AppError> {
         }
         .into(),
     );
+    errors
+}
+
+fn assistant_errors() -> Vec<AppError> {
+    let mut errors: Vec<AppError> = Vec::new();
     for unavailable in [
         Unavailability::DeviceNotEligible,
         Unavailability::SystemTooOld,
@@ -239,7 +256,9 @@ fn nested_errors() -> Vec<AppError> {
 
 fn api_errors() -> Vec<ApiError> {
     let mut errors: Vec<ApiError> = app_errors().into_iter().map(ApiError::from).collect();
-    errors.extend(nested_errors().into_iter().map(ApiError::from));
+    errors.extend(voice_and_crm_errors().into_iter().map(ApiError::from));
+    errors.extend(agenda_and_meaning_errors().into_iter().map(ApiError::from));
+    errors.extend(assistant_errors().into_iter().map(ApiError::from));
     errors.extend([
         ApiError::from(ClaudeError::Missing),
         ApiError::from(ClaudeError::Busy),
