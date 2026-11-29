@@ -55,7 +55,7 @@ La palette est la même pour toute l'application (une seule définition dans le 
 |---|---|
 | rouge | `#dc2626` |
 | orange | `#f97316` |
-| jaune | `#e3c400` |
+| jaune | `#c99a00` |
 | vert | `#22a447` |
 | turquoise | `#14b8b0` |
 | bleu | `#2563eb` |
