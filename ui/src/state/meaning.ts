@@ -6,6 +6,7 @@ import type {
   MeaningUseItem,
   ModelDownloadItem,
 } from "../bridge";
+import { t } from "../i18n";
 
 /** Le téléchargement d'un modèle en cours (`total` 0 tant qu'on ne le sait pas). */
 export interface Download {
@@ -72,7 +73,7 @@ const number = new Intl.NumberFormat("fr-FR");
 
 /** Un poids en octets, en mégaoctets : « 449 Mo ». */
 export function megabytes(bytes: number): string {
-  return `${number.format(Math.round(bytes / MEBIBYTE))} Mo`;
+  return t("reglages-sens-taille", { nombre: number.format(Math.round(bytes / MEBIBYTE)) });
 }
 
 /** Le pourcentage fait, de 0 à 100 ; 0 tant que le total n'est pas connu. */
@@ -94,14 +95,21 @@ function runningDownload(state: MeaningState, model: string) {
 function downloadProgress(download: Download): Progress {
   const done = percent(download.done, download.total);
   return {
-    text: `${megabytes(download.done)} sur ${megabytes(download.total)} (${done} %)`,
+    text: t("reglages-sens-progression", {
+      fait: megabytes(download.done),
+      total: megabytes(download.total),
+      pourcentage: done,
+    }),
     percent: done,
   };
 }
 
 /** « Calcul du sens : 120 / 411 segments ». */
 export function computeLabel(compute: Compute): string {
-  return `Calcul du sens : ${number.format(compute.done)} / ${number.format(compute.total)} segments`;
+  return t("reglages-sens-calcul", {
+    fait: number.format(compute.done),
+    total: number.format(compute.total),
+  });
 }
 
 /** Le message à écrire en tête de la colonne « idées » quand le sens manque ; rien s'il a servi. */
@@ -144,7 +152,7 @@ export function modelRows(state: MeaningState): ModelRow[] {
       model: item.model,
       label: item.label,
       weight: megabytes(item.size),
-      status: item.downloaded ? "téléchargé" : "non téléchargé",
+      status: item.downloaded ? t("reglages-sens-telecharge") : t("reglages-sens-non-telecharge"),
       downloaded: item.downloaded,
       used: item.model === overview.chosen,
       downloading: item.downloading || download !== null,
@@ -171,20 +179,23 @@ export function indexPercent(state: MeaningState): number | null {
 export function indexLines(state: MeaningState): string[] {
   const overview = state.overview;
   if (overview === null) return [];
-  const withoutText =
-    overview.notesWithoutText > 0
-      ? ` (${number.format(overview.notesWithoutText)} sans texte)`
-      : "";
+  const notes = number.format(overview.notes);
   const lines = [
-    `Notes : ${number.format(overview.notes)}${withoutText}`,
-    `Segments : ${number.format(overview.segments)}`,
-    `Segments calculés : ${number.format(overview.withVector)} sur ${number.format(overview.segments)}`,
+    overview.notesWithoutText > 0
+      ? t("reglages-sens-notes-sans-texte", {
+          nombre: notes,
+          sans: number.format(overview.notesWithoutText),
+        })
+      : t("reglages-sens-notes", { nombre: notes }),
+    t("reglages-sens-segments", { nombre: number.format(overview.segments) }),
+    t("reglages-sens-segments-calcules", {
+      fait: number.format(overview.withVector),
+      total: number.format(overview.segments),
+    }),
   ];
   const chosen = chosenModel(state);
   if (chosen !== null && !chosen.downloaded && state.download?.model !== chosen.model) {
-    lines.push(
-      `Le calcul du sens est en attente : le modèle « ${chosen.label} » n'est pas téléchargé. Cliquez sur « Télécharger » ci-dessus.`,
-    );
+    lines.push(t("reglages-sens-attente", { modele: chosen.label }));
   }
   return state.compute === null ? lines : [...lines, computeLabel(state.compute)];
 }

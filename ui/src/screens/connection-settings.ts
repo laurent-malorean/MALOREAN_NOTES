@@ -2,18 +2,17 @@
 // phrase et un bouton pour en créer une ; avec une clé, sa date, la clé et deux blocs de
 // configuration à copier (Claude, Codex), et « Révoquer la clé ». Tout se fait à la souris.
 import type { AiWorkspaceItem, ConnectionInfo, ConnectionKeyItem } from "../bridge";
+import { t } from "../i18n";
 
-export const CONNECTION_TITLE = "Brancher une IA";
-export const CONNECTION_LOADING = "Lecture de la clé de branchement…";
-export const CONNECTION_PURPOSE =
-  "Donne les outils de MALOREAN Notes à une IA extérieure, comme l'extension Claude de VS Code ou Codex. Aucun port réseau n'est ouvert : l'IA n'est écoutée que tant que l'application est lancée.";
+// Les textes de cette partie tels que le catalogue les donne à la lecture du module, pour les tests ;
+// l'écran, lui, les lit à chaque rendu (la langue peut changer).
+export const CONNECTION_LOADING = t("reglages-branchement-lecture");
+export const CONNECTION_PURPOSE = t("reglages-branchement-objet");
 
-export const WORKSPACES_TITLE = "Espaces de travail ouverts aux IA";
-export const WORKSPACES_HELP =
-  "Les IA branchées ne voient que les espaces cochés ; aucun n'est coché au départ.";
-export const WORKSPACES_LOADING = "Lecture des espaces de travail…";
-export const WORKSPACES_EMPTY =
-  "Aucun espace de travail : ajoutez-en un depuis le sélecteur d'espace de travail.";
+export const WORKSPACES_TITLE = t("reglages-branchement-espaces-titre");
+export const WORKSPACES_HELP = t("reglages-branchement-espaces-aide");
+export const WORKSPACES_LOADING = t("reglages-branchement-espaces-lecture");
+export const WORKSPACES_EMPTY = t("reglages-branchement-espaces-vide");
 
 /** Les fichiers où coller les blocs de configuration (documentation de Claude Code et de Codex). */
 export const CLAUDE_CONFIG_FILE = ".mcp.json";
@@ -25,20 +24,24 @@ interface Where {
   file: string;
   after: string;
 }
-const CLAUDE_WHERE: Where = {
-  before: "Collez ce bloc tel quel dans le fichier ",
-  file: CLAUDE_CONFIG_FILE,
-  after:
-    ", à la racine du dossier ouvert dans l'éditeur. Si le fichier existe déjà, ajoutez l'entrée du bloc dans « mcpServers ».",
-};
-const CODEX_WHERE: Where = {
-  before: "Collez ce bloc tel quel à la fin du fichier ",
-  file: CODEX_CONFIG_FILE,
-  after: ".",
-};
-const sentence = (where: Where) => `${where.before}${where.file}${where.after}`;
-export const CLAUDE_CONFIG_WHERE = sentence(CLAUDE_WHERE);
-export const CODEX_CONFIG_WHERE = sentence(CODEX_WHERE);
+/** Tient la place du nom du fichier dans la phrase du catalogue, pour la couper en deux autour du nom. */
+const FILE_MARK = "\u0001";
+/** La phrase coupée autour du nom du fichier : ce que le catalogue écrit avant, et après. */
+function whereOf(sentence: string, file: string): Where {
+  const [before, after] = sentence.split(FILE_MARK) as [string, string];
+  return { before, file, after };
+}
+const claudeWhere = () =>
+  whereOf(t("reglages-branchement-coller-claude", { fichier: FILE_MARK }), CLAUDE_CONFIG_FILE);
+const codexWhere = () =>
+  whereOf(t("reglages-branchement-coller-codex", { fichier: FILE_MARK }), CODEX_CONFIG_FILE);
+/** Les phrases entières, nom du fichier compris, telles que le catalogue les donne à la lecture du module : pour les tests. */
+export const CLAUDE_CONFIG_WHERE = t("reglages-branchement-coller-claude", {
+  fichier: CLAUDE_CONFIG_FILE,
+});
+export const CODEX_CONFIG_WHERE = t("reglages-branchement-coller-codex", {
+  fichier: CODEX_CONFIG_FILE,
+});
 
 /** Ce que l'on copie : la clé, ou l'un des deux blocs de configuration. */
 export type Copyable = "key" | "claude" | "codex";
@@ -54,8 +57,6 @@ export interface ConnectionHandlers {
 
 /** Combien de temps le bouton « Copier » dit « Copié » avant de redevenir « Copier ». */
 export const COPIED_FOR_MS = 2000;
-const COPY = "Copier";
-const COPIED = "✓ Copié";
 
 function element<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -78,18 +79,27 @@ function button(text: string, label: string, onClick: () => void): HTMLButtonEle
 
 /** Le bouton « Copier » d'un texte : après la copie il passe au vert, « ✓ Copié », puis redevient « Copier ». */
 function copyButton(title: string, copy: () => Promise<boolean>): HTMLButtonElement {
-  const created = button(COPY, `${COPY} : ${title}`, () => {
-    void copy().then((copied) => {
-      if (!copied) return;
-      show(true);
-      setTimeout(() => show(false), COPIED_FOR_MS);
-    });
-  });
+  const created = button(
+    t("reglages-branchement-copier"),
+    t("reglages-branchement-copier-nom", { titre: title }),
+    () => {
+      void copy().then((copied) => {
+        if (!copied) return;
+        show(true);
+        setTimeout(() => show(false), COPIED_FOR_MS);
+      });
+    },
+  );
   // Lu à voix haute quand le bouton change de nom.
   created.setAttribute("aria-live", "polite");
   const show = (done: boolean) => {
-    created.textContent = done ? COPIED : COPY;
-    created.setAttribute("aria-label", `${done ? "Copié" : COPY} : ${title}`);
+    created.textContent = done ? t("reglages-branchement-copie") : t("reglages-branchement-copier");
+    created.setAttribute(
+      "aria-label",
+      done
+        ? t("reglages-branchement-copie-nom", { titre: title })
+        : t("reglages-branchement-copier-nom", { titre: title }),
+    );
     created.classList.toggle("copied", done);
   };
   return created;
@@ -122,12 +132,14 @@ function workspaceChecks(
   handlers: ConnectionHandlers,
 ): HTMLElement {
   const block = element("div", "allowed-workspaces", "");
-  block.append(element("p", "setting-help allowed-workspaces-title", WORKSPACES_TITLE));
-  block.append(element("p", "setting-help", WORKSPACES_HELP));
+  block.append(
+    element("p", "setting-help allowed-workspaces-title", t("reglages-branchement-espaces-titre")),
+  );
+  block.append(element("p", "setting-help", t("reglages-branchement-espaces-aide")));
   if (!workspaces) {
-    block.append(element("p", "setting-help", WORKSPACES_LOADING));
+    block.append(element("p", "setting-help", t("reglages-branchement-espaces-lecture")));
   } else if (workspaces.length === 0) {
-    block.append(element("p", "setting-help", WORKSPACES_EMPTY));
+    block.append(element("p", "setting-help", t("reglages-branchement-espaces-vide")));
   }
   for (const workspace of workspaces ?? []) {
     const box = document.createElement("input");
@@ -144,23 +156,23 @@ function workspaceChecks(
 
 function withKey(key: ConnectionKeyItem, handlers: ConnectionHandlers): HTMLElement[] {
   return [
-    element("p", "setting-help", `Clé de branchement créée le ${key.createdOn}.`),
-    copyable("Clé de branchement", key.secret, "code", () => handlers.copy("key")),
+    element("p", "setting-help", t("reglages-branchement-cle-creee", { date: key.createdOn })),
+    copyable(t("reglages-branchement-cle"), key.secret, "code", () => handlers.copy("key")),
     copyable(
-      "Configuration pour Claude (extension VS Code, Claude Code hors de l'application)",
+      t("reglages-branchement-config-claude"),
       key.claudeConfig,
       "pre",
       () => handlers.copy("claude"),
-      CLAUDE_WHERE,
+      claudeWhere(),
     ),
     copyable(
-      "Configuration pour Codex",
+      t("reglages-branchement-config-codex"),
       key.codexConfig,
       "pre",
       () => handlers.copy("codex"),
-      CODEX_WHERE,
+      codexWhere(),
     ),
-    button("Révoquer la clé", "Révoquer la clé", handlers.revoke),
+    button(t("reglages-branchement-revoquer"), t("reglages-branchement-revoquer"), handlers.revoke),
   ];
 }
 
@@ -179,12 +191,12 @@ export function renderConnectionSettings(
   handlers: ConnectionHandlers,
 ): void {
   const legend = document.createElement("legend");
-  legend.textContent = CONNECTION_TITLE;
-  const purpose = element("p", "setting-help", CONNECTION_PURPOSE);
+  legend.textContent = t("reglages-groupe-branchement");
+  const purpose = element("p", "setting-help", t("reglages-branchement-objet"));
   const body = !info
-    ? [element("p", "setting-help", CONNECTION_LOADING)]
+    ? [element("p", "setting-help", t("reglages-branchement-lecture"))]
     : info.key
       ? withKey(info.key, handlers)
-      : [button("Créer une clé de branchement", "Créer une clé de branchement", handlers.create)];
+      : [button(t("reglages-branchement-creer"), t("reglages-branchement-creer"), handlers.create)];
   fieldset.replaceChildren(legend, purpose, workspaceChecks(workspaces, handlers), ...body);
 }

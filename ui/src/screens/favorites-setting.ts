@@ -1,6 +1,7 @@
 // Réglages, onglet « Favoris » : la note des favoris de l'espace de travail ouvert, la choisir, la créer
 // (un nom et un dossier à demander), ou ne plus en utiliser (fiche 0102, spécification § 6).
 import type { FavoritesNoteItem } from "../bridge";
+import { t } from "../i18n";
 import { folderChoiceLine } from "./folder-choice";
 
 /** Ce que l'utilisateur peut demander depuis l'onglet : chacun est lancé par l'application, qui relit ensuite la note. */
@@ -21,9 +22,7 @@ export interface FavoritesSetting {
 }
 
 /** Le nom proposé à la création : la note des favoris s'appelle « Favoris », sauf avis contraire. */
-export const PROPOSED_TITLE = "Favoris";
-const NONE = "Aucune";
-const ROOT = "Racine";
+export const PROPOSED_TITLE = t("reglages-favoris-nom-propose");
 
 function button(text: string, onClick: () => void): HTMLButtonElement {
   const element = document.createElement("button");
@@ -39,14 +38,13 @@ function currentLine() {
   const label = document.createElement("span");
   label.id = "setting-favoritesNote-label";
   label.className = "setting-label";
-  label.textContent = "Note des favoris";
+  label.textContent = t("reglages-favoris-note-etiquette");
   const value = document.createElement("output");
   value.setAttribute("aria-labelledby", label.id);
   value.className = "favorites-current";
   const help = document.createElement("p");
   help.className = "setting-help";
-  help.textContent =
-    "Les favoris tiennent dans une seule note, que vous rangez comme vous voulez. L'étoile d'un contenu y ajoute ou en retire un lien.";
+  help.textContent = t("reglages-favoris-note-aide");
   const line = document.createElement("div");
   line.className = "setting";
   line.append(label, value, help);
@@ -58,7 +56,7 @@ function creationForm(actions: FavoritesSettingActions) {
   const id = "setting-favoritesName";
   const label = document.createElement("label");
   label.htmlFor = id;
-  label.textContent = "Nom de la note";
+  label.textContent = t("reglages-favoris-nom-etiquette");
   const input = document.createElement("input");
   input.id = id;
   input.name = "favoritesName";
@@ -69,9 +67,13 @@ function creationForm(actions: FavoritesSettingActions) {
   name.append(label, input);
   let folder = "";
   const place = folderChoiceLine({
-    ...{ id: "setting-favoritesFolder", name: "favoritesFolder", label: "Dossier" },
-    help: "La note est créée dans ce dossier.",
-    ...{ folders: actions.folders, current: null, none: ROOT },
+    ...{
+      id: "setting-favoritesFolder",
+      name: "favoritesFolder",
+      label: t("reglages-favoris-dossier-etiquette"),
+    },
+    help: t("reglages-favoris-dossier-aide"),
+    ...{ folders: actions.folders, current: null, none: t("reglages-favoris-racine") },
     choose: (chosen) => (folder = chosen ?? ""),
   });
   const form = document.createElement("div");
@@ -84,7 +86,10 @@ function creationForm(actions: FavoritesSettingActions) {
   };
   const buttons = document.createElement("div");
   buttons.className = "folder-new";
-  buttons.append(button("Créer", create), button("Annuler", close));
+  buttons.append(
+    button(t("reglages-favoris-creer"), create),
+    button(t("reglages-favoris-annuler"), close),
+  );
   // Le formulaire est dans celui des réglages : Entrée et Échap ne doivent ni l'envoyer ni fermer la fenêtre.
   input.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== "Escape") return;
@@ -101,22 +106,22 @@ function creationForm(actions: FavoritesSettingActions) {
 export function favoritesGroup(actions: FavoritesSettingActions): FavoritesSetting {
   const current = currentLine();
   const creation = creationForm(actions);
-  const stop = button("Ne plus utiliser de note des favoris", actions.stop);
+  const stop = button(t("reglages-favoris-arreter"), actions.stop);
   const buttons = document.createElement("div");
   buttons.className = "favorites-actions";
   buttons.append(
-    button("Choisir une note", actions.choose),
-    button("Créer la note des favoris", creation.open),
+    button(t("reglages-favoris-choisir"), actions.choose),
+    button(t("reglages-favoris-creer-la-note"), creation.open),
     stop,
   );
   const legend = document.createElement("legend");
-  legend.textContent = "Favoris";
+  legend.textContent = t("reglages-groupe-favoris");
   const element = document.createElement("fieldset");
   element.append(legend, current.line, buttons, creation.form);
   return {
     element,
     show(note) {
-      current.value.textContent = note?.title ?? NONE;
+      current.value.textContent = note?.title ?? t("reglages-favoris-aucune");
       current.value.title = note?.path ?? "";
       stop.disabled = note === null;
     },

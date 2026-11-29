@@ -3,6 +3,7 @@
 // écrits) sont celles du moteur ; ici, seulement les gestes.
 import type * as Bridge from "../bridge";
 import type { RemovedLineItem } from "../bridge";
+import { t } from "../i18n";
 import { favoritesGroup } from "../screens/favorites-setting";
 import type { StarState } from "../screens/favorite-star";
 import type { PaneFavorites } from "../screens/note-pane";
@@ -48,8 +49,6 @@ export interface Favorites {
 }
 
 const TAB = "Favoris";
-const ADDED = "Ajouté aux favoris";
-const REMOVED = "Retiré des favoris";
 
 /** Les gestes des favoris. `pending` : le contenu dont l'étoile a mené aux réglages, à ajouter une fois la note choisie ou créée. */
 class FavoritesGestures implements Favorites {
@@ -105,7 +104,7 @@ class FavoritesGestures implements Favorites {
 
   private async add(path: string): Promise<void> {
     await this.deps.backend.addFavorite(path);
-    this.deps.show(ADDED);
+    this.deps.show(t("reglages-favoris-ajoute"));
     await this.changed();
   }
 
@@ -113,7 +112,10 @@ class FavoritesGestures implements Favorites {
     const removed = await this.deps.backend.removeFavorite(path);
     // Rien retiré : le contenu n'était plus en favori ; l'étoile se corrige, sans « Annuler ».
     if (removed.length > 0)
-      this.deps.show(REMOVED, "success", { label: "Annuler", run: () => this.restore(removed) });
+      this.deps.show(t("reglages-favoris-retire"), "success", {
+        label: t("reglages-favoris-annuler"),
+        run: () => this.restore(removed),
+      });
     await this.changed();
   }
 
@@ -137,7 +139,7 @@ class FavoritesGestures implements Favorites {
   private async choose(wanted: string | null): Promise<void> {
     const { backend, picker } = this.deps;
     const item = await chooseLinkable(backend, picker, {
-      label: "Choisir une note",
+      label: t("reglages-favoris-choisir"),
       keep: ({ contentType }) => contentType === "note",
     });
     if (item === null) return;

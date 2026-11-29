@@ -1,4 +1,5 @@
 // La partie « Recherche par le sens » de l'écran de réglages : les modèles, l'index de sens et sa reconstruction.
+import { t } from "../i18n";
 import type { ModelRow } from "../state/meaning";
 import { downloadProgress } from "./download-progress";
 import { indexBar } from "./index-bar";
@@ -20,11 +21,6 @@ export interface MeaningSettingsView {
   readonly percent: number | null;
 }
 
-const TITLE = "Recherche par le sens";
-const LOADING = "Lecture de l'état du sens…";
-const REBUILD = "Reconstruire l'index de sens";
-const BAR_NAME = "Index de sens";
-
 function text(tag: "span" | "p", className: string, content: string): HTMLElement {
   const element = document.createElement(tag);
   element.className = className;
@@ -37,7 +33,10 @@ function button(label: string, name: string, act: () => void): HTMLButtonElement
   element.type = "button";
   element.className = "tool";
   element.textContent = label;
-  element.setAttribute("aria-label", `${label} « ${name} »`);
+  element.setAttribute(
+    "aria-label",
+    t("reglages-sens-action-nom", { action: label, modele: name }),
+  );
   element.addEventListener("click", act);
   return element;
 }
@@ -46,11 +45,11 @@ function button(label: string, name: string, act: () => void): HTMLButtonElement
 function action(row: ModelRow, actions: MeaningSettingsActions): HTMLElement {
   if (row.progress !== null) return downloadProgress(row.progress, actions.cancelDownload);
   if (row.downloading) {
-    return button("Annuler le téléchargement", row.label, actions.cancelDownload);
+    return button(t("reglages-sens-annuler-telechargement"), row.label, actions.cancelDownload);
   }
   return row.downloaded
-    ? button("Supprimer", row.label, () => actions.remove(row.model, row.label))
-    : button("Télécharger", row.label, () => actions.download(row.model));
+    ? button(t("reglages-sens-supprimer"), row.label, () => actions.remove(row.model, row.label))
+    : button(t("reglages-sens-telecharger"), row.label, () => actions.download(row.model));
 }
 
 function modelLine(row: ModelRow, actions: MeaningSettingsActions): HTMLElement {
@@ -67,7 +66,7 @@ function modelLine(row: ModelRow, actions: MeaningSettingsActions): HTMLElement 
   line.className = "meaning-model";
   line.append(radio, label, text("span", "meaning-weight", row.weight));
   line.append(text("span", "meaning-status", row.status));
-  if (row.used) line.append(text("span", "meaning-used", "utilisé"));
+  if (row.used) line.append(text("span", "meaning-used", t("reglages-sens-utilise")));
   line.append(action(row, actions));
   return line;
 }
@@ -79,17 +78,17 @@ export function renderMeaningSettings(
   actions: MeaningSettingsActions,
 ): void {
   const legend = document.createElement("legend");
-  legend.textContent = TITLE;
+  legend.textContent = t("reglages-groupe-sens");
   if (view.rows.length === 0)
-    return fieldset.replaceChildren(legend, text("p", "setting-help", LOADING));
+    return fieldset.replaceChildren(legend, text("p", "setting-help", t("reglages-sens-lecture")));
   const index = document.createElement("div");
   index.className = "meaning-index";
-  if (view.percent !== null) index.append(indexBar(BAR_NAME, view.percent));
+  if (view.percent !== null) index.append(indexBar(t("reglages-sens-barre"), view.percent));
   index.append(...view.lines.map((line) => text("p", "setting-help", line)));
   const rebuild = document.createElement("button");
   rebuild.type = "button";
   rebuild.className = "tool";
-  rebuild.textContent = REBUILD;
+  rebuild.textContent = t("reglages-sens-reconstruire");
   rebuild.addEventListener("click", actions.rebuild);
   fieldset.replaceChildren(
     legend,
