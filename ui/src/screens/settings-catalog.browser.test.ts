@@ -143,7 +143,7 @@ describe("l'écran de réglages lit ses textes dans le catalogue", () => {
     setLanguage("en");
     const { dialog } = open();
     expect(dialog.querySelector(".setting-error")?.textContent).toBe(
-      "A whole number between 100 and 100 000.",
+      "A whole number between 100 and 100,000.",
     );
   });
 });

@@ -29,6 +29,13 @@ describe("barre de l'index des notes", () => {
     expect(at(1234, 2000)).toEqual({ percent: 61, written: "1\u202f234 sur 2\u202f000, 61 %" });
   });
 
+  it("écrit les nombres comme l'ancien format français écrit en dur", () => {
+    const old = new Intl.NumberFormat("fr-FR");
+    expect(at(1234567, 2345678)?.written).toBe(
+      `${old.format(1234567)} sur ${old.format(2345678)}, 52 %`,
+    );
+  });
+
   it("est vide à 0 et pleine à 100, jamais pleine avant la dernière note", () => {
     expect(at(0, 645)).toEqual({ percent: 0, written: "0 sur 645, 0 %" });
     expect(at(645, 645)).toEqual({ percent: 100, written: "645 sur 645, 100 %" });

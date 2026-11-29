@@ -162,7 +162,7 @@ describe("la recherche par le sens lit ses textes dans le catalogue", () => {
       "Download",
     );
     expect(fieldset.querySelector(".meaning-index p")?.textContent).toBe(
-      "Notes: 1 234 (3 without text)",
+      "Notes: 1,234 (3 without text)",
     );
     // Pas encore traduit : le français prend le relais.
     expect(fieldset.querySelector(".meaning-used")?.textContent).toBe("utilisé");

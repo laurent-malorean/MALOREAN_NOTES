@@ -7,6 +7,7 @@ import type {
   ModelDownloadItem,
 } from "../bridge";
 import { t } from "../i18n";
+import { numberText } from "../i18n/dates";
 
 /** Le téléchargement d'un modèle en cours (`total` 0 tant qu'on ne le sait pas). */
 export interface Download {
@@ -69,11 +70,10 @@ export function computeHeard(state: MeaningState, item: MeaningProgressItem): Me
 }
 
 const MEBIBYTE = 1024 * 1024;
-const number = new Intl.NumberFormat("fr-FR");
 
 /** Un poids en octets, en mégaoctets : « 449 Mo ». */
 export function megabytes(bytes: number): string {
-  return t("reglages-sens-taille", { nombre: number.format(Math.round(bytes / MEBIBYTE)) });
+  return t("reglages-sens-taille", { nombre: numberText(Math.round(bytes / MEBIBYTE)) });
 }
 
 /** Le pourcentage fait, de 0 à 100 ; 0 tant que le total n'est pas connu. */
@@ -107,8 +107,8 @@ function downloadProgress(download: Download): Progress {
 /** « Calcul du sens : 120 / 411 segments ». */
 export function computeLabel(compute: Compute): string {
   return t("reglages-sens-calcul", {
-    fait: number.format(compute.done),
-    total: number.format(compute.total),
+    fait: numberText(compute.done),
+    total: numberText(compute.total),
   });
 }
 
@@ -179,18 +179,18 @@ export function indexPercent(state: MeaningState): number | null {
 export function indexLines(state: MeaningState): string[] {
   const overview = state.overview;
   if (overview === null) return [];
-  const notes = number.format(overview.notes);
+  const notes = numberText(overview.notes);
   const lines = [
     overview.notesWithoutText > 0
       ? t("reglages-sens-notes-sans-texte", {
           nombre: notes,
-          sans: number.format(overview.notesWithoutText),
+          sans: numberText(overview.notesWithoutText),
         })
       : t("reglages-sens-notes", { nombre: notes }),
-    t("reglages-sens-segments", { nombre: number.format(overview.segments) }),
+    t("reglages-sens-segments", { nombre: numberText(overview.segments) }),
     t("reglages-sens-segments-calcules", {
-      fait: number.format(overview.withVector),
-      total: number.format(overview.segments),
+      fait: numberText(overview.withVector),
+      total: numberText(overview.segments),
     }),
   ];
   const chosen = chosenModel(state);

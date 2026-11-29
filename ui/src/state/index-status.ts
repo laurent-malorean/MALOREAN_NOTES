@@ -1,15 +1,14 @@
 // L'état de l'index de mots, tel que l'onglet « Index » des réglages le montre.
 import type { IndexOverviewItem } from "../bridge/generated/IndexOverviewItem";
 import { t } from "../i18n";
+import { numberText } from "../i18n/dates";
 import { percent } from "./meaning";
-
-const number = new Intl.NumberFormat("fr-FR");
 
 /** Les lignes de l'état : les notes indexées, et la dernière reconstruction depuis le lancement. */
 export function indexStatusLines(overview: IndexOverviewItem): string[] {
   const notes = t("reglages-index-notes-indexees", {
     nombre: overview.notes,
-    affiche: number.format(overview.notes),
+    affiche: numberText(overview.notes),
   });
   const rebuilt =
     overview.rebuilt === null
@@ -32,8 +31,8 @@ export function indexBarView(overview: IndexOverviewItem): IndexBarView | null {
   return {
     percent: done,
     written: t("reglages-index-ecrit", {
-      fait: number.format(notes),
-      total: number.format(total),
+      fait: numberText(notes),
+      total: numberText(total),
       pourcentage: done,
     }),
   };
