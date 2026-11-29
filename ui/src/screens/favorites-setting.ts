@@ -112,7 +112,7 @@ export function favoritesGroup(actions: FavoritesSettingActions): FavoritesSetti
     stop,
   );
   const legend = document.createElement("legend");
-  legend.textContent = t("reglages-groupe-favoris");
+  legend.textContent = t("commun-favoris");
   const element = document.createElement("fieldset");
   element.append(legend, current.line, buttons, creation.form);
   return {

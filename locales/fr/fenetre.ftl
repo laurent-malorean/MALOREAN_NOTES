@@ -12,7 +12,6 @@ fenetre-recherche-nom = Rechercher
 fenetre-espace-changer = Changer d'espace de travail (Cmd+Maj+E)
 fenetre-recentes-aide = Les notes ouvertes le plus récemment
 fenetre-favoris-aide = La note des favoris
-fenetre-favoris = Favoris
 fenetre-reglages-aide = Réglages (Cmd+,)
 fenetre-nouvelle-note-aide = Nouvelle note (Cmd+N) ; maintenir pour choisir un autre contenu
 fenetre-nouveau-contenu = Nouveau contenu

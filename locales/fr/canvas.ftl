@@ -41,7 +41,6 @@ canvas-commande-dezoomer = Dézoomer
 canvas-commande-exporter-vide = Exporter en image (un canvas vide ne s'exporte pas)
 canvas-barre-carte-texte = Ajouter une carte texte
 canvas-barre-media = Ajouter un média
-canvas-selection-couleur = Couleur
 canvas-selection-zoom = Zoom sur la sélection
 canvas-selection-sens = Sens de la ligne
 canvas-selection-aligner = Aligner

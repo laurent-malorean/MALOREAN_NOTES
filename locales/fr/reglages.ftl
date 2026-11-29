@@ -9,23 +9,15 @@ reglages-vue-parties = Parties des réglages
 reglages-vue-nombre-invalide = Un nombre entier entre { $min } et { $max }.
 
 # Les onglets (leur identifiant, gardé d'un lancement à l'autre, ne change pas avec la langue)
-reglages-onglet-affichage = Affichage
 reglages-onglet-ecriture = Écriture
 reglages-onglet-claude = Claude
 reglages-onglet-index = Index
-reglages-onglet-favoris = Favoris
 reglages-onglet-branchement = Brancher une IA
 
 # Les titres des parties : lus par l'onglet qui les range et par la partie qui les montre
-reglages-groupe-affichage = Affichage
-reglages-groupe-ecriture = Écriture
-reglages-groupe-claude = Claude
 reglages-groupe-modeles = Modèles
 reglages-groupe-journal = Journal
-reglages-groupe-index = Index
 reglages-groupe-sens = Recherche par le sens
-reglages-groupe-favoris = Favoris
-reglages-groupe-branchement = Brancher une IA
 
 # Les réglages d'affichage, d'écriture et de Claude
 reglages-caracteres-etiquette = Caractères par page

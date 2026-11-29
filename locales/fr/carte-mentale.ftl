@@ -1,5 +1,4 @@
 # Carte mentale : le menu d'un nœud, les boutons de la carte, ses messages. Clés : `carte-mentale-…`.
-carte-mentale-sans-couleur = Sans couleur
 carte-mentale-ajouter-enfant = Ajouter un enfant
 carte-mentale-ajouter-frere = Ajouter un frère
 carte-mentale-deplier = Déplier la branche

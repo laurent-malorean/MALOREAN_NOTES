@@ -7,12 +7,9 @@ crm-retirer = Retirer { $nom }
 crm-replier = Replier { $nom }
 crm-deplier = Déplier { $nom }
 crm-nom = Nom
-crm-titre = Titre
 crm-description = Description
-crm-date = Date
 crm-statut = Statut
 crm-canal = Canal
-crm-couleur = Couleur
 crm-sans-projet = Sans projet
 crm-fonction = Fonction
 crm-email = E-mail
@@ -87,7 +84,6 @@ crm-saisie-ajouter-action = + Ajouter une action
 # Ma semaine
 crm-semaine-precedente = Semaine précédente
 crm-semaine-suivante = Semaine suivante
-crm-semaine-aujourdhui = Aujourd'hui
 crm-semaine-en-retard = En retard
 crm-semaine-titre = Semaine du { $debut } au { $fin }
 
@@ -158,7 +154,6 @@ crm-action-ajouter-personne = + Ajouter une personne
 crm-action-copier-emails = Copier les e-mails
 crm-action-fiche-de = Fiche de { $nom }
 crm-action-sans-canal = Sans canal
-crm-action-sans-couleur = Sans couleur
 crm-action-delier = Délier { $titre }
 
 # Fenêtre d'une action : les checklists

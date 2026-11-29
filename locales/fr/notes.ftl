@@ -10,4 +10,3 @@ notes-desepingler = Désépingler
 notes-epingler = Épingler
 notes-espace = Espace de travail : { $nom }
 notes-tri-modification = Date de modification
-notes-tri-titre = Titre

@@ -14,7 +14,6 @@ ecriture-proposition-titre = { $action } la sélection
 ecriture-selection = Sélection
 ecriture-proposition = Proposition
 ecriture-inserer-dessous = Insérer dessous
-ecriture-affichage = Affichage
 ecriture-mise-en-forme = Mise en forme
 ecriture-focus = Focus
 ecriture-focus-phrase = Focus : phrase

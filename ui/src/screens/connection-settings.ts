@@ -191,7 +191,7 @@ export function renderConnectionSettings(
   handlers: ConnectionHandlers,
 ): void {
   const legend = document.createElement("legend");
-  legend.textContent = t("reglages-groupe-branchement");
+  legend.textContent = t("reglages-onglet-branchement");
   const purpose = element("p", "setting-help", t("reglages-branchement-objet"));
   const body = !info
     ? [element("p", "setting-help", t("reglages-branchement-lecture"))]

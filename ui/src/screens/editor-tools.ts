@@ -17,7 +17,7 @@ function nameTool(button: HTMLElement, label: string, command: CommandId): void 
 /** Pose dans le bloc les cinq boutons-icônes, dans l'ordre ; chacun garde le `data-<clé>` que la fenêtre cherche. */
 export function buildDisplayTools(group: HTMLElement): void {
   group.setAttribute("role", "group");
-  group.setAttribute("aria-label", t("ecriture-affichage"));
+  group.setAttribute("aria-label", t("commun-affichage"));
   group.replaceChildren(
     ...DISPLAY_TOOLS.map(({ key, label, command, icon }) => {
       const button = document.createElement("button");

@@ -116,7 +116,7 @@ const foldersHtml = (): string => `
         <button class="recent-item" data-recent title="${h(t("fenetre-recentes-aide"))}">${h(t("commun-recentes"))}</button>
         <nav class="tags-list" aria-label="${h(t("commun-etiquettes"))}" hidden></nav>
         <footer class="side-panel-footer">
-          <button class="trash-item favorites-item" data-favorites title="${h(t("fenetre-favoris-aide"))}"><svg class="favorites-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" /></svg>${h(t("fenetre-favoris"))}</button>
+          <button class="trash-item favorites-item" data-favorites title="${h(t("fenetre-favoris-aide"))}"><svg class="favorites-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" /></svg>${h(t("commun-favoris"))}</button>
           <button class="trash-item" data-trash>${h(t("commun-corbeille"))}</button>
           <button class="trash-item" data-settings title="${h(t("fenetre-reglages-aide"))}">${h(t("commun-reglages"))}</button>
         </footer>

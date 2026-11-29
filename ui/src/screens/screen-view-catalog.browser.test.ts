@@ -65,11 +65,9 @@ describe("les notes lisent leurs textes dans le catalogue", () => {
       "/locales/en/commun.ftl": [
         "commun-corbeille = Trash",
         "commun-fermer-l-onglet = Close the tab",
+        "commun-titre = Title",
       ].join("\n"),
-      "/locales/en/notes.ftl": [
-        "notes-espace = Workspace: { $nom }",
-        "notes-tri-titre = Title",
-      ].join("\n"),
+      "/locales/en/notes.ftl": ["notes-espace = Workspace: { $nom }"].join("\n"),
     });
     setLanguage("en");
     expect(headings()).toEqual([

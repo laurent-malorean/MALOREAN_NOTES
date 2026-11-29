@@ -26,7 +26,6 @@ function translatedCatalog() {
       "commun-type-note = Note",
       "commun-type-cahier-de-recherche = Research notebook",
       "commun-type-agenda-12 = Agenda 12",
-      "\n",
       "commun-nouvelle-note = New note",
       "commun-nom-application = MALOREAN Notes",
     ].join("\n"),

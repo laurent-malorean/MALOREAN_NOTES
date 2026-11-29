@@ -63,7 +63,7 @@ export function createSelectionBar(
   palette.hidden = true;
   bar.append(
     iconButton("trash", t("commun-supprimer"), actions.remove),
-    iconButton("palette", t("canvas-selection-couleur"), () => {
+    iconButton("palette", t("commun-couleur"), () => {
       palette.hidden = !palette.hidden;
     }),
     iconButton("focus", t("canvas-selection-zoom"), actions.zoom),

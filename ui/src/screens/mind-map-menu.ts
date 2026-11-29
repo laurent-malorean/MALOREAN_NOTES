@@ -20,7 +20,7 @@ export function nodeMenu(host: MenuHost, path: NodePath, current: string | null)
       checked: current === name,
       run: () => host.color(path, name),
     })),
-    { label: t("carte-mentale-sans-couleur"), icon: "no-color", run: () => host.color(path, null) },
+    { label: t("commun-sans-couleur"), icon: "no-color", run: () => host.color(path, null) },
     {
       label: t("carte-mentale-ajouter-enfant"),
       icon: "add-child",

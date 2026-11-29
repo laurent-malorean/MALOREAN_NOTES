@@ -131,7 +131,7 @@ export function statusSection(model: WindowModel, act: WindowActions): HTMLEleme
     (value) => act.change({ kind: "status", status: value }),
   );
   const date = dateField({
-    ...{ value: fields.date, label: t("crm-date"), today: crm.today, clearable: false },
+    ...{ value: fields.date, label: t("commun-date"), today: crm.today, clearable: false },
     change: (value) => act.change({ kind: "date", date: value }),
     data: { field: "date" },
   });
@@ -148,7 +148,7 @@ export function statusSection(model: WindowModel, act: WindowActions): HTMLEleme
   const row = h("div", "crm-aw-row");
   row.append(
     labelled(t("crm-statut"), status),
-    labelled(t("crm-date"), date.element),
+    labelled(t("commun-date"), date.element),
     labelled(t("crm-canal"), channel),
   );
   return section("crm-aw-status", null, row);
@@ -171,7 +171,7 @@ export function projectSection(model: WindowModel, act: WindowActions): HTMLElem
 /** La couleur : une pastille par couleur de la palette, et « Sans couleur ». */
 export function colorSection(model: WindowModel, act: WindowActions): HTMLElement {
   const row = h("div", "crm-aw-colors");
-  const none = actionButton("crm-aw-no-color link", t("crm-action-sans-couleur"));
+  const none = actionButton("crm-aw-no-color link", t("commun-sans-couleur"));
   none.setAttribute("aria-pressed", String(model.fields.color === null));
   none.addEventListener("click", () => act.change({ kind: "color", color: null }));
   row.append(none);
@@ -182,14 +182,14 @@ export function colorSection(model: WindowModel, act: WindowActions): HTMLElemen
     swatch.addEventListener("click", () => act.change({ kind: "color", color }));
     row.append(swatch);
   }
-  return section("crm-aw-color", t("crm-couleur"), row);
+  return section("crm-aw-color", t("commun-couleur"), row);
 }
 
 /** Le titre : une ligne ; Entrée ou quitter le champ l'enregistre. */
 export function titleSection(model: WindowModel, act: WindowActions): HTMLElement {
   const title = h("input", "crm-aw-title");
   title.value = model.fields.title;
-  title.setAttribute("aria-label", t("crm-titre"));
+  title.setAttribute("aria-label", t("commun-titre"));
   title.dataset.field = "title";
   title.addEventListener("change", () => act.commit("title", title));
   title.addEventListener("keydown", (event) => {
@@ -197,7 +197,7 @@ export function titleSection(model: WindowModel, act: WindowActions): HTMLElemen
     event.preventDefault();
     act.enter(title);
   });
-  return section("crm-aw-title-section", null, labelled(t("crm-titre"), title));
+  return section("crm-aw-title-section", null, labelled(t("commun-titre"), title));
 }
 
 /** La description : du Markdown, en saisie de texte ; quitter le champ l'enregistre. */

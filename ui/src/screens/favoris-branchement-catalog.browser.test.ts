@@ -22,13 +22,12 @@ const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
 function translatedCatalog() {
   return {
     ...FRENCH,
-    "/locales/en/commun.ftl": "commun-copier = Copy",
+    "/locales/en/commun.ftl": ["commun-copier = Copy", "commun-favoris = Favorites"].join("\n"),
     "/locales/en/reglages.ftl": [
-      "reglages-groupe-favoris = Favorites",
+      "reglages-onglet-branchement = Connect an AI",
       "reglages-favoris-aucune = None",
       "reglages-favoris-choisir = Choose a note",
       "reglages-etoile-ajouter = Add to favorites",
-      "reglages-groupe-branchement = Connect an AI",
       "reglages-branchement-creer = Create a connection key",
       "reglages-branchement-cle-creee = Connection key created on { $date }.",
       "reglages-branchement-copie = ✓ Copied",

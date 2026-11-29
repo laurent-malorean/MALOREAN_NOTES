@@ -90,3 +90,14 @@ commun-claude-code = Claude Code
 commun-serveurs-mcp = Serveurs MCP
 commun-racine = Racine
 commun-exportee-dans = « { $titre } » exportée dans { $chemin }
+
+# Agenda, CRM et réglages : mots partagés
+commun-aujourdhui = Aujourd'hui
+commun-mois-precedent = Mois précédent
+commun-mois-suivant = Mois suivant
+commun-date = Date
+commun-titre = Titre
+commun-couleur = Couleur
+commun-sans-couleur = Sans couleur
+commun-affichage = Affichage
+commun-favoris = Favoris
