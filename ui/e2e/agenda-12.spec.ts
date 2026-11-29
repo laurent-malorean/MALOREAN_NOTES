@@ -107,11 +107,15 @@ test("la grille range les lignes dans l'ordre, règle ses colonnes et filtre par
 async function fillDates(page: Page) {
   await period(page).click();
   await chooseYear(page, NEXT_YEAR);
+  // Le choix fini : la fenêtre se redessine une dernière fois à la relecture, et un clic fait pendant ce dessin
+  // (bouton enfoncé sur l'ancien, relâché sur le nouveau) ne serait pas un clic.
+  await expect(band(page)).not.toHaveAttribute("aria-busy", "true");
   // Le calendrier d'avril n'a que 30 jours.
   await expect(dayCell(page, 30)).toBeVisible();
   await expect(dayCell(page, 31)).toHaveCount(0);
   await dayCell(page, 12).click();
   await expect(periodPopup(page)).toBeVisible();
+  await expect(band(page)).not.toHaveAttribute("aria-busy", "true");
   await dayCell(page, 14).click();
   await expect(periodPopup(page)).toBeHidden();
   await expect(period(page)).toHaveText(`12 – 14 avril ${String(NEXT_YEAR)}`);

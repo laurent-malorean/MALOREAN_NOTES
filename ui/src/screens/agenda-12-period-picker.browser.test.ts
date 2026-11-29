@@ -15,12 +15,18 @@ const event = (over: Partial<Event> = {}): Event =>
 
 function mount(first: Event = event(), hostStyle = "padding:40px;width:700px") {
   const choices: Choice[] = [];
-  const state = { hold: null as Promise<void> | null };
-  const picker = createPeriodPicker({
+  const state = {
+    hold: null as Promise<void> | null,
+    reread: null as ((choice: Choice) => Event | null) | null,
+  };
+  const picker: ReturnType<typeof createPeriodPicker> = createPeriodPicker({
     currentYear: () => 2026,
     apply: async (choice) => {
       choices.push(choice);
       await state.hold;
+      // Le moteur a appliqué le choix : la bande relit l'événement et le rend au sélecteur.
+      const reread = state.reread?.(choice) ?? null;
+      if (reread !== null) picker.show(reread);
     },
   });
   picker.show(first);
@@ -375,7 +381,7 @@ describe("sélecteur de période : la plage de jours", () => {
     expect(named("Effacer la fin").disabled).toBe(true);
   });
 
-  it("un clic pendant qu'un choix s'applique attend sa fin, puis part (le dernier seul est gardé)", async () => {
+  it("les clics faits pendant qu'un choix s'applique attendent sa fin, puis partent tous, dans l'ordre", async () => {
     const m = mount();
     let release = () => {};
     m.state.hold = new Promise((resolve) => (release = resolve));
@@ -386,11 +392,31 @@ describe("sélecteur de période : la plage de jours", () => {
     expect(m.choices).toHaveLength(1);
     m.state.hold = null;
     release();
-    await flush();
-    await flush();
+    await vi.waitFor(() => expect(m.choices).toHaveLength(3));
     expect(m.choices.map((c) => c.changes)).toEqual([
       [{ kind: "month", month: 11 }],
+      [{ kind: "month", month: 12 }],
       [{ kind: "month", month: 10 }],
+    ]);
+  });
+
+  it("deux jours cliqués pendant un choix font la plage : le début, puis la fin, et la fenêtre ferme", async () => {
+    const m = mount(event({ day: null, end: null }));
+    let release = () => {};
+    m.state.hold = new Promise((resolve) => (release = resolve));
+    trigger().click();
+    month(4).click();
+    day(12).click();
+    day(14).click();
+    m.state.hold = null;
+    m.state.reread = (choice) =>
+      choice.changes[0]?.kind === "day" ? event({ day: 12, month: 4, end: null }) : null;
+    release();
+    await vi.waitFor(() => expect(popup()).toBeNull());
+    expect(m.choices.map((c) => c.changes)).toEqual([
+      [{ kind: "month", month: 4 }],
+      [{ kind: "day", day: 12 }],
+      [{ kind: "end", end: { day: 14, month: 4 } }],
     ]);
   });
 });
