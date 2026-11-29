@@ -39,6 +39,13 @@ build_application() {
   CARGO_TARGET_DIR=$TARGET ui/node_modules/.bin/tauri build --bundles app --features essai --config "$config"
   APPLICATION="$TARGET/release/bundle/macos/$PRODUCT.app/Contents/MacOS/malorean-notes"
   [ -x "$APPLICATION" ] || fail "application d'essai introuvable : $APPLICATION"
+  # Contrôle de la construction (fiche 0115) : macOS 13.0 au plus et architecture du Mac, pour le programme et ses
+  # deux assistants Swift.
+  step "Contrôle du macOS minimum et de l'architecture"
+  local architecture=aarch64
+  [ "$(uname -m)" = arm64 ] || architecture=x86_64
+  scripts/controle-macos-minimum.sh "$architecture" "$TARGET/release/bundle/macos/$PRODUCT.app" \
+    || fail "le macOS minimum ou l'architecture de l'application d'essai n'est pas celui attendu"
 }
 
 # Les espaces de travail de l'essai : `notes` (une image, la carte mentale d'exemple copiée) et `recherche`
