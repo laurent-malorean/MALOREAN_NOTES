@@ -213,7 +213,7 @@
   --tab-max-width: 14rem;
   --tab-text-size: 12px;
   /* Onglets de conversation : largeur fixe, flèches de défilement, icône « Nouvelle conversation » */
-  --claude-tab-width: 9rem;
+  --claude-tab-width: 10rem;
   --claude-tabs-arrow-size: 0.9rem;
   --claude-new-conversation-size: 1.1rem;
   /* Barre de mise en forme : écart entre les boutons d'un groupe, boutons grisés sans note */

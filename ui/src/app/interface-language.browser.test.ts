@@ -43,28 +43,27 @@ const choose = (select: HTMLSelectElement, value: string) => {
   select.dispatchEvent(new Event("change"));
 };
 
+const NAMES = [
+  ["fr", "Français"],
+  ["en", "English"],
+  ["pt-BR", "Português (Brasil)"],
+  ["it", "Italiano"],
+];
+
 describe("les choix de langue", () => {
   it("sont Automatique, puis chaque langue du catalogue écrite dans sa propre langue", () => {
-    expect(languageOptions().map((o) => [o.value, o.label])).toEqual([
-      ["auto", "Automatique"],
-      ["fr", "Français"],
-      ["en", "English"],
-      ["pt-BR", "Português (Brasil)"],
-    ]);
-    setLanguage("en");
-    expect(languageOptions().map((o) => [o.value, o.label])).toEqual([
-      ["auto", "Automatic"],
-      ["fr", "Français"],
-      ["en", "English"],
-      ["pt-BR", "Português (Brasil)"],
-    ]);
-    setLanguage("pt-BR");
-    expect(languageOptions().map((o) => [o.value, o.label])).toEqual([
-      ["auto", "Automático"],
-      ["fr", "Français"],
-      ["en", "English"],
-      ["pt-BR", "Português (Brasil)"],
-    ]);
+    for (const [language, automatic] of [
+      ["fr", "Automatique"],
+      ["en", "Automatic"],
+      ["pt-BR", "Automático"],
+      ["it", "Automatico"],
+    ] as const) {
+      setLanguage(language);
+      expect(languageOptions().map((o) => [o.value, o.label])).toEqual([
+        ["auto", automatic],
+        ...NAMES,
+      ]);
+    }
   });
 });
 

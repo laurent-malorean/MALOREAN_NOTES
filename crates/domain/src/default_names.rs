@@ -10,7 +10,7 @@
 //! d'usage, qui n'ont pas à porter la langue. Sans langue fixée, ou pour une langue inconnue, c'est le
 //! français, la langue de référence.
 //!
-//! Une note neuve est reconnue à son nom (`sans-titre`, `untitled`, `sem-titulo`, avec ou sans numéro) dans
+//! Une note neuve est reconnue à son nom (`sans-titre`, `untitled`, `sem-titulo`, `senza-titolo`, avec ou sans numéro) dans
 //! **toutes** les langues du catalogue, pas seulement dans la langue de travail : une note créée en
 //! français reste neuve quand la langue passe à l'anglais.
 
@@ -21,10 +21,11 @@ use crate::file_name::kebab_case;
 
 /// Le catalogue `fichiers.ftl` de chaque langue embarquée, la langue de référence en premier. Une langue
 /// de plus s'ajoute ici et dans `locales/` ; le test de ce module refuse un dossier de langue oublié.
-const CATALOGS: [(&str, &str); 3] = [
+const CATALOGS: [(&str, &str); 4] = [
     ("fr", include_str!("../../../locales/fr/fichiers.ftl")),
     ("en", include_str!("../../../locales/en/fichiers.ftl")),
     ("pt-BR", include_str!("../../../locales/pt-BR/fichiers.ftl")),
+    ("it", include_str!("../../../locales/it/fichiers.ftl")),
 ];
 const UNTITLED_KEY: &str = "fichiers-sans-titre";
 const JOURNAL_KEY: &str = "fichiers-journal";
@@ -214,7 +215,7 @@ fn numbered_after<'a>(stem: &'a str, name: &str) -> Option<UntitledStem<'a>> {
         .then_some(UntitledStem::Numbered(number))
 }
 
-/// Fixe la langue de travail (`fr`, `en`, `pt-BR`), celle des noms par défaut écrits à partir de
+/// Fixe la langue de travail (`fr`, `en`, `pt-BR`, `it`, `es`, `de`), celle des noms par défaut écrits à partir de
 /// maintenant, et rend son code. Une langue que le catalogue n'a pas donne le français.
 pub fn set_working_language(code: &str) -> &'static str {
     EMBEDDED.select(code)
@@ -411,8 +412,8 @@ mod tests {
     }
 
     #[test]
-    fn the_embedded_catalog_speaks_french_then_english_then_brazilian_portuguese() {
-        assert_eq!(language_codes(), ["fr", "en", "pt-BR"]);
+    fn the_embedded_catalog_speaks_french_english_brazilian_portuguese_then_italian() {
+        assert_eq!(language_codes(), ["fr", "en", "pt-BR", "it"]);
         let english = Selection::read(&CATALOGS).unwrap();
         assert_eq!(english.select("en"), "en");
         assert_eq!(
@@ -454,6 +455,31 @@ mod tests {
         assert_eq!(portuguese.recognize("sem-titulo"), Some(UntitledStem::Bare));
         assert_eq!(portuguese.select("PT-br"), "pt-BR");
         assert_eq!(portuguese.select("pt-PT"), "fr");
+    }
+
+    #[test]
+    fn italian_names_and_recognizes_an_untitled_note() {
+        let italian = Selection::read(&CATALOGS).unwrap();
+        assert_eq!(italian.select("it"), "it");
+        assert_eq!(
+            (
+                italian.untitled(),
+                italian.untitled_stem(),
+                italian.journal()
+            ),
+            ("Senza titolo", "senza-titolo", "Diario")
+        );
+        for stem in [
+            "sans-titre-3",
+            "untitled-3",
+            "sem-titulo-3",
+            "senza-titolo-3",
+        ] {
+            assert_eq!(italian.recognize(stem), Some(UntitledStem::Numbered("3")));
+        }
+        assert_eq!(italian.recognize("senza-titolo"), Some(UntitledStem::Bare));
+        assert_eq!(italian.select("IT"), "it");
+        assert_eq!(italian.select("it-CH"), "fr");
     }
 
     #[test]

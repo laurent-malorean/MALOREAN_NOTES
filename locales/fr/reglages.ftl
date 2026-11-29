@@ -151,5 +151,6 @@ reglages-langue-aide = « Automatique » suit la langue du Mac. Changer de langu
 reglages-langue-francais = Français
 reglages-langue-anglais = English
 reglages-langue-portugues-do-brasil = Português (Brasil)
+reglages-langue-italiano = Italiano
 reglages-langue-refus-saisie-vocale = Terminez la saisie vocale avant de changer de langue.
 reglages-langue-refus-telechargement = Attendez la fin du téléchargement du modèle avant de changer de langue.

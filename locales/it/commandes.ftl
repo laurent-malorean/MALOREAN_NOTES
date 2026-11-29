@@ -1,0 +1,37 @@
+# Commandes : le nom de chaque commande de la palette (et de la barre des menus), et les fenêtres de choix au clavier
+# (ouverture rapide, tri de la liste, palette). Clés : `commandes-…`.
+commandes-ouvrir-une-note = Apri una nota
+commandes-ouvrir-le-lien = Apri il link
+commandes-note-du-jour = Nota del giorno
+commandes-canvas-creer = Canvas: crea un canvas
+commandes-canvas-tout-voir = Canvas: mostra tutto
+commandes-canvas-aller-a-un-groupe = Canvas: vai a un gruppo
+commandes-canvas-exporter-en-image = Canvas: esporta come immagine
+commandes-rechercher-dans-la-note = Cerca nella nota
+commandes-rechercher-et-remplacer = Cerca e sostituisci
+commandes-gras = Grassetto
+commandes-italique = Corsivo
+commandes-lien = Link
+commandes-titre-1 = Titolo 1
+commandes-titre-2 = Titolo 2
+commandes-titre-3 = Titolo 3
+commandes-liste-a-puces = Elenco puntato
+commandes-liste-numerotee = Elenco numerato
+commandes-inserer-la-date-du-jour = Inserisci la data di oggi
+commandes-corriger-la-selection = Correggi la selezione
+commandes-reformuler-la-selection = Riformula la selezione
+commandes-resumer-la-selection = Riassumi la selezione
+commandes-mode-focus = Modalità Focus
+commandes-mode-machine-a-ecrire = Modalità macchina da scrivere
+commandes-colonne-claude-code = Colonna Claude Code
+commandes-panneaux-lateraux = Pannelli laterali
+commandes-nouvel-onglet = Nuova scheda
+commandes-onglet-suivant = Scheda successiva
+commandes-onglet-precedent = Scheda precedente
+commandes-ajouter-un-espace-de-travail = Aggiungi spazio di lavoro
+commandes-renommer-l-espace-de-travail = Rinomina spazio di lavoro
+commandes-palette-de-commandes = Riquadro comandi
+commandes-palette-champ = Nome del comando
+commandes-palette-vide = Nessun comando corrisponde
+commandes-tri-vide = Nessun ordinamento corrisponde
+commandes-tri-actuel = attuale

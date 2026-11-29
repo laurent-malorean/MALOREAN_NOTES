@@ -13,7 +13,7 @@ fn the_working_language_is_french_until_the_interface_sets_it() {
     assert_eq!(untitled(), "Sans titre");
     assert_eq!(untitled_stem(), "sans-titre");
     assert_eq!(journal(), "Journal");
-    assert_eq!(journal_names(), ["Journal", "Diário"]);
+    assert_eq!(journal_names(), ["Journal", "Diário", "Diario"]);
     assert_eq!(FileName::from_title(None).as_str(), "sans-titre.md");
     assert_eq!(export_file_name("", ExportFormat::Pdf), "Sans titre.pdf");
     let name = FileName::parse("sans-titre-2.md").unwrap();

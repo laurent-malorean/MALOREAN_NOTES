@@ -10,7 +10,7 @@ import {
   startLanguage,
 } from "./language-choice";
 
-const SUPPORTED = ["en", "fr", "pt-BR"];
+const SUPPORTED = ["en", "fr", "it", "pt-BR"];
 
 function memory(initial: Record<string, string> = {}) {
   const values = new Map(Object.entries(initial));
@@ -36,7 +36,7 @@ const refused = {
 
 describe("la langue automatique", () => {
   it("prend la première des langues préférées du Mac que le catalogue parle", () => {
-    expect(automaticLanguage(["de-DE", "fr-FR", "en-US"], SUPPORTED)).toBe("fr");
+    expect(automaticLanguage(["ja-JP", "fr-FR", "en-US"], SUPPORTED)).toBe("fr");
     expect(automaticLanguage(["en-GB", "fr"], SUPPORTED)).toBe("en");
   });
 
@@ -44,10 +44,11 @@ describe("la langue automatique", () => {
     expect(automaticLanguage(["pt-BR"], SUPPORTED)).toBe("pt-BR");
     expect(automaticLanguage(["PT-br"], SUPPORTED)).toBe("pt-BR");
     expect(automaticLanguage(["pt-PT"], SUPPORTED)).toBe("pt-BR");
+    expect(automaticLanguage(["it-CH", "fr"], SUPPORTED)).toBe("it");
   });
 
   it("donne l'anglais quand aucune langue préférée n'est connue, ou s'il n'y en a aucune", () => {
-    expect(automaticLanguage(["de-DE", "ja"], ["fr", "en"])).toBe("en");
+    expect(automaticLanguage(["ja-JP", "ko"], ["fr", "en"])).toBe("en");
     expect(automaticLanguage([], ["fr", "en"])).toBe("en");
   });
 });
@@ -60,7 +61,7 @@ describe("la langue d'un choix", () => {
 
   it("suit le Mac pour « auto » et pour une langue que le catalogue n'a plus", () => {
     expect(languageOfChoice(AUTOMATIC, ["fr-FR"], SUPPORTED)).toBe("fr");
-    expect(languageOfChoice("de", ["fr-FR"], SUPPORTED)).toBe("fr");
+    expect(languageOfChoice("ja", ["fr-FR"], SUPPORTED)).toBe("fr");
   });
 });
 
