@@ -67,8 +67,8 @@ class Period implements PeriodPicker {
   private awaitingEnd = false;
   private yearList = false;
   private busy = false;
-  /** Le choix demandé pendant qu'un autre s'applique : il part quand celui-ci est fini. */
-  private queued: (() => void) | null = null;
+  /** Les choix demandés pendant qu'un autre s'applique : ils partent un à un, dans l'ordre, quand le précédent est fini. */
+  private readonly queued: (() => void)[] = [];
   private drawing = false;
 
   constructor(private readonly deps: PeriodPickerDeps) {
@@ -193,20 +193,18 @@ class Period implements PeriodPicker {
     this.drawing = false;
   }
 
-  /** Un choix demandé pendant qu'un autre s'applique attend la fin de celui-ci (il se juge sur l'événement relu). */
+  /** Un choix demandé pendant qu'un autre s'applique attend la fin de celui-ci (il se juge sur l'événement relu) ; aucun n'est perdu. */
   private deferred(replay: () => void): boolean {
     if (!this.busy) return false;
-    this.queued = replay;
+    this.queued.push(replay);
     return true;
   }
 
-  /** Quand le choix est appliqué : la fenêtre se redessine, puis le choix qui attendait part. */
+  /** Quand le choix est appliqué : la fenêtre se redessine, puis le premier choix qui attendait part. */
   private settle(done: Promise<void>, focus: string): void {
     void done.then(() => {
       this.draw(focus);
-      const next = this.queued;
-      this.queued = null;
-      next?.();
+      this.queued.shift()?.();
     });
   }
 
