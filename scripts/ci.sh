@@ -432,8 +432,9 @@ run_barrier() {
     scripts/test-version-coherente.sh
   fi
   if printf '%s\n' "$changed" | grep -q -E '^(scripts/|\.cargo/|\.github/workflows/|crates/app/(tauri\.conf\.json|build\.rs)$)'; then
-    step "macOS minimum : 13.0 déclaré, contrôle de la construction (fiche 0115)"
+    step "macOS minimum : 13.0 déclaré, contrôle de la construction ; dmg fabriqué à la main (fiche 0115)"
     scripts/test-macos-minimum.sh
+    scripts/test-fabriquer-dmg.sh
   fi
   if printf '%s\n' "$changed" | grep -q -E '^(scripts/|\.github/workflows/)'; then
     step "Mutation par groupes : matrice, exhaustivité, travail GitHub (fiche 0059)"
@@ -580,8 +581,9 @@ if [ -f Cargo.toml ]; then
   scripts/test-doublons-textes.sh
   step "Numéro de version : cohérence et fabrication sur GitHub (fiche 0083)"
   scripts/test-version-coherente.sh
-  step "macOS minimum : 13.0 déclaré, contrôle de la construction (fiche 0115)"
+  step "macOS minimum : 13.0 déclaré, contrôle de la construction ; dmg fabriqué à la main (fiche 0115)"
   scripts/test-macos-minimum.sh
+  scripts/test-fabriquer-dmg.sh
 fi
 
 if [ -n "$STARTED_TREE" ]; then

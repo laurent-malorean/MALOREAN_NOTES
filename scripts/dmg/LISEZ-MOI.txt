@@ -1,0 +1,36 @@
+MALOREAN Notes : installer l'application
+
+1. Glissez « MALOREAN Notes » sur le raccourci « Applications », dans cette fenêtre.
+
+2. Ouvrez le dossier « Applications », faites un clic droit sur « MALOREAN Notes », puis choisissez « Ouvrir »
+   et confirmez en cliquant sur « Ouvrir ». Une seule fois suffit : ensuite, un double clic ouvre l'application.
+
+L'application n'est pas signée par Apple : c'est pour cela que macOS demande cette confirmation au premier lancement.
+
+Si macOS répond que l'application est « endommagée » ou refuse de l'ouvrir
+----------------------------------------------------------------------------
+
+Ouvrez le Terminal (dans Applications, Utilitaires), puis tapez cette commande et appuyez sur Entrée :
+
+    xattr -cr "/Applications/MALOREAN Notes.app"
+
+Faites ensuite un clic droit sur l'application, puis « Ouvrir ».
+
+Si le message revient, signez l'application sur votre Mac avec cette commande (le tiret seul après --sign est voulu ;
+tapez-le à la main plutôt que de le copier-coller) :
+
+    codesign --force --deep --sign - "/Applications/MALOREAN Notes.app"
+
+Puis refaites un clic droit sur l'application, « Ouvrir ».
+
+Si macOS bloque encore : Réglages Système, Confidentialité et sécurité, puis « Ouvrir quand même » en bas de la liste.
+
+Quel fichier avez-vous téléchargé ?
+-----------------------------------
+
+- MALOREAN-Notes-<numéro>-aarch64.dmg : pour les Mac avec une puce Apple (M1 et suivantes).
+- MALOREAN-Notes-<numéro>-x86_64.dmg : pour les Mac avec un processeur Intel.
+
+Menu Pomme, « À propos de ce Mac » : « Puce Apple M… » donne le fichier aarch64, « Processeur Intel » donne le fichier x86_64.
+
+L'application demande macOS 13 (Ventura) ou plus récent.
