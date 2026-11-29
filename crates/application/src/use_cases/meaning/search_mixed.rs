@@ -3,10 +3,10 @@
 
 use std::collections::HashMap;
 
-use domain::NoteOrder;
 use domain::ranking::fuse;
 use domain::search::SearchQuery;
 use domain::{ContentType, MeaningModel, NotePath};
+use domain::{ErrorText, NoteOrder};
 
 use crate::use_cases::{MAX_RESULTS, SearchByMeaning, SearchNotes, SearchResult};
 use crate::{AppError, MeaningModels, MeaningSearch, ModelState, NoteIndex};
@@ -47,6 +47,24 @@ impl MeaningUse {
                 "la recherche par le sens a échoué ({cause}) ; en attendant, seule la recherche \
                  par mots répond"
             )),
+        }
+    }
+}
+
+impl MeaningUse {
+    /// Le texte que l'interface traduit pour dire [`reason`](Self::reason) ; rien quand le sens a
+    /// servi.
+    #[must_use]
+    pub fn reason_text(&self) -> Option<ErrorText> {
+        match self {
+            Self::Used => None,
+            Self::ModelMissing(model) => {
+                Some(ErrorText::new("erreurs-sens-modele-absent").with("modele", model.label()))
+            }
+            Self::NotComputed(model) => {
+                Some(ErrorText::new("erreurs-sens-pas-calcule").with("modele", model.label()))
+            }
+            Self::Failed(cause) => Some(ErrorText::new("erreurs-sens-echec").with("cause", cause)),
         }
     }
 }
@@ -211,6 +229,36 @@ mod tests {
             MeaningUse::Failed("disque plein".into()).reason().unwrap(),
             "la recherche par le sens a échoué (disque plein) ; en attendant, seule la recherche \
              par mots répond"
+        );
+    }
+
+    #[test]
+    fn each_reason_has_its_text_for_the_interface() {
+        let text = |meaning: MeaningUse| {
+            let text = meaning.reason_text().unwrap();
+            (text.key(), text.params().to_vec())
+        };
+        assert_eq!(MeaningUse::Used.reason_text(), None);
+        assert_eq!(
+            text(MeaningUse::ModelMissing(MODEL)),
+            (
+                "erreurs-sens-modele-absent",
+                vec![("modele", "E5 petit".to_owned())]
+            )
+        );
+        assert_eq!(
+            text(MeaningUse::NotComputed(MeaningModel::Large)),
+            (
+                "erreurs-sens-pas-calcule",
+                vec![("modele", "E5 grand".to_owned())]
+            )
+        );
+        assert_eq!(
+            text(MeaningUse::Failed("disque plein".into())),
+            (
+                "erreurs-sens-echec",
+                vec![("cause", "disque plein".to_owned())]
+            )
         );
     }
 

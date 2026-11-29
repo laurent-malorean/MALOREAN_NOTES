@@ -34,7 +34,7 @@ erreurs-piece-jointe-introuvable = la pièce jointe « { $nom } » est introuvab
 erreurs-pas-une-piece-jointe = « { $lien } » n'est pas une pièce jointe de la note
 erreurs-piece-jointe-incomplete = le fichier à joindre n'a pas été reçu en entier
 erreurs-image-incomplete = l'image à enregistrer n'a pas été reçue en entier
-erreurs-version-disparue = la version du { $date } n'existe plus
+erreurs-version-disparue = la version du { $version } n'existe plus
 erreurs-stockage-indisponible = stockage indisponible : { $raison }
 
 ## Espaces de travail
@@ -132,6 +132,17 @@ erreurs-claude-arrete = la réponse de Claude a été arrêtée
 erreurs-claude-sans-reponse = Claude Code s'est arrêté sans répondre : { $raison }
 erreurs-claude-deconnexion-echouee = la déconnexion n'a pas abouti : réessayez, ou tapez « claude auth logout » dans le Terminal
 erreurs-claude-connexion-echouee = la connexion n'a pas abouti : réessayez, ou tapez « claude auth login » dans le Terminal
+erreurs-claude-pret = Claude Code est prêt, connecté à votre abonnement Claude
+erreurs-claude-pas-installe = Claude Code n'est pas installé sur ce Mac : installez-le, tapez « claude auth login » dans le Terminal, puis rouvrez la colonne Claude Code
+erreurs-claude-pas-connecte = Claude Code n'est pas connecté à votre abonnement Claude : cliquez sur « Se connecter », ou tapez « claude auth login » dans le Terminal puis rouvrez la colonne Claude Code
+erreurs-claude-incompatible = Claude Code ne connaît pas { $option } : mettez-le à jour (tapez « claude update » dans le Terminal), puis rouvrez la colonne Claude Code
+erreurs-claude-statut-inconnu = Claude Code n'a pas pu dire s'il est connecté : tapez « claude auth status » dans le Terminal pour voir ce qui ne va pas
+
+## Serveurs MCP extérieurs
+erreurs-serveurs-mcp-claude-absent = Claude Code n'est pas installé sur ce Mac : voyez la colonne Claude Code, puis cliquez sur « Actualiser ».
+erreurs-serveurs-mcp-claude-deconnecte = Claude Code n'est pas connecté à votre abonnement Claude : connectez-le dans la colonne Claude Code, puis cliquez sur « Actualiser ».
+erreurs-serveurs-mcp-claude-muet = Claude Code ne répond pas comme prévu : voyez la colonne Claude Code, puis cliquez sur « Actualiser ».
+erreurs-serveurs-mcp-liste-echec = Claude Code n'a pas donné la liste de ses serveurs MCP : { $raison }. Cliquez sur « Actualiser ».
 erreurs-conversation-inconnue = la conversation à continuer est inconnue : commencez-en une nouvelle
 erreurs-nom-de-serveur-invalide = « { $nom } » n'est pas un nom de serveur MCP
 erreurs-branchement-indisponible = brancher une IA n'est pas disponible
@@ -149,6 +160,9 @@ erreurs-modele-calcul-echoue = le calcul du sens a échoué ({ $raison }) : supp
 erreurs-modele-de-sens-inconnu = modèle de sens inconnu : « { $nom } » ; ceux qui existent : « e5-small », « e5-large »
 erreurs-telechargement-deja-en-cours = le téléchargement du modèle « { $modele } » est déjà en cours : attendez qu'il se termine, ou annulez-le
 erreurs-suppression-pendant-telechargement = le modèle « { $modele } » est en cours de téléchargement : annulez le téléchargement avant de le supprimer
+erreurs-sens-modele-absent = le modèle « { $modele } » n'est pas téléchargé : téléchargez-le dans les réglages ; en attendant, seule la recherche par mots répond
+erreurs-sens-pas-calcule = le sens des notes n'est pas encore calculé avec le modèle « { $modele } » : patientez quelques instants ; en attendant, seule la recherche par mots répond
+erreurs-sens-echec = la recherche par le sens a échoué ({ $cause }) ; en attendant, seule la recherche par mots répond
 
 ## Export, impression, fenêtre, système
 erreurs-export-indisponible = l'export n'est pas disponible

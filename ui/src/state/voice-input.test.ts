@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { detailText } from "../bridge/error-message";
 import type { VoiceEventItem, VoiceInputStatusItem } from "../bridge";
 import {
   levelOf,
@@ -43,8 +44,10 @@ describe("saisie vocale : où elle en est après chaque événement du moteur", 
   });
 
   it("le silence et l'échec arrêtent l'écoute, qui finit par `ended`", () => {
-    expect(after("listening", { kind: "silence", message: "m" })).toBe("ending");
-    expect(after("preparing", { kind: "failed", reason: "stopped", message: "m" })).toBe("ending");
+    expect(after("listening", { kind: "silence" })).toBe("ending");
+    expect(after("preparing", { kind: "failed", reason: "stopped", error: detailText("m") })).toBe(
+      "ending",
+    );
   });
 
   it("les textes et le niveau ne changent rien", () => {
@@ -105,7 +108,7 @@ describe("saisie vocale : ce que dit le micro", () => {
     const engine = {
       kind: "unavailable",
       code: "systemTooOld",
-      message: "Saisie vocale : macOS 26 minimum",
+      error: { key: "erreurs-saisie-vocale-systeme-trop-ancien", params: {} },
     } as const;
     expect(microphoneOf(input({ engine }))).toEqual({
       kind: "unavailable",
@@ -131,7 +134,11 @@ describe("saisie vocale : ce que dit le micro", () => {
   });
 
   it("la raison du moteur passe avant le reste ; l'accès refusé après « ouvrez une note »", () => {
-    const engine = { kind: "unavailable", code: "engineMissing", message: "introuvable" } as const;
+    const engine = {
+      kind: "unavailable",
+      code: "engineMissing",
+      error: detailText("introuvable"),
+    } as const;
     expect(microphoneOf(input({ engine, editable: false, denied: true })).title).toBe(
       "introuvable",
     );

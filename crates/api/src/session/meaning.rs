@@ -200,7 +200,7 @@ impl Session {
                 let error = ApiError::from(error);
                 self.announce_download(ModelDownloadItem::Failed {
                     model: model.name().to_owned(),
-                    message: error.message.clone(),
+                    text: error.clone(),
                 });
                 Err(error)
             }

@@ -187,26 +187,52 @@ fn a_name_that_is_empty_is_refused_with_a_message() {
     }
 }
 
+/// Ce que la rubrique montre quand la liste ne se lit pas : le genre, la clé du texte et la phrase
+/// que l'interface en tire.
+fn unavailable_text(window: &WebviewWindow<MockRuntime>) -> (Value, String, String) {
+    let shown = call(window, "list_mcp_servers", json!({})).unwrap();
+    let sentence = common::as_shown(shown["text"].clone())["message"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    (
+        shown["kind"].clone(),
+        shown["text"]["key"].as_str().unwrap().to_owned(),
+        sentence,
+    )
+}
+
 #[test]
 fn without_claude_code_or_without_its_connection_the_rubric_gets_a_sentence() {
     let missing = "Claude Code n'est pas installé sur ce Mac : voyez la colonne Claude Code, puis cliquez sur « Actualiser ».";
     let (_session, window) = window(None);
     assert_eq!(
-        call(&window, "list_mcp_servers", json!({})).unwrap(),
-        json!({ "kind": "unavailable", "message": missing })
+        unavailable_text(&window),
+        (
+            json!("unavailable"),
+            "erreurs-serveurs-mcp-claude-absent".to_owned(),
+            missing.to_owned()
+        )
     );
     let logged_out = Arc::new(claude().with_status(ClaudeStatus::LoggedOut));
     let (_session, window) = window_of(&logged_out);
     assert_eq!(
-        call(&window, "list_mcp_servers", json!({})).unwrap(),
-        json!({ "kind": "unavailable", "message":
-            "Claude Code n'est pas connecté à votre abonnement Claude : connectez-le dans la colonne Claude Code, puis cliquez sur « Actualiser »." })
+        unavailable_text(&window),
+        (
+            json!("unavailable"),
+            "erreurs-serveurs-mcp-claude-deconnecte".to_owned(),
+            "Claude Code n'est pas connecté à votre abonnement Claude : connectez-le dans la colonne Claude Code, puis cliquez sur « Actualiser ».".to_owned()
+        )
     );
     let silent = Arc::new(FakeClaudeCode::default().failing_to_list_servers(ClaudeError::Missing));
     let (_session, window) = window_of(&silent);
     assert_eq!(
-        call(&window, "list_mcp_servers", json!({})).unwrap(),
-        json!({ "kind": "unavailable", "message": missing })
+        unavailable_text(&window),
+        (
+            json!("unavailable"),
+            "erreurs-serveurs-mcp-claude-absent".to_owned(),
+            missing.to_owned()
+        )
     );
 }
 

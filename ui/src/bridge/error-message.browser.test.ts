@@ -12,6 +12,13 @@ describe("errorMessage : le texte d'une erreur de Rust", () => {
     expect(errorMessage({ key: "erreurs-detail", params: { detail: "boum" } })).toBe("boum");
   });
 
+  it("écrit le moment d'une version disparue dans la langue, comme Rust l'écrivait en français", () => {
+    const params = { version: "2026-11-18 14h30" };
+    expect(errorMessage({ key: "erreurs-version-disparue", params })).toBe(
+      "la version du 18 novembre 2026 à 14:30 n'existe plus",
+    );
+  });
+
   it("dit une erreur interne, jamais une clé nue, quand la clé n'est pas au catalogue", () => {
     expect(errorMessage({ key: "erreurs-inventee", params: {} })).toBe(
       "erreur interne : erreurs-inventee",

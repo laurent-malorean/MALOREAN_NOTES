@@ -4,6 +4,7 @@
 // n'est pas là : une phrase, aucune liste), `empty` (aucun serveur connu), `failing` (la lecture échoue), `many` (huit connecteurs « À connecter » de plus) ; `mcpDelay` :
 // durée de la lecture, en millisecondes.
 import type { McpServerItem, McpServersItem } from "../src/bridge";
+import { detailText } from "./detail-text";
 
 type Handler = (args: Record<string, unknown>) => unknown;
 
@@ -77,7 +78,7 @@ export function fakeMcpServers(state: FakeMcpServers): Record<string, Handler> {
     list_mcp_servers: async () => {
       mcpServers.reads += 1;
       await new Promise((resolve) => setTimeout(resolve, mcpServers.delay));
-      if (mcpServers.mode === "absent") return { kind: "unavailable", message: ABSENT };
+      if (mcpServers.mode === "absent") return { kind: "unavailable", text: detailText(ABSENT) };
       if (mcpServers.mode === "failing") throw { message: "stockage indisponible : préférences" };
       if (mcpServers.mode === "empty") return { kind: "listed", servers: [] };
       return listing(mcpServers);

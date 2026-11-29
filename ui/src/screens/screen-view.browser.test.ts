@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { detailText } from "../bridge/error-message";
 import type { MeaningSearchItem, SearchResultItem } from "../bridge";
 import {
   folderSelected,
@@ -196,7 +197,7 @@ describe("affichage de l'écran", () => {
     const opened = workspaceOpened(workspace, [], []);
     const failed: MeaningSearchItem = {
       results: [],
-      meaning: { kind: "failed", message: "Le calcul a échoué." },
+      meaning: { kind: "failed", text: detailText("Le calcul a échoué.") },
     };
     const searching = ideasAnswered(searchTyped(opened, "pain"), "pain", failed);
     renderScreen(view, searching, ignore);

@@ -59,6 +59,25 @@ export function longDateText(date: Date | number, options: Intl.DateTimeFormatOp
     .join("");
 }
 
+/** Un moment gardé par Rust (`2026-11-18 14h30`, et ` (2)` pour le deuxième de la même minute) : `18 novembre 2026 à 14:30`. */
+export function momentText(moment: string): string {
+  const parts = /^(\d{4})-(\d{2})-(\d{2}) (\d{2})h(\d{2})(?: \((\d+)\))?$/.exec(moment);
+  if (parts === null) return moment;
+  const [year, month, day, hour, minute] = parts.slice(1, 6).map(Number) as [
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+  const at = Date.UTC(year, month - 1, day, hour, minute);
+  const text = t("commun-date-heure", {
+    date: longDateText(at, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
+    heure: dateText(at, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }),
+  });
+  return parts[6] === undefined ? text : `${text} (${parts[6]})`;
+}
+
 const numberFormats = new Map<string, Intl.NumberFormat>();
 
 /** Un nombre avec les séparateurs de la langue : « 1 234 567,5 » en français. */

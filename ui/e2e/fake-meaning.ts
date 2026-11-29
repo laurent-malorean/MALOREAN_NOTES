@@ -3,6 +3,7 @@
 // fixe : des groupes de mots qui se ressemblent. Les vraies règles (modèles, vecteurs, classement)
 // sont testées côté Rust. `meaning=ready` dans l'adresse : le modèle par défaut est déjà là et calculé.
 import { emit } from "@tauri-apps/api/event";
+import { detailText } from "./detail-text";
 import type { NoteListItem, SearchResultItem } from "../src/bridge";
 
 type Handler = (args: Record<string, string>) => unknown;
@@ -119,12 +120,12 @@ function searching(state: State, helpers: MeaningHelpers): Handler {
     const model = state.chosen;
     if (!state.downloaded[model]) {
       const message = `Le modèle « ${LABELS[model]} » n'est pas téléchargé : la recherche s'est faite par les mots seuls.`;
-      return { results: [], meaning: { kind: "modelMissing", model, message } };
+      return { results: [], meaning: { kind: "modelMissing", model, text: detailText(message) } };
     }
     if (!readyOf(state, helpers)) {
       const message =
         "Le sens n'est pas encore calculé pour toutes les notes : les résultats sont incomplets.";
-      return { results: [], meaning: { kind: "notComputed", model, message } };
+      return { results: [], meaning: { kind: "notComputed", model, text: detailText(message) } };
     }
     const wanted = expanded(helpers.folded(query).split(/\s+/).filter(Boolean));
     const found = Object.entries(helpers.notes())
@@ -179,7 +180,11 @@ export function fakeMeaning(fake: FakeMeaning, helpers: MeaningHelpers): Record<
       const model = state.downloading;
       state.downloading = null;
       if (model === null) return null;
-      await emit("model-download", { kind: "failed", model, message: "Téléchargement annulé." });
+      await emit("model-download", {
+        kind: "failed",
+        model,
+        text: detailText("Téléchargement annulé."),
+      });
       end.download("Téléchargement annulé.");
       return null;
     },

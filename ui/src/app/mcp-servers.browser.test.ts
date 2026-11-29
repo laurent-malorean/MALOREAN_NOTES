@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { detailText } from "../bridge/error-message";
 import { settle } from "../../test-support/app-fixture";
 import type { McpServerItem, McpServersItem } from "../bridge";
 import { TAB_SHOWN } from "../state/settings-tabs";
@@ -97,7 +98,7 @@ describe("serveurs MCP : la rubrique des réglages", () => {
   });
 
   it("montre la phrase du moteur quand Claude Code est absent ou pas connecté", async () => {
-    const t = setup([{ kind: "unavailable", message: "Claude Code n'est pas connecté." }]);
+    const t = setup([{ kind: "unavailable", text: detailText("Claude Code n'est pas connecté.") }]);
     t.show();
     await settle();
     expect(t.status().textContent).toBe("Claude Code n'est pas connecté.");

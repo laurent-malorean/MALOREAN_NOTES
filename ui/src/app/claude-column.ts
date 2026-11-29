@@ -7,6 +7,7 @@
 // La carte des agents et la charge (version du modèle, limite d'utilisation, contexte) suivent les
 // mêmes événements ; le compte Claude se montre et se change en haut de la colonne (fiche 0032).
 import type * as Bridge from "../bridge";
+import { detailText, errorMessage } from "../bridge/error-message";
 import { noteHtml } from "../rendering/note-html";
 import {
   CHECKING_CLAUDE,
@@ -94,9 +95,9 @@ async function checkStatus(
   account.showStatus(null);
   const status = await backend.claudeStatus().catch((error: unknown): Bridge.ClaudeStatusItem => ({
     kind: "unavailable",
-    reason: backend.errorMessage(error),
+    text: detailText(backend.errorMessage(error)),
   }));
-  view.showUnavailable(status.kind === "unavailable" ? status.reason : null);
+  view.showUnavailable(status.kind === "unavailable" ? errorMessage(status.text) : null);
   account.showStatus(status);
   view.focus();
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { detailText } from "../bridge/error-message";
 import type { MeaningSearchItem, NoteListItem, SearchResultItem } from "../bridge";
 import {
   currentFolder,
@@ -249,7 +250,7 @@ describe("recherche", () => {
   it("garde aussi la réponse du sens pendant qu'on continue de taper, et l'oublie sous le seuil", () => {
     const ideas: MeaningSearchItem = {
       results: [],
-      meaning: { kind: "failed", message: "raté" },
+      meaning: { kind: "failed", text: detailText("raté") },
     };
     const answered = ideasAnswered(searchTyped(opened(), "pai"), "pai", ideas);
     expect(searchOf(searchTyped(answered, "pain"))).toEqual({

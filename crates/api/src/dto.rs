@@ -3,6 +3,8 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::ApiError;
+
 mod agenda_12;
 mod agenda_12_change;
 mod canvas;
@@ -459,10 +461,9 @@ pub enum StandardItem {
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct VersionItem {
-    /// Son identifiant, à renvoyer pour la comparer ou la restaurer : `2026-11-18 14h30`.
+    /// Son identifiant, à renvoyer pour la comparer ou la restaurer : `2026-11-18 14h30`. C'est
+    /// aussi sa date : l'interface l'écrit dans la langue de l'interface (fiche 0120).
     pub id: String,
-    /// Sa date, telle que l'historique la montre : `18 novembre 2026 à 14:30`.
-    pub label: String,
 }
 
 /// D'où vient un morceau de la comparaison de deux textes : une ligne entre la note actuelle et
@@ -522,10 +523,10 @@ impl From<WritingActionItem> for domain::writing::WritingAction {
 pub enum AssistantStatus {
     /// Les actions d'aide à l'écriture sont possibles.
     Available,
-    /// Elles ne le sont pas, pour cette raison, prête à afficher.
+    /// Elles ne le sont pas, pour cette raison.
     Unavailable {
-        /// Ce qui manque, et ce qu'on peut faire.
-        reason: String,
+        /// Ce qui manque, et ce qu'on peut faire : le texte que l'interface traduit.
+        text: ApiError,
     },
 }
 
@@ -552,6 +553,7 @@ pub struct IndexOverviewItem {
     /// l'indexation relit.
     #[ts(type = "number")]
     pub total: usize,
-    /// La dernière reconstruction depuis le lancement, en toutes lettres ; rien s'il n'y en a pas eu.
+    /// La dernière reconstruction depuis le lancement, par son moment (`2026-11-18 14h30`, que
+    /// l'interface écrit dans sa langue) ; rien s'il n'y en a pas eu.
     pub rebuilt: Option<String>,
 }

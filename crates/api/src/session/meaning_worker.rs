@@ -172,7 +172,7 @@ impl MeaningWorker {
             Ok(model) => model,
             Err(error) => {
                 self.announce(MeaningProgressItem::Failed {
-                    message: ApiError::from(AppError::from(error)).message,
+                    text: ApiError::from(AppError::from(error)),
                 });
                 return;
             }
@@ -209,7 +209,7 @@ impl MeaningWorker {
             }),
             Ok(_) => {}
             Err(error) => self.announce(MeaningProgressItem::Failed {
-                message: ApiError::from(error).message,
+                text: ApiError::from(error),
             }),
         }
     }

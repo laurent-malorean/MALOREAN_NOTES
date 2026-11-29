@@ -1,4 +1,5 @@
 import { EditorView } from "@codemirror/view";
+import { detailText } from "../bridge/error-message";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AssistantStatus, ProposalItem } from "../bridge";
 import { createEditor } from "../editor/editor";
@@ -193,11 +194,11 @@ describe("aide à l'écriture", () => {
 
   it("sur un Mac où l'assistant ne peut pas répondre, dit pourquoi sans rien demander", async () => {
     const t = setup({
-      status: { kind: "unavailable", reason: "Apple Intelligence n'est pas activé" },
+      status: { kind: "unavailable", text: detailText("Apple Intelligence n'est pas activé") },
     });
     await expect(t.assistant.status).resolves.toEqual({
       kind: "unavailable",
-      reason: "Apple Intelligence n'est pas activé",
+      text: detailText("Apple Intelligence n'est pas activé"),
     });
     t.select(7, 20);
     t.assistant.propose("correct");
@@ -208,7 +209,7 @@ describe("aide à l'écriture", () => {
     const t = setup({ status: new Error("fil arrêté") });
     await expect(t.assistant.status).resolves.toEqual({
       kind: "unavailable",
-      reason: NOT_ANSWERING,
+      text: detailText(NOT_ANSWERING),
     });
     t.select(7, 20);
     t.assistant.propose("correct");
@@ -272,7 +273,7 @@ describe("menu de la sélection", () => {
   });
 
   it("grise les actions et dit pourquoi sur un Mac où l'assistant ne peut pas répondre", async () => {
-    const t = setup({ status: { kind: "unavailable", reason: "Mac non compatible" } });
+    const t = setup({ status: { kind: "unavailable", text: detailText("Mac non compatible") } });
     await t.assistant.status;
     t.select(7, 20);
     t.rightClick(t.content);

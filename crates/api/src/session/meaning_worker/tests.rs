@@ -188,13 +188,16 @@ fn a_failed_computation_says_why_and_leaves_the_worker_ready() {
     let worker = worker_on(Arc::new(BrokenModels::failing()), &recorder);
     worker.switch(store_with("a.md", 2));
     worker.wait_idle();
+    let progress = recorder.progress();
+    let [MeaningProgressItem::Failed { text }] = progress.as_slice() else {
+        panic!("{progress:?}");
+    };
+    assert_eq!(text.key, "erreurs-modele-calcul-echoue");
+    assert_eq!(text.params["raison"], "boum");
     assert_eq!(
-        recorder.progress(),
-        [MeaningProgressItem::Failed {
-            message: "le calcul du sens a échoué (boum) : supprimez le modèle dans les \
-                      réglages puis téléchargez-le de nouveau"
-                .into()
-        }]
+        text.message,
+        "le calcul du sens a échoué (boum) : supprimez le modèle dans les \
+         réglages puis téléchargez-le de nouveau"
     );
     assert!(!worker.is_computing());
     assert!(!worker.state().running);
@@ -213,10 +216,14 @@ fn unreadable_preferences_are_told_and_nothing_is_computed() {
     worker.wait_idle();
     assert_eq!(status(&store), (0, 2));
     let told = recorder.progress();
-    let [MeaningProgressItem::Failed { message }] = told.as_slice() else {
+    let [MeaningProgressItem::Failed { text }] = told.as_slice() else {
         panic!("{told:?}");
     };
-    assert!(message.contains("préférences illisibles"), "{message}");
+    assert!(
+        text.message.contains("préférences illisibles"),
+        "{}",
+        text.message
+    );
 }
 
 #[test]

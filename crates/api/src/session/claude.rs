@@ -36,8 +36,8 @@ impl Session {
                 email: account.email,
                 organization: account.organization,
             },
-            reason => ClaudeStatusItem::Unavailable {
-                reason: reason.to_string(),
+            unavailable => ClaudeStatusItem::Unavailable {
+                text: unavailable.into(),
             },
         }
     }

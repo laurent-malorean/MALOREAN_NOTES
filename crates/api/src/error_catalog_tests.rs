@@ -5,9 +5,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use application::use_cases::{MeaningUse, ServersUnavailable};
 use application::{
-    AppError, AssistError, ClaudeError, EmptyLocation, MeaningError, MeaningIndexError, StoreError,
-    Unavailability,
+    AppError, AssistError, ClaudeAccount, ClaudeError, ClaudeStatus, EmptyLocation, MeaningError,
+    MeaningIndexError, StoreError, Unavailability,
 };
 use domain::agenda_12::{DateError, EventUnreadable, TitleError};
 use domain::crm::{BodyError, InvalidDay, NameError, StageError};
@@ -56,7 +57,15 @@ fn rendered(catalog: &BTreeMap<String, String>, error: &ApiError) -> String {
         .unwrap_or_else(|| panic!("la clé {} n'est pas dans erreurs.ftl", error.key))
         .clone();
     for (name, value) in &error.params {
-        text = text.replace(&format!("{{ ${name} }}"), value);
+        // L'interface écrit le moment d'une version dans sa langue ; ici, comme Rust le dit en français.
+        let value = if error.key == "erreurs-version-disparue" {
+            Version::parse(value)
+                .expect("un identifiant de version")
+                .label()
+        } else {
+            value.clone()
+        };
+        text = text.replace(&format!("{{ ${name} }}"), &value);
     }
     text
 }
@@ -254,8 +263,34 @@ fn assistant_errors() -> Vec<AppError> {
     errors
 }
 
+/// Les états que l'interface lit sans que ce soit une erreur : Claude Code, la liste des serveurs
+/// MCP, le sens d'une recherche, dits par les mêmes textes (fiche 0118).
+fn state_texts() -> Vec<ApiError> {
+    let mut states = vec![
+        ApiError::from(ClaudeStatus::Ready(ClaudeAccount::default())),
+        ApiError::from(ClaudeStatus::Missing),
+        ApiError::from(ClaudeStatus::LoggedOut),
+        ApiError::from(ClaudeStatus::Incompatible("--mcp-config".into())),
+        ApiError::from(ClaudeStatus::Failed),
+        ApiError::from(ServersUnavailable::NotInstalled),
+        ApiError::from(ServersUnavailable::LoggedOut),
+        ApiError::from(ServersUnavailable::NotAnswering),
+        ApiError::from(ServersUnavailable::ListFailed("délai dépassé".into())),
+    ];
+    for meaning in [
+        MeaningUse::ModelMissing(MeaningModel::Small),
+        MeaningUse::NotComputed(MeaningModel::Large),
+        MeaningUse::Failed("disque plein".into()),
+    ] {
+        let text = meaning.reason_text().unwrap();
+        states.push(ApiError::said(&text, meaning.reason().unwrap()));
+    }
+    states
+}
+
 fn api_errors() -> Vec<ApiError> {
     let mut errors: Vec<ApiError> = app_errors().into_iter().map(ApiError::from).collect();
+    errors.extend(state_texts());
     errors.extend(voice_and_crm_errors().into_iter().map(ApiError::from));
     errors.extend(agenda_and_meaning_errors().into_iter().map(ApiError::from));
     errors.extend(assistant_errors().into_iter().map(ApiError::from));

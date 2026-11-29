@@ -2,6 +2,7 @@
 // reformule et résume par une phrase fixe ; `assistant=unavailable` dans l'adresse le rend
 // indisponible, comme sur un Mac sans Apple Intelligence.
 import type { AssistantStatus, DifferenceItem, ProposalItem } from "../src/bridge";
+import { detailText } from "./detail-text";
 
 type Handler = (args: Record<string, unknown>) => unknown;
 
@@ -20,7 +21,7 @@ export function fakeWritingState(params: URLSearchParams): FakeWriting {
   return {
     assistant:
       params.get("assistant") === "unavailable"
-        ? { kind: "unavailable", reason: UNAVAILABLE }
+        ? { kind: "unavailable", text: detailText(UNAVAILABLE) }
         : { kind: "available" },
     rewritings: [],
   };
@@ -62,7 +63,8 @@ export function fakeWriting(state: FakeWriting): Record<string, Handler> {
   return {
     assistant_status: () => state.assistant,
     propose_rewriting: ({ action, selection }): ProposalItem => {
-      if (state.assistant.kind === "unavailable") throw { message: state.assistant.reason };
+      if (state.assistant.kind === "unavailable")
+        throw { message: state.assistant.text.params.detail };
       state.rewritings.push([action as string, selection as string]);
       const text = proposed(action as string, selection as string);
       return { text, differences: differences(selection as string, text) };

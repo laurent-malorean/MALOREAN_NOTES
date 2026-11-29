@@ -24,6 +24,7 @@ saisie-vocale-micro-arreter = Arrêter la saisie vocale
 saisie-vocale-micro-ouvrir-note = Saisie vocale : ouvrez une note
 saisie-vocale-micro-refuse = Saisie vocale : accès au micro refusé
 saisie-vocale-refus = La saisie vocale a besoin du micro et de la reconnaissance vocale.
+saisie-vocale-silence = Saisie vocale arrêtée : silence
 saisie-vocale-ouvrir-macos = Ouvrir les réglages de macOS
 saisie-vocale-telechargement = Téléchargement du modèle
 saisie-vocale-cote-gauche = gauche

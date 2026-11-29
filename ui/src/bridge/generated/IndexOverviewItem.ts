@@ -14,6 +14,7 @@ notes: number,
  */
 total: number, 
 /**
- * La dernière reconstruction depuis le lancement, en toutes lettres ; rien s'il n'y en a pas eu.
+ * La dernière reconstruction depuis le lancement, par son moment (`2026-11-18 14h30`, que
+ * l'interface écrit dans sa langue) ; rien s'il n'y en a pas eu.
  */
 rebuilt: string | null, };

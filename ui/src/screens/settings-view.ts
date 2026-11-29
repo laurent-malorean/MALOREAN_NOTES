@@ -1,5 +1,6 @@
 // Écran de réglages : une fenêtre par-dessus l'application, qui applique chaque réglage dès qu'il est changé.
 import { t } from "../i18n";
+import { numberText } from "../i18n/dates";
 import type { PreferenceStorage } from "../state/focus-preference";
 import {
   type ChoiceField,
@@ -17,8 +18,6 @@ import {
   TAB_SHOWN,
   tabMoved,
 } from "../state/settings-tabs";
-
-const number = new Intl.NumberFormat("fr-FR");
 
 /** Ce dont chaque champ a besoin : les réglages en cours, et de quoi en appliquer de nouveaux. */
 interface Editing {
@@ -63,8 +62,8 @@ function numberField(field: NumberField, { current, apply }: Editing): HTMLEleme
     `setting-${field.key}-error`,
     "setting-error",
     t("reglages-vue-nombre-invalide", {
-      min: number.format(field.min),
-      max: number.format(field.max),
+      min: numberText(field.min),
+      max: numberText(field.max),
     }),
   );
   const showValid = (valid: boolean) => {
@@ -190,10 +189,10 @@ export function openSettings(
   const form = document.createElement("form");
   form.method = "dialog";
   const title = document.createElement("h2");
-  title.textContent = t("reglages-vue-titre");
+  title.textContent = t("commun-reglages");
   const close = document.createElement("button");
   close.className = "primary";
-  close.textContent = t("reglages-vue-fermer");
+  close.textContent = t("commun-fermer");
   const footer = document.createElement("footer");
   footer.append(close);
   const names = [...new Set(SETTING_FIELDS.map((f) => f.group))];

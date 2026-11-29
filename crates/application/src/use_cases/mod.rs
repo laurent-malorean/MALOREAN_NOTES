@@ -68,7 +68,7 @@ pub use history::{
 pub use index::{ReadIndexStatus, RebuildIndex, RefreshIndex};
 pub use link_choices::{LinkChoices, LinkableContent};
 pub use list_notes::{ListAllNotes, ListNotes};
-pub use mcp_servers::{McpServers, ServersListing};
+pub use mcp_servers::{McpServers, ServersListing, ServersUnavailable};
 pub use meaning::{
     BATCH_SIZE, ChooseModel, ComputeListener, ComputeMeaning, ComputeOutcome, ComputeProgress,
     DownloadModel, MeaningOverview, MeaningUse, MixedResults, ModelOverview, ReadMeaningStatus,

@@ -19,6 +19,7 @@
 // l'adresse `CLAUDE_SIGN_IN_ADDRESS`, puis le connecte à `CLAUDE_OTHER_ACCOUNT`. `claudeLogin=hanging` :
 // la connexion attend le navigateur jusqu'à être annulée ; `claudeLogin=failed` : elle n'aboutit pas.
 import { emit } from "@tauri-apps/api/event";
+import { detailText } from "./detail-text";
 import type { ClaudeEventItem, ClaudeStatusItem, TurnSettingsItem } from "../src/bridge";
 import { FIRST } from "./fake-workspaces";
 
@@ -258,7 +259,9 @@ export function fakeClaudeState(params: URLSearchParams): FakeClaude {
   const login = params.get("claudeLogin");
   return {
     claude:
-      reason === undefined ? { kind: "ready", ...CLAUDE_ACCOUNT } : { kind: "unavailable", reason },
+      reason === undefined
+        ? { kind: "ready", ...CLAUDE_ACCOUNT }
+        : { kind: "unavailable", text: detailText(reason) },
     claudeLogin: login === "hanging" || login === "failed" ? login : "done",
     claudeAccountCalls: [],
     claudeTurn: turn === "hanging" || turn === "busy" ? turn : "replayed",
@@ -391,7 +394,7 @@ export function fakeClaude(
     stop_claude: () => (stopping.stop(), null),
     log_out_of_claude: () => {
       state.claudeAccountCalls.push("logout");
-      state.claude = { kind: "unavailable", reason: CLAUDE_UNAVAILABLE.loggedOut ?? "" };
+      state.claude = { kind: "unavailable", text: detailText(CLAUDE_UNAVAILABLE.loggedOut ?? "") };
       return null;
     },
     log_in_to_claude: async () => {

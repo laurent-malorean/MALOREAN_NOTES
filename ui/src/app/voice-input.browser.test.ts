@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { detailText } from "../bridge/error-message";
 import { settle } from "../../test-support/app-fixture";
 import {
   allowed,
@@ -43,7 +44,7 @@ describe("saisie vocale : le micro au repos", () => {
     const s = await ready({
       kind: "unavailable",
       code: "systemTooOld",
-      message: "Saisie vocale : macOS 26 minimum",
+      error: detailText("Saisie vocale : macOS 26 minimum"),
     });
     expect(s.button().disabled).toBe(true);
     expect(s.button().title).toBe("Saisie vocale : macOS 26 minimum");
@@ -243,7 +244,7 @@ describe("saisie vocale : messages et erreurs", () => {
     const s = await ready();
     await click(s);
     s.send({ kind: "listening" });
-    s.send({ kind: "silence", message: "Saisie vocale arrêtée : silence" });
+    s.send({ kind: "silence" });
     expect(s.shown).toEqual([{ message: "Saisie vocale arrêtée : silence", kind: "info" }]);
     expect(s.button().disabled).toBe(true);
     s.send({ kind: "ended" });
@@ -253,7 +254,11 @@ describe("saisie vocale : messages et erreurs", () => {
   it("une erreur du moteur est montrée telle quelle, l'état est relu une fois l'écoute finie", async () => {
     const s = await ready();
     await click(s);
-    s.send({ kind: "failed", reason: "noMicrophone", message: "Aucun micro disponible." });
+    s.send({
+      kind: "failed",
+      reason: "noMicrophone",
+      error: detailText("Aucun micro disponible."),
+    });
     expect(s.shown).toEqual([
       { message: "Aucun micro disponible.", kind: "error", action: undefined },
     ]);
@@ -270,7 +275,7 @@ describe("saisie vocale : messages et erreurs", () => {
     s.send({
       kind: "failed",
       reason: "accessDenied",
-      message: "La saisie vocale a besoin du micro et de la reconnaissance vocale.",
+      error: detailText("La saisie vocale a besoin du micro et de la reconnaissance vocale."),
     });
     s.setStatus(allowed({ access: "denied" }));
     s.send({ kind: "ended" });
@@ -306,7 +311,7 @@ describe("saisie vocale : messages et erreurs", () => {
     await click(s);
     const message =
       "Le modèle de la langue n'a pas pu être téléchargé : vérifiez la connexion, puis réessayez.";
-    s.send({ kind: "failed", reason: "languageDownload", message });
+    s.send({ kind: "failed", reason: "languageDownload", error: detailText(message) });
     s.send({ kind: "ended" });
     await settle();
     expect(s.shown[0]?.message).toBe(message);
@@ -415,7 +420,9 @@ describe("saisie vocale : l'onglet des réglages", () => {
     const s = await ready({
       kind: "unavailable",
       code: "engineMissing",
-      message: "Le moteur de la saisie vocale est introuvable : réinstallez l'application.",
+      error: detailText(
+        "Le moteur de la saisie vocale est introuvable : réinstallez l'application.",
+      ),
     });
     const [element] = s.voice.settingsGroups();
     await settle();

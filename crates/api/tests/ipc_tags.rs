@@ -162,6 +162,6 @@ fn the_index_overview_is_read_on_request_of_the_interface() {
     assert_eq!(before, json!({"notes": 2, "total": 2, "rebuilt": null}));
     call(&window, "rebuild_index", json!({}));
     let after = call(&window, "index_overview", json!({}));
-    assert_eq!(after["rebuilt"], "16 novembre 2026 à 18:30");
+    assert_eq!(after["rebuilt"], "2026-11-16 18h30");
     assert!(BRIDGE_SOURCE.contains("\"index_overview\""));
 }

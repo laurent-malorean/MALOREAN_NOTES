@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { detailText } from "../bridge/error-message";
 import type { ClaudeStatusItem } from "../bridge";
 import { DURING_TURN } from "../screens/claude-account-view";
 import { EVERYWHERE } from "../state/claude-account";
@@ -6,7 +7,7 @@ import { type Account, createAccount, SIGNING_IN } from "./claude-account";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const READY: ClaudeStatusItem = { kind: "ready", email: "moi@example.com", organization: "Moi" };
-const LOGGED_OUT: ClaudeStatusItem = { kind: "unavailable", reason: "pas connecté" };
+const LOGGED_OUT: ClaudeStatusItem = { kind: "unavailable", text: detailText("pas connecté") };
 const ADDRESS = "https://claude.ai/oauth/authorize?faux=1";
 
 let container: HTMLDetailsElement;

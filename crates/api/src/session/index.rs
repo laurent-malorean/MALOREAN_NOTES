@@ -47,7 +47,7 @@ impl Session {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .get(opened.name.as_str())
-            .map(|moment| Version::at(*moment).label());
+            .map(|moment| Version::at(*moment).id());
         let status = ReadIndexStatus::new(&*opened.store, &*opened.index);
         Ok(IndexOverviewItem {
             notes: status.indexed_notes()?,
@@ -156,7 +156,7 @@ mod tests {
         session.rebuild_index().unwrap();
         let after = session.index_overview().unwrap();
         assert_eq!((after.notes, after.total), (2, 2));
-        assert_eq!(after.rebuilt.as_deref(), Some("16 novembre 2026 à 18:30"));
+        assert_eq!(after.rebuilt.as_deref(), Some("2026-11-16 18h30"));
     }
 
     #[test]

@@ -153,7 +153,7 @@ fn a_mac_too_old_says_so_and_nothing_starts() {
         json!({
             "kind": "unavailable",
             "code": "systemTooOld",
-            "message": "Saisie vocale : macOS 26 minimum",
+            "error": { "key": "erreurs-saisie-vocale-systeme-trop-ancien", "params": {} },
         })
     );
     assert_eq!(
@@ -166,9 +166,17 @@ fn a_mac_too_old_says_so_and_nothing_starts() {
 fn without_an_engine_the_voice_input_is_unavailable() {
     let (window, _) = window(None);
     let message = "Le moteur de la saisie vocale est introuvable : réinstallez l'application.";
+    let status = call(&window, "voice_input_status", json!({})).unwrap();
     assert_eq!(
-        call(&window, "voice_input_status", json!({})).unwrap(),
-        json!({ "kind": "unavailable", "code": "engineMissing", "message": message })
+        status,
+        json!({
+            "kind": "unavailable", "code": "engineMissing",
+            "error": { "key": "erreurs-saisie-vocale-moteur-introuvable", "params": {} },
+        })
+    );
+    assert_eq!(
+        common::as_shown(status["error"].clone()),
+        json!({ "message": message })
     );
     for (command, args) in [
         ("start_voice_input", json!({})),
@@ -407,7 +415,10 @@ fn an_engine_that_stops_by_itself_is_told_with_its_message() {
     assert_eq!(
         wait_for(&received, "ended"),
         vec![
-            json!({ "kind": "failed", "reason": "noMicrophone", "message": "Aucun micro disponible." }),
+            json!({
+                "kind": "failed", "reason": "noMicrophone",
+                "error": { "key": "erreurs-saisie-vocale-pas-de-micro", "params": {} },
+            }),
             json!({ "kind": "ended" }),
         ]
     );

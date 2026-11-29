@@ -2,6 +2,7 @@
 // le texte fixé, l'annulation, l'arrêt, les erreurs, et l'onglet « Saisie vocale » des réglages. Le moteur est
 // remplacé par le faux : les événements sont écrits d'avance (`window.backend.emitVoice`), aucun vrai micro.
 import { expect, type Page, test } from "@playwright/test";
+import { detailText } from "./detail-text";
 import {
   cursorAtEnd,
   grey,
@@ -186,7 +187,7 @@ test("changer de note arrête l'écoute et garde le texte provisoire dans la not
 test("le silence est dit par un bref message, puis le micro revient au repos", async ({ page }) => {
   await launch(page);
   await listen(page);
-  await say(page, { kind: "silence", message: "Saisie vocale arrêtée : silence" });
+  await say(page, { kind: "silence" });
   await say(page, { kind: "ended" });
   await expect(toast(page, "Saisie vocale arrêtée : silence")).toBeVisible();
   await expect(mic(page)).toHaveAttribute("aria-pressed", "false");
@@ -202,7 +203,7 @@ test("une erreur du moteur est montrée telle quelle ; la saisie peut être rela
   await say(page, {
     kind: "failed",
     reason: "stopped",
-    message: "La saisie vocale s'est arrêtée.",
+    error: detailText("La saisie vocale s'est arrêtée."),
   });
   await say(page, { kind: "ended" });
   await expect(toast(page, "La saisie vocale s'est arrêtée.")).toHaveClass(/toast-error/);
@@ -402,7 +403,7 @@ test("Réglages : les bips sont décochés par défaut ; cochés, un bip joue au
 
   await listen(page);
   await expect.poll(() => notes(page)).toBe(6);
-  await say(page, { kind: "silence", message: "Saisie vocale arrêtée : silence" });
+  await say(page, { kind: "silence" });
   await say(page, { kind: "ended" });
   await expect.poll(() => notes(page)).toBe(8);
 });

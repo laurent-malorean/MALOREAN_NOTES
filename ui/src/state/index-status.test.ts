@@ -3,9 +3,10 @@ import { indexBarView, indexStatusLines } from "./index-status";
 
 describe("état de l'index de mots", () => {
   it("dit le nombre de notes indexées et la dernière reconstruction", () => {
-    expect(
-      indexStatusLines({ notes: 1234, total: 2000, rebuilt: "23 novembre 2026 à 14:30" }),
-    ).toEqual(["1\u202f234 notes indexées", "Dernière reconstruction : 23 novembre 2026 à 14:30"]);
+    expect(indexStatusLines({ notes: 1234, total: 2000, rebuilt: "2026-11-23 14h30" })).toEqual([
+      "1\u202f234 notes indexées",
+      "Dernière reconstruction : 23 novembre 2026 à 14:30",
+    ]);
   });
 
   it("met au singulier, et dit qu'aucune reconstruction n'a eu lieu depuis le lancement", () => {
@@ -27,6 +28,13 @@ describe("barre de l'index des notes", () => {
 
   it("sépare les milliers à la française", () => {
     expect(at(1234, 2000)).toEqual({ percent: 61, written: "1\u202f234 sur 2\u202f000, 61 %" });
+  });
+
+  it("écrit les nombres comme l'ancien format français écrit en dur", () => {
+    const old = new Intl.NumberFormat("fr-FR");
+    expect(at(1234567, 2345678)?.written).toBe(
+      `${old.format(1234567)} sur ${old.format(2345678)}, 52 %`,
+    );
   });
 
   it("est vide à 0 et pleine à 100, jamais pleine avant la dernière note", () => {

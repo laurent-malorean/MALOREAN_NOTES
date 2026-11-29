@@ -3,6 +3,7 @@
 // reste utilisable) et par « Actualiser » ; cocher ou décocher vaut dès le message suivant, sans relire la liste. Les règles
 // (liste, tri, serveur introuvable, ce que Claude reçoit) sont celles du moteur.
 import type * as Bridge from "../bridge";
+import { errorMessage } from "../bridge/error-message";
 import { mcpServersGroup } from "../screens/mcp-servers-setting";
 import { type McpServersState, withAllowed } from "../state/mcp-servers";
 import { TAB_SHOWN } from "../state/settings-tabs";
@@ -51,7 +52,9 @@ class McpServersGroup {
     try {
       const listing = await this.deps.backend.listMcpServers();
       next =
-        listing.kind === "listed" ? listing : { kind: "unavailable", message: listing.message };
+        listing.kind === "listed"
+          ? listing
+          : { kind: "unavailable", message: errorMessage(listing.text) };
     } catch (error) {
       next = { kind: "unavailable", message: this.messageOf(error) };
     }

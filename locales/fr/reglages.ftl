@@ -3,8 +3,6 @@
 # des clés du module, en attendant la mise en commun dans `commun.ftl`.
 
 # L'écran
-reglages-vue-titre = Réglages
-reglages-vue-fermer = Fermer
 reglages-vue-parties = Parties des réglages
 reglages-vue-nombre-invalide = Un nombre entier entre { $min } et { $max }.
 

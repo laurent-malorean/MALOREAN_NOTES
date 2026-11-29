@@ -27,6 +27,6 @@ Date : 29/11/2026. Suite de la fiche 0110 (catalogue de textes) ; spécification
 
 ## Ce qui reste (hors de cette fiche)
 
-- Les états rendus par les DTO, qui ne passent pas par `ApiError` : `ClaudeStatusItem::Unavailable.reason`, l'état de la recherche par le sens, les événements de la saisie vocale, la liste des serveurs MCP. Même mécanisme à y appliquer (un champ clé + paramètres à la place du texte).
+- Les états rendus par les DTO, qui ne passent pas par `ApiError` : traités par la fiche 0121.
 - Le détail d'un canvas invalide (`CanvasError`, une cause en français lue dans le fichier) et les causes techniques de l'infrastructure (« lecture de … », « le relais s'est arrêté ») : la phrase est traduite, la cause est insérée telle quelle.
-- La date d'une version disparue (`la version du 18 novembre 2026 à 14:30`) est mise en forme par le domaine : à confier à `Intl` avec la tâche des dates.
+- La date d'une version disparue : traitée par la fiche 0121.

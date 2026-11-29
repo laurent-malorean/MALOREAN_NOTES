@@ -7,6 +7,9 @@ commun-jour-du-mois = { $categorie ->
    *[other] { $jour }
   }
 
+# Une date et une heure ensemble : « 18 novembre 2026 à 14:30 ».
+commun-date-heure = { $date } à { $heure }
+
 # Boutons et actions : le même mot partout
 commun-ajouter = Ajouter
 commun-aide = Aide

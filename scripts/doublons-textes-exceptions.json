@@ -72,14 +72,6 @@
     "pourquoi": "Le nom proposé pour un nouveau favori est écrit dans l'espace de travail de l'utilisateur : il doit rester stable même si le libellé affiché change."
   },
   {
-    "cles": ["commun-fermer", "reglages-vue-fermer"],
-    "pourquoi": "Provisoire : l'écran des réglages (settings-view.ts) est en cours de modification dans la branche i18n-etats-nombres. À remplacer par commun-fermer dès sa fusion, puis retirer cette exception."
-  },
-  {
-    "cles": ["commun-reglages", "reglages-vue-titre"],
-    "pourquoi": "Provisoire : l'écran des réglages (settings-view.ts) est en cours de modification dans la branche i18n-etats-nombres. À remplacer par commun-reglages dès sa fusion, puis retirer cette exception."
-  },
-  {
     "cles": ["claude-outil-list-folders", "reglages-outils-ia-partie-dossiers"],
     "pourquoi": "Titre de la partie « Dossiers » des outils offerts aux IA (Réglages), distinct du nom de l'activité d'un outil MCP dans la colonne Claude."
   },

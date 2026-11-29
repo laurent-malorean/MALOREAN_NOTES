@@ -120,9 +120,9 @@ impl Session {
             .map_err(|error| error.message)?;
         let reason = match searched.meaning {
             MeaningUseItem::Used => None,
-            MeaningUseItem::ModelMissing { message, .. }
-            | MeaningUseItem::NotComputed { message, .. }
-            | MeaningUseItem::Failed { message } => Some(message),
+            MeaningUseItem::ModelMissing { text, .. }
+            | MeaningUseItem::NotComputed { text, .. }
+            | MeaningUseItem::Failed { text } => Some(text.message),
         };
         written(&MeaningFound {
             meaning_used: reason.is_none(),

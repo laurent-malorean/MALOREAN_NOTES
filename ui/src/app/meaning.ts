@@ -1,6 +1,7 @@
 // Recherche par le sens, côté application : ce que l'interface sait des modèles et du calcul (aperçu
 // de Rust et événements), le calcul dit dans la colonne « idées », les réglages du sens et les notes proches.
 import type * as Bridge from "../bridge";
+import { errorMessage } from "../bridge/error-message";
 import { t } from "../i18n";
 import { askModelRemoval } from "../screens/confirmation";
 import type { Layout } from "../screens/layout";
@@ -84,7 +85,7 @@ class MeaningApp implements Meaning {
       backend.onMeaningProgress((item) => {
         this.update((now) => computeHeard(now, item));
         if (item.kind === "finished") this.computed();
-        if (item.kind === "failed") this.failed(item.message);
+        if (item.kind === "failed") this.failed(errorMessage(item.text));
       }),
     );
   };

@@ -5,8 +5,10 @@
 
 use domain::{ErrorText, HasErrorText, RefusedAttachment};
 
+use crate::use_cases::ServersUnavailable;
 use crate::{
-    AppError, ClaudeError, EmptyLocation, MeaningError, MeaningIndexError, Unavailability,
+    AppError, ClaudeError, ClaudeStatus, EmptyLocation, MeaningError, MeaningIndexError,
+    Unavailability,
 };
 
 impl HasErrorText for AppError {
@@ -68,7 +70,7 @@ impl HasErrorText for AppError {
                 ErrorText::new("erreurs-espace-ouvert-a-garder").with("nom", name)
             }
             Self::VersionNotFound(version) => {
-                ErrorText::new("erreurs-version-disparue").with("date", version.label())
+                ErrorText::new("erreurs-version-disparue").with("version", version.id())
             }
             Self::StorageUnavailable(reason) => {
                 ErrorText::new("erreurs-stockage-indisponible").with("raison", reason)
@@ -218,5 +220,95 @@ impl HasErrorText for MeaningIndexError {
                 .with("modele", model.label())
                 .with("attendues", expected),
         }
+    }
+}
+
+impl HasErrorText for ClaudeStatus {
+    fn error_text(&self) -> ErrorText {
+        match self {
+            Self::Ready(_) => ErrorText::new("erreurs-claude-pret"),
+            Self::Missing => ErrorText::new("erreurs-claude-pas-installe"),
+            Self::LoggedOut => ErrorText::new("erreurs-claude-pas-connecte"),
+            Self::Incompatible(option) => {
+                ErrorText::new("erreurs-claude-incompatible").with("option", option)
+            }
+            Self::Failed => ErrorText::new("erreurs-claude-statut-inconnu"),
+        }
+    }
+}
+
+impl HasErrorText for ServersUnavailable {
+    fn error_text(&self) -> ErrorText {
+        match self {
+            Self::NotInstalled => ErrorText::new("erreurs-serveurs-mcp-claude-absent"),
+            Self::LoggedOut => ErrorText::new("erreurs-serveurs-mcp-claude-deconnecte"),
+            Self::NotAnswering => ErrorText::new("erreurs-serveurs-mcp-claude-muet"),
+            Self::ListFailed(reason) => {
+                ErrorText::new("erreurs-serveurs-mcp-liste-echec").with("raison", reason)
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::ClaudeAccount;
+
+    use super::*;
+
+    fn said(error: &impl HasErrorText) -> (&'static str, Vec<(&'static str, String)>) {
+        let text = error.error_text();
+        (text.key(), text.params().to_vec())
+    }
+
+    #[test]
+    fn each_state_of_claude_code_has_its_text() {
+        let keys = [
+            (
+                ClaudeStatus::Ready(ClaudeAccount::default()),
+                "erreurs-claude-pret",
+            ),
+            (ClaudeStatus::Missing, "erreurs-claude-pas-installe"),
+            (ClaudeStatus::LoggedOut, "erreurs-claude-pas-connecte"),
+            (ClaudeStatus::Failed, "erreurs-claude-statut-inconnu"),
+        ];
+        for (status, key) in keys {
+            assert_eq!(said(&status), (key, vec![]));
+        }
+        assert_eq!(
+            said(&ClaudeStatus::Incompatible("--mcp-config".into())),
+            (
+                "erreurs-claude-incompatible",
+                vec![("option", "--mcp-config".to_owned())]
+            )
+        );
+    }
+
+    #[test]
+    fn each_reason_the_servers_cannot_be_listed_has_its_text() {
+        let keys = [
+            (
+                ServersUnavailable::NotInstalled,
+                "erreurs-serveurs-mcp-claude-absent",
+            ),
+            (
+                ServersUnavailable::LoggedOut,
+                "erreurs-serveurs-mcp-claude-deconnecte",
+            ),
+            (
+                ServersUnavailable::NotAnswering,
+                "erreurs-serveurs-mcp-claude-muet",
+            ),
+        ];
+        for (reason, key) in keys {
+            assert_eq!(said(&reason), (key, vec![]));
+        }
+        assert_eq!(
+            said(&ServersUnavailable::ListFailed("coupé".into())),
+            (
+                "erreurs-serveurs-mcp-liste-echec",
+                vec![("raison", "coupé".to_owned())]
+            )
+        );
     }
 }

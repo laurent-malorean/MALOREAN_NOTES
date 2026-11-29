@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::claude_load::UsageWindowItem;
+use crate::ApiError;
 
 /// Si Claude Code peut répondre, et avec quel compte Claude, sinon pourquoi et quoi faire. Sa
 /// forme de débogage tait le compte : il n'est jamais écrit dans le journal.
@@ -21,10 +22,10 @@ pub enum ClaudeStatusItem {
         /// Le nom de l'organisation du compte, si Claude Code le donne.
         organization: Option<String>,
     },
-    /// Il ne peut pas répondre, pour cette raison, prête à afficher.
+    /// Il ne peut pas répondre, pour cette raison.
     Unavailable {
-        /// Ce qui manque, et ce qu'on peut faire.
-        reason: String,
+        /// Ce qui manque, et ce qu'on peut faire : le texte que l'interface traduit.
+        text: ApiError,
     },
 }
 
@@ -32,9 +33,9 @@ impl std::fmt::Debug for ClaudeStatusItem {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Ready { .. } => formatter.write_str("Ready { .. }"),
-            Self::Unavailable { reason } => formatter
+            Self::Unavailable { text } => formatter
                 .debug_struct("Unavailable")
-                .field("reason", reason)
+                .field("text", text)
                 .finish(),
         }
     }

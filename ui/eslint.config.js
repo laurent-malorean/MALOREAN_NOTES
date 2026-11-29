@@ -36,14 +36,9 @@ export default tseslint.config(
   },
   {
     // Dates, nombres, tri et noms de pays suivent la langue de l'interface (fiche 0120) : ils passent par `src/i18n/`,
-    // jamais par une langue écrite en dur ni par `Intl` appelé directement. Les trois fichiers de la liste lisent encore
-    // `Intl.NumberFormat("fr-FR")` : à retirer d'ici dès que leur module (réglages) passe par `numberText`.
+    // jamais par une langue écrite en dur ni par `Intl` appelé directement.
     files: ["src/**/*.ts"],
-    ignores: [
-      "src/i18n/**",
-      "**/*.test.ts",
-      ...["src/screens/settings-view.ts", "src/state/index-status.ts", "src/state/meaning.ts"],
-    ],
+    ignores: ["src/i18n/**", "**/*.test.ts"],
     rules: {
       "no-restricted-syntax": [
         "error",

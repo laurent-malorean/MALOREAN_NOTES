@@ -210,10 +210,7 @@ impl Session {
             AppTool::ListFavorites => self.tool_list_favorites(),
             AppTool::ViewedNote => self.tool_viewed_note(),
             AppTool::ShowNote => self.tool_show_note(arguments),
-            AppTool::ListVersions => {
-                let path = required(arguments, "path")?;
-                written(&self.list_versions(path).map_err(|e| e.message)?)
-            }
+            AppTool::ListVersions => self.tool_list_versions(arguments),
             AppTool::ReadVersion => {
                 let (path, version) = (
                     required(arguments, "path")?,

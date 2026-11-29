@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { detailText } from "../bridge/error-message";
 import { workspaceScreen, recordedScreen } from "../../test-support/app-fixture";
 import {
   fakeMeaning,
@@ -110,7 +111,11 @@ describe("recherche par le sens, dans la même recherche", () => {
 
   it("lance les deux recherches pour les mêmes mots, chacune remplit sa colonne", async () => {
     const t = setup(workspaceScreen(), ready);
-    const meaning = { kind: "notComputed", model: "e5-small", message: "Pas fini." } as const;
+    const meaning = {
+      kind: "notComputed",
+      model: "e5-small",
+      text: detailText("Pas fini."),
+    } as const;
     t.meaning.answerWith({ results: [found("sens.md")], meaning });
     t.screen.show(searchTyped(t.screen.get(), "dessert"));
     await t.search.search("dessert");
@@ -125,7 +130,11 @@ describe("recherche par le sens, dans la même recherche", () => {
 
   it("dit dans la réponse du sens que le modèle manque, sans empêcher les mots de répondre", async () => {
     const t = setup();
-    const meaning = { kind: "modelMissing", model: "e5-small", message: "Pas de modèle." } as const;
+    const meaning = {
+      kind: "modelMissing",
+      model: "e5-small",
+      text: detailText("Pas de modèle."),
+    } as const;
     t.meaning.answerWith({ results: [], meaning });
     t.screen.show(searchTyped(t.screen.get(), "dessert"));
     await t.search.search("dessert");

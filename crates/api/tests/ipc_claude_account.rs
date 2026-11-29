@@ -11,7 +11,7 @@ mod common;
 use std::sync::{Arc, Mutex};
 
 use api::commands::invoke_handler;
-use api::{ClaudeStatusItem, Session};
+use api::{ApiError, ClaudeStatusItem, Session};
 use application::testing::{
     FakeClaudeCode, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore,
 };
@@ -92,12 +92,9 @@ fn the_account_never_shows_in_the_debug_output_of_the_status() {
     };
     assert_eq!(format!("{ready:?}"), "Ready { .. }");
     let unavailable = ClaudeStatusItem::Unavailable {
-        reason: "absent".to_owned(),
+        text: ApiError::from(ClaudeStatus::Missing),
     };
-    assert_eq!(
-        format!("{unavailable:?}"),
-        r#"Unavailable { reason: "absent" }"#
-    );
+    assert!(format!("{unavailable:?}").starts_with("Unavailable { text: ApiError {"));
 }
 
 #[test]
