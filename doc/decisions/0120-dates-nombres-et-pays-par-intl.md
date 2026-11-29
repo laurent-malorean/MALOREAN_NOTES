@@ -38,7 +38,7 @@ Les migrations vers le catalogue ont laissé en dur ce qui dépend de la langue 
 **Compromis acceptés** :
 
 - Les noms anglais et portugais dépendent de la version d'`Intl` de la fenêtre (le Mac) ; ils ne sont pas dans le catalogue, donc ni relus ni figés. Plutôt que d'écrire 249 × 2 noms à la main, on relit ceux d'`Intl` à l'étape 2 ; si l'un déplaît, il s'écrit dans le catalogue, qui passerait alors avant `Intl`.
-- La recherche d'un événement par le nom de son pays reste en français (Rust ne connaît que ce nom) : en anglais, « Germany » ne trouve pas un événement allemand, « Allemagne » oui. À reprendre à l'étape 2 avec la recherche ; non traité ici.
+- La recherche d'un événement par le nom de son pays reste en français (Rust ne connaît que ce nom) : en anglais, « Germany » ne trouve pas un événement allemand, « Allemagne » oui. À reprendre à l'étape 2 avec la recherche ; non traité ici. **Repris le 29/11 (fiche 0122)** : hors du français, l'interface réécrit le nom du pays de la requête en français avant de chercher.
 - Le nom de pays des outils des IA (`country_name`) reste français : un texte pour l'IA passe à l'anglais à l'étape 2, avec les autres.
 
 ## Conséquences

@@ -33,3 +33,27 @@ export function sortedCountries<T extends NamedCountry>(countries: readonly T[])
   if (currentLanguage() === REFERENCE_LANGUAGE) return [...countries];
   return [...countries].sort((a, b) => compareText(countryName(a), countryName(b)));
 }
+
+const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * La recherche par les mots lit le nom français du pays d'un événement (`Allemagne`, fiche 0120) : une recherche écrite
+ * avec le nom du pays dans la langue de l'interface (« Germany ») est réécrite avec son nom français avant de partir. Le
+ * nom le plus long passe d'abord (« Niger » ne défait pas « Nigeria »). En français, rien ne change.
+ */
+export function searchedWithFrenchCountries(
+  query: string,
+  countries: readonly NamedCountry[],
+): string {
+  if (currentLanguage() === REFERENCE_LANGUAGE) return query;
+  const named = countries
+    .map((country) => ({ shown: countryName(country), french: country.name }))
+    .filter(({ shown, french }) => shown !== french)
+    .sort((a, b) => b.shown.length - a.shown.length);
+  let rewritten = query;
+  for (const { shown, french } of named) {
+    const whole = new RegExp(`(?<![\\p{L}\\p{N}])${escaped(shown)}(?![\\p{L}\\p{N}])`, "giu");
+    rewritten = rewritten.replace(whole, () => french);
+  }
+  return rewritten;
+}

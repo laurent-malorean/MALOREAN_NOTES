@@ -7,6 +7,7 @@
     "!src/**/*.test.ts",
     "!src/bridge/generated/**",
     "!src/main.ts",
+    "!src/entry.ts",
     "!src/i18n/catalog-files.ts",
     "!src/essai/index.ts",
     "!src/essai/scenarios/**"

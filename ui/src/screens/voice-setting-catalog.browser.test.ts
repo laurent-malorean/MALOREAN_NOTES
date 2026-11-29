@@ -45,7 +45,7 @@ function translatedCatalog() {
       "commun-saisie-vocale = Voice input",
     ].join("\n"),
     "/locales/en/saisie-vocale.ftl": [
-      "saisie-vocale-langue-etiquette = Language",
+      "commun-langue = Language",
       "saisie-vocale-modele-pret = ready",
       "saisie-vocale-modele-a-telecharger = to download",
     ].join("\n"),

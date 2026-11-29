@@ -13,3 +13,10 @@ export const setWorkingLanguage = (language: string) =>
  * autres langues du catalogue (fiche 0119).
  */
 export const journalNames = () => invoke<string[]>("journal_names");
+
+/** La langue de l'interface choisie (code du catalogue : `fr`, `en`…) ; `null` : automatique, celle du Mac (fiche 0122). */
+export const interfaceLanguage = () => invoke<string | null>("interface_language");
+
+/** Choisit la langue de l'interface ; `null` revient à la langue automatique. Rust refuse une langue que le catalogue n'a pas. */
+export const chooseInterfaceLanguage = (language: string | null) =>
+  invoke<null>("choose_interface_language", { language });

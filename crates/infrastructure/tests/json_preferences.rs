@@ -435,3 +435,35 @@ fn the_voice_beeps_are_written_only_when_they_are_wanted() {
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(!text.contains("voice_beeps"), "{text}");
 }
+
+#[test]
+fn the_interface_language_is_read_back_after_restart_and_absent_when_automatic() {
+    let dir = TempDir::new().unwrap();
+    let file = dir.path().join("prefs/preferences.json");
+    let preferences = JsonPreferences::new(file.clone());
+    preferences.save_interface_language(Some("en")).unwrap();
+    assert_eq!(
+        JsonPreferences::new(file.clone())
+            .interface_language()
+            .unwrap()
+            .as_deref(),
+        Some("en")
+    );
+    assert!(
+        std::fs::read_to_string(&file)
+            .unwrap()
+            .contains("\"interface_language\": \"en\"")
+    );
+    preferences.save_interface_language(None).unwrap();
+    assert!(
+        !std::fs::read_to_string(&file)
+            .unwrap()
+            .contains("interface_language")
+    );
+}
+
+#[test]
+fn a_file_written_before_the_interface_language_reads_as_automatic() {
+    let (_dir, preferences) = written("{ \"meaning_model\": \"e5-large\" }");
+    assert_eq!(preferences.interface_language().unwrap(), None);
+}

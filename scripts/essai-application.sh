@@ -59,6 +59,9 @@ prepare_data() {
   local support=$HOME/Library/Application\ Support
   rm -rf "$support/$IDENTIFIER" "$HOME/Library/WebKit/$IDENTIFIER" "$HOME/Library/Caches/$IDENTIFIER"
   mkdir -p "$support/$IDENTIFIER/models"
+  # Les scénarios lisent des textes français : la langue de l'interface est fixée au français (fiche 0122), quelle que
+  # soit la langue du Mac ; l'interface d'essai en garde la même copie (ui/src/entry.ts).
+  printf '{"interface_language":"fr"}\n' > "$support/$IDENTIFIER/preferences.json"
   if [ -d "$support/com.malorean.notes/models/$MODEL" ]; then
     cp -cR "$support/com.malorean.notes/models/$MODEL" "$support/$IDENTIFIER/models/$MODEL" 2>/dev/null \
       || cp -R "$support/com.malorean.notes/models/$MODEL" "$support/$IDENTIFIER/models/$MODEL"

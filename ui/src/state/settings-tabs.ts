@@ -26,7 +26,7 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
       return t("commun-affichage");
     },
     get groups() {
-      return [t("commun-affichage")];
+      return [t("commun-affichage"), t("commun-langue")];
     },
   },
   {

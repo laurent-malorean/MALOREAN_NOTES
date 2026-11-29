@@ -33,11 +33,12 @@ Ces mots entrent dans `doc/ontology.md` avant le code.
 
 ### 4.1 Le réglage « Langue »
 
-- Dans les Réglages. Quatre choix, chacun écrit **dans sa propre langue** pour qu'on le reconnaisse sans comprendre la langue actuelle : « Automatique », « Français », « English », « Português (Brasil) ». Au début de l'étape 2, « Português » n'y est pas encore.
+- Dans les Réglages, onglet « Affichage », partie « Langue ». Les choix sont écrits **dans leur propre langue** pour qu'on les reconnaisse sans comprendre la langue actuelle : « Automatique » (dans la langue en cours), « Français », « English » (et « Português (Brasil) » à l'étape 3).
 - Par défaut : **Automatique**. L'application prend la première des langues préférées du Mac qu'elle sait parler ; sinon l'anglais.
 - Changer de langue enregistre d'abord ce qui est tapé, puis **recharge la fenêtre** dans la nouvelle langue. L'espace de travail, les onglets et les colonnes sont retrouvés.
-- Le choix est gardé d'un lancement à l'autre, pour toute l'application (pas par espace de travail).
-- À l'étape 1, le réglage n'existe pas : une seule langue.
+- Le choix est gardé d'un lancement à l'autre, pour toute l'application (pas par espace de travail) : dans les préférences de l'application (`preferences.json`), avec une copie dans l'interface lue avant tout au démarrage (fiche 0122).
+- Le changement est refusé, avec un message, pendant une saisie vocale ou le téléchargement d'un modèle.
+- Le réglage a été ajouté à l'étape 2 ; à l'étape 1, une seule langue.
 
 ### 4.2 Ce qui est traduit
 
@@ -45,7 +46,7 @@ Ces mots entrent dans `doc/ontology.md` avant le code.
 - Les messages d'erreur : un message d'erreur est écrit dans la langue de l'interface, avec les mêmes valeurs (nom de note, nombre) que dans la version française.
 - Les noms par défaut que l'application donne à ce qu'elle crée : « Sans titre » devient « Untitled » ou « Sem título ». Le nom est choisi **à la création** ; ensuite le fichier ne change plus de nom ni de contenu si la langue change.
 - Les dates et les nombres : jours, mois, séparateurs, ordre (« 28 nov. 2026 », « Nov 28, 2026 », « 28 de nov. de 2026 »), suivant la langue, par `Intl` ; le jour du mois (« 1er », « 1st ») vient du catalogue (fiche 0120). Les dates qui entrent dans les fichiers restent indépendantes de la langue.
-- Les noms de pays de l'agenda 12 : dans la langue de l'interface (le français de la norme tel quel, `Intl.DisplayNames` dans les autres langues ; la recherche d'un événement par le nom de son pays reste en français, fiche 0120).
+- Les noms de pays de l'agenda 12 : dans la langue de l'interface (le français de la norme tel quel, `Intl.DisplayNames` dans les autres langues ; la recherche d'un événement par le nom de son pays marche avec le nom affiché : « Germany » trouve un événement allemand, fiche 0122).
 - Les pluriels : « 1 note », « 2 notes » ; chaque langue applique ses propres règles.
 
 ### 4.3 Ce qui n'est jamais traduit
@@ -94,7 +95,7 @@ La CI refuse :
 ## 9. Étapes et critères
 
 - **Étape 1 — français à l'identique (terminée le 29/11/2026)** : tous les textes viennent du catalogue `fr` ; les tests existants et les parcours passent sans changement de texte ; aucun texte en dur ; essai de l'application réelle sans différence visible. État de clôture : 0 texte en dur dans `ui/src` (`scripts/textes-en-dur.json` à zéro partout, contrôle `--serre`), aucun texte lu à l'import d'un module (le choix de la langue peut précéder le chargement), les noms par défaut écrits dans les fichiers (« Sans titre », « Journal ») lus par Rust dans la langue de travail. Restent à l'étape 2 : le réglage « Langue » et le catalogue `en`.
-- **Étape 2 — anglais** : le réglage « Langue » ; le catalogue `en` complet ; les descriptions d'outils en anglais ; les résumés d'outils et leur écran ; les parcours rejoués en anglais.
+- **Étape 2 — anglais (terminée le 29/11/2026, à relire par l'utilisateur)** : le réglage « Langue » (fiche 0122) ; le catalogue `en` complet (mêmes 1 156 clés et mêmes paramètres que `fr`, contrôlé par la CI) ; les descriptions d'outils en anglais ; les résumés d'outils et leur écran ; les noms par défaut anglais (`Untitled`) reconnus avec les français ; le jour du mois (« 1st ») ; la recherche d'un événement par le nom anglais de son pays ; les parcours rejoués en anglais (`ui/e2e/english.spec.ts`, qui échoue si un texte français du catalogue `fr` reste à l'écran). La table de correspondance des mots est au § 11.
 - **Étape 3 — portugais du Brésil** : le catalogue `pt-BR` complet ; les parcours rejoués en portugais ; un contrôle que les textes plus longs ne débordent pas des boutons et des colonnes.
 
 La traduction est rédigée par l'agent puis **relue par l'utilisateur** avant chaque livraison de langue.
@@ -105,3 +106,21 @@ La traduction est rédigée par l'agent puis **relue par l'utilisateur** avant c
 - Traduction du contenu de l'utilisateur.
 - Documentation du projet (`doc/`) en plusieurs langues.
 - Changement de langue sans recharger la fenêtre.
+
+## 11. Table de correspondance français → anglais (à relire)
+
+Un seul mot anglais par notion, dans tout le catalogue `en`. Le français reste la langue de référence ; cette table est celle à relire avant la livraison de l'anglais.
+
+- **Contenus et rangement** : espace de travail = Workspace ; dossier = Folder ; racine = Root ; note = Note ; contenu = Content ; type de contenu = Content type ; titre = Title ; pièce jointe = Attachment ; joindre = Attach ; épinglée = Pinned ; étiquette = Tag ; corbeille = Trash ; placer dans la corbeille = Move to Trash ; restaurer = Restore ; récentes = Recent ; favori = Favorite ; modèle de note = Template ; journal = Journal ; note du jour = Daily note.
+- **Recherche** : recherche = Search ; résultat = Result ; extrait = Excerpt ; index = Index ; reconstruire l'index = Rebuild the index ; recherche par le sens = Search by meaning ; modèle de sens = Meaning model ; index de sens = Meaning index ; notes proches = Related notes ; recherche dans la note = Search in the note (suivant, précédent, tout, respecter la casse, expression régulière, mot entier, remplacer, tout remplacer).
+- **Fenêtre et écrans** : réglages = Settings ; affichage (onglet) = View ; écriture (onglet) = Writing ; onglet = Tab ; colonne = Column ; panneaux latéraux = Side Panels ; liste des dossiers = Folder list ; liste des notes = Note list ; plan = Outline ; mode focus = Focus ; machine à écrire = Typewriter ; plein écran = Full Screen ; palette de commandes = Command palette ; barre de mise en forme = Formatting ; barre des menus = menu bar ; lien = Link ; liens entrants = Backlinks ; conflit = Conflict ; historique = History ; version = Version ; différences = Differences.
+- **Actions** : annuler (renoncer) = Cancel ; annuler (défaire) = Undo ; supprimer = Delete ; fermer = Close ; créer = Create ; enregistrer = Save ; renommer = Rename ; remplacer = Replace ; ajouter = Add ; retirer = Remove ; modifier = Edit ; copier = Copy ; réessayer = Try again ; exporter = Export ; imprimer = Print ; se connecter = Sign In ; se déconnecter = Sign Out ; actualiser = Refresh ; Maj (touche) = Shift.
+- **Saisie vocale** : saisie vocale = Voice Input ; dictée = Dictation ; écoute = Listening ; raccourci = Shortcut ; bip = Beep ; prête = ready ; à télécharger = to download.
+- **Cahier de recherche, carte mentale, canvas** : cahier de recherche = Research Notebook ; entrée = Entry ; carte mentale = Mind Map ; nœud = Node ; nœud racine = Root node ; enfant = Child ; frère = Sibling ; branche = Branch ; plier, déplier = Collapse, Expand ; détail = Detail ; canvas = Canvas ; carte (du canvas) = Card ; flèche = Arrow ; groupe = Group ; connexion = Connection ; étiquette d'une connexion = Label (Tag est réservé aux notes).
+- **CRM** : fiche = Record ; entreprise = Company ; personne = Person ; action = Action ; projet = Project ; canal = Channel (courrier = letter, salon = trade show, réseau social = social media, e-mail = email) ; statut = Status ; étape = Stage ; retard = Overdue ; à faire aujourd'hui = Due today ; checklist = Checklist ; anciennes personnes = Former people ; Ma semaine = My Week ; fonction = Role ; secteur = Industry ; site = Website ; parcours (d'une personne) = Career ; ouvertes, terminées = Open, Completed.
+- **Agenda 12** : agenda 12 = Agenda 12 ; événement = Event ; case = Cell ; mois = Month ; pays = Country ; archives = Archive ; clore = Close out (clos = closed out) ; rouvrir = Reopen ; quand, où, ville = When, Where, City ; propriétés = Properties.
+- **Claude et les IA** : colonne Claude Code = Claude Code ; conversation = Conversation ; tour = Turn ; sous-agent = Subagent ; carte des agents = Agent map ; jetons = Tokens ; limite d'utilisation = Usage limit ; remise à zéro = reset ; brancher une IA = Connect an AI ; clé de branchement = Connection key ; outils de l'application = App tools ; serveur MCP = MCP server ; à connecter = Not connected ; en échec = Failed ; introuvable = Not found ; autorisations = Permissions ; modification retenue = held back.
+- **Aide à l'écriture** : aide à l'écriture = Writing assistant ; corriger = Proofread ; reformuler = Rephrase ; résumer = Summarize ; proposition = Suggestion ; consigne = Instruction.
+- **Noms par défaut** : Sans titre = Untitled (fichier `untitled.md`) ; Journal = Journal.
+- **Barre des menus du Mac** : Fichier = File ; Édition = Edit ; Présentation = View ; Fenêtre = Window ; Réduire, Agrandir = Minimize, Zoom ; Tout ramener au premier plan = Bring All to Front ; Réglages Système = System Settings.
+

@@ -4,7 +4,7 @@
 # la construction n'a pas lieu et rien de réel n'est touché. Le dernier contrôle construit l'interface deux fois (avec et sans code d'essai).
 #   rapport réussi -> sortie 0 ; échoué -> 1 avec la raison lisible ; aucun rapport, rapport illisible, programme
 #   bloqué (tué au délai) -> 2 ; espaces de travail préparés (image, carte mentale copiée à l'identique, 400 notes) ;
-#   préférences et notes de l'utilisateur intactes ; modèle de sens cloné ; la barrière n'appelle pas l'essai.
+#   préférences et notes de l'utilisateur intactes ; langue de l'interface de l'essai fixée au français ; modèle de sens cloné ; la barrière n'appelle pas l'essai.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -34,6 +34,7 @@ cmp -s "$MALOREAN_ESSAI_ESPACE/notes/toto.md" "$FAKE_FIXTURES/toto.md" || exit 9
 [ "$(ls "$MALOREAN_ESSAI_ESPACE/recherche" | wc -l | tr -d ' ')" = 400 ] || exit 10
 grep -q 'richesse' "$MALOREAN_ESSAI_ESPACE/recherche/richesse-400.md" || exit 11
 [ -f "$HOME/Library/Application Support/com.malorean.notes.essai/models/e5-small/model.bin" ] || exit 12
+grep -q '"interface_language":"fr"' "$HOME/Library/Application Support/com.malorean.notes.essai/preferences.json" || exit 13
 case "$FAKE" in
   report) printf '%s' "$FAKE_REPORT" > "$MALOREAN_ESSAI" ;;
   nothing) exit 0 ;;

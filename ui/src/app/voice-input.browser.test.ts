@@ -392,6 +392,26 @@ describe("saisie vocale : l'onglet des réglages", () => {
     expect(buttonLabelled(element, "Télécharger le modèle de langue")).toBeUndefined();
   });
 
+  it("refuse le changement de langue de l'interface pendant l'écoute ou le téléchargement d'un modèle de langue", async () => {
+    const { s, element } = await open();
+    expect(s.voice.languageRefusal()).toBeNull();
+    const english = {
+      language: "en-US",
+      languageName: "anglais (États-Unis)",
+      usingMacLanguage: false,
+    };
+    s.setStatus(allowed(english));
+    select(element).value = "en-US";
+    select(element).dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+    buttonLabelled(element, "Télécharger le modèle de langue")?.click();
+    expect(s.voice.languageRefusal()).toBe("Terminez la saisie vocale avant de changer de langue.");
+    await settle();
+    expect(s.voice.languageRefusal()).toBeNull();
+    await click(s);
+    expect(s.voice.languageRefusal()).toBe("Terminez la saisie vocale avant de changer de langue.");
+  });
+
   it("échec du téléchargement : le message du moteur et « Réessayer », qui relance", async () => {
     const { s, element } = await open();
     s.setStatus(

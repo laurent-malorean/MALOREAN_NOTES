@@ -18,6 +18,7 @@ crates/
 build/                tout ce que les outils fabriquent (jamais versionné, un seul dossier, fiche 0055) : ui-dist (interface construite), ui-dist-essai, coverage, reports (mutation de l'interface, résultat incrémental de Stryker), test-results, playwright-report, stryker-tmp, vitest. `ui/` ne contient que le code et ses réglages (et `node_modules/`, que npm impose) ; Rust écrit dans `target/` (Cargo)
 locales/              catalogue de textes, un seul pour tout le produit (fiche 0110) : `locales/<langue>/<module>.ftl` (format Fluent), `fr` (langue de référence) puis `en` et `pt-BR` ; un fichier par module de l'interface (`saisie-vocale.ftl`, `crm.ftl`…), plus `commun.ftl`, `erreurs.ftl`, `fichiers.ftl` (les noms par défaut écrits dans les fichiers de l'utilisateur, lus par Rust : fiche 0119) et `outils-mcp.ftl` ; clés en ASCII, `module-élément-nature`
 ui/                   interface TypeScript (Vite)
+  src/entry.ts        entrée de la page : choisit la langue de l'interface (copie du choix), puis charge main.ts
   src/main.ts         assemblage : crée chaque partie et les relie, sans logique
   src/app/            un module par domaine, branché par main.ts : colonnes et onglets,
                       disposition gardée, dossiers pliés gardés, espace de travail, dossiers, demandes de l'écran, modèles, journal, cahiers de recherche et cartes mentales (création), recherche (et sens : mode de recherche, modèles, notes proches), corbeille, enregistrement,

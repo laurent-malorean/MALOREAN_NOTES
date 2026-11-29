@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "../i18n";
 import { detailText } from "../bridge/error-message";
 import { workspaceScreen, recordedScreen } from "../../test-support/app-fixture";
 import {
@@ -31,9 +32,14 @@ function setup(start = workspaceScreen(), overview = overviewOf()) {
   const orders: NoteOrder[] = [];
   const errors: unknown[] = [];
   const meaning = fakeMeaning(overview);
+  const countryReads: string[] = [];
   const search = createSearch({
     backend: {
       ...meaning.backend,
+      listCountries: async () => {
+        countryReads.push("pays");
+        return [{ code: "DE", name: "Allemagne", flag: "🇩🇪" }];
+      },
       searchNotes: async (query, order) => {
         queries.push(query);
         orders.push(order);
@@ -50,11 +56,35 @@ function setup(start = workspaceScreen(), overview = overviewOf()) {
     const now = screen.get();
     return now.kind === "workspace" ? now.search : undefined;
   };
-  return { search, screen, shown, queries, orders, shownSearch, meaning, errors };
+  return { search, screen, shown, queries, orders, shownSearch, meaning, errors, countryReads };
 }
 
 beforeEach(() => vi.useFakeTimers());
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  setLanguage("fr");
+});
+
+describe("recherche d'un événement par le nom de son pays, dans la langue de l'interface", () => {
+  it("en français, la requête part telle quelle et Rust n'est pas interrogé sur les pays", async () => {
+    const t = setup();
+    await t.search.search("Germany");
+    expect(t.queries).toEqual(["Germany"]);
+    expect(t.countryReads).toEqual([]);
+  });
+
+  it("en anglais, le nom du pays est dit à Rust en français ; les pays ne sont lus qu'une fois", async () => {
+    setLanguage("en");
+    const t = setup();
+    await t.search.search("trade fair Germany");
+    t.screen.show(searchTyped(t.screen.get(), "Germany"));
+    await t.search.search("Germany");
+    expect(t.queries).toEqual(["trade fair Allemagne", "Allemagne"]);
+    expect(t.countryReads).toEqual(["pays"]);
+    // Ce que l'utilisateur a tapé reste ce qu'il voit.
+    expect(t.shownSearch()?.query).toBe("Germany");
+  });
+});
 
 describe("recherche dans l'espace de travail", () => {
   it("montre chaque frappe, et cherche après une courte pause", async () => {

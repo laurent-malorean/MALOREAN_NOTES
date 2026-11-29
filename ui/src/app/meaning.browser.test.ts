@@ -116,6 +116,16 @@ describe("recherche par le sens : réglages", () => {
     expect(s.text()).toContain("Notes : 56 (2 sans texte)");
   });
 
+  it("refuse le changement de langue de l'interface tant qu'un modèle se télécharge", async () => {
+    const t = setup(withDownloaded(overviewOf(), { "e5-small": true }));
+    await vi.waitFor(() => expect(t.calls).toEqual(["aperçu"]));
+    expect(t.meaning.languageRefusal()).toBeNull();
+    t.downloading({ kind: "progress", model: "e5-large", done: 1, total: 2 });
+    expect(t.meaning.languageRefusal()).toBe(
+      "Attendez la fin du téléchargement du modèle avant de changer de langue.",
+    );
+  });
+
   it("se redessine aux événements, tant qu'elle est à l'écran", async () => {
     const t = setup(withDownloaded(overviewOf(), { "e5-small": true }));
     await vi.waitFor(() => expect(t.calls).toEqual(["aperçu"]));

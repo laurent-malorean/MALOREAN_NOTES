@@ -39,7 +39,6 @@ reglages-largeur-large = Large
 reglages-largeur-tres-large = Très large
 reglages-apparence-etiquette = Apparence
 reglages-apparence-aide = Automatique : claire ou sombre, comme le Mac.
-reglages-apparence-automatique = Automatique
 reglages-apparence-claire = Claire
 reglages-apparence-sombre = Sombre
 reglages-claude-modifications-etiquette = Après avoir lu une page web, Claude doit-il demander avant de modifier mes notes ?
@@ -144,3 +143,12 @@ reglages-outils-ia-partie-historique = Historique des versions
 reglages-outils-ia-partie-modeles = Modèles de note
 reglages-outils-ia-partie-pieces-jointes = Pièces jointes
 reglages-outils-ia-partie-cahier-de-recherche = Cahier de recherche
+
+# La langue de l'interface (fiche 0122) : chaque langue est écrite dans sa propre langue, pour qu'on la reconnaisse
+# sans comprendre la langue actuelle ; ce sont des noms de langue, les mêmes dans toutes les langues du catalogue.
+reglages-langue-etiquette = Langue de l'interface
+reglages-langue-aide = « Automatique » suit la langue du Mac. Changer de langue enregistre ce que vous écrivez, puis recharge la fenêtre. Vos notes ne changent pas.
+reglages-langue-francais = Français
+reglages-langue-anglais = English
+reglages-langue-refus-saisie-vocale = Terminez la saisie vocale avant de changer de langue.
+reglages-langue-refus-telechargement = Attendez la fin du téléchargement du modèle avant de changer de langue.

@@ -220,9 +220,7 @@ impl<'a> ManageWorkspaces<'a> {
 mod tests {
     use std::sync::Arc;
 
-    use domain::external_servers::ServerName;
-    use domain::voice_shortcut::VoiceShortcut;
-
+    use super::super::workspace_unwritable_tests::Unwritable;
     use super::*;
     use crate::StoreError;
     use crate::testing::{FakeOpener, FakePreferences, InMemoryNoteStore};
@@ -534,49 +532,6 @@ mod tests {
             manage.templates_folder(&name("Notes")).unwrap(),
             Some(folder("Modèles"))
         );
-    }
-
-    /// Des préférences qui se lisent mais ne s'écrivent plus.
-    #[derive(Debug)]
-    struct Unwritable(FakePreferences);
-
-    impl Preferences for Unwritable {
-        fn workspaces(&self) -> Result<Workspaces, StoreError> {
-            self.0.workspaces()
-        }
-        fn save_workspaces(&self, _: &Workspaces) -> Result<(), StoreError> {
-            Err(StoreError::Unavailable("lecture seule".into()))
-        }
-        fn meaning_model(&self) -> Result<domain::MeaningModel, StoreError> {
-            self.0.meaning_model()
-        }
-        fn save_meaning_model(&self, model: domain::MeaningModel) -> Result<(), StoreError> {
-            self.0.save_meaning_model(model)
-        }
-        fn voice_language(&self) -> Result<Option<String>, StoreError> {
-            self.0.voice_language()
-        }
-        fn save_voice_language(&self, language: Option<&str>) -> Result<(), StoreError> {
-            self.0.save_voice_language(language)
-        }
-        fn voice_shortcut(&self) -> Result<VoiceShortcut, StoreError> {
-            self.0.voice_shortcut()
-        }
-        fn save_voice_shortcut(&self, shortcut: &VoiceShortcut) -> Result<(), StoreError> {
-            self.0.save_voice_shortcut(shortcut)
-        }
-        fn voice_beeps(&self) -> Result<bool, StoreError> {
-            self.0.voice_beeps()
-        }
-        fn save_voice_beeps(&self, beeps: bool) -> Result<(), StoreError> {
-            self.0.save_voice_beeps(beeps)
-        }
-        fn allowed_servers(&self) -> Result<Vec<ServerName>, StoreError> {
-            self.0.allowed_servers()
-        }
-        fn save_allowed_servers(&self, servers: &[ServerName]) -> Result<(), StoreError> {
-            self.0.save_allowed_servers(servers)
-        }
     }
 
     #[test]

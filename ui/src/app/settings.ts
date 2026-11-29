@@ -6,6 +6,7 @@ import type { PreferenceStorage } from "../state/focus-preference";
 import { loadSettings, saveSettings, type Settings } from "../state/settings";
 import { SETTINGS_TABS, saveSettingsTab } from "../state/settings-tabs";
 import type { OpenColumns } from "./columns";
+import { createInterfaceLanguage, type InterfaceLanguageDeps } from "./interface-language";
 
 export interface SettingsParts {
   /** L'élément racine de l'interface (`html`), qui porte les réglages d'affichage. */
@@ -23,13 +24,18 @@ export interface SystemAppearance {
 /** Une partie de l'écran de réglages qui gère elle-même ses réglages : les modèles, le journal, le sens. */
 export interface SettingsGroups {
   settingsGroups(): readonly HTMLElement[];
+  /** Pourquoi la langue de l'interface ne peut pas changer maintenant (une saisie vocale, un téléchargement), ou rien. */
+  languageRefusal?(): string | null;
 }
 
-export interface SettingsDeps {
-  readonly columns: Pick<OpenColumns, "panes">;
+export interface SettingsDeps extends Pick<InterfaceLanguageDeps, "backend" | "show" | "error"> {
+  readonly columns: Pick<OpenColumns, "panes" | "flushAll">;
+  /** Recharge la fenêtre quand la langue change ; celle du navigateur par défaut. */
+  readonly reload?: () => void;
   /** Où les réglages sont gardés d'une session à l'autre. */
   readonly storage: PreferenceStorage;
-  readonly systemDark: SystemAppearance;
+  /** L'apparence du Mac ; celle du navigateur par défaut. */
+  readonly systemDark?: SystemAppearance;
   /** Qui donne des parties de plus à la fenêtre des réglages, faites à chaque ouverture, dans cet ordre. */
   readonly groups: () => readonly SettingsGroups[];
 }
@@ -41,13 +47,16 @@ export interface AppSettings {
   openTab(name: string): void;
   /** Règle l'éditeur d'une nouvelle colonne sur les réglages en cours. */
   configure(editor: Editor): void;
+  /** Au démarrage : la langue gardée par Rust devient celle de l'interface (fenêtre rechargée si elle n'était pas la bonne). */
+  reconcileLanguage(): Promise<void>;
 }
 
 /** Relie le bouton des réglages, et applique les réglages gardés. */
 export function connectSettings(parts: SettingsParts, deps: SettingsDeps): AppSettings {
   let settings = loadSettings(deps.storage);
+  const systemDark = deps.systemDark ?? matchMedia("(prefers-color-scheme: dark)");
   const showSettingsDisplay = () =>
-    showDisplay(parts.documentElement, settings, deps.systemDark.matches);
+    showDisplay(parts.documentElement, settings, systemDark.matches);
   const apply = (next: Settings) => {
     settings = next;
     deps.columns
@@ -57,9 +66,19 @@ export function connectSettings(parts: SettingsParts, deps: SettingsDeps): AppSe
     saveSettings(deps.storage, next);
   };
   // En apparence automatique, l'application suit le Mac quand il passe de clair à sombre.
-  deps.systemDark.addEventListener("change", showSettingsDisplay);
+  systemDark.addEventListener("change", showSettingsDisplay);
+  const language = createInterfaceLanguage({
+    ...{ backend: deps.backend, show: deps.show, error: deps.error },
+    ...{ columns: deps.columns, storage: deps.storage },
+    reload: deps.reload ?? (() => location.reload()),
+    refusal: () =>
+      deps
+        .groups()
+        .find((source) => source.languageRefusal?.())
+        ?.languageRefusal?.() ?? null,
+  });
   const open = () => {
-    const extra = deps.groups().flatMap((source) => source.settingsGroups());
+    const extra = [language, ...deps.groups()].flatMap((source) => source.settingsGroups());
     openSettings(parts.settings, settings, apply, extra, deps.storage);
   };
   const openTab = (name: string) => {
@@ -73,5 +92,6 @@ export function connectSettings(parts: SettingsParts, deps: SettingsDeps): AppSe
     open,
     openTab,
     configure: (editor) => editor.setCharactersPerPage(settings.charactersPerPage),
+    reconcileLanguage: language.reconcile,
   };
 }

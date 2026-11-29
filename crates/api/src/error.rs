@@ -154,6 +154,14 @@ impl ApiError {
         )
     }
 
+    /// L'interface désigne une langue de l'interface que le catalogue n'a pas.
+    pub(crate) fn unknown_interface_language(code: &str) -> Self {
+        Self::said(
+            &ErrorText::new("erreurs-langue-inconnue").with("nom", code),
+            format!("langue de l'interface inconnue : « {code} »"),
+        )
+    }
+
     /// Un téléchargement de modèle de sens est déjà en cours : un seul à la fois.
     pub(crate) fn download_running(model: domain::MeaningModel) -> Self {
         let label = model.label();

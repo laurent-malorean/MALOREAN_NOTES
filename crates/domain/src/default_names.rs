@@ -21,7 +21,10 @@ use crate::file_name::kebab_case;
 
 /// Le catalogue `fichiers.ftl` de chaque langue embarquée, la langue de référence en premier. Une langue
 /// de plus s'ajoute ici et dans `locales/` ; le test de ce module refuse un dossier de langue oublié.
-const CATALOGS: [(&str, &str); 1] = [("fr", include_str!("../../../locales/fr/fichiers.ftl"))];
+const CATALOGS: [(&str, &str); 2] = [
+    ("fr", include_str!("../../../locales/fr/fichiers.ftl")),
+    ("en", include_str!("../../../locales/en/fichiers.ftl")),
+];
 const UNTITLED_KEY: &str = "fichiers-sans-titre";
 const JOURNAL_KEY: &str = "fichiers-journal";
 const NUMBER_SEPARATOR: char = '-';
@@ -99,6 +102,13 @@ impl Selection {
             .unwrap_or(0);
         self.working.store(position, Ordering::Relaxed);
         &self.working().code
+    }
+
+    fn codes(&self) -> Vec<&str> {
+        self.languages
+            .iter()
+            .map(|names| names.code.as_str())
+            .collect()
     }
 
     fn working(&self) -> &Names {
@@ -207,6 +217,13 @@ fn numbered_after<'a>(stem: &'a str, name: &str) -> Option<UntitledStem<'a>> {
 /// maintenant, et rend son code. Une langue que le catalogue n'a pas donne le français.
 pub fn set_working_language(code: &str) -> &'static str {
     EMBEDDED.select(code)
+}
+
+/// Les codes des langues du catalogue (`fr`, `en`…), la langue de référence en premier : les langues que
+/// l'application sait parler.
+#[must_use]
+pub fn language_codes() -> Vec<&'static str> {
+    EMBEDDED.codes()
 }
 
 /// Le titre d'une note sans titre, dans la langue de travail : « Sans titre ».
@@ -390,6 +407,29 @@ mod tests {
         )])
         .unwrap();
         assert_eq!(names.untitled(), "Sans titre");
+    }
+
+    #[test]
+    fn the_embedded_catalog_speaks_french_then_english() {
+        assert_eq!(language_codes(), ["fr", "en"]);
+        let english = Selection::read(&CATALOGS).unwrap();
+        assert_eq!(english.select("en"), "en");
+        assert_eq!(
+            (
+                english.untitled(),
+                english.untitled_stem(),
+                english.journal()
+            ),
+            ("Untitled", "untitled", "Journal")
+        );
+        assert_eq!(
+            english.recognize("sans-titre-3"),
+            Some(UntitledStem::Numbered("3"))
+        );
+        assert_eq!(
+            english.recognize("untitled-3"),
+            Some(UntitledStem::Numbered("3"))
+        );
     }
 
     #[test]

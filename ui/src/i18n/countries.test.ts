@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { countryName, sortedCountries } from "./countries";
+import { countryName, searchedWithFrenchCountries, sortedCountries } from "./countries";
 import { setLanguage } from "./index";
 
 const GERMANY = { code: "DE", name: "Allemagne" };
@@ -40,5 +40,42 @@ describe("le nom d'un pays dans la langue de l'interface", () => {
     // France, Germany, Spain.
     expect(sortedCountries(rust).map((c) => c.code)).toEqual(["FR", "DE", "ES"]);
     expect(rust.map((c) => c.code)).toEqual(["DE", "ES", "FR"]);
+  });
+});
+
+describe("la recherche écrite avec le nom d'un pays dans la langue de l'interface", () => {
+  const countries = [
+    { code: "DE", name: "Allemagne" },
+    { code: "NE", name: "Niger" },
+    { code: "NG", name: "Nigéria" },
+    { code: "US", name: "États-Unis" },
+    { code: "CI", name: "Côte d'Ivoire" },
+  ];
+
+  it("est réécrite avec le nom français, mot entier, sans tenir compte de la casse", () => {
+    setLanguage("en");
+    expect(searchedWithFrenchCountries("salon germany", countries)).toBe("salon Allemagne");
+    expect(searchedWithFrenchCountries("GERMANY", countries)).toBe("Allemagne");
+    expect(searchedWithFrenchCountries("United States fair", countries)).toBe("États-Unis fair");
+    expect(searchedWithFrenchCountries("Germanyx", countries)).toBe("Germanyx");
+  });
+
+  it("garde chaque pays entier : Niger n'abîme pas Nigeria", () => {
+    setLanguage("en");
+    expect(searchedWithFrenchCountries("Nigeria Niger", countries)).toBe("Nigéria Niger");
+  });
+
+  it("laisse tel quel ce qui n'est pas un pays, et tout en français", () => {
+    setLanguage("en");
+    expect(searchedWithFrenchCountries("budget notes", countries)).toBe("budget notes");
+    expect(searchedWithFrenchCountries("budget", [])).toBe("budget");
+    setLanguage("fr");
+    expect(searchedWithFrenchCountries("Germany", countries)).toBe("Germany");
+  });
+
+  it("n'écrit pas ses caractères spéciaux comme une expression : un point ou une parenthèse reste un texte", () => {
+    setLanguage("en");
+    expect(searchedWithFrenchCountries("(Germany)", countries)).toBe("(Allemagne)");
+    expect(searchedWithFrenchCountries("a.b", countries)).toBe("a.b");
   });
 });

@@ -320,6 +320,7 @@ fn api_errors() -> Vec<ApiError> {
         ApiError::connection_unavailable(),
         ApiError::not_a_web_address("a b"),
         ApiError::unknown_meaning_model("e5-xl"),
+        ApiError::unknown_interface_language("de"),
         ApiError::download_running(MeaningModel::Small),
         ApiError::removing_while_downloading(MeaningModel::Large),
         ApiError::internal(&"tâche interrompue"),
