@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { NoteListItem } from "../bridge";
 import { closeContextMenu } from "./context-menu";
 import { dragged, stopDragging } from "./dragging";
 import { type NoteActions, renderNotesList } from "./notes-list";
@@ -50,9 +51,17 @@ const notes = [
     title: "Bêta",
     modified: Date.UTC(2026, 10, 16, 14, 30),
     pinned: false,
+    contentType: "note" as const,
     tags: [],
   },
-  { path: "a.md", title: "Alpha", modified: Date.UTC(2026, 10, 15, 9, 0), pinned: false, tags: [] },
+  {
+    path: "a.md",
+    title: "Alpha",
+    modified: Date.UTC(2026, 10, 15, 9, 0),
+    pinned: false,
+    contentType: "note" as const,
+    tags: [],
+  },
 ];
 
 function list() {
@@ -134,6 +143,7 @@ describe("liste des notes", () => {
           title: "<img src=x onerror=alert(1)>",
           modified: 0,
           pinned: false,
+          contentType: "note" as const,
           tags: [],
         },
       ],
@@ -156,8 +166,22 @@ describe("liste des notes", () => {
 
 describe("notes épinglées", () => {
   const withPinned = [
-    { path: "p.md", title: "Épinglée", modified: 0, pinned: true, tags: [] },
-    { path: "a.md", title: "Alpha", modified: 0, pinned: false, tags: [] },
+    {
+      path: "p.md",
+      title: "Épinglée",
+      modified: 0,
+      pinned: true,
+      contentType: "note" as const,
+      tags: [],
+    },
+    {
+      path: "a.md",
+      title: "Alpha",
+      modified: 0,
+      pinned: false,
+      contentType: "note" as const,
+      tags: [],
+    },
   ];
   const rightClick = (target: Element) => {
     const event = new MouseEvent("contextmenu", {
@@ -365,5 +389,21 @@ describe("renommer une note de la liste", () => {
     rightClick(container.querySelectorAll(".note-item")[1] as Element);
     await vi.waitFor(() => expect(menuNames()).toContain("Placer dans la corbeille"));
     expect(menuNames()).not.toContain("Renommer…");
+  });
+
+  it("donne à chaque élément le repère de la couleur de son type, la note pour un type inconnu", () => {
+    const container = list();
+    const { actions } = recorded();
+    const base = { title: "T", modified: 0, pinned: false, tags: [] };
+    const typed: NoteListItem[] = [
+      { ...base, path: "a.md", contentType: "researchNotebook" },
+      { ...base, path: "b.md", contentType: "crmPerson" },
+      { ...base, path: "c.md", contentType: "kanban" as never },
+    ];
+    renderNotesList(container, typed, null, actions);
+    const colors = [...container.querySelectorAll<HTMLElement>(".note-item")].map((item) =>
+      item.style.getPropertyValue("--type-mark-color"),
+    );
+    expect(colors).toEqual(["var(--palette-bleu)", "var(--palette-rose)", "var(--palette-jaune)"]);
   });
 });

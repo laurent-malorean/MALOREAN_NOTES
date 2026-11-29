@@ -18,6 +18,7 @@ const note = (path: string): NoteListItem => ({
   title: path,
   modified: 0,
   pinned: false,
+  contentType: "note" as const,
   tags: [],
 });
 const opened = workspaceOpened(workspace, ["Travail"], [note("a.md")]);

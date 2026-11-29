@@ -15,6 +15,7 @@ pub(super) fn list_item(note: &NoteSummary) -> NoteListItem {
         modified: note.modified().0,
         pinned: note.is_pinned(),
         tags: note.tags().to_vec(),
+        content_type: note.content_type().into(),
     }
 }
 

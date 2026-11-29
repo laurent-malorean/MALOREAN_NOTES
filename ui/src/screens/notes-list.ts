@@ -2,6 +2,7 @@ import type { NoteListItem } from "../bridge";
 import { t } from "../i18n";
 import { dateText } from "../i18n/dates";
 import type { Placement } from "../state/columns";
+import { typeColorVariable } from "../state/type-colors";
 import { type MenuEntry, showContextMenu } from "./context-menu";
 import {
   copyLabel,
@@ -120,7 +121,7 @@ function offerActions(item: HTMLElement, note: NoteListItem, actions: NoteAction
 }
 
 /**
- * Affiche la liste des notes, avec les étiquettes de chacune sous sa date (un clic filtre la
+ * Affiche la liste des notes, chacune avec son repère de type (la couleur de son type de contenu), avec les étiquettes de chacune sous sa date (un clic filtre la
  * liste par l'une d'elles) ; un clic ouvre la note (Cmd+clic : dans un nouvel onglet), un clic droit l'épingle, la désépingle ou
  * la place dans la corbeille, et on peut la glisser vers un dossier.
  */
@@ -135,6 +136,7 @@ export function renderNotesList(
       const item = document.createElement("button");
       item.className = "note-item";
       item.classList.toggle("selected", note.path === selected);
+      item.style.setProperty("--type-mark-color", typeColorVariable(note.contentType));
       const title = document.createElement("span");
       title.className = "note-title";
       title.textContent = note.title;

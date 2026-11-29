@@ -7,7 +7,7 @@ const item = (title: string, extra: Partial<LinkableItem> = {}): LinkableItem =>
   path: `${title}.md`,
   title,
   folder: "",
-  contentType: "note",
+  contentType: "note" as const,
   link: title,
   ...extra,
 });

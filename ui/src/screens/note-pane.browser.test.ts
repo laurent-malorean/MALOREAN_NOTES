@@ -23,7 +23,16 @@ describe("colonne : la note qu'elle montre", () => {
   it("montre les notes proches de la note quand la liste est demandée, et un clic en ouvre une", async () => {
     const m = mount();
     m.relatedShown.on = true;
-    m.related["a.md"] = [{ path: "b.md", title: "B", modified: 0, pinned: false, tags: [] }];
+    m.related["a.md"] = [
+      {
+        path: "b.md",
+        title: "B",
+        modified: 0,
+        pinned: false,
+        contentType: "note" as const,
+        tags: [],
+      },
+    ];
     await m.pane.load("a.md");
     await expect.poll(() => m.parts.related.textContent).toContain("B");
     expect(m.parts.related.hidden).toBe(false);
@@ -54,7 +63,16 @@ describe("colonne : la note qu'elle montre", () => {
   it("ignore les notes proches arrivées pour une note qu'elle ne montre plus, ou quand la liste est masquée", async () => {
     const m = mount();
     m.relatedShown.on = true;
-    m.related["a.md"] = [{ path: "x.md", title: "X", modified: 0, pinned: false, tags: [] }];
+    m.related["a.md"] = [
+      {
+        path: "x.md",
+        title: "X",
+        modified: 0,
+        pinned: false,
+        contentType: "note" as const,
+        tags: [],
+      },
+    ];
     const open = m.hold("proches a.md");
     await m.pane.load("a.md");
     await m.pane.load("b.md");

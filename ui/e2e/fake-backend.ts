@@ -20,7 +20,7 @@ import { fakeAgenda12 } from "./fake-agenda-12";
 import { type FakeMcpServers, fakeMcpServers, fakeMcpServersState } from "./fake-mcp-servers";
 import { type FakeVoice, fakeVoice, fakeVoiceState } from "./fake-voice";
 import { fakeCrms } from "./fake-crm";
-import { searchContentType, searchTitle } from "./fake-search-types";
+import { listContentType, searchContentType, searchTitle } from "./fake-search-types";
 import { fakeMindMaps, fakeNodeResults } from "./fake-mind-map";
 import { fakeEntryResults, fakeNotebook } from "./fake-notebook";
 import { fakeRenaming } from "./fake-rename";
@@ -176,6 +176,7 @@ const listItem = ([path, note]: [string, FakeNote]) => ({
   title: shownAt(path, note.content),
   modified: note.modified,
   pinned: note.content.startsWith(PIN_HEADER),
+  contentType: listContentType(path, note.content),
   tags: tagsOf(note.content),
 });
 

@@ -110,6 +110,8 @@ pub struct NoteListItem {
     pub pinned: bool,
     /// Les étiquettes de son en-tête, dans l'ordre où elles sont écrites.
     pub tags: Vec<String>,
+    /// Son type de contenu, que l'index garde : l'interface en tire le repère de type.
+    pub content_type: ContentTypeItem,
 }
 
 /// Le tri de la liste choisi dans l'interface.

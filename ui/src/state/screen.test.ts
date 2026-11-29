@@ -28,6 +28,7 @@ const note = (path: string, modified: number): NoteListItem => ({
   title: path,
   modified,
   pinned: false,
+  contentType: "note" as const,
   tags: [],
 });
 
@@ -203,7 +204,7 @@ describe("recherche", () => {
     path,
     title: path,
     folder: "",
-    contentType: "note",
+    contentType: "note" as const,
     container: null,
     containerTitle: null,
     node: null,

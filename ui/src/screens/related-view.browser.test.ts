@@ -3,7 +3,7 @@ import type { NoteListItem } from "../bridge";
 import { renderRelatedNotes } from "./related-view";
 
 const note = (path: string, title: string): NoteListItem => ({
-  ...{ path, title, modified: 0, pinned: false, tags: [] },
+  ...{ path, title, modified: 0, pinned: false, contentType: "note" as const, tags: [] },
 });
 
 function render(notes: readonly NoteListItem[] | null) {
