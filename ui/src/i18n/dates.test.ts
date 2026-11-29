@@ -107,6 +107,17 @@ describe("les dates suivent la langue de l'interface", () => {
     expect(numberText(1234567.5)).toBe("1.234.567,5");
   });
 
+  it("en portugais du Brésil, « 1º » le premier jour seulement, comme le catalogue l'écrit", () => {
+    setLanguage("pt-BR");
+    expect([1, 2, 11, 21, 31].map(dayOfMonthText)).toEqual(["1º", "2", "11", "21", "31"]);
+    expect(
+      longDateText(Date.UTC(2026, 11, 1), { day: "numeric", month: "long", timeZone: "UTC" }),
+    ).toBe("1º de dezembro");
+    expect(
+      longDateText(Date.UTC(2026, 11, 2), { day: "numeric", month: "long", timeZone: "UTC" }),
+    ).toBe("2 de dezembro");
+  });
+
   it("le jour du mois suit l'ordinal du catalogue de la langue", () => {
     useCatalog({
       "/locales/fr/commun.ftl": `commun-jour-du-mois = { $categorie ->

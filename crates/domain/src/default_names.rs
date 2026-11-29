@@ -21,9 +21,10 @@ use crate::file_name::kebab_case;
 
 /// Le catalogue `fichiers.ftl` de chaque langue embarquée, la langue de référence en premier. Une langue
 /// de plus s'ajoute ici et dans `locales/` ; le test de ce module refuse un dossier de langue oublié.
-const CATALOGS: [(&str, &str); 2] = [
+const CATALOGS: [(&str, &str); 3] = [
     ("fr", include_str!("../../../locales/fr/fichiers.ftl")),
     ("en", include_str!("../../../locales/en/fichiers.ftl")),
+    ("pt-BR", include_str!("../../../locales/pt-BR/fichiers.ftl")),
 ];
 const UNTITLED_KEY: &str = "fichiers-sans-titre";
 const JOURNAL_KEY: &str = "fichiers-journal";
@@ -410,8 +411,8 @@ mod tests {
     }
 
     #[test]
-    fn the_embedded_catalog_speaks_french_then_english() {
-        assert_eq!(language_codes(), ["fr", "en"]);
+    fn the_embedded_catalog_speaks_french_then_english_then_brazilian_portuguese() {
+        assert_eq!(language_codes(), ["fr", "en", "pt-BR"]);
         let english = Selection::read(&CATALOGS).unwrap();
         assert_eq!(english.select("en"), "en");
         assert_eq!(
@@ -430,6 +431,29 @@ mod tests {
             english.recognize("untitled-3"),
             Some(UntitledStem::Numbered("3"))
         );
+    }
+
+    #[test]
+    fn brazilian_portuguese_names_and_recognizes_an_untitled_note() {
+        let portuguese = Selection::read(&CATALOGS).unwrap();
+        assert_eq!(portuguese.select("pt-BR"), "pt-BR");
+        assert_eq!(
+            (
+                portuguese.untitled(),
+                portuguese.untitled_stem(),
+                portuguese.journal()
+            ),
+            ("Sem título", "sem-titulo", "Diário")
+        );
+        for stem in ["sans-titre-3", "untitled-3", "sem-titulo-3"] {
+            assert_eq!(
+                portuguese.recognize(stem),
+                Some(UntitledStem::Numbered("3"))
+            );
+        }
+        assert_eq!(portuguese.recognize("sem-titulo"), Some(UntitledStem::Bare));
+        assert_eq!(portuguese.select("PT-br"), "pt-BR");
+        assert_eq!(portuguese.select("pt-PT"), "fr");
     }
 
     #[test]

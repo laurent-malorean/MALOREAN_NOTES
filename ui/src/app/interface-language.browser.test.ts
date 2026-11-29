@@ -49,12 +49,21 @@ describe("les choix de langue", () => {
       ["auto", "Automatique"],
       ["fr", "Français"],
       ["en", "English"],
+      ["pt-BR", "Português (Brasil)"],
     ]);
     setLanguage("en");
     expect(languageOptions().map((o) => [o.value, o.label])).toEqual([
       ["auto", "Automatic"],
       ["fr", "Français"],
       ["en", "English"],
+      ["pt-BR", "Português (Brasil)"],
+    ]);
+    setLanguage("pt-BR");
+    expect(languageOptions().map((o) => [o.value, o.label])).toEqual([
+      ["auto", "Automático"],
+      ["fr", "Français"],
+      ["en", "English"],
+      ["pt-BR", "Português (Brasil)"],
     ]);
   });
 });

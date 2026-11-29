@@ -86,7 +86,7 @@ fn the_interface_gets_the_journal_names_working_language_first() {
     let window = window();
     assert_eq!(
         call(&window, "journal_names", json!({})),
-        json!(["Journal"])
+        json!(["Journal", "Diário"])
     );
     assert!(BRIDGE_SOURCE.contains("\"journal_names\""));
 }
@@ -104,6 +104,19 @@ fn the_interface_language_is_automatic_until_chosen_and_kept_in_the_preferences(
     assert_eq!(
         preferences.interface_language().unwrap().as_deref(),
         Some("en")
+    );
+    call(
+        &window,
+        "choose_interface_language",
+        json!({ "language": "pt-BR" }),
+    );
+    assert_eq!(
+        call(&window, "interface_language", json!({})),
+        json!("pt-BR")
+    );
+    assert_eq!(
+        preferences.interface_language().unwrap().as_deref(),
+        Some("pt-BR")
     );
     call(
         &window,
