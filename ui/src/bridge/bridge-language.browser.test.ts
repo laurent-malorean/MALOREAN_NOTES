@@ -14,4 +14,14 @@ describe("pont vers Rust : la langue de travail (fiche 0119)", () => {
     expect(await bridge.setWorkingLanguage("de")).toBe("fr");
     expect(calls).toEqual([{ command: "set_working_language", args: { language: "de" } }]);
   });
+
+  it("demande à Rust les noms du journal", async () => {
+    const calls: { command: string; args: unknown }[] = [];
+    mockIPC((command, args) => {
+      calls.push({ command, args });
+      return ["Journal"];
+    });
+    expect(await bridge.journalNames()).toEqual(["Journal"]);
+    expect(calls).toEqual([{ command: "journal_names", args: {} }]);
+  });
 });

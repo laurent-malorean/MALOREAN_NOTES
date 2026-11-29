@@ -2,16 +2,18 @@
 // parle donc la langue de l'interface avant d'ouvrir un espace de travail. Une erreur est dite, jamais rejetée.
 import type * as Bridge from "../bridge";
 import { currentLanguage } from "../i18n";
+import { useJournalNames } from "../state/default-names";
 
 export interface WorkingLanguageDeps {
-  readonly bridge: Pick<typeof Bridge, "setWorkingLanguage">;
+  readonly bridge: Pick<typeof Bridge, "setWorkingLanguage" | "journalNames">;
   readonly error: (error: unknown) => void;
 }
 
-/** Donne à Rust la langue de l'interface ; l'application se lance ensuite, que Rust l'ait prise ou non. */
+/** Donne à Rust la langue de l'interface et reprend de lui les noms par défaut qu'il écrit ; l'application se lance ensuite, que Rust l'ait prise ou non. */
 export function fixWorkingLanguage(deps: WorkingLanguageDeps): Promise<void> {
   return deps.bridge
     .setWorkingLanguage(currentLanguage())
-    .then(() => undefined)
+    .then(deps.bridge.journalNames)
+    .then(useJournalNames)
     .catch(deps.error);
 }

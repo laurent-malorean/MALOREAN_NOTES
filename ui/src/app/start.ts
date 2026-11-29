@@ -12,7 +12,11 @@ export type StartDeps = Omit<LaunchDeps, "error" | "bridge"> &
   Omit<ExternalChangesDeps, "backend" | "messages"> & {
     readonly bridge: Pick<
       typeof Bridge,
-      "reopenLastWorkspace" | "onWorkspaceChanged" | "listAllNotes" | "setWorkingLanguage"
+      | "reopenLastWorkspace"
+      | "onWorkspaceChanged"
+      | "listAllNotes"
+      | "setWorkingLanguage"
+      | "journalNames"
     >;
     readonly messages: Messages;
   };

@@ -7,3 +7,9 @@ import { invoke } from "@tauri-apps/api/core";
  */
 export const setWorkingLanguage = (language: string) =>
   invoke<string>("set_working_language", { language });
+
+/**
+ * Les noms du journal (le dossier et le modèle de sa note du jour) : celui de la langue de travail d'abord, puis ceux des
+ * autres langues du catalogue (fiche 0119).
+ */
+export const journalNames = () => invoke<string[]>("journal_names");
