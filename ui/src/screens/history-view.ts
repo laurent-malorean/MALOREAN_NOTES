@@ -2,6 +2,7 @@
 // différences surlignées par rapport à la note actuelle ; « Restaurer » y revient.
 import type { DifferenceItem, VersionItem } from "../bridge";
 import { t } from "../i18n";
+import { momentText } from "../i18n/dates";
 
 export interface HistoryOptions {
   /** Le titre de la note, en tête de la fenêtre. */
@@ -52,7 +53,7 @@ function versionsPane(options: HistoryOptions, restore: HTMLButtonElement) {
   const preview = element("pre", "history-preview");
   let chosen: string | null = null;
   const buttons = options.versions.map((version) => {
-    const button = element("button", "history-version", version.label);
+    const button = element("button", "history-version", momentText(version.id));
     button.type = "button";
     button.setAttribute("role", "option");
     button.addEventListener("click", () => choose(version.id, button));

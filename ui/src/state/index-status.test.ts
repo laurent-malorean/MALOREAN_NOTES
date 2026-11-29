@@ -3,9 +3,10 @@ import { indexBarView, indexStatusLines } from "./index-status";
 
 describe("état de l'index de mots", () => {
   it("dit le nombre de notes indexées et la dernière reconstruction", () => {
-    expect(
-      indexStatusLines({ notes: 1234, total: 2000, rebuilt: "23 novembre 2026 à 14:30" }),
-    ).toEqual(["1\u202f234 notes indexées", "Dernière reconstruction : 23 novembre 2026 à 14:30"]);
+    expect(indexStatusLines({ notes: 1234, total: 2000, rebuilt: "2026-11-23 14h30" })).toEqual([
+      "1\u202f234 notes indexées",
+      "Dernière reconstruction : 23 novembre 2026 à 14:30",
+    ]);
   });
 
   it("met au singulier, et dit qu'aucune reconstruction n'a eu lieu depuis le lancement", () => {

@@ -3,6 +3,7 @@
 // qu'avec l'accord de l'utilisateur. Le clic droit sur une sélection ouvre le menu de la
 // sélection ; Alt+clic droit, ou sans sélection, laisse le menu du Mac (fiche 0031).
 import type { MessageKind } from "./messages";
+import { detailText, errorMessage } from "../bridge/error-message";
 import type * as Bridge from "../bridge";
 import type { AssistantStatus, WritingActionItem } from "../bridge";
 import type { AppIcon } from "../screens/app-icons";
@@ -80,11 +81,11 @@ export function createWritingAssistant(deps: WritingAssistantDeps): WritingAssis
     (answer) => (known = answer),
     (error: unknown): AssistantStatus => {
       deps.error(error);
-      return (known = { kind: "unavailable", reason: t("ecriture-ne-repond-pas") });
+      return (known = { kind: "unavailable", text: detailText(t("ecriture-ne-repond-pas")) });
     },
   );
   /** Rien si l'assistant peut répondre (ou si on ne le sait pas encore) ; sinon pourquoi. */
-  const refusal = () => (known?.kind === "unavailable" ? known.reason : null);
+  const refusal = () => (known?.kind === "unavailable" ? errorMessage(known.text) : null);
   const run = (pane: Pane, action: WritingActionDef) => {
     const reason = refusal();
     if (reason === null) proposeIn(deps, pane, action);

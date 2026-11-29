@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { detailText } from "../bridge/error-message";
 import { settle } from "../../test-support/app-fixture";
 import { click, ready, settingsOf, setup, allowed } from "../../test-support/voice-input-fixture";
 import { chooseShortcut, COMMANDS, shortcutOf } from "../state/commands";
@@ -278,7 +279,7 @@ describe("saisie vocale : les bips", () => {
   it("l'arrêt de lui-même après trente secondes de silence finit par un bip", async () => {
     const s = await ready(undefined, settingsOf("Ctrl+Maj+D", true));
     await listen(s);
-    s.send({ kind: "silence", message: "Saisie vocale arrêtée : silence" });
+    s.send({ kind: "silence" });
     expect(s.sounds).toEqual(["déverrouiller", "bip start"]);
     s.send({ kind: "ended" });
     expect(s.sounds).toEqual(["déverrouiller", "bip start", "bip end"]);
@@ -287,7 +288,11 @@ describe("saisie vocale : les bips", () => {
   it("une erreur après avoir écouté finit par un bip", async () => {
     const s = await ready(undefined, settingsOf("Ctrl+Maj+D", true));
     await listen(s);
-    s.send({ kind: "failed", reason: "stopped", message: "La saisie vocale s'est arrêtée." });
+    s.send({
+      kind: "failed",
+      reason: "stopped",
+      error: detailText("La saisie vocale s'est arrêtée."),
+    });
     s.send({ kind: "ended" });
     expect(s.sounds).toEqual(["déverrouiller", "bip start", "bip end"]);
   });
@@ -298,7 +303,7 @@ describe("saisie vocale : les bips", () => {
     s.send({
       kind: "failed",
       reason: "accessDenied",
-      message: "La saisie vocale a besoin du micro.",
+      error: detailText("La saisie vocale a besoin du micro."),
     });
     s.send({ kind: "ended" });
     expect(s.sounds).toEqual(["déverrouiller"]);

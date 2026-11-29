@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { detailText } from "../bridge/error-message";
 import type { MeaningOverviewItem } from "../bridge";
 import {
   computeHeard,
@@ -98,7 +99,8 @@ describe("état du sens", () => {
     expect(running.download).toEqual({ model: "e5-small", done: 10, total: 40 });
     expect(downloadHeard(running, { kind: "finished", model: "e5-small" }).download).toBeNull();
     expect(
-      downloadHeard(running, { kind: "failed", model: "e5-small", message: "annulé" }).download,
+      downloadHeard(running, { kind: "failed", model: "e5-small", text: detailText("annulé") })
+        .download,
     ).toBeNull();
     expect(downloadEnded(running).download).toBeNull();
     expect(downloadEnded(running).overview).toBe(running.overview);
@@ -110,7 +112,7 @@ describe("état du sens", () => {
     });
     expect(running.compute).toEqual({ done: 3, total: 8 });
     expect(computeHeard(running, { kind: "finished", model: "e5-small" }).compute).toBeNull();
-    expect(computeHeard(running, { kind: "failed", message: "x" }).compute).toBeNull();
+    expect(computeHeard(running, { kind: "failed", text: detailText("x") }).compute).toBeNull();
   });
 
   it("garde l'aperçu quand un événement arrive", () => {
@@ -147,21 +149,51 @@ describe("message en tête de la colonne « idées »", () => {
 
   it("dit ce que Rust dit quand le sens manque", () => {
     expect(
-      meaningNotice({ kind: "modelMissing", model: "e5-small", message: "pas de modèle" }),
+      meaningNotice({ kind: "modelMissing", model: "e5-small", text: detailText("pas de modèle") }),
     ).toBe("pas de modèle");
-    expect(meaningNotice({ kind: "notComputed", model: "e5-small", message: "pas fini" })).toBe(
-      "pas fini",
+    expect(
+      meaningNotice({ kind: "notComputed", model: "e5-small", text: detailText("pas fini") }),
+    ).toBe("pas fini");
+    expect(meaningNotice({ kind: "failed", text: detailText("raté") })).toBe("raté");
+  });
+
+  it("traduit le texte de Rust : la clé du catalogue et ses valeurs, mot pour mot comme avant", () => {
+    const text = (key: string, params: Record<string, string>) => ({ key, params });
+    expect(
+      meaningNotice({
+        kind: "modelMissing",
+        model: "e5-small",
+        text: text("erreurs-sens-modele-absent", { modele: "E5 petit" }),
+      }),
+    ).toBe(
+      "le modèle « E5 petit » n'est pas téléchargé : téléchargez-le dans les réglages ; en attendant, seule la recherche par mots répond",
     );
-    expect(meaningNotice({ kind: "failed", message: "raté" })).toBe("raté");
+    expect(
+      meaningNotice({
+        kind: "notComputed",
+        model: "e5-large",
+        text: text("erreurs-sens-pas-calcule", { modele: "E5 grand" }),
+      }),
+    ).toBe(
+      "le sens des notes n'est pas encore calculé avec le modèle « E5 grand » : patientez quelques instants ; en attendant, seule la recherche par mots répond",
+    );
+    expect(
+      meaningNotice({
+        kind: "failed",
+        text: text("erreurs-sens-echec", { cause: "disque plein" }),
+      }),
+    ).toBe(
+      "la recherche par le sens a échoué (disque plein) ; en attendant, seule la recherche par mots répond",
+    );
   });
 
   it("renvoie aux réglages seulement quand le modèle n'est pas téléchargé", () => {
     expect(
-      modelMissing({ kind: "modelMissing", model: "e5-small", message: "pas de modèle" }),
+      modelMissing({ kind: "modelMissing", model: "e5-small", text: detailText("pas de modèle") }),
     ).toBe(true);
-    expect(modelMissing({ kind: "notComputed", model: "e5-small", message: "pas fini" })).toBe(
-      false,
-    );
+    expect(
+      modelMissing({ kind: "notComputed", model: "e5-small", text: detailText("pas fini") }),
+    ).toBe(false);
     expect(modelMissing({ kind: "used" })).toBe(false);
     expect(modelMissing(undefined)).toBe(false);
   });

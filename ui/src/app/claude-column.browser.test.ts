@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ClaudeEventItem, ClaudeStatusItem, TurnSettingsItem } from "../bridge";
+import { detailText } from "../bridge/error-message";
 import type { Columns } from "../state/columns";
 import { createLayout, type Layout } from "../screens/layout";
 import { CHECKING_CLAUDE, EMPTY, OTHER_TAB_RUNNING } from "../screens/claude-column-view";
@@ -8,6 +9,7 @@ import { NO_SETTINGS } from "../state/claude-input-bar";
 import { type ClaudeColumn, createClaudeColumn } from "./claude-column";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+const refused = (why: string): ClaudeStatusItem => ({ kind: "unavailable", text: detailText(why) });
 const READY: ClaudeStatusItem = { kind: "ready", email: "moi@example.com", organization: "Moi" };
 
 let layout: Layout;
@@ -19,8 +21,7 @@ let announce: (event: ClaudeEventItem) => void;
 let workspacePath: string;
 let columns: Columns;
 let stored: Map<string, string>;
-let sentSettings: TurnSettingsItem[];
-let changesAllowed: boolean[];
+let sentSettings: TurnSettingsItem[], changesAllowed: boolean[];
 
 const storage = {
   getItem: (key: string) => stored.get(key) ?? null,
@@ -132,7 +133,7 @@ describe("colonne Claude Code : affichée ou masquée", () => {
   });
 
   it("Claude Code indisponible : la colonne dit pourquoi et quoi faire", async () => {
-    status = Promise.resolve({ kind: "unavailable", reason: "tapez « claude auth login »" });
+    status = Promise.resolve(refused("tapez « claude auth login »"));
     column.toggle();
     await settle();
     expect(unavailable().hidden).toBe(false);
@@ -586,7 +587,7 @@ describe("colonne Claude Code : compte Claude", () => {
     turn.resolve();
     await settle();
     log.length = 0;
-    status = Promise.resolve({ kind: "unavailable", reason: "pas connecté" });
+    status = Promise.resolve(refused("pas connecté"));
     logOut().click();
     expect(unavailable().textContent).toBe("Changement du compte Claude en cours…");
     expect(find<HTMLTextAreaElement>(".claude-input").disabled).toBe(true);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { detailText } from "../bridge/error-message";
 import {
   ACCOUNT_IDLE,
   accountActions,
@@ -11,7 +12,7 @@ import {
 } from "./claude-account";
 
 const ready = { kind: "ready", email: "moi@example.com", organization: "Moi" } as const;
-const unavailable = { kind: "unavailable", reason: "pas connecté" } as const;
+const unavailable = { kind: "unavailable", text: detailText("pas connecté") } as const;
 
 describe("compte Claude", () => {
   it("le titre dit avec quel compte Claude Code est connecté, ou qu'il ne l'est pas", () => {

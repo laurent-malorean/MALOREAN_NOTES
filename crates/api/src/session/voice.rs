@@ -40,7 +40,7 @@ impl Session {
             Some(voice) => Ok(voice.status()?.into()),
             None => Ok(VoiceInputStatusItem::Unavailable {
                 code: VoiceFailure::EngineMissing.code().to_owned(),
-                message: VoiceFailure::EngineMissing.to_string(),
+                error: VoiceFailure::EngineMissing.into(),
             }),
         }
     }

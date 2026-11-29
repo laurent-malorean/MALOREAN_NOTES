@@ -5,10 +5,7 @@
  */
 export type VersionItem = { 
 /**
- * Son identifiant, à renvoyer pour la comparer ou la restaurer : `2026-11-18 14h30`.
+ * Son identifiant, à renvoyer pour la comparer ou la restaurer : `2026-11-18 14h30`. C'est
+ * aussi sa date : l'interface l'écrit dans la langue de l'interface (fiche 0120).
  */
-id: string, 
-/**
- * Sa date, telle que l'historique la montre : `18 novembre 2026 à 14:30`.
- */
-label: string, };
+id: string, };

@@ -6,6 +6,8 @@ use domain::external_servers::{ListedServer, ServerState};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::ApiError;
+
 /// L'état d'un serveur, tel que Claude Code le dit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -72,10 +74,10 @@ pub enum McpServersItem {
         /// Une ligne par serveur.
         servers: Vec<McpServerItem>,
     },
-    /// La liste n'a pas pu être lue : une phrase, prête à afficher, qui dit quoi faire.
+    /// La liste n'a pas pu être lue : le texte, que l'interface traduit, dit quoi faire.
     Unavailable {
-        /// La phrase.
-        message: String,
+        /// Le texte.
+        text: ApiError,
     },
 }
 
@@ -85,7 +87,9 @@ impl From<ServersListing> for McpServersItem {
             ServersListing::Listed(lines) => Self::Listed {
                 servers: lines.into_iter().map(McpServerItem::from).collect(),
             },
-            ServersListing::Unavailable(message) => Self::Unavailable { message },
+            ServersListing::Unavailable(reason) => Self::Unavailable {
+                text: reason.into(),
+            },
         }
     }
 }

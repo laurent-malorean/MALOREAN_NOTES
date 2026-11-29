@@ -5,6 +5,7 @@ import {
   dayOfMonthText,
   longDateText,
   lowerCase,
+  momentText,
   monthName,
   numberText,
   upperFirst,
@@ -60,6 +61,13 @@ describe("les mois et les jours en français, comme avant", () => {
     expect(dateText(new Date(2026, 10, 5, 9, 7), { dateStyle: "short", timeStyle: "short" })).toBe(
       "05/11/2026 09:07",
     );
+  });
+
+  it("un moment gardé par Rust, dans la langue : comme Rust l'écrivait en français", () => {
+    expect(momentText("2026-11-18 14h30")).toBe("18 novembre 2026 à 14:30");
+    expect(momentText("2026-11-01 09h05")).toBe("1er novembre 2026 à 09:05");
+    expect(momentText("2026-11-18 14h30 (2)")).toBe("18 novembre 2026 à 14:30 (2)");
+    expect(momentText("pas un moment")).toBe("pas un moment");
   });
 
   it("un nombre avec les séparateurs français", () => {

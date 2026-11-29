@@ -220,12 +220,15 @@ fn a_failed_download_is_an_error_and_an_event_with_the_same_message() {
         json!({ "model": "e5-small" }),
     ));
     let received = received.lock().unwrap().clone();
+    let [(event, failed)] = received.as_slice() else {
+        panic!("{received:?}");
+    };
+    assert_eq!(event, "model-download");
+    assert_eq!(failed["kind"], "failed");
+    assert_eq!(failed["model"], "e5-small");
     assert_eq!(
-        received,
-        [(
-            "model-download".to_owned(),
-            json!({ "kind": "failed", "model": "e5-small", "message": message })
-        )]
+        common::as_shown(failed["text"].clone()),
+        json!({ "message": message })
     );
 }
 
@@ -370,11 +373,9 @@ fn the_search_by_meaning_gives_results_and_the_typed_reason_when_the_meaning_is_
     .unwrap();
     assert_eq!(missing["meaning"]["kind"], "modelMissing");
     assert_eq!(missing["meaning"]["model"], "e5-small");
-    assert!(
-        missing["meaning"]["message"]
-            .as_str()
-            .unwrap()
-            .contains("téléchargez-le")
+    assert_eq!(
+        missing["meaning"]["text"],
+        json!({ "key": "erreurs-sens-modele-absent", "params": { "modele": "E5 petit" } })
     );
     assert!(missing["results"].as_array().unwrap().is_empty());
     assert_eq!(

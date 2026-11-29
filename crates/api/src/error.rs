@@ -6,16 +6,18 @@
 use std::collections::BTreeMap;
 use std::fmt::Display;
 
-use application::{AppError, ClaudeError, EmptyLocation};
+use application::use_cases::ServersUnavailable;
+use application::{AppError, ClaudeError, ClaudeStatus, EmptyLocation, Unavailability};
 use domain::export::InvalidExportDestination;
 use domain::history::InvalidVersion;
+use domain::voice_input::VoiceFailure;
 use domain::{ErrorText, HasErrorText, InvalidFileName, InvalidFingerprint, InvalidFolderName};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 /// Erreur rendue à l'interface : la clé du texte qui la dit (`erreurs-…`, dans `locales/`) et les
 /// valeurs que ce texte nomme `{ $nom }`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ApiError {
     /// Le texte lisible en français, pour les outils des IA, les journaux et les tests ; jamais
@@ -32,7 +34,7 @@ pub struct ApiError {
 
 impl ApiError {
     /// L'erreur dite par `text`, avec `message` pour les IA et les journaux.
-    fn said(text: &ErrorText, message: String) -> Self {
+    pub(crate) fn said(text: &ErrorText, message: String) -> Self {
         Self {
             message,
             key: text.key().to_owned(),
@@ -203,6 +205,10 @@ said_by_its_text!(
     InvalidFolderName,
     InvalidVersion,
     InvalidExportDestination,
+    ClaudeStatus,
+    ServersUnavailable,
+    Unavailability,
+    VoiceFailure,
 );
 
 #[cfg(test)]

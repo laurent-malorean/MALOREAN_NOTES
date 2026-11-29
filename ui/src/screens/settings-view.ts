@@ -189,10 +189,10 @@ export function openSettings(
   const form = document.createElement("form");
   form.method = "dialog";
   const title = document.createElement("h2");
-  title.textContent = t("reglages-vue-titre");
+  title.textContent = t("commun-reglages");
   const close = document.createElement("button");
   close.className = "primary";
-  close.textContent = t("reglages-vue-fermer");
+  close.textContent = t("commun-fermer");
   const footer = document.createElement("footer");
   footer.append(close);
   const names = [...new Set(SETTING_FIELDS.map((f) => f.group))];

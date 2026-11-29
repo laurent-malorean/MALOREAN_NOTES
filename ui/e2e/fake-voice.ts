@@ -4,6 +4,7 @@
 // `ended`. Paramètre d'adresse `voice` : `old` (macOS trop ancien), `denied` (accès refusé), `undecided` (le
 // premier clic fait demander l'accès, accordé).
 import { emit } from "@tauri-apps/api/event";
+import { detailText } from "../src/bridge/error-message";
 import type {
   VoiceEventItem,
   VoiceInputStatusItem,
@@ -45,6 +46,7 @@ export interface FakeVoice {
 
 const MAC_LANGUAGE = "fr-FR";
 const TOO_OLD = "Saisie vocale : macOS 26 minimum";
+const DENIED = "La saisie vocale a besoin du micro et de la reconnaissance vocale.";
 
 export function fakeVoiceState(params: URLSearchParams): FakeVoice {
   const mode = params.get("voice");
@@ -80,7 +82,8 @@ export function fakeVoiceState(params: URLSearchParams): FakeVoice {
 }
 
 function status(voice: FakeVoiceState): VoiceInputStatusItem {
-  if (voice.tooOld) return { kind: "unavailable", code: "systemTooOld", message: TOO_OLD };
+  if (voice.tooOld)
+    return { kind: "unavailable", code: "systemTooOld", error: detailText(TOO_OLD) };
   const language = voice.chosen ?? MAC_LANGUAGE;
   return {
     kind: "available",
@@ -174,8 +177,8 @@ export function fakeVoice(state: FakeVoice): Record<string, Handler> {
       if (voice.silentStart) return null;
       setTimeout(() => {
         if (voice.access === "denied") {
-          const message = "La saisie vocale a besoin du micro et de la reconnaissance vocale.";
-          void finish([{ kind: "failed", reason: "accessDenied", message }, { kind: "ended" }]);
+          const error = detailText(DENIED);
+          void finish([{ kind: "failed", reason: "accessDenied", error }, { kind: "ended" }]);
           return;
         }
         voice.access = "allowed";

@@ -139,29 +139,34 @@ fn a_name_that_is_not_a_name_is_refused() {
 #[test]
 fn without_claude_code_or_without_its_connection_the_list_says_what_to_do() {
     let preferences = FakePreferences::default();
-    for (status, sentence) in [
+    for (status, reason, sentence) in [
         (
             ClaudeStatus::Missing,
+            ServersUnavailable::NotInstalled,
             "Claude Code n'est pas installé sur ce Mac : voyez la colonne Claude Code, puis cliquez sur « Actualiser ».",
         ),
         (
             ClaudeStatus::LoggedOut,
+            ServersUnavailable::LoggedOut,
             "Claude Code n'est pas connecté à votre abonnement Claude : connectez-le dans la colonne Claude Code, puis cliquez sur « Actualiser ».",
         ),
         (
             ClaudeStatus::Failed,
+            ServersUnavailable::NotAnswering,
             "Claude Code ne répond pas comme prévu : voyez la colonne Claude Code, puis cliquez sur « Actualiser ».",
         ),
         (
             ClaudeStatus::Incompatible("--mcp-config".to_owned()),
+            ServersUnavailable::NotAnswering,
             "Claude Code ne répond pas comme prévu : voyez la colonne Claude Code, puis cliquez sur « Actualiser ».",
         ),
     ] {
         let claude = claude().with_status(status);
         assert_eq!(
             McpServers::new(Some(&claude), &preferences).list().unwrap(),
-            ServersListing::Unavailable(sentence.to_owned())
+            ServersListing::Unavailable(reason.clone())
         );
+        assert_eq!(reason.to_string(), sentence);
     }
     let ready = claude().with_status(ClaudeStatus::Ready(ClaudeAccount::default()));
     assert!(matches!(
@@ -184,9 +189,16 @@ fn a_claude_code_that_gives_no_list_says_why() {
         .failing_to_list_servers(ClaudeError::Failed("délai dépassé".into()));
     assert_eq!(
         McpServers::new(Some(&failed), &preferences).list().unwrap(),
-        ServersListing::Unavailable(
-            "Claude Code n'a pas donné la liste de ses serveurs MCP : Claude Code s'est arrêté sans répondre : délai dépassé. Cliquez sur « Actualiser ».".to_owned()
+        ServersListing::Unavailable(ServersUnavailable::ListFailed(
+            "Claude Code s'est arrêté sans répondre : délai dépassé".to_owned()
+        ))
+    );
+    assert_eq!(
+        ServersUnavailable::ListFailed(
+            "Claude Code s'est arrêté sans répondre : délai dépassé".to_owned()
         )
+        .to_string(),
+        "Claude Code n'a pas donné la liste de ses serveurs MCP : Claude Code s'est arrêté sans répondre : délai dépassé. Cliquez sur « Actualiser »."
     );
 }
 

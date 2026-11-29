@@ -24,10 +24,12 @@ const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
 function translatedCatalog() {
   return {
     ...FRENCH,
-    "/locales/en/commun.ftl": "commun-affichage = Display",
+    "/locales/en/commun.ftl": [
+      "commun-affichage = Display",
+      "commun-reglages = Settings",
+      "commun-fermer = Close",
+    ].join("\n"),
     "/locales/en/reglages.ftl": [
-      "reglages-vue-titre = Settings",
-      "reglages-vue-fermer = Close",
       "reglages-onglet-ecriture = Writing",
       "reglages-groupe-modeles = Templates",
       "reglages-groupe-journal = Journal",

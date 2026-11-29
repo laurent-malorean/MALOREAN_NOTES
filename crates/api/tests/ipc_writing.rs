@@ -97,7 +97,17 @@ fn an_unavailable_assistant_says_why_in_words_for_the_interface() {
     let reason =
         "Apple Intelligence n'est pas activé : Réglages Système, « Apple Intelligence et Siri »";
     let status = call(&window, "assistant_status", json!({})).unwrap();
-    assert_eq!(status, json!({ "kind": "unavailable", "reason": reason }));
+    assert_eq!(
+        status,
+        json!({
+            "kind": "unavailable",
+            "text": { "key": "erreurs-apple-intelligence-desactive", "params": {} },
+        })
+    );
+    assert_eq!(
+        common::as_shown(status["text"].clone()),
+        json!({ "message": reason })
+    );
     let refused = call(
         &window,
         "propose_rewriting",
@@ -111,7 +121,17 @@ fn a_session_without_assistant_reports_it_missing() {
     let window = window(None);
     let missing = "l'assistant d'écriture est introuvable : réinstallez l'application";
     let status = call(&window, "assistant_status", json!({})).unwrap();
-    assert_eq!(status, json!({ "kind": "unavailable", "reason": missing }));
+    assert_eq!(
+        status,
+        json!({
+            "kind": "unavailable",
+            "text": { "key": "erreurs-assistant-introuvable", "params": {} },
+        })
+    );
+    assert_eq!(
+        common::as_shown(status["text"].clone()),
+        json!({ "message": missing })
+    );
     let refused = call(
         &window,
         "propose_rewriting",

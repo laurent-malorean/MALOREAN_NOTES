@@ -28,7 +28,7 @@ impl Session {
         {
             Ok(()) => AssistantStatus::Available,
             Err(reason) => AssistantStatus::Unavailable {
-                reason: reason.to_string(),
+                text: reason.into(),
             },
         }
     }

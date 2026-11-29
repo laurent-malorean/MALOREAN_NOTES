@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { detailText } from "../bridge/error-message";
 import { settle } from "../../test-support/app-fixture";
 import type { AppMenu, AssistantStatus } from "../bridge";
 import { ASSISTANT_COMMANDS, menuBar, NOTE_COMMANDS } from "../state/app-menu";
@@ -97,7 +98,10 @@ describe("barre des menus", () => {
 
   it("laisse grisées les commandes de l'aide à l'écriture sur un Mac où l'assistant ne peut pas répondre", async () => {
     const { log, finishInstall } = setup({
-      assistant: Promise.resolve({ kind: "unavailable", reason: "pas d'Apple Intelligence" }),
+      assistant: Promise.resolve({
+        kind: "unavailable",
+        text: detailText("pas d'Apple Intelligence"),
+      }),
     });
     finishInstall();
     await settle();

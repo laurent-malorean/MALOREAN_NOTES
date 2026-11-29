@@ -7,6 +7,7 @@ import type {
   ModelDownloadItem,
 } from "../bridge";
 import { t } from "../i18n";
+import { errorMessage } from "../bridge/error-message";
 import { numberText } from "../i18n/dates";
 
 /** Le téléchargement d'un modèle en cours (`total` 0 tant qu'on ne le sait pas). */
@@ -114,7 +115,7 @@ export function computeLabel(compute: Compute): string {
 
 /** Le message à écrire en tête de la colonne « idées » quand le sens manque ; rien s'il a servi. */
 export function meaningNotice(use: MeaningUseItem | undefined): string | null {
-  return use === undefined || use.kind === "used" ? null : use.message;
+  return use === undefined || use.kind === "used" ? null : errorMessage(use.text);
 }
 
 /** Le sens manque parce que le modèle n'est pas téléchargé : la colonne renvoie aux réglages. */

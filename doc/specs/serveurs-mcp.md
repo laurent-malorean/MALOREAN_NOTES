@@ -135,7 +135,7 @@ Ce que le moteur offre à l'interface (fiche 0105). Les arguments sont en camelC
 
 - `ServerStateItem` : `"connected" | "toConnect" | "failed" | "notFound"` : « Connecté », « À connecter », « En échec », « Introuvable ». Les mots en toutes lettres sont ceux de la maquette (§ 3) ; c'est à l'interface de les écrire.
 - `McpServerItem` : `{ name: string, displayName: string, connector: boolean, state: ServerStateItem, allowed: boolean }` : `name` est le nom tel que Claude Code le donne (celui que les commandes reçoivent) ; `displayName` le même sans le préfixe « claude.ai » ; `connector` vrai pour un connecteur du compte claude.ai (la phrase d'un serveur « À connecter » n'est pas la même que pour un serveur ajouté dans le Terminal) ; `allowed` : la case est cochée.
-- `McpServersItem` : `{ kind: "listed", servers: McpServerItem[] } | { kind: "unavailable", message: string }`. `servers` est déjà trié par nom montré (casse ignorée), sans les serveurs des plugins, avec les serveurs cochés que Claude Code ne connaît plus (`state: "notFound"`, `allowed: true`). `message` est la phrase de la rubrique quand Claude Code est absent, pas connecté ou muet : elle renvoie à la colonne Claude Code et à « Actualiser ».
+- `McpServersItem` : `{ kind: "listed", servers: McpServerItem[] } | { kind: "unavailable", text: ApiError }`. `servers` est déjà trié par nom montré (casse ignorée), sans les serveurs des plugins, avec les serveurs cochés que Claude Code ne connaît plus (`state: "notFound"`, `allowed: true`). `text` est le texte de la rubrique (clé `erreurs-serveurs-mcp-…` et valeurs, traduit par l'interface, fiche 0121) quand Claude Code est absent, pas connecté ou muet : elle renvoie à la colonne Claude Code et à « Actualiser ».
 
 ### Commandes
 

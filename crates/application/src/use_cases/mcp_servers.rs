@@ -13,7 +13,7 @@ pub enum ServersListing {
     /// Les serveurs que Claude Code connaît, triés, chacun coché ou non.
     Listed(Vec<ListedServer>),
     /// La liste n'a pas pu être lue : une phrase, prête à afficher, qui dit quoi faire.
-    Unavailable(String),
+    Unavailable(ServersUnavailable),
 }
 
 /// Lit, permet et ne permet plus les serveurs MCP extérieurs.
@@ -23,20 +23,40 @@ pub struct McpServers<'a> {
     preferences: &'a dyn Preferences,
 }
 
-/// La phrase quand Claude Code n'est pas là ou pas connecté : elle renvoie à la colonne Claude Code.
-fn unavailable(status: &ClaudeStatus) -> String {
+/// Pourquoi la liste des serveurs ne se lit pas ; chaque phrase dit quoi faire.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum ServersUnavailable {
+    /// Claude Code n'est pas installé : la colonne Claude Code dit comment.
+    #[error(
+        "Claude Code n'est pas installé sur ce Mac : voyez la colonne Claude Code, puis cliquez sur « Actualiser »."
+    )]
+    NotInstalled,
+    /// Claude Code n'est connecté à aucun compte Claude.
+    #[error(
+        "Claude Code n'est pas connecté à votre abonnement Claude : connectez-le dans la colonne Claude Code, puis cliquez sur « Actualiser »."
+    )]
+    LoggedOut,
+    /// Claude Code ne répond pas comme prévu (trop ancien, muet).
+    #[error(
+        "Claude Code ne répond pas comme prévu : voyez la colonne Claude Code, puis cliquez sur « Actualiser »."
+    )]
+    NotAnswering,
+    /// Claude Code n'a pas donné sa liste ; la cause est lisible.
+    #[error(
+        "Claude Code n'a pas donné la liste de ses serveurs MCP : {0}. Cliquez sur « Actualiser »."
+    )]
+    ListFailed(String),
+}
+
+/// La raison quand Claude Code n'est pas là ou pas connecté : elle renvoie à la colonne Claude Code.
+fn unavailable(status: &ClaudeStatus) -> ServersUnavailable {
     match status {
-        ClaudeStatus::Missing => {
-            "Claude Code n'est pas installé sur ce Mac : voyez la colonne Claude Code, puis cliquez sur « Actualiser »."
-        }
-        ClaudeStatus::LoggedOut => {
-            "Claude Code n'est pas connecté à votre abonnement Claude : connectez-le dans la colonne Claude Code, puis cliquez sur « Actualiser »."
-        }
+        ClaudeStatus::Missing => ServersUnavailable::NotInstalled,
+        ClaudeStatus::LoggedOut => ServersUnavailable::LoggedOut,
         ClaudeStatus::Ready(_) | ClaudeStatus::Incompatible(_) | ClaudeStatus::Failed => {
-            "Claude Code ne répond pas comme prévu : voyez la colonne Claude Code, puis cliquez sur « Actualiser »."
+            ServersUnavailable::NotAnswering
         }
     }
-    .to_owned()
 }
 
 impl<'a> McpServers<'a> {
@@ -74,9 +94,9 @@ impl<'a> McpServers<'a> {
             Err(ClaudeError::Missing) => {
                 ServersListing::Unavailable(unavailable(&ClaudeStatus::Missing))
             }
-            Err(error) => ServersListing::Unavailable(format!(
-                "Claude Code n'a pas donné la liste de ses serveurs MCP : {error}. Cliquez sur « Actualiser »."
-            )),
+            Err(error) => {
+                ServersListing::Unavailable(ServersUnavailable::ListFailed(error.to_string()))
+            }
         })
     }
 

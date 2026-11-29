@@ -213,16 +213,23 @@ fn a_connected_claude_code_is_ready_under_the_name_used_by_the_interface() {
     assert!(BRIDGE_SOURCE.contains("\"claude_status\""));
 }
 
+/// La phrase que l'interface tire du texte de l'état « indisponible » (la clé et ses valeurs).
+fn unavailable_sentence(window: &WebviewWindow<MockRuntime>) -> String {
+    let shown = status(window);
+    assert_eq!(shown["kind"], "unavailable");
+    common::as_shown(shown["text"].clone())["message"]
+        .as_str()
+        .unwrap()
+        .to_owned()
+}
+
 #[test]
 fn a_logged_out_claude_code_tells_how_to_log_in() {
     let window = window(Some(
         FakeClaudeCode::default().with_status(ClaudeStatus::LoggedOut),
     ));
     let reason = "Claude Code n'est pas connecté à votre abonnement Claude : cliquez sur « Se connecter », ou tapez « claude auth login » dans le Terminal puis rouvrez la colonne Claude Code";
-    assert_eq!(
-        status(&window),
-        json!({ "kind": "unavailable", "reason": reason })
-    );
+    assert_eq!(unavailable_sentence(&window), reason);
 }
 
 #[test]
@@ -231,20 +238,14 @@ fn claude_code_unable_to_tell_says_where_to_look() {
         FakeClaudeCode::default().with_status(ClaudeStatus::Failed),
     ));
     let reason = "Claude Code n'a pas pu dire s'il est connecté : tapez « claude auth status » dans le Terminal pour voir ce qui ne va pas";
-    assert_eq!(
-        status(&window),
-        json!({ "kind": "unavailable", "reason": reason })
-    );
+    assert_eq!(unavailable_sentence(&window), reason);
 }
 
 #[test]
 fn a_session_without_claude_code_tells_how_to_install_it() {
     let window = window(None);
     let reason = "Claude Code n'est pas installé sur ce Mac : installez-le, tapez « claude auth login » dans le Terminal, puis rouvrez la colonne Claude Code";
-    assert_eq!(
-        status(&window),
-        json!({ "kind": "unavailable", "reason": reason })
-    );
+    assert_eq!(unavailable_sentence(&window), reason);
 }
 
 #[test]

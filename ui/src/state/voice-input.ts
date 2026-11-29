@@ -1,6 +1,7 @@
 // Saisie vocale, côté interface : où elle en est (le micro) et ce que le micro dit, d'après ce que répond le moteur.
 // Les règles du texte (provisoire, fixé, silence) sont celles du moteur : ici, seulement l'état et les mots.
 import type { VoiceEventItem, VoiceInputStatusItem } from "../bridge";
+import { errorMessage } from "../bridge/error-message";
 import { t } from "../i18n";
 import { displayToolTitle } from "./format-bar";
 
@@ -64,7 +65,7 @@ export function microphoneOf(input: MicrophoneInput): Microphone {
       break;
   }
   if (input.engine?.kind === "unavailable")
-    return { kind: "unavailable", title: input.engine.message, enabled: false };
+    return { kind: "unavailable", title: errorMessage(input.engine.error), enabled: false };
   if (!input.editable)
     return { kind: "unavailable", title: t("saisie-vocale-micro-ouvrir-note"), enabled: false };
   if (input.denied)

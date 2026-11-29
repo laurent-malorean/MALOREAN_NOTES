@@ -13,7 +13,7 @@ afterEach(() => {
   setLanguage("fr");
 });
 
-function open(versions: { id: string; label: string }[]): HTMLDialogElement {
+function open(versions: { id: string }[]): HTMLDialogElement {
   const dialog = document.createElement("dialog");
   document.body.replaceChildren(dialog);
   showHistory(dialog, {
@@ -28,7 +28,7 @@ function open(versions: { id: string; label: string }[]): HTMLDialogElement {
 
 describe("l'historique lit ses textes dans le catalogue", () => {
   it("affiche le français du catalogue, mot pour mot", () => {
-    const dialog = open([{ id: "v1", label: "18 novembre 2026 à 14:30" }]);
+    const dialog = open([{ id: "2026-11-18 14h30" }]);
     expect(dialog.getAttribute("aria-label")).toBe("Historique");
     expect(dialog.querySelector("h2")?.textContent).toBe("Historique de « Voyage »");
     expect(dialog.querySelector("ul")?.getAttribute("aria-label")).toBe("Versions");

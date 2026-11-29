@@ -3,6 +3,7 @@
 // Les règles (ordre des événements, silence, texte provisoire fixé à l'arrêt) sont celles du moteur.
 import type * as Bridge from "../bridge";
 import type { VoiceEventItem, VoiceInputStatusItem, VoiceSettingsItem } from "../bridge";
+import { errorMessage } from "../bridge/error-message";
 import type { Dictation } from "../editor/voice/dictation";
 import { t } from "../i18n";
 import { microphoneButton, showMicrophone } from "../screens/microphone";
@@ -234,8 +235,8 @@ class VoiceInputGestures implements VoiceInput {
     if (event.kind === "provisional") dictation?.provisional(event.text);
     else if (event.kind === "fixed") dictation?.fixed(event.text);
     else if (event.kind === "level") this.level = levelOf(event.value);
-    else if (event.kind === "silence") this.deps.show(event.message, "info");
-    else if (event.kind === "failed") this.fail(event.reason, event.message);
+    else if (event.kind === "silence") this.deps.show(t("saisie-vocale-silence"), "info");
+    else if (event.kind === "failed") this.fail(event.reason, errorMessage(event.error));
     else if (event.kind === "ended") this.endListening();
   }
 
@@ -364,7 +365,8 @@ class VoiceInputGestures implements VoiceInput {
   private settingState(): VoiceSettingState {
     const { engine } = this;
     if (engine === null) return { kind: "loading" };
-    if (engine.kind === "unavailable") return { kind: "unavailable", message: engine.message };
+    if (engine.kind === "unavailable")
+      return { kind: "unavailable", message: errorMessage(engine.error) };
     return {
       kind: "ready",
       languages: engine.languages,

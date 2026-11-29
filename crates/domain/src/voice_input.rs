@@ -8,9 +8,6 @@ use std::time::Duration;
 /// Le silence après lequel la saisie vocale s'arrête d'elle-même (spécification, § 5.1).
 pub const SILENCE_TIMEOUT: Duration = Duration::from_secs(30);
 
-/// Le message bref qui dit que le silence a arrêté la saisie vocale (spécification, § 5.1).
-pub const SILENCE_MESSAGE: &str = "Saisie vocale arrêtée : silence";
-
 /// Pourquoi la saisie vocale ne démarre pas ou s'arrête ; le message est en français, prêt à
 /// afficher tel quel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -242,7 +239,6 @@ mod tests {
     #[test]
     fn the_silence_is_thirty_seconds() {
         assert_eq!(SILENCE_TIMEOUT, Duration::from_secs(30));
-        assert_eq!(SILENCE_MESSAGE, "Saisie vocale arrêtée : silence");
     }
 
     #[test]

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { detailText } from "../bridge/error-message";
 import type { MeaningSearchItem, SearchResultItem } from "../bridge";
 import { createLayout, type Layout } from "./layout";
 import { connectSearchWindow, renderSearchWindow, type SearchWindowActions } from "./search-window";
@@ -131,7 +132,11 @@ describe("fenêtre de recherche : les deux colonnes", () => {
 describe("fenêtre de recherche : quand le sens manque", () => {
   const missing: MeaningSearchItem = {
     results: [],
-    meaning: { kind: "modelMissing", model: "e5-small", message: "Le modèle n'est pas là." },
+    meaning: {
+      kind: "modelMissing",
+      model: "e5-small",
+      text: detailText("Le modèle n'est pas là."),
+    },
   };
 
   it("le dit dans la colonne « idées » et renvoie aux réglages, la colonne « match » répond", () => {
@@ -150,14 +155,14 @@ describe("fenêtre de recherche : quand le sens manque", () => {
   it("dit que le calcul n'est pas fini ou qu'il a échoué, sans renvoyer aux réglages", () => {
     const waiting: MeaningSearchItem = {
       results: [],
-      meaning: { kind: "notComputed", model: "e5-small", message: "Patientez." },
+      meaning: { kind: "notComputed", model: "e5-small", text: detailText("Patientez.") },
     };
     draw({ query: "pain", results: [], ideas: waiting });
     expect(layout.ideasResults.textContent).toBe("Patientez.");
     expect(layout.ideasResults.querySelector("button")).toBeNull();
     const failed: MeaningSearchItem = {
       results: [],
-      meaning: { kind: "failed", message: "Raté." },
+      meaning: { kind: "failed", text: detailText("Raté.") },
     };
     draw({ query: "pain", results: [], ideas: failed });
     expect(layout.ideasResults.textContent).toBe("Raté.");

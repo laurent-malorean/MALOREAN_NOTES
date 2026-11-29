@@ -7,6 +7,7 @@ use application::use_cases::{
     ListAllNotes, ListNotes, ListTaggedNotes, MAX_RESULTS, ReadNoteText, SearchNotes,
 };
 use domain::crm::CrmKind;
+use domain::history::Version;
 use domain::reading::MAX_READ_CHARACTERS;
 use domain::search::{ExcerptPart, SearchQuery};
 use domain::{ContentType, Folder, NoteOrder, NotePath, NoteSummary};
@@ -86,6 +87,13 @@ struct NoteText {
 #[derive(Debug, Serialize)]
 struct TemplateName {
     name: String,
+}
+
+/// Une version d'une note, telle que Claude la reçoit : son identifiant et sa date en français.
+#[derive(Debug, Serialize)]
+struct VersionLine {
+    id: String,
+    label: String,
 }
 
 /// Les types de contenu cherchés : celui nommé, ou tous ceux d'une note.
@@ -334,6 +342,21 @@ impl Session {
                 workspace.as_str()
             )
         })
+    }
+
+    /// Les versions gardées d'une note, chacune avec son identifiant et sa date en français (les
+    /// outils des IA ne passent pas par l'interface).
+    pub(super) fn tool_list_versions(&self, arguments: &Value) -> Result<String, String> {
+        let path = required(arguments, "path")?;
+        let versions = self.list_versions(path).map_err(|error| error.message)?;
+        let lines: Vec<VersionLine> = versions
+            .into_iter()
+            .filter_map(|item| {
+                let label = Version::parse(&item.id).ok()?.label();
+                Some(VersionLine { id: item.id, label })
+            })
+            .collect();
+        written(&lines)
     }
 
     /// Les noms des modèles de note : les notes directement dans le dossier des modèles de

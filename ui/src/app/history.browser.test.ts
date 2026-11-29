@@ -6,7 +6,7 @@ import { createHistory } from "./history";
 
 const RESTORED = "Version restaurée";
 
-function setup(versions = [{ id: "2026-11-18 14h30", label: "18 novembre 2026 à 14:30" }]) {
+function setup(versions = [{ id: "2026-11-18 14h30" }]) {
   const layout = createLayout(document.createElement("div"));
   document.body.replaceChildren(layout.confirmation);
   const log: string[] = [];

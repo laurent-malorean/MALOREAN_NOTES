@@ -274,7 +274,7 @@ fn a_failed_download_is_told_with_its_readable_message_and_returned() {
         recorder.downloads(),
         [ModelDownloadItem::Failed {
             model: "e5-small".into(),
-            message: error.message
+            text: error
         }]
     );
     // Le téléchargement raté a libéré la place.
@@ -325,7 +325,7 @@ fn only_one_download_runs_at_a_time_and_it_can_be_cancelled() {
         told.last(),
         Some(&ModelDownloadItem::Failed {
             model: "e5-small".into(),
-            message: error.message
+            text: error
         })
     );
     assert_eq!(told.len(), 2);
@@ -402,14 +402,17 @@ fn a_search_by_words_and_meaning_gives_the_results_and_why_the_meaning_is_missin
     session.choose_meaning_model("e5-large").unwrap();
     session.wait_for_meaning();
     let found = session.search_notes_with_meaning("pommes").unwrap();
-    let MeaningUseItem::ModelMissing { model, message } = found.meaning else {
+    let MeaningUseItem::ModelMissing { model, text } = found.meaning else {
         panic!("{found:?}");
     };
     assert_eq!(model, "e5-large");
     assert!(
-        message.contains("téléchargez-le dans les réglages"),
-        "{message}"
+        text.message.contains("téléchargez-le dans les réglages"),
+        "{}",
+        text.message
     );
+    assert_eq!(text.key, "erreurs-sens-modele-absent");
+    assert_eq!(text.params["modele"], "E5 grand");
     assert_eq!(found.results.len(), 2);
 }
 

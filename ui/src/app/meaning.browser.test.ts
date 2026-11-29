@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { detailText } from "../bridge/error-message";
 import {
   fakeMeaning,
   meaningLayout,
@@ -58,7 +59,7 @@ describe("recherche par le sens : calcul dit dans la colonne « idées »", () =
   it("dit l'échec du calcul, et relit l'aperçu", async () => {
     const t = setup(withDownloaded(overviewOf(), { "e5-small": true }));
     await vi.waitFor(() => expect(t.calls).toEqual(["aperçu"]));
-    t.computing({ kind: "failed", message: "Le calcul a échoué." });
+    t.computing({ kind: "failed", text: detailText("Le calcul a échoué.") });
     expect(t.shown).toEqual(["error Le calcul a échoué."]);
     await vi.waitFor(() => expect(t.calls).toEqual(["aperçu", "aperçu"]));
   });

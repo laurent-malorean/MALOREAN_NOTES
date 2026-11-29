@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::SearchResultItem;
+use crate::ApiError;
 
 /// Un modèle de sens proposé, tel que l'écran des réglages le montre.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -113,8 +114,8 @@ pub enum MeaningProgressItem {
     },
     /// Le calcul s'est arrêté sur cette erreur, qui dit quoi faire.
     Failed {
-        /// Le message, prêt à afficher.
-        message: String,
+        /// L'erreur : le texte que l'interface traduit.
+        text: ApiError,
     },
 }
 
@@ -144,8 +145,8 @@ pub enum ModelDownloadItem {
     Failed {
         /// Le nom du modèle.
         model: String,
-        /// Le message, prêt à afficher.
-        message: String,
+        /// L'erreur : le texte que l'interface traduit.
+        text: ApiError,
     },
 }
 
@@ -160,37 +161,40 @@ pub enum MeaningUseItem {
     ModelMissing {
         /// Le nom du modèle.
         model: String,
-        /// Ce qui manque et ce qu'on peut faire, prêt à afficher.
-        message: String,
+        /// Ce qui manque et ce qu'on peut faire : le texte que l'interface traduit.
+        text: ApiError,
     },
     /// Le sens des notes n'est pas encore calculé : les mots ont répondu seuls.
     NotComputed {
         /// Le nom du modèle.
         model: String,
-        /// Ce qui manque et ce qu'on peut faire, prêt à afficher.
-        message: String,
+        /// Ce qui manque et ce qu'on peut faire : le texte que l'interface traduit.
+        text: ApiError,
     },
     /// Le sens a échoué : les mots ont répondu seuls.
     Failed {
-        /// Ce qui s'est passé et ce qu'on peut faire, prêt à afficher.
-        message: String,
+        /// Ce qui s'est passé et ce qu'on peut faire : le texte que l'interface traduit.
+        text: ApiError,
     },
 }
 
 impl From<&MeaningUse> for MeaningUseItem {
     fn from(meaning: &MeaningUse) -> Self {
-        let message = meaning.reason().unwrap_or_default();
+        let Some(text) = meaning.reason_text() else {
+            return Self::Used;
+        };
+        let text = ApiError::said(&text, meaning.reason().unwrap_or_default());
         match meaning {
             MeaningUse::Used => Self::Used,
             MeaningUse::ModelMissing(model) => Self::ModelMissing {
                 model: model.name().to_owned(),
-                message,
+                text,
             },
             MeaningUse::NotComputed(model) => Self::NotComputed {
                 model: model.name().to_owned(),
-                message,
+                text,
             },
-            MeaningUse::Failed(_) => Self::Failed { message },
+            MeaningUse::Failed(_) => Self::Failed { text },
         }
     }
 }
@@ -209,6 +213,7 @@ pub struct MeaningSearchItem {
 #[cfg(test)]
 mod tests {
     use application::use_cases::ModelOverview;
+    use domain::ErrorText;
     use serde_json::json;
 
     use super::*;
@@ -276,10 +281,13 @@ mod tests {
         );
         assert_eq!(
             serde_json::to_value(MeaningProgressItem::Failed {
-                message: "raté".into()
+                text: ApiError::said(
+                    &ErrorText::new("erreurs-demo").with("raison", "x"),
+                    "raté".into()
+                )
             })
             .unwrap(),
-            json!({ "kind": "failed", "message": "raté" })
+            json!({ "kind": "failed", "text": { "key": "erreurs-demo", "params": { "raison": "x" } } })
         );
         assert_eq!(
             serde_json::to_value(ModelDownloadItem::Progress {
@@ -300,10 +308,10 @@ mod tests {
         assert_eq!(
             serde_json::to_value(ModelDownloadItem::Failed {
                 model: "e5-small".into(),
-                message: "raté".into()
+                text: ApiError::said(&ErrorText::new("erreurs-demo"), "raté".into())
             })
             .unwrap(),
-            json!({ "kind": "failed", "model": "e5-small", "message": "raté" })
+            json!({ "kind": "failed", "model": "e5-small", "text": { "key": "erreurs-demo", "params": {} } })
         );
     }
 
@@ -318,7 +326,10 @@ mod tests {
             MeaningUseItem::from(&missing),
             MeaningUseItem::ModelMissing {
                 model: "e5-small".into(),
-                message: missing.reason().unwrap()
+                text: ApiError::said(
+                    &ErrorText::new("erreurs-sens-modele-absent").with("modele", "E5 petit"),
+                    missing.reason().unwrap()
+                )
             }
         );
         let waiting = MeaningUse::NotComputed(MeaningModel::Large);
@@ -326,15 +337,28 @@ mod tests {
             MeaningUseItem::from(&waiting),
             MeaningUseItem::NotComputed {
                 model: "e5-large".into(),
-                message: waiting.reason().unwrap()
+                text: ApiError::said(
+                    &ErrorText::new("erreurs-sens-pas-calcule").with("modele", "E5 grand"),
+                    waiting.reason().unwrap()
+                )
             }
         );
         let failed = MeaningUse::Failed("disque plein".into());
         assert_eq!(
             MeaningUseItem::from(&failed),
             MeaningUseItem::Failed {
-                message: failed.reason().unwrap()
+                text: ApiError::said(
+                    &ErrorText::new("erreurs-sens-echec").with("cause", "disque plein"),
+                    failed.reason().unwrap()
+                )
             }
+        );
+        assert_eq!(
+            serde_json::to_value(MeaningUseItem::from(&failed)).unwrap(),
+            json!({
+                "kind": "failed",
+                "text": { "key": "erreurs-sens-echec", "params": { "cause": "disque plein" } },
+            })
         );
         assert_eq!(
             serde_json::to_value(MeaningUseItem::Used).unwrap(),

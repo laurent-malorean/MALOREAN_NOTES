@@ -82,10 +82,7 @@ fn versions_are_kept_listed_compared_and_restored_with_the_argument_names_used_b
         json!({ "path": "a.md", "content": "# A\nnouveau", "fingerprint": read["fingerprint"] });
     call(&window, "save_note", args).unwrap();
     let listed = call(&window, "list_versions", json!({ "path": "a.md" })).unwrap();
-    assert_eq!(
-        listed,
-        json!([{ "id": "2026-11-16 18h30", "label": "16 novembre 2026 à 18:30" }])
-    );
+    assert_eq!(listed, json!([{ "id": "2026-11-16 18h30" }]));
     let version = json!({ "path": "a.md", "version": "2026-11-16 18h30" });
     let compared = call(&window, "compare_version", version.clone()).unwrap();
     assert_eq!(

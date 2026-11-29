@@ -3,9 +3,11 @@
 
 use application::use_cases::{VoiceSettings, VoiceStatus};
 use application::{VoiceAccess, VoiceLanguage};
-use domain::voice_input::{SILENCE_MESSAGE, VoiceEvent};
+use domain::voice_input::VoiceEvent;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
+
+use crate::ApiError;
 
 /// Où en est l'autorisation du micro.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -74,12 +76,12 @@ pub enum VoiceInputStatusItem {
         /// Une saisie vocale est en cours (ou se termine).
         listening: bool,
     },
-    /// Il ne peut pas servir : le micro est grisé, l'info-bulle dit `message`.
+    /// Il ne peut pas servir : le micro est grisé, l'info-bulle dit `error`.
     Unavailable {
         /// Le code de la raison (`systemTooOld`, `engineMissing`).
         code: String,
-        /// La raison, prête à afficher.
-        message: String,
+        /// La raison : le texte que l'interface traduit.
+        error: ApiError,
     },
 }
 
@@ -88,7 +90,7 @@ impl From<VoiceStatus> for VoiceInputStatusItem {
         match status.engine {
             Err(failure) => Self::Unavailable {
                 code: failure.code().to_owned(),
-                message: failure.to_string(),
+                error: failure.into(),
             },
             Ok(catalog) => {
                 let using_mac_language = status.chosen.is_none();
@@ -160,17 +162,14 @@ pub enum VoiceEventItem {
         /// Le niveau.
         value: f32,
     },
-    /// Trente secondes sans parole : la saisie vocale s'arrête.
-    Silence {
-        /// Le message bref à montrer.
-        message: String,
-    },
+    /// Trente secondes sans parole : la saisie vocale s'arrête ; l'interface dit le message bref.
+    Silence,
     /// La saisie vocale s'arrête pour cette raison ; la fin suit.
     Failed {
         /// Le code de la raison (`accessDenied`, `noMicrophone`, `stopped`, `languageDownload`...).
         reason: String,
-        /// La raison, prête à afficher telle quelle.
-        message: String,
+        /// La raison : le texte que l'interface traduit.
+        error: ApiError,
     },
     /// Fin de la saisie vocale : plus aucun événement ne suit, le micro revient au repos.
     Ended,
@@ -184,12 +183,10 @@ impl From<&VoiceEvent> for VoiceEventItem {
             VoiceEvent::Provisional(text) => Self::Provisional { text: text.clone() },
             VoiceEvent::Fixed(text) => Self::Fixed { text: text.clone() },
             VoiceEvent::Level(value) => Self::Level { value: *value },
-            VoiceEvent::Silence => Self::Silence {
-                message: SILENCE_MESSAGE.to_owned(),
-            },
+            VoiceEvent::Silence => Self::Silence,
             VoiceEvent::Failed(failure) => Self::Failed {
                 reason: failure.code().to_owned(),
-                message: failure.to_string(),
+                error: (*failure).into(),
             },
             VoiceEvent::Ended => Self::Ended,
         }
@@ -327,8 +324,15 @@ mod tests {
             item,
             VoiceInputStatusItem::Unavailable {
                 code: "systemTooOld".to_owned(),
-                message: "Saisie vocale : macOS 26 minimum".to_owned()
+                error: ApiError::from(VoiceFailure::SystemTooOld)
             }
+        );
+        assert_eq!(
+            serde_json::to_value(&item).unwrap(),
+            serde_json::json!({
+                "kind": "unavailable", "code": "systemTooOld",
+                "error": { "key": "erreurs-saisie-vocale-systeme-trop-ancien", "params": {} },
+            })
         );
     }
 
@@ -347,17 +351,12 @@ mod tests {
                 VoiceEventItem::Fixed { text: text("Bon.") },
             ),
             (VoiceEvent::Level(0.5), VoiceEventItem::Level { value: 0.5 }),
-            (
-                VoiceEvent::Silence,
-                VoiceEventItem::Silence {
-                    message: text("Saisie vocale arrêtée : silence"),
-                },
-            ),
+            (VoiceEvent::Silence, VoiceEventItem::Silence),
             (
                 VoiceEvent::Failed(VoiceFailure::NoMicrophone),
                 VoiceEventItem::Failed {
                     reason: text("noMicrophone"),
-                    message: text("Aucun micro disponible."),
+                    error: ApiError::from(VoiceFailure::NoMicrophone),
                 },
             ),
             (VoiceEvent::Ended, VoiceEventItem::Ended),

@@ -33,10 +33,7 @@ impl Session {
         let versions = ListVersions::new(&*opened.history).execute(&NotePath::parse(path)?)?;
         Ok(versions
             .iter()
-            .map(|version| VersionItem {
-                id: version.id(),
-                label: version.label(),
-            })
+            .map(|version| VersionItem { id: version.id() })
             .collect())
     }
 
@@ -219,8 +216,7 @@ mod tests {
         assert_eq!(
             session.list_versions("a.md").unwrap(),
             [VersionItem {
-                id: "2026-11-16 18h30".into(),
-                label: "16 novembre 2026 à 18:30".into(),
+                id: "2026-11-16 18h30".into()
             }]
         );
         assert_eq!(
