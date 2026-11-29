@@ -3,14 +3,14 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 
-const LOCALES = new URL("../../locales/", import.meta.url);
+export const LOCALES = new URL("../../locales/", import.meta.url);
 /** Sous ce nombre de lettres un texte français peut se trouver dans un mot anglais sans être du français. */
-const MIN_LENGTH = 4;
+export const MIN_LENGTH = 4;
 /** Les noms par défaut (« Sans titre ») sont écrits par Rust, que le faux ne rejoue pas : hors de la recherche. */
-const SKIPPED_FILES = new Set(["fichiers.ftl"]);
+export const SKIPPED_FILES = new Set(["fichiers.ftl"]);
 
 /** Les textes d'un fichier du catalogue qui tiennent sur une ligne et sans paramètre : clé, puis texte. */
-function plainTexts(language: string, file: string): Map<string, string> {
+export function plainTexts(language: string, file: string): Map<string, string> {
   const texts = new Map<string, string>();
   const content = readFileSync(new URL(`${language}/${file}`, LOCALES), "utf8");
   for (const line of content.split("\n")) {
@@ -34,13 +34,13 @@ export function frenchOnlyTexts(): Map<string, string> {
 }
 
 /** Le texte, tel quel et entier : « Clos » ne se trouve pas dans « Closed ». */
-function wholeText(text: string): RegExp {
+export function wholeText(text: string): RegExp {
   const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(?<![\\p{L}])${escaped}(?![\\p{L}])`, "u");
 }
 
 /** Ce que l'écran dit à l'utilisateur : son texte visible, et les noms que lisent les lecteurs d'écran et les info-bulles. */
-async function screenTexts(page: Page): Promise<string> {
+export async function screenTexts(page: Page): Promise<string> {
   return page.evaluate(() => {
     const names = [
       ...document.querySelectorAll("[title], [aria-label], [placeholder], [alt]"),

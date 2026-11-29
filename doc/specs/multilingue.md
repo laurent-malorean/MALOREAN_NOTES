@@ -33,7 +33,7 @@ Ces mots entrent dans `doc/ontology.md` avant le code.
 
 ### 4.1 Le réglage « Langue »
 
-- Dans les Réglages, onglet « Affichage », partie « Langue ». Les choix sont écrits **dans leur propre langue** pour qu'on les reconnaisse sans comprendre la langue actuelle : « Automatique » (dans la langue en cours), « Français », « English » (et « Português (Brasil) » à l'étape 3).
+- Dans les Réglages, onglet « Affichage », partie « Langue ». Les choix sont écrits **dans leur propre langue** pour qu'on les reconnaisse sans comprendre la langue actuelle : « Automatique » (dans la langue en cours), « Français », « English », « Português (Brasil) ».
 - Par défaut : **Automatique**. L'application prend la première des langues préférées du Mac qu'elle sait parler ; sinon l'anglais.
 - Changer de langue enregistre d'abord ce qui est tapé, puis **recharge la fenêtre** dans la nouvelle langue. L'espace de travail, les onglets et les colonnes sont retrouvés.
 - Le choix est gardé d'un lancement à l'autre, pour toute l'application (pas par espace de travail) : dans les préférences de l'application (`preferences.json`), avec une copie dans l'interface lue avant tout au démarrage (fiche 0122).
@@ -45,7 +45,7 @@ Ces mots entrent dans `doc/ontology.md` avant le code.
 - Tous les libellés : boutons, menus et barre des menus, palette de commandes, info-bulles, textes pour les lecteurs d'écran, titres et textes d'aide des réglages, boîtes de dialogue, notifications.
 - Les messages d'erreur : un message d'erreur est écrit dans la langue de l'interface, avec les mêmes valeurs (nom de note, nombre) que dans la version française.
 - Les noms par défaut que l'application donne à ce qu'elle crée : « Sans titre » devient « Untitled » ou « Sem título ». Le nom est choisi **à la création** ; ensuite le fichier ne change plus de nom ni de contenu si la langue change.
-- Les dates et les nombres : jours, mois, séparateurs, ordre (« 28 nov. 2026 », « Nov 28, 2026 », « 28 de nov. de 2026 »), suivant la langue, par `Intl` ; le jour du mois (« 1er », « 1st ») vient du catalogue (fiche 0120). Les dates qui entrent dans les fichiers restent indépendantes de la langue.
+- Les dates et les nombres : jours, mois, séparateurs, ordre (« 28 nov. 2026 », « Nov 28, 2026 », « 28 de nov. de 2026 »), suivant la langue, par `Intl` ; le jour du mois (« 1er », « 1st », « 1º ») vient du catalogue (fiche 0120). Les dates qui entrent dans les fichiers restent indépendantes de la langue.
 - Les noms de pays de l'agenda 12 : dans la langue de l'interface (le français de la norme tel quel, `Intl.DisplayNames` dans les autres langues ; la recherche d'un événement par le nom de son pays marche avec le nom affiché : « Germany » trouve un événement allemand, fiche 0122).
 - Les pluriels : « 1 note », « 2 notes » ; chaque langue applique ses propres règles.
 
@@ -96,7 +96,7 @@ La CI refuse :
 
 - **Étape 1 — français à l'identique (terminée le 29/11/2026)** : tous les textes viennent du catalogue `fr` ; les tests existants et les parcours passent sans changement de texte ; aucun texte en dur ; essai de l'application réelle sans différence visible. État de clôture : 0 texte en dur dans `ui/src` (`scripts/textes-en-dur.json` à zéro partout, contrôle `--serre`), aucun texte lu à l'import d'un module (le choix de la langue peut précéder le chargement), les noms par défaut écrits dans les fichiers (« Sans titre », « Journal ») lus par Rust dans la langue de travail. Restent à l'étape 2 : le réglage « Langue » et le catalogue `en`.
 - **Étape 2 — anglais (terminée le 29/11/2026, à relire par l'utilisateur)** : le réglage « Langue » (fiche 0122) ; le catalogue `en` complet (mêmes 1 156 clés et mêmes paramètres que `fr`, contrôlé par la CI) ; les descriptions d'outils en anglais ; les résumés d'outils et leur écran ; les noms par défaut anglais (`Untitled`) reconnus avec les français ; le jour du mois (« 1st ») ; la recherche d'un événement par le nom anglais de son pays ; les parcours rejoués en anglais (`ui/e2e/english.spec.ts`, qui échoue si un texte français du catalogue `fr` reste à l'écran). La table de correspondance des mots est au § 11.
-- **Étape 3 — portugais du Brésil** : le catalogue `pt-BR` complet ; les parcours rejoués en portugais ; un contrôle que les textes plus longs ne débordent pas des boutons et des colonnes.
+- **Étape 3 — portugais du Brésil (terminée le 29/11/2026, à relire par l'utilisateur)** : le catalogue `pt-BR` complet (mêmes 1 157 clés et mêmes paramètres que `fr` et `en`, pluriels `[one]` pour 0 et 1, contrôlé par la CI) ; le choix « Português (Brasil) » dans le réglage « Langue », que la langue automatique donne à un Mac en `pt-BR` ou en `pt-*` ; les noms par défaut `Sem título` et `Diário` reconnus avec les autres ; le jour du mois « 1º » ; la recherche d'un événement par le nom portugais de son pays ; les parcours rejoués en portugais (`ui/e2e/portuguese.spec.ts`, qui échoue si un texte français ou anglais du catalogue reste à l'écran) ; un contrôle que les textes plus longs ne sont ni coupés ni débordants (`ui/e2e/portuguese-layout.spec.ts`, à 900, 1 100 et 1 500 points). Fiche 0123. La table du § 11 a sa colonne portugaise, à relire.
 
 La traduction est rédigée par l'agent puis **relue par l'utilisateur** avant chaque livraison de langue.
 
