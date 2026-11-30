@@ -60,11 +60,10 @@ test("la barre est en haut, à gauche du bouton Focus, et ses bulles d'aide donn
   expect(barBox.x + barBox.width).toBeLessThanOrEqual(focusBox.x);
   expect(Math.abs(barBox.y - focusBox.y)).toBeLessThan(focusBox.height);
   expect(barBox.y + barBox.height).toBeLessThanOrEqual(tabsBox.y);
-  await expect(button(page, "Gras")).toHaveAttribute("title", "Gras (Cmd+B)");
-  await expect(button(page, "Copier en Markdown")).toHaveAttribute(
-    "title",
-    "Copier en Markdown (Ctrl+Cmd+C)",
-  );
+  await expect(button(page, "Gras")).toHaveAttribute("title", "Gras");
+  await expect(button(page, "Gras")).toHaveAttribute("data-shortcut", "⌘B");
+  await expect(button(page, "Copier en Markdown")).toHaveAttribute("title", "Copier en Markdown");
+  await expect(button(page, "Copier en Markdown")).toHaveAttribute("data-shortcut", "⌃⌘C");
 });
 
 test("Gras, Italique et Lien posent leur syntaxe autour de la sélection, qui reste dans l'éditeur", async ({

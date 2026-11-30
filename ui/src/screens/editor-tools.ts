@@ -5,13 +5,14 @@ import type { FocusUnit } from "../editor/focus/focus-range";
 import type { Typewriter } from "../editor/writing/typewriter";
 import { t } from "../i18n";
 import type { CommandId } from "../state/commands";
-import { DISPLAY_TOOLS, displayToolTitle } from "../state/format-bar";
+import { DISPLAY_TOOLS, commandShortcut } from "../state/format-bar";
 import { formatIcon } from "./format-icons";
+import { setHelp } from "./tooltip";
 
 /** Donne au bouton son nom du moment : nom accessible, et bulle d'aide avec le raccourci de sa commande. */
 function nameTool(button: HTMLElement, label: string, command: CommandId): void {
   button.setAttribute("aria-label", label);
-  button.title = displayToolTitle(label, command);
+  setHelp(button, label, commandShortcut(command));
 }
 
 /** Pose dans le bloc les cinq boutons-icônes, dans l'ordre ; chacun garde le `data-<clé>` que la fenêtre cherche. */

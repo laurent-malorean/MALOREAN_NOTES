@@ -3,7 +3,6 @@
 
 ## La colonne
 claude-colonne-masquer = Claude-Code-Spalte ausblenden
-claude-colonne-masquer-aide = Claude-Code-Spalte ausblenden (Ctrl+Cmd+L)
 claude-nouvelle-conversation = Neue Unterhaltung
 claude-nouvelle-conversation-aide = Neue Unterhaltung: einen leeren Unterhaltungs-Tab öffnen; die anderen Unterhaltungen bleiben in ihren Tabs
 claude-message-placeholder = Deine Nachricht an Claude

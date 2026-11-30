@@ -74,7 +74,8 @@ describe("saisie vocale : ce que dit le micro", () => {
   it("au repos : bulle « Saisie vocale » et son raccourci, cliquable", () => {
     expect(microphoneOf(input())).toEqual({
       kind: "idle",
-      title: "Saisie vocale (Ctrl+Maj+D)",
+      title: "Saisie vocale",
+      shortcut: "⌃⇧D",
       enabled: true,
     });
   });
@@ -84,6 +85,7 @@ describe("saisie vocale : ce que dit le micro", () => {
       expect(microphoneOf(input({ session }))).toEqual({
         kind: "preparing",
         title: "Saisie vocale : préparation de la langue…",
+        shortcut: null,
         enabled: true,
       });
   });
@@ -92,6 +94,7 @@ describe("saisie vocale : ce que dit le micro", () => {
     expect(microphoneOf(input({ session: "listening" }))).toEqual({
       kind: "listening",
       title: "Arrêter la saisie vocale",
+      shortcut: null,
       enabled: true,
     });
   });
@@ -99,7 +102,8 @@ describe("saisie vocale : ce que dit le micro", () => {
   it("pendant l'arrêt : au repos mais pas cliquable", () => {
     expect(microphoneOf(input({ session: "ending" }))).toEqual({
       kind: "idle",
-      title: "Saisie vocale (Ctrl+Maj+D)",
+      title: "Saisie vocale",
+      shortcut: "⌃⇧D",
       enabled: false,
     });
   });
@@ -113,6 +117,7 @@ describe("saisie vocale : ce que dit le micro", () => {
     expect(microphoneOf(input({ engine }))).toEqual({
       kind: "unavailable",
       title: "Saisie vocale : macOS 26 minimum",
+      shortcut: null,
       enabled: false,
     });
   });
@@ -121,6 +126,7 @@ describe("saisie vocale : ce que dit le micro", () => {
     expect(microphoneOf(input({ editable: false }))).toEqual({
       kind: "unavailable",
       title: "Saisie vocale : ouvrez une note",
+      shortcut: null,
       enabled: false,
     });
   });
@@ -129,6 +135,7 @@ describe("saisie vocale : ce que dit le micro", () => {
     expect(microphoneOf(input({ denied: true }))).toEqual({
       kind: "unavailable",
       title: "Saisie vocale : accès au micro refusé",
+      shortcut: null,
       enabled: true,
     });
   });

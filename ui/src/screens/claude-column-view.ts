@@ -11,9 +11,11 @@ import {
 } from "../state/claude-column";
 import { t } from "../i18n";
 import type { AgentMap } from "../state/agent-map";
+import { commandShortcut } from "../state/format-bar";
 import { createAgentMapView } from "./agent-map-view";
 import { CLAUDE_RAY_COUNT, claudeRay } from "./claude-icon";
 import { escapeHtml } from "./claude-html";
+import { setHelp } from "./tooltip";
 import {
   type ConversationTabsHandlers,
   createConversationTabsView,
@@ -83,7 +85,7 @@ const template = () => `
   <header class="claude-header">
     <span class="claude-title">${escapeHtml(t("commun-claude-code"))}</span>
     <button class="icon claude-new-conversation" data-new-conversation title="${escapeHtml(t("claude-nouvelle-conversation-aide"))}" aria-label="${escapeHtml(t("claude-nouvelle-conversation"))}">${CLAUDE_ICON}</button>
-    <button class="icon" data-close title="${escapeHtml(t("claude-colonne-masquer-aide"))}" aria-label="${escapeHtml(t("claude-colonne-masquer"))}">×</button>
+    <button class="icon" data-close aria-label="${escapeHtml(t("claude-colonne-masquer"))}">×</button>
   </header>
   <div class="claude-tabs-bar"></div>
   <details class="claude-account"></details>
@@ -249,6 +251,8 @@ export function createClaudeColumnView(
   handlers: ClaudeColumnHandlers,
 ): ClaudeColumnView {
   container.innerHTML = template();
+  const close = container.querySelector<HTMLElement>("[data-close]") as HTMLElement;
+  setHelp(close, t("claude-colonne-masquer"), commandShortcut("toggle-claude-column"));
   const find = <T extends HTMLElement>(selector: string) => container.querySelector(selector) as T;
   const unavailable = find<HTMLElement>(".claude-unavailable");
   const log = find<HTMLElement>(".claude-conversation");
