@@ -116,10 +116,10 @@ test("l'affichage se règle : police, taille, largeur et apparence, gardés au r
   await launch(page, { "courses.md": { content: "# Courses\npain", modified: 1 } });
   await page.getByRole("button", { name: "Réglages" }).click();
   const dialog = page.getByRole("dialog", { name: "Réglages" });
-  await dialog.getByLabel("Police").selectOption({ label: "Chasse fixe" });
-  await dialog.getByLabel("Taille du texte").selectOption({ label: "Très grande" });
-  await dialog.getByLabel("Largeur du texte").selectOption({ label: "Étroite" });
-  await dialog.getByLabel("Apparence").selectOption({ label: "Sombre" });
+  await dialog.getByRole("radio", { name: "Chasse fixe" }).check();
+  await dialog.getByRole("slider", { name: "Taille du texte" }).fill("3");
+  await dialog.getByRole("radio", { name: "Étroite" }).check();
+  await dialog.getByRole("radio", { name: "Sombre" }).check();
   const scroller = page.locator(".cm-scroller");
   const shown = () =>
     scroller.evaluate((element) => {

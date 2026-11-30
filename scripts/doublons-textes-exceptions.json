@@ -28,7 +28,7 @@
     "pourquoi": "Nom de l'activité d'un outil MCP dans la colonne Claude, distinct du titre d'une partie des réglages."
   },
   {
-    "cles": ["claude-action-ecriture", "reglages-onglet-ecriture"],
+    "cles": ["claude-action-ecriture", "reglages-categorie-ecriture"],
     "pourquoi": "Une sorte d'action de Claude (écrire dans les notes) et l'onglet des réglages d'écriture : deux sens, deux traductions possibles."
   },
   {

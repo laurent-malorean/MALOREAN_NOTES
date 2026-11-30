@@ -75,7 +75,7 @@ function setup(searching: string | null = null) {
     },
     history: { show: (path) => void calls.push(`historique ${path}`) },
     renaming,
-    settings: { openTab: (name) => void calls.push(`réglages ${name}`) },
+    settings: { openCategory: (name) => void calls.push(`réglages ${name}`) },
     run: (action) => void ran.push(action),
   });
   return { actions, calls, ran, columns, renaming };

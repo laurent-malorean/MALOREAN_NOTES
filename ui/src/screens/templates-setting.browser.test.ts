@@ -23,11 +23,11 @@ function open(current: string | null) {
 afterEach(() => document.body.replaceChildren());
 
 describe("réglage du dossier des modèles", () => {
-  it("a sa partie, après les autres réglages, avant le bouton pour fermer", () => {
+  it("a sa partie, après les autres réglages, avant la croix pour fermer", () => {
     const { dialog, select } = open(null);
     const legends = [...dialog.querySelectorAll("legend")].map((l) => l.textContent);
     expect(legends).toEqual(["Affichage", "Écriture", "Modèles", "Claude"]);
-    expect(dialog.querySelector("form")?.lastElementChild?.tagName).toBe("FOOTER");
+    expect(dialog.querySelector("form")?.lastElementChild?.className).toBe("settings-close");
     const label = [...dialog.querySelectorAll("label")].find(
       (l) => l.textContent === "Dossier des modèles",
     );

@@ -1,18 +1,26 @@
-# Réglages : l'écran des réglages, ses onglets et ses parties (affichage, écriture, modèles, journal, index, sens,
+# Réglages : l'écran des réglages, ses catégories et ses parties (affichage, écriture, modèles, journal, index, sens,
 # favoris, branchement des IA). Clés : `reglages-…`. Les mots communs (Annuler, Fermer…) sont écrits ici aussi, sous
 # des clés du module, en attendant la mise en commun dans `commun.ftl`.
 
 # L'écran
-reglages-vue-parties = Seções dos Ajustes
+reglages-vue-categories = Categorias dos Ajustes
 reglages-vue-nombre-invalide = Um número inteiro entre { $min } e { $max }.
 
-# Les onglets (leur identifiant, gardé d'un lancement à l'autre, ne change pas avec la langue)
-reglages-onglet-ecriture = Escrita
-reglages-onglet-claude = Claude
-reglages-onglet-index = Índice
-reglages-onglet-branchement = Conectar uma IA
+# Le groupe « Intelligence » de la colonne des catégories
+reglages-section-intelligence = Inteligência
 
-# Les titres des parties : lus par l'onglet qui les range et par la partie qui les montre
+# L'aperçu de l'affichage : un extrait de note (le mot entre ** est en gras)
+reglages-apercu-titre = Prévia
+reglages-apercu-note-titre = Plano de lançamento
+reglages-apercu-note-texte = Objetivo: lançar o **beta fechado** antes do fim de janeiro.
+
+# Les catégories (leur identifiant, gardé d'un lancement à l'autre, ne change pas avec la langue)
+reglages-categorie-ecriture = Escrita
+reglages-categorie-claude = Claude
+reglages-categorie-index = Índice
+reglages-categorie-branchement = Conectar uma IA
+
+# Les titres des parties : lus par la catégorie qui les range et par la partie qui les montre
 reglages-groupe-modeles = Modelos
 reglages-groupe-journal = Diário
 reglages-groupe-sens = Busca por significado

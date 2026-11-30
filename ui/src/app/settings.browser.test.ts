@@ -96,7 +96,9 @@ describe("réglages", () => {
     const t = setup();
     t.layout.settingsButton.click();
     expect(t.layout.settings.open).toBe(true);
-    const input = t.layout.settings.querySelector("input") as HTMLInputElement;
+    const input = t.layout.settings.querySelector<HTMLInputElement>(
+      "input[name=charactersPerPage]",
+    ) as HTMLInputElement;
     input.value = "2000";
     input.dispatchEvent(new Event("input"));
     expect(t.pane.editor.setCharactersPerPage).toHaveBeenLastCalledWith(2000);
@@ -107,15 +109,15 @@ describe("réglages", () => {
     t.layout.settings.close();
   });
 
-  it("ouvre les réglages sur l'onglet demandé, et seulement s'il existe", () => {
+  it("ouvre les réglages sur la catégorie demandée, et seulement s'il existe", () => {
     const t = setup();
-    t.settings.openTab("Index");
+    t.settings.openCategory("Index");
     expect(t.layout.settings.open).toBe(true);
     const selected = () =>
       t.layout.settings.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
     expect(selected()).toBe("Index");
     t.layout.settings.close();
-    t.settings.openTab("Inconnu");
+    t.settings.openCategory("Inconnu");
     expect(selected()).toBe("Index");
     t.layout.settings.close();
   });
@@ -156,7 +158,7 @@ describe("réglages", () => {
     expect(ids()).toEqual(["un-1", "deux-1", "trois-1"]);
   });
 
-  it("la fenêtre a la partie « Langue » en premier, dans l'onglet de l'affichage", () => {
+  it("la fenêtre a la partie « Langue » en premier, dans la catégorie de l'affichage", () => {
     const t = setup();
     t.settings.open();
     const select = t.layout.settings.querySelector<HTMLSelectElement>("#setting-interfaceLanguage");

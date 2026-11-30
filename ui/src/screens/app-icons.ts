@@ -3,6 +3,7 @@
 // qu'ont déjà la barre de mise en forme et le canvas sont repris d'eux, jamais redessinés.
 import type { NewContentIcon } from "../state/new-content-menu";
 import { CANVAS_ICON_PATHS } from "./canvas-icons";
+import { CLAUDE_RAY_COUNT, claudeRay } from "./claude-icon";
 import { FORMAT_ICON_PATHS } from "./format-icons";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
@@ -40,6 +41,10 @@ export type MenuIcon =
   | "add-child"
   | "add-sibling"
   | "calendar"
+  | "star"
+  | "claude"
+  | "search"
+  | "plug"
   // Repris de la barre de mise en forme ou du canvas.
   | "copy"
   | "markdown"
@@ -53,7 +58,9 @@ export type MenuIcon =
   | "arrow"
   | "double-arrow"
   | "align-left"
-  | "zoom-selection";
+  | "zoom-selection"
+  | "palette"
+  | "microphone";
 
 /** Les deux dessins du bouton des panneaux latéraux, dans la bande du haut : panneau plein (montrés), vide (cachés). */
 export type WindowIcon = "side-panels-shown" | "side-panels-hidden";
@@ -66,6 +73,12 @@ const WINDOW = "M4 5h16v14H4z";
 const CIRCLE = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z";
 const PIN = ["M9 4h6", "M10 4v6l-3 4h10l-3-4V4", "M12 14v6"];
 const PANELS_FRAME = "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z";
+
+/** Les rayons de l'icône de Claude : un segment par rayon, de la même géométrie que l'en-tête de la colonne Claude Code. */
+const CLAUDE_RAYS = Array.from({ length: CLAUDE_RAY_COUNT }, (_, ray) => {
+  const { from, to } = claudeRay(ray);
+  return `M${from[0]} ${from[1]}L${to[0]} ${to[1]}`;
+});
 
 const PATHS: Record<AppIcon, readonly string[]> = {
   note: [SHEET, "M14 3v5h5", "M9 13h6", "M9 17h6"],
@@ -134,6 +147,12 @@ const PATHS: Record<AppIcon, readonly string[]> = {
   "add-child": ["M4 4h7v5H4z", "M7.5 9v7h5", "M12.5 13.5h7v5h-7z"],
   "add-sibling": ["M3 5h8v4H3z", "M3 15h8v4H3z", "M16 8v8", "M13 12h6"],
   calendar: ["M4 6h16v14H4z", "M4 10h16", "M8 3v4", "M16 3v4"],
+  star: ["M12 3l2.6 5.9 6.4.7-4.8 4.3 1.4 6.3L12 17l-5.6 3.2 1.4-6.3L3 9.6l6.4-.7z"],
+  claude: CLAUDE_RAYS,
+  search: ["M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z", "M16 16l4.5 4.5"],
+  plug: ["M9 3v5", "M15 3v5", "M6 8h12v3a6 6 0 0 1-12 0z", "M12 17v4"],
+  palette: CANVAS_ICON_PATHS.palette,
+  microphone: FORMAT_ICON_PATHS.microphone,
   copy: FORMAT_ICON_PATHS.copy,
   markdown: FORMAT_ICON_PATHS.markdown,
   export: CANVAS_ICON_PATHS.export,

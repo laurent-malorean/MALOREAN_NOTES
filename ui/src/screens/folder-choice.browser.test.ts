@@ -41,7 +41,7 @@ afterEach(() => document.body.replaceChildren());
 describe("choix de dossier", () => {
   it("est une ligne de réglage : son nom, la liste, son aide décrivant la liste", () => {
     const { line, select } = setup();
-    expect(line.className).toBe("setting");
+    expect(line.className).toBe("setting setting-row");
     const label = line.querySelector("label");
     expect([label?.textContent, label?.control, select.id, select.name]).toEqual([
       "Dossier",

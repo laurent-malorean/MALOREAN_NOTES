@@ -7,7 +7,7 @@ import { t } from "../i18n";
 import { favoritesGroup } from "../screens/favorites-setting";
 import type { StarState } from "../screens/favorite-star";
 import type { PaneFavorites } from "../screens/note-pane";
-import { FAVORITES_TAB } from "../state/settings-tabs";
+import { FAVORITES_CATEGORY } from "../state/settings-categories";
 import type { OpenColumns } from "./columns";
 import type { CurrentScreen } from "./current-screen";
 import { chooseLinkable } from "./link-picker";
@@ -31,7 +31,7 @@ export interface FavoritesDeps {
   readonly screen: Pick<CurrentScreen, "get">;
   readonly columns: Pick<OpenColumns, "panes">;
   readonly workspace: Pick<Workspace, "refreshList">;
-  readonly settings: Pick<AppSettings, "openTab">;
+  readonly settings: Pick<AppSettings, "openCategory">;
   /** La fenêtre de choix au clavier, où l'on choisit la note des favoris. */
   readonly picker: HTMLDialogElement;
   /** Ouvre une note dans la colonne active, comme un clic sur la liste des notes. */
@@ -49,7 +49,7 @@ export interface Favorites {
   settingsGroups(): HTMLElement[];
 }
 
-const TAB = FAVORITES_TAB.id;
+const TAB = FAVORITES_CATEGORY.id;
 
 /** Les gestes des favoris. `pending` : le contenu dont l'étoile a mené aux réglages, à ajouter une fois la note choisie ou créée. */
 class FavoritesGestures implements Favorites {
@@ -64,7 +64,7 @@ class FavoritesGestures implements Favorites {
 
   async open(): Promise<void> {
     const note = await this.deps.backend.favoritesNote();
-    if (note === null) this.deps.settings.openTab(TAB);
+    if (note === null) this.deps.settings.openCategory(TAB);
     else this.deps.open(note.path);
   }
 
@@ -98,7 +98,7 @@ class FavoritesGestures implements Favorites {
     if (state === "filled") return this.remove(path);
     if ((await this.deps.backend.favoritesNote()) === null) {
       this.pending = path;
-      return this.deps.settings.openTab(TAB);
+      return this.deps.settings.openCategory(TAB);
     }
     await this.add(path);
   }

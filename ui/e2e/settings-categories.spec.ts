@@ -1,5 +1,6 @@
-// Parcours de l'écran des réglages en onglets : changer d'onglet à la souris et au clavier, retrouver
-// le dernier onglet ouvert, lire l'état de l'index de mots et le reconstruire. Rust est remplacé par le faux.
+// Parcours de l'écran des réglages en colonne : changer de catégorie à la souris et au clavier, retrouver
+// la dernière catégorie ouverte, fermer par la croix et par Échap, lire l'état de l'index de mots et le reconstruire.
+// Rust est remplacé par le faux.
 import { expect, type Page, test } from "@playwright/test";
 import { waitForLaunchedNote } from "./journey";
 
@@ -16,7 +17,7 @@ async function launch(page: Page) {
   return page.getByRole("dialog", { name: "Réglages" });
 }
 
-test("change d'onglet à la souris et au clavier, et rouvre le dernier onglet ouvert", async ({
+test("change de catégorie à la souris et au clavier, et rouvre la dernière catégorie ouverte", async ({
   page,
 }) => {
   const settings = await launch(page);
@@ -24,24 +25,31 @@ test("change d'onglet à la souris et au clavier, et rouvre le dernier onglet ou
   await expect(settings.getByRole("tab")).toHaveText([
     "Affichage",
     "Écriture",
+    "Favoris",
+    "Saisie vocale",
     "Claude",
     "Index",
-    "Saisie vocale",
-    "Favoris",
     "Brancher une IA",
   ]);
+  await expect(settings.getByRole("tablist")).toHaveAttribute("aria-orientation", "vertical");
+  await expect(settings.locator(".settings-section-title")).toHaveText("Intelligence");
   await expect(tab("Affichage")).toHaveAttribute("aria-selected", "true");
-  await expect(settings.getByRole("combobox", { name: "Police" })).toBeVisible();
+  await expect(settings.getByRole("heading", { name: "Affichage", level: 3 })).toBeVisible();
+  await expect(settings.getByRole("radiogroup", { name: "Police" })).toBeVisible();
   await expect(settings.getByRole("combobox", { name: "Dossier du journal" })).toBeHidden();
 
   // À la souris.
   await tab("Écriture").click();
   await expect(settings.getByRole("combobox", { name: "Dossier du journal" })).toBeVisible();
-  await expect(settings.getByRole("combobox", { name: "Police" })).toBeHidden();
+  await expect(settings.getByRole("radiogroup", { name: "Police" })).toBeHidden();
 
-  // Au clavier : flèches, Fin, Début ; le focus suit l'onglet.
-  await page.keyboard.press("ArrowRight");
-  await expect(tab("Claude")).toHaveAttribute("aria-selected", "true");
+  // Au clavier : flèches haut et bas, Fin, Début ; le focus suit la catégorie.
+  await tab("Écriture").focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(tab("Favoris")).toHaveAttribute("aria-selected", "true");
+  await expect(tab("Favoris")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
   await expect(tab("Claude")).toBeFocused();
   await expect(
     settings.getByRole("combobox", {
@@ -50,18 +58,53 @@ test("change d'onglet à la souris et au clavier, et rouvre le dernier onglet ou
   ).toBeVisible();
   await page.keyboard.press("End");
   await expect(tab("Brancher une IA")).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
   await expect(tab("Affichage")).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowUp");
   await expect(tab("Brancher une IA")).toBeFocused();
 
-  // Le dernier onglet ouvert se rouvre.
+  // La dernière catégorie ouverte se rouvre.
   await settings.getByRole("button", { name: "Fermer" }).click();
   await page.getByRole("button", { name: "Réglages" }).click();
   await expect(tab("Brancher une IA")).toHaveAttribute("aria-selected", "true");
 });
 
-test("l'onglet Index dit l'état de l'index de mots et le reconstruit", async ({ page }) => {
+test("ferme par la croix en haut à droite et par Échap, sans bouton « Fermer » en bas", async ({
+  page,
+}) => {
+  const settings = await launch(page);
+  const settingsButton = page.getByRole("button", { name: "Réglages" });
+  const close = settings.getByRole("button", { name: "Fermer" });
+  await expect(close).toHaveCount(1);
+  const [window, cross] = await Promise.all([settings.boundingBox(), close.boundingBox()]);
+  if (!window || !cross) throw new Error("fenêtre ou croix absente de l'écran");
+  expect(cross.x + cross.width).toBeGreaterThan(window.x + window.width - 40);
+  expect(cross.y).toBeLessThan(window.y + 40);
+  await expect(settings.locator("footer")).toHaveCount(0);
+
+  await close.click();
+  await expect(settings).toBeHidden();
+
+  // Ouverts au clavier, les réglages rendent le focus au bouton qui les avait ouverts.
+  await settingsButton.focus();
+  await page.keyboard.press("Enter");
+  await expect(settings).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(settings).toBeHidden();
+  await expect(settingsButton).toBeFocused();
+});
+
+test("au clavier : le premier Tab va à la catégorie ouverte, puis dans la page", async ({
+  page,
+}) => {
+  const settings = await launch(page);
+  await page.keyboard.press("Tab");
+  await expect(settings.getByRole("tab", { name: "Affichage" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(settings.getByRole("tabpanel").locator(":focus")).toHaveCount(1);
+});
+
+test("la catégorie Index dit l'état de l'index de mots et le reconstruit", async ({ page }) => {
   const settings = await launch(page);
   await settings.getByRole("tab", { name: "Index" }).click();
   const index = settings.locator(".index-settings");

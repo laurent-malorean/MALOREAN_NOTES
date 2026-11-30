@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { detailText } from "../bridge/error-message";
 import { settle } from "../../test-support/app-fixture";
 import type { McpServerItem, McpServersItem } from "../bridge";
-import { TAB_SHOWN } from "../state/settings-tabs";
+import { CATEGORY_SHOWN } from "../state/settings-categories";
 import { createMcpServers, type McpServersDeps } from "./mcp-servers";
 import "../theme.css";
 import "../style.css";
@@ -53,7 +53,7 @@ function setup(
   const hold = { on: false };
   const [element] = createMcpServers(deps).settingsGroups() as [HTMLElement];
   document.body.replaceChildren(element);
-  const show = () => element.dispatchEvent(new Event(TAB_SHOWN));
+  const show = () => element.dispatchEvent(new Event(CATEGORY_SHOWN));
   const boxes = () => [...element.querySelectorAll<HTMLInputElement>("input")];
   const status = () => element.querySelector<HTMLElement>(".mcp-status") as HTMLElement;
   const refresh = () =>
