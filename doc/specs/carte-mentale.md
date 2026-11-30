@@ -2,11 +2,11 @@
 
 Spécification fonctionnelle, validée par l'utilisateur le 23/11. Ce document se lit seul : tout ce qu'il faut pour réaliser la fonction est ici.
 
-![Une carte mentale dans l'application](../../assets/captures/carte-mentale.png)
-
 S'il manque un élément, voir le dépôt dont la fonction s'inspire : https://github.com/laurent-malorean/malorean_office.git (spécification : `spec/spec-fonctionnelles.md`, section 2.9 ; code : `web/mindmap*.js` et `src/wiki/infrastructure/markdown_fs/mindmap_format.py`). En cas de désaccord, ce document prime.
 
 ## 1. Vocabulaire
+
+![Une carte mentale : des nœuds reliés, chacun une puce de la liste de la note](../../assets/captures/carte-mentale.png)
 
 | Mot | Sens |
 |---|---|
@@ -26,6 +26,8 @@ S'il manque un élément, voir le dépôt dont la fonction s'inspire : https://g
 
 ## 2. Principes
 
+![La carte mentale est une note de la liste, montrée en carte](captures/carte-mentale/carte.png)
+
 - Une carte mentale est une note. Elle a donc tout ce qu'a une note dans l'application :
   - un titre (son premier titre `#`) et un nom de fichier qui en découle ;
   - renommage, déplacement, mise à la corbeille ;
@@ -36,6 +38,8 @@ S'il manque un élément, voir le dépôt dont la fonction s'inspire : https://g
 - Rien de ce que l'utilisateur a écrit dans le fichier n'est perdu quand la carte enregistre, sauf les exceptions nommées dans `doc/format/carte-mentale.md`.
 
 ## 3. Palette des couleurs
+
+![Les dix couleurs de la palette, dans le menu d'un nœud](captures/carte-mentale/menu.png)
 
 Elle est la même en thème clair et en thème sombre.
 
@@ -66,9 +70,15 @@ Un nœud sans couleur prend le fond des panneaux latéraux du thème, la bordure
 
 ## 4. Format du fichier
 
+![La carte vient d'une simple note Markdown, rangée dans son dossier](captures/carte-mentale/carte.png)
+
 Le format de fichier d'une carte mentale (en-tête et propriété `racines`, titre, puces et retrait, détail, couleur de nœud, chemin d'un nœud, lignes tolérées à la lecture, ce que l'application réécrit en enregistrant) est décrit dans `doc/format/carte-mentale.md`, qui en est la seule description.
 
 ## 5. Créer une carte mentale
+
+![« Nouvelle carte mentale » dans le menu d'un dossier](captures/carte-mentale/menu-dossier.png)
+
+![Le nom de la nouvelle carte mentale](captures/carte-mentale/nom.png)
 
 **Par le clic droit**, sur un dossier ou sur la racine dans la liste des dossiers. Le menu propose, dans cet ordre :
 - « Nouvelle note » ;
@@ -91,12 +101,16 @@ La carte est créée dans le dossier cliqué.
 
 ### 6.1 Ouverture
 
+![Une carte mentale neuve, vide : un double-clic ajoute une idée](captures/carte-mentale/vide.png)
+
 - Une carte s'ouvre dans un onglet d'une colonne d'édition, comme une note. À la place de l'éditeur de texte, la colonne montre la carte, qui en occupe toute la surface.
 - Le titre est celui de l'onglet. On renomme une carte comme une note, par « Renommer… » dans le menu du clic droit de la liste, d'un onglet ou d'un résultat de recherche (décision 0090) : une fenêtre préremplie avec le titre, Entrée valide, le titre `#` change et le nom du fichier suit ; l'en-tête et la liste de la carte ne changent pas.
 - Une carte sans nœud affiche au centre, en couleur atténuée : « Double-cliquez pour ajouter une idée. »
 - À l'ouverture, la vue est cadrée sur toute la carte (§ 6.4).
 
 ### 6.2 Un nœud
+
+![Des nœuds : un titre, un détail, une couleur, un lien](captures/carte-mentale/carte.png)
 
 - **Boîte** : marges intérieures de 6 points en haut et en bas, 12 à gauche et à droite ; coins arrondis de 8 points ; bordure de 1 point, ou 3 pour un nœud racine.
 - **Titre** :
@@ -126,6 +140,8 @@ La carte est créée dans le dossier cliqué.
 
 ### 6.3 Disposition
 
+![Les enfants d'un nœud, disposés à sa droite](captures/carte-mentale/idees.png)
+
 - **Nœuds racines** : chacun à sa place (propriété `racines`, `doc/format/carte-mentale.md`).
 - **Enfants** : rangés à droite de leur parent, de haut en bas dans l'ordre du fichier.
 - **Hauteur d'une branche** : le plus grand de deux nombres, la hauteur du nœud ou la somme des hauteurs des branches de ses enfants affichés et des écarts entre elles.
@@ -140,6 +156,8 @@ La carte est créée dans le dossier cliqué.
 - **Une branche pliée** ne montre que son nœud : ses descendants ne prennent aucune place.
 
 ### 6.4 Vue
+
+![En bas à droite : zoom arrière, zoom avant, « Tout afficher »](captures/carte-mentale/carte.png)
 
 | Geste | Effet |
 |---|---|
@@ -156,6 +174,8 @@ La carte est créée dans le dossier cliqué.
 
 ### 6.5 Branches pliées
 
+![Une branche pliée : le nombre de nœuds cachés à côté du nœud](captures/carte-mentale/pliee.png)
+
 - Un nœud qui a des enfants porte un bouton de pliage, à cheval sur le milieu de son bord droit.
   - Le bouton est arrondi, de 20 points de haut et d'au moins 20 de large, avec un texte de 11 points en couleur atténuée.
   - Il affiche « − » quand la branche est dépliée.
@@ -164,6 +184,8 @@ La carte est créée dans le dossier cliqué.
 - Les branches pliées sont gardées sur ce Mac seulement, pour chaque carte, d'un lancement à l'autre. Elles ne vont jamais dans le fichier.
 
 ### 6.6 Image de la carte
+
+![Le bouton « Image », en bas à droite, enregistre la carte en image](captures/carte-mentale/carte.png)
 
 - Le bouton « Exporter en image » ouvre la fenêtre d'enregistrement du Mac, comme l'export d'une note : nom proposé = titre de la carte suivi de `.png`, dossier proposé = **le dossier de la carte** dans l'espace de travail (le dernier export d'une note n'y change rien). L'image écrite apparaît donc à côté de la carte, dans la liste de l'espace de travail comme dans le Finder. Annuler n'écrit rien.
 - L'image montre toute la carte telle qu'elle est dessinée : tous les nœuds affichés et leurs liens, couleurs et Markdown compris, une branche pliée seulement par son nœud. Ni le zoom, ni la vue, ni la sélection, ni les boutons de pliage n'y paraissent.
@@ -174,6 +196,8 @@ La carte est créée dans le dossier cliqué.
 ## 7. Modifier
 
 ### 7.1 Au clavier
+
+![Des idées ajoutées au clavier](captures/carte-mentale/idees.png)
 
 | Situation | Touche | Effet |
 |---|---|---|
@@ -199,6 +223,10 @@ Règles :
 - **Annulation** : 50 changements au plus. Un changement venu d'ailleurs vide l'historique d'annulation et de rétablissement.
 
 ### 7.2 À la souris
+
+![Le menu d'un nœud, au clic droit](captures/carte-mentale/menu.png)
+
+![Supprimer un nœud demande confirmation quand il a des descendants](captures/carte-mentale/suppression.png)
 
 - **Clic sur un nœud** : le choisit.
 - **Clic sur le fond** : désélectionne.
@@ -228,6 +256,8 @@ Chaque action de la carte se lance aussi sans clavier, par le clic droit.
 
 ## 8. Enregistrer et changements venus d'ailleurs
 
+![Chaque changement de la carte est enregistré dans sa note](captures/carte-mentale/carte.png)
+
 - **Quand** : chaque changement est joué par l'application sur le fichier aussitôt : ajout, saisie validée, suppression, déplacement, couleur, place d'un nœud racine (fiche 0124 : les règles sont celles du domaine, les mêmes que pour les outils de Claude). Annuler et rétablir remplacent la carte entière. Plier ou déplier n'enregistre rien.
 - **Historique des versions** : celui de toute note (une version est gardée en quittant la note, pas à chaque changement).
 - **Changement venu d'ailleurs** (Claude, Obsidian, iCloud, la même carte dans une autre colonne) : une carte ouverte se met à jour aussitôt. Pendant une saisie, la mise à jour attend la fin de la saisie.
@@ -242,6 +272,10 @@ Chaque action de la carte se lance aussi sans clavier, par le clic droit.
 - **Type retiré** : si le fichier n'a plus `type: carte-mentale`, l'onglet le montre comme une note ordinaire.
 
 ## 9. Recherche
+
+![La recherche trouve la carte et ses nœuds](captures/carte-mentale/recherche.png)
+
+![Un nœud trouvé : la carte s'ouvre centrée sur lui](captures/carte-mentale/noeud-trouve.png)
 
 **Chaque nœud est un résultat à lui seul**, rangé dans l'index avec sa carte comme conteneur. Le résultat montre :
 - le titre du nœud ;
@@ -265,6 +299,8 @@ Ce qui le trouve : les mots de son titre et de son détail. Un clic ouvre la car
 **Étiquettes** : celles de l'en-tête valent pour la carte. Le filtre par étiquette la montre. Sous les onglets de sa colonne, le **champ d'étiquettes** de l'application les montre en pastilles avec « × », avec un champ « Ajouter une étiquette » et un « + » : un geste réécrit seulement `tags` dans l'en-tête, la carte et ses autres propriétés restent tels quels, et la carte relit le fichier.
 
 ## 10. Claude
+
+![La colonne Claude Code, qui lit et change la carte par les outils de l'application](../../assets/captures/colonne-claude.png)
 
 **Un outil de l'application, « créer une carte mentale »** :
 - Il prend le dossier (la racine par défaut), le titre et, en option, le contenu de départ : une liste à puces au format de la carte (`doc/format/carte-mentale.md`).
