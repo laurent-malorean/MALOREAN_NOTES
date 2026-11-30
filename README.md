@@ -4,7 +4,7 @@
 
 **Des notes Markdown pour Mac, avec l'IA intégrée et pilotables par un agent IA.**
 
-MALOREAN Notes est une application Mac pour écrire et ranger ses notes. Elle réunit la simplicité de rangement d'une application de notes (dossiers, recherche instantanée, notes épinglées) et le confort d'écriture d'un éditeur Markdown concentré (typographie soignée, mise en forme en direct, mode focus). Au-delà des notes, elle sait tenir une carte mentale, un cahier de recherche, un canvas et un CRM avec son Kanban.
+MALOREAN Notes est une application Mac pour écrire et ranger ses notes. Elle réunit la simplicité de rangement d'une application de notes (dossiers, recherche instantanée, notes épinglées) et le confort d'écriture d'un éditeur Markdown concentré (typographie soignée, mise en forme en direct, mode focus). Au-delà des notes, elle sait tenir une [carte mentale](doc/specs/carte-mentale.md), un [cahier de recherche](doc/specs/entree-de-cahier.md), un [canvas](doc/specs/canvas-comportement.md) et un [CRM avec son Kanban](doc/specs/crm.md).
 
 Deux IA y sont intégrées : Apple Intelligence pour corriger, reformuler et résumer, en privé et hors connexion ; Claude Code dans une colonne à côté des notes, pour les lire, les créer et les modifier en conversation. Et l'application est **native MCP** : un agent IA comme Claude Code ou Codex la pilote de l'extérieur et fait tout ce que fait l'utilisateur, en respectant les mêmes règles.
 
@@ -21,12 +21,12 @@ Deux IA y sont intégrées : Apple Intelligence pour corriger, reformuler et ré
 
 ### Les contenus
 
-- **Notes** : éditeur Markdown avec mise en forme en direct, enregistrement automatique, liens entre notes `[[ ]]` et liens entrants, étiquettes, notes épinglées, images collées en pièces jointes, tableaux, cases à cocher, modèles de note, note du jour, historique des versions, export PDF et Markdown, impression.
-- **Carte mentale** : une note montrée en carte, dont chaque nœud est une puce de la liste ; on la construit au clavier ou à la souris.
-- **Cahier de recherche** : un cahier de laboratoire où l'on ne fait qu'ajouter des entrées datées et numérotées, jamais réécrites.
-- **Canvas** : un tableau libre de cartes (texte, note ou média, page web, groupe) reliées par des flèches.
-- **CRM** : entreprises, personnes, projets et actions, chaque fiche étant un fichier Markdown, avec un Kanban des actions par statut.
-- **Rangement** : plusieurs espaces de travail, dossiers, jusqu'à trois colonnes d'édition à onglets côte à côte, notes récentes, palette de commandes, ouverture rapide par le titre.
+- **Notes** : éditeur Markdown avec mise en forme en direct, enregistrement automatique, liens entre notes `[[ ]]` et liens entrants, étiquettes, notes épinglées, images collées en pièces jointes, tableaux, cases à cocher, modèles de note, note du jour, historique des versions, export PDF et Markdown, impression. Format : [`doc/format/note.md`](doc/format/note.md).
+- **Carte mentale** : une note montrée en carte, dont chaque nœud est une puce de la liste ; on la construit au clavier ou à la souris. Spécification : [`doc/specs/carte-mentale.md`](doc/specs/carte-mentale.md) ; format : [`doc/format/carte-mentale.md`](doc/format/carte-mentale.md).
+- **Cahier de recherche** : un cahier de laboratoire où l'on ne fait qu'ajouter des entrées datées et numérotées, jamais réécrites. Spécification : [`doc/specs/entree-de-cahier.md`](doc/specs/entree-de-cahier.md) ; format : [`doc/format/cahier-de-recherche.md`](doc/format/cahier-de-recherche.md).
+- **Canvas** : un tableau libre de cartes (texte, note ou média, page web, groupe) reliées par des flèches. Spécification : [`doc/specs/canvas-comportement.md`](doc/specs/canvas-comportement.md) ; format : [`doc/format/canvas.md`](doc/format/canvas.md).
+- **CRM** : entreprises, personnes, projets et actions, chaque fiche étant un fichier Markdown, avec un Kanban des actions par statut. Spécification : [`doc/specs/crm.md`](doc/specs/crm.md) ; format : [`doc/format/crm.md`](doc/format/crm.md).
+- **Rangement** : plusieurs espaces de travail, dossiers, jusqu'à trois colonnes d'édition à onglets côte à côte, notes récentes, palette de commandes, ouverture rapide par le titre. Spécifications : [favoris](doc/specs/favoris.md), [fermer les onglets](doc/specs/fermer-les-onglets.md) ; format : [`doc/format/espace-de-travail.md`](doc/format/espace-de-travail.md).
 
 ![Carte mentale](assets/captures/carte-mentale.png)
 
