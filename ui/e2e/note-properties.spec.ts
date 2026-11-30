@@ -4,7 +4,7 @@ import { waitForNote } from "./journey";
 // L'en-tête YAML d'une note n'est pas montré : une ligne « Propriétés » le remplace, qu'un clic déplie (fiche 0131).
 const NOTES = {
   "idees.md": {
-    content: "---\ntags:\n  - labo\npinned: true\n---\n# Idées\n\nUn texte.",
+    content: "---\ntags:\n  - labo\npinned: true\n---\n# Idées\n\nUn texte.\n\nAutre ligne.",
     modified: 30,
   },
   "courses.md": { content: "# Courses\n\n- lait", modified: 20 },
@@ -40,16 +40,29 @@ test("taper dans la note ne touche pas l'en-tête replié, et le fichier le gard
   page,
 }) => {
   await open(page, "Idées");
-  await page.locator(".cm-line", { hasText: "Un texte." }).click();
-  await page.keyboard.press("Control+End");
+  await page.locator(".cm-line", { hasText: "Autre ligne." }).click();
+  await page.keyboard.press("End");
   await page.keyboard.type(" Suite.");
   await expect
     .poll(() => page.evaluate(() => window.backend.notes["idees.md"]?.content))
-    .toBe("---\ntags:\n  - labo\npinned: true\n---\n# Idées\n\nUn texte. Suite.");
+    .toBe("---\ntags:\n  - labo\npinned: true\n---\n# Idées\n\nUn texte.\n\nAutre ligne. Suite.");
 });
 
 test("une note sans en-tête n'a pas de ligne « Propriétés »", async ({ page }) => {
   await open(page, "Courses");
   await expect(page.locator(".cm-content")).toContainText("Courses");
   await expect(page.locator(".properties-line")).toHaveCount(0);
+});
+
+test("un clic sur une ligne du texte y place le curseur : la ligne « Propriétés » ne décale rien", async ({
+  page,
+}) => {
+  await open(page, "Idées");
+  await expect(page.locator(".properties-line")).toBeVisible();
+  await page.locator(".cm-line", { hasText: "Un texte." }).click();
+  await page.keyboard.press("End");
+  await page.keyboard.type("!");
+  await expect
+    .poll(() => page.evaluate(() => window.backend.notes["idees.md"]?.content))
+    .toBe("---\ntags:\n  - labo\npinned: true\n---\n# Idées\n\nUn texte.!\n\nAutre ligne.");
 });

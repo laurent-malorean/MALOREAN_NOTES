@@ -12,7 +12,7 @@ async function launch(page: Page) {
     remembered: "1",
   });
   await page.goto(`/e2e/app.html?${params.toString()}`);
-  await expect(page.locator(".cm-line").nth(3)).toHaveText("Courses");
+  await expect(page.locator(".cm-line").first()).toHaveText("Courses");
 }
 
 test("la palette reconstruit l'index, puis relit dossiers, étiquettes et liste", async ({

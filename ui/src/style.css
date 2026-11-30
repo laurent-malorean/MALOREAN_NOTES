@@ -1916,11 +1916,13 @@ button {
   display: none;
 }
 /* L'en-tête YAML d'une note, replié dans l'éditeur sur une ligne « Propriétés » (éditeur : properties.ts, fiche 0131). */
+.editor .properties-block {
+  padding: var(--space-2) 0;
+}
 .editor .properties-line {
   display: inline-flex;
   align-items: center;
   min-height: var(--target-size);
-  margin: var(--space-2) 0;
   padding: 0 var(--space-3);
   color: var(--muted);
   background: none;

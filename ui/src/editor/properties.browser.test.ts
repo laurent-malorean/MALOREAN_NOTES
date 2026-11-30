@@ -72,6 +72,25 @@ describe("éditeur : l'en-tête YAML d'une note, replié sur « Propriétés »"
     expect(editor.content().startsWith(header)).toBe(true);
   });
 
+  it("une note qu'on ouvre a son curseur au début du texte visible : on peut taper tout de suite", async () => {
+    const { editor, view } = mount();
+    editor.show(EVENT);
+    expect(view.state.selection.main.head).toBe(EVENT.indexOf("# WebSubmit"));
+    view.focus();
+    await userEvent.keyboard("abc");
+    expect(editor.content()).toBe(EVENT.replace("# WebSubmit", "abc# WebSubmit"));
+  });
+
+  it("le curseur ne s'arrête jamais dans l'en-tête replié, ni en montant, ni par une sélection programmée", async () => {
+    const { editor, view } = mount();
+    editor.show(EVENT);
+    view.focus();
+    await userEvent.keyboard("{ArrowUp}{ArrowUp}{Home}");
+    expect(view.state.selection.main.head).toBeGreaterThan(EVENT.indexOf("---", 3));
+    view.dispatch({ selection: { anchor: 2 } });
+    expect(view.state.selection.main.head).toBe(EVENT.indexOf("# WebSubmit"));
+  });
+
   it("le texte sous l'en-tête s'écrit normalement", () => {
     const { editor, view, changes } = mount();
     editor.show(EVENT);

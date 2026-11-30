@@ -13,7 +13,7 @@ async function launch(page: Page) {
     remembered: "1",
   });
   await page.goto(`/e2e/app.html?${params.toString()}`);
-  await expect(page.locator(".cm-line").nth(3)).toHaveText("Voyage");
+  await expect(page.locator(".cm-line").first()).toHaveText("Voyage");
 }
 
 const printed = (page: Page) => page.evaluate(() => window.backend.printed);

@@ -35,7 +35,7 @@ async function launch(page: Page, notes: Notes = NOTES) {
   await page.setViewportSize({ width: 1500, height: 900 });
   const params = new URLSearchParams({ notes: JSON.stringify(notes), remembered: "1" });
   await page.goto(`/e2e/app.html?${params.toString()}`);
-  await waitForNote(page, "---");
+  await waitForNote(page, "Courses");
   await expect(page.locator(".cm-line", { hasText: "Courses" })).toBeVisible();
 }
 
@@ -57,8 +57,11 @@ test("une note montre ses étiquettes sous les onglets ; Entrée en ajoute une, 
   await field(page).fill("vacances");
   await field(page).press("Enter");
   await expect(chips(page)).toHaveText(["perso×", "maison×", "vacances×"]);
+  await expect(field(page)).toBeFocused();
   expect(await saved(page, "courses.md")).toContain("tags: [perso, maison, vacances]");
-  // L'éditeur montre le texte réécrit, la liste des notes et celle des étiquettes suivent.
+  // L'en-tête est replié sur « Propriétés » ; déplié, l'éditeur montre le texte réécrit ; la liste des notes et celle des étiquettes suivent.
+  await expect(page.locator(".cm-content")).not.toContainText("vacances");
+  await page.locator(".properties-line").click();
   await expect(page.locator(".cm-content")).toContainText("tags: [perso, maison, vacances]");
   await expect(page.locator(".note-item", { hasText: "Courses" }).locator(".note-tag")).toHaveText([
     "#perso",
@@ -66,7 +69,6 @@ test("une note montre ses étiquettes sous les onglets ; Entrée en ajoute une, 
     "#vacances",
   ]);
   await expect(page.getByRole("navigation", { name: "Étiquettes" })).toContainText("vacances");
-  await expect(field(page)).toBeFocused();
 });
 
 test("le « + » ajoute le texte tapé, et sans texte donne le curseur au champ", async ({ page }) => {
@@ -136,7 +138,7 @@ test("une note sans étiquette montre le champ vide, et chaque note montre les s
   await field(page).press("Enter");
   await expect(chips(page)).toHaveText(["neuf×"]);
   expect(await saved(page, "idee.md")).toBe("---\ntags: [neuf]\n---\n# Idée");
-  await openNote(page, "Budget", { firstLine: "---" });
+  await openNote(page, "Budget");
   await expect(chips(page)).toHaveText(["travail×"]);
 });
 

@@ -3,10 +3,12 @@
 // comme du texte. Le fichier ne change jamais : seul l'affichage est replié. Un cahier de recherche a son badge à la place.
 import {
   type AnnotationType,
+  EditorSelection,
   EditorState,
   type Extension,
   StateEffect,
   StateField,
+  Text,
 } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, WidgetType } from "@codemirror/view";
 import { t } from "../i18n";
@@ -33,7 +35,11 @@ class PropertiesLine extends WidgetType {
     button.textContent = `${this.open ? "▾" : "▸"} ${t("editeur-proprietes")}`;
     button.setAttribute("aria-expanded", String(this.open));
     button.addEventListener("click", () => view.dispatch({ effects: unfold.of(!this.open) }));
-    return button;
+    // L'espace autour du bouton est dans le bloc (rembourrage, jamais de marge) : l'éditeur ne compte pas les marges d'un bloc, les clics seraient décalés.
+    const block = document.createElement("div");
+    block.className = "properties-block";
+    block.append(button);
+    return block;
   }
 
   /** Le bouton garde ses clics et son focus : l'éditeur n'y touche pas. */
@@ -49,10 +55,21 @@ interface Properties {
   readonly decorations: DecorationSet;
 }
 
+/** Où finit l'en-tête que l'éditeur replie ; 0 si la note n'en a pas, s'il finit la note (on n'y écrirait qu'à sa suite, sur sa dernière ligne), ou si c'est un cahier de recherche (son badge le remplace). */
+function foldedEnd(doc: Text): number {
+  const end = frontMatterEnd(doc);
+  return end >= doc.length || isResearchNotebook(doc) ? 0 : end;
+}
+
+/** Où commence le texte visible d'une note qu'on ouvre : après l'en-tête replié, sinon au début. */
+export function visibleStart(content: string): number {
+  const end = foldedEnd(Text.of(content.split("\n")));
+  return end === 0 ? 0 : end + 1;
+}
+
 function properties(state: EditorState, open: boolean): Properties {
-  const end = frontMatterEnd(state.doc);
-  // Un en-tête qui finit la note n'est pas replié : on n'y écrirait qu'à sa suite, sur sa dernière ligne.
-  if (end === 0 || end >= state.doc.length || isResearchNotebook(state.doc)) {
+  const end = foldedEnd(state.doc);
+  if (end === 0) {
     return { open, end: 0, decorations: Decoration.none };
   }
   const line = open
@@ -82,6 +99,23 @@ export function noteProperties(allowed: AnnotationType<boolean>): Extension {
   });
   return [
     field,
+    EditorState.transactionFilter.of((transaction) => {
+      const { open, end } = transaction.state.field(field);
+      if (open || end === 0) return transaction;
+      // Un curseur n'est jamais dans l'en-tête replié (une frappe y serait refusée) : il passe au début du texte visible.
+      const { ranges } = transaction.newSelection;
+      if (!ranges.some((range) => range.empty && range.head <= end)) return transaction;
+      const moved = ranges.map((range) =>
+        range.empty && range.head <= end ? EditorSelection.cursor(end + 1) : range,
+      );
+      return [
+        transaction,
+        {
+          selection: EditorSelection.create(moved, transaction.newSelection.mainIndex),
+          sequential: true,
+        },
+      ];
+    }),
     EditorState.changeFilter.of((transaction) => {
       const { open, end } = transaction.startState.field(field);
       if (open || end === 0 || transaction.annotation(allowed) === true) return true;
