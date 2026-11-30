@@ -10,7 +10,8 @@ const WAIT = 20_000;
 const MIN_ICON = 12;
 
 const NOTE_ENTRIES = 12;
-const TAB_ENTRIES = 9;
+/** Les neuf choix d'avant plus « Fermer les autres » et « Fermer tout » (fiche 0129). */
+const TAB_ENTRIES = 11;
 /** Le clic droit sur la racine : les six contenus à créer, pas de « Placer dans la corbeille ». */
 const ROOT_FOLDER_ENTRIES = 6;
 
