@@ -25,7 +25,7 @@ function headings(): string[] {
   const view = createLayout(document.createElement("div"));
   renderScreen(view, opened, ignore);
   const workspace = [
-    view.workspaceBar.getAttribute("aria-label") ?? "",
+    view.workspaceSwitcher.getAttribute("aria-label") ?? "",
     view.listHeading.textContent ?? "",
     [...view.noteOrder.options].map((option) => option.text).join("/"),
   ];
@@ -51,7 +51,7 @@ describe("les notes lisent leurs textes dans le catalogue", () => {
   it("affiche le français du catalogue, mot pour mot", () => {
     expect(headings()).toEqual([
       "Espace de travail : Notes",
-      "Notes",
+      "Toutes les notes",
       "Date de modification/Titre",
       "Corbeille",
       "Récentes",
@@ -66,13 +66,14 @@ describe("les notes lisent leurs textes dans le catalogue", () => {
         "commun-corbeille = Trash",
         "commun-fermer-l-onglet = Close the tab",
         "commun-titre = Title",
+        "commun-toutes-les-notes = All Notes",
       ].join("\n"),
       "/locales/en/notes.ftl": ["notes-espace = Workspace: { $nom }"].join("\n"),
     });
     setLanguage("en");
     expect(headings()).toEqual([
       "Workspace: Notes",
-      "Notes",
+      "All Notes",
       "Date de modification/Title",
       "Trash",
       "Récentes",

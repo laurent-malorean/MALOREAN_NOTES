@@ -10,6 +10,7 @@ import {
   searchTyped,
   tagSelected,
   tagsRefreshed,
+  countsRefreshed,
   trashShown,
   welcome,
 } from "../state/screen";
@@ -86,9 +87,14 @@ describe("affichage de l'écran", () => {
     renderScreen(view, screen, ignore);
     expect([view.welcome.hidden, view.mainArea.hidden]).toEqual([true, false]);
     expect(view.workspaceSwitcher.textContent).toBe("Notes");
-    expect(view.workspaceBarName.textContent).toBe("Notes");
-    expect(view.workspaceBar.getAttribute("aria-label")).toBe("Espace de travail : Notes");
-    expect(view.listHeading.textContent).toBe("Notes");
+    expect(view.workspaceName.textContent).toBe("Notes");
+    expect(view.workspaceSwitcher.dataset.initial).toBe("N");
+    expect(view.workspaceSwitcher.getAttribute("aria-label")).toBe("Espace de travail : Notes");
+    // Le nom de l'espace n'est dit qu'en tête : la racine et le titre de la liste sont « Toutes les notes ».
+    expect(view.listHeading.textContent).toBe("Toutes les notes");
+    expect(
+      view.foldersList.querySelector(".folder-item")?.querySelector(".folder-name")?.textContent,
+    ).toBe("Toutes les notes");
     expect(view.notesList.querySelector(".note-item.selected .note-title")?.textContent).toBe(
       "Alpha",
     );
@@ -99,8 +105,8 @@ describe("affichage de l'écran", () => {
     const opened = workspaceOpened({ name: "Perso", path: "/p" }, ["2026"], []);
     renderScreen(view, folderSelected(opened, "2026", []), ignore);
     expect(view.workspaceSwitcher.textContent).toBe("Perso");
-    expect(view.workspaceBarName.textContent).toBe("Perso");
-    expect(view.workspaceBar.getAttribute("aria-label")).toBe("Espace de travail : Perso");
+    expect(view.workspaceSwitcher.dataset.initial).toBe("P");
+    expect(view.workspaceSwitcher.getAttribute("aria-label")).toBe("Espace de travail : Perso");
     expect(view.listHeading.textContent).toBe("2026");
   });
 
@@ -136,7 +142,9 @@ describe("affichage de l'écran", () => {
     expect(view.foldersList.querySelectorAll(".folder-item")).toHaveLength(4);
     renderScreen(view, folderSelected(opened, "Travail/Réunions/2026", []), ignore);
     expect(view.listHeading.textContent).toBe("2026");
-    expect(view.foldersList.querySelector(".folder-item.selected")?.textContent).toBe("2026");
+    expect(view.foldersList.querySelector(".folder-item.selected .folder-name")?.textContent).toBe(
+      "2026",
+    );
   });
 
   it("cache les sous-dossiers des dossiers pliés", () => {
@@ -377,12 +385,15 @@ describe("affichage de Récentes", () => {
   });
   const opened = workspaceOpened(workspace, ["Travail"], [note("a.md", "Alpha")]);
 
-  it("l'entrée Récentes est juste au-dessus de la liste des étiquettes ; un clic la demande", () => {
+  it("l'entrée Récentes est sous Favoris, au-dessus des dossiers ; un clic la demande", () => {
     const view = layout();
     const calls: string[] = [];
     renderScreen(view, opened, { ...ignore, showRecent: () => calls.push("récentes") });
     expect(view.recentButton.textContent).toBe("Récentes");
-    expect(view.recentButton.nextElementSibling).toBe(view.tagsList);
+    expect(view.recentButton.previousElementSibling).toBe(view.favoritesButton);
+    expect(view.recentButton.parentElement?.nextElementSibling?.nextElementSibling).toBe(
+      view.foldersList,
+    );
     expect(view.recentButton.classList.contains("selected")).toBe(false);
     view.recentButton.click();
     expect(calls).toEqual(["récentes"]);
@@ -410,5 +421,20 @@ describe("affichage de Récentes", () => {
     renderScreen(view, trashShown(screen, { folders: [], notes: [] }), ignore);
     expect(view.recentButton.classList.contains("selected")).toBe(false);
     expect(view.listHeading.textContent).toBe("Corbeille");
+  });
+});
+
+describe("nombres de notes des dossiers", () => {
+  it("la liste des dossiers montre le nombre de notes de chacun, relu avec l'écran", () => {
+    const view = layout();
+    const opened = workspaceOpened({ name: "Notes", path: "/n" }, ["Travail"], []);
+    const counted = countsRefreshed(opened, [
+      { folder: "", count: 4 },
+      { folder: "Travail", count: 3 },
+    ]);
+    renderScreen(view, counted, ignore);
+    expect(
+      [...view.foldersList.querySelectorAll(".folder-count")].map((count) => count.textContent),
+    ).toEqual(["4", "3"]);
   });
 });

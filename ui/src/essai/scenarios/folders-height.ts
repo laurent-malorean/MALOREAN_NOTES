@@ -1,5 +1,5 @@
 // Essai de l'application réelle (fiche 0054) : la poignée de hauteur de la liste des dossiers, dans la
-// vraie fenêtre. Ses rectangles sont mesurés (entre l'arborescence et « Récentes »), un glissé réel
+// vraie fenêtre. Ses rectangles sont mesurés (entre l'arborescence et le bloc des étiquettes), un glissé réel
 // (pointerdown, pointermove, pointerup) change la hauteur de l'arborescence de la valeur du déplacement,
 // les minimums tiennent aux deux bouts, un double-clic rend la hauteur par défaut, et la hauteur gardée
 // se retrouve à une nouvelle ouverture de la fenêtre (une seconde liste des dossiers, montée hors écran,
@@ -32,22 +32,22 @@ function dragBy(dy: number): void {
   pointer(document, "pointerup", { x: from.x, y: from.y + dy });
 }
 
-/** La poignée est visible, entre l'arborescence et « Récentes », dans la liste des dossiers, et reçoit le pointeur. */
+/** La poignée est visible, entre l'arborescence et le pied, dans la barre latérale, et reçoit le pointeur. */
 function checkPlace(trial: Trial): void {
   const line = handle();
-  const recent = find("[data-recent]");
-  if (line === null || tree() === null || recent === null || folders() === null) {
-    return trial.check("la poignée est dans la liste des dossiers", false);
+  const footer = find(".side-panel-footer");
+  if (line === null || tree() === null || footer === null || folders() === null) {
+    return trial.check("la poignée est dans la barre latérale", false);
   }
   const box = rectOf(line);
   trial.measure("poignéeDeHauteur", box);
   trial.check("la poignée a une surface", box.width > 0 && box.height > 0, JSON.stringify(box));
   const above = rectOf(tree() as Element);
-  const below = rectOf(recent);
+  const below = rectOf(footer);
   trial.check(
-    "la poignée est entre l'arborescence et « Récentes »",
-    box.y >= above.y + above.height - 1 && box.y + box.height <= below.y + 0.3 * 16 + 1,
-    `arborescence jusqu'à ${Math.round(above.y + above.height)}, poignée ${Math.round(box.y)}, Récentes à ${Math.round(below.y)}`,
+    "la poignée est entre l'arborescence et le pied",
+    box.y >= above.y + above.height - 1 && box.y + box.height <= below.y + 1,
+    `arborescence jusqu'à ${Math.round(above.y + above.height)}, poignée ${Math.round(box.y)}, pied à ${Math.round(below.y)}`,
   );
   const at = centreOf(box);
   const hit = document.elementFromPoint(at.x, at.y);
@@ -88,12 +88,12 @@ function checkBounds(trial: Trial): void {
   );
   dragBy(FAR);
   const tags = find(".tags-list");
-  const recent = rectOf(find("[data-recent]") as Element);
+  const grip = rectOf(find(".folders-handle") as Element);
   const lowest = tags !== null && !tags.hasAttribute("hidden") ? tags : null;
   trial.check(
-    "tirée tout en bas, « Récentes » reste au-dessus du pied",
-    recent.height > 0 && recent.y + recent.height <= footer + 1,
-    `Récentes jusqu'à ${Math.round(recent.y + recent.height)}, pied à ${Math.round(footer)}`,
+    "tirée tout en bas, la poignée reste au-dessus du pied",
+    grip.height > 0 && grip.y + grip.height <= footer + 1,
+    `poignée jusqu'à ${Math.round(grip.y + grip.height)}, pied à ${Math.round(footer)}`,
   );
   trial.check(
     "tirée tout en bas, le bloc des étiquettes garde son minimum",

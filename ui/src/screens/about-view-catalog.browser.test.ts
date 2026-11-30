@@ -40,7 +40,7 @@ function sidePanel(): string[] {
   return [
     layout.workspaceSwitcher.title,
     layout.recentButton.textContent ?? "",
-    layout.settingsButton.textContent ?? "",
+    layout.settingsButton.querySelector(".side-entry-name")?.textContent ?? "",
     layout.settingsButton.title,
     layout.settings.getAttribute("aria-label") ?? "",
   ];

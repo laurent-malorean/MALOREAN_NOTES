@@ -27,5 +27,5 @@ test("la palette reconstruit l'index, puis relit dossiers, étiquettes et liste"
   const calls = await page.evaluate(() => window.backend.calls);
   expect(calls.slice(0, 4)).toEqual(["rebuild_index", "list_folders", "list_tags", "list_notes"]);
   await expect(page.locator(".notes-list .note-title")).toHaveText(["Courses"]);
-  await expect(page.locator(".tag-item")).toHaveText(["#perso1"]);
+  await expect(page.locator(".tag-item")).toHaveText(["perso1"]);
 });

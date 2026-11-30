@@ -45,6 +45,7 @@ export type MenuIcon =
   | "claude"
   | "search"
   | "plug"
+  | "settings"
   // Repris de la barre de mise en forme ou du canvas.
   | "copy"
   | "markdown"
@@ -150,6 +151,11 @@ const PATHS: Record<AppIcon, readonly string[]> = {
   star: ["M12 3l2.6 5.9 6.4.7-4.8 4.3 1.4 6.3L12 17l-5.6 3.2 1.4-6.3L3 9.6l6.4-.7z"],
   claude: CLAUDE_RAYS,
   search: ["M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z", "M16 16l4.5 4.5"],
+  // Engrenage : huit dents autour d'un cercle.
+  settings: [
+    "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+    "M10.5 3h3l.5 2.4 1.5.9 2.3-.8 1.5 2.6-1.8 1.6v1.8l1.8 1.6-1.5 2.6-2.3-.8-1.5.9-.5 2.4h-3l-.5-2.4-1.5-.9-2.3.8-1.5-2.6 1.8-1.6v-1.8L4.7 8.1l1.5-2.6 2.3.8 1.5-.9z",
+  ],
   plug: ["M9 3v5", "M15 3v5", "M6 8h12v3a6 6 0 0 1-12 0z", "M12 17v4"],
   palette: CANVAS_ICON_PATHS.palette,
   microphone: FORMAT_ICON_PATHS.microphone,

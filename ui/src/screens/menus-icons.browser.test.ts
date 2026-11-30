@@ -146,7 +146,7 @@ describe("icônes de tous les menus du clic droit", () => {
   it("clic droit sur la racine et sur un dossier", () => {
     const container = document.createElement("div");
     document.body.append(container);
-    renderFoldersList(container, "Notes", ["Plans"], null, nothing, []);
+    renderFoldersList(container, ["Plans"], null, nothing, [], {});
     const [root, folder] = [...container.querySelectorAll(".folder-item")];
     rightClick(root as Element);
     expect(buttons().map(nameOf)).toHaveLength(6);

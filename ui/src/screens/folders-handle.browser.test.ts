@@ -23,7 +23,7 @@ let layout = createLayout(root);
 
 /**
  * Monte la fenêtre : 30 dossiers, `tags` étiquettes, dans une fenêtre haute de `height` pixels (700 par défaut :
- * la bande du haut en prend 54, les listes en gardent 646, une ligne de plus qu'avant au pied pour « Favoris »).
+ * la bande du haut en prend 54, les listes en gardent 646, « Favoris » et « Récentes » sont au-dessus des dossiers).
  */
 function mount(storage = memoryStorage(), tags = 6, height = 700) {
   root.style.height = `${height}px`;
@@ -79,8 +79,8 @@ beforeAll(async () => {
 
 beforeEach(() => document.body.replaceChildren(root));
 
-describe("poignée de hauteur de la liste des dossiers", () => {
-  it("est la ligne entre l'arborescence et « Récentes », focusable, nommée, avec un repère", () => {
+describe("poignée de hauteur de la barre latérale", () => {
+  it("est la ligne entre l'arborescence et les étiquettes, focusable, nommée, avec un repère", () => {
     mount();
     const line = handle();
     expect(line.getAttribute("role")).toBe("separator");
@@ -93,9 +93,7 @@ describe("poignée de hauteur de la liste des dossiers", () => {
     expect(box(line).left).toBe(box(layout.folders).left);
     expect(box(line).width).toBe(layout.folders.clientWidth);
     expect(Math.abs(box(line).top - box(layout.foldersList).bottom)).toBeLessThanOrEqual(1);
-    expect(Math.abs(box(line).bottom - box(layout.recentButton).top)).toBeLessThanOrEqual(
-      0.3 * rem() + 1,
-    );
+    expect(Math.abs(box(line).bottom - box(layout.tagsList).top)).toBeLessThanOrEqual(1);
     // Le repère : une petite barre centrée sur la ligne.
     const grip = getComputedStyle(line, "::after");
     expect(grip.content).not.toBe("none");
@@ -137,13 +135,15 @@ describe("poignée de hauteur de la liste des dossiers", () => {
     expect(treeHeight()).toBe(9 * rem() + 10);
   });
 
-  it("le bloc du bas garde « Récentes » et deux étiquettes entières", () => {
+  it("le bloc du bas garde son titre et deux étiquettes entières", () => {
     const storage = mount();
     const footer = box(layout.foldersFooter).top;
     drag(2000);
     expect(tagsHeight()).toBe(6 * rem());
     expect(box(layout.foldersFooter).top).toBe(footer);
-    expect(box(layout.recentButton).bottom).toBeLessThanOrEqual(box(layout.tagsList).top + 1);
+    expect(
+      box(layout.tagsList.querySelector(".tags-heading") as Element).top,
+    ).toBeGreaterThanOrEqual(box(layout.tagsList).top);
     const items = [...layout.tagsList.querySelectorAll(".tag-item")];
     const lines = box(layout.tagsList).bottom + 0.5;
     expect(box(items[1] as Element).bottom).toBeLessThanOrEqual(lines);
@@ -153,15 +153,15 @@ describe("poignée de hauteur de la liste des dossiers", () => {
     expect(tagsHeight()).toBe(6 * rem() + 10);
   });
 
-  it("sans étiquette, « Récentes » reste visible au-dessus du pied", () => {
+  it("sans étiquette, la poignée reste visible au-dessus du pied", () => {
     mount(memoryStorage(), 0);
     const footer = box(layout.foldersFooter).top;
     drag(-100);
     expect(box(layout.foldersFooter).top).toBe(footer);
     drag(2000);
     expect(box(layout.foldersFooter).top).toBe(footer);
-    expect(box(layout.recentButton).bottom).toBeLessThanOrEqual(box(layout.foldersFooter).top);
-    expect(box(layout.recentButton).height).toBeGreaterThan(0);
+    expect(box(handle()).bottom).toBeLessThanOrEqual(box(layout.foldersFooter).top);
+    expect(box(handle()).height).toBeGreaterThan(0);
   });
 
   it("un simple clic sur la poignée ne change rien et ne garde rien", () => {

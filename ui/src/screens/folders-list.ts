@@ -1,6 +1,6 @@
-// Liste des dossiers : la racine (nom de l'espace de travail) puis l'arbre des dossiers, chacun
-// avec son icône, et une flèche de dépliage devant ceux qui ont des sous-dossiers (la racine
-// comprise, dès que l'espace de travail a un dossier).
+// Liste des dossiers : la racine (« Toutes les notes ») puis l'arbre des dossiers, chacun avec son
+// icône, son nombre de notes à droite, et une flèche de dépliage devant ceux qui ont des
+// sous-dossiers (la racine comprise, dès que l'espace de travail a un dossier).
 // Créer, renommer (double-clic) et déplacer (glisser-déposer) passent par un champ ou un geste ;
 // une note glissée depuis la liste se dépose aussi sur un dossier.
 import { t } from "../i18n";
@@ -84,14 +84,25 @@ function foldWithArrows(
   });
 }
 
-function item(
-  path: string,
-  name: string,
-  depth: number,
-  selected: string | null,
-  folding: Folding,
-  actions: FolderActions,
-) {
+/** Le nombre de notes que contient le dossier, à droite de son nom ; 0 pour un dossier sans note. */
+function noteCount(count: number): HTMLElement {
+  const element = document.createElement("span");
+  element.className = "folder-count";
+  element.textContent = String(count);
+  return element;
+}
+
+/** Ce qu'une ligne de la liste montre d'un dossier : son chemin, son nom, son retrait, s'il est plié et son nombre de notes. */
+interface Row {
+  readonly path: string;
+  readonly name: string;
+  readonly depth: number;
+  readonly folding: Folding;
+  readonly count: number;
+}
+
+function item(row: Row, selected: string | null, actions: FolderActions) {
+  const { path, name, depth, folding, count } = row;
   const button = document.createElement("button");
   button.className = "folder-item";
   button.dataset.path = path;
@@ -103,7 +114,12 @@ function item(
   label.className = "folder-name";
   label.textContent = name;
   showFullNameWhenTruncated(label);
-  button.append(foldToggle(path, folding, actions), drawing("folder-icon", FOLDER_OUTLINE), label);
+  button.append(
+    foldToggle(path, folding, actions),
+    drawing("folder-icon", FOLDER_OUTLINE),
+    label,
+    noteCount(count),
+  );
   // Le second clic d'un double-clic (renommer) ne rechoisit pas le dossier.
   button.addEventListener("click", (event) => {
     if (event.detail < 2) actions.select(path);
@@ -225,17 +241,18 @@ function focus(input: HTMLInputElement) {
 }
 
 /**
- * Affiche la colonne, avec le dossier `selected` en évidence (aucun : `null`) et les
- * sous-dossiers des dossiers `folded` cachés ; ne fait rien pendant qu'un nom est en cours de
- * saisie. Le dossier qui avait le focus le garde.
+ * Affiche la colonne, avec le dossier `selected` en évidence (aucun : `null`), les
+ * sous-dossiers des dossiers `folded` cachés et, à droite de chaque dossier, son nombre de notes
+ * (`counts`, par chemin ; un dossier absent n'en a aucune) ; ne fait rien pendant qu'un nom est en
+ * cours de saisie. Le dossier qui avait le focus le garde.
  */
 export function renderFoldersList(
   container: HTMLElement,
-  workspaceName: string,
   folders: readonly string[],
   selected: string | null,
   actions: FolderActions,
   folded: readonly string[],
+  counts: Readonly<Record<string, number>>,
 ): void {
   if (container.querySelector(`.${INPUT_CLASS}`)) return;
   const focused = container.querySelector<HTMLElement>(".folder-item:focus");
@@ -243,10 +260,21 @@ export function renderFoldersList(
     if (!hasSubfolders(folders, path)) return "none";
     return folded.includes(path) ? "folded" : "unfolded";
   };
+  const countOf = (path: string) => counts[path] ?? 0;
   container.replaceChildren(
-    item(ROOT, workspaceName, 0, selected, folding(ROOT), actions),
+    item(
+      {
+        path: ROOT,
+        name: t("commun-toutes-les-notes"),
+        depth: 0,
+        folding: folding(ROOT),
+        count: countOf(ROOT),
+      },
+      selected,
+      actions,
+    ),
     ...folderTree(visibleFolders(folders, folded)).map((f) =>
-      item(f.path, f.name, f.depth, selected, folding(f.path), actions),
+      item({ ...f, folding: folding(f.path), count: countOf(f.path) }, selected, actions),
     ),
   );
   if (focused)

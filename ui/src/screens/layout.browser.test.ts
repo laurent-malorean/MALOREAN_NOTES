@@ -18,8 +18,9 @@ describe("mise en page", () => {
       layout.workspaceSwitcher,
       layout.listHeading,
       layout.addButton,
-      layout.workspaceBar,
-      layout.workspaceBarName,
+      layout.favoritesButton,
+      layout.recentButton,
+      layout.trashButton,
       layout.foldersList,
       layout.tagsList,
       layout.tagFilter,
@@ -43,16 +44,14 @@ describe("mise en page", () => {
     }
     expect(layout.addButton.textContent).toBe("Choisir un dossier de notes");
     expect(layout.workspaceSwitcher.getAttribute("aria-haspopup")).toBe("menu");
-    expect(layout.workspaceBar.getAttribute("aria-haspopup")).toBe("menu");
-    expect(layout.workspaceBar.contains(layout.workspaceBarName)).toBe(true);
-    expect(layout.workspaceBar.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+    expect(root.querySelectorAll(".workspace-switcher, .workspace-bar")).toHaveLength(1);
     expect(root.textContent).not.toContain("Changer d'espace de travail");
     expect(layout.settings).toBeInstanceOf(HTMLDialogElement);
     expect(layout.picker).toBeInstanceOf(HTMLDialogElement);
     expect(layout.confirmation).toBeInstanceOf(HTMLDialogElement);
     expect(layout.printSheet.className).toBe("print-sheet");
     expect(layout.settings.getAttribute("aria-label")).toBe("Réglages");
-    expect(layout.settingsButton.textContent).toBe("Réglages");
+    expect(layout.settingsButton.querySelector(".side-entry-name")?.textContent).toBe("Réglages");
     expect(layout.columns.children).toHaveLength(0);
     expect(layout.tagFilter.hidden).toBe(true);
     expect(layout.tagsList.hidden).toBe(true);
@@ -62,15 +61,55 @@ describe("mise en page", () => {
     expect(layout.claudeButton.getAttribute("aria-pressed")).toBe("false");
   });
 
-  it("met l'entrée « Favoris », avec son étoile, juste au-dessus de « Corbeille », du même composant", () => {
+  it("range la barre latérale de haut en bas : l'espace de travail, Favoris et Récentes, Dossiers, Étiquettes, le pied", () => {
     const root = document.createElement("div");
     document.body.replaceChildren(root);
     const layout = createLayout(root);
-    expect(layout.favoritesButton.nextElementSibling).toBe(layout.trashButton);
-    expect(layout.favoritesButton.parentElement).toBe(layout.foldersFooter);
+    expect([...layout.folders.children].map((child) => child.className)).toEqual([
+      "side-panel-header",
+      "side-shortcuts",
+      "side-heading",
+      "folders-list",
+      "tags-list",
+      "side-panel-footer",
+    ]);
+    expect(layout.workspaceSwitcher.parentElement?.className).toBe("side-panel-header");
+    const shortcuts = layout.favoritesButton.parentElement as HTMLElement;
+    expect([...shortcuts.children]).toEqual([layout.favoritesButton, layout.recentButton]);
     expect(layout.favoritesButton.textContent).toBe("Favoris");
-    expect(layout.favoritesButton.className).toContain("trash-item");
-    expect(layout.favoritesButton.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+    expect(layout.recentButton.textContent).toBe("Récentes");
+    expect(layout.foldersFooter.children).toHaveLength(2);
+    expect([...layout.foldersFooter.children]).toEqual([layout.trashButton, layout.settingsButton]);
+    expect(layout.trashButton.textContent).toBe("Corbeille");
+    expect(layout.folders.querySelector(".side-heading-name")?.textContent).toBe("Dossiers");
+    expect(layout.folders.querySelector(".side-heading")?.contains(layout.newFolderButton)).toBe(
+      true,
+    );
+  });
+
+  it("donne la même présentation et une icône à chaque entrée de la barre latérale, Favoris, Récentes, Corbeille et Réglages", () => {
+    const root = document.createElement("div");
+    document.body.replaceChildren(root);
+    const layout = createLayout(root);
+    const entries = [
+      layout.favoritesButton,
+      layout.recentButton,
+      layout.trashButton,
+      layout.settingsButton,
+    ];
+    for (const entry of entries) {
+      expect(entry.classList.contains("side-entry")).toBe(true);
+      expect(entry.firstElementChild?.tagName.toLowerCase()).toBe("svg");
+      expect(entry.firstElementChild?.getAttribute("aria-hidden")).toBe("true");
+      expect(entry.querySelector(".side-entry-name")).not.toBeNull();
+    }
+    // Le raccourci de « Réglages » est écrit à droite, sans entrer dans son nom : Favoris, Récentes et Corbeille n'en ont pas.
+    const shortcut = layout.settingsButton.querySelector(".side-entry-shortcut") as HTMLElement;
+    expect(shortcut.textContent).toBe("Cmd+,");
+    expect(shortcut.getAttribute("aria-hidden")).toBe("true");
+    expect(layout.settingsButton.querySelector(".side-entry-name")?.textContent).toBe("Réglages");
+    for (const entry of [layout.favoritesButton, layout.recentButton, layout.trashButton])
+      expect(entry.querySelector(".side-entry-shortcut")).toBeNull();
   });
 
   it("pose les trois blocs d'icônes puis le champ de recherche sur la bande du haut", () => {

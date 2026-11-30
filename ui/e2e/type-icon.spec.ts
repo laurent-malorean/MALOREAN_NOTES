@@ -1,9 +1,9 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { waitForNote } from "./journey";
 
-// Le repère de type (fiche 0125) : la ligne verticale de couleur à gauche de chaque élément de la liste des
-// notes ; une couleur de la palette par type de contenu. Une note de chaque type, la note la plus récente
-// d'abord (c'est celle qui s'ouvre au lancement).
+// L'icône de type (fiche 0137, qui remplace le repère de la fiche 0125) : à gauche de chaque élément de la liste
+// des notes, le dessin de son type de contenu à la couleur de ce type (une couleur de la palette) ; plus de ligne
+// verticale ni de date. Une note de chaque type, la note la plus récente d'abord (c'est celle qui s'ouvre au lancement).
 const NOTES = {
   "note.md": { content: "# Une note", modified: 90 },
   "cahier.md": { content: "---\ntype: cahier-de-recherche\n---\n# Un cahier", modified: 80 },
@@ -48,26 +48,27 @@ async function launch(page: Page) {
 const itemOf = (page: Page, title: string) =>
   page.locator(".note-item").filter({ has: page.getByText(title, { exact: true }) });
 
-/** Le repère de l'élément : sa couleur, sa largeur, son arrondi, et sa place dans l'élément. */
-const markOf = (item: Locator) =>
+/** L'icône de l'élément : sa couleur, sa taille, sa place par rapport au titre, et ce que l'élément ne montre plus. */
+const iconOf = (item: Locator) =>
   item.evaluate((element) => {
-    const mark = getComputedStyle(element, "::before");
+    const icon = element.querySelector(".note-type-icon") as SVGElement;
     const box = element.getBoundingClientRect();
+    const shape = icon.getBoundingClientRect();
     const title = element.querySelector(".note-title")?.getBoundingClientRect();
     return {
-      color: mark.backgroundColor,
-      width: parseFloat(mark.width),
-      height: parseFloat(mark.height),
-      radius: parseFloat(mark.borderTopLeftRadius),
-      left: parseFloat(mark.left),
-      top: parseFloat(mark.top),
-      itemHeight: box.height,
+      color: getComputedStyle(icon).color,
+      width: shape.width,
+      height: shape.height,
+      paths: [...icon.querySelectorAll("path")].map((path) => path.getAttribute("d")).join("|"),
+      iconRight: shape.right - box.left,
       titleOffset: (title?.left ?? 0) - box.left,
+      markContent: getComputedStyle(element, "::before").content,
+      hasDate: element.querySelector(".note-date") !== null,
     };
   });
 
 for (const appearance of ["light", "dark"]) {
-  test(`chaque élément de la liste porte, à sa gauche, une ligne de la couleur de son type : ardoise pour la note et le type inconnu, bleu, vert, orange, rose pour le CRM et ses fiches, turquoise pour l'agenda 12 et ses événements (thème ${appearance})`, async ({
+  test(`chaque élément de la liste porte, à sa gauche, l'icône de son type à la couleur de ce type : ardoise pour la note, bleu, vert, orange, rose pour le CRM et ses fiches, turquoise pour l'agenda 12 et ses événements (thème ${appearance})`, async ({
     page,
   }) => {
     await launch(page);
@@ -77,47 +78,58 @@ for (const appearance of ["light", "dark"]) {
     );
     await expect(page.locator(".note-item")).toHaveCount(COLORS.length);
     for (const [title, color] of COLORS) {
-      const mark = await markOf(itemOf(page, title));
-      expect(mark.color, title).toBe(color);
-      expect(mark.width, title).toBe(3);
-      expect(mark.radius, title).toBe(3);
+      const icon = await iconOf(itemOf(page, title));
+      expect(icon.color, title).toBe(color);
+      expect(icon.width, title).toBe(16);
+      expect(icon.height, title).toBe(16);
     }
   });
 }
 
-test("la ligne est arrondie, presque aussi haute que l'élément, et ne pousse pas le texte : le titre est au même retrait dans tous les éléments", async ({
+test("un dessin par famille de types, le même pour les fiches d'un CRM et les événements d'un agenda 12", async ({
   page,
 }) => {
   await launch(page);
-  const marks = [];
-  for (const [title] of COLORS) marks.push(await markOf(itemOf(page, title)));
-  for (const mark of marks) {
-    expect(mark.height).toBeGreaterThan(mark.itemHeight - 16);
-    expect(mark.height).toBeLessThan(mark.itemHeight);
-    expect(mark.top).toBeGreaterThan(0);
-    // La ligne tient dans le retrait gauche : elle finit avant le début du texte.
-    expect(mark.left + mark.width).toBeLessThanOrEqual(mark.titleOffset);
-  }
-  expect(new Set(marks.map((mark) => mark.titleOffset)).size).toBe(1);
-  expect(marks[0]?.titleOffset).toBeCloseTo(11.2, 0);
+  const drawn = new Map<string, string>();
+  for (const [title] of COLORS) drawn.set(title, (await iconOf(itemOf(page, title))).paths);
+  expect(drawn.get("Une action")).toBe(drawn.get("Un CRM"));
+  expect(drawn.get("Un salon")).toBe(drawn.get("Un agenda"));
+  expect(drawn.get("Un inconnu")).toBe(drawn.get("Une note"));
+  const families = ["Une note", "Un cahier", "Une carte", "toile", "Un CRM", "Un agenda"];
+  expect(new Set(families.map((title) => drawn.get(title))).size).toBe(families.length);
 });
 
-test("la sélection et le survol gardent le repère, sa couleur et sa place", async ({ page }) => {
+test("plus de ligne de couleur ni de date : l'icône précède le titre, qui est au même retrait dans tous les éléments", async ({
+  page,
+}) => {
+  await launch(page);
+  const icons = [];
+  for (const [title] of COLORS) icons.push(await iconOf(itemOf(page, title)));
+  for (const icon of icons) {
+    expect(icon.markContent).toBe("none");
+    expect(icon.hasDate).toBe(false);
+    expect(icon.iconRight).toBeLessThanOrEqual(icon.titleOffset);
+  }
+  expect(new Set(icons.map((icon) => icon.titleOffset)).size).toBe(1);
+  await expect(page.locator(".note-item .note-date")).toHaveCount(0);
+});
+
+test("la sélection et le survol gardent l'icône, sa couleur et sa place", async ({ page }) => {
   await launch(page);
   const cahier = itemOf(page, "Un cahier");
-  const before = await markOf(cahier);
+  const before = await iconOf(cahier);
 
   await cahier.hover();
-  expect(await markOf(cahier)).toEqual(before);
+  expect(await iconOf(cahier)).toEqual(before);
 
   await cahier.click();
   await expect(cahier).toHaveClass(/selected/);
   await page.mouse.move(0, 0);
-  const selected = await markOf(cahier);
+  const selected = await iconOf(cahier);
   expect(selected).toEqual(before);
   expect(selected.color).toBe(BLEU);
 
   const fiche = itemOf(page, "Une action");
   await fiche.hover();
-  expect((await markOf(fiche)).color).toBe(ROSE);
+  expect((await iconOf(fiche)).color).toBe(ROSE);
 });

@@ -165,3 +165,18 @@ fn the_index_overview_is_read_on_request_of_the_interface() {
     assert_eq!(after["rebuilt"], "2026-11-16 18h30");
     assert!(BRIDGE_SOURCE.contains("\"index_overview\""));
 }
+
+#[test]
+fn the_notes_of_each_folder_are_counted_for_the_folders_list() {
+    let window = window(&[
+        ("a.md", "# Alpha"),
+        ("Travail/b.md", "# Bêta"),
+        ("Travail/c.md", "# Gamma"),
+    ]);
+    let counts = call(&window, "count_notes_by_folder", json!({}));
+    assert_eq!(
+        counts,
+        json!([{ "folder": "", "count": 1 }, { "folder": "Travail", "count": 2 }])
+    );
+    assert!(BRIDGE_SOURCE.contains("\"count_notes_by_folder\""));
+}

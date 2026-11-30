@@ -11,6 +11,7 @@ import type { PreferenceStorage } from "../state/focus-preference";
 import { loadNoteOrder, type NoteOrder, saveNoteOrder } from "../state/note-order";
 import { formatEntryNumber } from "../state/research-notebook";
 import {
+  countsRefreshed,
   currentFolder,
   activeTag,
   folderRevealed,
@@ -40,6 +41,7 @@ export interface WorkspaceDeps {
     | "listNotes"
     | "listTaggedNotes"
     | "listTags"
+    | "countNotesByFolder"
     | "createNote"
     | "resolveLinks"
     | "moveNote"
@@ -118,6 +120,7 @@ function listedNotes(deps: WorkspaceDeps) {
 
 async function refreshList(deps: WorkspaceDeps) {
   await deps.screen.answer(listedNotes(deps), notesRefreshed);
+  await deps.screen.answer(deps.backend.countNotesByFolder(), countsRefreshed);
   const screen = deps.screen.get();
   // Stryker disable next-line ConditionalExpression: l'accueil n'a pas de recherche, la seconde condition l'écarte aussi ; TypeScript exige la première.
   if (screen.kind === "workspace" && screen.search) await deps.search(screen.search.query);
@@ -130,7 +133,8 @@ async function openWorkspace(deps: WorkspaceDeps, workspace: WorkspaceInfo) {
   const tags = await deps.backend.listTags();
   const folded = deps.folds.load(workspace.path);
   const opened = workspaceOpened(workspace, folders, notes, folded, order);
-  deps.screen.show(tagsRefreshed(opened, tags));
+  const counts = await deps.backend.countNotesByFolder();
+  deps.screen.show(countsRefreshed(tagsRefreshed(opened, tags), counts));
   const restored = await deps.layout.restore(workspace.path);
   // Sans colonnes gardées : celles d'avant montraient peut-être des notes d'un autre espace de travail.
   await deps.columns.change(

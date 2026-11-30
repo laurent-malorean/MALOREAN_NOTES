@@ -1,6 +1,6 @@
-// Essai de l'application réelle (fiche 0054) : le sélecteur d'espace de travail au pied de la liste des
-// dossiers, dans la vraie fenêtre. Ses rectangles sont mesurés (sous « Réglages », dans la liste des dossiers), le menu
-// s'ouvre au-dessus de la barre sans déborder, chaque choix reçoit le pointeur, et choisir un espace l'ouvre.
+// Essai de l'application réelle (fiche 0054) : le sélecteur d'espace de travail, en tête de la barre latérale,
+// dans la vraie fenêtre. Ses rectangles sont mesurés (au-dessus de « Favoris », dans la barre latérale), le menu
+// s'ouvre sous lui sans déborder, chaque choix reçoit le pointeur, et choisir un espace l'ouvre.
 import type { Scenario, Trial } from "../runner";
 import { until } from "../wait";
 import { type Env, type Rect, centreOf, find, findAll, notesFolder, rectOf } from "./env";
@@ -8,9 +8,9 @@ import { type Env, type Rect, centreOf, find, findAll, notesFolder, rectOf } fro
 const WAIT = 20_000;
 const OTHER = "essai-bis";
 
-const bar = () => find<HTMLButtonElement>(".workspace-bar");
+const bar = () => find<HTMLButtonElement>(".workspace-switcher");
 const menu = () => find<HTMLElement>(".context-menu");
-const barName = () => find(".workspace-bar-name")?.textContent ?? "";
+const barName = () => find(".workspace-name")?.textContent ?? "";
 
 /** Le nom d'un choix du menu, sans sa coche ni son « ouvert ». */
 const labelOf = (entry: Element) =>
@@ -30,46 +30,46 @@ const within = (inner: Rect, outer: Rect) =>
 
 const WINDOW = () => ({ x: 0, y: 0, width: window.innerWidth, height: window.innerHeight });
 
-/** La barre est au pied de la liste des dossiers, sous « Réglages », et reçoit le clic. */
+/** Le sélecteur est en tête de la barre latérale, au-dessus de « Favoris », et reçoit le clic. */
 function checkBar(trial: Trial): void {
   const box = bar() === null ? null : rectOf(bar() as Element);
-  const settings = find("[data-settings]");
+  const favorites = find("[data-favorites]");
   const folders = find(".folders");
   trial.check(
-    "la barre du sélecteur a une surface",
+    "le sélecteur a une surface",
     box !== null && box.width > 0 && box.height > 0,
     JSON.stringify(box),
   );
-  if (box === null || settings === null || folders === null) return;
-  const below = rectOf(settings);
+  if (box === null || favorites === null || folders === null) return;
+  const below = rectOf(favorites);
   trial.check(
-    "la barre est sous « Réglages »",
-    box.y >= below.y + below.height - 1,
-    `barre à ${Math.round(box.y)}, Réglages jusqu'à ${Math.round(below.y + below.height)}`,
+    "le sélecteur est au-dessus de « Favoris »",
+    box.y + box.height <= below.y + 1,
+    `sélecteur jusqu'à ${Math.round(box.y + box.height)}, Favoris à ${Math.round(below.y)}`,
   );
   trial.check(
-    "la barre est dans la liste des dossiers",
+    "le sélecteur est dans la barre latérale",
     within(box, rectOf(folders)),
     JSON.stringify({ barre: box, liste: rectOf(folders) }),
   );
   const centre = centreOf(box);
   const hit = document.elementFromPoint(centre.x, centre.y);
   trial.check(
-    "la barre reçoit le pointeur (elementFromPoint)",
+    "le sélecteur reçoit le pointeur (elementFromPoint)",
     bar()?.contains(hit) === true,
     hit?.className.toString() ?? "rien",
   );
 }
 
-/** Le menu est au-dessus de la barre et entier dans la fenêtre. */
+/** Le menu est sous le sélecteur et entier dans la fenêtre. */
 function checkMenuPlace(trial: Trial, shown: Element, anchor: Element): void {
   const box = rectOf(shown);
   const barBox = rectOf(anchor);
   trial.measure("menuDuSélecteur", box);
   trial.check(
-    "le menu est au-dessus de la barre",
-    box.y + box.height <= barBox.y + 1,
-    `menu jusqu'à ${Math.round(box.y + box.height)}, barre à ${Math.round(barBox.y)}`,
+    "le menu est sous le sélecteur",
+    box.y >= barBox.y + barBox.height - 1,
+    `menu à ${Math.round(box.y)}, sélecteur jusqu'à ${Math.round(barBox.y + barBox.height)}`,
   );
   trial.check("le menu est entier dans la fenêtre", within(box, WINDOW()), JSON.stringify(box));
 }
@@ -114,13 +114,13 @@ function checkMenu(trial: Trial): void {
   checkMenuPointer(trial);
 }
 
-/** Ouvre le menu par un clic sur la barre, et attend qu'il soit là. */
+/** Ouvre le menu par un clic sur le sélecteur, et attend qu'il soit là. */
 async function openMenu(): Promise<void> {
   bar()?.click();
   await until("le menu du sélecteur", () => menu(), WAIT);
 }
 
-/** Choisit l'espace `name` dans le menu et attend que la barre le montre. */
+/** Choisit l'espace `name` dans le menu et attend que le sélecteur le montre. */
 async function choose(trial: Trial, name: string): Promise<void> {
   await openMenu();
   const entry = entries().find((candidate) => labelOf(candidate) === name);
@@ -128,7 +128,7 @@ async function choose(trial: Trial, name: string): Promise<void> {
   entry.click();
   await until(`l'espace « ${name} » ouvert`, () => (barName() === name ? true : null), WAIT);
   trial.check(
-    `choisir « ${name} » l'ouvre : la barre en montre le nom`,
+    `choisir « ${name} » l'ouvre : le sélecteur en montre le nom`,
     barName() === name && menu() === null,
     barName(),
   );
@@ -140,7 +140,7 @@ async function runSwitcher(env: Env, trial: Trial): Promise<void> {
   await env.showWorkspace(info);
   await env.showWorkspace(await env.bridge.openWorkspace("essai"));
   await until(
-    "l'espace « essai » dans la barre",
+    "l'espace « essai » dans le sélecteur",
     () => (barName() === "essai" ? true : null),
     WAIT,
   );
@@ -155,7 +155,7 @@ async function runSwitcher(env: Env, trial: Trial): Promise<void> {
 
 export const workspaceSwitcherScenarios = (env: Env): Scenario[] => [
   {
-    name: "Sélecteur d'espace de travail : barre du pied, menu au-dessus, choix",
+    name: "Sélecteur d'espace de travail : en tête de la barre latérale, menu dessous, choix",
     run: (t) => runSwitcher(env, t),
   },
 ];

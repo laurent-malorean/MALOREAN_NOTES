@@ -1,4 +1,6 @@
 import { t } from "../i18n";
+import { shortcutText } from "../state/shortcut-text";
+import { appIcon } from "./app-icons";
 import { buildDisplayTools } from "./editor-tools";
 import { buildWindowBar } from "./window-bar";
 
@@ -6,20 +8,18 @@ import { buildWindowBar } from "./window-bar";
 export interface Layout {
   readonly welcome: HTMLElement;
   readonly mainArea: HTMLElement;
-  /** Le sélecteur d'espace de travail : le nom de l'espace ouvert, en tête des dossiers. */
+  /** Le sélecteur d'espace de travail, seul : une pastille, le nom de l'espace ouvert et un chevron, en tête de la barre latérale. */
   readonly workspaceSwitcher: HTMLButtonElement;
-  /** Le sélecteur d'espace de travail du pied des dossiers : une barre (chevrons, puis le nom). */
-  readonly workspaceBar: HTMLButtonElement;
-  /** Le nom de l'espace ouvert, dans la barre du pied. */
-  readonly workspaceBarName: HTMLElement;
+  /** Le nom de l'espace ouvert, dans le sélecteur. */
+  readonly workspaceName: HTMLElement;
   /** Le titre de la liste des notes : dossier, étiquette, Récentes ou Corbeille. */
   readonly listHeading: HTMLElement;
-  /** La liste des dossiers : le panneau de gauche entier. */
+  /** La barre latérale : le panneau de gauche entier. */
   readonly folders: HTMLElement;
   readonly foldersList: HTMLElement;
-  /** Le pied de la liste des dossiers : « Corbeille » et « Réglages ». */
+  /** Le pied de la barre latérale : « Corbeille » et « Réglages ». */
   readonly foldersFooter: HTMLElement;
-  /** L'entrée Récentes, entre les dossiers et la liste des étiquettes. */
+  /** L'entrée Récentes, sous Favoris, au-dessus des dossiers. */
   readonly recentButton: HTMLButtonElement;
   /** La liste des étiquettes, sous les dossiers. */
   readonly tagsList: HTMLElement;
@@ -28,7 +28,7 @@ export interface Layout {
   /** Le choix du tri de la liste, au-dessus de la liste des notes. */
   readonly noteOrder: HTMLSelectElement;
   readonly newFolderButton: HTMLButtonElement;
-  /** L'entrée « Favoris », juste au-dessus de « Corbeille » : ouvre la note des favoris. */
+  /** L'entrée « Favoris », en tête de la barre latérale, au-dessus de « Récentes » : ouvre la note des favoris. */
   readonly favoritesButton: HTMLButtonElement;
   readonly trashButton: HTMLButtonElement;
   /** Le champ de recherche, dans la bande du haut, à droite des trois blocs : mise en forme, copies, outils d'affichage. */
@@ -83,6 +83,9 @@ export interface Layout {
   readonly printSheet: HTMLElement;
 }
 
+/** Une icône du jeu, écrite dans le HTML du gabarit. */
+const iconHtml = (icon: Parameters<typeof appIcon>[0]): string => appIcon(icon).outerHTML;
+
 /** Un texte du catalogue, écrit dans le HTML du gabarit : ses signes `&`, `<`, `>` et `"` ne sont jamais du HTML. */
 const h = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -109,27 +112,30 @@ const windowBarHtml = (): string => `
         </div>
       </header>`;
 
-/** Les dossiers : espace de travail, arbre, récentes, étiquettes, pied de colonne. */
+/** Un bouton de la barre latérale : son dessin du jeu d'icônes, puis son nom. */
+const sideEntryHtml = (attribute: string, icon: string, label: string, title?: string): string =>
+  `<button class="side-entry" ${attribute}${title === undefined ? "" : ` title="${h(title)}"`}>${icon}<span class="side-entry-name">${h(label)}</span></button>`;
+
+/** La barre latérale : espace de travail, Favoris et Récentes, dossiers, étiquettes, pied de colonne. */
 const foldersHtml = (): string => `
       <aside class="folders">
         <header class="side-panel-header">
-          <button class="workspace-switcher" aria-haspopup="menu" title="${h(t("fenetre-espace-changer"))}"></button>
-          <button class="icon" data-new-folder title="${h(t("commun-nouveau-dossier"))}">＋</button>
+          <button class="workspace-switcher" aria-haspopup="menu" title="${h(t("fenetre-espace-changer"))}"><span class="workspace-name"></span></button>
         </header>
+        <nav class="side-shortcuts">
+          ${sideEntryHtml("data-favorites", iconHtml("star"), t("commun-favoris"), t("fenetre-favoris-aide"))}
+          ${sideEntryHtml("data-recent", iconHtml("history"), t("commun-recentes"), t("fenetre-recentes-aide"))}
+        </nav>
+        <div class="side-heading">
+          <span class="side-heading-name">${h(t("commun-dossiers"))}</span>
+          <button class="icon" data-new-folder title="${h(t("commun-nouveau-dossier"))}" aria-label="${h(t("commun-nouveau-dossier"))}">＋</button>
+        </div>
         <nav class="folders-list"></nav>
-        <button class="recent-item" data-recent title="${h(t("fenetre-recentes-aide"))}">${h(t("commun-recentes"))}</button>
         <nav class="tags-list" aria-label="${h(t("commun-etiquettes"))}" hidden></nav>
         <footer class="side-panel-footer">
-          <button class="trash-item favorites-item" data-favorites title="${h(t("fenetre-favoris-aide"))}"><svg class="favorites-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" /></svg>${h(t("commun-favoris"))}</button>
-          <button class="trash-item" data-trash>${h(t("commun-corbeille"))}</button>
-          <button class="trash-item" data-settings title="${h(t("fenetre-reglages-aide"))}">${h(t("commun-reglages"))}</button>
+          ${sideEntryHtml("data-trash", iconHtml("trash"), t("commun-corbeille"))}
+          <button class="side-entry" data-settings title="${h(t("fenetre-reglages-aide"))}">${iconHtml("settings")}<span class="side-entry-name">${h(t("commun-reglages"))}</span><span class="side-entry-shortcut" aria-hidden="true">${h(shortcutText("Cmd+,"))}</span></button>
         </footer>
-        <button class="workspace-bar" aria-haspopup="menu" title="${h(t("fenetre-espace-changer"))}">
-          <svg class="workspace-bar-chevrons" viewBox="0 0 12 16" aria-hidden="true" focusable="false">
-            <path d="M2.5 6.5 6 3l3.5 3.5M2.5 9.5 6 13l3.5-3.5" />
-          </svg>
-          <span class="workspace-bar-name"></span>
-        </button>
       </aside>`;
 
 /** La liste des notes : son titre, le bouton de création, le tri. */
@@ -204,8 +210,7 @@ export function createLayout(root: HTMLElement): Layout {
     welcome: find(".welcome"),
     mainArea: find(".main-area"),
     workspaceSwitcher: find(".workspace-switcher"),
-    workspaceBar: find(".workspace-bar"),
-    workspaceBarName: find(".workspace-bar-name"),
+    workspaceName: find(".workspace-name"),
     listHeading: find(".list-heading"),
     folders: find(".folders"),
     foldersList: find(".folders-list"),
