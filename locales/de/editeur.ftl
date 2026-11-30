@@ -34,3 +34,4 @@ editeur-recherche-remplacee-ligne = Treffer ersetzt in Zeile $
 editeur-recherche-a-la-ligne = in Zeile
 editeur-recherche-aller-ligne = Gehe zu Zeile
 editeur-recherche-aller = los
+editeur-proprietes = Eigenschaften

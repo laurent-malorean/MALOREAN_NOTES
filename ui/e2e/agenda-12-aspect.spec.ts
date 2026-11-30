@@ -91,7 +91,7 @@ for (const appearance of ["light", "dark"]) {
     ).toBeVisible();
 
     // L'en-tête technique est replié sur une ligne ; le fichier le garde ; un clic le montre.
-    const properties = page.locator(".agenda-properties");
+    const properties = page.locator(".properties-line");
     await expect(properties).toHaveText("▸ Propriétés");
     await expect(page.locator(".cm-content")).not.toContainText("agenda-12-evenement");
     await shot(page, `evenement-${name}`);
@@ -122,7 +122,7 @@ for (const appearance of ["light", "dark"]) {
     const column = await box(page.locator(".column").first());
     expect(column.width).toBeGreaterThanOrEqual(420);
     expect(column.width).toBeLessThan(560);
-    await expect(page.locator(".agenda-properties")).toBeVisible();
+    await expect(page.locator(".properties-line")).toBeVisible();
     await shot(page, `evenement-etroit-${name}`);
     await noOverflow(band(page));
     // Pays et Ville ne laissent pas un grand vide : côte à côte, ils remplissent la ligne ; sinon chacun la remplit.

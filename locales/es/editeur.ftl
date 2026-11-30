@@ -34,3 +34,4 @@ editeur-recherche-remplacee-ligne = coincidencia reemplazada en la línea $
 editeur-recherche-a-la-ligne = en la línea
 editeur-recherche-aller-ligne = Ir a la línea
 editeur-recherche-aller = ir
+editeur-proprietes = Propiedades

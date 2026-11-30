@@ -1,6 +1,6 @@
-// L'en-tête technique de la note d'un événement d'un agenda 12 (`type`, `mois`, `jour`…) : la bande de l'événement
-// édite déjà ces champs, l'éditeur le replie donc sur une seule ligne « Propriétés » (spécification § 4.2). Un clic
-// la déplie ; l'en-tête se modifie alors comme du texte. Le fichier ne change jamais : seul l'affichage est replié.
+// L'en-tête YAML d'une note (`type`, `tags`, `mois`, `jour`…) : l'éditeur le replie sur une seule ligne « Propriétés »
+// (fiche 0131 ; pour un événement d'un agenda 12, spécification § 4.2). Un clic la déplie ; l'en-tête se modifie alors
+// comme du texte. Le fichier ne change jamais : seul l'affichage est replié. Un cahier de recherche a son badge à la place.
 import {
   type AnnotationType,
   EditorState,
@@ -10,8 +10,8 @@ import {
 } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, WidgetType } from "@codemirror/view";
 import { t } from "../i18n";
-import { isAgenda12EventContent } from "../state/agenda-12";
 import { frontMatterEnd } from "./front-matter";
+import { isResearchNotebook } from "./research-notebook";
 
 /** Déplier (vrai) ou replier (faux) l'en-tête. */
 const unfold = StateEffect.define<boolean>();
@@ -29,8 +29,8 @@ class PropertiesLine extends WidgetType {
   override toDOM(view: EditorView): HTMLElement {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "agenda-properties";
-    button.textContent = `${this.open ? "▾" : "▸"} ${t("agenda-proprietes")}`;
+    button.className = "properties-line";
+    button.textContent = `${this.open ? "▾" : "▸"} ${t("editeur-proprietes")}`;
     button.setAttribute("aria-expanded", String(this.open));
     button.addEventListener("click", () => view.dispatch({ effects: unfold.of(!this.open) }));
     return button;
@@ -44,14 +44,15 @@ class PropertiesLine extends WidgetType {
 
 interface Properties {
   readonly open: boolean;
-  /** Où finit l'en-tête de l'événement ; 0 pour une note qui n'en est pas un. */
+  /** Où finit l'en-tête de la note ; 0 pour une note sans en-tête (ou un cahier de recherche). */
   readonly end: number;
   readonly decorations: DecorationSet;
 }
 
 function properties(state: EditorState, open: boolean): Properties {
   const end = frontMatterEnd(state.doc);
-  if (end === 0 || !isAgenda12EventContent(state.doc.sliceString(0, end))) {
+  // Un en-tête qui finit la note n'est pas replié : on n'y écrirait qu'à sa suite, sur sa dernière ligne.
+  if (end === 0 || end >= state.doc.length || isResearchNotebook(state.doc)) {
     return { open, end: 0, decorations: Decoration.none };
   }
   const line = open
@@ -61,11 +62,11 @@ function properties(state: EditorState, open: boolean): Properties {
 }
 
 /**
- * Replie l'en-tête d'un événement d'un agenda 12 sur la ligne « Propriétés » ; les autres notes ne sont pas touchées.
+ * Replie l'en-tête de la note sur la ligne « Propriétés » ; une note sans en-tête, et un cahier de recherche, ne sont pas touchés.
  * Replié, l'en-tête est protégé : aucune frappe, aucun collage, aucun remplacement ne l'atteint (le curseur y est invisible) ; seules
  * passent les transactions marquées `allowed` (version relue sur le disque, quand la bande réécrit une clé).
  */
-export function agendaEventProperties(allowed: AnnotationType<boolean>): Extension {
+export function noteProperties(allowed: AnnotationType<boolean>): Extension {
   const field = StateField.define<Properties>({
     create: (state) => properties(state, false),
     update: (value, transaction) => {

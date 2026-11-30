@@ -34,3 +34,4 @@ editeur-recherche-remplacee-ligne = occorrenza sostituita alla riga $
 editeur-recherche-a-la-ligne = alla riga
 editeur-recherche-aller-ligne = Vai alla riga
 editeur-recherche-aller = vai
+editeur-proprietes = Proprietà

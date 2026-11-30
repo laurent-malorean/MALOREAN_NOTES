@@ -27,7 +27,6 @@ agenda-champs-quand = Wann
 agenda-champs-ou = Wo
 agenda-champs-fin-avant-debut = Das Ende liegt vor dem Beginn.
 agenda-champs-fin-annee-suivante = Endet im folgenden Jahr.
-agenda-proprietes = Eigenschaften
 
 # Champ Pays
 agenda-pays = Land
