@@ -18,6 +18,24 @@ const choice = () =>
 const prompt = () => find<HTMLDialogElement>("dialog[open]");
 const field = () => find<HTMLInputElement>("dialog[open] .name-prompt-input");
 const tabTitles = () => findAll(".tab .tab-title").map((tab) => tab.textContent ?? "");
+const menuChoices = () => findAll(".context-menu button").map(label);
+
+/** Attend comme `until`, et dit ce que la fenêtre montrait quand le délai a passé (un échec se lit sans rejouer). */
+async function untilSeeing<T>(
+  what: string,
+  ready: () => T | null | undefined | Promise<T | null | undefined>,
+  seen: () => string,
+): Promise<T> {
+  try {
+    return await until(what, ready, WAIT);
+  } catch (error) {
+    throw new Error(`${(error as Error).message} ; la fenêtre montrait : ${seen()}`, {
+      cause: error,
+    });
+  }
+}
+const seenMenu = () => `menu : ${JSON.stringify(menuChoices())}`;
+const seenTabs = () => `onglets : ${JSON.stringify(tabTitles())}`;
 
 function rightClick(target: Element): void {
   const at = centreOf(rectOf(target));
@@ -101,7 +119,7 @@ const tabOf = (title: string) =>
 /** Le clic droit sur `target` ouvre le menu, avec « Renommer… » : le choix est cliqué, la fenêtre s'ouvre. */
 async function openPrompt(trial: Trial, where: string, target: Element): Promise<void> {
   rightClick(target);
-  const entry = await until(`« ${RENAME} » dans le menu ${where}`, () => choice(), WAIT);
+  const entry = await untilSeeing(`« ${RENAME} » dans le menu ${where}`, () => choice(), seenMenu);
   trial.check(`${where} : « ${RENAME} » a son icône`, entry.querySelector("svg") !== null);
   entry.click();
   await until(`la fenêtre du titre (${where})`, () => field(), WAIT);
@@ -172,7 +190,7 @@ async function kindScenario(env: Env, trial: Trial, kind: Kind): Promise<void> {
     WAIT,
   );
   trial.check(`${kind.name} : l'ancien fichier a disparu`, !(await exists(env, path)));
-  await until(`${kind.name} : l'onglet au nouveau titre`, () => tabOf(kind.after), WAIT);
+  await untilSeeing(`${kind.name} : l'onglet au nouveau titre`, () => tabOf(kind.after), seenTabs);
   const shown = tabTitles().filter((title) => title === kind.after).length;
   trial.check(`${kind.name} : un seul onglet de ce contenu`, shown === 1);
   if (kind.name === CRM) await checkFiches(env, trial, path, kind.renamed);
