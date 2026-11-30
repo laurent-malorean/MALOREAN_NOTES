@@ -42,4 +42,8 @@ modified: number,
 /**
  * L'extrait, en morceaux : les mots trouvés sont marqués.
  */
-excerpt: Array<ExcerptPartItem>, };
+excerpt: Array<ExcerptPartItem>, 
+/**
+ * Le début du contenu en texte propre, pour l'aperçu du résultat choisi.
+ */
+preview: string, };

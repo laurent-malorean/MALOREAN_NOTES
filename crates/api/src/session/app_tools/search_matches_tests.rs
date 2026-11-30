@@ -50,7 +50,7 @@ fn the_real_shape_of_a_result_carries_matches_next_to_the_excerpt() {
     assert_eq!(
         result,
         json!([{ "path": "a.md", "title": "Alpha", "folder": "", "tags": ["maison"],
-                 "excerpt": "# Alpha du pain frais, Pain", "matches": 2 }])
+                 "excerpt": "Alpha du pain frais, Pain", "matches": 2 }])
     );
 }
 

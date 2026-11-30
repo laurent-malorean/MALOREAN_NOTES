@@ -4,7 +4,7 @@
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
 
-use crate::front_matter::split;
+use crate::plain_text::plain_text;
 
 /// Caractères montrés avant le premier mot trouvé.
 pub const EXCERPT_BEFORE: usize = 30;
@@ -27,7 +27,7 @@ pub enum ExcerptPart {
     Match(String),
 }
 
-/// Court passage d'une note trouvée, sur une seule ligne, coupé par « … » s'il le faut.
+/// Court passage d'une note trouvée, en texte propre, sur une seule ligne, coupé par « … » s'il le faut.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Excerpt(Vec<ExcerptPart>);
 
@@ -73,7 +73,10 @@ impl Excerpt {
     /// caractères. Un segment sans section ne montre que son texte.
     #[must_use]
     pub fn of_segment(note_title: &str, heading: &str, text: &str) -> Self {
-        let line = text.split_whitespace().collect::<Vec<_>>().join(" ");
+        let line = plain_text(text)
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
         let mut start: String = line.chars().take(EXCERPT_LENGTH).collect();
         if line.chars().count() > EXCERPT_LENGTH {
             start.push_str(ELLIPSIS);
@@ -119,7 +122,8 @@ impl Folded {
     }
 }
 
-/// L'extrait de la note `content` si elle contient tous les mots de `query`.
+/// L'extrait de la note `content` si elle contient tous les mots de `query` : un passage de son
+/// texte propre ([`plain_text`]), jamais de son en-tête ni de sa syntaxe Markdown.
 #[must_use]
 pub fn search(query: &SearchQuery, content: &str) -> Option<Excerpt> {
     let whole = Folded::of(content);
@@ -130,9 +134,9 @@ pub fn search(query: &SearchQuery, content: &str) -> Option<Excerpt> {
     {
         return None;
     }
-    let (_, body) = split(content);
+    let body = plain_text(content);
     let chars: Vec<char> = body.chars().collect();
-    let folded = Folded::of(body);
+    let folded = Folded::of(&body);
     let first = query
         .words
         .iter()
@@ -313,7 +317,7 @@ mod tests {
     fn a_word_is_found_inside_a_longer_word() {
         assert_eq!(
             found("cour", "# Courses"),
-            Some(vec![text("# "), matched("Cour"), text("ses")])
+            Some(vec![matched("Cour"), text("ses")])
         );
     }
 
@@ -343,7 +347,7 @@ mod tests {
     fn the_excerpt_is_a_single_line() {
         assert_eq!(
             found("pain", "# Courses\n\n- pain\r\n- lait"),
-            Some(vec![text("# Courses - "), matched("pain"), text(" - lait")])
+            Some(vec![text("Courses "), matched("pain"), text(" lait")])
         );
     }
 
@@ -375,8 +379,34 @@ mod tests {
     fn a_word_found_only_in_the_header_shows_the_start_of_the_text() {
         assert_eq!(
             found("projet", "---\ntags: projet\n---\n# Réunion"),
-            Some(vec![text("# Réunion")])
+            Some(vec![text("Réunion")])
         );
+    }
+
+    #[test]
+    fn the_excerpt_is_clean_text_without_header_or_markdown() {
+        let content = "---\ntype: carte-mentale\n---\n# Lancement du produit\n- Clients <!-- couleur: bleu -->\n- **Grands** comptes, voir [[Budget]]";
+        assert_eq!(
+            found("lancement", content),
+            Some(vec![
+                matched("Lancement"),
+                text(" du produit Clients Grands comptes, voir Budget")
+            ])
+        );
+    }
+
+    #[test]
+    fn a_word_found_only_in_a_comment_or_a_link_address_shows_the_start() {
+        assert_eq!(
+            found("bleu", "# Plan\n<!-- couleur: bleu -->"),
+            Some(vec![text("Plan")])
+        );
+    }
+
+    #[test]
+    fn a_segment_excerpt_is_clean_text_too() {
+        let excerpt = Excerpt::of_segment("N", "N > S", "- **Gras** et [[lien]]");
+        assert_eq!(excerpt.parts(), [text("S — Gras et lien")]);
     }
 
     fn counted(query: &str, content: &str) -> usize {

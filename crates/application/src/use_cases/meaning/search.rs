@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 
+use domain::plain_text::preview;
 use domain::ranking::best_note_scores;
 use domain::search::Excerpt;
 use domain::{ContentType, MeaningModel, NotePath, NoteSummary};
@@ -98,6 +99,7 @@ impl<'a> SearchByMeaning<'a> {
                 let mut result = SearchResult::of(note, excerpt, container_title);
                 // Une carte mentale est trouvée par un de ses nœuds : c'est lui qu'on ouvrira.
                 result.node = segment.node().map(str::to_owned);
+                result.preview = preview(note.title(), segment.text());
                 Some(result)
             })
             .take(limit)
@@ -160,6 +162,13 @@ mod tests {
             found[0].excerpt.parts(),
             [ExcerptPart::Text("farine levain eau".to_owned())]
         );
+    }
+
+    #[test]
+    fn the_preview_is_the_clean_text_of_the_best_segment() {
+        let fixture = Fixture::computed(&NOTES);
+        let found = search(&fixture).execute("farine", 10).unwrap();
+        assert_eq!(found[0].preview, "farine levain eau");
     }
 
     #[test]

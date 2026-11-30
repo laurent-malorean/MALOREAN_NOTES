@@ -240,6 +240,8 @@ pub struct SearchResultItem {
     pub modified: u64,
     /// L'extrait, en morceaux : les mots trouvés sont marqués.
     pub excerpt: Vec<ExcerptPartItem>,
+    /// Le début du contenu en texte propre, pour l'aperçu du résultat choisi.
+    pub preview: String,
 }
 
 /// Un morceau d'extrait.

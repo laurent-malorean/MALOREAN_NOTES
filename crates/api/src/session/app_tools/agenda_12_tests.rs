@@ -464,7 +464,7 @@ fn the_search_finds_an_event_and_an_agenda_with_their_type_and_the_path_of_the_a
         found[0],
         json!({ "path": "pro/salons/embedded.md", "title": "Salon Embedded World",
                 "folder": "pro/salons", "tags": ["salon"], "type": "agenda-12-evenement",
-                "agenda": "pro/salons.md", "excerpt": "Nuremberg Allemagne salon # Salon Embedded World Stand 4A-110.", "matches": 1 })
+                "agenda": "pro/salons.md", "excerpt": "Nuremberg Allemagne salon Salon Embedded World Stand 4A-110.", "matches": 1 })
     );
     let events = done(
         &session,

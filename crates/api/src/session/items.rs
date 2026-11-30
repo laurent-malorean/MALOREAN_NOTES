@@ -45,5 +45,6 @@ pub(super) fn search_result_item(result: SearchResult) -> SearchResultItem {
         node: result.node,
         modified: result.modified.0,
         excerpt,
+        preview: result.preview,
     }
 }
