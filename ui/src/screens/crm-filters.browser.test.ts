@@ -117,7 +117,7 @@ describe("CRM : recherche et filtres", () => {
     await vi.waitFor(() => expect(lastFilters(m)).toMatchObject({ company: null }));
   });
 
-  it("montre un bouton par projet après « Tous les projets », actif d'office, et les cumule", async () => {
+  it("montre tous les boutons de projets enfoncés tant que « Tous les projets » est actif, et un clic n'en garde qu'un", async () => {
     const data = sample();
     data.projects.push({
       ...(data.projects[0] as (typeof data.projects)[number]),
@@ -128,23 +128,46 @@ describe("CRM : recherche et filtres", () => {
     const m = await mountCrm({ crm: data });
     expect(pills("crm-filter-projects")).toEqual([
       ["Tous les projets", "true"],
-      ["Refonte du site", "false"],
-      ["Autre", "false"],
+      ["Refonte du site", "true"],
+      ["Autre", "true"],
     ]);
+    expect(lastFilters(m)).toMatchObject({ projects: [] });
     buttonNamed("Refonte du site").click();
     await vi.waitFor(() => expect(lastFilters(m)).toMatchObject({ projects: ["refonte"] }));
     await vi.waitFor(() =>
-      expect(pills("crm-filter-projects")[1]).toEqual(["Refonte du site", "true"]),
+      expect(pills("crm-filter-projects")).toEqual([
+        ["Tous les projets", "false"],
+        ["Refonte du site", "true"],
+        ["Autre", "false"],
+      ]),
     );
-    expect(pills("crm-filter-projects")[0]).toEqual(["Tous les projets", "false"]);
     buttonNamed("Autre").click();
     await vi.waitFor(() =>
       expect(lastFilters(m)).toMatchObject({ projects: ["refonte", "autre"] }),
     );
+    expect(pills("crm-filter-projects")[0]).toEqual(["Tous les projets", "false"]);
     buttonNamed("Refonte du site").click();
     await vi.waitFor(() => expect(lastFilters(m)).toMatchObject({ projects: ["autre"] }));
+    buttonNamed("Autre").click();
+    await vi.waitFor(() => expect(lastFilters(m)).toMatchObject({ projects: [] }));
+    await vi.waitFor(() =>
+      expect(pills("crm-filter-projects")).toEqual([
+        ["Tous les projets", "true"],
+        ["Refonte du site", "true"],
+        ["Autre", "true"],
+      ]),
+    );
+    buttonNamed("Refonte du site").click();
+    await vi.waitFor(() => expect(lastFilters(m)).toMatchObject({ projects: ["refonte"] }));
     buttonNamed("Tous les projets").click();
     await vi.waitFor(() => expect(lastFilters(m)).toMatchObject({ projects: [] }));
+    await vi.waitFor(() =>
+      expect(pills("crm-filter-projects").map(([, pressed]) => pressed)).toEqual([
+        "true",
+        "true",
+        "true",
+      ]),
+    );
   });
 
   it("colore le bouton d'un projet de sa couleur", async () => {

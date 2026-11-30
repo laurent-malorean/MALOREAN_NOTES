@@ -99,11 +99,17 @@
   min-height: var(--target-size);
   padding: 0 var(--space-3);
   font-size: 0.85rem;
-  background: color-mix(in srgb, var(--label-color) 12%, var(--bg));
+  color: var(--text);
+  background: transparent;
 }
+/* Enfoncé : plein, à la couleur du bouton telle quelle (palette inchangée), cerné du texte du thème
+   (une couleur claire sur fond clair, jaune ou turquoise, se voit encore) ; le texte passe en blanc
+   ou en noir selon la clarté de cette couleur (syntaxe de couleur relative), pour rester lisible. */
 .crm-pill[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--label-color) 45%, var(--bg));
-  font-weight: 600;
+  background: var(--label-color);
+  border-color: var(--text);
+  color: oklch(from var(--label-color) clamp(0, (0.6 - l) * 1000, 1) 0 0);
+  font-weight: 700;
 }
 
 /* Le corps, vide de fiches ou pas encore réalisé */
