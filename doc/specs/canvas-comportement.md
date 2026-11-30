@@ -2,16 +2,18 @@
 
 Spécification fonctionnelle de l'usage d'un canvas dans MALOREAN Notes. **Principe décidé par l'utilisateur le 24/11 : on suit Obsidian**, rien n'est inventé. Ce document reprend le comportement décrit par l'aide officielle d'Obsidian (page « Canvas », <https://obsidian.md/help/plugins/canvas>), version bureau seulement. Le format du fichier est décrit dans [doc/format/canvas.md](../format/canvas.md) ; le rendu constaté dans Obsidian, dans [canvas.md](canvas.md). Ce document se lit seul.
 
-![Un canvas dans l'application](../../assets/captures/canvas.png)
-
 Un canvas est un nouveau type de contenu, à côté des notes, des cahiers de recherche et des cartes mentales. C'est un fichier `.canvas` de l'espace de travail, au format ouvert JSON Canvas : il s'ouvre aussi dans Obsidian.
 
 ## 1. Créer un canvas
+
+![« Nouveau canvas » dans le menu d'un dossier](captures/carte-mentale/menu-dossier.png)
 
 - Clic droit sur un dossier de l'espace de travail, puis **« Nouveau canvas »**. Le fichier est créé dans ce dossier.
 - Par la palette de commandes : **« Canvas : créer un canvas »** ; le fichier est créé dans le même dossier que le fichier actif.
 
 ## 2. Ajouter des cartes
+
+![Le clic droit sur le fond : ajouter une note, un média, une page web, créer un groupe](captures/canvas/menu-fond.png)
 
 La barre d'outils au bas du canvas porte trois boutons, qu'on sélectionne ou qu'on glisse sur le canvas :
 - le **fichier vierge** : une carte texte ;
@@ -30,11 +32,15 @@ Les **bases** décrites par Obsidian n'existent pas dans MALOREAN Notes : elles 
 
 ## 3. Modifier, supprimer, remplacer
 
+![Un double-clic sur une carte texte la passe en écriture](captures/canvas/edition.png)
+
 - **Modifier** : double-clic sur une carte texte ou note ; on arrête en cliquant hors de la carte ou avec Échap. Autres moyens : clic droit puis « Modifier », ou « Modifier » dans les commandes de la sélection.
 - **Supprimer** : clic droit puis « Retirer » ; ou la touche Suppr (Retour arrière) ; ou « Retirer » dans les commandes de la sélection.
 - **Remplacer** (note ou média, par un élément du même type) : clic droit, « Changer le fichier », choisir le fichier.
 
 ## 4. Sélection
+
+![Une carte choisie : son cadre, ses poignées et sa barre d'outils](captures/canvas/selection.png)
 
 - Clic sur une carte, ou glisser un rectangle autour de plusieurs cartes.
 - Maj + clic ajoute ou retire une carte de la sélection.
@@ -43,11 +49,15 @@ Les **bases** décrites par Obsidian n'existent pas dans MALOREAN Notes : elles 
 
 ## 5. Déplacer, redimensionner, aligner
 
+![Une image choisie, avec ses poignées pour la redimensionner](captures/canvas/redimensionner.png)
+
 - **Déplacer** : glisser une carte sélectionnée ; sélectionner une carte la met au premier plan. Maj pendant le glissement contraint le déplacement à une direction. Espace désactive l'accrochage.
 - **Redimensionner** : glisser un bord quelconque. Espace désactive l'accrochage ; Maj conserve le rapport largeur/hauteur ; pour une carte image, il est toujours conservé (Maj ne change rien de plus).
 - **Aligner et répartir** (au moins deux cartes sélectionnées, « Aligner » dans les commandes de la sélection) : aligner à gauche, au centre, à droite, en haut, au milieu, en bas ; disposer en ligne, en colonne, en grille ; répartir l'espace horizontal ou vertical ; justifier horizontalement ou verticalement.
 
 ## 6. Flèches (connexions)
+
+![Des flèches entre les cartes, avec leur étiquette et leur couleur (thème clair)](captures/canvas/clair.png)
 
 - **Créer** : survoler un bord de carte jusqu'à voir un rond plein, puis glisser ce rond jusqu'au bord d'une autre carte. Relâcher dans le vide permet de créer une nouvelle carte à l'autre bout.
 - **Déconnecter** : survoler la ligne jusqu'à voir deux petits ronds, puis glisser un rond sans l'accrocher à une carte. Ou clic droit sur la ligne puis « Retirer » ; ou sélectionner la ligne puis Suppr.
@@ -63,6 +73,8 @@ Un canvas venu d'Obsidian qui contient une autre couleur est affiché tel quel, 
 
 ## 7. Groupes
 
+![Un groupe « Phase 1 » choisi, avec les cartes qu'il contient](captures/canvas/groupe.png)
+
 - **Groupe vide** : clic droit sur le canvas, « Créer un groupe ».
 - **Groupe avec des cartes** : sélectionner les cartes, clic droit sur l'une d'elles, « Créer un groupe ».
 - **Renommer** : double-clic sur le nom, Entrée pour valider.
@@ -72,6 +84,8 @@ Un canvas venu d'Obsidian qui contient une autre couleur est affiché tel quel, 
 
 ## 8. Menus du clic droit
 
+![Le menu d'une carte, au clic droit](captures/canvas/menu-carte.png)
+
 - **Renommer le canvas** : un canvas n'a pas de titre dans son contenu, son titre est son nom de fichier (sans `.canvas`). « Renommer… » (menu du clic droit d'une note de la liste, d'un onglet ou d'un résultat de recherche, décision 0090) ouvre une fenêtre préremplie avec ce nom ; le titre tapé devient le nom du fichier en kebab-case (« Mon plan » donne `mon-plan.canvas`). Un nom vide est refusé dans la fenêtre ; un nom déjà pris dans le dossier reçoit un numéro (« plan 2 », `plan-2.canvas`, décision 0117). Le contenu du canvas n'est pas touché.
 
 - **Sur le canvas** : ajouter une note, ajouter un média, ajouter une page web, créer un groupe, aller à un groupe (grisé sans groupe).
@@ -79,6 +93,8 @@ Un canvas venu d'Obsidian qui contient une autre couleur est affiché tel quel, 
 - **Sur une ligne** : retirer, modifier l'étiquette, suivre la connexion.
 
 ## 9. Navigation et zoom
+
+![Les boutons à droite du canvas : réglages, « Zoomer », « Rétablir le zoom », « Tout voir », « Dézoomer », « Exporter en image », « Annuler », « Rétablir », aide](captures/canvas/boutons.png)
 
 - **Déplacer la vue** : Espace + glisser ; ou le bouton central de la souris + glisser ; la molette déplace verticalement, Maj + molette horizontalement.
 - **Zoom** : Espace ou Cmd + molette ; ou les boutons « Zoomer » et « Dézoomer » en haut à droite.
@@ -89,16 +105,22 @@ Un canvas venu d'Obsidian qui contient une autre couleur est affiché tel quel, 
 
 ## 10. Réglages du canvas (icône engrenage)
 
+![Les réglages du canvas : accrocher à la grille, accrocher aux objets, lecture seule](captures/canvas/reglages.png)
+
 - **Accrocher à la grille** : au déplacement et au redimensionnement, selon la grille du fond.
 - **Accrocher aux objets** : aux cartes proches.
 - **Lecture seule** : empêche toute modification.
 
 ## 11. Annuler et rétablir
 
+![Annuler et rétablir, dans les boutons à droite du canvas](captures/canvas/boutons.png)
+
 - **Annuler** : bouton « Annuler » à droite du canvas, ou Cmd + Z.
 - **Rétablir** : bouton « Rétablir », ou Cmd + Maj + Z (ou Cmd + Y).
 
 ## 12. Exporter en image
+
+![Le bouton d'export en image, dans les boutons à droite du canvas](captures/canvas/boutons.png)
 
 Bouton **« Exporter en image »** de la colonne de commandes (§ 9, écart voulu avec Obsidian pour la cohérence avec la carte mentale) ou commande **« Canvas : exporter en image »** (bureau) : la même action. Options : « Zone » (canvas entier ou fenêtre seulement), « Zoom » (qualité, taille estimée affichée), « Afficher le logo » (activé par défaut), « Mode confidentiel » (masque tout le texte, désactivé par défaut). Nom proposé : le nom du canvas, en `.png`. Un canvas vide ne s'exporte pas. Si une image du canvas ne peut pas être lue, l'export est refusé avec un message qui nomme le fichier (« L'image « … » n'a pas pu être lue : l'export est annulé. ») et aucun fichier n'est écrit ; une image n'est jamais exportée vide en silence.
 
