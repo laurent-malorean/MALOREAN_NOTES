@@ -29,6 +29,8 @@ function mount(withMaps = true, failing = false) {
   const edits: [string, MindMapGestureItem][] = [];
   const saved: [string, MindMapItem][] = [];
   const read: string[] = [];
+  /** Où en est la barre de mise en forme (cachée ?) quand la carte est lue : la carte se dessine sur sa place définitive. */
+  const formatWhenRead: boolean[] = [];
   const ignore = () => {};
   const errors: unknown[] = [];
   const opened: [string, boolean][] = [];
@@ -44,6 +46,7 @@ function mount(withMaps = true, failing = false) {
         ...fake.backend,
         readMindMap: async (path: string) => {
           read.push(path);
+          formatWhenRead.push(format.hidden === true);
           if (failing) throw new Error("carte illisible");
           return structuredClone(MAP);
         },
@@ -87,6 +90,7 @@ function mount(withMaps = true, failing = false) {
     pane,
     element,
     format,
+    formatWhenRead,
     edits,
     saved,
     read,
@@ -118,6 +122,15 @@ describe("colonne : une carte mentale", () => {
     expect(m.element.querySelector(".mind-map")).toBeNull();
     await m.pane.load(null);
     expect(mapShown(m.element)).toBe(false);
+    expect(m.format.hidden).toBe(true);
+  });
+
+  it("cache la barre de mise en forme avant de lire la carte, même si la note d'avant la montrait", async () => {
+    const m = mount();
+    await m.pane.load("autre.md");
+    expect(m.format.hidden).toBe(false);
+    await m.pane.load("projet.md");
+    expect(m.formatWhenRead).toEqual([true]);
     expect(m.format.hidden).toBe(true);
   });
 

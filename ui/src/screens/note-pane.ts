@@ -338,12 +338,13 @@ class NotePane implements Pane, Viewer {
       await this.showMap();
       void this.showStar().catch(this.options.events.error);
     }
-    this.showFormatBar();
     this.options.events.displayed?.();
   }
 
   /** La carte mentale ou le canvas prend la place de l'éditeur si le fichier en est un. */
   private async showMap(): Promise<void> {
+    // Cachée avant que la carte, le canvas ou le CRM se dessine : leur place ne change plus quand la barre disparaît.
+    if (this.parts.format) this.parts.format.hidden = true;
     try {
       await this.canvas?.sync(this.shown);
       await this.map?.sync(this.shown, this.editor.content());
@@ -354,6 +355,7 @@ class NotePane implements Pane, Viewer {
     } catch (error) {
       this.options.events.error(error);
     }
+    this.showFormatBar();
   }
 
   async flush(): Promise<void> {
@@ -384,7 +386,7 @@ class NotePane implements Pane, Viewer {
     );
   }
 
-  /** La barre de mise en forme n'est là que pour une note qu'on écrit. */
+  /** La barre de mise en forme n'est là que pour une note qu'on écrit ; refaite après chaque dessin de ce que la colonne montre. */
   private showFormatBar(): void {
     if (this.parts.format) this.parts.format.hidden = !this.editsNote();
   }

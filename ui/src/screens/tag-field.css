@@ -81,6 +81,7 @@
   font: inherit;
   font-size: 0.8rem;
   line-height: 1;
+  white-space: nowrap;
   color: var(--muted);
   background: none;
   border: 1px dashed var(--muted);

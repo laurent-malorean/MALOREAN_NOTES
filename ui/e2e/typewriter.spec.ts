@@ -17,7 +17,11 @@ async function launch(page: Page) {
 
 const columns = (page: Page) => page.getByRole("region", { name: "Colonne" });
 /** Le mode machine à écrire n'a plus de bouton (fiche 0138) : son raccourci le met en marche ou l'arrête. */
-const toggleTypewriter = (page: Page) => page.keyboard.press("Meta+Shift+T");
+const toggleTypewriter = async (page: Page) => {
+  // L'application est prête quand la première note est à l'écran : ses raccourcis sont alors branchés.
+  await expect(page.locator(".cm-line").first()).toBeVisible();
+  await page.keyboard.press("Meta+Shift+T");
+};
 const typewriterState = (page: Page) =>
   page.evaluate(() => localStorage.getItem("malorean.typewriter"));
 const openNote = (page: Page, title: string) =>
