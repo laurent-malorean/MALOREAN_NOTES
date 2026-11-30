@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { waitForLaunchedNote } from "./journey";
+import { waitForLaunchedNote, waitForNote } from "./journey";
 
 type Notes = Record<string, { content: string; modified: number }>;
 
@@ -23,11 +23,16 @@ const menuChoice = (page: Page, label: string) =>
 const openInNewTab = (page: Page, title: string) =>
   page.locator(".note-item", { hasText: title }).click({ modifiers: ["Meta"] });
 
-/** Quatre onglets dans la première colonne : Courses, Idée, Vieille note, Projet. */
+/**
+ * Quatre onglets dans la première colonne : Courses, Idée, Vieille note, Projet. Les onglets
+ * apparaissent avant la lecture de leur note : on attend que celle du dernier (l'onglet actif) soit
+ * montrée, sinon un clic ou une frappe qui suit tombe dans la note qu'elle remplace.
+ */
 async function fourTabs(page: Page) {
   await launch(page);
   for (const title of ["Idée", "Vieille note", "Projet"]) await openInNewTab(page, title);
   await expect(tabs(page, 0)).toHaveCount(4);
+  await waitForNote(columns(page).first(), "Projet");
 }
 
 test("« Fermer les autres » ne laisse que l'onglet cliqué, actif", async ({ page }) => {
@@ -84,16 +89,40 @@ test("avec deux colonnes, l'autre n'est pas touchée ; « Fermer tout » ferme l
   await expect(tabs(page, 0)).toHaveText(right);
 });
 
-test("« Fermer tout » enregistre ce qui est tapé, comme « Fermer »", async ({ page }) => {
-  await fourTabs(page);
+/**
+ * On tape « bio » à la fin de Courses, le premier des quatre onglets. On attend que Courses soit
+ * montrée avant de cliquer : la lecture d'une note peut tarder, et un clic ou une frappe qui la
+ * devance tombe dans la note qu'on quitte ou dans le vide.
+ */
+async function typeInCourses(page: Page) {
   await tabs(page, 0).first().click();
-  await columns(page).first().locator(".cm-line").last().click();
+  const lines = columns(page).first().locator(".cm-line");
+  await waitForNote(columns(page).first(), "Courses");
+  await lines.last().click();
   await page.keyboard.press("End");
   await page.keyboard.type(" bio");
+  await expect(lines.last()).toHaveText("- pain bio");
+}
+
+const savedCourses = (page: Page) =>
+  page.evaluate(() => window.backend.notes["courses.md"]?.content ?? null);
+
+test("« Fermer tout » enregistre ce qui est tapé, comme « Fermer »", async ({ page }) => {
+  await fourTabs(page);
+  await typeInCourses(page);
   await tabs(page, 0).nth(2).click({ button: "right" });
   await menuChoice(page, "Fermer tout");
   await expect(tabs(page, 0)).toHaveCount(0);
-  await expect
-    .poll(() => page.evaluate(() => window.backend.notes["courses.md"]?.content ?? null))
-    .toBe("# Courses\n- pain bio");
+  await expect.poll(() => savedCourses(page)).toBe("# Courses\n- pain bio");
+});
+
+test("« Fermer les autres » enregistre ce qui est tapé dans l'onglet qui se ferme", async ({
+  page,
+}) => {
+  await fourTabs(page);
+  await typeInCourses(page);
+  await tabs(page, 0).nth(2).click({ button: "right" });
+  await menuChoice(page, "Fermer les autres");
+  await expect(tabs(page, 0)).toHaveCount(1);
+  await expect.poll(() => savedCourses(page)).toBe("# Courses\n- pain bio");
 });
