@@ -265,10 +265,13 @@ fn a_failure_told_by_the_helper_is_passed_on_before_the_end() {
 
 #[test]
 fn an_abandoned_listening_does_not_leave_the_helper_running() {
+    // L'assistant dort bien plus longtemps que le test n'attend (500 tours, au moins 5 secondes) : s'il
+    // n'est pas tué à l'abandon, il tourne encore à la fin de l'attente, même sur une machine lente
+    // (avec un sommeil de 30 secondes, l'attente le dépassait et le test réussissait à tort).
     let (folder, transcriber) = scripted(
         r#"echo $$ > "$(dirname "$0")/pid"
 printf '{"event":"listening"}\n'
-exec sleep 30"#,
+exec sleep 600"#,
     );
     let events = Events::default();
     let listening = transcriber
@@ -282,19 +285,22 @@ exec sleep 30"#,
         thread::sleep(Duration::from_millis(10));
     }
     let pid = fs::read_to_string(&pid_file).unwrap().trim().to_owned();
-    drop(listening);
-    for _ in 0..500 {
-        let alive = std::process::Command::new("kill")
-            .args(["-0", &pid])
+    let signal = |signal: &str| {
+        std::process::Command::new("kill")
+            .args([signal, &pid])
             .stderr(std::process::Stdio::null())
             .status()
             .unwrap()
-            .success();
-        if !alive {
+            .success()
+    };
+    drop(listening);
+    for _ in 0..500 {
+        if !signal("-0") {
             return;
         }
         thread::sleep(Duration::from_millis(10));
     }
+    signal("-9");
     panic!("l'assistant {pid} tourne encore");
 }
 
