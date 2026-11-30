@@ -60,6 +60,9 @@
   --entry-bar-width: 3px;
   --entry-bar-gap: 0.9rem;
   --entry-bar-indent: 0.8rem;
+  /* Heure d'une entrée : une colonne de cette largeur (en em du texte du cahier) à gauche du texte, fiche 0131 */
+  --entry-time-width: 3.4em;
+  --entry-text-indent: calc(var(--entry-bar-indent) + var(--entry-time-width));
   /* Numéro d'entrée : un bouton dans la marge gauche, à gauche de la barre ; sa largeur (4 chiffres de
      chasse fixe, en em du texte du cahier, plus ses retraits et son contour) suit la taille du texte */
   --entry-number-border: color-mix(in srgb, var(--muted) 70%, var(--bg));

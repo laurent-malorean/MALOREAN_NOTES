@@ -76,7 +76,7 @@ describe("cahier de recherche dans l'éditeur", () => {
     expect(entryDayLabel(new Date(2026, 11, 1))).toBe("Mardi 1er décembre");
   });
 
-  it("montre en bas, sous le texte, une zone de saisie de 8 lignes et un seul bouton", () => {
+  it("montre en bas, collée au bas de l'écran, une zone de saisie compacte : le jour et le texte", () => {
     const { parent, editor } = mount({
       addEntry: async () => true,
       today: () => new Date(2026, 10, 23),
@@ -86,14 +86,57 @@ describe("cahier de recherche dans l'éditeur", () => {
     expect(area).not.toBeNull();
     expect(parent.querySelector(".cm-panels-top")).toBeNull();
     const text = area?.querySelector("textarea");
-    expect(text?.rows).toBe(8);
+    expect(text?.rows).toBe(1);
     expect(text?.getAttribute("aria-label")).toBe("Nouvelle entrée");
-    expect(area?.querySelector(".notebook-entry-message")?.textContent).toBe(
-      "Nouvelle entrée — elle sera datée au moment de l'ajout et rangée sous « Lundi 23 novembre »",
+    expect(text?.placeholder).toBe("Écrire une entrée… (⌘↩ pour ajouter)");
+    expect(area?.querySelector(".notebook-entry-day")?.textContent).toBe(
+      "Aujourd'hui · Lundi 23 novembre",
     );
-    expect(area?.textContent).toContain("Le reste du cahier est en lecture seule.");
+    expect(area?.textContent).not.toContain("lecture seule");
+  });
+
+  it("met dans la zone de saisie le micro puis « Ajouter l'entrée »", () => {
+    const { parent, editor } = mount({ addEntry: async () => true });
+    editor.show(NOTEBOOK);
+    const area = parent.querySelector(".cm-panels-bottom .notebook-entry");
     const buttons = [...(area?.querySelectorAll("button") ?? [])];
-    expect(buttons.map((b) => [b.type, b.textContent])).toEqual([["button", "Ajouter l'entrée"]]);
+    expect(buttons.map((b) => [b.type, b.className])).toEqual([
+      ["button", "format-button notebook-entry-microphone"],
+      ["button", "primary"],
+    ]);
+    expect(buttons[1]?.textContent).toBe("Ajouter l'entrée");
+  });
+
+  it("⌘↩ ajoute l'entrée comme le bouton ; Entrée seule et Ctrl+Entrée font un retour à la ligne ou rien", async () => {
+    const asked: string[] = [];
+    const { parent, editor } = mount({ addEntry: async (text) => (asked.push(text), true) });
+    editor.show(NOTEBOOK);
+    const text = parent.querySelector("textarea") as HTMLTextAreaElement;
+    await userEvent.click(text);
+    await userEvent.keyboard("un{Enter}deux");
+    expect(asked).toEqual([]);
+    await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
+    await expect.poll(() => asked).toEqual(["un\ndeux"]);
+    await expect.poll(() => text.value).toBe("");
+  });
+
+  it("grandit avec son texte jusqu'à 8 lignes, puis défile, et reprend une ligne une fois vidée", async () => {
+    const { parent, editor } = mount({ addEntry: async () => true });
+    parent.className = "editor";
+    editor.show(NOTEBOOK);
+    const text = parent.querySelector("textarea") as HTMLTextAreaElement;
+    await userEvent.click(text);
+    const one = text.getBoundingClientRect().height;
+    await userEvent.keyboard("a{Enter}b{Enter}c");
+    const three = text.getBoundingClientRect().height;
+    expect(three).toBeGreaterThan(one + 20);
+    await userEvent.keyboard("{Enter}d".repeat(20));
+    const many = text.getBoundingClientRect().height;
+    expect(many).toBeGreaterThan(three);
+    expect(many).toBeLessThan(8 * 40);
+    expect(text.scrollHeight).toBeGreaterThan(many);
+    (parent.querySelector(".notebook-entry button.primary") as HTMLButtonElement).click();
+    await expect.poll(() => text.getBoundingClientRect().height).toBeCloseTo(one, 0);
   });
 
   it("ajoute le texte saisi, puis vide la zone ; si l'ajout échoue, le texte reste", async () => {
@@ -104,7 +147,7 @@ describe("cahier de recherche dans l'éditeur", () => {
     });
     editor.show(NOTEBOOK);
     const text = parent.querySelector("textarea") as HTMLTextAreaElement;
-    const add = parent.querySelector(".notebook-entry button") as HTMLButtonElement;
+    const add = parent.querySelector(".notebook-entry button.primary") as HTMLButtonElement;
     await userEvent.click(text);
     await userEvent.keyboard("un{Enter}deux");
     expect(text.value).toBe("un\ndeux");
@@ -160,24 +203,23 @@ describe("cahier de recherche dans l'éditeur", () => {
         .filter((l) => l.classList.contains("entry-bar"))
         .map((l) => l.textContent);
       expect(barred).toEqual([
-        "•09:00 - un",
-        "  suite de un",
+        "09:00un",
+        "suite de un",
         "",
-        "  paragraphe en retrait",
-        "  •sous-puce",
-        "•10:00 - deux",
+        "paragraphe en retrait",
+        "•sous-puce",
+        "10:00deux",
       ]);
       const first = lines(parent)
         .filter((l) => l.classList.contains("entry-bar-first"))
         .map((l) => l.textContent);
-      expect(first).toEqual(["•09:00 - un", "•10:00 - deux"]);
-      expect(line(parent, "tags:").classList.contains("entry-bar")).toBe(false);
-      expect(line(parent, "- a").classList.contains("entry-bar")).toBe(false);
+      expect(first).toEqual(["09:00un", "10:00deux"]);
+      expect(lines(parent).filter((l) => l.textContent?.includes("tags:"))).toEqual([]);
     });
 
     it("dessine la barre à gauche, de la couleur du thème, sur toute la hauteur de l'entrée", async () => {
       const parent = await entry();
-      for (const text of ["09:00 - un", "paragraphe en retrait", "sous-puce", "10:00 - deux"]) {
+      for (const text of ["09:00un", "paragraphe en retrait", "sous-puce", "10:00deux"]) {
         const style = getComputedStyle(line(parent, text));
         expect(style.backgroundImage).toContain("gradient");
         expect(style.backgroundRepeat).toBe("no-repeat");
@@ -192,11 +234,11 @@ describe("cahier de recherche dans l'éditeur", () => {
     it("sépare nettement deux entrées : leurs barres ne se touchent pas", async () => {
       const parent = await entry();
       const one = line(parent, "sous-puce").getBoundingClientRect();
-      const twoLine = line(parent, "10:00 - deux");
+      const twoLine = line(parent, "10:00deux");
       const two = twoLine.getBoundingClientRect();
       const barStart = two.top + parseFloat(getComputedStyle(twoLine).paddingTop);
       expect(barStart - one.bottom).toBeGreaterThanOrEqual(8);
-      const firstOfOne = line(parent, "09:00 - un").getBoundingClientRect();
+      const firstOfOne = line(parent, "09:00un").getBoundingClientRect();
       const lastOfOne = line(parent, "sous-puce").getBoundingClientRect();
       expect(lastOfOne.bottom).toBeGreaterThan(firstOfOne.bottom + 3 * 10);
     });
@@ -444,7 +486,7 @@ describe("cahier de recherche dans l'éditeur", () => {
       const { parent, editor } = mount({ addEntry: async (text) => (asked.push(text), true) });
       editor.show(NOTEBOOK);
       const text = parent.querySelector("textarea") as HTMLTextAreaElement;
-      const add = parent.querySelector(".notebook-entry button") as HTMLButtonElement;
+      const add = parent.querySelector(".notebook-entry button.primary") as HTMLButtonElement;
       const { entryDictation: voice } = editor;
       voice.begin();
       voice.provisional("première observation");

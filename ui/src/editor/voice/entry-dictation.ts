@@ -165,7 +165,11 @@ class EntryFieldDictation implements EntryDictation {
         (text === ""
           ? document.execCommand("delete")
           : document.execCommand("insertText", false, text));
-      if (!done) field.setRangeText(text, base.start, base.end, "end");
+      if (!done) {
+        field.setRangeText(text, base.start, base.end, "end");
+        // La zone de saisie grandit avec son texte ; `setRangeText` ne le dit pas, la commande d'édition si.
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }
     } finally {
       this.writing = false;
     }

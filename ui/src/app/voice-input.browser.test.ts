@@ -60,6 +60,50 @@ describe("saisie vocale : le micro au repos", () => {
   });
 });
 
+describe("saisie vocale : le micro de la zone de saisie d'un cahier", () => {
+  const zoneMicrophone = () => {
+    const zone = document.createElement("button");
+    zone.className = "notebook-entry-microphone";
+    document.body.append(zone);
+    return zone;
+  };
+
+  it("a l'état, la bulle et le nom du micro de la bande du haut, et suit l'écoute", async () => {
+    const s = await ready();
+    const zone = zoneMicrophone();
+    s.voice.refresh();
+    expect(zone.disabled).toBe(false);
+    expect(zone.title).toBe(s.button().title);
+    expect(zone.getAttribute("aria-label")).toBe(s.button().getAttribute("aria-label"));
+    await click(s);
+    s.send({ kind: "listening" });
+    expect(zone.getAttribute("aria-pressed")).toBe("true");
+    expect(zone.title).toBe("Arrêter la saisie vocale");
+  });
+
+  it("un clic dessus démarre l'écoute, un second l'arrête, comme sur le micro de la bande du haut", async () => {
+    const s = await ready();
+    const zone = zoneMicrophone();
+    s.voice.refresh();
+    zone.click();
+    await settle();
+    expect(s.dictation.begin).toHaveBeenCalledTimes(1);
+    expect(s.calls).toContain("démarrer");
+    s.send({ kind: "listening" });
+    zone.click();
+    await settle();
+    expect(s.calls).toContain("arrêter");
+  });
+
+  it("est grisé quand il n'y a pas d'éditeur où écrire", async () => {
+    const s = await ready();
+    const zone = zoneMicrophone();
+    s.state.editor = null;
+    s.voice.refresh();
+    expect(zone.disabled).toBe(true);
+  });
+});
+
 describe("saisie vocale : démarrer, écouter, arrêter", () => {
   it("un clic démarre l'écoute au curseur de l'éditeur actif, le micro passe en préparation puis en écoute", async () => {
     const s = await ready();

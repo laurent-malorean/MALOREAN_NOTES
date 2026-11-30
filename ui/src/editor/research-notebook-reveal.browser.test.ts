@@ -39,11 +39,13 @@ async function mount(content: string) {
   return { parent, editor, view };
 }
 
-/** Le texte de chaque ligne en évidence, sans le numéro d'entrée ni la puce que l'aperçu y ajoute. */
+/** Le texte de chaque ligne en évidence, sans le numéro d'entrée ni la puce que l'aperçu y ajoute ; l'heure reste, collée au texte. */
 const flashed = (parent: HTMLElement) =>
-  [...parent.querySelectorAll(".cm-line.entry-flash")].map((line) =>
-    (line.textContent ?? "").replace(/^\d+•?/, "").trim(),
-  );
+  [...parent.querySelectorAll(".cm-line.entry-flash")].map((line) => {
+    const copy = line.cloneNode(true) as HTMLElement;
+    copy.querySelector(".entry-number")?.remove();
+    return (copy.textContent ?? "").replace(/^•/, "").trim();
+  });
 
 describe("montrer une entrée par son numéro", () => {
   it("place le curseur au début de l'entrée et met en évidence toutes ses lignes", async () => {
@@ -51,7 +53,7 @@ describe("montrer une entrée par son numéro", () => {
     expect(await editor.revealEntry(1)).toBe(true);
     expect(view.state.selection.main.head).toBe(NOTEBOOK.indexOf("- 08:00"));
     expect(flashed(parent)).toEqual([
-      "08:00 - première",
+      "08:00première",
       "suite de la première",
       "",
       "paragraphe de la première",
@@ -62,7 +64,7 @@ describe("montrer une entrée par son numéro", () => {
     const { parent, editor, view } = await mount(NOTEBOOK);
     expect(await editor.revealEntry(30)).toBe(true);
     expect(view.state.selection.main.head).toBe(NOTEBOOK.indexOf("- 09:27"));
-    expect(flashed(parent)).toEqual(["09:27 - ligne 27"]);
+    expect(flashed(parent)).toEqual(["09:27ligne 27"]);
     const target = () => parent.querySelector(".cm-line.entry-flash") as HTMLElement;
     const frame = view.scrollDOM;
     await expect.poll(() => frame.scrollTop).toBeGreaterThan(0);

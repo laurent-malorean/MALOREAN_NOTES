@@ -42,9 +42,9 @@ describe("numéros d'entrée rendus par le moteur", () => {
     const { parent } = mount();
     await expect.poll(() => parent.querySelectorAll(".entry-number").length).toBe(3);
     const numbered = (text: string) => lineWith(parent, text).querySelector(".entry-number");
-    expect(numbered("09:00 - première")?.textContent).toBe("0001");
-    expect(numbered("09:03 - deuxième")?.textContent).toBe("0002");
-    expect(numbered("09:04 - troisième")?.textContent).toBe("0003");
+    expect(numbered("09:00première")?.textContent).toBe("0001");
+    expect(numbered("09:03deuxième")?.textContent).toBe("0002");
+    expect(numbered("09:04troisième")?.textContent).toBe("0003");
     for (const other of ["une puce ordinaire", "08:00 - sous un", "9:02 - mal", "une autre puce"]) {
       expect(lineWith(parent, other).querySelector(".entry-number")).toBeNull();
       expect(lineWith(parent, other).classList.contains("entry-bar")).toBe(false);
@@ -54,7 +54,7 @@ describe("numéros d'entrée rendus par le moteur", () => {
   it("pose la barre sur toutes les lignes de l'entrée, d'après le texte que rend le moteur", async () => {
     const { parent } = mount();
     await expect.poll(() => parent.querySelectorAll(".entry-bar-first").length).toBe(3);
-    expect(lineWith(parent, "09:00 - première").classList.contains("entry-bar-first")).toBe(true);
+    expect(lineWith(parent, "09:00première").classList.contains("entry-bar-first")).toBe(true);
     expect(lineWith(parent, "suite de la première").classList.contains("entry-bar")).toBe(true);
     expect(lineWith(parent, "suite de la première").classList.contains("entry-bar-first")).toBe(
       false,

@@ -36,21 +36,25 @@ async function notebook(): Promise<HTMLElement> {
 }
 
 const texts = (parent: HTMLElement) => [
-  parent.querySelector(".notebook-entry-message")?.textContent,
+  parent.querySelector(".notebook-entry-day")?.textContent,
   parent.querySelector(".notebook-entry-text")?.getAttribute("aria-label"),
-  parent.querySelector(".notebook-entry-footer span")?.textContent,
-  parent.querySelector(".notebook-entry-footer button")?.textContent,
+  parent.querySelector(".notebook-entry-text")?.getAttribute("placeholder"),
+  parent.querySelector(".notebook-entry .primary")?.textContent,
   parent.querySelector(".entry-number")?.getAttribute("aria-label"),
+  parent.querySelector(".notebook-badge-type")?.textContent,
+  parent.querySelector(".notebook-badge-state")?.textContent,
 ];
 
 describe("le cahier de recherche lit ses textes dans le catalogue", () => {
   it("affiche le français du catalogue, mot pour mot", async () => {
     expect(texts(await notebook())).toEqual([
-      "Nouvelle entrée — elle sera datée au moment de l'ajout et rangée sous « Lundi 23 novembre »",
+      "Aujourd'hui · Lundi 23 novembre",
       "Nouvelle entrée",
-      "Le reste du cahier est en lecture seule.",
+      "Écrire une entrée… (⌘↩ pour ajouter)",
       "Ajouter l'entrée",
       "Copier la référence de l'entrée 0001",
+      "Cahier de recherche",
+      "1 entrée · lecture seule",
     ]);
   });
 
@@ -60,16 +64,23 @@ describe("le cahier de recherche lit ses textes dans le catalogue", () => {
       "/locales/en/cahier-de-recherche.ftl": [
         "cahier-de-recherche-ajouter = Add the entry",
         "cahier-de-recherche-copier-reference = Copy the reference of entry { $numero }",
-        "cahier-de-recherche-entree-message = New entry, filed under “{ $jour }”",
+        "cahier-de-recherche-aujourdhui = Today · { $jour }",
+        "cahier-de-recherche-badge-etat =",
+        "    { $nombre ->",
+        "        [one] { $nombre } entry",
+        "       *[other] { $nombre } entries",
+        "    } · read-only",
       ].join("\n"),
     });
     setLanguage("en");
     expect(texts(await notebook())).toEqual([
-      "New entry, filed under “Monday, November 23”",
+      "Today · Monday, November 23",
       "Nouvelle entrée",
-      "Le reste du cahier est en lecture seule.",
+      "Écrire une entrée… (⌘↩ pour ajouter)",
       "Add the entry",
       "Copy the reference of entry 0001",
+      "Cahier de recherche",
+      "1 entry · read-only",
     ]);
   });
 });

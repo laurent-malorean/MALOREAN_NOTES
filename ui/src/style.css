@@ -986,7 +986,7 @@ button {
    (jamais par le raccourci `background`, qui effacerait le fond d'un bloc de code) et au même
    endroit sur toutes les lignes, quel que soit leur contenu (fiche 0097). */
 .editor .cm-line.entry-bar {
-  padding-left: var(--entry-bar-indent);
+  padding-left: var(--entry-text-indent);
   background-image: linear-gradient(var(--entry-bar), var(--entry-bar));
   background-position: left bottom;
   background-size: var(--entry-bar-width) 100%;
@@ -994,29 +994,75 @@ button {
 }
 .editor .cm-line.entry-bar-first {
   padding-top: var(--entry-bar-gap);
+  /* L'heure est la première chose de la ligne : elle sort du retrait du texte, qui garde le sien aux lignes suivantes. */
+  text-indent: calc(-1 * var(--entry-time-width));
   background-size: var(--entry-bar-width) calc(100% - var(--entry-bar-gap));
 }
 /* Dans une entrée, la citation et le bloc de code gardent leur retrait propre, en plus de celui de
    la barre ; le trait de la citation est une seconde image de fond, à droite de la barre. */
 .editor .cm-line.entry-bar.cm-lp-quote {
   border-left: 0;
-  padding-left: calc(var(--entry-bar-indent) + 1em) !important;
+  padding-left: calc(var(--entry-text-indent) + 1em) !important;
   background-image:
     linear-gradient(var(--entry-bar), var(--entry-bar)),
     linear-gradient(var(--border), var(--border));
   background-position:
     left bottom,
-    var(--entry-bar-indent) bottom;
+    var(--entry-text-indent) bottom;
   background-size: var(--entry-bar-width) 100%;
 }
 .editor .cm-line.entry-bar-first.cm-lp-quote {
   background-size: var(--entry-bar-width) calc(100% - var(--entry-bar-gap));
 }
 .editor .cm-line.entry-bar.cm-lp-code-block {
-  padding-left: calc(var(--entry-bar-indent) + 1em) !important;
+  padding-left: calc(var(--entry-text-indent) + 1em) !important;
 }
 .editor .cm-line.entry-bar-first.cm-lp-code-block {
   padding-top: var(--entry-bar-gap) !important;
+}
+/* Présentation du cahier (fiche 0131). L'heure d'une entrée : en gris, dans une colonne de largeur fixe qui sort du
+   retrait du texte (voir `text-indent` de la première ligne). */
+.editor .entry-time {
+  display: inline-block;
+  width: var(--entry-time-width);
+  text-indent: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* L'intertitre d'un jour : petites majuscules espacées, à la place des titres d'année, de mois et de jour. */
+.editor .notebook-day {
+  padding: 1.6rem 0 0;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: var(--ui-label-size);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+/* Le badge du cahier, à la place de son en-tête : la pastille du type (sa couleur, un petit carré), puis l'état. */
+.editor .notebook-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.2rem 0 0.6rem;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: var(--ui-label-size);
+}
+.editor .notebook-badge-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--selected);
+  color: var(--text);
+}
+.editor .notebook-badge-type::before {
+  content: "";
+  width: 0.55em;
+  height: 0.55em;
+  border: 2px solid var(--type-color);
+  border-radius: 2px;
 }
 /* Numéro d'entrée (fiche 0095) : un bouton dans la marge gauche, à gauche de la barre, centré sur la
    première ligne de l'entrée, de la taille du texte du cahier et de la hauteur d'une cible de clic.
@@ -1869,38 +1915,71 @@ button {
 .name-prompt-error:empty {
   display: none;
 }
-/* Zone de saisie en bas de la page d'un cahier de recherche : message, texte, bouton */
-.editor .notebook-entry {
-  padding: 0.6rem 1.2rem 0.8rem;
-}
-.editor .notebook-entry-message {
-  margin: 0 0 0.4rem;
+/* L'en-tête YAML d'une note, replié dans l'éditeur sur une ligne « Propriétés » (éditeur : properties.ts, fiche 0131). */
+.editor .properties-line {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  margin: var(--space-2) 0;
+  padding: 0 var(--space-3);
   color: var(--muted);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  font-family: var(--sans);
+  font-size: var(--ui-label-size);
+  cursor: pointer;
+}
+.editor .properties-line:hover {
+  color: var(--text);
+  background: var(--selected);
+}
+
+/* Zone de saisie collée au bas de la page d'un cahier de recherche : le jour, puis une boîte compacte (une ligne
+   vide, qui grandit avec le texte jusqu'à --entry-rows lignes, puis défile) avec le micro et « Ajouter l'entrée ». */
+.editor .notebook-entry {
+  padding: 0.5rem 1.2rem 0.7rem;
+}
+.editor .notebook-entry-day {
+  margin: 0 0 0.35rem;
+  color: var(--accent);
+  font-family: var(--sans);
+  font-size: var(--ui-label-size);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.editor .notebook-entry-box {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: 0.25rem 0.4rem 0.25rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.editor .notebook-entry-box:focus-within {
+  border-color: var(--accent);
 }
 .editor .notebook-entry-text {
-  display: block;
+  flex: 1;
+  min-width: 0;
   box-sizing: border-box;
-  width: 100%;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
+  max-height: calc(var(--entry-rows) * var(--line-height) * 1em + 0.9rem);
+  padding: 0.45rem 0;
+  border: 0;
+  outline: none;
+  background: transparent;
   color: var(--text);
   font: inherit;
   resize: none;
   overflow-y: auto;
 }
-/* Pendant la saisie vocale, la zone de saisie prend la couleur du micro à l'écoute. */
-.editor .notebook-entry-text.dictating {
+/* Pendant la saisie vocale, la boîte prend la couleur du micro à l'écoute. */
+.editor .notebook-entry-box:has(.notebook-entry-text.dictating) {
   border-color: var(--danger);
 }
-.editor .notebook-entry-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-  margin-top: 0.5rem;
-  color: var(--muted);
+.editor .notebook-entry-microphone {
+  flex: none;
 }
 
 .confirmation-buttons {

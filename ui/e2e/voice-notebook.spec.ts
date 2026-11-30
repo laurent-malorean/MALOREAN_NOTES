@@ -94,3 +94,26 @@ test("cahier de recherche : taper dans la zone de saisie pendant l'écoute fixe 
   await expect(mic(page)).toHaveAttribute("aria-pressed", "false");
   await expect(entryField(page)).toHaveValue("bonjour! tout");
 });
+
+test("cahier de recherche : le micro de la zone de saisie démarre et arrête la dictée comme celui de la bande du haut, sans rien ajouter", async ({
+  page,
+}) => {
+  await launch(page);
+  await page.locator(".note-item", { hasText: "Levures" }).click();
+  await expect(entryField(page)).toBeVisible();
+  const zone = page.locator(".notebook-entry-microphone");
+  await expect(zone).toBeEnabled();
+  await zone.click();
+  await expect(zone).toHaveAttribute("aria-pressed", "true");
+  await expect(mic(page)).toHaveAttribute("aria-pressed", "true");
+  await expect(entryField(page)).toBeFocused();
+  await say(page, { kind: "provisional", text: "la levure" });
+  await expect(entryField(page)).toHaveValue("la levure");
+  await zone.click();
+  await expect(zone).toHaveAttribute("aria-pressed", "false");
+  await expect(mic(page)).toHaveAttribute("aria-pressed", "false");
+  await say(page, { kind: "fixed", text: "la levure" });
+  await say(page, { kind: "ended" });
+  await expect(toast(page, "Entrée ajoutée")).toHaveCount(0);
+  expect((await voice(page)).stops).toBe(1);
+});

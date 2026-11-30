@@ -34,23 +34,74 @@ interface FakeEntry {
   number: number;
 }
 
+const MONTHS = [
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre",
+];
+
+/** Le jour en cours d'après les titres d'année, de mois et de jour déjà lus (0 : pas encore connu). */
+interface Current {
+  year: number;
+  month: number;
+  day: number;
+}
+
+/** Met à jour le jour en cours avec une ligne de titre ; toute autre ligne qui commence par `#` l'efface (format, § 3.3). */
+function readTitle(line: string, current: Current): void {
+  if (!line.startsWith("#")) return;
+  const year = /^## (\d{4})\s*$/.exec(line)?.[1];
+  const month = /^### (\S+)\s*$/.exec(line)?.[1];
+  const day = /^#### .*?(\d{1,2})(?:er)?\s*$/.exec(line)?.[1];
+  if (year !== undefined) Object.assign(current, { year: Number(year), month: 0, day: 0 });
+  else if (month !== undefined && MONTHS.includes(month.toLowerCase()))
+    Object.assign(current, { month: MONTHS.indexOf(month.toLowerCase()) + 1, day: 0 });
+  else if (day !== undefined) current.day = Number(day);
+  else Object.assign(current, { year: 0, month: 0, day: 0 });
+}
+
+const two = (n: number) => String(n).padStart(2, "0");
+
+/** L'ancre et le moment d'une entrée à `HH:MM` : ceux du jour en cours s'il est complet, sinon ceux de la doublure. */
+function momentOf(current: Current, time: [string, string], entries: FakeEntry[]) {
+  const { year, month, day } = current;
+  const complete = year > 0 && month > 0 && day > 0;
+  const base = complete ? `${year}-${two(month)}-${two(day)}-${time[0]}h${time[1]}` : MOMENT;
+  const same = entries.filter((e) => e.anchor === base || e.anchor.startsWith(`${base}-`));
+  const anchor = same.length === 0 ? base : `${base}-${same.length + 1}`;
+  const label = complete ? `${day} ${MONTHS[month - 1]} ${year} à ${time[0]}:${time[1]}` : LABEL;
+  return { anchor, label };
+}
+
 /**
  * Les entrées : chaque `- HH:MM - texte`, ses lignes en retrait à la suite (les lignes vides qui
- * les précèdent comprises, une autre ligne finit l'entrée), numérotées dans l'ordre. Un faux : il
- * ne regarde pas le jour, Rust (`entries_in_text`) le fait ; la source commune des deux
+ * les précèdent comprises, une autre ligne finit l'entrée), numérotées dans l'ordre. Sous un jour
+ * complet (titres d'année, de mois et de jour), l'ancre et le moment sont ceux de ce jour et de cette
+ * heure ; sinon tout est au moment figé de la doublure. Un faux : il ne vérifie pas qu'un jour est
+ * complet pour reconnaître une entrée, Rust (`entries_in_text`) le fait ; la source commune des deux
  * (`ui/test-support/notebook-numbering.json`) joue les vraies règles côté Rust.
  */
 export function fakeEntries(content: string): FakeEntry[] {
   const entries: FakeEntry[] = [];
+  const current: Current = { year: 0, month: 0, day: 0 };
   let open = false;
   let blanks = 0;
   content.split("\n").forEach((line, index) => {
-    const first = /^- \d\d:\d\d - (.*)$/.exec(line);
+    readTitle(line, current);
+    const first = /^- (\d\d):(\d\d) - (.*)$/.exec(line);
     const last = entries.at(-1);
     if (first) {
-      const rank = entries.length + 1;
-      const anchor = rank === 1 ? MOMENT : `${MOMENT}-${rank}`;
-      entries.push({ anchor, label: LABEL, text: first[1] ?? "", line: index, number: rank });
+      const moment = momentOf(current, [first[1] as string, first[2] as string], entries);
+      entries.push({ ...moment, text: first[3] ?? "", line: index, number: entries.length + 1 });
       open = true;
       blanks = 0;
     } else if (line.trim() === "") blanks++;

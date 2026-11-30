@@ -106,7 +106,7 @@ describe("colonne : un cahier de recherche", () => {
     await m.pane.load("levures.md");
     const text = m.element.querySelector("textarea") as HTMLTextAreaElement;
     text.value = "trois";
-    m.element.querySelector<HTMLButtonElement>(".notebook-entry button")?.click();
+    m.element.querySelector<HTMLButtonElement>(".notebook-entry button.primary")?.click();
     expect(added).toEqual(["levures.md : trois"]);
     await expect.poll(() => text.value).toBe("");
   });

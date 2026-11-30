@@ -76,6 +76,9 @@ interface Target {
   readonly dictation: Dictation;
 }
 
+/** Le micro de la zone de saisie d'un cahier de recherche (fiche 0131) : le même que celui de la bande du haut, en plus. */
+const ZONE_MICROPHONE = ".notebook-entry-microphone";
+
 const ACTIVE: ReadonlySet<VoiceSession> = new Set(["starting", "preparing", "listening"]);
 
 class VoiceInputGestures implements VoiceInput {
@@ -104,6 +107,10 @@ class VoiceInputGestures implements VoiceInput {
     this.ready = this.readStatus();
     void this.readChoices();
     // L'application passe à l'arrière-plan : l'écoute s'arrête (pas pendant la demande d'accès de macOS).
+    document.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest(ZONE_MICROPHONE) !== null)
+        this.toggle();
+    });
     window.addEventListener("blur", () => this.background());
     document.addEventListener("visibilitychange", () => document.hidden && this.background());
   }
@@ -395,8 +402,11 @@ class VoiceInputGestures implements VoiceInput {
   }
 
   private paint(): void {
+    const microphone = microphoneOf(this.input());
     const button = microphoneButton(this.deps.bar);
-    if (button) showMicrophone(button, microphoneOf(this.input()), this.level);
+    if (button) showMicrophone(button, microphone, this.level);
+    for (const zone of this.deps.bar.ownerDocument.querySelectorAll<HTMLElement>(ZONE_MICROPHONE))
+      showMicrophone(zone, microphone, this.level);
   }
 }
 
