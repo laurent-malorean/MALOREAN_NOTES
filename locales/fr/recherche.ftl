@@ -1,9 +1,19 @@
-# Recherche : les résultats d'une recherche, rangés en sections. Clés : `recherche-…`.
+# Recherche : la fenêtre de recherche (une liste en deux sections, filtres par type, aperçu, aide au clavier). Clés : `recherche-…`.
 recherche-aucun-resultat = Aucune note trouvée
 recherche-en-cours = Recherche…
-recherche-ouvrir-index = Ouvrir Réglages > Index
-recherche-section-cartes-mentales = Cartes mentales
-recherche-section-cahiers = Cahiers de recherche
-recherche-section-agendas = Agendas 12
-recherche-section-notes = Notes
-recherche-section-titre = { $titre } ({ $nombre })
+recherche-filtres = Filtrer par type
+recherche-filtre-tout = Tout
+recherche-filtre-cartes-mentales = Cartes mentales
+recherche-filtre-cahiers = Cahiers
+recherche-filtre-agendas = Agendas 12
+recherche-filtre-notes = Notes
+recherche-contient = Contient « { $mots } »
+recherche-proche-sens = Proche par le sens
+recherche-de-plus = { $nombre } de plus
+recherche-aussi-sens = aussi proche par le sens
+recherche-sens-indisponible = Recherche par le sens indisponible — télécharger le modèle
+recherche-citation = « { $texte } »
+recherche-apercu = Aperçu
+recherche-aide-choisir = ↑↓ choisir
+recherche-aide-ouvrir = ↩ ouvrir
+recherche-aide-onglet = ⌘↩ ouvrir dans un nouvel onglet

@@ -1,0 +1,246 @@
+/* Fenêtre de recherche (fiche 0132) : par-dessus l'application assombrie, sous le champ de la bande du haut ; les filtres par
+   type, une liste en deux sections (mots, sens) à gauche, l'aperçu du résultat choisi à droite, l'aide au clavier en pied. */
+.search-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: var(--search-backdrop);
+}
+.search-backdrop[hidden] {
+  display: none;
+}
+.search-window {
+  position: fixed;
+  top: var(--search-window-top);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  width: min(var(--search-window-width), 94vw);
+  /* Hauteur définie (pas déduite du contenu) : WKWebView écrasait la fenêtre à zéro pendant le chargement. */
+  height: calc(100vh - var(--search-window-top) - 1.5rem);
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 10px 30px var(--shadow);
+  font-family: var(--sans);
+  z-index: 10;
+}
+.search-window[open] {
+  display: flex;
+  flex-direction: column;
+}
+.search-window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.search-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-height: 1.6rem;
+}
+.search-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.search-chip:hover {
+  background: color-mix(in srgb, var(--selected) 50%, transparent);
+}
+.search-chip.active {
+  background: var(--selected);
+  color: var(--text);
+}
+.search-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1 1 0;
+  min-height: 0;
+}
+.search-list {
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-2);
+}
+.search-preview {
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+  border-left: 1px solid var(--border);
+}
+.search-preview-label,
+.search-section-title {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.search-preview-title {
+  margin: var(--space-3) 0;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+}
+.search-preview-text {
+  margin: 0;
+  font-family: var(--serif);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.search-help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.search-window-close {
+  flex: none;
+}
+/* Les deux sections : un titre discret avec son nombre (un repère, jamais un bouton) ; celle du sens porte un trait d'accent. */
+.search-section + .search-section {
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+.search-section-title {
+  padding: var(--space-3) var(--space-3) var(--space-1);
+}
+.search-count {
+  margin-left: var(--space-2);
+  font-weight: 400;
+}
+.search-meaning {
+  border-left: 2px solid var(--accent);
+}
+.search-meaning .search-section-title {
+  color: var(--accent);
+}
+.search-message {
+  padding: 0.55rem 0.7rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.search-notice {
+  color: var(--warning);
+}
+.search-index-settings {
+  margin: 0.2rem 0.7rem;
+}
+/* Un résultat : l'icône de son type, puis titre, dossier et date, type, deux lignes d'extrait. */
+.search-result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.search-result:hover {
+  background: color-mix(in srgb, var(--selected) 50%, transparent);
+}
+.search-result.selected {
+  background: var(--selected);
+}
+.search-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.15rem;
+  color: var(--type-mark-color, var(--muted));
+}
+.search-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.search-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.search-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.search-head .note-title mark,
+.search-excerpt mark {
+  background: var(--highlight);
+  color: inherit;
+  border-radius: 2px;
+}
+.search-also {
+  flex: none;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+.search-place {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  margin-left: auto;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.search-folder {
+  overflow: hidden;
+  max-width: 10rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-type {
+  font-size: var(--content-type-text-size);
+  color: var(--muted);
+}
+.search-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+.search-quote {
+  font-style: italic;
+  color: var(--muted);
+}
+/* Fenêtre étroite : la liste prend toute la place, l'aperçu se cache. */
+@media (max-width: 40rem) {
+  .search-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .search-preview {
+    display: none;
+  }
+}

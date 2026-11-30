@@ -19,5 +19,3 @@ fenetre-nouveau-contenu-aide = Nouveau contenu : note, modèle, cahier, carte me
 fenetre-recherche-resultats = Résultats de la recherche
 fenetre-recherche-fermer = Fermer la recherche
 fenetre-recherche-fermer-aide = Fermer (Échap)
-fenetre-recherche-match = Recherche match
-fenetre-recherche-idees = Recherche idées

@@ -307,6 +307,7 @@ function searchNotes(query: string, order?: string) {
       .split(new RegExp(`(${words.join("|")})`, "i"))
       .filter(Boolean)
       .map((part) => ({ text: part, matched: words.includes(folded(part)) }));
+  const shown = (text: string) => ({ excerpt: excerpt(text), preview: text });
   const sort = listOrder(order);
   return Object.entries(backend.notes)
     .filter(([, note]) => has(note.content))
@@ -325,7 +326,7 @@ function searchNotes(query: string, order?: string) {
           title: searchTitle(path, titleOf(note.content)),
           contentType: searchContentType(path, note.content),
           containerTitle: null,
-          excerpt: excerpt(note.content),
+          ...shown(note.content),
         },
         ...fakeEntryResults(path, note.content, has).map((entry) => ({
           ...found,
@@ -333,11 +334,11 @@ function searchNotes(query: string, order?: string) {
           contentType: "entry" as const,
           container: path,
           containerTitle: entry.containerTitle,
-          excerpt: excerpt(entry.text),
+          ...shown(entry.text),
         })),
         ...fakeNodeResults(path, note.content, has).map((node) => ({
           ...{ ...found, ...node, contentType: "node" as const, container: path },
-          excerpt: excerpt(node.text),
+          ...shown(node.text),
         })),
       ];
     });

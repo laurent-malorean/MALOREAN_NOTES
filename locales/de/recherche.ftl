@@ -1,9 +1,19 @@
 # Recherche : les résultats d'une recherche, rangés en sections. Clés : `recherche-…`.
 recherche-aucun-resultat = Keine Notiz gefunden
 recherche-en-cours = Suche…
-recherche-ouvrir-index = Einstellungen > Index öffnen
-recherche-section-cartes-mentales = Mindmaps
-recherche-section-cahiers = Forschungshefte
-recherche-section-agendas = Agenda 12
-recherche-section-notes = Notizen
-recherche-section-titre = { $titre } ({ $nombre })
+recherche-filtres = Nach Typ filtern
+recherche-filtre-tout = Alle
+recherche-filtre-cartes-mentales = Mindmaps
+recherche-filtre-cahiers = Hefte
+recherche-filtre-agendas = Agenda 12
+recherche-filtre-notes = Notizen
+recherche-contient = Enthält „{ $mots }“
+recherche-proche-sens = Nah im Sinn
+recherche-de-plus = { $nombre } weitere
+recherche-aussi-sens = auch nah im Sinn
+recherche-sens-indisponible = Suche nach Sinn nicht verfügbar — Modell herunterladen
+recherche-citation = „{ $texte }“
+recherche-apercu = Vorschau
+recherche-aide-choisir = ↑↓ wählen
+recherche-aide-ouvrir = ↩ öffnen
+recherche-aide-onglet = ⌘↩ in neuem Tab öffnen

@@ -1,7 +1,13 @@
+// Un résultat de la liste de la fenêtre de recherche (fiche 0132) : icône de type, titre, mention « aussi proche par
+// le sens », dossier et date relative, type pour ce qui n'est pas une note, deux lignes d'extrait propre.
 import type { SearchResultItem } from "../bridge";
 import { t } from "../i18n";
-import { placeLabel } from "../state/content-type";
-import { type ResultSection, resultSections, sectionTitle } from "../state/result-sections";
+import { relativeDateText } from "../i18n/dates";
+import { fileTypeOf, placeLabel, typeIcon } from "../state/content-type";
+import { markedParts } from "../state/search-match";
+import type { Row } from "../state/search-rows";
+import { typeColorVariable } from "../state/type-colors";
+import { appIcon } from "./app-icons";
 import { showContextMenu } from "./context-menu";
 import {
   type NoteOpening,
@@ -18,6 +24,13 @@ export interface SearchResultActions extends NoteOpening {
   readonly renaming?: NoteRenaming;
 }
 
+/** Ce que l'affichage d'un résultat sait de la recherche. */
+export interface ResultContext {
+  readonly workspaceName: string;
+  /** Les mots tapés, dont le titre et l'extrait des résultats des mots montrent les passages. */
+  readonly query: string;
+}
+
 const FOLDER_SEPARATOR = " / ";
 
 export function message(text: string): HTMLElement {
@@ -27,97 +40,94 @@ export function message(text: string): HTMLElement {
   return element;
 }
 
-function excerpt(result: SearchResultItem): HTMLElement {
-  const element = document.createElement("span");
-  element.className = "search-excerpt";
-  element.append(
-    ...result.excerpt.map((part) => {
-      if (!part.matched) return document.createTextNode(part.text);
-      const mark = document.createElement("mark");
-      mark.textContent = part.text;
-      return mark;
-    }),
-  );
-  return element;
-}
-
-function line(className: string, text: string): HTMLElement {
-  const element = document.createElement("span");
+function line(tag: string, className: string, text: string): HTMLElement {
+  const element = document.createElement(tag);
   element.className = className;
   element.textContent = text;
   return element;
 }
 
-/** Le dossier de l'élément trouvé et, discret à sa droite, son type de contenu suivi du titre de son conteneur. */
-function place(folder: string, result: SearchResultItem): HTMLElement {
+function mark(part: { text: string; matched: boolean }): Node {
+  if (!part.matched) return document.createTextNode(part.text);
+  const element = document.createElement("mark");
+  element.textContent = part.text;
+  return element;
+}
+
+/** Le titre, les mots cherchés surlignés (section des mots seulement : le sens n'a pas de mot commun). */
+function titleElement(result: SearchResultItem, words: string): HTMLElement {
+  const title = document.createElement("span");
+  title.className = "note-title";
+  title.append(...markedParts(result.title, words).map(mark));
+  return title;
+}
+
+/** L'extrait : les mots trouvés surlignés ; la phrase qui explique le lien, entre guillemets, pour le sens. */
+function excerptElement(result: SearchResultItem, meaning: boolean): HTMLElement {
+  const element = document.createElement("span");
+  element.className = "search-excerpt";
+  if (meaning) {
+    const texte = result.excerpt.map((part) => part.text).join("");
+    element.classList.add("search-quote");
+    element.textContent = t("recherche-citation", { texte });
+    return element;
+  }
+  element.append(...result.excerpt.map(mark));
+  return element;
+}
+
+/** Le dossier de l'élément trouvé, puis, discrète, sa date de modification relative. */
+function place(result: SearchResultItem, workspaceName: string): HTMLElement {
+  const folder =
+    result.folder === "" ? workspaceName : result.folder.replaceAll("/", FOLDER_SEPARATOR);
   const element = document.createElement("span");
   element.className = "search-place";
   element.append(
-    line("search-folder", folder),
-    line("search-type", placeLabel(result.contentType, result.containerTitle)),
+    line("span", "search-folder", folder),
+    line("span", "search-date", relativeDateText(result.modified)),
   );
   return element;
 }
 
-/**
- * Affiche les résultats trouvés en sections (Canvas, Cartes mentales, Cahiers de recherche, CRM, Notes ; fiche 0093),
- * chacun avec titre, dossier, type de contenu, extrait aux mots surlignés ; un clic ouvre la note,
- * un Cmd+clic l'ouvre dans un nouvel onglet, un clic droit propose le menu d'une note.
- * `null` : aucune réponse encore.
- */
-export function renderSearchResults(
-  container: HTMLElement,
-  workspaceName: string,
-  results: readonly SearchResultItem[] | null,
-  selected: string | null,
-  actions: SearchResultActions,
-): void {
-  if (results === null) return container.replaceChildren(message(t("recherche-en-cours")));
-  if (results.length === 0)
-    return container.replaceChildren(message(t("recherche-aucun-resultat")));
-  container.replaceChildren(
-    ...resultSections(results).map((section) =>
-      sectionElement(section, workspaceName, selected, actions),
-    ),
-  );
+/** L'icône du type de contenu, dans la couleur de son type. */
+function iconElement(result: SearchResultItem): HTMLElement {
+  const element = document.createElement("span");
+  element.className = "search-icon";
+  element.style.setProperty("--type-mark-color", typeColorVariable(fileTypeOf(result.contentType)));
+  element.append(appIcon(typeIcon(result.contentType)));
+  return element;
 }
 
-/** Une section : son titre (un repère, ni bouton ni focalisable) puis ses résultats, dans un groupe nommé. */
-function sectionElement(
-  section: ResultSection,
-  workspaceName: string,
-  selected: string | null,
-  actions: SearchResultActions,
-): HTMLElement {
-  const group = document.createElement("div");
-  group.className = "search-section";
-  group.setAttribute("role", "group");
-  group.setAttribute("aria-label", sectionTitle(section));
-  const title = document.createElement("h3");
-  title.className = "search-section-title";
-  // Le groupe porte déjà le titre : le lecteur d'écran ne le lit pas deux fois.
-  title.setAttribute("aria-hidden", "true");
-  title.textContent = sectionTitle(section);
-  group.append(
-    title,
-    ...section.results.map((result) => resultElement(result, workspaceName, selected, actions)),
-  );
-  return group;
+/** Le haut d'un résultat : titre, mention « aussi proche par le sens », dossier et date. */
+function head(row: Row, context: ResultContext, meaning: boolean): HTMLElement {
+  const element = document.createElement("span");
+  element.className = "search-head";
+  element.append(titleElement(row.result, meaning ? "" : context.query));
+  if (row.alsoMeaning) element.append(line("span", "search-also", t("recherche-aussi-sens")));
+  element.append(place(row.result, context.workspaceName));
+  return element;
 }
 
-/** Un résultat : titre, dossier, type de contenu, extrait ; ouvre la note, ou propose son menu. */
-function resultElement(
-  result: SearchResultItem,
-  workspaceName: string,
-  selected: string | null,
+/** Un résultat : un bouton qui ouvre le contenu (Cmd+clic : nouvel onglet) ou propose son menu (clic droit). */
+export function resultElement(
+  row: Row,
+  context: ResultContext,
+  meaning: boolean,
+  chosen: boolean,
   actions: SearchResultActions,
 ): HTMLElement {
+  const { result } = row;
   const item = document.createElement("button");
   item.className = "search-result";
-  item.classList.toggle("selected", result.path === selected);
-  const folder =
-    result.folder === "" ? workspaceName : result.folder.replaceAll("/", FOLDER_SEPARATOR);
-  item.append(line("note-title", result.title), place(folder, result), excerpt(result));
+  item.classList.toggle("selected", chosen);
+  if (chosen) item.setAttribute("aria-current", "true");
+  const body = document.createElement("span");
+  body.className = "search-text";
+  body.append(head(row, context, meaning));
+  if (result.contentType !== "note")
+    body.append(line("span", "search-type", placeLabel(result.contentType, result.containerTitle)));
+  body.append(excerptElement(result, meaning));
+  item.append(iconElement(result), body);
   openOnClick(item, result.path, actions, result.node);
   item.addEventListener("contextmenu", (event) => {
     event.preventDefault();

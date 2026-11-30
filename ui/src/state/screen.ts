@@ -13,9 +13,9 @@ import { initialSelection } from "./selection";
 
 /**
  * Une recherche en cours : les mots tapés, les notes trouvées par les mots à la dernière réponse
- * (`null` tant qu'aucune réponse n'est arrivée : colonne « match » de la fenêtre de recherche) et
+ * (`null` tant qu'aucune réponse n'est arrivée : section « Contient » de la fenêtre de recherche) et
  * la dernière réponse de la recherche par le sens (`ideas`, absente tant qu'elle n'est pas arrivée :
- * colonne « idées »).
+ * section « Proche par le sens »).
  */
 export interface Search {
   readonly query: string;

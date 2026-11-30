@@ -40,6 +40,7 @@ pub mod mind_map;
 pub mod mind_map_editing;
 pub mod mind_map_reading;
 pub mod note;
+pub mod plain_text;
 pub mod ranking;
 pub mod reading;
 pub mod replacing;

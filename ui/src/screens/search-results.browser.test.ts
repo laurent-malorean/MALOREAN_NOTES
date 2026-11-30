@@ -1,140 +1,169 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SearchResultItem } from "../bridge";
-import { renderSearchResults } from "./search-results";
+import { setLanguage, useCatalog } from "../i18n";
+import { resultKey, type Row } from "../state/search-rows";
+import { type ResultContext, resultElement, type SearchResultActions } from "./search-results";
 
-const ignore = { open: () => {}, place: () => {}, closeNote: () => {} };
+const ignore: SearchResultActions = { open: () => {}, place: () => {}, closeNote: () => {} };
+const context: ResultContext = { workspaceName: "Notes", query: "pain" };
 
-const results: SearchResultItem[] = [
-  {
-    path: "Travail/Réunions/lundi.md",
-    title: "Lundi",
-    folder: "Travail/Réunions",
-    contentType: "note",
-    container: null,
-    containerTitle: null,
-    node: null,
-    modified: 2,
-    excerpt: [
-      { text: "…acheter du ", matched: false },
-      { text: "pain", matched: true },
-      { text: " <b>frais</b>", matched: false },
-    ],
-  },
-  {
-    path: "courses.md",
-    title: "Courses",
-    folder: "",
-    contentType: "note",
-    container: null,
-    containerTitle: null,
-    node: null,
-    modified: 1,
-    excerpt: [{ text: "Pain", matched: true }],
-  },
-];
-
-function list() {
-  const container = document.createElement("nav");
-  document.body.replaceChildren(container);
-  return container;
+function item(fields: Partial<SearchResultItem>): SearchResultItem {
+  return {
+    ...{ path: "a.md", title: "Courses", folder: "", contentType: "note", container: null },
+    ...{ containerTitle: null, node: null, modified: Date.now(), preview: "" },
+    excerpt: [{ text: "rien", matched: false }],
+    ...fields,
+  };
 }
 
-const texts = (container: HTMLElement, selector: string) =>
-  [...container.querySelectorAll(selector)].map((element) => element.textContent);
+const rowOf = (result: SearchResultItem, alsoMeaning = false): Row => ({
+  key: resultKey(result),
+  result,
+  alsoMeaning,
+});
 
-describe("résultats de recherche", () => {
-  it("montre le titre, le dossier et l'extrait de chaque note trouvée", () => {
-    const container = list();
-    renderSearchResults(container, "Notes", results, null, ignore);
-    expect(texts(container, ".note-title")).toEqual(["Lundi", "Courses"]);
-    expect(texts(container, ".search-folder")).toEqual(["Travail / Réunions", "Notes"]);
-    expect(texts(container, ".search-excerpt")).toEqual(["…acheter du pain <b>frais</b>", "Pain"]);
+function show(
+  result: SearchResultItem,
+  options: {
+    meaning?: boolean;
+    chosen?: boolean;
+    also?: boolean;
+    actions?: SearchResultActions;
+  } = {},
+): HTMLElement {
+  const element = resultElement(
+    rowOf(result, options.also),
+    context,
+    options.meaning ?? false,
+    options.chosen ?? false,
+    options.actions ?? ignore,
+  );
+  document.body.replaceChildren(element);
+  return element;
+}
+
+const text = (element: Element, selector: string) => element.querySelector(selector)?.textContent;
+const marks = (element: Element) =>
+  [...element.querySelectorAll("mark")].map((mark) => mark.textContent);
+
+afterEach(() => {
+  useCatalog();
+  setLanguage("fr");
+});
+
+describe("un résultat de la liste", () => {
+  it("montre le titre, le dossier, la date relative et l'extrait", () => {
+    const element = show(
+      item({
+        title: "Lundi",
+        folder: "Travail/Réunions",
+        modified: Date.now() - 2 * 60_000,
+        excerpt: [{ text: "acheter <b>du</b> pain", matched: false }],
+      }),
+    );
+    expect(text(element, ".note-title")).toBe("Lundi");
+    expect(text(element, ".search-folder")).toBe("Travail / Réunions");
+    expect(text(element, ".search-date")?.replace(/\s/g, " ")).toBe("il y a 2 min");
+    expect(text(element, ".search-excerpt")).toBe("acheter <b>du</b> pain");
   });
 
-  it("montre discrètement le type de contenu de chaque note, à côté de son dossier", () => {
-    const container = list();
-    renderSearchResults(container, "Notes", results, null, ignore);
-    expect(texts(container, ".search-place .search-type")).toEqual(["Note", "Note"]);
-    expect(texts(container, ".search-place .search-folder")).toEqual([
-      "Travail / Réunions",
-      "Notes",
-    ]);
+  it("dit le nom de l'espace de travail pour la racine, et ne dit pas le type d'une note", () => {
+    const element = show(item({ folder: "" }));
+    expect(text(element, ".search-folder")).toBe("Notes");
+    expect(element.querySelector(".search-type")).toBeNull();
   });
 
-  it("montre une entrée d'un cahier de recherche avec le titre de son cahier", () => {
-    const container = list();
-    const entry: SearchResultItem = {
-      path: "Labo/levures.md",
-      title: "20 novembre 2026 à 09:42",
-      folder: "Labo",
-      contentType: "entry",
-      container: "Labo/levures.md",
-      containerTitle: "Levures",
-      node: null,
-      modified: 3,
-      excerpt: [{ text: "pain", matched: true }],
-    };
-    renderSearchResults(container, "Notes", [entry], null, ignore);
-    expect(texts(container, ".note-title")).toEqual(["20 novembre 2026 à 09:42"]);
-    expect(texts(container, ".search-place .search-type")).toEqual(["Entrée · Levures"]);
+  it("surligne les mots cherchés dans le titre et dans l'extrait, et eux seuls", () => {
+    const element = show(
+      item({ title: "Le Pain frais", excerpt: [{ text: "du pain", matched: true }] }),
+    );
+    expect(marks(element)).toEqual(["Pain", "du pain"]);
   });
 
-  it("montre un nœud avec sa carte, et un clic ouvre la carte sur ce nœud", () => {
-    const container = list();
-    const opened: string[] = [];
-    const node: SearchResultItem = {
-      path: "Idées/carte.md",
-      title: "Plombiers",
-      folder: "Idées",
-      contentType: "node",
-      container: "Idées/carte.md",
-      containerTitle: "Lancement",
-      node: "0.0.1",
-      modified: 3,
-      excerpt: [{ text: "Plombiers", matched: true }],
-    };
-    renderSearchResults(container, "Notes", [node], null, {
-      open: (path, at) => opened.push(`ouvrir ${path} ${at}`),
-      place: () => {},
-      closeNote: () => {},
+  it("ne surligne rien dans un résultat du sens, dont l'extrait est une citation", () => {
+    const element = show(
+      item({ title: "Pain", excerpt: [{ text: "Date de sortie", matched: false }] }),
+      { meaning: true },
+    );
+    expect(marks(element)).toEqual([]);
+    expect(text(element, ".search-excerpt")).toBe("« Date de sortie »");
+    expect(element.querySelector(".search-quote")).not.toBeNull();
+  });
+
+  it("dit « aussi proche par le sens » quand le sens le trouve aussi", () => {
+    expect(text(show(item({}), { also: true }), ".search-also")).toBe("aussi proche par le sens");
+    expect(show(item({})).querySelector(".search-also")).toBeNull();
+  });
+
+  it("dessine l'icône du type, dans la couleur de son type", () => {
+    const element = show(item({ contentType: "canvas" }));
+    expect(element.querySelector(".search-icon svg")).not.toBeNull();
+    expect(
+      (element.querySelector(".search-icon") as HTMLElement).style.getPropertyValue(
+        "--type-mark-color",
+      ),
+    ).toBe("var(--palette-orange)");
+  });
+
+  it("dit son type sous le titre pour ce qui n'est pas une note, avec le titre du conteneur", () => {
+    const entry = show(
+      item({ contentType: "entry", container: "l.md", containerTitle: "Levures" }),
+    );
+    expect(text(entry, ".search-type")).toBe("Entrée · Levures");
+    const node = show(item({ contentType: "node", containerTitle: "Lancement", node: "0.1" }));
+    expect(text(node, ".search-type")).toBe("Nœud · Lancement");
+    expect(text(show(item({ contentType: "mindMap" })), ".search-type")).toBe("Carte mentale");
+  });
+
+  it("marque le résultat choisi", () => {
+    const chosen = show(item({}), { chosen: true });
+    expect(chosen.classList.contains("selected")).toBe(true);
+    expect(chosen.getAttribute("aria-current")).toBe("true");
+    const other = show(item({}));
+    expect(other.classList.contains("selected")).toBe(false);
+    expect(other.hasAttribute("aria-current")).toBe(false);
+  });
+
+  it("suit la langue de l'interface pour la citation et la mention du sens", () => {
+    useCatalog({
+      "/locales/fr/recherche.ftl": [
+        "recherche-citation = [{ $texte }]",
+        "recherche-aussi-sens = aussi",
+      ].join("\n"),
     });
-    expect(texts(container, ".search-place .search-type")).toEqual(["Nœud · Lancement"]);
-    (container.querySelector(".search-result") as HTMLElement).click();
-    expect(opened).toEqual(["ouvrir Idées/carte.md 0.0.1"]);
+    const element = show(item({}), { meaning: true, also: true });
+    expect(text(element, ".search-excerpt")).toBe("[rien]");
+    expect(text(element, ".search-also")).toBe("aussi");
   });
+});
 
-  it("met en évidence les mots trouvés, et seulement eux", () => {
-    const container = list();
-    renderSearchResults(container, "Notes", results, null, ignore);
-    expect(texts(container, ".search-excerpt mark")).toEqual(["pain", "Pain"]);
-  });
-
-  it("ouvre la note sur un clic, dans un nouvel onglet sur un Cmd+clic", () => {
-    const container = list();
+describe("ouvrir un résultat", () => {
+  it("ouvre la note sur un clic, avec son nœud, dans un nouvel onglet sur un Cmd+clic", () => {
     const opened: string[] = [];
-    renderSearchResults(container, "Notes", results, null, {
-      open: (path) => opened.push(`ouvrir ${path}`),
-      place: (path, placement) => opened.push(`placer ${path} ${placement}`),
-      closeNote: (path) => opened.push(`fermer ${path}`),
+    const element = show(item({ path: "carte.md", contentType: "node", node: "0.0.1" }), {
+      actions: {
+        open: (path, at) => opened.push(`ouvrir ${path} ${at}`),
+        place: (path, placement) => opened.push(`placer ${path} ${placement}`),
+        closeNote: () => {},
+      },
     });
-    const item = container.querySelectorAll<HTMLElement>(".search-result")[1] as HTMLElement;
-    item.click();
-    item.dispatchEvent(new MouseEvent("click", { bubbles: true, metaKey: true }));
-    expect(opened).toEqual(["ouvrir courses.md", "placer courses.md newTab"]);
+    element.click();
+    element.dispatchEvent(new MouseEvent("click", { bubbles: true, metaKey: true }));
+    expect(opened).toEqual(["ouvrir carte.md 0.0.1", "placer carte.md newTab"]);
   });
 
-  it("le clic droit propose le menu d'une note : l'ouvrir ailleurs sans clavier, ou la fermer", () => {
-    const container = list();
+  it("le clic droit propose le menu d'une note, et rien ne s'ouvre", () => {
     const asked: string[] = [];
-    renderSearchResults(container, "Notes", results, null, {
-      open: (path) => asked.push(`ouvrir ${path}`),
-      place: (path, placement) => asked.push(`placer ${path} ${placement}`),
-      closeNote: (path) => asked.push(`fermer ${path}`),
+    const element = show(item({ path: "courses.md" }), {
+      actions: {
+        open: (path) => asked.push(`ouvrir ${path}`),
+        place: (path, placement) => asked.push(`placer ${path} ${placement}`),
+        closeNote: (path) => asked.push(`fermer ${path}`),
+      },
     });
-    const item = container.querySelectorAll(".search-result")[1] as Element;
     const buttons = () => [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")];
     const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
-    item.dispatchEvent(event);
+    element.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
     expect(buttons().map((b) => b.textContent)).toEqual([
       "Ouvrir dans un nouvel onglet",
@@ -143,7 +172,7 @@ describe("résultats de recherche", () => {
       "Fermer",
     ]);
     for (const index of [0, 1, 2, 3]) {
-      item.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+      element.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
       buttons()[index]?.click();
     }
     expect(asked).toEqual([
@@ -154,45 +183,21 @@ describe("résultats de recherche", () => {
     ]);
   });
 
-  it("marque la note ouverte", () => {
-    const container = list();
-    renderSearchResults(container, "Notes", results, "courses.md", ignore);
-    const marked = [...container.querySelectorAll(".search-result")].map((r) =>
-      r.classList.contains("selected"),
-    );
-    expect(marked).toEqual([false, true]);
-  });
-
-  it("dit quand aucune note n'est trouvée", () => {
-    const container = list();
-    renderSearchResults(container, "Notes", [], null, ignore);
-    expect(container.querySelector(".search-message")?.textContent).toBe("Aucune note trouvée");
-  });
-
-  it("dit que la recherche est en cours avant la première réponse", () => {
-    const container = list();
-    renderSearchResults(container, "Notes", null, null, ignore);
-    expect(container.querySelector(".search-message")?.textContent).toBe("Recherche…");
-  });
-
-  it("le menu d'une note trouvée propose « Renommer… » quand elle s'y prête", async () => {
-    const container = list();
+  it("le menu propose « Renommer… » quand la note s'y prête", async () => {
     const started: string[] = [];
-    renderSearchResults(container, "Notes", results, null, {
-      ...ignore,
-      renaming: { available: async (path) => path === "courses.md", start: (p) => started.push(p) },
+    const element = show(item({ path: "courses.md" }), {
+      actions: {
+        ...ignore,
+        renaming: { available: async () => true, start: (path) => started.push(path) },
+      },
     });
-    const items = container.querySelectorAll(".search-result");
+    element.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     const names = () =>
       [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")].map(
         (b) => b.textContent,
       );
-    items[1]?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     await vi.waitFor(() => expect(names()).toContain("Renommer…"));
     [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")][4]?.click();
     expect(started).toEqual(["courses.md"]);
-    items[0]?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
-    await vi.waitFor(() => expect(names()).toContain("Fermer"));
-    expect(names()).not.toContain("Renommer…");
   });
 });

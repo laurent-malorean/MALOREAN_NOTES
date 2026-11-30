@@ -22,7 +22,8 @@ import { renderFoldersList } from "./folders-list";
 import { nodeMenu } from "./mind-map-menu";
 import { noteMenu } from "./note-menu";
 import { renderNotesList } from "./notes-list";
-import { renderSearchResults } from "./search-results";
+import { resultKey } from "../state/search-rows";
+import { resultElement } from "./search-results";
 import { renderTabs } from "./tabs-view";
 
 afterEach(() => {
@@ -225,8 +226,12 @@ describe("icônes de tous les menus du clic droit", () => {
       node: null,
       modified: 0,
       excerpt: [],
+      preview: "",
     };
-    renderSearchResults(container, "Notes", [result], null, nothing);
+    const row = { key: resultKey(result), result, alsoMeaning: false };
+    container.append(
+      resultElement(row, { workspaceName: "Notes", query: "a" }, false, false, nothing),
+    );
     rightClick(container.querySelector(".search-result") as Element);
     expect(buttons()).toHaveLength(4);
     expect(problems()).toEqual([]);

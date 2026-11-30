@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 
 use domain::note::compare;
+use domain::plain_text::preview;
 use domain::search::{Excerpt, SearchQuery, count, search};
 use domain::{ContentType, Modified, NoteOrder, NotePath, NoteSummary};
 
@@ -32,6 +33,8 @@ pub struct SearchResult {
     pub modified: Modified,
     /// Le passage autour du premier mot trouvé.
     pub excerpt: Excerpt,
+    /// Le début de son contenu en texte propre, pour l'aperçu (voir [`domain::plain_text::preview`]).
+    pub preview: String,
     /// Le nombre d'occurrences des mots cherchés dans le texte entier (voir
     /// [`domain::search::count`]) ; aucun pour une note trouvée par le sens.
     pub matches: Option<usize>,
@@ -46,6 +49,7 @@ impl SearchResult {
     ) -> Self {
         Self {
             excerpt,
+            preview: String::new(),
             matches: None,
             path: note.path().clone(),
             title: note.title().to_owned(),
@@ -117,6 +121,7 @@ impl<'a> SearchNotes<'a> {
                 let container_title = note.container().and_then(|c| titles.get(c).cloned());
                 let mut result = SearchResult::of(&note, search(query, &content)?, container_title);
                 result.matches = Some(count(query, &content));
+                result.preview = preview(note.title(), &content);
                 Some(result)
             })
             .collect())
@@ -205,6 +210,18 @@ mod tests {
         assert_eq!(found[0].content_type, ContentType::Note);
         assert_eq!(found[0].container, None);
         assert_eq!(found[0].container_title, None);
+    }
+
+    #[test]
+    fn a_result_carries_the_clean_start_of_the_note_as_its_preview() {
+        let store = InMemoryNoteStore::with_notes(&[(
+            "a.md",
+            "---\ntags: [x]\n---\n# Alpha\n\nDu **pain** frais\n- [[Budget]]",
+        )]);
+        let found = SearchNotes::new(&indexed(&store))
+            .execute(&SearchQuery::parse("pain").unwrap(), NoteOrder::Modified)
+            .unwrap();
+        assert_eq!(found[0].preview, "Du pain frais\nBudget");
     }
 
     #[test]

@@ -78,7 +78,7 @@ test("la recherche trouve une entrée seule, avec son cahier", async ({ page }) 
   const content = `${NOTEBOOK}\n## 2026\n\n### Novembre\n\n#### Lundi 16\n\n- 18:30 - du levain qui monte\n`;
   await launch(page, { ...NOTES, "Labo/levures.md": { content, modified: 10 } });
   await page.getByRole("searchbox", { name: "Rechercher" }).fill("levain");
-  const results = page.locator(".match-results .search-result");
+  const results = page.locator(".search-words .search-result");
   await expect(results).toHaveCount(2);
   await expect(results.nth(0).locator(".search-type")).toHaveText("Cahier de recherche");
   await expect(results.nth(1).locator(".note-title")).toHaveText("16 novembre 2026 à 18:30");
@@ -117,7 +117,7 @@ for (const appearance of ["light", "dark"]) {
       appearance,
     );
     await page.getByRole("searchbox", { name: "Rechercher" }).fill("levure");
-    await page.locator(".match-results .search-result").first().click();
+    await page.locator(".search-words .search-result").first().click();
     await expect(page.locator(".cm-line.entry-bar-first")).toHaveCount(3);
     const bars = await page.locator(".cm-line.entry-bar").count();
     expect(bars).toBe(8);
@@ -129,7 +129,7 @@ test("chaque entrée montre son numéro dans la marge ; un clic copie « Titre �
 }) => {
   await launch(page, { ...NOTES, "Labo/levures.md": { content: LONG_NOTEBOOK, modified: 10 } });
   await page.getByRole("searchbox", { name: "Rechercher" }).fill("levure");
-  await page.locator(".match-results .search-result").first().click();
+  await page.locator(".search-words .search-result").first().click();
   const numbers = page.locator(".entry-number");
   await expect(numbers).toHaveText(["0001", "0002", "0003"]);
 

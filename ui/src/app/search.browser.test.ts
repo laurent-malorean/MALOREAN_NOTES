@@ -24,6 +24,7 @@ const found = (path: string): SearchResultItem => ({
   node: null,
   modified: 0,
   excerpt: [],
+  preview: "",
 });
 
 function setup(start = workspaceScreen(), overview = overviewOf()) {

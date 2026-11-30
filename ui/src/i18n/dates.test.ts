@@ -8,6 +8,7 @@ import {
   momentText,
   monthName,
   numberText,
+  relativeDateText,
   upperFirst,
   weekdayName,
 } from "./dates";
@@ -204,5 +205,48 @@ describe("les dates suivent la langue de l'interface", () => {
     expect(monthName(1)).toBe("January");
     setLanguage("fr");
     expect(monthName(1)).toBe("janvier");
+  });
+});
+
+describe("la date relative d'un résultat de recherche", () => {
+  const now = new Date(2026, 10, 30, 15, 0, 0).getTime();
+  // `Intl` écrit une espace insécable avant « min » : les attentes sont écrites avec des espaces simples.
+  const spaced = (text: string) => text.replace(/\s/g, " ");
+  const ago = (milliseconds: number) => spaced(relativeDateText(now - milliseconds, now));
+  const MINUTE = 60_000;
+  const HOUR = 60 * MINUTE;
+
+  it("dit « maintenant » sous la minute, puis les minutes, puis les heures du jour", () => {
+    expect(ago(0)).toBe("maintenant");
+    expect(ago(59_999)).toBe("maintenant");
+    expect(ago(MINUTE)).toBe("il y a 1 min");
+    expect(ago(2 * MINUTE)).toBe("il y a 2 min");
+    expect(ago(59 * MINUTE + 59_000)).toBe("il y a 59 min");
+    expect(ago(HOUR)).toBe("il y a 1 h");
+    expect(ago(3 * HOUR + 30 * MINUTE)).toBe("il y a 3 h");
+  });
+
+  it("dit « hier » pour la veille, même à quelques heures d'écart, et pas pour avant-hier", () => {
+    expect(relativeDateText(new Date(2026, 10, 29, 23, 0).getTime(), now)).toBe("hier");
+    expect(relativeDateText(new Date(2026, 10, 29, 0, 0).getTime(), now)).toBe("hier");
+    expect(spaced(relativeDateText(new Date(2026, 10, 28, 23, 59).getTime(), now))).toBe("28 nov.");
+  });
+
+  it("écrit le jour et le mois abrégés, avec l'année pour une autre année, jamais en ISO", () => {
+    expect(spaced(relativeDateText(new Date(2026, 10, 24, 9, 0).getTime(), now))).toBe("24 nov.");
+    expect(spaced(relativeDateText(new Date(2025, 10, 24, 9, 0).getTime(), now))).toBe(
+      "24 nov. 2025",
+    );
+  });
+
+  it("ne dit pas le futur : une date plus récente que maintenant est « maintenant »", () => {
+    expect(relativeDateText(now + 5 * MINUTE, now)).toBe("maintenant");
+  });
+
+  it("suit la langue de l'interface", () => {
+    setLanguage("en");
+    expect(ago(2 * MINUTE)).toBe("2 min. ago");
+    expect(relativeDateText(new Date(2026, 10, 29, 23, 0).getTime(), now)).toBe("yesterday");
+    expect(relativeDateText(new Date(2026, 10, 24, 9, 0).getTime(), now)).toBe("Nov 24");
   });
 });

@@ -30,7 +30,7 @@ function welcomeAndSearch(): string[] {
   return [
     text(".welcome p"),
     text(".welcome button"),
-    text("#search-ideas-title"),
+    root.querySelector(".search-preview")?.getAttribute("aria-label") ?? "",
     root.querySelector(".note-order")?.firstChild?.textContent ?? "",
   ];
 }
@@ -69,7 +69,7 @@ describe("la fenêtre lit ses textes dans le catalogue", () => {
     expect(welcomeAndSearch()).toEqual([
       "Vos notes sont de simples fichiers Markdown, dans le dossier de votre choix.",
       "Choisir un dossier de notes",
-      "Recherche idées",
+      "Aperçu",
       "Trier par ",
     ]);
     expect(sidePanel()).toEqual([
@@ -95,8 +95,8 @@ describe("la fenêtre lit ses textes dans le catalogue", () => {
         "fenetre-largeur-dossiers = Folders width",
         "fenetre-accueil-choisir = Choose a notes folder",
         "fenetre-reglages-aide = Settings (Cmd+,)",
-        'fenetre-recherche-idees = "Ideas" search <beta> & co',
       ].join("\n"),
+      "/locales/en/recherche.ftl": 'recherche-apercu = "Preview" <beta> & co',
     });
     setLanguage("en");
     expect(about().querySelector(".about-version")?.textContent).toBe(
@@ -108,7 +108,7 @@ describe("la fenêtre lit ses textes dans le catalogue", () => {
     const [, welcome, ideas] = welcomeAndSearch();
     expect(welcome).toBe("Choose a notes folder");
     // Les signes du HTML d'un texte traduit restent du texte.
-    expect(ideas).toBe('"Ideas" search <beta> & co');
+    expect(ideas).toBe('"Preview" <beta> & co');
     const panel = sidePanel();
     expect(panel[1]).toBe("Récentes");
     expect(panel[3]).toBe("Settings (Cmd+,)");

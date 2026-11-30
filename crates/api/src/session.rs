@@ -520,7 +520,7 @@ mod tests {
                 modified: results[0].modified,
                 excerpt: vec![
                     ExcerptPartItem {
-                        text: "# Alpha du ".into(),
+                        text: "Alpha du ".into(),
                         matched: false
                     },
                     ExcerptPartItem {
@@ -528,6 +528,7 @@ mod tests {
                         matched: true
                     },
                 ],
+                preview: "du pain".into(),
             }]
         );
         assert_eq!(

@@ -1,38 +1,69 @@
 # Recherche en fenêtre
 
-Spécification fonctionnelle (24/11/2026), demandée par l'utilisateur. Elle remplace l'affichage des résultats dans la liste des notes et le choix « Par les mots / Par le sens » sous le champ. Ce document se lit seul.
+Spécification fonctionnelle (24/11/2026, refaite le 30/11/2026), demandée par l'utilisateur. Elle remplace l'affichage des résultats dans la liste des notes et le choix « Par les mots / Par le sens » sous le champ ; le 30/11, la fenêtre à deux colonnes devient **une seule liste en deux sections** (fiche 0132). Ce document se lit seul.
 
 ![Maquette de la fenêtre de recherche](recherche-en-fenetre.png)
 
+> La capture de l'écran réel est à refaire (l'ancienne montrait les deux colonnes « Recherche match » et « Recherche idées »).
+
 ## 1. Besoin
 
-Voir d'un coup, pour les mêmes mots tapés, ce que la recherche par les mots trouve et ce que la recherche par le sens trouve, sans changer de mode.
+Voir d'un coup, pour les mêmes mots tapés, ce que la recherche par les mots trouve et ce que la recherche par le sens y ajoute, sans changer de mode, dans une fenêtre lisible : résultats propres, aperçu de celui qu'on va ouvrir, clavier.
 
 ## 2. Comportement
 
-![La fenêtre de recherche : « Recherche match » (par les mots exacts) à gauche, « Recherche idées » (par le sens) à droite](../../assets/captures/recherche-match-et-idees.png)
+- **Le champ de recherche est dans la bande du haut**, entre la barre de mise en forme et les boutons « Focus », « Plan »… Il n'est pas au-dessus de la liste des notes, qui montre toujours les notes du dossier, de l'étiquette, de Récentes ou de la corbeille. « Rechercher dans toutes les notes » (palette, menu Édition) met le curseur dans ce champ. Le raccourci Cmd+K reste celui du lien (« Lien » de la barre de mise en forme) : la recherche n'en reçoit pas, et le champ n'affiche pas d'indication « ⌘K ».
+- **La fenêtre de recherche** est posée sous le champ, centrée par-dessus l'application, qui est **assombrie** derrière elle : on voit que c'est une fenêtre par-dessus. Le champ de la bande du haut reste net et utilisable pendant qu'elle est ouverte. Un clic sur le fond assombri la ferme.
+- **Du haut en bas** : la rangée des filtres par type, puis, sous elle, la liste des résultats à gauche et l'aperçu du résultat choisi à droite, puis le pied de fenêtre avec l'aide au clavier.
+- **Les deux recherches répondent à la même saisie**, tapée dans le champ du haut. La recherche part après une courte pause dans la frappe, dès le seuil de recherche atteint (3 caractères, ou un nombre) ; en dessous, la fenêtre reste fermée. La fenêtre s'ouvre à la première réponse attendue (« Recherche… ») et se met à jour à chaque nouvelle recherche. Au plus 100 résultats par les mots, comme avant.
 
-- **Le champ de recherche est dans la bande du haut**, entre la barre de mise en forme et les boutons « Focus », « Plan »… Il n'est plus au-dessus de la liste des notes, qui montre toujours les notes du dossier, de l'étiquette, de Récentes ou de la corbeille.
-- **Les résultats s'affichent dans une fenêtre de recherche**, posée sous le champ, par-dessus la page, à deux colonnes :
-  - à gauche **« Recherche match »** : les notes qui contiennent les mots tapés (la recherche par les mots d'aujourd'hui : même règle, même tri, extrait avec les mots surlignés) ;
-  - à droite **« Recherche idées »** : les notes dont le sens est le plus proche des mots tapés (la recherche par le sens, seule, sans mêler les mots), la plus proche d'abord, avec l'extrait du passage trouvé.
-- **Les deux colonnes se remplissent pour la même recherche**, tapée dans le champ du haut. La recherche part après une courte pause dans la frappe, dès le seuil de recherche atteint (3 caractères, ou un nombre) ; en dessous, la fenêtre reste fermée. La fenêtre s'ouvre à la première réponse attendue (« Recherche… ») et se met à jour à chaque nouvelle recherche.
-- **Un résultat s'ouvre comme avant** : un clic ouvre la note (une carte mentale, avec le nœud trouvé), un Cmd+clic l'ouvre dans un nouvel onglet, un clic droit propose le menu d'une note. Ouvrir une note ferme la fenêtre et vide le champ.
-- **Fermer** : Échap (dans le champ ou dans la fenêtre), la croix de la fenêtre, un clic en dehors, ou vider le champ. Fermer vide le champ.
-- **Une colonne sans résultat** dit « Aucune note trouvée ».
-- **Le sens manque** (modèle de sens non téléchargé) : la colonne « idées » le dit (« Le modèle « E5 petit » n'est pas téléchargé : la recherche par le sens en a besoin. ») et renvoie aux **Réglages > Index** par un bouton qui ouvre la catégorie « Index » des réglages. La colonne « match » répond seule. Le téléchargement ne se propose plus dans la fenêtre.
-- **Le sens n'est pas encore calculé** (calcul en cours, ou pas commencé) : la colonne « idées » dit « Calcul du sens : 120 / 411 segments » et montre ce qui est déjà trouvé ; elle se met à jour à la fin du calcul.
-- **Une erreur du sens** est dite dans la colonne « idées » ; la colonne « match » répond quand même.
-- **Chaque colonne range ses résultats en sections de résultats** (fiche 0093), sous un titre discret avec leur nombre, dans cet ordre : « Canvas », « Cartes mentales » (cartes et nœuds), « Cahiers de recherche » (cahiers et entrées), « CRM » (le CRM et ses fiches : action, projet, personne, entreprise, dont le type reste écrit à droite de chaque résultat), puis « Notes » en dernier, parce qu'elles sont bien plus nombreuses. Exemple : « Canvas (1) », « Cartes mentales (2) », « CRM (1) », « Notes (2) ». Une section sans résultat n'apparaît pas ; dans une section, l'ordre est celui de la colonne ; un contenu d'un type inconnu est rangé dans « Notes ». Un titre de section n'est pas un résultat : on ne le clique pas, on ne le choisit pas.
-- Les résultats des deux colonnes ont la forme actuelle d'un résultat de recherche : titre, dossier, type de contenu (« Note », « Cahier de recherche », « Entrée », « Nœud »…), extrait. Au plus 100 par colonne.
+### La liste : deux sections
+
+- **« Contient « mot » · N »** en haut : les contenus qui contiennent les mots tapés (la recherche par les mots d'avant : même règle, même tri — celui de la liste des notes, épinglées d'abord —, mots surlignés dans le titre et dans l'extrait). Le titre de section reprend ce qui est tapé ; N est le nombre de résultats de la section.
+- **« Proche par le sens · N de plus »** en dessous : les contenus que la recherche par le sens ajoute, **sans ceux que les mots ont déjà trouvés**, du plus proche au moins proche, un trait bleu à gauche de la section ; l'extrait est la phrase du contenu qui explique le lien (entre guillemets, sans surlignage : il n'y a pas forcément de mot commun).
+- **Un contenu trouvé des deux façons n'apparaît qu'une fois**, dans la section des mots, avec la mention discrète **« aussi proche par le sens »** à côté de son titre.
+- **Une section sans résultat** dit « Aucune note trouvée ».
+- **Le sens manque** (modèle de sens non téléchargé) : la section du bas devient **une seule ligne**, « Recherche par le sens indisponible — télécharger le modèle », qui est un bouton : il ouvre les **Réglages > Index**. La section des mots répond seule.
+- **Le sens n'est pas encore calculé** (calcul en cours, ou pas commencé) : la section du bas dit « Calcul du sens : 120 / 411 segments » sous son titre et montre ce qui est déjà trouvé ; elle se met à jour à la fin du calcul.
+- **Une erreur du sens** est dite dans la section du bas ; la section des mots répond quand même.
+
+### Les filtres par type
+
+- Sous le champ de la fenêtre, des **puces avec leur nombre** : « Tout 5 », « Canvas 1 », « Cartes mentales 1 », « Cahiers 1 », « CRM 1 », « Agendas 12 1 », « Notes 3 ». Le nombre compte les résultats des deux sections. Une puce n'existe que si son type a des résultats ; l'ordre est celui des anciennes sections de résultats (fiche 0093) : canvas, cartes mentales (cartes et nœuds), cahiers (cahiers de recherche et entrées), CRM (le CRM et ses fiches), agendas 12 (l'agenda et ses événements), notes en dernier, parce qu'elles sont bien plus nombreuses ; un contenu d'un type inconnu compte dans « Notes ».
+- **« Tout » est actif par défaut.** Un clic sur une puce n'affiche que ce type, dans les deux sections (leurs nombres suivent le filtre). Un nouveau texte tapé remet « Tout ». Si le type filtré n'a plus de résultat, « Tout » revient.
+
+### Un résultat
+
+- **Une icône de type** (note, cahier, carte mentale, canvas, CRM, agenda 12, de la couleur de son type), le **titre** (mots cherchés surlignés dans la section des mots), et, à droite, **le dossier puis la date de modification relative** : « il y a 2 min », « il y a 3 h », « hier », puis « 24 nov. » (l'année s'ajoute pour une autre année). Jamais de date ISO.
+- **Deux lignes d'extrait au plus, propres** : l'extrait est du texte lisible, jamais le fichier brut. Ni l'en-tête YAML (`--- type: carte-mentale ---`), ni la syntaxe Markdown (`**gras**`, `# titre`, `[[lien]]` remplacé par son texte, commentaires `<!-- couleur: bleu -->`), ni les puces de liste en clair.
+- **Un nœud de carte mentale** s'affiche sous sa carte : « Nœud · Lancement du produit ». Une entrée de cahier, de même : « Entrée · Levures ». Un contenu qui n'est pas une note dit son type sous son titre.
+- **Un clic ouvre le contenu** (une carte mentale, avec le nœud trouvé), un **Cmd+clic l'ouvre dans un nouvel onglet**, un **clic droit** propose le menu d'une note. Ouvrir ferme la fenêtre et vide le champ.
+
+### Le résultat choisi et son aperçu
+
+- Un résultat est **choisi** : le premier par défaut (le premier de la section des mots, sinon de celle du sens), mis en valeur. **Flèche bas / flèche haut** (dans le champ de recherche) changent le résultat choisi, d'une section à l'autre sans s'arrêter ; la liste défile pour le garder visible. Un clic sur un résultat l'ouvre.
+- **Entrée ouvre le résultat choisi**, **Cmd+Entrée l'ouvre dans un nouvel onglet** (comme Cmd+clic : l'onglet est ajouté à la colonne active ; il n'y a pas de « colonne » à part pour un contenu).
+- **L'aperçu**, à droite, montre le titre du résultat choisi et le début de son contenu en texte propre (quelques lignes, mêmes règles de nettoyage que l'extrait) ; on ne l'édite pas. Sans résultat, il est vide.
+
+### Le pied de fenêtre
+
+Une ligne d'aide au clavier : « ↑↓ choisir · ↩ ouvrir · ⌘↩ ouvrir dans un nouvel onglet ».
+
+### Fermer
+
+Échap (dans le champ ou dans la fenêtre), la croix de la fenêtre, un clic sur le fond assombri ou ailleurs en dehors, ou vider le champ. Fermer vide le champ.
 
 ## 3. Ce qui disparaît
 
-- Le choix « Par les mots / Par le sens » sous le champ, la barre de téléchargement du modèle qui s'y trouvait, et la commande « Rechercher par le sens » (palette et barre des menus) : « Rechercher dans toutes les notes » met le curseur dans le champ, et les deux recherches répondent toujours.
+- Les titres de colonnes « Recherche match » et « Recherche idées » (franglais) et la disposition en deux colonnes : une seule liste, deux sections.
+- Les sections de résultats par type de contenu à l'intérieur de chaque colonne (fiche 0093) : elles deviennent les filtres par type.
+- Le choix « Par les mots / Par le sens » sous le champ, la barre de téléchargement du modèle qui s'y trouvait, et la commande « Rechercher par le sens » (palette et barre des menus) : « Rechercher dans toutes les notes » met le curseur dans le champ, et les deux recherches répondent toujours. Le téléchargement du modèle ne se propose plus dans la fenêtre.
 - L'affichage des résultats dans la liste des notes.
 
 ## 4. Ce qui ne change pas
 
+- La recherche elle-même : seuil de 3 caractères, pause de frappe, 100 résultats au plus par les mots, mêmes règles et même tri.
+- L'ouverture d'un résultat (clic, Cmd+clic, clic droit), la fermeture.
 - L'outil de recherche de Claude (par les mots, par le sens) et la recherche de nœuds dans les cartes mentales.
 - La recherche dans la note (Cmd+F) : autre fonction.
 - Les notes proches, les réglages « Index » (choix du modèle, téléchargement, reconstruction).

@@ -210,6 +210,7 @@ describe("recherche", () => {
     node: null,
     modified: 1,
     excerpt: [{ text: "pain", matched: true }],
+    preview: "",
   });
   const opened = () => workspaceOpened(workspace, [], [note("a.md", 1)]);
   const searchOf = (screen: ReturnType<typeof opened>) =>

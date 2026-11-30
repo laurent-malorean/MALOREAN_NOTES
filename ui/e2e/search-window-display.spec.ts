@@ -42,9 +42,9 @@ test("la fenêtre de recherche est opaque, haute, au premier plan et défile, en
   // Sa hauteur ne dépend pas du contenu (le moteur du Mac l'écrasait à zéro) : la même avant et après les résultats.
   const during = await rectOf(win);
   expect(during.height).toBeGreaterThan(900 * 0.6);
-  await expect(page.locator(".match-results")).toContainText("Recherche…");
+  await expect(page.locator(".search-words")).toContainText("Recherche…");
 
-  await expect(page.locator(".match-results .search-result").first()).toBeVisible();
+  await expect(page.locator(".search-words .search-result").first()).toBeVisible();
   const box = await rectOf(win);
   expect(box.height).toBeGreaterThan(900 * 0.6);
   expect(Math.round(box.height)).toBe(Math.round(during.height));
@@ -73,8 +73,8 @@ test("la fenêtre de recherche est opaque, haute, au premier plan et défile, en
     expect(inside).toBe(true);
   }
 
-  // Les colonnes défilent et ne débordent pas de la fenêtre.
-  const column = page.locator(".match-results");
+  // La liste défile et ne déborde pas de la fenêtre.
+  const column = page.locator(".search-list");
   const cb = await rectOf(column);
   expect(cb.y + cb.height).toBeLessThanOrEqual(box.y + box.height + 1);
   const scrolls = await column.evaluate((el) => el.scrollHeight > el.clientHeight);

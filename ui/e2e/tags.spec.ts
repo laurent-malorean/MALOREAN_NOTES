@@ -73,7 +73,7 @@ test("la recherche porte sur tout l'espace de travail, sans toucher au filtre", 
   await tagsList(page).locator(".tag-item", { hasText: "perso" }).click();
   await expect(titles(page)).toHaveText(["Courses", "Randonnée"]);
   await page.locator(".search-field").fill("budget");
-  await expect(page.locator(".match-results .search-result .note-title")).toHaveText(["Budget"]);
+  await expect(page.locator(".search-words .search-result .note-title")).toHaveText(["Budget"]);
   await expect(filterBar(page)).toBeVisible();
   await expect(titles(page)).toHaveText(["Courses", "Randonnée"]);
   await page.locator(".search-field").press("Escape");

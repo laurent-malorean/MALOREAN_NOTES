@@ -24,21 +24,21 @@ async function launch(page: Page, extra: Record<string, string> = {}) {
 
 const choose = (page: Page, id: string) => page.evaluate((id) => window.backend.chooseMenu(id), id);
 const field = (page: Page) => page.getByRole("searchbox", { name: "Rechercher" });
-const ideas = (page: Page) => page.locator(".ideas-results");
+const ideas = (page: Page) => page.locator(".search-meaning");
 const ideasTitles = (page: Page) => ideas(page).locator(".search-result .note-title");
 
-test("la colonne « idées » dit que le modèle manque, renvoie aux réglages, puis donne les notes de même sens", async ({
+test("la section du sens dit que le modèle manque, renvoie aux réglages, puis donne les notes de même sens", async ({
   page,
 }) => {
   await launch(page);
   await field(page).fill("dessert");
-  await expect(page.locator(".match-results")).toHaveText("Aucune note trouvée");
+  await expect(page.locator(".search-words .search-message")).toHaveText("Aucune note trouvée");
 
-  // Le modèle n'est pas téléchargé : la colonne le dit et renvoie aux Réglages > Index.
-  await expect(ideas(page).locator(".search-notice")).toContainText(
-    "Le modèle « E5 petit » n'est pas téléchargé",
-  );
-  await ideas(page).getByRole("button", { name: "Ouvrir Réglages > Index" }).click();
+  // Le modèle n'est pas téléchargé : la section du bas est une ligne qui renvoie aux Réglages > Index.
+  await expect(ideas(page).locator(".search-notice")).toHaveCount(0);
+  await ideas(page)
+    .getByRole("button", { name: "Recherche par le sens indisponible — télécharger le modèle" })
+    .click();
   const settings = page.getByRole("dialog", { name: "Réglages" });
   await expect(settings.getByRole("tab", { name: "Index" })).toHaveAttribute(
     "aria-selected",
@@ -47,7 +47,7 @@ test("la colonne « idées » dit que le modèle manque, renvoie aux réglages, 
   await settings.getByRole("button", { name: "Télécharger « E5 petit »" }).click();
   await expect(settings.locator(".download-text").first()).toHaveText("224 Mo sur 449 Mo (50 %)");
 
-  // Le téléchargement fini, le calcul commence : la colonne le dit.
+  // Le téléchargement fini, le calcul commence : la section le dit.
   await page.evaluate(() => window.backend.meaning.finishDownload());
   await settings.getByRole("button", { name: "Fermer" }).click();
   await field(page).fill("dessert ");
@@ -91,18 +91,20 @@ test("la colonne « idées » dit que le modèle manque, renvoie aux réglages, 
   );
   await settings.getByRole("button", { name: "Fermer" }).click();
   await field(page).fill("dessert");
-  await expect(ideas(page).locator(".search-notice")).toContainText("Le modèle « E5 grand »");
+  await expect(ideas(page).locator("button")).toHaveText(
+    "Recherche par le sens indisponible — télécharger le modèle",
+  );
 });
 
-test("avec le sens prêt, les deux colonnes répondent à la même recherche, chacune à sa façon", async ({
+test("avec le sens prêt, les deux sections répondent à la même recherche, chacune à sa façon", async ({
   page,
 }) => {
   await launch(page, { meaning: "ready" });
   await field(page).fill("dessert");
-  await expect(page.locator(".match-results")).toHaveText("Aucune note trouvée");
+  await expect(page.locator(".search-words .search-message")).toHaveText("Aucune note trouvée");
   await expect(ideasTitles(page)).toHaveText(["Tarte aux pommes", "Gâteau au yaourt"]);
   await field(page).fill("pain");
-  await expect(page.locator(".match-results .search-result .note-title")).toHaveText(["Courses"]);
+  await expect(page.locator(".search-words .search-result .note-title")).toHaveText(["Courses"]);
   await page.keyboard.press("Escape");
   await expect(page.locator(".search-window")).toBeHidden();
 });

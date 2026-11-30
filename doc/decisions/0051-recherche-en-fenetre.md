@@ -1,5 +1,7 @@
 # 0051 — Recherche en fenêtre : un champ dans la bande du haut, deux colonnes de résultats (mots et sens)
 
+> Mise à jour du 30/11/2026 (fiche 0132) : les deux colonnes deviennent une seule liste en deux sections (« Contient « mot » » et « Proche par le sens »), avec filtres par type, aperçu, fond assombri et aide au clavier. Le reste de cette fiche (champ dans la bande du haut, fenêtre non bloquante, commande `search_notes_by_meaning`) reste vrai.
+
 - **Date** : 2026-11-24
 - **Statut** : acceptée
 - **Modifie** les fiches 0042 (mode « par le sens » de la recherche) et 0046 (commande de recherche) ; spécification : `doc/specs/recherche-en-fenetre.md`.

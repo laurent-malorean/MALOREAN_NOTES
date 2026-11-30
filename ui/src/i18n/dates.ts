@@ -78,6 +78,44 @@ export function momentText(moment: string): string {
   return parts[6] === undefined ? text : `${text} (${parts[6]})`;
 }
 
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+const relativeFormats = new Map<string, Intl.RelativeTimeFormat>();
+
+/** Le formateur de durées relatives d'une langue : un seul par langue. */
+function relativeFormat(): Intl.RelativeTimeFormat {
+  const language = currentLanguage();
+  let format = relativeFormats.get(language);
+  if (format === undefined) {
+    format = new Intl.RelativeTimeFormat(language, { numeric: "auto", style: "short" });
+    relativeFormats.set(language, format);
+  }
+  return format;
+}
+
+/**
+ * Une date de modification comme la liste de recherche la dit : « il y a 2 min », « il y a 3 h » (le jour même), « hier »,
+ * puis « 24 nov. » (l'année s'ajoute pour une autre année). Jamais de date ISO.
+ */
+export function relativeDateText(then: number, now: number = Date.now()): string {
+  const ago = Math.max(0, now - then);
+  const format = relativeFormat();
+  if (ago < MINUTE) return format.format(0, "second");
+  if (ago < HOUR) return format.format(-Math.floor(ago / MINUTE), "minute");
+  const midnight = (moment: number) => new Date(moment).setHours(0, 0, 0, 0);
+  const days = Math.round((midnight(now) - midnight(then)) / DAY);
+  if (days <= 0) return format.format(-Math.floor(ago / HOUR), "hour");
+  if (days === 1) return format.format(-1, "day");
+  const sameYear = new Date(then).getFullYear() === new Date(now).getFullYear();
+  return dateText(then, {
+    day: "numeric",
+    month: "short",
+    ...(sameYear ? {} : { year: "numeric" }),
+  });
+}
+
 const numberFormats = new Map<string, Intl.NumberFormat>();
 
 /** Un nombre avec les séparateurs de la langue : « 1 234 567,5 » en français. */

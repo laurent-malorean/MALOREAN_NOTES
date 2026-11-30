@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstMatch } from "./search-match";
+import { firstMatch, markedParts, matchSpans } from "./search-match";
 
 describe("premier passage trouvé par une recherche", () => {
   it("est le premier endroit où un mot cherché paraît", () => {
@@ -45,5 +45,46 @@ describe("premier passage trouvé par une recherche", () => {
     expect(firstMatch("alpha", "zèbre")).toBeNull();
     expect(firstMatch("alpha", "   ")).toBeNull();
     expect(firstMatch("", "alpha")).toBeNull();
+  });
+});
+
+describe("tous les passages d'une recherche", () => {
+  it("trouve chaque occurrence de chaque mot, dans l'ordre", () => {
+    expect(matchSpans("pain et lait, pain", "lait pain")).toEqual([
+      { from: 0, to: 4 },
+      { from: 8, to: 12 },
+      { from: 14, to: 18 },
+    ]);
+  });
+
+  it("ignore les majuscules et les accents et garde les places du texte d'origine", () => {
+    expect(matchSpans("éé Été", "ETE")).toEqual([{ from: 3, to: 6 }]);
+  });
+
+  it("réunit les passages qui se chevauchent ou se touchent", () => {
+    expect(matchSpans("du pain", "pai ain")).toEqual([{ from: 3, to: 7 }]);
+    expect(matchSpans("painlait", "pain lait")).toEqual([{ from: 0, to: 8 }]);
+    expect(matchSpans("aaaa", "aa")).toEqual([{ from: 0, to: 4 }]);
+  });
+
+  it("ne trouve rien sans mot ou sans occurrence", () => {
+    expect(matchSpans("du pain", "")).toEqual([]);
+    expect(matchSpans("du pain", "lait")).toEqual([]);
+  });
+});
+
+describe("le texte en morceaux à surligner", () => {
+  it("sépare les mots trouvés du reste", () => {
+    expect(markedParts("Le Pain frais", "pain")).toEqual([
+      { text: "Le ", matched: false },
+      { text: "Pain", matched: true },
+      { text: " frais", matched: false },
+    ]);
+    expect(markedParts("pain", "pain")).toEqual([{ text: "pain", matched: true }]);
+  });
+
+  it("rend le texte tel quel sans mot trouvé, même vide", () => {
+    expect(markedParts("Le pain", "lait")).toEqual([{ text: "Le pain", matched: false }]);
+    expect(markedParts("", "lait")).toEqual([{ text: "", matched: false }]);
   });
 });

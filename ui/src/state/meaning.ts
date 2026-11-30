@@ -1,5 +1,5 @@
 // Recherche par le sens : l'état que l'interface en tient (aperçu, téléchargement, calcul), et ce
-// qu'elle en montre (colonne « idées » de la fenêtre de recherche, réglages), sans écran.
+// qu'elle en montre (section du sens de la fenêtre de recherche, réglages), sans écran.
 import type {
   MeaningOverviewItem,
   MeaningProgressItem,
@@ -113,7 +113,7 @@ export function computeLabel(compute: Compute): string {
   });
 }
 
-/** Le message à écrire en tête de la colonne « idées » quand le sens manque ; rien s'il a servi. */
+/** Le message à écrire en tête de la section du sens quand le sens ne répond pas ; rien s'il a servi. */
 export function meaningNotice(use: MeaningUseItem | undefined): string | null {
   return use === undefined || use.kind === "used" ? null : errorMessage(use.text);
 }
@@ -123,7 +123,7 @@ export function modelMissing(use: MeaningUseItem | undefined): boolean {
   return use?.kind === "modelMissing";
 }
 
-/** Où en est le calcul du sens, dit dans la colonne « idées » ; rien s'il n'y en a pas en cours. */
+/** Où en est le calcul du sens, dit dans la section du sens ; rien s'il n'y en a pas en cours. */
 export function computeNote(state: MeaningState): string | null {
   return state.compute === null ? null : computeLabel(state.compute);
 }

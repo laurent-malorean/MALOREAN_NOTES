@@ -1,5 +1,5 @@
 // Essai de l'application réelle (fiche 0054) : la fenêtre de recherche dans la vraie fenêtre du Mac, en thème
-// sombre, sur un espace de travail de plusieurs centaines de notes (fiche 0051 : elle s'écrasait à hauteur zéro).
+// sombre, sur un espace de travail de plusieurs centaines de notes (fiche 0051 : elle s'écrasait à hauteur zéro), puis la liste en deux sections, les filtres, les extraits propres et le fond assombri (fiche 0132).
 import type { Scenario, Trial } from "../runner";
 import { until } from "../wait";
 import { type Env, type Rect, find, findAll, rectOf, searchFolder } from "./env";
@@ -29,7 +29,7 @@ async function searchWorkspace(env: Env, trial: Trial): Promise<void> {
   trial.measure("modèleDeSensPrésent", present);
   if (!present)
     return trial.note(
-      "modèle de sens absent de l'espace de l'essai : la colonne « idées » ne peut pas répondre",
+      "modèle de sens absent de l'espace de l'essai : la section du sens ne peut pas répondre",
     );
   await bridge.chooseMeaningModel(MODEL);
   await bridge.rebuildMeaning();
@@ -93,38 +93,49 @@ function checkWindow(trial: Trial, win: HTMLElement, field: HTMLElement): void {
   );
 }
 
-function checkColumns(trial: Trial): void {
-  const match = findAll(".match-results .search-result").length;
-  const ideas = findAll(".ideas-results .search-result").length;
-  trial.measure("résultats", { match, idées: ideas });
-  trial.check("la colonne « match » a des résultats", match > 0, `${match} résultats`);
-  const said = (find(".ideas-results")?.textContent ?? "").trim();
+/** Les deux sections de la liste (fiche 0132) : des résultats par les mots ; par le sens, des résultats ou la raison. */
+function checkSections(trial: Trial): void {
+  const words = findAll(".search-words .search-result").length;
+  const meaning = findAll(".search-meaning .search-result").length;
+  trial.measure("résultats", { mots: words, sens: meaning });
+  trial.check("la section des mots a des résultats", words > 0, `${words} résultats`);
+  const said = (find(".search-meaning")?.textContent ?? "").trim();
   trial.check(
-    "la colonne « idées » a des résultats",
-    ideas > 0,
-    ideas > 0 ? `${ideas} résultats` : said || "colonne vide",
+    "la section du sens a des résultats, ou dit pourquoi elle n'en a pas",
+    meaning > 0 || said !== "",
+    meaning > 0 ? `${meaning} résultats` : said || "section vide",
   );
 }
 
-/** Les résultats de chaque colonne sont rangés en sections (fiche 0093) : titres comptés, Notes en dernier. */
-function checkSections(trial: Trial): void {
-  for (const column of [".match-results", ".ideas-results"]) {
-    const titles = findAll(`${column} .search-section-title`).map((t) => t.textContent ?? "");
-    const results = findAll(`${column} .search-result`).length;
-    const counted = titles.reduce((sum, t) => sum + Number(/\((\d+)\)$/.exec(t)?.[1] ?? 0), 0);
-    trial.measure(`sections ${column}`, titles);
-    if (results === 0) continue;
-    trial.check(
-      `${column} : les résultats sont en sections dont les nombres font le total`,
-      titles.length > 0 && counted === results,
-      `${titles.join(", ")} pour ${results} résultats`,
-    );
-    trial.check(
-      `${column} : la section « Notes » est la dernière`,
-      !titles.some((t) => t.startsWith("Notes")) || (titles.at(-1) ?? "").startsWith("Notes"),
-      titles.join(", "),
-    );
-  }
+/** Les puces de filtre : « Tout » compte les résultats des deux sections. */
+function checkFilters(trial: Trial): void {
+  const chips = findAll(".search-chip").map((chip) => chip.textContent ?? "");
+  const results = findAll(".search-result").length;
+  trial.measure("filtres", chips);
+  trial.check(
+    "la première puce est « Tout » avec le total des résultats",
+    chips[0] === `Tout${results}`,
+    `${chips.join(", ")} pour ${results} résultats`,
+  );
+}
+
+/** Les extraits sont propres : ni en-tête YAML, ni syntaxe Markdown, ni commentaire. */
+function checkExtracts(trial: Trial): void {
+  const raw = /^---|\*\*|\[\[|<!--|^#+\s/;
+  const dirty = findAll(".search-excerpt")
+    .map((excerpt) => excerpt.textContent ?? "")
+    .filter((text) => raw.test(text));
+  trial.check("aucun extrait ne montre le fichier brut", dirty.length === 0, dirty.join(" | "));
+}
+
+/** Le fond assombri recouvre l'application, et la fenêtre montre un résultat choisi avec son aperçu. */
+function checkBackdrop(trial: Trial): void {
+  const backdrop = find<HTMLElement>(".search-backdrop");
+  const shown =
+    backdrop !== null && !backdrop.hidden && opaque(getComputedStyle(backdrop).backgroundColor);
+  trial.check("le fond assombri est montré", shown);
+  trial.check("un résultat est choisi", find(".search-result.selected") !== null);
+  trial.check("l'aperçu a un titre", (find(".search-preview-title")?.textContent ?? "") !== "");
 }
 
 async function runSearch(env: Env, trial: Trial): Promise<void> {
@@ -143,17 +154,19 @@ async function runSearch(env: Env, trial: Trial): Promise<void> {
     during > screen * TALL_SHARE,
     `${Math.round(during)} pixels sur un écran de ${screen}`,
   );
-  const hasMatches = () => (findAll(".match-results .search-result").length > 0 ? true : null);
-  await until("des résultats dans la colonne « match »", hasMatches, WAIT);
+  const hasMatches = () => (findAll(".search-words .search-result").length > 0 ? true : null);
+  await until("des résultats dans la section des mots", hasMatches, WAIT);
   const answered = () =>
-    findAll(".ideas-results .search-result").length > 0 ||
-    find(".ideas-results .search-notice") !== null
+    findAll(".search-meaning .search-result").length > 0 ||
+    find(".search-meaning .search-notice, .search-meaning .search-index-settings") !== null
       ? true
       : null;
-  await until("la réponse de la colonne « idées »", answered, WAIT).catch(() => null);
+  await until("la réponse de la section du sens", answered, WAIT).catch(() => null);
   checkWindow(trial, win, field);
-  checkColumns(trial);
   checkSections(trial);
+  checkFilters(trial);
+  checkExtracts(trial);
+  checkBackdrop(trial);
 }
 
 export const searchScenarios = (env: Env): Scenario[] => [
