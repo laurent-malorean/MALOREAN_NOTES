@@ -6,7 +6,7 @@ Date : 29/11/2026. Spécification : `doc/specs/repere-de-type.md`.
 
 - Chaque élément de la liste des notes porte un **repère de type** : une ligne verticale arrondie de 3 px, à gauche, de la couleur de son type de contenu.
 - **Le type vient de l'index** : `NoteListItem` reçoit `contentType` (le `ContentTypeItem` que la recherche et les liens entrants envoient déjà). L'interface ne devine rien à partir du contenu.
-- **Une seule table** `TYPE_COLORS` (`ui/src/state/type-colors.ts`), type de contenu → nom d'une couleur de la palette existante (`PALETTE`, `--palette-<nom>` du thème, les mêmes valeurs en clair et en sombre) : note jaune, cahier de recherche bleu, carte mentale vert, canvas orange, CRM et ses fiches rose, agenda 12 et ses événements turquoise. Changer une couleur, c'est changer une ligne de la table. Aucune couleur n'est créée : on réutilise la palette.
+- **Une seule table** `TYPE_COLORS` (`ui/src/state/type-colors.ts`), type de contenu → nom d'une couleur de la palette existante (`PALETTE`, `--palette-<nom>` du thème, les mêmes valeurs en clair et en sombre) : note ardoise (jaune avant la décision du 30/11/2026, voir « Constat »), cahier de recherche bleu, carte mentale vert, canvas orange, CRM et ses fiches rose, agenda 12 et ses événements turquoise. Changer une couleur, c'est changer une ligne de la table. Aucune couleur n'est créée : on réutilise la palette.
 - Un type inconnu, à venir, l'entrée et le nœud (jamais listés) prennent la couleur de la note.
 - La table est typée sur `ContentTypeItem` sans l'entrée ni le nœud : un type de plus dans `ContentType::FILES` (donc dans le type partagé) fait échouer la compilation tant qu'il n'a pas sa couleur.
 - **Mise en page** : le repère est un pseudo-élément placé dans le retrait gauche existant de l'élément (`--type-mark-inset`, `--type-mark-margin`, `--type-mark-width` dans le thème) ; le texte ne bouge pas. Pas de bulle ni d'attribut d'accessibilité : repère décoratif.
@@ -20,4 +20,5 @@ Date : 29/11/2026. Spécification : `doc/specs/repere-de-type.md`.
 ## Constat
 
 - Le jaune de la palette (`#e3c400`) est peu contrasté sur le fond clair de la liste (environ 1,7 sur 1) ; il reste lisible comme repère de 3 px mais la couleur ne porte jamais seule l'information.
+- **Décision de l'utilisateur le 30/11/2026 : la note prend l'ardoise** (`#64748b`, contraste 4,8 sur 1 sur fond blanc, couleur libre de la palette : aucune valeur de la palette n'est modifiée). Le jaune reste dans la palette, pour les fonctions qui l'emploient.
 - **Le 29/11/2026 le jaune avait été foncé (`#c99a00`) par erreur, puis rétabli le 30/11/2026** : la palette est commune à plusieurs produits et seul l'utilisateur décide de la modifier (règle dans `CLAUDE.md` et `doc/specs/carte-mentale.md`). Tout changement de la teinte du repère de la liste est à demander à l'utilisateur.

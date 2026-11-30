@@ -20,7 +20,7 @@ const NOTES = {
 };
 
 // Les couleurs de la palette de l'application, telles que le navigateur les calcule.
-const JAUNE = "rgb(227, 196, 0)";
+const ARDOISE = "rgb(100, 116, 139)";
 const BLEU = "rgb(37, 99, 235)";
 const VERT = "rgb(34, 164, 71)";
 const ORANGE = "rgb(249, 115, 22)";
@@ -28,7 +28,7 @@ const ROSE = "rgb(236, 106, 168)";
 const TURQUOISE = "rgb(20, 184, 176)";
 
 const COLORS: [string, string][] = [
-  ["Une note", JAUNE],
+  ["Une note", ARDOISE],
   ["Un cahier", BLEU],
   ["Une carte", VERT],
   ["toile", ORANGE],
@@ -36,7 +36,7 @@ const COLORS: [string, string][] = [
   ["Une action", ROSE],
   ["Un agenda", TURQUOISE],
   ["Un salon", TURQUOISE],
-  ["Un inconnu", JAUNE],
+  ["Un inconnu", ARDOISE],
 ];
 
 async function launch(page: Page) {
@@ -67,7 +67,7 @@ const markOf = (item: Locator) =>
   });
 
 for (const appearance of ["light", "dark"]) {
-  test(`chaque élément de la liste porte, à sa gauche, une ligne de la couleur de son type : jaune pour la note et le type inconnu, bleu, vert, orange, rose pour le CRM et ses fiches, turquoise pour l'agenda 12 et ses événements (thème ${appearance})`, async ({
+  test(`chaque élément de la liste porte, à sa gauche, une ligne de la couleur de son type : ardoise pour la note et le type inconnu, bleu, vert, orange, rose pour le CRM et ses fiches, turquoise pour l'agenda 12 et ses événements (thème ${appearance})`, async ({
     page,
   }) => {
     await launch(page);

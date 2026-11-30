@@ -11,7 +11,7 @@ type PaletteColor = (typeof PALETTE)[number];
 
 /** La couleur de chaque type : une par famille, les fiches d'un CRM et les événements d'un agenda 12 gardent celle de leur conteneur. */
 export const TYPE_COLORS: Readonly<Record<FileContentType, PaletteColor>> = {
-  note: "jaune",
+  note: "ardoise",
   researchNotebook: "bleu",
   mindMap: "vert",
   canvas: "orange",

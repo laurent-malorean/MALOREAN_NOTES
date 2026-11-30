@@ -24,7 +24,7 @@ describe("repère de type : la couleur de chaque type de contenu", () => {
   });
 
   it("choisit la couleur de chaque famille de types", () => {
-    expect(typeColor("note")).toBe("jaune");
+    expect(typeColor("note")).toBe("ardoise");
     expect(typeColor("researchNotebook")).toBe("bleu");
     expect(typeColor("mindMap")).toBe("vert");
     expect(typeColor("canvas")).toBe("orange");
@@ -52,11 +52,11 @@ describe("repère de type : la couleur de chaque type de contenu", () => {
 
   it("donne la couleur de la note à un type inconnu, à l'entrée et au nœud, et à un type absent", () => {
     for (const type of ["kanban", "entry", "node", "", "toString", "constructor", undefined])
-      expect(typeColor(type)).toBe("jaune");
+      expect(typeColor(type)).toBe("ardoise");
   });
 
   it("écrit la couleur comme la variable de la palette du thème", () => {
     expect(typeColorVariable("mindMap")).toBe("var(--palette-vert)");
-    expect(typeColorVariable("kanban")).toBe("var(--palette-jaune)");
+    expect(typeColorVariable("kanban")).toBe("var(--palette-ardoise)");
   });
 });

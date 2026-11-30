@@ -12,13 +12,13 @@ Reconnaître d'un coup d'œil, dans la liste, de quel type est chaque contenu (n
 - **Le texte ne bouge pas** : la ligne se range dans le retrait gauche que chaque élément avait déjà ; le titre, la date et les étiquettes sont exactement où ils étaient, pour tous les éléments.
 - **Une couleur par type de contenu**, prise dans la palette de l'application (celle des dix couleurs de la carte mentale et du canvas) : aucune couleur nouvelle.
 
-  - Note : jaune.
+  - Note : ardoise (choisie par l'utilisateur le 30/11/2026 : neutre, contrastée sur fond clair).
   - Cahier de recherche : bleu.
   - Carte mentale : vert.
   - Canvas : orange.
   - CRM : rose ; ses fiches (entreprise, personne, action, projet) gardent la couleur de leur CRM.
   - Agenda 12 : turquoise ; ses événements gardent la couleur de leur agenda 12.
-- **Un type inconnu ou à venir prend la couleur de la note** (jaune) : aucun contenu n'est sans repère.
+- **Un type inconnu ou à venir prend la couleur de la note** (ardoise) : aucun contenu n'est sans repère.
 - **La même couleur en thème clair et en thème sombre** (celle de la palette, qui est la même dans les deux thèmes).
 - **Au survol et à la sélection**, le repère est inchangé (même couleur, même place) ; seul le fond de l'élément change, comme avant.
 - **Décoratif** : le repère n'ajoute ni texte, ni bulle, ni attribut pour les lecteurs d'écran ; la couleur n'est jamais la seule information utile, c'est un repère de plus.

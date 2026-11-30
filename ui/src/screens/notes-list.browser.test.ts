@@ -404,6 +404,10 @@ describe("renommer une note de la liste", () => {
     const colors = [...container.querySelectorAll<HTMLElement>(".note-item")].map((item) =>
       item.style.getPropertyValue("--type-mark-color"),
     );
-    expect(colors).toEqual(["var(--palette-bleu)", "var(--palette-rose)", "var(--palette-jaune)"]);
+    expect(colors).toEqual([
+      "var(--palette-bleu)",
+      "var(--palette-rose)",
+      "var(--palette-ardoise)",
+    ]);
   });
 });
