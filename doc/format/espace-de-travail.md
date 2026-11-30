@@ -2,7 +2,7 @@
 
 Ce document décrit comment MALOREAN Notes range un espace de travail sur le disque : ce qu'il lit, ce qu'il écrit, ce qu'il ignore. Il suffit pour créer, lire ou modifier un espace de travail avec un autre outil (Finder, éditeur de texte, script) sans casser ce que l'application attend.
 
-Le format d'un fichier de note est décrit dans `doc/format/note.md`. Les autres contenus ont leur propre format : `doc/format/cahier-de-recherche.md`, `doc/format/carte-mentale.md`, `doc/format/canvas.md`, `doc/format/crm.md`.
+Le format d'un fichier de note est décrit dans `doc/format/note.md`. Les autres contenus ont leur propre format : `doc/format/cahier-de-recherche.md`, `doc/format/carte-mentale.md`, `doc/format/canvas.md`, `doc/format/crm.md`, `doc/format/reporting.md`.
 
 ## Principe
 
@@ -231,7 +231,7 @@ Rien de ce qui suit n'est écrit dans le dossier de l'espace de travail ; tout s
 - **L'index** (index de mots et index de sens) : un fichier SQLite par espace de travail, `~/Library/Application Support/com.malorean.notes/index-<empreinte>.sqlite`, où l'empreinte est le FNV-1a 64 bits du chemin du dossier, en 16 chiffres hexadécimaux. C'est un cache, reconstructible à tout moment depuis les fichiers (« Reconstruire l'index »).
 - **Les préférences de l'application** : `~/Library/Application Support/com.malorean.notes/preferences.json` : la liste des espaces de travail (nom et dossier), le dernier ouvert, et pour chacun son **dossier des modèles**, sa **note des favoris** (son chemin ; voir `doc/format/note.md`, « La note des favoris ») et son autorisation pour les IA.
 - **Les modèles de sens** téléchargés : `~/Library/Application Support/com.malorean.notes/models/`.
-- **Les réglages de confort** gardés par l'interface pour chaque espace de travail : disposition des colonnes, dossiers pliés, tri de la liste, notes récentes, et réglages du **journal** (son dossier, « Journal » par défaut, et la création de la note du jour au lancement).
+- **Les réglages de confort** gardés par l'interface pour chaque espace de travail : disposition des colonnes, dossiers pliés, tri de la liste, notes récentes, et réglages du **journal** (son dossier, « Journal » par défaut, et la création de la note du jour au lancement) et des **reportings** (leur dossier, `agenda52` par défaut, et le premier jour de la semaine, lundi par défaut).
 
 ## Références
 

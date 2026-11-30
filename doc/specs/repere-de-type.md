@@ -18,6 +18,7 @@ Reconnaître d'un coup d'œil, dans la liste, de quel type est chaque contenu (n
   - Canvas : orange.
   - CRM : rose ; ses fiches (entreprise, personne, action, projet) gardent la couleur de leur CRM.
   - Agenda 12 : turquoise ; ses événements gardent la couleur de leur agenda 12.
+  - Reporting de la semaine : turquoise, comme l'Agenda 12 (demandé par l'utilisateur le 30/11/2026).
 - **Un type inconnu ou à venir prend la couleur de la note** (ardoise) : aucun contenu n'est sans repère.
 - **La même couleur en thème clair et en thème sombre** (celle de la palette, qui est la même dans les deux thèmes).
 - **Au survol et à la sélection**, le repère est inchangé (même couleur, même place) ; seul le fond de l'élément change, comme avant.

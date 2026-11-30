@@ -19,7 +19,8 @@
   - [`carte-mentale.md`](format/carte-mentale.md) : la carte mentale, une liste à puces ;
   - [`canvas.md`](format/canvas.md) : le canvas, au format ouvert JSON Canvas ;
   - [`crm.md`](format/crm.md) : le CRM et ses fiches (entreprises, personnes, projets, actions) ;
-  - [`agenda-12.md`](format/agenda-12.md) : l'agenda 12, ses événements et leurs archives.
+  - [`agenda-12.md`](format/agenda-12.md) : l'agenda 12, ses événements et leurs archives ;
+  - [`reporting.md`](format/reporting.md) : le reporting de la semaine, son dossier par année et le nom de son fichier.
 - [`mcp/`](mcp/) : les outils du serveur MCP offerts aux IA (la liste complète, puis une page par partie : paramètres, réponses, erreurs, exemples).
 - [`decisions/`](decisions/) : les fiches des décisions d'architecture, numérotées.
 - [`developpement/`](developpement/) : pour travailler sur le code :
