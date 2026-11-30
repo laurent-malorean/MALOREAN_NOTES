@@ -366,6 +366,16 @@ mod tests {
     }
 
     #[test]
+    fn it_counts_each_time_the_catalog_is_asked() {
+        let transcriber = FakeTranscriber::new();
+        assert_eq!(transcriber.catalogs(), 0);
+        transcriber.catalog().unwrap();
+        assert_eq!(transcriber.catalogs(), 1);
+        transcriber.catalog().unwrap();
+        assert_eq!(transcriber.catalogs(), 2);
+    }
+
+    #[test]
     fn the_default_mac_speaks_french_and_knows_english_too() {
         let catalog = FakeTranscriber::default().catalog().unwrap();
         assert_eq!(catalog.system.as_deref(), Some("fr-FR"));

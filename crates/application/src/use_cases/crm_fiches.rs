@@ -170,3 +170,19 @@ fn restore_empty_folders(
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::owns_a_folder;
+
+    #[test]
+    fn a_crm_and_an_agenda_12_own_a_folder_and_nothing_else_does() {
+        assert!(owns_a_folder("---\ntype: crm\n---\n# CRM\n"));
+        assert!(owns_a_folder("---\ntype: agenda-12\n---\n# Salons\n"));
+        assert!(!owns_a_folder("# Une note\n"));
+        assert!(!owns_a_folder("---\ntype: crm-action\n---\n# Action\n"));
+        assert!(!owns_a_folder(
+            "---\ntype: agenda-12-evenement\n---\n# Salon\n"
+        ));
+    }
+}

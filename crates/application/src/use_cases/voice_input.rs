@@ -60,6 +60,12 @@ pub struct VoiceInput {
     inner: Arc<Inner>,
 }
 
+/// Le temps entre deux regards sur le silence : celui par défaut, ou le quart du silence d'arrêt
+/// s'il est plus court, pour ne pas le manquer de loin.
+fn tick_for(silence: Duration) -> Duration {
+    SILENCE_TICK.min(silence / 4)
+}
+
 fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -94,7 +100,7 @@ impl VoiceInput {
                 events,
                 uptime,
                 silence,
-                tick: SILENCE_TICK.min(silence / 4),
+                tick: tick_for(silence),
                 current: Mutex::new(None),
             }),
         }
