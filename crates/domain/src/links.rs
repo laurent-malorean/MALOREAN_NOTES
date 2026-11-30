@@ -300,7 +300,8 @@ impl LinkIndex {
 /// (`Cahier#0007`) ; rien si `#` n'est pas suivi de chiffres seuls, ou d'un nombre trop grand.
 fn entry_number_in(target: &str) -> Option<(&str, usize)> {
     let (notebook, digits) = target.trim().rsplit_once(ENTRY_MARK)?;
-    if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+    // Des chiffres seuls : `parse` refuse déjà le texte vide, et accepterait un `+` devant le nombre.
+    if !digits.bytes().all(|byte| byte.is_ascii_digit()) {
         return None;
     }
     Some((notebook, digits.parse().ok()?))

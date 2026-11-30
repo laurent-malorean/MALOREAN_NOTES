@@ -62,6 +62,17 @@ fn an_end_in_a_written_month_stays_where_it_is() {
 }
 
 #[test]
+fn an_end_whose_month_is_written_stays_even_when_it_is_the_month_of_the_start() {
+    let (date, written) = changed(
+        "mois: 2\njour: 10\njour-fin: 13\nmois-fin: 2\n",
+        DateChange::Month(month(3)),
+    )
+    .unwrap();
+    assert_eq!(date.end(), end(13, 2));
+    assert!(written.contains("mois: 3\njour: 10\njour-fin: 13\nmois-fin: 2\n---"));
+}
+
+#[test]
 fn a_month_change_that_makes_the_day_impossible_is_refused() {
     assert_eq!(
         changed("mois: 1\njour: 31\n", DateChange::Month(month(2))),

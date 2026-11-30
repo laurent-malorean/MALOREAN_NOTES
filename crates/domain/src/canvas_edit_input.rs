@@ -334,7 +334,24 @@ pub(super) fn listed(ids: impl Iterator<Item = String>) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::counter;
+    use super::{counter, listed};
+
+    fn ids(count: usize) -> impl Iterator<Item = String> {
+        (1..=count).map(|n| format!("c{n}"))
+    }
+
+    #[test]
+    fn ten_identifiers_are_all_listed_without_a_total() {
+        assert_eq!(listed(ids(10)), "c1, c2, c3, c4, c5, c6, c7, c8, c9, c10");
+    }
+
+    #[test]
+    fn more_than_ten_identifiers_list_the_first_ten_and_say_the_total() {
+        assert_eq!(
+            listed(ids(11)),
+            "c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, … (11 in total)"
+        );
+    }
 
     #[test]
     fn the_counter_never_gives_the_same_number_twice() {
