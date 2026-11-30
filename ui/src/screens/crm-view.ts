@@ -8,7 +8,15 @@ import { t } from "../i18n";
 import { lookupsOf } from "../state/crm-card";
 import { weekAround } from "../state/crm-days";
 import type { Move } from "../state/crm-drop";
-import { type CrmTab, isFiltered, NO_FILTERS, storedTab, tabsText, toggled } from "../state/crm";
+import {
+  type CrmTab,
+  isFiltered,
+  NO_FILTERS,
+  reconciledFilters,
+  storedTab,
+  tabsText,
+  toggled,
+} from "../state/crm";
 import {
   type ActionWindow,
   createActionWindow,
@@ -130,6 +138,12 @@ class CrmScreen implements CrmView {
       const data = await this.deps.backend.readCrm(this.deps.path, this.filters, this.weekMonday);
       // Un autre dessin, ou la fermeture, est passé pendant la lecture.
       if (generation !== this.generation) return;
+      // Un filtre que le CRM n'a plus cacherait des cartes sans bouton enfoncé : on le retire et on relit.
+      const kept = reconciledFilters(this.filters, data);
+      if (kept !== this.filters) {
+        this.filters = kept;
+        return await this.reload();
+      }
       this.data = data;
       this.render();
     } catch (error) {

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { company, crm, person, project } from "../../test-support/crm-fixture";
 import {
   DEFAULT_TAB,
   isCrmContent,
   isFiltered,
   NO_FILTERS,
+  reconciledFilters,
   storedTab,
   tabsText,
   toggled,
@@ -60,5 +62,43 @@ describe("filtres du Kanban", () => {
     expect(toggled([], "a")).toEqual(["a"]);
     expect(toggled(["a"], "b")).toEqual(["a", "b"]);
     expect(toggled(["a", "b"], "a")).toEqual(["b"]);
+  });
+});
+
+describe("filtres d'un CRM qui a changé", () => {
+  const data = crm({
+    companies: [company("acme", "Acme")],
+    people: [person("jean", "Jean")],
+    projects: [project("cmms", "CMMS")],
+    tags: ["A tester", "Client"],
+  });
+
+  it("garde les filtres qui existent encore, sans rendre un autre objet", () => {
+    const filters = {
+      ...{ search: "devis", person: "jean", company: { kind: "company" as const, name: "acme" } },
+      ...{ projects: ["cmms"], tags: ["Client"] },
+    };
+    expect(reconciledFilters(filters, data)).toBe(filters);
+    expect(reconciledFilters(NO_FILTERS, data)).toBe(NO_FILTERS);
+    const noData = { ...NO_FILTERS, company: { kind: "noData" as const } };
+    expect(reconciledFilters(noData, data)).toBe(noData);
+  });
+
+  it("retire le projet, l'étiquette, la personne et l'entreprise disparus : ils cacheraient des cartes sans bouton à lâcher", () => {
+    const filters = {
+      ...{ search: "devis", person: "paul", company: { kind: "company" as const, name: "zeta" } },
+      ...{ projects: ["cmms", "flux"], tags: ["Client", "Veille"] },
+    };
+    expect(reconciledFilters(filters, data)).toEqual({
+      ...{ search: "devis", person: null, company: null },
+      ...{ projects: ["cmms"], tags: ["Client"] },
+    });
+  });
+
+  it("écrit l'étiquette comme le CRM la montre : majuscules et accents ne comptent pas", () => {
+    const filters = { ...NO_FILTERS, tags: ["a TESTER", "client"] };
+    expect(reconciledFilters(filters, data).tags).toEqual(["A tester", "Client"]);
+    const accents = crm({ tags: ["Été"] });
+    expect(reconciledFilters({ ...NO_FILTERS, tags: ["ete"] }, accents).tags).toEqual(["Été"]);
   });
 });
