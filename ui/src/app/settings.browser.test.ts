@@ -65,12 +65,31 @@ describe("réglages", () => {
     expect(added.editor.setCharactersPerPage).toHaveBeenCalledWith(900);
   });
 
-  it("en apparence automatique, l'interface suit le Mac", () => {
-    const t = setup();
+  it("en « Système », l'interface suit le Mac en direct, sans recharger ; clair et sombre ne le suivent pas", () => {
+    const system = { "malorean.settings": JSON.stringify({ appearance: "system" }) };
+    const t = setup(system);
     expect(t.documentElement.dataset.appearance).toBe("light");
     t.systemDark.matches = true;
     t.listeners.forEach((listener) => listener());
     expect(t.documentElement.dataset.appearance).toBe("dark");
+    t.systemDark.matches = false;
+    t.listeners.forEach((listener) => listener());
+    expect(t.documentElement.dataset.appearance).toBe("light");
+    expect(t.reload).not.toHaveBeenCalled();
+    const fixed = setup({ "malorean.settings": JSON.stringify({ appearance: "light" }) });
+    fixed.systemDark.matches = true;
+    fixed.listeners.forEach((listener) => listener());
+    expect(fixed.documentElement.dataset.appearance).toBe("light");
+  });
+
+  it("sans réglage gardé, l'interface est sombre, même avec un Mac en clair", () => {
+    expect(setup().documentElement.dataset.appearance).toBe("dark");
+  });
+
+  it("l'ancien « auto » gardé suit le Mac, et se regarde comme « Système » dans les réglages", () => {
+    const t = setup({ "malorean.settings": JSON.stringify({ appearance: "auto" }) });
+    expect(t.documentElement.dataset.appearance).toBe("light");
+    expect(JSON.parse(t.items.get("malorean.settings") as string).appearance).toBe("system");
   });
 
   it("le bouton ouvre la fenêtre des réglages ; un changement s'applique et se garde", () => {

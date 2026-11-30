@@ -15,7 +15,7 @@ commun-date-heure = { $date } às { $heure }
 # La touche Majuscule dans un raccourci (`Cmd+Maj+N`) : seul nom de touche qui change avec la langue.
 commun-touche-maj = Shift
 
-# Un réglage qui suit le Mac (apparence, langue) et le mot « Langue ».
+# Le choix de la langue qui suit le Mac, et le mot « Langue ».
 commun-automatique = Automático
 commun-langue = Idioma
 

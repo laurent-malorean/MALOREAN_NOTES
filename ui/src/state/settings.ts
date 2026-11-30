@@ -5,7 +5,8 @@ import type { PreferenceStorage } from "./focus-preference";
 export type Font = "serif" | "sans" | "mono";
 export type TextSize = "small" | "medium" | "large" | "larger";
 export type TextWidth = "narrow" | "medium" | "wide" | "wider";
-export type Appearance = "auto" | "light" | "dark";
+/** Clair, sombre, ou comme le Mac (« Système »). Avant la fiche 0127, « Système » s'appelait « auto ». */
+export type Appearance = "system" | "light" | "dark";
 /** Ce que Claude fait de ses créations et modifications après avoir lu le web (fiche 0032). */
 export type ClaudeChanges = "allow" | "ask";
 
@@ -24,7 +25,7 @@ export const DEFAULT_SETTINGS: Settings = {
   font: "serif",
   textSize: "medium",
   textWidth: "medium",
-  appearance: "auto",
+  appearance: "dark",
   claudeChangesAfterWeb: "allow",
 };
 
@@ -200,12 +201,6 @@ export const SETTING_FIELDS: readonly SettingField[] = [
     },
     choices: [
       {
-        value: "auto",
-        get label() {
-          return t("commun-automatique");
-        },
-      },
-      {
         value: "light",
         get label() {
           return t("reglages-apparence-claire");
@@ -215,6 +210,12 @@ export const SETTING_FIELDS: readonly SettingField[] = [
         value: "dark",
         get label() {
           return t("reglages-apparence-sombre");
+        },
+      },
+      {
+        value: "system",
+        get label() {
+          return t("reglages-apparence-systeme");
         },
       },
     ],
@@ -290,9 +291,14 @@ function storedValues(storage: PreferenceStorage): Readonly<Record<string, unkno
   return stored as Record<string, unknown> | null;
 }
 
+/** Ce que des versions plus anciennes gardaient : l'apparence « auto » (suivre le Mac) s'appelle désormais « system ». */
+function migrated(stored: Readonly<Record<string, unknown>> | null) {
+  return stored?.appearance === "auto" ? { ...stored, appearance: "system" } : stored;
+}
+
 /** Les réglages gardés ; chaque réglage absent ou illisible prend sa valeur par défaut. */
 export function loadSettings(storage: PreferenceStorage): Settings {
-  const stored = storedValues(storage);
+  const stored = migrated(storedValues(storage));
   let settings = DEFAULT_SETTINGS;
   for (const field of SETTING_FIELDS) {
     const value = allowed(field, stored?.[field.key]);

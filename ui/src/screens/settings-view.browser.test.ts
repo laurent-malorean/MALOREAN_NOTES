@@ -230,11 +230,11 @@ describe("écran de réglages", () => {
     select.dispatchEvent(new Event("change", { bubbles: true }));
     const appearance = dialog.querySelector<HTMLSelectElement>("select[name=appearance]");
     if (!appearance) throw new Error("liste introuvable");
-    appearance.value = "dark";
+    appearance.value = "light";
     appearance.dispatchEvent(new Event("change", { bubbles: true }));
     expect(changes).toEqual([
       { ...DEFAULT_SETTINGS, textSize: "small" },
-      { ...DEFAULT_SETTINGS, textSize: "small", appearance: "dark" },
+      { ...DEFAULT_SETTINGS, textSize: "small", appearance: "light" },
     ]);
   });
 

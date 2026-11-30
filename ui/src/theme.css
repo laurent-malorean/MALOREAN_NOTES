@@ -272,7 +272,7 @@
   --text-width: var(--text-width-wider);
 }
 
-/* Apparence sombre : choisie, ou automatique quand le Mac est en sombre */
+/* Apparence sombre : choisie, ou « Système » quand le Mac est en sombre (le sombre est le choix par défaut) */
 :root[data-appearance="dark"] {
   color-scheme: dark;
   --bg: #1c1c1e;
