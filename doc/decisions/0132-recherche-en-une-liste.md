@@ -24,7 +24,7 @@ Le rapport d'audit note : titres de colonnes en franglais (« Recherche match »
 
 - Disparaissent les clés « Recherche match », « Recherche idées », « Ouvrir Réglages > Index » et le titre de section avec nombre (`recherche-section-titre`) ; les anciens titres de sections deviennent les libellés des puces (`recherche-filtre-…`, « Cahiers » au lieu de « Cahiers de recherche », plus court).
 - Une note ne dit plus « Note » à droite de son titre : l'icône de type et la puce « Notes » le disent ; les autres types gardent leur nom sous le titre.
-- La capture de l'écran réel de la spécification est à refaire.
+- La capture `assets/captures/recherche.png` montre la nouvelle fenêtre (30/11) ; l'ancienne maquette à deux colonnes `doc/specs/recherche-en-fenetre.png`, devenue fausse, est supprimée.
 
 ## Contrôles
 

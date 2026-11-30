@@ -58,6 +58,8 @@ Enfin, l'application est **native MCP** : un agent IA comme Claude Code ou Codex
 
 Une seule recherche, une seule liste : en haut les notes qui contiennent les mots tapés, en dessous celles qui en parlent, même avec d'autres mots, avec un aperçu du résultat choisi.
 
+![Fenêtre de recherche](assets/captures/recherche.png)
+
 ### Pilotable par un agent IA (MCP)
 
 L'application offre ses actions aux IA par un serveur [MCP](https://modelcontextprotocol.io) local : 70 outils pour chercher, lire, créer, ranger et modifier les notes, les cartes mentales, les cahiers, les canvas et le CRM. Un agent fait donc tout ce que fait l'utilisateur, avec les mêmes règles. La liste complète des outils et leurs paramètres : [`doc/mcp/`](doc/mcp/).
