@@ -243,6 +243,18 @@ mod tests {
     }
 
     #[test]
+    fn a_heading_without_a_title_still_closes_the_section() {
+        for heading in ["#", "##", "# ", "## "] {
+            let content = format!("# T\n\n## Lundi 30 novembre\n- un\n{heading}\n- autre\n");
+            assert_eq!(
+                added(&content, "2026-11-30", "deux"),
+                format!("# T\n\n## Lundi 30 novembre\n- un\n- deux\n\n{heading}\n- autre\n"),
+                "{heading:?}"
+            );
+        }
+    }
+
+    #[test]
     fn the_blank_lines_after_the_content_stay_after_the_line() {
         let content = "# T\n\n## Lundi 30 novembre\n- un\n\n\n## Mardi 1er décembre\n";
         assert_eq!(
