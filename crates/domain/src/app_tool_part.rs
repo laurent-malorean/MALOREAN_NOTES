@@ -133,7 +133,7 @@ const AGENDA_12: &[AppTool] = &[
     AppTool::AddAgenda12Event,
     AppTool::CloseAgenda12Event,
 ];
-const REPORTING: &[AppTool] = &[AppTool::FindOrCreateReporting];
+const REPORTING: &[AppTool] = &[AppTool::FindOrCreateReporting, AppTool::AddReportingEntry];
 
 impl AppToolPart {
     /// Les parties, dans l'ordre de `doc/mcp/README.md`.

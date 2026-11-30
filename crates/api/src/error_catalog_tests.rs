@@ -138,6 +138,7 @@ fn app_errors() -> Vec<AppError> {
             allowed: vec!["Notes".into(), "Travail".into()],
         },
         domain::replacing::RefusedReplacement::EmptyText.into(),
+        domain::reporting::RefusedReportingLine::Empty.into(),
     ]
 }
 

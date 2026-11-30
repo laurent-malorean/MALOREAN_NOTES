@@ -210,7 +210,7 @@ fn the_interface_lists_the_tools_by_part_with_the_key_of_their_summary() {
     let listed = call(&window, "list_app_tools").unwrap();
 
     let tools = listed.as_array().unwrap();
-    assert_eq!(tools.len(), 74);
+    assert_eq!(tools.len(), 75);
     assert_eq!(
         tools[0],
         json!({ "name": "list_workspaces", "part": "workspaces-and-screen",
@@ -226,6 +226,6 @@ fn the_interface_lists_the_tools_by_part_with_the_key_of_their_summary() {
     assert_eq!(parts.last(), Some(&"reporting"));
     assert_eq!(
         tools.last().unwrap()["summaryKey"],
-        "outils-mcp-find-or-create-reporting"
+        "outils-mcp-add-reporting-entry"
     );
 }

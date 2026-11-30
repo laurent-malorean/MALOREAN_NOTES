@@ -196,6 +196,9 @@ impl Session {
         if tool == AppTool::FindOrCreateReporting {
             return self.tool_find_or_create_reporting(arguments);
         }
+        if tool == AppTool::AddReportingEntry {
+            return self.tool_add_reporting_entry(arguments);
+        }
         if tool.changes_notes() {
             return self.call_changing_tool(tool, arguments);
         }
@@ -289,6 +292,9 @@ mod folders_tests;
 
 #[cfg(test)]
 mod reading_tests;
+
+#[cfg(test)]
+mod reporting_entry_tests;
 
 #[cfg(test)]
 mod reporting_tests;

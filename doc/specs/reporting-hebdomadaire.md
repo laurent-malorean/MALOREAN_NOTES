@@ -62,13 +62,27 @@ Les noms de jours et de mois sont dans la langue de l'interface ; le premier du 
 
 ## 8. Outil pour les IA
 
-Une IA branchée (la colonne Claude Code ou une IA extérieure, `doc/mcp/`) retrouve ou crée le reporting d'une semaine par un seul outil, **`find_or_create_reporting`**, dans une partie « Reporting » des outils offerts aux IA (74 outils en 15 parties).
+Une IA branchée (la colonne Claude Code ou une IA extérieure, `doc/mcp/`) retrouve ou crée le reporting d'une semaine par **`find_or_create_reporting`**, et y ajoute une ligne par **`add_reporting_entry`** (§ 8 bis), dans une partie « Reporting » des outils offerts aux IA (75 outils en 15 parties).
 
 - **Sans paramètre** : la semaine qui contient aujourd'hui. **Avec une date** (`AAAA-MM-JJ`, un jour quelconque de la semaine voulue) : la semaine qui contient ce jour, passée ou à venir. Comme tout outil, il accepte le paramètre facultatif `workspace`.
 - **Mêmes règles que la commande** (§ 2 à § 6), par la même implémentation : les réglages de l'espace de travail visé (dossier, premier jour, jours actifs), l'année du quatrième jour, le nom du fichier, jamais un second fichier pour la même semaine, **création seulement si la semaine n'a pas déjà un fichier** (un fichier existant n'est ni lu ni réécrit), dossiers créés au besoin, texte neuf dans la langue de l'interface.
 - **Il rend** le chemin du fichier, le numéro de la semaine, son année, ses deux jours extrêmes, et si le fichier **vient d'être créé** ou existait déjà. Une date qui n'existe pas (30 février) est refusée sans rien créer.
-- **Il ne remplit rien** : l'IA lit ensuite le reporting avec `read_note` et y écrit avec `replace_in_note` (un reporting est une note simple pour ces deux outils, et `search_notes` le trouve avec le type de contenu `reporting`).
+- **Il ne remplit rien** : l'IA lit ensuite le reporting avec `read_note` et y écrit avec `replace_in_note` ou `add_reporting_entry` (un reporting est une note simple pour `read_note` et `replace_in_note`, et `search_notes` le trouve avec le type de contenu `reporting`).
 - Il crée un fichier : le garde-fou du web le retient après une lecture du web, comme tout outil qui crée une note.
+
+## 8 bis. Ajouter une ligne : l'outil `add_reporting_entry`
+
+Demandé par l'utilisateur le 30/11 : une IA branchée ajoute une **ligne de reporting** (ce qui a été fait un jour) sans réécrire la note. L'utilisateur, lui, tape directement dans la note.
+
+- **Paramètres** : `text` (obligatoire, le contenu de la ligne, sans la puce), `date` (`AAAA-MM-JJ`, facultatif : un jour de la semaine voulue, aujourd'hui sans lui) et `workspace` (facultatif, comme tout outil).
+- **Le reporting** est celui de la semaine qui contient le jour, retrouvé ou créé par la même implémentation que `find_or_create_reporting` (§ 5 et § 8) : l'IA n'a pas à l'appeler avant ; un reporting inexistant est créé, avec ses sections.
+- **La ligne** est un élément de liste `- texte`, ajouté à la **fin de la section du jour**, c'est-à-dire juste après le dernier contenu de la section `## <jour et date>` (écrite dans la langue de l'interface, comme dans un reporting neuf), avant la section suivante ou la fin du fichier ; une ligne vide reste avant la section suivante. Des appels répétés ajoutent les lignes dans l'ordre.
+- **Un texte sur plusieurs lignes** est un seul élément de liste : chaque ligne suivante est en retrait de deux espaces sous la puce (une ligne vide du texte reste vide). Les blancs autour du texte ne comptent pas.
+- **Un texte vide ou fait de blancs est refusé**, comme une date qui n'existe pas : rien n'est créé ni changé.
+- **Section absente** (jour inactif dans les réglages, section supprimée ou renommée à la main) : une section `## <jour et date>` est ajoutée à la fin du fichier, puis la ligne. La section est retrouvée par son titre exact.
+- **Rien d'autre n'est réécrit** : tout ce que l'utilisateur a tapé reste identique, octet pour octet. L'ajout garde la version d'avant dans l'historique ; une note ouverte dans l'application se met à jour comme après `replace_in_note`.
+- **Il rend** le chemin, le numéro de la semaine, son année, le jour de la ligne, si le fichier **vient d'être créé** et si la **section du jour vient d'être ajoutée**.
+- Il crée ou change un fichier : le garde-fou du web le retient.
 
 ## 9. Hors périmètre de cette étape
 

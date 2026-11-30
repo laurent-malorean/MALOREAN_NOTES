@@ -4,11 +4,13 @@
 //! Ici, tout ce qui est pur : la semaine d'un jour, le nom du fichier, le sous-dossier de l'année, ce qui fait que
 //! la semaine existe déjà, et le texte d'un reporting neuf. Lire et écrire les fichiers revient à l'application.
 
+mod line;
 mod settings;
 mod texts;
 mod week;
 mod weekday;
 
+pub use line::{RefusedReportingLine, ReportingLine, WithLine, with_line};
 pub use settings::{ActiveDays, DEFAULT_FOLDER, ReportingSettings};
 pub use texts::{TextsError, WeekTexts};
 pub use week::ReportingWeek;
