@@ -2,9 +2,7 @@
 
 Spécification fonctionnelle (24/11/2026, refaite le 30/11/2026), demandée par l'utilisateur. Elle remplace l'affichage des résultats dans la liste des notes et le choix « Par les mots / Par le sens » sous le champ ; le 30/11, la fenêtre à deux colonnes devient **une seule liste en deux sections** (fiche 0132). Ce document se lit seul.
 
-![Maquette de la fenêtre de recherche](recherche-en-fenetre.png)
-
-> La capture de l'écran réel est à refaire (l'ancienne montrait les deux colonnes « Recherche match » et « Recherche idées »).
+![La fenêtre de recherche : filtres par type en haut, une liste en deux sections (« Contient… » puis « Proche par le sens ») avec l'aperçu du résultat choisi à droite, l'aide au clavier en bas, l'application assombrie derrière](../../assets/captures/recherche.png)
 
 ## 1. Besoin
 

@@ -2,9 +2,7 @@
 
 Spécification fonctionnelle, refaite le 23/11 (version simple, remplace la précédente), présentation reprise le 30/11 (§ 2 quater, décision 0131). Elle complète la fonction « Cahier de recherche » (entrées ajoutées, jamais modifiées). Ce document se lit seul. Le format du fichier d'un cahier (en-tête, titres d'année, de mois et de jour, syntaxe des entrées, heures, ancres, numéros, ce que l'application lit et écrit) est décrit dans `doc/format/cahier-de-recherche.md`, seule référence sur ce point.
 
-![Maquette dans l'écran de l'application](entree-de-cahier.png)
-
-![Un cahier de recherche dans l'application](../../assets/captures/cahier-de-recherche.png)
+![Un cahier de recherche : le badge « Cahier de recherche · 3 entrées · lecture seule », un intertitre par jour, le numéro et l'heure en marge de chaque entrée, la saisie compacte collée en bas](../../assets/captures/cahier-de-recherche.png)
 
 ## 1. Besoin
 

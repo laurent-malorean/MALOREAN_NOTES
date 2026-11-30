@@ -25,5 +25,5 @@ L'audit de l'écran (rapport de l'utilisateur, chantiers 1 et 4) relève que l'e
 
 ## Conséquences
 
-- La capture `assets/captures/cahier-de-recherche.png` et la maquette `doc/specs/entree-de-cahier.png` montrent encore l'ancien écran ; à reprendre à la main.
+- La capture `assets/captures/cahier-de-recherche.png` montre le nouvel écran (30/11) ; l'ancienne maquette `entree-de-cahier.png`, devenue fausse, est supprimée.
 - À vérifier à la main : badge, intertitres de jour, heure en marge, saisie collée en bas qui grandit, micro, ⌘↩, ligne « Propriétés » dans une note ordinaire.
