@@ -2,6 +2,8 @@
 
 Spécification fonctionnelle de l'usage d'un canvas dans MALOREAN Notes. **Principe décidé par l'utilisateur le 24/11 : on suit Obsidian**, rien n'est inventé. Ce document reprend le comportement décrit par l'aide officielle d'Obsidian (page « Canvas », <https://obsidian.md/help/plugins/canvas>), version bureau seulement. Le format du fichier est décrit dans [doc/format/canvas.md](../format/canvas.md) ; le rendu constaté dans Obsidian, dans [canvas.md](canvas.md). Ce document se lit seul.
 
+![Un canvas dans l'application](../../assets/captures/canvas.png)
+
 Un canvas est un nouveau type de contenu, à côté des notes, des cahiers de recherche et des cartes mentales. C'est un fichier `.canvas` de l'espace de travail, au format ouvert JSON Canvas : il s'ouvre aussi dans Obsidian.
 
 ## 1. Créer un canvas

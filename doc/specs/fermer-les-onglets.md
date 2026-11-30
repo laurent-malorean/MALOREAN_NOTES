@@ -2,6 +2,8 @@
 
 Spécification fonctionnelle (30/11/2026), demandée par l'utilisateur : ajouter « Fermer les autres » et « Fermer tout » au menu d'un onglet, comme dans Obsidian et VS Code. Ce document se lit seul.
 
+![Le menu d'un onglet : « Fermer », « Fermer les autres », « Fermer tout »](fermer-les-onglets.png)
+
 ## 1. Besoin
 
 Fermer d'un geste tous les onglets d'une colonne sauf celui qu'on garde, ou tous, sans cliquer la croix de chacun.

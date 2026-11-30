@@ -2,6 +2,8 @@
 
 Spécification fonctionnelle rédigée le 27/11, **validée par l'utilisateur le 27/11**. Ce document se lit seul.
 
+![La note des favoris, ouverte depuis l'entrée « Favoris »](favoris.png)
+
 ## 1. Idée
 
 Dans Notion, les favoris forment une liste qui s'allonge sans ordre. Ici, les favoris tiennent dans **une seule note**, la note des favoris : une note Markdown ordinaire que l'utilisateur range comme il veut (sections, ordre, commentaires). L'étoile d'un contenu ne fait qu'y ajouter, ou en retirer, un lien vers lui.

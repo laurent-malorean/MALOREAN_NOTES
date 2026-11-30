@@ -6,6 +6,8 @@ S'il manque un élément, voir le dépôt dont la fonction s'inspire : https://g
 
 ## 1. Vocabulaire
 
+![Le CRM ouvert sur son Kanban : les actions, leurs personnes, leurs projets et leurs étiquettes](captures/crm/kanban.png)
+
 Les mots ci-dessous valent dans le domaine du CRM. Un même mot peut avoir un autre sens dans un autre domaine de l'application (carte du canvas, action de Claude, colonne d'édition) : chaque domaine garde le sien, et l'ontologie les distingue.
 
 | Mot | Sens |
@@ -38,6 +40,8 @@ Les mots ci-dessous valent dans le domaine du CRM. Un même mot peut avoir un au
 
 ## 2. Principes
 
+![Une action est un fichier Markdown ; la fenêtre de l'action en montre les champs](captures/crm/fenetre-action.png)
+
 - Un CRM est une note, ses fiches aussi. Elles ont donc tout ce qu'a une note dans l'application : renommage, déplacement, mise à la corbeille, historique des versions, synchronisation par iCloud.
 - **Un fichier par fiche**, en Markdown ordinaire : lisible et modifiable à la main, dans Obsidian ou par Claude. Chaque information n'est écrite qu'à un endroit : les listes affichées (actions d'une personne, personnes d'une entreprise, colonnes du Kanban, compteurs) sont calculées, jamais recopiées.
 - **Une seule personne utilise l'application.** Il n'y a donc ni auteur d'une action, ni commentaire signé, ni droits, ni mise à jour en direct entre utilisateurs. Un changement fait ailleurs (Claude, Obsidian, iCloud) se voit aussitôt (§ 10).
@@ -48,6 +52,8 @@ Les mots ci-dessous valent dans le domaine du CRM. Un même mot peut avoir un au
 - Une fiche rendue illisible ailleurs (statut inconnu, valeur incompréhensible) est laissée de côté par le CRM, jamais effacée.
 
 ## 3. Palette des couleurs
+
+![Les dix couleurs de la palette, dans la fenêtre d'une action](captures/crm/couleurs.png)
 
 La palette est la même pour toute l'application (une seule définition dans le thème) et la même en thème clair et en thème sombre. C'est celle de la carte mentale.
 
@@ -74,6 +80,8 @@ Rendu d'une carte qui a une couleur d'action :
 **Couleur d'un projet** : sa pastille et son étiquette sur la carte. **Couleur d'une étiquette** : l'une des 10 couleurs, choisie d'après son nom, la même partout : la somme des codes Unicode de son nom en minuscules, modulo 10, donne le rang dans la palette (0 = rouge).
 
 ## 4. Fichiers
+
+![Les fiches rangées par dossier : actions, personnes, entreprises](captures/crm/recherche.png)
 
 Le format des fichiers (fichier du CRM, dossier des fiches et ses sous-dossiers, noms de fichier, en-tête de chaque sorte de fiche, références `[[nom-de-fichier]]`, texte d'une action, ce que l'application réécrit et garde) est décrit dans `doc/format/crm.md`, seule description de ce format. Cette section ne garde que le comportement.
 
@@ -123,6 +131,8 @@ Un geste ne change que le champ touché, dans la version la plus récente du fic
 
 ## 5. Règles des fiches
 
+![Une personne, rattachée à son entreprise, avec ses actions ouvertes et terminées](captures/crm/fiche-personne.png)
+
 ### 5.1 Entreprise et NODATA
 
 - NODATA existe toujours dans un CRM, ne se renomme pas et ne se supprime pas ; l'onglet Entreprises la montre en premier, avec ses personnes.
@@ -165,6 +175,8 @@ Un geste ne change que le champ touché, dans la version la plus récente du fic
 
 ## 6. Créer un CRM
 
+![Créer un CRM : on lui donne un nom](captures/crm/nouveau.png)
+
 **Par le clic droit**, sur un dossier ou sur la racine dans la liste des dossiers : « Nouveau CRM », dans le menu des types, après « Nouveau cahier de recherche » et « Nouvelle carte mentale ». Le CRM est créé dans le dossier cliqué.
 
 **Par la palette et le menu Fichier** : « Nouveau CRM ». Il est créé dans le dossier affiché.
@@ -183,6 +195,8 @@ Cinq onglets, dans cet ordre : **Kanban** (ouvert d'office), **Ma semaine**, **P
 Un CRM sans fiche affiche, au centre, en couleur atténuée : « Ajoutez une première action. »
 
 ### 7.1 Kanban
+
+![Le Kanban : une colonne par statut, une carte par action](captures/crm/kanban.png)
 
 - **Colonnes** : « TODO », les étapes, « Done », « Cancel ». Chaque en-tête montre le nom, le nombre de cartes de la colonne, puis, en rouge, le nombre de cartes en retard s'il y en a.
 - **Largeur d'une colonne** : 272 points ; quand la fenêtre a de la place, les colonnes s'élargissent pour la remplir, jusqu'à deux fois cette largeur (544 points). Trop de colonnes pour tenir : elles restent à 272 points et l'écran défile.
@@ -220,6 +234,8 @@ Un CRM sans fiche affiche, au centre, en couleur atténuée : « Ajoutez une pre
 
 ### 7.2 Ma semaine
 
+![Ma semaine : les actions en retard, puis un jour par colonne](captures/crm/semaine.png)
+
 - Les actions **ouvertes** du CRM, rangées par jour. **Huit colonnes** : « En retard » à gauche (les actions ouvertes datées d'avant le lundi affiché, la plus ancienne d'abord), puis lundi à dimanche, les sept toujours visibles même vides, aujourd'hui mis en évidence. Les cartes sont celles du Kanban ; un clic ouvre la fenêtre de l'action.
 - Des flèches « ‹ » et « › » : semaine précédente et suivante ; « Aujourd'hui » revient à la semaine en cours. Le titre dit les dates (« Semaine du 23 nov. au 29 nov. »). La semaine commence le lundi.
 - **Glisser une carte** sur un jour change sa **date** ; elle est reçue n'importe où sur la colonne du jour (en-tête, bas, jour vide) ; on ne dépose pas dans « En retard ».
@@ -227,15 +243,21 @@ Un CRM sans fiche affiche, au centre, en couleur atténuée : « Ajoutez une pre
 
 ### 7.3 Personnes
 
+![La liste des personnes](captures/crm/personnes.png)
+
 - Une recherche par nom, « Nouvelle personne », puis le tableau : nom (un clic ouvre sa fiche), fonction, entreprise, nombre d'actions ouvertes.
 - Une personne **se déplie** sur ses actions, les ouvertes d'abord ; un clic sur une action ouvre la fenêtre de l'action.
 
 ### 7.4 Entreprises
 
+![La liste des entreprises](captures/crm/entreprises.png)
+
 - Une recherche (nom, sans compter majuscules ni accents), « Nouvelle entreprise », puis NODATA (masquée pendant une recherche), puis les entreprises : nom (un clic ouvre sa fiche), nombre de personnes, nombre d'actions ouvertes de ses personnes (une action à plusieurs personnes de la même entreprise ne compte qu'une fois).
 - **Arbre** : chaque entreprise (NODATA comprise) se déplie sur ses personnes, chaque personne sur ses actions ouvertes, la plus en retard d'abord. Entreprise et personne, même repliées, montrent en rouge le nombre d'actions en retard et en orange le nombre d'actions à faire aujourd'hui, quand il y en a.
 
 ### 7.5 Projets
+
+![La liste des projets, chacun avec sa couleur](captures/crm/projets.png)
 
 - « Nouveau projet » (le nom ; la couleur est celle du § 5.4, modifiable), puis la liste : pastille de couleur, nom, nombre d'actions ouvertes et en retard.
 - Un projet se déplie sur ses actions ouvertes, la plus en retard d'abord. Un clic sur ses compteurs (« Voir les actions de … ») ouvre le Kanban filtré sur lui seul.
@@ -250,6 +272,8 @@ Une ligne d'action dit, avant son titre, ce que l'écran ne dit pas déjà : `da
 - **Colonne du Kanban** : tout.
 
 ## 8. La fenêtre d'une action
+
+![La fenêtre d'une action, à droite du Kanban](captures/crm/fenetre-action.png)
 
 Un panneau à droite de la fenêtre, sur toute sa hauteur, de 600 points de large au plus, qui défile quand il est long. Un clic à côté, ou Échap, le ferme.
 
@@ -281,6 +305,8 @@ Comme tout contenu, elle a, sous les onglets de sa colonne, le **champ d'étique
 
 ### 9.1 Fiche entreprise
 
+![La fiche d'une entreprise](captures/crm/fiche-entreprise.png)
+
 - Les champs (nom, site, secteur, adresse, téléphone), modifiables en cliquant dessus, et les notes libres.
 - La liste des **personnes** de l'entreprise, par ordre alphabétique ; pour chacune, ses **10 dernières actions**, de la plus récente à la plus ancienne (`date · statut · titre`), et un lien « Toutes les actions » vers sa fiche.
 - Une section repliée **« Anciennes personnes »** : les personnes passées par l'entreprise, avec leurs actions faites pendant ce temps.
@@ -288,11 +314,15 @@ Comme tout contenu, elle a, sous les onglets de sa colonne, le **champ d'étique
 
 ### 9.2 Fiche personne
 
+![La fiche d'une personne](captures/crm/fiche-personne.png)
+
 - Les champs (nom, fonction, e-mail, téléphone, LinkedIn), l'entreprise (un lien vers sa fiche), les notes libres et le parcours.
 - **Toutes ses actions** : d'abord les ouvertes, puis les terminées, chaque groupe de la plus récente à la plus ancienne. Un clic ouvre la fenêtre de l'action.
 - « Nouvelle action » (la personne est déjà donnée) et « Changer d'entreprise ».
 
 ## 10. Enregistrer et changements venus d'ailleurs
+
+![Une carte glissée dans une autre colonne : son fichier est enregistré aussitôt](captures/crm/apres-glisser.png)
 
 - **Une intention, un enregistrement** : un geste qui change plusieurs fichiers les enregistre tous ensemble ; interrompu (coupure, arrêt), il est terminé au lancement suivant ; jamais une moitié de geste. Pour les gestes ordinaires, un seul fichier change :
   - créer, modifier, changer le statut ou supprimer une action : l'action ;
@@ -310,6 +340,8 @@ Comme tout contenu, elle a, sous les onglets de sa colonne, le **champ d'étique
 
 ## 11. Corbeille
 
+![Supprimer une action la place dans la corbeille, après confirmation](captures/crm/corbeille.png)
+
 Une fiche supprimée part à la corbeille et se restaure comme une note (avec ses pièces jointes pour une action). Ce que la suppression change aux autres fiches : § 5.1 (entreprise), § 5.2 (personne), § 5.4 (projet), § 5.3 (action : rien).
 
 **Supprimer et restaurer un CRM (fiche 0091).** Un CRM et ses fiches vivent et meurent ensemble : mettre un CRM à la corbeille y met aussi ses fiches (entreprises, personnes, actions, projets, avec les pièces jointes des actions), restaurer le CRM les remet toutes, au même endroit, et le Kanban montre les mêmes actions qu'avant.
@@ -324,6 +356,8 @@ Une fiche supprimée part à la corbeille et se restaure comme une note (avec se
 
 ## 12. Recherche et liens
 
+![La recherche trouve les actions, les personnes et les entreprises](captures/crm/recherche.png)
+
 **Chaque fiche est un résultat à elle seule**, rangée dans l'index avec son CRM comme conteneur. Le résultat montre son titre, le dossier du CRM, son type (« Entreprise », « Personne », « Action », « Projet ») avec « · titre du CRM », discret, et un extrait.
 - **Ce qui trouve une fiche** : entreprise : nom, site, secteur, adresse, notes libres ; personne : nom, fonction, e-mail, notes libres ; action : titre, description, étiquettes, texte des listes à cocher, commentaires ; projet : nom.
 - **Un clic** ouvre une entreprise ou une personne dans sa fiche ; une action dans le CRM, onglet Kanban, avec sa fenêtre ouverte ; un projet dans l'onglet Projets, déplié.
@@ -333,6 +367,8 @@ Une fiche supprimée part à la corbeille et se restaure comme une note (avec se
 - **Étiquettes** : celles de l'en-tête d'une action valent pour elle ; le filtre par étiquette de l'application la montre.
 
 ## 13. Claude
+
+![La colonne Claude Code, qui lit et change le CRM par les outils de l'application](../../assets/captures/colonne-claude.png)
 
 - **Outil « créer un CRM »** : il prend le dossier (la racine par défaut) et le titre, crée le fichier selon les règles de nom et rend son chemin. Comme les autres outils qui changent une note, il attend l'accord de l'utilisateur quand Claude a lu le web pendant la réponse.
 - **Lire et modifier** : Claude (et toute IA branchée) lit un CRM avec `read_crm` (colonnes du Kanban, personnes, entreprises, projets, étapes, avec les filtres de l'écran) et le change avec quatorze outils, un par objet : créer, changer et supprimer une action, une personne, une entreprise ou un projet, déplacer une action dans une colonne, changer les étapes ; le changement d'une fiche prend une `operation` qui nomme le geste de l'écran (statut et place d'une carte, commentaires, listes à cocher, changement d'entreprise…). Mêmes règles et mêmes messages que l'écran ; une suppression va à la corbeille ; un CRM se met à la corbeille ou se déplace avec ses fiches (fiche 0091) ; un CRM ouvert se met à jour en direct. Décision 0081.

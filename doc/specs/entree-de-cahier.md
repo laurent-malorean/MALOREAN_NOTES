@@ -4,6 +4,8 @@ Spécification fonctionnelle, refaite le 23/11 (version simple, remplace la pré
 
 ![Maquette dans l'écran de l'application](entree-de-cahier.png)
 
+![Un cahier de recherche dans l'application](../../assets/captures/cahier-de-recherche.png)
+
 ## 1. Besoin
 
 Ajouter une observation à un cahier de recherche simplement, sans fenêtre ni colonne en plus, en voyant le cahier au-dessus.
