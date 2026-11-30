@@ -18,9 +18,9 @@ Dans les Réglages, une section « Reporting », propre à l'espace de travail o
 ## 3. Rangement
 
 - Un **sous-dossier par année**, nommé par l'année sur 4 chiffres (`2026`), créé au premier reporting de l'année.
-- Dans le sous-dossier, **un fichier par semaine**, nommé `NN-JJMmm-JJMmm.md` : le numéro de la semaine sur 2 chiffres, le **premier jour actif**, le **dernier jour actif**. Exemple, avec les réglages par défaut : `49-30Nov-04Dec.md` pour la semaine du lundi 30 novembre au vendredi 4 décembre 2026, rangée dans `agenda52/2026/`.
+- Dans le sous-dossier, **un fichier par semaine**, nommé `NN-JJMmm-JJMmm.md` : le numéro de la semaine sur 2 chiffres, le premier jour, le dernier jour de la semaine. Exemple : `49-30Nov-06Dec.md` pour la semaine du lundi 30 novembre au dimanche 6 décembre 2026, rangée dans `agenda52/2026/`. **Les jours actifs ne changent pas le nom** (décidé par l'utilisateur le 30/11).
 - Le jour s'écrit sur 2 chiffres ; le mois sur 3 lettres, avec une majuscule, **sans accent** (nom de fichier) : `Jan Fev Mar Avr Mai Jun Jul Aou Sep Oct Nov Dec` en français. Ces abréviations viennent du catalogue de textes de la langue de l'interface, comme les noms par défaut des fichiers (`doc/decisions/0119`).
-- La semaine dure toujours 7 jours à partir du premier jour de la semaine ; les jours actifs sont pris dans ces 7 jours, dans l'ordre. Si un seul jour est actif, le nom répète ce jour (`49-30Nov-30Nov.md`).
+- Le dernier jour est toujours le premier jour + 6 : une semaine dure 7 jours, quel que soit le premier jour choisi.
 
 ## 4. Numéro de semaine et année
 
@@ -39,7 +39,7 @@ Dans les Réglages, une section « Reporting », propre à l'espace de travail o
 Un titre, puis **une section par jour actif** (les jours inactifs n'ont pas de section), dans l'ordre à partir du premier jour de la semaine. Avec les réglages par défaut :
 
 ```markdown
-# Semaine 49 : du 30 novembre au 4 décembre 2026
+# Semaine 49 : du 30 novembre au 6 décembre 2026
 
 ## Lundi 30 novembre
 
@@ -47,10 +47,10 @@ Un titre, puis **une section par jour actif** (les jours inactifs n'ont pas de s
 
 …
 
-## Vendredi 4 décembre
+## Dimanche 6 décembre
 ```
 
-Les noms de jours et de mois sont dans la langue de l'interface ; le premier du mois s'écrit « 1er » en français (comme le titre de la note du jour). Le titre dit le premier et le dernier jour actifs. Le nom du fichier, lui, ne change pas quand on modifie le titre (comme la note du jour).
+Les noms de jours et de mois sont dans la langue de l'interface ; le premier du mois s'écrit « 1er » en français (comme le titre de la note du jour). Le titre dit le premier et le dernier jour de la semaine. Le nom du fichier, lui, ne change pas quand on modifie le titre (comme la note du jour).
 
 ## 7. Aspect
 
