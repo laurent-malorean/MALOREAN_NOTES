@@ -1,6 +1,6 @@
 ---
 type: carte-mentale
-racines: [{x: -7.6, y: 52.3}]
+racines: [{x: 0, y: 0}]
 ---
 # MINDMAP_FAKE
 

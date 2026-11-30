@@ -13,14 +13,6 @@ tags: [devis, relance]
 - Devis envoyé il y a 10 jours, sans réponse
 - Attente de la validation des achats
 
-#### Liste à cocher : chexklist
-- [x] ddqsdsq
-- [x] dsdsqd
-
-#### Liste à cocher : test 1
-- [ ] Did
-- [ ] Dsdqd
-
 #### Commentaires
 - 2026-11-26 10:23 · Premier appel : messagerie. Message laissé.
 - 2026-11-26 10:23 · Rappel prévu vendredi. L'acheteuse attend l'accord du service financier.
