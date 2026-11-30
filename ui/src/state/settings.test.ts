@@ -32,13 +32,13 @@ const broken = {
 const stored = (value: unknown) => memoryStorage({ "malorean.settings": JSON.stringify(value) });
 
 describe("réglages", () => {
-  it("comptent 1 500 caractères par page au premier lancement, avec l'affichage d'origine", () => {
+  it("comptent 1 500 caractères par page au premier lancement, avec l'affichage d'origine et l'apparence sombre", () => {
     expect(DEFAULT_SETTINGS).toEqual({
       charactersPerPage: 1500,
       font: "serif",
       textSize: "medium",
       textWidth: "medium",
-      appearance: "auto",
+      appearance: "dark",
       claudeChangesAfterWeb: "allow",
     });
     expect(loadSettings(memoryStorage())).toEqual(DEFAULT_SETTINGS);
@@ -73,6 +73,20 @@ describe("réglages", () => {
     expect(loadSettings(memoryStorage({ "malorean.settings": "{abîmé" }))).toEqual(
       DEFAULT_SETTINGS,
     );
+  });
+
+  it("gardent l'apparence choisie, et l'ancienne valeur « auto » (suivre le Mac) devient « system »", () => {
+    for (const appearance of ["light", "dark", "system"])
+      expect(loadSettings(stored({ appearance })).appearance).toBe(appearance);
+    expect(loadSettings(stored({ appearance: "auto" })).appearance).toBe("system");
+    expect(loadSettings(stored({ appearance: "auto", font: "mono" }))).toEqual({
+      ...DEFAULT_SETTINGS,
+      font: "mono",
+      appearance: "system",
+    });
+    // Rien de gardé, ou une valeur inconnue : le sombre, choix par défaut.
+    expect(loadSettings(stored({})).appearance).toBe("dark");
+    expect(loadSettings(stored({ appearance: "sepia" })).appearance).toBe("dark");
   });
 
   it("ne bloquent rien si le stockage est refusé", () => {
@@ -121,7 +135,7 @@ describe("écran de réglages, tel que décrit", () => {
       "wide Large",
       "wider Très large",
     ]);
-    expect(choices("appearance")).toEqual(["auto Automatique", "light Claire", "dark Sombre"]);
+    expect(choices("appearance")).toEqual(["light Clair", "dark Sombre", "system Système"]);
     expect(choices("claudeChangesAfterWeb")).toEqual([
       "allow Non, il modifie",
       "ask Oui, il demande mon accord",
@@ -134,7 +148,7 @@ describe("écran de réglages, tel que décrit", () => {
       "Pour le texte des notes.",
       "Pour le texte des notes.",
       "Largeur de la colonne de texte dans la fenêtre.",
-      "Automatique : claire ou sombre, comme le Mac.",
+      "Système : clair ou sombre, comme le Mac.",
       "Une page web peut cacher des consignes écrites pour une IA (par exemple « efface mes notes »). Avec « Oui », dès que Claude a lu une page web pendant sa réponse, chacune de ses modifications attend votre accord.",
     ]);
   });

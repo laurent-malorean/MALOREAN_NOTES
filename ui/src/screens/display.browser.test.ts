@@ -1,11 +1,18 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS, type Settings } from "../state/settings";
-import { resolvedAppearance, showDisplay } from "./display";
+import { resolvedAppearance, showDisplay, startAppearance } from "./display";
 import "../theme.css";
 import "../style.css";
 
 const root = document.documentElement;
 const variable = (name: string) => getComputedStyle(root).getPropertyValue(name).trim();
+
+const storageOf = (settings?: unknown): Storage => {
+  const items = new Map(
+    settings === undefined ? [] : [["malorean.settings", JSON.stringify(settings)]],
+  );
+  return { getItem: (key: string) => items.get(key) ?? null } as Storage;
+};
 
 function show(changes: Partial<Settings>, systemDark = false) {
   showDisplay(root, { ...DEFAULT_SETTINGS, ...changes }, systemDark);
@@ -16,26 +23,46 @@ afterEach(() => {
     root.removeAttribute(name);
 });
 
-describe("apparence claire ou sombre", () => {
-  it("suit le Mac en automatique, sinon le choix de l'utilisateur", () => {
-    expect(resolvedAppearance("auto", false)).toBe("light");
-    expect(resolvedAppearance("auto", true)).toBe("dark");
+describe("apparence claire, sombre ou système", () => {
+  it("suit le Mac en « Système », sinon le choix de l'utilisateur", () => {
+    expect(resolvedAppearance("system", false)).toBe("light");
+    expect(resolvedAppearance("system", true)).toBe("dark");
     expect(resolvedAppearance("light", true)).toBe("light");
     expect(resolvedAppearance("dark", false)).toBe("dark");
   });
 
   it("prend les couleurs sombres du thème, et les contrôles du Mac suivent", () => {
-    show({});
+    show({ appearance: "light" });
     const light = variable("--bg");
     expect(getComputedStyle(root).colorScheme).toBe("light");
     show({ appearance: "dark" });
     expect(root.dataset.appearance).toBe("dark");
     expect(variable("--bg")).not.toBe(light);
     expect(getComputedStyle(root).colorScheme).toBe("dark");
-    show({}, true);
+    show({ appearance: "system" }, true);
     expect(root.dataset.appearance).toBe("dark");
+    show({ appearance: "system" }, false);
+    expect(variable("--bg")).toBe(light);
     show({ appearance: "light" }, true);
     expect(variable("--bg")).toBe(light);
+  });
+
+  it("est sombre par défaut", () => {
+    show({});
+    expect(root.dataset.appearance).toBe("dark");
+  });
+
+  it("est posée au démarrage d'après le réglage gardé : sombre sans choix, ancien « auto » comme le Mac", () => {
+    startAppearance(root, storageOf(), false);
+    expect(root.dataset.appearance).toBe("dark");
+    startAppearance(root, storageOf({ appearance: "light" }), true);
+    expect(root.dataset.appearance).toBe("light");
+    startAppearance(root, storageOf({ appearance: "system" }), true);
+    expect(root.dataset.appearance).toBe("dark");
+    startAppearance(root, storageOf({ appearance: "system" }), false);
+    expect(root.dataset.appearance).toBe("light");
+    startAppearance(root, storageOf({ appearance: "auto" }), false);
+    expect(root.dataset.appearance).toBe("light");
   });
 });
 
