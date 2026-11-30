@@ -4,9 +4,15 @@
 
 **Des notes Markdown pour Mac, avec l'IA intégrée et pilotables par un agent IA.**
 
-MALOREAN Notes est une application Mac pour écrire et ranger ses notes. Elle réunit la simplicité de rangement d'une application de notes (dossiers, recherche instantanée, notes épinglées) et le confort d'écriture d'un éditeur Markdown concentré (typographie soignée, mise en forme en direct, mode focus). Au-delà des notes, elle sait tenir une [carte mentale](doc/specs/carte-mentale.md), un [cahier de recherche](doc/specs/entree-de-cahier.md), un [canvas](doc/specs/canvas-comportement.md) et un [CRM avec son Kanban](doc/specs/crm.md).
+MALOREAN Notes est une application Mac pour écrire et ranger ses notes. Elle réunit la simplicité de rangement d'une application de notes (dossiers, recherche instantanée, notes épinglées) et le confort d'écriture d'un éditeur Markdown concentré (typographie soignée, mise en forme en direct, mode focus).
 
-Elle embarque un **RAG local** : un modèle de sens tourne sur le Mac, hors connexion, retrouve les passages de vos notes par ce qu'ils disent, et les donne à Claude et aux agents branchés pour qu'ils répondent à partir de vos notes plutôt que de mémoire. Deux IA y sont intégrées : Apple Intelligence pour corriger, reformuler et résumer, en privé et hors connexion ; Claude Code dans une colonne à côté des notes, pour les lire, les créer et les modifier en conversation. Et l'application est **native MCP** : un agent IA comme Claude Code ou Codex la pilote de l'extérieur et fait tout ce que fait l'utilisateur, en respectant les mêmes règles.
+Au-delà des notes, elle sait tenir une [carte mentale](doc/specs/carte-mentale.md), un [cahier de recherche](doc/specs/entree-de-cahier.md), un [canvas](doc/specs/canvas-comportement.md) et un [CRM avec son Kanban](doc/specs/crm.md).
+
+Elle embarque un **RAG local** : un modèle de sens tourne sur le Mac, hors connexion, retrouve les passages de vos notes par ce qu'ils disent, et les donne à Claude et aux agents branchés pour qu'ils répondent à partir de vos notes plutôt que de mémoire.
+
+Deux IA y sont intégrées : Apple Intelligence pour corriger, reformuler et résumer, en privé et hors connexion ; Claude Code dans une colonne à côté des notes, pour les lire, les créer et les modifier en conversation.
+
+Enfin, l'application est **native MCP** : un agent IA comme Claude Code ou Codex la pilote de l'extérieur et fait tout ce que fait l'utilisateur, en respectant les mêmes règles.
 
 ![Vue principale : dossiers, liste des notes, deux colonnes d'édition et colonne Claude Code](assets/captures/vue-principale.png)
 
