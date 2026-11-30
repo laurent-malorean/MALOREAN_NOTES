@@ -10,10 +10,6 @@ carte-mentale-suppression-question =
        *[other] Eliminare questo nodo e i suoi { $nombre } discendenti?
     }
 carte-mentale-vide = Fai doppio clic per aggiungere un’idea.
-carte-mentale-reduire = Riduci
-carte-mentale-agrandir = Ingrandisci
-carte-mentale-tout-afficher = Mostra tutto
-carte-mentale-exporter-bouton = Immagine
 carte-mentale-vide-rien-a-exporter = La mappa è vuota: niente da esportare.
 carte-mentale-rechargee = La mappa è stata ricaricata.
 carte-mentale-texte-noeud = Testo del nodo

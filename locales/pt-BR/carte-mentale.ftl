@@ -10,10 +10,6 @@ carte-mentale-suppression-question =
        *[other] Excluir este nó e seus { $nombre } descendentes?
     }
 carte-mentale-vide = Clique duas vezes para adicionar uma ideia.
-carte-mentale-reduire = Reduzir
-carte-mentale-agrandir = Ampliar
-carte-mentale-tout-afficher = Mostrar tudo
-carte-mentale-exporter-bouton = Imagem
 carte-mentale-vide-rien-a-exporter = O mapa mental está vazio: nada a exportar.
 carte-mentale-rechargee = O mapa mental foi recarregado.
 carte-mentale-texte-noeud = Texto do nó

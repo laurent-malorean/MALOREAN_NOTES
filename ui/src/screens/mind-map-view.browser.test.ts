@@ -102,24 +102,55 @@ describe("carte mentale : vue", () => {
     (document.querySelector(".mind-map-world") as HTMLElement).style.transform;
   const button = (name: string) =>
     document.querySelector<HTMLButtonElement>(
-      `.mind-map-button[aria-label="${name}"]`,
+      `.view-controls button[aria-label="${name}"]`,
     ) as HTMLButtonElement;
 
   it("zoome par les boutons, puis cadre de nouveau", async () => {
     await mount();
     const fitted = transform();
-    button("Agrandir").click();
+    button("Zoom avant").click();
     expect(transform()).not.toBe(fitted);
-    button("Réduire").click();
-    button("Réduire").click();
+    button("Zoom arrière").click();
+    button("Zoom arrière").click();
     expect(transform()).not.toBe(fitted);
     button("Tout afficher").click();
     expect(transform()).toBe(fitted);
   });
 
+  it("la barre de contrôles est en bas à droite, sans aide, avec le niveau de zoom", async () => {
+    await mount();
+    const bar = document.querySelector(".mind-map .view-controls") as HTMLElement;
+    expect(bar.getAttribute("role")).toBe("toolbar");
+    expect([...bar.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Zoom arrière",
+      "Zoom avant",
+      "Tout afficher",
+      "Exporter en image",
+    ]);
+    expect(document.querySelector(".mind-map-controls")).toBeNull();
+  });
+
+  it("le niveau de zoom suit les boutons, et revient au cadrage avec « Tout afficher »", async () => {
+    await mount();
+    const level = () =>
+      (document.querySelector(".view-controls output") as HTMLElement).textContent?.replace(
+        /\s/g,
+        "_",
+      );
+    const scale = () => Number(/scale\(([\d.]+)\)/.exec(transform())?.[1]);
+    expect(level()).toBe(`${Math.round(scale() * 100)}_%`);
+    const fitted = level();
+    button("Zoom avant").click();
+    expect(level()).toBe(`${Math.round(scale() * 100)}_%`);
+    expect(level()).not.toBe(fitted);
+    button("Zoom arrière").click();
+    button("Tout afficher").click();
+    expect(level()).toBe(fitted);
+  });
+
   it("exporte toute la carte en image PNG, quel que soit le zoom de l'écran", async () => {
     const m = await mount();
-    button("Agrandir").click();
+    button("Zoom avant").click();
     button("Exporter en image").click();
     await vi.waitFor(() => expect(m.images).toHaveLength(1));
     const png = m.images[0] as Uint8Array;
@@ -154,6 +185,17 @@ describe("carte mentale : vue", () => {
       new WheelEvent("wheel", { deltaY: -50, metaKey: true, bubbles: true, cancelable: true }),
     );
     expect(transform()).not.toBe(panned);
+  });
+
+  it("le niveau de zoom suit aussi la molette", async () => {
+    await mount();
+    const level = () =>
+      (document.querySelector(".view-controls output") as HTMLElement).textContent;
+    const before = level();
+    (document.querySelector(".mind-map") as HTMLElement).dispatchEvent(
+      new WheelEvent("wheel", { deltaY: -50, metaKey: true, bubbles: true, cancelable: true }),
+    );
+    expect(level()).not.toBe(before);
   });
 
   it("déplace en glissant le fond, et un clic sur le fond désélectionne", async () => {

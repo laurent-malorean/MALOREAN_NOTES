@@ -10,10 +10,6 @@ carte-mentale-suppression-question =
        *[other] Diesen Knoten und seine { $nombre } Nachkommen löschen?
     }
 carte-mentale-vide = Doppelklicke, um eine Idee hinzuzufügen.
-carte-mentale-reduire = Verkleinern
-carte-mentale-agrandir = Vergrößern
-carte-mentale-tout-afficher = Alles zeigen
-carte-mentale-exporter-bouton = Bild
 carte-mentale-vide-rien-a-exporter = Die Mindmap ist leer: nichts zu exportieren.
 carte-mentale-rechargee = Die Mindmap wurde neu geladen.
 carte-mentale-texte-noeud = Text des Knotens

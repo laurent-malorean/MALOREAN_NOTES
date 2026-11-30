@@ -44,8 +44,8 @@
     "pourquoi": "L'état d'un serveur (singulier) et le titre du groupe de serveurs (pluriel) s'accordent différemment dans certaines langues."
   },
   {
-    "cles": ["carte-mentale-tout-afficher", "menus-tout-afficher"],
-    "pourquoi": "Le bouton de la carte mentale (déplier tous les nœuds) et l'entrée du menu Fenêtre du système (Tout afficher) n'ont pas le même sens ; le titre de la partie « Notes » des outils offerts aux IA (Réglages) est un titre de liste, qu'une langue peut écrire autrement."
+    "cles": ["commun-tout-afficher", "menus-tout-afficher"],
+    "pourquoi": "Le bouton de la barre de contrôles de la vue (cadrer toute la vue) et l'entrée du menu Fenêtre du système (Tout afficher, Alle einblenden en allemand) n'ont pas le même sens : une langue les écrit autrement."
   },
   {
     "cles": ["export-format", "menus-format"],
@@ -74,5 +74,9 @@
   {
     "cles": ["claude-action-recherche", "reglages-outils-ia-partie-recherche"],
     "pourquoi": "Titre de la partie « Recherche » des outils offerts aux IA (Réglages), distinct du nom d'une action de Claude dans sa colonne."
+  },
+  {
+    "cles": ["recherche-apercu", "reglages-apercu-titre"],
+    "pourquoi": "Le titre de l'aperçu d'un résultat de la fenêtre de recherche et celui de l'aperçu en direct des Réglages n'ont pas le même sens (extrait d'un contenu, rendu de l'interface) : une langue peut les écrire autrement."
   }
 ]

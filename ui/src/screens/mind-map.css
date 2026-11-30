@@ -181,13 +181,6 @@
 .mind-map-empty[hidden] {
   display: none;
 }
-.mind-map-controls {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  display: flex;
-  gap: 6px;
-}
 .mind-map-button {
   min-width: 2rem;
   height: 2rem;

@@ -112,3 +112,10 @@ commun-couleur = Couleur
 commun-sans-couleur = Sans couleur
 commun-affichage = Affichage
 commun-favoris = Favoris
+
+# La barre de contrôles de la vue (carte mentale, canvas) : le nom de la barre, de ses boutons et du niveau de zoom
+commun-controles-de-la-vue = Contrôles de la vue
+commun-zoom-arriere = Zoom arrière
+commun-zoom-avant = Zoom avant
+commun-niveau-de-zoom = Niveau de zoom
+commun-tout-afficher = Tout afficher

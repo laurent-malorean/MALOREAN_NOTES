@@ -231,7 +231,10 @@ test("créer un canvas par le menu Fichier, double-clic pour une carte texte, d�
   await page.getByRole("button", { name: "Couleur" }).click();
   await page.locator('.canvas-swatch[data-color="bleu"]').click();
   await expect.poll(() => saved(page, "atelier.canvas")).toContain('"color": "#2563eb"');
-  await page.getByRole("button", { name: "Annuler" }).click();
+  // Annuler n'est plus un bouton (fiche 0133) : Cmd + Z, la vue ayant le focus après un clic sur le fond.
+  await expect(page.getByRole("button", { name: "Annuler" })).toHaveCount(0);
+  await page.locator(".canvas-surface").click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press("ControlOrMeta+z");
   await expect.poll(() => saved(page, "atelier.canvas")).not.toContain("#2563eb");
 });
 
@@ -364,7 +367,11 @@ test("une photo en hauteur ajoutée au canvas : la carte suit ses proportions, s
   ]);
   expect(shown).toEqual([300, 600]);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/canvas-image-proportions-corrigee.png` });
-  // Redimensionner à la souris par le coin bas droit conserve le rapport 1 : 2.
+  // Redimensionner à la souris par le coin bas droit conserve le rapport 1 : 2. La carte, grande, descend jusque sous la
+  // barre de contrôles de la vue (en bas à droite) : un zoom arrière dégage son coin.
+  await page.getByRole("button", { name: "Zoom arrière" }).click();
+  await page.getByRole("button", { name: "Zoom arrière" }).click();
+  const startBox = await boxOf(page, ".canvas-card:has(img.canvas-card-image)");
   await page.locator(".canvas-card:has(img.canvas-card-image)").click();
   const grip = await boxOf(page, ".canvas-card .canvas-grip-rb");
   const gx = grip.x + grip.width / 2;
@@ -374,7 +381,7 @@ test("une photo en hauteur ajoutée au canvas : la carte suit ses proportions, s
   await page.mouse.move(gx - 40, gy - 80, { steps: 6 });
   await page.mouse.up();
   const resized = await boxOf(page, ".canvas-card:has(img.canvas-card-image)");
-  expect(resized.width).toBeLessThan(cardBox.width - 20);
+  expect(resized.width).toBeLessThan(startBox.width - 20);
   expect(Math.abs(resized.height / resized.width - 2)).toBeLessThan(0.02);
   const imageAfter = await boxOf(page, ".canvas-card img.canvas-card-image");
   expect(Math.abs(imageAfter.width - resized.width)).toBeLessThanOrEqual(1);
@@ -382,7 +389,7 @@ test("une photo en hauteur ajoutée au canvas : la carte suit ses proportions, s
 });
 
 for (const appearance of ["dark", "light"]) {
-  test(`le bouton « Exporter en image » de la colonne de commandes lance l'export ; son icône est mesurée (thème ${appearance})`, async ({
+  test(`le bouton « Exporter en image » de la barre de contrôles lance l'export ; son icône est mesurée (thème ${appearance})`, async ({
     page,
   }) => {
     await launch(page, NOTES, { servedImages: "1" });
@@ -410,7 +417,7 @@ for (const appearance of ["dark", "light"]) {
     expect(icon.color).toBe(appearance === "dark" ? "rgb(232, 230, 225)" : "rgb(31, 31, 31)");
     if (SHOTS && appearance === "dark")
       await page
-        .locator(".canvas-controls")
+        .locator(".view-controls")
         .screenshot({ path: `${SHOTS}/canvas-bouton-export.png` });
     await exportButton.click();
     const path = "/Users/moi/Notes/plan.png";
@@ -430,4 +437,33 @@ test("le clic droit sur le fond propose « Aller à un groupe » : la liste des 
   await page.getByRole("menuitem", { name: "Aller à un groupe" }).click();
   await page.getByRole("dialog", { name: "Aller à un groupe" }).getByText("Phase 1").click();
   await expect(page.locator('.canvas-card[data-id="a1a1a1a1a1a1a1a1"]')).toHaveClass(/selected/);
+});
+
+test("la barre de contrôles remplace la colonne de droite : boutons nommés dans l'ordre, niveau de zoom, annuler au clavier seulement", async ({
+  page,
+}) => {
+  await launch(page, NOTES);
+  await page.locator(".note-item", { hasText: "plan" }).click();
+  await expect(page.locator(".canvas-view")).toBeVisible();
+  await expect(page.locator(".canvas-controls")).toHaveCount(0);
+  const bar = page.getByRole("toolbar", { name: "Contrôles de la vue" });
+  await expect(bar).toBeVisible();
+  const names = await bar
+    .getByRole("button")
+    .evaluateAll((buttons) => buttons.map((b) => b.getAttribute("aria-label")));
+  expect(names).toEqual([
+    "Zoom arrière",
+    "Zoom avant",
+    "Tout afficher",
+    "Exporter en image",
+    "Réglages du canvas",
+    "Rétablir le zoom",
+    "Aide",
+  ]);
+  await bar.getByRole("button", { name: "Rétablir le zoom" }).click();
+  await expect(bar.locator("output")).toHaveText(/^100\s%$/);
+  await bar.getByRole("button", { name: "Zoom avant" }).click();
+  await expect(bar.locator("output")).toHaveText(/^125\s%$/);
+  await bar.getByRole("button", { name: "Réglages du canvas" }).click();
+  await expect(page.getByRole("menuitem", { name: "Lecture seule" })).toBeVisible();
 });

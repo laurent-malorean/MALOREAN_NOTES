@@ -123,7 +123,7 @@ test("une carte existante se montre, se colore par le clic droit, se plie, se zo
   const transform = () =>
     page.locator(".mind-map-world").evaluate((e) => (e as HTMLElement).style.transform);
   const fitted = await transform();
-  await page.getByRole("button", { name: "Agrandir" }).click();
+  await page.getByRole("button", { name: "Zoom avant" }).click();
   expect(await transform()).not.toBe(fitted);
   await page.getByRole("button", { name: "Tout afficher" }).click();
   expect(await transform()).toBe(fitted);
@@ -181,4 +181,33 @@ test("la recherche trouve chaque nœud à part, et un clic ouvre la carte sur lu
   await expect(node(page, "Plombiers")).toHaveClass(/selected/);
   await expect(node(page, "Clients")).not.toHaveClass(/selected/);
   await shot(page, "noeud-trouve");
+});
+
+test("la barre de contrôles : en bas à droite, boutons nommés, niveau de zoom, flèches au clavier", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 760 });
+  await launch(page, NOTES);
+  await page.locator(".folder-item", { hasText: "Idées" }).click();
+  await page.locator(".note-item", { hasText: "Lancement du produit" }).click();
+  const bar = page.getByRole("toolbar", { name: "Contrôles de la vue" });
+  await expect(bar).toBeVisible();
+  await expect(bar.getByRole("button")).toHaveCount(4);
+  await expect(bar.getByRole("button", { name: "Aide" })).toHaveCount(0);
+  // Distance de la barre au coin bas droit de la carte : 12 points de chaque côté.
+  const gap = await page.evaluate(() => {
+    const map = document.querySelector(".mind-map")?.getBoundingClientRect() as DOMRect;
+    const bar = document
+      .querySelector(".mind-map .view-controls")
+      ?.getBoundingClientRect() as DOMRect;
+    return [Math.round(map.right - bar.right), Math.round(map.bottom - bar.bottom)];
+  });
+  expect(gap).toEqual([12, 12]);
+  const level = bar.locator("output");
+  const before = await level.textContent();
+  await bar.getByRole("button", { name: "Zoom arrière" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(bar.getByRole("button", { name: "Zoom avant" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(level).not.toHaveText(before ?? "");
 });

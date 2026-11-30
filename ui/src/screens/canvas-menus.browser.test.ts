@@ -185,16 +185,16 @@ describe("canvas : vue, réglages, aide", () => {
     );
     button("Rétablir le zoom").click();
     expect(transform()).toContain("scale(1)");
-    button("Dézoomer").click();
+    button("Zoom arrière").click();
     expect(transform()).toContain("scale(0.8)");
-    button("Tout voir").click();
+    button("Tout afficher").click();
     key("1", { shiftKey: true, code: "Digit1" });
-    button("Zoomer").click();
+    button("Zoom avant").click();
   });
 
   it("très dézoomé, les cartes se réduisent à un rectangle avec une icône", async () => {
     await mount();
-    for (let i = 0; i < 12; i++) button("Dézoomer").click();
+    for (let i = 0; i < 12; i++) button("Zoom arrière").click();
     expect(document.querySelector(".canvas-far")).not.toBeNull();
     expect(getComputedStyle(cardEl("t").querySelector(".canvas-far-icon") as Element).display).toBe(
       "flex",

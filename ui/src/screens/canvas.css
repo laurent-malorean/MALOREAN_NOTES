@@ -329,22 +329,6 @@
 }
 
 /* Boutons */
-.canvas-controls {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.canvas-button-group {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--side-panel);
-}
 .canvas-button {
   display: flex;
   align-items: center;
