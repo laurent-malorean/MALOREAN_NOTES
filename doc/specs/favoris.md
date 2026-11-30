@@ -2,8 +2,6 @@
 
 Spécification fonctionnelle rédigée le 27/11, **validée par l'utilisateur le 27/11**. Ce document se lit seul.
 
-![La note des favoris, ouverte depuis l'entrée « Favoris »](favoris.png)
-
 ## 1. Idée
 
 Dans Notion, les favoris forment une liste qui s'allonge sans ordre. Ici, les favoris tiennent dans **une seule note**, la note des favoris : une note Markdown ordinaire que l'utilisateur range comme il veut (sections, ordre, commentaires). L'étoile d'un contenu ne fait qu'y ajouter, ou en retirer, un lien vers lui.
@@ -18,12 +16,16 @@ Ces mots entrent dans `doc/ontology.md` avant le code.
 
 ## 3. L'entrée « Favoris »
 
+![L'entrée « Favoris », en bas à gauche, ouvre la note des favoris](captures/favoris/note-des-favoris.png)
+
 - Dans la liste des dossiers, juste au-dessus de « Corbeille », même composant (icône étoile, même hauteur, même survol).
 - Un clic :
   - si l'espace de travail a une note des favoris : l'ouvre dans la colonne active, comme un clic sur une note de la liste ;
   - sinon : ouvre les réglages sur l'onglet « Favoris » (§ 6).
 
 ## 4. L'étoile
+
+![L'étoile allumée, en haut à droite : la note est dans les favoris](captures/favoris/etoile.png)
 
 - Placée dans le contenu lui-même, en haut à droite de la zone du contenu (note, cahier de recherche, carte mentale, canvas, CRM).
 - Deux états : creuse (pas en favori), pleine (en favori). Bulle d'aide : « Ajouter aux favoris » ou « Retirer des favoris ».
@@ -38,6 +40,8 @@ Ces mots entrent dans `doc/ontology.md` avant le code.
 Un contenu est en favori quand la note des favoris contient une ligne faite uniquement d'un lien entre notes qui le désigne, avec ou sans marque de liste (`- `, `* `, `1. `) et espaces autour. Un lien écrit au milieu d'une phrase ne compte pas et n'est jamais retiré par l'étoile. Ainsi, l'utilisateur peut déplacer la ligne dans une section : l'étoile reste pleine.
 
 ## 6. Réglages, onglet « Favoris »
+
+![L'onglet « Favoris » des réglages](captures/favoris/reglages.png)
 
 - Montre la note des favoris de l'espace de travail ouvert, ou « Aucune ».
 - « Choisir une note » : la liste des notes de l'espace de travail, filtrée en tapant (même recherche que « Lier une note »).
