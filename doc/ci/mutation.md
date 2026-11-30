@@ -2,6 +2,10 @@
 
 Mesures prises les 26 et 27/11/2026 en jouant les groupes de mutation en local, l'un après l'autre, avec `scripts/mutation-groupe.sh <groupe>` (le script que joue l'action GitHub `mutation`). Les groupes sont décrits dans `scripts/mutation-groupes.json` (32 groupes depuis le découpage du 27/11).
 
+## Nuit du 30/11/2026 sur GitHub : groupes coupés à 57 minutes
+
+Sept groupes n'ont pas fini leur étape de 57 minutes (aucun verdict) : `domaine-autres` (599 erreurs), `api-autres` (738), `api-session` (165), `api-outils-lecture` (170), `api-outils-ecran` (110), `api-claude-reglages` (130), `infrastructure-autres` (146). Débits lus dans les journaux : environ 5 secondes par erreur sur Linux (domaine, application) ; sur macOS, 20 à 40 secondes de compilation par erreur, jusqu'à 383 s pour une commande de Tauri. Les groupes sont maintenant joués en parties (champ `parties` de `scripts/mutation-groupes.json`, fiche 0059, mise à jour du 30/11) : 79 travaux, chacun d'au plus environ 160 erreurs listées sur Linux et 40 sur macOS. Première nuit à mesurer : les durées ci-dessous restent celles des groupes entiers mesurés en local avant ce découpage.
+
 ## Conditions de la mesure
 
 - Mac à 10 cœurs, `nice -n 15`, `--jobs 4` (réglage par défaut du script), puis `--jobs 1` ou 2 quand le disque manquait ; dossier de compilation séparé.

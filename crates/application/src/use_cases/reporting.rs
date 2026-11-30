@@ -149,6 +149,21 @@ mod tests {
     }
 
     #[test]
+    fn the_folders_are_created_before_the_note_is_written() {
+        // Un stockage qui refuse d'écrire dans un dossier absent, comme le disque.
+        let store = InMemoryNoteStore::default().requiring_folders();
+        let settings = ReportingSettings {
+            folder: Folder::parse("Perso/Suivi").unwrap(),
+            ..ReportingSettings::default()
+        };
+        let reporting = open(&store, &settings, None);
+        assert!(reporting.created);
+        assert!(store.read(&reporting.path).is_ok());
+        let folders = store.folders().unwrap();
+        assert!(folders.contains(&Folder::parse("Perso/Suivi/2026").unwrap()));
+    }
+
+    #[test]
     fn an_existing_reporting_is_opened_without_being_read_or_rewritten() {
         let store = InMemoryNoteStore::with_notes(&[(
             "agenda52/2026/47-16Nov-22Nov.md",

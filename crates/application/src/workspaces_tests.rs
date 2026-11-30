@@ -389,3 +389,21 @@ fn a_templates_folder_and_the_allowed_box_do_not_touch_each_other() {
     assert!(!workspaces.is_allowed(&name("Travail")));
     assert_eq!(workspaces.templates_folder(&name("Notes")), None);
 }
+
+#[test]
+fn saved_reporting_settings_are_given_ignoring_case_and_unknown_names_are_forgotten() {
+    let chosen = ReportingSettings {
+        folder: folder("Suivi"),
+        week_start: domain::reporting::Weekday::Sunday,
+        ..ReportingSettings::default()
+    };
+    let workspaces = two().with_reporting_settings(&[
+        (name("TRAVAIL"), chosen.clone()),
+        (name("Perso"), ReportingSettings::default()),
+    ]);
+    assert_eq!(workspaces.reporting_settings(&name("Travail")), chosen);
+    assert_eq!(
+        workspaces.reporting_settings(&name("Notes")),
+        ReportingSettings::default()
+    );
+}

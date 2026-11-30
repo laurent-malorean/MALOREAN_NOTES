@@ -127,6 +127,12 @@ fn the_end_day_must_exist_in_the_end_month_of_the_end_year() {
         date(12, Some(30), Some(2026), end(29, 2)),
         Err(DateError::NoSuchDay)
     );
+    // Une fin dans le mois du début reste dans l'année du début : 2027 n'est pas bissextile.
+    assert_eq!(
+        date(2, Some(28), Some(2027), end(29, 2)),
+        Err(DateError::NoSuchDay)
+    );
+    assert!(date(2, Some(28), Some(2028), end(29, 2)).is_ok());
     assert!(date(1, Some(30), None, end(29, 2)).is_ok());
     assert_eq!(
         date(1, Some(30), None, end(30, 2)),

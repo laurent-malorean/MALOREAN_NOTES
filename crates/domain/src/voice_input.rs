@@ -369,6 +369,7 @@ mod tests {
     fn the_end_fixes_the_provisional_text_as_it_is() {
         let mut dictation = dictation();
         dictation.receive(Provisional(text("à demain")), SECOND);
+        assert!(!dictation.is_finished());
         assert_eq!(
             dictation.receive(Ended, SECOND),
             vec![Fixed(text("à demain")), Ended]

@@ -239,6 +239,9 @@ fn thirty_seconds_without_speech_stop_the_listening() {
     assert_eq!(bench.transcriber.stops(), 0);
     bench.uptime.advance(Duration::from_secs(1));
     bench.input.check_silence();
+    // Tout de suite, sans attendre le regard du fil de l'écoute (une demi-seconde plus tard) :
+    // c'est `check_silence` qui a arrêté.
+    assert_eq!(bench.transcriber.stops(), 1);
     assert_eq!(
         bench.events.wait_for_the_end(),
         vec![
@@ -437,4 +440,18 @@ fn the_beeps_are_kept_and_can_be_turned_off() {
     assert!(bench.preferences.voice_beeps().unwrap());
     bench.input.choose_beeps(false).unwrap();
     assert!(!bench.input.settings().unwrap().beeps);
+}
+
+#[test]
+fn the_silence_is_watched_every_half_second_or_more_often_for_a_short_silence() {
+    assert_eq!(
+        tick_for(Duration::from_secs(30)),
+        Duration::from_millis(500)
+    );
+    assert_eq!(tick_for(Duration::from_secs(2)), Duration::from_millis(500));
+    assert_eq!(tick_for(Duration::from_secs(1)), Duration::from_millis(250));
+    assert_eq!(
+        tick_for(Duration::from_millis(40)),
+        Duration::from_millis(10)
+    );
 }

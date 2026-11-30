@@ -104,6 +104,27 @@ fn an_arrow_follows_its_cards() {
 }
 
 #[test]
+fn arrows_kept_with_an_unknown_card_are_merged_one_by_one_by_their_identifier() {
+    let node = |id: &str| {
+        format!(r#"{{"id":"{id}","type":"text","text":"","x":0,"y":0,"width":1,"height":1}}"#)
+    };
+    let widget = r#"{"id":"w","type":"widget"}"#;
+    let edge = |id: &str, from: &str, label: &str| {
+        format!(r#"{{"id":"{id}","fromNode":"{from}","toNode":"w","label":"{label}"}}"#)
+    };
+    let file = |second: &str| {
+        let nodes = [node("a"), node("b"), widget.to_owned()].join(",");
+        let edges = [edge("e1", "a", "un"), edge("e2", "b", second)].join(",");
+        format!(r#"{{"nodes":[{nodes}],"edges":[{edges}]}}"#)
+    };
+    let base = Canvas::parse(&file("deux")).unwrap();
+    let theirs = Canvas::parse(&file("changée")).unwrap();
+    let merged = Canvas::merged(&base, &base, &theirs);
+    assert_eq!(merged.to_text(), theirs.to_text());
+    assert!(merged.to_text().contains("changée"));
+}
+
+#[test]
 fn the_stacking_order_is_mine() {
     let base = canvas(&[("a", 0), ("b", 0)], &[]);
     let mine = canvas(&[("b", 0), ("a", 0)], &[]);

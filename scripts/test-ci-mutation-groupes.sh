@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Scénarios de preuve de la mutation par groupes (doc/decisions/0059) :
-#   1. la matrice est produite du fichier de groupes (tous, ou un seul ; groupe inconnu refusé) ;
+#   1. la matrice est produite du fichier de groupes (tous, ou un seul ; groupe inconnu refusé) ; un groupe à parties
+#      donne une entrée par partie (<nom>-<k>sur<N>), chaque partie un --shard distinct (de 0 à N-1) ;
 #   2. le fichier est sain (noms uniques, un groupe « autres » par crate, motifs en chemins complets) ;
 #   3. EXHAUSTIVITÉ : chaque fichier .rs de production des quatre crates tombe dans exactement un groupe
 #      (calcul des motifs, puis, si cargo-mutants est là, contre sa propre liste de fichiers) ;
@@ -19,17 +20,32 @@ CRATES="domain application infrastructure api"
 
 # 1. matrice
 all=$($G matrice)
-[ "$(jq '.include | length' <<< "$all")" -eq "$(jq '.groupes | length' scripts/mutation-groupes.json)" ] || fail "la matrice a un groupe par entrée du fichier"
+[ "$(jq '.include | length' <<< "$all")" -eq "$(jq '[.groupes[] | (.parties // 1)] | add' scripts/mutation-groupes.json)" ] || fail "la matrice a une entrée par groupe, et par partie d'un groupe à parties"
 [ "$(jq '[.include[] | select(.nom and .titre and .crate and .machine and .delai)] | length' <<< "$all")" -eq "$(jq '.include | length' <<< "$all")" ] \
   || fail "chaque entrée de la matrice a nom, titre, crate, machine et délai"
-[ "$(jq -r '.include[] | select(.nom == "domaine-canvas") | "\(.crate) \(.machine) \(.delai)"' <<< "$all")" = "domain ubuntu-latest 30" ] || fail "le domaine : machine Linux, coupure 30 s"
-[ "$(jq -r '.include[] | select(.nom == "application-faux") | .delai' <<< "$all")" = 90 ] || fail "ailleurs que le domaine : coupure 90 s"
-[ "$(jq -r '.include[] | select(.nom == "api-session") | .machine' <<< "$all")" = macos-latest ] || fail "api : machine macOS (Tauri, Accelerate)"
-one=$($G matrice domaine-canvas)
-[ "$(jq '.include | length' <<< "$one")" -eq 1 ] || fail "un groupe nommé : une seule entrée"
+[ "$(jq -r '.include[] | select(.nom == "domaine-canvas-1sur2") | "\(.crate) \(.machine) \(.delai)"' <<< "$all")" = "domain ubuntu-latest 30" ] || fail "le domaine : machine Linux, coupure 30 s"
+[ "$(jq -r '.include[] | select(.nom == "application-faux-1sur2") | .delai' <<< "$all")" = 90 ] || fail "ailleurs que le domaine : coupure 90 s"
+[ "$(jq -r '.include[] | select(.nom == "api-session-1sur5") | .machine' <<< "$all")" = macos-latest ] || fail "api : machine macOS (Tauri, Accelerate)"
+[ "$(jq '[.include[] | select(.nom == "domaine-canvas")] | length' <<< "$all")" -eq 0 ] || fail "un groupe à parties n'est plus joué entier"
+one=$($G matrice domaine-sens)
+[ "$(jq '.include | length' <<< "$one")" -eq 1 ] || fail "un groupe nommé sans parties : une seule entrée"
+[ "$(jq '.include | length' <<< "$($G matrice domaine-canvas)")" -eq 2 ] || fail "le nom d'un groupe à parties donne toutes ses parties"
+[ "$(jq -r '.include[0].nom' <<< "$($G matrice domaine-canvas-2sur2)")" = domaine-canvas-2sur2 ] || fail "une partie nommée : elle seule"
 if $G matrice groupe-qui-n-existe-pas >/dev/null 2>&1; then fail "un groupe inconnu est refusé"; fi
 if $G arguments groupe-qui-n-existe-pas >/dev/null 2>&1; then fail "arguments d'un groupe inconnu : refusé"; fi
-[ "$($G delai domaine-canvas)" = 30 ] || fail "délai du domaine"
+for inconnu in domaine-canvas-3sur2 domaine-canvas-0sur2 domaine-canvas-1sur3 domaine-sens-1sur1 domaine-sens-1sur2; do
+  if $G arguments "$inconnu" >/dev/null 2>&1; then fail "une partie qui n'existe pas est refusée : $inconnu"; fi
+  if $G matrice "$inconnu" >/dev/null 2>&1; then fail "matrice : une partie qui n'existe pas est refusée : $inconnu"; fi
+done
+[ "$($G delai domaine-canvas-1sur2)" = 30 ] && [ "$($G delai domaine-canvas)" = 30 ] || fail "délai du domaine"
+[ "$($G delai api-autres-22sur22)" = 90 ] || fail "délai d'une partie : celui de la crate"
+entier=$($G arguments domaine-canvas)
+grep -q -e '--shard' <<< "$entier" && fail "le groupe entier n'a pas de --shard"
+[ "$($G arguments domaine-canvas-1sur2 | tail -2 | paste -sd' ' -)" = "--shard 0/2" ] || fail "la partie 1 sur 2 : --shard 0/2"
+[ "$($G arguments domaine-canvas-2sur2 | tail -2 | paste -sd' ' -)" = "--shard 1/2" ] || fail "la partie 2 sur 2 : --shard 1/2"
+[ "$($G arguments api-autres-3sur22 | tail -2 | paste -sd' ' -)" = "--shard 2/22" ] || fail "le groupe « autres » se joue aussi en parties"
+autres=$($G arguments api-autres-3sur22)
+grep -q -e '--exclude' <<< "$autres" || fail "une partie du groupe « autres » exclut les fichiers des autres groupes"
 
 # 2. fichier sain
 [ "$(jq '[.groupes[].nom] | length - (unique | length)' scripts/mutation-groupes.json)" -eq 0 ] || fail "noms de groupe uniques"
@@ -37,6 +53,8 @@ for c in $CRATES; do
   [ "$(jq --arg c "$c" '[.groupes[] | select(.crate == $c and .autres == true)] | length' scripts/mutation-groupes.json)" -eq 1 ] \
     || fail "$c : exactement un groupe « autres »"
 done
+[ "$(jq '[.groupes[] | select(has("parties") and ((.parties | type) != "number" or .parties < 2 or .parties != (.parties | floor)))] | length' scripts/mutation-groupes.json)" -eq 0 ] \
+  || fail "« parties » est un entier d'au moins 2"
 [ "$(jq '[.groupes[] | select((.autres == true) == (.fichiers != null))] | length' scripts/mutation-groupes.json)" -eq 0 ] \
   || fail "un groupe a des fichiers OU est le groupe « autres », jamais les deux ni aucun"
 [ "$(jq '[.groupes[].fichiers[]? | select(startswith("crates/") | not)] | length' scripts/mutation-groupes.json)" -eq 0 ] \
@@ -85,6 +103,18 @@ if command -v cargo-mutants >/dev/null 2>&1 && [ -f Cargo.toml ]; then
     [ -z "$(uniq -d "$work/$c.sorted")" ] || fail "$c : un fichier est dans deux groupes : $(uniq -d "$work/$c.sorted" | head -3)"
     diff -q "$work/$c.whole" "$work/$c.sorted" >/dev/null || fail "$c : l'union des groupes n'est pas la crate : $(diff "$work/$c.whole" "$work/$c.sorted" | head -3)"
   done
+  # … et les parties d'un groupe à parties (--shard) se partagent ses erreurs : leur réunion est le groupe entier, sans doublon
+  for nom in domaine-canvas; do
+    n=$(jq -r --arg nom "$nom" '.groupes[] | select(.nom == $nom) | .parties' scripts/mutation-groupes.json)
+    args=(); while IFS= read -r a; do args+=("$a"); done < <($G arguments "$nom")
+    cargo mutants --list --all-features "${args[@]}" 2>/dev/null | sort > "$work/$nom.whole"
+    : > "$work/$nom.parts"
+    for k in $(seq 1 "$n"); do
+      args=(); while IFS= read -r a; do args+=("$a"); done < <($G arguments "$nom-${k}sur$n")
+      cargo mutants --list --all-features "${args[@]}" 2>/dev/null >> "$work/$nom.parts"
+    done
+    sort "$work/$nom.parts" | diff -q - "$work/$nom.whole" >/dev/null || fail "$nom : la réunion de ses parties n'est pas le groupe entier"
+  done
 else
   printf '(cargo-mutants absent : contrôle contre sa liste de fichiers sauté)\n'
 fi
@@ -114,28 +144,29 @@ chmod +x "$work/stub.sh"
 export STUB_LOG="$work/stub.log" MUTANTS_BIN="$work/stub.sh"
 run() { rm -rf "$work/out"; : > "$STUB_LOG"; scripts/mutation-groupe.sh "$@" > "$work/run.log" 2>&1; }
 
-run domaine-canvas "$work/out" || fail "tout attrapé : le groupe réussit"
+run domaine-canvas-1sur2 "$work/out" || fail "tout attrapé : le groupe réussit"
 grep -q -e '--package domain' "$STUB_LOG" && grep -q -e '--file crates/domain/src/canvas\*' "$STUB_LOG" || fail "les arguments du groupe vont à cargo-mutants"
+grep -q -e '--shard 0/2' "$STUB_LOG" || fail "la partie 1 sur 2 joue la part 0/2"
 grep -q -e '--timeout 30' "$STUB_LOG" || fail "domaine : coupure 30 s"
 grep -q -e '--all-features' "$STUB_LOG" && grep -q -e '--jobs 4' "$STUB_LOG" && grep -q -e '--test-workspace=false' "$STUB_LOG" || fail "réglage commun : all-features, 4 tâches, tests de la crate seule"
-[ "$(jq -r '"\(.groupe) \(.crate) \(.total) \(.caught) \(.missed) \(.timeout) \(.avant) \(.apres)"' "$work/out/mutants.out/bilan.json")" = "domaine-canvas domain 10 10 0 0 0 0" ] || fail "bilan chiffré"
+[ "$(jq -r '"\(.groupe) \(.crate) \(.total) \(.caught) \(.missed) \(.timeout) \(.avant) \(.apres)"' "$work/out/mutants.out/bilan.json")" = "domaine-canvas-1sur2 domain 10 10 0 0 0 0" ] || fail "bilan chiffré"
 jq -e '.duree_s | type == "number"' "$work/out/mutants.out/bilan.json" >/dev/null || fail "le bilan dit la durée"
 
-run application-faux "$work/out" || fail "application : le groupe réussit"
+run application-faux-1sur2 "$work/out" || fail "application : le groupe réussit"
 grep -q -e '--timeout 90' "$STUB_LOG" || fail "hors domaine : coupure 90 s"
 
-if STUB_MISSED=2 run domaine-canvas "$work/out"; then fail "un survivant fait échouer le groupe"; fi
-grep -q 'survivant(s) du groupe domaine-canvas' "$work/run.log" || fail "le survivant est dit"
+if STUB_MISSED=2 run domaine-canvas-1sur2 "$work/out"; then fail "un survivant fait échouer le groupe"; fi
+grep -q 'survivant(s) du groupe domaine-canvas-1sur2' "$work/run.log" || fail "le survivant est dit"
 [ "$(jq '.missed' "$work/out/mutants.out/bilan.json")" -eq 2 ] || fail "le bilan est écrit même avec un survivant (artefact)"
 
-STUB_TIMEOUT=3 run domaine-canvas "$work/out" || fail "des dépassements qui passent au rejeu : succès"
+STUB_TIMEOUT=3 run domaine-canvas-1sur2 "$work/out" || fail "des dépassements qui passent au rejeu : succès"
 grep -q -e '--iterate' "$STUB_LOG" || fail "les dépassements sont rejoués"
 [ "$(jq -r '"\(.avant) \(.apres)"' "$work/out/mutants.out/bilan.json")" = "3 0" ] || fail "bilan : dépassements avant et après rejeu"
 
-STUB_TIMEOUT=3 STUB_REPLAY=timeout run domaine-canvas "$work/out" || fail "dépassement persistant : avertissement, pas d'échec"
+STUB_TIMEOUT=3 STUB_REPLAY=timeout run domaine-canvas-1sur2 "$work/out" || fail "dépassement persistant : avertissement, pas d'échec"
 grep -q '::warning::3 dépassement(s) persistent' "$work/run.log" || fail "avertissement chiffré"
 
-STUB_LISTED=0 run domaine-autres "$work/out" || fail "groupe sans erreur : succès"
+STUB_LISTED=0 run domaine-autres-1sur4 "$work/out" || fail "groupe sans erreur : succès"
 [ "$(jq -r '"\(.total) \(.missed)"' "$work/out/mutants.out/bilan.json")" = "0 0" ] || fail "groupe vide : bilan à zéro"
 [ "$(grep -c -v -e '--list' "$STUB_LOG" || true)" -eq 0 ] || fail "groupe vide : rien n'est muté"
 if run groupe-qui-n-existe-pas "$work/out"; then fail "groupe inconnu : échec"; fi

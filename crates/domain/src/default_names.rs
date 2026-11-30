@@ -552,6 +552,13 @@ mod tests {
     }
 
     #[test]
+    fn the_working_catalog_is_the_embedded_catalog_of_the_files_texts() {
+        let catalog = working_catalog();
+        assert!(catalog.contains("fichiers-sans-titre"));
+        assert!(catalog.contains("fichiers-reporting-jours"));
+    }
+
+    #[test]
     fn every_catalog_on_disk_is_embedded_and_readable() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../locales");
         let mut found: Vec<String> = std::fs::read_dir(root)
