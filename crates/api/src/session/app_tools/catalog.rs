@@ -555,6 +555,7 @@ fn described(tool: AppTool) -> Described {
         AppTool::CreateMindMap => create_mind_map(),
         AppTool::CreateCrm => create_crm(),
         AppTool::FindOrCreateReporting => reporting::find_or_create_reporting(),
+        AppTool::AddReportingEntry => reporting::add_reporting_entry(),
         AppTool::ViewedNote => viewed_note(),
         AppTool::ShowNote => show_note(),
         other => crm::described(other),

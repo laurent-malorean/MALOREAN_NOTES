@@ -31,7 +31,7 @@ export function fakeConnectionState(params: URLSearchParams): FakeConnection {
   return { connection: { key: withKey ? keyItem(1) : null, created: withKey ? 1 : 0, revoked: 0 } };
 }
 
-/** Quelques outils de plusieurs parties, avec leur vraie clé de résumé : le faux n'offre pas les 74. */
+/** Quelques outils de plusieurs parties, avec leur vraie clé de résumé : le faux n'offre pas les 75. */
 const TOOLS = [
   ["list_workspaces", "workspaces-and-screen"],
   ["viewed_note", "workspaces-and-screen"],

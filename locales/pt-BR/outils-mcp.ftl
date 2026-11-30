@@ -105,3 +105,4 @@ outils-mcp-read-agenda-12 = Lê uma Agenda 12, mês a mês.
 outils-mcp-add-agenda-12-event = Adiciona um evento a uma Agenda 12.
 outils-mcp-close-agenda-12-event = Encerra um evento, com ou sem uma cópia para o ano seguinte.
 outils-mcp-find-or-create-reporting = Encontra o relatório semanal de uma semana ou o cria se ele não existir.
+outils-mcp-add-reporting-entry = Adiciona uma linha à seção de um dia do relatório semanal, criando o relatório se ele não existir.

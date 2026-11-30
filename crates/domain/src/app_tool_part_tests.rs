@@ -66,15 +66,16 @@ fn the_tools_of_a_part_are_named_after_their_page() {
 }
 
 #[test]
-fn the_reporting_tool_is_alone_in_its_part() {
+fn the_reporting_part_holds_the_tool_that_finds_the_reporting_then_the_tool_that_adds_a_line() {
     assert_eq!(
         AppToolPart::Reporting.tools(),
-        [AppTool::FindOrCreateReporting]
+        [AppTool::FindOrCreateReporting, AppTool::AddReportingEntry]
     );
     assert_eq!(
         AppTool::FindOrCreateReporting.part(),
         AppToolPart::Reporting
     );
+    assert_eq!(AppTool::AddReportingEntry.part(), AppToolPart::Reporting);
 }
 
 #[test]

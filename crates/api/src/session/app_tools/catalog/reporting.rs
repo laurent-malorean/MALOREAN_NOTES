@@ -1,5 +1,6 @@
 //! Ce que l'IA lit de l'outil du reporting de la semaine : sa description (en anglais, fiche 0110), dans les mots
-//! de l'application (reporting, semaine, jours actifs), et l'entrée qu'il attend.
+//! de l'application (reporting, semaine, jours actifs), et l'entrée qu'il attend. Deux outils : retrouver ou créer le
+//! reporting d'une semaine, y ajouter une ligne.
 
 use serde_json::json;
 
@@ -30,6 +31,39 @@ pub(super) fn find_or_create_reporting() -> Described {
                 ),
             }),
             &[],
+        ),
+    )
+}
+
+pub(super) fn add_reporting_entry() -> Described {
+    (
+        "Adds one line to a weekly reporting, at the end of the section of a day: the text becomes \
+         a list item `- text` right after the last content of the `## <day and date>` section of \
+         that day, in the language of the interface (`## Monday, November 30` or `## Lundi 30 \
+         novembre`), before the next section. Without `date`, the day is today; with `date`, it \
+         is that day. The reporting is the one of the week that contains the day, found or \
+         created exactly as `find_or_create_reporting` does (a new one holds a title and one `##` \
+         section per active day; a week that already has a file is never given a second one). If \
+         the section of the day does not exist (an inactive day, or a section the user deleted or \
+         renamed), a section `## <day and date>` is added at the end of the file, with the line. \
+         Nothing else of the text is ever rewritten: what the user typed stays identical. \
+         `text` is the content of the line, without the bullet; a text on several lines is one \
+         item, each following line indented by two spaces under the bullet. An empty or blank \
+         text is refused and nothing is created. The text before the change is kept as a \
+         version. Returns `path`, `week` (the number of the week in its year), `year`, `date` \
+         (`YYYY-MM-DD`, the day of the line), `created` (true if the file has just been created) \
+         and `section_created` (true if the section of the day has been added to the file).",
+        input(
+            json!({
+                "text": text(
+                    "The text of the line, without the bullet; several lines allowed (each next \
+                     line is indented under the bullet). Not empty."
+                ),
+                "date": text(
+                    "The day of the line, written `YYYY-MM-DD` (`2026-12-02`). Today if absent."
+                ),
+            }),
+            &["text"],
         ),
     )
 }

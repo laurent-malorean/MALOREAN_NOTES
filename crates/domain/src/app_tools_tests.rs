@@ -69,7 +69,7 @@ fn tool_names_are_distinct() {
 }
 
 /// Les outils qui changent des notes, dans l'ordre de `ALL`.
-const CHANGING_NOTES: [&str; 57] = [
+const CHANGING_NOTES: [&str; 58] = [
     "create_note",
     "create_folder",
     "rename_folder",
@@ -127,6 +127,7 @@ const CHANGING_NOTES: [&str; 57] = [
     "add_agenda_12_event",
     "close_agenda_12_event",
     "find_or_create_reporting",
+    "add_reporting_entry",
 ];
 
 #[test]
@@ -169,10 +170,10 @@ fn each_tool_says_what_it_targets() {
     .concat();
     assert_eq!(targets[..ALL_BEFORE_CRM], before_crm);
     // Les quinze outils du CRM (lire, puis changer) visent leur CRM, les trois de l'agenda 12 leur
-    // agenda 12, puis vient l'outil du reporting (une semaine, aucun chemin), puis les deux outils de
-    // l'écran.
+    // agenda 12, puis viennent les deux outils du reporting (une semaine, aucun chemin), puis les deux
+    // outils de l'écran.
     assert_eq!(targets[ALL_BEFORE_CRM..ALL_BEFORE_CRM + 18], [path; 18]);
-    assert_eq!(targets[ALL_BEFORE_CRM + 18..], [None, None, path]);
+    assert_eq!(targets[ALL_BEFORE_CRM + 18..], [None, None, None, path]);
 }
 
 #[test]
@@ -405,7 +406,8 @@ fn the_three_agenda_12_tools_follow_the_crm_tools_read_first() {
     assert_eq!(AppTool::ALL[first + 1], AppTool::AddAgenda12Event);
     assert_eq!(AppTool::ALL[first + 2], AppTool::CloseAgenda12Event);
     assert_eq!(AppTool::ALL[first + 3], AppTool::FindOrCreateReporting);
-    assert_eq!(AppTool::ALL[first + 4], AppTool::ViewedNote);
+    assert_eq!(AppTool::ALL[first + 4], AppTool::AddReportingEntry);
+    assert_eq!(AppTool::ALL[first + 5], AppTool::ViewedNote);
 }
 
 #[test]
@@ -423,6 +425,21 @@ fn the_reporting_tool_creates_a_file_so_the_web_guard_holds_it_and_it_targets_no
     assert!(!tool.uses_screen());
     assert_eq!(tool.target_field(), None);
     assert_eq!(tool.summary_key(), "outils-mcp-find-or-create-reporting");
+}
+
+#[test]
+fn the_tool_that_adds_a_reporting_line_writes_a_file_so_the_web_guard_holds_it_and_it_targets_no_path()
+ {
+    let tool = AppTool::AddReportingEntry;
+    assert_eq!(tool.name(), "add_reporting_entry");
+    assert_eq!(tool.full_name(), "mcp__malorean_notes__add_reporting_entry");
+    assert_eq!(AppTool::of_full_name(&tool.full_name()), Some(tool));
+    assert!(tool.changes_notes());
+    assert!(!tool.changes_a_crm());
+    assert!(tool.aims_at_a_workspace());
+    assert!(!tool.uses_screen());
+    assert_eq!(tool.target_field(), None);
+    assert_eq!(tool.summary_key(), "outils-mcp-add-reporting-entry");
 }
 
 #[test]

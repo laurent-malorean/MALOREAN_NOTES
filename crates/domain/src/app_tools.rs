@@ -169,6 +169,9 @@ pub enum AppTool {
     /// Retrouver ou créer le reporting d'une semaine : celle d'aujourd'hui, ou celle d'une date
     /// donnée, avec les mêmes règles que la commande de l'interface.
     FindOrCreateReporting,
+    /// Ajouter une ligne à la fin de la section d'un jour du reporting de sa semaine (aujourd'hui sans date),
+    /// retrouvé ou créé par la même implémentation que `FindOrCreateReporting`.
+    AddReportingEntry,
     /// Ce que l'utilisateur regarde : la note ouverte dans la colonne active, le texte
     /// sélectionné.
     ViewedNote,
@@ -178,7 +181,7 @@ pub enum AppTool {
 
 impl AppTool {
     /// Tous les outils de l'application, dans l'ordre où Claude les découvre.
-    pub const ALL: [Self; 74] = [
+    pub const ALL: [Self; 75] = [
         Self::ListWorkspaces,
         Self::SearchNotes,
         Self::SearchByMeaning,
@@ -251,6 +254,7 @@ impl AppTool {
         Self::AddAgenda12Event,
         Self::CloseAgenda12Event,
         Self::FindOrCreateReporting,
+        Self::AddReportingEntry,
         Self::ViewedNote,
         Self::ShowNote,
     ];
@@ -313,6 +317,7 @@ impl AppTool {
             Self::DeleteMindMapNode => "delete_mind_map_node",
             Self::CreateCrm => "create_crm",
             Self::FindOrCreateReporting => "find_or_create_reporting",
+            Self::AddReportingEntry => "add_reporting_entry",
             Self::ViewedNote => "viewed_note",
             Self::ShowNote => "show_note",
             _ => self.crm_name(),
@@ -458,6 +463,7 @@ impl AppTool {
             | Self::ListTemplates
             | Self::ListFavorites
             | Self::FindOrCreateReporting
+            | Self::AddReportingEntry
             | Self::ViewedNote => None,
             _ => Some("path"),
         }

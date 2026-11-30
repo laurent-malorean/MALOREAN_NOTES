@@ -4,6 +4,7 @@ use domain::history::Version;
 use domain::mind_map_editing::RefusedMindMapEdit;
 use domain::reading::RefusedReading;
 use domain::replacing::RefusedReplacement;
+use domain::reporting::RefusedReportingLine;
 use domain::research_notebook::RefusedEntry;
 use domain::{Folder, NotePath, RefusedAttachment};
 
@@ -142,6 +143,9 @@ pub enum AppError {
     /// Le texte n'est pas remplacé dans la note ; la raison est lisible (fiche 0075).
     #[error("{0}")]
     ReplacementRefused(#[from] RefusedReplacement),
+    /// La ligne n'est pas ajoutée au reporting ; la raison est lisible.
+    #[error("{0}")]
+    ReportingLineRefused(#[from] RefusedReportingLine),
     /// La note n'est pas lue en texte par l'outil `read_note` ; la raison est lisible (fiche 0076).
     #[error("{0}")]
     ReadingRefused(#[from] RefusedReading),

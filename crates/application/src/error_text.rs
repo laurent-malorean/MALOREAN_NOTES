@@ -138,6 +138,7 @@ impl HasErrorText for AppError {
             Self::MeaningIndex(error) => error.error_text(),
             Self::WorkspaceNotAllowed { .. }
             | Self::ReplacementRefused(_)
+            | Self::ReportingLineRefused(_)
             | Self::ReadingRefused(_)
             | Self::CanvasEditRefused(_) => ErrorText::detail(self),
         }

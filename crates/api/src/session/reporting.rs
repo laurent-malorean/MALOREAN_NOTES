@@ -1,13 +1,24 @@
 //! Le reporting de la semaine de l'espace de travail ouvert (ou, pour un outil, de l'espace visé) : ses réglages,
 //! et le fichier d'une semaine, retrouvé ou créé (spécification `doc/specs/reporting-hebdomadaire.md`).
 
-use application::use_cases::{OpenWeeklyReporting, WeeklyReporting};
+use application::use_cases::{AddReportingLine, OpenWeeklyReporting, WeeklyReporting};
 use domain::crm::Day;
 use domain::reporting::{ActiveDays, ReportingSettings, WeekTexts, Weekday};
 use domain::{ErrorText, Folder};
 
 use super::Session;
 use crate::{ApiError, ReportingSettingsItem, WeeklyReportingItem};
+
+/// Ce que rend l'ajout d'une ligne de reporting (outil `add_reporting_entry`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct AddedReportingLineItem {
+    /// Le reporting de la semaine, dont `created` dit si le fichier vient d'être créé.
+    pub reporting: WeeklyReportingItem,
+    /// Le jour de la ligne, `AAAA-MM-JJ`.
+    pub date: String,
+    /// Vrai si la section du jour a été ajoutée à la fin du fichier.
+    pub section_created: bool,
+}
 
 /// L'erreur d'un réglage que l'interface n'aurait pas dû envoyer.
 fn refused(reason: &str) -> ApiError {
@@ -73,10 +84,7 @@ impl Session {
         &self,
         date: Option<&str>,
     ) -> Result<WeeklyReportingItem, ApiError> {
-        let date = date
-            .map(Day::parse)
-            .transpose()
-            .map_err(application::AppError::from)?;
+        let date = day_of(date)?;
         let settings = self.reporting_settings_of_workspace()?;
         let store = self.store()?;
         let reporting = OpenWeeklyReporting::new(&*store, &*self.clock).execute(
@@ -87,10 +95,50 @@ impl Session {
         Ok(item(&reporting))
     }
 
+    /// Ajoute `text` comme ligne à la fin de la section du jour `date` (`AAAA-MM-JJ`, aujourd'hui sans `date`) du
+    /// reporting de sa semaine, retrouvé ou créé comme par [`Session::open_weekly_reporting`] ; la section du jour est
+    /// ajoutée à la fin du fichier si elle manque. Le texte d'avant est gardé comme version, comme pour tout
+    /// changement de note. Rien d'autre que l'insertion n'est réécrit.
+    ///
+    /// # Errors
+    ///
+    /// Un [`ApiError`] dont le message dit ce qui a échoué ; texte vide, date invalide, stockage indisponible, aucun
+    /// espace de travail ouvert. Rien n'est créé si le texte ou la date est refusé.
+    pub(super) fn add_reporting_line(
+        &self,
+        date: Option<&str>,
+        text: &str,
+    ) -> Result<AddedReportingLineItem, ApiError> {
+        let date = day_of(date)?;
+        let settings = self.reporting_settings_of_workspace()?;
+        let opened = self.opened()?;
+        let added = AddReportingLine::new(&*opened.store, &*opened.history, &*self.clock).execute(
+            &settings,
+            &WeekTexts::working(),
+            date,
+            text,
+        )?;
+        self.saved_since_version(&added.reporting.path, &added.reporting.path)?;
+        self.worker.request();
+        Ok(AddedReportingLineItem {
+            date: added.reporting.day.to_string(),
+            reporting: item(&added.reporting),
+            section_created: added.section_created,
+        })
+    }
+
     fn reporting_settings_of_workspace(&self) -> Result<ReportingSettings, ApiError> {
         let opened = self.opened()?;
         Ok(self.manage().reporting_settings(&opened.name)?)
     }
+}
+
+/// Le jour écrit `AAAA-MM-JJ` ; aucun jour sans date.
+fn day_of(date: Option<&str>) -> Result<Option<Day>, ApiError> {
+    Ok(date
+        .map(Day::parse)
+        .transpose()
+        .map_err(application::AppError::from)?)
 }
 
 fn item(reporting: &WeeklyReporting) -> WeeklyReportingItem {

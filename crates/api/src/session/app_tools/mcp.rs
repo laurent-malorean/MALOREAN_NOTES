@@ -80,7 +80,10 @@ const INSTRUCTIONS: &str = "Tools of MALOREAN Notes, the user's notes applicatio
     The weekly reporting of a week (`type: reporting`, one note per week) is found, or created \
     if the week has none, by `find_or_create_reporting` (the week of today, or the week of a \
     `date`): it only gives the path of the note, which is then read with `read_note` and written \
-    with `replace_in_note`; it fills nothing by itself.";
+    with `replace_in_note`; it fills nothing by itself. To add a line to the reporting (what was \
+    done on a day), use `add_reporting_entry` with the `text` of the line and, for a day other \
+    than today, its `date`: it finds or creates the reporting itself and adds the line at the \
+    end of the section of that day, without rewriting anything else.";
 
 /// L'issue d'un appel d'outil : le texte rendu à Claude, ou ce qui a empêché l'outil.
 pub(super) type ToolOutcome = Result<String, String>;
@@ -241,6 +244,8 @@ mod tests {
         for expected in [
             "`type: reporting`",
             "`find_or_create_reporting`",
+            "`add_reporting_entry`",
+            "`text`",
             "`date`",
             "`read_note`",
             "`replace_in_note`",

@@ -15,6 +15,8 @@ use crate::{AppError, Clock, NoteStore};
 pub struct WeeklyReporting {
     /// Le chemin du fichier.
     pub path: NotePath,
+    /// Le jour demandé (aujourd'hui sans date) : un jour de la semaine.
+    pub day: Day,
     /// L'année de la semaine : celle de son quatrième jour, celle de son sous-dossier.
     pub year: i32,
     /// Le numéro de la semaine dans son année.
@@ -64,6 +66,7 @@ impl<'a> OpenWeeklyReporting<'a> {
         let folder = year_folder(&week, settings);
         let describe = |path: NotePath, created: bool| WeeklyReporting {
             path,
+            day,
             year: week.year(),
             number: week.number(),
             first_day: week.first(),
@@ -198,6 +201,7 @@ mod tests {
         let store = InMemoryNoteStore::default();
         let first = open(&store, &settings(), Some("2026-12-02"));
         assert_eq!(first.path.to_path(), "agenda52/2026/49-30Nov-06Dec.md");
+        assert_eq!(first.day.to_string(), "2026-12-02");
         assert!(first.created);
         let again = open(&store, &settings(), Some("2026-12-06"));
         assert_eq!(again.path, first.path);
