@@ -48,6 +48,7 @@ export const APP_MENU: readonly MenuDef[] = [
       { command: "new-note" },
       { command: "new-note-from-template", label: () => t("menus-nouvelle-note-depuis-un-modele") },
       { command: "daily-note" },
+      { command: "weekly-reporting" },
       { command: "new-research-notebook", label: () => t("menus-nouveau-cahier-de-recherche") },
       { command: "new-mind-map", label: () => t("menus-nouvelle-carte-mentale") },
       { command: "new-canvas", label: () => t("menus-nouveau-canvas") },

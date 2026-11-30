@@ -44,6 +44,7 @@ pub(super) fn typed_name_of(content_type: ContentTypeItem) -> Option<&'static st
         ContentTypeItem::CrmProject => CrmKind::Project,
         ContentTypeItem::Agenda12 => return Some(domain::ContentType::Agenda12.name()),
         ContentTypeItem::Agenda12Event => return Some(domain::ContentType::Agenda12Event.name()),
+        ContentTypeItem::Reporting => return Some(domain::ContentType::Reporting.name()),
         _ => return None,
     };
     Some(kind.name())

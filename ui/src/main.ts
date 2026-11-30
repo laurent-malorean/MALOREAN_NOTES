@@ -17,6 +17,7 @@ import { followColumns } from "./app/follow-columns";
 import { createHistory } from "./app/history";
 import { createNoteRenaming } from "./app/renaming";
 import { createJournal } from "./app/journal";
+import { createReporting } from "./app/reporting";
 import { createLayoutMemory } from "./app/layout-memory";
 import { createWorkspace } from "./app/workspace";
 import { createWorkspaces } from "./app/workspaces";
@@ -58,6 +59,7 @@ const columns = createOpenColumns({
 const layoutMemory = createLayoutMemory({ backend: bridge, storage: localStorage });
 const recent = createRecentNotes({ backend: bridge, screen, columns, storage: localStorage });
 const search = createSearch({ ...messages, backend: bridge, screen, layout, columns });
+const { meaning } = search;
 const workspace = createWorkspace({
   ...{ backend: bridge, screen, columns, layout: layoutMemory, folds: foldMemory, recent },
   ...{ storage: localStorage, show: messages.show, run, search: search.search },
@@ -81,7 +83,7 @@ const settings = connectSettings(
   { documentElement: document.documentElement, ...layout },
   {
     ...{ ...messages, backend: bridge, columns, storage: localStorage },
-    groups: () => [templates, journal, workspace, search.meaning, voice, favorites, mcp, ai],
+    groups: () => [templates, journal, reporting, workspace, meaning, voice, favorites, mcp, ai],
   },
 );
 const mcp = createMcpServers({ backend: bridge, error: messages.error });
@@ -90,12 +92,10 @@ const templates = createTemplates({
   ...{ backend: bridge, storage: localStorage, screen, columns, workspace },
   ...{ picker: layout.picker, show: messages.show, run },
 });
-const journal = createJournal({
-  ...{ backend: bridge, storage: localStorage, screen, columns, workspace },
-});
-const notebooks = createNewContents({
-  ...{ ...messages, backend: bridge, screen, columns, workspace, dialog: layout.confirmation },
-});
+const base = { backend: bridge, screen, columns, workspace };
+const journal = createJournal({ ...base, storage: localStorage });
+const reporting = createReporting({ ...base, run });
+const notebooks = createNewContents({ ...messages, ...base, dialog: layout.confirmation });
 const exporting = createExport({
   ...{ backend: bridge, columns, workspacePath: workspace.path, picker: layout.picker },
   ...{ sheet: layout.printSheet, storage: localStorage, show: messages.show, run },
@@ -119,7 +119,7 @@ const favorites = createFavorites({
   ...{ open: (path) => actions.open(path), show: messages.show },
 });
 const newPane = paneMaker({
-  ...{ backend: bridge, shared, workspace, related: search.meaning, layout, columns, trash },
+  ...{ backend: bridge, shared, workspace, related: meaning, layout, columns, trash },
   favorites: favorites.star,
   events: {
     ...{ openNote: (path) => actions.open(path), error: messages.error, show: messages.show },
@@ -142,7 +142,7 @@ const commands = connectCommands({
   ...{ backend: bridge, screen, columns, writing, window: win, run },
   ...{ picker: layout.picker, searchField: layout.searchField, exporting, assistant },
   ...{ workspace, workspaces, templates, journal, folders, trash, settings, tags, recent, history },
-  ...{ claude, notebooks, meaning: search.meaning, voice },
+  ...{ claude, notebooks, reporting, meaning, voice },
 });
 const formatBar = connectFormatBar(layout.formatBar, commands);
 const menu = connectAppMenu({ backend: bridge, actions: commands, assistant, ...messages });

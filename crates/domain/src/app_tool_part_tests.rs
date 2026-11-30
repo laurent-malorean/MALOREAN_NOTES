@@ -34,7 +34,8 @@ fn the_parts_are_those_of_the_pages_of_the_mcp_documentation_in_their_order() {
             "mind-map",
             "canvas",
             "crm",
-            "agenda-12"
+            "agenda-12",
+            "reporting"
         ]
     );
 }
@@ -62,6 +63,18 @@ fn the_tools_of_a_part_are_named_after_their_page() {
     assert_eq!(AppToolPart::Attachments.tools(), [AppTool::AddAttachment]);
     assert_eq!(AppTool::ShowNote.part(), AppToolPart::WorkspacesAndScreen);
     assert_eq!(AppTool::LinkingNotes.part(), AppToolPart::Search);
+}
+
+#[test]
+fn the_reporting_tool_is_alone_in_its_part() {
+    assert_eq!(
+        AppToolPart::Reporting.tools(),
+        [AppTool::FindOrCreateReporting]
+    );
+    assert_eq!(
+        AppTool::FindOrCreateReporting.part(),
+        AppToolPart::Reporting
+    );
 }
 
 #[test]

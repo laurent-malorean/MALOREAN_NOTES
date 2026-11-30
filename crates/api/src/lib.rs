@@ -26,12 +26,12 @@ pub use dto::{
     MeaningSearchItem, MeaningUseItem, MenuEntryItem, MenuRoleItem, MindMapDropItem,
     MindMapEditItem, MindMapGestureItem, MindMapItem, MindNodeItem, ModelDownloadItem,
     ModelOverviewItem, NoDataItem, NoteContent, NoteListItem, NoteOrderItem, PassageItem,
-    PlaceItem, PlacementItem, ProposalItem, RemovedLineItem, SaveResult, SavedNote,
-    SearchResultItem, ServerStateItem, StageChangeItem, StandardItem, TagItem, TallyItem,
-    TemplatesFolderItem, TrashInfo, TrashedNoteItem, TurnSettingsItem, UrgencyItem, VersionItem,
-    VoiceAccessItem, VoiceEventItem, VoiceInputStatusItem, VoiceLanguageItem, VoiceSettingsItem,
-    WeekDayItem, WeekItem, WorkspaceChanged, WorkspaceInfo, WorkspaceItem, WorkspaceNoteItem,
-    WritingActionItem, YearToneItem,
+    PlaceItem, PlacementItem, ProposalItem, RemovedLineItem, ReportingSettingsItem, SaveResult,
+    SavedNote, SearchResultItem, ServerStateItem, StageChangeItem, StandardItem, TagItem,
+    TallyItem, TemplatesFolderItem, TrashInfo, TrashedNoteItem, TurnSettingsItem, UrgencyItem,
+    VersionItem, VoiceAccessItem, VoiceEventItem, VoiceInputStatusItem, VoiceLanguageItem,
+    VoiceSettingsItem, WeekDayItem, WeekItem, WeeklyReportingItem, WorkspaceChanged, WorkspaceInfo,
+    WorkspaceItem, WorkspaceNoteItem, WritingActionItem, YearToneItem,
 };
 pub use error::ApiError;
 pub use session::{AppScreen, MeaningEvents, Session};

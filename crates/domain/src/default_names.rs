@@ -116,7 +116,12 @@ impl Selection {
     }
 
     fn working(&self) -> &Names {
-        &self.languages[self.working.load(Ordering::Relaxed)]
+        &self.languages[self.working_position()]
+    }
+
+    /// Le rang de la langue de travail dans la liste des langues, donc dans `CATALOGS`.
+    fn working_position(&self) -> usize {
+        self.working.load(Ordering::Relaxed)
     }
 
     fn untitled(&self) -> &str {
@@ -253,6 +258,18 @@ pub fn journal() -> &'static str {
 #[must_use]
 pub fn journal_names() -> Vec<&'static str> {
     EMBEDDED.journal_names()
+}
+
+/// Le catalogue `fichiers.ftl` entier de la langue de travail : Rust y lit d'autres textes qu'il écrit dans
+/// les fichiers (les noms de jours et de mois d'un reporting, `reporting::WeekTexts`).
+pub(crate) fn working_catalog() -> &'static str {
+    CATALOGS[EMBEDDED.working_position()].1
+}
+
+/// Le texte de la clé `key` dans un catalogue `fichiers.ftl` : rien si la clé manque ou si son texte sort de
+/// ce que Rust lit (une ligne, sans paramètre `{ … }`).
+pub(crate) fn catalog_text<'a>(catalog: &'a str, key: &str) -> Option<&'a str> {
+    text_of(catalog, key).ok()
 }
 
 /// `stem` est-il le nom d'une note neuve, dans une langue du catalogue, et quel numéro porte-t-il ?

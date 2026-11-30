@@ -10,6 +10,7 @@ use application::{
     Preferences, StoreError, Workspace, WorkspaceLocation, WorkspaceName, Workspaces,
 };
 use domain::external_servers::ServerName;
+use domain::reporting::{ActiveDays, ReportingSettings, Weekday};
 use domain::{Folder, MeaningModel, NotePath};
 use infrastructure::JsonPreferences;
 use tempfile::TempDir;
@@ -312,6 +313,105 @@ fn an_invalid_favorites_note_is_forgotten_and_choosing_a_model_keeps_the_valid_o
     };
     assert_eq!(favorites("Notes"), None);
     assert_eq!(favorites("Travail").as_deref(), Some("favoris.md"));
+}
+
+#[test]
+fn a_file_without_the_reporting_field_gives_the_default_settings_and_none_is_written_until_they_change()
+ {
+    let (dir, preferences) = written(
+        r#"{ "workspaces": [{ "name": "Notes", "folder": "/Users/moi/Notes" }], "active": "Notes" }"#,
+    );
+    let name = WorkspaceName::new("Notes").unwrap();
+    let workspaces = preferences.workspaces().unwrap();
+    assert_eq!(
+        workspaces.reporting_settings(&name),
+        ReportingSettings::default()
+    );
+
+    preferences.save_workspaces(&workspaces).unwrap();
+    let file = dir.path().join("preferences.json");
+    assert!(
+        !std::fs::read_to_string(&file)
+            .unwrap()
+            .contains("reporting")
+    );
+
+    let chosen = workspaces
+        .choosing_reporting_settings(
+            &name,
+            ReportingSettings {
+                week_start: Weekday::Sunday,
+                ..ReportingSettings::default()
+            },
+        )
+        .unwrap();
+    preferences.save_workspaces(&chosen).unwrap();
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(
+        text.contains(r#""reporting": {"#) && text.contains(r#""week_start": "sunday""#),
+        "{text}"
+    );
+    // Seul ce qui change est écrit.
+    assert!(
+        !text.contains("active_days") && !text.contains("agenda52"),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_reporting_settings_are_written_in_full_and_the_root_is_a_valid_folder() {
+    let (dir, preferences) = written(
+        r#"{ "workspaces": [{ "name": "Notes", "folder": "/Users/moi/Notes" }], "active": "Notes" }"#,
+    );
+    let name = WorkspaceName::new("Notes").unwrap();
+    let settings = ReportingSettings {
+        folder: Folder::root(),
+        week_start: Weekday::Saturday,
+        active_days: ActiveDays::from_days(&[Weekday::Monday, Weekday::Sunday]).unwrap(),
+    };
+    let chosen = preferences
+        .workspaces()
+        .unwrap()
+        .choosing_reporting_settings(&name, settings.clone())
+        .unwrap();
+    preferences.save_workspaces(&chosen).unwrap();
+    let text = std::fs::read_to_string(dir.path().join("preferences.json")).unwrap();
+    assert!(text.contains("\"folder\": \"\""), "{text}");
+    assert!(text.contains(r#""week_start": "saturday""#), "{text}");
+    assert!(
+        text.contains(r#""monday""#) && text.contains(r#""sunday""#),
+        "{text}"
+    );
+    assert_eq!(
+        preferences.workspaces().unwrap().reporting_settings(&name),
+        settings
+    );
+}
+
+#[test]
+fn an_unreadable_part_of_the_reporting_settings_is_the_default_one_and_the_others_are_kept() {
+    let (_dir, preferences) = written(
+        r#"{ "workspaces": [
+            { "name": "Notes", "folder": "/Users/moi/Notes",
+              "reporting": { "folder": "../dehors", "week_start": "someday", "active_days": ["x", "y"] } },
+            { "name": "Travail", "folder": "/Users/moi/Travail",
+              "reporting": { "folder": "Suivi", "week_start": "tuesday", "active_days": ["friday", "x", "monday"] } },
+            { "name": "Perso", "folder": "/Users/moi/Perso", "reporting": { "active_days": [] } }
+        ] }"#,
+    );
+    preferences.save_meaning_model(MeaningModel::Large).unwrap();
+    let workspaces = preferences.workspaces().unwrap();
+    let settings = |name: &str| workspaces.reporting_settings(&WorkspaceName::new(name).unwrap());
+    assert_eq!(settings("Notes"), ReportingSettings::default());
+    assert_eq!(settings("Perso"), ReportingSettings::default());
+    assert_eq!(
+        settings("Travail"),
+        ReportingSettings {
+            folder: Folder::parse("Suivi").unwrap(),
+            week_start: Weekday::Tuesday,
+            active_days: ActiveDays::from_days(&[Weekday::Monday, Weekday::Friday]).unwrap(),
+        }
+    );
 }
 
 fn server(name: &str) -> ServerName {

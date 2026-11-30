@@ -4,6 +4,7 @@
 use std::sync::Arc;
 
 use domain::Folder;
+use domain::reporting::ReportingSettings;
 
 use crate::{
     AppError, NoteStore, Preferences, Workspace, WorkspaceLocation, WorkspaceName, WorkspaceOpener,
@@ -202,6 +203,35 @@ impl<'a> ManageWorkspaces<'a> {
             self.preferences.save_workspaces(&workspaces)?;
         }
         Ok(imported)
+    }
+
+    /// Les réglages des reportings de l'espace de travail `name` : le dossier, le premier jour de la
+    /// semaine, les jours actifs ; ceux par défaut tant qu'il n'en a pas choisi d'autres.
+    ///
+    /// # Errors
+    ///
+    /// [`AppError::WorkspaceNotFound`], ou [`AppError::StorageUnavailable`] si les préférences ne
+    /// peuvent pas être lues.
+    pub fn reporting_settings(&self, name: &WorkspaceName) -> Result<ReportingSettings, AppError> {
+        let workspaces = self.list()?;
+        let workspace = workspaces.find(name)?;
+        Ok(workspaces.reporting_settings(&workspace.name))
+    }
+
+    /// Choisit les réglages des reportings de l'espace de travail `name`, gardés avec les
+    /// préférences. Aucun reporting existant n'est touché.
+    ///
+    /// # Errors
+    ///
+    /// [`AppError::WorkspaceNotFound`], ou [`AppError::StorageUnavailable`] si les préférences ne
+    /// peuvent pas être écrites.
+    pub fn choose_reporting_settings(
+        &self,
+        name: &WorkspaceName,
+        settings: ReportingSettings,
+    ) -> Result<(), AppError> {
+        let next = self.list()?.choosing_reporting_settings(name, settings)?;
+        Ok(self.preferences.save_workspaces(&next)?)
     }
 
     /// N'autorise plus les IA à se servir de l'espace de travail `name`.

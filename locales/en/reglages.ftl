@@ -61,6 +61,15 @@ reglages-journal-dossier-etiquette = Journal folder
 reglages-journal-dossier-aide = Created if needed. The daily note is filed there under its date, for “Daily Note”.
 reglages-journal-au-lancement = Create the daily note at launch
 
+# Le reporting de la semaine
+reglages-reporting-dossier-etiquette = Weekly reports folder
+reglages-reporting-dossier-aide = Created when needed, with one subfolder per year. Changing it moves no existing weekly report.
+reglages-reporting-premier-jour-etiquette = First day of the week
+reglages-reporting-premier-jour-aide = Sets the first and last day of each weekly report, and its week number. Changes no existing weekly report.
+reglages-reporting-jours-actifs-etiquette = Active days
+reglages-reporting-jours-actifs-aide = A new weekly report has one section per active day. Changes no existing weekly report.
+reglages-reporting-dernier-jour = At least one day stays active: this box cannot be unchecked.
+
 # L'index de mots
 reglages-index-lecture = Reading the index status…
 reglages-index-barre = Note index

@@ -64,6 +64,7 @@ const deps: CommandsDeps = {
   },
   templates: { newNote: async () => void log.push("depuis un modèle") },
   journal: { open: async () => void log.push("note du jour") },
+  reporting: { open: async () => void log.push("reporting de la semaine") },
   notebooks: {
     create: async () => void log.push("nouveau cahier"),
     createMindMap: async () => void log.push("nouvelle carte mentale"),
@@ -128,6 +129,7 @@ describe("commandes de la palette", () => {
       "new-note",
       "new-note-from-template",
       "daily-note",
+      "weekly-reporting",
       "new-research-notebook",
       "new-mind-map",
       "new-crm",
@@ -164,6 +166,7 @@ describe("commandes de la palette", () => {
       "nouvelle note",
       "depuis un modèle",
       "note du jour",
+      "reporting de la semaine",
       "nouveau cahier",
       "nouvelle carte mentale",
       "nouveau CRM",

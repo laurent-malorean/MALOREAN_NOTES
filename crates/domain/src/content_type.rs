@@ -5,6 +5,7 @@ use crate::FileName;
 use crate::agenda_12::{AGENDA_TYPE, EVENT_TYPE};
 use crate::crm::CrmKind;
 use crate::front_matter::declared_type;
+use crate::reporting;
 
 /// La sorte d'élément que l'index garde.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -40,11 +41,13 @@ pub enum ContentType {
     /// Un événement d'un agenda 12, déclaré par `type: agenda-12-evenement` ; son agenda 12 est son
     /// conteneur.
     Agenda12Event,
+    /// Un reporting de la semaine, déclaré par `type: reporting` : une note comme les autres, avec son repère de type.
+    Reporting,
 }
 
 impl ContentType {
     /// Tous les types de contenu : ce sur quoi porte une recherche par défaut.
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 14] = [
         Self::Note,
         Self::ResearchNotebook,
         Self::MindMap,
@@ -58,10 +61,11 @@ impl ContentType {
         Self::CrmProject,
         Self::Agenda12,
         Self::Agenda12Event,
+        Self::Reporting,
     ];
 
     /// Les types qu'une note (un fichier) peut avoir.
-    pub const FILES: [Self; 11] = [
+    pub const FILES: [Self; 12] = [
         Self::Note,
         Self::ResearchNotebook,
         Self::MindMap,
@@ -73,6 +77,7 @@ impl ContentType {
         Self::CrmProject,
         Self::Agenda12,
         Self::Agenda12Event,
+        Self::Reporting,
     ];
 
     /// Le nom du type, tel que l'écrit la propriété `type:` d'un en-tête et que l'index le
@@ -93,6 +98,7 @@ impl ContentType {
             Self::CrmProject => CrmKind::Project.name(),
             Self::Agenda12 => AGENDA_TYPE,
             Self::Agenda12Event => EVENT_TYPE,
+            Self::Reporting => reporting::TYPE,
         }
     }
 
@@ -139,6 +145,7 @@ impl ContentType {
                 | Self::Canvas
                 | Self::Crm
                 | Self::Agenda12
+                | Self::Reporting
         )
     }
 
@@ -183,6 +190,7 @@ mod tests {
                 ContentType::Canvas,
                 ContentType::Crm,
                 ContentType::Agenda12,
+                ContentType::Reporting,
             ]
         );
     }
@@ -207,7 +215,8 @@ mod tests {
                 "crm-action",
                 "crm-projet",
                 "agenda-12",
-                "agenda-12-evenement"
+                "agenda-12-evenement",
+                "reporting"
             ]
         );
     }
@@ -222,7 +231,7 @@ mod tests {
     }
 
     #[test]
-    fn only_notes_notebooks_mind_maps_canvases_the_crm_and_the_agenda_12_are_files() {
+    fn only_notes_notebooks_mind_maps_canvases_the_crm_the_agenda_12_and_reportings_are_files() {
         assert_eq!(
             ContentType::FILES,
             [
@@ -237,6 +246,7 @@ mod tests {
                 ContentType::CrmProject,
                 ContentType::Agenda12,
                 ContentType::Agenda12Event,
+                ContentType::Reporting,
             ]
         );
     }
@@ -261,6 +271,29 @@ mod tests {
         );
         assert_eq!(ContentType::Agenda12.crm_kind(), None);
         assert_eq!(ContentType::Agenda12Event.crm_kind(), None);
+    }
+
+    #[test]
+    fn a_reporting_has_the_type_its_header_declares() {
+        assert_eq!(
+            ContentType::of("---\ntype: reporting\n---\n# Semaine 49\n"),
+            ContentType::Reporting
+        );
+        assert_eq!(
+            ContentType::of("---\ntype: 'reporting'\n---\n"),
+            ContentType::Reporting
+        );
+        assert_eq!(
+            ContentType::of("---\ntype: reportings\n---\n"),
+            ContentType::Note
+        );
+        assert_eq!(
+            ContentType::of("---\ntype: Reporting\n---\n"),
+            ContentType::Note
+        );
+        assert_eq!(ContentType::Reporting.name(), "reporting");
+        assert_eq!(ContentType::Reporting.crm_kind(), None);
+        assert!(ContentType::Reporting.has_unique_title());
     }
 
     #[test]

@@ -210,7 +210,7 @@ fn the_interface_lists_the_tools_by_part_with_the_key_of_their_summary() {
     let listed = call(&window, "list_app_tools").unwrap();
 
     let tools = listed.as_array().unwrap();
-    assert_eq!(tools.len(), 73);
+    assert_eq!(tools.len(), 74);
     assert_eq!(
         tools[0],
         json!({ "name": "list_workspaces", "part": "workspaces-and-screen",
@@ -222,10 +222,10 @@ fn the_interface_lists_the_tools_by_part_with_the_key_of_their_summary() {
         .collect();
     let mut grouped = parts.clone();
     grouped.dedup();
-    assert_eq!(grouped.len(), 14);
-    assert_eq!(parts.last(), Some(&"agenda-12"));
+    assert_eq!(grouped.len(), 15);
+    assert_eq!(parts.last(), Some(&"reporting"));
     assert_eq!(
         tools.last().unwrap()["summaryKey"],
-        "outils-mcp-close-agenda-12-event"
+        "outils-mcp-find-or-create-reporting"
     );
 }

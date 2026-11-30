@@ -61,6 +61,7 @@ commun-type-entreprise = Company
 commun-type-personne = Person
 commun-type-projet = Project
 commun-type-action = Action
+commun-type-reporting = Weekly report
 
 # Commandes et menus : le même libellé pour la même action
 commun-reglages = Settings

@@ -51,6 +51,8 @@ export interface CommandsDeps {
   readonly templates: { newNote(): Promise<void> };
   /** La note du jour du journal. */
   readonly journal: { open(): Promise<void> };
+  /** Le reporting de la semaine d'aujourd'hui. */
+  readonly reporting: { open(): Promise<void> };
   /** Les cahiers de recherche : en créer un, ajouter une entrée sans en ouvrir. */
   readonly notebooks: Pick<
     NewContents,
@@ -158,6 +160,7 @@ export function commandActions(deps: CommandsDeps): Readonly<Record<CommandId, (
     "new-note": () => run(deps.workspace.createNote()),
     "new-note-from-template": () => run(deps.templates.newNote()),
     "daily-note": () => run(deps.journal.open()),
+    "weekly-reporting": () => run(deps.reporting.open()),
     "new-research-notebook": () => run(deps.notebooks.create()),
     "new-mind-map": () => run(deps.notebooks.createMindMap()),
     "new-canvas": () => run(deps.notebooks.createCanvas()),

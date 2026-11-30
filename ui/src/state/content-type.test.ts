@@ -19,6 +19,7 @@ describe("type de contenu", () => {
   it("l'agenda 12 et ses événements ont leur nom", () => {
     expect(contentTypeLabel("agenda12")).toBe("Agenda 12");
     expect(contentTypeLabel("agenda12Event")).toBe("Événement");
+    expect(contentTypeLabel("reporting")).toBe("Reporting");
   });
 
   it("un événement est suivi du titre de son agenda 12", () => {

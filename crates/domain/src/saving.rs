@@ -29,14 +29,15 @@ impl SavePlan {
 /// Le nom et le contenu d'une note enregistrée sous `current`.
 ///
 /// Le nom suit le titre, sauf pour une note du jour dont le titre est encore sa date, qui garde
-/// son nom daté (voir [`crate::journal`]), et pour un événement d'un agenda 12, dont le nom de
-/// fichier ne change jamais après la création (fiche 0104). S'il est pris par une autre note de `existing`, il reçoit
+/// son nom daté (voir [`crate::journal`]), et pour un événement d'un agenda 12 ou un reporting de la
+/// semaine, dont le nom de fichier ne change jamais après la création (fiche 0104,
+/// `doc/format/reporting.md`). S'il est pris par une autre note de `existing`, il reçoit
 /// le premier suffixe `-2`, `-3`… libre. La note elle-même ne compte pas comme une autre.
 #[must_use]
 pub fn plan_save(current: &FileName, content: &str, existing: &[FileName]) -> SavePlan {
     // Sans titre `#`, le fichier garde son nom : une note importée n'est pas renommée.
     let wanted = match Title::of(content) {
-        Some(title) if !keeps_date_name(current, content) && !is_event(content) => {
+        Some(title) if !keeps_date_name(current, content) && !keeps_created_name(content) => {
             FileName::from_title(Some(&title))
         }
         _ => current.clone(),
@@ -51,9 +52,13 @@ pub fn plan_save(current: &FileName, content: &str, existing: &[FileName]) -> Sa
     SavePlan { file_name, content }
 }
 
-/// La note est un événement d'un agenda 12 : son nom de fichier est celui de sa création.
-fn is_event(content: &str) -> bool {
-    ContentType::of(content) == ContentType::Agenda12Event
+/// La note est un événement d'un agenda 12 ou un reporting de la semaine : son nom de fichier est celui de sa
+/// création (le numéro d'un reporting dit sa semaine : un titre changé ne le renomme pas).
+fn keeps_created_name(content: &str) -> bool {
+    matches!(
+        ContentType::of(content),
+        ContentType::Agenda12Event | ContentType::Reporting
+    )
 }
 
 /// Le chemin d'une note déplacée dans `into`, où se trouvent déjà les notes `existing` :
@@ -143,6 +148,19 @@ mod tests {
         let plan = plan_save(&name("salon.md"), content, &[name("salon.md")]);
         assert_eq!(plan.file_name(), &name("salon.md"));
         assert_eq!(plan.content(), content);
+    }
+
+    #[test]
+    fn a_reporting_keeps_the_name_of_its_week_whatever_its_title() {
+        let content =
+            "---\ntype: reporting\n---\n# Semaine 49 : à ma façon\n## Lundi 30 novembre\n";
+        let current = name("49-30Nov-06Dec.md");
+        let plan = plan_save(&current, content, std::slice::from_ref(&current));
+        assert_eq!(plan.file_name(), &current);
+        assert_eq!(plan.content(), content);
+        // Un titre sans en-tête de reporting suit la règle des notes.
+        let note = plan_save(&current, "# Semaine 49 : à ma façon\n", &[]);
+        assert_eq!(note.file_name(), &name("semaine-49-a-ma-facon.md"));
     }
 
     #[test]

@@ -104,3 +104,4 @@ outils-mcp-change-crm-stages = Adds, renames, moves or removes a Kanban stage.
 outils-mcp-read-agenda-12 = Reads an Agenda 12, month by month.
 outils-mcp-add-agenda-12-event = Adds an event to an Agenda 12.
 outils-mcp-close-agenda-12-event = Closes out an event, with or without a copy for the following year.
+outils-mcp-find-or-create-reporting = Finds the weekly report of a week, or creates it if it does not exist.

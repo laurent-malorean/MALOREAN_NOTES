@@ -16,6 +16,7 @@ mod canvas;
 mod crm;
 mod favorites;
 mod notebook;
+mod reporting;
 
 /// Un champ texte de l'entrée d'un outil, décrit pour Claude.
 pub(super) fn text(description: &str) -> Value {
@@ -73,14 +74,15 @@ fn search_notes() -> Described {
          a whole-word search), and/or that carry the tag `tag`, and/or stored in `folder` \
          (subfolders included), and/or of a content type (`note`, `cahier-de-recherche`, \
          `carte-mentale`, `crm` or a CRM record: `crm-entreprise`, `crm-personne`, `crm-action`, \
-         `crm-projet`, or `agenda-12` and its event `agenda-12-evenement`). Returns 100 notes at \
+         `crm-projet`, `agenda-12` and its event `agenda-12-evenement`, or `reporting`, a weekly \
+         reporting). Returns 100 notes at \
          most: path, title, folder, tags, and an excerpt around the words found; with `query`, \
          also `matches`, the number of occurrences of the searched words in the whole text of \
          the note (inside words too): it helps to judge relevance, a single result may be a word \
          found by chance inside a longer word, and `read_note` reads the whole note to confirm \
          it; for a CRM or a record, also `type` and, for a record, `crm`, the path of its CRM; \
          for an agenda 12 or an event, also `type` and, for an event, `agenda`, the path of its \
-         agenda 12.",
+         agenda 12; for a weekly reporting, also `type`.",
         input(
             json!({
                 "query": text("The words searched in the text of the notes, each also inside a longer word (`tomy` finds `anatomy`)."),
@@ -88,8 +90,8 @@ fn search_notes() -> Described {
                 "folder": text("A folder from the workspace: `Work/Projects`."),
                 "content_type": text(
                     "A content type: `note`, `cahier-de-recherche`, `carte-mentale`, `crm`, \
-                     `crm-entreprise`, `crm-personne`, `crm-action`, `crm-projet`, `agenda-12` or \
-                     `agenda-12-evenement`."
+                     `crm-entreprise`, `crm-personne`, `crm-action`, `crm-projet`, `agenda-12`, \
+                     `agenda-12-evenement` or `reporting`."
                 ),
             }),
             &[],
@@ -552,6 +554,7 @@ fn described(tool: AppTool) -> Described {
         AppTool::AddEntry => notebook::add_entry(),
         AppTool::CreateMindMap => create_mind_map(),
         AppTool::CreateCrm => create_crm(),
+        AppTool::FindOrCreateReporting => reporting::find_or_create_reporting(),
         AppTool::ViewedNote => viewed_note(),
         AppTool::ShowNote => show_note(),
         other => crm::described(other),

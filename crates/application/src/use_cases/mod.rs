@@ -27,6 +27,7 @@ mod read_note_text;
 mod recent_notes;
 mod rename_note;
 mod replace_in_note;
+mod reporting;
 mod research_notebook;
 mod save_note;
 mod search_notes;
@@ -35,6 +36,8 @@ mod trash;
 mod unique_titles;
 mod voice_input;
 mod workspace;
+#[cfg(test)]
+mod workspace_reporting_tests;
 #[cfg(test)]
 mod workspace_unwritable_tests;
 mod writing;
@@ -86,6 +89,7 @@ pub use read_note_text::{NoteText, ReadNoteText};
 pub use recent_notes::ListRecentNotes;
 pub use rename_note::{RenameNote, RenamedNote};
 pub use replace_in_note::{ReplaceInNote, ReplacedNote};
+pub use reporting::{OpenWeeklyReporting, WeeklyReporting};
 pub use research_notebook::{AddEntry, CreateResearchNotebook, ListEntries};
 pub use save_note::{SaveNote, SaveOutcome};
 pub use search_notes::{MAX_RESULTS, SearchNotes, SearchResult};

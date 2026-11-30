@@ -166,6 +166,9 @@ pub enum AppTool {
     AddAgenda12Event,
     /// Clore un événement d'un agenda 12, avec ou sans copie pour le suivant (fiche 0104).
     CloseAgenda12Event,
+    /// Retrouver ou créer le reporting d'une semaine : celle d'aujourd'hui, ou celle d'une date
+    /// donnée, avec les mêmes règles que la commande de l'interface.
+    FindOrCreateReporting,
     /// Ce que l'utilisateur regarde : la note ouverte dans la colonne active, le texte
     /// sélectionné.
     ViewedNote,
@@ -175,7 +178,7 @@ pub enum AppTool {
 
 impl AppTool {
     /// Tous les outils de l'application, dans l'ordre où Claude les découvre.
-    pub const ALL: [Self; 73] = [
+    pub const ALL: [Self; 74] = [
         Self::ListWorkspaces,
         Self::SearchNotes,
         Self::SearchByMeaning,
@@ -247,6 +250,7 @@ impl AppTool {
         Self::ReadAgenda12,
         Self::AddAgenda12Event,
         Self::CloseAgenda12Event,
+        Self::FindOrCreateReporting,
         Self::ViewedNote,
         Self::ShowNote,
     ];
@@ -308,6 +312,7 @@ impl AppTool {
             Self::MoveMindMapNode => "move_mind_map_node",
             Self::DeleteMindMapNode => "delete_mind_map_node",
             Self::CreateCrm => "create_crm",
+            Self::FindOrCreateReporting => "find_or_create_reporting",
             Self::ViewedNote => "viewed_note",
             Self::ShowNote => "show_note",
             _ => self.crm_name(),
@@ -452,6 +457,7 @@ impl AppTool {
             | Self::ListFolders
             | Self::ListTemplates
             | Self::ListFavorites
+            | Self::FindOrCreateReporting
             | Self::ViewedNote => None,
             _ => Some("path"),
         }

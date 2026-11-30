@@ -61,6 +61,15 @@ reglages-journal-dossier-etiquette = Ordner des Tagebuchs
 reglages-journal-dossier-aide = Wird bei Bedarf erstellt. Die Tagesnotiz wird dort unter ihrem Datum abgelegt, für „Tagesnotiz“.
 reglages-journal-au-lancement = Tagesnotiz beim Start erstellen
 
+# Le reporting de la semaine
+reglages-reporting-dossier-etiquette = Ordner der Wochenberichte
+reglages-reporting-dossier-aide = Wird bei Bedarf angelegt, mit einem Unterordner pro Jahr. Eine Änderung verschiebt keinen vorhandenen Wochenbericht.
+reglages-reporting-premier-jour-etiquette = Erster Tag der Woche
+reglages-reporting-premier-jour-aide = Legt den ersten und den letzten Tag jedes Wochenberichts und seine Wochennummer fest. Ändert keinen vorhandenen Wochenbericht.
+reglages-reporting-jours-actifs-etiquette = Aktive Tage
+reglages-reporting-jours-actifs-aide = Ein neuer Wochenbericht hat einen Abschnitt pro aktivem Tag. Ändert keinen vorhandenen Wochenbericht.
+reglages-reporting-dernier-jour = Mindestens ein Tag bleibt aktiv: Dieses Kästchen lässt sich nicht abwählen.
+
 # L'index de mots
 reglages-index-lecture = Status des Index wird gelesen…
 reglages-index-barre = Index der Notizen

@@ -15,6 +15,7 @@ const FILE_TYPES: readonly FileContentType[] = [
   "crmProject",
   "agenda12",
   "agenda12Event",
+  "reporting",
 ];
 
 describe("repère de type : la couleur de chaque type de contenu", () => {
@@ -36,6 +37,13 @@ describe("repère de type : la couleur de chaque type de contenu", () => {
     for (const type of ["crmCompany", "crmPerson", "crmAction", "crmProject"] as const)
       expect(typeColor(type)).toBe(typeColor("crm"));
     expect(typeColor("agenda12Event")).toBe(typeColor("agenda12"));
+  });
+
+  it("donne au reporting de la semaine le turquoise de l'Agenda 12, sans couleur nouvelle", () => {
+    expect(typeColor("reporting")).toBe("turquoise");
+    expect(typeColor("reporting")).toBe(typeColor("agenda12"));
+    expect(typeColorVariable("reporting")).toBe("var(--palette-turquoise)");
+    expect(PALETTE).toContain(typeColor("reporting"));
   });
 
   it("ne donne jamais la même couleur à deux familles différentes", () => {

@@ -43,6 +43,7 @@ pub mod note;
 pub mod ranking;
 pub mod reading;
 pub mod replacing;
+pub mod reporting;
 pub mod research_notebook;
 pub mod saving;
 pub mod search;

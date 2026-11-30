@@ -1,6 +1,6 @@
 # Le reporting de la semaine
 
-Spécification fonctionnelle (30/11/2026), demandée par l'utilisateur. **Première étape : la base** (le dossier, le fichier de chaque semaine, ses réglages) ; le remplissage automatique viendra ensuite (§ 8). Ce document se lit seul. Le format du fichier est décrit dans `doc/format/reporting.md`, seule référence sur ce point.
+Spécification fonctionnelle (30/11/2026), demandée par l'utilisateur. **Première étape : la base** (le dossier, le fichier de chaque semaine, ses réglages, l'outil des IA) ; le remplissage automatique viendra ensuite (§ 9). Ce document se lit seul. Le format du fichier est décrit dans `doc/format/reporting.md`, seule référence sur ce point.
 
 ## 1. Besoin
 
@@ -14,6 +14,7 @@ Dans les Réglages, une section « Reporting », propre à l'espace de travail o
 - **Premier jour de la semaine** : lundi, mardi, mercredi, jeudi, vendredi, samedi ou dimanche. **Par défaut : lundi.**
 - **Jours actifs** : sept cases à cocher, une par jour de la semaine, présentées à partir du premier jour. **Par défaut : lundi à vendredi cochés**, samedi et dimanche décochés. Au moins un jour reste coché : la dernière case cochée ne se décoche pas (elle est grisée, avec sa raison).
 - Changer un réglage ne renomme, ne déplace et ne réécrit aucun reporting existant : seuls les reportings créés ensuite le suivent.
+- **Les réglages sont gardés par l'application, pour chaque espace de travail** (avec ses autres préférences, comme le dossier des modèles), et non par l'écran : la commande, l'écran et l'outil des IA (§ 8) lisent les mêmes. Un espace qu'on n'a jamais réglé a les valeurs par défaut. Le dossier choisi dans la liste est toujours un vrai dossier de l'espace (« Nouveau dossier… » en crée un).
 
 ## 3. Rangement
 
@@ -50,16 +51,27 @@ Un titre, puis **une section par jour actif** (les jours inactifs n'ont pas de s
 ## Dimanche 6 décembre
 ```
 
-Les noms de jours et de mois sont dans la langue de l'interface ; le premier du mois s'écrit « 1er » en français (comme le titre de la note du jour). Le titre dit le premier et le dernier jour de la semaine. Le nom du fichier, lui, ne change pas quand on modifie le titre (comme la note du jour).
+Les noms de jours et de mois sont dans la langue de l'interface ; le premier du mois s'écrit « 1er » en français (comme le titre de la note du jour). Le titre dit le premier et le dernier jour de la semaine, et le numéro sur 2 chiffres (« Semaine 09 »). **L'année** s'écrit après le dernier jour ; elle s'écrit aussi après le premier jour quand la semaine est à cheval sur deux années : « Semaine 01 : du 29 décembre 2025 au 4 janvier 2026 ». Les langues de l'interface mettent les morceaux dans leur ordre (en anglais : « Week 49: from November 30 to December 6, 2026 »). Le texte vient du catalogue de la langue : le reporting est écrit une fois, dans la langue du moment.
+
+**Le nom du fichier ne change jamais** quand on modifie le titre (comme la note du jour, et comme un événement de l'Agenda 12) : le numéro dit la semaine, y compris quand l'utilisateur ou une IA renomme le titre.
 
 ## 7. Aspect
 
 - Dans la liste des notes, un reporting porte le **repère de type turquoise** : la couleur de l'Agenda 12, prise dans la palette (aucune couleur nouvelle ; la palette est inchangée). `doc/specs/repere-de-type.md` en tient la liste.
 - Tous les textes (section des réglages, commande, noms de jours et de mois, titre) viennent du catalogue de textes.
 
-## 8. Hors périmètre de cette étape
+## 8. Outil pour les IA
+
+Une IA branchée (la colonne Claude Code ou une IA extérieure, `doc/mcp/`) retrouve ou crée le reporting d'une semaine par un seul outil, **`find_or_create_reporting`**, dans une partie « Reporting » des outils offerts aux IA (74 outils en 15 parties).
+
+- **Sans paramètre** : la semaine qui contient aujourd'hui. **Avec une date** (`AAAA-MM-JJ`, un jour quelconque de la semaine voulue) : la semaine qui contient ce jour, passée ou à venir. Comme tout outil, il accepte le paramètre facultatif `workspace`.
+- **Mêmes règles que la commande** (§ 2 à § 6), par la même implémentation : les réglages de l'espace de travail visé (dossier, premier jour, jours actifs), l'année du quatrième jour, le nom du fichier, jamais un second fichier pour la même semaine, **création seulement si la semaine n'a pas déjà un fichier** (un fichier existant n'est ni lu ni réécrit), dossiers créés au besoin, texte neuf dans la langue de l'interface.
+- **Il rend** le chemin du fichier, le numéro de la semaine, son année, ses deux jours extrêmes, et si le fichier **vient d'être créé** ou existait déjà. Une date qui n'existe pas (30 février) est refusée sans rien créer.
+- **Il ne remplit rien** : l'IA lit ensuite le reporting avec `read_note` et y écrit avec `replace_in_note` (un reporting est une note simple pour ces deux outils, et `search_notes` le trouve avec le type de contenu `reporting`).
+- Il crée un fichier : le garde-fou du web le retient après une lecture du web, comme tout outil qui crée une note.
+
+## 9. Hors périmètre de cette étape
 
 - Le remplissage automatique du reporting (à partir de l'activité de la semaine) : l'utilisateur a plusieurs idées ; elles seront décrites à part, une par une.
-- Un outil MCP pour qu'une IA retrouve ou crée le reporting d'une semaine (à ajouter avec le remplissage, `doc/mcp/`).
 - Ouvrir le reporting d'une autre semaine par une commande : les fichiers sont des notes, on les ouvre depuis la liste.
 - Un gabarit de contenu choisi par l'utilisateur.

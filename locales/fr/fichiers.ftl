@@ -4,3 +4,19 @@
 fichiers-sans-titre = Sans titre
 # Le nom du dossier du journal et celui du modèle dont part sa note du jour (fiche 0119).
 fichiers-journal = Journal
+# Les textes d'un reporting de la semaine (spécification `doc/specs/reporting-hebdomadaire.md`), écrits une fois dans le
+# fichier, dans la langue de travail. Rust les lit comme les autres : une ligne chacun, sans `{ … }`. Les listes sont
+# séparées par des espaces (aucun nom de jour ni de mois n'en contient). Les morceaux à remplir s'écrivent `<jour>`,
+# `<mois>`, `<annee>`, `<date>`, `<debut>`, `<fin>`, `<semaine>`, `<jour-semaine>`.
+# Les sept jours, du lundi au dimanche, et les douze mois, de janvier à décembre.
+fichiers-reporting-jours = Lundi Mardi Mercredi Jeudi Vendredi Samedi Dimanche
+fichiers-reporting-mois = janvier février mars avril mai juin juillet août septembre octobre novembre décembre
+# Les abréviations des mois dans le nom du fichier : trois lettres, une majuscule, sans accent.
+fichiers-reporting-mois-abreges = Jan Fev Mar Avr Mai Jun Jul Aou Sep Oct Nov Dec
+# Le premier du mois ; les autres jours s'écrivent en chiffres.
+fichiers-reporting-premier = 1er
+# Une date sans année, une date avec année, le titre du reporting et le titre de la section d'un jour.
+fichiers-reporting-date = <jour> <mois>
+fichiers-reporting-date-annee = <date> <annee>
+fichiers-reporting-titre = Semaine <semaine> : du <debut> au <fin>
+fichiers-reporting-section = <jour-semaine> <date>

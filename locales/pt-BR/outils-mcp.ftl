@@ -104,3 +104,4 @@ outils-mcp-change-crm-stages = Adiciona, renomeia, move ou remove uma etapa do K
 outils-mcp-read-agenda-12 = Lê uma Agenda 12, mês a mês.
 outils-mcp-add-agenda-12-event = Adiciona um evento a uma Agenda 12.
 outils-mcp-close-agenda-12-event = Encerra um evento, com ou sem uma cópia para o ano seguinte.
+outils-mcp-find-or-create-reporting = Encontra o relatório semanal de uma semana ou o cria se ele não existir.
