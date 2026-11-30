@@ -6,7 +6,7 @@
 
 MALOREAN Notes est une application Mac pour écrire et ranger ses notes. Elle réunit la simplicité de rangement d'une application de notes (dossiers, recherche instantanée, notes épinglées) et le confort d'écriture d'un éditeur Markdown concentré (typographie soignée, mise en forme en direct, mode focus). Au-delà des notes, elle sait tenir une [carte mentale](doc/specs/carte-mentale.md), un [cahier de recherche](doc/specs/entree-de-cahier.md), un [canvas](doc/specs/canvas-comportement.md) et un [CRM avec son Kanban](doc/specs/crm.md).
 
-Deux IA y sont intégrées : Apple Intelligence pour corriger, reformuler et résumer, en privé et hors connexion ; Claude Code dans une colonne à côté des notes, pour les lire, les créer et les modifier en conversation. Et l'application est **native MCP** : un agent IA comme Claude Code ou Codex la pilote de l'extérieur et fait tout ce que fait l'utilisateur, en respectant les mêmes règles.
+Elle embarque un **RAG local** : un modèle de sens tourne sur le Mac, hors connexion, retrouve les passages de vos notes par ce qu'ils disent, et les donne aux IA pour qu'elles répondent à partir de vos notes plutôt que de mémoire. Deux IA y sont intégrées : Apple Intelligence pour corriger, reformuler et résumer, en privé et hors connexion ; Claude Code dans une colonne à côté des notes, pour les lire, les créer et les modifier en conversation. Et l'application est **native MCP** : un agent IA comme Claude Code ou Codex la pilote de l'extérieur et fait tout ce que fait l'utilisateur, en respectant les mêmes règles.
 
 ![Vue principale : dossiers, liste des notes, deux colonnes d'édition et colonne Claude Code](assets/captures/vue-principale.png)
 
@@ -43,10 +43,11 @@ Deux IA y sont intégrées : Apple Intelligence pour corriger, reformuler et ré
 
 ![Colonne Claude Code](assets/captures/colonne-claude.png)
 
-### Recherche par le sens intégrée
+### Recherche par le sens et RAG local
 
 - **Recherche plein texte** instantanée, sur les notes, les entrées de cahier, les nœuds de carte et les fiches du CRM.
 - **Recherche par le sens**, hors connexion : un modèle local retrouve les notes par ce qu'elles disent, même sans les mots exacts.
+- **RAG (génération augmentée par la recherche)** : chaque note est découpée en segments, section par section ; un modèle de sens multilingue ([E5](https://huggingface.co/intfloat/multilingual-e5-small), petit ou grand, au choix dans les Réglages) en calcule les vecteurs sur le Mac, rangés dans l'index de l'application. Claude, dans sa colonne, et tout agent branché par MCP cherchent par le sens (outil [`search_by_meaning`](doc/mcp/recherche.md#search_by_meaning)), reçoivent les extraits les plus proches et répondent en s'appuyant sur eux. Les vecteurs ne quittent jamais le Mac ; le modèle se télécharge une seule fois.
 - **Notes proches** : sous chaque note, les dix notes dont le sens est le plus proche.
 
 ![Recherche par le sens](assets/captures/recherche.png)
