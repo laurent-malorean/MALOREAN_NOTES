@@ -67,7 +67,6 @@ reglages-reporting-dossier-aide = Se crea cuando hace falta, con una subcarpeta 
 reglages-reporting-premier-jour-etiquette = Primer día de la semana
 reglages-reporting-premier-jour-aide = Fija el primer y el último día de cada informe semanal, y su número de semana. No cambia ningún informe semanal existente.
 reglages-reporting-jours-actifs-etiquette = Días activos
-reglages-reporting-jours-actifs-aide = Un informe semanal nuevo tiene una sección por día activo. No cambia ningún informe semanal existente.
 reglages-reporting-dernier-jour = Al menos un día sigue activo: esta casilla no se puede desmarcar.
 
 # L'index de mots

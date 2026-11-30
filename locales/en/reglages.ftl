@@ -67,7 +67,6 @@ reglages-reporting-dossier-aide = Created when needed, with one subfolder per ye
 reglages-reporting-premier-jour-etiquette = First day of the week
 reglages-reporting-premier-jour-aide = Sets the first and last day of each weekly report, and its week number. Changes no existing weekly report.
 reglages-reporting-jours-actifs-etiquette = Active days
-reglages-reporting-jours-actifs-aide = A new weekly report has one section per active day. Changes no existing weekly report.
 reglages-reporting-dernier-jour = At least one day stays active: this box cannot be unchecked.
 
 # L'index de mots

@@ -67,7 +67,6 @@ reglages-reporting-dossier-aide = Criada quando necessário, com uma subpasta po
 reglages-reporting-premier-jour-etiquette = Primeiro dia da semana
 reglages-reporting-premier-jour-aide = Define o primeiro e o último dia de cada relatório semanal e o seu número de semana. Não altera nenhum relatório semanal existente.
 reglages-reporting-jours-actifs-etiquette = Dias ativos
-reglages-reporting-jours-actifs-aide = Um novo relatório semanal tem uma seção por dia ativo. Não altera nenhum relatório semanal existente.
 reglages-reporting-dernier-jour = Pelo menos um dia continua ativo: esta caixa não pode ser desmarcada.
 
 # L'index de mots

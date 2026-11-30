@@ -67,7 +67,6 @@ reglages-reporting-dossier-aide = Créé au besoin, avec un sous-dossier par ann
 reglages-reporting-premier-jour-etiquette = Premier jour de la semaine
 reglages-reporting-premier-jour-aide = Fixe le premier et le dernier jour de chaque reporting, et son numéro de semaine. Ne change aucun reporting existant.
 reglages-reporting-jours-actifs-etiquette = Jours actifs
-reglages-reporting-jours-actifs-aide = Un reporting neuf a une section par jour actif. Ne change aucun reporting existant.
 reglages-reporting-dernier-jour = Au moins un jour reste actif : cette case ne peut pas être décochée.
 
 # L'index de mots

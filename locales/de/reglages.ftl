@@ -67,7 +67,6 @@ reglages-reporting-dossier-aide = Wird bei Bedarf angelegt, mit einem Unterordne
 reglages-reporting-premier-jour-etiquette = Erster Tag der Woche
 reglages-reporting-premier-jour-aide = Legt den ersten und den letzten Tag jedes Wochenberichts und seine Wochennummer fest. Ändert keinen vorhandenen Wochenbericht.
 reglages-reporting-jours-actifs-etiquette = Aktive Tage
-reglages-reporting-jours-actifs-aide = Ein neuer Wochenbericht hat einen Abschnitt pro aktivem Tag. Ändert keinen vorhandenen Wochenbericht.
 reglages-reporting-dernier-jour = Mindestens ein Tag bleibt aktiv: Dieses Kästchen lässt sich nicht abwählen.
 
 # L'index de mots

@@ -60,10 +60,9 @@ function activeDaysLine(
   group.setAttribute("aria-labelledby", title.id);
   const boxes = document.createElement("div");
   boxes.className = "reporting-days-boxes";
-  const hint = help("setting-reportingDays-help", t("reglages-reporting-jours-actifs-aide"));
   const locked = help("setting-reportingDays-locked", t("reglages-reporting-dernier-jour"));
   locked.hidden = true;
-  group.append(title, boxes, hint, locked);
+  group.append(title, boxes, locked);
 
   const refresh = () => {
     const current = settings();

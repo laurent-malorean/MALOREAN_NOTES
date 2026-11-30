@@ -67,7 +67,6 @@ reglages-reporting-dossier-aide = Creata quando serve, con una sottocartella per
 reglages-reporting-premier-jour-etiquette = Primo giorno della settimana
 reglages-reporting-premier-jour-aide = Stabilisce il primo e l’ultimo giorno di ogni report settimanale e il suo numero di settimana. Non modifica nessun report settimanale esistente.
 reglages-reporting-jours-actifs-etiquette = Giorni attivi
-reglages-reporting-jours-actifs-aide = Un nuovo report settimanale ha una sezione per ogni giorno attivo. Non modifica nessun report settimanale esistente.
 reglages-reporting-dernier-jour = Almeno un giorno resta attivo: questa casella non può essere deselezionata.
 
 # L'index de mots
