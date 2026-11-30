@@ -52,6 +52,32 @@ beforeEach(() => {
 });
 
 describe("colonne Claude Code : l'en-tête", () => {
+  it("le nom de la colonne est un bouton à chevron qui ouvre le menu du compte, caché au départ", () => {
+    const toggle = find<HTMLButtonElement>(".claude-account-toggle");
+    expect(toggle.type).toBe("button");
+    expect(toggle.textContent?.trim()).toBe("Claude Code");
+    expect(toggle.title).toBe("Compte Claude : changer de compte, se déconnecter ou se connecter");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(toggle.getAttribute("aria-controls")).toBe(find(".claude-account").id);
+    expect(toggle.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+    expect(find(".claude-account").hidden).toBe(true);
+    expect(container.querySelector("details.claude-account")).toBeNull();
+  });
+
+  it("l'ordre de tabulation de l'en-tête : le compte, nouvelle conversation, masquer", () => {
+    const header = find(".claude-header");
+    const buttons = [...header.querySelectorAll("button")].filter(
+      (b) => !b.closest(".claude-account"),
+    );
+    expect(buttons.map((b) => b.className.split(" ")[0] ?? "")).toEqual([
+      "claude-title",
+      "icon",
+      "icon",
+    ]);
+    expect(buttons[1]).toBe(find("[data-new-conversation]"));
+    expect(buttons[2]).toBe(find("[data-close]"));
+  });
+
   it("ne rappelle plus les autorisations de Claude", () => {
     expect(container.querySelector(".claude-permissions")).toBeNull();
     expect(container.textContent).not.toContain("Rien d'autre");
@@ -381,9 +407,16 @@ describe("colonne Claude Code : la barre de saisie", () => {
       (item) => `${item.textContent}${item.getAttribute("aria-checked") === "true" ? " ✓" : ""}`,
     );
 
-  it("sous la zone du message, les pastilles puis Envoyer, un carré d'arrêt pendant la réponse", () => {
+  it("dans un seul cadre : le message, puis les pastilles et Envoyer à droite, un carré d'arrêt pendant la réponse", () => {
     const bar = find(".claude-input-bar");
+    const frame = find(".claude-composer");
+    expect(frame.parentElement).toBe(find(".claude-form"));
+    expect(frame.children).toHaveLength(2);
+    expect(input().parentElement).toBe(frame);
+    expect(bar.parentElement).toBe(frame);
     expect(bar.previousElementSibling).toBe(input());
+    expect(button("send").parentElement).toBe(bar);
+    expect(button("stop").parentElement).toBe(bar);
     expect(button("send").getAttribute("aria-label")).toBe("Envoyer");
     expect(button("stop").getAttribute("aria-label")).toBe("Arrêter");
     expect(button("stop").querySelector(".claude-stop-square")).not.toBeNull();
@@ -406,19 +439,19 @@ describe("colonne Claude Code : la barre de saisie", () => {
     expect(group.querySelector(".claude-settings-heading")?.textContent).toBe("Modèle");
     expect(group.querySelectorAll(".claude-settings-choice")).toHaveLength(5);
     const agents = find<HTMLButtonElement>(".claude-agents-chip");
-    expect(agents.hidden).toBe(false);
-    expect(agents.textContent).toBe("● 0 agent");
+    expect(agents.hidden).toBe(true);
+    expect(agents.textContent).toBe("");
     expect(agents.title).toBe("Montrer la carte des agents");
     expect(find(".claude-limit").hidden).toBe(true);
     expect(find(".claude-context").hidden).toBe(true);
     expect(find(".claude-elapsed").hidden).toBe(true);
     expect(find(".claude-elapsed").title).toBe("Durée de la réponse");
-    expect(find(".claude-attach").textContent).toBe("+");
+    expect(find(".claude-attach").textContent).toBe("+ Joindre une note");
     expect(find(".claude-attach").title).toBe("Joindre une note");
     expect(find(".claude-attachments")).not.toBeNull();
   });
 
-  it("la pastille des sous-agents revient à zéro quand plus aucun ne travaille, et déplie la carte", () => {
+  it("la pastille des sous-agents n'apparaît que pendant qu'un sous-agent travaille, et déplie la carte", () => {
     const running = {
       id: "A",
       parent: null,
@@ -433,15 +466,21 @@ describe("colonne Claude Code : la barre de saisie", () => {
     expect(agents.textContent).toBe("● 1 agent");
     agents.click();
     expect(find<HTMLDetailsElement>(".claude-agents").open).toBe(true);
-    view.showAgents({ agents: [{ ...running, state: "done" }] });
     expect(agents.hidden).toBe(false);
-    expect(agents.textContent).toBe("● 0 agent");
+    view.showAgents({ agents: [{ ...running, state: "done" }] });
+    expect(agents.hidden).toBe(true);
+    expect(agents.textContent).toBe("");
+    view.showAgents({ agents: [running, { ...running, id: "B" }] });
+    expect(agents.hidden).toBe(false);
+    expect(agents.textContent).toBe("● 2 agents");
   });
 
-  it("sans sous-agent, la pastille déplie la carte, qui le dit, puis se cache une fois repliée", async () => {
+  it("une carte dépliée sans sous-agent le dit, puis se cache une fois repliée", async () => {
     const map = find<HTMLDetailsElement>(".claude-agents");
     view.showAgents({ agents: [] });
-    find<HTMLButtonElement>(".claude-agents-chip").click();
+    map.hidden = false;
+    map.open = true;
+    view.showAgents({ agents: [] });
     expect(map.hidden).toBe(false);
     expect(map.open).toBe(true);
     expect(map.querySelector(".claude-agents-empty")?.textContent).toBe(noSubAgent());
@@ -510,7 +549,14 @@ describe("colonne Claude Code : la barre de saisie", () => {
       { path: "Projets/plan.md", title: "Plan" },
     ]);
     const notes = [...container.querySelectorAll<HTMLElement>(".claude-attached-note")];
-    expect(notes.map((note) => note.textContent)).toEqual(["Alpha×", "Plan×"]);
+    expect(notes.map((note) => note.textContent)).toEqual([
+      "Note jointe : Alpha×",
+      "Note jointe : Plan×",
+    ]);
+    expect(notes.map((note) => note.querySelector(".claude-attached-title")?.textContent)).toEqual([
+      "Alpha",
+      "Plan",
+    ]);
     expect(notes[1]?.title).toBe("Projets/plan.md");
     const remove = notes[1]?.querySelector("button") as HTMLButtonElement;
     expect(remove.getAttribute("aria-label")).toBe("Retirer « Plan » du message");

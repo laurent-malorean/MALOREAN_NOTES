@@ -1,4 +1,4 @@
-// Colonne Claude Code : l'en-tête, les onglets de conversation, la conversation de l'onglet montré
+// Colonne Claude Code : l'en-tête (le nom de la colonne ouvre le menu du compte), les onglets de conversation, la conversation de l'onglet montré
 // (messages, actions de Claude, notes modifiées, bilans), et la zone où l'on écrit son message
 // (Entrée envoie, Maj+Entrée va à la ligne).
 import {
@@ -79,23 +79,28 @@ function rayLine(index: number) {
 /** L'icône de Claude : douze rayons autour d'un centre vide, en `currentColor`. */
 const CLAUDE_ICON = `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">${Array.from({ length: CLAUDE_RAY_COUNT }, (_, ray) => rayLine(ray)).join("")}</svg>`;
 
+/** Un petit chevron « v » vers le bas, en `currentColor`, après le nom de la colonne. */
+const CHEVRON = `<svg class="claude-title-chevron" viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true"><path d="M3 6 L8 11 L13 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
 const template = () => `
   <header class="claude-header">
-    <span class="claude-title">${escapeHtml(t("commun-claude-code"))}</span>
+    <button type="button" class="claude-title claude-account-toggle" title="${escapeHtml(t("claude-compte-menu-aide"))}" aria-expanded="false" aria-controls="claude-account-menu">${escapeHtml(t("commun-claude-code"))}${CHEVRON}</button>
+    <div class="claude-account" id="claude-account-menu" hidden></div>
     <button class="icon claude-new-conversation" data-new-conversation title="${escapeHtml(t("claude-nouvelle-conversation-aide"))}" aria-label="${escapeHtml(t("claude-nouvelle-conversation"))}">${CLAUDE_ICON}</button>
     <button class="icon" data-close title="${escapeHtml(t("claude-colonne-masquer-aide"))}" aria-label="${escapeHtml(t("claude-colonne-masquer"))}">×</button>
   </header>
   <div class="claude-tabs-bar"></div>
-  <details class="claude-account"></details>
   <p class="claude-unavailable" role="alert" hidden></p>
   <details class="claude-agents" hidden></details>
   <div class="claude-conversation" role="log" aria-live="polite"></div>
   <form class="claude-form">
-    <textarea class="claude-input" rows="3" placeholder="${escapeHtml(t("claude-message-placeholder"))}" aria-label="${escapeHtml(t("claude-message-etiquette"))}" spellcheck="true"></textarea>
-    <div class="claude-input-bar">
-      <div class="claude-chips"></div>
-      <button type="button" class="claude-stop" data-stop hidden title="${escapeHtml(t("claude-arreter-aide"))}" aria-label="${escapeHtml(t("claude-arreter"))}"><span class="claude-stop-square"></span></button>
-      <button type="submit" class="claude-send" data-send title="${escapeHtml(t("claude-envoyer-aide"))}" aria-label="${escapeHtml(t("claude-envoyer"))}">↑</button>
+    <div class="claude-composer">
+      <textarea class="claude-input" rows="3" placeholder="${escapeHtml(t("claude-message-placeholder"))}" aria-label="${escapeHtml(t("claude-message-etiquette"))}" spellcheck="true"></textarea>
+      <div class="claude-input-bar">
+        <div class="claude-chips"></div>
+        <button type="button" class="claude-stop" data-stop hidden title="${escapeHtml(t("claude-arreter-aide"))}" aria-label="${escapeHtml(t("claude-arreter"))}"><span class="claude-stop-square"></span></button>
+        <button type="submit" class="claude-send" data-send title="${escapeHtml(t("claude-envoyer-aide"))}" aria-label="${escapeHtml(t("claude-envoyer"))}">↑</button>
+      </div>
     </div>
   </form>
   `;

@@ -527,7 +527,7 @@ describe("colonne Claude Code : la barre de saisie", () => {
 
   it("la pastille des sous-agents en cours déplie la carte des agents", () => {
     const agentsChip = chip(".claude-agents-chip");
-    expect(agentsChip.textContent).toBe("● 0 agent");
+    expect(agentsChip.hidden).toBe(true);
     send("Compte");
     announce({
       kind: "actionStarted",
@@ -548,7 +548,7 @@ describe("colonne Claude Code : la barre de saisie", () => {
       tokens: 1,
       actions: 0,
     });
-    expect(agentsChip.textContent).toBe("● 0 agent");
+    expect(agentsChip.hidden).toBe(true);
   });
 });
 

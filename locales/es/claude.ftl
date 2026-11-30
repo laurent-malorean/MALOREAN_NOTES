@@ -59,6 +59,7 @@ claude-compte-deconnecter = Cerrar sesión
 claude-compte-deconnecter-aide = Cerrar la sesión de Claude Code con esta cuenta de Claude
 claude-compte-connecter = Iniciar sesión
 claude-compte-connecter-aide = Iniciar sesión en Claude Code con una cuenta de Claude, en el navegador
+claude-compte-menu-aide = Cuenta de Claude: cambiar de cuenta, cerrar sesión o iniciar sesión
 claude-compte-navigateur-ferme = ¿El navegador no se ha abierto? Abre esta dirección:
 claude-compte-copier-lien = Copiar el enlace
 claude-compte-annuler = Cancelar el inicio de sesión
@@ -207,6 +208,7 @@ claude-agents-pastille =
 claude-agents-carte-montrer = Mostrar el mapa de agentes
 claude-duree-reponse = Duración de la respuesta
 claude-joindre-note = Adjuntar una nota
+claude-note-jointe-etiquette = Nota adjunta:{ " " }
 claude-note-retirer = Quitar “{ $titre }” del mensaje
 
 ## La charge : contexte et limite d'utilisation

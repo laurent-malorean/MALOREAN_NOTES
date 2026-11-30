@@ -111,22 +111,46 @@ test("la pastille des sous-agents en cours déplie la carte des agents", async (
   await agents.click();
   await expect(column(page).locator(".claude-agent-tree").first()).toBeVisible();
   await column(page).getByRole("button", { name: "Arrêter" }).click();
-  await expect(agents).toHaveText("● 0 agent");
+  await expect(agents).toBeHidden();
 });
 
-test("sans sous-agent, la pastille « ● 0 agent » reste et déplie une carte qui le dit", async ({
+test("sans sous-agent, la pastille des agents ne se montre pas", async ({ page }) => {
+  await launch(page);
+  await openColumn(page);
+  await expect(column(page).locator(".claude-agents-chip")).toBeHidden();
+  await expect(column(page)).not.toContainText("0 agent");
+});
+
+test("une note jointe se lit « Note jointe : Alpha », « + Joindre une note » est lisible", async ({
   page,
 }) => {
   await launch(page);
   await openColumn(page);
-  const agents = column(page).locator(".claude-agents-chip");
-  await expect(agents).toHaveText("● 0 agent");
-  await agents.click();
-  await expect(column(page).locator(".claude-agents-empty")).toHaveText(
-    "Aucun sous-agent lancé dans cette conversation.",
+  await expect(column(page).locator(".claude-attached-note")).toHaveText("Note jointe : Alpha×");
+  await expect(column(page).getByRole("button", { name: "Joindre une note" })).toHaveText(
+    "+ Joindre une note",
   );
-  await column(page).locator(".claude-agents-summary").click();
-  await expect(column(page).locator(".claude-agents")).toBeHidden();
+});
+
+test("le bouton d'envoi est dans le cadre du message, en bas à droite", async ({ page }) => {
+  await launch(page);
+  await openColumn(page);
+  const frame = (await column(page).locator(".claude-composer").boundingBox()) as {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+  const send = (await column(page).getByRole("button", { name: "Envoyer" }).boundingBox()) as {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+  expect(send.x).toBeGreaterThan(frame.x + frame.width / 2);
+  expect(send.x + send.width).toBeLessThanOrEqual(frame.x + frame.width);
+  expect(send.y + send.height).toBeLessThanOrEqual(frame.y + frame.height);
+  expect(send.y).toBeGreaterThan(frame.y + frame.height / 2);
 });
 
 test("après une réponse : version du modèle, limite d'utilisation et contexte, détaillés au survol", async ({

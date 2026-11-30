@@ -111,7 +111,7 @@ test("chaque espace de travail a ses onglets de conversation", async ({ page }) 
 });
 
 for (const appearance of ["light", "dark"]) {
-  test(`beaucoup d'onglets : largeur fixe, flèches, défilement (thème ${appearance})`, async ({
+  test(`beaucoup d'onglets : largeur minimale, flèches, défilement (thème ${appearance})`, async ({
     page,
   }) => {
     await launch(page);
@@ -121,10 +121,13 @@ for (const appearance of ["light", "dark"]) {
     );
     const arrows = column(page).locator("[data-tabs-scroll]:not([hidden])");
     await expect(arrows).toHaveCount(0);
-    const alone = (await tabs(page).first().boundingBox())?.width;
+    const alone = (await tabs(page).first().boundingBox())?.width ?? 0;
     for (let count = 0; count < 12; count++) await newConversation(page);
     await expect(tabs(page)).toHaveCount(13);
-    expect((await tabs(page).first().boundingBox())?.width).toBe(alone);
+    // Seul, l'onglet remplissait la colonne ; à treize, chacun garde sa largeur minimale.
+    const crowded = (await tabs(page).first().boundingBox())?.width ?? 0;
+    expect(crowded).toBeLessThan(alone);
+    expect((await tabs(page).last().boundingBox())?.width).toBe(crowded);
     await expect(arrows).toHaveCount(2);
     await expect(tabs(page).last()).toBeInViewport();
     const left = column(page).getByRole("button", {
