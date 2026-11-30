@@ -1,5 +1,7 @@
 # 0093 : les résultats de recherche en sections de résultats
 
+> Remplacée le 30/11/2026 (fiche 0132) : les cinq sections par type de contenu deviennent les filtres par type (puces avec compteurs) d'une liste unique à deux sections (mots, sens). L'ordre canvas, cartes mentales, cahiers, CRM, agendas, notes est gardé pour les puces.
+
 ## Contexte
 
 La fenêtre de recherche (fiche 0051) mêlait en une liste par colonne les canvas, les nœuds de carte mentale, les
