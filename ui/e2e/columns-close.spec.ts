@@ -1,0 +1,99 @@
+import { expect, type Page, test } from "@playwright/test";
+import { waitForLaunchedNote } from "./journey";
+
+type Notes = Record<string, { content: string; modified: number }>;
+
+const WORKSPACE: Notes = {
+  "courses.md": { content: "# Courses\n- pain", modified: 40 },
+  "idee.md": { content: "# Idée\n## Détail\ntexte", modified: 30 },
+  "vieille-note.md": { content: "# Vieille note\ntexte", modified: 20 },
+  "projet.md": { content: "# Projet\ntexte", modified: 10 },
+};
+
+async function launch(page: Page) {
+  const params = new URLSearchParams({ notes: JSON.stringify(WORKSPACE), remembered: "1" });
+  await page.goto(`/e2e/app.html?${params.toString()}`);
+  await waitForLaunchedNote(page, WORKSPACE);
+}
+
+const columns = (page: Page) => page.getByRole("region", { name: "Colonne" });
+const tabs = (page: Page, index: number) => columns(page).nth(index).getByRole("tab");
+const menuChoice = (page: Page, label: string) =>
+  page.getByRole("menuitem", { name: label, exact: true }).click();
+const openInNewTab = (page: Page, title: string) =>
+  page.locator(".note-item", { hasText: title }).click({ modifiers: ["Meta"] });
+
+/** Quatre onglets dans la première colonne : Courses, Idée, Vieille note, Projet. */
+async function fourTabs(page: Page) {
+  await launch(page);
+  for (const title of ["Idée", "Vieille note", "Projet"]) await openInNewTab(page, title);
+  await expect(tabs(page, 0)).toHaveCount(4);
+}
+
+test("« Fermer les autres » ne laisse que l'onglet cliqué, actif", async ({ page }) => {
+  await fourTabs(page);
+  const names = await tabs(page, 0).allTextContents();
+  await tabs(page, 0).nth(1).click({ button: "right" });
+  await menuChoice(page, "Fermer les autres");
+  await expect(tabs(page, 0)).toHaveCount(1);
+  await expect(tabs(page, 0).first()).toHaveText(names[1] as string);
+  await expect(tabs(page, 0).first()).toHaveAttribute("aria-selected", "true");
+  await expect(columns(page).first().locator(".cm-line").first()).toHaveText("Idée");
+});
+
+test("« Fermer les autres » est grisé pour un onglet seul dans sa colonne", async ({ page }) => {
+  await launch(page);
+  await tabs(page, 0).first().click({ button: "right" });
+  await expect(
+    page.getByRole("menuitem", { name: "Fermer les autres", exact: true }),
+  ).toBeDisabled();
+  await expect(page.getByRole("menuitem", { name: "Fermer tout", exact: true })).toBeEnabled();
+});
+
+test("« Fermer tout » vide la colonne, qui reste là quand elle est seule", async ({ page }) => {
+  await fourTabs(page);
+  await tabs(page, 0).nth(2).click({ button: "right" });
+  await menuChoice(page, "Fermer tout");
+  await expect(columns(page)).toHaveCount(1);
+  await expect(tabs(page, 0)).toHaveCount(0);
+  await expect(columns(page).first().locator(".cm-placeholder")).toBeVisible();
+  // Aucune note n'est perdue : on peut la rouvrir.
+  await page.locator(".note-item", { hasText: "Idée" }).click();
+  await expect(tabs(page, 0)).toHaveCount(1);
+});
+
+test("avec deux colonnes, l'autre n'est pas touchée ; « Fermer tout » ferme la colonne", async ({
+  page,
+}) => {
+  await fourTabs(page);
+  await tabs(page, 0).first().click({ button: "right" });
+  await menuChoice(page, "Ouvrir à droite");
+  await expect(columns(page)).toHaveCount(2);
+  await openInNewTab(page, "Projet");
+  await expect(tabs(page, 1)).toHaveCount(2);
+  const right = await tabs(page, 1).allTextContents();
+
+  await tabs(page, 0).nth(1).click({ button: "right" });
+  await menuChoice(page, "Fermer les autres");
+  await expect(tabs(page, 0)).toHaveCount(1);
+  await expect(tabs(page, 1)).toHaveText(right);
+
+  await tabs(page, 0).first().click({ button: "right" });
+  await menuChoice(page, "Fermer tout");
+  await expect(columns(page)).toHaveCount(1);
+  await expect(tabs(page, 0)).toHaveText(right);
+});
+
+test("« Fermer tout » enregistre ce qui est tapé, comme « Fermer »", async ({ page }) => {
+  await fourTabs(page);
+  await tabs(page, 0).first().click();
+  await columns(page).first().locator(".cm-line").last().click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" bio");
+  await tabs(page, 0).nth(2).click({ button: "right" });
+  await menuChoice(page, "Fermer tout");
+  await expect(tabs(page, 0)).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => window.backend.notes["courses.md"]?.content ?? null))
+    .toBe("# Courses\n- pain bio");
+});

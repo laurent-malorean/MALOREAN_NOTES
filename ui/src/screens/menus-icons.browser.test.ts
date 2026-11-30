@@ -166,7 +166,7 @@ describe("icônes de tous les menus du clic droit", () => {
     };
     renderTabs(list, column, nothing);
     rightClick(list.querySelector('[role="tab"]') as Element);
-    expect(buttons()).toHaveLength(8);
+    expect(buttons()).toHaveLength(10);
     expect(problems()).toEqual([]);
   });
 
@@ -208,7 +208,7 @@ describe("icônes de tous les menus du clic droit", () => {
     renderTabs(list, column, renamable);
     rightClick(list.querySelector('[role="tab"]') as Element);
     await vi.waitFor(() => expect(buttons().map(nameOf)).toContain("Renommer…"));
-    expect(buttons()).toHaveLength(9);
+    expect(buttons()).toHaveLength(11);
     expect(problems()).toEqual([]);
   });
 

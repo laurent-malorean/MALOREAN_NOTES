@@ -18,6 +18,10 @@ export interface TabActions {
   activate(tabId: number): void;
   /** Fermer cet onglet. */
   close(tabId: number): void;
+  /** Fermer les autres onglets de la colonne de cet onglet. */
+  closeOthers(tabId: number): void;
+  /** Fermer tous les onglets de la colonne de cet onglet. */
+  closeAll(tabId: number): void;
   /** Ouvrir la note de cet onglet à cet emplacement. */
   place(tabId: number, placement: Placement): void;
   /** On commence à glisser cet onglet, ou on a fini (`null`). */
@@ -41,7 +45,44 @@ export function tabLabel(tab: Tab): string {
   return tab.title ?? nameOf(tab.note).slice(0, -NOTE_EXTENSION.length);
 }
 
-function tabElement(tab: Tab, active: boolean, actions: TabActions): HTMLElement {
+/** Ouvre en `x`, `y` le menu de l'onglet : celui d'une note, puis imprimer, copier et l'historique. */
+function showTabMenu(x: number, y: number, tab: Tab, alone: boolean, actions: TabActions): void {
+  const printing = {
+    label: t("commun-imprimer-ellipse"),
+    icon: "print" as const,
+    run: () => actions.print(tab.note),
+  };
+  const copying = {
+    label: copyLabel(),
+    icon: "copy" as const,
+    run: () => actions.copy(tab.note),
+  };
+  const markdown = {
+    label: markdownCopyLabel(),
+    icon: "markdown" as const,
+    run: () => actions.copyMarkdown(tab.note),
+  };
+  const history = {
+    label: historyLabel(),
+    icon: "history" as const,
+    run: () => actions.history(tab.note),
+  };
+  withRename(tab.note, actions.renaming, (rename) => {
+    const menu = noteMenu({
+      place: (placement) => actions.place(tab.id, placement),
+      close: () => actions.close(tab.id),
+      closing: {
+        others: () => actions.closeOthers(tab.id),
+        all: () => actions.closeAll(tab.id),
+        alone,
+      },
+      rename,
+    });
+    showContextMenu(x, y, [...menu, printing, copying, markdown, history]);
+  });
+}
+
+function tabElement(tab: Tab, active: boolean, alone: boolean, actions: TabActions): HTMLElement {
   const element = document.createElement("div");
   element.className = "tab";
   element.setAttribute("role", "tab");
@@ -67,35 +108,7 @@ function tabElement(tab: Tab, active: boolean, actions: TabActions): HTMLElement
   element.addEventListener("click", () => actions.activate(tab.id));
   element.addEventListener("contextmenu", (event) => {
     event.preventDefault();
-    const printing = {
-      label: t("commun-imprimer-ellipse"),
-      icon: "print" as const,
-      run: () => actions.print(tab.note),
-    };
-    const copying = {
-      label: copyLabel(),
-      icon: "copy" as const,
-      run: () => actions.copy(tab.note),
-    };
-    const markdown = {
-      label: markdownCopyLabel(),
-      icon: "markdown" as const,
-      run: () => actions.copyMarkdown(tab.note),
-    };
-    const history = {
-      label: historyLabel(),
-      icon: "history" as const,
-      run: () => actions.history(tab.note),
-    };
-    const { clientX, clientY } = event;
-    withRename(tab.note, actions.renaming, (rename) => {
-      const menu = noteMenu({
-        place: (placement) => actions.place(tab.id, placement),
-        close: () => actions.close(tab.id),
-        rename,
-      });
-      showContextMenu(clientX, clientY, [...menu, printing, copying, markdown, history]);
-    });
+    showTabMenu(event.clientX, event.clientY, tab, alone, actions);
   });
   element.append(label, close);
   return element;
@@ -113,6 +126,8 @@ export function renderTabs(list: HTMLElement, column: Column, actions: TabAction
   if (drawn.get(list) === shown) return;
   drawn.set(list, shown);
   list.replaceChildren(
-    ...column.tabs.map((tab) => tabElement(tab, tab.id === column.activeTab, actions)),
+    ...column.tabs.map((tab) =>
+      tabElement(tab, tab.id === column.activeTab, column.tabs.length === 1, actions),
+    ),
   );
 }

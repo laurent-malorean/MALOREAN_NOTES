@@ -268,6 +268,34 @@ export function tabClosed(columns: Columns, tabId: number): Columns {
 }
 
 /**
+ * « Fermer les autres » : tous les onglets de la colonne de cet onglet se ferment, sauf lui, qui
+ * devient actif, et sa colonne aussi. Les autres colonnes ne changent pas. Un onglet seul dans sa
+ * colonne, ou inconnu, ne change rien.
+ */
+export function otherTabsClosed(columns: Columns, tabId: number): Columns {
+  const column = columns.list.find((c) => c.tabs.some((tab) => tab.id === tabId));
+  if (column === undefined || column.tabs.length === 1) return columns;
+  const kept = changed(columns, (c) =>
+    c.id === column.id ? { ...c, tabs: c.tabs.filter((tab) => tab.id === tabId) } : c,
+  );
+  return tabActivated(kept, tabId);
+}
+
+/**
+ * « Fermer tout » : tous les onglets de la colonne de cet onglet se ferment. Comme pour le dernier
+ * onglet fermé un à un, la colonne se ferme, sauf s'il ne reste qu'elle, qui est alors vide. Les
+ * autres colonnes ne changent pas. Un onglet inconnu ne change rien.
+ */
+export function columnTabsClosed(columns: Columns, tabId: number): Columns {
+  const column = columns.list.find((c) => c.tabs.some((tab) => tab.id === tabId));
+  if (column === undefined) return columns;
+  const emptied = changed(columns, (c) =>
+    c.id === column.id ? { ...c, tabs: [], activeTab: null } : c,
+  );
+  return columns.list.length > 1 ? columnClosed(emptied, column.id) : emptied;
+}
+
+/**
  * La colonne se ferme : ses voisines se partagent sa largeur. Si elle était active, sa voisine de
  * droite (sinon de gauche) le devient.
  */
