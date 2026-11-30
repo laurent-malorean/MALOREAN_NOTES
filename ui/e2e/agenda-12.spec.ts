@@ -152,6 +152,7 @@ test("un « + » crée l'événement de la case, dont chaque champ se renseigne,
   await monthCell(page, 5).click();
   await page.keyboard.press("Escape");
   await expect(band(page)).not.toHaveAttribute("aria-busy", "true");
+  await page.getByRole("button", { name: "+ étiquette" }).click();
   await page.getByLabel("Ajouter une étiquette").fill("salon");
   await page.getByLabel("Ajouter une étiquette").press("Enter");
   await expect(page.locator(".tag-chip")).toHaveText(["salon×"]);

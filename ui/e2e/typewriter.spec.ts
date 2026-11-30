@@ -16,7 +16,10 @@ async function launch(page: Page) {
 }
 
 const columns = (page: Page) => page.getByRole("region", { name: "Colonne" });
-const typewriter = (page: Page) => page.getByRole("button", { name: "Machine à écrire" });
+/** Le mode machine à écrire n'a plus de bouton (fiche 0138) : son raccourci le met en marche ou l'arrête. */
+const toggleTypewriter = (page: Page) => page.keyboard.press("Meta+Shift+T");
+const typewriterState = (page: Page) =>
+  page.evaluate(() => localStorage.getItem("malorean.typewriter"));
 const openNote = (page: Page, title: string) =>
   page.locator(".note-item", { hasText: title }).click();
 
@@ -80,7 +83,7 @@ test("ouvrir une note, ou diviser, la montre depuis son début dans chaque colon
 }) => {
   await launch(page);
   await columns(page).nth(0).locator(".cm-line").first().click();
-  await typewriter(page).click();
+  await toggleTypewriter(page);
   await expect.poll(() => cursorOffCentre(page)).toBeLessThan(15);
   await page.getByTitle("Diviser la colonne").first().click();
   await expect(columns(page)).toHaveCount(2);
@@ -101,7 +104,7 @@ test("la ligne en cours reste au milieu de la colonne active, et seulement là",
   await launch(page);
   await page.getByTitle("Diviser la colonne").first().click();
   await openNote(page, "Beta");
-  await typewriter(page).click();
+  await toggleTypewriter(page);
   await moveDown(page, 1, 20);
   await expect.poll(() => cursorOffCentre(page)).toBeLessThan(15);
   await page.keyboard.type(" suite");
@@ -122,7 +125,7 @@ test("changer d'onglet montre la note depuis son début, et la ligne revient au 
   page,
 }) => {
   await launch(page);
-  await typewriter(page).click();
+  await toggleTypewriter(page);
   await moveDown(page, 0, 30);
   await expect.poll(() => cursorOffCentre(page)).toBeLessThan(15);
   await page.keyboard.press("Meta+T");
@@ -144,14 +147,14 @@ test("mis en marche, le mode centre aussitôt la ligne du curseur ; arrêté, il
   await moveDown(page, 0, 20);
   expect(await cursorOffCentre(page)).toBeGreaterThan(50);
   await page.keyboard.press("Meta+Shift+T");
-  await expect(typewriter(page)).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => typewriterState(page)).toBe("on");
   // Dès la mise en marche, sans rien taper : la ligne du curseur est au milieu.
   await expect.poll(() => cursorOffCentre(page)).toBeLessThan(15);
   await page.keyboard.press("ArrowDown");
   await expect.poll(() => cursorOffCentre(page)).toBeLessThan(15);
   const centred = await cursorLineTop(page);
   await page.keyboard.press("Meta+Shift+T");
-  await expect(typewriter(page)).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(() => typewriterState(page)).toBeNull();
   await expect.poll(async () => Math.abs((await cursorLineTop(page)) - centred)).toBeLessThan(3);
 });
 
@@ -159,7 +162,7 @@ test("la ligne en cours revient au milieu quand la fenêtre ou la colonne change
   page,
 }) => {
   await launch(page);
-  await typewriter(page).click();
+  await toggleTypewriter(page);
   await moveDown(page, 0, 30);
   await expect.poll(() => cursorOffCentre(page)).toBeLessThan(15);
   // 560 et non 480 : avec « Favoris » au pied des dossiers, la liste des dossiers déborde à 480 et le clic sur « Diviser » est perdu.

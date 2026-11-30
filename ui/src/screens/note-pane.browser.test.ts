@@ -364,3 +364,20 @@ describe("colonne : pièces jointes, images et liens de sa note", () => {
     expect(m.events).toEqual(["lien Courses"]);
   });
 });
+
+describe("colonne : la barre de mise en forme", () => {
+  it("n'est montrée que pour une note qu'on écrit, et cachée sans note", async () => {
+    const m = mount();
+    const format = m.parts.format as HTMLElement;
+    expect(format.hidden).toBe(true);
+    expect(m.pane.editsNote()).toBe(false);
+    await m.pane.load("a.md");
+    expect(format.hidden).toBe(false);
+    expect(m.pane.editsNote()).toBe(true);
+    await m.pane.load("b.md");
+    expect(format.hidden).toBe(false);
+    await m.pane.load(null);
+    expect(format.hidden).toBe(true);
+    expect(m.pane.editsNote()).toBe(false);
+  });
+});

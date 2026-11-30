@@ -7,8 +7,8 @@ import { sidePanelsButton, waitForNote } from "./journey";
 
 /** Place laissée aux trois boutons de fenêtre du Mac (`--window-bar-inset`). */
 const TRAFFIC_LIGHTS = 78;
-/** La réserve gauche : les boutons de fenêtre du Mac, le bouton des panneaux (30 points) et un écart (8 points). */
-const RESERVE = 116;
+/** La réserve gauche : les boutons de fenêtre du Mac, trois boutons de 30 points (panneaux, précédent, suivant) séparés de 4 points, et un écart de 8 points (fiche 0138). */
+const RESERVE = 184;
 /** Avant la bande unique : la barre de la fenêtre (38 points) puis la bande du haut (2 x 9,6 + 37,2 points). */
 const OLD_TOP_OF_COLUMNS = 94.4;
 /** Ce que la bande unique doit gagner en hauteur : une barre de la fenêtre, moins sa ligne de séparation. */
@@ -51,7 +51,7 @@ test("une seule bande tout en haut : les outils y sont, les panneaux et les colo
   expect(rect.height).toBeCloseTo(54.2, 0);
   await expect(bar(page)).toHaveAttribute("data-tauri-drag-region", "");
   // Les outils et le bouton sont dans la bande : aucune autre barre au-dessus ni à côté.
-  await expect(bar(page).locator(".format-bar")).toHaveCount(1);
+  await expect(bar(page).locator(".format-bar")).toHaveCount(0);
   await expect(bar(page).locator(".display-tools")).toHaveCount(1);
   await expect(bar(page).locator(".search-field")).toHaveCount(1);
   await expect(bar(page).getByRole("button", { name: "Panneaux latéraux" })).toHaveCount(1);
@@ -83,14 +83,21 @@ test("le bouton est à droite de la réserve des boutons de fenêtre du Mac, cen
   expect(rect.x).toBeLessThan(TRAFFIC_LIGHTS + 20);
   expect(rect.width).toBeGreaterThanOrEqual(28);
   expect(rect.height).toBeGreaterThanOrEqual(28);
-  // Centré sur la première ligne de la bande : le milieu de la pilule de mise en forme.
-  const pill = await box(page.locator(".format-bar > :nth-child(1)"));
+  // Centré sur la ligne de la bande : le milieu du champ de recherche, qui a la hauteur d'une pilule.
+  const pill = await box(page.locator(".search-field"));
   expect(Math.abs(rect.y + rect.height / 2 - (pill.y + pill.height / 2))).toBeLessThan(1);
   // Les boutons de fenêtre du Mac sont demandés au même milieu (à confirmer à l'œil dans la vraie fenêtre).
   expect(Math.abs(trafficLightY() - (pill.y + pill.height / 2))).toBeLessThan(1);
   // Un seul contrôle pour cette action : le bloc d'affichage ne l'a plus.
   await expect(page.getByRole("button", { name: /Panneaux/ })).toHaveCount(1);
-  await expect(page.locator(".display-tools").getByRole("button")).toHaveCount(5);
+  await expect(page.locator(".display-tools").getByRole("button")).toHaveCount(3);
+  // Les flèches du parcours suivent le bouton, sur la même ligne.
+  const back = await box(page.getByRole("button", { name: "Revenir à la note précédente" }));
+  const forward = await box(page.getByRole("button", { name: "Aller à la note suivante" }));
+  expect(back.x).toBeGreaterThanOrEqual(rect.x + rect.width);
+  expect(forward.x).toBeGreaterThanOrEqual(back.x + back.width);
+  expect(Math.abs(back.y + back.height / 2 - (rect.y + rect.height / 2))).toBeLessThan(1);
+  expect(forward.x + forward.width).toBeLessThanOrEqual(RESERVE);
 });
 
 test("la réserve gauche reste libre : aucun outil ne passe dessous, panneaux montrés ou cachés", async ({
@@ -111,7 +118,7 @@ test("la réserve gauche reste libre : aucun outil ne passe dessous, panneaux mo
           return { x: rect.x, right: rect.right };
         }),
       );
-    expect(tools.length).toBe(18);
+    expect(tools.length).toBe(4);
     for (const tool of tools) expect(tool.x).toBeGreaterThanOrEqual(RESERVE - 0.5);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(900);
   }
@@ -132,16 +139,16 @@ test("on saisit la bande par un vide pour déplacer la fenêtre, jamais par un b
   const middle = (await box(bar(page))).height / 2;
   // Dans la réserve des boutons de fenêtre du Mac, entre la réserve et les outils, dans la marge du haut, entre les blocs.
   expect(await dragRegionAt(30, middle)).toBe(true);
-  expect(await dragRegionAt(125, middle)).toBe(true);
+  expect(await dragRegionAt(RESERVE + 6, middle)).toBe(true);
   expect(await dragRegionAt(700, 3)).toBe(true);
-  const first = await box(page.locator(".format-bar > :nth-child(1)"));
-  const second = await box(page.locator(".format-bar > :nth-child(2)"));
-  expect(await dragRegionAt((first.x + first.width + second.x) / 2, middle)).toBe(true);
+  const search = await box(page.locator(".search-field"));
+  const display = await box(page.locator(".display-tools"));
+  expect(await dragRegionAt((search.x + search.width + display.x) / 2, middle)).toBe(true);
   // Un bouton, le champ de recherche : ils gardent leur clic.
   for (const target of [
     sidePanelsButton(page),
     page.locator(".display-tools button").first(),
-    page.locator(".format-bar button").first(),
+    page.getByRole("button", { name: "Aller à la note suivante" }),
     page.locator(".search-field"),
   ]) {
     const rect = await box(target);
@@ -226,19 +233,17 @@ test("fenêtre étroite et colonne Claude Code ouverte : le bouton reste visible
   await expect(sidePanelsButton(page)).toBeInViewport({ ratio: 1 });
 });
 
-test("fenêtre de 1100 × 720 : une ligne d'outils tant que la place libre suffit, deux lignes avec la colonne Claude Code ouverte", async ({
+test("fenêtre de 1100 × 720 : la bande tient sur une ligne, colonne Claude Code ouverte ou non, panneaux montrés ou cachés", async ({
   page,
 }) => {
   await launch(page, 1100, 720);
-  // La place libre (de la réserve au bord droit) a 958 points utiles : une ligne, panneaux montrés comme cachés (fiche 0116).
   expect((await box(bar(page))).height).toBeCloseTo(54.2, 0);
   await sidePanelsButton(page).click();
   await expect.poll(async () => (await box(bar(page))).height).toBeLessThanOrEqual(56);
   expect((await box(bar(page))).height).toBeCloseTo(54.2, 0);
   await sidePanelsButton(page).click();
-  // La colonne Claude Code ouverte (340 points) ramène la place libre à 618 points utiles, sous les 722 d'une ligne.
+  // La colonne Claude Code ouverte (340 points) rétrécit la recherche, pas la bande (fiche 0138).
   await page.locator(".display-tools").getByRole("button", { name: "Claude", exact: true }).click();
   await expect(page.getByRole("region", { name: "Claude Code" })).toBeVisible();
-  await expect.poll(async () => (await box(bar(page))).height).toBeGreaterThan(90);
-  expect((await box(bar(page))).height).toBeLessThanOrEqual(100);
+  expect((await box(bar(page))).height).toBeCloseTo(54.2, 0);
 });

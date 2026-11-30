@@ -16,7 +16,7 @@ describe("ce qui suit un changement des colonnes", () => {
       layoutMemory: saying("disposition"),
       recent: saying("récentes"),
       menu: saying("menu"),
-      formatBar: saying("barre"),
+      columnBars: saying("barre"),
       claude: saying("claude"),
       voice: saying("saisie vocale"),
     });

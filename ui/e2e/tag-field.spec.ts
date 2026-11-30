@@ -1,8 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import { openNote, waitForNote } from "./journey";
 
-// Le champ d'étiquettes, à la souris : sous les onglets de chaque contenu, les étiquettes en pastilles avec
-// « × », un champ « Ajouter une étiquette » qui propose celles de l'espace de travail et un « + ».
+// Le champ d'étiquettes, à la souris : sous les onglets de chaque contenu, une ligne de pastilles avec « × », puis
+// « + étiquette » qui devient un petit champ « Ajouter une étiquette » proposant celles de l'espace de travail (fiche 0138).
 
 type Notes = Record<string, { content: string; modified: number }>;
 
@@ -42,6 +42,7 @@ async function launch(page: Page, notes: Notes = NOTES) {
 const bar = (page: Page) => page.locator(".column .tag-bar");
 const chips = (page: Page) => bar(page).locator(".tag-chip");
 const field = (page: Page) => bar(page).getByLabel("Ajouter une étiquette");
+const opener = (page: Page) => bar(page).getByRole("button", { name: "+ étiquette" });
 const saved = (page: Page, path: string) =>
   page.evaluate((name) => window.backend.notes[name]?.content ?? null, path);
 
@@ -51,13 +52,15 @@ test("une note montre ses étiquettes sous les onglets ; Entrée en ajoute une, 
   await launch(page);
   await expect(bar(page)).toBeVisible();
   await expect(chips(page)).toHaveText(["perso×", "maison×"]);
-  await expect(field(page)).toBeVisible();
-  await expect(bar(page).getByRole("button", { name: "Valider l'étiquette" })).toHaveText("+");
+  await expect(opener(page)).toBeVisible();
+  await expect(field(page)).toHaveCount(0);
+  await expect(bar(page).getByRole("button", { name: "Valider l'étiquette" })).toHaveCount(0);
 
+  await opener(page).click();
   await field(page).fill("vacances");
   await field(page).press("Enter");
   await expect(chips(page)).toHaveText(["perso×", "maison×", "vacances×"]);
-  await expect(field(page)).toBeFocused();
+  await expect(opener(page)).toBeFocused();
   expect(await saved(page, "courses.md")).toContain("tags: [perso, maison, vacances]");
   // L'en-tête est replié sur « Propriétés » ; déplié, l'éditeur montre le texte réécrit ; la liste des notes et celle des étiquettes suivent.
   await expect(page.locator(".cm-content")).not.toContainText("vacances");
@@ -71,15 +74,25 @@ test("une note montre ses étiquettes sous les onglets ; Entrée en ajoute une, 
   await expect(page.getByRole("navigation", { name: "Étiquettes" })).toContainText("vacances");
 });
 
-test("le « + » ajoute le texte tapé, et sans texte donne le curseur au champ", async ({ page }) => {
+test("« + étiquette » ouvre un petit champ au curseur ; choisir une étiquette proposée l'ajoute ; Échap annule", async ({
+  page,
+}) => {
   await launch(page);
-  await bar(page).getByRole("button", { name: "Valider l'étiquette" }).click();
+  await opener(page).click();
   await expect(field(page)).toBeFocused();
+  await expect(opener(page)).toHaveCount(0);
   await expect(chips(page)).toHaveCount(2);
+  await page.locator(".tag-suggestion", { hasText: "travail" }).click();
+  await expect(chips(page)).toHaveText(["perso×", "maison×", "travail×"]);
+  expect(await saved(page, "courses.md")).toContain("tags: [perso, maison, travail]");
+  await expect(opener(page)).toBeVisible();
+  await opener(page).click();
   await field(page).fill("  vip ");
-  await bar(page).getByRole("button", { name: "Valider l'étiquette" }).click();
-  await expect(chips(page)).toHaveText(["perso×", "maison×", "vip×"]);
-  expect(await saved(page, "courses.md")).toContain("tags: [perso, maison, vip]");
+  await field(page).press("Escape");
+  await field(page).press("Escape");
+  await expect(field(page)).toHaveCount(0);
+  await expect(opener(page)).toBeVisible();
+  await expect(chips(page)).toHaveCount(3);
 });
 
 test("la croix retire une étiquette ; la dernière retirée enlève la propriété de l'en-tête", async ({
@@ -99,7 +112,7 @@ test("le champ propose les étiquettes qui existent déjà, sans celles de la no
   page,
 }) => {
   await launch(page);
-  await field(page).focus();
+  await opener(page).click();
   const options = page.locator(".tag-suggestion-name");
   await expect(options).toHaveCount(4);
   expect((await options.allTextContents()).sort()).toEqual([
@@ -118,6 +131,7 @@ test("ce qui est tapé dans la note est gardé quand on change ses étiquettes",
   await page.locator(".cm-content").click();
   await page.keyboard.press("Meta+ArrowDown");
   await page.keyboard.type(" et du lait");
+  await opener(page).click();
   await field(page).fill("urgent");
   await field(page).press("Enter");
   await expect(chips(page)).toHaveText(["perso×", "maison×", "urgent×"]);
@@ -127,13 +141,17 @@ test("ce qui est tapé dans la note est gardé quand on change ses étiquettes",
   await expect(page.locator(".cm-content")).toContainText("pain et du lait");
 });
 
-test("une note sans étiquette montre le champ vide, et chaque note montre les siennes", async ({
+test("une note sans étiquette montre seulement « + étiquette », sur une ligne basse, et chaque note montre les siennes", async ({
   page,
 }) => {
   await launch(page);
   await openNote(page, "Idée");
   await expect(bar(page)).toBeVisible();
   await expect(chips(page)).toHaveCount(0);
+  await expect(opener(page)).toBeVisible();
+  const row = await bar(page).boundingBox();
+  expect(row?.height).toBeLessThanOrEqual(36);
+  await opener(page).click();
   await field(page).fill("neuf");
   await field(page).press("Enter");
   await expect(chips(page)).toHaveText(["neuf×"]);
@@ -149,6 +167,7 @@ test("le cahier de recherche : champ d'étiquettes sous les onglets, zone de sai
   await page.locator(".note-item", { hasText: "Levures" }).click();
   await expect(page.locator(".notebook-entry")).toBeVisible();
   await expect(chips(page)).toHaveText(["labo×"]);
+  await opener(page).click();
   await field(page).fill("levain");
   await field(page).press("Enter");
   await expect(chips(page)).toHaveText(["labo×", "levain×"]);
@@ -167,6 +186,7 @@ test("la carte mentale : champ d'étiquettes sous les onglets, la carte reste à
   await expect(chips(page)).toHaveText(["projet×"]);
   await bar(page).getByRole("button", { name: "Retirer l'étiquette projet" }).click();
   await expect(chips(page)).toHaveCount(0);
+  await opener(page).click();
   await field(page).fill("2027");
   await field(page).press("Enter");
   await expect(chips(page)).toHaveText(["2027×"]);
@@ -181,6 +201,7 @@ test("le canvas : les étiquettes sont à la racine du fichier, les autres propr
   await page.locator(".note-item", { hasText: "tableau" }).click();
   await expect(page.locator(".canvas-view")).toBeVisible();
   await expect(chips(page)).toHaveText(["idées×"]);
+  await opener(page).click();
   await field(page).fill("projet");
   await field(page).press("Enter");
   await expect(chips(page)).toHaveText(["idées×", "projet×"]);
@@ -202,6 +223,7 @@ test("les fiches du CRM : une entreprise et une personne ont leur champ d'étiqu
   await page.locator(".crm-node-company .crm-name", { hasText: "Acme" }).click();
   await expect(page.locator(".crm-fiche-title")).toHaveText("Acme");
   await expect(chips(page)).toHaveText(["grand compte×"]);
+  await opener(page).click();
   await field(page).fill("industrie");
   await field(page).press("Enter");
   await expect(chips(page)).toHaveText(["grand compte×", "industrie×"]);
@@ -218,6 +240,7 @@ test("la fiche d'une personne a le sien, vide au départ", async ({ page }) => {
   await page.locator(".crm-row .crm-name", { hasText: "Jean Dupont" }).click();
   await expect(page.locator(".crm-fiche-title")).toHaveText("Jean Dupont");
   await expect(chips(page)).toHaveCount(0);
+  await opener(page).click();
   await field(page).fill("décideur");
   await field(page).press("Enter");
   await expect(chips(page)).toHaveText(["décideur×"]);

@@ -2,7 +2,7 @@
 import type { Editor } from "../editor/editor";
 import type { FocusUnit } from "../editor/focus/focus-range";
 import type { Typewriter } from "../editor/writing/typewriter";
-import { showFocusUnit, showOutline, showTypewriter } from "../screens/editor-tools";
+import { showFocusUnit, showOutline } from "../screens/editor-tools";
 import type { Layout } from "../screens/layout";
 import {
   loadFocusUnit,
@@ -13,10 +13,7 @@ import {
 import { loadTypewriter, nextTypewriter, saveTypewriter } from "../state/typewriter-preference";
 import type { OpenColumns } from "./columns";
 
-export type WritingParts = Pick<
-  Layout,
-  "focusButton" | "typewriterButton" | "outlineButton" | "editor" | "outline"
->;
+export type WritingParts = Pick<Layout, "focusButton" | "editor" | "outline">;
 
 export interface WritingDeps {
   readonly columns: Pick<OpenColumns, "current" | "panes">;
@@ -54,23 +51,15 @@ export function connectWritingModes(parts: WritingParts, deps: WritingDeps): Wri
   const applyTypewriter = (mode: Typewriter) => {
     typewriter = mode;
     showTypewriterIn();
-    showTypewriter(parts.typewriterButton, mode);
     saveTypewriter(deps.storage, mode);
   };
   const toggleFocus = () => applyFocusUnit(nextFocusUnit(focusUnit));
   const toggleTypewriter = () => applyTypewriter(nextTypewriter(typewriter));
   const toggleOutline = () => {
     outlineShown = !outlineShown;
-    showOutline(
-      parts.editor,
-      parts.outline,
-      parts.outlineButton,
-      outlineShown ? "shown" : "hidden",
-    );
+    showOutline(parts.editor, parts.outline, outlineShown ? "shown" : "hidden");
   };
   parts.focusButton.addEventListener("click", toggleFocus);
-  parts.typewriterButton.addEventListener("click", toggleTypewriter);
-  parts.outlineButton.addEventListener("click", toggleOutline);
   applyFocusUnit(focusUnit);
   applyTypewriter(typewriter);
   return {

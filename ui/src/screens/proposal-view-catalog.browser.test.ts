@@ -70,8 +70,6 @@ describe("l'écriture lit ses textes dans le catalogue", () => {
     expect(tools()).toEqual([
       "Affichage",
       "Focus",
-      "Plan",
-      "Machine à écrire",
       "Plein écran",
       "Claude",
       "Mise en forme",
@@ -82,7 +80,7 @@ describe("l'écriture lit ses textes dans le catalogue", () => {
       "Sélectionnez d'abord le texte à reformuler",
       "Sélectionnez d'abord le texte à résumer",
     ]);
-    expect(DISPLAY_TOOLS).toHaveLength(5);
+    expect(DISPLAY_TOOLS).toHaveLength(3);
   });
 
   it("suit la langue de l'interface, et garde le français pour ce qui n'est pas traduit", () => {
@@ -92,7 +90,7 @@ describe("l'écriture lit ses textes dans le catalogue", () => {
       "/locales/en/ecriture.ftl": [
         "ecriture-corriger = Correct",
         "ecriture-proposition-titre = { $action } the selection",
-        "ecriture-plan = Outline",
+        "ecriture-focus = Focus mode",
         "ecriture-selectionner-corriger = Select the text to correct first",
       ].join("\n"),
     });
@@ -107,7 +105,7 @@ describe("l'écriture lit ses textes dans le catalogue", () => {
       "Insérer dessous",
       "Remplacer",
     ]);
-    expect(tools().slice(0, 3)).toEqual(["Affichage", "Focus", "Outline"]);
+    expect(tools().slice(0, 2)).toEqual(["Affichage", "Focus mode"]);
     expect(noSelection(WRITING_ACTIONS[0] as (typeof WRITING_ACTIONS)[number])).toBe(
       "Select the text to correct first",
     );

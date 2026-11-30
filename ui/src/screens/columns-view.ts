@@ -1,20 +1,17 @@
 // Les colonnes d'édition à l'écran : une section par colonne, un séparateur entre deux voisines.
-import {
-  type Column,
-  type Columns,
-  MAX_COLUMNS,
-  type Placement,
-  type TabDrop,
-} from "../state/columns";
+import { type Columns, MAX_COLUMNS, type Placement, type TabDrop } from "../state/columns";
 import { t } from "../i18n";
-import { trailOf, type TrailStep } from "../state/trail";
+import type { CommandId } from "../state/commands";
+import { buildFormatBar } from "./format-bar";
 import type { NoteRenaming } from "./note-menu";
 import { renderTabs } from "./tabs-view";
 
 /** Ce qu'une colonne offre à l'éditeur qui s'y pose : son élément, la place des étiquettes, des liens entrants et des notes proches. */
 export interface ColumnParts {
   readonly element: HTMLElement;
-  /** La barre des étiquettes du contenu montré, sous les onglets ; sans elle, aucune barre n'est montrée. */
+  /** La barre de mise en forme de la colonne, sous ses onglets : la colonne la montre pour une note qu'on écrit dans l'éditeur de texte (fiche 0138). */
+  readonly format?: HTMLElement;
+  /** La barre des étiquettes du contenu montré, sous la barre de mise en forme ; sans elle, aucune barre n'est montrée. */
   readonly tags?: HTMLElement;
   /** Le bouton de l'étoile, à droite de l'en-tête, avant « Diviser » : caché tant que la colonne ne lui donne pas d'état. */
   readonly star?: HTMLButtonElement;
@@ -52,12 +49,12 @@ export interface ColumnsHandlers {
   readonly renaming?: NoteRenaming;
   /** Un onglet glissé est lâché là. */
   dropTab(tabId: number, drop: TabDrop): void;
+  /** Un bouton de la barre de mise en forme d'une colonne : la commande est lancée sur la colonne active. */
+  command(command: CommandId): void;
   /** Diviser la colonne active. */
   split(): void;
   /** Le séparateur `divider` glisse de `delta`, en part de la zone d'édition. */
   resize(divider: number, delta: number): void;
-  /** Revenir à la note précédente (`-1`) ou aller à la suivante (`1`) dans l'onglet actif de la colonne. */
-  walk(columnId: number, step: TrailStep): void;
 }
 
 export interface ColumnsView {
@@ -68,8 +65,6 @@ export interface ColumnsView {
 /** Une colonne à l'écran : ses parties, ses onglets, son bouton « Diviser », le séparateur à sa gauche. */
 interface ShownColumn {
   readonly parts: ColumnParts;
-  /** Les flèches « ← » et « → » du parcours de l'onglet actif. */
-  readonly trail: TrailButtons;
   readonly tabs: HTMLElement;
   readonly split: HTMLButtonElement;
   readonly divider: HTMLElement;
@@ -83,46 +78,6 @@ interface TabDragging {
   stop(): void;
   /** Lâcher au bord d'une colonne en ouvre une : faux à trois colonnes. */
   edges(): boolean;
-}
-
-/** Les flèches du parcours : leur groupe, « ← » et « → ». */
-interface TrailButtons {
-  readonly group: HTMLElement;
-  readonly back: HTMLButtonElement;
-  readonly forward: HTMLButtonElement;
-}
-
-function trailButton(text: string, label: string, onClick: () => void): HTMLButtonElement {
-  const button = document.createElement("button");
-  button.className = "icon trail-step";
-  button.textContent = text;
-  button.title = label;
-  button.setAttribute("aria-label", label);
-  button.addEventListener("click", onClick);
-  return button;
-}
-
-/** Les flèches « ← » et « → » en tête de la colonne, devant ses onglets. */
-function trailButtons(id: number, handlers: ColumnsHandlers): TrailButtons {
-  const group = document.createElement("nav");
-  group.className = "note-trail";
-  group.setAttribute("aria-label", t("notes-parcours"));
-  const back = trailButton("←", t("notes-precedente"), () => handlers.walk(id, -1));
-  const forward = trailButton("→", t("notes-suivante"), () => handlers.walk(id, 1));
-  group.append(back, forward);
-  return { group, back, forward };
-}
-
-/**
- * Les flèches n'apparaissent que si l'onglet actif a un parcours ; celle qui ne mène nulle part
- * est alors grisée.
- */
-function showTrail(buttons: TrailButtons, column: Column) {
-  const tab = column.tabs.find((t) => t.id === column.activeTab);
-  const { back, forward } = tab === undefined ? { back: [], forward: [] } : trailOf(tab);
-  buttons.group.hidden = back.length + forward.length === 0;
-  buttons.back.disabled = back.length === 0;
-  buttons.forward.disabled = forward.length === 0;
 }
 
 /** Part de la largeur d'une colonne, de chaque côté, où lâcher un onglet ouvre une colonne. */
@@ -208,10 +163,13 @@ function columnElement(
   split.title = t("commun-diviser-la-colonne");
   split.textContent = "◫";
   split.addEventListener("click", () => handlers.split());
-  const trail = trailButtons(id, handlers);
   const star = document.createElement("button");
   star.className = "icon favorite-star";
-  header.append(trail.group, tabs, star, split);
+  header.append(tabs, star, split);
+  const format = document.createElement("div");
+  format.className = "format-bar";
+  format.hidden = true;
+  buildFormatBar(format, handlers.command);
   const tags = document.createElement("div");
   tags.className = "tag-bar";
   tags.hidden = true;
@@ -223,10 +181,9 @@ function columnElement(
   related.className = "backlinks related-notes";
   related.setAttribute("aria-label", t("commun-notes-proches"));
   related.hidden = true;
-  element.append(header, tags, backlinks, related);
+  element.append(header, format, tags, backlinks, related);
   return {
-    parts: { element, tags, star, backlinks, related },
-    trail,
+    parts: { element, format, tags, star, backlinks, related },
     tabs,
     split,
     divider: dividerElement(container, handlers),
@@ -288,7 +245,6 @@ export function createColumnsView(container: HTMLElement, handlers: ColumnsHandl
         entry.parts.element.style.flexGrow = String(column.width);
         entry.parts.element.classList.toggle("active", column.id === columns.active);
         entry.split.hidden = columns.list.length >= MAX_COLUMNS;
-        showTrail(entry.trail, column);
         renderTabs(entry.tabs, column, {
           activate: handlers.activateTab,
           close: handlers.closeTab,

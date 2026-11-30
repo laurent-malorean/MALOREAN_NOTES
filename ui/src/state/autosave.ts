@@ -24,6 +24,8 @@ export interface AutosaveOptions {
   /** Appelé après chaque enregistrement : chemin (peut-être renommé), copie de conflit éventuelle. */
   readonly onSaved: (result: SaveResult) => void;
   readonly onError?: (error: unknown) => void;
+  /** Appelé quand plus rien n'attend d'être enregistré et qu'aucun enregistrement ne court (jamais après un échec : le texte attend encore). */
+  readonly onIdle?: () => void;
 }
 
 export interface Autosave {
@@ -72,6 +74,7 @@ export function createAutosave(options: AutosaveOptions): Autosave {
     cancelTimer = null;
     running ??= saveUntilDone().finally(() => {
       running = null;
+      if (unsaved === null) options.onIdle?.();
     });
     return running;
   };

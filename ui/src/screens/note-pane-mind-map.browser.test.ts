@@ -21,6 +21,8 @@ function mount(withMaps = true, failing = false) {
   element.style.cssText = "width:800px;height:500px;display:flex;flex-direction:column";
   const backlinks = document.createElement("nav");
   const related = document.createElement("nav");
+  const format = document.createElement("div");
+  format.hidden = true;
   element.append(backlinks, related);
   document.body.replaceChildren(element);
   const fake = fakeBackend({ "projet.md": MAP_NOTE, "autre.md": "# Autre\n\ntexte" });
@@ -68,7 +70,7 @@ function mount(withMaps = true, failing = false) {
     events: { saved: ignore, titled: ignore, deleted: ignore, error: ignore },
   });
   const pane = createPane(
-    { element, backlinks, related },
+    { element, format, backlinks, related },
     {
       backend,
       shared,
@@ -84,6 +86,7 @@ function mount(withMaps = true, failing = false) {
   return {
     pane,
     element,
+    format,
     edits,
     saved,
     read,
@@ -104,15 +107,18 @@ describe("colonne : une carte mentale", () => {
     const m = mount();
     await m.pane.load("projet.md");
     expect(mapShown(m.element)).toBe(true);
+    expect(m.format.hidden).toBe(true);
     await vi.waitFor(() =>
       expect(m.element.querySelectorAll(".mind-map-node[data-path]")).toHaveLength(2),
     );
     expect(m.read).toEqual(["projet.md"]);
     await m.pane.load("autre.md");
     expect(mapShown(m.element)).toBe(false);
+    expect(m.format.hidden).toBe(false);
     expect(m.element.querySelector(".mind-map")).toBeNull();
     await m.pane.load(null);
     expect(mapShown(m.element)).toBe(false);
+    expect(m.format.hidden).toBe(true);
   });
 
   it("joue chaque geste par Rust sur la carte de la colonne, sans toucher au texte de la note", async () => {

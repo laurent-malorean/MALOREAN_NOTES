@@ -9,11 +9,29 @@ function build() {
 }
 
 describe("réserve gauche de la bande du haut", () => {
-  it("se saisit pour déplacer la fenêtre, et ne porte qu'un bouton : celui des panneaux latéraux", () => {
+  it("se saisit pour déplacer la fenêtre, et porte trois boutons : les panneaux latéraux, puis note précédente et note suivante", () => {
     const { left } = build();
     expect(left.hasAttribute("data-tauri-drag-region")).toBe(true);
-    expect(left.children).toHaveLength(1);
-    expect(left.querySelectorAll("button")).toHaveLength(1);
+    expect(left.children).toHaveLength(3);
+    expect([...left.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Panneaux latéraux",
+      "Revenir à la note précédente",
+      "Aller à la note suivante",
+    ]);
+  });
+
+  it("les flèches du parcours sont grisées au départ, nommées, et se saisissent par leur marque", () => {
+    const { left } = build();
+    const back = left.querySelector("[data-trail-back]") as HTMLButtonElement;
+    const forward = left.querySelector("[data-trail-forward]") as HTMLButtonElement;
+    expect([back.textContent, forward.textContent]).toEqual(["←", "→"]);
+    expect([back.disabled, forward.disabled]).toEqual([true, true]);
+    expect([back.title, forward.title]).toEqual([
+      "Revenir à la note précédente",
+      "Aller à la note suivante",
+    ]);
+    expect([back.type, forward.type]).toEqual(["button", "button"]);
+    expect(back.className).toBe("window-button trail-step");
   });
 
   it("le bouton est une icône seule, nommée « Panneaux latéraux », avec le raccourci en bulle d'aide", () => {

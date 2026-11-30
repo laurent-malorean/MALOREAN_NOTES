@@ -31,7 +31,7 @@ export interface Layout {
   /** L'entrée « Favoris », juste au-dessus de « Corbeille » : ouvre la note des favoris. */
   readonly favoritesButton: HTMLButtonElement;
   readonly trashButton: HTMLButtonElement;
-  /** Le champ de recherche, dans la bande du haut, à droite des trois blocs : mise en forme, copies, outils d'affichage. */
+  /** Le champ de recherche, dans la bande du haut, rangé à droite, avant le bloc d'outils d'affichage. */
   readonly searchField: HTMLInputElement;
   /** La fenêtre de recherche : filtres par type, une liste en deux sections (mots, sens), aperçu, aide au clavier. */
   readonly searchWindow: HTMLDialogElement;
@@ -48,22 +48,21 @@ export interface Layout {
   readonly ideasCompute: HTMLElement;
   readonly notesList: HTMLElement;
   readonly editor: HTMLElement;
-  /** La barre de mise en forme (deux blocs), à gauche de la bande du haut, suivie du bloc d'outils d'affichage. */
-  readonly formatBar: HTMLElement;
   readonly focusButton: HTMLButtonElement;
-  readonly typewriterButton: HTMLButtonElement;
-  readonly outlineButton: HTMLButtonElement;
   readonly outline: HTMLElement;
   /** La zone des colonnes d'édition, à gauche du plan. */
   readonly columns: HTMLElement;
   readonly fullScreenButton: HTMLButtonElement;
   /**
    * La bande du haut, unique, tout en haut de la fenêtre : la réserve des boutons de fenêtre du Mac et le bouton
-   * des panneaux latéraux à gauche, puis les outils (mise en forme, copies, affichage) et la recherche.
+   * des panneaux latéraux et les flèches du parcours à gauche, puis, rangés à droite, la recherche et les outils d'affichage.
    */
   readonly windowBar: HTMLElement;
   /** Le bouton des panneaux latéraux, dans la réserve gauche de la bande : visible même panneaux cachés. */
   readonly sidePanelsButton: HTMLButtonElement;
+  /** Les flèches « ← » et « → » du parcours de l'onglet actif de la colonne active, à droite du bouton des panneaux. */
+  readonly trailBack: HTMLButtonElement;
+  readonly trailForward: HTMLButtonElement;
   /** Le bouton qui affiche ou masque la colonne Claude Code. */
   readonly claudeButton: HTMLButtonElement;
   /** La colonne Claude Code, à droite des colonnes d'édition. */
@@ -96,15 +95,14 @@ const welcomeHtml = (): string => `
       <button class="primary" data-add>${h(t("fenetre-accueil-choisir"))}</button>
     </section>`;
 
-/** La bande du haut : outils de l'éditeur et champ de recherche. */
+/** La bande du haut : la réserve gauche, puis la recherche et les outils d'affichage. */
 const windowBarHtml = (): string => `
       <header class="window-bar" data-tauri-drag-region>
         <div class="window-left"></div>
         <div class="editor-tools" data-tauri-drag-region>
           <div class="tool-rows" data-tauri-drag-region>
-            <div class="format-bar" data-tauri-drag-region></div>
-            <div class="display-tools format-group"></div>
             <input class="search-field" type="search" placeholder="${h(t("commun-rechercher-dans-toutes-les-notes"))}" aria-label="${h(t("fenetre-recherche-nom"))}" spellcheck="false" />
+            <div class="display-tools format-group"></div>
           </div>
         </div>
       </header>`;
@@ -227,15 +225,14 @@ export function createLayout(root: HTMLElement): Layout {
     ideasCompute: find(".ideas-compute"),
     notesList: find(".notes-list"),
     editor: find(".editor"),
-    formatBar: find(".format-bar"),
     focusButton: find("[data-focus]"),
-    typewriterButton: find("[data-typewriter]"),
-    outlineButton: find("[data-outline]"),
     outline: find(".outline"),
     columns: find(".columns"),
     fullScreenButton: find("[data-full-screen]"),
     windowBar: find(".window-bar"),
     sidePanelsButton: find("[data-side-panels]"),
+    trailBack: find("[data-trail-back]"),
+    trailForward: find("[data-trail-forward]"),
     claudeButton: find("[data-claude]"),
     claudeColumn: find(".claude-column"),
     status: find(".status"),

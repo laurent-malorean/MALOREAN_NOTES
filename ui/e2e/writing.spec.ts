@@ -52,14 +52,17 @@ test("remplacer partout dans la note enregistre le résultat", async ({ page }) 
 
 test("le mode machine à écrire se met en marche, est gardé, puis s'arrête", async ({ page }) => {
   await launch(page, { "courses.md": { content: "# Courses\npain", modified: 1 } });
-  const button = page.getByRole("button", { name: "Machine à écrire" });
-  await expect(button).toHaveAttribute("aria-pressed", "false");
-  await button.click();
-  await expect(button).toHaveAttribute("aria-pressed", "true");
-  await page.reload();
-  await expect(button).toHaveAttribute("aria-pressed", "true");
+  // Sans bouton (fiche 0138) : le raccourci le met en marche, et le choix est gardé d'un lancement à l'autre.
+  const state = () => page.evaluate(() => localStorage.getItem("malorean.typewriter"));
+  await expect(page.getByRole("button", { name: "Machine à écrire" })).toHaveCount(0);
+  expect(await state()).toBeNull();
   await page.keyboard.press("Meta+Shift+T");
-  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(state).toBe("on");
+  await page.reload();
+  await expect(page.locator(".cm-line").first()).toHaveText("Courses");
+  expect(await state()).toBe("on");
+  await page.keyboard.press("Meta+Shift+T");
+  await expect.poll(state).toBeNull();
 });
 
 test("le bandeau compte les mots, les caractères et les pages de la note", async ({ page }) => {
@@ -78,7 +81,8 @@ test("le plan liste les titres, emmène au titre cliqué, et reste en plein écr
   await launch(page, { "guide.md": { content: `# Guide\n${body}\n## Annexe`, modified: 1 } });
   const outline = page.getByRole("navigation", { name: "Plan de la note" });
   await expect(outline).toBeHidden();
-  await page.getByRole("button", { name: "Plan" }).click();
+  await expect(page.getByRole("button", { name: "Plan" })).toHaveCount(0);
+  await page.keyboard.press("Meta+Shift+O");
   await expect(outline.locator(".outline-item")).toHaveText(["Guide", "Annexe"]);
   await outline.getByRole("button", { name: "Annexe" }).click();
   // Le curseur est sur le titre, à l'écran : sa syntaxe se montre.
@@ -188,10 +192,9 @@ test("la palette de commandes lance une action par son nom, raccourci affiché",
   await expect(palette.getByRole("option")).toHaveText(["Mode machine à écrireCmd+Maj+T"]);
   await page.keyboard.press("Enter");
   await expect(palette).toBeHidden();
-  await expect(page.getByRole("button", { name: "Machine à écrire" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("malorean.typewriter")))
+    .toBe("on");
   await page.keyboard.press("Meta+Shift+P");
   await page.keyboard.type("dans la note");
   await page.keyboard.press("Enter");

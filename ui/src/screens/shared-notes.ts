@@ -32,6 +32,8 @@ export interface SharedNotesOptions {
   readonly scheduler?: Scheduler;
   /** Programme la version gardée après quelques minutes de frappe. */
   readonly versionScheduler?: Scheduler;
+  /** Quelque chose attend d'être enregistré ou s'enregistre (`true`), ou plus rien (`false`) : de quoi dire « Enregistré » ou « Enregistrement… ». */
+  readonly activity?: (busy: boolean) => void;
 }
 
 /** Une colonne qui montre une note partagée. */
@@ -83,6 +85,8 @@ class SharedNoteList implements SharedNotes {
   private readonly of = new Map<Viewer, Shared>();
   private readonly scheduler: Scheduler;
   private readonly versionScheduler: Scheduler;
+  /** Les enregistrements qui attendent ou courent, toutes notes confondues. */
+  private readonly busy = new Set<Autosave>();
 
   constructor(private readonly options: SharedNotesOptions) {
     this.scheduler = options.scheduler ?? timerScheduler();
@@ -124,6 +128,8 @@ class SharedNoteList implements SharedNotes {
       if (other !== viewer) other.editor.follow(changes, content);
     if (!note.autosave) return;
     note.autosave.edit(content);
+    this.busy.add(note.autosave);
+    this.options.activity?.(true);
     note.versionDue ??= this.versionScheduler.schedule(() => {
       note.versionDue = null;
       void this.keepVersion(note);
@@ -137,6 +143,7 @@ class SharedNoteList implements SharedNotes {
   forget(viewer: Viewer): void {
     const note = this.of.get(viewer);
     if (!note) return;
+    if (note.autosave) this.settled(note.autosave);
     note.autosave = null;
     note.versionDue?.();
     note.versionDue = null;
@@ -192,9 +199,15 @@ class SharedNoteList implements SharedNotes {
     if (this.notes.get(note.path) === note) this.notes.delete(note.path);
   }
 
+  /** Cet enregistrement n'attend plus rien : l'activité redit s'il en reste d'autres. */
+  private settled(autosave: Autosave): void {
+    this.busy.delete(autosave);
+    this.options.activity?.(this.busy.size > 0);
+  }
+
   /** L'enregistrement de la note ; il suit le nom que lui donne chaque enregistrement. */
   private edit(note: Shared, read: NoteContent): Autosave {
-    return createAutosave({
+    const autosave: Autosave = createAutosave({
       path: read.path,
       fingerprint: read.fingerprint,
       scheduler: this.scheduler,
@@ -211,7 +224,9 @@ class SharedNoteList implements SharedNotes {
         this.options.events.saved(from, result);
       },
       onError: this.options.events.error,
+      onIdle: () => this.settled(autosave),
     });
+    return autosave;
   }
 }
 

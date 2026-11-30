@@ -8,7 +8,7 @@ import {
 } from "./format-bar";
 
 describe("barre de mise en forme", () => {
-  it("range ses boutons en deux pilules, dans l'ordre validé", () => {
+  it("range ses boutons en deux groupes, dans l'ordre validé", () => {
     expect(FORMAT_BAR.map((group) => group.map((button) => button.command))).toEqual([
       [
         "bold",
@@ -61,11 +61,9 @@ describe("barre de mise en forme", () => {
 });
 
 describe("bloc d'outils d'affichage", () => {
-  it("range les cinq boutons dans l'ordre d'avant, sans les panneaux latéraux (devenus le bouton de la bande du haut) : Focus, Plan, Machine à écrire, plein écran, Claude", () => {
+  it("range les trois boutons de la bande du haut, sans les panneaux latéraux ni le plan et la machine à écrire (raccourci, palette et menu seulement) : Focus, plein écran, Claude", () => {
     expect(DISPLAY_TOOLS.map((tool) => [tool.key, tool.label])).toEqual([
       ["focus", "Focus"],
-      ["outline", "Plan"],
-      ["typewriter", "Machine à écrire"],
       ["full-screen", "Plein écran"],
       ["claude", "Claude"],
     ]);
@@ -74,8 +72,6 @@ describe("bloc d'outils d'affichage", () => {
   it("lance les mêmes commandes qu'avant, avec leurs raccourcis", () => {
     expect(DISPLAY_TOOLS.map((tool) => tool.command)).toEqual([
       "toggle-focus",
-      "toggle-outline",
-      "toggle-typewriter",
       "toggle-full-screen",
       "toggle-claude-column",
     ]);
@@ -83,7 +79,7 @@ describe("bloc d'outils d'affichage", () => {
 
   it("donne à chaque bouton sa propre icône, absente des autres boutons de la barre", () => {
     const icons = DISPLAY_TOOLS.map((tool) => tool.icon);
-    expect(icons).toEqual(["focus", "outline", "typewriter", "full-screen", "claude"]);
+    expect(icons).toEqual(["focus", "full-screen", "claude"]);
     const used = [...FORMAT_BAR.flat().map((button) => button.icon), ...icons];
     expect(new Set(used).size).toBe(used.length);
   });

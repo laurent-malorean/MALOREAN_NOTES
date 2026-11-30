@@ -314,4 +314,50 @@ describe("enregistrement automatique : empreinte de la note", () => {
     await saving;
     expect(autosave.isIdle()).toBe(true);
   });
+
+  it("annonce le retour au repos une fois, après le dernier enregistrement", async () => {
+    const log: string[] = [];
+    let release: () => void = () => {};
+    const { scheduler, elapse } = manualScheduler();
+    const autosave = createAutosave({
+      path: "a.md",
+      fingerprint: "f-lue",
+      scheduler,
+      save: (_name, content) =>
+        new Promise((resolve) => {
+          log.push(`écrit ${content}`);
+          release = () => resolve(result("a.md"));
+        }),
+      onSaved: () => log.push("enregistrée"),
+      onIdle: () => log.push(`repos ${String(autosave.isIdle())}`),
+    });
+    autosave.edit("v1");
+    elapse();
+    autosave.edit("v2");
+    elapse();
+    release();
+    await flushPromises();
+    // v2 est écrit à la suite de v1 : le repos n'est pas annoncé entre les deux.
+    expect(log).toEqual(["écrit v1", "enregistrée", "écrit v2"]);
+    release();
+    await flushPromises();
+    expect(log).toEqual(["écrit v1", "enregistrée", "écrit v2", "enregistrée", "repos true"]);
+  });
+
+  it("n'annonce pas le repos quand l'enregistrement échoue : le texte attend encore", async () => {
+    const log: string[] = [];
+    const autosave = createAutosave({
+      path: "a.md",
+      fingerprint: "f-lue",
+      scheduler: manualScheduler().scheduler,
+      save: () => Promise.reject(new Error("disque plein")),
+      onSaved: () => {},
+      onError: () => log.push("erreur"),
+      onIdle: () => log.push("repos"),
+    });
+    autosave.edit("v1");
+    await autosave.flush();
+    expect(log).toEqual(["erreur"]);
+    expect(autosave.isIdle()).toBe(false);
+  });
 });

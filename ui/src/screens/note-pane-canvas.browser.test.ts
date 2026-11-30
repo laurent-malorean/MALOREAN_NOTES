@@ -11,6 +11,8 @@ function mount(empty = false) {
   element.style.cssText = "width:900px;height:600px;display:flex;flex-direction:column";
   const backlinks = document.createElement("nav");
   const related = document.createElement("nav");
+  const format = document.createElement("div");
+  format.hidden = true;
   element.append(backlinks, related);
   document.body.replaceChildren(element);
   const fake = fakeBackend({ "plan.canvas": "{}", "autre.md": "# Autre" });
@@ -47,7 +49,7 @@ function mount(empty = false) {
     events: { saved: ignore, titled: ignore, deleted: ignore, error: ignore },
   });
   const pane = createPane(
-    { element, backlinks, related },
+    { element, format, backlinks, related },
     {
       backend: fake.backend,
       shared,
@@ -64,6 +66,7 @@ function mount(empty = false) {
   return {
     pane,
     element,
+    format,
     log,
     written,
     shown,
@@ -79,12 +82,15 @@ describe("colonne : un canvas", () => {
     const m = mount();
     await m.pane.load("plan.canvas");
     expect(shown(m.element)).toBe(true);
+    expect(m.format.hidden).toBe(true);
     await vi.waitFor(() => expect(m.element.querySelectorAll(".canvas-card")).toHaveLength(6));
     await m.pane.load("autre.md");
     expect(shown(m.element)).toBe(false);
+    expect(m.format.hidden).toBe(false);
     expect(m.element.querySelector(".canvas-view")).toBeNull();
     await m.pane.load(null);
     expect(m.pane.canvasPane()?.shown()).toBe(false);
+    expect(m.format.hidden).toBe(true);
   });
 
   it("un clic sur une carte de note ouvre la note", async () => {

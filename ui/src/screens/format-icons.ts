@@ -63,11 +63,6 @@ export const FORMAT_ICON_PATHS: Record<FormatIcon, readonly string[]> = {
     "M3 12h3",
     "M18 12h3",
   ],
-  outline: ["M4 6h16", "M9 10.7h11", "M9 15.3h11", "M4 19.5h16"],
-  typewriter: [
-    "M3 8h18a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z",
-    ...["M6 11.5h.01", "M10 11.5h.01", "M14 11.5h.01", "M18 11.5h.01", "M7 15h10"],
-  ],
   "full-screen": ["M4 9V4h5", "M20 9V4h-5", "M4 15v5h5", "M20 15v5h-5"],
   "full-screen-exit": ["M9 4v5H4", "M15 4v5h5", "M9 20v-5H4", "M15 20v-5h5"],
   // Les douze rayons de l'icône de la colonne Claude Code, un tracé par rayon.

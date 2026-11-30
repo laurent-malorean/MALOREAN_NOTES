@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Column } from "../state/columns";
 import { closeContextMenu } from "./context-menu";
 import { renderTabs, tabLabel } from "./tabs-view";
+import "../theme.css";
+import "../style.css";
 
 afterEach(() => closeContextMenu());
 
@@ -52,6 +54,29 @@ describe("onglets d'une colonne", () => {
     expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual(["false", "true"]);
     expect(tabs.map((tab) => tab.className)).toEqual(["tab", "tab"]);
     expect(tabs[0]?.title).toBe("Travail/reunion.md");
+  });
+
+  it("l'onglet actif est marqué d'un trait d'accent de 2 points en haut, clair comme sombre ; les autres n'en ont pas", () => {
+    const { tabs } = mount();
+    const [other, active] = tabs as [HTMLElement, HTMLElement];
+    for (const appearance of ["light", "dark"]) {
+      document.documentElement.dataset.appearance = appearance;
+      const probe = document.createElement("i");
+      probe.style.color = "var(--accent)";
+      document.body.append(probe);
+      const accent = getComputedStyle(probe).color;
+      probe.remove();
+      expect(getComputedStyle(active).boxShadow).toBe(`${accent} 0px 2px 0px 0px inset`);
+      expect(getComputedStyle(other).boxShadow).toBe("none");
+    }
+    delete document.documentElement.dataset.appearance;
+  });
+
+  it("l'onglet actif qui reçoit un onglet glissé garde son trait du haut et montre aussi la place d'arrivée", () => {
+    const { tabs } = mount();
+    const active = tabs[1] as HTMLElement;
+    active.classList.add("drop-before");
+    expect(getComputedStyle(active).boxShadow.match(/inset/g)).toHaveLength(2);
   });
 
   it("un clic sur l'onglet le rend actif ; sa croix le ferme sans l'activer", () => {

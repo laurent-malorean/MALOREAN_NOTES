@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DISPLAY_TOOLS } from "../state/format-bar";
-import {
-  buildDisplayTools,
-  showFocusUnit,
-  showFullScreen,
-  showOutline,
-  showTypewriter,
-} from "./editor-tools";
+import { buildDisplayTools, showFocusUnit, showFullScreen, showOutline } from "./editor-tools";
 
 /** Le nom du bouton, et sa bulle d'aide : jamais de texte visible. */
 const named = (button: HTMLElement) => [
@@ -29,8 +23,6 @@ describe("bloc d'outils d'affichage", () => {
     expect(group.getAttribute("aria-label")).toBe("Affichage");
     expect([...group.children].map((button) => button.getAttribute("aria-label"))).toEqual([
       "Focus",
-      "Plan",
-      "Machine à écrire",
       "Plein écran",
       "Claude",
     ]);
@@ -50,17 +42,15 @@ describe("bloc d'outils d'affichage", () => {
       expect(icon.querySelectorAll("path").length).toBeGreaterThan(0);
     });
     expect(named(buttons[0] as HTMLElement)).toEqual(["Focus", "Focus (Cmd+Maj+F)", ""]);
-    expect(named(buttons[1] as HTMLElement)).toEqual(["Plan", "Plan (Cmd+Maj+O)", ""]);
-    expect(named(buttons[2] as HTMLElement)[1]).toBe("Machine à écrire (Cmd+Maj+T)");
-    expect(named(buttons[3] as HTMLElement)[1]).toBe("Plein écran (Ctrl+Cmd+F)");
-    expect(named(buttons[4] as HTMLElement)[1]).toBe("Claude (Ctrl+Cmd+L)");
+    expect(named(buttons[1] as HTMLElement)[1]).toBe("Plein écran (Ctrl+Cmd+F)");
+    expect(named(buttons[2] as HTMLElement)[1]).toBe("Claude (Ctrl+Cmd+L)");
   });
 
   it("tous les boutons commencent non actifs, le temps que la fenêtre dise leur état", () => {
     const states = [...build().querySelectorAll("button")].map((b) =>
       b.getAttribute("aria-pressed"),
     );
-    expect(states).toEqual(Array(5).fill("false"));
+    expect(states).toEqual(Array(3).fill("false"));
   });
 
   it("le bouton « Claude » reprend les douze rayons de l'icône de la colonne Claude Code", () => {
@@ -105,26 +95,13 @@ describe("plein écran", () => {
   });
 });
 
-describe("bouton du mode machine à écrire", () => {
-  it("dit si le mode est en marche", () => {
-    const button = document.createElement("button");
-    showTypewriter(button, "on");
-    expect(button.getAttribute("aria-pressed")).toBe("true");
-    showTypewriter(button, "off");
-    expect(button.getAttribute("aria-pressed")).toBe("false");
-  });
-});
-
 describe("plan de la note", () => {
   it("se montre à droite du texte, qui lui laisse la place, puis se cache", () => {
     const area = document.createElement("main");
     const outline = document.createElement("nav");
-    const button = document.createElement("button");
-    showOutline(area, outline, button, "shown");
+    showOutline(area, outline, "shown");
     expect([outline.hidden, area.classList.contains("outline-open")]).toEqual([false, true]);
-    expect(button.getAttribute("aria-pressed")).toBe("true");
-    showOutline(area, outline, button, "hidden");
+    showOutline(area, outline, "hidden");
     expect([outline.hidden, area.classList.contains("outline-open")]).toEqual([true, false]);
-    expect(button.getAttribute("aria-pressed")).toBe("false");
   });
 });

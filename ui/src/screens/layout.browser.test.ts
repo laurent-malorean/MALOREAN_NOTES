@@ -73,20 +73,19 @@ describe("mise en page", () => {
     expect(layout.favoritesButton.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("pose les trois blocs d'icônes puis le champ de recherche sur la bande du haut", () => {
+  it("pose le champ de recherche puis le bloc d'icônes d'affichage sur la bande du haut, sans barre de mise en forme", () => {
     const root = document.createElement("div");
     document.body.replaceChildren(root);
     const layout = createLayout(root);
-    expect(layout.formatBar.className).toBe("format-bar");
-    const rows = layout.formatBar.parentElement as HTMLElement;
+    const rows = layout.searchField.parentElement as HTMLElement;
     expect(rows.className).toBe("tool-rows");
     expect(rows.parentElement?.className).toBe("editor-tools");
     expect([...rows.children].map((child) => child.className)).toEqual([
-      "format-bar",
-      "display-tools format-group",
       "search-field",
+      "display-tools format-group",
     ]);
-    expect(rows.lastElementChild).toBe(layout.searchField);
+    expect(rows.lastElementChild).toBe(layout.focusButton.parentElement);
+    expect(root.querySelector(".format-bar")).toBeNull();
     const displayTools = layout.focusButton.parentElement as HTMLElement;
     expect(displayTools.className).toBe("display-tools format-group");
     expect(displayTools.firstElementChild).toBe(layout.focusButton);
@@ -129,7 +128,6 @@ describe("mise en page", () => {
       "window-left",
       "editor-tools",
       "tool-rows",
-      "format-bar",
     ]);
     expect(layout.welcome.firstElementChild?.className).toBe("welcome-drag");
     for (const control of root.querySelectorAll("button, input, select")) {
@@ -137,14 +135,12 @@ describe("mise en page", () => {
     }
   });
 
-  it("les cinq boutons d'affichage sont des icônes, trouvées par leur nom", () => {
+  it("les trois boutons d'affichage sont des icônes, trouvées par leur nom", () => {
     const root = document.createElement("div");
     document.body.replaceChildren(root);
     const layout = createLayout(root);
     const named = [
       [layout.focusButton, "Focus"],
-      [layout.outlineButton, "Plan"],
-      [layout.typewriterButton, "Machine à écrire"],
       [layout.fullScreenButton, "Plein écran"],
       [layout.claudeButton, "Claude"],
     ] as const;

@@ -212,7 +212,10 @@
      dessous. La hauteur de la bande est celle d'une pilule de la barre d'outils, plus deux marges de l'échelle ;
      le milieu de sa première ligne (marge + moitié de la pilule) est celui des boutons de fenêtre du Mac. */
   --window-bar-inset: 78px;
-  --window-reserve: calc(var(--window-bar-inset) + var(--window-button-size) + var(--space-2));
+  /* Trois boutons (panneaux, note précédente, note suivante) séparés d'un pas, puis un écart (fiche 0138). */
+  --window-reserve: calc(
+    var(--window-bar-inset) + 3 * var(--window-button-size) + 2 * var(--space-1) + var(--space-2)
+  );
   --window-bar-height: calc(var(--format-pill-height) + 2 * var(--space-2) + 1px);
   --window-button-size: 30px;
   --window-button-icon-size: 20px;

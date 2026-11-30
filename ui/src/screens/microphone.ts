@@ -14,6 +14,15 @@ export function microphoneButton(bar: HTMLElement): HTMLButtonElement | null {
   return bar.querySelector<HTMLButtonElement>(`[data-command="${MICROPHONE_COMMAND}"]`);
 }
 
+/** Les boutons du micro de tout le document de `element` : une barre de mise en forme par colonne qui montre une note. */
+export function microphoneButtons(element: HTMLElement): HTMLButtonElement[] {
+  return [
+    ...element.ownerDocument.querySelectorAll<HTMLButtonElement>(
+      `[data-command="${MICROPHONE_COMMAND}"]`,
+    ),
+  ];
+}
+
 /** Le témoin de niveau sonore, dans le bouton : posé à la première écoute. */
 function levelGauge(button: HTMLElement): HTMLElement {
   const existing = button.querySelector<HTMLElement>(".voice-level");

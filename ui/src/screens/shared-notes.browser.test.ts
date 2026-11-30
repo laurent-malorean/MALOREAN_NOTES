@@ -185,3 +185,46 @@ describe("même note dans deux colonnes : enregistrement et changements", () => 
     expect(m.notes["a.md"]).toBe("# A!");
   });
 });
+
+describe("enregistrement : occupé, puis au repos", () => {
+  it("une frappe rend occupé ; l'enregistrement qui suit la pause rend au repos, une fois", async () => {
+    const m = mount();
+    await m.left.pane.load("a.md");
+    expect(m.activity).toEqual([]);
+    m.left.type("!");
+    expect(m.activity).toEqual([true]);
+    m.fire();
+    await m.left.pane.flush();
+    expect(m.activity).toEqual([true, false]);
+  });
+
+  it("deux notes tapées : le repos n'est annoncé qu'une fois les deux enregistrées", async () => {
+    const m = mount();
+    await m.left.pane.load("a.md");
+    await m.right.pane.load("b.md");
+    m.left.type("!");
+    m.right.type("?");
+    await m.left.pane.flush();
+    expect(m.activity).toEqual([true, true, true]);
+    await m.right.pane.flush();
+    expect(m.activity).toEqual([true, true, true, false]);
+  });
+
+  it("un échec d'écriture garde l'état occupé", async () => {
+    const m = mount();
+    await m.left.pane.load("a.md");
+    m.left.type("!");
+    m.backend.fail = true;
+    await m.left.pane.flush();
+    expect(m.activity).toEqual([true]);
+    expect(m.errors).toEqual(["disque plein"]);
+  });
+
+  it("une note qui n'existe plus n'attend plus rien : le repos est annoncé", async () => {
+    const m = mount();
+    await m.left.pane.load("a.md");
+    m.left.type("!");
+    m.left.pane.forget();
+    expect(m.activity).toEqual([true, false]);
+  });
+});

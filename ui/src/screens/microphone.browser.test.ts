@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildFormatBar, showNoteShown } from "./format-bar";
-import { microphoneButton, showMicrophone } from "./microphone";
+import { buildFormatBar } from "./format-bar";
+import { microphoneButton, microphoneButtons, showMicrophone } from "./microphone";
 import type { Microphone } from "../state/voice-input";
 import "../theme.css";
 import "../style.css";
@@ -129,15 +129,23 @@ describe("le micro de la bande du haut", () => {
     expect(button.classList.contains("voice-unavailable")).toBe(true);
   });
 
-  it("la barre ne le grise ni ne le rend actif : il dit lui-même pourquoi", () => {
-    const { bar, button } = setup();
-    showMicrophone(button, idle);
-    showNoteShown(bar, false);
-    expect(button.disabled).toBe(false);
-    expect((bar.querySelector('[data-command="bold"]') as HTMLButtonElement).disabled).toBe(true);
-    showMicrophone(button, { kind: "unavailable", title: "x", enabled: false });
-    showNoteShown(bar, true);
+  it("la barre ne le rend pas actif : il dit lui-même pourquoi, et reste grisé tant que la saisie vocale ne l'a pas réglé", () => {
+    const { button } = setup();
     expect(button.disabled).toBe(true);
+    showMicrophone(button, idle);
+    expect(button.disabled).toBe(false);
+    showMicrophone(button, { kind: "unavailable", title: "x", enabled: false });
+    expect(button.disabled).toBe(true);
+  });
+
+  it("se retrouve dans la barre de chaque colonne : tous les boutons du document", () => {
+    const first = setup().bar;
+    const second = document.createElement("div");
+    document.body.append(second);
+    buildFormatBar(second, () => undefined);
+    const found = microphoneButtons(first);
+    expect(found).toHaveLength(2);
+    expect(found).toEqual([microphoneButton(first), microphoneButton(second)]);
   });
 
   it("n'existe pas dans une barre sans lui", () => {

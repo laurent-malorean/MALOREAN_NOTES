@@ -6,7 +6,7 @@ import type { VoiceEventItem, VoiceInputStatusItem, VoiceSettingsItem } from "..
 import { errorMessage } from "../bridge/error-message";
 import type { Dictation } from "../editor/voice/dictation";
 import { t } from "../i18n";
-import { microphoneButton, showMicrophone } from "../screens/microphone";
+import { microphoneButtons, showMicrophone } from "../screens/microphone";
 import type { Pane } from "../screens/note-pane";
 import {
   type VoiceChoices,
@@ -45,7 +45,7 @@ export interface VoiceInputDeps {
     | "errorMessage"
   >;
   readonly columns: Pick<OpenColumns, "activePane" | "current">;
-  /** La barre de mise en forme, où est le micro. */
+  /** Un élément de l'écran : les micros (ceux de la barre de mise en forme de chaque colonne, ceux des cahiers) se cherchent dans son document. */
   readonly bar: HTMLElement;
   /** Les bips du début et de la fin ; ceux de Web Audio si rien n'est donné. */
   readonly beeper?: Beeper;
@@ -403,8 +403,8 @@ class VoiceInputGestures implements VoiceInput {
 
   private paint(): void {
     const microphone = microphoneOf(this.input());
-    const button = microphoneButton(this.deps.bar);
-    if (button) showMicrophone(button, microphone, this.level);
+    for (const button of microphoneButtons(this.deps.bar))
+      showMicrophone(button, microphone, this.level);
     for (const zone of this.deps.bar.ownerDocument.querySelectorAll<HTMLElement>(ZONE_MICROPHONE))
       showMicrophone(zone, microphone, this.level);
   }

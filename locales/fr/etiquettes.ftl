@@ -1,5 +1,6 @@
 # Étiquettes : le champ d'étiquettes d'un contenu, la liste des étiquettes et le filtre. Clés : `etiquettes-…`.
 etiquettes-ajouter = Ajouter une étiquette
+etiquettes-nouvelle = + étiquette
 etiquettes-valider = Valider l'étiquette
 etiquettes-retirer = Retirer l'étiquette { $nom }
 etiquettes-proposees = Étiquettes proposées

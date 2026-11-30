@@ -50,10 +50,9 @@ describe("outils d'écriture", () => {
 
   it("le mode machine à écrire ne vaut que pour la colonne active", () => {
     const t = setup({ "malorean.typewriter": "on" });
-    expect(t.layout.typewriterButton.getAttribute("aria-pressed")).toBe("true");
     expect(t.first.editor.setTypewriter).toHaveBeenLastCalledWith("off");
     expect(t.second.editor.setTypewriter).toHaveBeenLastCalledWith("on");
-    t.layout.typewriterButton.click();
+    t.writing.toggleTypewriter();
     expect(t.second.editor.setTypewriter).toHaveBeenLastCalledWith("off");
     expect(t.storage.items.has("malorean.typewriter")).toBe(false);
     t.writing.toggleTypewriter();
@@ -67,9 +66,9 @@ describe("outils d'écriture", () => {
   it("le plan se montre et se cache", () => {
     const t = setup();
     expect(t.layout.outline.hidden).toBe(true);
-    t.layout.outlineButton.click();
+    t.writing.toggleOutline();
     expect(t.layout.outline.hidden).toBe(false);
-    expect(t.layout.outlineButton.getAttribute("aria-pressed")).toBe("true");
+    expect(t.layout.editor.classList.contains("outline-open")).toBe(true);
     t.writing.toggleOutline();
     expect(t.layout.outline.hidden).toBe(true);
   });

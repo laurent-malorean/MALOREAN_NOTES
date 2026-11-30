@@ -4,7 +4,8 @@
 // qui est tapé, avec leur nombre de notes) : un clic, ou les flèches et Entrée, en choisit une ; une
 // étiquette inconnue se crée toujours (« Créer “mot” »). Le même pour une note, un cahier de recherche,
 // une carte mentale, un canvas, une fiche du CRM et la fenêtre d'une action : l'appelant dit seulement
-// les étiquettes, celles qui existent et le geste.
+// les étiquettes, celles qui existent et le geste. Dans la barre d'étiquettes des colonnes, le champ est compact
+// (fiche 0138) : les pastilles, puis « + étiquette », qui devient le petit champ au clic ; le reste est le même.
 import { t } from "../i18n";
 import {
   noteCount,
@@ -32,6 +33,8 @@ export interface TagFieldOptions {
   readonly draft?: { get(): string; set(text: string): void };
   /** Les données (`data-…`) du champ de saisie, par lesquelles l'appelant lui rend le curseur après un dessin. */
   readonly data?: Readonly<Record<string, string>>;
+  /** Une ligne : les pastilles et « + étiquette » qui, au clic, devient le champ ; sans « + » séparé. */
+  readonly compact?: boolean;
 }
 
 let fields = 0;
@@ -160,14 +163,8 @@ class Suggestions {
   }
 }
 
-/** Le champ d'étiquettes d'un contenu. */
-export function tagField(options: TagFieldOptions): HTMLElement {
-  const { tags, change, draft, data } = options;
-  const id = `tag-field-suggestions-${String(++fields)}`;
-  const root = h("div", "tag-field");
-  root.setAttribute("role", "group");
-  root.setAttribute("aria-label", t("commun-etiquettes"));
-  root.append(...tags.map((tag) => chip(tag, tags, change)));
+/** Le champ de saisie d'un champ d'étiquettes : son rôle, ses réglages, le texte gardé et les données de l'appelant. */
+function tagInput(id: string, options: TagFieldOptions): HTMLInputElement {
   const input = h("input", "tag-input");
   input.setAttribute("aria-label", t("etiquettes-ajouter"));
   input.setAttribute("role", "combobox");
@@ -177,24 +174,65 @@ export function tagField(options: TagFieldOptions): HTMLElement {
   input.placeholder = t("etiquettes-ajouter");
   input.spellcheck = false;
   input.autocomplete = "off";
-  input.value = draft?.get() ?? "";
-  Object.assign(input.dataset, data);
+  input.value = options.draft?.get() ?? "";
+  Object.assign(input.dataset, options.data);
+  return input;
+}
+
+/** Le champ d'étiquettes d'un contenu. */
+export function tagField(options: TagFieldOptions): HTMLElement {
+  const { tags, change, draft, data, compact = false } = options;
+  const id = `tag-field-suggestions-${String(++fields)}`;
+  const root = h("div", compact ? "tag-field tag-field-compact" : "tag-field");
+  root.setAttribute("role", "group");
+  root.setAttribute("aria-label", t("commun-etiquettes"));
+  root.append(...tags.map((tag) => chip(tag, tags, change)));
+  const input = tagInput(id, options);
+  // Compact : « + étiquette » tient la place du champ tant qu'on ne tape pas.
+  const opener = compact ? newTagButton(data) : null;
+  const collapse = () => {
+    if (opener === null || !input.isConnected) return;
+    // Le curseur qui était dans le champ passe à « + étiquette » : on peut en ajouter une autre au clavier.
+    const typing = document.activeElement === input;
+    input.replaceWith(opener);
+    if (typing) opener.focus();
+  };
   const add = (text: string) => {
     input.value = "";
     draft?.set("");
     suggestions.close();
     const next = withTag(tags, text);
     if (next.length !== tags.length) change(next);
+    collapse();
   };
   const suggestions = new Suggestions(input, id, options, add);
   input.addEventListener("focus", () => suggestions.show());
   input.addEventListener("click", () => suggestions.show());
-  input.addEventListener("blur", () => suggestions.close());
+  input.addEventListener("blur", () => {
+    suggestions.close();
+    if (input.value.trim() === "") collapse();
+  });
   input.addEventListener("input", () => {
     draft?.set(input.value);
     suggestions.show();
   });
-  input.addEventListener("keydown", (event) => keyed(event, input, suggestions, add));
+  const cancel = () => {
+    input.value = "";
+    draft?.set("");
+    collapse();
+  };
+  input.addEventListener("keydown", (event) =>
+    keyed(event, input, suggestions, add, opener === null ? undefined : cancel),
+  );
+  if (opener !== null) {
+    opener.addEventListener("click", () => {
+      opener.replaceWith(input);
+      input.focus();
+    });
+    // Un texte tapé et gardé par l'appelant rouvre le champ avec lui, sans prendre le curseur.
+    root.append(input.value === "" ? opener : input);
+    return root;
+  }
   const validate = actionButton("tag-add", "+", t("etiquettes-valider"));
   validate.title = t("etiquettes-valider");
   validate.addEventListener("click", () =>
@@ -204,23 +242,41 @@ export function tagField(options: TagFieldOptions): HTMLElement {
   return root;
 }
 
-/** Les touches du champ : Entrée ajoute (la ligne atteinte, sinon le texte tapé), les flèches parcourent la liste, Échap et Tab la ferment. */
+/** « + étiquette » : la pastille en pointillés qui ouvre le champ. */
+function newTagButton(data: Readonly<Record<string, string>> | undefined): HTMLButtonElement {
+  const button = h("button", "tag-new", t("etiquettes-nouvelle"));
+  button.type = "button";
+  Object.assign(button.dataset, data);
+  return button;
+}
+
+/** Les touches du champ : Entrée ajoute (la ligne atteinte, sinon le texte tapé), les flèches parcourent la liste, Échap et Tab la ferment ; Échap sans liste ouverte annule la saisie du champ compact (`cancel`). */
 function keyed(
   event: KeyboardEvent,
   input: HTMLInputElement,
   suggestions: Suggestions,
   add: (text: string) => void,
+  cancel?: () => void,
 ): void {
   if (event.key === "Enter") {
     event.preventDefault();
     add(suggestions.chosen ?? input.value);
-  } else if (event.key === "Escape" && suggestions.isOpen) {
-    event.stopPropagation();
-    suggestions.close();
-  } else if (event.key === "Tab") suggestions.close();
+  } else if (event.key === "Escape") escaped(event, suggestions, cancel);
+  else if (event.key === "Tab") suggestions.close();
   else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
     if (!suggestions.isOpen) suggestions.show();
     else suggestions.move(event.key === "ArrowDown" ? 1 : -1);
+  }
+}
+
+/** Échap ferme d'abord la liste ouverte ; sans liste, le champ compact annule la saisie. */
+function escaped(event: KeyboardEvent, suggestions: Suggestions, cancel?: () => void): void {
+  if (suggestions.isOpen) {
+    event.stopPropagation();
+    suggestions.close();
+  } else if (cancel !== undefined) {
+    event.stopPropagation();
+    cancel();
   }
 }
