@@ -37,6 +37,7 @@ crm-aucun-projet = Kein Projekt.
 crm-toutes-les-actions = Alle Aktionen
 crm-toutes-les-actions-de = Alle Aktionen von { $nom }
 crm-en-retard = { $nombre } überfällig
+crm-colonne-en-retard = { $nombre } überfällig
 crm-a-faire-aujourdhui = Heute fällig
 crm-a-faire-aujourdhui-nombre = { $nombre } heute fällig
 crm-compte-personnes = { $nombre ->

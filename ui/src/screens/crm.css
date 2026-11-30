@@ -211,8 +211,13 @@
   background: var(--palette-rouge);
   color: var(--on-danger);
   border-radius: 999px;
-  padding: 0 0.45rem;
+  padding: 0 0.5rem;
+  margin-left: auto;
   font-size: 0.8rem;
+  white-space: nowrap;
+}
+.crm-late-count ~ .crm-stage-remove {
+  margin-left: 0;
 }
 .crm-stage-remove {
   margin-left: auto;
