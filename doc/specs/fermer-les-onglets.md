@@ -22,4 +22,4 @@ Fermer d'un geste tous les onglets d'une colonne sauf celui qu'on garde, ou tous
 
 ## 4. Vérifié
 
-Tests de l'état des colonnes (`columns-close.test.ts`), du menu d'un onglet (`note-menu.test.ts`, `tabs-view.browser.test.ts`) et parcours `columns-close` (quatre onglets, deux colonnes, colonne seule, saisie en cours). Décision : fiche 0127.
+Tests de l'état des colonnes (`columns-close.test.ts`), du menu d'un onglet (`note-menu.test.ts`, `tabs-view.browser.test.ts`) et parcours `columns-close` (quatre onglets, deux colonnes, colonne seule, saisie en cours). Décision : fiche 0129.

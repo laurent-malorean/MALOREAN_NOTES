@@ -1,4 +1,4 @@
-# 0127 — « Fermer les autres » et « Fermer tout » : deux transitions de l'état des colonnes
+# 0129 — « Fermer les autres » et « Fermer tout » : deux transitions de l'état des colonnes
 
 - **Date** : 2026-11-30
 - **Statut** : acceptée
