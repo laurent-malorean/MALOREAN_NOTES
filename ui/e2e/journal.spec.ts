@@ -57,8 +57,14 @@ test("Cmd+Maj+J ouvre la note du jour depuis le modèle Journal, dans le dossier
   await dialog.getByLabel("Dossier des modèles").selectOption({ label: "Modèles" });
   // Le dossier du journal se choisit dans la liste : « Nouveau dossier… » en crée un au besoin.
   await dialog.getByLabel("Dossier du journal").selectOption({ label: "Nouveau dossier…" });
-  await dialog.getByLabel("Nom du nouveau dossier").fill("Carnet");
-  await dialog.getByLabel("Nom du nouveau dossier").press("Enter");
+  await dialog
+    .getByRole("group", { name: "Journal", exact: true })
+    .getByLabel("Nom du nouveau dossier")
+    .fill("Carnet");
+  await dialog
+    .getByRole("group", { name: "Journal", exact: true })
+    .getByLabel("Nom du nouveau dossier")
+    .press("Enter");
   await expect(dialog.getByLabel("Dossier du journal")).toHaveValue("Carnet");
   await dialog.getByLabel("Créer la note du jour au lancement").uncheck();
   await dialog.getByRole("button", { name: "Fermer" }).click();
@@ -87,8 +93,14 @@ test("« Nouveau dossier… » accepte un chemin imbriqué : la note du jour y e
   const dialog = page.getByRole("dialog", { name: "Réglages" });
   await dialog.getByRole("tab", { name: "Écriture" }).click();
   await dialog.getByLabel("Dossier du journal").selectOption({ label: "Nouveau dossier…" });
-  await dialog.getByLabel("Nom du nouveau dossier").fill("Perso/Carnet");
-  await dialog.getByLabel("Nom du nouveau dossier").press("Enter");
+  await dialog
+    .getByRole("group", { name: "Journal", exact: true })
+    .getByLabel("Nom du nouveau dossier")
+    .fill("Perso/Carnet");
+  await dialog
+    .getByRole("group", { name: "Journal", exact: true })
+    .getByLabel("Nom du nouveau dossier")
+    .press("Enter");
   await expect(dialog.getByLabel("Dossier du journal")).toHaveValue("Perso/Carnet");
   await dialog.getByLabel("Créer la note du jour au lancement").uncheck();
   await dialog.getByRole("button", { name: "Fermer" }).click();
@@ -118,10 +130,12 @@ test("les deux dossiers des réglages se choisissent dans une liste en arboresce
 
   const journal = dialog.getByLabel("Dossier du journal");
   await journal.selectOption({ label: "Nouveau dossier…" });
-  const name = dialog.getByLabel("Nom du nouveau dossier");
+  const name = dialog
+    .getByRole("group", { name: "Journal", exact: true })
+    .getByLabel("Nom du nouveau dossier");
   await name.fill("a//b");
   await name.press("Enter");
-  await expect(dialog.getByText("Ce nom ne convient pas")).toBeVisible();
+  await expect(dialog.locator("#setting-journalFolder-error")).toBeVisible();
   await name.press("Escape");
   await expect(name).toBeHidden();
   await expect(dialog).toBeVisible();

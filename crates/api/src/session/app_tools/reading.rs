@@ -112,20 +112,20 @@ fn content_types(arguments: &Value) -> Result<Vec<ContentType>, String> {
                     format!(
                         "unknown content type: `{name}`; those of a note: `note`, \
                          `cahier-de-recherche`, `carte-mentale`, {crm_types}, \
-                         `agenda-12`, `agenda-12-evenement`"
+                         `agenda-12`, `agenda-12-evenement`, `reporting`"
                     )
                 })
         },
     )
 }
 
-/// Le nom du type de contenu d'un CRM, de l'une de ses fiches, d'un agenda 12 ou d'un événement ;
-/// rien pour le reste.
+/// Le nom du type de contenu d'un CRM, de l'une de ses fiches, d'un agenda 12, d'un événement ou d'un
+/// reporting ; rien pour le reste.
 fn typed_name_of(content_type: ContentType) -> Option<&'static str> {
     let typed = content_type.crm_kind().is_some()
         || matches!(
             content_type,
-            ContentType::Agenda12 | ContentType::Agenda12Event
+            ContentType::Agenda12 | ContentType::Agenda12Event | ContentType::Reporting
         );
     typed.then(|| content_type.name())
 }

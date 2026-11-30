@@ -61,6 +61,7 @@ describe("barre des menus", () => {
           "Nouvelle note Cmd+N",
           "Nouvelle note depuis un modèle… Cmd+Shift+N",
           "Note du jour Cmd+Shift+J",
+          "Reporting de la semaine",
           "Nouveau cahier de recherche…",
           "Nouvelle carte mentale…",
           "Nouveau canvas…",

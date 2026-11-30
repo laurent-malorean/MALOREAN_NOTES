@@ -14,7 +14,7 @@ export const INTERFACE_MODULES = [
   ["cahier-de-recherche", /(^|\/)research-notebook/],
   ["menus", /(^|\/)(app-menu|new-content-menu|note-menu|context-menu|new-contents|content-type|menus-icons)/],
   ["commandes", /(^|\/)(commands|palette|shortcuts?|quick-open|screen-actions)/],
-  ["reglages", /(^|\/)(settings|connection-settings|index-settings|index-status|meaning|favorites?|journal|templates|favorite-star|workspace-settings)/],
+  ["reglages", /(^|\/)(settings|connection-settings|index-settings|index-status|meaning|favorites?|journal|reporting|templates|favorite-star|workspace-settings)/],
   ["recherche", /(^|\/)(search|result-sections)/],
   ["ecriture", /(^|\/)(writing|format-bar|editor-tools|proposal|typewriter|focus)/],
   ["editeur", /^editor\/.*$/],

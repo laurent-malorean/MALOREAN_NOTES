@@ -56,6 +56,23 @@ describe("partie « Ce que les IA peuvent faire » de l'onglet « Brancher une I
     expect(t.all?.open).toBe(false);
   });
 
+  it("titre la partie du reporting « Reporting » et montre le résumé de son outil", () => {
+    const t = setup([
+      {
+        name: "find_or_create_reporting",
+        part: "reporting",
+        summaryKey: "outils-mcp-find-or-create-reporting",
+      },
+    ]);
+    expect(t.parts().map((part) => part.querySelector("summary")?.textContent)).toEqual([
+      "Reporting1 outil",
+    ]);
+    expect(t.frame.textContent).toContain("find_or_create_reporting");
+    expect(t.frame.textContent).toContain(
+      "Retrouve le reporting d'une semaine, ou le crée s'il n'existe pas.",
+    );
+  });
+
   it("regroupe les outils par partie, dans l'ordre reçu, chaque partie avec son nombre d'outils", () => {
     const t = setup(TOOLS);
     expect(

@@ -30,6 +30,7 @@ mod mind_map_contract_tests;
 mod quick_open;
 mod recent_notes;
 mod redirect;
+mod reporting;
 mod research_notebook;
 mod saving;
 mod tags;

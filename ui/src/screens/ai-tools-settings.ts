@@ -22,6 +22,7 @@ const PART_TITLES: Readonly<Record<string, () => string>> = {
   canvas: () => t("commun-type-canvas"),
   crm: () => t("commun-type-crm"),
   "agenda-12": () => t("commun-type-agenda-12"),
+  reporting: () => t("commun-type-reporting"),
 };
 
 const partTitle = (id: string) => PART_TITLES[id]?.() ?? id;

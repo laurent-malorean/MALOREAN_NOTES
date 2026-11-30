@@ -73,7 +73,7 @@ L'application reconnaît une note « neuve » à son nom (`sans-titre`, `sans-ti
 
 ## 7. Les outils offerts aux IA
 
-Le serveur MCP offre 73 outils (`doc/mcp/`). Deux lecteurs, deux textes :
+Le serveur MCP offre 74 outils (`doc/mcp/`). Deux lecteurs, deux textes :
 
 - **Pour l'IA** : la description de chaque outil est en **anglais**, précise et technique (paramètres, règles). Elle n'est pas traduite : le comportement de l'IA ne dépend pas de la langue de l'interface.
 - **Pour l'humain** : un **résumé** d'une phrase par outil, dans le catalogue, dans chaque langue. Il dit à quoi sert l'outil, sans reprendre la description de l'IA.

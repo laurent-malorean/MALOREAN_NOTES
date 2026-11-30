@@ -39,6 +39,7 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
         t("reglages-onglet-ecriture"),
         t("reglages-groupe-modeles"),
         t("reglages-groupe-journal"),
+        t("commun-type-reporting"),
       ];
     },
   },

@@ -4,9 +4,11 @@
 //! Chacun est autorisé ou non pour les IA (décoché au départ) : une IA branchée ne voit et ne vise
 //! que les espaces autorisés (fiche 0074). Chacun a aussi son dossier des modèles, s'il en a choisi un
 //! (fiche 0077) : gardé ici, là où l'interface, les IA branchées et la colonne Claude Code le lisent.
-//! Et sa note des favoris, s'il en a choisi une (fiche 0102).
+//! Et sa note des favoris, s'il en a choisi une (fiche 0102). Et les réglages de ses reportings (spécification
+//! `doc/specs/reporting-hebdomadaire.md`) : le dossier, le premier jour de la semaine, les jours actifs.
 
 use domain::favorites_note::{PlaceChange, followed};
+use domain::reporting::ReportingSettings;
 use domain::{Folder, NotePath};
 
 use crate::{AppError, WorkspaceLocation};
@@ -65,6 +67,9 @@ pub struct Workspaces {
     /// Pour chaque espace de la liste, dans le même ordre : sa note des favoris, s'il en a choisi
     /// une (fiche 0102).
     favorites: Vec<Option<NotePath>>,
+    /// Pour chaque espace de la liste, dans le même ordre : les réglages de ses reportings
+    /// (ceux par défaut tant qu'il n'en a pas choisi d'autres).
+    reporting: Vec<ReportingSettings>,
     active: Option<WorkspaceName>,
 }
 
@@ -88,11 +93,13 @@ impl Workspaces {
         let allowed = vec![false; list.len()];
         let templates = vec![None; list.len()];
         let favorites = vec![None; list.len()];
+        let reporting = vec![ReportingSettings::default(); list.len()];
         Self {
             list,
             allowed,
             templates,
             favorites,
+            reporting,
             active,
         }
     }
@@ -140,6 +147,7 @@ impl Workspaces {
         self.allowed.push(false);
         self.templates.push(None);
         self.favorites.push(None);
+        self.reporting.push(ReportingSettings::default());
         Ok(self)
     }
 
@@ -196,6 +204,7 @@ impl Workspaces {
         self.allowed.remove(index);
         self.templates.remove(index);
         self.favorites.remove(index);
+        self.reporting.remove(index);
         Ok(self)
     }
 
@@ -298,6 +307,44 @@ impl Workspaces {
             }
         }
         self
+    }
+
+    /// La même liste, où les espaces qui portent ces noms ont ces réglages de reporting ; un nom
+    /// inconnu est oublié. Sert à relire ce qui a été gardé.
+    #[must_use]
+    pub fn with_reporting_settings(mut self, saved: &[(WorkspaceName, ReportingSettings)]) -> Self {
+        for (workspace, reporting) in self.list.iter().zip(&mut self.reporting) {
+            if let Some((_, settings)) =
+                saved.iter().find(|(name, _)| name.same_as(&workspace.name))
+            {
+                reporting.clone_from(settings);
+            }
+        }
+        self
+    }
+
+    /// Les réglages des reportings de l'espace de travail `name` ; ceux par défaut s'il n'en a pas
+    /// choisi d'autres, ou s'il est inconnu.
+    #[must_use]
+    pub fn reporting_settings(&self, name: &WorkspaceName) -> ReportingSettings {
+        self.index_of(name)
+            .map(|index| self.reporting[index].clone())
+            .unwrap_or_default()
+    }
+
+    /// La même liste, les réglages des reportings de l'espace de travail `name` devenus `settings`.
+    ///
+    /// # Errors
+    ///
+    /// [`AppError::WorkspaceNotFound`] si aucun ne porte ce nom.
+    pub fn choosing_reporting_settings(
+        mut self,
+        name: &WorkspaceName,
+        settings: ReportingSettings,
+    ) -> Result<Self, AppError> {
+        let index = self.index_of(name)?;
+        self.reporting[index] = settings;
+        Ok(self)
     }
 
     /// L'espace de travail `name` est-il autorisé pour les IA ? Faux s'il est inconnu.

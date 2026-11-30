@@ -151,7 +151,10 @@ pub fn replaced(
     new_text: &str,
     replace_all: bool,
 ) -> Result<Replaced, RefusedReplacement> {
-    if !matches!(kind, ContentType::Note | ContentType::Agenda12Event) {
+    if !matches!(
+        kind,
+        ContentType::Note | ContentType::Agenda12Event | ContentType::Reporting
+    ) {
         return Err(RefusedReplacement::NotANote(kind));
     }
     if old_text.is_empty() {
@@ -351,9 +354,26 @@ mod tests {
     }
 
     #[test]
-    fn only_a_simple_note_or_an_event_of_an_agenda_12_can_be_changed() {
+    fn the_text_of_a_reporting_is_replaced_like_the_text_of_a_note() {
+        let done = replaced(
+            ContentType::Reporting,
+            "---\ntype: reporting\n---\n# S\n\n## Lundi\n",
+            "## Lundi\n",
+            "## Lundi\n- fait\n",
+            false,
+        )
+        .unwrap();
+        assert_eq!(done.count, 1);
+        assert!(done.content.ends_with("## Lundi\n- fait\n"));
+    }
+
+    #[test]
+    fn only_a_simple_note_an_event_of_an_agenda_12_or_a_reporting_can_be_changed() {
         for kind in ContentType::ALL {
-            if kind != ContentType::Note && kind != ContentType::Agenda12Event {
+            if !matches!(
+                kind,
+                ContentType::Note | ContentType::Agenda12Event | ContentType::Reporting
+            ) {
                 assert_eq!(
                     replaced(kind, "# T\nun", "un", "deux", false),
                     Err(RefusedReplacement::NotANote(kind)),

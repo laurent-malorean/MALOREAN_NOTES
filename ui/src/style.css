@@ -3013,3 +3013,16 @@ button.claude-chip:hover {
 .voice-beeps .setting-help {
   grid-column: 2;
 }
+
+/* Réglages, partie « Reporting » : les sept cases des jours actifs, sur une ou deux lignes ; la case grisée (le dernier jour actif) dit sa raison dessous */
+.reporting-days-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+}
+.reporting-days-boxes input:disabled + label {
+  color: var(--muted);
+}
+.reporting-days .setting-help[hidden] {
+  display: none;
+}

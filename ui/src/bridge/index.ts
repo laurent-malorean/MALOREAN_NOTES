@@ -89,6 +89,7 @@ export * from "./agenda-12";
 export * from "./language";
 export * from "./mcp-servers";
 export * from "./mind-map";
+export * from "./reporting";
 
 export type {
   VoiceEventItem,

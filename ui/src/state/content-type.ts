@@ -16,6 +16,7 @@ const LABELS: Record<ContentTypeItem, () => string> = {
   crmProject: () => t("commun-type-projet"),
   agenda12: () => t("commun-type-agenda-12"),
   agenda12Event: () => t("menus-type-evenement"),
+  reporting: () => t("commun-type-reporting"),
 };
 
 /** Le nom montré d'un type de contenu, sur chaque résultat de recherche. */

@@ -19,6 +19,7 @@ mod links;
 mod mcp_servers;
 mod meaning;
 mod mind_map;
+mod reporting;
 mod templates;
 mod turn_settings;
 mod voice;
@@ -56,6 +57,7 @@ pub use meaning::{
 pub use mind_map::{
     MindMapDropItem, MindMapEditItem, MindMapGestureItem, MindMapItem, MindNodeItem, PlaceItem,
 };
+pub use reporting::{ReportingSettingsItem, WeeklyReportingItem};
 pub use templates::TemplatesFolderItem;
 pub use turn_settings::{ClaudeModelItem, EffortItem, TurnSettingsItem};
 pub(crate) use turn_settings::{continued_conversation, turn_settings};

@@ -6,6 +6,7 @@
 )]
 
 use domain::external_servers::ServerName;
+use domain::reporting::{ActiveDays, ReportingSettings, Weekday};
 use domain::voice_shortcut::VoiceShortcut;
 use domain::{Folder, MeaningModel, NotePath};
 
@@ -30,6 +31,8 @@ pub fn preferences_contract<P: Preferences>(fresh: impl Fn() -> P) {
     allowed_workspaces_follow_a_renaming_and_a_removal(&fresh());
     templates_folders_are_read_back_and_none_is_chosen_at_first(&fresh());
     templates_folders_follow_a_renaming_and_a_removal(&fresh());
+    reporting_settings_are_read_back_and_the_default_ones_apply_at_first(&fresh());
+    reporting_settings_follow_a_renaming_and_a_removal(&fresh());
     favorites_notes_are_read_back_and_none_is_chosen_at_first(&fresh());
     favorites_notes_follow_a_renaming_and_a_removal(&fresh());
     the_voice_language_is_the_macs_at_first_launch_and_is_read_back(&fresh());
@@ -305,6 +308,94 @@ fn templates_folders_follow_a_renaming_and_a_removal(preferences: &impl Preferen
     assert_eq!(
         preferences.workspaces().unwrap().templates_folder(&travail),
         None
+    );
+}
+
+fn reporting_settings_are_read_back_and_the_default_ones_apply_at_first(
+    preferences: &impl Preferences,
+) {
+    let notes = WorkspaceName::new("Notes").unwrap();
+    let travail = WorkspaceName::new("Travail").unwrap();
+    let workspaces = Workspaces::default()
+        .added(workspace("Notes", "/Users/moi/Notes"))
+        .unwrap()
+        .added(workspace("Travail", "/Users/moi/Travail"))
+        .unwrap();
+    preferences.save_workspaces(&workspaces).unwrap();
+    let read = preferences.workspaces().unwrap();
+    assert_eq!(
+        read.reporting_settings(&notes),
+        ReportingSettings::default()
+    );
+    assert_eq!(
+        read.reporting_settings(&travail),
+        ReportingSettings::default()
+    );
+
+    let settings = ReportingSettings {
+        folder: Folder::parse("Perso/Suivi").unwrap(),
+        week_start: Weekday::Sunday,
+        active_days: ActiveDays::from_days(&[Weekday::Tuesday, Weekday::Saturday]).unwrap(),
+    };
+    let chosen = workspaces
+        .choosing_reporting_settings(&travail, settings.clone())
+        .unwrap();
+    preferences.save_workspaces(&chosen).unwrap();
+    let read = preferences.workspaces().unwrap();
+    assert_eq!(read.reporting_settings(&travail), settings);
+    assert_eq!(
+        read.reporting_settings(&notes),
+        ReportingSettings::default()
+    );
+    assert_eq!(read, chosen);
+
+    // Revenir aux réglages par défaut est un choix comme un autre.
+    let back = chosen
+        .choosing_reporting_settings(&travail, ReportingSettings::default())
+        .unwrap();
+    preferences.save_workspaces(&back).unwrap();
+    assert_eq!(
+        preferences
+            .workspaces()
+            .unwrap()
+            .reporting_settings(&travail),
+        ReportingSettings::default()
+    );
+}
+
+fn reporting_settings_follow_a_renaming_and_a_removal(preferences: &impl Preferences) {
+    let notes = WorkspaceName::new("Notes").unwrap();
+    let perso = WorkspaceName::new("Perso").unwrap();
+    let settings = ReportingSettings {
+        week_start: Weekday::Wednesday,
+        ..ReportingSettings::default()
+    };
+    let workspaces = Workspaces::default()
+        .added(workspace("Notes", "/Users/moi/Notes"))
+        .unwrap()
+        .added(workspace("Travail", "/Users/moi/Travail"))
+        .unwrap()
+        .choosing_reporting_settings(&notes, settings.clone())
+        .unwrap()
+        .renamed(&notes, perso.clone())
+        .unwrap();
+    preferences.save_workspaces(&workspaces).unwrap();
+    let read = preferences.workspaces().unwrap();
+    assert_eq!(read.reporting_settings(&perso), settings);
+    assert_eq!(
+        read.reporting_settings(&notes),
+        ReportingSettings::default()
+    );
+    preferences
+        .save_workspaces(&read.removed(&perso).unwrap())
+        .unwrap();
+    let travail = WorkspaceName::new("Travail").unwrap();
+    assert_eq!(
+        preferences
+            .workspaces()
+            .unwrap()
+            .reporting_settings(&travail),
+        ReportingSettings::default()
     );
 }
 

@@ -44,4 +44,6 @@ type: reporting
 Une section `##` par jour actif, dans l'ordre ; les jours inactifs n'en ont pas.
 
 - Le titre `#` et les titres `##` des jours sont écrits une fois, dans la langue de l'interface du moment ; l'application ne les réécrit jamais ensuite.
-- Après la création, le texte est libre : on ajoute, retire ou renomme ce qu'on veut.
+- Le titre dit le numéro de la semaine sur deux chiffres, son premier et son dernier jour, et l'année du dernier jour ; l'année du premier jour s'y ajoute quand la semaine est à cheval sur deux années (`Semaine 01 : du 29 décembre 2025 au 4 janvier 2026`). Le premier du mois s'écrit « 1er » en français.
+- Après la création, le texte est libre : on ajoute, retire ou renomme ce qu'on veut, le titre compris : le nom du fichier, lui, ne suit jamais le titre.
+- Une IA retrouve ou crée le reporting d'une semaine par l'outil `find_or_create_reporting` (`doc/mcp/reporting.md`).

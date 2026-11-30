@@ -16,7 +16,7 @@ pub const MAX_READ_CHARACTERS: usize = 60_000;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RefusedReading {
     /// Le contenu n'est pas une note simple : un cahier de recherche, une carte mentale, un canvas,
-    /// un CRM, une fiche de CRM ou un agenda 12. Un événement d'un agenda 12 se lit comme une note.
+    /// un CRM, une fiche de CRM ou un agenda 12. Un événement d'un agenda 12 et un reporting de la semaine se lisent comme une note.
     NotANote(ContentType),
 }
 
@@ -97,7 +97,10 @@ pub struct ReadableNote {
 ///
 /// [`RefusedReading::NotANote`] si ce n'est pas une note simple.
 pub fn readable(kind: ContentType, content: &str) -> Result<ReadableNote, RefusedReading> {
-    if !matches!(kind, ContentType::Note | ContentType::Agenda12Event) {
+    if !matches!(
+        kind,
+        ContentType::Note | ContentType::Agenda12Event | ContentType::Reporting
+    ) {
         return Err(RefusedReading::NotANote(kind));
     }
     let (header, body) = split_exact(content);
@@ -171,10 +174,13 @@ mod tests {
     }
 
     #[test]
-    fn every_content_other_than_a_simple_note_or_an_agenda_12_event_is_refused() {
+    fn every_content_other_than_a_simple_note_an_agenda_12_event_or_a_reporting_is_refused() {
         for kind in ContentType::ALL {
             let refused = readable(kind, "# Titre");
-            if kind == ContentType::Note || kind == ContentType::Agenda12Event {
+            if matches!(
+                kind,
+                ContentType::Note | ContentType::Agenda12Event | ContentType::Reporting
+            ) {
                 assert!(refused.is_ok());
             } else {
                 assert_eq!(refused, Err(RefusedReading::NotANote(kind)));

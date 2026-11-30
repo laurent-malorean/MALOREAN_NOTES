@@ -61,6 +61,14 @@ reglages-journal-dossier-etiquette = Dossier du journal
 reglages-journal-dossier-aide = Créé au besoin. La note du jour y est rangée sous sa date, pour « Note du jour ».
 reglages-journal-au-lancement = Créer la note du jour au lancement
 
+# Le reporting de la semaine
+reglages-reporting-dossier-etiquette = Dossier des reportings
+reglages-reporting-dossier-aide = Créé au besoin, avec un sous-dossier par année. Le changer ne déplace aucun reporting existant.
+reglages-reporting-premier-jour-etiquette = Premier jour de la semaine
+reglages-reporting-premier-jour-aide = Fixe le premier et le dernier jour de chaque reporting, et son numéro de semaine. Ne change aucun reporting existant.
+reglages-reporting-jours-actifs-etiquette = Jours actifs
+reglages-reporting-dernier-jour = Au moins un jour reste actif : cette case ne peut pas être décochée.
+
 # L'index de mots
 reglages-index-lecture = Lecture de l'état de l'index…
 reglages-index-barre = Index des notes

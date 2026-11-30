@@ -1,6 +1,6 @@
 # Notes
 
-Six outils pour lire, créer, changer, renommer, ranger et jeter une note. Une note simple se lit avec `read_note` et se change avec `replace_in_note` ; les autres contenus (cahier de recherche, carte mentale, canvas, CRM et ses fiches, agenda 12) ont leurs outils, et ces deux outils les refusent en les nommant. Les événements d'un agenda 12 sont des notes simples : leur texte se lit et se change avec ces deux outils.
+Six outils pour lire, créer, changer, renommer, ranger et jeter une note. Une note simple se lit avec `read_note` et se change avec `replace_in_note` ; les autres contenus (cahier de recherche, carte mentale, canvas, CRM et ses fiches, agenda 12) ont leurs outils, et ces deux outils les refusent en les nommant. Les événements d'un agenda 12 et les reportings de la semaine (`type: reporting`, [`reporting.md`](reporting.md)) sont des notes simples : leur texte se lit et se change avec ces deux outils.
 
 Le format d'une note (en-tête, titre `#`, liens) est décrit dans [`doc/format/note.md`](../format/note.md) ; le nom des fichiers, la corbeille, les pièces jointes et l'historique dans [`doc/format/espace-de-travail.md`](../format/espace-de-travail.md).
 
@@ -112,7 +112,7 @@ Remplace un texte par un autre dans une note simple, avec les règles de la sais
 - introuvable : « the text to replace (old_text) is not found in the note: copy it identically, with its capitals, accents, spaces and line breaks; nothing was changed » ;
 - répété sans `replace_all` : « the text to replace (old_text) appears N times (…): add text around it so that it appears only once, or pass replace_all as true to replace all the occurrences; nothing was changed » ; la parenthèse donne les premières lignes où il commence, 5 au plus ;
 - un cahier de recherche : « this note is a research notebook: only entries are added to it (add_entry), its text is never replaced » ;
-- une carte mentale, un canvas, un CRM, une fiche de CRM ou un agenda 12 : la phrase nomme les outils à utiliser à la place (un événement d'un agenda 12 se change comme une note simple) ;
+- une carte mentale, un canvas, un CRM, une fiche de CRM ou un agenda 12 : la phrase nomme les outils à utiliser à la place (un événement d'un agenda 12 et un reporting se changent comme une note simple) ;
 - note introuvable.
 
 **Garde-fou du web** : retenu.
@@ -140,7 +140,7 @@ Selon le contenu :
 - un canvas : il n'a pas de titre `#`, son fichier prend le nom du titre (« Mon plan » donne `mon-plan.canvas`) et son contenu n'est pas touché ;
 - un CRM ou un agenda 12 : le dossier de ses fiches (ou de ses événements) le suit sous son nouveau nom, sans qu'aucune fiche soit réécrite ;
 - une fiche de CRM (entreprise, personne, action, projet) : refusée, son nom se change dans son écran ;
-- un événement d'un agenda 12 : seule sa ligne de titre change, le nom de son fichier ne change jamais.
+- un événement d'un agenda 12 ou un reporting de la semaine : seule sa ligne de titre change, le nom de son fichier ne change jamais.
 
 Un titre vide est refusé et rien ne change ; un titre pris reçoit un numéro (« Plan 2 »). Un CRM ou un agenda 12 dont le nom de dossier de fiches serait pris reçoit aussi un numéro.
 

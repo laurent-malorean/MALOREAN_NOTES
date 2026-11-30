@@ -20,6 +20,7 @@ describe("palette de commandes", () => {
       ["new-note", "Nouvelle note", "Cmd+N"],
       ["new-note-from-template", "Nouvelle note depuis un modèle", "Cmd+Maj+N"],
       ["daily-note", "Note du jour", "Cmd+Maj+J"],
+      ["weekly-reporting", "Reporting de la semaine", null],
       ["new-research-notebook", "Nouveau cahier de recherche", null],
       ["new-mind-map", "Nouvelle carte mentale", null],
       ["new-canvas", "Canvas : créer un canvas", null],

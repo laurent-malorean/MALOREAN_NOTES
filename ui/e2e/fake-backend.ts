@@ -15,7 +15,9 @@ import { type FakeMenu, fakeMenu, fakeMenuState } from "./fake-menu";
 import { type FakeMeaning, fakeMeaning, fakeMeaningState } from "./fake-meaning";
 import { fakeCanvases } from "./fake-canvas";
 import { fakeFavorites } from "./fake-favorites";
+import { fakeLanguage } from "./fake-language";
 import { fakeLinks } from "./fake-links";
+import { fakeReporting } from "./fake-reporting";
 import { fakeAgenda12 } from "./fake-agenda-12";
 import { type FakeMcpServers, fakeMcpServers, fakeMcpServersState } from "./fake-mcp-servers";
 import { type FakeVoice, fakeVoice, fakeVoiceState } from "./fake-voice";
@@ -227,8 +229,8 @@ const DAILY_TITLE = "16 novembre 2026";
 const wantedName = (path: string, content: string) =>
   path.endsWith(`${DAILY_NAME}.md`) && titleOf(content) === DAILY_TITLE
     ? DAILY_NAME
-    : /^type: agenda-12-evenement$/m.test(content)
-      ? // Le nom de fichier d'un événement d'un agenda 12 ne change jamais (fiche 0104).
+    : /^type: (?:agenda-12-evenement|reporting)$/m.test(content)
+      ? // Le nom de fichier d'un événement d'un agenda 12 ou d'un reporting ne change jamais (fiche 0104).
         (path.split("/").at(-1) ?? "").replace(/\.md$/, "")
       : slug(titleOf(content));
 
@@ -557,15 +559,11 @@ const windowCommands: Record<string, (args: Record<string, unknown>) => unknown>
   ...fakeClaude(backend, (path, content) => backend.changeOutside(path, content)),
 };
 
-commands.set_working_language = ({ language = "fr" }) => language;
-commands.journal_names = () => ["Journal"];
-// La langue de l'interface gardée par Rust : elle survit au rechargement de la page, comme preferences.json.
-const LANGUAGE_KEY = "fake.interface-language";
-commands.interface_language = () => sessionStorage.getItem(LANGUAGE_KEY);
-commands.choose_interface_language = ({ language }) =>
-  void (language
-    ? sessionStorage.setItem(LANGUAGE_KEY, language)
-    : sessionStorage.removeItem(LANGUAGE_KEY));
+Object.assign(
+  commands,
+  fakeLanguage(),
+  fakeReporting(backend, () => (clock += 1)),
+);
 commands.open_link_target = ({ target = "" }) => void backend.opened.push(target);
 commands.open_web_address = ({ address = "" }) => void backend.opened.push(address);
 

@@ -61,6 +61,14 @@ reglages-journal-dossier-etiquette = Carpeta del diario
 reglages-journal-dossier-aide = Se crea si hace falta. La nota del día se guarda en ella con su fecha, para “Nota del día”.
 reglages-journal-au-lancement = Crear la nota del día al abrir
 
+# Le reporting de la semaine
+reglages-reporting-dossier-etiquette = Carpeta de los informes semanales
+reglages-reporting-dossier-aide = Se crea cuando hace falta, con una subcarpeta por año. Cambiarla no mueve ningún informe semanal existente.
+reglages-reporting-premier-jour-etiquette = Primer día de la semana
+reglages-reporting-premier-jour-aide = Fija el primer y el último día de cada informe semanal, y su número de semana. No cambia ningún informe semanal existente.
+reglages-reporting-jours-actifs-etiquette = Días activos
+reglages-reporting-dernier-jour = Al menos un día sigue activo: esta casilla no se puede desmarcar.
+
 # L'index de mots
 reglages-index-lecture = Leyendo el estado del índice…
 reglages-index-barre = Índice de notas

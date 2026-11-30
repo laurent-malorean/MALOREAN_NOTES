@@ -308,7 +308,7 @@ fn a_search_by_an_unknown_content_type_or_an_invalid_folder_is_refused() {
         ),
         "unknown content type: `kanban`; those of a note: `note`, `cahier-de-recherche`, `carte-mentale`, \
          `crm`, `crm-entreprise`, `crm-personne`, `crm-action`, `crm-projet`, \
-         `agenda-12`, `agenda-12-evenement`"
+         `agenda-12`, `agenda-12-evenement`, `reporting`"
     );
     assert!(
         refused(

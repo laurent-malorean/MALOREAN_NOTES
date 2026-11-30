@@ -76,7 +76,11 @@ const INSTRUCTIONS: &str = "Tools of MALOREAN Notes, the user's notes applicatio
     `read_agenda_12` reads it cell by cell, `add_agenda_12_event` adds an event to it and \
     `close_agenda_12_event` closes one (it goes into the archives); the text of an event is read \
     with `read_note` and changed with `replace_in_note`; do not close anything unless the user \
-    asks.";
+    asks. \
+    The weekly reporting of a week (`type: reporting`, one note per week) is found, or created \
+    if the week has none, by `find_or_create_reporting` (the week of today, or the week of a \
+    `date`): it only gives the path of the note, which is then read with `read_note` and written \
+    with `replace_in_note`; it fills nothing by itself.";
 
 /// L'issue d'un appel d'outil : le texte rendu à Claude, ou ce qui a empêché l'outil.
 pub(super) type ToolOutcome = Result<String, String>;
@@ -225,6 +229,22 @@ mod tests {
             "`close_agenda_12_event`",
             "`read_note`",
             "do not close anything unless the user asks",
+        ] {
+            assert!(text.contains(expected), "{expected}");
+        }
+    }
+
+    #[test]
+    fn the_introduction_names_the_reporting_tool_and_how_to_write_in_the_reporting() {
+        let reply = replied(r#"{"jsonrpc":"2.0","id":0,"method":"initialize"}"#);
+        let text = reply["result"]["instructions"].as_str().unwrap();
+        for expected in [
+            "`type: reporting`",
+            "`find_or_create_reporting`",
+            "`date`",
+            "`read_note`",
+            "`replace_in_note`",
+            "fills nothing",
         ] {
             assert!(text.contains(expected), "{expected}");
         }

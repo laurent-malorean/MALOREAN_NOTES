@@ -61,6 +61,7 @@ commun-type-entreprise = Empresa
 commun-type-personne = Pessoa
 commun-type-projet = Projeto
 commun-type-action = Ação
+commun-type-reporting = Relatório semanal
 
 # Commandes et menus : le même libellé pour la même action
 commun-reglages = Ajustes

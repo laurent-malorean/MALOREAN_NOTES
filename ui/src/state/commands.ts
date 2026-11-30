@@ -8,6 +8,7 @@ export type CommandId =
   | "new-note"
   | "new-note-from-template"
   | "daily-note"
+  | "weekly-reporting"
   | "new-research-notebook"
   | "new-mind-map"
   | "new-canvas"
@@ -93,6 +94,7 @@ export const COMMANDS: readonly Command[] = [
     "Cmd+Maj+N",
   ),
   defineCommand("daily-note", () => t("commandes-note-du-jour"), "Cmd+Maj+J"),
+  defineCommand("weekly-reporting", () => t("commandes-reporting-de-la-semaine")),
   defineCommand("new-research-notebook", () => t("commun-nouveau-cahier-de-recherche")),
   defineCommand("new-mind-map", () => t("commun-nouvelle-carte-mentale")),
   defineCommand("new-canvas", () => t("commandes-canvas-creer")),

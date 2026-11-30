@@ -3,6 +3,7 @@
 commandes-ouvrir-une-note = Abrir una nota
 commandes-ouvrir-le-lien = Abrir el enlace
 commandes-note-du-jour = Nota del día
+commandes-reporting-de-la-semaine = Informe de la semana
 commandes-canvas-creer = Canvas: crear un canvas
 commandes-canvas-tout-voir = Canvas: ver todo
 commandes-canvas-aller-a-un-groupe = Canvas: ir a un grupo

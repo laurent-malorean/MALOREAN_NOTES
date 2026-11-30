@@ -42,7 +42,7 @@ pub(super) struct World {
     pub(super) travail: Arc<InMemoryNoteStore>,
     pub(super) preferences: Arc<FakePreferences>,
     gone: Arc<AtomicBool>,
-    key: String,
+    pub(super) key: String,
 }
 
 pub(super) fn world() -> World {

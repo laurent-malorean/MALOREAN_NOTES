@@ -34,6 +34,8 @@ pub enum ContentTypeItem {
     Agenda12,
     /// Un événement d'un agenda 12.
     Agenda12Event,
+    /// Un reporting de la semaine.
+    Reporting,
 }
 
 impl From<domain::ContentType> for ContentTypeItem {
@@ -52,6 +54,7 @@ impl From<domain::ContentType> for ContentTypeItem {
             domain::ContentType::CrmProject => Self::CrmProject,
             domain::ContentType::Agenda12 => Self::Agenda12,
             domain::ContentType::Agenda12Event => Self::Agenda12Event,
+            domain::ContentType::Reporting => Self::Reporting,
         }
     }
 }

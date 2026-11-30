@@ -33,6 +33,7 @@ pub mod meaning;
 pub mod menu;
 pub mod mind_map;
 pub mod renaming;
+pub mod reporting;
 pub mod research_notebook;
 pub mod tags;
 pub mod templates;
@@ -553,6 +554,9 @@ pub fn invoke_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         voice::stop_voice_input,
         voice::open_voice_privacy_settings,
         claude::answer_view,
+        reporting::reporting_settings,
+        reporting::set_reporting_settings,
+        reporting::open_weekly_reporting,
         templates::templates_folder,
         templates::set_templates_folder,
         templates::import_templates_folders,

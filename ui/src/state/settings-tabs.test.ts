@@ -45,7 +45,7 @@ describe("onglets des réglages", () => {
   it("regroupent chaque onglet avec ses parties, dans l'ordre", () => {
     expect(SETTINGS_TABS.map((tab) => tab.groups)).toEqual([
       ["Affichage", "Langue"],
-      ["Écriture", "Modèles", "Journal"],
+      ["Écriture", "Modèles", "Journal", "Reporting"],
       ["Claude", "Serveurs MCP"],
       ["Index", "Recherche par le sens"],
       ["Saisie vocale"],
@@ -62,6 +62,7 @@ describe("onglets des réglages", () => {
       "Serveurs MCP",
       "Modèles",
       "Journal",
+      "Reporting",
       "Brancher une IA",
       "Ce que les IA peuvent faire",
       "Favoris",
@@ -71,7 +72,7 @@ describe("onglets des réglages", () => {
     ].map((name) => ({ name }));
     expect(placeInTabs(groups).map((tab) => tab.map((group) => group.name))).toEqual([
       ["Affichage"],
-      ["Écriture", "Modèles", "Journal"],
+      ["Écriture", "Modèles", "Journal", "Reporting"],
       ["Claude", "Serveurs MCP"],
       ["Index", "Recherche par le sens"],
       ["Saisie vocale"],
