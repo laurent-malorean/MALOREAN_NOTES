@@ -5,7 +5,8 @@ statut: Progress
 date: '2026-11-27'
 canal: e-mail
 couleur: rose
-tags: [satisfaction, enquête]
+tags: [satisfaction, enquête, acme, MOI]
+projet: '[[appel-d-offres-nordik]]'
 ---
 # Enquête de satisfaction clients
 
