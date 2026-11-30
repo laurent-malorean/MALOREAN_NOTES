@@ -94,14 +94,16 @@ Un canvas venu d'Obsidian qui contient une autre couleur est affiché tel quel, 
 
 ## 9. Navigation et zoom
 
-![Les boutons à droite du canvas : réglages, « Zoomer », « Rétablir le zoom », « Tout voir », « Dézoomer », « Exporter en image », « Annuler », « Rétablir », aide](captures/canvas/boutons.png)
+![La barre de contrôles du canvas, en bas à droite](captures/canvas/boutons.png)
 
 - **Déplacer la vue** : Espace + glisser ; ou le bouton central de la souris + glisser ; la molette déplace verticalement, Maj + molette horizontalement.
-- **Zoom** : Espace ou Cmd + molette ; ou les boutons « Zoomer » et « Dézoomer » en haut à droite.
-- **Tout voir** : bouton « Tout voir » ou Maj + 1.
+- **La barre de contrôles de la vue** (décidé le 30/11, fiche 0133 ; la même que celle de la carte mentale, [carte-mentale.md](carte-mentale.md) § 6.4) remplace la colonne de boutons de droite. Elle est en bas à droite, de gauche à droite : **« Zoom arrière »** (−), **le niveau de zoom** en pourcentage (lecture seule, « 100 % » = taille réelle, mis à jour à chaque zoom, par bouton, molette ou pincement), **« Zoom avant »** (+), un séparateur, **« Tout afficher »** (quatre coins), **« Exporter en image »** (plateau de téléchargement), puis les deux boutons propres au canvas, **« Réglages du canvas »** (engrenage, § 10) et **« Rétablir le zoom »** (flèche circulaire), un séparateur, et **« Aide »** (point d'interrogation : la liste des raccourcis du canvas). Chaque bouton a son libellé en infobulle et comme nom pour les lecteurs d'écran ; la barre se parcourt au clavier (Tab, puis flèches gauche et droite).
+- **Zoom** : Espace ou Cmd + molette ; ou les boutons « Zoom avant » et « Zoom arrière » de la barre.
+- **Tout afficher** : bouton « Tout afficher » ou Maj + 1.
 - **Zoom sur la sélection** : clic droit sur une carte sélectionnée, ou Maj + 2.
-- **Zoom initial** : bouton « Rétablir le zoom » en haut à droite.
-- **Exporter en image** : bouton « Exporter en image » dans la colonne de commandes, dans son propre groupe juste sous les boutons de zoom et avant « Annuler » (icône de plateau de téléchargement, en traits fins comme les autres) ; il lance la même action que la commande « Canvas : exporter en image » (§ 12). Sur un canvas vide il est grisé et son infobulle le dit (« Exporter en image (un canvas vide ne s'exporte pas) »). Écart voulu avec Obsidian, pour la cohérence avec la carte mentale, qui a son bouton « Exporter en image ».
+- **Zoom initial** : bouton « Rétablir le zoom » de la barre (retour à 100 %).
+- **Exporter en image** : bouton « Exporter en image » de la barre ; il lance la même action que la commande « Canvas : exporter en image » (§ 12). Sur un canvas vide il est grisé et son infobulle le dit (« Exporter en image (un canvas vide ne s'exporte pas) »). Écart voulu avec Obsidian, pour la cohérence avec la carte mentale, qui a le même bouton au même endroit.
+- Les boutons « Annuler » et « Rétablir » n'existent plus : ils restent au clavier (§ 11).
 
 ## 10. Réglages du canvas (icône engrenage)
 
@@ -113,16 +115,13 @@ Un canvas venu d'Obsidian qui contient une autre couleur est affiché tel quel, 
 
 ## 11. Annuler et rétablir
 
-![Annuler et rétablir, dans les boutons à droite du canvas](captures/canvas/boutons.png)
-
-- **Annuler** : bouton « Annuler » à droite du canvas, ou Cmd + Z.
-- **Rétablir** : bouton « Rétablir », ou Cmd + Maj + Z (ou Cmd + Y).
+- **Annuler** : Cmd + Z.
+- **Rétablir** : Cmd + Maj + Z (ou Cmd + Y).
+- Il n'y a pas de bouton (décidé le 30/11, fiche 0133) ; l'aide de la barre de contrôles (§ 9) rappelle ces deux raccourcis.
 
 ## 12. Exporter en image
 
-![Le bouton d'export en image, dans les boutons à droite du canvas](captures/canvas/boutons.png)
-
-Bouton **« Exporter en image »** de la colonne de commandes (§ 9, écart voulu avec Obsidian pour la cohérence avec la carte mentale) ou commande **« Canvas : exporter en image »** (bureau) : la même action. Options : « Zone » (canvas entier ou fenêtre seulement), « Zoom » (qualité, taille estimée affichée), « Afficher le logo » (activé par défaut), « Mode confidentiel » (masque tout le texte, désactivé par défaut). Nom proposé : le nom du canvas, en `.png`. Un canvas vide ne s'exporte pas. Si une image du canvas ne peut pas être lue, l'export est refusé avec un message qui nomme le fichier (« L'image « … » n'a pas pu être lue : l'export est annulé. ») et aucun fichier n'est écrit ; une image n'est jamais exportée vide en silence.
+Bouton **« Exporter en image »** de la barre de contrôles (§ 9, écart voulu avec Obsidian pour la cohérence avec la carte mentale) ou commande **« Canvas : exporter en image »** (bureau) : la même action. Options : « Zone » (canvas entier ou fenêtre seulement), « Zoom » (qualité, taille estimée affichée), « Afficher le logo » (activé par défaut), « Mode confidentiel » (masque tout le texte, désactivé par défaut). Nom proposé : le nom du canvas, en `.png`. Un canvas vide ne s'exporte pas. Si une image du canvas ne peut pas être lue, l'export est refusé avec un message qui nomme le fichier (« L'image « … » n'a pas pu être lue : l'export est annulé. ») et aucun fichier n'est écrit ; une image n'est jamais exportée vide en silence.
 
 ## 13. Intégrer un canvas dans une note
 
@@ -133,7 +132,7 @@ Un canvas peut être intégré dans une note avec la syntaxe d'intégration de f
 Constaté sur une capture fournie par l'utilisateur (un grand canvas, thème sombre) ; ces points complètent l'aide :
 
 - **Barre d'outils du bas** : exactement **trois boutons** carrés, côte à côte et centrés au bas du canvas : un fichier vierge, un document avec des lignes, une image. Ce sont les trois boutons du § 2.
-- **Commandes en haut à droite**, en colonne de boutons carrés, de haut en bas : **réglages** (engrenage) ; puis un groupe **zoomer** (+), **rétablir le zoom** (flèche circulaire), **tout voir** (quatre coins), **dézoomer** (−) ; puis, ajouté ici, **exporter en image** (§ 9) ; puis **annuler** et **rétablir** ; puis **aide** (point d'interrogation).
+- **Commandes en haut à droite**, en colonne de boutons carrés, de haut en bas : **réglages** (engrenage) ; puis un groupe **zoomer** (+), **rétablir le zoom** (flèche circulaire), **tout voir** (quatre coins), **dézoomer** (−) ; puis **annuler** et **rétablir** ; puis **aide** (point d'interrogation). L'application ne reprend pas cette colonne : ses contrôles sont dans la barre de contrôles de la vue (§ 9, fiche 0133).
 - **Barre d'une carte sélectionnée** : au-dessus de la carte, une petite barre de boutons carrés : supprimer (corbeille), couleur (palette), zoom sur la sélection, modifier (crayon). Le bouton couleur ouvre une rangée de ronds colorés ; la couleur choisie est entourée d'un anneau.
 - **Barre d'une ligne sélectionnée** : au-dessus de la ligne, cinq boutons carrés : supprimer (corbeille), couleur (palette), zoom sur la sélection, sens de la ligne (l'icône montre le sens actuel : une flèche pour « unidirectionnel »), modifier l'étiquette (crayon). La ligne sélectionnée est tracée plus épaisse, avec un halo.
 - **Fond** : points espacés régulièrement (la grille d'accrochage du § 10).

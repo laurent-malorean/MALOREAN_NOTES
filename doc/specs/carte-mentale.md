@@ -157,20 +157,20 @@ La carte est créée dans le dossier cliqué.
 
 ### 6.4 Vue
 
-![En bas à droite : zoom arrière, zoom avant, « Tout afficher »](captures/carte-mentale/carte.png)
+![La carte mentale et, en bas à droite, la barre de contrôles de la vue](captures/carte-mentale/carte.png)
 
 | Geste | Effet |
 |---|---|
 | Glisser le fond | Déplace la vue |
 | Défiler à deux doigts ou à la molette | Déplace la vue |
 | Cmd + molette, ou pincer le trackpad | Zoome autour du pointeur |
-| Bouton « + » / « − » | Zoome ×1,2 / ÷1,2 autour du centre de la vue |
+| Bouton « Zoom avant » (+) / « Zoom arrière » (−) | Zoome ×1,2 / ÷1,2 autour du centre de la vue |
 | Bouton « Tout afficher » | Cadre toute la carte |
 | Bouton « Exporter en image » | Enregistre toute la carte en image PNG (§ 6.6) |
 
 - **Zoom** : de 20 % à 300 %.
 - **Cadrage** : la carte entière tient dans la vue, avec 40 points de marge, centrée, et le zoom n'y dépasse pas 150 %.
-- **Boutons** : « − », « + », « Tout afficher » et « Exporter en image » (libellé « Image ») sont en bas à droite de la vue.
+- **Barre de contrôles de la vue** (décidé le 30/11, fiche 0133) : en bas à droite, de gauche à droite, « Zoom arrière » (−), le niveau de zoom en pourcentage (lecture seule : « 100 % » = taille réelle, mis à jour à chaque zoom, par bouton, molette ou pincement), « Zoom avant » (+), un séparateur, « Tout afficher » (quatre coins) et « Exporter en image » (plateau de téléchargement). Ce sont des icônes : le libellé s'affiche au survol (infobulle) et sert de nom aux lecteurs d'écran ; la barre se parcourt au clavier (Tab, puis flèches gauche et droite). C'est la même barre, aux mêmes icônes et au même endroit, que celle du canvas ([canvas-comportement.md](canvas-comportement.md) § 9). La carte mentale n'a pas d'aide à raccourcis : le bouton « Aide » n'y est pas montré.
 
 ### 6.5 Branches pliées
 
@@ -185,7 +185,7 @@ La carte est créée dans le dossier cliqué.
 
 ### 6.6 Image de la carte
 
-![Le bouton « Image », en bas à droite, enregistre la carte en image](captures/carte-mentale/carte.png)
+![Le bouton « Exporter en image », en bas à droite, enregistre la carte en image](captures/carte-mentale/carte.png)
 
 - Le bouton « Exporter en image » ouvre la fenêtre d'enregistrement du Mac, comme l'export d'une note : nom proposé = titre de la carte suivi de `.png`, dossier proposé = **le dossier de la carte** dans l'espace de travail (le dernier export d'une note n'y change rien). L'image écrite apparaît donc à côté de la carte, dans la liste de l'espace de travail comme dans le Finder. Annuler n'écrit rien.
 - L'image montre toute la carte telle qu'elle est dessinée : tous les nœuds affichés et leurs liens, couleurs et Markdown compris, une branche pliée seulement par son nœud. Ni le zoom, ni la vue, ni la sélection, ni les boutons de pliage n'y paraissent.

@@ -8,6 +8,7 @@ import {
   momentText,
   monthName,
   numberText,
+  percentText,
   relativeDateText,
   upperFirst,
   weekdayName,
@@ -76,6 +77,19 @@ describe("les mois et les jours en français, comme avant", () => {
     expect(numberText(1234567.5)).toBe("1\u202f234\u202f567,5");
     expect(numberText(1234567.5)).toBe(new Intl.NumberFormat("fr-FR").format(1234567.5));
     expect(numberText(12)).toBe("12");
+  });
+
+  it("une échelle en pourcentage entier, l'espace avant « % » insécable en français", () => {
+    // La forme de l'espace (U+00A0 ou U+202F) dépend du moteur ; elle est insécable (« _ » ici).
+    const shown = (scale: number) => percentText(scale).replace(/\s/g, "_");
+    expect(shown(1)).toBe("100_%");
+    expect(shown(1.25)).toBe("125_%");
+    expect(shown(0.204)).toBe("20_%");
+    expect(shown(0.206)).toBe("21_%");
+    expect(shown(4)).toBe("400_%");
+    expect(percentText(1)).not.toContain(" ");
+    setLanguage("en");
+    expect(percentText(1.5)).toBe("150%");
   });
 
   it("l'ordre alphabétique compte les accents comme le français", () => {

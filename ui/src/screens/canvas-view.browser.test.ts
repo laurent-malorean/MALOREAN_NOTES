@@ -7,6 +7,7 @@ import {
   mount,
   sample,
   surface,
+  view,
 } from "../../test-support/canvas-fixture";
 import "../theme.css";
 import { closeContextMenu } from "./context-menu";
@@ -68,23 +69,66 @@ describe("canvas : affichage", () => {
     expect(label.style.top).toBe("90px");
   });
 
-  it("la barre du bas a trois boutons et la colonne de commandes les siens", async () => {
+  it("la barre du bas a trois boutons, et la barre de contrôles de la vue remplace la colonne de droite", async () => {
     await mount();
     expect(document.querySelectorAll(".canvas-bar .canvas-button")).toHaveLength(3);
-    const labels = [...document.querySelectorAll(".canvas-controls .canvas-button")].map((b) =>
-      b.getAttribute("aria-label"),
-    );
+    expect(document.querySelector(".canvas-controls")).toBeNull();
+    const bar = document.querySelector(".canvas-view > .view-controls") as HTMLElement;
+    expect(bar.getAttribute("role")).toBe("toolbar");
+    const labels = [...bar.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
     expect(labels).toEqual([
-      "Réglages du canvas",
-      "Zoomer",
-      "Rétablir le zoom",
-      "Tout voir",
-      "Dézoomer",
+      "Zoom arrière",
+      "Zoom avant",
+      "Tout afficher",
       "Exporter en image",
-      "Annuler",
-      "Rétablir",
+      "Réglages du canvas",
+      "Rétablir le zoom",
       "Aide",
     ]);
+    expect(button("Annuler")).toBeNull();
+    expect(button("Rétablir")).toBeNull();
+  });
+
+  it("la barre de contrôles est en bas à droite, sans recouvrir la barre du bas", async () => {
+    await mount();
+    const controls = (
+      document.querySelector(".view-controls") as HTMLElement
+    ).getBoundingClientRect();
+    const area = view().getBoundingClientRect();
+    expect(Math.round(area.right - controls.right)).toBe(12);
+    expect(Math.round(area.bottom - controls.bottom)).toBe(12);
+    const added = (document.querySelector(".canvas-bar") as HTMLElement).getBoundingClientRect();
+    expect(added.right).toBeLessThanOrEqual(controls.left);
+  });
+
+  it("le niveau de zoom suit les boutons, la molette et « Rétablir le zoom »", async () => {
+    await mount();
+    const level = () =>
+      (document.querySelector(".view-controls output") as HTMLElement).textContent?.replace(
+        /\s/g,
+        "_",
+      );
+    const scale = () =>
+      Number(
+        /scale\(([\d.]+)\)/.exec(
+          (document.querySelector(".canvas-world") as HTMLElement).style.transform,
+        )?.[1],
+      );
+    expect(level()).toBe(`${Math.round(scale() * 100)}_%`);
+    button("Rétablir le zoom").click();
+    expect(level()).toBe("100_%");
+    button("Zoom avant").click();
+    expect(level()).toBe("125_%");
+    button("Zoom arrière").click();
+    button("Zoom arrière").click();
+    expect(level()).toBe("80_%");
+    surface().dispatchEvent(
+      new WheelEvent("wheel", { deltaY: -200, metaKey: true, bubbles: true, cancelable: true }),
+    );
+    expect(level()).toBe(`${Math.round(scale() * 100)}_%`);
+    expect(level()).not.toBe("80_%");
+    button("Tout afficher").click();
+    expect(level()).toBe(`${Math.round(scale() * 100)}_%`);
   });
 
   it("« Exporter en image » lance l'export une fois par clic ; sur un canvas vide il est grisé et son infobulle le dit", async () => {
@@ -106,11 +150,11 @@ describe("canvas : affichage", () => {
   it("l'icône d'export tient dans son bouton et prend la couleur du texte, comme les autres", async () => {
     await mount();
     const box = button("Exporter en image").querySelector("svg")?.getBoundingClientRect();
-    const other = button("Tout voir").querySelector("svg")?.getBoundingClientRect();
+    const other = button("Tout afficher").querySelector("svg")?.getBoundingClientRect();
     expect([box?.width, box?.height]).toEqual([other?.width, other?.height]);
     expect(box?.width).toBe(18);
     expect(getComputedStyle(button("Exporter en image")).color).toBe(
-      getComputedStyle(button("Tout voir")).color,
+      getComputedStyle(button("Tout afficher")).color,
     );
   });
 
@@ -131,7 +175,7 @@ describe("canvas : affichage", () => {
     expect((document.querySelector(".canvas-world") as HTMLElement).style.transform).toContain(
       "scale(1)",
     );
-    button("Zoomer").click();
+    button("Zoom avant").click();
     expect((document.querySelector(".canvas-world") as HTMLElement).style.transform).toContain(
       "scale(1.25)",
     );

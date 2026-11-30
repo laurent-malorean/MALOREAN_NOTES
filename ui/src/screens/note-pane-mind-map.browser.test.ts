@@ -156,7 +156,9 @@ describe("colonne : une carte mentale", () => {
     );
     const export_ = () =>
       (
-        m.element.querySelector(".mind-map-button[aria-label='Exporter en image']") as HTMLElement
+        m.element.querySelector(
+          ".view-controls button[aria-label='Exporter en image']",
+        ) as HTMLElement
       ).click();
     export_();
     await vi.waitFor(() => expect(m.written).toHaveLength(1));

@@ -1,9 +1,10 @@
-// Canvas (fiche 0052, spécification § 14) : les boutons carrés. En bas, la barre de trois boutons ; en haut à
-// droite, la colonne des commandes (réglages ; zoomer, rétablir le zoom, tout voir, dézoomer ; exporter en image ; annuler,
-// rétablir ; aide) ; au-dessus de la sélection, sa barre (supprimer, couleur, zoom sur la sélection, modifier,
-// et le sens d'une flèche ou l'alignement de plusieurs cartes).
+// Canvas (fiche 0052, spécification § 14) : les boutons carrés. En bas, la barre de trois boutons ; au-dessus de la
+// sélection, sa barre (supprimer, couleur, zoom sur la sélection, modifier, et le sens d'une flèche ou l'alignement de
+// plusieurs cartes). Les contrôles de la vue (zoom, tout afficher, image, réglages, aide) sont dans la barre commune
+// `view-controls.ts` (fiche 0133).
 import { type CanvasIcon, canvasIcon } from "./canvas-icons";
 import { t } from "../i18n";
+import { createViewControls, type ViewControls } from "./view-controls";
 
 /** Un bouton carré : une icône, un nom pour les lecteurs d'écran et l'infobulle. */
 export function iconButton(
@@ -25,71 +26,30 @@ export function iconButton(
   return button;
 }
 
-export interface ControlActions {
-  readonly settings: (at: HTMLElement) => void;
-  readonly zoomIn: () => void;
-  readonly resetZoom: () => void;
-  readonly fit: () => void;
-  readonly exportImage: () => void;
+export interface CanvasControlActions {
   readonly zoomOut: () => void;
-  readonly undo: () => void;
-  readonly redo: () => void;
+  readonly zoomIn: () => void;
+  readonly fitAll: () => void;
+  readonly resetZoom: () => void;
+  readonly exportImage: () => void;
+  /** Ouvre le menu des réglages sous le bouton `at`. */
+  readonly settings: (at: HTMLElement) => void;
+  /** Ouvre l'aide (la liste des raccourcis) sous le bouton `at`. */
   readonly help: (at: HTMLElement) => void;
 }
 
-export interface Controls {
-  readonly element: HTMLElement;
-  /** Grise annuler et rétablir quand il n'y a rien à annuler ou à rétablir. */
-  history(canUndo: boolean, canRedo: boolean): void;
-  /** Grise « Exporter en image » quand le canvas est vide (il ne s'exporte pas). */
-  exportable(canExport: boolean): void;
-}
-
-function column(...buttons: HTMLElement[]): HTMLElement {
-  const group = document.createElement("div");
-  group.className = "canvas-button-group";
-  group.append(...buttons);
-  return group;
-}
-
-/** La colonne des commandes, en haut à droite. */
-export function createControls(actions: ControlActions): Controls {
-  const element = document.createElement("div");
-  element.className = "canvas-controls";
-  const settings = iconButton("settings", t("canvas-commande-reglages"), (e) =>
-    actions.settings(e.currentTarget as HTMLElement),
-  );
-  const undo = iconButton("undo", t("commun-defaire"), actions.undo);
-  const redo = iconButton("redo", t("commun-retablir"), actions.redo);
-  const exportImage = iconButton("export", t("commun-exporter-en-image"), actions.exportImage);
-  const help = iconButton("help", t("commun-aide"), (e) =>
-    actions.help(e.currentTarget as HTMLElement),
-  );
-  element.append(
-    column(settings),
-    column(
-      iconButton("zoom-in", t("canvas-commande-zoomer"), actions.zoomIn),
-      iconButton("reset-zoom", t("canvas-commande-retablir-zoom"), actions.resetZoom),
-      iconButton("fit", t("canvas-commande-tout-voir"), actions.fit),
-      iconButton("zoom-out", t("canvas-commande-dezoomer"), actions.zoomOut),
-    ),
-    column(exportImage),
-    column(undo, redo),
-    column(help),
-  );
-  return {
-    element,
-    history: (canUndo, canRedo) => {
-      undo.disabled = !canUndo;
-      redo.disabled = !canRedo;
-    },
-    exportable: (canExport) => {
-      exportImage.disabled = !canExport;
-      exportImage.title = canExport
-        ? t("commun-exporter-en-image")
-        : t("canvas-commande-exporter-vide");
-    },
-  };
+/** La barre de contrôles de la vue du canvas : la barre commune, avec ses deux boutons propres (réglages, rétablir le zoom) et son aide. */
+export function createCanvasControls(actions: CanvasControlActions): ViewControls {
+  return createViewControls({
+    ...{ zoomOut: actions.zoomOut, zoomIn: actions.zoomIn, fitAll: actions.fitAll },
+    exportImage: actions.exportImage,
+    exportDisabledLabel: t("canvas-commande-exporter-vide"),
+    extras: [
+      { icon: "settings", label: t("canvas-commande-reglages"), run: actions.settings },
+      { icon: "reset-zoom", label: t("canvas-commande-retablir-zoom"), run: actions.resetZoom },
+    ],
+    help: actions.help,
+  });
 }
 
 export interface BarActions {

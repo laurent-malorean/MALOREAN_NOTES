@@ -149,7 +149,7 @@ test("Entrée sur un nœud profond (Levier) ajoute un frère juste en dessous", 
 
 test("l'image de toute la carte s'enregistre par la fenêtre d'enregistrement", async ({ page }) => {
   await open(page);
-  await page.getByRole("button", { name: "Agrandir" }).click();
+  await page.getByRole("button", { name: "Zoom avant" }).click();
   await page.getByRole("button", { name: "Exporter en image" }).click();
   const path = "/Users/moi/Notes/Soft Power.png";
   await expect

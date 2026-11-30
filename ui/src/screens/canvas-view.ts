@@ -36,7 +36,8 @@ import {
 import { Actions } from "./canvas-actions";
 import { curveOf, drawArrows } from "./canvas-arrows";
 import { type CardPainter, type CardPainterOptions, createCardPainter } from "./canvas-cards";
-import { createBar, createControls } from "./canvas-controls";
+import { createBar, createCanvasControls } from "./canvas-controls";
+import type { ViewControls } from "./view-controls";
 import { type EditHost, editArrowLabel, editGroupLabel, editText } from "./canvas-edit";
 import { attachGestures } from "./canvas-gestures";
 import { alignMenu, helpMenu, senseMenu, settingsMenu } from "./canvas-menus";
@@ -116,7 +117,7 @@ class View implements CanvasView {
   private readonly overlay = document.createElementNS(SVG, "svg");
   private readonly elements = new Map<string, HTMLElement>();
   private readonly painter: CardPainter;
-  private readonly controls;
+  private readonly controls: ViewControls;
   private readonly actions: Actions;
   private bar: HTMLElement | null = null;
   private data: CanvasItem = { cards: [], arrows: [], extra: [] };
@@ -154,16 +155,14 @@ class View implements CanvasView {
       ...{ askText: options.askText, copy: options.copy, goToGroup: options.goToGroup },
       ...{ openExternal: options.openExternal, error: options.error },
     });
-    this.controls = createControls({
+    this.controls = createCanvasControls({
+      zoomOut: () => this.zoomBy(1 / ZOOM_STEP),
+      zoomIn: () => this.zoomBy(ZOOM_STEP),
+      fitAll: () => this.fitAll(),
+      resetZoom: () => this.setView(initial(this.size())),
+      exportImage: options.exportImage,
       settings: (at) =>
         this.menuAtButton(at, () => settingsMenu(this.actions.menuActions(), this.settings)),
-      zoomIn: () => this.zoomBy(ZOOM_STEP),
-      resetZoom: () => this.setView(initial(this.size())),
-      fit: () => this.fitAll(),
-      exportImage: options.exportImage,
-      zoomOut: () => this.zoomBy(1 / ZOOM_STEP),
-      undo: () => this.undo(),
-      redo: () => this.redo(),
       help: (at) => this.menuAtButton(at, helpMenu),
     });
     this.element.append(
@@ -256,6 +255,7 @@ class View implements CanvasView {
     this.surface.style.setProperty("--grid-size", `${GRID * scale}px`);
     this.surface.style.setProperty("--grid-x", `${x}px`);
     this.surface.style.setProperty("--grid-y", `${y}px`);
+    this.controls.zoom(scale);
   }
 
   private zoomBy(factor: number): void {
@@ -417,7 +417,6 @@ class View implements CanvasView {
     const editingArrow = this.editing?.kind === "arrow" ? this.editing.id : null;
     drawArrows(this.lines, this.labels, this.data, new Set(this.ids("arrow")), editingArrow);
     this.applyView();
-    this.controls.history(this.history.past.length > 0, this.history.future.length > 0);
     this.controls.exportable(this.data.cards.length > 0);
     this.drawBar();
   }

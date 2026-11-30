@@ -1,5 +1,7 @@
 # 0050 — Carte mentale : une note dont le format est lu et écrit par le domaine, l'arbre et ses changements tenus par l'interface
 
+> Mise à jour du 30/11/2026 (fiche 0133) : les boutons de texte « − + Tout afficher Image » deviennent la barre de contrôles de la vue (icônes, niveau de zoom en pourcentage), la même que celle du canvas. Le reste de cette fiche reste vrai.
+
 - **Date** : 2026-11-23
 - **Statut** : acceptée
 - **Complète** les fiches 0034, 0037 et 0041 (types de contenu : un troisième type de fichier, `carte-mentale`, et un type d'élément, le nœud ; format de l'index 8).

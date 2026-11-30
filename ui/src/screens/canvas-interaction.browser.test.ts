@@ -323,9 +323,6 @@ describe("canvas : modifier et supprimer", () => {
     key("z", { metaKey: true });
     key("y", { metaKey: true });
     await vi.waitFor(() => expect(m.saved).toHaveLength(5));
-    button("Annuler").click();
-    button("Rétablir").click();
-    await vi.waitFor(() => expect(m.saved).toHaveLength(7));
   });
 
   it("la barre de la sélection pose une couleur de la palette, un second clic l'enlève", async () => {

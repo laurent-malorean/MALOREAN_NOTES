@@ -129,6 +129,19 @@ export function numberText(value: number): string {
   return format.format(value);
 }
 
+const percentFormats = new Map<string, Intl.NumberFormat>();
+
+/** Une échelle (1 pour 100 %) en pourcentage entier, à la manière de la langue : « 100 % » en français, « 100% » en anglais. */
+export function percentText(scale: number): string {
+  const language = currentLanguage();
+  let format = percentFormats.get(language);
+  if (format === undefined) {
+    format = new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 0 });
+    percentFormats.set(language, format);
+  }
+  return format.format(scale);
+}
+
 const collators = new Map<string, Intl.Collator>();
 
 /** Compare deux textes dans l'ordre alphabétique de la langue (accents et majuscules compris), pour `sort`. */
