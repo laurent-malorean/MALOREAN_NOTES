@@ -327,26 +327,6 @@
   align-items: stretch;
 }
 
-/* L'en-tête technique d'un événement, replié dans l'éditeur sur une ligne « Propriétés » (éditeur : agenda-event-properties.ts). */
-.editor .agenda-properties {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--target-size);
-  margin: var(--space-2) 0;
-  padding: 0 var(--space-3);
-  color: var(--muted);
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
-  font-family: var(--sans);
-  font-size: var(--ui-label-size);
-  cursor: pointer;
-}
-.editor .agenda-properties:hover {
-  color: var(--text);
-  background: var(--selected);
-}
-
 /* La bande d'un événement, au-dessus du texte de sa note. Elle suit la largeur de sa colonne (requêtes de conteneur). */
 .agenda-band {
   container: agenda-band / inline-size;

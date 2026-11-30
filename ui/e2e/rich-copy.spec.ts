@@ -13,7 +13,7 @@ async function launch(page: Page) {
     remembered: "1",
   });
   await page.goto(`/e2e/app.html?${params.toString()}`);
-  await expect(page.locator(".cm-line").nth(3)).toHaveText("Voyage");
+  await expect(page.locator(".cm-line").first()).toHaveText("Voyage");
 }
 
 const copied = (page: Page) => page.evaluate(() => window.backend.copied);
@@ -22,7 +22,7 @@ test("Cmd+Maj+C copie la note active en HTML aux styles en ligne et en texte bru
   page,
 }) => {
   await launch(page);
-  await page.locator(".cm-line").nth(4).click();
+  await page.locator(".cm-line").nth(1).click();
   await page.keyboard.press("End");
   await page.keyboard.type(" Fin.");
   await page.keyboard.press("Meta+Shift+C");
@@ -40,7 +40,7 @@ test("Cmd+Maj+C copie la note active en HTML aux styles en ligne et en texte bru
 
 test("depuis la palette, une sélection est copiée seule", async ({ page }) => {
   await launch(page);
-  await page.locator(".cm-line").nth(4).click();
+  await page.locator(".cm-line").nth(1).click();
   await page.keyboard.press("End");
   await page.keyboard.press("Shift+Home");
   await page.keyboard.press("Meta+Shift+P");

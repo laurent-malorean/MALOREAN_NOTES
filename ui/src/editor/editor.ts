@@ -17,6 +17,7 @@ import { blockHandles } from "./blocks/block-handles";
 import { focusMode } from "./focus/focus-mode";
 import type { FocusUnit } from "./focus/focus-range";
 import { liveFormatting } from "./live-formatting";
+import { noteProperties, visibleStart } from "./properties";
 import { type ImageResolver, imageResolver, livePreview } from "./live-preview/plugin";
 import { liveTables } from "./live-preview/tables";
 import { openSearchPanel } from "@codemirror/search";
@@ -37,7 +38,6 @@ import { insertToday, type Today, todayShortcut } from "./writing/today";
 import { type Typewriter, typewriterMode, typewriterStarted } from "./writing/typewriter";
 import { listContinuation } from "./writing/lists";
 import { firstTitle } from "./writing/first-title";
-import { agendaEventProperties } from "./agenda-event-properties";
 import {
   type AddEntry,
   type CopyReference,
@@ -177,6 +177,15 @@ function typewriterSwitch(view: EditorView, typewriter: ReturnType<typeof adjust
     view.dispatch({ effects: typewriter.change(mode) });
     if (mode === "on") view.dispatch(typewriterStarted(view.state));
   };
+}
+
+/** Montre une autre note : tout l'état est remplacé, le curseur au début du texte visible (après l'en-tête replié). */
+function showContent(view: EditorView, content: string, extensions: Extension[]) {
+  view.setState(
+    EditorState.create({ doc: content, selection: { anchor: visibleStart(content) }, extensions }),
+  );
+  // Une note qu'on ouvre se montre depuis son début, pas là où l'on était dans la précédente.
+  view.scrollDOM.scrollTop = 0;
 }
 
 /** Montre la version relue sur le disque, le curseur gardé à la même ligne et à la même colonne. */
@@ -343,7 +352,7 @@ export function createEditor(
     openLink ? noteLinks(openLink) : [],
     options.links ? [linkMenu(options.links), linkStatus(options.links)] : [],
     researchNotebook(fromElsewhere, today, options, entryDictation),
-    agendaEventProperties(fromElsewhere),
+    noteProperties(fromElsewhere),
     history(),
     [listContinuation, firstTitle, findReplace()],
     // Avant les raccourcis de CodeMirror : Cmd+I y sélectionne l'élément parent.
@@ -368,11 +377,7 @@ export function createEditor(
   const view = new EditorView({ parent, state: EditorState.create({ extensions: extensions() }) });
   return {
     // Remplacer tout l'état ne passe par aucune transaction : rien n'est signalé comme modifié.
-    show(content) {
-      view.setState(EditorState.create({ doc: content, extensions: extensions() }));
-      // Une note qu'on ouvre se montre depuis son début, pas là où l'on était dans la précédente.
-      view.scrollDOM.scrollTop = 0;
-    },
+    show: (content) => showContent(view, content, extensions()),
     reload: (content) => reload(view, content),
     content: () => view.state.doc.toString(),
     ...selectionParts(view),

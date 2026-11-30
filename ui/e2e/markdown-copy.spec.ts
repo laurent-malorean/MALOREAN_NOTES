@@ -13,7 +13,7 @@ async function launch(page: Page) {
     remembered: "1",
   });
   await page.goto(`/e2e/app.html?${params.toString()}`);
-  await expect(page.locator(".cm-line").nth(3)).toHaveText("Voyage");
+  await expect(page.locator(".cm-line").first()).toHaveText("Voyage");
 }
 
 const copied = (page: Page) => page.evaluate(() => window.backend.copiedMarkdown);
@@ -22,7 +22,7 @@ test("Ctrl+Cmd+C copie le texte Markdown de la note active tel quel, en-tête co
   page,
 }) => {
   await launch(page);
-  await page.locator(".cm-line").nth(4).click();
+  await page.locator(".cm-line").nth(1).click();
   await page.keyboard.press("End");
   await page.keyboard.type(" Fin.");
   await page.keyboard.press("Meta+Control+C");
@@ -35,7 +35,7 @@ test("Ctrl+Cmd+C copie le texte Markdown de la note active tel quel, en-tête co
 
 test("depuis la palette, une sélection est copiée seule, syntaxe comprise", async ({ page }) => {
   await launch(page);
-  await page.locator(".cm-line").nth(4).click();
+  await page.locator(".cm-line").nth(1).click();
   await page.keyboard.press("End");
   await page.keyboard.press("Shift+Home");
   await page.keyboard.press("Meta+Shift+P");

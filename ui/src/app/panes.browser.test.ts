@@ -74,7 +74,7 @@ describe("éditeur d'une colonne", () => {
     const pane = make({ element, backlinks, related });
     await pane.load("levures.md");
     (element.querySelector("textarea") as HTMLTextAreaElement).value = "un";
-    element.querySelector<HTMLButtonElement>(".notebook-entry button")?.click();
+    element.querySelector<HTMLButtonElement>(".notebook-entry button.primary")?.click();
     expect(notebook.add).toHaveBeenCalledWith("levures.md", "un");
     pane.destroy();
   });

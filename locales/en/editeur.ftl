@@ -34,3 +34,4 @@ editeur-recherche-remplacee-ligne = match replaced on line $
 editeur-recherche-a-la-ligne = on line
 editeur-recherche-aller-ligne = Go to Line
 editeur-recherche-aller = go
+editeur-proprietes = Properties

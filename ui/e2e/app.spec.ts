@@ -344,7 +344,7 @@ test("épingler une note par clic droit la met en tête, sans perdre ce qu'on ta
   await expect
     .poll(() => savedContent(page, "vieille-note.md"))
     .toBe("---\npinned: true\n---\n# Vieille note\ntexte ajouté");
-  await expect(editorLines(page).first()).toHaveText("---");
+  await expect(editorLines(page).first()).toHaveText("Vieille note");
 
   await page.locator(".note-item", { hasText: "Vieille note" }).click({ button: "right" });
   await page.getByRole("menuitem", { name: "Désépingler" }).click();

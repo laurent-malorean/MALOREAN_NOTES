@@ -85,7 +85,7 @@ Où
   [🇵🇹 Portugal     × ]    [Lisbonne      ]
 ```
 
-**L'en-tête technique de la note** (`type`, `mois`, `jour`, `annee`, `jour-fin`, `pays`, `ville`…), que la bande édite déjà, n'occupe plus la tête de la page : dans l'éditeur, il est **replié sur une ligne « Propriétés »** (« ▸ Propriétés ») qu'un clic déplie (« ▾ Propriétés ») ; déplié, il se modifie comme du texte. Le fichier ne change jamais, seul l'affichage est replié. Replié, il est protégé : une frappe ou un remplacement qui l'atteindrait est refusé (le curseur ne s'y arrête pas) ; la bande, elle, le réécrit. Ne vaut que pour les événements d'un agenda 12 ; les autres notes montrent leur en-tête comme avant. Une note qu'on rouvre s'ouvre repliée.
+**L'en-tête technique de la note** (`type`, `mois`, `jour`, `annee`, `jour-fin`, `pays`, `ville`…), que la bande édite déjà, n'occupe plus la tête de la page : dans l'éditeur, il est **replié sur une ligne « Propriétés »** (« ▸ Propriétés ») qu'un clic déplie (« ▾ Propriétés ») ; déplié, il se modifie comme du texte. Le fichier ne change jamais, seul l'affichage est replié. Replié, il est protégé : une frappe ou un remplacement qui l'atteindrait est refusé (le curseur ne s'y arrête pas) ; la bande, elle, le réécrit. Depuis le 30/11 (décision 0131), cette ligne vaut pour toute note de l'éditeur qui a un en-tête, pas seulement les événements ; un cahier de recherche a son badge à la place. Une note qu'on rouvre s'ouvre repliée.
 
 ### 4.3 La date : le sélecteur de période (refonte du 28/11)
 

@@ -8,6 +8,7 @@ import {
   StateEffect,
   StateField,
   type Text,
+  type Transaction,
 } from "@codemirror/state";
 import {
   Decoration,
@@ -23,12 +24,15 @@ import { t } from "../i18n";
 import { longDateText, upperFirst } from "../i18n/dates";
 import { formatEntryNumber } from "../state/research-notebook";
 import { frontMatterEnd } from "./front-matter";
+import { type Day, dayOfAnchor, notebookReading } from "./research-notebook-reading";
 import type { EntryDictation } from "./voice/entry-dictation";
 
 /** Le nom du type de contenu des cahiers de recherche, tel que l'écrit leur en-tête. */
 const NOTEBOOK_TYPE = "cahier-de-recherche";
-/** Les lignes visibles de la zone de saisie ; au-delà, elle défile. */
+/** Les lignes visibles de la zone de saisie quand elle a grandi au plus ; au-delà, elle défile. */
 const ENTRY_ROWS = 8;
+/** Le raccourci qui ajoute l'entrée, tel qu'on l'écrit dans l'invite (⌘ puis ↩). */
+const ADD_SHORTCUT = "\u2318\u21a9";
 /** La première clé `type:` au premier niveau de l'en-tête, sa valeur jusqu'au commentaire. */
 const TYPE_LINE = /^type[ \t]*:([^#\n]*)/m;
 
@@ -49,44 +53,64 @@ export function entryDayLabel(date: Date): string {
 /** Ajoute l'entrée au cahier ; dit si elle l'a été (sinon le texte saisi est gardé). */
 export type AddEntry = (text: string) => Promise<boolean>;
 
-/** La zone de saisie en bas de la page d'un cahier : le message, le texte, le bouton « Ajouter l'entrée ». */
+/** La zone de saisie en bas de la page d'un cahier : le jour, le texte, le micro et le bouton « Ajouter l'entrée ». */
 function entryArea(addEntry: AddEntry, today: () => Date, dictation?: EntryDictation): Panel {
   const dom = document.createElement("div");
   dom.className = "notebook-entry";
-  const message = document.createElement("p");
-  message.className = "notebook-entry-message";
+  const day = document.createElement("p");
+  day.className = "notebook-entry-day";
   const showDay = () => {
-    message.textContent = t("cahier-de-recherche-entree-message", { jour: entryDayLabel(today()) });
+    day.textContent = t("cahier-de-recherche-aujourdhui", { jour: entryDayLabel(today()) });
   };
   showDay();
+  const box = document.createElement("div");
+  box.className = "notebook-entry-box";
   const text = document.createElement("textarea");
   text.className = "notebook-entry-text";
-  text.rows = ENTRY_ROWS;
+  text.rows = 1;
+  text.style.setProperty("--entry-rows", String(ENTRY_ROWS));
+  text.placeholder = t("cahier-de-recherche-entree-invite", { raccourci: ADD_SHORTCUT });
   text.setAttribute("aria-label", t("cahier-de-recherche-entree-nom"));
   text.addEventListener("focus", showDay);
+  // Une ligne quand elle est vide, puis la hauteur de son texte (le style fixe le maximum : elle défile au-delà).
+  const fit = () => {
+    text.style.height = "auto";
+    text.style.height = `${text.scrollHeight}px`;
+  };
+  text.addEventListener("input", fit);
+  text.addEventListener("focus", fit);
   // La saisie vocale écrit dans ce champ tant que le cahier le montre.
   dictation?.bind(text);
-  const footer = document.createElement("div");
-  footer.className = "notebook-entry-footer";
-  const readOnly = document.createElement("span");
-  readOnly.textContent = t("cahier-de-recherche-lecture-seule");
+  const microphone = document.createElement("button");
+  microphone.type = "button";
+  microphone.className = "format-button notebook-entry-microphone";
+  // L'application le règle (état, bulle) et le lance comme le micro de la bande du haut : `app/voice-input.ts`.
+  microphone.disabled = true;
   const add = document.createElement("button");
   add.type = "button";
   add.className = "primary";
   add.textContent = t("cahier-de-recherche-ajouter");
-  add.addEventListener("click", () => {
+  const submit = () => {
+    if (add.disabled) return;
     add.disabled = true;
     void addEntry(text.value)
       .then((added) => {
         if (added) {
           text.value = "";
+          fit();
           dictation?.cleared();
         }
       })
       .finally(() => (add.disabled = false));
+  };
+  add.addEventListener("click", submit);
+  text.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !event.metaKey || event.isComposing) return;
+    event.preventDefault();
+    submit();
   });
-  footer.append(readOnly, add);
-  dom.append(message, text, footer);
+  box.append(text, microphone, add);
+  dom.append(day, box);
   return { dom, top: false, destroy: () => dictation?.unbind() };
 }
 
@@ -129,7 +153,8 @@ const ENTRY_LINE = Decoration.line({ class: "entry-bar" });
 const ENTRY_FIRST_LINE = Decoration.line({ class: "entry-bar entry-bar-first" });
 
 /** Ce que l'éditeur lit d'une entrée que Rust reconnaît : son numéro d'entrée, sa première ligne (à partir de 0) et son texte. */
-export type NotebookEntry = Pick<EntryItem, "number" | "line" | "text">;
+export type NotebookEntry = Pick<EntryItem, "number" | "line" | "text"> &
+  Partial<Pick<EntryItem, "anchor">>;
 
 /**
  * Les entrées que Rust reconnaît dans le texte d'un cahier, de la plus ancienne à la plus récente.
@@ -138,11 +163,12 @@ export type NotebookEntry = Pick<EntryItem, "number" | "line" | "text">;
  */
 export type EntriesOf = (text: string) => Promise<readonly NotebookEntry[]>;
 
-/** Une entrée du cahier : son numéro d'entrée, où elle commence et finit dans le texte. */
+/** Une entrée du cahier : son numéro d'entrée, où elle commence et finit dans le texte, et son jour (celui de son ancre). */
 interface EntrySpan {
   readonly number: number;
   readonly from: number;
   readonly to: number;
+  readonly day: Day | null;
 }
 
 /**
@@ -153,7 +179,12 @@ function spanOf(doc: Text, entry: NotebookEntry): EntrySpan | null {
   const first = entry.line + 1;
   if (first > doc.lines) return null;
   const last = Math.min(first + entry.text.split("\n").length - 1, doc.lines);
-  return { number: entry.number, from: doc.line(first).from, to: doc.line(last).to };
+  return {
+    number: entry.number,
+    from: doc.line(first).from,
+    to: doc.line(last).to,
+    day: dayOfAnchor(entry.anchor ?? ""),
+  };
 }
 
 /** Les entrées dont Rust vient de donner la liste, pour le texte qu'elles décrivent. */
@@ -161,13 +192,36 @@ const setEntries = StateEffect.define<readonly EntrySpan[]>();
 
 /**
  * Les entrées de la version du texte montrée : celles que Rust a rendues pour elle. Un texte qui
- * change les efface (elles décrivaient l'ancien) jusqu'à la réponse suivante.
+ * change les efface (elles décrivaient l'ancien) jusqu'à la réponse suivante, sauf un texte qui
+ * garde l'ancien en tête (une entrée ajoutée à la fin) : les entrées déjà connues y restent
+ * où elles sont, l'écran n'a pas à redevenir brut un instant.
  */
 const entrySpans = StateField.define<readonly EntrySpan[]>({
   create: () => [],
   update(spans, transaction) {
     for (const effect of transaction.effects) if (effect.is(setEntries)) return effect.value;
-    return transaction.docChanged ? [] : spans;
+    return transaction.docChanged && !keepsStart(transaction) ? [] : spans;
+  },
+});
+
+/** Le nouveau texte commence par l'ancien tel quel. */
+function keepsStart(transaction: Transaction): boolean {
+  const before = transaction.startState.doc;
+  return (
+    transaction.newDoc.length >= before.length &&
+    transaction.newDoc.sliceString(0, before.length) === before.toString()
+  );
+}
+
+/**
+ * Le nombre d'entrées que Rust a rendu pour le texte montré ; rien tant qu'il n'a pas répondu (un texte
+ * relu garde le nombre précédent jusqu'à la nouvelle réponse).
+ */
+const entryCount = StateField.define<number | null>({
+  create: () => null,
+  update(count, transaction) {
+    for (const effect of transaction.effects) if (effect.is(setEntries)) return effect.value.length;
+    return count;
   },
 });
 
@@ -303,6 +357,8 @@ export function researchNotebook(
         transaction.annotation(allowed) === true || !notebook(transaction.startState),
     ),
     entrySpans,
+    entryCount,
+    notebookReading(entrySpans, entryCount, notebook, today),
     entriesOf ? entryLoader(entriesOf) : [],
     StateField.define<DecorationSet>({
       create: (state) => entryBars(state, copy),

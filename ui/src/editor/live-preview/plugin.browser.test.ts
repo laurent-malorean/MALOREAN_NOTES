@@ -33,8 +33,10 @@ describe("aperçu en direct : mise à jour de l'affichage", () => {
     expect(parent.querySelectorAll(".cm-line.cm-lp-quote")).toHaveLength(2);
   });
 
-  it("met en forme chaque ligne de l'en-tête YAML", () => {
+  it("met en forme chaque ligne de l'en-tête YAML, une fois la ligne « Propriétés » dépliée", () => {
     const { parent } = mount("---\na: 1\n---\n# T");
+    expect(parent.querySelectorAll(".cm-line.cm-lp-front-matter")).toHaveLength(0);
+    parent.querySelector<HTMLButtonElement>(".properties-line")?.click();
     expect(parent.querySelectorAll(".cm-line.cm-lp-front-matter")).toHaveLength(3);
   });
 

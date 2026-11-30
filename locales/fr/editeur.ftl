@@ -34,3 +34,4 @@ editeur-recherche-remplacee-ligne = occurrence remplacée à la ligne $
 editeur-recherche-a-la-ligne = à la ligne
 editeur-recherche-aller-ligne = Aller à la ligne
 editeur-recherche-aller = aller
+editeur-proprietes = Propriétés

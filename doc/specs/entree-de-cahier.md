@@ -1,6 +1,6 @@
 # Écrire une entrée de cahier de recherche
 
-Spécification fonctionnelle, refaite le 23/11 (version simple, remplace la précédente). Elle complète la fonction « Cahier de recherche » (entrées ajoutées, jamais modifiées). Ce document se lit seul. Le format du fichier d'un cahier (en-tête, titres d'année, de mois et de jour, syntaxe des entrées, heures, ancres, numéros, ce que l'application lit et écrit) est décrit dans `doc/format/cahier-de-recherche.md`, seule référence sur ce point.
+Spécification fonctionnelle, refaite le 23/11 (version simple, remplace la précédente), présentation reprise le 30/11 (§ 2 quater, décision 0131). Elle complète la fonction « Cahier de recherche » (entrées ajoutées, jamais modifiées). Ce document se lit seul. Le format du fichier d'un cahier (en-tête, titres d'année, de mois et de jour, syntaxe des entrées, heures, ancres, numéros, ce que l'application lit et écrit) est décrit dans `doc/format/cahier-de-recherche.md`, seule référence sur ce point.
 
 ![Maquette dans l'écran de l'application](entree-de-cahier.png)
 
@@ -13,10 +13,10 @@ Ajouter une observation à un cahier de recherche simplement, sans fenêtre ni c
 ## 2. Comportement
 
 - Le cahier est une note comme les autres, ouverte dans sa colonne. **Son texte n'est pas modifiable** : on ne peut rien y changer, ni dans les entrées ni dans les titres.
-- **On ne saisit qu'en bas de la page** : une zone de saisie fait partie de la page du cahier, sous son texte. Elle montre **8 lignes** à la fois (au-delà, elle défile) et accepte un texte libre sur plusieurs lignes.
-- **Saisie vocale** (28/11) : le micro de la bande du haut dicte dans cette zone (texte provisoire écrit dans le champ, texte fixé à la suite du curseur) ; la dictée n'ajoute jamais l'entrée, seul « Ajouter l'entrée » le fait (`doc/specs/saisie-vocale.md`, § 6.1).
-- Un seul bouton, **« Ajouter l'entrée »**, sous la zone de saisie. Un message au-dessus dit où l'entrée sera rangée (« elle sera datée au moment de l'ajout et rangée sous « Lundi 23 novembre » »).
-- À l'ajout, l'entrée est **datée du moment de l'ajout** et rangée à la fin du cahier, sous le titre de son jour (créé s'il n'existe pas encore), comme dans un cahier papier : la plus ancienne en haut, la plus récente en bas. L'écriture dans le fichier est décrite dans `doc/format/cahier-de-recherche.md`. La zone de saisie se vide ensuite.
+- **On ne saisit qu'en bas de la page, la zone est collée au bas de l'écran** (30/11) : elle reste visible quel que soit l'endroit où l'on lit dans le cahier, elle ne suit pas le fil des entrées. Elle est **compacte** : une seule ligne quand elle est vide, qui grandit avec le texte (jusqu'à **8 lignes**, puis elle défile) ; elle accepte un texte libre sur plusieurs lignes. Au-dessus, un court intertitre, dans le même format que ceux du fil, dit où l'entrée sera rangée : « AUJOURD'HUI · LUNDI 30 NOVEMBRE » (le jour du moment de l'ajout). Il n'y a plus de consigne longue ni de phrase « Le reste du cahier est en lecture seule » : le badge du haut le dit.
+- **Dans la zone, à droite du texte** : le micro (le même que celui de la bande du haut : même saisie vocale, même état, mêmes raccourcis) puis le bouton **« Ajouter l'entrée »**. **⌘↩ (Cmd + Entrée)** dans la zone ajoute l'entrée, comme le bouton ; aucun raccourci existant n'est changé.
+- **Saisie vocale** (28/11) : le micro de la bande du haut, ou celui de la zone, dicte dans cette zone (texte provisoire écrit dans le champ, texte fixé à la suite du curseur) ; la dictée n'ajoute jamais l'entrée, seul « Ajouter l'entrée » (ou ⌘↩) le fait (`doc/specs/saisie-vocale.md`, § 6.1).
+- À l'ajout, l'entrée est **datée du moment de l'ajout** et rangée à la fin du cahier, sous le titre de son jour (créé s'il n'existe pas encore), comme dans un cahier papier : la plus ancienne en haut, la plus récente en bas. L'écriture dans le fichier est décrite dans `doc/format/cahier-de-recherche.md`. La zone de saisie se vide ensuite (et reprend sa hauteur d'une ligne).
 - **Étiquettes** : comme pour tout contenu, le champ d'étiquettes est sous les onglets de la colonne (étiquettes en pastilles avec « × », champ « Ajouter une étiquette » et « + »). C'est la seule chose modifiable en dehors de la zone de saisie : un geste réécrit seulement `tags` dans l'en-tête, le texte du cahier reste tel quel.
 - **Pas de correction** : aucune entrée ne se modifie, et il n'y a aucun bouton « Corriger ». Une erreur se rectifie par une nouvelle entrée.
 
@@ -49,8 +49,19 @@ But : citer facilement une entrée. Rendu dans la marge gauche, en face de la pr
 - Hors périmètre : une renumérotation, une recherche par numéro.
 - L'outil de l'application pour Claude (« ajouter une entrée ») rend aussi le numéro de l'entrée ajoutée.
 
+## 2 quater. Présentation du cahier (30/11, décision 0131)
+
+Le fichier ne change pas (`doc/format/cahier-de-recherche.md`) ; seule la façon de le montrer change. Tout ce qui suit est un affichage : le texte du cahier, lu et écrit, reste le même.
+
+- **Un badge à la place de l'en-tête.** Le bloc `--- type: cahier-de-recherche ---` n'est plus montré. À sa place, tout en haut : une pastille « Cahier de recherche » (à la couleur du type, le bleu) suivie de « 2 entrées · lecture seule » (« 1 entrée », « 0 entrée » en français : le pluriel suit la langue). Le nombre est celui des entrées que Rust reconnaît ; tant qu'il n'est pas connu, seule la pastille est montrée. Les étiquettes restent modifiables par leur champ sous les onglets, qui réécrit l'en-tête sans que l'écran le montre.
+- **Un intertitre par jour.** Les titres d'année, de mois et de jour (`## 2026`, `### Novembre`, `#### Vendredi 20`) ne sont plus montrés tels quels : chaque jour qui a des entrées porte un seul intertitre en petites majuscules espacées, jour en toutes lettres selon la langue de l'interface (« VENDREDI 20 NOVEMBRE », « FRIDAY, NOVEMBER 20 »), suivi de l'année seulement si ce n'est pas l'année en cours. Plusieurs entrées du même jour : un seul intertitre. Aucune date au format `AAAA-MM-JJ` n'est montrée.
+- **L'heure en marge.** Chaque entrée montre son heure (« 10:12 ») à gauche de son texte, en gris, à la place du début `- 10:12 - ` ; les lignes suivantes de l'entrée sont alignées sur le texte de la première. La barre et le numéro d'entrée (§ 2 bis et 2 ter) ne changent pas.
+- **Lecture seule** : le reste du cahier ne se modifie pas (§ 2).
+- Hors périmètre : modifier une entrée, replier un jour, aller à un jour.
+
 ## 3. Ce qui disparaît
 
+- La consigne longue de la zone de saisie (« Nouvelle entrée — elle sera datée… ») et la phrase « Le reste du cahier est en lecture seule. » (30/11).
 - La fenêtre de saisie « Ajouter au cahier », sa liste déroulante de choix du cahier et son bouton « Ajouter ».
 - Le « + » en haut du cahier.
 - La commande « Ajouter au cahier » (palette et barre des menus) : elle n'existe plus.

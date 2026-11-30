@@ -61,7 +61,7 @@ Une saisie vocale, du clic de départ à l'arrêt, forme **une seule étape d'an
 ## 6. Où elle marche
 
 - **Dans l'éditeur de texte d'une note** : partout où l'utilisateur écrit du Markdown avec l'éditeur habituel.
-- **Dans la zone de saisie d'un cahier de recherche** (28/11, fiche 0111) : la zone de saisie en bas de la page d'un cahier (`doc/specs/entree-de-cahier.md`) est un champ de texte simple, pas l'éditeur ; la dictée y marche aussi. Le micro est actif dès qu'un cahier est ouvert dans la colonne active avec sa zone de saisie (le reste du cahier reste en lecture seule). La première version de cette spécification (27/11) l'écartait ; l'utilisateur l'a demandée en essayant (« j'ouvre une note : l'icône est grisée »).
+- **Dans la zone de saisie d'un cahier de recherche** (28/11, fiche 0111) : la zone de saisie en bas de la page d'un cahier (`doc/specs/entree-de-cahier.md`) est un champ de texte simple, pas l'éditeur ; la dictée y marche aussi (le micro de la bande du haut, ou celui de la zone, qui est le même). Le micro est actif dès qu'un cahier est ouvert dans la colonne active avec sa zone de saisie (le reste du cahier reste en lecture seule). La première version de cette spécification (27/11) l'écartait ; l'utilisateur l'a demandée en essayant (« j'ouvre une note : l'icône est grisée »).
 - **Pas dans** : les autres champs de formulaire (CRM, étiquettes, recherche, renommer), les nœuds de canvas et de carte mentale, la note en lecture seule (corbeille), un cahier sans zone de saisie. Le micro est alors grisé (§ 4). Une extension à d'autres champs viendrait plus tard.
 
 ### 6.1 Dans la zone de saisie d'un cahier
@@ -76,11 +76,10 @@ Maquette (le micro est actif, le cahier est ouvert, l'utilisateur parle) :
    0001 | - 09:42 - Pâte mise à lever, 24 degrés.
    0002 | - 14:10 - Volume doublé après quatre heures.
   ----------------------------------------------------------------
-   Nouvelle entrée - elle sera datée au moment de l'ajout ...
+   AUJOURD'HUI · LUNDI 23 NOVEMBRE
   +--------------------------------------------------------------+   <- liseré rouge
-  | Troisième observation : la croûte a bruni. odeur de|         |
+  | Troisième observation : la croûte a bruni. odeur de|  [micro] [ Ajouter l'entrée ] |
   +--------------------------------------------------------------+
-   Le reste du cahier est en lecture seule.        [ Ajouter l'entrée ]
 ```
 
 Ce qui est identique à l'éditeur : le micro (mêmes états, même bulle, même raccourci, y compris une touche seule), les bips, l'arrêt au clic, au raccourci, sur Échap, au changement de contenu, à l'arrière-plan et après 30 secondes de silence, les messages d'erreur et d'accès refusé, le blanc entre deux phrases fixées (ajouté après un caractère qui n'est pas un blanc, jamais au début du champ ni d'une ligne).

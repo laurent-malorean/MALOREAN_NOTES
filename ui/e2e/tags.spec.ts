@@ -14,7 +14,7 @@ async function launch(page: Page) {
     remembered: "1",
   });
   await page.goto(`/e2e/app.html?${params.toString()}`);
-  await expect(page.locator(".cm-line").nth(3)).toHaveText("Courses");
+  await expect(page.locator(".cm-line").first()).toHaveText("Courses");
 }
 
 const titles = (page: Page) => page.locator(".notes-list .note-title");
@@ -54,7 +54,7 @@ test("la liste des étiquettes filtre ; Échap retire le filtre ; choisir un dos
   await launch(page);
   await tagsList(page).locator(".tag-item", { hasText: "travail" }).click();
   await expect(titles(page)).toHaveText(["Budget"]);
-  await expect(page.locator(".cm-line").nth(3)).toHaveText("Budget");
+  await expect(page.locator(".cm-line").first()).toHaveText("Budget");
   await page.keyboard.press("Escape");
   await expect(filterBar(page)).toBeHidden();
   await expect(titles(page)).toHaveText(["Courses", "Idée"]);
@@ -84,6 +84,8 @@ test("la recherche porte sur tout l'espace de travail, sans toucher au filtre", 
 
 test("une étiquette ajoutée en écrivant entre dans la liste des étiquettes", async ({ page }) => {
   await launch(page);
+  // L'en-tête est replié sur « Propriétés » : on le déplie pour y écrire une étiquette.
+  await page.locator(".properties-line").click();
   await page.locator(".cm-line").nth(1).click();
   await page.keyboard.press("End");
   await page.keyboard.press("ArrowLeft");
