@@ -3,8 +3,9 @@
 #   mutation-rejeu.sh <dossier de sortie> <délai initial en s> <arguments de la passe, sans --timeout ni -o>...
 # Un dépassement (cargo-mutants : « timeout ») compte comme détecté mais n'est pas une preuve : sur une machine
 # chargée, un test normal dépasse un délai serré. Si la passe a des dépassements, ils sont rejoués UNE fois
-# (`cargo mutants --iterate` : seuls les contrôles « missed » et « timeout » de la passe précédente) avec un délai
-# quadruplé, borné à 600 s. Le bilan <dossier>/mutants.out est ensuite FUSIONNÉ : un survivant du rejeu est un
+# (`cargo mutants --iterate`, restreint par `--re` aux seuls dépassements de la passe : `--iterate` seul rejouerait
+# aussi les erreurs d'une autre part d'un groupe à parties) avec un délai quadruplé, borné à 600 s. Un `--shard` des
+# arguments est retiré du rejeu : cargo-mutants découpe après `--iterate`, il ne garderait qu'une part des dépassements. Le bilan <dossier>/mutants.out est ensuite FUSIONNÉ : un survivant du rejeu est un
 # survivant ; un dépassement qui persiste reste un dépassement. <dossier>/mutants.out/rejeu.txt dit le nombre de
 # dépassements avant et après (AVANT=n APRES=m). Rend 0 sauf si l'outil échoue au rejeu (code hors 0, 2, 3).
 # Le crochet après commit (mutation-diff.sh, coupure 30 s, non bloquant) n'appelle PAS ce script : un rejeu
@@ -26,10 +27,22 @@ new=$((timeout_s * FACTOR)); [ "$new" -le "$MAX_REPLAY_TIMEOUT" ] || new=$MAX_RE
 first=$(mktemp -d); trap 'rm -rf "$first"' EXIT
 cp "$bilan/outcomes.json" "$first/outcomes.json"
 cp "$bilan/missed.txt" "$first/missed.txt" 2>/dev/null || : > "$first/missed.txt"
+cp "$bilan/timeout.txt" "$first/timeout.txt" 2>/dev/null || : > "$first/timeout.txt"
 printf '(rejeu : %s dépassements, rejoués une fois avec un délai de %s s au lieu de %s s)\n' "$before" "$new" "$timeout_s"
+# Les arguments de la passe sans `--shard <k/n>`, puis un `--re` par dépassement (son nom exact, ancré).
+replay=()
+skip=0
+for a in "$@"; do
+  if [ "$skip" -eq 1 ]; then skip=0; continue; fi
+  if [ "$a" = --shard ]; then skip=1; continue; fi
+  replay+=("$a")
+done
+while IFS= read -r line; do
+  [ -z "$line" ] || replay+=(--re "^$(printf '%s' "$line" | sed 's/[][\\.*^$(){}+?|/]/\\&/g')\$")
+done < "$first/timeout.txt"
 status=0
 # shellcheck disable=SC2086
-env -u CARGO_TARGET_DIR ${MUTANTS_BIN:-cargo mutants} "$@" --timeout "$new" --iterate -o "$dir" || status=$?
+env -u CARGO_TARGET_DIR ${MUTANTS_BIN:-cargo mutants} "${replay[@]}" --timeout "$new" --iterate -o "$dir" || status=$?
 case "$status" in 0 | 2 | 3) ;; *) echo "✗ rejeu : cargo-mutants a rendu le code $status" >&2; exit 1 ;; esac
 [ -f "$bilan/outcomes.json" ] || { echo "✗ rejeu : aucun bilan après le rejeu" >&2; exit 1; }
 after=$(jq '.timeout' "$bilan/outcomes.json")

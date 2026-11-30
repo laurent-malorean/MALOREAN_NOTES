@@ -5,7 +5,7 @@
 #   2. dépassements qui passent au rejeu : délai quadruplé, --iterate, bilan fusionné, avant/après dits ;
 #   3. dépassement qui passe en survivant au rejeu : survivant, liste de suivi, la livraison est refusée ;
 #   4. dépassement qui persiste : avertissement chiffré, jamais un succès silencieux, pas de refus ;
-#   5. délai borné ; erreur de l'outil au rejeu : échec ;
+#   5. délai borné ; erreur de l'outil au rejeu : échec ; rejeu d'une partie de groupe (sans --shard, un --re par dépassement) ;
 #   6. le crochet après commit (mutation-diff.sh) ne rejoue rien.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -102,6 +102,15 @@ STUB_TIMEOUT=1 STUB_REPLAY=caught scripts/mutation-rejeu.sh out 400 --package do
 grep -q -- '--timeout 600' "$stub_log" || fail "le délai du rejeu est borné à 600 s"
 rm -rf out; STUB_TIMEOUT=1 first
 if STUB_TIMEOUT=1 STUB_REPLAY_CODE=4 scripts/mutation-rejeu.sh out 30 --package domain >"$log" 2>&1; then fail "une erreur de l'outil au rejeu échoue"; fi
+
+# 5 bis. le rejeu d'une partie d'un groupe : sans --shard (cargo-mutants découpe après --iterate), restreint aux
+# dépassements de la passe par un --re ancré et échappé chacun (sinon il rejouerait les erreurs des autres parties)
+rm -rf out; STUB_TIMEOUT=2 first; : > "$stub_log"
+STUB_TIMEOUT=2 STUB_REPLAY=caught scripts/mutation-rejeu.sh out 30 --package domain --file 'crates/domain/src/a*' --shard 1/3 >"$log" 2>&1 || { cat "$log"; fail "rejeu d'une partie : réussite"; }
+grep -q -- '--shard' "$stub_log" && fail "le rejeu retire le --shard de la passe"
+grep -q -- '--package domain --file crates/domain/src/a\* ' "$stub_log" || fail "le rejeu garde les autres arguments de la passe"
+grep -q -F -e '--re ^crates\/domain\/src\/slow\.rs:1:1: replace f1$ --re ^crates\/domain\/src\/slow\.rs:2:1: replace f2$' "$stub_log" \
+  || { cat "$stub_log"; fail "le rejeu ne rejoue que les dépassements, un --re ancré par nom"; }
 
 # 6. le crochet après commit ne rejoue rien
 git tag -d ci-verte >/dev/null

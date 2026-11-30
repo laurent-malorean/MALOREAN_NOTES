@@ -1,5 +1,5 @@
 {
-  "commentaire": "Source unique des groupes de mutation (doc/decisions/0059). Un groupe : nom, titre, crate, fichiers (motifs cargo-mutants --file, chemins depuis la racine du dépôt, * ne traverse pas les dossiers, ** les traverse). Le groupe « autres » d'une crate (champ autres) mute tout fichier qu'aucun autre groupe de la crate ne nomme (--exclude de leurs motifs) : un fichier neuf n'échappe jamais.",
+  "commentaire": "Source unique des groupes de mutation (doc/decisions/0059). Un groupe : nom, titre, crate, fichiers (motifs cargo-mutants --file, chemins depuis la racine du dépôt, * ne traverse pas les dossiers, ** les traverse). Le groupe « autres » d'une crate (champ autres) mute tout fichier qu'aucun autre groupe de la crate ne nomme (--exclude de leurs motifs) : un fichier neuf n'échappe jamais. Un groupe trop long pour tenir sous 45 minutes sur GitHub se joue en parties (champ parties, N >= 2) : N travaux de même fichiers, de noms <nom>-<k>sur<N> (k de 1 à N), chacun une part de ses erreurs (cargo-mutants --shard, par tranches consécutives) ; viser au plus environ 160 erreurs listées par part pour domain et application, 40 pour api et infrastructure (macOS).",
   "crates": {
     "domain": {
       "delai": 30,
@@ -23,6 +23,7 @@
       "nom": "domaine-notes-texte",
       "titre": "Domaine : texte des notes (note, titre, en-tête, étiquettes, liens, recherche)",
       "crate": "domain",
+      "parties": 2,
       "fichiers": [
         "crates/domain/src/note.rs",
         "crates/domain/src/title.rs",
@@ -74,6 +75,7 @@
       "nom": "domaine-canvas",
       "titre": "Domaine : canvas",
       "crate": "domain",
+      "parties": 2,
       "fichiers": [
         "crates/domain/src/canvas*"
       ]
@@ -82,6 +84,7 @@
       "nom": "domaine-carte-cahier",
       "titre": "Domaine : carte mentale et cahier de recherche",
       "crate": "domain",
+      "parties": 2,
       "fichiers": [
         "crates/domain/src/mind_map*",
         "crates/domain/src/research_notebook*"
@@ -152,6 +155,7 @@
       "nom": "domaine-autres",
       "titre": "Domaine : tout fichier qu'aucun autre groupe ne nomme",
       "crate": "domain",
+      "parties": 4,
       "autres": true
     },
     {
@@ -177,6 +181,7 @@
       "nom": "application-cas-d-usage",
       "titre": "Application : cas d'usage",
       "crate": "application",
+      "parties": 3,
       "fichiers": [
         "crates/application/src/use_cases/**"
       ]
@@ -185,6 +190,7 @@
       "nom": "application-faux",
       "titre": "Application : faux en mémoire des tests",
       "crate": "application",
+      "parties": 2,
       "fichiers": [
         "crates/application/src/testing/**"
       ]
@@ -282,12 +288,14 @@
       "nom": "infrastructure-autres",
       "titre": "Infrastructure : tout fichier qu'aucun autre groupe ne nomme",
       "crate": "infrastructure",
+      "parties": 4,
       "autres": true
     },
     {
       "nom": "api-outils-lecture",
       "titre": "API : outils de l'application, lecture et catalogue",
       "crate": "api",
+      "parties": 5,
       "fichiers": [
         "crates/api/src/session/app_tools.rs",
         "crates/api/src/session/app_tools/catalog.rs",
@@ -300,6 +308,7 @@
       "nom": "api-outils-ecran",
       "titre": "API : outils de l'application, modification et écran",
       "crate": "api",
+      "parties": 4,
       "fichiers": [
         "crates/api/src/session/app_tools/changing.rs",
         "crates/api/src/session/app_tools/screen.rs"
@@ -309,6 +318,7 @@
       "nom": "api-claude-reglages",
       "titre": "API : Claude, connexion, réglages et espaces de travail",
       "crate": "api",
+      "parties": 4,
       "fichiers": [
         "crates/api/src/session.rs",
         "crates/api/src/session/claude.rs",
@@ -348,6 +358,7 @@
       "nom": "api-session",
       "titre": "API : session des notes, du sens et de l'historique",
       "crate": "api",
+      "parties": 5,
       "fichiers": [
         "crates/api/src/session/attachments.rs",
         "crates/api/src/session/canvas.rs",
@@ -375,6 +386,7 @@
       "nom": "api-autres",
       "titre": "API : tout fichier qu'aucun autre groupe ne nomme",
       "crate": "api",
+      "parties": 22,
       "autres": true
     }
   ]
