@@ -1,5 +1,7 @@
 # 0052 — Canvas : un fichier `.canvas` de l'espace de travail, au format d'Obsidian, lu et écrit par le domaine
 
+> Mise à jour du 30/11/2026 (fiche 0133) : la colonne de commandes de droite est remplacée par la barre de contrôles de la vue, en bas à droite, commune avec la carte mentale ; « Annuler » et « Rétablir » ne sont plus des boutons (Cmd + Z, Cmd + Maj + Z). Le reste de cette fiche reste vrai.
+
 - **Date** : 2026-11-24
 - **Statut** : acceptée (la partie format, fichiers, index et enregistrement ; l'écran est complété plus bas à mesure qu'il se fait)
 - **Complète** les fiches 0034, 0037, 0041 et 0050 (types de contenu : un quatrième type de fichier, `canvas`).
