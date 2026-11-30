@@ -216,6 +216,7 @@ Un CRM sans fiche affiche, au centre, en couleur atténuée : « Ajoutez une pre
   - un bouton arrondi par **projet**, à sa couleur, après « Tous les projets » (actif d'office) : cliquer des projets les cumule, et une action sans projet est alors masquée ; la rangée n'apparaît pas sans projet ;
   - un bouton par **étiquette** du CRM (sans doublon, ordre alphabétique) : cliquer des étiquettes les cumule, une action reste visible si elle porte au moins une des étiquettes cochées ; la rangée n'apparaît pas sans étiquette.
   - Tout s'ajoute : une action n'est montrée que si elle répond à tous les filtres. Les filtres valent aussi pour Ma semaine, ne changent pas les autres onglets ni les nombres des en-têtes, et ne sont pas gardés d'une ouverture à l'autre.
+  - « Tous les projets » est enfoncé quand aucun projet n'est coché ; un clic dessus décoche les projets et laisse les autres filtres (recherche, personne, entreprise, étiquettes) : une action ne se montre que si elle répond à tous. Un filtre dont le projet, l'étiquette, la personne ou l'entreprise n'existe plus (supprimé, retiré de la dernière action) est retiré à la lecture suivante, et une étiquette est montrée comme le CRM l'écrit (majuscules et accents ignorés) : jamais de filtre actif sans bouton enfoncé.
 
 ### 7.2 Ma semaine
 

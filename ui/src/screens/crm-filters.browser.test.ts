@@ -181,4 +181,45 @@ describe("CRM : recherche et filtres", () => {
     const fresh = await mountCrm();
     expect(lastFilters(fresh)).toMatchObject({ person: null, search: "" });
   });
+
+  it("ne garde pas un filtre dont le projet, l'étiquette ou la personne a disparu : les cartes reviennent", async () => {
+    const m = await mountCrm();
+    buttonNamed("urgent").click();
+    await vi.waitFor(() => expect(pills("crm-filter-tags")[1]).toEqual(["urgent", "true"]));
+    choose(select("Filtrer par personne"), "marie-durand");
+    await vi.waitFor(() => expect(lastFilters(m)).toMatchObject({ person: "marie-durand" }));
+    m.disk.crm = crm({ actions: [action("a")], projects: [], tags: ["salon"], people: [] });
+    await m.view.reload();
+    await vi.waitFor(() =>
+      expect(lastFilters(m)).toMatchObject({ person: null, projects: [], tags: [] }),
+    );
+    await vi.waitFor(() => expect(cardsOf(column("TODO"))).toEqual(["a"]));
+    expect(pills("crm-filter-tags")).toEqual([["salon", "false"]]);
+  });
+
+  it("montre enfoncé le bouton d'une étiquette que le CRM écrit autrement (majuscules, accents)", async () => {
+    const m = await mountCrm();
+    buttonNamed("urgent").click();
+    await vi.waitFor(() => expect(lastFilters(m)).toMatchObject({ tags: ["urgent"] }));
+    m.disk.crm = crm({ actions: [action("a")], tags: ["Urgent"] });
+    await m.view.reload();
+    await vi.waitFor(() => expect(pills("crm-filter-tags")).toEqual([["Urgent", "true"]]));
+    expect(lastFilters(m)).toMatchObject({ tags: ["Urgent"] });
+  });
+
+  it("« Tous les projets » enlève les projets cochés et laisse les autres filtres", async () => {
+    const m = await mountCrm();
+    buttonNamed("Refonte du site").click();
+    buttonNamed("urgent").click();
+    await vi.waitFor(() =>
+      expect(lastFilters(m)).toMatchObject({ projects: ["refonte"], tags: ["urgent"] }),
+    );
+    buttonNamed("Tous les projets").click();
+    await vi.waitFor(() =>
+      expect(lastFilters(m)).toMatchObject({ projects: [], tags: ["urgent"] }),
+    );
+    await vi.waitFor(() =>
+      expect(pills("crm-filter-projects")[0]).toEqual(["Tous les projets", "true"]),
+    );
+  });
 });

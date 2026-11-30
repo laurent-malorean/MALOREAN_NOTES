@@ -1,7 +1,7 @@
 // Le CRM à l'écran (fiche 0060) : ce que l'interface sait d'une note CRM sans écran. Les règles
 // (colonnes, ordre, retard, semaine) sont calculées par Rust ; ici, seulement ce qui se lit et se
 // formate pour l'affichage.
-import type { CrmFiltersItem } from "../bridge";
+import type { CrmFiltersItem, CrmItem } from "../bridge";
 import { t } from "../i18n";
 import { declaredType } from "./declared-type";
 
@@ -56,4 +56,29 @@ export function isFiltered(filters: CrmFiltersItem): boolean {
 /** La liste avec `item` en plus, ou en moins s'il y était déjà : cliquer des projets ou des étiquettes les cumule. */
 export function toggled(list: readonly string[], item: string): string[] {
   return list.includes(item) ? list.filter((entry) => entry !== item) : [...list, item];
+}
+
+const folded = (text: string): string => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/**
+ * Les filtres amputés de ce que le CRM n'a plus (projet supprimé, étiquette retirée de la dernière
+ * action, personne ou entreprise disparue), et leurs étiquettes écrites comme le CRM les montre.
+ * Un tel filtre cacherait des cartes sans qu'aucun bouton ne soit enfoncé. Rend `filters` lui-même
+ * si rien ne change.
+ */
+export function reconciledFilters(filters: CrmFiltersItem, crm: CrmItem): CrmFiltersItem {
+  const { company, person } = filters;
+  const kept = {
+    ...filters,
+    person: crm.people.some((p) => p.name === person) ? person : null,
+    company:
+      company?.kind === "company" && !crm.companies.some((c) => c.name === company.name)
+        ? null
+        : company,
+    projects: filters.projects.filter((name) => crm.projects.some((p) => p.name === name)),
+    tags: filters.tags
+      .map((tag) => crm.tags.find((known) => folded(known) === folded(tag)))
+      .filter((tag) => tag !== undefined),
+  };
+  return JSON.stringify(kept) === JSON.stringify(filters) ? filters : kept;
 }
