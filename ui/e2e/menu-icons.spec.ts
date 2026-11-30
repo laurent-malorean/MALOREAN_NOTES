@@ -32,6 +32,7 @@ const FOLDER_MENU = [
   "Nouveau cahier de recherche",
   "Nouveau CRM",
   "Nouvel agenda 12",
+  "Renommer…",
   "Placer dans la corbeille",
 ];
 
