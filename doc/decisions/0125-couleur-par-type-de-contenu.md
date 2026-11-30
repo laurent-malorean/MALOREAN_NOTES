@@ -22,3 +22,7 @@ Date : 29/11/2026. Spécification : `doc/specs/repere-de-type.md`.
 - Le jaune de la palette (`#e3c400`) est peu contrasté sur le fond clair de la liste (environ 1,7 sur 1) ; il reste lisible comme repère de 3 px mais la couleur ne porte jamais seule l'information.
 - **Décision de l'utilisateur le 30/11/2026 : la note prend l'ardoise** (`#64748b`, contraste 4,8 sur 1 sur fond blanc, couleur libre de la palette : aucune valeur de la palette n'est modifiée). Le jaune reste dans la palette, pour les fonctions qui l'emploient.
 - **Le 29/11/2026 le jaune avait été foncé (`#c99a00`) par erreur, puis rétabli le 30/11/2026** : la palette est commune à plusieurs produits et seul l'utilisateur décide de la modifier (règle dans `CLAUDE.md` et `doc/specs/carte-mentale.md`). Tout changement de la teinte du repère de la liste est à demander à l'utilisateur.
+
+## Suite
+
+- **Fiche 0137 (30/11/2026)** : la ligne verticale (le repère) disparaît de la liste des notes ; l'icône de type (même dessin que la fenêtre de recherche) la remplace, à la même couleur, tirée de la même table `TYPE_COLORS`. Les variables `--type-mark-width`, `--type-mark-inset` et `--type-mark-margin` du thème sont supprimées ; `--type-mark-color` reste le nom de la couleur de l'icône dans la fenêtre de recherche.

@@ -57,7 +57,7 @@ Les noms de jours et de mois sont dans la langue de l'interface ; le premier du 
 
 ## 7. Aspect
 
-- Dans la liste des notes, un reporting porte le **repère de type turquoise** : la couleur de l'Agenda 12, prise dans la palette (aucune couleur nouvelle ; la palette est inchangée). `doc/specs/repere-de-type.md` en tient la liste.
+- Dans la liste des notes, un reporting porte l'**icône de l'Agenda 12, turquoise** (le repère de type d'origine est devenu l'icône de type, fiche 0137) : la couleur de l'Agenda 12, prise dans la palette (aucune couleur nouvelle ; la palette est inchangée). `doc/specs/repere-de-type.md` en tient la liste.
 - Tous les textes (section des réglages, commande, noms de jours et de mois, titre) viennent du catalogue de textes.
 
 ## 8. Outil pour les IA
