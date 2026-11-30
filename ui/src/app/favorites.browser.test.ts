@@ -67,7 +67,7 @@ function setup(options: Options = {}) {
     screen,
     columns: columns.open,
     workspace: { refreshList: async () => void log.push("liste") },
-    settings: { openTab: (name) => log.push(`réglages ${name}`) },
+    settings: { openCategory: (name) => log.push(`réglages ${name}`) },
     picker,
     open: (path) => log.push(`ouvrir ${path}`),
     show: (text, kind, action) =>

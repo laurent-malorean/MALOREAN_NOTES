@@ -5,7 +5,7 @@ import type { NoteRenaming } from "../screens/note-menu";
 import type { ScreenActions } from "../screens/screen-view";
 import { noteClosed, notePlaced } from "../state/columns";
 import { searchedQuery, searchTyped } from "../state/screen";
-import { INDEX_TAB } from "../state/settings-tabs";
+import { INDEX_CATEGORY } from "../state/settings-categories";
 import type { OpenColumns } from "./columns";
 import type { CurrentScreen } from "./current-screen";
 import type { Exporting } from "./export";
@@ -42,7 +42,7 @@ export interface ScreenActionsDeps {
   /** Renommer une note par son menu, dans la liste et dans les résultats de la recherche. */
   readonly renaming: NoteRenaming;
   /** Les réglages, que la fenêtre de recherche ouvre sur l'onglet « Index » quand le sens manque. */
-  readonly settings: Pick<AppSettings, "openTab">;
+  readonly settings: Pick<AppSettings, "openCategory">;
   /** Lance l'action ; son échec est montré. */
   run(action: Promise<unknown>): void;
 }
@@ -107,7 +107,7 @@ export function screenActions(deps: ScreenActionsDeps): ScreenActions {
     place: (path, placement) =>
       run(columns.update((now) => notePlaced(now, path, placement)).then(closeSearch)),
     closeSearch,
-    openIndexSettings: () => settings.openTab(INDEX_TAB.id),
+    openIndexSettings: () => settings.openCategory(INDEX_CATEGORY.id),
     closeNote: (path) => run(columns.update((now) => noteClosed(now, path))),
     exportNote: (path) => exporting.exportNote(path),
     printNote: (path) => exporting.printNote(path),

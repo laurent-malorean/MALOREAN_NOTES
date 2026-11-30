@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { setLanguage, useCatalog } from "../i18n";
 import { DEFAULT_SETTINGS } from "../state/settings";
-import { SETTINGS_TABS } from "../state/settings-tabs";
+import { SETTINGS_CATEGORIES } from "../state/settings-categories";
 import { journalGroup } from "./journal-setting";
 import { openSettings } from "./settings-view";
 import { templatesFolderGroup } from "./templates-setting";
@@ -20,7 +20,7 @@ const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
   eager: true,
 });
 
-/** Le vrai catalogue français, plus un anglais réduit : l'écran, ses onglets, deux parties et un réglage. */
+/** Le vrai catalogue français, plus un anglais réduit : l'écran, ses catégories, deux parties et un réglage. */
 function translatedCatalog() {
   return {
     ...FRENCH,
@@ -30,7 +30,10 @@ function translatedCatalog() {
       "commun-fermer = Close",
     ].join("\n"),
     "/locales/en/reglages.ftl": [
-      "reglages-onglet-ecriture = Writing",
+      "reglages-categorie-ecriture = Writing",
+      "reglages-vue-categories = Settings categories",
+      "reglages-section-intelligence = Intelligence",
+      "reglages-apercu-titre = Preview",
       "reglages-groupe-modeles = Templates",
       "reglages-groupe-journal = Journal",
       "reglages-police-etiquette = Font",
@@ -63,42 +66,48 @@ function open(storage = memoryStorage()) {
   return { dialog, storage };
 }
 
-const tabNames = (dialog: HTMLElement) =>
+const names = (dialog: HTMLElement) =>
   [...dialog.querySelectorAll("[role=tab]")].map((tab) => tab.textContent);
 
 describe("l'écran de réglages lit ses textes dans le catalogue", () => {
   it("affiche le français du catalogue, mot pour mot", () => {
     const { dialog } = open();
     expect(dialog.querySelector("h2")?.textContent).toBe("Réglages");
-    expect(dialog.querySelector("button.primary")?.textContent).toBe("Fermer");
+    expect(dialog.querySelector(".settings-close")?.getAttribute("aria-label")).toBe("Fermer");
     expect(dialog.querySelector("[role=tablist]")?.getAttribute("aria-label")).toBe(
-      "Parties des réglages",
+      "Catégories des réglages",
     );
-    expect(tabNames(dialog)).toEqual([
+    expect(dialog.querySelector(".settings-section-title")?.textContent).toBe("Intelligence");
+    expect(dialog.querySelector(".settings-preview-label")?.textContent).toBe("Aperçu");
+    expect(names(dialog)).toEqual([
       "Affichage",
       "Écriture",
+      "Favoris",
+      "Saisie vocale",
       "Claude",
       "Index",
-      "Saisie vocale",
-      "Favoris",
       "Brancher une IA",
     ]);
   });
 
-  it("suit la langue de l'interface : titre, onglets, réglages, et le français prend le relais", () => {
+  it("suit la langue de l'interface : titre, catégories, réglages, et le français prend le relais", () => {
     useCatalog(translatedCatalog());
     setLanguage("en");
     const { dialog } = open();
     expect(dialog.querySelector("h2")?.textContent).toBe("Settings");
-    expect(dialog.querySelector("button.primary")?.textContent).toBe("Close");
-    expect(tabNames(dialog).slice(0, 3)).toEqual(["Display", "Writing", "Claude"]);
+    expect(dialog.querySelector(".settings-close")?.getAttribute("aria-label")).toBe("Close");
+    expect(dialog.querySelector("[role=tablist]")?.getAttribute("aria-label")).toBe(
+      "Settings categories",
+    );
+    expect(dialog.querySelector(".settings-preview-label")?.textContent).toBe("Preview");
+    expect(names(dialog).slice(0, 2)).toEqual(["Display", "Writing"]);
     // Pas encore traduit : le français prend le relais.
-    expect(tabNames(dialog)[3]).toBe("Index");
+    expect(names(dialog)[5]).toBe("Index");
     expect(dialog.querySelector("#setting-font")?.previousElementSibling?.textContent).toBe("Font");
-    expect(dialog.querySelector("#setting-font option")?.textContent).toBe("Serif");
+    expect(dialog.querySelector("#setting-font input + span")?.textContent).toBe("Serif");
   });
 
-  it("range chaque partie dans son onglet, quelle que soit la langue", () => {
+  it("range chaque partie dans sa catégorie, quelle que soit la langue", () => {
     useCatalog(translatedCatalog());
     setLanguage("en");
     const { dialog } = open();
@@ -112,7 +121,7 @@ describe("l'écran de réglages lit ses textes dans le catalogue", () => {
     expect(dialog.querySelector("#settings-panel-1 select option")?.textContent).toBe("None");
   });
 
-  it("garde l'identifiant français de l'onglet ouvert, pas son nom traduit", () => {
+  it("garde l'identifiant français de la catégorie ouverte, pas son nom traduit", () => {
     useCatalog(translatedCatalog());
     setLanguage("en");
     const { dialog, storage } = open();
@@ -120,18 +129,20 @@ describe("l'écran de réglages lit ses textes dans le catalogue", () => {
     expect(storage.items.get("malorean.settings-tab")).toBe("Affichage");
     dialog.querySelector<HTMLButtonElement>("#settings-tab-1")?.click();
     expect(storage.items.get("malorean.settings-tab")).toBe("Écriture");
-    expect(SETTINGS_TABS.map((tab) => tab.id)).toEqual([
+    dialog.querySelector<HTMLButtonElement>("#settings-tab-5")?.click();
+    expect(storage.items.get("malorean.settings-tab")).toBe("Index");
+    expect(SETTINGS_CATEGORIES.map((category) => category.id)).toEqual([
       "Affichage",
       "Écriture",
+      "Favoris",
+      "Saisie vocale",
       "Claude",
       "Index",
-      "Saisie vocale",
-      "Favoris",
       "Brancher une IA",
     ]);
   });
 
-  it("rouvre l'onglet gardé avant le changement de langue", () => {
+  it("rouvre la catégorie gardée avant le changement de langue", () => {
     useCatalog(translatedCatalog());
     setLanguage("en");
     const { dialog } = open(memoryStorage({ "malorean.settings-tab": "Écriture" }));

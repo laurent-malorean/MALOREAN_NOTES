@@ -34,7 +34,7 @@ export interface Language {
   /** Le nom de la touche Majuscule dans un raccourci écrit (`Cmd+Maiusc+N`). */
   readonly shift: string;
   readonly trash: string;
-  /** Les onglets des réglages, dans l'ordre. */
+  /** Les catégories des réglages, dans l'ordre de la colonne. */
   readonly tabs: readonly string[];
   readonly languageField: string;
   readonly newContent: string;
@@ -72,10 +72,10 @@ export const LANGUAGES: readonly Language[] = [
     tabs: [
       "Exibição",
       "Escrita",
+      "Favoritos",
+      "Entrada de voz",
       "Claude",
       "Índice",
-      "Entrada de voz",
-      "Favoritos",
       "Conectar uma IA",
     ],
     languageField: "Idioma da interface",
@@ -120,10 +120,10 @@ export const LANGUAGES: readonly Language[] = [
     tabs: [
       "Visualizzazione",
       "Scrittura",
+      "Preferiti",
+      "Input vocale",
       "Claude",
       "Indice",
-      "Input vocale",
-      "Preferiti",
       "Collega un’IA",
     ],
     languageField: "Lingua dell’interfaccia",
@@ -168,10 +168,10 @@ export const LANGUAGES: readonly Language[] = [
     tabs: [
       "Pantalla",
       "Escritura",
+      "Favoritos",
+      "Entrada de voz",
       "Claude",
       "Índice",
-      "Entrada de voz",
-      "Favoritos",
       "Conectar una IA",
     ],
     languageField: "Idioma de la interfaz",
@@ -213,7 +213,7 @@ export const LANGUAGES: readonly Language[] = [
     settings: "Einstellungen",
     shift: "Umschalt",
     trash: "Papierkorb",
-    tabs: ["Anzeige", "Schreiben", "Claude", "Index", "Spracheingabe", "Favoriten", "KI verbinden"],
+    tabs: ["Anzeige", "Schreiben", "Favoriten", "Spracheingabe", "Claude", "Index", "KI verbinden"],
     languageField: "Sprache der Oberfläche",
     newContent: "Neuer Inhalt",
     creation: [

@@ -53,14 +53,14 @@ function barAndSettings(language: Language, size: Size) {
     await expectNoOverflow(page, "écran principal");
   });
 
-  test("les réglages, onglet par onglet", async ({ page }) => {
+  test("les réglages, catégorie par catégorie", async ({ page }) => {
     await launch(page, language, size);
     await page.getByRole("button", { name: language.settings, exact: true }).click();
     const tabs = page.getByRole("dialog", { name: language.settings }).getByRole("tab");
     const count = await tabs.count();
     for (let index = 0; index < count; index += 1) {
       await tabs.nth(index).click();
-      await expectNoOverflow(page, `réglages, onglet ${index + 1}`);
+      await expectNoOverflow(page, `réglages, catégorie ${index + 1}`);
     }
   });
 

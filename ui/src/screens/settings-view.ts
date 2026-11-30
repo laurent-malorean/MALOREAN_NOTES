@@ -1,100 +1,32 @@
 // Écran de réglages : une fenêtre par-dessus l'application, qui applique chaque réglage dès qu'il est changé.
+// À gauche, la colonne des catégories (chacune avec son icône) ; à droite, la page de la catégorie ouverte.
 import { t } from "../i18n";
-import { numberText } from "../i18n/dates";
 import type { PreferenceStorage } from "../state/focus-preference";
+import { SETTING_FIELDS, type Settings } from "../state/settings";
 import {
-  type ChoiceField,
-  type NumberField,
-  SETTING_FIELDS,
-  type SettingField,
-  type Settings,
-  settingChanged,
-} from "../state/settings";
-import {
-  loadSettingsTab,
-  placeInTabs,
-  SETTINGS_TABS,
-  saveSettingsTab,
-  TAB_SHOWN,
-  tabMoved,
-} from "../state/settings-tabs";
+  CATEGORY_SHOWN,
+  categoryMoved,
+  DISPLAY_CATEGORY,
+  loadSettingsCategory,
+  placeInCategories,
+  SETTINGS_CATEGORIES,
+  saveSettingsCategory,
+  sectionTitle,
+} from "../state/settings-categories";
+import { type AppIcon, appIcon } from "./app-icons";
+import { choiceField, type Editing, numberField } from "./settings-controls";
+import { settingsPreview } from "./settings-preview";
 
-/** Ce dont chaque champ a besoin : les réglages en cours, et de quoi en appliquer de nouveaux. */
-interface Editing {
-  readonly current: () => Settings;
-  readonly apply: (next: Settings) => void;
-}
-
-function paragraph(id: string, className: string, text: string): HTMLParagraphElement {
-  const element = document.createElement("p");
-  element.id = id;
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
-
-/** Une ligne de l'écran : le nom du réglage, son champ, son aide, et ce qui suit. */
-function row(
-  field: SettingField,
-  control: HTMLInputElement | HTMLSelectElement,
-  ...after: HTMLElement[]
-) {
-  const id = `setting-${field.key}`;
-  const label = document.createElement("label");
-  label.htmlFor = id;
-  label.textContent = field.label;
-  control.id = id;
-  control.name = field.key;
-  const help = paragraph(`${id}-help`, "setting-help", field.help);
-  control.setAttribute("aria-describedby", [help, ...after].map((e) => e.id).join(" "));
-  const line = document.createElement("div");
-  line.className = "setting";
-  line.append(label, control, help, ...after);
-  return line;
-}
-
-/** Le champ d'un réglage nombre : refusé, il le signale ; quitté, il revient à la dernière valeur valable. */
-function numberField(field: NumberField, { current, apply }: Editing): HTMLElement {
-  const input = document.createElement("input");
-  input.inputMode = "numeric";
-  input.value = String(current()[field.key]);
-  const error = paragraph(
-    `setting-${field.key}-error`,
-    "setting-error",
-    t("reglages-vue-nombre-invalide", {
-      min: numberText(field.min),
-      max: numberText(field.max),
-    }),
-  );
-  const showValid = (valid: boolean) => {
-    input.setAttribute("aria-invalid", String(!valid));
-    error.hidden = valid;
-  };
-  showValid(true);
-  input.addEventListener("input", () => {
-    const next = settingChanged(current(), field, input.value);
-    showValid(next !== null);
-    if (next) apply(next);
-  });
-  input.addEventListener("change", () => {
-    if (input.getAttribute("aria-invalid") === "false") return;
-    input.value = String(current()[field.key]);
-    showValid(true);
-  });
-  return row(field, input, error);
-}
-
-/** Le champ d'un réglage à choix : une liste, appliquée dès qu'on choisit. */
-function choiceField(field: ChoiceField, { current, apply }: Editing): HTMLElement {
-  const select = document.createElement("select");
-  for (const choice of field.choices) select.add(new Option(choice.label, choice.value));
-  select.value = current()[field.key];
-  select.addEventListener("change", () => {
-    const next = settingChanged(current(), field, select.value);
-    if (next) apply(next);
-  });
-  return row(field, select);
-}
+/** L'icône de chaque catégorie, par son identifiant. */
+const CATEGORY_ICONS: Readonly<Record<string, AppIcon>> = {
+  Affichage: "palette",
+  Écriture: "edit",
+  Favoris: "star",
+  "Saisie vocale": "microphone",
+  Claude: "claude",
+  Index: "search",
+  "Brancher une IA": "plug",
+};
 
 /** Les réglages d'une partie de l'écran, sous son titre. */
 function group(name: string, editing: Editing): HTMLElement {
@@ -108,68 +40,105 @@ function group(name: string, editing: Editing): HTMLElement {
   return fieldset;
 }
 
-/** Le titre d'une partie de l'écran, qui dit dans quel onglet elle va. */
+/** Le titre d'une partie de l'écran, qui dit dans quelle catégorie elle va. */
 const groupName = (element: HTMLElement) => element.querySelector("legend")?.textContent as string;
 
-/** Les onglets, et le panneau de chacun : un seul est montré, celui de `selected`. */
-function tabs(panels: readonly HTMLElement[][], storage: PreferenceStorage): HTMLElement {
+/** Le bouton d'une catégorie dans la colonne : son icône et son nom. */
+function categoryButton(index: number): HTMLButtonElement {
+  const category = SETTINGS_CATEGORIES[index] as (typeof SETTINGS_CATEGORIES)[number];
+  const button = document.createElement("button");
+  button.type = "button";
+  button.id = `settings-tab-${index}`;
+  button.setAttribute("role", "tab");
+  button.setAttribute("aria-controls", `settings-panel-${index}`);
+  const name = document.createElement("span");
+  name.textContent = category.name;
+  button.append(appIcon(CATEGORY_ICONS[category.id] as AppIcon), name);
+  return button;
+}
+
+/** La page d'une catégorie : son nom en titre, ses parties (le titre d'une partie qui répète le nom est masqué), l'aperçu pour l'affichage. */
+function categoryPanel(index: number, groups: readonly HTMLElement[]): HTMLElement {
+  const category = SETTINGS_CATEGORIES[index] as (typeof SETTINGS_CATEGORIES)[number];
+  const section = document.createElement("section");
+  section.id = `settings-panel-${index}`;
+  section.className = "settings-panel";
+  section.setAttribute("role", "tabpanel");
+  section.setAttribute("aria-labelledby", `settings-tab-${index}`);
+  const title = document.createElement("h3");
+  title.className = "settings-panel-title";
+  title.textContent = category.name;
+  section.append(title, ...groups);
+  if (category.id === DISPLAY_CATEGORY.id) section.append(settingsPreview());
+  for (const legend of section.querySelectorAll<HTMLElement>(":scope > fieldset > legend"))
+    legend.hidden = legend.textContent === category.name;
+  return section;
+}
+
+/** La colonne des catégories (un titre de groupe là où il y en a un) et la page de chacune : une seule est montrée. */
+function categories(panels: readonly HTMLElement[][], storage: PreferenceStorage): HTMLElement {
   const list = document.createElement("div");
   list.setAttribute("role", "tablist");
-  list.setAttribute("aria-label", t("reglages-vue-parties"));
-  list.className = "settings-tabs";
+  list.setAttribute("aria-orientation", "vertical");
+  list.setAttribute("aria-label", t("reglages-vue-categories"));
+  list.className = "settings-categories";
   const body = document.createElement("div");
   body.className = "settings-panels";
-  const buttons = SETTINGS_TABS.map((tab, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.id = `settings-tab-${index}`;
-    button.setAttribute("role", "tab");
-    button.setAttribute("aria-controls", `settings-panel-${index}`);
-    button.textContent = tab.name;
-    return button;
-  });
-  const sections = panels.map((groups, index) => {
-    const section = document.createElement("section");
-    section.id = `settings-panel-${index}`;
-    section.className = "settings-panel";
-    section.setAttribute("role", "tabpanel");
-    section.setAttribute("aria-labelledby", `settings-tab-${index}`);
-    section.append(...groups);
-    return section;
-  });
+  const buttons = SETTINGS_CATEGORIES.map((_, index) => categoryButton(index));
+  const sections = panels.map((groups, index) => categoryPanel(index, groups));
   const select = (selected: number) => {
     buttons.forEach((button, index) => {
       button.setAttribute("aria-selected", String(index === selected));
       button.tabIndex = index === selected ? 0 : -1;
     });
     sections.forEach((section, index) => (section.hidden = index !== selected));
-    // Les parties de l'onglet montré l'apprennent (la rubrique « Serveurs MCP » lit sa liste à ce moment).
-    for (const part of sections[selected]?.children ?? []) part.dispatchEvent(new Event(TAB_SHOWN));
-    saveSettingsTab(storage, selected);
+    // Les parties de la catégorie montrée l'apprennent (la rubrique « Serveurs MCP » lit sa liste à ce moment).
+    for (const part of sections[selected]?.children ?? [])
+      part.dispatchEvent(new Event(CATEGORY_SHOWN));
+    saveSettingsCategory(storage, selected);
   };
   buttons.forEach((button, index) => {
     button.addEventListener("click", () => select(index));
     button.addEventListener("keydown", (event) => {
-      const moved = tabMoved(index, event.key, buttons.length);
+      const moved = categoryMoved(index, event.key, buttons.length);
       if (moved === null) return;
       event.preventDefault();
       select(moved);
       (buttons[moved] as HTMLElement).focus();
     });
   });
-  select(loadSettingsTab(storage));
-  list.append(...buttons);
+  select(loadSettingsCategory(storage));
+  buttons.forEach((button, index) => {
+    const heading = sectionTitle(index);
+    if (heading === null) return list.append(button);
+    const title = document.createElement("span");
+    title.setAttribute("role", "presentation");
+    title.className = "settings-section-title";
+    title.textContent = heading;
+    list.append(title, button);
+  });
   body.append(...sections);
   const element = document.createElement("div");
-  element.className = "settings-tabbed";
+  element.className = "settings-columns";
   element.append(list, body);
   return element;
+}
+
+/** La croix de fermeture, en haut à droite : le formulaire a `method="dialog"`, son envoi ferme la fenêtre. */
+function closeButton(): HTMLButtonElement {
+  const close = document.createElement("button");
+  close.className = "settings-close";
+  close.setAttribute("aria-label", t("commun-fermer"));
+  close.title = t("commun-fermer");
+  close.append(appIcon("close"));
+  return close;
 }
 
 /**
  * Ouvre l'écran de réglages sur `settings` ; chaque changement valable est passé à `onChange`.
  * `extra` : des parties de plus, qui gèrent elles-mêmes leurs réglages, après les autres. Chaque
- * partie va dans son onglet ; le dernier onglet ouvert, gardé dans `storage`, se rouvre.
+ * partie va dans sa catégorie ; la dernière catégorie ouverte, gardée dans `storage`, se rouvre.
+ * Pas de bouton de validation : on ferme par Échap ou par la croix.
  */
 export function openSettings(
   dialog: HTMLDialogElement,
@@ -190,21 +159,19 @@ export function openSettings(
   form.method = "dialog";
   const title = document.createElement("h2");
   title.textContent = t("commun-reglages");
-  const close = document.createElement("button");
-  close.className = "primary";
-  close.textContent = t("commun-fermer");
-  const footer = document.createElement("footer");
-  footer.append(close);
   const names = [...new Set(SETTING_FIELDS.map((f) => f.group))];
   const elements = [...names.map((name) => group(name, editing)), ...extra];
-  const placed = placeInTabs(elements.map((element) => ({ name: groupName(element), element })));
-  const panels = placed.map((tab) => tab.map((item) => item.element));
-  form.append(title, tabs(panels, storage), footer);
+  const placed = placeInCategories(
+    elements.map((element) => ({ name: groupName(element), element })),
+  );
+  const panels = placed.map((category) => category.map((item) => item.element));
+  // La croix vient après le contenu dans l'ordre de Tab (le premier Tab va à la catégorie ouverte) et se place en haut à droite.
+  form.append(title, categories(panels, storage), closeButton());
   dialog.replaceChildren(form);
   dialog.showModal();
-  // `showModal` donne le focus au premier onglet, qui n'est pas forcément l'onglet actif et se
-  // retrouve entouré d'un cadre : la fenêtre elle-même le prend, sans cadre ; le premier Tab va à
-  // l'onglet actif (les autres sont hors de l'ordre de Tab).
+  // `showModal` donne le focus au premier élément focalisable, qui n'est pas forcément la catégorie ouverte et se
+  // retrouve entouré d'un cadre : la fenêtre elle-même le prend, sans cadre ; le premier Tab va à la catégorie
+  // ouverte (les autres sont hors de l'ordre de Tab).
   dialog.tabIndex = -1;
   dialog.focus();
 }

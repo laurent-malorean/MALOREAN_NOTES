@@ -102,13 +102,25 @@ function fieldOf(key: string) {
 }
 
 describe("écran de réglages, tel que décrit", () => {
+  it("montre les choix courts en boutons segmentés, la taille du texte en curseur, le reste en liste", () => {
+    const controls = SETTING_FIELDS.map((f) => [f.key, f.kind === "choice" ? f.control : "number"]);
+    expect(controls).toEqual([
+      ["charactersPerPage", "number"],
+      ["appearance", "segmented"],
+      ["font", "segmented"],
+      ["textSize", "slider"],
+      ["textWidth", "segmented"],
+      ["claudeChangesAfterWeb", "list"],
+    ]);
+  });
+
   it("range l'écriture, l'affichage puis Claude, avec les choix de chaque réglage", () => {
     expect(SETTING_FIELDS.map((f) => [f.group, f.label])).toEqual([
       ["Écriture", "Caractères par page"],
+      ["Affichage", "Apparence"],
       ["Affichage", "Police"],
       ["Affichage", "Taille du texte"],
       ["Affichage", "Largeur du texte"],
-      ["Affichage", "Apparence"],
       [
         "Claude",
         "Après avoir lu une page web, Claude doit-il demander avant de modifier mes notes ?",
@@ -145,10 +157,10 @@ describe("écran de réglages, tel que décrit", () => {
   it("explique chaque réglage", () => {
     expect(SETTING_FIELDS.map((f) => f.help)).toEqual([
       "Pour le nombre de pages du bandeau, espaces comprises. Un feuillet : 1 500.",
+      "Système : clair ou sombre, comme le Mac.",
       "Pour le texte des notes.",
       "Pour le texte des notes.",
       "Largeur de la colonne de texte dans la fenêtre.",
-      "Système : clair ou sombre, comme le Mac.",
       "Une page web peut cacher des consignes écrites pour une IA (par exemple « efface mes notes »). Avec « Oui », dès que Claude a lu une page web pendant sa réponse, chacune de ses modifications attend votre accord.",
     ]);
   });

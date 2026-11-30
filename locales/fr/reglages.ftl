@@ -1,18 +1,26 @@
-# Réglages : l'écran des réglages, ses onglets et ses parties (affichage, écriture, modèles, journal, index, sens,
+# Réglages : l'écran des réglages, ses catégories et ses parties (affichage, écriture, modèles, journal, index, sens,
 # favoris, branchement des IA). Clés : `reglages-…`. Les mots communs (Annuler, Fermer…) sont écrits ici aussi, sous
 # des clés du module, en attendant la mise en commun dans `commun.ftl`.
 
 # L'écran
-reglages-vue-parties = Parties des réglages
+reglages-vue-categories = Catégories des réglages
 reglages-vue-nombre-invalide = Un nombre entier entre { $min } et { $max }.
 
-# Les onglets (leur identifiant, gardé d'un lancement à l'autre, ne change pas avec la langue)
-reglages-onglet-ecriture = Écriture
-reglages-onglet-claude = Claude
-reglages-onglet-index = Index
-reglages-onglet-branchement = Brancher une IA
+# Le groupe « Intelligence » de la colonne des catégories
+reglages-section-intelligence = Intelligence
 
-# Les titres des parties : lus par l'onglet qui les range et par la partie qui les montre
+# L'aperçu de l'affichage : un extrait de note (le mot entre ** est en gras)
+reglages-apercu-titre = Aperçu
+reglages-apercu-note-titre = Plan de lancement
+reglages-apercu-note-texte = Objectif : sortir la **bêta fermée** avant fin janvier.
+
+# Les catégories (leur identifiant, gardé d'un lancement à l'autre, ne change pas avec la langue)
+reglages-categorie-ecriture = Écriture
+reglages-categorie-claude = Claude
+reglages-categorie-index = Index
+reglages-categorie-branchement = Brancher une IA
+
+# Les titres des parties : lus par la catégorie qui les range et par la partie qui les montre
 reglages-groupe-modeles = Modèles
 reglages-groupe-journal = Journal
 reglages-groupe-sens = Recherche par le sens

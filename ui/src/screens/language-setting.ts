@@ -45,7 +45,7 @@ export function languageGroup(state: LanguageSettingState): HTMLElement {
     });
   });
   const line = document.createElement("div");
-  line.className = "setting";
+  line.className = "setting setting-row";
   line.append(label, select, help);
   fieldset.append(legend, line);
   return fieldset;

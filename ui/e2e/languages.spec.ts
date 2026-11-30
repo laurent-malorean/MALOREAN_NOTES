@@ -62,7 +62,7 @@ function mainScreens(language: Language) {
     await noForeign(page, "écran principal");
   });
 
-  test("les réglages, onglet par onglet", async ({ page }) => {
+  test("les réglages, catégorie par catégorie", async ({ page }) => {
     await launch(page, language);
     await settingsButton(page).click();
     const settings = page.getByRole("dialog", { name: language.settings });
@@ -71,7 +71,7 @@ function mainScreens(language: Language) {
     const count = await tabs.count();
     for (let index = 0; index < count; index += 1) {
       await tabs.nth(index).click();
-      await noForeign(page, `réglages, onglet ${index + 1}`);
+      await noForeign(page, `réglages, catégorie ${index + 1}`);
     }
     await tabs.first().click();
     await expect(settings.getByRole("combobox", { name: language.languageField })).toHaveValue(

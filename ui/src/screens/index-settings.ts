@@ -28,7 +28,7 @@ export function renderIndexSettings(
   bar: IndexBarView | null = null,
 ): void {
   const legend = document.createElement("legend");
-  legend.textContent = t("reglages-onglet-index");
+  legend.textContent = t("reglages-categorie-index");
   const button = document.createElement("button");
   button.type = "button";
   button.className = "tool";

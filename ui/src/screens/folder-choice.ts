@@ -123,7 +123,7 @@ export function folderChoiceLine(options: FolderChoiceOptions): HTMLElement {
   help.textContent = options.help;
   select.setAttribute("aria-describedby", help.id);
   const line = document.createElement("div");
-  line.className = "setting";
+  line.className = "setting setting-row";
   line.append(label, select, ...(field ? [field.row] : []), help);
   return line;
 }

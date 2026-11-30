@@ -25,7 +25,7 @@ function translatedCatalog() {
     ...FRENCH,
     "/locales/en/commun.ftl": ["commun-reconstruire-l-index = Rebuild the index"].join("\n"),
     "/locales/en/reglages.ftl": [
-      "reglages-onglet-index = Index",
+      "reglages-categorie-index = Index",
       "reglages-index-notes-indexees = { $nombre ->",
       "    [one] { $affiche } note indexed",
       "   *[other] { $affiche } notes indexed",

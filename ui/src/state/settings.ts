@@ -50,9 +50,13 @@ export interface Choice {
   readonly label: string;
 }
 
+/** Comment un réglage à choix se montre : liste déroulante, boutons segmentés (choix courts), curseur à crans (valeurs ordonnées). */
+export type ChoiceControl = "list" | "segmented" | "slider";
+
 /** Un réglage à choix : une valeur parmi une liste. */
 export interface ChoiceField extends FieldText {
   readonly kind: "choice";
+  readonly control: ChoiceControl;
   readonly key: "font" | "textSize" | "textWidth" | "appearance" | "claudeChangesAfterWeb";
   readonly choices: readonly Choice[];
 }
@@ -65,7 +69,7 @@ export const SETTING_FIELDS: readonly SettingField[] = [
     kind: "number",
     key: "charactersPerPage",
     get group() {
-      return t("reglages-onglet-ecriture");
+      return t("reglages-categorie-ecriture");
     },
     get label() {
       return t("reglages-caracteres-etiquette");
@@ -78,7 +82,42 @@ export const SETTING_FIELDS: readonly SettingField[] = [
   },
   {
     kind: "choice",
+    key: "appearance",
+    control: "segmented",
+    get group() {
+      return t("commun-affichage");
+    },
+    get label() {
+      return t("reglages-apparence-etiquette");
+    },
+    get help() {
+      return t("reglages-apparence-aide");
+    },
+    choices: [
+      {
+        value: "light",
+        get label() {
+          return t("reglages-apparence-claire");
+        },
+      },
+      {
+        value: "dark",
+        get label() {
+          return t("reglages-apparence-sombre");
+        },
+      },
+      {
+        value: "system",
+        get label() {
+          return t("reglages-apparence-systeme");
+        },
+      },
+    ],
+  },
+  {
+    kind: "choice",
     key: "font",
+    control: "segmented",
     get group() {
       return t("commun-affichage");
     },
@@ -112,6 +151,7 @@ export const SETTING_FIELDS: readonly SettingField[] = [
   {
     kind: "choice",
     key: "textSize",
+    control: "slider",
     get group() {
       return t("commun-affichage");
     },
@@ -151,6 +191,7 @@ export const SETTING_FIELDS: readonly SettingField[] = [
   {
     kind: "choice",
     key: "textWidth",
+    control: "segmented",
     get group() {
       return t("commun-affichage");
     },
@@ -189,42 +230,10 @@ export const SETTING_FIELDS: readonly SettingField[] = [
   },
   {
     kind: "choice",
-    key: "appearance",
-    get group() {
-      return t("commun-affichage");
-    },
-    get label() {
-      return t("reglages-apparence-etiquette");
-    },
-    get help() {
-      return t("reglages-apparence-aide");
-    },
-    choices: [
-      {
-        value: "light",
-        get label() {
-          return t("reglages-apparence-claire");
-        },
-      },
-      {
-        value: "dark",
-        get label() {
-          return t("reglages-apparence-sombre");
-        },
-      },
-      {
-        value: "system",
-        get label() {
-          return t("reglages-apparence-systeme");
-        },
-      },
-    ],
-  },
-  {
-    kind: "choice",
     key: "claudeChangesAfterWeb",
+    control: "list",
     get group() {
-      return t("reglages-onglet-claude");
+      return t("reglages-categorie-claude");
     },
     get label() {
       return t("reglages-claude-modifications-etiquette");

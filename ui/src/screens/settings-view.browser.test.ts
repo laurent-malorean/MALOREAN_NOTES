@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { DEFAULT_SETTINGS, type Settings } from "../state/settings";
-import { TAB_SHOWN } from "../state/settings-tabs";
+import { CATEGORY_SHOWN } from "../state/settings-categories";
 import { openSettings } from "./settings-view";
 import "../theme.css";
 import "../style.css";
@@ -31,17 +31,34 @@ function type(input: HTMLInputElement, text: string) {
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
+const NAMES = [
+  "Affichage",
+  "Écriture",
+  "Favoris",
+  "Saisie vocale",
+  "Claude",
+  "Index",
+  "Brancher une IA",
+];
+
 const error = (dialog: HTMLElement) => dialog.querySelector<HTMLElement>(".setting-error");
 
 afterEach(() => document.body.replaceChildren());
 
 describe("écran de réglages", () => {
-  it("s'ouvre par-dessus la fenêtre, avec son titre et son bouton pour fermer", () => {
+  it("s'ouvre par-dessus la fenêtre, avec son titre et sa croix pour fermer, sans bouton « Fermer »", () => {
     const { dialog, input } = open();
     expect(dialog.open).toBe(true);
     expect(dialog.querySelector("h2")?.textContent).toBe("Réglages");
-    const close = dialog.querySelector("button.primary");
-    expect([close?.textContent, close?.className]).toEqual(["Fermer", "primary"]);
+    const close = dialog.querySelector("button.settings-close");
+    expect([
+      close?.getAttribute("aria-label"),
+      close?.textContent,
+      close?.querySelector("svg"),
+    ]).toEqual(["Fermer", "", close?.firstElementChild]);
+    expect(close?.firstElementChild?.getAttribute("aria-hidden")).toBe("true");
+    expect(dialog.querySelectorAll("button.primary, footer")).toHaveLength(0);
+    expect(dialog.querySelectorAll("form > button")).toHaveLength(1);
     expect(input.getAttribute("aria-invalid")).toBe("false");
     expect(error(dialog)?.hidden).toBe(true);
   });
@@ -60,10 +77,12 @@ describe("écran de réglages", () => {
     const { dialog } = open();
     const parts = [...dialog.querySelectorAll("fieldset")].map((f) => [
       f.querySelector("legend")?.textContent,
-      [...f.querySelectorAll("label")].map((l) => l.textContent),
+      [...f.querySelectorAll(".setting > label, .setting > .setting-label")].map(
+        (l) => l.textContent,
+      ),
     ]);
     expect(parts).toEqual([
-      ["Affichage", ["Police", "Taille du texte", "Largeur du texte", "Apparence"]],
+      ["Affichage", ["Apparence", "Police", "Taille du texte", "Largeur du texte"]],
       ["Écriture", ["Caractères par page"]],
       [
         "Claude",
@@ -72,61 +91,71 @@ describe("écran de réglages", () => {
     ]);
   });
 
-  it("range les parties en onglets : un seul panneau est montré, le premier au départ", () => {
+  it("range les parties en catégories : une seule page est montrée, la première au départ", () => {
     const { dialog } = open();
     const tabs = [...dialog.querySelectorAll<HTMLElement>("[role=tab]")];
-    expect(tabs.map((t) => t.textContent)).toEqual([
-      "Affichage",
-      "Écriture",
-      "Claude",
-      "Index",
-      "Saisie vocale",
-      "Favoris",
-      "Brancher une IA",
-    ]);
+    expect(tabs.map((t) => t.textContent)).toEqual(NAMES);
     expect(tabs.map((t) => t.getAttribute("aria-selected"))).toEqual([
       "true",
-      "false",
-      "false",
-      "false",
-      "false",
-      "false",
-      "false",
+      ...Array(6).fill("false"),
     ]);
-    expect(dialog.querySelector("[role=tablist]")?.getAttribute("aria-label")).toBe(
-      "Parties des réglages",
-    );
+    const list = dialog.querySelector("[role=tablist]");
+    expect(list?.getAttribute("aria-label")).toBe("Catégories des réglages");
+    expect(list?.getAttribute("aria-orientation")).toBe("vertical");
     const panels = [...dialog.querySelectorAll<HTMLElement>("[role=tabpanel]")];
-    expect(panels.map((p) => p.hidden)).toEqual([false, true, true, true, true, true, true]);
+    expect(panels.map((p) => p.hidden)).toEqual([false, ...Array(6).fill(true)]);
     expect(panels[1]?.getAttribute("aria-labelledby")).toBe(tabs[1]?.id);
     expect(tabs[1]?.getAttribute("aria-controls")).toBe(panels[1]?.id);
-    expect(tabs.map((t) => t.tabIndex)).toEqual([0, -1, -1, -1, -1, -1, -1]);
+    expect(tabs.map((t) => t.tabIndex)).toEqual([0, ...Array(6).fill(-1)]);
   });
 
-  it("donne leurs classes à la rangée d'onglets, aux panneaux et aux boutons", () => {
+  it("montre chaque catégorie avec son icône, et le titre « Intelligence » devant les trois dernières", () => {
     const { dialog } = open();
-    expect(dialog.querySelector("[role=tablist]")?.className).toBe("settings-tabs");
-    expect(dialog.querySelector(".settings-panels")?.querySelectorAll("section")).toHaveLength(7);
+    const list = dialog.querySelector("[role=tablist]") as HTMLElement;
+    for (const tab of list.querySelectorAll("[role=tab]")) {
+      expect(tab.firstElementChild?.tagName.toLowerCase()).toBe("svg");
+      expect(tab.firstElementChild?.getAttribute("aria-hidden")).toBe("true");
+    }
+    const titles = [...list.querySelectorAll(".settings-section-title")];
+    expect(titles.map((title) => title.textContent)).toEqual(["Intelligence"]);
+    expect(titles[0]?.getAttribute("role")).toBe("presentation");
+    expect(titles[0]?.nextElementSibling?.textContent).toBe("Claude");
+    expect(titles[0]?.previousElementSibling?.textContent).toBe("Saisie vocale");
+  });
+
+  it("donne à chaque page le nom de sa catégorie en titre, et masque l'intertitre qui le répète", () => {
+    const { dialog } = open();
+    const panels = [...dialog.querySelectorAll<HTMLElement>("[role=tabpanel]")];
+    expect(panels.map((p) => p.querySelector("h3")?.textContent)).toEqual(NAMES);
+    const legends = [...dialog.querySelectorAll<HTMLElement>("#settings-panel-0 legend")];
+    expect(legends.map((l) => [l.textContent, l.hidden])).toEqual([["Affichage", true]]);
+    expect(getComputedStyle(legends[0] as HTMLElement).display).toBe("none");
+  });
+
+  it("donne leurs classes à la colonne, aux pages et aux boutons", () => {
+    const { dialog } = open();
+    expect(dialog.querySelector("[role=tablist]")?.className).toBe("settings-categories");
+    expect(dialog.querySelectorAll(".settings-panels > section")).toHaveLength(7);
     const panels = dialog.querySelectorAll("[role=tabpanel]");
     expect([...panels].map((p) => p.className)).toEqual(Array(7).fill("settings-panel"));
     const types = [...dialog.querySelectorAll<HTMLButtonElement>("[role=tab]")].map((t) => t.type);
     expect(types).toEqual(Array(7).fill("button"));
   });
 
-  it("ne prend pas le focus à l'ouverture ni au clic sur un onglet", () => {
+  it("ne prend pas le focus à l'ouverture ni au clic sur une catégorie", () => {
     const { dialog } = open(DEFAULT_SETTINGS, memoryStorage({ "malorean.settings-tab": "Claude" }));
     const tabs = [...dialog.querySelectorAll<HTMLElement>("[role=tab]")];
-    expect(tabs[2]?.getAttribute("aria-selected")).toBe("true");
-    expect(document.activeElement).not.toBe(tabs[2]);
+    expect(tabs[4]?.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).not.toBe(tabs[4]);
     tabs[1]?.click();
     expect(document.activeElement).not.toBe(tabs[1]);
   });
 
-  it("garde le défilement d'une flèche pour l'onglet, et ne retient pas les autres touches", () => {
+  it("garde le défilement d'une flèche pour la catégorie, et ne retient pas les autres touches", () => {
     const { dialog } = open();
     const first = dialog.querySelector<HTMLElement>("[role=tab]");
     const arrow = new KeyboardEvent("keydown", {
-      key: "ArrowRight",
+      key: "ArrowDown",
       bubbles: true,
       cancelable: true,
     });
@@ -134,7 +163,7 @@ describe("écran de réglages", () => {
     expect(arrow.defaultPrevented).toBe(true);
   });
 
-  it("met dans le premier onglet une partie sans titre", () => {
+  it("met dans la première catégorie une partie sans titre", () => {
     const dialog = document.createElement("dialog");
     document.body.replaceChildren(dialog);
     openSettings(
@@ -148,38 +177,40 @@ describe("écran de réglages", () => {
     expect(first?.querySelectorAll("fieldset")).toHaveLength(2);
   });
 
-  it("change de panneau au clic sur un onglet, et se souvient du dernier onglet ouvert", () => {
+  it("change de page au clic sur une catégorie, et se souvient de la dernière catégorie ouverte", () => {
     const storage = memoryStorage();
     const first = open(DEFAULT_SETTINGS, storage);
-    first.dialog.querySelectorAll<HTMLElement>("[role=tab]")[3]?.click();
+    first.dialog.querySelectorAll<HTMLElement>("[role=tab]")[5]?.click();
     const shown = [...first.dialog.querySelectorAll<HTMLElement>("[role=tabpanel]")].map(
       (p) => !p.hidden,
     );
-    expect(shown).toEqual([false, false, false, true, false, false, false]);
+    expect(shown).toEqual([false, false, false, false, false, true, false]);
     const second = open(DEFAULT_SETTINGS, storage);
     const selected = second.dialog.querySelector("[role=tab][aria-selected=true]");
     expect(selected?.textContent).toBe("Index");
   });
 
-  it("change d'onglet avec les flèches, Début et Fin, en gardant le focus sur l'onglet", () => {
+  it("change de catégorie avec les flèches haut et bas, Début et Fin, en gardant le focus sur la catégorie", () => {
     const { dialog } = open();
     const tabs = [...dialog.querySelectorAll<HTMLElement>("[role=tab]")];
     const press = (tab: HTMLElement | undefined, key: string) =>
       tab?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
-    press(tabs[0], "ArrowRight");
+    press(tabs[0], "ArrowDown");
     expect(tabs[1]?.getAttribute("aria-selected")).toBe("true");
     expect(document.activeElement).toBe(tabs[1]);
     press(tabs[1], "End");
     expect(tabs[6]?.getAttribute("aria-selected")).toBe("true");
-    press(tabs[6], "ArrowRight");
+    press(tabs[6], "ArrowDown");
     expect(tabs[0]?.getAttribute("aria-selected")).toBe("true");
-    press(tabs[0], "ArrowLeft");
+    press(tabs[0], "ArrowUp");
     expect(tabs[6]?.getAttribute("aria-selected")).toBe("true");
     press(tabs[6], "Home");
     expect(tabs[0]?.getAttribute("aria-selected")).toBe("true");
-    const other = new KeyboardEvent("keydown", { key: "a", bubbles: true, cancelable: true });
-    tabs[0]?.dispatchEvent(other);
-    expect(other.defaultPrevented).toBe(false);
+    for (const key of ["a", "ArrowRight", "ArrowLeft"]) {
+      const other = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+      tabs[0]?.dispatchEvent(other);
+      expect(other.defaultPrevented).toBe(false);
+    }
   });
 
   it("place les parties de plus dans leur onglet", () => {
@@ -203,44 +234,17 @@ describe("écran de réglages", () => {
     expect(panels).toEqual([
       ["Affichage"],
       ["Écriture", "Modèles", "Journal"],
+      ["Favoris"],
+      ["Saisie vocale"],
       ["Claude"],
       ["Index", "Recherche par le sens"],
-      ["Saisie vocale"],
-      ["Favoris"],
       ["Brancher une IA"],
-    ]);
-  });
-
-  it("propose les choix d'un réglage d'affichage, et applique celui qu'on prend", () => {
-    const { dialog, changes } = open({ ...DEFAULT_SETTINGS, textSize: "large" });
-    const select = dialog.querySelector<HTMLSelectElement>("select[name=textSize]");
-    if (!select) throw new Error("liste introuvable");
-    expect(select.labels?.[0]?.textContent).toBe("Taille du texte");
-    expect([...select.options].map((o) => o.text)).toEqual([
-      "Petite",
-      "Moyenne",
-      "Grande",
-      "Très grande",
-    ]);
-    expect(select.value).toBe("large");
-    expect(document.getElementById(select.getAttribute("aria-describedby") ?? "")?.className).toBe(
-      "setting-help",
-    );
-    select.value = "small";
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-    const appearance = dialog.querySelector<HTMLSelectElement>("select[name=appearance]");
-    if (!appearance) throw new Error("liste introuvable");
-    appearance.value = "light";
-    appearance.dispatchEvent(new Event("change", { bubbles: true }));
-    expect(changes).toEqual([
-      { ...DEFAULT_SETTINGS, textSize: "small" },
-      { ...DEFAULT_SETTINGS, textSize: "small", appearance: "light" },
     ]);
   });
 
   it("n'applique rien pour un choix hors de la liste", () => {
     const { dialog, changes } = open();
-    const select = dialog.querySelector<HTMLSelectElement>("select[name=font]");
+    const select = dialog.querySelector<HTMLSelectElement>("select[name=claudeChangesAfterWeb]");
     if (!select) throw new Error("liste introuvable");
     select.add(new Option("Inconnue", "comic"));
     select.value = "comic";
@@ -287,9 +291,9 @@ describe("écran de réglages", () => {
     expect(input.value).toBe("2 000");
   });
 
-  it("se ferme par son bouton", () => {
+  it("se ferme par sa croix", () => {
     const { dialog } = open();
-    dialog.querySelector<HTMLButtonElement>("button.primary")?.click();
+    dialog.querySelector<HTMLButtonElement>("button.settings-close")?.click();
     expect(dialog.open).toBe(false);
   });
 
@@ -303,8 +307,9 @@ describe("écran de réglages", () => {
       [],
       memoryStorage(),
     );
-    expect(dialog.querySelectorAll("input")).toHaveLength(1);
-    expect(dialog.querySelector("input")?.value).toBe("3000");
+    expect(dialog.querySelector<HTMLInputElement>("input[name=charactersPerPage]")?.value).toBe(
+      "3000",
+    );
   });
 
   describe("taille fixe", () => {
@@ -314,7 +319,7 @@ describe("écran de réglages", () => {
       return fieldset;
     };
     const boxes = (dialog: HTMLElement) =>
-      [...dialog.querySelectorAll<HTMLElement>("h2, [role=tablist], footer, button.primary")]
+      [...dialog.querySelectorAll<HTMLElement>("h2, [role=tablist], .settings-close")]
         .concat(dialog)
         .map((e) => e.getBoundingClientRect().toJSON());
 
@@ -331,7 +336,7 @@ describe("écran de réglages", () => {
 
     beforeAll(() => page.viewport(1280, 1000));
 
-    it("garde la même boîte (fenêtre, titre, onglets, Fermer) sur tous les onglets", () => {
+    it("garde la même boîte (fenêtre, titre, colonne, croix) sur toutes les catégories", () => {
       const dialog = openTall();
       tab(dialog, 0);
       const first = boxes(dialog);
@@ -340,11 +345,11 @@ describe("écran de réglages", () => {
         expect(boxes(dialog)).toEqual(first);
       }
       const window = dialog.getBoundingClientRect();
-      expect(window.height).toBe(962); // min(62rem, 100vh - 2rem), bornée par la hauteur par défaut d'un dialogue (100 % - 6 points - 2 em) : 1000 - 38
-      expect(window.width).toBe(736);
+      expect(window.height).toBe(864); // min(54rem, 100vh - 2rem) : 54 rem pour 1000 de haut
+      expect(window.width).toBe(896); // min(56rem, 94vw) : 56 rem pour 1280 de large
     });
 
-    it("fait défiler dans la zone de contenu un onglet plus long que la fenêtre", () => {
+    it("fait défiler dans la page une catégorie plus haute que la fenêtre", () => {
       const dialog = openTall();
       tab(dialog, 6);
       const panel = dialog.querySelector<HTMLElement>(".settings-panel:not([hidden])");
@@ -358,7 +363,7 @@ describe("écran de réglages", () => {
       await page.viewport(1280, 400);
       const dialog = openTall();
       const window = dialog.getBoundingClientRect();
-      const close = dialog.querySelector("button.primary")?.getBoundingClientRect();
+      const close = dialog.querySelector(".settings-close")?.getBoundingClientRect();
       expect(window.height).toBe(400 - 38);
       expect(window.top).toBeGreaterThanOrEqual(0);
       expect(close?.bottom).toBeLessThanOrEqual(window.bottom);
@@ -375,17 +380,14 @@ describe("focus à l'ouverture des réglages", () => {
     const storage = memoryStorage({ "malorean.settings-tab": "Claude" });
     openSettings(dialog, DEFAULT_SETTINGS, () => {}, [], storage);
     const tabs = [...dialog.querySelectorAll<HTMLElement>("[role=tab]")];
-    return { dialog, tabs, active: tabs[2] as HTMLElement };
+    return { dialog, tabs, active: tabs[4] as HTMLElement };
   }
 
-  it("ne met aucun cadre sur un onglet qui n'est pas l'onglet actif", () => {
+  it("ne met aucun cadre sur une catégorie qui n'est pas la catégorie ouverte", () => {
     const { dialog, tabs } = openOnClaude();
     expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual([
-      "false",
-      "false",
+      ...Array(4).fill("false"),
       "true",
-      "false",
-      "false",
       "false",
       "false",
     ]);
@@ -395,7 +397,7 @@ describe("focus à l'ouverture des réglages", () => {
     expect(getComputedStyle(dialog).outlineStyle).toBe("none");
   });
 
-  it("mène le premier Tab à l'onglet actif, puis dans le contenu", async () => {
+  it("mène le premier Tab à la catégorie ouverte, puis dans le contenu", async () => {
     const { dialog, active } = openOnClaude();
     await userEvent.keyboard("{Tab}");
     expect(document.activeElement).toBe(active);
@@ -408,20 +410,20 @@ describe("focus à l'ouverture des réglages", () => {
     expect(document.activeElement).toBe(active);
   });
 
-  it("change d'onglet aux flèches depuis l'onglet actif, et Échap ferme la fenêtre", async () => {
+  it("change de catégorie aux flèches depuis la catégorie ouverte, et Échap ferme la fenêtre", async () => {
     const { dialog, tabs } = openOnClaude();
-    await userEvent.keyboard("{Tab}{ArrowRight}");
-    expect(document.activeElement).toBe(tabs[3]);
-    expect(tabs[3]?.getAttribute("aria-selected")).toBe("true");
+    await userEvent.keyboard("{Tab}{ArrowDown}");
+    expect(document.activeElement).toBe(tabs[5]);
+    expect(tabs[5]?.getAttribute("aria-selected")).toBe("true");
     await userEvent.keyboard("{Escape}");
     expect(dialog.open).toBe(false);
   });
 
-  it("garde le bouton Fermer atteignable : dans l'ordre de Tab, il prend le focus et ferme", async () => {
+  it("garde la croix atteignable : dans l'ordre de Tab, elle prend le focus et ferme", async () => {
     // WebKit ne met pas les boutons dans l'ordre de Tab par défaut (réglage de Safari) : on vérifie
-    // donc que rien ne l'en sort (tabIndex négatif, désactivé) et qu'il prend le focus et ferme.
+    // donc que rien ne l'en sort (tabIndex négatif, désactivé) et qu'elle prend le focus et ferme.
     const { dialog } = openOnClaude();
-    const close = dialog.querySelector<HTMLButtonElement>("button.primary");
+    const close = dialog.querySelector<HTMLButtonElement>("button.settings-close");
     expect([close?.tabIndex, close?.disabled]).toEqual([0, false]);
     close?.focus();
     expect(document.activeElement).toBe(close);
@@ -430,8 +432,8 @@ describe("focus à l'ouverture des réglages", () => {
   });
 });
 
-describe("onglet montré : chaque partie de l'onglet l'apprend", () => {
-  /** Une partie « Serveurs MCP » (dans l'onglet « Claude ») qui compte les fois où son onglet est montré. */
+describe("catégorie montrée : chaque partie de la catégorie l'apprend", () => {
+  /** Une partie « Serveurs MCP » (dans la catégorie « Claude ») qui compte les fois où sa catégorie est montrée. */
   function openWithPart(storage = memoryStorage()) {
     const dialog = document.createElement("dialog");
     document.body.replaceChildren(dialog);
@@ -440,7 +442,7 @@ describe("onglet montré : chaque partie de l'onglet l'apprend", () => {
     legend.textContent = "Serveurs MCP";
     part.append(legend);
     let shown = 0;
-    part.addEventListener(TAB_SHOWN, () => (shown += 1));
+    part.addEventListener(CATEGORY_SHOWN, () => (shown += 1));
     openSettings(dialog, DEFAULT_SETTINGS, () => undefined, [part], storage);
     const tab = (name: string) =>
       [...dialog.querySelectorAll<HTMLElement>("[role=tab]")].find(
@@ -449,7 +451,7 @@ describe("onglet montré : chaque partie de l'onglet l'apprend", () => {
     return { dialog, tab, shown: () => shown };
   }
 
-  it("ne dit rien à une partie dont l'onglet n'est pas montré, puis le lui dit quand il l'est", () => {
+  it("ne dit rien à une partie dont la catégorie n'est pas montrée, puis le lui dit quand elle l'est", () => {
     const { tab, shown } = openWithPart();
     expect(shown()).toBe(0);
     tab("Claude").click();
@@ -460,7 +462,7 @@ describe("onglet montré : chaque partie de l'onglet l'apprend", () => {
     expect(shown()).toBe(2);
   });
 
-  it("le dit dès l'ouverture quand le dernier onglet ouvert est celui de la partie", () => {
+  it("le dit dès l'ouverture quand la dernière catégorie ouverte est celle de la partie", () => {
     const { shown } = openWithPart(memoryStorage({ "malorean.settings-tab": "Claude" }));
     expect(shown()).toBe(1);
   });

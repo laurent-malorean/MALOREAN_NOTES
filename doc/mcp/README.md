@@ -11,9 +11,9 @@ Dans la liste de l'IA, chaque outil s'appelle `mcp__malorean_notes__<outil>` (pa
 
 ## Brancher une IA extérieure
 
-Tout se fait dans les Réglages, onglet **« Brancher une IA »**.
+Tout se fait dans les Réglages, catégorie **« Brancher une IA »**.
 
-- **Créer la clé** : sans clé, l'onglet montre un seul bouton, « Créer une clé de branchement ». Tant qu'il n'y a pas de clé, l'application n'ouvre aucune prise pour les IA extérieures.
+- **Créer la clé** : sans clé, la catégorie montre un seul bouton, « Créer une clé de branchement ». Tant qu'il n'y a pas de clé, l'application n'ouvre aucune prise pour les IA extérieures.
 - **Copier le bloc de configuration** : une fois la clé créée, l'onglet affiche la clé et deux blocs prêts à coller, chacun avec son bouton « Copier ». Chaque bloc contient la commande de branchement (le programme de l'application lancé avec `--brancher`) et la clé : rien d'autre à taper.
   - Pour **Claude** (Claude Code et son extension VS Code) : coller le bloc tel quel dans le fichier `.mcp.json`, à la racine du dossier ouvert dans l'éditeur ; si le fichier existe déjà, ajouter l'entrée du bloc dans `mcpServers`.
 
@@ -61,7 +61,7 @@ Dans les pages de ce dossier, les exemples donnent la partie `params` d'un appel
 
 ## Règles communes
 
-- **Les textes pour l'IA sont en anglais** (fiche 0110, `doc/specs/multilingue.md` § 7) : le nom de chaque outil, sa description, celle de ses paramètres, la consigne générale de `initialize` et les refus propres aux outils ne changent pas avec la langue de l'interface (une IA lit l'anglais ; son comportement ne dépend pas de la langue de l'utilisateur). Les pages de ce dossier sont en français ; quand elles citent un texte lu par l'IA, elles le citent en anglais. L'humain, lui, lit un **résumé d'une phrase** de chaque outil, dans le catalogue de textes (`locales/<langue>/outils-mcp.ftl`), montré par l'écran « Ce que les IA peuvent faire » de l'onglet « Brancher une IA » des Réglages.
+- **Les textes pour l'IA sont en anglais** (fiche 0110, `doc/specs/multilingue.md` § 7) : le nom de chaque outil, sa description, celle de ses paramètres, la consigne générale de `initialize` et les refus propres aux outils ne changent pas avec la langue de l'interface (une IA lit l'anglais ; son comportement ne dépend pas de la langue de l'utilisateur). Les pages de ce dossier sont en français ; quand elles citent un texte lu par l'IA, elles le citent en anglais. L'humain, lui, lit un **résumé d'une phrase** de chaque outil, dans le catalogue de textes (`locales/<langue>/outils-mcp.ftl`), montré par l'écran « Ce que les IA peuvent faire » de la catégorie « Brancher une IA » des Réglages.
 - **Le paramètre `workspace`** : chaque outil, sauf `list_workspaces`, accepte un paramètre facultatif `workspace`, le nom d'un espace de travail tel que `list_workspaces` le donne.
   - Sans lui, une IA branchée vise l'espace ouvert chez l'utilisateur, s'il est coché. S'il n'y en a pas : « no workspace is open on the user's side: name one with the `workspace` parameter (see `list_workspaces`) ».
   - Sans lui, la colonne Claude Code vise l'espace de travail de son tour, coché ou non. Si l'utilisateur en a ouvert un autre entre-temps : « the workspace `…` of this turn is no longer open: nothing was done ».
@@ -201,7 +201,7 @@ Dans les pages de ce dossier, les exemples donnent la partie `params` d'un appel
 
 ## Références
 
-- [`doc/specs/brancher-une-ia.md`](../specs/brancher-une-ia.md) : la spécification de l'onglet « Brancher une IA » et du comportement des outils.
+- [`doc/specs/brancher-une-ia.md`](../specs/brancher-une-ia.md) : la spécification de la catégorie « Brancher une IA » et du comportement des outils.
 - [`doc/format/`](../format/) : les formats de fichier que les outils lisent et écrivent.
 - [0032](../decisions/0032-colonne-claude-code.md) : la colonne Claude Code et le garde-fou du web.
 - [0040](../decisions/0040-outils-de-l-application-pour-claude.md) : les outils de l'application, un serveur MCP local sans port réseau.

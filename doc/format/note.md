@@ -215,7 +215,7 @@ Quand l'application écrit elle-même un lien (menu des liens), elle écrit le n
 
 ## La note des favoris
 
-Les favoris tiennent dans une note ordinaire, que l'utilisateur choisit ou crée dans les Réglages (onglet « Favoris ») ; son chemin est gardé par espace de travail dans les préférences de l'application, jamais dans le dossier de l'espace. Elle n'a rien de particulier : aucune propriété d'en-tête, l'utilisateur la range comme il veut (sections, ordre, commentaires).
+Les favoris tiennent dans une note ordinaire, que l'utilisateur choisit ou crée dans les Réglages (catégorie « Favoris ») ; son chemin est gardé par espace de travail dans les préférences de l'application, jamais dans le dossier de l'espace. Elle n'a rien de particulier : aucune propriété d'en-tête, l'utilisateur la range comme il veut (sections, ordre, commentaires).
 
 - **Ligne de favori** : une ligne faite uniquement d'un lien entre notes, avec ou sans marque de liste (`- `, `* `, `1. `) et espaces autour ; `[[titre|texte]]` désigne `titre`. Le contenu désigné (note, cahier de recherche, carte mentale, canvas, CRM entier) est en favori si le lien le désigne sans ambiguïté. Un lien au milieu d'une phrase, plusieurs liens sur une ligne, un lien sans cible ou ambigu ne font pas un favori ; l'en-tête n'est jamais lu.
 - **Ajout** par l'étoile ou `add_favorite` : une ligne `- [[lien]]` est écrite à la fin de la note (le lien est celui du menu des liens), avec les fins de ligne du texte ; un texte sans fin de ligne finale en reçoit une avant.

@@ -6,7 +6,7 @@ import type * as Bridge from "../bridge";
 import { errorMessage } from "../bridge/error-message";
 import { mcpServersGroup } from "../screens/mcp-servers-setting";
 import { type McpServersState, withAllowed } from "../state/mcp-servers";
-import { TAB_SHOWN } from "../state/settings-tabs";
+import { CATEGORY_SHOWN } from "../state/settings-categories";
 
 export interface McpServersDeps {
   readonly backend: Pick<typeof Bridge, "listMcpServers" | "allowMcpServer" | "disallowMcpServer">;
@@ -30,7 +30,7 @@ class McpServersGroup {
 
   constructor(private readonly deps: McpServersDeps) {
     // La liste est lue la première fois que l'onglet qui porte la rubrique est montré, pas à l'ouverture des réglages.
-    this.setting.element.addEventListener(TAB_SHOWN, () => {
+    this.setting.element.addEventListener(CATEGORY_SHOWN, () => {
       if (this.started) return;
       this.started = true;
       void this.read();

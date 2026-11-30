@@ -6,7 +6,7 @@ Les règles communes (paramètre `workspace`, chemins, erreurs) sont dans le [RE
 
 ## `list_workspaces`
 
-Les espaces de travail que l'utilisateur a cochés pour les IA (onglet « Brancher une IA » des Réglages), par leur nom, avec celui qui est ouvert chez lui. Aucun autre espace n'est visible, et jamais un chemin de dossier.
+Les espaces de travail que l'utilisateur a cochés pour les IA (catégorie « Brancher une IA » des Réglages), par leur nom, avec celui qui est ouvert chez lui. Aucun autre espace n'est visible, et jamais un chemin de dossier.
 
 **Paramètres** : aucun. C'est le seul outil qui n'accepte pas `workspace` : il parle de tous les espaces.
 

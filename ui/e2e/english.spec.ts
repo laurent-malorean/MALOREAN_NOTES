@@ -41,7 +41,7 @@ test("l'écran principal, sans un mot de français", async ({ page }) => {
   await expectNoFrench(page, "écran principal");
 });
 
-test("les réglages, onglet par onglet", async ({ page }) => {
+test("les réglages, catégorie par catégorie", async ({ page }) => {
   await launch(page);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   const settings = page.getByRole("dialog", { name: "Settings" });
@@ -49,16 +49,16 @@ test("les réglages, onglet par onglet", async ({ page }) => {
   await expect(tabs).toHaveText([
     "View",
     "Writing",
+    "Favorites",
+    "Voice Input",
     "Claude",
     "Index",
-    "Voice Input",
-    "Favorites",
     "Connect an AI",
   ]);
   const count = await tabs.count();
   for (let index = 0; index < count; index += 1) {
     await tabs.nth(index).click();
-    await expectNoFrench(page, `réglages, onglet ${index + 1}`);
+    await expectNoFrench(page, `réglages, catégorie ${index + 1}`);
   }
   await tabs.first().click();
   await expect(settings.getByRole("combobox", { name: "Interface language" })).toHaveValue("auto");

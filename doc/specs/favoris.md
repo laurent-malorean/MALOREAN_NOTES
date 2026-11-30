@@ -21,7 +21,7 @@ Ces mots entrent dans `doc/ontology.md` avant le code.
 - Dans la liste des dossiers, juste au-dessus de « Corbeille », même composant (icône étoile, même hauteur, même survol).
 - Un clic :
   - si l'espace de travail a une note des favoris : l'ouvre dans la colonne active, comme un clic sur une note de la liste ;
-  - sinon : ouvre les réglages sur l'onglet « Favoris » (§ 6).
+  - sinon : ouvre les réglages sur la catégorie « Favoris » (§ 6).
 
 ## 4. L'étoile
 
@@ -30,7 +30,7 @@ Ces mots entrent dans `doc/ontology.md` avant le code.
 - Placée dans le contenu lui-même, en haut à droite de la zone du contenu (note, cahier de recherche, carte mentale, canvas, CRM).
 - Deux états : creuse (pas en favori), pleine (en favori). Bulle d'aide : « Ajouter aux favoris » ou « Retirer des favoris ».
 - Absente sur la note des favoris elle-même.
-- Sans note des favoris choisie, un clic sur l'étoile ouvre les réglages sur l'onglet « Favoris » ; une fois la note choisie ou créée, le contenu est ajouté.
+- Sans note des favoris choisie, un clic sur l'étoile ouvre les réglages sur la catégorie « Favoris » ; une fois la note choisie ou créée, le contenu est ajouté.
 - **Ajout** (étoile creuse) : une ligne `- [[lien]]` est ajoutée à la fin de la note des favoris (le lien est celui que donne le menu des liens : `[[titre]]`, `[[Dossier/titre]]` en cas d'homonyme, `[[nom.canvas]]` pour un canvas). L'étoile devient pleine ; message « Ajouté aux favoris ».
 - **Retrait** (étoile pleine) : immédiat, sans confirmation, comme Notion et Google Drive. Les lignes du § 5 qui désignent ce contenu sont retirées de la note des favoris. L'étoile devient creuse ; message « Retiré des favoris » avec un bouton « Annuler » qui remet les lignes à leur place.
 - Si la note des favoris est ouverte, elle montre aussitôt le changement.
@@ -39,9 +39,9 @@ Ces mots entrent dans `doc/ontology.md` avant le code.
 
 Un contenu est en favori quand la note des favoris contient une ligne faite uniquement d'un lien entre notes qui le désigne, avec ou sans marque de liste (`- `, `* `, `1. `) et espaces autour. Un lien écrit au milieu d'une phrase ne compte pas et n'est jamais retiré par l'étoile. Ainsi, l'utilisateur peut déplacer la ligne dans une section : l'étoile reste pleine.
 
-## 6. Réglages, onglet « Favoris »
+## 6. Réglages, catégorie « Favoris »
 
-![L'onglet « Favoris » des réglages](captures/favoris/reglages.png)
+![La catégorie « Favoris » des réglages](captures/favoris/reglages.png)
 
 - Montre la note des favoris de l'espace de travail ouvert, ou « Aucune ».
 - « Choisir une note » : la liste des notes de l'espace de travail, filtrée en tapant (même recherche que « Lier une note »).
@@ -79,12 +79,12 @@ Ce que le moteur offre à l'interface (fiche 0102). Les commandes agissent sur l
 
 ### Commandes
 
-- `favorites_note()` → `FavoritesNoteItem | null` : la note des favoris, ou `null` s'il n'y en a pas (pas choisie, mise à la corbeille, disparue du disque). C'est l'état de l'entrée « Favoris » (§ 3) et de l'onglet « Favoris » (§ 6). Erreurs : aucun espace ouvert ; note illisible.
+- `favorites_note()` → `FavoritesNoteItem | null` : la note des favoris, ou `null` s'il n'y en a pas (pas choisie, mise à la corbeille, disparue du disque). C'est l'état de l'entrée « Favoris » (§ 3) et de la catégorie « Favoris » (§ 6). Erreurs : aucun espace ouvert ; note illisible.
 - `choose_favorites_note({ path })` → `FavoritesNoteItem` : choisit la note `path` (« Choisir une note »). Erreurs : chemin invalide ; « la note « … » n'existe pas » ; « Seule une note simple peut être la note des favoris. » (cahier, carte, canvas, CRM, fiche).
 - `create_favorites_note({ title, folder })` → `FavoritesNoteItem` : crée la note titrée `title` (proposé : « Favoris ») dans `folder` (`""` pour la racine, qui est le dossier proposé), la choisit, la rend ; son fichier prend le nom du titre (suffixe `-2`… si ce nom est pris). L'interface l'ouvre ensuite avec le chemin rendu. Erreurs : « le titre est vide » ; dossier invalide ou absent.
 - `stop_using_favorites_note()` → rien : « Ne plus utiliser de note des favoris » ; la note n'est pas supprimée.
 - `is_favorite({ path })` → `boolean` : l'étoile est-elle pleine ? Faux sans note des favoris et pour la note des favoris elle-même (qui n'a pas d'étoile). À appeler à l'ouverture d'un contenu et après un changement de la note des favoris.
-- `add_favorite({ path })` → rien : étoile creuse cliquée. Message à montrer : « Ajouté aux favoris ». Sans effet si le contenu l'est déjà. Sans note des favoris choisie, l'interface ne l'appelle pas : elle regarde `favorites_note` avant et ouvre les réglages sur l'onglet « Favoris » (§ 4), puis appelle `add_favorite` une fois la note choisie ou créée. Erreurs (à montrer telles quelles) : « Aucune note des favoris n'est choisie. » (si l'état a changé entre-temps) ; « Une fiche du CRM n'a pas d'étoile : seul le CRM entier se met en favori. » ; « La note des favoris ne se met pas elle-même en favori. » ; « la note « … » n'existe pas ».
+- `add_favorite({ path })` → rien : étoile creuse cliquée. Message à montrer : « Ajouté aux favoris ». Sans effet si le contenu l'est déjà. Sans note des favoris choisie, l'interface ne l'appelle pas : elle regarde `favorites_note` avant et ouvre les réglages sur la catégorie « Favoris » (§ 4), puis appelle `add_favorite` une fois la note choisie ou créée. Erreurs (à montrer telles quelles) : « Aucune note des favoris n'est choisie. » (si l'état a changé entre-temps) ; « Une fiche du CRM n'a pas d'étoile : seul le CRM entier se met en favori. » ; « La note des favoris ne se met pas elle-même en favori. » ; « la note « … » n'existe pas ».
 - `remove_favorite({ path })` → `RemovedLineItem[]` : étoile pleine cliquée, sans confirmation. Message à montrer : « Retiré des favoris » avec « Annuler », qui appelle `restore_favorites` avec la liste rendue. La liste est vide si le contenu n'était pas en favori (rien n'a été écrit : pas de « Annuler »). Erreur : « Aucune note des favoris n'est choisie. ».
 - `restore_favorites({ removed })` → rien : remet à leur place exacte les lignes d'un retrait (« Annuler »). Une liste vide ne fait rien. Erreur : « Aucune note des favoris n'est choisie. ».
 - Choisir une note à lister : la commande existante `list_linkable` (celle de « Lier une note ») ; ne garder que `contentType === "note"`, seul type qui peut être la note des favoris.
@@ -104,4 +104,4 @@ Aucun événement nouveau. Un changement de la note des favoris est un changemen
 - **Étoile** : un bouton dans l'en-tête de chaque colonne, à droite des onglets et juste avant « Diviser » ; même place sur tous les contenus. Elle se relit à l'ouverture d'un contenu, après un ajout, un retrait ou une annulation, quand le choix de la note change dans les réglages et à chaque changement venu du disque. Cachée sur la note des favoris, sur une fiche du CRM et sans contenu.
 - **Messages** : « Ajouté aux favoris » ; « Retiré des favoris » avec le bouton « Annuler » (cinq secondes, comme tout message). Si le retrait ne rend aucune ligne, le contenu n'était plus en favori : l'étoile se corrige, sans message. Une erreur du moteur est montrée telle quelle.
 - **Note des favoris ouverte** : elle est relue aussitôt après chaque ajout, retrait ou annulation, sans attendre la surveillance du dossier.
-- **Réglages, onglet « Favoris »** (entre « Index » et « Brancher une IA ») : la note choisie (ou « Aucune »), « Choisir une note » (recherche de « Lier une note », notes simples seulement), « Créer la note des favoris » (formulaire : nom proposé « Favoris », dossier proposé « Racine » ; la note créée s'ouvre), « Ne plus utiliser de note des favoris » (inutilisable sans note choisie). Ouvert par l'étoile faute de note des favoris, le contenu cliqué est ajouté dès que la note est choisie ou créée (une seule fois).
+- **Réglages, catégorie « Favoris »** (dans la colonne : entre « Écriture » et « Saisie vocale ») : la note choisie (ou « Aucune »), « Choisir une note » (recherche de « Lier une note », notes simples seulement), « Créer la note des favoris » (formulaire : nom proposé « Favoris », dossier proposé « Racine » ; la note créée s'ouvre), « Ne plus utiliser de note des favoris » (inutilisable sans note choisie). Ouvert par l'étoile faute de note des favoris, le contenu cliqué est ajouté dès que la note est choisie ou créée (une seule fois).

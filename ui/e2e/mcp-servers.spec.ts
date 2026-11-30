@@ -171,7 +171,7 @@ test("dit « Lecture des serveurs de Claude Code… » pendant la lecture, et le
   );
   await expect(section(page).getByRole("button", { name: "Actualiser" })).toBeDisabled();
   await settings(page).getByRole("tab", { name: "Affichage" }).click();
-  await expect(settings(page).getByRole("combobox", { name: "Police" })).toBeVisible();
+  await expect(settings(page).getByRole("radiogroup", { name: "Police" })).toBeVisible();
   await settings(page).getByRole("tab", { name: "Claude" }).click();
   await expect(section(page).locator("li").first()).toBeVisible();
   await expect(section(page).getByRole("button", { name: "Actualiser" })).toBeEnabled();

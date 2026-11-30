@@ -1,6 +1,6 @@
 # Modèles de note
 
-Deux outils : lister les modèles de note et créer une note depuis l'un d'eux. Les modèles sont les notes rangées directement dans le **dossier des modèles** que l'utilisateur a choisi pour l'espace de travail (Réglages, onglet « Écriture ») ; ce choix est gardé avec l'espace dans les préférences de l'application. L'IA ne voit ni ne choisit ce dossier.
+Deux outils : lister les modèles de note et créer une note depuis l'un d'eux. Les modèles sont les notes rangées directement dans le **dossier des modèles** que l'utilisateur a choisi pour l'espace de travail (Réglages, catégorie « Écriture ») ; ce choix est gardé avec l'espace dans les préférences de l'application. L'IA ne voit ni ne choisit ce dossier.
 
 Les variables d'un modèle (date, heure, titre) sont décrites dans [`doc/format/note.md`](../format/note.md).
 

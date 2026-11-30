@@ -52,7 +52,7 @@ async function chooseLight(page: Page) {
   await page.getByRole("button", { name: "Réglages" }).click();
   const settings = page.getByRole("dialog", { name: "Réglages" });
   await settings.getByRole("tab", { name: "Affichage" }).click();
-  await settings.getByRole("combobox", { name: "Apparence" }).selectOption({ label: "Clair" });
+  await settings.getByRole("radio", { name: "Clair" }).check();
   await page.keyboard.press("Escape");
   await expect(settings).toBeHidden();
   await expect(page.locator("html")).toHaveAttribute("data-appearance", "light");

@@ -24,7 +24,7 @@ function translatedCatalog() {
     ...FRENCH,
     "/locales/en/commun.ftl": ["commun-copier = Copy", "commun-favoris = Favorites"].join("\n"),
     "/locales/en/reglages.ftl": [
-      "reglages-onglet-branchement = Connect an AI",
+      "reglages-categorie-branchement = Connect an AI",
       "reglages-favoris-aucune = None",
       "reglages-favoris-choisir = Choose a note",
       "reglages-etoile-ajouter = Add to favorites",

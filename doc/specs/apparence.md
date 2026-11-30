@@ -4,7 +4,7 @@ Spécification fonctionnelle (30/11/2026), demandée par l'utilisateur. Vocabula
 
 ## Ce que voit l'utilisateur
 
-- Dans les Réglages, onglet « Affichage », le réglage « Apparence » propose trois choix, dans cet ordre : **Clair**, **Sombre**, **Système**.
+- Dans les Réglages, catégorie « Affichage », le réglage « Apparence » propose trois choix, dans cet ordre : **Clair**, **Sombre**, **Système**.
 - **Sombre est le choix par défaut** : pour une installation neuve et pour qui n'a encore rien choisi, l'application s'ouvre en sombre, même si le Mac est en clair.
 - **Système** suit l'apparence du Mac, et la suit en direct : quand le Mac passe de clair à sombre (ou l'inverse), l'application change tout de suite, sans être rechargée. Clair et Sombre ne suivent pas le Mac.
 - Le choix change l'interface aussitôt et se retrouve au lancement suivant.

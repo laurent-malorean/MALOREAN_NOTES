@@ -1,5 +1,5 @@
-// Essai de l'application réelle (fiche 0054) : l'écran des Réglages dans la vraie fenêtre. Ses onglets s'ouvrent
-// par un clic ; les rectangles réels disent ce qui se voit (barres de l'onglet « Index »).
+// Essai de l'application réelle (fiche 0054) : l'écran des Réglages dans la vraie fenêtre. Ses catégories s'ouvrent
+// par un clic dans la colonne ; les rectangles réels disent ce qui se voit (barres de la catégorie « Index »).
 import type { ConnectionInfo } from "../../bridge";
 import {
   CLAUDE_CONFIG_FILE,
@@ -24,23 +24,27 @@ async function openSettings(): Promise<HTMLDialogElement> {
   return until("la fenêtre des Réglages", dialog, WAIT);
 }
 
-/** Montre l'onglet de ce nom d'un clic sur lui. */
-async function showTab(window: HTMLElement, name: string): Promise<HTMLElement> {
+/** Montre la catégorie de ce nom d'un clic sur elle. */
+async function showCategory(window: HTMLElement, name: string): Promise<HTMLElement> {
   const tab = findAll<HTMLElement>("[role=tab]", window).find((t) => t.textContent === name);
-  if (!tab) throw new Error(`onglet « ${name} » introuvable`);
+  if (!tab) throw new Error(`catégorie « ${name} » introuvable`);
   tab.click();
   const panel = document.getElementById(tab.getAttribute("aria-controls") ?? "");
   return until(
-    `le panneau de l'onglet « ${name} »`,
+    `la page de la catégorie « ${name} »`,
     () => (panel?.hidden === false ? panel : null),
     WAIT,
   );
 }
 
+/** La croix de fermeture : un bouton sans texte, que son nom accessible « Fermer » désigne. */
+const closeButton = (window: HTMLElement) =>
+  findAll<HTMLButtonElement>("button", window).find(
+    (b) => b.getAttribute("aria-label") === "Fermer",
+  );
+
 function closeSettings(window: HTMLElement): void {
-  findAll<HTMLButtonElement>("button", window)
-    .find((b) => b.textContent === "Fermer")
-    ?.click();
+  closeButton(window)?.click();
 }
 
 /** La barre de l'index de ce nom : son cadre `.index-bar`, celui de la piste qui porte ce nom accessible. */
@@ -108,9 +112,9 @@ function notesWritten(written: string, percent: number): boolean {
   return Number(found[3]) === percent && (done ?? 0) <= (total ?? 0) && (total ?? 0) > 0;
 }
 
-async function indexTab(trial: Trial): Promise<void> {
+async function indexCategory(trial: Trial): Promise<void> {
   const window = await openSettings();
-  const panel = await showTab(window, "Index");
+  const panel = await showCategory(window, "Index");
   await until("la barre de l'index de sens", () => barNamed(panel, SENSE_BAR), WAIT);
   await until("la barre de l'index des notes", () => barNamed(panel, NOTES_BAR), WAIT);
   checkBar(trial, panel, SENSE_BAR, (written, percent) => written === `${percent} %`);
@@ -150,7 +154,7 @@ const FAKE_KEY: ConnectionInfo = {
   },
 };
 
-/** Dessine dans l'onglet réel la clé factice et ses blocs, et rend les trois boutons « Copier ». */
+/** Dessine dans la catégorie réelle la clé factice et ses blocs, et rend les trois boutons « Copier ». */
 async function drawnKeyButtons(panel: HTMLElement): Promise<HTMLButtonElement[]> {
   const frame = await until(
     "la partie « Brancher une IA »",
@@ -216,9 +220,9 @@ function checkWhereSentences(trial: Trial, panel: HTMLElement, window: HTMLEleme
 }
 
 /** Les boutons « Copier » : à la taille des boutons des Réglages, sous le texte ; un clic les passe au vert, « ✓ Copié ». */
-async function connectionTab(trial: Trial): Promise<void> {
+async function connectionCategory(trial: Trial): Promise<void> {
   const window = await openSettings();
-  const panel = await showTab(window, "Brancher une IA");
+  const panel = await showCategory(window, "Brancher une IA");
   const copies = await drawnKeyButtons(panel);
   const first = copies[0] as HTMLButtonElement;
   checkCopyButtonBox(trial, panel, first);
@@ -339,7 +343,7 @@ async function checkNewFolder(trial: Trial, { panel, journal }: Lists): Promise<
 /** Le choix de dossier : l'arborescence, le choix gardé, « Nouveau dossier… ». */
 async function folderChoices(trial: Trial, env: Env): Promise<void> {
   const window = await openSettings();
-  const panel = await showTab(window, "Écriture");
+  const panel = await showCategory(window, "Écriture");
   // La ligne des modèles paraît quand le moteur a dit le choix en cours (fiche 0077).
   const templates = await until(
     "la liste du dossier des modèles",
@@ -379,23 +383,21 @@ async function folderChoices(trial: Trial, env: Env): Promise<void> {
 const TABS = [
   "Affichage",
   "Écriture",
+  "Favoris",
+  "Saisie vocale",
   "Claude",
   "Index",
-  "Saisie vocale",
-  "Favoris",
   "Brancher une IA",
 ];
 
-/** Les rectangles réels de la fenêtre, de son titre, de la rangée d'onglets et de « Fermer ». */
+/** Les rectangles réels de la fenêtre, de son titre, de la colonne des catégories et de la croix de fermeture. */
 function windowBoxes(window: HTMLElement) {
-  const close = findAll<HTMLButtonElement>("button", window).find(
-    (b) => b.textContent === "Fermer",
-  );
+  const close = closeButton(window);
   const part = (element: Element | null | undefined) => (element ? rectOf(element) : null);
   return {
     fenêtre: rectOf(window),
     titre: part(find("h2", window)),
-    onglets: part(find("[role=tablist]", window)),
+    colonne: part(find("[role=tablist]", window)),
     fermer: part(close),
   };
 }
@@ -407,7 +409,7 @@ const sameBox = (a: Rect | null, b: Rect | null) =>
 
 type Boxes = ReturnType<typeof windowBoxes>;
 
-/** « Fermer » : entièrement dans la fenêtre de l'application, et en bas à droite de la fenêtre des Réglages. */
+/** La croix « Fermer » : entièrement dans la fenêtre de l'application, et en haut à droite de la fenêtre des Réglages. */
 function checkClose(trial: Trial, { fermer, fenêtre }: Boxes): void {
   const inside =
     fermer !== null &&
@@ -415,25 +417,29 @@ function checkClose(trial: Trial, { fermer, fenêtre }: Boxes): void {
     fermer.y >= 0 &&
     fermer.x + fermer.width <= globalThis.innerWidth &&
     fermer.y + fermer.height <= globalThis.innerHeight;
-  trial.check("« Fermer » est entièrement dans la fenêtre de l'application", inside);
+  trial.check("la croix « Fermer » est entièrement dans la fenêtre de l'application", inside);
   const corner =
     fermer !== null &&
     Math.abs(fermer.x + fermer.width - (fenêtre.x + fenêtre.width)) < CORNER &&
-    Math.abs(fermer.y + fermer.height - (fenêtre.y + fenêtre.height)) < CORNER;
-  trial.check("« Fermer » est en bas à droite de la fenêtre", corner, JSON.stringify(fermer));
+    Math.abs(fermer.y - fenêtre.y) < CORNER;
+  trial.check(
+    "la croix « Fermer » est en haut à droite de la fenêtre",
+    corner,
+    JSON.stringify(fermer),
+  );
 }
 
-/** La fenêtre des Réglages garde la même taille et la même place sur les six onglets, « Fermer » dans l'écran. */
+/** La fenêtre des Réglages garde la même taille et la même place sur les sept catégories, la croix dans l'écran. */
 async function fixedSize(trial: Trial): Promise<void> {
   const window = await openSettings();
-  const first = await showTab(window, TABS[0] as string).then(() => windowBoxes(window));
+  const first = await showCategory(window, TABS[0] as string).then(() => windowBoxes(window));
   for (const name of TABS) {
-    await showTab(window, name);
+    await showCategory(window, name);
     const boxes = windowBoxes(window);
-    trial.measure(`fenêtre des Réglages, onglet ${name}`, boxes);
-    for (const part of ["fenêtre", "titre", "onglets", "fermer"] as const) {
+    trial.measure(`fenêtre des Réglages, catégorie ${name}`, boxes);
+    for (const part of ["fenêtre", "titre", "colonne", "fermer"] as const) {
       trial.check(
-        `onglet « ${name} » : ${part} à la même place et à la même taille que sur le premier`,
+        `catégorie « ${name} » : ${part} à la même place et à la même taille que sur le premier`,
         sameBox(boxes[part], first[part]),
         JSON.stringify(boxes[part]),
       );
@@ -443,10 +449,10 @@ async function fixedSize(trial: Trial): Promise<void> {
   closeSettings(window);
 }
 
-/** Les cases des espaces de travail de l'onglet : les cases lues dans la vraie fenêtre, leur état gardé par le vrai Rust. */
-async function allowedWorkspacesTab(trial: Trial, env: Env): Promise<void> {
+/** Les cases des espaces de travail de la catégorie : les cases lues dans la vraie fenêtre, leur état gardé par le vrai Rust. */
+async function allowedWorkspacesCategory(trial: Trial, env: Env): Promise<void> {
   const window = await openSettings();
-  const panel = await showTab(window, "Brancher une IA");
+  const panel = await showCategory(window, "Brancher une IA");
   const boxes = () => findAll<HTMLInputElement>(".allowed-workspace input", panel);
   await until(
     "les cases des espaces de travail",
@@ -484,12 +490,15 @@ async function allowedWorkspacesTab(trial: Trial, env: Env): Promise<void> {
 }
 
 export const settingsScenarios = (env: Env): Scenario[] => [
-  { name: "Réglages : onglet Index, barre de progression", run: (t) => indexTab(t) },
-  { name: "Réglages : onglet Brancher une IA, boutons Copier", run: (t) => connectionTab(t) },
+  { name: "Réglages : catégorie Index, barre de progression", run: (t) => indexCategory(t) },
   {
-    name: "Réglages : onglet Brancher une IA, cases des espaces de travail",
-    run: (t) => allowedWorkspacesTab(t, env),
+    name: "Réglages : catégorie Brancher une IA, boutons Copier",
+    run: (t) => connectionCategory(t),
   },
-  { name: "Réglages : même fenêtre sur les six onglets", run: (t) => fixedSize(t) },
+  {
+    name: "Réglages : catégorie Brancher une IA, cases des espaces de travail",
+    run: (t) => allowedWorkspacesCategory(t, env),
+  },
+  { name: "Réglages : même fenêtre sur les sept catégories", run: (t) => fixedSize(t) },
   { name: "Réglages : choix de dossier (modèles, journal)", run: (t) => folderChoices(t, env) },
 ];
