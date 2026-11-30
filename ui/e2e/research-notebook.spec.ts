@@ -166,7 +166,7 @@ async function openNotebook(page: Page, content: string, appearance = "light") {
   await launch(page, { ...NOTES, "Labo/levures.md": { content, modified: 10 } });
   await page.evaluate((value) => (document.documentElement.dataset.appearance = value), appearance);
   await page.getByRole("searchbox", { name: "Rechercher" }).fill("levure");
-  await page.locator(".match-results .search-result").first().click();
+  await page.locator(".search-words .search-result").first().click();
   await expect(entryArea(page)).toBeVisible();
 }
 
