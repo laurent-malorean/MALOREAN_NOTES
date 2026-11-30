@@ -11,7 +11,7 @@ Le rapport d'audit note : titres de colonnes en franglais (« Recherche match »
 ## Décisions
 
 - **Une liste, deux sections, pas de bascule.** On suit la maquette : l'utilisateur a voulu dès le départ (spécification du 24/11) voir les deux résultats d'un coup sans changer de mode. « Contient « mot » · N » (les mots, même règle et même tri) puis « Proche par le sens · N de plus » (le sens, sans les contenus déjà trouvés par les mots). Un contenu trouvé des deux façons n'apparaît qu'une fois, dans la section des mots, avec « aussi proche par le sens » ; deux résultats sont le même quand ils ont le même chemin et le même nœud. La fusion se fait dans l'interface (état pur) : Rust garde deux commandes, `search_notes` et `search_notes_by_meaning`.
-- **Les sections par type (0093) deviennent des filtres.** Des puces avec compteurs sous le champ (Tout, Canvas, Cartes mentales, Cahiers de recherche, CRM, Agendas 12, Notes), dans l'ordre des anciennes sections ; seulement les types qui ont des résultats ; le compteur compte les deux sections. La table des familles de l'état reste la seule table type → famille.
+- **Les sections par type (0093) deviennent des filtres.** Des puces avec compteurs sous le champ (Tout, Canvas, Cartes mentales, Cahiers, CRM, Agendas 12, Notes), dans l'ordre des anciennes sections ; seulement les types qui ont des résultats ; le compteur compte les deux sections. La table des familles de l'état reste la seule table type → famille.
 - **Fond assombri sans fenêtre modale.** La fenêtre reste non bloquante (`dialog.show()`, fiche 0051) : le champ de la bande du haut doit rester utilisable pour continuer de taper. Un calque (`search-backdrop`) sous la bande du haut et sous la fenêtre assombrit le reste ; un clic dessus ferme. La teinte vient d'une variable du thème (`--search-backdrop`), pas de la palette des dix couleurs.
 - **Pas de nouveau raccourci.** Cmd+K existe déjà (le lien, fiche du choix du lien) ; la commande « Rechercher dans toutes les notes » met le curseur dans le champ sans raccourci propre. Le champ n'affiche donc pas d'indication « ⌘K » : on ne promet que ce qui existe.
 - **Clavier dans le champ.** Flèches haut et bas changent le résultat choisi (le premier par défaut), Entrée l'ouvre, Cmd+Entrée l'ouvre dans un nouvel onglet : c'est ce que fait Cmd+clic (fiche 0043), il n'y a pas de « colonne » à part ; le pied de fenêtre dit « ⌘↩ ouvrir dans un nouvel onglet » et non « dans une colonne ».
@@ -22,7 +22,8 @@ Le rapport d'audit note : titres de colonnes en franglais (« Recherche match »
 
 ## Conséquences
 
-- Disparaissent les clés « Recherche match », « Recherche idées », « Ouvrir Réglages > Index » et le titre de section avec nombre (`recherche-section-titre`) ; les titres de familles servent de libellés aux puces.
+- Disparaissent les clés « Recherche match », « Recherche idées », « Ouvrir Réglages > Index » et le titre de section avec nombre (`recherche-section-titre`) ; les anciens titres de sections deviennent les libellés des puces (`recherche-filtre-…`, « Cahiers » au lieu de « Cahiers de recherche », plus court).
+- Une note ne dit plus « Note » à droite de son titre : l'icône de type et la puce « Notes » le disent ; les autres types gardent leur nom sous le titre.
 - La capture de l'écran réel de la spécification est à refaire.
 
 ## Contrôles

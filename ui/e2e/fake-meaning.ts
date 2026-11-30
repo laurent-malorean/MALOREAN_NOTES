@@ -111,6 +111,7 @@ function resultOf(
     ...{ folder: helpers.folderOf(path), contentType: "note", container: null },
     ...{ containerTitle: null, node: null, modified: note.modified },
     excerpt: [{ text: segment, matched: false }],
+    preview: "",
   };
   return result;
 }

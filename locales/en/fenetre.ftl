@@ -19,5 +19,3 @@ fenetre-nouveau-contenu-aide = New content: note, template, notebook, mind map, 
 fenetre-recherche-resultats = Search results
 fenetre-recherche-fermer = Close search
 fenetre-recherche-fermer-aide = Close (Esc)
-fenetre-recherche-match = Match search
-fenetre-recherche-idees = Ideas search

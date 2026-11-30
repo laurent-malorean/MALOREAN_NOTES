@@ -131,7 +131,7 @@ describe("calcul du sens", () => {
     expect(computeLabel({ done: 0, total: 5 })).toBe("Calcul du sens : 0 / 5 segments");
   });
 
-  it("le dit dans la colonne « idées » seulement quand un calcul est en cours", () => {
+  it("le dit dans la section du sens seulement quand un calcul est en cours", () => {
     const state = computeHeard(read(), {
       ...{ kind: "progress", done: 120, total: 411, model: "e5-small" },
     });
@@ -141,7 +141,7 @@ describe("calcul du sens", () => {
   });
 });
 
-describe("message en tête de la colonne « idées »", () => {
+describe("message en tête de la section du sens", () => {
   it("n'en dit rien quand le sens a servi, ou n'a pas été demandé", () => {
     expect(meaningNotice({ kind: "used" })).toBeNull();
     expect(meaningNotice(undefined)).toBeNull();

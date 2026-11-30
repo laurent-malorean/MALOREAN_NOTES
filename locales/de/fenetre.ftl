@@ -19,5 +19,3 @@ fenetre-nouveau-contenu-aide = Neuer Inhalt: Notiz, Vorlage, Forschungsheft, Min
 fenetre-recherche-resultats = Suchergebnisse
 fenetre-recherche-fermer = Suche schließen
 fenetre-recherche-fermer-aide = Schließen (Esc)
-fenetre-recherche-match = Treffersuche
-fenetre-recherche-idees = Ideensuche

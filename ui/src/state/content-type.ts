@@ -1,5 +1,7 @@
 import type { ContentTypeItem } from "../bridge";
 import { t } from "../i18n";
+import type { NewContentIcon } from "./new-content-menu";
+import type { FileContentType } from "./type-colors";
 
 /** Le nom montré de chaque type de contenu (fiches 0034, 0037, 0041, 0050, 0052, 0058 et 0104). */
 const LABELS: Record<ContentTypeItem, () => string> = {
@@ -30,4 +32,31 @@ export function placeLabel(contentType: ContentTypeItem, containerTitle: string 
   return containerTitle === null
     ? label
     : t("menus-type-et-conteneur", { type: label, conteneur: containerTitle });
+}
+
+/** Le dessin de chaque type de contenu, celui du menu de création ; un nœud a celui de sa carte, une entrée celui de son cahier. */
+const ICONS: Record<ContentTypeItem, NewContentIcon> = {
+  note: "note",
+  researchNotebook: "notebook",
+  entry: "notebook",
+  mindMap: "mind-map",
+  node: "mind-map",
+  canvas: "canvas",
+  crm: "crm",
+  crmCompany: "crm",
+  crmPerson: "crm",
+  crmAction: "crm",
+  crmProject: "crm",
+  agenda12: "agenda-12",
+  agenda12Event: "agenda-12",
+  reporting: "agenda-12",
+};
+
+/** Le dessin du type de contenu d'un résultat de recherche. */
+export const typeIcon = (contentType: ContentTypeItem): NewContentIcon => ICONS[contentType];
+
+/** Le type de fichier qui porte ce contenu : celui de la carte pour un nœud, du cahier pour une entrée ; il donne sa couleur. */
+export function fileTypeOf(contentType: ContentTypeItem): FileContentType {
+  if (contentType === "node") return "mindMap";
+  return contentType === "entry" ? "researchNotebook" : contentType;
 }

@@ -33,14 +33,18 @@ export interface Layout {
   readonly trashButton: HTMLButtonElement;
   /** Le champ de recherche, dans la bande du haut, à droite des trois blocs : mise en forme, copies, outils d'affichage. */
   readonly searchField: HTMLInputElement;
-  /** La fenêtre de recherche : les résultats, en deux colonnes. */
+  /** La fenêtre de recherche : filtres par type, une liste en deux sections (mots, sens), aperçu, aide au clavier. */
   readonly searchWindow: HTMLDialogElement;
+  /** Le fond assombri derrière la fenêtre de recherche : un clic dessus la ferme. */
+  readonly searchBackdrop: HTMLElement;
   readonly searchClose: HTMLButtonElement;
-  /** Colonne « Recherche match » : les notes qui contiennent les mots tapés. */
-  readonly matchResults: HTMLElement;
-  /** Colonne « Recherche idées » : les notes dont le sens est le plus proche, ou pourquoi le sens manque. */
-  readonly ideasResults: HTMLElement;
-  /** Où en est le calcul du sens, en tête de la colonne « idées ». */
+  /** Les puces de filtre par type, en haut de la fenêtre de recherche. */
+  readonly searchFilters: HTMLElement;
+  /** La liste des résultats : la section des mots, puis celle du sens. */
+  readonly searchList: HTMLElement;
+  /** L'aperçu du résultat choisi. */
+  readonly searchPreview: HTMLElement;
+  /** Où en est le calcul du sens, sous le titre de la section du sens. */
   readonly ideasCompute: HTMLElement;
   readonly notesList: HTMLElement;
   readonly editor: HTMLElement;
@@ -152,21 +156,24 @@ const editorHtml = (): string => `
       <section class="claude-column" aria-label="${h(t("commun-claude-code"))}" hidden></section>
     </section>`;
 
-/** La fenêtre des résultats de la recherche : « Recherche match » et « Recherche idées ». */
+/** La fenêtre des résultats de la recherche (fiche 0132) et le fond assombri derrière elle. */
 const searchWindowHtml = (): string => `
+    <div class="search-backdrop" hidden></div>
     <dialog class="search-window" aria-label="${h(t("fenetre-recherche-resultats"))}">
-      <button class="icon search-window-close" aria-label="${h(t("fenetre-recherche-fermer"))}" title="${h(t("fenetre-recherche-fermer-aide"))}">×</button>
-      <div class="search-columns">
-        <section class="search-column" aria-labelledby="search-match-title">
-          <h2 id="search-match-title">${h(t("fenetre-recherche-match"))}</h2>
-          <div class="search-column-results match-results"></div>
-        </section>
-        <section class="search-column" aria-labelledby="search-ideas-title">
-          <h2 id="search-ideas-title">${h(t("fenetre-recherche-idees"))}</h2>
-          <p class="search-column-note ideas-compute" hidden></p>
-          <div class="search-column-results ideas-results"></div>
-        </section>
+      <div class="search-window-bar">
+        <div class="search-filters" role="group" aria-label="${h(t("recherche-filtres"))}"></div>
+        <button class="icon search-window-close" aria-label="${h(t("fenetre-recherche-fermer"))}" title="${h(t("fenetre-recherche-fermer-aide"))}">×</button>
       </div>
+      <div class="search-body">
+        <div class="search-list"></div>
+        <aside class="search-preview" aria-label="${h(t("recherche-apercu"))}"></aside>
+      </div>
+      <p class="search-help">
+        <span>${h(t("recherche-aide-choisir"))}</span>
+        <span>${h(t("recherche-aide-ouvrir"))}</span>
+        <span>${h(t("recherche-aide-onglet"))}</span>
+      </p>
+      <p class="ideas-compute" hidden></p>
     </dialog>`;
 
 /** Les fenêtres de réglages, de choix et de confirmation, et la feuille d'impression. */
@@ -212,9 +219,11 @@ export function createLayout(root: HTMLElement): Layout {
     trashButton: find("[data-trash]"),
     searchField: find(".search-field"),
     searchWindow: find(".search-window"),
+    searchBackdrop: find(".search-backdrop"),
     searchClose: find(".search-window-close"),
-    matchResults: find(".match-results"),
-    ideasResults: find(".ideas-results"),
+    searchFilters: find(".search-filters"),
+    searchList: find(".search-list"),
+    searchPreview: find(".search-preview"),
     ideasCompute: find(".ideas-compute"),
     notesList: find(".notes-list"),
     editor: find(".editor"),

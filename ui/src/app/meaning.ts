@@ -1,5 +1,5 @@
 // Recherche par le sens, côté application : ce que l'interface sait des modèles et du calcul (aperçu
-// de Rust et événements), le calcul dit dans la colonne « idées », les réglages du sens et les notes proches.
+// de Rust et événements), le calcul dit dans la section du sens, les réglages du sens et les notes proches.
 import type * as Bridge from "../bridge";
 import { errorMessage } from "../bridge/error-message";
 import { t } from "../i18n";
@@ -122,7 +122,7 @@ class MeaningApp implements Meaning {
     this.update((now) => overviewRead(now, overview));
   };
 
-  /** Redessine le calcul dit dans la colonne « idées », et les réglages ouverts. */
+  /** Redessine le calcul dit dans la section du sens, et les réglages ouverts. */
   private draw() {
     const note = computeNote(this.state);
     const { ideasCompute } = this.deps.layout;

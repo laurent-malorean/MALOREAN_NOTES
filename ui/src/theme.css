@@ -42,6 +42,8 @@
   --on-danger: #ffffff;
   --on-warning: #ffffff;
   --shadow: #00000026;
+  /* Le fond assombri derrière la fenêtre de recherche (hors palette). */
+  --search-backdrop: #00000059;
 
   /* Coloration des blocs de code */
   --syntax-plain: #1f1f1f;
@@ -297,6 +299,7 @@
   --on-warning: #1c1c1e;
   --on-danger: #ffffff;
   --shadow: #00000080;
+  --search-backdrop: #000000b3;
   --syntax-plain: #e8e6e1;
   --syntax-keyword: #c792ea;
   --syntax-string: #a5d6a7;

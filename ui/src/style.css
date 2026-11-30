@@ -27,6 +27,8 @@ button {
 .window-bar {
   grid-column: 1 / -1;
   grid-row: 1;
+  /* Au-dessus du fond assombri de la fenêtre de recherche (fiche 0132) : le champ reste net et utilisable. */
+  z-index: 10;
   display: grid;
   grid-template-columns: subgrid;
   padding-block: var(--space-2);
@@ -404,72 +406,6 @@ button {
 .search-field:focus {
   outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
 }
-/* Fenêtre de recherche : sous le champ, par-dessus la page, deux colonnes de résultats */
-.search-window {
-  position: fixed;
-  top: var(--search-window-top);
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  width: min(var(--search-window-width), 94vw);
-  /* Hauteur définie (pas déduite du contenu) : WKWebView écrasait la fenêtre à zéro pendant le chargement. */
-  height: calc(100vh - var(--search-window-top) - 1.5rem);
-  box-sizing: border-box;
-  overflow: hidden;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--text);
-  box-shadow: 0 10px 30px var(--shadow);
-  font-family: var(--sans);
-  z-index: 10;
-}
-.search-window[open] {
-  display: flex;
-  flex-direction: column;
-}
-.search-window-close {
-  position: absolute;
-  top: 0.3rem;
-  right: 0.5rem;
-}
-.search-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  min-height: 0;
-  height: 100%;
-}
-.search-column {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  padding: 0.6rem 0.5rem;
-}
-.search-column + .search-column {
-  border-left: 1px solid var(--border);
-}
-.search-column h2 {
-  margin: 0 0.7rem 0.4rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--muted);
-  text-transform: none;
-}
-.search-column-results {
-  overflow-y: auto;
-  min-height: 0;
-  flex: 1 1 0;
-}
-.search-column-note {
-  margin: 0 0.7rem 0.4rem;
-  color: var(--muted);
-  font-size: var(--note-order-text-size);
-}
-.search-index-settings {
-  margin: 0.2rem 0.7rem;
-}
 .download-progress {
   display: flex;
   flex-wrap: wrap;
@@ -484,12 +420,8 @@ button {
 .download-text {
   color: var(--muted);
 }
-.search-notice {
-  color: var(--warning);
-}
 
-.note-item,
-.search-result {
+.note-item {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -516,12 +448,10 @@ button {
   background: var(--type-mark-color, var(--palette-jaune));
   pointer-events: none;
 }
-.note-item:hover,
-.search-result:hover {
+.note-item:hover {
   background: color-mix(in srgb, var(--selected) 50%, transparent);
 }
-.note-item.selected,
-.search-result.selected {
+.note-item.selected {
   background: var(--selected);
 }
 .note-title {
@@ -530,57 +460,6 @@ button {
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 100%;
-}
-.search-place {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
-  width: 100%;
-}
-.search-folder {
-  font-size: 0.75rem;
-  color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.search-type {
-  flex: none;
-  font-size: var(--content-type-text-size);
-  color: var(--muted);
-}
-.search-excerpt {
-  font-size: 0.85rem;
-  color: var(--text);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.search-excerpt mark {
-  background: var(--highlight);
-  color: inherit;
-  border-radius: 2px;
-}
-/* Sections de résultats (fiche 0093) : un repère discret, jamais un bouton, sur l'échelle --space-*. */
-.search-section + .search-section {
-  margin-top: var(--space-2);
-  border-top: 1px solid var(--border);
-}
-.search-section-title {
-  margin: 0;
-  padding: var(--space-3) var(--space-3) var(--space-1);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.search-message {
-  padding: 0.55rem 0.7rem;
-  color: var(--muted);
-  font-size: 0.9rem;
 }
 .note-heading {
   display: flex;

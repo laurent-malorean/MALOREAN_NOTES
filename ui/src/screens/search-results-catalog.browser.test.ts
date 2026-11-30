@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { SearchResultItem } from "../bridge";
+import type { MeaningSearchItem, SearchResultItem } from "../bridge";
 import { setLanguage, useCatalog } from "../i18n";
-import { renderSearchResults } from "./search-results";
+import { createLayout, type Layout } from "./layout";
+import { renderSearchWindow, type SearchWindowActions } from "./search-window";
 
 const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
   query: "?raw",
@@ -9,50 +10,57 @@ const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
   eager: true,
 });
 
-const ACTIONS = {
+const ACTIONS: SearchWindowActions = {
   open: () => undefined,
-  closeNote: () => undefined,
-  pin: () => undefined,
-  unpin: () => undefined,
-  trash: () => undefined,
   place: () => undefined,
-  selectTag: () => undefined,
-  exportNote: () => undefined,
-  printNote: () => undefined,
-  copyNote: () => undefined,
-  copyMarkdown: () => undefined,
-  showHistory: () => undefined,
+  closeNote: () => undefined,
+  closeSearch: () => undefined,
+  openIndexSettings: () => undefined,
 };
 
 afterEach(() => {
   useCatalog();
   setLanguage("fr");
+  document.body.replaceChildren();
 });
 
 function found(contentType: SearchResultItem["contentType"], title: string): SearchResultItem {
   return {
-    path: `${title}.md`,
-    title,
-    folder: "",
-    contentType,
-    containerTitle: null,
-    excerpt: [],
-  } as unknown as SearchResultItem;
+    ...{ path: `${title}.md`, title, folder: "", contentType, container: null },
+    ...{ containerTitle: null, node: null, modified: 1, preview: "" },
+    excerpt: [{ text: "extrait", matched: false }],
+  };
 }
 
-function show(results: SearchResultItem[] | null): HTMLElement {
-  const container = document.createElement("div");
-  document.body.replaceChildren(container);
-  renderSearchResults(container, "Notes", results, null, ACTIONS);
-  return container;
+const used = (...results: SearchResultItem[]): MeaningSearchItem => ({
+  results,
+  meaning: { kind: "used" },
+});
+
+function show(results: SearchResultItem[] | null, ideas?: MeaningSearchItem): Layout {
+  const root = document.createElement("div");
+  document.body.replaceChildren(root);
+  const layout = createLayout(root);
+  renderSearchWindow(layout, "Notes", { query: "pain", results, ideas }, ACTIONS);
+  return layout;
 }
+
+const sections = (layout: Layout) =>
+  [...layout.searchList.querySelectorAll(".search-section-title")].map(
+    (title) => title.textContent,
+  );
+const chips = (layout: Layout) =>
+  [...layout.searchFilters.querySelectorAll(".search-chip")].map((chip) => chip.textContent);
 
 describe("la recherche lit ses textes dans le catalogue", () => {
   it("affiche le français du catalogue, mot pour mot", () => {
-    expect(show(null).textContent).toBe("Recherche…");
-    expect(show([]).textContent).toBe("Aucune note trouvée");
-    const titles = [...show([found("canvas", "a"), found("note", "b")]).querySelectorAll("h3, h2")];
-    expect(titles.map((title) => title.textContent)).toEqual(["Canvas (1)", "Notes (1)"]);
+    expect(show(null).searchList.textContent).toContain("Recherche…");
+    expect(show([], used()).searchList.textContent).toContain("Aucune note trouvée");
+    const layout = show([found("canvas", "a"), found("note", "b")], used(found("note", "c")));
+    expect(sections(layout)).toEqual(["Contient « pain »2", "Proche par le sens1 de plus"]);
+    expect(chips(layout)).toEqual(["Tout3", "Canvas1", "Notes2"]);
+    expect(layout.searchPreview.querySelector("h2")?.textContent).toBe("Aperçu");
+    expect(layout.searchWindow.querySelector(".search-quote")?.textContent).toBe("« extrait »");
   });
 
   it("suit la langue de l'interface, et garde le français pour ce qui n'est pas traduit", () => {
@@ -60,14 +68,16 @@ describe("la recherche lit ses textes dans le catalogue", () => {
       ...FRENCH,
       "/locales/en/recherche.ftl": [
         "recherche-en-cours = Searching…",
-        "recherche-section-notes = Notes (en)",
-        "recherche-section-titre = { $titre } – { $nombre }",
+        "recherche-filtre-tout = All",
+        "recherche-contient = Contains “{ $mots }”",
+        "recherche-de-plus = { $nombre } more",
       ].join("\n"),
     });
     setLanguage("en");
-    expect(show(null).textContent).toBe("Searching…");
-    expect(show([]).textContent).toBe("Aucune note trouvée");
-    const titles = [...show([found("canvas", "a"), found("note", "b")]).querySelectorAll("h3, h2")];
-    expect(titles.map((title) => title.textContent)).toEqual(["Canvas – 1", "Notes (en) – 1"]);
+    expect(show(null).searchList.textContent).toContain("Searching…");
+    expect(show([], used()).searchList.textContent).toContain("Aucune note trouvée");
+    const layout = show([found("note", "b")], used(found("note", "c")));
+    expect(sections(layout)).toEqual(["Contains “pain”1", "Proche par le sens1 more"]);
+    expect(chips(layout)).toEqual(["All2", "Notes2"]);
   });
 });

@@ -1,9 +1,19 @@
 # Recherche : les résultats d'une recherche, rangés en sections. Clés : `recherche-…`.
 recherche-aucun-resultat = No notes found
 recherche-en-cours = Searching…
-recherche-ouvrir-index = Open Settings > Index
-recherche-section-cartes-mentales = Mind Maps
-recherche-section-cahiers = Research Notebooks
-recherche-section-agendas = Agenda 12
-recherche-section-notes = Notes
-recherche-section-titre = { $titre } ({ $nombre })
+recherche-filtres = Filter by type
+recherche-filtre-tout = All
+recherche-filtre-cartes-mentales = Mind Maps
+recherche-filtre-cahiers = Notebooks
+recherche-filtre-agendas = Agenda 12
+recherche-filtre-notes = Notes
+recherche-contient = Contains “{ $mots }”
+recherche-proche-sens = Close in meaning
+recherche-de-plus = { $nombre } more
+recherche-aussi-sens = also close in meaning
+recherche-sens-indisponible = Search by meaning unavailable — download the model
+recherche-citation = “{ $texte }”
+recherche-apercu = Preview
+recherche-aide-choisir = ↑↓ choose
+recherche-aide-ouvrir = ↩ open
+recherche-aide-onglet = ⌘↩ open in a new tab

@@ -44,10 +44,6 @@
     "pourquoi": "L'état d'un serveur (singulier) et le titre du groupe de serveurs (pluriel) s'accordent différemment dans certaines langues."
   },
   {
-    "cles": ["crm-groupe-compte", "recherche-section-titre"],
-    "pourquoi": "Une mise en forme (titre suivi d'un compte entre parenthèses), pas un mot : chaque langue peut l'écrire autrement."
-  },
-  {
     "cles": ["carte-mentale-tout-afficher", "menus-tout-afficher"],
     "pourquoi": "Le bouton de la carte mentale (déplier tous les nœuds) et l'entrée du menu Fenêtre du système (Tout afficher) n'ont pas le même sens ; le titre de la partie « Notes » des outils offerts aux IA (Réglages) est un titre de liste, qu'une langue peut écrire autrement."
   },
@@ -56,8 +52,8 @@
     "pourquoi": "Le format d'un fichier exporté et le menu de mise en forme du texte n'ont pas le même sens ; le titre de la partie « Notes » des outils offerts aux IA (Réglages) est un titre de liste, qu'une langue peut écrire autrement."
   },
   {
-    "cles": ["crm-notes", "recherche-section-notes", "reglages-outils-ia-partie-notes"],
-    "pourquoi": "Le champ de remarques d'une fiche du CRM et la section des notes d'un résultat de recherche n'ont pas le même sens ; le titre de la partie « Notes » des outils offerts aux IA (Réglages) est un titre de liste, qu'une langue peut écrire autrement."
+    "cles": ["crm-notes", "recherche-filtre-notes", "reglages-outils-ia-partie-notes"],
+    "pourquoi": "Le champ de remarques d'une fiche du CRM et le filtre « Notes » de la fenêtre de recherche n'ont pas le même sens ; le titre de la partie « Notes » des outils offerts aux IA (Réglages) est un titre de liste, qu'une langue peut écrire autrement."
   },
   {
     "cles": ["editeur-recherche-rechercher", "fenetre-recherche-nom"],

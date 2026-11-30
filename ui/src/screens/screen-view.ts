@@ -84,7 +84,7 @@ function renderWorkspace(layout: Layout, screen: WorkspaceScreen, actions: Scree
   // Remettre la même valeur ne déplace pas le curseur du champ.
   layout.searchField.value = screen.search?.query ?? "";
   renderList(layout, screen, actions);
-  renderSearchWindow(layout, screen.workspace.name, search, screen.selected, actions);
+  renderSearchWindow(layout, screen.workspace.name, search, actions);
 }
 
 /** Met la fenêtre en accord avec l'état de l'écran ; chaque cas est traité. */

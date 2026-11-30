@@ -206,6 +206,7 @@ describe("affichage de l'écran", () => {
       node: null,
       modified: 0,
       excerpt: [],
+      preview: "",
     };
     const calls: string[] = [];
     const searching = searchAnswered(searchTyped(opened, "pain"), "pain", [result]);
@@ -213,14 +214,14 @@ describe("affichage de l'écran", () => {
     expect(view.searchWindow.open).toBe(true);
     expect(view.notesList.querySelector(".search-result")).toBeNull();
     expect(view.notesList.querySelector(".note-item")?.textContent).toContain("Alpha");
-    view.matchResults.querySelector<HTMLElement>(".search-result")?.click();
+    view.searchList.querySelector<HTMLElement>(".search-words .search-result")?.click();
     expect(calls).toEqual(["b.md"]);
     expect(view.searchField.value).toBe("pain");
     renderScreen(view, folderSelected(opened, "", []), ignore);
     expect(view.searchWindow.open).toBe(false);
   });
 
-  it("montre dans la colonne « idées » la réponse de la recherche par le sens", () => {
+  it("montre dans la section du sens la réponse de la recherche par le sens", () => {
     const view = layout();
     const opened = workspaceOpened(workspace, [], []);
     const failed: MeaningSearchItem = {
@@ -229,10 +230,12 @@ describe("affichage de l'écran", () => {
     };
     const searching = ideasAnswered(searchTyped(opened, "pain"), "pain", failed);
     renderScreen(view, searching, ignore);
-    expect(view.ideasResults.querySelector(".search-notice")?.textContent).toBe(
+    expect(view.searchList.querySelector(".search-meaning .search-notice")?.textContent).toBe(
       "Le calcul a échoué.",
     );
-    expect(view.matchResults.textContent).toBe("Recherche…");
+    expect(view.searchList.querySelector(".search-words .search-message")?.textContent).toBe(
+      "Recherche…",
+    );
   });
 
   it("sous le seuil de recherche, garde le texte et montre les notes du dossier", () => {

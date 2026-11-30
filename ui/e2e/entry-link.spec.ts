@@ -27,7 +27,7 @@ async function launch(page: Page) {
 /** Copie la référence de l'entrée numéro `number` du cahier ouvert, et rend ce qui a été copié. */
 async function copyReference(page: Page, number: string) {
   await page.getByRole("searchbox", { name: "Rechercher" }).fill("Observation");
-  await page.locator(".match-results .search-result").first().click();
+  await page.locator(".search-words .search-result").first().click();
   await page.getByRole("button", { name: `Copier la référence de l'entrée ${number}` }).click();
   await expect(page.locator(".status")).toContainText("Référence copiée");
   const copied = await page.evaluate(() => window.backend.copiedMarkdown);

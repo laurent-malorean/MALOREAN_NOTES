@@ -29,7 +29,7 @@ Voir d'un coup, pour les mêmes mots tapés, ce que la recherche par les mots tr
 
 ### Les filtres par type
 
-- Sous le champ de la fenêtre, des **puces avec leur nombre** : « Tout 5 », « Canvas 1 », « Cartes mentales 1 », « Cahiers de recherche 1 », « CRM 1 », « Agendas 12 1 », « Notes 3 ». Le nombre compte les résultats des deux sections. Une puce n'existe que si son type a des résultats ; l'ordre est celui des anciennes sections de résultats (fiche 0093) : canvas, cartes mentales (cartes et nœuds), cahiers de recherche (cahiers et entrées), CRM (le CRM et ses fiches), agendas 12 (l'agenda et ses événements), notes en dernier, parce qu'elles sont bien plus nombreuses ; un contenu d'un type inconnu compte dans « Notes ».
+- Sous le champ de la fenêtre, des **puces avec leur nombre** : « Tout 5 », « Canvas 1 », « Cartes mentales 1 », « Cahiers 1 », « CRM 1 », « Agendas 12 1 », « Notes 3 ». Le nombre compte les résultats des deux sections. Une puce n'existe que si son type a des résultats ; l'ordre est celui des anciennes sections de résultats (fiche 0093) : canvas, cartes mentales (cartes et nœuds), cahiers (cahiers de recherche et entrées), CRM (le CRM et ses fiches), agendas 12 (l'agenda et ses événements), notes en dernier, parce qu'elles sont bien plus nombreuses ; un contenu d'un type inconnu compte dans « Notes ».
 - **« Tout » est actif par défaut.** Un clic sur une puce n'affiche que ce type, dans les deux sections (leurs nombres suivent le filtre). Un nouveau texte tapé remet « Tout ». Si le type filtré n'a plus de résultat, « Tout » revient.
 
 ### Un résultat

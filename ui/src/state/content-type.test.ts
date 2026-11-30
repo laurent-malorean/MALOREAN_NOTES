@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contentTypeLabel, placeLabel } from "./content-type";
+import { contentTypeLabel, fileTypeOf, placeLabel, typeIcon } from "./content-type";
 
 describe("type de contenu", () => {
   it("chaque type a son nom", () => {
@@ -33,5 +33,25 @@ describe("type de contenu", () => {
   it("une entrée est suivie du titre de son cahier, une note de rien", () => {
     expect(placeLabel("entry", "Levures")).toBe("Entrée · Levures");
     expect(placeLabel("note", null)).toBe("Note");
+  });
+});
+
+describe("le dessin et la couleur d'un type de contenu", () => {
+  it("chaque type a le dessin du menu de création, un nœud celui de sa carte, une entrée celui de son cahier", () => {
+    expect(typeIcon("note")).toBe("note");
+    expect(typeIcon("researchNotebook")).toBe("notebook");
+    expect(typeIcon("entry")).toBe("notebook");
+    expect(typeIcon("mindMap")).toBe("mind-map");
+    expect(typeIcon("node")).toBe("mind-map");
+    expect(typeIcon("canvas")).toBe("canvas");
+    expect(typeIcon("crmAction")).toBe("crm");
+    expect(typeIcon("agenda12Event")).toBe("agenda-12");
+  });
+
+  it("un nœud prend le type de fichier de sa carte, une entrée celui de son cahier, le reste le sien", () => {
+    expect(fileTypeOf("node")).toBe("mindMap");
+    expect(fileTypeOf("entry")).toBe("researchNotebook");
+    expect(fileTypeOf("canvas")).toBe("canvas");
+    expect(fileTypeOf("note")).toBe("note");
   });
 });

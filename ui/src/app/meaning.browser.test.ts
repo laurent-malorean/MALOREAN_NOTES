@@ -34,7 +34,7 @@ function setup(start = overviewOf()) {
 
 beforeEach(() => document.body.replaceChildren());
 
-describe("recherche par le sens : calcul dit dans la colonne « idées »", () => {
+describe("recherche par le sens : calcul dit dans la section du sens", () => {
   it("lit l'aperçu au démarrage, sans rien dire du calcul", async () => {
     const t = setup();
     await vi.waitFor(() => expect(t.calls).toEqual(["aperçu"]));

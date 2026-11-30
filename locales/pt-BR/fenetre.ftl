@@ -19,5 +19,3 @@ fenetre-nouveau-contenu-aide = Novo conteúdo: nota, modelo, caderno, mapa menta
 fenetre-recherche-resultats = Resultados da busca
 fenetre-recherche-fermer = Fechar a busca
 fenetre-recherche-fermer-aide = Fechar (Esc)
-fenetre-recherche-match = Busca por correspondência
-fenetre-recherche-idees = Busca por ideias
