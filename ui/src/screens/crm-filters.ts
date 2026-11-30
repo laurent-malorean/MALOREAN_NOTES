@@ -70,18 +70,19 @@ function pill(text: string, color: string | null, active: boolean, click: () => 
   return button;
 }
 
-/** « Tous les projets » (actif d'office) et un bouton par projet ; rien sans projet. */
+/**
+ * « Tous les projets » (actif d'office) et un bouton par projet ; rien sans projet. Aucun projet
+ * choisi, c'est « tous » : « Tous les projets » et chaque bouton de projet sont alors enfoncés,
+ * alors que le filtre ne retient rien (les actions sans projet restent visibles).
+ */
 function projectRow(crm: CrmItem, filters: CrmFiltersItem, act: FilterActions): HTMLElement | null {
   if (crm.projects.length === 0) return null;
+  const all = filters.projects.length === 0;
   const row = h("div", "crm-filter-row crm-filter-projects");
-  row.append(
-    pill(t("crm-filtre-tous-les-projets"), null, filters.projects.length === 0, () =>
-      act.project(null),
-    ),
-  );
+  row.append(pill(t("crm-filtre-tous-les-projets"), null, all, () => act.project(null)));
   for (const project of crm.projects)
     row.append(
-      pill(project.title, project.color, filters.projects.includes(project.name), () =>
+      pill(project.title, project.color, all || filters.projects.includes(project.name), () =>
         act.project(project.name),
       ),
     );
