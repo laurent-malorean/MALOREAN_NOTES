@@ -8,6 +8,7 @@ import { canMoveInto, folderTree } from "../state/folders";
 import { hasSubfolders, visibleFolders } from "../state/folding";
 import { type MenuEntry, showContextMenu } from "./context-menu";
 import { type Dragged, dragged, startDragging, stopDragging } from "./dragging";
+import { renameLabel } from "./note-menu";
 import { showFullNameWhenTruncated } from "./truncated-name";
 
 /** Ce que l'utilisateur peut demander depuis la liste des dossiers. */
@@ -110,27 +111,34 @@ function item(
   acceptDrops(button, path, actions);
   button.addEventListener("contextmenu", (event) => {
     event.preventDefault();
-    showContextMenu(event.clientX, event.clientY, folderMenu(path, actions));
+    const rename = path === ROOT ? undefined : () => startRenaming(label, name, path, actions);
+    showContextMenu(event.clientX, event.clientY, folderMenu(path, actions, rename));
   });
   if (path !== ROOT) {
     button.draggable = true;
     button.addEventListener("dragstart", () => startDragging({ kind: "folder", path }));
     button.addEventListener("dragend", stopDragging);
-    button.addEventListener("dblclick", () => {
-      const input = nameInput(
-        name,
-        (renamed) => actions.rename(path, renamed),
-        () => input.replaceWith(label),
-      );
-      label.replaceWith(input);
-      focus(input);
-    });
+    button.addEventListener("dblclick", () => startRenaming(label, name, path, actions));
   }
   return button;
 }
 
-/** Les choix du clic droit sur un dossier : ce qu'on y crée, puis (hors de la racine) sa mise à la corbeille. */
-function folderMenu(path: string, actions: FolderActions): MenuEntry[] {
+/** Remplace le nom du dossier par un champ de saisie : le double-clic et « Renommer… » l'ouvrent. */
+function startRenaming(label: HTMLElement, name: string, path: string, actions: FolderActions) {
+  const input = nameInput(
+    name,
+    (renamed) => actions.rename(path, renamed),
+    () => input.replaceWith(label),
+  );
+  label.replaceWith(input);
+  focus(input);
+}
+
+/**
+ * Les choix du clic droit sur un dossier : ce qu'on y crée, puis (hors de la racine, qui ne se
+ * renomme ni ne se jette : `rename` absent) son renommage et sa mise à la corbeille.
+ */
+function folderMenu(path: string, actions: FolderActions, rename?: () => void): MenuEntry[] {
   return [
     { label: t("commun-nouvelle-note"), icon: "note", run: () => actions.newNote(path) },
     {
@@ -150,9 +158,10 @@ function folderMenu(path: string, actions: FolderActions): MenuEntry[] {
       icon: "agenda-12",
       run: () => actions.newAgenda12(path),
     },
-    ...(path === ROOT
+    ...(rename === undefined
       ? []
       : [
+          { label: renameLabel(), icon: "edit" as const, separatorBefore: true, run: rename },
           {
             label: t("commun-placer-dans-la-corbeille"),
             icon: "trash" as const,

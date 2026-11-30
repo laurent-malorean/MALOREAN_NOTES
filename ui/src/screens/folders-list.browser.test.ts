@@ -266,7 +266,7 @@ describe("le menu d'un dossier", () => {
 
   const entries = () => [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")];
 
-  it("le clic droit sur un dossier propose de créer, dans l'ordre, une note, une carte mentale, un canvas, un cahier de recherche, un CRM, un agenda 12, puis de le placer dans la corbeille", () => {
+  it("le clic droit sur un dossier propose de créer, dans l'ordre, une note, une carte mentale, un canvas, un cahier de recherche, un CRM, un agenda 12, puis de le renommer et de le placer dans la corbeille", () => {
     const { container, calls } = column();
     expect(rightClick(item(container, "Travail")).defaultPrevented).toBe(true);
     expect(entries().map((e) => e.textContent)).toEqual([
@@ -276,9 +276,10 @@ describe("le menu d'un dossier", () => {
       "Nouveau cahier de recherche",
       "Nouveau CRM",
       "Nouvel agenda 12",
+      "Renommer…",
       "Placer dans la corbeille",
     ]);
-    for (const entry of entries()) entry.click();
+    for (const entry of entries().filter((e) => e.textContent !== "Renommer…")) entry.click();
     expect(calls).toEqual([
       ["newNote", "Travail"],
       ["newMindMap", "Travail"],
@@ -290,7 +291,31 @@ describe("le menu d'un dossier", () => {
     ]);
   });
 
-  it("la racine propose les six créations, mais pas la corbeille", () => {
+  it("« Renommer… » ouvre le nom du dossier à la saisie, comme le double-clic ; Entrée renomme", () => {
+    const { container, calls } = column();
+    rightClick(item(container, "Travail/Réunions"));
+    const rename = entries().find((e) => e.textContent === "Renommer…") as HTMLButtonElement;
+    expect(rename.querySelector(".context-menu-icon svg")).not.toBeNull();
+    expect(rename.classList.contains("separated")).toBe(true);
+    rename.click();
+    expect(input(container).value).toBe("Réunions");
+    expect([input(container).selectionStart, input(container).selectionEnd]).toEqual([0, 8]);
+    input(container).value = "Comptes rendus";
+    press(input(container), "Enter");
+    expect(calls).toEqual([["rename", "Travail/Réunions", "Comptes rendus"]]);
+  });
+
+  it("« Renommer… » puis Échap laisse le nom intact", () => {
+    const { container, calls } = column();
+    rightClick(item(container, "Perso"));
+    (entries().find((e) => e.textContent === "Renommer…") as HTMLButtonElement).click();
+    press(input(container), "Escape");
+    expect(input(container)).toBeNull();
+    expect(names(container)).toContain("Perso");
+    expect(calls).toEqual([]);
+  });
+
+  it("la racine propose les six créations, mais ni « Renommer… » ni la corbeille", () => {
     const { container, calls } = column();
     expect(rightClick(item(container, "")).defaultPrevented).toBe(true);
     expect(entries().map((e) => e.textContent)).toEqual([

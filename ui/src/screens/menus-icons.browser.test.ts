@@ -151,7 +151,7 @@ describe("icônes de tous les menus du clic droit", () => {
     expect(buttons().map(nameOf)).toHaveLength(6);
     expect(problems()).toEqual([]);
     rightClick(folder as Element);
-    expect(buttons().map(nameOf)).toHaveLength(7);
+    expect(buttons().map(nameOf)).toHaveLength(8);
     expect(problems()).toEqual([]);
   });
 

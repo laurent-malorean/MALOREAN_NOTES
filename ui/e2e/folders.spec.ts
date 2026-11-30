@@ -89,3 +89,35 @@ test("un espace de travail à un seul niveau de dossiers se plie par sa racine, 
   await expect(folderNames(page)).toHaveText(["Notes", "archives"]);
   await expect(folderItem(page, "")).toHaveAttribute("aria-expanded", "true");
 });
+
+test("« Renommer… » du clic droit sur un dossier : le nouveau nom s'affiche, les notes suivent ; un nom pris est refusé", async ({
+  page,
+}) => {
+  await launch(page);
+  await folderItem(page, "Travail").click({ button: "right" });
+  await expect(page.getByRole("menuitem", { name: "Renommer…" })).toBeVisible();
+  await page.getByRole("menuitem", { name: "Renommer…" }).click();
+  await page.locator("input.folder-input").fill("Projets");
+  await page.keyboard.press("Enter");
+
+  await expect(folderNames(page)).toHaveText(["Notes", "Perso", "Projets", "Réunions"]);
+  await expect(folderItem(page, "Projets/Réunions")).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => Object.keys(window.backend.notes).sort()))
+    .toEqual(["Projets/Réunions/lundi.md", "Projets/bilan.md", "idee.md"]);
+  await folderItem(page, "Projets").click();
+  await expect(titles(page)).toHaveText(["Bilan"]);
+
+  // Un nom déjà pris : le message de l'application, le dossier garde son nom.
+  await folderItem(page, "Projets").click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Renommer…" }).click();
+  await page.locator("input.folder-input").fill("Perso");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText("existe déjà");
+  await expect(folderNames(page)).toHaveText(["Notes", "Perso", "Projets", "Réunions"]);
+
+  // La racine ne se renomme pas.
+  await folderItem(page, "").click({ button: "right" });
+  await expect(page.getByRole("menuitem", { name: "Nouvelle note" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Renommer…" })).toHaveCount(0);
+});

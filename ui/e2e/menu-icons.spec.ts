@@ -24,7 +24,7 @@ const NOTE_MENU = [
 ];
 const TAB_MENU = NOTE_MENU.filter(
   (name) => !["Épingler", "Exporter…", "Placer dans la corbeille"].includes(name),
-);
+).flatMap((name) => (name === "Fermer" ? [name, "Fermer les autres", "Fermer tout"] : [name]));
 const FOLDER_MENU = [
   "Nouvelle note",
   "Nouvelle carte mentale",
@@ -32,6 +32,7 @@ const FOLDER_MENU = [
   "Nouveau cahier de recherche",
   "Nouveau CRM",
   "Nouvel agenda 12",
+  "Renommer…",
   "Placer dans la corbeille",
 ];
 
