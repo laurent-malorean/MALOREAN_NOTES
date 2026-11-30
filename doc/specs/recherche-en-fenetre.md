@@ -10,6 +10,8 @@ Voir d'un coup, pour les mêmes mots tapés, ce que la recherche par les mots tr
 
 ## 2. Comportement
 
+![La fenêtre de recherche : « Recherche match » (par les mots exacts) à gauche, « Recherche idées » (par le sens) à droite](../../assets/captures/recherche-match-et-idees.png)
+
 - **Le champ de recherche est dans la bande du haut**, entre la barre de mise en forme et les boutons « Focus », « Plan »… Il n'est plus au-dessus de la liste des notes, qui montre toujours les notes du dossier, de l'étiquette, de Récentes ou de la corbeille.
 - **Les résultats s'affichent dans une fenêtre de recherche**, posée sous le champ, par-dessus la page, à deux colonnes :
   - à gauche **« Recherche match »** : les notes qui contiennent les mots tapés (la recherche par les mots d'aujourd'hui : même règle, même tri, extrait avec les mots surlignés) ;

@@ -56,7 +56,9 @@ Enfin, l'application est **native MCP** : un agent IA comme Claude Code ou Codex
 - **RAG (génération augmentée par la recherche)** : chaque note est découpée en segments, section par section ; un modèle de sens multilingue ([E5](https://huggingface.co/intfloat/multilingual-e5-small), petit ou grand, au choix dans les Réglages) en calcule les vecteurs sur le Mac, rangés dans l'index de l'application. Claude, dans sa colonne, et tout agent branché par MCP cherchent par le sens (outil [`search_by_meaning`](doc/mcp/recherche.md#search_by_meaning)), reçoivent les extraits les plus proches et répondent en s'appuyant sur eux. Les vecteurs ne quittent jamais le Mac ; le modèle se télécharge une seule fois.
 - **Notes proches** : sous chaque note, les dix notes dont le sens est le plus proche.
 
-![Recherche par le sens](assets/captures/recherche.png)
+Une seule recherche, deux réponses côte à côte : à gauche les notes qui contiennent les mots tapés, à droite celles qui en parlent, même avec d'autres mots.
+
+![Recherche : par les mots exacts à gauche, par le sens à droite](assets/captures/recherche-match-et-idees.png)
 
 ### Pilotable par un agent IA (MCP)
 
