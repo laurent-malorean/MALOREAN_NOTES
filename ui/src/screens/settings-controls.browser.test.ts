@@ -128,7 +128,7 @@ describe("curseur de la taille du texte", () => {
     expect(range.name).toBe("textSize");
     expect(range.labels?.[0]?.textContent).toBe("Taille du texte");
     expect(range.getAttribute("aria-valuetext")).toBe("Grande");
-    const value = dialog.querySelector("output.slider-value");
+    const value = dialog.querySelector(".slider-value");
     expect([value?.textContent, value?.getAttribute("aria-hidden")]).toEqual(["Grande", "true"]);
     expect(document.getElementById(range.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
       "Pour le texte des notes.",
@@ -149,7 +149,7 @@ describe("curseur de la taille du texte", () => {
       range.dispatchEvent(new Event("input", { bubbles: true }));
       expect(changes.at(-1)?.textSize).toBe(size);
       expect(range.getAttribute("aria-valuetext")).toBe(label);
-      expect(dialog.querySelector("output.slider-value")?.textContent).toBe(label);
+      expect(dialog.querySelector(".slider-value")?.textContent).toBe(label);
     }
     expect(changes).toHaveLength(4);
   });

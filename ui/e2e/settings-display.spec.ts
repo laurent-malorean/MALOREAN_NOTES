@@ -41,7 +41,7 @@ test("l'aperçu suit la police, la taille et la largeur choisies, comme le texte
 
   await settings.getByRole("slider", { name: "Taille du texte" }).fill("3");
   await expect.poll(async () => (await style(text)).size).toBe("24px");
-  await expect(settings.locator("output.slider-value")).toHaveText("Très grande");
+  await expect(settings.locator(".slider-value")).toHaveText("Très grande");
 
   await settings.getByRole("radio", { name: "Très large" }).check();
   await expect.poll(async () => (await style(text)).maxWidth).not.toBe(before.maxWidth);

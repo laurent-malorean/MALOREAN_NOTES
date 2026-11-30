@@ -143,10 +143,9 @@ function sliderControl(field: ChoiceField, { current, apply }: Editing) {
   range.step = "1";
   const chosen = field.choices.findIndex((choice) => choice.value === current()[field.key]);
   range.value = String(Math.max(chosen, 0));
-  const value = document.createElement("output");
+  const value = document.createElement("span");
   value.className = "slider-value";
   value.setAttribute("aria-hidden", "true");
-  value.htmlFor = `setting-${field.key}`;
   const show = () => {
     const label = field.choices[Number(range.value)]?.label ?? "";
     range.setAttribute("aria-valuetext", label);
