@@ -62,8 +62,10 @@ test("les cinq boutons sont des icônes seules, trouvées par leur nom, avec rac
     await expect(tool(page, name)).toHaveText("");
     await expect(tool(page, name).locator("svg")).toHaveCount(1);
   }
-  await expect(tool(page, "Focus")).toHaveAttribute("title", "Focus (Cmd+Maj+F)");
-  await expect(tool(page, "Claude")).toHaveAttribute("title", "Claude (Ctrl+Cmd+L)");
+  await expect(tool(page, "Focus")).toHaveAttribute("title", "Focus");
+  await expect(tool(page, "Focus")).toHaveAttribute("data-shortcut", "⇧⌘F");
+  await expect(tool(page, "Claude")).toHaveAttribute("title", "Claude");
+  await expect(tool(page, "Claude")).toHaveAttribute("data-shortcut", "⌃⌘L");
 });
 
 test("sur une fenêtre large, les trois blocs et la recherche sont sur une seule ligne, dans l'ordre", async ({
@@ -144,8 +146,9 @@ test("les boutons actifs restent surlignés et le nom du plein écran change ave
   await tool(page, "Plein écran").click();
   await expect(tool(page, "Quitter le plein écran")).toHaveAttribute(
     "title",
-    "Quitter le plein écran (Ctrl+Cmd+F)",
+    "Quitter le plein écran",
   );
+  await expect(tool(page, "Quitter le plein écran")).toHaveAttribute("data-shortcut", "⌃⌘F");
   await expect(tool(page, "Quitter le plein écran")).toHaveAttribute("aria-pressed", "true");
   await tool(page, "Quitter le plein écran").click();
   await expect(tool(page, "Plein écran")).toBeVisible();

@@ -5,6 +5,7 @@ import { descendantsCount, pathKey } from "../state/mind-map";
 import type { Box, Layout } from "../state/mind-map-layout";
 import type { NodePath } from "../state/mind-map";
 import { type NodeRenderer, WIKI_ADDRESS } from "./mind-map-nodes";
+import { setHelp } from "./tooltip";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -62,10 +63,9 @@ export function nodeElement(
   toggle.type = "button";
   toggle.className = "mind-map-fold";
   toggle.textContent = box.folded ? `+${descendantsCount(box.node)}` : "−";
-  toggle.setAttribute(
-    "aria-label",
-    box.folded ? t("carte-mentale-deplier") : t("carte-mentale-plier"),
-  );
+  const name = box.folded ? t("carte-mentale-deplier") : t("carte-mentale-plier");
+  toggle.setAttribute("aria-label", name);
+  setHelp(toggle, name, null);
   toggle.addEventListener("click", (event) => {
     event.stopPropagation();
     onFold();

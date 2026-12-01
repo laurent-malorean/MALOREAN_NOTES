@@ -75,7 +75,8 @@ test("le bouton est à droite de la réserve des boutons de fenêtre du Mac, cen
   await launch(page);
   const button = sidePanelsButton(page);
   await expect(button).toBeVisible();
-  await expect(button).toHaveAttribute("title", "Panneaux latéraux (Cmd+0)");
+  await expect(button).toHaveAttribute("title", "Panneaux latéraux");
+  await expect(button).toHaveAttribute("data-shortcut", "⌘0");
   await expect(button).toHaveText("");
   await expect(button.locator("svg")).toHaveCount(1);
   const rect = await box(button);

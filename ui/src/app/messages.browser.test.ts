@@ -88,6 +88,7 @@ describe("messages", () => {
     messages.show("deux");
     const close = toasts(status)[0]?.querySelector<HTMLButtonElement>(".toast-close");
     expect(close?.getAttribute("aria-label")).toBe("Fermer");
+    expect(close?.title).toBe("Fermer");
     close?.click();
     expect(texts(status)).toEqual(["un"]);
   });

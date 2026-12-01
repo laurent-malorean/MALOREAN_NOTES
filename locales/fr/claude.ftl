@@ -3,7 +3,6 @@
 
 ## La colonne
 claude-colonne-masquer = Masquer la colonne Claude Code
-claude-colonne-masquer-aide = Masquer la colonne Claude Code (Ctrl+Cmd+L)
 claude-nouvelle-conversation = Nouvelle conversation
 claude-nouvelle-conversation-aide = Nouvelle conversation : ouvrir un onglet de conversation vide ; les autres conversations restent dans leurs onglets
 claude-message-placeholder = Votre message à Claude

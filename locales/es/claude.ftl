@@ -3,7 +3,6 @@
 
 ## La colonne
 claude-colonne-masquer = Ocultar la columna de Claude Code
-claude-colonne-masquer-aide = Ocultar la columna de Claude Code (Ctrl+Cmd+L)
 claude-nouvelle-conversation = Nueva conversación
 claude-nouvelle-conversation-aide = Nueva conversación: abrir una pestaña de conversación vacía; las demás conversaciones se quedan en sus pestañas
 claude-message-placeholder = Tu mensaje para Claude

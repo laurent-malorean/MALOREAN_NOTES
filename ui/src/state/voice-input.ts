@@ -3,7 +3,7 @@
 import type { VoiceEventItem, VoiceInputStatusItem } from "../bridge";
 import { errorMessage } from "../bridge/error-message";
 import { t } from "../i18n";
-import { displayToolTitle } from "./format-bar";
+import { commandShortcut } from "./format-bar";
 
 /** Où en est la saisie vocale : `starting` entre le clic et la première réponse du moteur, `ending` entre la demande d'arrêt et sa fin. */
 export type VoiceSession = "idle" | "starting" | "preparing" | "listening" | "ending";
@@ -31,6 +31,8 @@ export const openMacosSettings = (): string => t("saisie-vocale-ouvrir-macos");
 export interface Microphone {
   readonly kind: "idle" | "preparing" | "listening" | "unavailable";
   readonly title: string;
+  /** Le raccourci de la saisie vocale, en symboles du Mac, quand la bulle d'aide le donne (au repos) ; sinon rien. */
+  readonly shortcut: string | null;
   /** Faux pour un accès refusé : grisé, mais un clic ouvre le message qui dit quoi faire (§ 8). */
   readonly enabled: boolean;
 }
@@ -50,25 +52,51 @@ export interface MicrophoneInput {
 export function microphoneOf(input: MicrophoneInput): Microphone {
   const rest = {
     kind: "idle",
-    title: displayToolTitle(t("commun-saisie-vocale"), "voice-input"),
+    title: t("commun-saisie-vocale"),
+    shortcut: commandShortcut("voice-input"),
     enabled: true,
   } as const;
   switch (input.session) {
     case "starting":
     case "preparing":
-      return { kind: "preparing", title: t("saisie-vocale-micro-preparation"), enabled: true };
+      return {
+        kind: "preparing",
+        title: t("saisie-vocale-micro-preparation"),
+        shortcut: null,
+        enabled: true,
+      };
     case "listening":
-      return { kind: "listening", title: t("saisie-vocale-micro-arreter"), enabled: true };
+      return {
+        kind: "listening",
+        title: t("saisie-vocale-micro-arreter"),
+        shortcut: null,
+        enabled: true,
+      };
     case "ending":
       return { ...rest, enabled: false };
     case "idle":
       break;
   }
   if (input.engine?.kind === "unavailable")
-    return { kind: "unavailable", title: errorMessage(input.engine.error), enabled: false };
+    return {
+      kind: "unavailable",
+      title: errorMessage(input.engine.error),
+      shortcut: null,
+      enabled: false,
+    };
   if (!input.editable)
-    return { kind: "unavailable", title: t("saisie-vocale-micro-ouvrir-note"), enabled: false };
+    return {
+      kind: "unavailable",
+      title: t("saisie-vocale-micro-ouvrir-note"),
+      shortcut: null,
+      enabled: false,
+    };
   if (input.denied)
-    return { kind: "unavailable", title: t("saisie-vocale-micro-refuse"), enabled: true };
+    return {
+      kind: "unavailable",
+      title: t("saisie-vocale-micro-refuse"),
+      shortcut: null,
+      enabled: true,
+    };
   return rest;
 }

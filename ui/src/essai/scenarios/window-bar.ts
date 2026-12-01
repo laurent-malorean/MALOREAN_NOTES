@@ -126,8 +126,9 @@ function checkButton(trial: Trial, element: HTMLButtonElement): void {
     "le bouton est une icône seule, avec la bulle d'aide du raccourci",
     (element.textContent ?? "").trim() === "" &&
       element.querySelector("svg") !== null &&
-      element.title === "Panneaux latéraux (Cmd+0)",
-    element.title,
+      element.title === "Panneaux latéraux" &&
+      element.dataset.shortcut === "⌘0",
+    `${element.title} ${element.dataset.shortcut ?? ""}`,
   );
 }
 

@@ -27,7 +27,8 @@ describe("barre de mise en forme", () => {
     const { bar, button } = setup();
     const bold = button("Gras");
     expect(bold.textContent).toBe("");
-    expect(bold.title).toBe("Gras (Cmd+B)");
+    expect(bold.title).toBe("Gras");
+    expect(bold.dataset.shortcut).toBe("⌘B");
     expect(bold.type).toBe("button");
     expect(bold.classList.contains("format-button")).toBe(true);
     expect(bold.dataset.command).toBe("bold");
