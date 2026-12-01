@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dayOfMonth, shortDay, weekAround, weekdayName, weekTitle } from "./crm-days";
+import {
+  addDays,
+  dayMonth,
+  dayOfMonth,
+  shortDay,
+  weekAround,
+  weekdayName,
+  weekTitle,
+} from "./crm-days";
 
 describe("jours du CRM", () => {
   it("nomme les sept jours de la semaine, lundi d'abord", () => {
@@ -20,15 +28,21 @@ describe("jours du CRM", () => {
     expect(dayOfMonth("2026-12-01")).toBe(1);
   });
 
-  it("écrit un jour court, avec l'année seulement si ce n'est pas celle d'aujourd'hui", () => {
-    expect(shortDay("2026-11-24", "2026-11-25")).toBe("24 nov.");
-    expect(shortDay("2025-12-31", "2026-11-25")).toBe("31 déc. 2025");
-    expect(shortDay("2026-01-05", "2026-11-25")).toBe("5 janv.");
+  it("écrit un jour court avec son jour de la semaine, et l'année seulement si ce n'est pas celle d'aujourd'hui", () => {
+    expect(shortDay("2026-11-26", "2026-11-25")).toBe("jeu. 26 nov.");
+    expect(shortDay("2026-11-24", "2026-11-25")).toBe("mar. 24 nov.");
+    expect(shortDay("2025-12-31", "2026-11-25")).toBe("mer. 31 déc. 2025");
+    expect(shortDay("2026-01-05", "2026-11-25")).toBe("lun. 5 janv.");
+  });
+
+  it("écrit le jour et le mois sans jour de la semaine, avec l'année si ce n'est pas celle d'aujourd'hui", () => {
+    expect(dayMonth("2026-11-26", "2026-11-25")).toBe("26 nov.");
+    expect(dayMonth("2025-12-31", "2026-11-25")).toBe("31 déc. 2025");
   });
 
   it("abrège chaque mois comme le français", () => {
     const months = Array.from({ length: 12 }, (_, month) =>
-      shortDay(`2026-${String(month + 1).padStart(2, "0")}-15`, "2026-06-01").slice(3),
+      dayMonth(`2026-${String(month + 1).padStart(2, "0")}-15`, "2026-06-01").slice(3),
     );
     expect(months).toEqual([
       ...["janv.", "févr.", "mars", "avr.", "mai", "juin"],

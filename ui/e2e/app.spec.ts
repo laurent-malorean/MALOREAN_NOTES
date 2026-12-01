@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { openNote, waitForEmptyNote, waitForLaunchedNote } from "./journey";
+import { newNote, openNote, waitForEmptyNote, waitForLaunchedNote } from "./journey";
 
 type Notes = Record<string, { content: string; modified: number }>;
 
@@ -82,7 +82,7 @@ test("changer le titre renomme le fichier et la note reste sélectionnée", asyn
 
 test("une nouvelle note s'ouvre vide et prend le nom de son titre", async ({ page }) => {
   await launch(page);
-  await page.getByTitle("Nouvelle note").click();
+  await newNote(page);
   await expect(page.locator(".note-item.selected .note-title")).toHaveText("Sans titre");
   await waitForEmptyNote(page);
   await page.keyboard.type("# Liste de Noël");
@@ -94,7 +94,7 @@ test("taper dans une nouvelle note écrit son titre : la première ligne reste u
   page,
 }) => {
   await launch(page);
-  await page.getByTitle("Nouvelle note").click();
+  await newNote(page);
   await waitForEmptyNote(page);
   await page.keyboard.type("Liste de Noël");
   await expect.poll(() => savedContent(page, "liste-de-noel.md")).toBe("# Liste de Noël");
@@ -180,7 +180,7 @@ test("on range ses notes dans des dossiers : créer, renommer, déplacer", async
   await expect(page.locator(".folder-item.selected .folder-name")).toHaveText("Projets");
   await expect(titles(page)).toHaveCount(0);
 
-  await page.getByTitle("Nouvelle note").click();
+  await newNote(page);
   await expect.poll(() => paths(page)).toContain("Travail/Projets/sans-titre.md");
   // La note créée prend le curseur en s'affichant : on attend qu'elle soit là pour renommer.
   await waitForEmptyNote(page);

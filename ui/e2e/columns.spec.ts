@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { openNote, waitForEmptyNote, waitForLaunchedNote, waitForNote } from "./journey";
+import { newNote, openNote, waitForEmptyNote, waitForLaunchedNote, waitForNote } from "./journey";
 
 type Notes = Record<string, { content: string; modified: number }>;
 
@@ -169,7 +169,7 @@ test("ouvrir ou créer une note ajoute un onglet dans la colonne où l'on a cliq
   await expect(tabs(page, 0)).toHaveText(["Courses×", "Vieille note×", "Idée×"]);
   await expect(tabs(page, 1)).toHaveText(["Courses×"]);
   await firstLine(page, 1).click();
-  await page.getByTitle("Nouvelle note").click();
+  await newNote(page);
   await expect(tabs(page, 1)).toHaveText(["Courses×", "Sans titre×"]);
   await waitForEmptyNote(columns(page).nth(1));
   await page.keyboard.type("# Liste");

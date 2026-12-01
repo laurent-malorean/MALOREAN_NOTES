@@ -1,11 +1,7 @@
-// Menu de création (« + » de la liste des notes) : ce qu'il propose, dans l'ordre, et la durée de
-// l'appui prolongé qui l'ouvre. Chaque entrée est une commande de la palette (mêmes identifiants,
+// Menu de création (« + Nouveau » de la liste des notes) : ce qu'il propose, dans l'ordre. Chaque entrée est une commande de la palette (mêmes identifiants,
 // mêmes raccourcis) : le menu n'a pas de logique de création à lui.
 import { t } from "../i18n";
 import { COMMANDS, type CommandId } from "./commands";
-
-/** L'appui maintenu sur le « + », en millisecondes, qui ouvre le menu au lieu de créer une note. */
-export const LONG_PRESS_MS = 500;
 
 /** Le dessin de chaque entrée. */
 export type NewContentIcon =

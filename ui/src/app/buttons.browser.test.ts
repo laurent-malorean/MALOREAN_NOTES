@@ -16,7 +16,6 @@ function setup() {
         return [];
       },
     },
-    workspace: { createNote: async () => void log.push("nouvelle note") },
     search: { type: (query) => log.push(`chercher ${query}`) },
     trash: { show: async () => void log.push("corbeille") },
     favorites: { open: async () => void log.push("favoris") },
@@ -42,14 +41,12 @@ describe("boutons de la fenêtre", () => {
   it("chaque bouton lance son action", async () => {
     const { layout, log } = setup();
     layout.addButton.click();
-    layout.newNoteButton.click();
     layout.favoritesButton.click();
     layout.trashButton.click();
     layout.newFolderButton.click();
     await settle();
     expect(log).toEqual([
       "ajouter un espace de travail",
-      "nouvelle note",
       "favoris",
       "corbeille",
       "nouveau dossier",
@@ -65,12 +62,11 @@ describe("boutons de la fenêtre", () => {
     expect(log).toEqual(["menu des espaces de travail", "chercher rome"]);
   });
 
-  it("le « + » crée une note, le chevron ouvre le menu de création dont chaque entrée crée dans le dossier affiché", async () => {
+  it("« + Nouveau » ouvre le menu de création dont chaque entrée crée dans le dossier affiché", async () => {
     const { layout, log } = setup();
-    layout.newNoteButton.click();
     layout.newContentButton.click();
     await settle();
-    expect(log).toEqual(["nouvelle note"]);
+    expect(log).toEqual([]);
     const entries = [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")];
     expect(entries.map((entry) => entry.querySelector(".context-menu-label")?.textContent)).toEqual(
       [
@@ -80,7 +76,7 @@ describe("boutons de la fenêtre", () => {
     );
     for (const entry of entries) entry.click();
     await settle();
-    expect(log.slice(1)).toEqual([
+    expect(log).toEqual([
       "note dans «  »",
       "note depuis un modèle",
       "cahier dans «  »",

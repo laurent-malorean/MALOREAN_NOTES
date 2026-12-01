@@ -90,9 +90,9 @@ describe("onglet Personnes : déplier", () => {
     unfold.click();
     const sub = document.querySelector(".crm-sub") as HTMLElement;
     expect(lines(sub)).toEqual([
-      "22 nov. · TODO · Refonte du site · Demande de devis",
-      "25 nov. · Progress · Appeler Jean",
-      "20 nov. · Done · Contrat signé",
+      "dim. 22 nov. · TODO · Refonte du site · Demande de devis",
+      "mer. 25 nov. · Progress · Appeler Jean",
+      "ven. 20 nov. · Done · Contrat signé",
     ]);
     expect(
       (document.querySelector(".crm-unfold") as HTMLElement).getAttribute("aria-expanded"),
@@ -115,7 +115,7 @@ describe("onglet Personnes : déplier", () => {
     await open({ unfolded: '["people:marie-durand"]' });
     expect(document.querySelectorAll(".crm-sub")).toHaveLength(1);
     expect(lines(document.querySelector(".crm-sub") as HTMLElement)).toEqual([
-      "25 nov. · Progress · Appeler Jean",
+      "mer. 25 nov. · Progress · Appeler Jean",
     ]);
   });
 

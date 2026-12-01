@@ -12,7 +12,6 @@ export interface ButtonsDeps {
   /** La note depuis un modèle, que le menu de création propose. */
   readonly templates: NewContentMenuDeps["templates"];
   readonly workspaces: Pick<Workspaces, "add" | "menu">;
-  readonly workspace: { createNote(): Promise<void> };
   readonly search: { type(query: string): void };
   readonly trash: { show(): Promise<void> };
   /** La note des favoris, que l'entrée « Favoris » ouvre. */
@@ -28,7 +27,6 @@ type ButtonsLayout = Pick<
   Layout,
   | "addButton"
   | "workspaceSwitcher"
-  | "newNoteButton"
   | "newContentButton"
   | "searchField"
   | "searchWindow"
@@ -43,8 +41,7 @@ export function connectButtons(layout: ButtonsLayout, deps: ButtonsDeps): void {
   const { workspaces, run } = deps;
   layout.addButton.addEventListener("click", () => run(workspaces.add()));
   connectWorkspaceSwitcher(layout.workspaceSwitcher, workspaces.menu, deps.error);
-  connectNewContentMenu(layout, {
-    createNote: () => run(deps.workspace.createNote()),
+  connectNewContentMenu(layout.newContentButton, {
     entries: () => newContentEntries(deps),
   });
   connectSearchField(layout.searchField, deps.search.type);

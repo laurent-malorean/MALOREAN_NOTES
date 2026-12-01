@@ -80,7 +80,7 @@ test("Personnes : le tableau, déplier une personne, créer une personne", async
   await expect(page.locator(".crm-row", { hasText: "Marie Durand" })).toContainText("NODATA");
   await jean.getByRole("button", { name: "Déplier Jean Dupont" }).click();
   await expect(page.locator(".crm-sub .crm-line")).toHaveText(
-    "20 nov. · TODO · Refonte du site · Devis",
+    "ven. 20 nov. · TODO · Refonte du site · Devis",
   );
   await shot(page, "personnes");
   await page.locator(".crm-sub .crm-line").click();
@@ -107,7 +107,9 @@ test("Entreprises : l'arbre se déplie, une entreprise se crée", async ({ page 
   await expect(acme.locator(":scope > .crm-node-row .crm-badge.late")).toHaveText("1 en retard");
   await acme.getByRole("button", { name: "Déplier Acme" }).click();
   await acme.getByRole("button", { name: "Déplier Jean Dupont" }).click();
-  await expect(acme.locator(".crm-line")).toHaveText("20 nov. · TODO · Refonte du site · Devis");
+  await expect(acme.locator(".crm-line")).toHaveText(
+    "ven. 20 nov. · TODO · Refonte du site · Devis",
+  );
   await page
     .locator(".crm-node-company", { hasText: "NODATA" })
     .getByRole("button", { name: "Déplier NODATA" })

@@ -27,8 +27,8 @@ describe("carte du Kanban", () => {
   });
 
   it("montre la date courte d'une action qui n'est ni en retard ni du jour", () => {
-    expect(view("relance").when).toEqual({ kind: "date", text: "27 nov." });
-    expect(view("fini").when).toEqual({ kind: "date", text: "20 nov." });
+    expect(view("relance").when).toEqual({ kind: "date", text: "ven. 27 nov." });
+    expect(view("fini").when).toEqual({ kind: "date", text: "ven. 20 nov." });
   });
 
   it("ne montre rien d'une action sans date", () => {

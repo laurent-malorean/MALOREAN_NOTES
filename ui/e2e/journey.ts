@@ -15,6 +15,12 @@ export async function waitForNote(scope: Page | Locator, firstLine: string | Reg
 export const sidePanelsButton = (page: Page) =>
   page.getByRole("button", { name: "Panneaux latéraux", exact: true });
 
+/** Crée une note : le bouton « + Nouveau » de la liste des notes ouvre le menu de création, « Note » est son premier choix. */
+export async function newNote(page: Page) {
+  await page.getByRole("button", { name: "Nouveau contenu" }).click();
+  await page.getByRole("menuitem", { name: "Note", exact: true }).click();
+}
+
 /** Attend qu'une note vide (nouvelle note) soit montrée : une seule ligne, où paraît l'invite. */
 export async function waitForEmptyNote(scope: Page | Locator) {
   await expect(scope.locator(".cm-line")).toHaveCount(1);

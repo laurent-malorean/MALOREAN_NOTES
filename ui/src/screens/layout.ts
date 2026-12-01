@@ -71,8 +71,7 @@ export interface Layout {
   readonly status: HTMLElement;
   /** Sur l'accueil : ajouter un premier espace de travail. */
   readonly addButton: HTMLButtonElement;
-  readonly newNoteButton: HTMLButtonElement;
-  /** Le chevron à côté du « + » de la liste des notes : il ouvre le menu de création. */
+  /** Le bouton « + Nouveau » de la liste des notes : il ouvre le menu de création. */
   readonly newContentButton: HTMLButtonElement;
   readonly settingsButton: HTMLButtonElement;
   readonly settings: HTMLDialogElement;
@@ -142,10 +141,7 @@ const notesPanelHtml = (): string => `
       <aside class="notes-panel">
         <header class="side-panel-header">
           <span class="list-heading"></span>
-          <span class="new-content">
-            <button class="icon" data-new>＋</button>
-            <button class="icon new-content-chevron" data-new-menu aria-label="${h(t("fenetre-nouveau-contenu"))}" aria-haspopup="menu" aria-expanded="false" title="${h(t("fenetre-nouveau-contenu-aide"))}"></button>
-          </span>
+          <button class="new-content-button" data-new-menu aria-label="${h(t("fenetre-nouveau-contenu"))}" aria-haspopup="menu" aria-expanded="false"><span aria-hidden="true">＋</span> ${h(t("fenetre-nouveau"))}</button>
         </header>
         <div class="tag-filter" hidden></div>
         <label class="note-order">${h(t("commun-trier-par"))} <select aria-label="${h(t("commun-trier-la-liste"))}"></select></label>
@@ -212,7 +208,7 @@ export function createLayout(root: HTMLElement): Layout {
     commandShortcut("switch-workspace"),
   );
   setHelp(find("[data-settings]"), t("commun-reglages"), commandShortcut("open-settings"));
-  setHelp(find("[data-new]"), t("fenetre-nouvelle-note-aide"), commandShortcut("new-note"));
+  setHelp(find("[data-new-menu]"), t("fenetre-nouveau-contenu-aide"));
   return {
     welcome: find(".welcome"),
     mainArea: find(".main-area"),
@@ -251,7 +247,6 @@ export function createLayout(root: HTMLElement): Layout {
     claudeColumn: find(".claude-column"),
     status: find(".status"),
     addButton: find("[data-add]"),
-    newNoteButton: find("[data-new]"),
     newContentButton: find("[data-new-menu]"),
     settingsButton: find("[data-settings]"),
     settings: find(".settings"),

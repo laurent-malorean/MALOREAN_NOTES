@@ -63,8 +63,8 @@ describe("onglet Entreprises : l'arbre", () => {
     expect(m.kept).toEqual(['["acme"]']);
     (people[0]?.querySelector(".crm-unfold") as HTMLElement).click();
     expect(lines(company("acme"))).toEqual([
-      "22 nov. · TODO · Refonte du site · Demande de devis",
-      "25 nov. · Progress · Appeler Jean",
+      "dim. 22 nov. · TODO · Refonte du site · Demande de devis",
+      "mer. 25 nov. · Progress · Appeler Jean",
     ]);
     expect(m.kept[1]).toBe('["acme","member:acme:jean-dupont"]');
   });

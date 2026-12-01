@@ -83,14 +83,14 @@ describe("ligne d'action", () => {
 
   it("dans l'onglet Projets : date, statut, personnes, entreprises, titre", () => {
     expect(actionLine(devis, lookups, TODAY, "project")).toEqual({
-      ...{ name: "devis", date: "22 nov.", status: "TODO", people: "Jean Dupont" },
+      ...{ name: "devis", date: "dim. 22 nov.", status: "TODO", people: "Jean Dupont" },
       ...{ companies: "Acme", project: null, title: "Demande de devis" },
     });
   });
 
   it("dans les autres listes : le projet, pas les personnes", () => {
     expect(actionLine(devis, lookups, TODAY, "person")).toEqual({
-      ...{ name: "devis", date: "22 nov.", status: "TODO", people: null, companies: null },
+      ...{ name: "devis", date: "dim. 22 nov.", status: "TODO", people: null, companies: null },
       project: { title: "Refonte du site", color: "bleu" },
       title: "Demande de devis",
     });
@@ -164,7 +164,7 @@ describe("ligne d'action", () => {
 
   it("garde l'année d'une date qui n'est pas de l'année en cours", () => {
     const old = action("vieille", { date: "2025-12-31" });
-    expect(actionLine(old, lookups, TODAY, "person").date).toBe("31 déc. 2025");
+    expect(actionLine(old, lookups, TODAY, "person").date).toBe("mer. 31 déc. 2025");
   });
 
   it("garde le statut d'une action terminée", () => {
