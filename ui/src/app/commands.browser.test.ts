@@ -7,7 +7,7 @@ import {
   settle,
 } from "../../test-support/app-fixture";
 import { createLayout } from "../screens/layout";
-import { activeNote, columnsStarted, noteOpened } from "../state/columns";
+import { activeNote, columnsStarted, noteOpened, notePlaced } from "../state/columns";
 import { chooseShortcut, COMMANDS } from "../state/commands";
 import { SHORTCUT_ONCE_MS } from "../state/shortcut-landing";
 import { welcome } from "../state/screen";
@@ -37,7 +37,6 @@ const deps: CommandsDeps = {
   columns: {
     update: (next) => columns.open.update(next),
     split: async () => void log.push("diviser"),
-    openNote: async (path) => void log.push(`ouvrir ${path}`),
     activePane: () => columns.open.activePane(),
   },
   writing: {
@@ -53,6 +52,12 @@ const deps: CommandsDeps = {
   picker: layout.picker,
   searchField: layout.searchField,
   workspace: {
+    openPath: async (path, placement) => (
+      placement === undefined
+        ? log.push(`ouvrir ${path}`)
+        : await columns.open.update((now) => notePlaced(now, path, placement)),
+      false
+    ),
     createNote: async () => void log.push("nouvelle note"),
     sortBy: async (order) => void log.push(`trier par ${order}`),
     rebuildIndex: async () => void log.push("reconstruire l'index"),

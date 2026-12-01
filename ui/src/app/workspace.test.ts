@@ -65,17 +65,19 @@ function setup(
             ? { kind: "found", path: "a.md" }
             : title === "Jean"
               ? { kind: "found", path: "clients/personnes/jean.md" }
-              : title === "Acme"
-                ? { kind: "found", path: "clients/entreprises/acme.md" }
-                : title === "Sans CRM"
-                  ? { kind: "found", path: "perdu/personnes/zoe.md" }
-                  : title === "Simple"
-                    ? { kind: "found", path: "clients/personnes/simple.md" }
-                    : title === "Double"
-                      ? { kind: "ambiguous", paths: ["a.md", "Vieux/a.md"] }
-                      : title.startsWith("Levures#")
-                        ? { kind: "entry", path: "levures.md", number: Number(title.slice(8)) }
-                        : { kind: "missing" },
+              : title === "Devis"
+                ? { kind: "found", path: "clients/actions/devis.md" }
+                : title === "Acme"
+                  ? { kind: "found", path: "clients/entreprises/acme.md" }
+                  : title === "Sans CRM"
+                    ? { kind: "found", path: "perdu/personnes/zoe.md" }
+                    : title === "Simple"
+                      ? { kind: "found", path: "clients/personnes/simple.md" }
+                      : title === "Double"
+                        ? { kind: "ambiguous", paths: ["a.md", "Vieux/a.md"] }
+                        : title.startsWith("Levures#")
+                          ? { kind: "entry", path: "levures.md", number: Number(title.slice(8)) }
+                          : { kind: "missing" },
         ]
       ),
       moveNote: async (path, into) => (
@@ -87,6 +89,7 @@ function setup(
         if (path === "perdu.md") throw new Error("Note introuvable");
         if (path.includes("/personnes/") && !path.endsWith("simple.md"))
           return content(path, "---\ntype: crm-personne\n---\n# Jean");
+        if (path.includes("/actions/")) return content(path, "---\ntype: crm-action\n---\n# Devis");
         if (path.includes("/entreprises/"))
           return content(path, "---\ntype: crm-entreprise\n---\n# Acme");
         return content(path, crms.includes(path) ? "---\ntype: crm\n---\n# CRM" : "# Note");
@@ -331,6 +334,31 @@ describe("espace de travail ouvert", () => {
       ...{ crm: "clients.md", kind: "company" },
       name: "acme",
     });
+  });
+
+  it("un lien vers une action ouvre de même son CRM et lui fait montrer l'action", async () => {
+    const t = setup(workspaceScreen(), columnsStarted, ["clients.md"]);
+    const pane = fakePane("b.md", []);
+    t.columns.panes.set(t.columns.columns().active, pane);
+    await t.workspace.followLink("Devis", false);
+    expect(t.columns.log).toEqual(["suivre clients.md"]);
+    expect(pane.revealCrmCard).toHaveBeenLastCalledWith({
+      ...{ crm: "clients.md", kind: "action" },
+      name: "devis",
+    });
+  });
+
+  it("ouvre par son chemin une fiche dans son CRM, une note comme une note", async () => {
+    const t = setup(workspaceScreen(), columnsStarted, ["clients.md"]);
+    const pane = fakePane("b.md", []);
+    t.columns.panes.set(t.columns.columns().active, pane);
+    expect(await t.workspace.openPath("clients/actions/devis.md")).toBe(true);
+    expect(t.columns.log).toEqual(["ouvrir clients.md"]);
+    expect(pane.revealCrmCard).toHaveBeenCalledTimes(1);
+    expect(await t.workspace.openPath("a.md", "newTab")).toBe(false);
+    expect(t.columns.log).toEqual(["ouvrir clients.md", "colonnes"]);
+    await t.workspace.revealCard({ crm: "clients.md", kind: "person", name: "jean" });
+    expect(pane.revealCrmCard).toHaveBeenCalledTimes(2);
   });
 
   it("un lien vers une fiche dont le CRM est introuvable, ou vers une note rangée comme une fiche, s'ouvre comme une note", async () => {

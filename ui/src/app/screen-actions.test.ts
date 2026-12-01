@@ -4,9 +4,21 @@ import type { NoteContent } from "../bridge";
 import { columnsStarted, noteOpened } from "../state/columns";
 import type { Pane } from "../screens/note-pane";
 import type { CurrentScreen } from "./current-screen";
+import { createCardOpening } from "./crm-card-opening";
 import { screenActions } from "./screen-actions";
 
-const content = (path: string): NoteContent => ({ path, content: "", title: "", fingerprint: "" });
+const content = (path: string, text = ""): NoteContent => ({
+  path,
+  content: text,
+  title: "",
+  fingerprint: "",
+});
+
+/** Les seuls fichiers lisibles : un CRM et l'une de ses actions. */
+const FILES: Record<string, string> = {
+  "clients.md": "---\ntype: crm\n---\n# CRM\n",
+  "clients/actions/devis.md": "---\ntype: crm-action\n---\n# Devis\n",
+};
 
 function setup(searching: string | null = null) {
   const calls: string[] = [];
@@ -16,7 +28,13 @@ function setup(searching: string | null = null) {
   const backend = {
     pinNote: async (path: string) => content(path),
     unpinNote: async (path: string) => content(path),
+    readNote: async (path: string) => {
+      const text = FILES[path];
+      if (text === undefined) throw new Error("Note introuvable");
+      return content(path, text);
+    },
   };
+  const cards = createCardOpening({ backend, columns: columns.open });
   columns.panes.set(0, {
     editor: { reveal: (query: string) => void calls.push(`montrer ${query}`) },
     revealNode: (node: string) => void calls.push(`nœud ${node}`),
@@ -49,6 +67,8 @@ function setup(searching: string | null = null) {
         done(`${change === backend.pinNote ? "épingler" : "désépingler"} ${path}`)(),
       sortBy: (order) => done(`trier par ${order}`)(),
       createNote: (folder) => done(`nouvelle note ${folder}`)(),
+      openPath: cards.open,
+      revealCard: cards.reveal,
     },
     notebooks: {
       create: (folder) => done(`nouveau cahier ${folder}`)(),
@@ -164,11 +184,39 @@ describe("demandes de l'écran", () => {
   it("ouvre une note, la place ou la ferme dans les colonnes", async () => {
     const t = setup();
     t.actions.open("b.md");
+    await Promise.all(t.ran);
     t.actions.place("c.md", "newTab");
     t.actions.closeNote("a.md");
     await Promise.all(t.ran);
     expect(t.columns.log).toEqual(["ouvrir b.md", "colonnes", "colonnes"]);
     expect(t.columns.columns().list[0]?.tabs.map((tab) => tab.note)).toEqual(["b.md", "c.md"]);
+  });
+
+  it("la fiche d'un CRM ouverte par son chemin (liens entrants, récentes) s'ouvre dans son CRM, qui la montre", async () => {
+    const t = setup();
+    t.actions.open("clients/actions/devis.md");
+    await Promise.all(t.ran);
+    expect(t.columns.log).toEqual(["ouvrir clients.md"]);
+    expect(t.calls).toEqual(["CRM action devis"]);
+  });
+
+  it("la fiche d'un CRM placée par un menu place son CRM, qui la montre", async () => {
+    const t = setup();
+    t.actions.place("clients/actions/devis.md", "newTab");
+    await Promise.all(t.ran);
+    expect(t.columns.columns().list[0]?.tabs.map((tab) => tab.note)).toEqual([
+      "a.md",
+      "clients.md",
+    ]);
+    expect(t.calls).toEqual(["CRM action devis"]);
+  });
+
+  it("une fiche dont le CRM est introuvable s'ouvre comme une note", async () => {
+    const t = setup();
+    t.actions.open("perdu/actions/devis.md");
+    await Promise.all(t.ran);
+    expect(t.columns.log).toEqual(["ouvrir perdu/actions/devis.md"]);
+    expect(t.calls).toEqual([]);
   });
 
   it("ouvre une note trouvée par une recherche sur le terme cherché, et sans recherche, au début", async () => {

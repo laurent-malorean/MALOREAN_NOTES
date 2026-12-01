@@ -134,7 +134,7 @@ Pour chercher seulement dans la note ouverte, utilisez **⌘F** (et **⌥⌘F** 
 
 ### Les liens entrants et les notes proches
 
-Sous chaque note, la ligne **« Liens entrants »** liste les notes qui y renvoient. La commande **« Notes proches »** (palette, menu « Présentation ») ajoute à cette ligne les dix notes dont le sens est le plus proche de la note ouverte ; un clic en ouvre une. Elles sont masquées au lancement. Comme la recherche par le sens, elles demandent le modèle de sens : sinon, la ligne dit que le sens n'est pas encore calculé.
+Sous chaque note, la ligne **« Liens entrants »** liste les notes qui y renvoient. La commande **« Notes proches »** (palette, menu « Présentation ») ajoute à cette ligne les dix notes dont le sens est le plus proche de la note ouverte ; un clic en ouvre une (une action, une personne ou une entreprise d'un CRM s'ouvre dans son CRM, comme pour un résultat de la recherche). Elles sont masquées au lancement. Comme la recherche par le sens, elles demandent le modèle de sens : sinon, la ligne dit que le sens n'est pas encore calculé.
 
 ![Sous une note : « Notes proches » et deux notes dont le sens est voisin](captures/ranger-et-retrouver/notes-proches.png)
 

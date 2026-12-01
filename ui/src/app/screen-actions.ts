@@ -3,7 +3,7 @@
 import type * as Bridge from "../bridge";
 import type { NoteRenaming } from "../screens/note-menu";
 import type { ScreenActions } from "../screens/screen-view";
-import { noteClosed, notePlaced, type Placement } from "../state/columns";
+import { noteClosed, type Placement } from "../state/columns";
 import type { CardToReveal } from "../state/crm-reveal";
 import { searchedQuery, searchTyped } from "../state/screen";
 import { INDEX_CATEGORY } from "../state/settings-categories";
@@ -22,9 +22,12 @@ import type { Trash } from "./trash";
 export interface ScreenActionsDeps {
   readonly backend: Pick<typeof Bridge, "pinNote" | "unpinNote">;
   readonly screen: Pick<CurrentScreen, "get" | "show">;
-  readonly columns: Pick<OpenColumns, "openNote" | "update" | "activePane">;
+  readonly columns: Pick<OpenColumns, "update" | "activePane">;
   readonly folders: Pick<Folders, "select" | "create" | "rename" | "move" | "fold">;
-  readonly workspace: Pick<Workspace, "moveNote" | "changePin" | "sortBy" | "createNote">;
+  readonly workspace: Pick<
+    Workspace,
+    "moveNote" | "changePin" | "sortBy" | "createNote" | "openPath" | "revealCard"
+  >;
   /** Ce qu'on crée dans un dossier, par son menu. */
   readonly notebooks: Pick<
     NewContents,
@@ -66,26 +69,26 @@ function creations({ workspace, notebooks, run }: ScreenActionsDeps): Creations 
 }
 
 /** Ouvrir ce que la recherche a trouvé : la fenêtre se ferme, et l'élément s'ouvre sur ce qui a été cherché. */
-function searchOpening({ screen, columns }: ScreenActionsDeps) {
+function searchOpening({ screen, columns, workspace }: ScreenActionsDeps) {
   /** Ferme la fenêtre de recherche, et vide le champ ; sans fenêtre ouverte, ne touche à rien. */
   const closeSearch = () => {
     if (searchedQuery(screen.get()) !== null) screen.show(searchTyped(screen.get(), ""));
   };
-  /** Ouvre la note ; trouvée par une recherche, elle s'ouvre sur le terme cherché, et la fenêtre se ferme. */
+  /**
+   * Ouvre le contenu de ce chemin : la fiche d'un CRM dans son CRM, sinon la note, qui, trouvée par une
+   * recherche, s'ouvre sur le terme cherché ; la fenêtre se ferme.
+   */
   const openAtSearch = async (path: string, node: string | null = null) => {
     const query = searchedQuery(screen.get());
-    await columns.openNote(path);
+    const inCrm = await workspace.openPath(path);
     closeSearch();
+    if (inCrm) return;
     if (node !== null) return columns.activePane().revealNode(node);
     if (query !== null) columns.activePane().editor.reveal(query);
   };
   /** Ouvre le CRM de l'action ou du projet trouvé (ici, ou à `placement`), puis le lui fait montrer ; la fenêtre se ferme. */
-  const openCard = async (card: CardToReveal, placement?: Placement) => {
-    if (placement === undefined) await columns.openNote(card.crm);
-    else await columns.update((now) => notePlaced(now, card.crm, placement));
-    closeSearch();
-    columns.activePane().revealCrmCard(card);
-  };
+  const openCard = (card: CardToReveal, placement?: Placement) =>
+    workspace.revealCard(card, placement, closeSearch);
   return { closeSearch, openAtSearch, openCard };
 }
 
@@ -118,8 +121,7 @@ export function screenActions(deps: ScreenActionsDeps): ScreenActions {
     pin: (path) => run(workspace.changePin(path, backend.pinNote)),
     unpin: (path) => run(workspace.changePin(path, backend.unpinNote)),
     trash: (path) => run(trash.trashNote(path)),
-    place: (path, placement) =>
-      run(columns.update((now) => notePlaced(now, path, placement)).then(closeSearch)),
+    place: (path, placement) => run(workspace.openPath(path, placement).then(closeSearch)),
     closeSearch,
     openIndexSettings: () => settings.openCategory(INDEX_CATEGORY.id),
     closeNote: (path) => run(columns.update((now) => noteClosed(now, path))),

@@ -310,7 +310,10 @@ Une fiche d'entreprise ou de personne s'ouvre dans un **panneau à droite du CRM
 - sur une fiche : l'entreprise d'une personne, une personne d'une entreprise, « Toutes les actions » d'une personne (le panneau passe à l'autre fiche) ;
 - le lien vers la fiche d'une personne dans la fenêtre d'une action ;
 - un résultat de la recherche (§ 12) ;
-- un lien `[[…]]` vers une personne ou une entreprise : le CRM s'ouvre sur l'onglet Personnes ou Entreprises avec le panneau ouvert. Si le CRM de la fiche est introuvable, la fiche s'ouvre comme une note, dans un onglet (repli). Les autres chemins qui ouvrent le fichier d'une fiche comme une note (liens entrants, récentes) la montrent aussi dans cet onglet, comme avant.
+- un lien `[[…]]` vers une personne ou une entreprise (ou vers une action ou un projet) : le CRM s'ouvre sur l'onglet voulu avec le panneau ouvert ;
+- une entrée des liens entrants d'une note, de Récentes, de la liste des notes ou de l'ouverture rapide (Cmd+O, Cmd+T) qui est une fiche : même ouverture que pour un résultat de la recherche. Cmd+clic, « Ouvrir dans un nouvel onglet », « Ouvrir à gauche » et « Ouvrir à droite » placent le CRM, et « Fermer » ferme l'onglet du CRM.
+
+**Repli** : si le CRM de la fiche est introuvable (ou si le fichier est rangé comme une fiche sans en être une, ou si son « CRM » n'est pas un CRM), la fiche s'ouvre comme une note, dans un onglet. Un onglet de fiche déjà ouvert quand l'application s'est fermée se rouvre tel quel au lancement (écran de la fiche à la place de l'éditeur) ; plus aucun geste n'en ouvre de nouveau, sauf ce repli.
 
 **Une action ouverte depuis la fiche** (un clic sur une action, « Nouvelle action ») ouvre la fenêtre de l'action à la place du panneau, comme toute fenêtre d'action : un seul panneau à la fois. Échap ferme la fenêtre ; la fiche se rouvre d'un clic sur le nom.
 
@@ -379,7 +382,7 @@ Une fiche supprimée part à la corbeille et se restaure comme une note (avec se
   - Pour une action, un projet, une personne ou une entreprise, « Cmd+clic » et les choix « Ouvrir dans un nouvel onglet », « Ouvrir à gauche » et « Ouvrir à droite » du clic droit placent le CRM de la même façon, et « Fermer » ferme l'onglet du CRM. L'onglet choisi (Kanban, Projets, Personnes ou Entreprises) reste celui du CRM ensuite.
 - **Le CRM lui-même** est un résultat, de type « CRM » : son titre et ses étiquettes le trouvent.
 - **Recherche par le sens** : chaque fiche donne un segment (titre, puis texte), qui garde le titre du CRM ; un résultat s'ouvre comme ci-dessus.
-- **Liens entrants** : une note montre, dans ses liens entrants, les actions qui la listent en notes liées ou qui la citent dans leur description ou un commentaire (« Action · titre » ; un clic ouvre l'action dans son CRM). Le CRM et ses fiches se retrouvent par `[[titre]]` comme toute note ; un lien vers une personne ou une entreprise ouvre son CRM avec le panneau de la fiche (§ 9).
+- **Liens entrants** : une note montre, dans ses liens entrants, les actions qui la listent en notes liées ou qui la citent dans leur description ou un commentaire (« Action · titre » ; un clic ouvre l'action dans son CRM, onglet Kanban, sa fenêtre ouverte). Une personne ou une entreprise qui cite la note s'ouvre dans son CRM avec le panneau de sa fiche (§ 9), un projet dans l'onglet Projets, déplié. Le CRM et ses fiches se retrouvent par `[[titre]]` comme toute note ; un lien vers une fiche ouvre son CRM de la même façon.
 - **Étiquettes** : celles de l'en-tête d'une action valent pour elle ; le filtre par étiquette de l'application la montre.
 
 ## 13. Claude

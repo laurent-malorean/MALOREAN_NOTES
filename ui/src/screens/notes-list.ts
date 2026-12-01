@@ -2,6 +2,7 @@ import type { NoteListItem } from "../bridge";
 import { t } from "../i18n";
 import type { Placement } from "../state/columns";
 import { fileTypeOf, typeIcon } from "../state/content-type";
+import { cardToReveal } from "../state/crm-reveal";
 import { typeColorVariable } from "../state/type-colors";
 import { appIcon } from "./app-icons";
 import { type MenuEntry, showContextMenu } from "./context-menu";
@@ -27,7 +28,7 @@ export interface NoteActions {
   readonly trash: (path: string) => void;
   /** Ouvrir la note à cet emplacement (menu de la note). */
   readonly place: (path: string, placement: Placement) => void;
-  /** Fermer l'onglet de la note dans la colonne active. */
+  /** Fermer l'onglet de la note dans la colonne active ; pour une fiche de CRM, celui de son CRM. */
   readonly closeNote: (path: string) => void;
   /** Filtrer la liste par une étiquette de la note. */
   readonly selectTag: (tag: string) => void;
@@ -95,7 +96,7 @@ function menuOf(note: NoteListItem, actions: NoteActions, rename?: () => void): 
   };
   const placing = noteMenu({
     place: (placement) => actions.place(note.path, placement),
-    close: () => actions.closeNote(note.path),
+    close: () => actions.closeNote(cardToReveal(note.contentType, note.path)?.crm ?? note.path),
     rename,
   });
   return [...placing, pinning, exporting, printing, copying, markdown, history, trashing];

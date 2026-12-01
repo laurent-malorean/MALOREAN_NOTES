@@ -1,12 +1,12 @@
 // L'espace de travail ouvert : ses dossiers et la liste de ses notes (et son tri), les notes
 // qu'on y crée, déplace ou épingle, les liens qui mènent d'une note à l'autre, et son index.
+import { type CardOpening, createCardOpening } from "./crm-card-opening";
 import type { MessageKind } from "./messages";
 import type * as Bridge from "../bridge";
 import type { LinkResolutionItem, WorkspaceInfo, NoteContent } from "../bridge";
 import { t } from "../i18n";
-import { notesMoved, noteShown, notesRemoved } from "../state/columns";
-import { isCrmContent } from "../state/crm";
-import { cardOfFicheNote, cardToReveal } from "../state/crm-reveal";
+import { notesMoved, noteShown, notesRemoved, type Placement } from "../state/columns";
+import type { CardToReveal } from "../state/crm-reveal";
 import { declaredType } from "../state/declared-type";
 import { movedPath } from "../state/folders";
 import type { PreferenceStorage } from "../state/focus-preference";
@@ -93,6 +93,13 @@ export interface Workspace {
    */
   followLink(title: string, inNewTab: boolean, from?: string | null): Promise<void>;
   /**
+   * Ouvre le contenu d'un chemin (ici, ou à `placement`) : une fiche de CRM (action, projet,
+   * personne, entreprise) dans son CRM, qui la montre ; le reste comme une note. Vrai pour une fiche.
+   */
+  openPath(path: string, placement?: Placement): Promise<boolean>;
+  /** Ouvre le CRM de la fiche (ici, ou à `placement`) et le lui fait montrer ; `beforeReveal` est appelé entre les deux. */
+  revealCard(card: CardToReveal, placement?: Placement, beforeReveal?: () => void): Promise<void>;
+  /**
    * Déplace une note dans un autre dossier, dont ceux qui le contiennent se déplient ; la liste
    * reste sur le dossier affiché.
    * Les colonnes qui la montrent la gardent, sous son nouveau chemin, une fois ce qui est tapé enregistré.
@@ -163,14 +170,14 @@ async function createNote(deps: WorkspaceDeps, folder?: string) {
 
 async function followLink(
   deps: WorkspaceDeps,
-  title: string,
-  inNewTab: boolean,
-  from: string | null,
+  cards: CardOpening,
+  link: { title: string; inNewTab: boolean; from: string | null },
 ) {
   await deps.columns.activePane().flush();
+  const { title, inNewTab, from } = link;
   const [resolution] = await deps.backend.resolveLinks([title], from ?? undefined);
   if (resolution?.kind === "found" || resolution?.kind === "entry")
-    return openResolved(deps, resolution, inNewTab);
+    return openResolved(deps, cards, resolution, inNewTab);
   deps.show(
     resolution?.kind === "ambiguous"
       ? t("espaces-lien-ambigu", { titre: title })
@@ -182,41 +189,31 @@ async function followLink(
 /** Ouvre le contenu que désigne le lien : sa fiche dans son CRM, ou la note ; un lien vers une entrée défile jusqu'à elle. */
 async function openResolved(
   deps: WorkspaceDeps,
+  cards: CardOpening,
   resolution: Extract<LinkResolutionItem, { kind: "found" | "entry" }>,
   inNewTab: boolean,
 ) {
   const { path } = resolution;
-  if (await followFiche(deps, resolution, inNewTab)) return;
+  if (await followFiche(deps, cards, resolution, inNewTab)) return;
   await (inNewTab ? deps.columns.openNote(path) : deps.columns.followNote(path));
   if (resolution.kind === "entry") await showEntry(deps, resolution.number);
 }
 
 /**
- * Un lien vers la fiche d'une personne ou d'une entreprise ouvre son CRM, qui montre la fiche dans son panneau (fiche 0144).
+ * Un lien vers la fiche d'une action, d'un projet, d'une personne ou d'une entreprise ouvre son CRM, qui montre la fiche (fiche 0144).
  * Faux, sans rien ouvrir, si le contenu n'est pas une telle fiche ou si son CRM n'est pas lisible : il s'ouvre alors comme une note.
  */
 async function followFiche(
   deps: WorkspaceDeps,
+  cards: CardOpening,
   { kind, path }: { kind: string; path: string },
   inNewTab: boolean,
 ): Promise<boolean> {
-  if (kind !== "found") return false;
-  const folder = cardToReveal("crmPerson", path) ?? cardToReveal("crmCompany", path);
-  if (folder === null) return false;
-  const card = cardOfFicheNote(path, (await deps.backend.readNote(path)).content);
-  if (card === null || !(await crmReadable(deps, card.crm))) return false;
+  const card = kind === "found" ? await cards.cardAt(path) : null;
+  if (card === null) return false;
   await (inNewTab ? deps.columns.openNote(card.crm) : deps.columns.followNote(card.crm));
   deps.columns.activePane().revealCrmCard(card);
   return true;
-}
-
-/** La note `path` existe et est un CRM. */
-async function crmReadable(deps: WorkspaceDeps, path: string): Promise<boolean> {
-  try {
-    return isCrmContent((await deps.backend.readNote(path)).content);
-  } catch {
-    return false;
-  }
 }
 
 /** Le cahier du lien vers une entrée est montré : défile jusqu'à l'entrée, sinon dit qu'elle n'existe pas. */
@@ -252,6 +249,7 @@ async function changePin(
 
 export function createWorkspace(deps: WorkspaceDeps): Workspace {
   let workspacePath = "";
+  const cards = createCardOpening(deps);
   const refreshTags = () => deps.screen.answer(deps.backend.listTags(), tagsRefreshed);
   const open = (workspace: WorkspaceInfo) => {
     workspacePath = workspace.path;
@@ -278,7 +276,10 @@ export function createWorkspace(deps: WorkspaceDeps): Workspace {
     refreshList: () => refreshList(deps),
     sortBy: (order) => sortBy(deps, workspacePath, order),
     createNote: (folder) => createNote(deps, folder),
-    followLink: (title, inNewTab, from = null) => followLink(deps, title, inNewTab, from),
+    followLink: (title, inNewTab, from = null) =>
+      followLink(deps, cards, { title, inNewTab, from }),
+    openPath: cards.open,
+    revealCard: cards.reveal,
     moveNote: (path, into) => moveNote(deps, path, into),
     changePin: (path, change) => changePin(deps, path, change),
     rebuildIndex,

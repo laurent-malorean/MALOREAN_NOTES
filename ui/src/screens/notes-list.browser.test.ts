@@ -235,6 +235,23 @@ describe("notes épinglées", () => {
     expect(asked).toEqual(["placer a.md left", "fermer a.md"]);
   });
 
+  it("« Fermer » sur la fiche d'un CRM ferme l'onglet de son CRM, qui la montre ; une fiche hors de son CRM, la note", () => {
+    const container = list();
+    const { asked, actions } = recorded();
+    const card = (path: string) => ({ ...notes[0], path, contentType: "crmPerson" as const });
+    renderNotesList(
+      container,
+      [card("clients/personnes/jean.md"), card("jean.md")] as unknown as typeof notes,
+      null,
+      actions,
+    );
+    for (const item of container.querySelectorAll(".note-item")) {
+      rightClick(item);
+      menuButtons()[3]?.click();
+    }
+    expect(asked).toEqual(["fermer clients.md", "fermer jean.md"]);
+  });
+
   it("marque d'une épingle les notes épinglées, et elles seules", () => {
     const container = list();
     renderNotesList(container, withPinned, null, noActions);

@@ -8,7 +8,7 @@ import { openAbout } from "../screens/about-view";
 import { openPicker } from "../screens/picker";
 import { type Shortcut, shortcutFor } from "../screens/shortcuts";
 import type { WindowDisplay } from "../screens/window-display";
-import { activeTabClosed, notePlaced, tabStepped } from "../state/columns";
+import { activeTabClosed, type Placement, tabStepped } from "../state/columns";
 import {
   type CommandId,
   type FormatCommandId,
@@ -35,13 +35,15 @@ import type { Workspaces } from "./workspaces";
 export interface CommandsDeps {
   readonly backend: Pick<typeof Bridge, "listAllNotes" | "openWebAddress">;
   readonly screen: CurrentScreen;
-  readonly columns: Pick<OpenColumns, "update" | "split" | "openNote" | "activePane">;
+  readonly columns: Pick<OpenColumns, "update" | "split" | "activePane">;
   readonly writing: Pick<WritingModes, "toggleFocus" | "toggleTypewriter" | "toggleOutline">;
   readonly window: WindowDisplay;
   /** La fenêtre de choix au clavier, et le champ de recherche dans tout l'espace de travail. */
   readonly picker: HTMLDialogElement;
   readonly searchField: HTMLElement;
   readonly workspace: {
+    /** Ouvre une note ; une fiche de CRM s'ouvre dans son CRM (ici, ou à `placement`). */
+    openPath(path: string, placement?: Placement): Promise<unknown>;
     createNote(): Promise<void>;
     sortBy(order: NoteOrder): Promise<void>;
     rebuildIndex(): Promise<void>;
@@ -87,7 +89,7 @@ export interface CommandsDeps {
 async function quickOpen(
   deps: CommandsDeps,
   label = t("commandes-ouvrir-une-note"),
-  open: (path: string) => Promise<void> = deps.columns.openNote,
+  open: (path: string) => Promise<unknown> = (path) => deps.workspace.openPath(path),
 ) {
   if (deps.screen.get().kind !== "workspace") return;
   const notes = await deps.backend.listAllNotes();
@@ -189,7 +191,7 @@ export function commandActions(deps: CommandsDeps): Readonly<Record<CommandId, (
     "new-tab": () =>
       run(
         quickOpen(deps, t("commandes-nouvel-onglet"), (path) =>
-          columns.update((now) => notePlaced(now, path, "newTab")),
+          deps.workspace.openPath(path, "newTab"),
         ),
       ),
     "close-tab": () => run(columns.update(activeTabClosed)),
