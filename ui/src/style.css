@@ -1402,6 +1402,14 @@ button {
 .column-split[hidden] {
   display: none;
 }
+/* Le micro de l'en-tête (fiche 0140) : pour une colonne dont la barre de mise en forme est cachée (CRM, canvas, carte mentale, fiche) ; la barre montrée a le sien. */
+.column-microphone {
+  flex: none;
+  margin-left: var(--space-1);
+}
+.column:has(> .format-bar:not([hidden])) .column-microphone {
+  display: none;
+}
 /* Flèches « ← » et « → » du parcours de l'onglet actif, dans la réserve gauche de la bande du haut. */
 .trail-step:disabled {
   opacity: var(--trail-disabled-opacity);
@@ -1924,6 +1932,12 @@ button {
 }
 .editor .notebook-entry-microphone {
   flex: none;
+}
+/* Un champ de texte pendant la saisie vocale (fiche 0140) : son liseré prend la couleur du micro à l'écoute. */
+textarea.dictating:not(.notebook-entry-text),
+input.dictating {
+  outline: 1px solid var(--danger);
+  outline-offset: -1px;
 }
 
 .confirmation-buttons {

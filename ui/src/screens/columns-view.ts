@@ -3,6 +3,7 @@ import { type Columns, MAX_COLUMNS, type Placement, type TabDrop } from "../stat
 import { t } from "../i18n";
 import type { CommandId } from "../state/commands";
 import { buildFormatBar } from "./format-bar";
+import { MICROPHONE_COMMAND } from "./microphone";
 import type { NoteRenaming } from "./note-menu";
 import { renderTabs } from "./tabs-view";
 
@@ -165,7 +166,7 @@ function columnElement(
   split.addEventListener("click", () => handlers.split());
   const star = document.createElement("button");
   star.className = "icon favorite-star";
-  header.append(tabs, star, split);
+  header.append(headerMicrophone(handlers.command), tabs, star, split);
   const format = document.createElement("div");
   format.className = "format-bar";
   format.hidden = true;
@@ -188,6 +189,24 @@ function columnElement(
     split,
     divider: dividerElement(container, handlers),
   };
+}
+
+/**
+ * Le micro de l'en-tête (fiche 0140) : la barre de mise en forme, qui a le micro d'une note, n'est montrée que pour une note
+ * qu'on écrit ; pour le CRM, un canvas, une carte mentale, une fiche ou une colonne vide, c'est ce micro qui montre la saisie
+ * vocale (la feuille de style le cache quand la barre est montrée). Il est à gauche de l'en-tête : la fenêtre d'une action du CRM
+ * recouvre le bord droit de la fenêtre. L'application le règle comme l'autre ; sans focus dans un champ de texte il est grisé, et
+ * un clic ne change pas le focus : le champ garde son curseur.
+ */
+function headerMicrophone(run: (command: CommandId) => void): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "format-button column-microphone";
+  button.dataset.command = MICROPHONE_COMMAND;
+  button.disabled = true;
+  button.addEventListener("mousedown", (event) => event.preventDefault());
+  button.addEventListener("click", () => run(MICROPHONE_COMMAND));
+  return button;
 }
 
 /** Le séparateur suit le pointeur, aussi loin que les largeurs minimales le permettent. */

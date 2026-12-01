@@ -24,7 +24,8 @@ Ces mots entrent dans `doc/ontology.md` avant le code.
 ## 4. Le micro
 
 - Dans la bande du haut, avec les boutons de mise en forme, avant le sélecteur de date. Même taille et même survol que les boutons voisins.
-- Visible quand le contenu ouvert a un éditeur de texte ou la zone de saisie d'un cahier de recherche (§ 6) ; grisé sinon, avec la bulle d'aide « Saisie vocale : ouvrez une note ».
+- Actif quand il y a quelque part où écrire : l'éditeur de texte d'une note, la zone de saisie d'un cahier de recherche (§ 6.1), ou **un champ de texte qui a le focus** (§ 6.2, 01/12, fiche 0140) ; grisé sinon, avec la bulle d'aide « Saisie vocale : placez le curseur dans un champ de texte ».
+- Où il est (01/12, fiche 0140) : dans la barre de mise en forme d'une note qu'on écrit ; **à gauche de l'en-tête de la colonne** quand la colonne n'a pas de barre de mise en forme (CRM, canvas, carte mentale, fiche, colonne vide) ; **dans l'en-tête de la fenêtre d'une action du CRM** (son fond assombri garde la souris : la bande du haut n'est pas atteignable). Les trois sont le même micro (mêmes états, même bulle) et dictent dans le champ qui a le focus, où que soit le micro cliqué ; le clic sur un micro ne fait jamais perdre le focus au champ. Dans une fenêtre modale (renommer, choisir une note, réglages) il n'y a pas de micro cliquable : le raccourci y marche, dans un champ de texte de la fenêtre.
 - Trois états :
   - **repos** : icône de micro ; bulle d'aide « Saisie vocale » et le raccourci ;
   - **écoute** : icône pleine, rouge, avec un petit témoin de niveau sonore qui bouge avec la voix ; bulle d'aide « Arrêter la saisie vocale » ; `aria-pressed` vrai ;
@@ -62,7 +63,8 @@ Une saisie vocale, du clic de départ à l'arrêt, forme **une seule étape d'an
 
 - **Dans l'éditeur de texte d'une note** : partout où l'utilisateur écrit du Markdown avec l'éditeur habituel.
 - **Dans la zone de saisie d'un cahier de recherche** (28/11, fiche 0111) : la zone de saisie en bas de la page d'un cahier (`doc/specs/entree-de-cahier.md`) est un champ de texte simple, pas l'éditeur ; la dictée y marche aussi (le micro de la bande du haut, ou celui de la zone, qui est le même). Le micro est actif dès qu'un cahier est ouvert dans la colonne active avec sa zone de saisie (le reste du cahier reste en lecture seule). La première version de cette spécification (27/11) l'écartait ; l'utilisateur l'a demandée en essayant (« j'ouvre une note : l'icône est grisée »).
-- **Pas dans** : les autres champs de formulaire (CRM, étiquettes, recherche, renommer), les nœuds de canvas et de carte mentale, la note en lecture seule (corbeille), un cahier sans zone de saisie. Le micro est alors grisé (§ 4). Une extension à d'autres champs viendrait plus tard.
+- **Dans tous les champs de texte de l'application** (01/12, fiche 0140, § 6.2). La première version écartait « les autres champs de formulaire » ; l'utilisateur l'a demandée en essayant : « dans le CRM, on ne peut pas utiliser la saisie vocale dans le champ Description et le champ Commentaire du panneau Action (et sûrement d'autres zones) ».
+- **Pas dans** : la note en lecture seule (corbeille), un cahier sans zone de saisie, et les champs qui ne contiennent pas du texte libre (§ 6.2). Le micro est alors grisé (§ 4).
 
 ### 6.1 Dans la zone de saisie d'un cahier
 
@@ -97,6 +99,49 @@ Ce qui change, parce que c'est un champ de texte simple et non l'éditeur :
 - **Quand la zone de saisie disparaît** (autre note ouverte dans la colonne) : l'écoute s'arrête comme à tout changement de contenu.
 - Le cahier lui-même n'est jamais écrit par la dictée : le texte du cahier reste en lecture seule, sa version sur le disque ne change qu'à « Ajouter l'entrée ».
 
+### 6.2 Dans tous les champs de texte (01/12, fiche 0140)
+
+Règle générale : **tout `<textarea>` et tout `<input>` de type texte ou recherche qui a le focus se dicte, sans code de plus par écran** : la saisie vocale reconnaît le champ par sa nature, pas par une liste d'écrans ; un champ ajouté demain est dicté sans rien faire. Elle écrit à la position du curseur du champ qui a le focus **au moment du départ**.
+
+Maquette (la fenêtre d'une action du CRM, le micro de son en-tête, le curseur dans « Commentaire ») :
+
+```
+  +--------------------------------------------------+
+  |  Action                          [ micro rouge ]  Fermer |
+  |  Description                                     |
+  |  [ Pour 3 postes et un écran.                  ] |
+  |  Commentaires                                    |
+  |  +--------------------------------------------+  |   <- liseré rouge
+  |  | Rappeler jeudi. Merci|                      |  |
+  |  +--------------------------------------------+  |
+  |                      [ Ajouter le commentaire ]  |
+  +--------------------------------------------------+
+```
+
+- **Comportement** : celui du § 5 et du § 6.1. Le texte provisoire est écrit **dans le champ lui-même**, à la suite du curseur, et remplacé en entier à chaque mise à jour (choix le plus simple : un champ de texte n'a pas de décor, comme la zone de saisie du cahier) ; le champ prend un liseré de la couleur du micro à l'écoute. Le texte fixé remplace une sélection. Le blanc entre deux phrases suit la règle de la zone de saisie (jamais au début du champ). Une frappe ou un curseur déplacé fixe le texte provisoire et l'écoute continue à la nouvelle place (§ 5.2). Une seule étape d'annulation n'est pas garantie : le navigateur regroupe la dictée et la frappe contiguë (§ 6.1).
+- **Arrêts** : au clic sur le micro ou au raccourci ; sur **Échap** (la dictée s'arrête d'abord, sans fermer la fenêtre qui contient le champ ; un second Échap fait ce qu'il fait d'habitude) ; **quand le champ perd le focus** (un clic ailleurs, la touche Tab, un autre champ) ou **disparaît** (la fenêtre se ferme, l'écran se redessine) ; quand l'application passe à l'arrière-plan ; après 30 secondes de silence. À chaque arrêt, le texte provisoire en cours est fixé tel quel dans le champ (jamais perdu). Un changement de note ou de colonne active ne l'arrête pas : seul le champ compte.
+- **Le champ est enregistré comme s'il avait été tapé** : les champs du CRM qui s'enregistrent en quittant le champ (titre, description, notes d'une fiche) enregistrent le texte dicté à ce moment-là ; « Ajouter le commentaire » ajoute le texte dicté.
+- **Le micro** est actif dès qu'un tel champ a le focus, grisé dès qu'il le perd (§ 4). Le champ qui a le focus passe avant l'éditeur de la colonne active.
+- **Un champ dicté qui a sa propre dictée** (la zone de saisie d'un cahier de recherche, § 6.1) garde son comportement (« Ajouter l'entrée » pendant l'écoute, focus qui peut la quitter) : il n'est pas traité comme un champ ordinaire.
+
+Champs couverts à ce jour (recensés dans le code le 01/12 ; la règle ci-dessus prime sur la liste) :
+
+- **CRM** : titre, description, texte d'un élément de checklist, nouvelle checklist, nouveau commentaire et commentaire en modification, ajout d'une étiquette ou d'une note liée, dans la fenêtre d'une action ; recherche de la barre du CRM, de la liste des personnes et des entreprises ; titre de la saisie rapide d'une action ; nom d'un projet qu'on renomme ; nom d'une étape ; champs et notes de la fiche d'une personne ou d'une entreprise ; nom d'un nouveau contenu du CRM.
+- **Notes et listes** : recherche dans toutes les notes (bande du haut) ; champ d'étiquette (« Ajouter une étiquette ») ; zone de saisie du cahier de recherche (par sa dictée propre) ; renommer un dossier ou une note, nom d'un contenu à créer (fenêtre de saisie d'un nom), champ de choix d'une note (ouvrir, lier), nom d'un favori.
+- **Carte mentale et canvas** : texte d'un nœud en modification, texte d'une carte du canvas en modification, nom d'un groupe, étiquette d'une flèche.
+- **Agenda** : titre, lieu et pays d'un événement.
+- **Claude** : la zone de message de la colonne Claude Code.
+- **Dans une fenêtre modale** (renommer, choix de dossier ou de note, noms demandés, réglages) : le raccourci seulement (pas de micro cliquable).
+- **Limite connue** : les champs d'édition du canvas gardent toutes les touches (ils retiennent l'événement clavier) ; le raccourci d'une combinaison n'y arrive pas, le micro de l'en-tête de la colonne y sert (et une touche seule, qui s'écoute au niveau de la fenêtre).
+
+Écartés, avec leur raison :
+
+- **Mot de passe, case, bouton radio, fichier, curseur, date, nombre** (`type` autre que texte ou recherche) : ce n'est pas du texte libre ; un `<input>` qui attend un nombre ou un numéro (clavier `numeric`, `decimal`, `tel`) de même.
+- **Champ en lecture seule ou grisé** : rien à écrire.
+- **Sélecteur de date** (« JJ/MM/AAAA ») et **chemin ou nom d'un nouveau dossier** : une valeur d'un format précis, pas du texte libre. Un champ s'écarte lui-même en portant l'attribut `data-no-dictation`.
+- **Les champs secrets** : aucun champ de l'application ne montre une clé secrète en saisie (elle s'affiche en lecture seule et se copie) ; un champ de mot de passe serait écarté par son type.
+- **Les nœuds où le texte n'est pas un champ** (texte rendu d'une carte du canvas qu'on ne modifie pas, éditeur CodeMirror) : l'éditeur a sa propre dictée (§ 5) ; un texte qu'on ne modifie pas n'a pas de curseur.
+
 ## 7. Langue
 
 - La langue de la saisie vocale est celle choisie dans **Réglages > Saisie vocale**, par défaut **la langue du Mac**. La liste propose les langues que macOS sait transcrire.
@@ -127,7 +172,7 @@ Ce qui change, parce que c'est un champ de texte simple et non l'éditeur :
 
 - Commandes vocales (« point », « à la ligne », « sélectionne ») et dictée de la mise en forme (titres, listes).
 - Relecture par Whisper en fin de dictée (plus tard, en option).
-- Dictée dans les champs de formulaire (hors la zone de saisie d'un cahier de recherche, § 6.1), les nœuds de canvas, la recherche.
+- Dictée dans un champ qui n'est pas du texte libre : mot de passe, nombre, date, chemin (§ 6.2).
 - Transcription d'un fichier audio joint à une note (autre fonction du To Do).
 - Un outil pour les IA (MCP) : la saisie vocale est un geste de l'utilisateur.
 
@@ -138,7 +183,7 @@ Ce qui change, parce que c'est un champ de texte simple et non l'éditeur :
 3. Arrêt automatique après 30 secondes de silence.
 4. Une saisie vocale = une étape d'annulation.
 5. Langue par défaut : celle du Mac, réglable dans Réglages > Saisie vocale.
-6. Périmètre : éditeurs de texte seulement, pas les champs de formulaire (élargi le 28/11 à la zone de saisie d'un cahier de recherche, § 6.1).
+6. Périmètre : éditeurs de texte seulement, pas les champs de formulaire (élargi le 28/11 à la zone de saisie d'un cahier de recherche, § 6.1, puis le 01/12 à tous les champs de texte de l'application, § 6.2).
 
 ## 13. Contrat du moteur
 
@@ -186,9 +231,9 @@ Le micro (états, bulles d'aide, raccourci), le décor du texte provisoire, l'é
 
 ## 14. Interface réalisée
 
-- **Le micro** : un bouton de la barre de mise en forme, dans la première pilule, juste avant le bouton de la date ; même taille et même survol que ses voisins, couleurs et tailles prises dans le thème. Quatre états : repos (icône de micro, bulle « Saisie vocale (Ctrl+Maj+D) », avec le raccourci choisi), préparation (icône qui tourne, « Saisie vocale : préparation de la langue… », un clic arrête), écoute (icône pleine rouge, petit trait de niveau sonore à droite de l'icône qui suit les événements de niveau, `aria-pressed` vrai, « Arrêter la saisie vocale »), indisponible (grisé, la bulle dit pourquoi : « Saisie vocale : macOS 26 minimum » ou le message du moteur, « Saisie vocale : ouvrez une note » quand le contenu ouvert n'a pas d'éditeur de texte). Accès refusé : grisé mais cliquable, bulle « Saisie vocale : accès au micro refusé ». Pendant l'arrêt (entre la demande et la fin), le micro est inactif : on ne relance qu'après la fin de l'écoute. Un clic ou le raccourci sur un micro indisponible dit la raison par un message.
+- **Le micro** : un bouton de la barre de mise en forme, dans la première pilule, juste avant le bouton de la date ; même taille et même survol que ses voisins, couleurs et tailles prises dans le thème. Quatre états : repos (icône de micro, bulle « Saisie vocale (Ctrl+Maj+D) », avec le raccourci choisi), préparation (icône qui tourne, « Saisie vocale : préparation de la langue… », un clic arrête), écoute (icône pleine rouge, petit trait de niveau sonore à droite de l'icône qui suit les événements de niveau, `aria-pressed` vrai, « Arrêter la saisie vocale »), indisponible (grisé, la bulle dit pourquoi : « Saisie vocale : macOS 26 minimum » ou le message du moteur, « Saisie vocale : placez le curseur dans un champ de texte » quand il n'y a ni éditeur de texte ni champ de texte qui a le focus). Accès refusé : grisé mais cliquable, bulle « Saisie vocale : accès au micro refusé ». Pendant l'arrêt (entre la demande et la fin), le micro est inactif : on ne relance qu'après la fin de l'écoute. Un clic ou le raccourci sur un micro indisponible dit la raison par un message.
 - **Raccourci** : Ctrl+Maj+D par défaut (choisissable, y compris une touche seule : voir « Raccourci et bips »), vérifié contre les raccourcis existants (Cmd+Maj+D reste « Insérer la date du jour ») ; même effet que le clic, où que soit le curseur (l'éditeur reprend le focus). Il est aussi dans la palette (« Saisie vocale ») et dans la barre des menus (Édition, après les trois commandes d'aide à l'écriture).
-- **Où elle marche** : l'éditeur de texte d'une note de la colonne active, et la zone de saisie d'un cahier de recherche de la colonne active (§ 6.1, fiche 0111). Le micro est grisé pour une carte mentale, un canvas, un CRM et une fiche, sans note, et pour un cahier sans zone de saisie. Le « brouillon d'entrée de cahier de recherche » de la première version du § 6 n'existe plus depuis la version simple de `doc/specs/entree-de-cahier.md` ; la zone de saisie qui l'a remplacé est un champ de texte simple, dicté par le chemin décrit au § 6.1.
+- **Où elle marche** : l'éditeur de texte d'une note de la colonne active, la zone de saisie d'un cahier de recherche de la colonne active (§ 6.1, fiche 0111) et tout champ de texte qui a le focus (§ 6.2, fiche 0140 : le champ qui a le focus passe avant l'éditeur ; détection par la nature du champ, `editor/voice/text-field.ts`, sans liste d'écrans). Le micro est grisé quand rien de tout cela n'est actif ; il se règle à chaque prise ou perte de focus. Sans barre de mise en forme (CRM, canvas, carte mentale, fiche, colonne vide) le micro est à gauche de l'en-tête de la colonne (`column-microphone`) ; la fenêtre d'une action du CRM a le sien dans son en-tête (`panel-microphone`, son fond assombri garde la souris). Le « brouillon d'entrée de cahier de recherche » de la première version du § 6 n'existe plus depuis la version simple de `doc/specs/entree-de-cahier.md` ; la zone de saisie qui l'a remplacé est un champ de texte simple, dicté par le chemin décrit au § 6.1.
 - **Dans l'éditeur** : le texte provisoire est un décor (jamais dans le contenu, le fichier, l'enregistrement ni l'historique d'annulation) grisé à la suite du curseur, remplacé en entier à chaque événement ; le curseur reste devant lui et visible. Le texte fixé est écrit au curseur comme une frappe (il remplace une sélection) et le curseur passe à sa suite ; le blanc de séparation est ajouté après un caractère qui n'est pas un blanc, retiré (même s'il vient du moteur) après un blanc, un début de ligne ou de note. Une écoute est une seule étape d'annulation, séparée de la frappe qui la précède et de celle qui la suit.
 - **Taper ou déplacer le curseur pendant l'écoute** (§ 5.2) : le texte provisoire est fixé à sa place, le curseur le suit s'il était contre lui, et l'écoute continue à la nouvelle place. Le moteur ne sait pas que l'interface a fixé ce texte et répète le début de sa phrase : l'interface ne montre et n'écrit alors que la suite de son texte (si le moteur a corrigé ce début, son texte est écrit en entier). Une frappe ouvre une nouvelle étape d'annulation : une écoute coupée par la frappe fait donc plusieurs étapes.
 - **Arrêts** : clic, raccourci, Échap (avant la sortie du plein écran et le retrait du filtre par étiquette), arrière-plan de l'application (seulement une fois le micro en écoute, pour ne pas couper la demande d'accès de macOS). Changement d'onglet, de note ou de colonne active : le texte provisoire est fixé dans la note quittée, qui est encore montrée, puis le moteur est arrêté et ses derniers événements ne sont plus écrits. Un renommage de la note par son titre ne l'arrête pas. Colonne fermée : le texte provisoire est fixé avant que la colonne disparaisse.

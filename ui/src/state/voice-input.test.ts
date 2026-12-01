@@ -122,10 +122,10 @@ describe("saisie vocale : ce que dit le micro", () => {
     });
   });
 
-  it("sans éditeur de texte : « ouvrez une note », grisé", () => {
+  it("sans éditeur de texte : « placez le curseur dans un champ de texte », grisé", () => {
     expect(microphoneOf(input({ editable: false }))).toEqual({
       kind: "unavailable",
-      title: "Saisie vocale : ouvrez une note",
+      title: "Saisie vocale : placez le curseur dans un champ de texte",
       shortcut: null,
       enabled: false,
     });
@@ -140,7 +140,7 @@ describe("saisie vocale : ce que dit le micro", () => {
     });
   });
 
-  it("la raison du moteur passe avant le reste ; l'accès refusé après « ouvrez une note »", () => {
+  it("la raison du moteur passe avant le reste ; l'accès refusé après « placez le curseur dans un champ de texte »", () => {
     const engine = {
       kind: "unavailable",
       code: "engineMissing",
@@ -150,7 +150,7 @@ describe("saisie vocale : ce que dit le micro", () => {
       "introuvable",
     );
     expect(microphoneOf(input({ editable: false, denied: true })).title).toBe(
-      "Saisie vocale : ouvrez une note",
+      "Saisie vocale : placez le curseur dans un champ de texte",
     );
   });
 

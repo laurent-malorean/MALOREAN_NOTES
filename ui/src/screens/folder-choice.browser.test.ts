@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { dictatableField } from "../editor/voice/text-field";
 import "../theme.css";
 import "../style.css";
 import { type FolderChoiceOptions, folderChoiceLine } from "./folder-choice";
@@ -39,6 +40,11 @@ function setup(options: Partial<FolderChoiceOptions> = {}) {
 afterEach(() => document.body.replaceChildren());
 
 describe("choix de dossier", () => {
+  it("le champ d'un nouveau dossier est écarté de la saisie vocale : un nom ou un chemin n'est pas du texte libre (fiche 0140)", () => {
+    const { input } = setup();
+    expect(dictatableField(input())).toBeNull();
+  });
+
   it("est une ligne de réglage : son nom, la liste, son aide décrivant la liste", () => {
     const { line, select } = setup();
     expect(line.className).toBe("setting setting-row");

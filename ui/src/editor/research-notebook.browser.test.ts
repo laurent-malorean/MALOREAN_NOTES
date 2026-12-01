@@ -7,6 +7,7 @@ import "../theme.css";
 import "../style.css";
 import { entriesOf, entriesShown } from "../../test-support/notebook-entries";
 import { entryDayLabel, isResearchNotebook } from "./research-notebook";
+import { dictatableField } from "./voice/text-field";
 
 const NOTEBOOK = "---\ntype: cahier-de-recherche\n---\n# Levures\n\n- 18:30 - un\n";
 
@@ -93,6 +94,14 @@ describe("cahier de recherche dans l'éditeur", () => {
       "Aujourd'hui · Lundi 23 novembre",
     );
     expect(area?.textContent).not.toContain("lecture seule");
+  });
+
+  it("sa zone de saisie a sa propre dictée : la dictée des champs ordinaires l'écarte (fiche 0140)", () => {
+    const { parent, editor } = mount({ addEntry: async () => true });
+    editor.show(NOTEBOOK);
+    const text = parent.querySelector(".notebook-entry-text") as HTMLTextAreaElement;
+    expect(text.hasAttribute("data-no-dictation")).toBe(true);
+    expect(dictatableField(text)).toBeNull();
   });
 
   it("met dans la zone de saisie le micro puis « Ajouter l'entrée »", () => {

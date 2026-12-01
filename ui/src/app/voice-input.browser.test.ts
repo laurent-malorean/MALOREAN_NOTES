@@ -30,14 +30,16 @@ describe("saisie vocale : le micro au repos", () => {
     expect(s.calls).toEqual(["état"]);
   });
 
-  it("est grisé sans éditeur de texte, et un clic dit « ouvrez une note »", async () => {
+  it("est grisé sans éditeur de texte, et un clic dit « placez le curseur dans un champ de texte »", async () => {
     const s = await ready();
     s.state.editor = null;
     s.voice.refresh();
     expect(s.button().disabled).toBe(true);
-    expect(s.button().title).toBe("Saisie vocale : ouvrez une note");
+    expect(s.button().title).toBe("Saisie vocale : placez le curseur dans un champ de texte");
     await click(s);
-    expect(s.shown).toEqual([{ message: "Saisie vocale : ouvrez une note", kind: "info" }]);
+    expect(s.shown).toEqual([
+      { message: "Saisie vocale : placez le curseur dans un champ de texte", kind: "info" },
+    ]);
     expect(s.calls).not.toContain("démarrer");
   });
 

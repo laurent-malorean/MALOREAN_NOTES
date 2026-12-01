@@ -44,7 +44,7 @@ export interface MicrophoneInput {
   readonly session: VoiceSession;
   /** L'accès au micro est refusé (dit par le moteur à l'ouverture ou à un échec). */
   readonly denied: boolean;
-  /** Le contenu ouvert a un éditeur de texte où écrire. */
+  /** Il y a où écrire : un éditeur de texte, la zone de saisie d'un cahier, ou un champ de texte qui a le focus (fiche 0140). */
   readonly editable: boolean;
 }
 
@@ -87,7 +87,7 @@ export function microphoneOf(input: MicrophoneInput): Microphone {
   if (!input.editable)
     return {
       kind: "unavailable",
-      title: t("saisie-vocale-micro-ouvrir-note"),
+      title: t("saisie-vocale-micro-champ"),
       shortcut: null,
       enabled: false,
     };

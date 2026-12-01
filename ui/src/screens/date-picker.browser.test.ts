@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
+import { dictatableField } from "../editor/voice/text-field";
 import { dateField, type DateFieldOptions } from "./date-picker";
 import "../theme.css";
 import "../style.css";
@@ -44,6 +45,11 @@ describe("sélecteur de date : le champ", () => {
     expect(opener().getBoundingClientRect().height).toBe(36);
     expect(input.getBoundingClientRect().height).toBe(36);
     expect(popup()).toBeNull();
+  });
+
+  it("est écarté de la saisie vocale : une date n'est pas du texte libre (fiche 0140)", () => {
+    const { element } = mount();
+    expect(dictatableField(element.querySelector("input"))).toBeNull();
   });
 
   it("est vide sans date, et porte les données et la classe demandées", () => {

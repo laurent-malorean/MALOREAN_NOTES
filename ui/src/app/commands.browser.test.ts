@@ -21,6 +21,7 @@ let columns = fakeColumns();
 let fullScreen = false;
 let tagFilter = false;
 let listening = false;
+let inField = false;
 let recentPaths: string[] = [];
 
 /** Ce que les commandes pilotent, chaque demande notée dans `log`. */
@@ -89,6 +90,7 @@ const deps: CommandsDeps = {
   voice: {
     toggle: () => log.push("saisie vocale"),
     escape: () => (log.push("arrêter la saisie vocale"), listening),
+    inField: () => inField,
   },
   meaning: {
     toggleRelated: () => void log.push("notes proches"),
@@ -116,6 +118,7 @@ beforeEach(() => {
   log.length = 0;
   fullScreen = false;
   listening = false;
+  inField = false;
   recentPaths = [];
   screen.show(workspaceScreen());
   columns = fakeColumns(["a.md", "b.md", "c.md"].reduce(noteOpened, columnsStarted));

@@ -167,7 +167,7 @@ describe("colonnes à l'écran", () => {
     expect(column.getAttribute("aria-label")).toBe("Colonne");
     const header = column.querySelector(".column-header") as HTMLElement;
     expect(header.lastElementChild).toBe(splitButton(column));
-    const tablist = header.firstElementChild as HTMLElement;
+    const tablist = header.querySelector(".tabs") as HTMLElement;
     expect(tablist.getAttribute("role")).toBe("tablist");
     expect(tablist.getAttribute("aria-label")).toBe("Onglets");
     expect(tablist.className).toBe("tabs");
@@ -194,6 +194,30 @@ describe("colonnes à l'écran", () => {
     expect(getComputedStyle(first).display).toBe("flex");
     (first.querySelector('[data-command="bold"]') as HTMLButtonElement).click();
     expect(tabs).toEqual(["commande bold"]);
+  });
+
+  it("l'en-tête de chaque colonne a un micro (fiche 0140) : visible tant que la barre de mise en forme est cachée, il lance la saisie vocale sans prendre le focus", () => {
+    const { container, view, tabs } = mount();
+    view.render(state([1]));
+    const column = sections(container)[0] as HTMLElement;
+    const microphone = column.querySelector(
+      ".column-header .column-microphone",
+    ) as HTMLButtonElement;
+    // À gauche de l'en-tête : la fenêtre d'une action du CRM recouvre le bord droit.
+    expect(microphone).toBe(column.querySelector(".column-header")?.firstElementChild);
+    expect(microphone.dataset.command).toBe("voice-input");
+    expect(microphone.className).toContain("format-button");
+    expect(microphone.disabled).toBe(true);
+    expect(getComputedStyle(microphone).display).not.toBe("none");
+    const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    microphone.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true);
+    microphone.disabled = false;
+    microphone.click();
+    expect(tabs).toEqual(["commande voice-input"]);
+    // La barre de mise en forme a son propre micro : celui de l'en-tête s'efface.
+    (column.querySelector(".format-bar") as HTMLElement).hidden = false;
+    expect(getComputedStyle(microphone).display).toBe("none");
   });
 
   it("n'a plus de flèches du parcours en tête de colonne : elles sont dans la bande du haut", () => {

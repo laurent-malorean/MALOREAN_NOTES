@@ -15,6 +15,7 @@ import {
   parseDate,
   weekdayList,
 } from "../state/date-picker";
+import { NO_DICTATION } from "../editor/voice/text-field";
 import { t } from "../i18n";
 import { appIcon } from "./app-icons";
 import { actionButton, h } from "./crm-dom";
@@ -54,6 +55,8 @@ class DateField {
     this.cursor = options.value || options.today;
     this.input = h("input", `date-input ${options.className ?? ""}`.trim());
     this.input.type = "text";
+    // Une date n'est pas du texte libre : la saisie vocale ne l'écrit pas.
+    this.input.setAttribute(NO_DICTATION, "");
     this.input.placeholder = t("agenda-calendrier-format");
     this.input.autocomplete = "off";
     this.input.spellcheck = false;

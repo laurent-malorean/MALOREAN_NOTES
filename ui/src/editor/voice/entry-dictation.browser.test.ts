@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createEntryDictation, DICTATING_CLASS } from "./entry-dictation";
+import { createEntryDictation, createFieldDictation, DICTATING_CLASS } from "./entry-dictation";
 
 /** Une zone de saisie dans le document, liée à une dictée ; le curseur en `at`. */
 function mount(content = "", at = content.length) {
@@ -246,5 +246,74 @@ describe("saisie vocale dans la zone de saisie : hors focus", () => {
     dictation.fixed("tout le monde");
     expect(field.value).toBe("Bonjour tout le monde");
     expect(document.activeElement).toBe(elsewhere);
+  });
+});
+
+describe("saisie vocale dans une ligne de texte (fiche 0140)", () => {
+  function mountLine(content = "", type = "text") {
+    const field = document.createElement("input");
+    field.type = type;
+    field.value = content;
+    document.body.replaceChildren(field);
+    field.focus();
+    field.setSelectionRange(content.length, content.length);
+    const dictation = createFieldDictation();
+    dictation.bind(field);
+    return { field, dictation };
+  }
+
+  it("le texte provisoire s'écrit à la suite du curseur, est remplacé, puis fixé ; le champ garde le focus", () => {
+    for (const type of ["text", "search"]) {
+      const { field, dictation } = mountLine("Titre", type);
+      dictation.begin();
+      expect(field.classList.contains(DICTATING_CLASS)).toBe(true);
+      dictation.provisional("du");
+      dictation.provisional("du projet");
+      expect(field.value).toBe("Titre du projet");
+      dictation.fixed("du projet.");
+      expect(field.value).toBe("Titre du projet.");
+      expect(field.selectionStart).toBe(field.value.length);
+      dictation.provisional("Suite");
+      dictation.end();
+      expect(field.value).toBe("Titre du projet. Suite");
+      expect(document.activeElement).toBe(field);
+      expect(field.classList.contains(DICTATING_CLASS)).toBe(false);
+    }
+  });
+
+  it("écrit au curseur, au milieu du texte", () => {
+    const { field, dictation } = mountLine("Un projet");
+    field.setSelectionRange(2, 2);
+    dictation.begin();
+    dictation.provisional("beau");
+    expect(field.value).toBe("Un beau projet");
+  });
+
+  it("une frappe fixe le texte provisoire, l'écoute continue à la suite", () => {
+    const { field, dictation } = mountLine("");
+    dictation.begin();
+    dictation.provisional("bonjour");
+    field.setRangeText(" à", field.selectionStart ?? 0, field.selectionEnd ?? 0, "end");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    dictation.provisional("bonjour tous");
+    expect(field.value).toBe("bonjour à tous");
+  });
+
+  it("un départ abandonné retire ce qui a été écrit", () => {
+    const { field, dictation } = mountLine("Titre");
+    dictation.begin();
+    dictation.provisional("x");
+    dictation.drop();
+    expect(field.value).toBe("Titre");
+  });
+
+  it("une fois déliée, la dictée n'écoute plus le champ et le champ n'a plus sa classe", () => {
+    const { field, dictation } = mountLine("");
+    dictation.begin();
+    dictation.provisional("un");
+    dictation.end();
+    dictation.unbind();
+    expect(field.classList.contains(DICTATING_CLASS)).toBe(false);
+    expect(dictation.available()).toBe(false);
   });
 });

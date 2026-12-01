@@ -59,6 +59,19 @@ describe("fenêtre d'une action : ouverture et fermeture", () => {
     expect(getComputedStyle(found(".crm-aw-body") as HTMLElement).overflowY).toBe("auto");
   });
 
+  it("a dans son en-tête un micro pour la saisie vocale, qui ne prend pas le focus : le clic à côté ferme la fenêtre, la souris n'atteint pas la bande du haut (fiche 0140)", async () => {
+    await openedWindow();
+    const microphone = found(".crm-aw-head .panel-microphone") as HTMLButtonElement;
+    expect(microphone.type).toBe("button");
+    expect(microphone.className).toContain("format-button");
+    expect(microphone.disabled).toBe(true);
+    const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    microphone.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true);
+    expect(microphone.nextElementSibling).toBe(found(".crm-aw-close"));
+    expect(document.querySelector(".crm-aw")).not.toBeNull();
+  });
+
   it("se ferme par « Fermer », par Échap, par un clic à côté, jamais par un clic dedans", async () => {
     await openedWindow();
     expect(closeText()).toBe("Fermer");

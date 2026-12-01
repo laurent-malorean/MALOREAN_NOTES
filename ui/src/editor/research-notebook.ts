@@ -26,6 +26,7 @@ import { formatEntryNumber } from "../state/research-notebook";
 import { frontMatterEnd } from "./front-matter";
 import { type Day, dayOfAnchor, notebookReading } from "./research-notebook-reading";
 import type { EntryDictation } from "./voice/entry-dictation";
+import { NO_DICTATION } from "./voice/text-field";
 
 /** Le nom du type de contenu des cahiers de recherche, tel que l'écrit leur en-tête. */
 const NOTEBOOK_TYPE = "cahier-de-recherche";
@@ -79,8 +80,11 @@ function entryArea(addEntry: AddEntry, today: () => Date, dictation?: EntryDicta
   };
   text.addEventListener("input", fit);
   text.addEventListener("focus", fit);
-  // La saisie vocale écrit dans ce champ tant que le cahier le montre.
-  dictation?.bind(text);
+  // La saisie vocale écrit dans ce champ tant que le cahier le montre, par sa propre dictée (`cleared`) : pas celle des champs ordinaires.
+  if (dictation) {
+    dictation.bind(text);
+    text.setAttribute(NO_DICTATION, "");
+  }
   const microphone = document.createElement("button");
   microphone.type = "button";
   microphone.className = "format-button notebook-entry-microphone";

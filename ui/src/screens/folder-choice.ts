@@ -2,6 +2,7 @@
 // arborescence (« Notes », « ⎿ Travail »…), réutilisé par les réglages qui choisissent un dossier.
 // Selon le réglage : l'entrée « Aucun » en tête, et « Nouveau dossier… » à la fin, qui demande le
 // nom, ou le chemin (« Perso/Carnet »), d'un dossier qui n'existe pas encore.
+import { NO_DICTATION } from "../editor/voice/text-field";
 import { t } from "../i18n";
 import { folderChoices, newFolderPath } from "../state/folder-choice";
 
@@ -40,6 +41,8 @@ function button(text: string, onClick: () => void): HTMLButtonElement {
 function creationField(done: (name: string | null) => void, id: string) {
   const input = document.createElement("input");
   input.className = "folder-new-input";
+  // Un nom ou un chemin de dossier n'est pas du texte libre : la saisie vocale ne l'écrit pas.
+  input.setAttribute(NO_DICTATION, "");
   input.placeholder = t("espaces-dossier-champ");
   input.setAttribute("aria-label", t("espaces-dossier-champ-nom"));
   input.setAttribute("aria-describedby", `${id}-error`);
