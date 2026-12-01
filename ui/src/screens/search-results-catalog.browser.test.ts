@@ -12,6 +12,7 @@ const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
 
 const ACTIONS: SearchWindowActions = {
   open: () => undefined,
+  openCard: () => undefined,
   place: () => undefined,
   closeNote: () => undefined,
   closeSearch: () => undefined,

@@ -34,6 +34,8 @@ beforeEach(() => {
   log = [];
   actions = {
     open: (path) => void log.push(`ouvrir ${path}`),
+    openCard: (card, placement) =>
+      void log.push(`CRM ${card.crm} ${card.kind} ${card.name} ${placement}`),
     place: (path, placement) => void log.push(`placer ${path} ${placement}`),
     closeNote: (path) => void log.push(`fermer ${path}`),
     closeSearch: () => void log.push("fermer la recherche"),

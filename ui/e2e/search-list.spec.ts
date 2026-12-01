@@ -15,6 +15,7 @@ const NOTES = {
       "---\ntype: carte-mentale\nracines: [{x: 0, y: 0}]\n---\n# Carte\n\n- Racine\n  - Levure mère\n",
     modified: 60,
   },
+  "crm-fake.md": { content: "---\ntype: crm\n---\n# Prospects\n", modified: 40 },
   "crm-fake/actions/devis.md": {
     content: "---\ntype: crm-action\nstatut: TODO\n---\n# Devis levure\n",
     modified: 50,
@@ -131,4 +132,5 @@ test("ouvrir un résultat l'ouvre, et le titre d'une section n'ouvre rien", asyn
   await expect(page.locator(".search-window")).toBeVisible();
   await words.getByRole("button", { name: /Devis levure/ }).click();
   await expect(page.locator(".search-window")).toBeHidden();
+  await expect(page.locator(".crm-aw [data-field='title']")).toHaveValue("Devis levure");
 });

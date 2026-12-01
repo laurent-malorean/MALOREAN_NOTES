@@ -7,6 +7,7 @@ import type { EditorLinks } from "../editor/links/link-site";
 import type { Dictation } from "../editor/voice/dictation";
 import type { OpenNoteLink } from "../editor/links/note-links";
 import { t } from "../i18n";
+import type { CardToReveal } from "../state/crm-reveal";
 import { entryReference, lineStart, notebookTitle } from "../state/research-notebook";
 import type { TagSuggestion } from "../state/tag-field";
 import { renderBacklinks } from "./backlinks-view";
@@ -137,6 +138,8 @@ export interface Pane {
   forget(): void;
   /** Une carte mentale montrée : choisit son nœud de ce chemin (`1.0.2`), ses ancêtres dépliés, la vue centrée sur lui. */
   revealNode(node: string): void;
+  /** Un CRM montré : y montre l'action (Kanban, sa fenêtre ouverte) ou le projet (onglet Projets, déplié) de `card` ; rien si la colonne montre un autre contenu. */
+  revealCrmCard(card: CardToReveal): void;
   /** L'éditeur de texte où l'on peut écrire, s'il est ce que la colonne montre (ni carte, canvas, CRM, ni cahier en lecture seule) ; sinon rien. */
   textEditor(): Editor | null;
   /** La colonne montre une note qu'on écrit dans l'éditeur de texte : ni carte mentale, canvas, CRM, fiche, agenda 12, événement, ni cahier en lecture, ni rien. */
@@ -368,6 +371,10 @@ class NotePane implements Pane, Viewer {
 
   revealNode(node: string): void {
     this.map?.reveal(node);
+  }
+
+  revealCrmCard(card: CardToReveal): void {
+    this.crm?.reveal(card);
   }
 
   textEditor(): Editor | null {

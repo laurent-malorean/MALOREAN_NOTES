@@ -60,6 +60,8 @@ export interface ListsDeps {
 export interface Lists {
   /** Ce que montre l'onglet `tab` pour ce CRM. */
   render(tab: ListTab, crm: CrmItem): HTMLElement;
+  /** Déplie l'élément `key` (il l'est peut-être déjà) et le garde ; l'écran se redessine ensuite. */
+  unfold(key: string): void;
 }
 
 export function createLists(deps: ListsDeps): Lists {
@@ -72,6 +74,10 @@ export function createLists(deps: ListsDeps): Lists {
     remember: () => deps.memory.store(serializeUnfolded(state.unfolded)),
   };
   return {
+    unfold(key) {
+      state.unfolded.add(key);
+      act.remember();
+    },
     render(tab, crm) {
       const ctx: ListsContext = {
         ...{ crm, path: deps.path, lookups: lookupsOf(crm), state, backend: deps.backend, act },

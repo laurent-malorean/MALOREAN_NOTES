@@ -363,6 +363,7 @@ Une fiche supprimée part à la corbeille et se restaure comme une note (avec se
 **Chaque fiche est un résultat à elle seule**, rangée dans l'index avec son CRM comme conteneur. Le résultat montre son titre, le dossier du CRM, son type (« Entreprise », « Personne », « Action », « Projet ») avec « · titre du CRM », discret, et un extrait.
 - **Ce qui trouve une fiche** : entreprise : nom, site, secteur, adresse, notes libres ; personne : nom, fonction, e-mail, notes libres ; action : titre, description, étiquettes, texte des listes à cocher, commentaires ; projet : nom.
 - **Un clic** ouvre une entreprise ou une personne dans sa fiche ; une action dans le CRM, onglet Kanban, avec sa fenêtre ouverte ; un projet dans l'onglet Projets, déplié.
+  - Pour une action ou un projet, « Cmd+clic » et les choix « Ouvrir dans un nouvel onglet », « Ouvrir à gauche » et « Ouvrir à droite » du clic droit placent le CRM de la même façon, et « Fermer » ferme l'onglet du CRM. L'onglet choisi (Kanban ou Projets) reste celui du CRM ensuite.
 - **Le CRM lui-même** est un résultat, de type « CRM » : son titre et ses étiquettes le trouvent.
 - **Recherche par le sens** : chaque fiche donne un segment (titre, puis texte), qui garde le titre du CRM ; un résultat s'ouvre comme ci-dessus.
 - **Liens entrants** : une note montre, dans ses liens entrants, les actions qui la listent en notes liées ou qui la citent dans leur description ou un commentaire (« Action · titre » ; un clic ouvre l'action dans son CRM). Le CRM et ses fiches se retrouvent par `[[titre]]` comme toute note.

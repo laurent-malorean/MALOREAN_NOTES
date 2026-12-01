@@ -197,6 +197,32 @@ describe("colonne : les listes d'un CRM", () => {
     expect(again.element.querySelectorAll(".crm-sub")).toHaveLength(1);
   });
 
+  it("montre une action dans sa fenêtre, au Kanban, et un projet déplié, quand la recherche le demande", async () => {
+    const m = mount(true, false, listsSample);
+    await m.pane.load("Clients/prospects.md");
+    await vi.waitFor(() => expect(cards(m.element)).toBe(4));
+    m.pane.revealCrmCard({ crm: "Clients/prospects.md", kind: "action", name: "devis" });
+    expect(document.querySelector(".crm-aw")).not.toBeNull();
+    m.pane.revealCrmCard({ crm: "Clients/prospects.md", kind: "project", name: "refonte" });
+    expect(m.element.querySelector(".crm-tab[aria-selected='true']")?.textContent).toBe("Projets");
+    expect(
+      m.element
+        .querySelector(".crm-project[data-project='refonte'] .crm-unfold")
+        ?.getAttribute("aria-expanded"),
+    ).toBe("true");
+  });
+
+  it("ne montre rien quand la colonne montre un autre CRM, une note ordinaire ou rien", async () => {
+    const m = mount(true, false, listsSample);
+    await m.pane.load("Clients/prospects.md");
+    await vi.waitFor(() => expect(cards(m.element)).toBe(4));
+    m.pane.revealCrmCard({ crm: "Autre/clients.md", kind: "action", name: "devis" });
+    expect(document.querySelector(".crm-aw")).toBeNull();
+    await m.pane.load("autre.md");
+    m.pane.revealCrmCard({ crm: "autre.md", kind: "action", name: "devis" });
+    expect(document.querySelector(".crm-aw")).toBeNull();
+  });
+
   it("ouvre la fiche d'une personne dans la colonne au clic sur son nom", async () => {
     const m = mount();
     await m.pane.load("Clients/prospects.md");
