@@ -1,5 +1,7 @@
 # Favoris
 
+*Les captures de cette spécification datent de la version d'origine ; le guide de l'utilisateur (`../guide/ranger-et-retrouver.md#les-favoris`) a des captures à jour.*
+
 Spécification fonctionnelle rédigée le 27/11, **validée par l'utilisateur le 27/11**. Ce document se lit seul.
 
 ## 1. Idée

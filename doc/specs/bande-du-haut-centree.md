@@ -1,6 +1,6 @@
 # Bande du haut centrée
 
-> **Remplacé en partie (30/11/2026)** : le contenu et la disposition de la bande du haut décrits ici (mise en forme, copies, plan, machine à écrire dans la bande ; deux et trois lignes ; centrage) sont remplacés par `ecran-principal.md` (fiche 0138). Restent valables : la bande unique à la place de la barre de titre du Mac, la réserve des boutons du Mac et du bouton des panneaux, le glisser de la fenêtre.
+> **Remplacé en partie (30/11/2026)** : le contenu et la disposition de la bande du haut décrits ici (mise en forme, copies, plan, machine à écrire dans la bande ; deux et trois lignes ; centrage) sont remplacés par `ecran-principal.md` (fiche 0138). La bande ne porte plus que le bouton des panneaux, « Note précédente » et « Note suivante », la recherche, « Focus », « Plein écran » et « Claude », sur une seule ligne ; « Plan » et « Machine à écrire » n'ont plus de bouton ; la mise en forme est dans la barre sous les onglets des colonnes. Restent valables : la bande unique à la place de la barre de titre du Mac, la réserve des boutons du Mac et du bouton des panneaux, le glisser de la fenêtre.
 
 Spécification fonctionnelle (26/11/2026), demandée par l'utilisateur (« centre »), mise à jour le 28/11/2026 (place libre, fiche 0116). Ce document se lit seul.
 

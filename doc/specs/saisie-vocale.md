@@ -4,12 +4,12 @@ Spécification fonctionnelle rédigée et **validée par l'utilisateur le 27/11*
 
 ## 1. Idée
 
-Un petit micro dans la bande du haut. L'utilisateur clique, parle, et son texte s'écrit tout seul à l'endroit du curseur : d'abord provisoire, en grisé, puis fixé phrase par phrase quand le moteur est sûr de lui. Rien ne sort du Mac : le moteur de transcription est celui d'Apple (SpeechAnalyzer), sans connexion ni coût.
+Un petit micro dans la barre de mise en forme d'une note (ou, sans cette barre, dans l'en-tête de la colonne : § 4). L'utilisateur clique, parle, et son texte s'écrit tout seul à l'endroit du curseur : d'abord provisoire, en grisé, puis fixé phrase par phrase quand le moteur est sûr de lui. Rien ne sort du Mac : le moteur de transcription est celui d'Apple (SpeechAnalyzer), sans connexion ni coût.
 
 ## 2. Vocabulaire
 
 - **Saisie vocale** : la fonction, et l'état « le Mac écoute et écrit ».
-- **Micro** : le bouton de la bande du haut qui démarre et arrête la saisie vocale.
+- **Micro** : le bouton (de la barre de mise en forme, ou de l'en-tête de la colonne sans cette barre) qui démarre et arrête la saisie vocale.
 - **Texte provisoire** : le texte que le moteur propose encore de corriger ; grisé, il n'est pas dans la note.
 - **Texte fixé** : le texte que le moteur ne corrigera plus ; il entre dans la note, comme si l'utilisateur l'avait tapé.
 
@@ -23,9 +23,9 @@ Ces mots entrent dans `doc/ontology.md` avant le code.
 
 ## 4. Le micro
 
-- Dans la bande du haut, avec les boutons de mise en forme, avant le sélecteur de date. Même taille et même survol que les boutons voisins.
+- Dans la barre de mise en forme, sous les onglets de la colonne (elle n'est plus dans la bande du haut depuis la fiche 0138), avant le sélecteur de date. Même taille et même survol que les boutons voisins.
 - Actif quand il y a quelque part où écrire : l'éditeur de texte d'une note, la zone de saisie d'un cahier de recherche (§ 6.1), ou **un champ de texte qui a le focus** (§ 6.2, 01/12, fiche 0140) ; grisé sinon, avec la bulle d'aide « Saisie vocale : placez le curseur dans un champ de texte ».
-- Où il est (01/12, fiche 0140) : dans la barre de mise en forme d'une note qu'on écrit ; **à gauche de l'en-tête de la colonne** quand la colonne n'a pas de barre de mise en forme (CRM, canvas, carte mentale, fiche, colonne vide) ; **dans l'en-tête de la fenêtre d'une action du CRM** (son fond assombri garde la souris : la bande du haut n'est pas atteignable). Les trois sont le même micro (mêmes états, même bulle) et dictent dans le champ qui a le focus, où que soit le micro cliqué ; le clic sur un micro ne fait jamais perdre le focus au champ. Dans une fenêtre modale (renommer, choisir une note, réglages) il n'y a pas de micro cliquable : le raccourci y marche, dans un champ de texte de la fenêtre.
+- Où il est (01/12, fiche 0140) : dans la barre de mise en forme d'une note qu'on écrit ; **à gauche de l'en-tête de la colonne** quand la colonne n'a pas de barre de mise en forme (CRM, canvas, carte mentale, fiche, colonne vide) ; **dans l'en-tête de la fenêtre d'une action du CRM** (son fond assombri garde la souris : le micro de la barre de mise en forme n'est pas atteignable). Les trois sont le même micro (mêmes états, même bulle) et dictent dans le champ qui a le focus, où que soit le micro cliqué ; le clic sur un micro ne fait jamais perdre le focus au champ. Dans une fenêtre modale (renommer, choisir une note, réglages) il n'y a pas de micro cliquable : le raccourci y marche, dans un champ de texte de la fenêtre.
 - Trois états :
   - **repos** : icône de micro ; bulle d'aide « Saisie vocale » et le raccourci ;
   - **écoute** : icône pleine, rouge, avec un petit témoin de niveau sonore qui bouge avec la voix ; bulle d'aide « Arrêter la saisie vocale » ; `aria-pressed` vrai ;
@@ -62,13 +62,13 @@ Une saisie vocale, du clic de départ à l'arrêt, forme **une seule étape d'an
 ## 6. Où elle marche
 
 - **Dans l'éditeur de texte d'une note** : partout où l'utilisateur écrit du Markdown avec l'éditeur habituel.
-- **Dans la zone de saisie d'un cahier de recherche** (28/11, fiche 0111) : la zone de saisie en bas de la page d'un cahier (`doc/specs/entree-de-cahier.md`) est un champ de texte simple, pas l'éditeur ; la dictée y marche aussi (le micro de la bande du haut, ou celui de la zone, qui est le même). Le micro est actif dès qu'un cahier est ouvert dans la colonne active avec sa zone de saisie (le reste du cahier reste en lecture seule). La première version de cette spécification (27/11) l'écartait ; l'utilisateur l'a demandée en essayant (« j'ouvre une note : l'icône est grisée »).
+- **Dans la zone de saisie d'un cahier de recherche** (28/11, fiche 0111) : la zone de saisie en bas de la page d'un cahier (`doc/specs/entree-de-cahier.md`) est un champ de texte simple, pas l'éditeur ; la dictée y marche aussi (le micro de l'en-tête de la colonne, ou celui de la zone, qui est le même). Le micro est actif dès qu'un cahier est ouvert dans la colonne active avec sa zone de saisie (le reste du cahier reste en lecture seule). La première version de cette spécification (27/11) l'écartait ; l'utilisateur l'a demandée en essayant (« j'ouvre une note : l'icône est grisée »).
 - **Dans tous les champs de texte de l'application** (01/12, fiche 0140, § 6.2). La première version écartait « les autres champs de formulaire » ; l'utilisateur l'a demandée en essayant : « dans le CRM, on ne peut pas utiliser la saisie vocale dans le champ Description et le champ Commentaire du panneau Action (et sûrement d'autres zones) ».
 - **Pas dans** : la note en lecture seule (corbeille), un cahier sans zone de saisie, et les champs qui ne contiennent pas du texte libre (§ 6.2). Le micro est alors grisé (§ 4).
 
 ### 6.1 Dans la zone de saisie d'un cahier
 
-Maquette (le micro est actif, le cahier est ouvert, l'utilisateur parle) :
+Maquette d'origine (le micro est actif, le cahier est ouvert, l'utilisateur parle ; la rangée du haut est la barre de mise en forme de la version d'origine : aujourd'hui un cahier n'a pas cette barre, son micro est à gauche de l'en-tête de la colonne et dans la zone de saisie) :
 
 ```
  [ B  I  lien  H1 H2 H3  liste  liste  [ micro rouge ]  date ]
@@ -178,7 +178,7 @@ Champs couverts à ce jour (recensés dans le code le 01/12 ; la règle ci-dessu
 
 ## 12. Points validés le 27/11
 
-1. Place du micro dans la bande : avec les boutons de mise en forme, avant le sélecteur de date.
+1. Place du micro : avec les boutons de mise en forme, avant le sélecteur de date (la barre de mise en forme est aujourd'hui sous les onglets, fiche 0138).
 2. Raccourci : Ctrl + Maj + D.
 3. Arrêt automatique après 30 secondes de silence.
 4. Une saisie vocale = une étape d'annulation.
