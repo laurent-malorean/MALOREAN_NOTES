@@ -76,14 +76,14 @@ test("un dossier placé dans la corbeille part avec ses notes et revient entier"
   await page.locator(".folder-item", { hasText: "Travail" }).click();
   await expect(titles(page)).toHaveText(["Lundi"]);
   await trashFromMenu(page, '.folder-item:has-text("Travail")');
-  await expect(folders(page)).toHaveText(["Notes"]);
-  await expect(page.locator(".list-heading")).toHaveText("Notes");
+  await expect(folders(page)).toHaveText(["Toutes les notes"]);
+  await expect(page.locator(".list-heading")).toHaveText("Toutes les notes");
   await expect(titles(page)).toHaveText(["Courses", "Idée"]);
 
   await page.getByRole("button", { name: "Corbeille" }).click();
   await expect(trashLabels(page)).toHaveText(["Travail", "Lundi"]);
   await page.locator(".trash-folder").getByRole("button", { name: "Restaurer" }).click();
-  await expect(folders(page)).toHaveText(["Notes", "Travail"]);
+  await expect(folders(page)).toHaveText(["Toutes les notes", "Travail"]);
   expect(await savedPaths(page)).toContain("Travail/lundi.md");
 });
 
@@ -125,7 +125,7 @@ test("placer dans la corbeille demande une confirmation ; Échap et Annuler ne f
   await page.locator(".note-item", { hasText: "Idée" }).focus();
   await page.keyboard.press("Delete");
   await confirmation(page).getByRole("button", { name: "Annuler" }).click();
-  await expect(folders(page)).toHaveText(["Notes", "Travail"]);
+  await expect(folders(page)).toHaveText(["Toutes les notes", "Travail"]);
   await expect(titles(page)).toHaveText(["Courses", "Idée"]);
   expect(await savedPaths(page)).toEqual(["Travail/lundi.md", "courses.md", "idee.md"]);
 

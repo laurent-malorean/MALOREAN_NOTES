@@ -19,9 +19,12 @@ export type ScreenActions = FolderActions &
   RecentActions &
   SearchWindowActions;
 
-/** Le nom du dossier affiché : celui de l'espace de travail pour la racine. */
-function folderName(workspaceName: string, folder: string): string {
-  return folder === "" ? workspaceName : nameOf(folder);
+/** La première lettre d'un nom, que la pastille de l'espace de travail montre (en majuscule par la mise en page). */
+const initialOf = (name: string): string => Array.from(name.trim())[0] ?? "";
+
+/** Le nom du dossier affiché : « Toutes les notes » pour la racine (l'espace de travail se nomme en tête de la barre latérale). */
+function folderName(folder: string): string {
+  return folder === "" ? t("commun-toutes-les-notes") : nameOf(folder);
 }
 
 type WorkspaceScreen = Extract<Screen, { kind: "workspace" }>;
@@ -30,7 +33,7 @@ type WorkspaceScreen = Extract<Screen, { kind: "workspace" }>;
 function listTitle(screen: WorkspaceScreen, tag: string | null, recent: boolean): string {
   if (screen.trash) return t("commun-corbeille");
   if (recent) return t("commun-recentes");
-  return tag === null ? folderName(screen.workspace.name, screen.folder) : `#${tag}`;
+  return tag === null ? folderName(screen.folder) : `#${tag}`;
 }
 
 /** La liste des notes : la corbeille, ou celles du dossier, du filtre ou de Récentes. */
@@ -51,11 +54,11 @@ function renderNavigation(
 ) {
   renderFoldersList(
     layout.foldersList,
-    screen.workspace.name,
     screen.folders,
     screen.trash || screen.tag !== null || screen.recent ? null : screen.folder,
     actions,
     screen.folded,
+    screen.counts,
   );
   renderRecentEntry(layout.recentButton, shown.recent, actions.showRecent);
   renderTagsList(layout.tagsList, screen.tags, shown.tag, actions.selectTag);
@@ -69,9 +72,12 @@ function renderWorkspace(layout: Layout, screen: WorkspaceScreen, actions: Scree
   // Le filtre et Récentes se voient quand la liste montre leurs notes : pas la corbeille.
   const aside = screen.trash !== null;
   const shown = { tag: aside ? null : screen.tag, recent: !aside && screen.recent };
-  layout.workspaceSwitcher.textContent = screen.workspace.name;
-  layout.workspaceBarName.textContent = screen.workspace.name;
-  layout.workspaceBar.setAttribute("aria-label", t("notes-espace", { nom: screen.workspace.name }));
+  layout.workspaceName.textContent = screen.workspace.name;
+  layout.workspaceSwitcher.dataset.initial = initialOf(screen.workspace.name);
+  layout.workspaceSwitcher.setAttribute(
+    "aria-label",
+    t("notes-espace", { nom: screen.workspace.name }),
+  );
   layout.listHeading.textContent = listTitle(screen, shown.tag, shown.recent);
   renderNavigation(layout, screen, shown, actions);
   // La corbeille n'a pas de tri : ses notes sont rangées par chemin ; les récentes, par ouverture.

@@ -9,7 +9,7 @@ Dans Notion, les favoris forment une liste qui s'allonge sans ordre. Ici, les fa
 ## 2. Vocabulaire
 
 - **Favori** : un contenu (note, cahier de recherche, carte mentale, canvas, CRM entier) dont un lien figure dans la note des favoris, seul sur sa ligne (§ 5). Une fiche du CRM n'a pas d'étoile : seul le CRM entier se met en favori.
-- **Favoris** : la note des favoris, et l'entrée de la liste des dossiers qui l'ouvre.
+- **Favoris** : la note des favoris, et l'entrée de la barre latérale qui l'ouvre.
 - **Étoile** : le bouton, dans le contenu lui-même, qui ajoute le contenu aux favoris ou l'en retire.
 
 Ces mots entrent dans `doc/ontology.md` avant le code.
@@ -18,7 +18,7 @@ Ces mots entrent dans `doc/ontology.md` avant le code.
 
 ![L'entrée « Favoris », en bas à gauche, ouvre la note des favoris](captures/favoris/note-des-favoris.png)
 
-- Dans la liste des dossiers, juste au-dessus de « Corbeille », même composant (icône étoile, même hauteur, même survol).
+- Dans la barre latérale, juste sous le sélecteur d'espace de travail et au-dessus de « Récentes », même composant que les autres entrées (icône étoile, même hauteur, même survol) ; sa place a changé le 30/11/2026 (fiche 0137, `doc/specs/barre-laterale-et-liste.md`), son comportement non. La capture ci-dessous montre l'ancienne place.
 - Un clic :
   - si l'espace de travail a une note des favoris : l'ouvre dans la colonne active, comme un clic sur une note de la liste ;
   - sinon : ouvre les réglages sur la catégorie « Favoris » (§ 6).
@@ -66,7 +66,7 @@ Un contenu est en favori quand la note des favoris contient une ligne faite uniq
 
 - Pas d'étoile sur une fiche du CRM, une entrée de cahier ou un nœud de carte mentale.
 - Pas de favori dans le menu de la liste des notes ni dans la palette.
-- Pas de liste des favoris dans la liste des dossiers : seule l'entrée qui ouvre la note.
+- Pas de liste des favoris dans la barre latérale : seule l'entrée qui ouvre la note.
 
 ## 10. Contrat du moteur
 

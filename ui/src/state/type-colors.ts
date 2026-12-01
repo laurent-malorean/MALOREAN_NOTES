@@ -1,5 +1,5 @@
-// Le repère de type (fiche 0125) : la couleur de la ligne verticale à gauche de chaque élément de la
-// liste des notes. Une seule table type de contenu → couleur de la palette (`palette.ts`, valeurs dans
+// La couleur de type (fiche 0125, reprise par la fiche 0137) : la couleur de l'icône de type, à gauche de
+// chaque élément de la liste des notes et de chaque résultat de recherche. Une seule table type de contenu → couleur de la palette (`palette.ts`, valeurs dans
 // le thème) ; pour changer une couleur, on ne change que cette table.
 import type { ContentTypeItem } from "../bridge";
 import type { PALETTE } from "./palette";

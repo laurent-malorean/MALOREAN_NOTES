@@ -2,6 +2,8 @@
 
 Spécification fonctionnelle (29/11/2026), demandée par l'utilisateur. Elle complète la liste des notes (colonne du milieu : un élément par contenu, avec son titre, sa date et ses étiquettes). Ce document se lit seul.
 
+> **Remplacée pour la liste des notes le 30/11/2026** (`doc/specs/barre-laterale-et-liste.md`, fiche 0137) : la ligne verticale de couleur disparaît de la liste des notes, l'icône de type (même dessin que la fenêtre de recherche, même table de couleurs) la remplace. Ce qui suit décrit l'ancien repère ; seule la table des couleurs (§ 2, §3) reste en vigueur.
+
 ## 1. Besoin
 
 Reconnaître d'un coup d'œil, dans la liste, de quel type est chaque contenu (note, cahier de recherche, carte mentale, canvas, CRM, agenda 12), sans lire un texte.

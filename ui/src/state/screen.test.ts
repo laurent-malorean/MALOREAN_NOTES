@@ -51,6 +51,7 @@ describe("état de l'écran", () => {
       folded: [],
       tag: null,
       tags: [],
+      counts: {},
       order: "modified",
       recent: false,
     });
@@ -69,6 +70,7 @@ describe("état de l'écran", () => {
       folded: [],
       tag: null,
       tags: [],
+      counts: {},
       order: "modified",
       recent: false,
     });
@@ -91,6 +93,7 @@ describe("état de l'écran", () => {
       folded: [],
       tag: null,
       tags: [],
+      counts: {},
       order: "modified",
       recent: false,
     });
@@ -113,6 +116,7 @@ describe("état de l'écran", () => {
       folded: [],
       tag: null,
       tags: [],
+      counts: {},
       order: "modified",
       recent: false,
     });

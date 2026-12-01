@@ -30,7 +30,7 @@ describe("jeu d'icônes de l'application", () => {
   it("contient les sept contenus du menu de création, le chevron et les dessins des menus", () => {
     for (const { icon } of NEW_CONTENT_MENU) expect(APP_ICONS).toContain(icon);
     expect(APP_ICONS).toContain("chevron");
-    expect(APP_ICONS.length).toBe(60);
+    expect(APP_ICONS.length).toBe(61);
   });
 
   it("a les six dessins des catégories des réglages, dont les rayons de Claude et ceux repris de la barre et du canvas", () => {

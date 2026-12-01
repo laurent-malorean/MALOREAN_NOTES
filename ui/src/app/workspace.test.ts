@@ -36,7 +36,10 @@ function setup(
   const calls: string[] = [];
   const messages: string[] = [];
   const storage = memoryStorage();
-  const state = { restored: null as Columns | null };
+  const state = {
+    restored: null as Columns | null,
+    counts: [{ folder: "", count: 2 }] as { folder: string; count: number }[],
+  };
   const recentMoves: string[] = [];
   const linkSources: (string | undefined)[] = [];
   const workspace = createWorkspace({
@@ -51,6 +54,7 @@ function setup(
         [listed(`${tag}.md`)]
       ),
       listTags: async () => (calls.push("étiquettes"), [{ name: "perso", count: 2 }]),
+      countNotesByFolder: async () => state.counts,
       createNote: async (folder) => (calls.push(`créer dans «${folder}»`), { path: "neuve.md" }),
       resolveLinks: async ([title = ""], from) => (
         calls.push(`lien ${title}`),
@@ -131,6 +135,20 @@ describe("espace de travail ouvert", () => {
     expect(now.kind === "workspace" && now.workspace.path).toBe("/notes");
     expect(activeNote(t.columns.columns())).toBe("n.md");
     expect(t.columns.columns().list[0]?.tabs.map((tab) => tab.note)).toEqual(["n.md"]);
+  });
+
+  it("s'ouvre avec le nombre de notes de chaque dossier, relu à chaque relecture de la liste", async () => {
+    const t = setup(welcome);
+    await t.workspace.open({ name: "Notes", path: "/notes" });
+    expect(t.screen.get().kind === "workspace" && t.screen.get()).toMatchObject({
+      counts: { "": 2 },
+    });
+    t.state.counts = [
+      { folder: "", count: 3 },
+      { folder: "projets", count: 1 },
+    ];
+    await t.workspace.refreshList();
+    expect(t.screen.get()).toMatchObject({ counts: { "": 3, projets: 1 } });
   });
 
   it("s'ouvre avec ses dossiers pliés gardés", async () => {

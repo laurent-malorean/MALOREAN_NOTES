@@ -1,8 +1,9 @@
 import type { NoteListItem } from "../bridge";
 import { t } from "../i18n";
-import { dateText } from "../i18n/dates";
 import type { Placement } from "../state/columns";
+import { fileTypeOf, typeIcon } from "../state/content-type";
 import { typeColorVariable } from "../state/type-colors";
+import { appIcon } from "./app-icons";
 import { type MenuEntry, showContextMenu } from "./context-menu";
 import {
   copyLabel,
@@ -120,9 +121,17 @@ function offerActions(item: HTMLElement, note: NoteListItem, actions: NoteAction
   });
 }
 
+/** L'icône de type d'une note : le dessin de son type de contenu, à la couleur de ce type ; décorative, la liste ne la nomme pas. */
+function typeIconOf(note: NoteListItem): SVGSVGElement {
+  const icon = appIcon(typeIcon(note.contentType));
+  icon.setAttribute("class", "note-type-icon");
+  icon.style.setProperty("--type-icon-color", typeColorVariable(fileTypeOf(note.contentType)));
+  return icon;
+}
+
 /**
- * Affiche la liste des notes, chacune avec son repère de type (la couleur de son type de contenu), avec les étiquettes de chacune sous sa date (un clic filtre la
- * liste par l'une d'elles) ; un clic ouvre la note (Cmd+clic : dans un nouvel onglet), un clic droit l'épingle, la désépingle ou
+ * Affiche la liste des notes, chacune avec l'icône de son type de contenu, son titre et ses étiquettes en puces
+ * (un clic sur une puce filtre la liste ; la date de modification n'est pas montrée : elle ordonne la liste par le tri) ; un clic ouvre la note (Cmd+clic : dans un nouvel onglet), un clic droit l'épingle, la désépingle ou
  * la place dans la corbeille, et on peut la glisser vers un dossier.
  */
 export function renderNotesList(
@@ -136,7 +145,6 @@ export function renderNotesList(
       const item = document.createElement("button");
       item.className = "note-item";
       item.classList.toggle("selected", note.path === selected);
-      item.style.setProperty("--type-mark-color", typeColorVariable(note.contentType));
       const title = document.createElement("span");
       title.className = "note-title";
       title.textContent = note.title;
@@ -144,11 +152,8 @@ export function renderNotesList(
       const heading = document.createElement("span");
       heading.className = "note-heading";
       heading.append(...(note.pinned ? [pinMark(), title] : [title]));
-      const date = document.createElement("span");
-      date.className = "note-date";
-      date.textContent = dateText(note.modified, { dateStyle: "short", timeStyle: "short" });
       const tags = tagChips(note.tags, actions.selectTag);
-      item.append(...(tags ? [heading, date, tags] : [heading, date]));
+      item.append(typeIconOf(note), heading, ...(tags ? [tags] : []));
       openOnClick(item, note.path, actions);
       offerActions(item, note, actions);
       item.draggable = true;

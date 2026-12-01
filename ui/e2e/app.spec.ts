@@ -35,7 +35,7 @@ test("au premier lancement, l'accueil propose de choisir un dossier", async ({ p
   await expect(page.locator(".name-prompt-input")).toHaveValue("Notes");
   await page.getByRole("button", { name: "Ajouter" }).click();
   await expect(page.locator(".workspace-switcher")).toHaveText("Notes");
-  await expect(page.locator(".list-heading")).toHaveText("Notes");
+  await expect(page.locator(".list-heading")).toHaveText("Toutes les notes");
   await expect(titles(page)).toHaveText(["Courses", "Idée", "Vieille note"]);
 });
 
@@ -132,7 +132,7 @@ test("un échec d'enregistrement est affiché, puis rattrapé", async ({ page })
 
 test("un espace de travail vide s'ouvre sans erreur", async ({ page }) => {
   await launch(page, { notes: {} });
-  await expect(page.locator(".list-heading")).toHaveText("Notes");
+  await expect(page.locator(".list-heading")).toHaveText("Toutes les notes");
   await expect(titles(page)).toHaveCount(0);
   await expect(page.getByRole("status")).toHaveText("");
 });
@@ -159,7 +159,10 @@ test("on range ses notes dans des dossiers : créer, renommer, déplacer", async
     },
     folders: ["Travail"],
   });
-  await expect(page.locator(".folder-item")).toHaveText(["Notes", "Travail"]);
+  await expect(page.locator(".folder-item .folder-name")).toHaveText([
+    "Toutes les notes",
+    "Travail",
+  ]);
   await expect(titles(page)).toHaveText(["Idée"]);
 
   await folderItem(page, "Travail").click();
@@ -169,8 +172,12 @@ test("on range ses notes dans des dossiers : créer, renommer, déplacer", async
   await page.getByTitle("Nouveau dossier").click();
   await page.keyboard.type("Projets");
   await page.keyboard.press("Enter");
-  await expect(page.locator(".folder-item")).toHaveText(["Notes", "Travail", "Projets"]);
-  await expect(page.locator(".folder-item.selected")).toHaveText("Projets");
+  await expect(page.locator(".folder-item .folder-name")).toHaveText([
+    "Toutes les notes",
+    "Travail",
+    "Projets",
+  ]);
+  await expect(page.locator(".folder-item.selected .folder-name")).toHaveText("Projets");
   await expect(titles(page)).toHaveCount(0);
 
   await page.getByTitle("Nouvelle note").click();
@@ -183,11 +190,15 @@ test("on range ses notes dans des dossiers : créer, renommer, déplacer", async
   await page.keyboard.type("Chantiers");
   await page.keyboard.press("Enter");
   await expect.poll(() => paths(page)).toContain("Travail/Chantiers/sans-titre.md");
-  await expect(page.locator(".folder-item.selected")).toHaveText("Chantiers");
+  await expect(page.locator(".folder-item.selected .folder-name")).toHaveText("Chantiers");
 
-  await folderItem(page, "Chantiers").dragTo(folderItem(page, "Notes"));
+  await folderItem(page, "Chantiers").dragTo(folderItem(page, "Toutes les notes"));
   await expect.poll(() => paths(page)).toContain("Chantiers/sans-titre.md");
-  await expect(page.locator(".folder-item")).toHaveText(["Notes", "Chantiers", "Travail"]);
+  await expect(page.locator(".folder-item .folder-name")).toHaveText([
+    "Toutes les notes",
+    "Chantiers",
+    "Travail",
+  ]);
 });
 
 test("une image d'une note rangée dans un dossier est cherchée à côté d'elle", async ({ page }) => {

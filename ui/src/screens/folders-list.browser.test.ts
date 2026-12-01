@@ -11,6 +11,7 @@ function column(
   folders: readonly string[] = ["Perso", "Travail", "Travail/Réunions"],
   selected: string | null = "",
   folded: readonly string[] = [],
+  counts: Readonly<Record<string, number>> = {},
 ) {
   const container = document.createElement("nav");
   document.body.replaceChildren(container);
@@ -30,7 +31,7 @@ function column(
     newCrm: (folder) => calls.push(["newCrm", folder]),
     newAgenda12: (folder) => calls.push(["newAgenda12", folder]),
   };
-  renderFoldersList(container, "Notes", folders, selected, actions, folded);
+  renderFoldersList(container, folders, selected, actions, folded, counts);
   return { container, calls, actions };
 }
 
@@ -49,9 +50,9 @@ const drag = (target: HTMLElement, type: string) => {
 };
 
 describe("liste des dossiers", () => {
-  it("affiche l'espace de travail puis l'arbre des dossiers, indenté", () => {
+  it("affiche la racine, « Toutes les notes », puis l'arbre des dossiers, indenté", () => {
     const { container } = column();
-    expect(names(container)).toEqual(["Notes", "Perso", "Travail", "Réunions"]);
+    expect(names(container)).toEqual(["Toutes les notes", "Perso", "Travail", "Réunions"]);
     expect(item(container, "Travail/Réunions").style.getPropertyValue("--depth")).toBe("2");
     expect(item(container, "").style.getPropertyValue("--depth")).toBe("0");
   });
@@ -123,7 +124,7 @@ describe("créer un dossier", () => {
     const { container, actions } = column();
     startFolderCreation(container, "", actions.create);
     input(container).value = "Pro";
-    renderFoldersList(container, "Notes", ["Autre"], "", actions, []);
+    renderFoldersList(container, ["Autre"], "", actions, [], {});
     expect(input(container).value).toBe("Pro");
   });
 });
@@ -375,7 +376,7 @@ describe("icônes et dossiers pliés", () => {
     const name = item(container, "Perso").querySelector(".folder-name") as HTMLElement;
     const otherName = item(container, "Travail").querySelector(".folder-name") as HTMLElement;
     expect(name.getBoundingClientRect().left).toBe(otherName.getBoundingClientRect().left);
-    expect(item(container, "Travail").textContent).toBe("Travail");
+    expect(item(container, "Travail").textContent).toBe("Travail0");
   });
 
   it("la racine a sa flèche dès que l'espace de travail a un dossier ; pliée, elle les cache tous", () => {
@@ -385,7 +386,7 @@ describe("icônes et dossiers pliés", () => {
     toggle(container, "").click();
     expect(calls).toEqual([["fold", ""]]);
     const folded = column(["archives"], "", [""]).container;
-    expect(names(folded)).toEqual(["Notes"]);
+    expect(names(folded)).toEqual(["Toutes les notes"]);
     expect(item(folded, "").getAttribute("aria-expanded")).toBe("false");
     const empty = column([]).container;
     expect(arrow(empty, "")).toBeNull();
@@ -394,12 +395,12 @@ describe("icônes et dossiers pliés", () => {
 
   it("un dossier plié cache ses sous-dossiers ; sa flèche dit s'il est déplié", () => {
     const { container } = column(FOLDERS, "", ["Travail/Réunions"]);
-    expect(names(container)).toEqual(["Notes", "Perso", "Travail", "Réunions"]);
+    expect(names(container)).toEqual(["Toutes les notes", "Perso", "Travail", "Réunions"]);
     expect(item(container, "Travail").getAttribute("aria-expanded")).toBe("true");
     expect(item(container, "Travail/Réunions").getAttribute("aria-expanded")).toBe("false");
     column(FOLDERS, "", ["Travail"]);
     expect(names(document.querySelector("nav") as HTMLElement)).toEqual([
-      "Notes",
+      "Toutes les notes",
       "Perso",
       "Travail",
     ]);
@@ -439,18 +440,18 @@ describe("icônes et dossiers pliés", () => {
   it("le dossier qui avait le focus le garde quand la colonne est redessinée", () => {
     const { container, actions } = column(FOLDERS);
     item(container, "Travail").focus();
-    renderFoldersList(container, "Notes", FOLDERS, "", actions, ["Travail"]);
+    renderFoldersList(container, FOLDERS, "", actions, ["Travail"], {});
     expect(document.activeElement).toBe(item(container, "Travail"));
     (document.activeElement as HTMLElement).blur();
-    renderFoldersList(container, "Notes", FOLDERS, "", actions, []);
+    renderFoldersList(container, FOLDERS, "", actions, [], {});
     expect(document.activeElement).toBe(document.body);
   });
 
   it("un dossier qui avait le focus et qu'un pli cache le perd, sans erreur", () => {
     const { container, actions } = column(FOLDERS);
     item(container, "Travail/Réunions").focus();
-    renderFoldersList(container, "Notes", FOLDERS, "", actions, ["Travail"]);
-    expect(names(container)).toEqual(["Notes", "Perso", "Travail"]);
+    renderFoldersList(container, FOLDERS, "", actions, ["Travail"], {});
+    expect(names(container)).toEqual(["Toutes les notes", "Perso", "Travail"]);
   });
 
   it("glisser une note sur un dossier qui a des sous-dossiers l'y dépose toujours", () => {
@@ -459,5 +460,35 @@ describe("icônes et dossiers pliés", () => {
     expect(drag(toggle(container, "Travail"), "dragover").defaultPrevented).toBe(true);
     drag(toggle(container, "Travail"), "drop");
     expect(calls).toEqual([["moveNote", "courses.md", "Travail"]]);
+  });
+});
+
+describe("nombre de notes de chaque dossier", () => {
+  it("montre à droite de chaque dossier, racine comprise, son nombre de notes, 0 sans note", () => {
+    const { container } = column(["Perso", "Travail"], "", [], { "": 4, Perso: 1, Travail: 12 });
+    const counts = [...container.querySelectorAll(".folder-item")].map(
+      (folder) => folder.querySelector(".folder-count")?.textContent,
+    );
+    expect(counts).toEqual(["4", "1", "12"]);
+    const empty = column(["Perso"], "", [], {}).container;
+    expect([...empty.querySelectorAll(".folder-count")].map((count) => count.textContent)).toEqual([
+      "0",
+      "0",
+    ]);
+  });
+
+  it("garde le compteur après le nom, et le nom reste le seul texte de .folder-name", () => {
+    const { container } = column(["Perso"], "", [], { Perso: 2 });
+    const perso = item(container, "Perso");
+    expect(perso.lastElementChild?.className).toBe("folder-count");
+    expect(perso.querySelector(".folder-name")?.textContent).toBe("Perso");
+  });
+
+  it("met le compteur à droite, en gris, après le nom", () => {
+    const { container } = column(["Perso"], "", [], { Perso: 2 });
+    const count = item(container, "Perso").querySelector(".folder-count") as HTMLElement;
+    const name = item(container, "Perso").querySelector(".folder-name") as HTMLElement;
+    expect(count.getBoundingClientRect().left).toBeGreaterThan(name.getBoundingClientRect().right);
+    expect(getComputedStyle(count).marginLeft).not.toBe("0px");
   });
 });

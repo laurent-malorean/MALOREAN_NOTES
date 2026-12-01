@@ -1,4 +1,5 @@
 import type {
+  FolderCountItem,
   MeaningSearchItem,
   NoteListItem,
   SearchResultItem,
@@ -29,7 +30,8 @@ export interface Search {
  * en cours et la corbeille affichée (`null` pour l'une et l'autre : la liste montre les notes
  * du dossier), les dossiers pliés de la liste des dossiers, le filtre par étiquette (`null` :
  * aucun ; sinon `notes` sont les notes de tout l'espace de travail qui portent cette étiquette), la
- * liste des étiquettes, le tri de la liste et Récentes (`recent` : la liste montre les notes
+ * liste des étiquettes, le nombre de notes de chaque dossier (`counts`, par chemin ; la racine est
+ * `""`), le tri de la liste et Récentes (`recent` : la liste montre les notes
  * récentes à la place de celles du dossier).
  */
 export type Screen =
@@ -46,6 +48,7 @@ export type Screen =
       readonly folded: readonly string[];
       readonly tag: string | null;
       readonly tags: readonly TagItem[];
+      readonly counts: Readonly<Record<string, number>>;
       readonly order: NoteOrder;
       readonly recent: boolean;
     };
@@ -76,6 +79,7 @@ export function workspaceOpened(
     folded,
     tag: null,
     tags: [],
+    counts: {},
     order,
     recent: false,
   };
@@ -232,6 +236,13 @@ export function tagCleared(screen: Screen, notes: readonly NoteListItem[]): Scre
 /** Le même espace de travail, avec la liste des étiquettes relue. */
 export function tagsRefreshed(screen: Screen, tags: readonly TagItem[]): Screen {
   return screen.kind === "workspace" ? { ...screen, tags } : screen;
+}
+
+/** Le même espace de travail, avec le nombre de notes de chaque dossier relu. */
+export function countsRefreshed(screen: Screen, counts: readonly FolderCountItem[]): Screen {
+  return screen.kind === "workspace"
+    ? { ...screen, counts: Object.fromEntries(counts.map(({ folder, count }) => [folder, count])) }
+    : screen;
 }
 
 /** L'étiquette du filtre, s'il y en a un. */

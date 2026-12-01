@@ -1,0 +1,33 @@
+# Barre latérale et liste des notes : l'écran de gauche
+
+Spécification fonctionnelle (30/11/2026), demandée par l'utilisateur d'après la section « 1. Écran principal » du rapport d'audit de l'interface (maquettes `1d-barre-laterale` et `1e-liste`). Elle remplace la mise en page de la liste des dossiers (panneau de gauche) et des éléments de la liste des notes (panneau du milieu). Ce document se lit seul. Décision : `doc/decisions/0137-ecran-principal-gauche.md`.
+
+## 1. Besoin
+
+Le panneau de gauche mélangeait les niveaux : « Récentes » en blanc sans icône, « Étiquettes » en gris, « Favoris » avec une icône mais tout en bas, « Corbeille » et « Réglages » sans icône ; le nom de l'espace de travail revenait quatre fois (en tête, sur la racine, comme titre de la liste, en barre au pied). Dans la liste des notes, la couleur du type de contenu était une ligne verticale que rien n'expliquait, et chaque élément portait une date.
+
+## 2. Barre latérale : l'ordre, de haut en bas
+
+1. **L'espace de travail.** En tête : une pastille (un carré arrondi à la couleur d'accent, avec la première lettre du nom en majuscule), le nom de l'espace ouvert et un chevron. Un clic ouvre le menu des espaces de travail (inchangé : choisir, ajouter, renommer, retirer ; Cmd+Maj+E). **La barre du pied qui montrait le même nom disparaît** : un seul sélecteur.
+2. **Favoris** puis **Récentes**, avec leur icône (étoile, horloge), au même niveau que les dossiers (même taille et même couleur de texte). « Favoris » garde son comportement : un clic ouvre la note des favoris (ou les réglages « Favoris » s'il n'y en a pas, `doc/specs/favoris.md` § 3) ; seule sa place change. « Récentes » garde le sien : la liste montre les notes ouvertes le plus récemment.
+3. **Dossiers.** Une ligne de titre « DOSSIERS » (petites capitales grises) avec le bouton « + » (nouveau dossier) à droite. Dessous, l'arbre des dossiers tel qu'il est, avec **le nombre de notes de chaque dossier à droite, en gris**. La racine s'appelle « Toutes les notes » (elle ne porte plus le nom de l'espace de travail, déjà en tête). Le nombre d'un dossier est celui des notes qu'il contient directement : le nombre de lignes de la liste quand on le choisit, sous-dossiers non comptés. Il se met à jour à chaque création, déplacement, renommage, mise à la corbeille ou changement venu du disque.
+4. **Étiquettes.** Une ligne de titre « ÉTIQUETTES », puis chaque étiquette avec sa **pastille de couleur** (la couleur que l'application donne déjà à cette étiquette partout : celle de la palette des dix couleurs, tirée du nom ; aucune couleur nouvelle), son nom (sans « # ») et, à droite, son nombre de notes. Un clic filtre la liste, comme avant.
+5. **En pied : « Corbeille » et « Réglages »**, avec leur icône (corbeille, engrenage) ; « Réglages » dit son raccourci (Cmd+,, écrit comme dans les menus) à droite. Même taille et même couleur de texte que le reste.
+
+Inchangés : sélectionner un dossier, plier et déplier (flèche, clavier ← →), créer un dossier, renommer par double-clic, glisser-déposer (dossiers et notes), menu du clic droit, mise à la corbeille, la poignée qui règle la hauteur de l'arbre (elle sépare maintenant l'arbre du bloc des étiquettes), la sélection mise en évidence (dossier, Récentes, étiquette, Corbeille), le focus au clavier et les noms accessibles de chaque contrôle.
+
+## 3. Liste des notes : un élément
+
+- **À gauche, l'icône du type de contenu** : note, cahier de recherche, carte mentale, canvas, CRM (et ses fiches), agenda 12 (et ses événements, le reporting de la semaine). Les mêmes dessins que le menu « Nouveau contenu » et que la fenêtre de recherche. Chaque icône prend la couleur de son type (la table des couleurs de la fiche 0125, inchangée ; la table des dessins est celle de la fenêtre de recherche). **La ligne verticale de couleur à gauche disparaît** : l'icône dit la même chose, avec une forme en plus de la couleur. 
+- **Le titre**, en gras (précédé de l'épingle 📌 si la note est épinglée), sur une ligne, coupé par « … » s'il est trop long (le nom entier en bulle d'aide, comme avant).
+- **Sous le titre, les étiquettes en puces** : une pastille de la couleur de l'étiquette puis son nom (sans « # »). Un clic sur une puce filtre la liste par cette étiquette, sans ouvrir la note.
+- **Plus de date dans l'élément.** Le tri « Date de modification » garde son sens : il s'affiche toujours au-dessus de la liste (« Trier par : Date de modification », ou « Titre ») et la plus récemment modifiée reste en haut ; épinglées d'abord, comme avant. Ce qui disparaît, c'est seulement la lecture de la date sur chaque ligne ; rien n'est ajouté à la place (ni extrait, ni date relative).
+- Inchangés : un clic ouvre la note (Cmd+clic : nouvel onglet), la sélection, le glisser vers un dossier, le menu du clic droit, les touches Effacer et Suppr, le tri, les étoiles (dans la colonne de la note), le titre de la liste (celui de la racine est « Toutes les notes »).
+
+## 4. Hors périmètre
+
+La barre du haut, la barre de mise en forme, les étiquettes de la note ouverte et les onglets (autre fonction) ; le choix « + Nouveau » et le tri en texte de la maquette (la liste garde son « + », son chevron et son sélecteur de tri) ; la fenêtre de recherche, qui montre déjà ces icônes ; aucun changement de fichier ni de format.
+
+## 5. À décider par l'utilisateur
+
+La racine ne montre que les notes posées à la racine, comme avant. Son nom, « Toutes les notes » (maquette), pourrait faire croire qu'elle les montre toutes : si on le souhaite, une autre fonction lui ferait lister toutes les notes de l'espace de travail, et son nombre serait alors le total.

@@ -1,12 +1,12 @@
 //! Les dossiers de l'espace de travail ouvert, vus depuis l'interface.
 
 use application::use_cases::{
-    CreateFolder, ListFolders, ListShownFolders, MoveFolder, RenameFolder,
+    CountNotesByFolder, CreateFolder, ListFolders, ListShownFolders, MoveFolder, RenameFolder,
 };
 use domain::{Folder, FolderName};
 
 use super::Session;
-use crate::ApiError;
+use crate::{ApiError, FolderCountItem};
 
 impl Session {
     /// Les chemins des dossiers à montrer, dans l'ordre de l'arbre : tous ceux de l'espace de
@@ -20,6 +20,22 @@ impl Session {
         let opened = self.opened()?;
         let folders = ListShownFolders::new(&*opened.store, &*opened.index).execute()?;
         Ok(folders.iter().map(Folder::to_path).collect())
+    }
+
+    /// Le nombre de notes de chaque dossier qui en contient (`""` : la racine), sous-dossiers non
+    /// comptés, par ordre alphabétique des chemins : les compteurs de la liste des dossiers.
+    ///
+    /// # Errors
+    ///
+    /// Un [`ApiError`] dont le message dit ce qui a échoué ; espace de travail illisible, aucun
+    /// espace de travail ouvert.
+    pub fn count_notes_by_folder(&self) -> Result<Vec<FolderCountItem>, ApiError> {
+        let index = self.index()?;
+        Ok(CountNotesByFolder::new(&*index)
+            .execute()?
+            .into_iter()
+            .map(|(folder, count)| FolderCountItem { folder, count })
+            .collect())
     }
 
     /// Les chemins de tous les dossiers qui existent sur le disque, ceux des fiches d'un CRM
@@ -67,5 +83,43 @@ impl Session {
         let moved =
             MoveFolder::new(&*store).execute(&Folder::parse(path)?, &Folder::parse(into)?)?;
         Ok(moved.to_path())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use application::testing::{FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore};
+
+    use super::*;
+
+    #[test]
+    fn notes_are_counted_by_the_folder_that_holds_them() {
+        let opener = FakeOpener::new(Arc::new(InMemoryNoteStore::with_notes(&[
+            ("a.md", "# Alpha"),
+            ("Travail/b.md", "# Bêta"),
+            ("Travail/c.md", "# Gamma"),
+        ])));
+        let session = Session::new(
+            Arc::new(opener),
+            Arc::new(FakePreferences::default()),
+            Arc::new(FixedClock::default()),
+        );
+        assert!(session.count_notes_by_folder().is_err());
+        session.add_workspace("Notes", "/Users/moi/Notes").unwrap();
+        assert_eq!(
+            session.count_notes_by_folder().unwrap(),
+            [
+                FolderCountItem {
+                    folder: String::new(),
+                    count: 1,
+                },
+                FolderCountItem {
+                    folder: "Travail".into(),
+                    count: 2,
+                },
+            ]
+        );
     }
 }

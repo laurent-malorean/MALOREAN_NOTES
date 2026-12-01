@@ -2,6 +2,7 @@
 // dossiers, et la barre du filtre par étiquette au-dessus de la liste des notes.
 import type { TagItem } from "../bridge";
 import { t } from "../i18n";
+import { tagColor } from "../state/tag-field";
 
 /** Ce que l'utilisateur peut demander depuis une étiquette. */
 export interface TagActions {
@@ -15,7 +16,15 @@ const MARK = "#";
 
 const label = (tag: string) => `${MARK}${tag}`;
 
-/** Les pastilles des étiquettes d'une note, ou rien si elle n'en a pas ; un clic en choisit une. */
+/** La pastille de couleur d'une étiquette : la couleur que l'application lui donne partout (palette, tirée de son nom). */
+function colorDot(tag: string): HTMLElement {
+  const dot = document.createElement("span");
+  dot.className = "tag-dot";
+  dot.style.setProperty("--label-color", `var(--palette-${tagColor(tag)})`);
+  return dot;
+}
+
+/** Les puces des étiquettes d'une note, ou rien si elle n'en a pas ; un clic en choisit une. */
 export function tagChips(
   tags: readonly string[],
   select: (tag: string) => void,
@@ -27,7 +36,7 @@ export function tagChips(
     ...tags.map((tag) => {
       const chip = document.createElement("span");
       chip.className = "note-tag";
-      chip.textContent = label(tag);
+      chip.append(colorDot(tag), tag);
       chip.title = t("etiquettes-notes-portant", { nom: tag });
       // La pastille est dans le bouton de la note : le clic ne l'ouvre pas.
       chip.addEventListener("click", (event) => {
@@ -60,11 +69,11 @@ export function renderTagsList(
       item.classList.toggle("selected", tag.name === active);
       const name = document.createElement("span");
       name.className = "tag-name";
-      name.textContent = label(tag.name);
+      name.textContent = tag.name;
       const count = document.createElement("span");
       count.className = "tag-count";
       count.textContent = String(tag.count);
-      item.append(name, count);
+      item.append(colorDot(tag.name), name, count);
       item.addEventListener("click", () => select(tag.name));
       return item;
     }),

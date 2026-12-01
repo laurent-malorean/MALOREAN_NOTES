@@ -215,6 +215,18 @@ pub struct TagItem {
     pub count: usize,
 }
 
+/// Le nombre de notes d'un dossier, pour les compteurs de la liste des dossiers.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct FolderCountItem {
+    /// Le chemin du dossier depuis l'espace de travail (`""` pour la racine).
+    pub folder: String,
+    /// Le nombre de notes qu'il contient directement, sous-dossiers non comptés.
+    #[ts(type = "number")]
+    pub count: usize,
+}
+
 /// Une note trouvée par la recherche.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]

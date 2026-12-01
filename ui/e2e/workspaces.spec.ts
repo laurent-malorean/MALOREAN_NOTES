@@ -25,7 +25,6 @@ async function launch(page: Page) {
 }
 
 const switcher = (page: Page) => page.locator(".workspace-switcher");
-const bar = (page: Page) => page.locator(".workspace-bar");
 const titles = (page: Page) => page.locator(".note-title");
 const menuEntries = (page: Page) => page.locator(".context-menu button");
 const tabs = (page: Page) => page.getByRole("tab");
@@ -55,7 +54,7 @@ test("ajouter un espace de travail : choisir un dossier, le nommer ; ce qui est 
   await addTravail(page, "Bureau");
   await expect(switcher(page)).toHaveText("Bureau");
   await expect(titles(page)).toHaveText(["Réunion", "Budget"]);
-  await expect(page.locator(".folders-list")).toContainText("Bureau");
+  await expect(page.locator(".folders-list .folder-name").first()).toHaveText("Toutes les notes");
   await switcher(page).click();
   await expect(menuEntries(page)).toHaveText([
     "Notes",
@@ -88,7 +87,7 @@ test("passer d'un espace à l'autre, au clavier aussi, retrouve les colonnes de 
   await expect(switcher(page)).toHaveText("Notes");
   await expect(tabTitles(page)).toHaveText(["Courses", "Idée"]);
   await expect(tabs(page).filter({ hasText: "Idée" })).toHaveAttribute("aria-selected", "true");
-  await bar(page).click();
+  await switcher(page).click();
   await page
     .locator(".context-menu")
     .getByRole("menuitem", { name: "Travail", exact: true })
@@ -97,13 +96,14 @@ test("passer d'un espace à l'autre, au clavier aussi, retrouve les colonnes de 
   await expect(tabs(page).filter({ hasText: "Budget" })).toHaveAttribute("aria-selected", "true");
 });
 
-test("la barre du pied des dossiers montre l'espace ouvert et ouvre au-dessus d'elle le menu des espaces", async ({
+test("le sélecteur, en tête de la barre latérale, montre l'espace ouvert avec sa pastille et ouvre dessous le menu des espaces", async ({
   page,
 }) => {
   await launch(page);
   await addTravail(page, "Bureau");
-  await expect(bar(page)).toHaveText("Bureau");
-  await expect(bar(page)).toHaveAccessibleName("Espace de travail : Bureau");
+  await expect(switcher(page)).toHaveText("Bureau");
+  await expect(switcher(page)).toHaveAccessibleName("Espace de travail : Bureau");
+  await expect(page.locator(".workspace-bar")).toHaveCount(0);
   const bounds = async (selector: string) =>
     (await page.locator(selector).boundingBox()) as {
       x: number;
@@ -111,16 +111,24 @@ test("la barre du pied des dossiers montre l'espace ouvert et ouvre au-dessus d'
       width: number;
       height: number;
     };
-  const settings = await bounds("[data-settings]");
-  const barBox = await bounds(".workspace-bar");
+  const favorites = await bounds("[data-favorites]");
+  const box = await bounds(".workspace-switcher");
   const folders = await bounds(".folders");
-  expect(barBox.y).toBeGreaterThan(settings.y + settings.height - 1);
-  expect(barBox.x).toBeGreaterThanOrEqual(folders.x);
-  expect(barBox.x + barBox.width).toBeLessThanOrEqual(folders.x + folders.width + 1);
-  await bar(page).click();
+  expect(box.y + box.height).toBeLessThanOrEqual(favorites.y + 1);
+  expect(box.x).toBeGreaterThanOrEqual(folders.x);
+  expect(box.x + box.width).toBeLessThanOrEqual(folders.x + folders.width + 1);
+  // La pastille : la première lettre du nom, en majuscule, à la couleur d'accent.
+  const badge = await switcher(page).evaluate((element) => {
+    const style = getComputedStyle(element, "::before");
+    return { content: style.content, color: style.backgroundColor, width: style.width };
+  });
+  expect(badge.content).toBe('"B"');
+  expect(badge.color).not.toBe("rgba(0, 0, 0, 0)");
+  expect(Number.parseFloat(badge.width)).toBeGreaterThan(16);
+  await switcher(page).click();
   const menu = await bounds(".context-menu");
-  expect(menu.y + menu.height).toBeLessThanOrEqual(barBox.y);
-  expect(menu.y).toBeGreaterThanOrEqual(0);
+  expect(menu.y).toBeGreaterThanOrEqual(box.y + box.height - 1);
+  expect(menu.y + menu.height).toBeLessThanOrEqual(page.viewportSize()?.height ?? 10_000);
   await expect(menuEntries(page)).toHaveText([
     "Notes",
     "✓Bureau ouvert",
@@ -132,12 +140,12 @@ test("la barre du pied des dossiers montre l'espace ouvert et ouvre au-dessus d'
   await page.keyboard.press("ArrowUp");
   await expect(page.getByRole("menuitem", { name: "Notes", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(bar(page)).toHaveText("Notes");
+  await expect(switcher(page)).toHaveText("Notes");
   await expect(titles(page).first()).toHaveText("Courses");
-  await bar(page).click();
+  await switcher(page).click();
   await page.keyboard.press("Escape");
   await expect(page.locator(".context-menu")).toHaveCount(0);
-  await expect(bar(page)).toBeFocused();
+  await expect(switcher(page)).toBeFocused();
 });
 
 test("l'ancienne ligne « Changer d'espace de travail » du bas de la liste des notes a disparu", async ({

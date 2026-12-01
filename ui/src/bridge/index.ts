@@ -78,6 +78,7 @@ import type { SavedNote } from "./generated/SavedNote";
 import type { ContentTypeItem } from "./generated/ContentTypeItem";
 import type { SearchResultItem } from "./generated/SearchResultItem";
 import type { TagItem } from "./generated/TagItem";
+import type { FolderCountItem } from "./generated/FolderCountItem";
 import type { TemplatesFolderItem } from "./generated/TemplatesFolderItem";
 import type { TrashedNoteItem } from "./generated/TrashedNoteItem";
 import type { TrashInfo } from "./generated/TrashInfo";
@@ -167,6 +168,7 @@ export type {
   SavedNote,
   SearchResultItem,
   TagItem,
+  FolderCountItem,
   TemplatesFolderItem,
   TrashedNoteItem,
   TrashInfo,
@@ -210,6 +212,8 @@ export const listRecentNotes = (paths: readonly string[]) =>
   invoke<NoteListItem[]>("list_recent_notes", { paths });
 /** Chaque étiquette de l'espace de travail et son nombre de notes, par ordre alphabétique. */
 export const listTags = () => invoke<TagItem[]>("list_tags");
+/** Le nombre de notes de chaque dossier qui en contient (`""` : la racine), sous-dossiers non comptés. */
+export const countNotesByFolder = () => invoke<FolderCountItem[]>("count_notes_by_folder");
 /** Les étiquettes du contenu `path`, lues dans son fichier (en-tête d'une note, racine d'un canvas). */
 export const noteTags = (path: string) => invoke<string[]>("note_tags", { path });
 /** Donne ces étiquettes au contenu `path`, le reste du fichier inchangé ; rend celles qui sont écrites. */

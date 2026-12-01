@@ -25,28 +25,28 @@ test("on plie un dossier par sa flèche ; il reste plié au relancement, et se d
   page,
 }) => {
   await launch(page);
-  await expect(folderNames(page)).toHaveText(["Notes", "Perso", "Travail", "Réunions"]);
+  await expect(folderNames(page)).toHaveText(["Toutes les notes", "Perso", "Travail", "Réunions"]);
   await expect(page.locator(".folders-list .folder-icon")).toHaveCount(4);
   await expect(folderItem(page, "Travail")).toHaveAttribute("aria-expanded", "true");
   await expect(toggle(page, "Perso").locator("svg")).toHaveCount(0);
 
   await toggle(page, "Travail").click();
-  await expect(folderNames(page)).toHaveText(["Notes", "Perso", "Travail"]);
+  await expect(folderNames(page)).toHaveText(["Toutes les notes", "Perso", "Travail"]);
   await expect(folderItem(page, "Travail")).toHaveAttribute("aria-expanded", "false");
   // La flèche ne choisit pas le dossier.
-  await expect(page.locator(".folder-item.selected")).toHaveText("Notes");
+  await expect(page.locator(".folder-item.selected .folder-name")).toHaveText("Toutes les notes");
   await expect(titles(page)).toHaveText(["Idée"]);
 
   await page.reload();
 
-  await expect(folderNames(page)).toHaveText(["Notes", "Perso", "Travail"]);
+  await expect(folderNames(page)).toHaveText(["Toutes les notes", "Perso", "Travail"]);
   await expect(folderItem(page, "Travail")).toHaveAttribute("aria-expanded", "false");
 
   await folderItem(page, "Travail").focus();
   await page.keyboard.press("ArrowRight");
-  await expect(folderNames(page)).toHaveText(["Notes", "Perso", "Travail", "Réunions"]);
+  await expect(folderNames(page)).toHaveText(["Toutes les notes", "Perso", "Travail", "Réunions"]);
   await page.keyboard.press("ArrowLeft");
-  await expect(folderNames(page)).toHaveText(["Notes", "Perso", "Travail"]);
+  await expect(folderNames(page)).toHaveText(["Toutes les notes", "Perso", "Travail"]);
 
   // Cliquer le nom choisit le dossier, comme avant ; il reste plié.
   await folderItem(page, "Travail").click();
@@ -61,7 +61,7 @@ test("une note glissée sur un dossier plié y va toujours", async ({ page }) =>
   await expect
     .poll(() => page.evaluate(() => Object.keys(window.backend.notes).sort()))
     .toContain("Travail/idee.md");
-  await expect(folderNames(page)).toHaveText(["Notes", "Perso", "Travail"]);
+  await expect(folderNames(page)).toHaveText(["Toutes les notes", "Perso", "Travail"]);
 });
 
 test("un espace de travail à un seul niveau de dossiers se plie par sa racine, et le reste au relancement", async ({
@@ -72,21 +72,21 @@ test("un espace de travail à un seul niveau de dossiers se plie par sa racine, 
     "archives/vieux.md": { content: "# Vieux", modified: 1 },
   };
   await launch(page, notes, ["archives"]);
-  await expect(folderNames(page)).toHaveText(["Notes", "archives"]);
+  await expect(folderNames(page)).toHaveText(["Toutes les notes", "archives"]);
   await expect(folderItem(page, "")).toHaveAttribute("aria-expanded", "true");
 
   await toggle(page, "").click();
-  await expect(folderNames(page)).toHaveText(["Notes"]);
+  await expect(folderNames(page)).toHaveText(["Toutes les notes"]);
   await expect(folderItem(page, "")).toHaveAttribute("aria-expanded", "false");
   await expect(titles(page)).toHaveText(["Idée"]);
 
   await page.reload();
 
-  await expect(folderNames(page)).toHaveText(["Notes"]);
+  await expect(folderNames(page)).toHaveText(["Toutes les notes"]);
   await expect(folderItem(page, "")).toHaveAttribute("aria-expanded", "false");
 
   await toggle(page, "").click();
-  await expect(folderNames(page)).toHaveText(["Notes", "archives"]);
+  await expect(folderNames(page)).toHaveText(["Toutes les notes", "archives"]);
   await expect(folderItem(page, "")).toHaveAttribute("aria-expanded", "true");
 });
 
@@ -100,7 +100,7 @@ test("« Renommer… » du clic droit sur un dossier : le nouveau nom s'affiche,
   await page.locator("input.folder-input").fill("Projets");
   await page.keyboard.press("Enter");
 
-  await expect(folderNames(page)).toHaveText(["Notes", "Perso", "Projets", "Réunions"]);
+  await expect(folderNames(page)).toHaveText(["Toutes les notes", "Perso", "Projets", "Réunions"]);
   await expect(folderItem(page, "Projets/Réunions")).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => Object.keys(window.backend.notes).sort()))
@@ -114,7 +114,7 @@ test("« Renommer… » du clic droit sur un dossier : le nouveau nom s'affiche,
   await page.locator("input.folder-input").fill("Perso");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toContainText("existe déjà");
-  await expect(folderNames(page)).toHaveText(["Notes", "Perso", "Projets", "Réunions"]);
+  await expect(folderNames(page)).toHaveText(["Toutes les notes", "Perso", "Projets", "Réunions"]);
 
   // La racine ne se renomme pas.
   await folderItem(page, "").click({ button: "right" });

@@ -28,7 +28,6 @@ type ButtonsLayout = Pick<
   Layout,
   | "addButton"
   | "workspaceSwitcher"
-  | "workspaceBar"
   | "newNoteButton"
   | "newContentButton"
   | "searchField"
@@ -44,7 +43,6 @@ export function connectButtons(layout: ButtonsLayout, deps: ButtonsDeps): void {
   const { workspaces, run } = deps;
   layout.addButton.addEventListener("click", () => run(workspaces.add()));
   connectWorkspaceSwitcher(layout.workspaceSwitcher, workspaces.menu, deps.error);
-  connectWorkspaceSwitcher(layout.workspaceBar, workspaces.menu, deps.error, "above");
   connectNewContentMenu(layout, {
     createNote: () => run(deps.workspace.createNote()),
     entries: () => newContentEntries(deps),

@@ -27,6 +27,7 @@ import { fakeMindMaps, fakeNodeResults } from "./fake-mind-map";
 import { fakeEntryResults, fakeNotebook } from "./fake-notebook";
 import { fakeRenaming } from "./fake-rename";
 import { arrival, numberedTitle, shownTitle } from "./fake-unique-title";
+import { fakeFolderCounts, folderOf } from "./fake-folder-counts";
 import { fakeTags } from "./fake-tags";
 import { FIRST, fakeWorkspaces } from "./fake-workspaces";
 import { type FakeWriting, fakeWriting, fakeWritingState } from "./fake-writing";
@@ -148,7 +149,6 @@ const slug = (title: string | null) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "") || "sans-titre";
 
-const folderOf = (path: string) => path.slice(0, Math.max(path.lastIndexOf("/"), 0));
 const inFolder = (folder: string, name: string) => (folder ? `${folder}/${name}` : name);
 
 function freeName(folder: string, wanted: string, current?: string): string {
@@ -444,6 +444,7 @@ const commands: Record<string, (args: Record<string, string>) => unknown> = {
   ...fakeCrms(backend, { freeName, slug, tick: () => (clock += 1) }),
   ...fakeAgenda12(backend, { freeName, slug, tick: () => (clock += 1) }),
   ...fakeTags(backend, { tagsOf, tick: () => (clock += 1) }),
+  ...fakeFolderCounts(backend),
   ...fakeRenaming(backend, {
     ...{ titleOf, slug, fingerprint: fingerprintOf, tick: () => (clock += 1) },
   }),

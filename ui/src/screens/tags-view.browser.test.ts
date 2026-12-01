@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { tagColor } from "../state/tag-field";
 import { renderTagFilter, renderTagsList, tagChips } from "./tags-view";
 
 function container() {
@@ -21,7 +22,12 @@ describe("étiquettes d'une note", () => {
     parent.append(chips);
     expect(chips.className).toBe("note-tags");
     const items = [...chips.querySelectorAll<HTMLElement>(".note-tag")];
-    expect(items.map((item) => item.textContent)).toEqual(["#perso", "#loisirs"]);
+    expect(items.map((item) => item.textContent)).toEqual(["perso", "loisirs"]);
+    expect(
+      items.map((item) =>
+        item.querySelector<HTMLElement>(".tag-dot")?.style.getPropertyValue("--label-color"),
+      ),
+    ).toEqual([`var(--palette-${tagColor("perso")})`, `var(--palette-${tagColor("loisirs")})`]);
     expect(items[0]?.title).toBe("Notes portant l'étiquette « perso »");
     items[1]?.click();
     expect(chosen).toEqual(["loisirs"]);
@@ -46,9 +52,15 @@ describe("liste des étiquettes", () => {
     expect(list.querySelector(".tags-heading")?.textContent).toBe("Étiquettes");
     const items = [...list.querySelectorAll<HTMLButtonElement>(".tag-item")];
     expect(items.map((item) => item.querySelector(".tag-name")?.textContent)).toEqual([
-      "#loisirs",
-      "#perso",
+      "loisirs",
+      "perso",
     ]);
+    expect(
+      items.map((item) =>
+        item.querySelector<HTMLElement>(".tag-dot")?.style.getPropertyValue("--label-color"),
+      ),
+    ).toEqual([`var(--palette-${tagColor("loisirs")})`, `var(--palette-${tagColor("perso")})`]);
+    expect(items[0]?.firstElementChild?.className).toBe("tag-dot");
     expect(items.map((item) => item.querySelector(".tag-count")?.textContent)).toEqual(["1", "3"]);
     expect(items.map((item) => item.classList.contains("selected"))).toEqual([false, true]);
     items[0]?.click();

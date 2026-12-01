@@ -25,6 +25,7 @@ pub mod crm;
 pub mod crm_fiches;
 pub mod export;
 pub mod favorites;
+pub mod folders;
 pub mod history;
 pub mod language;
 pub mod links;
@@ -458,6 +459,7 @@ pub fn invoke_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         list_all_notes,
         list_tagged_notes,
         list_tags,
+        folders::count_notes_by_folder,
         tags::note_tags,
         tags::change_note_tags,
         rebuild_index,

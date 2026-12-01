@@ -154,7 +154,7 @@ test("la dernière case cochée est grisée avec sa raison, et se libère dès q
   await expect(reason).toBeHidden();
 });
 
-test("un reporting porte le repère de type turquoise dans la liste des notes, comme l'Agenda 12", async ({
+test("un reporting porte l'icône de type turquoise dans la liste des notes, comme l'Agenda 12", async ({
   page,
 }) => {
   await launch(page, {
@@ -166,7 +166,9 @@ test("un reporting porte le repère de type turquoise dans la liste des notes, c
     page
       .locator(".note-item")
       .filter({ has: page.getByText(title, { exact: true }) })
-      .evaluate((element) => getComputedStyle(element, "::before").backgroundColor);
+      .evaluate(
+        (element) => getComputedStyle(element.querySelector(".note-type-icon") as Element).color,
+      );
   expect(await markOf("Semaine 47 : du 16 novembre au 22 novembre 2026")).toBe(TURQUOISE);
   expect(await markOf("Un agenda")).toBe(TURQUOISE);
   expect(await markOf("Courses")).not.toBe(TURQUOISE);

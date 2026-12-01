@@ -64,9 +64,9 @@ test("une note montre ses étiquettes sous les onglets ; Entrée en ajoute une, 
   await page.locator(".properties-line").click();
   await expect(page.locator(".cm-content")).toContainText("tags: [perso, maison, vacances]");
   await expect(page.locator(".note-item", { hasText: "Courses" }).locator(".note-tag")).toHaveText([
-    "#perso",
-    "#maison",
-    "#vacances",
+    "perso",
+    "maison",
+    "vacances",
   ]);
   await expect(page.getByRole("navigation", { name: "Étiquettes" })).toContainText("vacances");
 });

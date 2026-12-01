@@ -91,9 +91,9 @@ describe("boutons de la fenêtre", () => {
     ]);
   });
 
-  it("la barre du pied des dossiers ouvre le même menu des espaces de travail", async () => {
+  it("le sélecteur d'espace de travail ouvre le menu des espaces de travail", async () => {
     const { layout, log } = setup();
-    layout.workspaceBar.click();
+    layout.workspaceSwitcher.click();
     await settle();
     expect(log).toEqual(["menu des espaces de travail"]);
   });

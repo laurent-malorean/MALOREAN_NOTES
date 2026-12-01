@@ -43,31 +43,7 @@ describe("sélecteur d'espace de travail", () => {
     expect(menu()?.textContent).toBe("Travail 2");
   });
 
-  it("la barre du pied ouvre le menu au-dessus d'elle, aussi large qu'elle, le focus dans le menu", async () => {
-    const button = switcher();
-    button.style.cssText = "position: fixed; left: 30px; top: 400px; width: 240px; height: 30px";
-    connectWorkspaceSwitcher(
-      button,
-      async () => [
-        { label: "Notes", checked: true, stateName: "ouvert", run: () => {} },
-        { label: "Travail", run: () => {} },
-      ],
-      () => {},
-      "above",
-    );
-    button.click();
-    await settle();
-    const box = (menu() as HTMLElement).getBoundingClientRect();
-    expect(box.bottom).toBe(396);
-    expect(box.left).toBe(30);
-    expect(box.width).toBeGreaterThanOrEqual(240);
-    expect(document.activeElement?.textContent).toContain("Notes");
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    expect(menu()).toBeNull();
-    expect(document.activeElement).toBe(button);
-  });
-
-  it("le menu du nom en tête prend le focus aussi, et ne s'élargit pas", async () => {
+  it("le menu prend le focus, ne s'élargit pas, et Échap rend le focus au sélecteur", async () => {
     const button = switcher();
     connectWorkspaceSwitcher(
       button,
@@ -78,6 +54,9 @@ describe("sélecteur d'espace de travail", () => {
     await settle();
     expect(document.activeElement?.textContent).toBe("Notes");
     expect(menu()?.style.minWidth).toBe("");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(menu()).toBeNull();
+    expect(document.activeElement).toBe(button);
   });
 
   it("un échec à lire la liste est signalé, sans menu", async () => {

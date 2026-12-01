@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NoteListItem } from "../bridge";
 import { closeContextMenu } from "./context-menu";
 import { dragged, stopDragging } from "./dragging";
+import { appIcon } from "./app-icons";
 import { type NoteActions, renderNotesList } from "./notes-list";
 import "../theme.css";
 import "../style.css";
@@ -71,14 +72,14 @@ function list() {
 }
 
 describe("liste des notes", () => {
-  it("montre les étiquettes de chaque note sous sa date ; un clic filtre sans ouvrir la note", () => {
+  it("montre les étiquettes de chaque note sous son titre ; un clic filtre sans ouvrir la note", () => {
     const container = list();
     const { asked, actions } = recorded();
     const tagged = [{ ...notes[0], tags: ["perso", "loisirs"] }, notes[1]];
     renderNotesList(container, tagged as typeof notes, null, actions);
     const [first, second] = [...container.querySelectorAll(".note-item")];
     expect(first?.lastElementChild?.className).toBe("note-tags");
-    expect(first?.lastElementChild?.previousElementSibling?.className).toBe("note-date");
+    expect(first?.lastElementChild?.previousElementSibling?.className).toBe("note-heading");
     expect(second?.querySelector(".note-tags")).toBeNull();
     container.querySelectorAll<HTMLElement>(".note-tag")[1]?.click();
     expect(asked).toEqual(["filtrer #loisirs"]);
@@ -101,12 +102,31 @@ describe("liste des notes", () => {
     expect(title.title).toBe("Compte rendu de la réunion de lundi");
   });
 
-  it("affiche la date de modification", () => {
+  it("ne montre pas la date de modification : le tri seul l'exprime", () => {
     const container = list();
     renderNotesList(container, notes, null, noActions);
-    expect(container.querySelector(".note-date")?.textContent).toMatch(
-      /^16\/11\/2026 \d{2}:\d{2}$/,
-    );
+    expect(container.querySelector(".note-date")).toBeNull();
+    expect(container.textContent).not.toMatch(/2026|\d{2}:\d{2}/);
+  });
+
+  it("met l'icône du type en tête de chaque élément, puis le titre", () => {
+    const container = list();
+    renderNotesList(container, notes, null, noActions);
+    const item = container.querySelector(".note-item") as HTMLElement;
+    const [icon, heading] = [...item.children];
+    expect(icon?.tagName.toLowerCase()).toBe("svg");
+    expect(icon?.getAttribute("class")).toBe("note-type-icon");
+    expect(icon?.getAttribute("aria-hidden")).toBe("true");
+    expect(heading?.className).toBe("note-heading");
+    expect(item.getAttribute("aria-label")).toBeNull();
+  });
+
+  it("n'a plus de ligne de couleur à gauche : l'icône dit le type", () => {
+    const container = list();
+    renderNotesList(container, notes, null, noActions);
+    const item = container.querySelector(".note-item") as HTMLElement;
+    expect(getComputedStyle(item, "::before").content).toBe("none");
+    expect(item.style.getPropertyValue("--type-mark-color")).toBe("");
   });
 
   it("met en évidence la note ouverte, et elle seule", () => {
@@ -391,23 +411,54 @@ describe("renommer une note de la liste", () => {
     expect(menuNames()).not.toContain("Renommer…");
   });
 
-  it("donne à chaque élément le repère de la couleur de son type, la note pour un type inconnu", () => {
+  it("donne à chaque élément l'icône et la couleur de son type, ceux de la note par défaut", () => {
     const container = list();
     const { actions } = recorded();
     const base = { title: "T", modified: 0, pinned: false, tags: [] };
     const typed: NoteListItem[] = [
       { ...base, path: "a.md", contentType: "researchNotebook" },
       { ...base, path: "b.md", contentType: "crmPerson" },
-      { ...base, path: "c.md", contentType: "kanban" as never },
+      { ...base, path: "c.md", contentType: "note" },
+      { ...base, path: "d.md", contentType: "mindMap" },
+      { ...base, path: "e.md", contentType: "canvas" },
+      { ...base, path: "f.md", contentType: "agenda12Event" },
     ];
     renderNotesList(container, typed, null, actions);
-    const colors = [...container.querySelectorAll<HTMLElement>(".note-item")].map((item) =>
-      item.style.getPropertyValue("--type-mark-color"),
-    );
-    expect(colors).toEqual([
+    const icons = [...container.querySelectorAll<SVGElement>(".note-type-icon")];
+    expect(icons.map((icon) => icon.style.getPropertyValue("--type-icon-color"))).toEqual([
       "var(--palette-bleu)",
       "var(--palette-rose)",
       "var(--palette-ardoise)",
+      "var(--palette-vert)",
+      "var(--palette-orange)",
+      "var(--palette-turquoise)",
     ]);
+    const drawn = (type: Parameters<typeof appIcon>[0]) => appIcon(type).innerHTML;
+    expect(icons.map((icon) => icon.innerHTML)).toEqual([
+      drawn("notebook"),
+      drawn("crm"),
+      drawn("note"),
+      drawn("mind-map"),
+      drawn("canvas"),
+      drawn("agenda-12"),
+    ]);
+  });
+
+  it("épingle : la punaise précède le titre, après l'icône", () => {
+    const container = list();
+    renderNotesList(
+      container,
+      [{ ...notes[0], pinned: true } as (typeof notes)[0]],
+      null,
+      noActions,
+    );
+    const heading = container.querySelector(".note-heading") as HTMLElement;
+    expect([...heading.children].map((child) => child.className)).toEqual([
+      "note-pin",
+      "note-title",
+    ]);
+    expect((container.querySelector(".note-item") as HTMLElement).firstElementChild?.tagName).toBe(
+      "svg",
+    );
   });
 });

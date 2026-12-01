@@ -21,31 +21,27 @@ const titles = (page: Page) => page.locator(".notes-list .note-title");
 const filterBar = (page: Page) => page.locator(".tag-filter");
 const tagsList = (page: Page) => page.getByRole("navigation", { name: "Étiquettes" });
 
-test("les étiquettes se voient sous la date ; un clic filtre tout l'espace de travail ; la croix retire le filtre", async ({
+test("les étiquettes se voient sous le titre ; un clic filtre tout l'espace de travail ; la croix retire le filtre", async ({
   page,
 }) => {
   await launch(page);
   const courses = page.locator(".note-item", { hasText: "Courses" });
-  await expect(courses.locator(".note-tag")).toHaveText(["#perso", "#maison"]);
+  await expect(courses.locator(".note-tag")).toHaveText(["perso", "maison"]);
   await expect(page.locator(".note-item", { hasText: "Idée" }).locator(".note-tag")).toHaveCount(0);
-  await expect(tagsList(page).locator(".tag-item")).toHaveText([
-    "#maison1",
-    "#perso2",
-    "#travail1",
-  ]);
+  await expect(tagsList(page).locator(".tag-item")).toHaveText(["maison1", "perso2", "travail1"]);
   await expect(filterBar(page)).toBeHidden();
 
-  await courses.locator(".note-tag", { hasText: "#perso" }).click();
+  await courses.locator(".note-tag", { hasText: "perso" }).click();
   await expect(titles(page)).toHaveText(["Courses", "Randonnée"]);
   await expect(filterBar(page)).toBeVisible();
   await expect(filterBar(page)).toContainText("#perso");
   await expect(page.locator(".list-heading")).toHaveText("#perso");
-  await expect(tagsList(page).locator(".tag-item.selected")).toHaveText("#perso2");
+  await expect(tagsList(page).locator(".tag-item.selected")).toHaveText("perso2");
 
   await filterBar(page).getByRole("button", { name: "Retirer le filtre" }).click();
   await expect(filterBar(page)).toBeHidden();
   await expect(titles(page)).toHaveText(["Courses", "Idée"]);
-  await expect(page.locator(".list-heading")).toHaveText("Notes");
+  await expect(page.locator(".list-heading")).toHaveText("Toutes les notes");
 });
 
 test("la liste des étiquettes filtre ; Échap retire le filtre ; choisir un dossier aussi", async ({
@@ -91,14 +87,14 @@ test("une étiquette ajoutée en écrivant entre dans la liste des étiquettes",
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.type(", jardin");
   await expect(tagsList(page).locator(".tag-item")).toHaveText([
-    "#jardin1",
-    "#maison1",
-    "#perso2",
-    "#travail1",
+    "jardin1",
+    "maison1",
+    "perso2",
+    "travail1",
   ]);
   await expect(page.locator(".note-item", { hasText: "Courses" }).locator(".note-tag")).toHaveText([
-    "#perso",
-    "#maison",
-    "#jardin",
+    "perso",
+    "maison",
+    "jardin",
   ]);
 });

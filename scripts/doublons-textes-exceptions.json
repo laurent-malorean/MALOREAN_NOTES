@@ -68,8 +68,8 @@
     "pourquoi": "Le nom proposé pour un nouveau favori est écrit dans l'espace de travail de l'utilisateur : il doit rester stable même si le libellé affiché change."
   },
   {
-    "cles": ["claude-outil-list-folders", "reglages-outils-ia-partie-dossiers"],
-    "pourquoi": "Titre de la partie « Dossiers » des outils offerts aux IA (Réglages), distinct du nom de l'activité d'un outil MCP dans la colonne Claude."
+    "cles": ["claude-outil-list-folders", "commun-dossiers", "reglages-outils-ia-partie-dossiers"],
+    "pourquoi": "Titre de la partie « Dossiers » des outils offerts aux IA (Réglages), nom de l'activité d'un outil MCP dans la colonne Claude et titre du bloc des dossiers de la barre latérale : trois contextes distincts, chacun pouvant être traduit à sa façon."
   },
   {
     "cles": ["claude-action-recherche", "reglages-outils-ia-partie-recherche"],

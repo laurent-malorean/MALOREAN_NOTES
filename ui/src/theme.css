@@ -193,14 +193,22 @@
   --tags-list-text-size: 13px;
   --tags-list-max-height: 35%;
   --tag-filter-text-size: 13px;
-  --recent-item-text-size: 13px;
   --workspace-switcher-text-size: 14px;
-  --workspace-bar-text-size: 13px;
   --note-order-text-size: 12px;
-  /* Repère de type de la liste des notes (fiche 0125) : ligne arrondie dans le retrait gauche de l'élément (0,7 rem), à 0,3 rem du bord haut et bas ; sa couleur est une couleur de la palette, choisie par la table de `state/type-colors.ts` */
-  --type-mark-width: 3px;
-  --type-mark-inset: 0.3rem;
-  --type-mark-margin: 0.3rem;
+  /* Icône de type de la liste des notes (fiche 0137) : son dessin et sa couleur (une couleur de la palette) viennent des tables de `state/type-colors.ts` ; puces d'étiquette, pastille de l'espace de travail et entrées de la barre latérale */
+  --note-icon-size: 16px;
+  --note-icon-stroke: 1.6;
+  --note-icon-gap: 0.55rem;
+  --tag-dot-size: 8px;
+  --tag-dot-gap: 0.3rem;
+  --side-entry-icon-size: 15px;
+  --side-entry-icon-gap: 0.1rem;
+  --side-heading-text-size: 11px;
+  --side-row-text-size: 14px;
+  --workspace-badge-size: 1.5rem;
+  --workspace-badge-radius: 6px;
+  --workspace-badge-text-size: 0.8rem;
+  --workspace-badge-gap: 0.5rem;
   /* Type de contenu montré sur chaque résultat de recherche, discret */
   --content-type-text-size: 11px;
   --notes-panel-width: 280px;

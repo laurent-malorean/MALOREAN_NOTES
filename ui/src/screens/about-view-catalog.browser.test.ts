@@ -38,10 +38,10 @@ function welcomeAndSearch(): string[] {
 function sidePanel(): string[] {
   const layout = createLayout(document.createElement("div"));
   return [
-    layout.workspaceSwitcher.title,
+    `${layout.workspaceSwitcher.title} ${layout.workspaceSwitcher.dataset.shortcut ?? ""}`,
     layout.recentButton.textContent ?? "",
-    layout.settingsButton.textContent ?? "",
-    layout.settingsButton.title,
+    layout.settingsButton.querySelector(".side-entry-name")?.textContent ?? "",
+    `${layout.settingsButton.title} ${layout.settingsButton.dataset.shortcut ?? ""}`,
     layout.settings.getAttribute("aria-label") ?? "",
   ];
 }
@@ -73,10 +73,10 @@ describe("la fenêtre lit ses textes dans le catalogue", () => {
       "Trier par ",
     ]);
     expect(sidePanel()).toEqual([
-      "Changer d'espace de travail (Cmd+Maj+E)",
+      "Changer d'espace de travail ⇧⌘E",
       "Récentes",
       "Réglages",
-      "Réglages (Cmd+,)",
+      "Réglages ⌘,",
       "Réglages",
     ]);
     const help = "Tirer pour changer la largeur ; double-clic : largeur par défaut";
@@ -94,8 +94,8 @@ describe("la fenêtre lit ses textes dans le catalogue", () => {
         "fenetre-version = Version { $version } (English)",
         "fenetre-largeur-dossiers = Folders width",
         "fenetre-accueil-choisir = Choose a notes folder",
-        "fenetre-reglages-aide = Settings (Cmd+,)",
       ].join("\n"),
+      "/locales/en/commun.ftl": "commun-reglages = Settings",
       "/locales/en/recherche.ftl": 'recherche-apercu = "Preview" <beta> & co',
     });
     setLanguage("en");
@@ -111,8 +111,8 @@ describe("la fenêtre lit ses textes dans le catalogue", () => {
     expect(ideas).toBe('"Preview" <beta> & co');
     const panel = sidePanel();
     expect(panel[1]).toBe("Récentes");
-    expect(panel[3]).toBe("Settings (Cmd+,)");
-    expect(panel[0]).toBe("Changer d'espace de travail (Cmd+Maj+E)");
+    expect(panel[3]).toBe("Settings ⌘,");
+    expect(panel[0]).toBe("Changer d'espace de travail ⇧⌘E");
     expect(edges()[0]).toMatch(/^Folders width \| Tirer pour changer/);
   });
 });
