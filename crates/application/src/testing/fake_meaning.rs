@@ -17,13 +17,26 @@ use crate::{
 #[derive(Debug, Clone, Copy)]
 pub struct FakeEmbedder {
     model: MeaningModel,
+    min_similarity: f32,
 }
 
 impl FakeEmbedder {
     /// Un moteur qui se donne pour `model`.
     #[must_use]
     pub fn new(model: MeaningModel) -> Self {
-        Self { model }
+        Self {
+            model,
+            min_similarity: -1.0,
+        }
+    }
+
+    /// Le même moteur, qui demande ce seuil de proximité ([`Embedder::min_similarity`]).
+    #[must_use]
+    pub fn with_min_similarity(self, min_similarity: f32) -> Self {
+        Self {
+            min_similarity,
+            ..self
+        }
     }
 
     fn embed(&self, role: &str, text: &str) -> Result<MeaningVector, MeaningError> {
@@ -61,6 +74,10 @@ impl Embedder for FakeEmbedder {
     fn embed_query(&self, query: &str) -> Result<MeaningVector, MeaningError> {
         self.embed("query", query)
     }
+
+    fn min_similarity(&self) -> f32 {
+        self.min_similarity
+    }
 }
 
 /// Modèles de sens en mémoire : un modèle est « téléchargé » quand on l'a demandé ; le
@@ -68,6 +85,7 @@ impl Embedder for FakeEmbedder {
 #[derive(Debug, Default)]
 pub struct FakeMeaningModels {
     downloaded: Mutex<Vec<MeaningModel>>,
+    min_similarity: Option<f32>,
 }
 
 impl FakeMeaningModels {
@@ -76,6 +94,16 @@ impl FakeMeaningModels {
     pub fn with(model: MeaningModel) -> Self {
         Self {
             downloaded: Mutex::new(vec![model]),
+            min_similarity: None,
+        }
+    }
+
+    /// Les mêmes modèles, dont les moteurs demandent ce seuil de proximité.
+    #[must_use]
+    pub fn with_min_similarity(self, min_similarity: f32) -> Self {
+        Self {
+            min_similarity: Some(min_similarity),
+            ..self
         }
     }
 
@@ -122,7 +150,13 @@ impl MeaningModels for FakeMeaningModels {
 
     fn open(&self, model: MeaningModel) -> Result<Arc<dyn Embedder>, MeaningError> {
         match self.state(model) {
-            ModelState::Downloaded => Ok(Arc::new(FakeEmbedder::new(model))),
+            ModelState::Downloaded => {
+                let embedder = FakeEmbedder::new(model);
+                Ok(Arc::new(match self.min_similarity {
+                    Some(floor) => embedder.with_min_similarity(floor),
+                    None => embedder,
+                }))
+            }
             ModelState::NotDownloaded => Err(MeaningError::ModelMissing(model)),
         }
     }

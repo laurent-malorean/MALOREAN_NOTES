@@ -85,6 +85,7 @@ impl Excerpt {
             .strip_prefix(note_title)
             .and_then(|rest| rest.strip_prefix(" > "));
         Self(vec![ExcerptPart::Text(match section {
+            Some(section) if start.is_empty() => section.to_owned(),
             Some(section) => format!("{section} — {start}"),
             None => start,
         })])
@@ -242,6 +243,13 @@ mod tests {
     fn a_segment_excerpt_shows_its_section_then_the_start_of_its_text() {
         let excerpt = Excerpt::of_segment("Ma note", "Ma note > Dessert", "Tarte\n  aux   pommes");
         assert_eq!(excerpt.parts(), [text("Dessert — Tarte aux pommes")]);
+    }
+
+    #[test]
+    fn a_segment_excerpt_without_text_shows_only_its_section_never_a_dangling_dash() {
+        let excerpt = Excerpt::of_segment("Carte", "Carte > Levain", "  \n ");
+        assert_eq!(excerpt.parts(), [text("Levain")]);
+        assert_eq!(Excerpt::of_segment("N", "N", "").parts(), [text("")]);
     }
 
     #[test]

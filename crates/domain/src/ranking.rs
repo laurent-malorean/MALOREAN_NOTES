@@ -4,6 +4,24 @@
 use std::collections::HashMap;
 
 use crate::NotePath;
+use crate::segments::Segment;
+
+/// Le seuil de proximité des modèles E5 : en dessous de ce produit scalaire avec la question, un
+/// segment n'est pas « proche par le sens », il est du bruit. Mesuré (fiche 0143) : E5 resserre
+/// ses ressemblances entre 0,70 et 0,90 ; des questions sans rapport avec l'espace de travail
+/// (« déclaration d'impôts », « football », un mot inventé…) n'ont jamais dépassé 0,843 sur un
+/// segment qui a du texte, alors que les questions qui ont une vraie réponse montent à 0,85-0,90.
+pub const MIN_SIMILARITY: f32 = 0.85;
+
+/// Le segment dit-il quelque chose par lui-même ? Un segment sans texte (une fiche du CRM qui n'a
+/// que son titre) n'est que son titre sous le chemin de son dossier : très court, il ressemble un
+/// peu à toute question (0,79-0,83 pour un mot inventé) et beaucoup à toute question qui contient
+/// le nom de son CRM. Le sens ne le propose donc jamais ; les mots le trouvent par son titre. Un
+/// nœud de carte mentale compte toujours : son titre est son contenu.
+#[must_use]
+pub fn has_own_content(segment: &Segment) -> bool {
+    !segment.text().trim().is_empty() || segment.node().is_some()
+}
 
 /// La constante du rang réciproque : plus elle est grande, moins la tête d'une liste pèse.
 pub const RECIPROCAL_RANK_CONSTANT: f32 = 60.0;
@@ -61,6 +79,22 @@ pub fn best_note_scores(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::segments::segments;
+
+    #[test]
+    fn a_segment_with_text_or_a_node_has_content_but_a_bare_fiche_title_has_none() {
+        let fiche = |body: &str| Segment::of_fiche(Some("CRM"), "Clément", body);
+        assert!(has_own_content(&fiche("Responsable des achats")[0]));
+        assert!(!has_own_content(&fiche("")[0]));
+        let node = Segment::of_node("Carte", "Levain", "", "0.1".to_owned());
+        assert!(has_own_content(&node));
+        assert!(has_own_content(&segments("N", "du texte")[0]));
+    }
+
+    #[test]
+    fn the_similarity_threshold_is_the_measured_one() {
+        assert!((MIN_SIMILARITY - 0.85).abs() < f32::EPSILON);
+    }
 
     fn note(name: &str) -> NotePath {
         NotePath::parse(&format!("{name}.md")).unwrap()

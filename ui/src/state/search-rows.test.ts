@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import type { ContentTypeItem, MeaningSearchItem, SearchResultItem } from "../bridge";
 import { detailText } from "../bridge/error-message";
 import type { Search } from "./screen";
-import { chosenRow, familyOf, movedChoice, searchRows, visibleRows } from "./search-rows";
+import {
+  chosenRow,
+  familyOf,
+  movedChoice,
+  SEARCH_LIMIT,
+  searchRows,
+  visibleRows,
+} from "./search-rows";
 
 function found(path: string, contentType: ContentTypeItem = "note", node: string | null = null) {
   const item: SearchResultItem = {
@@ -96,6 +103,41 @@ describe("la liste en deux sections", () => {
     expect(rows.meaning).toEqual({ kind: "notice", text: "panne" });
     expect(paths(rows.words)).toEqual(["a.md"]);
     expect(rows.words?.[0]?.alsoMeaning).toBe(false);
+  });
+});
+
+describe("le plafond de résultats", () => {
+  const many = (count: number, prefix: string) =>
+    Array.from({ length: count }, (_, index) => found(`${prefix}${index}.md`));
+
+  it("est celui de Rust : 100 résultats par section", () => {
+    expect(SEARCH_LIMIT).toBe(100);
+  });
+
+  it("n'est dit pour une section que si elle l'atteint, et chaque section le dit pour elle-même", () => {
+    const under = searchRows(
+      search(many(SEARCH_LIMIT - 1, "w"), used(...many(SEARCH_LIMIT - 1, "m"))),
+      "all",
+    );
+    expect([under.wordsCapped, under.meaningCapped]).toEqual([false, false]);
+    const words = searchRows(search(many(SEARCH_LIMIT, "w"), used(found("m.md"))), "all");
+    expect([words.wordsCapped, words.meaningCapped]).toEqual([true, false]);
+    const meaning = searchRows(search([], used(...many(SEARCH_LIMIT, "m"))), "all");
+    expect([meaning.wordsCapped, meaning.meaningCapped]).toEqual([false, true]);
+  });
+
+  it("ne dit rien sans réponse du sens ni des mots", () => {
+    const rows = searchRows(search(null), "all");
+    expect([rows.wordsCapped, rows.meaningCapped]).toEqual([false, false]);
+  });
+
+  it("se compte avant le filtre par type et avant le retrait des doublons", () => {
+    const rows = searchRows(
+      search(many(SEARCH_LIMIT, "w"), used(...many(SEARCH_LIMIT, "w"))),
+      "all",
+    );
+    expect(rows.meaning).toEqual({ kind: "found", rows: [] });
+    expect(rows.meaningCapped).toBe(true);
   });
 });
 

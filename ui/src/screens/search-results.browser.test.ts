@@ -90,6 +90,22 @@ describe("un résultat de la liste", () => {
     expect(element.querySelector(".search-quote")).not.toBeNull();
   });
 
+  it("n'affiche aucun extrait vide, jamais de guillemets vides, ni pour le sens ni pour les mots", () => {
+    for (const blank of ["", "   "]) {
+      const meaning = show(item({ excerpt: [{ text: blank, matched: false }] }), {
+        meaning: true,
+      });
+      expect(meaning.querySelector(".search-excerpt")).toBeNull();
+      expect(meaning.textContent).not.toContain("«");
+      expect(
+        show(item({ excerpt: [{ text: blank, matched: false }] })).querySelector(".search-excerpt"),
+      ).toBeNull();
+    }
+    expect(
+      show(item({ excerpt: [] }), { meaning: true }).querySelector(".search-excerpt"),
+    ).toBeNull();
+  });
+
   it("dit « aussi proche par le sens » quand le sens le trouve aussi", () => {
     expect(text(show(item({}), { also: true }), ".search-also")).toBe("aussi proche par le sens");
     expect(show(item({})).querySelector(".search-also")).toBeNull();

@@ -29,6 +29,8 @@ export interface FakeMeaning {
     computing: boolean;
     /** Chaque reconstruction de l'index de sens demandée. */
     rebuilds: number;
+    /** Les résultats du sens arrivent avec un extrait vide, comme avant la fiche 0143 pour une fiche du CRM. */
+    blankExcerpts: boolean;
     /** Termine le téléchargement en cours : le modèle est là, le calcul commence. */
     finishDownload: () => Promise<void>;
     /** Termine le calcul en cours : tous les segments ont leur vecteur. */
@@ -54,6 +56,7 @@ export function fakeMeaningState(params: URLSearchParams): FakeMeaning {
       vectors: ready ? Number.MAX_SAFE_INTEGER : 0,
       computing: false,
       rebuilds: 0,
+      blankExcerpts: false,
       finishDownload: async () => {},
       finishComputing: async () => {},
     },
@@ -100,12 +103,26 @@ function controls(
   };
 }
 
+/** Le texte d'un contenu sous son titre, sans l'en-tête YAML. */
+const bodyOf = (content: string) =>
+  content
+    .replace(/^---\n[\s\S]*?\n---\n/, "")
+    .replace(/^# .*$/m, "")
+    .trim();
+
+/**
+ * La règle de Rust (fiche 0143) : un contenu sans texte propre (le titre seul d'une fiche du CRM) n'est jamais
+ * « proche par le sens » : très court, il ressemblerait à toute question, `CRM` comprise.
+ */
+const hasOwnText = (note: { content: string }) => bodyOf(note.content) !== "";
+
 function resultOf(
   path: string,
   note: { content: string; modified: number },
   helpers: MeaningHelpers,
+  blank: boolean,
 ) {
-  const segment = note.content.replace(/^# .*\n+/, "").trim();
+  const segment = blank ? "" : note.content.replace(/^# .*\n+/, "").trim();
   const result: SearchResultItem = {
     ...{ path, title: /^# (.+)$/m.exec(note.content)?.[1]?.trim() ?? "Sans titre" },
     ...{ folder: helpers.folderOf(path), contentType: "note", container: null },
@@ -129,9 +146,13 @@ function searching(state: State, helpers: MeaningHelpers): Handler {
       return { results: [], meaning: { kind: "notComputed", model, text: detailText(message) } };
     }
     const wanted = expanded(helpers.folded(query).split(/\s+/).filter(Boolean));
+    // Le bruit mesuré : un titre seul ressemble à tout (0,79-0,83 pour un mot inventé, 0,90 pour « CRM »).
+    const alike = (note: { content: string }) =>
+      [...wanted].some((w) => helpers.folded(note.content).includes(w)) || !hasOwnText(note);
     const found = Object.entries(helpers.notes())
-      .filter(([, note]) => [...wanted].some((w) => helpers.folded(note.content).includes(w)))
-      .map(([path, note]) => resultOf(path, note, helpers));
+      .filter(([, note]) => alike(note) && hasOwnText(note))
+      .map(([path, note]) => resultOf(path, note, helpers, state.blankExcerpts))
+      .slice(0, 100);
     return { results: found, meaning: { kind: "used" } };
   };
 }

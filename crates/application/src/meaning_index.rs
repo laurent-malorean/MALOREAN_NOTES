@@ -187,7 +187,8 @@ pub trait MeaningIndex: Send + Sync + Debug {
 pub trait MeaningSearch: Send + Sync + Debug {
     /// Les `limit` segments les plus proches de `question`, du plus proche au plus lointain ; à
     /// score égal, par note (ordre alphabétique du chemin) puis par place dans la note. Seuls
-    /// comptent les segments qui ont un vecteur de `model`.
+    /// comptent les segments qui ont un vecteur de `model` et qui disent quelque chose par
+    /// eux-mêmes (`domain::ranking::has_own_content` : pas le titre seul d'une fiche du CRM).
     ///
     /// # Errors
     ///

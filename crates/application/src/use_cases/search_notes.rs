@@ -131,6 +131,12 @@ impl<'a> SearchNotes<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_cap_is_the_hundred_the_interface_names_in_its_notice() {
+        // `SEARCH_LIMIT` de `ui/src/state/search-rows.ts` : « 100 premiers résultats ».
+        assert_eq!(MAX_RESULTS, 100);
+    }
     use crate::testing::{InMemoryNoteStore, indexed};
 
     fn found(store: &InMemoryNoteStore, query: &str) -> Vec<String> {

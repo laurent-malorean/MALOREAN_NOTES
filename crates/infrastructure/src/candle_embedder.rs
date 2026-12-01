@@ -12,6 +12,7 @@ use candle_core::{DType, Device, Tensor};
 use candle_nn::VarBuilder;
 use candle_transformers::models::bert::{self, BertModel};
 use candle_transformers::models::xlm_roberta::{self, XLMRobertaModel};
+use domain::ranking::MIN_SIMILARITY;
 use domain::{Architecture, MeaningModel, MeaningVector, ModelFile};
 use tokenizers::{PaddingParams, Tokenizer, TruncationParams};
 
@@ -157,6 +158,10 @@ impl Embedder for CandleEmbedder {
             .map(|segment| format!("{SEGMENT_PREFIX}{segment}"))
             .collect();
         self.embed_all(&texts)
+    }
+
+    fn min_similarity(&self) -> f32 {
+        MIN_SIMILARITY
     }
 
     fn embed_query(&self, query: &str) -> Result<MeaningVector, MeaningError> {

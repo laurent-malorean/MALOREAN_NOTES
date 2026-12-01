@@ -85,6 +85,7 @@ pub fn meaning_index_contract<I: MeaningIndex + MeaningSearch>(empty_index: impl
     a_vector_put_again_replaces_the_old_one(&empty_index());
     nearest_orders_by_score_and_breaks_ties_by_place(&empty_index());
     nearest_counts_only_the_vectors_of_the_model(&empty_index());
+    nearest_skips_a_fiche_that_has_only_its_title(&empty_index());
     nearest_refuses_a_question_of_another_model(&empty_index());
     related_notes_use_the_best_pair_and_exclude_the_note(&empty_index());
     related_notes_are_limited_and_break_ties_by_path(&empty_index());
@@ -422,6 +423,28 @@ fn nearest_counts_only_the_vectors_of_the_model<I: MeaningIndex + MeaningSearch>
             .unwrap()
             .is_empty()
     );
+}
+
+/// Une fiche du CRM sans texte n'a que son titre sous celui de son CRM : elle n'est jamais
+/// « proche » (fiche 0143). Un nœud de carte mentale sans détail, lui, compte.
+fn nearest_skips_a_fiche_that_has_only_its_title<I: MeaningIndex + MeaningSearch>(index: &I) {
+    let mut all = Segment::of_fiche(Some("CRM"), "Clément", "");
+    all.extend(Segment::of_fiche(Some("CRM"), "Acme", "Industrie"));
+    all.push(Segment::of_node("Carte", "Levain", "", "0.1".to_owned()));
+    index.replace_segments(&path("crm.md"), &all).unwrap();
+    let waiting = pending(index, SMALL);
+    assert_eq!(waiting.len(), 3);
+    let vectors: Vec<_> = waiting.iter().map(|p| (p.id, axis(SMALL, 0))).collect();
+    index.put_vectors(SMALL, &vectors).unwrap();
+    let mut found: Vec<String> = index
+        .nearest(SMALL, &axis(SMALL, 0), 10)
+        .unwrap()
+        .iter()
+        .map(|f| f.segment.heading())
+        .collect();
+    found.sort();
+    assert_eq!(found, ["CRM > Acme", "Carte > Levain"]);
+    assert_eq!(index.status(SMALL).unwrap().with_vector, 3);
 }
 
 fn nearest_refuses_a_question_of_another_model<I: MeaningIndex + MeaningSearch>(index: &I) {

@@ -5,6 +5,7 @@ use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use domain::ranking::has_own_content;
 use domain::segments::{Segment, SegmentKey, reuse};
 use domain::{MeaningModel, MeaningVector, NotePath, dot_product};
 
@@ -206,6 +207,7 @@ impl MeaningSearch for MemoryMeaningIndex {
         let state = self.state();
         let mut found: Vec<(f32, &Row)> = state
             .vectored(model)
+            .filter(|(row, _)| has_own_content(&row.segment))
             .map(|(row, vector)| (dot_product(question.values(), vector.values()), row))
             .collect();
         found.sort_by(|a, b| {

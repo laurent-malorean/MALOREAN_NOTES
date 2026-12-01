@@ -283,7 +283,8 @@ impl MeaningSearch for SqliteMeaningIndex {
             let mut values = Vec::with_capacity(model.dimensions());
             let mut statement = connection.prepare(
                 "SELECT s.id, s.note, s.position, v.vector FROM segment_vectors AS v \
-                 JOIN segments AS s ON s.id = v.segment WHERE v.model = ?1",
+                 JOIN segments AS s ON s.id = v.segment WHERE v.model = ?1 \
+                 AND (trim(s.text) <> '' OR s.node IS NOT NULL)",
             )?;
             let mut rows = statement.query([model.name()])?;
             while let Some(row) = rows.next()? {

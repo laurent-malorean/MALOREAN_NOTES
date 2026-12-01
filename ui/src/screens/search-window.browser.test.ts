@@ -96,11 +96,41 @@ describe("fenêtre de recherche : une liste en deux sections", () => {
     );
   });
 
-  it("dit dans chaque section qu'aucune note n'est trouvée", () => {
+  it("dit qu'aucune note ne contient les mots, et que rien n'est proche par le sens, sans « 0 de plus »", () => {
     draw({ query: "pain", results: [], ideas: used() });
     expect(
       [...layout.searchList.querySelectorAll(".search-message")].map((m) => m.textContent),
-    ).toEqual(["Aucune note trouvée", "Aucune note trouvée"]);
+    ).toEqual(["Aucune note trouvée", "Rien de proche par le sens"]);
+    expect(sectionTitles()).toEqual(["Contient « pain »0", "Proche par le sens"]);
+  });
+
+  it("dit aussi que rien n'est proche quand le sens ne propose que ce que les mots ont trouvé", () => {
+    draw({ query: "pain", results: [found("a.md", "Mots")], ideas: used(found("a.md", "Mots")) });
+    expect(layout.searchList.querySelector(".search-nothing-close")?.textContent).toBe(
+      "Rien de proche par le sens",
+    );
+  });
+
+  it("dit que la liste est coupée quand une section atteint le plafond de 100 résultats, et seulement alors", () => {
+    const many = (count: number, prefix: string) =>
+      Array.from({ length: count }, (_, index) =>
+        found(`${prefix}${index}.md`, `${prefix}${index}`),
+      );
+    draw({ query: "pain", results: many(99, "w"), ideas: used(...many(99, "m")) });
+    expect(layout.searchList.querySelector(".search-cap")).toBeNull();
+    draw({ query: "pain", results: many(100, "w"), ideas: used(found("c.md", "Sens")) });
+    const caps = [...layout.searchList.querySelectorAll(".search-cap")];
+    expect(caps.map((cap) => cap.textContent)).toEqual([
+      "100 premiers résultats : précisez la recherche",
+    ]);
+    expect(caps[0]?.closest(".search-words")).not.toBeNull();
+    draw({ query: "pain", results: [], ideas: used(...many(100, "m")) });
+    const meaningCaps = layout.searchList.querySelectorAll(".search-meaning .search-cap");
+    expect(meaningCaps).toHaveLength(1);
+    expect(layout.searchList.querySelectorAll(".search-words .search-cap")).toHaveLength(0);
+    // Tout ce que le sens propose est déjà dans les mots : rien de visible n'a été coupé, la section ne le dit pas.
+    draw({ query: "pain", results: many(100, "m"), ideas: used(...many(100, "m")) });
+    expect(layout.searchList.querySelectorAll(".search-meaning .search-cap")).toHaveLength(0);
   });
 
   it("ouvre une note au clic, dans l'une ou l'autre section", () => {
