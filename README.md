@@ -4,9 +4,11 @@
 
 **Des notes Markdown pour Mac, avec l'IA intégrée et pilotables par un agent IA.**
 
+**Guide de l'utilisateur : [`doc/guide/README.md`](doc/guide/README.md)** : démarrer, ranger, retrouver, utiliser les IA, régler l'application.
+
 MALOREAN Notes est une application Mac pour écrire et ranger ses notes. Elle réunit la simplicité de rangement d'une application de notes (dossiers, recherche instantanée, notes épinglées) et le confort d'écriture d'un éditeur Markdown concentré (typographie soignée, mise en forme en direct, mode focus).
 
-Au-delà des notes, elle sait tenir une [carte mentale](doc/specs/carte-mentale.md), un [cahier de recherche](doc/specs/entree-de-cahier.md), un [canvas](doc/specs/canvas-comportement.md) et un [CRM avec son Kanban](doc/specs/crm.md).
+Au-delà des notes, elle sait tenir une [carte mentale](doc/guide/carte-mentale.md), un [cahier de recherche](doc/guide/cahier-de-recherche.md), un [canvas](doc/guide/canvas.md) et un [CRM avec son Kanban](doc/guide/crm.md).
 
 Elle embarque un **RAG local** : un modèle de sens tourne sur le Mac, hors connexion, retrouve les passages de vos notes par ce qu'ils disent, et les donne à Claude et aux agents branchés pour qu'ils répondent à partir de vos notes plutôt que de mémoire.
 
@@ -14,7 +16,9 @@ Deux IA y sont intégrées : Apple Intelligence pour corriger, reformuler et ré
 
 Enfin, l'application est **native MCP** : un agent IA comme Claude Code ou Codex la pilote de l'extérieur et fait tout ce que fait l'utilisateur, en respectant les mêmes règles.
 
-![Vue principale : dossiers, liste des notes, deux colonnes d'édition et colonne Claude Code](assets/captures/vue-principale.png)
+![Vue principale : barre latérale, liste des notes, deux colonnes d'édition et colonne Claude Code](assets/captures/vue-principale.png)
+
+![Vue principale en apparence sombre](assets/captures/vue-principale-sombre.png)
 
 ## Principes
 
@@ -27,12 +31,12 @@ Enfin, l'application est **native MCP** : un agent IA comme Claude Code ou Codex
 
 ### Les contenus
 
-- **Notes** : éditeur Markdown avec mise en forme en direct, enregistrement automatique, liens entre notes `[[ ]]` et liens entrants, étiquettes, notes épinglées, images collées en pièces jointes, tableaux, cases à cocher, modèles de note, note du jour, historique des versions, export PDF et Markdown, impression. Format : [`doc/format/note.md`](doc/format/note.md).
-- **Carte mentale** : une note montrée en carte, dont chaque nœud est une puce de la liste ; on la construit au clavier ou à la souris. Spécification : [`doc/specs/carte-mentale.md`](doc/specs/carte-mentale.md) ; format : [`doc/format/carte-mentale.md`](doc/format/carte-mentale.md).
-- **Cahier de recherche** : un cahier de laboratoire où l'on ne fait qu'ajouter des entrées datées et numérotées, jamais réécrites. Spécification : [`doc/specs/entree-de-cahier.md`](doc/specs/entree-de-cahier.md) ; format : [`doc/format/cahier-de-recherche.md`](doc/format/cahier-de-recherche.md).
-- **Canvas** : un tableau libre de cartes (texte, note ou média, page web, groupe) reliées par des flèches. Spécification : [`doc/specs/canvas-comportement.md`](doc/specs/canvas-comportement.md) ; format : [`doc/format/canvas.md`](doc/format/canvas.md).
-- **CRM** : entreprises, personnes, projets et actions, chaque fiche étant un fichier Markdown, avec un Kanban des actions par statut. Spécification : [`doc/specs/crm.md`](doc/specs/crm.md) ; format : [`doc/format/crm.md`](doc/format/crm.md).
-- **Rangement** : plusieurs espaces de travail, dossiers, jusqu'à trois colonnes d'édition à onglets côte à côte, notes récentes, palette de commandes, ouverture rapide par le titre. Spécifications : [favoris](doc/specs/favoris.md), [fermer les onglets](doc/specs/fermer-les-onglets.md) ; format : [`doc/format/espace-de-travail.md`](doc/format/espace-de-travail.md).
+- **Notes** : éditeur Markdown avec mise en forme en direct, enregistrement automatique, liens entre notes `[[ ]]` et liens entrants, étiquettes, notes épinglées, images collées en pièces jointes, tableaux, cases à cocher, modèles de note, note du jour, historique des versions, export PDF et Markdown, impression. Guide : [`doc/guide/notes.md`](doc/guide/notes.md).
+- **Carte mentale** : une note montrée en carte, dont chaque nœud est une puce de la liste ; on la construit au clavier ou à la souris. Guide : [`doc/guide/carte-mentale.md`](doc/guide/carte-mentale.md).
+- **Cahier de recherche** : un cahier de laboratoire où l'on ne fait qu'ajouter des entrées datées et numérotées, jamais réécrites. Guide : [`doc/guide/cahier-de-recherche.md`](doc/guide/cahier-de-recherche.md).
+- **Canvas** : un tableau libre de cartes (texte, note ou média, page web, groupe) reliées par des flèches. Guide : [`doc/guide/canvas.md`](doc/guide/canvas.md).
+- **CRM** : entreprises, personnes, projets et actions, chaque fiche étant un fichier Markdown, avec un Kanban des actions par statut. Guide : [`doc/guide/crm.md`](doc/guide/crm.md).
+- **Rangement** : plusieurs espaces de travail, dossiers, étiquettes, favoris, jusqu'à trois colonnes d'édition à onglets côte à côte, notes récentes, palette de commandes, ouverture rapide par le titre, corbeille. Guide : [`doc/guide/ranger-et-retrouver.md`](doc/guide/ranger-et-retrouver.md).
 
 ![Carte mentale](assets/captures/carte-mentale.png)
 
@@ -44,8 +48,10 @@ Enfin, l'application est **native MCP** : un agent IA comme Claude Code ou Codex
 
 ### Deux IA intégrées
 
-- **Apple Intelligence** : corriger, reformuler ou résumer la sélection, gratuitement, en privé et hors connexion, avec le modèle d'IA du Mac.
+- **Apple Intelligence** : corriger, reformuler ou résumer la sélection, gratuitement, en privé et hors connexion, avec le modèle d'IA du Mac (macOS 26 et Apple Intelligence activée).
 - **Claude Code** : une colonne à droite des notes pour discuter avec Claude, qui lit, crée et modifie les notes de l'espace de travail en passant par les règles de l'application (corbeille, pièces jointes, cahiers en ajout seul). Un réglage peut retenir ses modifications après une lecture du web, jusqu'à votre accord.
+
+Guide : [`doc/guide/ia.md`](doc/guide/ia.md).
 
 ![Colonne Claude Code](assets/captures/colonne-claude.png)
 
@@ -56,15 +62,15 @@ Enfin, l'application est **native MCP** : un agent IA comme Claude Code ou Codex
 - **RAG (génération augmentée par la recherche)** : chaque note est découpée en segments, section par section ; un modèle de sens multilingue ([E5](https://huggingface.co/intfloat/multilingual-e5-small), petit ou grand, au choix dans les Réglages) en calcule les vecteurs sur le Mac, rangés dans l'index de l'application. Claude, dans sa colonne, et tout agent branché par MCP cherchent par le sens (outil [`search_by_meaning`](doc/mcp/recherche.md#search_by_meaning)), reçoivent les extraits les plus proches et répondent en s'appuyant sur eux. Les vecteurs ne quittent jamais le Mac ; le modèle se télécharge une seule fois.
 - **Notes proches** : sous chaque note, les dix notes dont le sens est le plus proche.
 
-Une seule recherche, une seule liste : en haut les notes qui contiennent les mots tapés, en dessous celles qui en parlent, même avec d'autres mots, avec un aperçu du résultat choisi.
+Une seule recherche, une seule liste : en haut les notes qui contiennent les mots tapés, en dessous celles qui en parlent, même avec d'autres mots, avec un aperçu du résultat choisi. Guide : [`doc/guide/ranger-et-retrouver.md`](doc/guide/ranger-et-retrouver.md#retrouver-une-note).
 
-![Fenêtre de recherche](assets/captures/recherche.png)
+![Fenêtre de recherche : une liste en deux sections, « Contient » puis « Proche par le sens », et l'aperçu du résultat choisi](assets/captures/recherche.png)
 
 ### Pilotable par un agent IA (MCP)
 
-L'application offre ses actions aux IA par un serveur [MCP](https://modelcontextprotocol.io) local : 70 outils pour chercher, lire, créer, ranger et modifier les notes, les cartes mentales, les cahiers, les canvas et le CRM. Un agent fait donc tout ce que fait l'utilisateur, avec les mêmes règles. La liste complète des outils et leurs paramètres : [`doc/mcp/`](doc/mcp/).
+L'application offre ses actions aux IA par un serveur [MCP](https://modelcontextprotocol.io) local : 75 outils pour chercher, lire, créer, ranger et modifier les notes, les cartes mentales, les cahiers, les canvas et le CRM. Un agent fait donc tout ce que fait l'utilisateur, avec les mêmes règles. La liste complète des outils et leurs paramètres : [`doc/mcp/`](doc/mcp/).
 
-- **Branchement en deux clics** : dans les Réglages, catégorie « Brancher une IA », créez une clé de branchement, puis copiez le bloc prêt à coller pour Claude (`.mcp.json`) ou pour Codex (`~/.codex/config.toml`).
+- **Branchement en deux clics** : dans les Réglages, catégorie « Brancher une IA », créez une clé de branchement, puis copiez le bloc prêt à coller pour Claude (`.mcp.json`) ou pour Codex (`~/.codex/config.toml`). Pas à pas : [`doc/guide/ia.md`](doc/guide/ia.md#brancher-une-ia-extérieure).
 - **Sous votre contrôle** : aucun port réseau ouvert ; vous cochez les espaces de travail ouverts aux IA ; révoquer la clé coupe tout de suite les IA branchées.
 
 Exemples de demandes à un agent branché :
@@ -77,7 +83,7 @@ Exemples de demandes à un agent branché :
 
 MALOREAN Notes n'a pas encore de version téléchargeable : elle se construit depuis les sources (voir plus bas).
 
-L'application n'est pas signée par Apple : au premier lancement, faites un clic droit sur l'application, puis « Ouvrir ».
+L'application n'est pas signée par Apple : au premier lancement, faites un clic droit sur l'application, puis « Ouvrir ». Premiers pas : [`doc/guide/demarrer.md`](doc/guide/demarrer.md).
 
 ### Ce qu'il faut
 
@@ -107,6 +113,7 @@ Contrôles avant chaque commit : `./scripts/ci.sh` (formatage, lints sans averti
 
 Pour aller plus loin :
 
+- [`doc/guide/`](doc/guide/README.md) : le guide de l'utilisateur.
 - [`doc/produit.md`](doc/produit.md) : vision et périmètre.
 - [`doc/developpement/architecture.md`](doc/developpement/architecture.md) : couches, organisation du projet, parcours d'une action.
 - [`doc/format/`](doc/format/) : les formats de fichier de chaque type de contenu.
