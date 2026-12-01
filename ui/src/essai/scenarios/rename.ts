@@ -116,10 +116,38 @@ const listed = (title: string) =>
 const tabOf = (title: string) =>
   findAll<HTMLElement>('[role="tab"]').find((tab) => tab.textContent?.includes(title)) ?? null;
 
-/** Le clic droit sur `target` ouvre le menu, avec « Renommer… » : le choix est cliqué, la fenêtre s'ouvre. */
-async function openPrompt(trial: Trial, where: string, target: Element): Promise<void> {
-  rightClick(target);
-  const entry = await untilSeeing(`« ${RENAME} » dans le menu ${where}`, () => choice(), seenMenu);
+/** Combien de fois on refait le clic droit, et l'attente de chaque essai, en millisecondes. */
+const RIGHT_CLICKS = 10;
+const RIGHT_CLICK_WAIT = 1_500;
+
+/**
+ * Le clic droit sur l'élément que rend `target` ouvre le menu, avec « Renommer… » : le choix est cliqué, la fenêtre
+ * s'ouvre. Comme l'utilisateur qui voit l'écran se redessiner sous son geste, on retrouve l'élément et on refait le
+ * clic droit si le menu n'est pas venu : un onglet de CRM est redessiné quand le CRM finit de se charger (fiche 0142).
+ */
+async function openPrompt(
+  trial: Trial,
+  where: string,
+  target: () => Element | null,
+): Promise<void> {
+  let redrawn = 0;
+  let attempt = 0;
+  for (; attempt < RIGHT_CLICKS && choice() === undefined; attempt += 1) {
+    const element = target();
+    if (element === null) throw new Error(`${where} : l'élément du clic droit a disparu`);
+    rightClick(element);
+    await until("le menu", () => choice(), RIGHT_CLICK_WAIT).catch(() => null);
+    if (!element.isConnected) redrawn += 1;
+  }
+  if (attempt > 1)
+    trial.note(
+      `${where} : ${attempt} clics droits ; ${redrawn} élément(s) redessiné(s) sous le clic`,
+    );
+  const entry = await untilSeeing(
+    `« ${RENAME} » dans le menu ${where} (${redrawn} élément(s) redessiné(s) sous le clic)`,
+    () => choice(),
+    seenMenu,
+  );
   trial.check(`${where} : « ${RENAME} » a son icône`, entry.querySelector("svg") !== null);
   entry.click();
   await until(`la fenêtre du titre (${where})`, () => field(), WAIT);
@@ -133,7 +161,7 @@ async function validate(): Promise<void> {
 
 /** Le menu de l'onglet : la fenêtre est préremplie, un titre vide est dit dans la fenêtre qui reste ouverte. */
 async function refuseEmptyTitle(trial: Trial, kind: Kind): Promise<void> {
-  await openPrompt(trial, `de l'onglet de ${kind.name}`, tabOf(kind.title) as HTMLElement);
+  await openPrompt(trial, `de l'onglet de ${kind.name}`, () => tabOf(kind.title));
   const prefilled = field()?.value;
   trial.check(
     `${kind.name} : la fenêtre est préremplie avec le titre`,
@@ -163,8 +191,8 @@ async function checkFiches(env: Env, trial: Trial, before: string, after: string
 /** Le menu de la liste propose aussi « Renommer… » : annuler ne change rien. */
 async function cancelFromList(env: Env, trial: Trial, kind: Kind): Promise<void> {
   find<HTMLElement>('.folder-item[data-path=""]')?.click();
-  const item = await until("le contenu dans la liste", () => listed(kind.after), WAIT);
-  await openPrompt(trial, `de la liste, pour ${kind.name}`, item);
+  await until("le contenu dans la liste", () => listed(kind.after), WAIT);
+  await openPrompt(trial, `de la liste, pour ${kind.name}`, () => listed(kind.after));
   const current = field()?.value;
   trial.check(
     `${kind.name} : la fenêtre de la liste a le titre actuel`,

@@ -241,6 +241,24 @@ describe("menu des liens : [[ sous le curseur", () => {
     expect(menu()).toBeNull();
   });
 
+  it("ne laisse pas de menu quand une autre note est montrée avant l'arrivée de la liste", async () => {
+    const { view, editor, contents } = mount();
+    let late: (items: LinkableItem[]) => void = () => {};
+    contents.mockImplementationOnce(() => new Promise((resolve) => (late = resolve)));
+    type(view, "[[");
+    editor.show("autre note\n");
+    late(ITEMS);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(menu()).toBeNull();
+    // Le menu d'une frappe dans la nouvelle note n'est pas gêné.
+    view.focus();
+    view.dispatch({ selection: { anchor: view.state.doc.length } });
+    type(view, "[[");
+    await shown();
+    expect(document.querySelectorAll(".link-menu")).toHaveLength(1);
+  });
+
   it("n'existe pas sans ce qu'on peut lier", () => {
     const parent = document.createElement("div");
     document.body.replaceChildren(parent);

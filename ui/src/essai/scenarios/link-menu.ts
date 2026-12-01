@@ -62,6 +62,19 @@ const press = (key: string) =>
 
 const written = () => view().state.doc.toString();
 
+/** Le menu se ferme ; sinon l'échec dit l'état de l'éditeur (texte, focus, lignes) au lieu d'un délai dépassé. */
+async function closes(trial: Trial, what: string): Promise<void> {
+  const done = await until("le menu fermé", () => (menu() === null ? true : null), WAIT).catch(
+    () => null,
+  );
+  const focus = document.activeElement;
+  trial.check(
+    `${what} : le menu se ferme`,
+    done !== null,
+    `texte « ${written()} », focus ${focus?.tagName.toLowerCase()}.${focus?.className}, ${rows().length} lignes`,
+  );
+}
+
 /** Une note de ce titre dans `folder`. */
 async function noteTitled(env: Env, folder: string, title: string): Promise<void> {
   const { bridge } = env;
@@ -77,19 +90,23 @@ async function prepare(env: Env): Promise<void> {
   await noteTitled(env, "Essai", TWIN);
   await bridge.createCanvas("", CANVAS_TITLE);
   const draft = await bridge.createNote("");
+  const { content } = await bridge.readNote(draft.path);
   env.open(draft.path);
-  // La colonne montrait un canvas ou un CRM : l'éditeur n'est à l'écran qu'une fois la note chargée.
+  // La colonne montrait un canvas ou un CRM : l'éditeur n'est à l'écran qu'une fois la note chargée, et ce qui
+  // est tapé avant son chargement est remplacé par elle (fiche 0142) : on attend que l'éditeur montre le fichier.
   await until(
-    "l'éditeur de la note, à l'écran",
+    "l'éditeur de la note, à l'écran, avec son contenu",
     () => {
-      const content = find<HTMLElement>(".cm-content");
-      return content !== null && rectOf(content).width > 0 && view().state.doc.length === 0
-        ? content
+      const found = find<HTMLElement>(".cm-content");
+      return found !== null && rectOf(found).width > 0 && view().state.doc.toString() === content
+        ? found
         : null;
     },
     WAIT,
   );
+  await pause(300);
   view().focus();
+  view().dispatch({ selection: { anchor: view().state.doc.length } });
   await until(
     "le focus dans l'éditeur",
     () => (view().contentDOM === document.activeElement ? true : null),
@@ -138,7 +155,7 @@ async function bracketsScenario(env: Env, trial: Trial): Promise<void> {
   await pause(200);
   checkMenu(trial);
   press("Enter");
-  await until("le menu fermé", () => (menu() === null ? true : null), WAIT);
+  await closes(trial, "Entrée");
   const link = /\[\[([^\]]+)\]\]/.exec(written())?.[1] ?? "";
   trial.check(
     "le lien écrit contient le dossier du contenu choisi",
@@ -180,7 +197,7 @@ async function canvasScenario(env: Env, trial: Trial): Promise<void> {
       .join("|"),
   );
   press("Enter");
-  await until("le menu fermé", () => (menu() === null ? true : null), WAIT);
+  await closes(trial, "Entrée");
   trial.check(
     "un canvas s'écrit avec son extension",
     written().includes(`[[${CANVAS_NAME}.canvas]]`),
@@ -198,7 +215,7 @@ async function slashScenario(env: Env, trial: Trial): Promise<void> {
     menu()?.textContent ?? "",
   );
   press("Escape");
-  await until("le menu fermé", () => (menu() === null ? true : null), WAIT);
+  await closes(trial, "Échap");
   type(" ");
   const [lone] = await env.bridge.resolveLinks(["Essai/Doublon essai"]);
   trial.check(
