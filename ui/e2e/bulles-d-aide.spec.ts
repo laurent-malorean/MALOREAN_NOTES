@@ -104,13 +104,14 @@ test("au bord droit de la fenêtre, elle reste entièrement dans la fenêtre", a
   await expect(bubble(page).locator("kbd")).toHaveText("⌃⌘L");
 });
 
-test("un bouton grisé a sa bulle aussi (la barre n'a pas de note à mettre en forme)", async ({
-  page,
-}) => {
+test("un bouton grisé a sa bulle aussi (aucune note précédente à rejoindre)", async ({ page }) => {
   const params = new URLSearchParams({ notes: "{}", folders: "[]", remembered: "1" });
   await page.goto(`/e2e/app.html?${params.toString()}`);
-  await expect(bold(page)).toBeDisabled();
-  await bold(page).hover({ force: true });
+  const previous = page.getByRole("button", { name: "Revenir à la note précédente" });
+  await expect(previous).toBeDisabled();
+  await previous.hover({ force: true });
   await expect(bubble(page)).toBeVisible();
-  await expect(bubble(page).locator(".help-tooltip-name")).toHaveText("Gras");
+  await expect(bubble(page).locator(".help-tooltip-name")).toHaveText(
+    "Revenir à la note précédente",
+  );
 });
