@@ -482,6 +482,23 @@ mod tests {
     }
 
     #[test]
+    fn the_meaning_alone_proposes_only_the_notes_close_enough_and_the_mix_leaves_the_rest_out() {
+        let fixture = Fixture {
+            models: FakeMeaningModels::with(MODEL).with_min_similarity(0.2),
+            ..Fixture::computed(&NOTES)
+        };
+        // Seule la tarte parle de sucre : ni le cidre ni le pain ne sont assez proches.
+        let found = by_meaning_only(&fixture, "sucre").unwrap();
+        assert_eq!(found.meaning, MeaningUse::Used);
+        assert_eq!(titles(&found), ["Tarte"]);
+        assert_eq!(titles(&mixed(&fixture, "sucre").unwrap()), ["Tarte"]);
+        // Rien d'assez proche : une liste vide, pas les notes les moins éloignées.
+        let none = by_meaning_only(&fixture, "dragon").unwrap();
+        assert_eq!(none.meaning, MeaningUse::Used);
+        assert!(none.results.is_empty());
+    }
+
+    #[test]
     fn the_meaning_alone_says_why_it_is_missing_and_gives_no_note() {
         let missing = Fixture {
             models: FakeMeaningModels::default(),

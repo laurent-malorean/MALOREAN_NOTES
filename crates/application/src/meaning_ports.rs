@@ -98,6 +98,12 @@ pub trait Embedder: Send + Sync + Debug {
     ///
     /// [`MeaningError::ComputationFailed`] si le calcul échoue.
     fn embed_query(&self, query: &str) -> Result<MeaningVector, MeaningError>;
+
+    /// Le produit scalaire en dessous duquel un segment n'est plus « proche » d'une question : il
+    /// dépend de l'échelle des ressemblances du modèle. Par défaut, aucun seuil (de -1 à 1).
+    fn min_similarity(&self) -> f32 {
+        -1.0
+    }
 }
 
 /// Ce qui touche aux modèles de sens rangés sur le Mac.

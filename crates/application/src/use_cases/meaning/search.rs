@@ -67,9 +67,12 @@ impl<'a> SearchByMeaning<'a> {
         }
         let embedder = self.models.open(self.model)?;
         let vector = embedder.embed_query(question)?;
-        let found =
+        let mut found =
             self.search
                 .nearest(self.model, &vector, limit.saturating_mul(SEGMENTS_PER_NOTE))?;
+        // Du plus proche au plus lointain : ce qui passe le seuil est un début de liste.
+        let floor = embedder.min_similarity();
+        found.retain(|segment| segment.score >= floor);
         if found.is_empty() {
             return Ok(Vec::new());
         }
@@ -169,6 +172,33 @@ mod tests {
         let fixture = Fixture::computed(&NOTES);
         let found = search(&fixture).execute("farine", 10).unwrap();
         assert_eq!(found[0].preview, "farine levain eau");
+    }
+
+    #[test]
+    fn a_segment_under_the_similarity_threshold_of_the_engine_is_not_close() {
+        let fixture = Fixture::computed(&NOTES);
+        let embedder = crate::testing::FakeEmbedder::new(MODEL);
+        let question = crate::Embedder::embed_query(&embedder, "pommes").unwrap();
+        let scores: Vec<f32> = fixture
+            .meaning
+            .nearest(MODEL, &question, 10)
+            .unwrap()
+            .iter()
+            .map(|found| found.score)
+            .collect();
+        // Tarte est la seule note qui contienne « pommes » : seule elle est proche.
+        assert!(scores[0] > 0.4 && scores[1] < 0.1, "{scores:?}");
+        let floor = |floor: f32| {
+            let models = FakeMeaningModels::with(MODEL).with_min_similarity(floor);
+            SearchByMeaning::new(&*fixture.words, &*fixture.meaning, &models, MODEL)
+                .execute("pommes", 10)
+                .unwrap()
+        };
+        assert_eq!(titles(&floor(0.4)), ["Tarte"]);
+        // Un segment dont le score est exactement le seuil est gardé.
+        assert_eq!(titles(&floor(scores[0])), ["Tarte"]);
+        assert!(floor(scores[0] + 0.01).is_empty());
+        assert_eq!(floor(-1.0).len(), 3);
     }
 
     #[test]

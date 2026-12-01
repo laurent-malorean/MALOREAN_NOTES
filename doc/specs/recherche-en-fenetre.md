@@ -1,6 +1,6 @@
 # Recherche en fenêtre
 
-Spécification fonctionnelle (24/11/2026, refaite le 30/11/2026), demandée par l'utilisateur. Elle remplace l'affichage des résultats dans la liste des notes et le choix « Par les mots / Par le sens » sous le champ ; le 30/11, la fenêtre à deux colonnes devient **une seule liste en deux sections** (fiche 0132). Ce document se lit seul.
+Spécification fonctionnelle (24/11/2026, refaite le 30/11/2026, pertinence du sens le 01/12/2026), demandée par l'utilisateur. Elle remplace l'affichage des résultats dans la liste des notes et le choix « Par les mots / Par le sens » sous le champ ; le 30/11, la fenêtre à deux colonnes devient **une seule liste en deux sections** (fiche 0132). Ce document se lit seul.
 
 ![La fenêtre de recherche : filtres par type en haut, une liste en deux sections (« Contient… » puis « Proche par le sens ») avec l'aperçu du résultat choisi à droite, l'aide au clavier en bas, l'application assombrie derrière](../../assets/captures/recherche.png)
 
@@ -18,12 +18,20 @@ Voir d'un coup, pour les mêmes mots tapés, ce que la recherche par les mots tr
 ### La liste : deux sections
 
 - **« Contient « mot » · N »** en haut : les contenus qui contiennent les mots tapés (la recherche par les mots d'avant : même règle, même tri — celui de la liste des notes, épinglées d'abord —, mots surlignés dans le titre et dans l'extrait). Le titre de section reprend ce qui est tapé ; N est le nombre de résultats de la section.
-- **« Proche par le sens · N de plus »** en dessous : les contenus que la recherche par le sens ajoute, **sans ceux que les mots ont déjà trouvés**, du plus proche au moins proche, un trait bleu à gauche de la section ; l'extrait est la phrase du contenu qui explique le lien (entre guillemets, sans surlignage : il n'y a pas forcément de mot commun).
+- **« Proche par le sens · N de plus »** en dessous : les contenus que la recherche par le sens ajoute, **sans ceux que les mots ont déjà trouvés**, du plus proche au moins proche, un trait bleu à gauche de la section ; l'extrait est la phrase du contenu qui explique le lien (entre guillemets, sans surlignage : il n'y a pas forcément de mot commun). **Seul ce qui est vraiment proche y figure** (voir « Ce qui est proche », ci-dessous) : la section peut être courte ou vide, jamais remplie pour faire nombre.
 - **Un contenu trouvé des deux façons n'apparaît qu'une fois**, dans la section des mots, avec la mention discrète **« aussi proche par le sens »** à côté de son titre.
-- **Une section sans résultat** dit « Aucune note trouvée ».
+- **Une section sans résultat** : celle des mots dit « Aucune note trouvée » ; celle du sens dit **« Rien de proche par le sens »** (sans « 0 de plus »), qu'elle n'ait rien trouvé de proche ou que les mots aient déjà tout trouvé.
+- **Le plafond est dit.** Au plus 100 résultats par section. Une section qui atteint 100 le dit sous ses résultats : **« 100 premiers résultats : précisez la recherche »**. La section du sens ne le dit que si elle montre des lignes.
+- **Un extrait vide ne montre rien** : pas de ligne d'extrait, jamais de guillemets vides « ».
 - **Le sens manque** (modèle de sens non téléchargé) : la section du bas devient **une seule ligne**, « Recherche par le sens indisponible — télécharger le modèle », qui est un bouton : il ouvre les **Réglages > Index**. La section des mots répond seule.
 - **Le sens n'est pas encore calculé** (calcul en cours, ou pas commencé) : la section du bas dit « Calcul du sens : 120 / 411 segments » sous son titre et montre ce qui est déjà trouvé ; elle se met à jour à la fin du calcul.
 - **Une erreur du sens** est dite dans la section du bas ; la section des mots répond quand même.
+
+### Ce qui est proche par le sens
+
+- **Un seuil de proximité.** Le modèle de sens donne à chaque passage une ressemblance avec la question ; sous le seuil, le passage n'est pas « proche » et n'est pas proposé. Le seuil est de **0,85** pour les modèles E5 : il est posé juste au-dessus de la ressemblance la plus haute mesurée entre une question sans rapport et un passage qui a du texte (0,84), et au-dessous de celle des questions qui ont une vraie réponse (0,85 à 0,90). Il laisse donc dehors des ressemblances réelles mais faibles : les questions longues et précises (une phrase) passent mieux que les mots isolés. Il s'applique à la recherche, sans reconstruire l'index.
+- **Une fiche du CRM qui n'a que son titre n'est jamais proche par le sens** : sans texte, elle ne serait « proche » que par le chemin de son dossier (« CRM > Clément »), et un passage aussi court ressemble un peu à toute question. Les mots la trouvent par son titre. Un nœud de carte mentale sans détail compte : son titre est son contenu.
+- Le même seuil vaut pour l'outil de recherche par le sens de Claude.
 
 ### Les filtres par type
 
@@ -60,8 +68,8 @@ Une ligne d'aide au clavier : « ↑↓ choisir · ↩ ouvrir · ⌘↩ ouvrir d
 
 ## 4. Ce qui ne change pas
 
-- La recherche elle-même : seuil de 3 caractères, pause de frappe, 100 résultats au plus par les mots, mêmes règles et même tri.
+- La recherche par les mots : seuil de 3 caractères, pause de frappe, 100 résultats au plus, mêmes règles et même tri.
 - L'ouverture d'un résultat (clic, Cmd+clic, clic droit), la fermeture.
-- L'outil de recherche de Claude (par les mots, par le sens) et la recherche de nœuds dans les cartes mentales.
+- L'outil de recherche de Claude (par les mots, par le sens ; le sens suit le même seuil) et la recherche de nœuds dans les cartes mentales.
 - La recherche dans la note (Cmd+F) : autre fonction.
 - Les notes proches, les réglages « Index » (choix du modèle, téléchargement, reconstruction).

@@ -454,7 +454,7 @@ const commands: Record<string, (args: Record<string, string>) => unknown> = {
   }),
   search_notes: ({ query = "", order }) =>
     new Promise((resolve) =>
-      setTimeout(() => resolve(searchNotes(query, order)), backend.searchDuration),
+      setTimeout(() => resolve(searchNotes(query, order).slice(0, 100)), backend.searchDuration),
     ),
   ...fakeLinks({ notes: () => backend.notes, titleOf, folded, folderOf }),
   ...fakeVoice(backend),

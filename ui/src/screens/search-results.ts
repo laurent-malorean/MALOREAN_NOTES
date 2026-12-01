@@ -62,12 +62,14 @@ function titleElement(result: SearchResultItem, words: string): HTMLElement {
   return title;
 }
 
-/** L'extrait : les mots trouvés surlignés ; la phrase qui explique le lien, entre guillemets, pour le sens. */
-function excerptElement(result: SearchResultItem, meaning: boolean): HTMLElement {
+/** L'extrait : les mots trouvés surlignés ; la phrase qui explique le lien, entre guillemets, pour le sens. Un extrait
+ * vide ne montre rien : jamais de guillemets vides. */
+function excerptElement(result: SearchResultItem, meaning: boolean): HTMLElement | null {
+  const texte = result.excerpt.map((part) => part.text).join("");
+  if (texte.trim() === "") return null;
   const element = document.createElement("span");
   element.className = "search-excerpt";
   if (meaning) {
-    const texte = result.excerpt.map((part) => part.text).join("");
     element.classList.add("search-quote");
     element.textContent = t("recherche-citation", { texte });
     return element;
@@ -126,7 +128,8 @@ export function resultElement(
   body.append(head(row, context, meaning));
   if (result.contentType !== "note")
     body.append(line("span", "search-type", placeLabel(result.contentType, result.containerTitle)));
-  body.append(excerptElement(result, meaning));
+  const excerpt = excerptElement(result, meaning);
+  if (excerpt !== null) body.append(excerpt);
   item.append(iconElement(result), body);
   openOnClick(item, result.path, actions, result.node);
   item.addEventListener("contextmenu", (event) => {

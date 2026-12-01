@@ -95,3 +95,50 @@ fn the_real_small_model_keeps_the_contracts_and_matches_the_python_vectors() {
         assert!(similarity >= 0.999, "{similarity} pour la question {query}");
     }
 }
+
+/// Les mesures qui fondent le seuil de proximité (fiche 0143) : avec le vrai petit modèle, une
+/// question sans rapport reste sous le seuil face à des segments qui ont du texte ; la même
+/// question et le titre seul d'une fiche du CRM le dépassent, ce que le sens ne doit pas proposer.
+#[test]
+fn the_real_small_model_keeps_unrelated_questions_under_the_similarity_threshold() {
+    let Some(folder) = real_model_folder() else {
+        return;
+    };
+    let embedder = CandleEmbedder::load(MODEL, &folder).unwrap();
+    let segments: Vec<String> = [
+        "Recette de la tarte aux pommes\n\nÉplucher les pommes, étaler la pâte, ajouter le sucre et le beurre, cuire quarante minutes.",
+        "Liste de courses\n\nLait, œufs, farine, pommes, pain, fromage, café.",
+        "Notes de réunion du lundi > Décisions\n\nPlanning : livraison repoussée d'une semaine. Budget à revoir.",
+        "Voyage à Lisbonne > Jour 1\n\nArrivée en fin de matinée, tram 28 jusqu'à l'Alfama.",
+    ]
+    .iter()
+    .map(|text| (*text).to_owned())
+    .collect();
+    let vectors = embedder.embed_segments(&segments).unwrap();
+    let best = |question: &str| {
+        let question = embedder.embed_query(question).unwrap();
+        vectors
+            .iter()
+            .map(|vector| vector.similarity(&question))
+            .fold(f32::MIN, f32::max)
+    };
+    let threshold = embedder.min_similarity();
+    for unrelated in [
+        "football",
+        "déclaration d'impôts",
+        "physique quantique",
+        "zxqvw",
+    ] {
+        let score = best(unrelated);
+        assert!(score < threshold, "{unrelated} : {score}");
+    }
+    for related in ["tarte aux pommes", "décisions prises en réunion"] {
+        let score = best(related);
+        assert!(score >= threshold, "{related} : {score}");
+    }
+    let title_only = embedder
+        .embed_segments(&["CRM > Clément\n\n".to_owned()])
+        .unwrap();
+    let crm = embedder.embed_query("CRM").unwrap();
+    assert!(title_only[0].similarity(&crm) >= threshold);
+}

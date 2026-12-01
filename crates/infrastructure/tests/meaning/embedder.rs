@@ -43,6 +43,14 @@ fn a_tiny_model_keeps_the_shape_contract() {
 }
 
 #[test]
+fn the_e5_engines_ask_for_the_measured_similarity_threshold() {
+    for model in MeaningModel::ALL {
+        let (_folder, embedder) = tiny(model, 7);
+        assert!((embedder.min_similarity() - 0.85).abs() < f32::EPSILON);
+    }
+}
+
+#[test]
 fn many_segments_are_the_same_in_batches_as_alone_and_keep_their_order() {
     let (_folder, embedder) = tiny(MeaningModel::Small, 11);
     // 41 segments de longueurs en désordre : plus de deux lots de 16.

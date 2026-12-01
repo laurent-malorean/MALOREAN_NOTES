@@ -55,7 +55,7 @@ Réponse :
 
 ## `search_by_meaning`
 
-Cherche des notes par ce qu'elles disent plutôt que par leurs mots exacts : à utiliser quand on ne connaît pas les mots des notes (une idée, une question, un synonyme). La recherche par le sens est mêlée à celle par les mots. Si le sens n'est pas disponible (modèle de sens non téléchargé, calcul pas fini, échec), la recherche par mots répond seule et `reason` dit pourquoi, à dire à l'utilisateur.
+Cherche des notes par ce qu'elles disent plutôt que par leurs mots exacts : à utiliser quand on ne connaît pas les mots des notes (une idée, une question, un synonyme). La recherche par le sens est mêlée à celle par les mots ; elle ne propose que des passages assez proches de la question (seuil de proximité, fiche 0143) : la liste peut être plus courte que `limit`, voire ne venir que des mots, plutôt que remplie de notes sans rapport. Si le sens n'est pas disponible (modèle de sens non téléchargé, calcul pas fini, échec), la recherche par mots répond seule et `reason` dit pourquoi, à dire à l'utilisateur.
 
 **Paramètres** :
 

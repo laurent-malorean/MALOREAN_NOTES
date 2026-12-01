@@ -110,8 +110,8 @@ Cliquez dans le champ **« Rechercher dans toutes les notes »**, en haut à dro
 
 Une seule liste, deux sections :
 
-- **« Contient « mot » »** : les contenus qui contiennent les mots tapés, avec ces mots surlignés. Jusqu'à 100 résultats.
-- **« Proche par le sens »** : ceux qui parlent de la même chose, même sans les mêmes mots (chercher « dessert » peut trouver une recette de gâteau). Un contenu déjà trouvé par ses mots n'est pas répété : il porte la mention « aussi proche par le sens ».
+- **« Contient « mot » »** : les contenus qui contiennent les mots tapés, avec ces mots surlignés. Jusqu'à 100 résultats : au-delà, la liste le dit (« 100 premiers résultats : précisez la recherche »).
+- **« Proche par le sens »** : ceux qui parlent de la même chose, même sans les mêmes mots (chercher « dessert » peut trouver une recette de gâteau). Un contenu déjà trouvé par ses mots n'est pas répété : il porte la mention « aussi proche par le sens ». Seul ce qui est vraiment proche est montré : la section peut être courte, ou dire « Rien de proche par le sens » ; une fiche du CRM qui n'a que son titre n'y apparaît jamais (les mots la trouvent par son titre). Les questions d'une phrase précise marchent mieux que les mots isolés.
 
 Chaque résultat montre son icône de type, son titre, son dossier, une date de modification (« il y a 2 min », « hier », « 24 nov. ») et un extrait lisible. La recherche couvre les notes, les entrées de cahier, les nœuds de carte mentale, les canvas et les fiches du CRM. Au-dessus, des **filtres par type** avec leur nombre : « Tout », « Notes », « Cahiers », « Cartes mentales », « Canvas », « CRM », « Agendas 12 » (seuls ceux qui ont des résultats apparaissent).
 

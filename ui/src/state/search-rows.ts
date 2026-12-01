@@ -5,6 +5,12 @@ import { errorMessage } from "../bridge/error-message";
 import { t } from "../i18n";
 import type { Search } from "./screen";
 
+/**
+ * Le plafond de résultats que Rust rend par section (`MAX_RESULTS` de `search_notes.rs`) : une section qui l'atteint a
+ * peut-être été coupée, la liste le dit.
+ */
+export const SEARCH_LIMIT = 100;
+
 /** Une famille de contenus : un filtre par type. */
 export type FamilyId = "canvas" | "mindMap" | "notebook" | "crm" | "agenda" | "note";
 
@@ -77,6 +83,10 @@ export interface SearchRows {
   /** `null` : la recherche par les mots n'a pas encore répondu. */
   readonly words: readonly Row[] | null;
   readonly meaning: MeaningPart;
+  /** La section des mots a atteint le plafond : elle a peut-être été coupée. */
+  readonly wordsCapped: boolean;
+  /** La section du sens a atteint le plafond. */
+  readonly meaningCapped: boolean;
 }
 
 /** Le contenu que désigne un résultat : son chemin et son nœud. */
@@ -132,6 +142,8 @@ export function searchRows(search: Search, filter: Filter): SearchRows {
     words: search.results === null ? null : inFamily(words, shown),
     meaning:
       meaning.kind === "found" ? { kind: "found", rows: inFamily(meaning.rows, shown) } : meaning,
+    wordsCapped: found.length >= SEARCH_LIMIT,
+    meaningCapped: (search.ideas?.results.length ?? 0) >= SEARCH_LIMIT,
   };
 }
 

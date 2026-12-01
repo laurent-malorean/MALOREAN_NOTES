@@ -2,7 +2,13 @@
 // « Proche par le sens »), l'aperçu du résultat choisi.
 import { t } from "../i18n";
 import { numberText } from "../i18n/dates";
-import type { Chip, Filter, Row, SearchRows } from "../state/search-rows";
+import {
+  type Chip,
+  type Filter,
+  type Row,
+  SEARCH_LIMIT,
+  type SearchRows,
+} from "../state/search-rows";
 import {
   message,
   type ResultContext,
@@ -87,12 +93,20 @@ function rowsOf(
   );
 }
 
+/** Le plafond atteint : la section a peut-être été coupée, on le dit sous ses résultats. */
+function capNotice(capped: boolean): Node[] {
+  if (!capped) return [];
+  const notice = message(t("recherche-plafond", { nombre: numberText(SEARCH_LIMIT) }));
+  notice.classList.add("search-cap");
+  return [notice];
+}
+
 /** La section des mots : « Contient « mot » · N ». */
 function wordsSection(rows: SearchRows, context: ListContext, actions: SearchListActions) {
   const title = t("recherche-contient", { mots: context.query.trim() });
   if (rows.words === null)
     return section("search-words", title, null, [message(t("recherche-en-cours"))]);
-  const content = rowsOf(rows.words, context, false, actions);
+  const content = [...rowsOf(rows.words, context, false, actions), ...capNotice(rows.wordsCapped)];
   return section("search-words", title, numberText(rows.words.length), content);
 }
 
@@ -122,10 +136,17 @@ function meaningSection(rows: SearchRows, context: ListContext, actions: SearchL
       return section(class_, title, null, [context.compute, notice]);
     }
     case "found": {
+      // Rien de proche : pas de « 0 de plus », la section le dit (le plafond n'y a rien coupé de visible).
+      if (part.rows.length === 0) {
+        const none = message(t("recherche-rien-de-proche"));
+        none.classList.add("search-nothing-close");
+        return section(class_, title, null, [context.compute, none]);
+      }
       const count = t("recherche-de-plus", { nombre: numberText(part.rows.length) });
       return section(class_, title, count, [
         context.compute,
         ...rowsOf(part.rows, context, true, actions),
+        ...capNotice(rows.meaningCapped),
       ]);
     }
   }
