@@ -242,6 +242,13 @@ describe("écran de réglages", () => {
     ]);
   });
 
+  it("au premier lancement, la liste des modifications après le web montre « Oui, il demande mon accord »", () => {
+    const { dialog } = open();
+    const select = dialog.querySelector<HTMLSelectElement>("select[name=claudeChangesAfterWeb]");
+    expect(select?.value).toBe("ask");
+    expect(select?.selectedOptions[0]?.textContent).toBe("Oui, il demande mon accord");
+  });
+
   it("n'applique rien pour un choix hors de la liste", () => {
     const { dialog, changes } = open();
     const select = dialog.querySelector<HTMLSelectElement>("select[name=claudeChangesAfterWeb]");

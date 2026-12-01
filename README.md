@@ -49,7 +49,7 @@ Enfin, l'application est **native MCP** : un agent IA comme Claude Code ou Codex
 ### Deux IA intégrées
 
 - **Apple Intelligence** : corriger, reformuler ou résumer la sélection, gratuitement, en privé et hors connexion, avec le modèle d'IA du Mac (macOS 26 et Apple Intelligence activée).
-- **Claude Code** : une colonne à droite des notes pour discuter avec Claude, qui lit, crée et modifie les notes de l'espace de travail en passant par les règles de l'application (corbeille, pièces jointes, cahiers en ajout seul). Un réglage peut retenir ses modifications après une lecture du web, jusqu'à votre accord.
+- **Claude Code** : une colonne à droite des notes pour discuter avec Claude, qui lit, crée et modifie les notes de l'espace de travail en passant par les règles de l'application (corbeille, pièces jointes, cahiers en ajout seul). Par défaut, ses modifications sont retenues après une lecture du web, jusqu'à votre accord (un réglage permet de les laisser passer).
 
 Guide : [`doc/guide/ia.md`](doc/guide/ia.md).
 

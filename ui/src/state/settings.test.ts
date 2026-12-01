@@ -32,14 +32,14 @@ const broken = {
 const stored = (value: unknown) => memoryStorage({ "malorean.settings": JSON.stringify(value) });
 
 describe("réglages", () => {
-  it("comptent 1 500 caractères par page au premier lancement, avec l'affichage d'origine et l'apparence sombre", () => {
+  it("comptent 1 500 caractères par page au premier lancement, avec l'affichage d'origine, l'apparence sombre et les modifications retenues après le web", () => {
     expect(DEFAULT_SETTINGS).toEqual({
       charactersPerPage: 1500,
       font: "serif",
       textSize: "medium",
       textWidth: "medium",
       appearance: "dark",
-      claudeChangesAfterWeb: "allow",
+      claudeChangesAfterWeb: "ask",
     });
     expect(loadSettings(memoryStorage())).toEqual(DEFAULT_SETTINGS);
   });

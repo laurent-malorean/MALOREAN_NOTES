@@ -166,7 +166,7 @@ describe("colonne Claude Code : un tour", () => {
     await settle();
     send("Range mes notes");
     expect(log).toContain("envoyer Range mes notes");
-    expect(changesAllowed).toEqual([true]); // par défaut, rien à demander même après le web
+    expect(changesAllowed).toEqual([false]); // par défaut, retenues après le web jusqu'à l'accord
     expect(shown()).toEqual(["Range mes notes", "Claude travaille…"]);
     announce({
       kind: "actionStarted",
