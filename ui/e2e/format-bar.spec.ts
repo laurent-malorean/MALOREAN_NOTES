@@ -130,7 +130,7 @@ test("les titres, les listes et la date du jour visent la ligne du curseur, à l
   }
   await selectWord(page, "beau");
   await button(page, "Insérer la date du jour").click();
-  await expect.poll(() => saved(page)).toMatch(/^# Voyage\nUn \d{1,2} \S+ \d{4} départ\./);
+  await expect.poll(() => saved(page)).toMatch(/^# Voyage\nUn \d{1,2}(?:er)? \S+ \d{4} départ\./);
   expect((await editorSelection(page)).focused).toBe(true);
 });
 

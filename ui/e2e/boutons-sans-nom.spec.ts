@@ -66,7 +66,7 @@ async function launch(page: Page) {
 
 const openIn = async (page: Page, title: string) => {
   await page
-    .locator(".folder-item", { hasText: title === "Courses" ? "Notes" : "Tout" })
+    .locator(".folder-item", { hasText: title === "Courses" ? /^Toutes les notes/ : /^Tout(?!es)/ })
     .first()
     .click();
   await page.locator(".note-item", { hasText: title }).click();
