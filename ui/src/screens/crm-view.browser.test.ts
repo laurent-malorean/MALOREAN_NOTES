@@ -122,12 +122,12 @@ describe("CRM : colonnes du Kanban", () => {
     expect(text(column("Cancel"), ".crm-count")).toBe("0");
   });
 
-  it("montre en rouge le nombre de cartes en retard, seulement s'il y en a", async () => {
+  it("dit en toutes lettres le nombre de cartes en retard, seulement s'il y en a", async () => {
     await mountCrm();
-    expect(text(column("TODO"), ".crm-late-count")).toBe("1");
-    expect(column("TODO").querySelector(".crm-late-count")?.getAttribute("title")).toBe(
-      "1 en retard",
-    );
+    const late = column("TODO").querySelector(".crm-late-count") as HTMLElement;
+    expect(late.textContent).toBe("1 en retard");
+    expect(late.hasAttribute("title")).toBe(false);
+    expect(late.hasAttribute("aria-label")).toBe(false);
     expect(column("Progress").querySelector(".crm-late-count")).toBeNull();
   });
 
