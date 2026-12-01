@@ -10,7 +10,8 @@ const READY: ClaudeStatusItem = { kind: "ready", email: "moi@example.com", organ
 const LOGGED_OUT: ClaudeStatusItem = { kind: "unavailable", text: detailText("pas connecté") };
 const ADDRESS = "https://claude.ai/oauth/authorize?faux=1";
 
-let container: HTMLDetailsElement;
+let container: HTMLElement;
+let toggle: HTMLButtonElement;
 let account: Account;
 let log: string[];
 let login: { resolve: () => void; reject: (error: unknown) => void };
@@ -20,7 +21,7 @@ let copy: Promise<null>;
 let stop: Promise<null>;
 
 function create() {
-  return createAccount(container, {
+  return createAccount(container, toggle, {
     backend: {
       logOutOfClaude: () => (log.push("déconnecter"), logout),
       logInToClaude: () =>
@@ -49,8 +50,10 @@ const visibleButtons = () =>
     .map((shown) => shown.textContent);
 
 beforeEach(() => {
-  container = document.createElement("details");
-  document.body.replaceChildren(container);
+  container = document.createElement("div");
+  container.hidden = true;
+  toggle = document.createElement("button");
+  document.body.replaceChildren(toggle, container);
   log = [];
   logout = Promise.resolve(null);
   copy = Promise.resolve(null);
@@ -59,8 +62,8 @@ beforeEach(() => {
 });
 
 describe("compte Claude : ce qui est montré", () => {
-  it("replié au départ, il attend la vérification de la connexion, sans action possible", () => {
-    expect(container.open).toBe(false);
+  it("fermé au départ, il attend la vérification de la connexion, sans action possible", () => {
+    expect(container.hidden).toBe(true);
     expect(find(".claude-account-summary").textContent).toBe("Compte Claude · vérification…");
     expect(button("[data-log-in]").disabled).toBe(true);
     expect(progress().hidden).toBe(true);
@@ -99,11 +102,65 @@ describe("compte Claude : ce qui est montré", () => {
   });
 });
 
+describe("compte Claude : le menu du compte", () => {
+  const key = (name: string) =>
+    new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true });
+
+  it("fermé au départ ; un clic sur le nom de la colonne l'ouvre, un second le ferme", () => {
+    expect(container.hidden).toBe(true);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    toggle.click();
+    expect(container.hidden).toBe(false);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    toggle.click();
+    expect(container.hidden).toBe(true);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("un clic ailleurs le ferme, un clic dedans ou sur le nom de la colonne non", () => {
+    toggle.click();
+    container.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    toggle.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    expect(container.hidden).toBe(false);
+    document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    expect(container.hidden).toBe(true);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("Échap le ferme et rend le curseur au nom de la colonne ; une autre touche ou fermé : rien", () => {
+    toggle.click();
+    button("[data-log-out]").dispatchEvent(key("a"));
+    expect(container.hidden).toBe(false);
+    button("[data-log-out]").dispatchEvent(key("Escape"));
+    expect(container.hidden).toBe(true);
+    expect(document.activeElement).toBe(toggle);
+    toggle.blur();
+    toggle.dispatchEvent(key("Escape"));
+    expect(document.activeElement).not.toBe(toggle);
+  });
+
+  it("Échap le ferme aussi quand le curseur est ailleurs, après un clic sur le nom de la colonne", () => {
+    toggle.click();
+    document.body.dispatchEvent(key("Escape"));
+    expect(container.hidden).toBe(true);
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it("une déconnexion ou une connexion l'ouvre, pour que la progression se voie", async () => {
+    account.showStatus(READY);
+    expect(container.hidden).toBe(true);
+    button("[data-log-out]").click();
+    expect(container.hidden).toBe(false);
+    await settle();
+  });
+});
+
 describe("compte Claude : se connecter, se déconnecter, changer de compte", () => {
   it("se connecter attend le navigateur, montre l'adresse, puis dit que c'est fait", async () => {
     account.showStatus(LOGGED_OUT);
     button("[data-log-in]").click();
-    expect(container.open).toBe(true);
+    expect(container.hidden).toBe(false);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
     expect(log).toEqual([`occupé ${signingIn()}`, "connecter"]);
     expect(progress().hidden).toBe(false);
     expect(progress().textContent).toBe(

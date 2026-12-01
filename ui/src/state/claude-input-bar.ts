@@ -98,11 +98,13 @@ export function saveTurnSettings(storage: PreferenceStorage, settings: TurnSetti
   }
 }
 
-/** Ce que dit la pastille des sous-agents en cours : « ● 0 agent », « ● 2 agents ». */
-export function runningAgentsText(map: AgentMap): string {
-  const running = map.agents.filter((agent) => agent.state === "running").length;
-  return t("claude-agents-pastille", { nombre: running });
-}
+/** Le nombre de sous-agents qui travaillent. */
+export const runningAgents = (map: AgentMap): number =>
+  map.agents.filter((agent) => agent.state === "running").length;
+
+/** Ce que dit la pastille des sous-agents en cours : « ● 1 agent », « ● 2 agents » (elle se cache à zéro). */
+export const runningAgentsText = (map: AgentMap): string =>
+  t("claude-agents-pastille", { nombre: runningAgents(map) });
 
 /** La durée de la réponse en cours, à la seconde : « 7 s », « 2 min 05 s ». */
 export function elapsedText(elapsedMs: number): string {

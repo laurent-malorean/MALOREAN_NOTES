@@ -40,15 +40,33 @@ afterEach(() => {
   delete document.documentElement.dataset.appearance;
 });
 
-describe("barre des onglets de conversation : largeur fixe", () => {
-  it("un onglet a la même largeur avec 1 et avec 30 onglets", () => {
-    show(many(1));
-    const alone = tabs()[0]?.getBoundingClientRect().width;
+describe("barre des onglets de conversation : largeur", () => {
+  const minimum = () => parseFloat(getComputedStyle(document.documentElement).fontSize) * 10;
+
+  it("un onglet seul remplit toute la barre, son titre n'est pas tronqué", () => {
+    show([{ id: 1, title: "Nouvelle conversation", running: false, active: true }]);
+    const only = tabs()[0] as HTMLElement;
+    expect(only.getBoundingClientRect().width).toBeCloseTo(scroller().clientWidth, 0);
+    expect(only.getBoundingClientRect().width).toBeGreaterThan(minimum());
+    const title = only.querySelector(".claude-tab-title") as HTMLElement;
+    expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
+  });
+
+  it("des onglets se partagent la barre, à largeur égale", () => {
+    show(many(2));
+    const [first, second] = tabs().map((tab) => tab.getBoundingClientRect().width);
+    expect(first).toBe(second);
+    expect(first).toBeCloseTo(scroller().clientWidth / 2, 0);
+  });
+
+  it("jamais plus étroits que la largeur minimale, avec 30 onglets comme avec 3", () => {
+    show(many(3));
+    const three = tabs()[0]?.getBoundingClientRect().width;
     show(many(30));
     expect(tabs()).toHaveLength(30);
-    expect(tabs()[0]?.getBoundingClientRect().width).toBe(alone);
-    expect(tabs()[29]?.getBoundingClientRect().width).toBe(alone);
-    expect(alone).toBeGreaterThan(60);
+    expect(tabs()[0]?.getBoundingClientRect().width).toBe(minimum());
+    expect(tabs()[29]?.getBoundingClientRect().width).toBe(minimum());
+    expect(three).toBe(minimum());
   });
 });
 

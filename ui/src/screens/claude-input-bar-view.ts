@@ -1,11 +1,12 @@
 // Barre de saisie de la colonne Claude Code : sous la zone du message, des pastilles cliquables,
 // comme Claude Code dans VS Code — modèle de Claude et niveau d'effort (un clic ouvre leur choix),
-// sous-agents en cours (un clic déplie la carte des agents), durée de la réponse, limite
-// d'utilisation et remplissage du contexte (bulle d'aide au survol), notes jointes (une croix pour
-// retirer, « + » pour en joindre) (fiche 0032).
+// sous-agents en cours, seulement quand au moins un travaille (un clic déplie la carte des agents),
+// durée de la réponse, limite d'utilisation et remplissage du contexte (bulle d'aide au survol),
+// notes jointes (« Note jointe : titre », une croix pour retirer, « + Joindre une note » pour en
+// joindre) (fiches 0032 et 0135).
 import type { TurnSettingsItem } from "../bridge";
 import { t } from "../i18n";
-import { type AgentMap, NO_AGENTS } from "../state/agent-map";
+import type { AgentMap } from "../state/agent-map";
 import { type ClaudeLoad, contextChip, type LoadChip, limitChip } from "../state/claude-load";
 import {
   type AttachedNote,
@@ -13,6 +14,7 @@ import {
   elapsedText,
   modelsText,
   NO_SETTINGS,
+  runningAgents,
   runningAgentsText,
   type SettingChoice,
   settingsText,
@@ -31,7 +33,7 @@ export interface InputBarHandlers {
 
 export interface InputBarView {
   showSettings(settings: TurnSettingsItem): void;
-  /** Le nombre de sous-agents en cours, zéro compris. */
+  /** Le nombre de sous-agents en cours ; la pastille se cache à zéro. */
   showAgents(map: AgentMap): void;
   /**
    * La charge annoncée par Claude Code, à l'instant `nowMs` : la version du modèle sur la pastille
@@ -130,11 +132,14 @@ function settingsPicker(
   };
 }
 
-/** La pastille d'une note jointe : son titre, et une croix pour la retirer. */
+/** La pastille d'une note jointe : « Note jointe : », son titre, et une croix pour la retirer. */
 function attachedChip({ path, title }: AttachedNote, detach: (path: string) => void) {
   const chip = document.createElement("span");
   chip.className = "claude-chip claude-attached-note";
   chip.title = path;
+  const label = document.createElement("span");
+  label.className = "claude-attached-label";
+  label.textContent = t("claude-note-jointe-etiquette");
   const name = document.createElement("span");
   name.className = "claude-attached-title";
   name.textContent = title;
@@ -142,7 +147,7 @@ function attachedChip({ path, title }: AttachedNote, detach: (path: string) => v
   const remove = button("claude-detach", "×", removal);
   remove.setAttribute("aria-label", removal);
   remove.addEventListener("click", () => detach(path));
-  chip.append(name, remove);
+  chip.append(label, name, remove);
   return chip;
 }
 
@@ -167,18 +172,19 @@ export function createInputBarView(chips: HTMLElement, handlers: InputBarHandler
   const showSettingsAndModel = settingsPicker(chips, (chosen) => handlers.chooseSettings(chosen));
   let settings: TurnSettingsItem = NO_SETTINGS;
   let model: string | null = null;
-  const agentsChip = button(
-    "claude-chip claude-agents-chip",
-    runningAgentsText(NO_AGENTS),
-    t("claude-agents-carte-montrer"),
-  );
+  const agentsChip = button("claude-chip claude-agents-chip", "", t("claude-agents-carte-montrer"));
+  agentsChip.hidden = true;
   const elapsed = document.createElement("span");
   elapsed.className = "claude-chip claude-elapsed";
   elapsed.title = t("claude-duree-reponse");
   elapsed.hidden = true;
   const attached = document.createElement("span");
   attached.className = "claude-attachments";
-  const attach = button("claude-chip claude-attach", "+", t("claude-joindre-note"));
+  const attach = button(
+    "claude-chip claude-attach",
+    `+ ${t("claude-joindre-note")}`,
+    t("claude-joindre-note"),
+  );
   attach.setAttribute("aria-label", t("claude-joindre-note"));
   const limit = loadChip("claude-limit");
   const context = loadChip("claude-context");
@@ -190,7 +196,11 @@ export function createInputBarView(chips: HTMLElement, handlers: InputBarHandler
       settings = next;
       showSettingsAndModel(settings, model);
     },
-    showAgents: (map) => (agentsChip.textContent = runningAgentsText(map)),
+    showAgents: (map) => {
+      const none = runningAgents(map) === 0;
+      agentsChip.hidden = none;
+      agentsChip.textContent = none ? "" : runningAgentsText(map);
+    },
     showLoad: (load, nowMs) => {
       model = load.model;
       showSettingsAndModel(settings, model);

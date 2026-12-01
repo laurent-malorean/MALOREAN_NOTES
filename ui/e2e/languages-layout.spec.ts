@@ -89,8 +89,9 @@ function claudeColumn(language: Language, size: Size) {
     await launch(page, language, size, { claudeAgents: "1" });
     await claudeButton(page).click();
     await expectNoOverflow(page, "colonne Claude, vide");
-    await column(page).locator(".claude-account-summary").click();
+    await column(page).locator(".claude-account-toggle").click();
     await expectNoOverflow(page, "colonne Claude, compte ouvert");
+    await page.keyboard.press("Escape");
     const input = column(page).getByRole("textbox");
     await input.fill(language.question);
     await input.press("Enter");

@@ -58,6 +58,7 @@ claude-compte-deconnecter = Se déconnecter
 claude-compte-deconnecter-aide = Déconnecter Claude Code de ce compte Claude
 claude-compte-connecter = Se connecter
 claude-compte-connecter-aide = Connecter Claude Code à un compte Claude, dans le navigateur
+claude-compte-menu-aide = Compte Claude : changer de compte, se déconnecter ou se connecter
 claude-compte-navigateur-ferme = Le navigateur ne s'est pas ouvert ? Ouvrez cette adresse :
 claude-compte-copier-lien = Copier le lien
 claude-compte-annuler = Annuler la connexion
@@ -206,6 +207,7 @@ claude-agents-pastille =
 claude-agents-carte-montrer = Montrer la carte des agents
 claude-duree-reponse = Durée de la réponse
 claude-joindre-note = Joindre une note
+claude-note-jointe-etiquette = Note jointe :{ " " }
 claude-note-retirer = Retirer « { $titre } » du message
 
 ## La charge : contexte et limite d'utilisation
