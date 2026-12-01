@@ -2,9 +2,11 @@
 // le texte provisoire est remplacé, rien n'est ajouté au cahier avant « Ajouter l'entrée ». Le moteur est le faux.
 import { expect, type Page, test } from "@playwright/test";
 import { detailText } from "./detail-text";
-import { launch, mic, say, toast, voice } from "./voice-journey";
+import { launch, mic as barMic, say, toast, voice } from "./voice-journey";
 
 const entryField = (page: Page) => page.locator(".notebook-entry-text");
+/** Un cahier se lit : la barre de mise en forme n'y est pas (fiche 0138), le micro est celui de sa zone de saisie. */
+const mic = (page: Page) => page.locator(".notebook-entry-microphone");
 
 /** Ouvre le cahier « Levures », le curseur dans sa zone de saisie, et démarre l'écoute par le micro. */
 async function listenInNotebook(page: Page) {
@@ -66,7 +68,8 @@ test("cahier de recherche : le raccourci démarre et arrête la dictée, Échap 
   await say(page, { kind: "provisional", text: "et la suite" });
   await expect(entryField(page)).toHaveValue("un test et la suite");
   await page.locator(".note-item", { hasText: "Courses" }).click();
-  await expect(mic(page)).toHaveAttribute("aria-pressed", "false");
+  // Une note a sa barre de mise en forme, dont le micro dit lui aussi que l'écoute est finie.
+  await expect(barMic(page)).toHaveAttribute("aria-pressed", "false");
   await say(page, { kind: "ended" });
   await page.locator(".note-item", { hasText: "Levures" }).click();
   await expect(entryField(page)).toBeVisible();

@@ -21,12 +21,16 @@ function mount(withMaps = true, failing = false) {
   element.style.cssText = "width:800px;height:500px;display:flex;flex-direction:column";
   const backlinks = document.createElement("nav");
   const related = document.createElement("nav");
+  const format = document.createElement("div");
+  format.hidden = true;
   element.append(backlinks, related);
   document.body.replaceChildren(element);
   const fake = fakeBackend({ "projet.md": MAP_NOTE, "autre.md": "# Autre\n\ntexte" });
   const edits: [string, MindMapGestureItem][] = [];
   const saved: [string, MindMapItem][] = [];
   const read: string[] = [];
+  /** Où en est la barre de mise en forme (cachée ?) quand la carte est lue : la carte se dessine sur sa place définitive. */
+  const formatWhenRead: boolean[] = [];
   const ignore = () => {};
   const errors: unknown[] = [];
   const opened: [string, boolean][] = [];
@@ -42,6 +46,7 @@ function mount(withMaps = true, failing = false) {
         ...fake.backend,
         readMindMap: async (path: string) => {
           read.push(path);
+          formatWhenRead.push(format.hidden === true);
           if (failing) throw new Error("carte illisible");
           return structuredClone(MAP);
         },
@@ -68,7 +73,7 @@ function mount(withMaps = true, failing = false) {
     events: { saved: ignore, titled: ignore, deleted: ignore, error: ignore },
   });
   const pane = createPane(
-    { element, backlinks, related },
+    { element, format, backlinks, related },
     {
       backend,
       shared,
@@ -84,6 +89,8 @@ function mount(withMaps = true, failing = false) {
   return {
     pane,
     element,
+    format,
+    formatWhenRead,
     edits,
     saved,
     read,
@@ -104,15 +111,27 @@ describe("colonne : une carte mentale", () => {
     const m = mount();
     await m.pane.load("projet.md");
     expect(mapShown(m.element)).toBe(true);
+    expect(m.format.hidden).toBe(true);
     await vi.waitFor(() =>
       expect(m.element.querySelectorAll(".mind-map-node[data-path]")).toHaveLength(2),
     );
     expect(m.read).toEqual(["projet.md"]);
     await m.pane.load("autre.md");
     expect(mapShown(m.element)).toBe(false);
+    expect(m.format.hidden).toBe(false);
     expect(m.element.querySelector(".mind-map")).toBeNull();
     await m.pane.load(null);
     expect(mapShown(m.element)).toBe(false);
+    expect(m.format.hidden).toBe(true);
+  });
+
+  it("cache la barre de mise en forme avant de lire la carte, même si la note d'avant la montrait", async () => {
+    const m = mount();
+    await m.pane.load("autre.md");
+    expect(m.format.hidden).toBe(false);
+    await m.pane.load("projet.md");
+    expect(m.formatWhenRead).toEqual([true]);
+    expect(m.format.hidden).toBe(true);
   });
 
   it("joue chaque geste par Rust sur la carte de la colonne, sans toucher au texte de la note", async () => {

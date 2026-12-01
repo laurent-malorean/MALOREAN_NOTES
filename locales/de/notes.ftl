@@ -1,5 +1,4 @@
 # Notes : les colonnes et leurs onglets, la liste des notes et son titre, le tri. Clés : `notes-…`.
-notes-parcours = Verlauf des Tabs
 notes-precedente = Zur vorherigen Notiz zurückkehren
 notes-suivante = Zur nächsten Notiz gehen
 notes-colonne = Spalte

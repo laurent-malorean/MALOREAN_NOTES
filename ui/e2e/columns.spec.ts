@@ -58,7 +58,7 @@ test("on écrit dans chaque colonne, chacune enregistre sa note, la liste suit l
 
 test("le plan et la recherche dans la note suivent la colonne active", async ({ page }) => {
   await launch(page);
-  await page.getByRole("button", { name: "Plan" }).click();
+  await page.keyboard.press("Meta+Shift+O");
   const outline = page.getByRole("navigation", { name: "Plan de la note" });
   await expect(outline.locator(".outline-item")).toHaveText(["Courses"]);
   await split(page).click();

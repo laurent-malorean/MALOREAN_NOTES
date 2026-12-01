@@ -22,6 +22,8 @@ function mount(withAgenda = true) {
   const star = document.createElement("button");
   const backlinks = document.createElement("nav");
   const related = document.createElement("nav");
+  const format = document.createElement("div");
+  format.hidden = true;
   const tags = document.createElement("div");
   element.append(tags, star, backlinks, related);
   document.body.replaceChildren(element);
@@ -68,7 +70,7 @@ function mount(withAgenda = true) {
     },
   };
   const pane = createPane(
-    { element, star, tags, backlinks, related },
+    { element, format, star, tags, backlinks, related },
     {
       backend: fake.backend,
       favorites: { state: async () => "empty", toggle: async () => {} },
@@ -78,7 +80,7 @@ function mount(withAgenda = true) {
       ...(withAgenda ? { agenda12 } : {}),
     },
   );
-  return { pane, element, star, calls, errors, state, notes: fake.notes };
+  return { pane, element, format, star, calls, errors, state, notes: fake.notes };
 }
 
 const grid = (element: HTMLElement) => element.querySelector(".agenda-grid");
@@ -89,15 +91,18 @@ describe("colonne : un agenda 12", () => {
     const m = mount();
     await m.pane.load("pro/salons.md");
     expect(m.element.classList.contains("agenda-shown")).toBe(true);
+    expect(m.format.hidden).toBe(true);
     await vi.waitFor(() => expect(grid(m.element)).not.toBeNull());
     expect(getComputedStyle(m.element.querySelector(".cm-editor") as HTMLElement).display).toBe(
       "none",
     );
     await m.pane.load("autre.md");
     expect(m.element.classList.contains("agenda-shown")).toBe(false);
+    expect(m.format.hidden).toBe(false);
     expect(m.element.querySelector(".agenda")).toBeNull();
     await m.pane.load(null);
     expect(m.element.querySelector(".agenda")).toBeNull();
+    expect(m.format.hidden).toBe(true);
   });
 
   it("l'étoile des favoris reste sur l'agenda 12", async () => {

@@ -136,7 +136,7 @@ test("les panneaux latéraux se cachent et se montrent, en plein écran comme en
 
 test("la ligne en cours reste au milieu quand les panneaux se cachent", async ({ page }) => {
   await launch(page);
-  await page.getByRole("button", { name: "Machine à écrire" }).click();
+  await page.keyboard.press("Meta+Shift+T");
   await columns(page).nth(0).locator(".cm-line").nth(2).click();
   for (let i = 0; i < 30; i += 1) await page.keyboard.press("ArrowDown");
   const offCentre = () =>

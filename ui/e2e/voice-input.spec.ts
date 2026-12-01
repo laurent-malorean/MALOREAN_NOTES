@@ -251,12 +251,16 @@ test("le micro est grisé hors d'un éditeur de texte : canvas ; actif dans un c
   await expect(mic(page)).toBeEnabled();
   await page.locator(".note-item", { hasText: "Levures" }).click();
   await expect(page.locator(".notebook-entry-text")).toBeVisible();
-  await expect(mic(page)).toBeEnabled();
-  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale");
-  await expect(mic(page)).toHaveAttribute("data-shortcut", "⌃⇧D");
+  // Un cahier se lit : pas de barre de mise en forme (fiche 0138), le micro est celui de sa zone de saisie.
+  const zone = page.locator(".notebook-entry-microphone");
+  await expect(mic(page)).toHaveCount(0);
+  await expect(zone).toBeEnabled();
+  await expect(zone).toHaveAttribute("title", "Saisie vocale");
+  await expect(zone).toHaveAttribute("data-shortcut", "⌃⇧D");
+  // Un canvas n'est pas un éditeur de texte : ni barre de mise en forme, ni micro.
   await page.locator(".note-item", { hasText: "plan" }).click();
-  await expect(mic(page)).toBeDisabled();
-  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale : ouvrez une note");
+  await expect(mic(page)).toHaveCount(0);
+  await expect(zone).toHaveCount(0);
   await page.locator(".note-item", { hasText: "Courses" }).click();
   await expect(mic(page)).toBeEnabled();
 });

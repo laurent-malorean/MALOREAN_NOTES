@@ -6,7 +6,7 @@ import { createOpenColumns } from "./app/columns";
 import { connectAppMenu } from "./app/app-menu";
 import { connectButtons } from "./app/buttons";
 import { connectCommands } from "./app/commands";
-import { connectFormatBar } from "./app/format-bar";
+import { connectColumnBars } from "./app/column-bars";
 import { createCurrentScreen } from "./app/current-screen";
 import { createExport } from "./app/export";
 import { createFoldMemory } from "./app/fold-memory";
@@ -50,11 +50,11 @@ const screen = createCurrentScreen((s) => (renderScreen(layout, s, actions), fol
 const columns = createOpenColumns({
   ...{ container: layout.columns, outline: layout.outline, screen, newPane: (p) => newPane(p) },
   changed: (now) =>
-    followColumns(now, { writing, layoutMemory, recent, menu, formatBar, claude, voice }),
+    followColumns(now, { writing, layoutMemory, recent, menu, columnBars, claude, voice }),
   ...{ printNote: (path) => exporting.printNote(path), copyNote: (p) => exporting.copyNote(p) },
   ...{ copyMarkdown: (p) => exporting.copyMarkdown(p), showHistory: (p) => history.show(p) },
   renaming: { available: (p) => renaming.available(p), start: (p) => renaming.start(p) },
-  run,
+  ...{ run, command: (command) => commands[command]() },
 });
 const layoutMemory = createLayoutMemory({ backend: bridge, storage: localStorage });
 const recent = createRecentNotes({ backend: bridge, screen, columns, storage: localStorage });
@@ -74,10 +74,10 @@ const trash = createTrash({
 });
 const tags = createTags({ backend: bridge, screen, columns, run });
 const shared = createSharedNotes({
-  backend: bridge,
+  ...{ backend: bridge, activity: (busy) => columnBars.saving(busy) },
   events: savingEvents({ columns, messages, workspace, recent }),
 });
-const voice = createVoiceInput({ ...messages, backend: bridge, columns, bar: layout.formatBar });
+const voice = createVoiceInput({ ...messages, backend: bridge, columns, bar: layout.mainArea });
 const writing = connectWritingModes(layout, { columns, storage: localStorage });
 const settings = connectSettings(
   { documentElement: document.documentElement, ...layout },
@@ -144,7 +144,7 @@ const commands = connectCommands({
   ...{ workspace, workspaces, templates, journal, folders, trash, settings, tags, recent, history },
   ...{ claude, notebooks, reporting, meaning, voice },
 });
-const formatBar = connectFormatBar(layout.formatBar, commands);
+const columnBars = connectColumnBars(layout, { columns, run });
 const menu = connectAppMenu({ backend: bridge, actions: commands, assistant, ...messages });
 void start({ messages, bridge, screen, columns, templates, workspace, journal, settings });
 if (__ESSAI__) void import("./essai").then((e) => e.start({ bridge, actions, workspace, columns }));

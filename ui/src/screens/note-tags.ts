@@ -95,6 +95,7 @@ class TagBar implements NoteTags {
         change: (next) => void this.change(next),
         draft: { get: () => this.draft, set: (text) => void (this.draft = text) },
         data: { field: FIELD_KEY },
+        compact: true,
       }),
     );
     if (typing) this.bar.querySelector<HTMLInputElement>(`[data-field="${FIELD_KEY}"]`)?.focus();

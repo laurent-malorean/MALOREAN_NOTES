@@ -312,7 +312,7 @@ describe("CRM d'une colonne", () => {
     });
     await pane.load("a.md");
     await vi.waitFor(() => expect(tags.querySelectorAll(".tag-chip")).toHaveLength(1));
-    (tags.querySelector(".tag-input") as HTMLInputElement).focus();
+    tags.querySelector<HTMLButtonElement>(".tag-new")?.click();
     expect([...tags.querySelectorAll(".tag-suggestion")].map((o) => o.textContent)).toEqual([
       "voyage1 note",
     ]);

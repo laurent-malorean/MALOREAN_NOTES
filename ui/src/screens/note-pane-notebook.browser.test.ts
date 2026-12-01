@@ -21,6 +21,8 @@ function mount(notebook?: NotebookActions) {
   const element = document.createElement("section");
   const backlinks = document.createElement("nav");
   const related = document.createElement("nav");
+  const format = document.createElement("div");
+  format.hidden = true;
   element.append(backlinks, related);
   document.body.replaceChildren(element);
   const fake = fakeBackend({ "levures.md": NOTEBOOK, "autre.md": OTHER });
@@ -31,7 +33,7 @@ function mount(notebook?: NotebookActions) {
     events: { saved: ignore, titled: ignore, deleted: ignore, error: ignore },
   });
   const pane = createPane(
-    { element, backlinks, related },
+    { element, format, backlinks, related },
     {
       backend: fake.backend,
       shared,
@@ -46,7 +48,7 @@ function mount(notebook?: NotebookActions) {
     view()?.dispatch({ selection: { anchor: NOTEBOOK.indexOf("#2026") + 3 } });
     pane.editor.openLinkAtCursor();
   };
-  return { pane, fake, errors, view, followLink, element };
+  return { pane, fake, errors, view, followLink, element, format };
 }
 
 describe("colonne : un cahier de recherche", () => {
@@ -202,5 +204,17 @@ describe("colonne : un cahier de recherche", () => {
     m.pane.destroy();
     expect(text.value).toBe("une idée");
     expect(voice.listening()).toBe(false);
+  });
+
+  it("n'a pas de barre de mise en forme tant qu'il est en lecture : sa saisie a sa zone d'entrée ; une note ordinaire l'a", async () => {
+    const m = mount();
+    await m.pane.load("levures.md");
+    expect(m.format.hidden).toBe(true);
+    expect(m.pane.editsNote()).toBe(false);
+    await m.pane.load("autre.md");
+    expect(m.format.hidden).toBe(false);
+    expect(m.pane.editsNote()).toBe(true);
+    await m.pane.load(null);
+    expect(m.format.hidden).toBe(true);
   });
 });

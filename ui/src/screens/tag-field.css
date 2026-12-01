@@ -61,6 +61,45 @@
   padding: 0 var(--space-3);
 }
 
+/* Le champ compact des colonnes (fiche 0138) : une ligne basse, « + étiquette » en pointillés à la place du champ. */
+.tag-field-compact {
+  gap: var(--space-2);
+}
+.tag-field-compact .tag-chip {
+  height: 22px;
+  padding-left: var(--space-2);
+  font-size: 0.8rem;
+}
+.tag-field-compact .tag-remove {
+  min-width: 22px;
+  padding: 0 var(--space-1);
+}
+.tag-new {
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--muted);
+  background: none;
+  border: 1px dashed var(--muted);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.tag-new:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.tag-field-compact .tag-input {
+  width: 9rem;
+  height: 24px;
+  min-height: 24px;
+  font-size: 0.8rem;
+  border-radius: 999px;
+}
+
 /* La liste des étiquettes qui existent : sous le champ, des lignes de 36 points, le nombre de notes à droite. */
 .tag-suggestions {
   position: fixed;

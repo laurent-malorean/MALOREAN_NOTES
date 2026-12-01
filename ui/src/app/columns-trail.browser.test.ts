@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fakePane, recordedScreen, settle, workspaceScreen } from "../../test-support/app-fixture";
+import { fakePane, recordedScreen, workspaceScreen } from "../../test-support/app-fixture";
 import { activeNote, noteFollowed, type Tab } from "../state/columns";
 import { type NotePosition, trailOf } from "../state/trail";
 import { createOpenColumns } from "./columns";
@@ -24,12 +24,12 @@ function mount() {
       return pane;
     },
     ...{ printNote: () => {}, copyNote: () => {}, copyMarkdown: () => {}, showHistory: () => {} },
+    command: () => {},
     run: (action) => void action.catch((error: unknown) => errors.push(error)),
   });
   const pane = () => panes[0] as ReturnType<typeof fakePane>;
   const trail = () => trailOf(columns.current().list[0]?.tabs[0] as Tab);
-  const arrows = () => [...container.querySelectorAll<HTMLButtonElement>(".trail-step")];
-  return { container, columns, pane, trail, arrows, errors };
+  return { container, columns, pane, trail, errors };
 }
 
 describe("parcours des onglets dans l'application", () => {
@@ -51,20 +51,17 @@ describe("parcours des onglets dans l'application", () => {
     expect(m.trail().back).toEqual([{ note: "a.md", position: at(3) }]);
   });
 
-  it("« ← » revient à la note précédente, à sa position ; « → » repart vers la suivante", async () => {
+  it("le pas en arrière revient à la note précédente, à sa position ; le pas en avant repart vers la suivante", async () => {
     const m = mount();
     await m.columns.openNote("a.md");
     m.pane().editor.position.mockReturnValue(at(7));
     await m.columns.followNote("b.md");
     m.pane().editor.position.mockReturnValue(at(9));
-    const [back, forward] = m.arrows();
-    back?.click();
-    await settle();
+    await m.columns.walk(0, -1);
     expect(activeNote(m.columns.current())).toBe("a.md");
     expect(m.pane().editor.restore).toHaveBeenLastCalledWith(at(7));
     expect(m.pane().editor.focus).toHaveBeenCalledTimes(1);
-    forward?.click();
-    await settle();
+    await m.columns.walk(0, 1);
     expect(activeNote(m.columns.current())).toBe("b.md");
     expect(m.pane().editor.restore).toHaveBeenLastCalledWith(at(9));
     expect(m.errors).toEqual([]);

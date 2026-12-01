@@ -20,8 +20,6 @@ export type FormatIcon =
   | "markdown"
   | "copy"
   | "focus"
-  | "outline"
-  | "typewriter"
   | "full-screen"
   | "full-screen-exit"
   | "claude";
@@ -32,7 +30,7 @@ export interface FormatButton {
   readonly icon: FormatIcon;
 }
 
-/** Les pilules de boutons, de gauche à droite : la mise en forme, puis les deux copies. */
+/** Les groupes de boutons de la barre de mise en forme, de gauche à droite : la mise en forme, puis les deux copies. */
 export const FORMAT_BAR: readonly (readonly FormatButton[])[] = [
   [
     { command: "bold", icon: "bold" },
@@ -75,7 +73,7 @@ export interface DisplayTool {
   readonly icon: FormatIcon;
 }
 
-/** Le troisième bloc, de gauche à droite : les boutons qui changent l'affichage, jamais le texte de la note. */
+/** Le bloc d'outils de la bande du haut, à droite de la recherche : les boutons qui changent l'affichage, jamais le texte de la note. */
 export const DISPLAY_TOOLS: readonly DisplayTool[] = [
   {
     key: "focus",
@@ -84,22 +82,6 @@ export const DISPLAY_TOOLS: readonly DisplayTool[] = [
     },
     command: "toggle-focus",
     icon: "focus",
-  },
-  {
-    key: "outline",
-    get label() {
-      return t("ecriture-plan");
-    },
-    command: "toggle-outline",
-    icon: "outline",
-  },
-  {
-    key: "typewriter",
-    get label() {
-      return t("ecriture-machine-a-ecrire");
-    },
-    command: "toggle-typewriter",
-    icon: "typewriter",
   },
   {
     key: "full-screen",

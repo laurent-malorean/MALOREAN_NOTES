@@ -46,6 +46,7 @@ button {
   justify-self: start;
   display: flex;
   align-items: center;
+  gap: var(--space-1);
   width: var(--window-reserve);
   height: var(--format-pill-height);
   padding-left: var(--window-bar-inset);
@@ -750,68 +751,60 @@ button {
   grid-template-rows: minmax(0, 1fr);
 }
 /* Les outils de la bande du haut : sur toute la place libre du haut de la fenêtre, de la fin de la réserve gauche
-   (boutons du Mac et bouton des panneaux) jusqu'à la colonne Claude Code, ou jusqu'au bord droit colonne fermée
-   (fiche 0116, qui complète la fiche 0092). Ils couvrent donc les colonnes des panneaux latéraux (la dernière
-   piste, celle de la colonne Claude Code, est exclue) et se centrent sur cette place libre, panneaux montrés
-   comme cachés : une seule règle, aucun JavaScript. La réserve est une marge gauche, jamais recouverte. */
+   (boutons du Mac, bouton des panneaux et flèches du parcours) jusqu'à la colonne Claude Code, ou jusqu'au bord droit
+   colonne fermée (fiche 0116). Ils couvrent donc les colonnes des panneaux latéraux (la dernière piste, celle de la
+   colonne Claude Code, est exclue) et se rangent à droite (fiche 0138). La réserve est une marge gauche, jamais
+   recouverte. */
 .editor-tools {
   grid-column: 1 / -2;
   grid-row: 1;
   padding: 0 0.8rem 0 calc(var(--window-reserve) + 0.8rem);
-  /* Conteneur de requête : le choix entre une, deux et trois lignes suit la largeur de la place libre
-     (sans la réserve gauche ni les marges), pas celle de la zone de l'éditeur ni de la fenêtre. */
-  container: editor-tools / inline-size;
 }
-/* Une seule ligne tant que la place le permet : mise en forme, copies, affichage, recherche. Les
-   blocs sont centrés dans la zone de l'éditeur (fiche 0092), pas collés à son bord droit. */
+/* Une seule ligne, toujours (fiche 0138) : le champ de recherche, qui rétrécit quand la place manque, puis le bloc
+   d'outils d'affichage, rangés à droite de la bande. */
 .tool-rows {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: var(--tool-block-gap);
 }
-/* Place insuffisante : deux lignes. En haut la mise en forme et les copies ; dessous l'affichage,
-   puis la recherche qui prend toute la largeur restante (jamais tronquée, jamais de ligne à moitié
-   vide). Le seuil est la largeur des trois blocs, des écarts et de la recherche à son minimum
-   (721,9 points mesurés, écarts de 12 points entre blocs : 705,1 avec les anciens écarts de 6,4 points) ; une
-   requête de conteneur n'accepte pas de variable, d'où la valeur en rem (45,15 rem = 722,4 points), gardée par le
-   parcours « top-bar-rows ». La requête mesure la place utile des outils (sans leurs marges) : la
-   réserve gauche, panneaux cachés, est une marge, donc le seuil ne bouge pas (fiche 0098). Chaque ligne reste centrée : la première, plus étroite que la zone,
-   est au milieu ; la seconde, dont la recherche prend la largeur restante, la remplit. */
-@container editor-tools (max-width: 45.15rem) {
-  .tool-rows {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    justify-content: stretch;
-    row-gap: 0.4rem;
-  }
-  .tool-rows > .format-bar {
-    grid-column: 1 / -1;
-    justify-content: center;
-  }
-  .tool-rows > .search-field {
-    max-width: none;
-    width: 100%;
-  }
-}
-/* Plus étroit encore que l'affichage et la recherche à leur minimum (282,8 points, 17,7 rem) : la
-   recherche passe seule sur une troisième ligne, pleine largeur, plutôt que de déborder ; l'affichage,
-   seul sur sa ligne, est centré comme les autres lignes (fiche 0100). */
-@container editor-tools (max-width: 17.7rem) {
-  .tool-rows > .display-tools {
-    grid-column: 1 / -1;
-    justify-self: center;
-  }
-  .tool-rows > .search-field {
-    grid-column: 1 / -1;
-  }
-}
+/* La barre de mise en forme de chaque colonne, sous ses onglets (fiche 0138) : les groupes de boutons à plat, séparés
+   d'un fin trait, et la mention d'enregistrement à droite. La colonne la montre pour une note qu'on écrit. */
 .format-bar {
   display: flex;
-  flex: 0 1 auto;
+  flex: none;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--tool-block-gap);
+  align-items: center;
+  gap: var(--space-1) var(--tool-block-gap);
+  padding: var(--space-1) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.format-bar[hidden] {
+  display: none;
+}
+.format-bar .format-group {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.format-bar .format-group + .format-group {
+  padding-left: var(--tool-block-gap);
+  border-left: 1px solid var(--border);
+}
+/* « Enregistré » ou « Enregistrement… » : la zone principale dit lequel par `data-saving`. */
+.format-saved {
+  margin-left: auto;
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.format-saved [data-state="saving"],
+[data-saving] .format-saved [data-state="saved"] {
+  display: none;
+}
+[data-saving] .format-saved [data-state="saving"] {
+  display: inline;
 }
 /* Une pilule par groupe de boutons : fond discret, coins arrondis, icônes seules. */
 .format-group {
@@ -1319,8 +1312,7 @@ button {
 }
 /* Les étiquettes du contenu montré, sous les onglets */
 .tag-bar {
-  padding: 0.35rem 1rem;
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-1) var(--space-4);
 }
 .tag-bar[hidden] {
   display: none;
@@ -1357,6 +1349,8 @@ button {
 .tab[aria-selected="true"] {
   color: var(--text);
   background: var(--selected);
+  /* Le trait d'accent de l'onglet actif, en haut (fiche 0138). */
+  box-shadow: inset 0 2px 0 var(--accent);
 }
 .tab-title {
   overflow: hidden;
@@ -1391,18 +1385,15 @@ button {
 .tab.drop-before {
   box-shadow: inset 2px 0 0 var(--accent);
 }
+.tab[aria-selected="true"].drop-before {
+  box-shadow:
+    inset 2px 0 0 var(--accent),
+    inset 0 2px 0 var(--accent);
+}
 .column-split[hidden] {
   display: none;
 }
-/* Flèches « ← » et « → » du parcours de l'onglet actif, devant les onglets. */
-.note-trail {
-  display: flex;
-  flex: none;
-  border-right: 1px solid var(--border);
-}
-.note-trail[hidden] {
-  display: none;
-}
+/* Flèches « ← » et « → » du parcours de l'onglet actif, dans la réserve gauche de la bande du haut. */
 .trail-step:disabled {
   opacity: var(--trail-disabled-opacity);
 }

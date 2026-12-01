@@ -8,6 +8,7 @@ const chips = (parts: HTMLElement) =>
 
 /** Le champ d'étiquettes de la colonne : tape `text` et valide par Entrée. */
 function add(parts: HTMLElement, text: string) {
+  parts.querySelector<HTMLButtonElement>(".tag-new")?.click();
   const input = parts.querySelector<HTMLInputElement>(".tag-input") as HTMLInputElement;
   input.value = text;
   input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true }));

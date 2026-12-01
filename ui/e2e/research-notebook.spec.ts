@@ -239,16 +239,14 @@ test("la zone de saisie reste collée en bas quand on lit le cahier, grandit ave
   await expect(page.locator(".notebook-badge-state")).toHaveText("5 entrées · lecture seule");
 });
 
-test("le micro de la zone de saisie est celui de la bande du haut : même nom, même état", async ({
+test("le micro de la zone de saisie porte le nom et la bulle de celui de la barre de mise en forme, qui n'est pas là pour un cahier en lecture", async ({
   page,
 }) => {
   await openNotebook(page, TWO_DAYS);
   const zone = entryArea(page).locator(".notebook-entry-microphone");
-  const top = page
-    .getByRole("toolbar", { name: "Mise en forme" })
-    .getByRole("button", { name: "Saisie vocale", exact: true });
   await expect(zone).toBeVisible();
   await expect(zone).toHaveAttribute("aria-label", "Saisie vocale");
-  expect(await zone.isDisabled()).toBe(await top.isDisabled());
-  expect(await zone.getAttribute("title")).toBe(await top.getAttribute("title"));
+  await expect(zone).toHaveAttribute("title", /^Saisie vocale/);
+  // Un cahier se lit : la barre de mise en forme n'y est pas (fiche 0138), sa zone d'entrée a son propre micro.
+  await expect(page.getByRole("toolbar", { name: "Mise en forme" })).toHaveCount(0);
 });

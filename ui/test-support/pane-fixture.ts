@@ -151,13 +151,15 @@ function column(
 ) {
   const { backend } = fake;
   const element = document.createElement("section");
+  const format = document.createElement("div");
+  format.hidden = true;
   const tags = document.createElement("div");
   const backlinks = document.createElement("nav");
   const related = document.createElement("nav");
   const star = document.createElement("button");
-  element.append(tags, star, backlinks, related);
+  element.append(format, tags, star, backlinks, related);
   document.body.append(element);
-  const parts: ColumnParts = { element, tags, star, backlinks, related };
+  const parts: ColumnParts = { element, format, tags, star, backlinks, related };
   const images: string[] = [];
   const pane: Pane = createPane(parts, {
     backend,
@@ -200,8 +202,11 @@ export function mountColumns(
   const events: string[] = [];
   const titles: string[] = [];
   const errors: string[] = [];
+  /** Ce que l'enregistrement a annoncé : occupé (`true`) ou au repos (`false`). */
+  const activity: boolean[] = [];
   const shared = createSharedNotes({
     backend: fake.backend,
+    activity: (busy) => activity.push(busy),
     scheduler: timer.scheduler,
     versionScheduler: versionTimer.scheduler,
     events: {
@@ -214,5 +219,16 @@ export function mountColumns(
   const columns = Array.from({ length: count }, () => column(shared, fake, events, errors));
   const first = columns[0] as ReturnType<typeof column>;
   const fireVersion = versionTimer.fire;
-  return { ...first, columns, shared, ...fake, ...timer, fireVersion, events, titles, errors };
+  return {
+    ...first,
+    columns,
+    shared,
+    ...fake,
+    ...timer,
+    fireVersion,
+    events,
+    titles,
+    errors,
+    activity,
+  };
 }

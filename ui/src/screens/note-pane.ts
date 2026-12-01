@@ -139,6 +139,8 @@ export interface Pane {
   revealNode(node: string): void;
   /** L'éditeur de texte où l'on peut écrire, s'il est ce que la colonne montre (ni carte, canvas, CRM, ni cahier en lecture seule) ; sinon rien. */
   textEditor(): Editor | null;
+  /** La colonne montre une note qu'on écrit dans l'éditeur de texte : ni carte mentale, canvas, CRM, fiche, agenda 12, événement, ni cahier en lecture, ni rien. */
+  editsNote(): boolean;
   /** Où la saisie vocale écrit dans ce que la colonne montre : l'éditeur de texte, ou la zone de saisie d'un cahier de recherche ; sinon rien. */
   dictation(): Dictation | null;
   /** Le canvas montré, s'il y en a un (fiche 0052). */
@@ -341,6 +343,8 @@ class NotePane implements Pane, Viewer {
 
   /** La carte mentale ou le canvas prend la place de l'éditeur si le fichier en est un. */
   private async showMap(): Promise<void> {
+    // Cachée avant que la carte, le canvas ou le CRM se dessine : leur place ne change plus quand la barre disparaît.
+    if (this.parts.format) this.parts.format.hidden = true;
     try {
       await this.canvas?.sync(this.shown);
       await this.map?.sync(this.shown, this.editor.content());
@@ -351,6 +355,7 @@ class NotePane implements Pane, Viewer {
     } catch (error) {
       this.options.events.error(error);
     }
+    this.showFormatBar();
   }
 
   async flush(): Promise<void> {
@@ -373,6 +378,17 @@ class NotePane implements Pane, Viewer {
     if (!this.inEditor()) return null;
     if (this.editor.writable()) return this.editor.dictation;
     return this.editor.entryDictation.available() ? this.editor.entryDictation : null;
+  }
+
+  editsNote(): boolean {
+    return (
+      this.inEditor() && !this.agenda?.shown() && !this.event?.shown() && this.editor.writable()
+    );
+  }
+
+  /** La barre de mise en forme n'est là que pour une note qu'on écrit ; refaite après chaque dessin de ce que la colonne montre. */
+  private showFormatBar(): void {
+    if (this.parts.format) this.parts.format.hidden = !this.editsNote();
   }
 
   /** La colonne montre une note dans son éditeur (ni carte mentale, ni canvas, ni CRM, ni fiche). */

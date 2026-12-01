@@ -1,8 +1,7 @@
-// Outils posés sur l'éditeur : le bloc d'icônes du mode focus, du plan, du mode machine à écrire,
-// du plein écran et de Claude (le bouton des panneaux latéraux est dans la bande du haut). Un bouton n'a pas de texte : son nom (qui change
-// avec son état) est dans son nom accessible et sa bulle d'aide.
+// Outils de la bande du haut : le bloc d'icônes du mode focus, du plein écran et de Claude (le bouton des panneaux
+// latéraux et les flèches du parcours sont dans la réserve gauche ; le plan et la machine à écrire n'ont pas de bouton).
+// Un bouton n'a pas de texte : son nom (qui change avec son état) est dans son nom accessible et sa bulle d'aide.
 import type { FocusUnit } from "../editor/focus/focus-range";
-import type { Typewriter } from "../editor/writing/typewriter";
 import { t } from "../i18n";
 import type { CommandId } from "../state/commands";
 import { DISPLAY_TOOLS, commandShortcut } from "../state/format-bar";
@@ -15,7 +14,7 @@ function nameTool(button: HTMLElement, label: string, command: CommandId): void 
   setHelp(button, label, commandShortcut(command));
 }
 
-/** Pose dans le bloc les cinq boutons-icônes, dans l'ordre ; chacun garde le `data-<clé>` que la fenêtre cherche. */
+/** Pose dans le bloc les trois boutons-icônes, dans l'ordre ; chacun garde le `data-<clé>` que la fenêtre cherche. */
 export function buildDisplayTools(group: HTMLElement): void {
   group.setAttribute("role", "group");
   group.setAttribute("aria-label", t("commun-affichage"));
@@ -65,15 +64,8 @@ export type OutlineDisplay = "shown" | "hidden";
 export function showOutline(
   area: HTMLElement,
   outline: HTMLElement,
-  button: HTMLElement,
   display: OutlineDisplay,
 ): void {
   outline.hidden = display === "hidden";
   area.classList.toggle("outline-open", display === "shown");
-  button.setAttribute("aria-pressed", String(display === "shown"));
-}
-
-/** Le bouton dit si le mode machine à écrire est en marche. */
-export function showTypewriter(button: HTMLElement, mode: Typewriter): void {
-  button.setAttribute("aria-pressed", String(mode === "on"));
 }

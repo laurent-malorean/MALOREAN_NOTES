@@ -20,6 +20,8 @@ function mount(withCrm = true, failing = false, make: () => CrmItem = sample) {
   element.style.cssText = "width:1400px;height:600px;display:flex;flex-direction:column";
   const backlinks = document.createElement("nav");
   const related = document.createElement("nav");
+  const format = document.createElement("div");
+  format.hidden = true;
   const star = document.createElement("button");
   element.append(star, backlinks, related);
   document.body.replaceChildren(element);
@@ -56,7 +58,7 @@ function mount(withCrm = true, failing = false, make: () => CrmItem = sample) {
     chooseNote: async () => null,
   };
   const pane = createPane(
-    { element, star, backlinks, related },
+    { element, format, star, backlinks, related },
     {
       backend: fake.backend,
       favorites: { state: async () => "empty", toggle: async () => {} },
@@ -69,7 +71,7 @@ function mount(withCrm = true, failing = false, make: () => CrmItem = sample) {
       ...(withCrm ? { crm } : {}),
     },
   );
-  return { pane, element, star, reads, errors, opened, links };
+  return { pane, element, format, star, reads, errors, opened, links };
 }
 
 const shown = (element: HTMLElement) => element.classList.contains("crm-shown");
@@ -80,6 +82,7 @@ describe("colonne : un CRM", () => {
     const m = mount();
     await m.pane.load("Clients/prospects.md");
     expect(shown(m.element)).toBe(true);
+    expect(m.format.hidden).toBe(true);
     await vi.waitFor(() => expect(cards(m.element)).toBe(4));
     expect(m.reads).toEqual(["Clients/prospects.md"]);
     expect(getComputedStyle(m.element.querySelector(".cm-editor") as HTMLElement).display).toBe(
@@ -87,9 +90,11 @@ describe("colonne : un CRM", () => {
     );
     await m.pane.load("autre.md");
     expect(shown(m.element)).toBe(false);
+    expect(m.format.hidden).toBe(false);
     expect(m.element.querySelector(".crm")).toBeNull();
     await m.pane.load(null);
     expect(shown(m.element)).toBe(false);
+    expect(m.format.hidden).toBe(true);
   });
 
   it("s'ouvre sur le Kanban, et rouvre l'onglet gardé sur ce Mac pour ce CRM", async () => {

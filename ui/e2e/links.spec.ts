@@ -96,7 +96,9 @@ test("« ← » ramène à la note d'où l'on vient, à la même position ; « �
   });
   const back = page.getByRole("button", { name: "Revenir à la note précédente" });
   const forward = page.getByRole("button", { name: "Aller à la note suivante" });
-  await expect(back).toBeHidden();
+  // Dans la bande du haut (fiche 0138), toujours là : grisées tant que l'onglet n'a pas de parcours.
+  await expect(back).toBeDisabled();
+  await expect(forward).toBeDisabled();
   // Défilé vers le bas, le curseur posé sur « ligne 75 », le lien à l'écran.
   await page
     .locator(".cm-scroller")

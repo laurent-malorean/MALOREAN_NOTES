@@ -1,5 +1,4 @@
 # Notes : les colonnes et leurs onglets, la liste des notes et son titre, le tri. Clés : `notes-…`.
-notes-parcours = Percorso della scheda
 notes-precedente = Torna alla nota precedente
 notes-suivante = Vai alla nota successiva
 notes-colonne = Colonna

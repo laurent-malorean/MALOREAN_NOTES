@@ -22,6 +22,7 @@ import {
   tabPlaced,
   titlesKnown,
 } from "../state/columns";
+import type { CommandId } from "../state/commands";
 import { noteSelected, type Screen, selectedNote } from "../state/screen";
 import { type NotePosition, type TrailStep, trailTarget } from "../state/trail";
 import type { CurrentScreen } from "./current-screen";
@@ -46,6 +47,8 @@ export interface ColumnsDeps {
   showHistory(path: string): void;
   /** Renommer une note par le menu de son onglet ; sans lui, le menu n'a pas « Renommer… ». */
   readonly renaming?: NoteRenaming;
+  /** Lance une commande (celle d'un bouton de la barre de mise en forme d'une colonne). */
+  command(command: CommandId): void;
   run(action: Promise<unknown>): void;
 }
 
@@ -149,9 +152,9 @@ function viewHandlers(state: ColumnsState, deps: ColumnsDeps, open: OpenColumns)
     renaming: deps.renaming,
     dropTab: (tabId, drop) =>
       deps.run(open.changeFlushed(() => tabDropped(state.columns, tabId, drop))),
+    command: (command) => deps.command(command),
     split: () => deps.run(open.split()),
     resize: (divider, delta) => update((now) => columnsResized(now, divider, delta)),
-    walk: (columnId, step) => deps.run(open.walk(columnId, step)),
   };
 }
 

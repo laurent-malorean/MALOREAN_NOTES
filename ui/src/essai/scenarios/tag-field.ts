@@ -1,7 +1,7 @@
 // Essai de l'application réelle (fiche 0054) : le champ d'étiquettes, dans la vraie fenêtre, sur chaque
 // sorte de contenu (note, cahier de recherche, carte mentale, canvas, fiche d'entreprise du CRM). Sous les
-// onglets de la colonne, le champ et son « + » sont visibles et reçoivent le pointeur ; ajouter une
-// étiquette l'écrit dans le fichier (l'en-tête, ou la racine d'un canvas) ; la croix la retire.
+// onglets de la colonne, « + étiquette » est visible et reçoit le pointeur ; un clic le remplace par le champ, où
+// ajouter une étiquette l'écrit dans le fichier (l'en-tête, ou la racine d'un canvas) ; la croix la retire (fiche 0138).
 import type { Scenario, Trial } from "../runner";
 import { until } from "../wait";
 import { type Env, centreOf, find, findAll, notesFolder, readDisk, rectOf } from "./env";
@@ -11,7 +11,7 @@ const TAG = "essai";
 
 const bar = () => find<HTMLElement>(".column .tag-bar");
 const field = () => find<HTMLInputElement>('.column .tag-bar [aria-label="Ajouter une étiquette"]');
-const plus = () => find<HTMLButtonElement>(".column .tag-bar .tag-add");
+const opener = () => find<HTMLButtonElement>(".column .tag-bar .tag-new");
 const chips = () => findAll(".column .tag-bar .tag-chip").map((chip) => chip.textContent ?? "");
 const text = (bytes: Uint8Array | null) => (bytes === null ? "" : new TextDecoder().decode(bytes));
 
@@ -66,8 +66,9 @@ const KINDS: readonly Kind[] = [
   },
 ];
 
-/** Tape l'étiquette dans le champ et valide par Entrée, comme le clavier. */
+/** Clique « + étiquette », tape l'étiquette dans le champ qui le remplace et valide par Entrée, comme le clavier. */
 function typeTag(): void {
+  opener()?.click();
   const input = field();
   if (input === null) throw new Error("champ d'étiquettes absent");
   input.value = TAG;
@@ -84,7 +85,7 @@ async function onDisk(env: Env, path: string): Promise<string> {
 async function contentScenario(env: Env, trial: Trial, kind: Kind): Promise<void> {
   const path = await kind.make(env);
   env.open(path);
-  await until("le champ d'étiquettes", () => (field() === null ? null : true), WAIT);
+  await until("« + étiquette »", () => (opener() === null ? null : true), WAIT);
   const column = find<HTMLElement>(".column");
   const rect = bar() === null ? null : rectOf(bar() as HTMLElement);
   trial.check(
@@ -93,8 +94,8 @@ async function contentScenario(env: Env, trial: Trial, kind: Kind): Promise<void
     JSON.stringify(rect),
   );
   trial.check(
-    `${kind.name} : le champ et le « + » reçoivent le pointeur`,
-    reachable(field()) && reachable(plus()),
+    `${kind.name} : « + étiquette » reçoit le pointeur, sans champ ouvert`,
+    reachable(opener()) && field() === null,
     "",
   );
   typeTag();

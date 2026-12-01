@@ -78,7 +78,7 @@ test("essai, fenêtre de 1100 × 720 : le bouton des panneaux et la hauteur de l
   expect(failed(checks)).toEqual([]);
 });
 
-test("essai, fenêtre de 1100 × 720 : la bande du haut, une ligne, deux lignes, colonne Claude Code ouverte", async ({
+test("essai, fenêtre de 1100 × 720 : la bande du haut, une ligne, colonne Claude Code ouverte ou non", async ({
   page,
 }) => {
   await launch(page);
@@ -88,6 +88,6 @@ test("essai, fenêtre de 1100 × 720 : la bande du haut, une ligne, deux lignes,
     "displayToolsScenarios",
     "Bande du haut",
   );
-  expect(checks.length).toBeGreaterThan(20);
+  expect(checks.length).toBeGreaterThan(15);
   expect(failed(checks)).toEqual([]);
 });

@@ -35,7 +35,7 @@ function mount() {
     copyMarkdown: (path) => tabs.push(`copier en Markdown ${path}`),
     showHistory: (path) => tabs.push(`historique ${path}`),
     dropTab: (tab, drop) => drops.push({ tab, drop }),
-    walk: (id, step) => tabs.push(`parcours ${id} ${step}`),
+    command: (command) => tabs.push(`commande ${command}`),
   });
   return {
     container,
@@ -132,7 +132,7 @@ describe("colonnes à l'écran", () => {
     expect(tags.className).toBe("tag-bar");
     expect(tags.hidden).toBe(true);
     expect(getComputedStyle(tags).display).toBe("none");
-    expect(tags.previousElementSibling).toBe(column.querySelector(".column-header"));
+    expect(tags.previousElementSibling).toBe(column.querySelector(".format-bar"));
     expect(tags.nextElementSibling).toBe(column.querySelector(".backlinks"));
     tags.hidden = false;
     expect(getComputedStyle(tags).display).toBe("block");
@@ -167,15 +167,40 @@ describe("colonnes à l'écran", () => {
     expect(column.getAttribute("aria-label")).toBe("Colonne");
     const header = column.querySelector(".column-header") as HTMLElement;
     expect(header.lastElementChild).toBe(splitButton(column));
-    const trail = header.firstElementChild as HTMLElement;
-    expect(trail.getAttribute("aria-label")).toBe("Parcours de l'onglet");
-    expect(trail.hidden).toBe(true);
-    const tablist = trail.nextElementSibling as HTMLElement;
+    const tablist = header.firstElementChild as HTMLElement;
     expect(tablist.getAttribute("role")).toBe("tablist");
     expect(tablist.getAttribute("aria-label")).toBe("Onglets");
     expect(tablist.className).toBe("tabs");
     expect(splitButton(column).textContent).toBe("◫");
     expect(column.querySelector(".backlinks")?.getAttribute("aria-label")).toBe("Liens entrants");
+  });
+
+  it("chaque colonne a sa barre de mise en forme, sous ses onglets et avant ses étiquettes, cachée tant que la colonne ne la montre pas", () => {
+    const { container, view, created, tabs } = mount();
+    view.render(state([1, 2]));
+    for (const column of sections(container)) {
+      const format = column.querySelector(".format-bar") as HTMLElement;
+      expect(format.previousElementSibling).toBe(column.querySelector(".column-header"));
+      expect(format.nextElementSibling?.className).toBe("tag-bar");
+      expect(format.hidden).toBe(true);
+      expect(format.getAttribute("role")).toBe("toolbar");
+    }
+    expect(created.map(({ parts }) => parts.format)).toEqual(
+      sections(container).map((column) => column.querySelector(".format-bar")),
+    );
+    const first = created[0]?.parts.format as HTMLElement;
+    expect(getComputedStyle(first).display).toBe("none");
+    first.hidden = false;
+    expect(getComputedStyle(first).display).toBe("flex");
+    (first.querySelector('[data-command="bold"]') as HTMLButtonElement).click();
+    expect(tabs).toEqual(["commande bold"]);
+  });
+
+  it("n'a plus de flèches du parcours en tête de colonne : elles sont dans la bande du haut", () => {
+    const { container, view } = mount();
+    view.render(state([1]));
+    expect(container.querySelector(".note-trail")).toBeNull();
+    expect(container.querySelector(".trail-step")).toBeNull();
   });
 
   it("montre les onglets de chaque colonne, et transmet leurs clics", () => {

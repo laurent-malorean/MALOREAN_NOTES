@@ -28,26 +28,31 @@ function mount(overrides: Partial<NoteTagsDeps> = {}) {
   const tags = createNoteTags(bar, deps);
   const chips = () => [...bar.querySelectorAll(".tag-chip")].map((c) => c.textContent);
   const input = () => bar.querySelector<HTMLInputElement>(".tag-input") as HTMLInputElement;
-  return { bar, tags, calls, errors, files, chips, input };
+  const opener = () => bar.querySelector<HTMLButtonElement>(".tag-new");
+  /** Un clic sur « + étiquette » : le champ prend sa place. */
+  const open = () => opener()?.click();
+  return { bar, tags, calls, errors, files, chips, input, opener, open };
 }
 
 describe("barre des étiquettes d'une colonne", () => {
   it("montre le champ d'étiquettes du contenu, avec les suggestions sans ses étiquettes", async () => {
-    const { bar, tags, chips } = mount();
+    const { bar, tags, chips, open } = mount();
     await tags.show("a.md");
     expect(bar.hidden).toBe(false);
     expect(chips()).toEqual(["perso×"]);
-    (bar.querySelector(".tag-input") as HTMLInputElement).focus();
+    open();
     const options = [...bar.querySelectorAll(".tag-suggestion-name")].map((o) => o.textContent);
     expect(options).toEqual(["voyage"]);
   });
 
-  it("montre un champ vide pour un contenu sans étiquette", async () => {
-    const { bar, tags, chips, input } = mount();
+  it("montre seulement « + étiquette » pour un contenu sans étiquette, sans champ ouvert", async () => {
+    const { bar, tags, chips, opener } = mount();
     await tags.show("b.md");
     expect(bar.hidden).toBe(false);
     expect(chips()).toEqual([]);
-    expect(input()).not.toBeNull();
+    expect(opener()?.textContent).toBe("+ étiquette");
+    expect(bar.querySelector(".tag-input")).toBeNull();
+    expect(bar.querySelector(".tag-add")).toBeNull();
   });
 
   it("est cachée et vide sans contenu, et se montre de nouveau avec un contenu", async () => {
@@ -82,8 +87,9 @@ describe("barre des étiquettes d'une colonne", () => {
   });
 
   it("n'écrit que par le geste : ajouter envoie la liste, puis montre ce que Rust a écrit", async () => {
-    const { tags, calls, chips, input, bar } = mount();
+    const { tags, calls, chips, input, bar, open } = mount();
     await tags.show("a.md");
+    open();
     input().value = "voyage";
     input().dispatchEvent(new Event("input", { bubbles: true }));
     input().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true }));
@@ -100,14 +106,16 @@ describe("barre des étiquettes d'une colonne", () => {
   });
 
   it("montre les étiquettes que Rust a écrites, qui peuvent différer de celles envoyées", async () => {
-    const { tags, chips, input } = mount({
+    const { tags, chips, input, open, calls, opener } = mount({
       change: (_path, sent) => Promise.resolve(sent.filter((t) => t !== "a,b")),
     });
     await tags.show("a.md");
+    open();
     input().value = "a,b";
     input().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true }));
-    await vi.waitFor(() => expect(input().value).toBe(""));
+    await vi.waitFor(() => expect(calls.filter((c) => c === "suggestions")).toHaveLength(2));
     expect(chips()).toEqual(["perso×"]);
+    expect(opener()).not.toBeNull();
   });
 
   it("dit l'erreur d'un geste refusé, sans changer ce qui est montré", async () => {
@@ -119,14 +127,14 @@ describe("barre des étiquettes d'une colonne", () => {
     expect(chips()).toEqual(["perso×"]);
   });
 
-  it("garde le curseur dans le champ après un ajout, pour taper l'étiquette suivante", async () => {
-    const { tags, input, chips } = mount();
+  it("rend le curseur à « + étiquette » après un ajout, pour en ajouter une autre au clavier", async () => {
+    const { tags, input, chips, open, opener } = mount();
     await tags.show("b.md");
-    input().focus();
+    open();
     input().value = "un";
     input().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true }));
     await vi.waitFor(() => expect(chips()).toEqual(["un×"]));
-    expect(document.activeElement).toBe(input());
+    expect(document.activeElement).toBe(opener());
   });
 
   it("ne vole pas le curseur quand on n'était pas dans la barre", async () => {
@@ -138,8 +146,9 @@ describe("barre des étiquettes d'une colonne", () => {
   });
 
   it("relit les étiquettes sans redessiner ni perdre la saisie quand elles n'ont pas changé", async () => {
-    const { tags, input, calls } = mount();
+    const { tags, input, calls, open } = mount();
     await tags.show("a.md");
+    open();
     input().value = "vo";
     input().dispatchEvent(new Event("input", { bubbles: true }));
     const before = input();
@@ -150,8 +159,9 @@ describe("barre des étiquettes d'une colonne", () => {
   });
 
   it("redessine quand une relecture trouve d'autres étiquettes, la saisie gardée", async () => {
-    const { tags, input, chips, files } = mount();
+    const { tags, input, chips, files, open } = mount();
     await tags.show("a.md");
+    open();
     input().value = "vo";
     input().dispatchEvent(new Event("input", { bubbles: true }));
     files["a.md"] = ["perso", "écrite à la main"];
@@ -182,12 +192,14 @@ describe("barre des étiquettes d'une colonne", () => {
   });
 
   it("oublie la saisie d'un contenu en passant à un autre", async () => {
-    const { tags, input } = mount();
+    const { tags, input, open, opener } = mount();
     await tags.show("a.md");
+    open();
     input().value = "vo";
     input().dispatchEvent(new Event("input", { bubbles: true }));
     await tags.show("b.md");
-    expect(input().value).toBe("");
+    expect(document.querySelector(".tag-input")).toBeNull();
+    expect(opener()).not.toBeNull();
   });
 
   it("ne montre plus rien après sa destruction, même pour une lecture en cours", async () => {

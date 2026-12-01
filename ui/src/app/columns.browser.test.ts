@@ -44,6 +44,7 @@ function mount(start = workspaceScreen()) {
     copyNote: (path) => copied.push(path),
     copyMarkdown: (path) => markdown.push(path),
     showHistory: (path) => histories.push(path),
+    command: () => {},
     run: (action) => void action.catch((error: unknown) => errors.push(error)),
   });
   const sections = () => [...container.querySelectorAll<HTMLElement>(".column")];

@@ -1,5 +1,7 @@
 # Une seule bande en haut de la fenêtre
 
+> **Remplacé en partie (30/11/2026)** : le contenu et la disposition de la bande du haut décrits ici (mise en forme, copies, plan, machine à écrire dans la bande ; deux et trois lignes ; centrage) sont remplacés par `ecran-principal.md` (fiche 0138). Restent valables : la bande unique à la place de la barre de titre du Mac, la réserve des boutons du Mac et du bouton des panneaux, le glisser de la fenêtre.
+
 Spécification fonctionnelle (26/11/2026), demandée par l'utilisateur : « On perd une ligne juste pour ça, repense ton design » (option choisie : une seule bande avec la barre d'outils). Ce document se lit seul.
 
 ## 1. Besoin
