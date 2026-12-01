@@ -214,7 +214,9 @@ test("un CRM se renomme avec ses fiches : le Kanban montre les mêmes actions", 
   await expect(page.locator(".crm-card-title")).toHaveText(["Devis", "Appel"]);
 });
 
-test("une fiche de CRM n'a pas « Renommer… » : son écran a son champ de nom", async ({ page }) => {
+test("une fiche de CRM n'a pas de « Renommer… » : elle s'ouvre dans un panneau, sans onglet, et son nom se change dans son champ", async ({
+  page,
+}) => {
   await launch(page);
   await tabs(page).click({ button: "right" });
   await expect(page.getByRole("menuitem", { name: "Renommer…" })).toBeVisible();
@@ -223,9 +225,10 @@ test("une fiche de CRM n'a pas « Renommer… » : son écran a son champ de nom
   await expect(page.locator(".crm-card")).toHaveCount(2);
   await page.locator(".crm-tab", { hasText: "Personnes" }).click();
   await page.locator(".crm-row .crm-name", { hasText: "Marie Durand" }).click();
-  const fiche = tabs(page).filter({ hasText: "Marie Durand" });
-  await expect(fiche).toBeVisible();
-  await fiche.click({ button: "right" });
-  await expect(page.getByRole("menuitem", { name: "Historique…" })).toBeVisible();
-  await expect(page.getByRole("menuitem", { name: "Renommer…" })).toHaveCount(0);
+  await expect(page.locator(".crm-fp .crm-fiche-title")).toHaveText("Marie Durand");
+  await expect(tabs(page).filter({ hasText: "Marie Durand" })).toHaveCount(0);
+  await page.locator(".crm-fp .crm-fiche-title").click();
+  await page.locator(".crm-fp .crm-fiche-input").fill("Marie Dupuis");
+  await page.locator(".crm-fp .crm-fiche-input").press("Enter");
+  await expect(page.locator(".crm-fp .crm-fiche-title")).toHaveText("Marie Dupuis");
 });

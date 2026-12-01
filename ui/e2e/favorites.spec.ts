@@ -83,7 +83,7 @@ test("un contenu déjà en favori a son étoile pleine, et la note des favoris n
   await expect(star(page)).toBeHidden();
 });
 
-test("l'étoile est la même, au même endroit, sur une note, un cahier, une carte mentale, un canvas et un CRM, pas sur une fiche", async ({
+test("l'étoile est la même, au même endroit, sur une note, un cahier, une carte mentale, un canvas et un CRM ; la fiche, dans son panneau, n'en a pas", async ({
   page,
 }) => {
   await launch(page, { favorites: "Favoris.md" });
@@ -103,8 +103,8 @@ test("l'étoile est la même, au même endroit, sur une note, un cahier, une car
   await expect(page.locator(".crm-card, .crm-tab").first()).toBeVisible();
   await page.locator(".crm-tab", { hasText: "Personnes" }).click();
   await page.locator(".crm-row .crm-name", { hasText: "Jean Dupont" }).click();
-  await expect(page.locator(".crm-fiche-title")).toHaveText("Jean Dupont");
-  await expect(star(page)).toBeHidden();
+  await expect(page.locator(".crm-fp .crm-fiche-title")).toHaveText("Jean Dupont");
+  await expect(page.locator(".crm-fp .favorite-star")).toHaveCount(0);
 });
 
 test("l'entrée « Favoris », au-dessus de « Corbeille », ouvre la note des favoris dans la colonne active", async ({

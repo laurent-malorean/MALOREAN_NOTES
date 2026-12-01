@@ -207,6 +207,15 @@ describe("demandes de l'écran", () => {
     expect(t.calls).not.toContain("montrer devis");
   });
 
+  it("une personne ou une entreprise trouvée s'ouvre de même : son CRM montre sa fiche", async () => {
+    const t = setup("jean");
+    t.actions.openCard({ crm: "clients.md", kind: "person", name: "jean-dupont" });
+    t.actions.openCard({ crm: "clients.md", kind: "company", name: "acme" });
+    await Promise.all(t.ran);
+    expect(t.calls).toContain("CRM person jean-dupont");
+    expect(t.calls).toContain("CRM company acme");
+  });
+
   it("un projet trouvé s'ouvre de même, sans chercher le terme dans le texte", async () => {
     const t = setup("refonte");
     t.actions.openCard({ crm: "clients.md", kind: "project", name: "refonte" });

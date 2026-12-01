@@ -103,11 +103,13 @@ describe("onglet Entreprises : l'arbre", () => {
     expect((field("title") as HTMLInputElement).value).toBe("Relancer Paul");
   });
 
-  it("ouvre la fiche d'une entreprise et celle d'une personne au clic sur leur nom", async () => {
-    const m = await open({ unfolded: '["acme"]' });
+  it("ouvre la fiche d'une entreprise puis celle d'une personne au clic sur leur nom, un seul panneau à la fois", async () => {
+    await open({ unfolded: '["acme"]' });
     (company("acme").querySelector(".crm-name") as HTMLElement).click();
+    expect(document.querySelector(".crm-fp .crm-fiche-title")?.textContent).toBe("Acme");
     (company("acme").querySelector(".crm-node-person .crm-name") as HTMLElement).click();
-    expect(m.fiches).toEqual(["clients/entreprises/acme.md", "clients/personnes/jean-dupont.md"]);
+    expect(document.querySelectorAll(".crm-fp")).toHaveLength(1);
+    expect(document.querySelector(".crm-fp .crm-fiche-title")?.textContent).toBe("Jean Dupont");
   });
 });
 

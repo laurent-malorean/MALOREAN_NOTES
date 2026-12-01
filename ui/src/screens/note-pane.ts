@@ -165,14 +165,21 @@ export interface Pane {
 }
 
 /** Le CRM et les fiches d'entreprise et de personne d'une colonne ; sans CRM, ils restent du texte (fiches 0060 et 0063). */
-function crmPanes(element: HTMLElement, { crm, events }: PaneOptions, openLink: OpenNoteLink) {
+function crmPanes(
+  element: HTMLElement,
+  { crm, events, tags }: PaneOptions,
+  openLink: OpenNoteLink,
+) {
   if (crm === undefined) return { crm: null, fiche: null };
   const options = {
     ...{ deps: crm, error: events.error, openFiche: events.openNote },
     ...{ openNote: (title: string) => openLink(title, false) },
     notice: (message: string) => events.show?.(message),
   };
-  return { crm: createCrmPane(element, options), fiche: createFichePane(element, options) };
+  return {
+    crm: createCrmPane(element, { ...options, ...(tags === undefined ? {} : { tags }) }),
+    fiche: createFichePane(element, options),
+  };
 }
 
 /** La carte mentale d'une colonne ; sans ses commandes (pont partiel des tests), la note reste du texte (fiche 0050). */

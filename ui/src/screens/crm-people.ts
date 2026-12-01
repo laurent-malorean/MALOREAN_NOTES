@@ -3,7 +3,6 @@
 // actions, les ouvertes d'abord ; son nom ouvre sa fiche.
 import type { CrmPersonItem } from "../bridge";
 import { t } from "../i18n";
-import { crmFichePath } from "../state/crm-fiche";
 import { matchesName, NODATA } from "../state/crm-lists";
 import { h } from "./crm-dom";
 import {
@@ -40,9 +39,7 @@ function row(ctx: ListsContext, person: CrmPersonItem): HTMLElement[] {
   const name = h("td", "crm-cell-name");
   name.append(
     unfoldButton(ctx, unfoldKey(person), person.title),
-    linkButton("crm-name", person.title, () =>
-      ctx.act.openFiche(crmFichePath(ctx.path, "person", person.name)),
-    ),
+    linkButton("crm-name", person.title, () => ctx.act.openFiche("person", person.name)),
   );
   const open = h("td", "crm-cell-count");
   open.append(countElement("crm-open-count", String(person.tally.open)));

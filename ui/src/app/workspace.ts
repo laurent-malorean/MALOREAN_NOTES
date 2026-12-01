@@ -2,9 +2,11 @@
 // qu'on y crée, déplace ou épingle, les liens qui mènent d'une note à l'autre, et son index.
 import type { MessageKind } from "./messages";
 import type * as Bridge from "../bridge";
-import type { WorkspaceInfo, NoteContent } from "../bridge";
+import type { LinkResolutionItem, WorkspaceInfo, NoteContent } from "../bridge";
 import { t } from "../i18n";
 import { notesMoved, noteShown, notesRemoved } from "../state/columns";
+import { isCrmContent } from "../state/crm";
+import { cardOfFicheNote, cardToReveal } from "../state/crm-reveal";
 import { declaredType } from "../state/declared-type";
 import { movedPath } from "../state/folders";
 import type { PreferenceStorage } from "../state/focus-preference";
@@ -167,13 +169,54 @@ async function followLink(
 ) {
   await deps.columns.activePane().flush();
   const [resolution] = await deps.backend.resolveLinks([title], from ?? undefined);
-  if (resolution?.kind === "ambiguous")
-    return deps.show(t("espaces-lien-ambigu", { titre: title }), "info");
-  if (resolution?.kind !== "found" && resolution?.kind !== "entry")
-    return deps.show(t("espaces-note-introuvable", { titre: title }), "info");
+  if (resolution?.kind === "found" || resolution?.kind === "entry")
+    return openResolved(deps, resolution, inNewTab);
+  deps.show(
+    resolution?.kind === "ambiguous"
+      ? t("espaces-lien-ambigu", { titre: title })
+      : t("espaces-note-introuvable", { titre: title }),
+    "info",
+  );
+}
+
+/** Ouvre le contenu que désigne le lien : sa fiche dans son CRM, ou la note ; un lien vers une entrée défile jusqu'à elle. */
+async function openResolved(
+  deps: WorkspaceDeps,
+  resolution: Extract<LinkResolutionItem, { kind: "found" | "entry" }>,
+  inNewTab: boolean,
+) {
   const { path } = resolution;
+  if (await followFiche(deps, resolution, inNewTab)) return;
   await (inNewTab ? deps.columns.openNote(path) : deps.columns.followNote(path));
   if (resolution.kind === "entry") await showEntry(deps, resolution.number);
+}
+
+/**
+ * Un lien vers la fiche d'une personne ou d'une entreprise ouvre son CRM, qui montre la fiche dans son panneau (fiche 0144).
+ * Faux, sans rien ouvrir, si le contenu n'est pas une telle fiche ou si son CRM n'est pas lisible : il s'ouvre alors comme une note.
+ */
+async function followFiche(
+  deps: WorkspaceDeps,
+  { kind, path }: { kind: string; path: string },
+  inNewTab: boolean,
+): Promise<boolean> {
+  if (kind !== "found") return false;
+  const folder = cardToReveal("crmPerson", path) ?? cardToReveal("crmCompany", path);
+  if (folder === null) return false;
+  const card = cardOfFicheNote(path, (await deps.backend.readNote(path)).content);
+  if (card === null || !(await crmReadable(deps, card.crm))) return false;
+  await (inNewTab ? deps.columns.openNote(card.crm) : deps.columns.followNote(card.crm));
+  deps.columns.activePane().revealCrmCard(card);
+  return true;
+}
+
+/** La note `path` existe et est un CRM. */
+async function crmReadable(deps: WorkspaceDeps, path: string): Promise<boolean> {
+  try {
+    return isCrmContent((await deps.backend.readNote(path)).content);
+  } catch {
+    return false;
+  }
 }
 
 /** Le cahier du lien vers une entrée est montré : défile jusqu'à l'entrée, sinon dit qu'elle n'existe pas. */

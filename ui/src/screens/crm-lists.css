@@ -374,6 +374,14 @@ button.crm-name:hover {
   border-radius: var(--control-radius);
   padding: 0 var(--space-4);
 }
+/* La fiche dans son panneau (fiche 0144) : le corps du panneau défile et donne la marge, la fiche n'a ni l'un ni l'autre. */
+.crm-fp .crm-fiche {
+  padding: 0;
+  overflow: visible;
+}
+.crm-fp .tag-bar {
+  padding: 0 0 var(--space-4);
+}
 .crm-fiche-gone {
   margin: auto;
   color: var(--muted);

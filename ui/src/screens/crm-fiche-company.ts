@@ -2,7 +2,7 @@
 // personnes (leurs 10 dernières actions), les anciennes personnes, « Nouvelle personne ».
 import type { CrmActionItem, CrmCompanyItem, CrmPersonItem } from "../bridge";
 import { t } from "../i18n";
-import { crmFichePath, formerPeople, LAST_ACTIONS, lastActions } from "../state/crm-fiche";
+import { formerPeople, LAST_ACTIONS, lastActions } from "../state/crm-fiche";
 import { actionLine } from "../state/crm-lists";
 import { actionList } from "./crm-action-line";
 import { h, actionButton } from "./crm-dom";
@@ -38,7 +38,7 @@ function personBlock(
 ): HTMLElement {
   const block = h("section", "crm-fiche-person");
   block.dataset.person = person.name;
-  const open = () => ctx.act.openFiche(crmFichePath(ctx.path, "person", person.name));
+  const open = () => ctx.act.openFiche("person", person.name);
   const head = h("div", "crm-fiche-person-head");
   const name = actionButton("crm-name link", person.title);
   name.addEventListener("click", open);

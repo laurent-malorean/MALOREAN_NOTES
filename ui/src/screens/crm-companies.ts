@@ -5,7 +5,6 @@ import type { CrmPersonItem } from "../bridge";
 
 type TallyItem = CrmPersonItem["tally"];
 import { t } from "../i18n";
-import { crmFichePath } from "../state/crm-fiche";
 import { countText, matchesName, NODATA } from "../state/crm-lists";
 import { h } from "./crm-dom";
 import {
@@ -41,9 +40,7 @@ function personNode(ctx: ListsContext, owner: string, person: CrmPersonItem): HT
   const key = `member:${owner}:${person.name}`;
   const node = h("li", "crm-node crm-node-person");
   node.dataset.person = person.name;
-  const name = linkButton("crm-name", person.title, () =>
-    ctx.act.openFiche(crmFichePath(ctx.path, "person", person.name)),
-  );
+  const name = linkButton("crm-name", person.title, () => ctx.act.openFiche("person", person.name));
   node.append(nodeRow(ctx, { key, title: person.title, name, tally: person.tally }));
   if (ctx.state.unfolded.has(key))
     node.append(actionsOf(ctx, person.openActions, "person", t("crm-aucune-action-ouverte")));
@@ -99,7 +96,7 @@ export function companiesTab(ctx: ListsContext): HTMLElement {
   }
   for (const company of crm.companies.filter((c) => matchesName(c.title, state.companies))) {
     const name = linkButton("crm-name", company.title, () =>
-      ctx.act.openFiche(crmFichePath(ctx.path, "company", company.name)),
+      ctx.act.openFiche("company", company.name),
     );
     tree.append(node(ctx, { ...company, key: company.name, name }));
   }

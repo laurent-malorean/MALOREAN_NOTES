@@ -42,6 +42,7 @@ function setup(
   };
   const recentMoves: string[] = [];
   const linkSources: (string | undefined)[] = [];
+  const reads: string[] = [];
   const workspace = createWorkspace({
     backend: {
       listFolders: async () => (calls.push("dossiers"), ["projets"]),
@@ -62,19 +63,34 @@ function setup(
         [
           title === "A"
             ? { kind: "found", path: "a.md" }
-            : title === "Double"
-              ? { kind: "ambiguous", paths: ["a.md", "Vieux/a.md"] }
-              : title.startsWith("Levures#")
-                ? { kind: "entry", path: "levures.md", number: Number(title.slice(8)) }
-                : { kind: "missing" },
+            : title === "Jean"
+              ? { kind: "found", path: "clients/personnes/jean.md" }
+              : title === "Acme"
+                ? { kind: "found", path: "clients/entreprises/acme.md" }
+                : title === "Sans CRM"
+                  ? { kind: "found", path: "perdu/personnes/zoe.md" }
+                  : title === "Simple"
+                    ? { kind: "found", path: "clients/personnes/simple.md" }
+                    : title === "Double"
+                      ? { kind: "ambiguous", paths: ["a.md", "Vieux/a.md"] }
+                      : title.startsWith("Levures#")
+                        ? { kind: "entry", path: "levures.md", number: Number(title.slice(8)) }
+                        : { kind: "missing" },
         ]
       ),
       moveNote: async (path, into) => (
         calls.push(`déplacer ${path} ${into}`),
         { path: `${into}/${path}` }
       ),
-      readNote: async (path) =>
-        content(path, crms.includes(path) ? "---\ntype: crm\n---\n# CRM" : "# Note"),
+      readNote: async (path) => {
+        reads.push(path);
+        if (path === "perdu.md") throw new Error("Note introuvable");
+        if (path.includes("/personnes/") && !path.endsWith("simple.md"))
+          return content(path, "---\ntype: crm-personne\n---\n# Jean");
+        if (path.includes("/entreprises/"))
+          return content(path, "---\ntype: crm-entreprise\n---\n# Acme");
+        return content(path, crms.includes(path) ? "---\ntype: crm\n---\n# CRM" : "# Note");
+      },
       rebuildIndex: async () => (calls.push("reconstruire l'index"), null),
       indexOverview: async () => ({ notes: 0, total: 0, rebuilt: null }),
     },
@@ -102,6 +118,7 @@ function setup(
     storage,
     recentMoves,
     linkSources,
+    reads,
   };
 }
 
@@ -296,6 +313,54 @@ describe("espace de travail ouvert", () => {
     await t.workspace.followLink("Inconnu", false);
     expect(t.messages).toEqual(["[info] Aucune note ne porte le titre « Inconnu »."]);
     expect(t.columns.log).toEqual(["suivre a.md", "ouvrir a.md"]);
+  });
+
+  it("un lien vers la fiche d'une personne ou d'une entreprise ouvre son CRM et lui fait montrer la fiche", async () => {
+    const t = setup(workspaceScreen(), columnsStarted, ["clients.md"]);
+    const pane = fakePane("b.md", []);
+    t.columns.panes.set(t.columns.columns().active, pane);
+    await t.workspace.followLink("Jean", false);
+    expect(t.columns.log).toEqual(["suivre clients.md"]);
+    expect(pane.revealCrmCard).toHaveBeenLastCalledWith({
+      ...{ crm: "clients.md", kind: "person" },
+      name: "jean",
+    });
+    await t.workspace.followLink("Acme", true);
+    expect(t.columns.log).toEqual(["suivre clients.md", "ouvrir clients.md"]);
+    expect(pane.revealCrmCard).toHaveBeenLastCalledWith({
+      ...{ crm: "clients.md", kind: "company" },
+      name: "acme",
+    });
+  });
+
+  it("un lien vers une fiche dont le CRM est introuvable, ou vers une note rangée comme une fiche, s'ouvre comme une note", async () => {
+    const t = setup(workspaceScreen(), columnsStarted, ["clients.md"]);
+    const pane = fakePane("b.md", []);
+    t.columns.panes.set(t.columns.columns().active, pane);
+    await t.workspace.followLink("Sans CRM", false);
+    expect(t.columns.log).toEqual(["suivre perdu/personnes/zoe.md"]);
+    await t.workspace.followLink("Simple", false);
+    expect(t.columns.log).toEqual([
+      "suivre perdu/personnes/zoe.md",
+      "suivre clients/personnes/simple.md",
+    ]);
+    expect(pane.revealCrmCard).not.toHaveBeenCalled();
+  });
+
+  it("un lien vers une note ordinaire ne lit pas la note avant de l'ouvrir", async () => {
+    const t = setup();
+    t.columns.panes.set(t.columns.columns().active, fakePane("b.md", []));
+    await t.workspace.followLink("A", false);
+    expect(t.reads).toEqual([]);
+  });
+
+  it("un lien vers une fiche dont le « CRM » n'est pas un CRM s'ouvre comme une note", async () => {
+    const t = setup();
+    const pane = fakePane("b.md", []);
+    t.columns.panes.set(t.columns.columns().active, pane);
+    await t.workspace.followLink("Jean", false);
+    expect(t.columns.log).toEqual(["suivre clients/personnes/jean.md"]);
+    expect(pane.revealCrmCard).not.toHaveBeenCalled();
   });
 
   it("dit à Rust dans quelle note le lien est écrit, pour qu'un nom partagé vise cette note", async () => {

@@ -4,6 +4,7 @@ import type * as Bridge from "../bridge";
 import type { CrmItem } from "../bridge";
 import { t } from "../i18n";
 import type { Lookups } from "../state/crm-card";
+import type { FicheKind } from "../state/crm-fiche";
 import { type ActionLine, actionLine, type LineScope, tallyBadges } from "../state/crm-lists";
 import { actionList } from "./crm-action-line";
 import { actionButton, h } from "./crm-dom";
@@ -44,8 +45,8 @@ export interface ListsActions {
   /** Un geste : l'écran relit le CRM ensuite ; vrai s'il a réussi. */
   readonly gesture: (run: () => Promise<unknown>) => Promise<boolean>;
   readonly confirm: (question: string, confirm: string) => Promise<boolean>;
-  /** Ouvre la note d'une entreprise ou d'une personne dans la colonne. */
-  readonly openFiche: (path: string) => void;
+  /** Ouvre la fiche d'une entreprise ou d'une personne, dans son panneau. */
+  readonly openFiche: (kind: FicheKind, name: string) => void;
   readonly openAction: (reference: string) => void;
   /** Montre le Kanban filtré sur ce seul projet. */
   readonly showProject: (project: string) => void;
