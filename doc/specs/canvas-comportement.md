@@ -1,6 +1,10 @@
 # Canvas : comportement
 
+*Les captures de cette spécification datent de la version d'origine ; le guide de l'utilisateur (`../guide/canvas.md`) a des captures à jour.*
+
 Spécification fonctionnelle de l'usage d'un canvas dans MALOREAN Notes. **Principe décidé par l'utilisateur le 24/11 : on suit Obsidian**, rien n'est inventé. Ce document reprend le comportement décrit par l'aide officielle d'Obsidian (page « Canvas », <https://obsidian.md/help/plugins/canvas>), version bureau seulement. Le format du fichier est décrit dans [doc/format/canvas.md](../format/canvas.md) ; le rendu constaté dans Obsidian, dans [canvas.md](canvas.md). Ce document se lit seul.
+
+*Les fonctions marquées « Non réalisé à ce jour » sont spécifiées et validées mais absentes de l'application actuelle ; elles sont récapitulées en bas du document.*
 
 Un canvas est un nouveau type de contenu, à côté des notes, des cahiers de recherche et des cartes mentales. C'est un fichier `.canvas` de l'espace de travail, au format ouvert JSON Canvas : il s'ouvre aussi dans Obsidian.
 
@@ -22,11 +26,11 @@ La barre d'outils au bas du canvas porte trois boutons, qu'on sélectionne ou qu
 
 Autres façons, par type de carte :
 
-- **Carte texte** : aussi par double-clic sur le canvas. Son contenu est du Markdown (liens, blocs de code…, comme dans une note). Une carte texte n'apparaît pas dans les rétroliens tant qu'elle n'est pas convertie : clic droit, « Convertir en fichier… », saisir le nom, « Enregistrer ».
-- **Note** : clic droit sur le canvas, « Ajouter une note de l'espace de travail » ; ou glisser une note depuis la liste des notes. **Décidé par l'utilisateur le 24/11 (écart voulu avec Obsidian) : la carte n'affiche pas d'aperçu de la note, elle montre un lien** (le nom de la note, en couleur de lien) qui ouvre la note. Dans une carte texte, `[[nom de la note]]` est de même un lien ; la forme d'intégration d'Obsidian (`![[nom de la note]]`, qui dessine la note dans la carte avec une barre bleue à gauche et un bouton d'agrandissement) n'est pas rendue en aperçu. Un aperçu serait trop petit pour être lisible. Les commandes « Réduire à un titre » et « Réduire à un bloc » n'ont donc pas de sens et ne sont pas reprises.
-- **Média** : clic droit sur le canvas, « Ajouter un média de l'espace de travail » ; ou glisser un média depuis la liste. Images, audio, PDF et autres médias. Le fichier est choisi dans la fenêtre du Mac, copié à côté du canvas (dossier `<nom>.assets`) sous un nom libre, puis la carte apparaît au centre de la vue, l'image affichée dans la carte. **La carte image prend les proportions de l'image** (écart voulu par l'utilisateur, la spécification d'origine ne décrivait pas la taille) : largeur 400, hauteur 400 × hauteur de l'image / largeur de l'image, arrondie ; si cette hauteur dépasse 600, la hauteur est 600 et la largeur est réduite pour garder les proportions (une photo de 300 × 600 donne une carte de 300 × 600). L'image remplit la carte, sans bande. Une carte image déjà dans un fichier garde la taille du fichier. Si la copie échoue (fichier refusé, disque), un message s'affiche et aucune carte n'est ajoutée.
-- **Page web** : clic droit sur le canvas, « Ajouter une page web », saisir l'adresse, « Enregistrer » ; ou glisser une adresse depuis le navigateur. Pour l'ouvrir dans le navigateur : Cmd + clic sur le libellé de la carte, ou clic droit puis « Ouvrir le lien externe ». Menu de la carte : « Copier l'adresse », « Changer l'adresse… », « Recharger la page ».
-- **Dossier** : glisser un dossier ajoute tous ses fichiers.
+- **Carte texte** : aussi par double-clic sur le canvas. Son contenu est du Markdown (liens, blocs de code…, comme dans une note). *Non réalisé à ce jour : « Convertir en fichier… » (clic droit sur une carte texte, saisir le nom, « Enregistrer »), qui devait faire apparaître la carte texte dans les rétroliens. Dans l'application, une carte texte reste une carte texte.*
+- **Note** : clic droit sur le canvas, « Ajouter une note de l'espace de travail » ; *glisser une note depuis la liste des notes n'est pas réalisé à ce jour*. **Décidé par l'utilisateur le 24/11 (écart voulu avec Obsidian) : la carte n'affiche pas d'aperçu de la note, elle montre un lien** (le nom de la note, en couleur de lien) qui ouvre la note. Dans une carte texte, `[[nom de la note]]` est de même un lien ; la forme d'intégration d'Obsidian (`![[nom de la note]]`, qui dessine la note dans la carte avec une barre bleue à gauche et un bouton d'agrandissement) n'est pas rendue en aperçu. Un aperçu serait trop petit pour être lisible. Les commandes « Réduire à un titre » et « Réduire à un bloc » n'ont donc pas de sens et ne sont pas reprises.
+- **Média** : clic droit sur le canvas, « Ajouter un média de l'espace de travail » ; *glisser un média depuis la liste n'est pas réalisé à ce jour*. Images, audio, PDF et autres médias. Le fichier est choisi dans la fenêtre du Mac, copié à côté du canvas (dossier `<nom>.assets`) sous un nom libre, puis la carte apparaît au centre de la vue, l'image affichée dans la carte. **La carte image prend les proportions de l'image** (écart voulu par l'utilisateur, la spécification d'origine ne décrivait pas la taille) : largeur 400, hauteur 400 × hauteur de l'image / largeur de l'image, arrondie ; si cette hauteur dépasse 600, la hauteur est 600 et la largeur est réduite pour garder les proportions (une photo de 300 × 600 donne une carte de 300 × 600). L'image remplit la carte, sans bande. Une carte image déjà dans un fichier garde la taille du fichier. Si la copie échoue (fichier refusé, disque), un message s'affiche et aucune carte n'est ajoutée.
+- **Page web** : clic droit sur le canvas, « Ajouter une page web », saisir l'adresse, « Enregistrer » ; *glisser une adresse depuis le navigateur n'est pas réalisé à ce jour*. Pour l'ouvrir dans le navigateur : clic droit puis « Ouvrir le lien externe » (*Cmd + clic sur le libellé de la carte : non réalisé à ce jour*). Menu de la carte : « Ouvrir le lien externe », « Copier l'adresse », « Changer l'adresse… », « Zoomer sur la sélection », « Retirer » ; *« Recharger la page » : non réalisé à ce jour*.
+- **Dossier** : glisser un dossier ajoute tous ses fichiers. *Non réalisé à ce jour.*
 
 Les **bases** décrites par Obsidian n'existent pas dans MALOREAN Notes : elles ne sont pas reprises.
 
@@ -34,9 +38,10 @@ Les **bases** décrites par Obsidian n'existent pas dans MALOREAN Notes : elles 
 
 ![Un double-clic sur une carte texte la passe en écriture](captures/canvas/edition.png)
 
-- **Modifier** : double-clic sur une carte texte ou note ; on arrête en cliquant hors de la carte ou avec Échap. Autres moyens : clic droit puis « Modifier », ou « Modifier » dans les commandes de la sélection.
+- **Modifier** : double-clic sur une carte (ou clic droit puis « Modifier », ou le crayon de la barre de la sélection). Une carte texte passe en écriture sur place, et on arrête en cliquant hors de la carte ou avec Échap ; un groupe devient un champ de nom (Entrée valide) ; une carte page web demande une nouvelle adresse ; sur une carte note ou média, « Modifier » ouvre le fichier dans la colonne. Une carte page web n'a pas « Modifier » dans son menu du clic droit : elle a « Changer l'adresse… ».
 - **Supprimer** : clic droit puis « Retirer » ; ou la touche Suppr (Retour arrière) ; ou « Retirer » dans les commandes de la sélection.
 - **Remplacer** (note ou média, par un élément du même type) : clic droit, « Changer le fichier », choisir le fichier.
+- Le menu d'une carte texte est réduit à « Modifier », « Zoomer sur la sélection » et « Retirer » ; celui d'un groupe est le même ; celui d'une carte note ou média ajoute « Changer le fichier » en tête ; avec plusieurs cartes choisies, « Créer un groupe » s'ajoute avant « Retirer ».
 
 ## 4. Sélection
 
@@ -53,7 +58,7 @@ Les **bases** décrites par Obsidian n'existent pas dans MALOREAN Notes : elles 
 
 - **Déplacer** : glisser une carte sélectionnée ; sélectionner une carte la met au premier plan. Maj pendant le glissement contraint le déplacement à une direction. Espace désactive l'accrochage.
 - **Redimensionner** : glisser un bord quelconque. Espace désactive l'accrochage ; Maj conserve le rapport largeur/hauteur ; pour une carte image, il est toujours conservé (Maj ne change rien de plus).
-- **Aligner et répartir** (au moins deux cartes sélectionnées, « Aligner » dans les commandes de la sélection) : aligner à gauche, au centre, à droite, en haut, au milieu, en bas ; disposer en ligne, en colonne, en grille ; répartir l'espace horizontal ou vertical ; justifier horizontalement ou verticalement.
+- **Aligner et répartir** (au moins deux cartes sélectionnées, bouton « Aligner » de la barre de la sélection) : aligner à gauche, au centre, à droite, en haut, au milieu, en bas ; répartir l'espace horizontal ou vertical (à partir de trois cartes, grisé en dessous). *Disposer en ligne, en colonne, en grille et justifier horizontalement ou verticalement : non réalisé à ce jour.*
 
 ## 6. Flèches (connexions)
 
@@ -78,7 +83,7 @@ Un canvas venu d'Obsidian qui contient une autre couleur est affiché tel quel, 
 - **Groupe vide** : clic droit sur le canvas, « Créer un groupe ».
 - **Groupe avec des cartes** : sélectionner les cartes, clic droit sur l'une d'elles, « Créer un groupe ».
 - **Renommer** : double-clic sur le nom, Entrée pour valider.
-- **Arrière-plan** : sélectionner le groupe, « Définir l'arrière-plan », choisir une image de l'espace de travail. « Modifier l'arrière-plan » propose : remplacer, retirer, couvrir (`cover`), garder les proportions (`ratio`), répéter (`repeat`).
+- **Arrière-plan** : sélectionner le groupe, « Définir l'arrière-plan », choisir une image de l'espace de travail. « Modifier l'arrière-plan » propose : remplacer, retirer, couvrir (`cover`), garder les proportions (`ratio`), répéter (`repeat`). *Non réalisé à ce jour : aucun menu ni bouton ne définit l'arrière-plan d'un groupe ; un arrière-plan écrit dans un fichier venu d'Obsidian est conservé tel quel.*
 - **Mettre une carte dans un groupe** : on glisse la carte dans le groupe. **La carte fait partie du groupe seulement si elle est entièrement à l'intérieur de son cadre.** Quand on déplace le groupe, les cartes qui en font partie se déplacent avec lui ; une carte qui dépasse du cadre, même un peu, reste en place. (Le fichier : voir [doc/format/canvas.md](../format/canvas.md), section 4.4.)
 - **Aller à un groupe** : clic droit sur le canvas, « Aller à un groupe » (ou la commande « Canvas : aller à un groupe », même action) ; elle liste les groupes et centre le canvas sur celui choisi. L'entrée est grisée quand le canvas n'a aucun groupe, et reste offerte en lecture seule.
 
@@ -89,8 +94,8 @@ Un canvas venu d'Obsidian qui contient une autre couleur est affiché tel quel, 
 - **Renommer le canvas** : un canvas n'a pas de titre dans son contenu, son titre est son nom de fichier (sans `.canvas`). « Renommer… » (menu du clic droit d'une note de la liste, d'un onglet ou d'un résultat de recherche, décision 0090) ouvre une fenêtre préremplie avec ce nom ; le titre tapé devient le nom du fichier en kebab-case (« Mon plan » donne `mon-plan.canvas`). Un nom vide est refusé dans la fenêtre ; un nom déjà pris dans le dossier reçoit un numéro (« plan 2 », `plan-2.canvas`, décision 0117). Le contenu du canvas n'est pas touché.
 
 - **Sur le canvas** : ajouter une note, ajouter un média, ajouter une page web, créer un groupe, aller à un groupe (grisé sans groupe).
-- **Sur une carte** : convertir en fichier, changer le fichier, ouvrir le lien externe, modifier, retirer, zoomer sur la sélection ; pour une page web : copier l'adresse, changer l'adresse, recharger la page.
-- **Sur une ligne** : retirer, modifier l'étiquette, suivre la connexion.
+- **Sur une carte** : changer le fichier (note ou média), modifier (carte texte, note, média, groupe), zoomer sur la sélection, retirer ; pour une page web : ouvrir le lien externe, copier l'adresse, changer l'adresse, zoomer sur la sélection, retirer. *« Convertir en fichier » et « Recharger la page » : non réalisés à ce jour.*
+- **Sur une ligne** : suivre la connexion, modifier l'étiquette, retirer l'étiquette (si elle en a une), retirer.
 
 ## 9. Navigation et zoom
 
@@ -98,7 +103,7 @@ Un canvas venu d'Obsidian qui contient une autre couleur est affiché tel quel, 
 
 - **Déplacer la vue** : Espace + glisser ; ou le bouton central de la souris + glisser ; la molette déplace verticalement, Maj + molette horizontalement.
 - **La barre de contrôles de la vue** (décidé le 30/11, fiche 0133 ; la même que celle de la carte mentale, [carte-mentale.md](carte-mentale.md) § 6.4) remplace la colonne de boutons de droite. Elle est en bas à droite, de gauche à droite : **« Zoom arrière »** (−), **le niveau de zoom** en pourcentage (lecture seule, « 100 % » = taille réelle, mis à jour à chaque zoom, par bouton, molette ou pincement), **« Zoom avant »** (+), un séparateur, **« Tout afficher »** (quatre coins), **« Exporter en image »** (plateau de téléchargement), puis les deux boutons propres au canvas, **« Réglages du canvas »** (engrenage, § 10) et **« Rétablir le zoom »** (flèche circulaire), un séparateur, et **« Aide »** (point d'interrogation : la liste des raccourcis du canvas). Chaque bouton a son libellé en bulle d'aide et comme nom pour les lecteurs d'écran ; la barre se parcourt au clavier (Tab, puis flèches gauche et droite).
-- **Zoom** : Espace ou Cmd + molette ; ou les boutons « Zoom avant » et « Zoom arrière » de la barre.
+- **Zoom** : Cmd + molette (ou pincement sur le pavé tactile) ; ou les boutons « Zoom avant » et « Zoom arrière » de la barre.
 - **Tout afficher** : bouton « Tout afficher » ou Maj + 1.
 - **Zoom sur la sélection** : clic droit sur une carte sélectionnée, ou Maj + 2.
 - **Zoom initial** : bouton « Rétablir le zoom » de la barre (retour à 100 %).
@@ -121,11 +126,11 @@ Un canvas venu d'Obsidian qui contient une autre couleur est affiché tel quel, 
 
 ## 12. Exporter en image
 
-Bouton **« Exporter en image »** de la barre de contrôles (§ 9, écart voulu avec Obsidian pour la cohérence avec la carte mentale) ou commande **« Canvas : exporter en image »** (bureau) : la même action. Options : « Zone » (canvas entier ou fenêtre seulement), « Zoom » (qualité, taille estimée affichée), « Afficher le logo » (activé par défaut), « Mode confidentiel » (masque tout le texte, désactivé par défaut). Nom proposé : le nom du canvas, en `.png`. Un canvas vide ne s'exporte pas. Si une image du canvas ne peut pas être lue, l'export est refusé avec un message qui nomme le fichier (« L'image « … » n'a pas pu être lue : l'export est annulé. ») et aucun fichier n'est écrit ; une image n'est jamais exportée vide en silence.
+Bouton **« Exporter en image »** de la barre de contrôles (§ 9, écart voulu avec Obsidian pour la cohérence avec la carte mentale) ou commande **« Canvas : exporter en image »** (bureau) : la même action. L'application enregistre directement tout le canvas en image PNG : la fenêtre d'enregistrement du Mac propose le nom du canvas en `.png` (près du fichier du canvas) ; une fois le fichier choisi, un message dit « « titre » exporté dans … ». *Non réalisé à ce jour : les options « Zone » (canvas entier ou fenêtre seulement), « Zoom » (qualité, taille estimée affichée), « Afficher le logo » (activé par défaut) et « Mode confidentiel » (masque tout le texte, désactivé par défaut) ; aucune fenêtre d'options ne précède l'enregistrement.* Un canvas vide ne s'exporte pas. Si une image du canvas ne peut pas être lue, l'export est refusé avec un message qui nomme le fichier (« L'image « … » n'a pas pu être lue : l'export est annulé. ») et aucun fichier n'est écrit ; une image n'est jamais exportée vide en silence.
 
 ## 13. Intégrer un canvas dans une note
 
-Un canvas peut être intégré dans une note avec la syntaxe d'intégration de fichier habituelle.
+Un canvas peut être intégré dans une note avec la syntaxe d'intégration de fichier habituelle. *Non réalisé à ce jour : l'éditeur ne dessine pas de canvas dans une note.*
 
 ## 14. Observé sur une capture d'Obsidian (24/11, bureau)
 
@@ -149,3 +154,15 @@ Ces points, non décrits par l'aide d'Obsidian, sont réglés ; **rien n'est sup
 - **Pas de duplication** (Option + glisser) : l'utilisateur ne l'a pas trouvée dans Obsidian ; elle n'est pas reprise.
 - **Aucun raccourci clavier** autre que ceux cités dans ce document.
 - **Aucune limite** de taille ni de nombre de cartes.
+
+## 16. Non réalisé à ce jour
+
+Fonctions spécifiées et validées ci-dessus, absentes de l'application actuelle (vérifié dans l'interface, les textes et les parcours) ; elles restent la cible :
+
+- « Convertir en fichier… » d'une carte texte (§ 2 et § 8).
+- Le glisser-déposer sur le canvas : une note ou un média depuis la liste, une adresse depuis le navigateur, un dossier (§ 2).
+- Cmd + clic sur le libellé d'une carte page web pour l'ouvrir ; « Recharger la page » (§ 2 et § 8). L'ouverture passe par « Ouvrir le lien externe ».
+- Disposer en ligne, en colonne, en grille ; justifier horizontalement ou verticalement (§ 5).
+- L'arrière-plan d'un groupe : « Définir l'arrière-plan » et « Modifier l'arrière-plan » (§ 7).
+- Les options de l'export en image : « Zone », « Zoom », « Afficher le logo », « Mode confidentiel » (§ 12).
+- L'intégration d'un canvas dans une note (§ 13).

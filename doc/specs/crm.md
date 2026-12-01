@@ -1,5 +1,7 @@
 # CRM et Kanban
 
+*Les captures de cette spécification datent de la version d'origine ; le guide de l'utilisateur (`../guide/crm.md`) a des captures à jour.*
+
 Spécification fonctionnelle rédigée le 24/11, **à valider par l'utilisateur** : ne pas coder avant sa validation. Ce document se lit seul : tout ce qu'il faut pour réaliser la fonction est ici.
 
 S'il manque un élément, voir le dépôt dont la fonction s'inspire : https://github.com/laurent-malorean/malorean_office.git (spécification : `spec/crm.md` ; code : `web/crm*.js`, `web/kanban*.js`). En cas de désaccord, ce document prime. Les écarts voulus avec ce dépôt sont au § 2 et au § 14.
