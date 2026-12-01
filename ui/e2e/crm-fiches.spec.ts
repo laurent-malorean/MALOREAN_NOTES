@@ -90,7 +90,7 @@ test("fiche de personne : champs, notes, changer d'entreprise", async ({ page })
     .toContain("Rappeler en janvier");
   await expect(page.locator(".crm-fiche-actions h3")).toHaveText(["Ouvertes (1)", "Terminées (0)"]);
   await expect(page.locator(".crm-fiche-actions .crm-line")).toHaveText(
-    "20 nov. · TODO · Refonte du site · Devis",
+    "ven. 20 nov. · TODO · Refonte du site · Devis",
   );
   await page.locator(".crm-fiche-actions .crm-line").click();
   await expect(page.locator('.crm-aw [data-field="title"]')).toHaveValue("Devis");

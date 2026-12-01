@@ -22,11 +22,12 @@ Inchangés : sélectionner un dossier, plier et déplier (flèche, clavier ← �
 - **Le titre**, en gras (précédé de l'épingle 📌 si la note est épinglée), sur une ligne, coupé par « … » s'il est trop long (le nom entier en bulle d'aide, comme avant).
 - **Sous le titre, les étiquettes en puces** : une pastille de la couleur de l'étiquette puis son nom (sans « # »). Un clic sur une puce filtre la liste par cette étiquette, sans ouvrir la note.
 - **Plus de date dans l'élément.** Le tri « Date de modification » garde son sens : il s'affiche toujours au-dessus de la liste (« Trier par : Date de modification », ou « Titre ») et la plus récemment modifiée reste en haut ; épinglées d'abord, comme avant. Ce qui disparaît, c'est seulement la lecture de la date sur chaque ligne ; rien n'est ajouté à la place (ni extrait, ni date relative).
+- **Créer un contenu : un seul bouton « + Nouveau »** (fiche 0139), à droite du titre de la liste, à la couleur d'accent, avec un petit chevron. Il remplace le « + » qui créait une note, le chevron qui ouvrait le menu des autres contenus et l'appui prolongé. Un clic, Entrée, Espace ou ↓ ouvrent le menu de création : « Note » en premier (Cmd+N, inchangé), puis « Note depuis un modèle », « Cahier de recherche », « Carte mentale », « Canvas », « CRM », « Agenda 12 », chacun créant dans le dossier affiché. Flèches pour parcourir, Entrée pour choisir, Échap pour fermer et rendre le focus au bouton. Le « + » des dossiers et celui des étiquettes ne changent pas. Sa bulle d'aide : « Nouveau contenu : note, modèle, cahier, carte mentale, canvas, CRM », sans raccourci (Cmd+N crée une note, il n'ouvre pas le menu).
 - Inchangés : un clic ouvre la note (Cmd+clic : nouvel onglet), la sélection, le glisser vers un dossier, le menu du clic droit, les touches Effacer et Suppr, le tri, les étoiles (dans la colonne de la note), le titre de la liste (celui de la racine est « Toutes les notes »).
 
 ## 4. Hors périmètre
 
-La barre du haut, la barre de mise en forme, les étiquettes de la note ouverte et les onglets (autre fonction) ; le choix « + Nouveau » et le tri en texte de la maquette (la liste garde son « + », son chevron et son sélecteur de tri) ; la fenêtre de recherche, qui montre déjà ces icônes ; aucun changement de fichier ni de format.
+La barre du haut, la barre de mise en forme, les étiquettes de la note ouverte et les onglets (autre fonction) ; le tri en texte de la maquette (la liste garde son sélecteur de tri) ; la fenêtre de recherche, qui montre déjà ces icônes ; aucun changement de fichier ni de format.
 
 ## 5. À décider par l'utilisateur
 

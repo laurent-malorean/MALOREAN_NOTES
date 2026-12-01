@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { waitForEmptyNote } from "./journey";
+import { newNote, waitForEmptyNote } from "./journey";
 
 // Un titre est unique dans son dossier (fiche 0117) : une nouvelle note, un déplacement reçoivent un
 // numéro ; le même titre reste permis dans deux dossiers. (Le renommage est dans rename-content.spec.ts.)
@@ -28,12 +28,12 @@ test("les notes neuves d'un même dossier s'appellent Sans titre, Sans titre 2, 
   page,
 }) => {
   await launch(page);
-  await page.getByTitle("Nouvelle note").click();
+  await newNote(page);
   await waitForEmptyNote(page);
-  await page.getByTitle("Nouvelle note").click();
+  await newNote(page);
   await expect(titles(page)).toContainText(["Sans titre 2"]);
   await waitForEmptyNote(page);
-  await page.getByTitle("Nouvelle note").click();
+  await newNote(page);
   await expect(titles(page)).toContainText(["Sans titre 3"]);
   await expect(page.locator(".note-item.selected .note-title")).toHaveText("Sans titre 3");
   await expect(titles(page)).toContainText(["Sans titre"]);

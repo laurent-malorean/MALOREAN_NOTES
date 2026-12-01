@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { setLanguage, t, useCatalog } from "../i18n";
 import { countText, tallyBadges } from "../state/crm-lists";
 import { lateText } from "../state/crm-card";
-import { weekTitle } from "../state/crm-days";
+import { shortDay, weekTitle } from "../state/crm-days";
 import { createFiltersBar } from "./crm-filters";
 import { removeChecklistQuestion } from "../state/crm-action-window";
 import "../theme.css";
@@ -81,6 +81,7 @@ describe("le CRM lit ses textes dans le catalogue", () => {
     expect(tallyBadges({ open: 1, late: 2, today: 0 }).late).toBe("2 late");
     // Les dates suivent la langue (Intl), le reste du texte vient du catalogue.
     expect(weekTitle("2026-11-23", "2026-11-29", "2026-11-25")).toBe("Week of Nov 23 to Nov 29");
+    expect(shortDay("2026-11-26", "2026-11-25")).toBe("Thu, Nov 26");
     // Pas encore traduit : le français prend le relais.
     expect(countText(2, "ouverte")).toBe("2 ouvertes");
   });

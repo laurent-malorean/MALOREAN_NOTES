@@ -254,7 +254,7 @@ Octobre                       +
 
 ## 6. Créer
 
-- **Un agenda 12** : « Agenda 12 » dans le menu de création (le chevron du « + » de la liste des notes) et dans la palette. Demande un titre, crée l'agenda 12 vide dans le dossier affiché et l'ouvre.
+- **Un agenda 12** : « Agenda 12 » dans le menu de création (le bouton « + Nouveau » de la liste des notes) et dans la palette. Demande un titre, crée l'agenda 12 vide dans le dossier affiché et l'ouvre.
 - **Un événement** : un « + » dans chaque case. Il crée l'événement « Sans titre » de ce mois et ouvre sa note, le curseur sur le titre.
 - Pas de glisser-déposer d'un événement d'une case à l'autre : on change le mois dans la bande de l'événement.
 
@@ -366,7 +366,7 @@ Aucun événement nouveau. Un changement de fichier (écran, IA, éditeur extér
 
 ## 14. Interface réalisée
 
-- **Création** : « Agenda 12 » dans le menu de création (le chevron du « + »), « Nouvel agenda 12 » dans le clic droit sur un dossier (et sur la racine), dans le menu Fichier (« Nouvel agenda 12… ») et dans la palette. Un titre vide est redemandé, Échap annule ; l'agenda 12 s'ouvre dans la colonne active.
+- **Création** : « Agenda 12 » dans le menu de création (le bouton « + Nouveau »), « Nouvel agenda 12 » dans le clic droit sur un dossier (et sur la racine), dans le menu Fichier (« Nouvel agenda 12… ») et dans la palette. Un titre vide est redemandé, Échap annule ; l'agenda 12 s'ouvre dans la colonne active.
 - **Grille** : elle prend la place de l'éditeur dans la colonne. Bandeau : titre en grand, puis les outils groupés : pilule « 3 », « 4 », « 6 » (le nombre gardé est enfoncé), liste « Toutes » / étiquettes en pilule, bouton « Archives » (qui devient « Grille »). 12 cases dont les lignes sont celles du moteur, dans son ordre ; une case trop pleine défile, les cases d'une ligne gardent la même hauteur. La ligne est un bouton : `date année – drapeau (ville) – titre`, la pastille de l'année prend ses couleurs dans la palette du thème (vert, orange, marron, neutre). Un événement illisible est signalé au-dessus de la grille (un clic ouvre sa note). La grille se relit après chacun de ses gestes et à chaque changement du disque qui touche l'agenda 12 ou son dossier des événements.
 - **Vue liste** : une pilule « Grille » / « Liste » du bandeau (bulle d'aide « Vue grille », « Vue liste », celle qui est montrée est enfoncée) ; en vue liste, le choix des colonnes est caché. La liste reprend les 12 cases du moteur : titre de mois (le « + » à sa droite, même pour un mois vide), lignes alignées en trois colonnes (date et année, lieu, titre) par une grille CSS commune à toute la liste, un rang à colonnes fixes en colonne étroite (§§ 5.3 et 5.5). Le choix est gardé dans la note (`change_agenda_12_layout`).
 - **Créer un événement** : le « + » de la case (« Ajouter un événement en février ») crée l'événement « Sans titre » du mois et l'ouvre, le curseur sur son titre, sélectionné.

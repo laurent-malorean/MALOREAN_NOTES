@@ -1,24 +1,12 @@
 // Essai de l'application réelle (fiches 0054 et 0067) : le menu de création, dans la vraie fenêtre.
-// Le chevron est visible à côté du « + », dans l'en-tête de la colonne des notes ; un clic l'ouvre,
+// Le bouton « + Nouveau » est visible dans l'en-tête de la colonne des notes, seul ; un clic l'ouvre,
 // entièrement dans la fenêtre, chaque entrée reçoit le pointeur ; « Canvas » crée un fichier
-// `.canvas` sur le disque ; un appui maintenu 600 ms sur le « + » ouvre le même menu sans créer de note.
+// `.canvas` sur le disque ; « Note », premier choix, crée une note.
 import type { Scenario, Trial } from "../runner";
-import { pause, until } from "../wait";
-import {
-  type Env,
-  type Rect,
-  centreOf,
-  find,
-  findAll,
-  notesFolder,
-  pointer,
-  readDisk,
-  rectOf,
-} from "./env";
+import { until } from "../wait";
+import { type Env, type Rect, centreOf, find, findAll, notesFolder, readDisk, rectOf } from "./env";
 
 const WAIT = 20_000;
-/** L'appui maintenu de l'essai, plus long que celui de l'application (500 ms). */
-const HELD_MS = 600;
 const ENTRIES = [
   "Note",
   "Note depuis un modèle",
@@ -55,30 +43,33 @@ function drawnRect(button: Element): Rect | null {
   return drawing === null ? null : rectOf(drawing);
 }
 
-/** Le chevron, à droite du « + », sur la même ligne, dans l'en-tête de la colonne des notes. */
-function checkChevron(trial: Trial): void {
-  const plus = find<HTMLElement>("[data-new]");
-  const chevron = find<HTMLElement>("[data-new-menu]");
+/** Le bouton « + Nouveau », seul, visible, dans l'en-tête de la colonne des notes. */
+function checkButton(trial: Trial): void {
+  const button = find<HTMLElement>("[data-new-menu]");
   const header = find<HTMLElement>(".notes-panel .side-panel-header");
-  if (plus === null || chevron === null || header === null) throw new Error("boutons absents");
-  const [p, c, h] = [rectOf(plus), rectOf(chevron), rectOf(header)];
-  trial.measure("menuDeCréation", { plus: p, chevron: c, enTête: h });
-  const sameLine = Math.abs(centreOf(c).y - centreOf(p).y) <= 2;
+  if (button === null || header === null) throw new Error("bouton absent");
+  const [b, h] = [rectOf(button), rectOf(header)];
+  trial.measure("menuDeCréation", { bouton: b, enTête: h });
   trial.check(
-    "le chevron est visible, à droite du « + », dans l'en-tête de la colonne des notes",
-    c.width > 0 && c.height > 0 && c.x >= p.x + p.width - 1 && sameLine && within(c, h),
-    JSON.stringify({ p, c, h }),
+    "le bouton « + Nouveau » est visible et tient dans l'en-tête de la colonne des notes",
+    b.width > 0 && b.height > 0 && within(b, h),
+    JSON.stringify({ b, h }),
   );
-  const drawn = drawnRect(chevron);
+  trial.check(
+    "c'est le seul bouton de l'en-tête",
+    findAll<HTMLElement>(".notes-panel .side-panel-header button").length === 1,
+    "",
+  );
+  const drawn = drawnRect(button);
   trial.check(
     "le dessin du chevron a une surface (il se voit)",
     drawn !== null && drawn.width >= 8 && drawn.height >= 8,
     JSON.stringify(drawn),
   );
-  trial.check("le chevron reçoit le pointeur", reachable(chevron), "");
+  trial.check("le bouton reçoit le pointeur", reachable(button), "");
   trial.check(
-    "le chevron a son nom accessible « Nouveau contenu »",
-    chevron.getAttribute("aria-label") === "Nouveau contenu",
+    "le bouton a son nom accessible « Nouveau contenu »",
+    button.getAttribute("aria-label") === "Nouveau contenu",
     "",
   );
 }
@@ -109,21 +100,14 @@ function checkMenu(trial: Trial, where: string): void {
   );
 }
 
-/** Ferme le menu par Échap, comme au clavier. */
-async function closeMenu(trial: Trial, where: string): Promise<void> {
-  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-  await until("le menu fermé", () => (menu() === null ? true : null), WAIT);
-  trial.check(`${where} : Échap ferme le menu`, menu() === null, "");
-}
-
-async function chevronScenario(env: Env, trial: Trial): Promise<void> {
+async function buttonScenario(env: Env, trial: Trial): Promise<void> {
   // Le dossier affiché est la racine : le canvas y sera créé.
   find<HTMLElement>('.folder-item[data-path=""]')?.click();
   await until("la racine affichée", () => find('.folder-item.selected[data-path=""]'), WAIT);
-  checkChevron(trial);
+  checkButton(trial);
   find<HTMLElement>("[data-new-menu]")?.click();
   await until("le menu de création", () => menu(), WAIT);
-  checkMenu(trial, "chevron");
+  checkMenu(trial, "bouton");
   const canvas = entries().find((entry) => label(entry) === "Canvas");
   if (canvas === undefined) throw new Error("entrée « Canvas » absente");
   canvas.click();
@@ -137,27 +121,28 @@ async function chevronScenario(env: Env, trial: Trial): Promise<void> {
   trial.check("« Canvas » du menu crée un fichier .canvas sur le disque", written !== null, file);
 }
 
-async function longPressScenario(env: Env, trial: Trial): Promise<void> {
-  const plus = find<HTMLElement>("[data-new]");
-  if (plus === null) throw new Error("« + » absent");
+async function noteScenario(env: Env, trial: Trial): Promise<void> {
   const before = (await env.bridge.listAllNotes()).length;
-  const at = centreOf(rectOf(plus));
-  pointer(plus, "pointerdown", at);
-  await pause(HELD_MS);
-  trial.check("maintenu 600 ms, le « + » ouvre le menu", menu() !== null, "");
-  checkMenu(trial, "appui prolongé");
-  pointer(plus, "pointerup", at);
-  plus.click();
-  await pause(500);
-  const after = (await env.bridge.listAllNotes()).length;
-  trial.check("l'appui prolongé ne crée aucune note", after === before, `${before} -> ${after}`);
-  trial.check("le menu reste ouvert au relâchement", menu() !== null, "");
-  await closeMenu(trial, "appui prolongé");
+  find<HTMLElement>("[data-new-menu]")?.click();
+  await until("le menu de création", () => menu(), WAIT);
+  const note = entries().find((entry) => label(entry) === "Note");
+  if (note === undefined) throw new Error("entrée « Note » absente");
+  note.click();
+  const after = await until(
+    "la note créée",
+    async () => {
+      const count = (await env.bridge.listAllNotes()).length;
+      return count > before ? count : null;
+    },
+    WAIT,
+  ).catch(() => before);
+  trial.check("« Note » du menu crée une note", after === before + 1, `${before} -> ${after}`);
+  trial.check("le menu se ferme après le choix", menu() === null, "");
 }
 
 export function newContentMenuScenarios(env: Env): Scenario[] {
   return [
-    { name: "menu de création : chevron, entrées, canvas", run: (t) => chevronScenario(env, t) },
-    { name: "menu de création : appui prolongé", run: (t) => longPressScenario(env, t) },
+    { name: "menu de création : bouton, entrées, canvas", run: (t) => buttonScenario(env, t) },
+    { name: "menu de création : note", run: (t) => noteScenario(env, t) },
   ];
 }

@@ -198,9 +198,9 @@ describe("fiche d'entreprise : les personnes", () => {
     const blocks = [...document.querySelectorAll<HTMLElement>(".crm-fiche-person")];
     expect(blocks.map((b) => b.dataset.person)).toEqual(["jean-dupont", "paul-martin"]);
     expect(lines(blocks[0] as HTMLElement)).toEqual([
-      "25 nov. · Progress · Appeler Jean",
-      "22 nov. · TODO · Refonte du site · Demande de devis",
-      "20 nov. · Done · Contrat signé",
+      "mer. 25 nov. · Progress · Appeler Jean",
+      "dim. 22 nov. · TODO · Refonte du site · Demande de devis",
+      "ven. 20 nov. · Done · Contrat signé",
     ]);
     expect(blocks[0]?.querySelector(".crm-fiche-role")?.textContent).toBe(
       "Responsable maintenance",
@@ -304,7 +304,7 @@ describe("fiche d'entreprise : anciennes personnes", () => {
     const former = q(".crm-former") as HTMLDetailsElement;
     expect(former.open).toBe(false);
     expect(former.querySelector("summary")?.textContent).toBe("Anciennes personnes (1)");
-    expect(lines(former)).toEqual(["1 mai 2021 · Done · Ancien échange"]);
+    expect(lines(former)).toEqual(["sam. 1 mai 2021 · Done · Ancien échange"]);
     expect(former.querySelector(".crm-fiche-person")?.getAttribute("data-person")).toBe(
       "luc-ancien",
     );

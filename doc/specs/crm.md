@@ -202,7 +202,7 @@ Un CRM sans fiche affiche, au centre, en couleur atténuée : « Ajoutez une pre
 - **Largeur d'une colonne** : 272 points ; quand la fenêtre a de la place, les colonnes s'élargissent pour la remplir, jusqu'à deux fois cette largeur (544 points). Trop de colonnes pour tenir : elles restent à 272 points et l'écran défile.
 - **Ordre dans une colonne ouverte** : les cartes **classées** (qui ont un rang) d'abord, dans l'ordre de leur rang, puis les autres par date, la plus ancienne d'abord. Une colonne terminée (« Done », « Cancel ») : de la plus récente à la plus ancienne ; elle montre les **10 plus récentes** et, au pied, « Afficher 10 de plus (N restantes) ».
 - **Une carte montre**, de haut en bas :
-  - la date, ou la pastille de retard ou du jour (voir plus bas) à sa place ;
+  - la date, avec son jour de la semaine abrégé (« jeu. 26 nov. » ; l'année s'ajoute quand ce n'est pas l'année en cours), dans la langue de l'interface, ou la pastille de retard ou du jour (voir plus bas) à sa place ; la date gardée dans le fichier ne change pas ;
   - son projet, en étiquette à la couleur du projet (rien sans projet) ;
   - son titre ;
   - ses personnes : « Nom (entreprise) », une par ligne, les deux premières puis « +N » ; une ligne vide sans personne, pour que les cartes gardent la même hauteur ;
@@ -237,7 +237,7 @@ Un CRM sans fiche affiche, au centre, en couleur atténuée : « Ajoutez une pre
 ![Ma semaine : les actions en retard, puis un jour par colonne](captures/crm/semaine.png)
 
 - Les actions **ouvertes** du CRM, rangées par jour. **Huit colonnes** : « En retard » à gauche (les actions ouvertes datées d'avant le lundi affiché, la plus ancienne d'abord), puis lundi à dimanche, les sept toujours visibles même vides, aujourd'hui mis en évidence. Les cartes sont celles du Kanban ; un clic ouvre la fenêtre de l'action.
-- Des flèches « ‹ » et « › » : semaine précédente et suivante ; « Aujourd'hui » revient à la semaine en cours. Le titre dit les dates (« Semaine du 23 nov. au 29 nov. »). La semaine commence le lundi.
+- Des flèches « ‹ » et « › » : semaine précédente et suivante ; « Aujourd'hui » revient à la semaine en cours. Le titre dit les dates, sans jour de la semaine (« Semaine du 23 nov. au 29 nov. »). La semaine commence le lundi.
 - **Glisser une carte** sur un jour change sa **date** ; elle est reçue n'importe où sur la colonne du jour (en-tête, bas, jour vide) ; on ne dépose pas dans « En retard ».
 - « + Ajouter une action » au pied de chaque jour : la fenêtre s'ouvre avec la date de ce jour et le statut « TODO ».
 
@@ -266,7 +266,7 @@ Un CRM sans fiche affiche, au centre, en couleur atténuée : « Ajoutez une pre
 
 ### 7.6 Une action dans une liste
 
-Une ligne d'action dit, avant son titre, ce que l'écran ne dit pas déjà : `date · statut · [personnes · entreprises] · [projet] · titre`. Le projet est dans sa couleur. Une action sans personne ou sans projet n'en dit rien.
+Une ligne d'action dit, avant son titre, ce que l'écran ne dit pas déjà : `date · statut · [personnes · entreprises] · [projet] · titre`, la date écrite comme sur une carte (« ven. 20 nov. »). Le projet est dans sa couleur. Une action sans personne ou sans projet n'en dit rien.
 - **Onglet Projets** : personnes et entreprises, pas le projet (c'est le projet déplié).
 - **Onglets Personnes et Entreprises, fiches d'une personne et d'une entreprise** : le projet, pas les personnes.
 - **Colonne du Kanban** : tout.

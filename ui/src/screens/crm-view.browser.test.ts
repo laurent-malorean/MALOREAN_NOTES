@@ -220,7 +220,7 @@ describe("CRM : carte du Kanban", () => {
     await mountCrm();
     expect(text(card("appel"), ".crm-card-when")).toBe("À faire aujourd'hui");
     expect(card("appel").querySelector(".crm-card-when")?.classList.contains("today")).toBe(true);
-    expect(text(card("relance"), ".crm-card-when")).toBe("27 nov.");
+    expect(text(card("relance"), ".crm-card-when")).toBe("ven. 27 nov.");
     expect(card("relance").querySelector(".crm-card-project")).toBeNull();
     expect(card("relance").querySelector(".crm-card-tags")).toBeNull();
     expect(card("relance").querySelector(".crm-card-marks")).toBeNull();

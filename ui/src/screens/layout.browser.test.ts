@@ -35,7 +35,7 @@ describe("mise en page", () => {
       layout.claudeButton,
       layout.claudeColumn,
       layout.status,
-      layout.newNoteButton,
+      layout.newContentButton,
       layout.settingsButton,
       layout.columns,
       layout.outline,
@@ -108,10 +108,14 @@ describe("mise en page", () => {
     expect(layout.workspaceSwitcher.dataset.shortcut).toBe("⇧⌘E");
     expect(layout.settingsButton.title).toBe("Réglages");
     expect(layout.settingsButton.dataset.shortcut).toBe("⌘,");
-    expect(layout.newNoteButton.title).toBe(
-      "Nouvelle note ; maintenir pour choisir un autre contenu",
+    // Le bouton « + Nouveau » ouvre un menu : sa bulle nomme les contenus, sans raccourci (⌘N crée une note, il n'ouvre pas le menu).
+    expect(layout.newContentButton.textContent?.trim()).toBe("＋ Nouveau");
+    expect(layout.newContentButton.getAttribute("aria-label")).toBe("Nouveau contenu");
+    expect(layout.newContentButton.title).toBe(
+      "Nouveau contenu : note, modèle, cahier, carte mentale, canvas, CRM",
     );
-    expect(layout.newNoteButton.dataset.shortcut).toBe("⌘N");
+    expect(layout.newContentButton.dataset.shortcut).toBeUndefined();
+    expect(root.querySelectorAll("[data-new]")).toHaveLength(0);
     // Le raccourci de « Réglages » est écrit à droite, sans entrer dans son nom : Favoris, Récentes et Corbeille n'en ont pas.
     const shortcut = layout.settingsButton.querySelector(".side-entry-shortcut") as HTMLElement;
     expect(shortcut.textContent).toBe("⌘,");

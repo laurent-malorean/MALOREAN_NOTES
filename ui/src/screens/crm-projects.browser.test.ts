@@ -48,7 +48,7 @@ describe("onglet Projets : la liste", () => {
     (item("refonte").querySelector(".crm-unfold") as HTMLElement).click();
     expect(
       [...item("refonte").querySelectorAll(".crm-line")].map((line) => line.textContent),
-    ).toEqual(["22 nov. · TODO · Jean Dupont · Acme · Demande de devis"]);
+    ).toEqual(["dim. 22 nov. · TODO · Jean Dupont · Acme · Demande de devis"]);
     expect(m.kept).toEqual(['["projects:refonte"]']);
     (item("refonte").querySelector(".crm-line") as HTMLElement).click();
     expect((field("title") as HTMLInputElement).value).toBe("Demande de devis");

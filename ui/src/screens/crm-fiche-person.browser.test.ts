@@ -209,10 +209,10 @@ describe("fiche de personne : ses actions", () => {
       "Terminées (1)",
     ]);
     expect(lines(groups[0] as HTMLElement)).toEqual([
-      "25 nov. · Progress · Appeler Jean",
-      "22 nov. · TODO · Refonte du site · Demande de devis",
+      "mer. 25 nov. · Progress · Appeler Jean",
+      "dim. 22 nov. · TODO · Refonte du site · Demande de devis",
     ]);
-    expect(lines(groups[1] as HTMLElement)).toEqual(["20 nov. · Done · Contrat signé"]);
+    expect(lines(groups[1] as HTMLElement)).toEqual(["ven. 20 nov. · Done · Contrat signé"]);
   });
 
   it("dit quand il n'y en a pas", async () => {

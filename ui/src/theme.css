@@ -151,7 +151,11 @@
   --context-menu-note-text-size: 12px;
   --new-content-chevron-size: 12px;
   --new-content-chevron-stroke: 2;
-  --new-content-chevron-padding: 0.15rem;
+  --new-content-gap: 0.3rem;
+  --new-content-padding-x: 0.6rem;
+  --new-content-padding-y: 0.2rem;
+  --new-content-radius: 6px;
+  --new-content-text-size: 13px;
   --context-menu-icon-size: 15px;
   --context-menu-icon-stroke: 1.6;
   --context-menu-icon-gap: 0.5rem;

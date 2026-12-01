@@ -18,12 +18,22 @@ export const weekdayName = (index: number): string =>
 /** Le jour du mois d'un jour : `24`. */
 export const dayOfMonth = (day: string): number => parts(day).date;
 
-/** Un jour, court : « 24 nov. » ; l'année suit quand ce n'est pas celle d'aujourd'hui (« 24 nov. 2025 »). */
+/** Le jour et le mois d'un jour, abrégés : « 24 nov. » ; l'année suit quand ce n'est pas celle d'aujourd'hui (« 24 nov. 2025 »). */
+export function dayMonth(day: string, today: string): string {
+  return dayText(day, today, {});
+}
+
+/** Un jour, court, avec son jour de la semaine : « jeu. 26 nov. » ; l'année suit quand ce n'est pas celle d'aujourd'hui. Le seul format des dates du CRM (cartes, lignes des listes). */
 export function shortDay(day: string, today: string): string {
+  return dayText(day, today, { weekday: "short" });
+}
+
+function dayText(day: string, today: string, extra: Intl.DateTimeFormatOptions): string {
   const { year, month, date } = parts(day);
   const at = Date.UTC(year, month - 1, date);
   const sameYear = year === parts(today).year;
   return dateText(at, {
+    ...extra,
     day: "numeric",
     month: "short",
     ...(sameYear ? {} : { year: "numeric" }),
@@ -41,7 +51,7 @@ export function addDays(day: string, delta: number): string {
 
 /** Le titre de Ma semaine : « Semaine du 23 nov. au 29 nov. ». */
 export function weekTitle(monday: string, sunday: string, today: string): string {
-  return t("crm-semaine-titre", { debut: shortDay(monday, today), fin: shortDay(sunday, today) });
+  return t("crm-semaine-titre", { debut: dayMonth(monday, today), fin: dayMonth(sunday, today) });
 }
 
 /** Le lundi de la semaine précédente (`-1`) ou suivante (`1`). */

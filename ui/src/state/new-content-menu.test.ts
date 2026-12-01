@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COMMANDS } from "./commands";
-import { LONG_PRESS_MS, NEW_CONTENT_MENU } from "./new-content-menu";
+import { NEW_CONTENT_MENU } from "./new-content-menu";
 
 describe("menu de création", () => {
   it("propose, dans cet ordre, la note, la note depuis un modèle, le cahier, la carte mentale, le canvas, le CRM et l'agenda 12", () => {
@@ -48,9 +48,5 @@ describe("menu de création", () => {
     const commands = NEW_CONTENT_MENU.map((item) => item.command as string);
     expect(commands).not.toContain("new-folder");
     expect(commands).not.toContain("daily-note");
-  });
-
-  it("l'appui prolongé dure une demi-seconde", () => {
-    expect(LONG_PRESS_MS).toBe(500);
   });
 });

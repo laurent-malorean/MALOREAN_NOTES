@@ -134,7 +134,7 @@ const actions: ScreenActions = screenActions({
   ...{ exporting, history, renaming, notebooks, settings, run },
 });
 connectButtons(layout, {
-  ...{ ...messages, workspaces, workspace, search, trash, folders, actions, templates, screen },
+  ...{ ...messages, workspaces, search, trash, folders, actions, templates, screen },
   favorites,
 });
 const win = connectWindowDisplay(layout, { ...messages, window: bridge, storage: localStorage });
