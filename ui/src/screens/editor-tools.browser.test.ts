@@ -11,7 +11,7 @@ import {
 /** Le nom du bouton, et sa bulle d'aide : jamais de texte visible. */
 const named = (button: HTMLElement) => [
   button.getAttribute("aria-label"),
-  button.title,
+  [button.title, button.dataset.shortcut].join(" "),
   button.textContent,
 ];
 
@@ -49,11 +49,11 @@ describe("bloc d'outils d'affichage", () => {
       expect(icon.getAttribute("aria-hidden")).toBe("true");
       expect(icon.querySelectorAll("path").length).toBeGreaterThan(0);
     });
-    expect(named(buttons[0] as HTMLElement)).toEqual(["Focus", "Focus (Cmd+Maj+F)", ""]);
-    expect(named(buttons[1] as HTMLElement)).toEqual(["Plan", "Plan (Cmd+Maj+O)", ""]);
-    expect(named(buttons[2] as HTMLElement)[1]).toBe("Machine à écrire (Cmd+Maj+T)");
-    expect(named(buttons[3] as HTMLElement)[1]).toBe("Plein écran (Ctrl+Cmd+F)");
-    expect(named(buttons[4] as HTMLElement)[1]).toBe("Claude (Ctrl+Cmd+L)");
+    expect(named(buttons[0] as HTMLElement)).toEqual(["Focus", "Focus ⇧⌘F", ""]);
+    expect(named(buttons[1] as HTMLElement)).toEqual(["Plan", "Plan ⇧⌘O", ""]);
+    expect(named(buttons[2] as HTMLElement)[1]).toBe("Machine à écrire ⇧⌘T");
+    expect(named(buttons[3] as HTMLElement)[1]).toBe("Plein écran ⌃⌘F");
+    expect(named(buttons[4] as HTMLElement)[1]).toBe("Claude ⌃⌘L");
   });
 
   it("tous les boutons commencent non actifs, le temps que la fenêtre dise leur état", () => {
@@ -74,10 +74,10 @@ describe("bouton du mode focus", () => {
   it("dit le mode en cours dans son nom et sa bulle d'aide, et s'il est actif", () => {
     const button = document.createElement("button");
     showFocusUnit(button, null);
-    expect(named(button)).toEqual(["Focus", "Focus (Cmd+Maj+F)", ""]);
+    expect(named(button)).toEqual(["Focus", "Focus ⇧⌘F", ""]);
     expect(button.getAttribute("aria-pressed")).toBe("false");
     showFocusUnit(button, "sentence");
-    expect(named(button)).toEqual(["Focus : phrase", "Focus : phrase (Cmd+Maj+F)", ""]);
+    expect(named(button)).toEqual(["Focus : phrase", "Focus : phrase ⇧⌘F", ""]);
     expect(button.getAttribute("aria-pressed")).toBe("true");
     showFocusUnit(button, "paragraph");
     expect(button.getAttribute("aria-label")).toBe("Focus : paragraphe");
@@ -90,16 +90,12 @@ describe("plein écran", () => {
     showFullScreen(button, false);
     const entering = button.innerHTML;
     showFullScreen(button, true);
-    expect(named(button)).toEqual([
-      "Quitter le plein écran",
-      "Quitter le plein écran (Ctrl+Cmd+F)",
-      "",
-    ]);
+    expect(named(button)).toEqual(["Quitter le plein écran", "Quitter le plein écran ⌃⌘F", ""]);
     expect(button.getAttribute("aria-pressed")).toBe("true");
     expect(button.innerHTML).not.toBe(entering);
     expect(button.querySelectorAll("svg")).toHaveLength(1);
     showFullScreen(button, false);
-    expect(named(button)).toEqual(["Plein écran", "Plein écran (Ctrl+Cmd+F)", ""]);
+    expect(named(button)).toEqual(["Plein écran", "Plein écran ⌃⌘F", ""]);
     expect(button.getAttribute("aria-pressed")).toBe("false");
     expect(button.innerHTML).toBe(entering);
   });

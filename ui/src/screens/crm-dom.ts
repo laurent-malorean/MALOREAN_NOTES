@@ -20,6 +20,9 @@ export const datum = (element: Element, key: string): string =>
 export function actionButton(className: string, text: string, label?: string): HTMLButtonElement {
   const element = h("button", className, text);
   element.type = "button";
-  if (label !== undefined) element.setAttribute("aria-label", label);
+  if (label === undefined) return element;
+  element.setAttribute("aria-label", label);
+  // Une icône ou un signe seul n'a pas de texte à lire : son nom est sa bulle d'aide (fiche 0136).
+  if (!/[\p{L}\p{N}]/u.test(text)) element.title = label;
   return element;
 }

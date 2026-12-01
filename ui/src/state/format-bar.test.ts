@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  DISPLAY_TOOLS,
-  FORMAT_BAR,
-  displayToolTitle,
-  formatButtonName,
-  formatButtonTitle,
-} from "./format-bar";
+import { DISPLAY_TOOLS, FORMAT_BAR, commandShortcut, formatButtonName } from "./format-bar";
 
 describe("barre de mise en forme", () => {
   it("range ses boutons en deux pilules, dans l'ordre validé", () => {
@@ -50,13 +44,13 @@ describe("barre de mise en forme", () => {
     expect(formatButtonName("copy-note")).toBe("Copier en texte mis en forme");
   });
 
-  it("donne dans la bulle d'aide le nom de la commande et son raccourci", () => {
-    expect(formatButtonTitle("bold")).toBe("Gras (Cmd+B)");
-    expect(formatButtonTitle("insert-date")).toBe("Insérer la date du jour (Cmd+Maj+D)");
+  it("donne pour la bulle d'aide le raccourci de la commande, en symboles du Mac", () => {
+    expect(commandShortcut("bold")).toBe("⌘B");
+    expect(commandShortcut("insert-date")).toBe("⇧⌘D");
   });
 
-  it("sans raccourci, la bulle d'aide ne donne que le nom", () => {
-    expect(formatButtonTitle("open-link")).toBe("Ouvrir le lien");
+  it("sans raccourci, la bulle d'aide n'a rien à dire de plus que le nom", () => {
+    expect(commandShortcut("open-link")).toBeNull();
   });
 });
 
@@ -88,15 +82,9 @@ describe("bloc d'outils d'affichage", () => {
     expect(new Set(used).size).toBe(used.length);
   });
 
-  it("la bulle d'aide dit le nom du bouton et le raccourci de sa commande", () => {
-    expect(displayToolTitle("Focus", "toggle-focus")).toBe("Focus (Cmd+Maj+F)");
-    expect(displayToolTitle("Quitter le plein écran", "toggle-full-screen")).toBe(
-      "Quitter le plein écran (Ctrl+Cmd+F)",
-    );
-    expect(displayToolTitle("Claude", "toggle-claude-column")).toBe("Claude (Ctrl+Cmd+L)");
-  });
-
-  it("sans raccourci, la bulle d'aide ne donne que le nom", () => {
-    expect(displayToolTitle("Lien", "open-link")).toBe("Lien");
+  it("la bulle d'aide d'un bouton d'affichage a le raccourci de sa commande", () => {
+    expect(commandShortcut("toggle-focus")).toBe("⇧⌘F");
+    expect(commandShortcut("toggle-full-screen")).toBe("⌃⌘F");
+    expect(commandShortcut("toggle-claude-column")).toBe("⌃⌘L");
   });
 });

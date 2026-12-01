@@ -25,7 +25,8 @@ describe("saisie vocale : le micro au repos", () => {
   it("est actif, avec son raccourci, quand le moteur répond et qu'un éditeur de texte est ouvert", async () => {
     const s = await ready();
     expect(s.button().disabled).toBe(false);
-    expect(s.button().title).toBe("Saisie vocale (Ctrl+Maj+D)");
+    expect(s.button().title).toBe("Saisie vocale");
+    expect(s.button().dataset.shortcut).toBe("⌃⇧D");
     expect(s.calls).toEqual(["état"]);
   });
 
@@ -149,7 +150,8 @@ describe("saisie vocale : démarrer, écouter, arrêter", () => {
     expect(s.dictation.fixed).toHaveBeenCalledWith("Fin.");
     expect(s.dictation.end).toHaveBeenCalledTimes(1);
     expect(s.button().disabled).toBe(false);
-    expect(s.button().title).toBe("Saisie vocale (Ctrl+Maj+D)");
+    expect(s.button().title).toBe("Saisie vocale");
+    expect(s.button().dataset.shortcut).toBe("⌃⇧D");
     expect((s.button().querySelector(".voice-level") as HTMLElement).hidden).toBe(true);
   });
 
@@ -182,7 +184,8 @@ describe("saisie vocale : démarrer, écouter, arrêter", () => {
     await click(s);
     expect(s.errors).toEqual([{ message: "La saisie vocale est déjà en cours." }]);
     expect(s.dictation.drop).toHaveBeenCalled();
-    expect(s.button().title).toBe("Saisie vocale (Ctrl+Maj+D)");
+    expect(s.button().title).toBe("Saisie vocale");
+    expect(s.button().dataset.shortcut).toBe("⌃⇧D");
   });
 
   it("une erreur à l'arrêt est dite, puis le moteur dit s'il écoute encore", async () => {
@@ -198,7 +201,8 @@ describe("saisie vocale : démarrer, écouter, arrêter", () => {
     s.setStatus(allowed());
     await click(s);
     await settle();
-    expect(s.button().title).toBe("Saisie vocale (Ctrl+Maj+D)");
+    expect(s.button().title).toBe("Saisie vocale");
+    expect(s.button().dataset.shortcut).toBe("⌃⇧D");
     expect(s.dictation.end).toHaveBeenCalled();
   });
 });

@@ -137,7 +137,7 @@ test("le Kanban montre une colonne par statut, ses cartes et ses compteurs", asy
   expect(await titles(column(page, "TODO"))).toEqual(["Devis", "Appel"]);
   expect(await titles(column(page, "Progress"))).toEqual(["Email"]);
   await expect(column(page, "TODO").locator(".crm-count")).toHaveText("2");
-  await expect(column(page, "TODO").locator(".crm-late-count")).toHaveText("2");
+  await expect(column(page, "TODO").locator(".crm-late-count")).toHaveText("2 en retard");
   await expect(card(page, "Devis").locator(".crm-card-when")).toHaveText("En retard de 5 jours");
   await expect(card(page, "Email").locator(".crm-card-when")).toHaveText("À faire aujourd'hui");
   await shot(page, "kanban");

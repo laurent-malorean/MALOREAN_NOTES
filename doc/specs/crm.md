@@ -198,7 +198,7 @@ Un CRM sans fiche affiche, au centre, en couleur atténuée : « Ajoutez une pre
 
 ![Le Kanban : une colonne par statut, une carte par action](captures/crm/kanban.png)
 
-- **Colonnes** : « TODO », les étapes, « Done », « Cancel ». Chaque en-tête montre le nom, le nombre de cartes de la colonne, puis, en rouge, le nombre de cartes en retard s'il y en a.
+- **Colonnes** : « TODO », les étapes, « Done », « Cancel ». Chaque en-tête montre le nom, le nombre de cartes de la colonne, puis, s'il y a des cartes en retard, à droite de l'en-tête, une pastille rouge qui dit ce qu'elle compte en toutes lettres : « 1 en retard », « 3 en retard » (« 1 overdue », « 3 overdue » en anglais ; accord au pluriel selon la langue). Le texte de la pastille est lu tel quel par un lecteur d'écran. Sans carte en retard, pas de pastille.
 - **Largeur d'une colonne** : 272 points ; quand la fenêtre a de la place, les colonnes s'élargissent pour la remplir, jusqu'à deux fois cette largeur (544 points). Trop de colonnes pour tenir : elles restent à 272 points et l'écran défile.
 - **Ordre dans une colonne ouverte** : les cartes **classées** (qui ont un rang) d'abord, dans l'ordre de leur rang, puis les autres par date, la plus ancienne d'abord. Une colonne terminée (« Done », « Cancel ») : de la plus récente à la plus ancienne ; elle montre les **10 plus récentes** et, au pied, « Afficher 10 de plus (N restantes) ».
 - **Une carte montre**, de haut en bas :

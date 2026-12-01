@@ -1,8 +1,9 @@
 // Réserve gauche de la bande du haut (fiche 0098) : la place des trois boutons de fenêtre du Mac, puis le
 // bouton des panneaux latéraux, toujours visible, panneaux cachés comme montrés.
-import { formatButtonName, formatButtonTitle } from "../state/format-bar";
+import { commandShortcut, formatButtonName } from "../state/format-bar";
 import type { SidePanels } from "../state/side-panels-preference";
 import { appIcon } from "./app-icons";
+import { setHelp } from "./tooltip";
 
 /** Pose le bouton dans la réserve, qu'on saisit pour déplacer la fenêtre (Tauri lit `data-tauri-drag-region`). */
 export function buildWindowBar(left: HTMLElement): void {
@@ -12,7 +13,7 @@ export function buildWindowBar(left: HTMLElement): void {
   button.className = "window-button";
   button.setAttribute("data-side-panels", "");
   button.setAttribute("aria-label", formatButtonName("toggle-side-panels"));
-  button.title = formatButtonTitle("toggle-side-panels");
+  setHelp(button, formatButtonName("toggle-side-panels"), commandShortcut("toggle-side-panels"));
   paint(button, "shown");
   left.replaceChildren(button);
 }

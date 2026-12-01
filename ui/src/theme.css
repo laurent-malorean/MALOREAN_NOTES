@@ -255,6 +255,15 @@
   --voice-level-bottom: 0.45rem;
   --voice-level-minimum: 0.15;
   --voice-level-transition: 100ms;
+  /* Bulle d'aide (fiche 0136) : fond du texte et texte du fond du thème (claire en sombre, foncée en clair), hors palette */
+  --tooltip-background: var(--text);
+  --tooltip-text: var(--bg);
+  --tooltip-shortcut: color-mix(in srgb, var(--bg) 70%, var(--text));
+  --tooltip-gap: var(--space-4);
+  --tooltip-padding: var(--space-1) var(--space-3);
+  --tooltip-radius: 6px;
+  --tooltip-max-width: 22rem;
+  --tooltip-arrow-size: 8px;
   /* Flèche du parcours d'un onglet qui ne mène nulle part. */
   --trail-disabled-opacity: 0.35;
 }

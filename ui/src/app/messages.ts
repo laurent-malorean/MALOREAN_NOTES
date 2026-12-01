@@ -1,6 +1,7 @@
 // Messages de l'application : de petites cartes en haut à droite, qui paraissent un moment, et
 // les erreurs qui s'y lisent. Un type par gravité : succès, information, avertissement, erreur.
 import { t } from "../i18n";
+import { setHelp } from "../screens/tooltip";
 
 /** Durée pendant laquelle un message reste visible. */
 export const STATUS_DURATION_MS = 5000;
@@ -50,6 +51,7 @@ function toastFor(
   close.className = "toast-close";
   close.type = "button";
   close.setAttribute("aria-label", t("commun-fermer"));
+  setHelp(close, t("commun-fermer"));
   close.addEventListener("click", remove);
   toast.append(close);
   return toast;
