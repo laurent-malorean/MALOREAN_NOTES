@@ -43,7 +43,7 @@ Ces mots entrent dans `doc/ontology.md` avant le code.
 
 ### 4.2 Ce qui est traduit
 
-- Tous les libellés : boutons, menus et barre des menus, palette de commandes, info-bulles, textes pour les lecteurs d'écran, titres et textes d'aide des réglages, boîtes de dialogue, notifications.
+- Tous les libellés : boutons, menus et barre des menus, palette de commandes, bulles d'aide, textes pour les lecteurs d'écran, titres et textes d'aide des réglages, boîtes de dialogue, notifications.
 - Les messages d'erreur : un message d'erreur est écrit dans la langue de l'interface, avec les mêmes valeurs (nom de note, nombre) que dans la version française.
 - Les noms par défaut que l'application donne à ce qu'elle crée : « Sans titre » devient « Untitled » ou « Sem título ». Le nom est choisi **à la création** ; ensuite le fichier ne change plus de nom ni de contenu si la langue change.
 - Les dates et les nombres : jours, mois, séparateurs, ordre (« 28 nov. 2026 », « Nov 28, 2026 », « 28 de nov. de 2026 »), suivant la langue, par `Intl` ; le jour du mois (« 1er », « 1st », « 1º ») vient du catalogue (fiche 0120). Les dates qui entrent dans les fichiers restent indépendantes de la langue.

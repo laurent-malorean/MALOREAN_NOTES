@@ -26,7 +26,7 @@
   --a12-city: 0px;
 }
 
-/* Une case étroite : sous 18 rem la ville n'est plus montrée (elle reste dans l'info-bulle), sous 12,5 rem le drapeau non
+/* Une case étroite : sous 18 rem la ville n'est plus montrée (elle reste dans la bulle d'aide), sous 12,5 rem le drapeau non
    plus et les colonnes se resserrent, pour laisser au titre ce qui reste. */
 @container agenda-cell (max-width: 18rem) {
   .agenda-events {

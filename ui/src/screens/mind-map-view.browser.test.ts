@@ -542,12 +542,14 @@ describe("carte mentale : branches pliées", () => {
     const m = await mount();
     const fold = (title: string) => find(title).querySelector(".mind-map-fold") as HTMLElement;
     expect(fold("Clients").textContent).toBe("−");
+    expect(fold("Clients").title).toBe("Plier la branche");
     expect(find("Calendrier").querySelector(".mind-map-fold")).toBeNull();
     fold("Clients").dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
     fold("Clients").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     fold("Clients").click();
     await vi.waitFor(() => expect(titles()).toEqual(["Clients", "Calendrier"]));
     expect(fold("Clients").textContent).toBe("+3");
+    expect(fold("Clients").title).toBe("Déplier la branche");
     expect(m.stored.at(-1)).toEqual(["0"]);
     fold("Clients").click();
     await vi.waitFor(() => expect(titles()).toHaveLength(5));

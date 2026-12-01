@@ -67,13 +67,15 @@ describe("saisie vocale : les réglages gardés au lancement", () => {
   it("le raccourci de départ reste celui de la liste, et la bulle le dit", async () => {
     const s = await ready();
     expect(shortcutOf(voice)).toBe("Ctrl+Maj+D");
-    expect(s.button().title).toBe("Saisie vocale (Ctrl+Maj+D)");
+    expect(s.button().title).toBe("Saisie vocale");
+    expect(s.button().dataset.shortcut).toBe("⌃⇧D");
   });
 
   it("un raccourci choisi lors d'un lancement précédent est celui de la bulle d'aide, de la palette et des menus", async () => {
     const s = await ready(undefined, settingsOf("Ctrl+Alt+E", false));
     expect(shortcutOf(voice)).toBe("Ctrl+Alt+E");
-    expect(s.button().title).toBe("Saisie vocale (Ctrl+Alt+E)");
+    expect(s.button().title).toBe("Saisie vocale");
+    expect(s.button().dataset.shortcut).toBe("⌃⌥E");
   });
 
   it("dit l'erreur si les réglages sont illisibles, et garde le raccourci de départ", async () => {
@@ -97,7 +99,8 @@ describe("saisie vocale : choisir le raccourci", () => {
     await pressShortcut(element, { key: "e", code: "KeyE", ctrlKey: true, shiftKey: true });
     expect(s.settingsCalls).toEqual(["lire", "raccourci Ctrl+Maj+E"]);
     expect(shortcutOf(voice)).toBe("Ctrl+Maj+E");
-    expect(s.button().title).toBe("Saisie vocale (Ctrl+Maj+E)");
+    expect(s.button().title).toBe("Saisie vocale");
+    expect(s.button().dataset.shortcut).toBe("⌃⇧E");
     expect(key(element).textContent).toBe("⌃⇧E");
     expect(resetButton(element).hidden).toBe(false);
     expect(error(element).hidden).toBe(true);
@@ -133,7 +136,8 @@ describe("saisie vocale : choisir le raccourci", () => {
     await pressTap(element, "Meta", "MetaRight", { metaKey: true });
     expect(s.settingsCalls).toEqual(["lire", "raccourci Cmd droite"]);
     expect(shortcutOf(voice)).toBe("Cmd droite");
-    expect(s.button().title).toBe("Saisie vocale (Cmd droite)");
+    expect(s.button().title).toBe("Saisie vocale");
+    expect(s.button().dataset.shortcut).toBe("⌘ droite");
     expect(key(element).textContent).toBe("⌘ droite");
     expect(resetButton(element).hidden).toBe(false);
     expect(error(element).hidden).toBe(true);
@@ -151,7 +155,8 @@ describe("saisie vocale : choisir le raccourci", () => {
     await pressShortcut(element, { key: "F5", code: "F5" });
     expect(s.settingsCalls).toEqual(["lire", "raccourci F5"]);
     expect(shortcutOf(voice)).toBe("F5");
-    expect(s.button().title).toBe("Saisie vocale (F5)");
+    expect(s.button().title).toBe("Saisie vocale");
+    expect(s.button().dataset.shortcut).toBe("F5");
     expect(key(element).textContent).toBe("F5");
   });
 
@@ -166,7 +171,8 @@ describe("saisie vocale : choisir le raccourci", () => {
 
   it("une touche seule choisie lors d'un lancement précédent est celle de la bulle d'aide", async () => {
     const s = await ready(undefined, settingsOf("Alt gauche", false));
-    expect(s.button().title).toBe("Saisie vocale (Alt gauche)");
+    expect(s.button().title).toBe("Saisie vocale");
+    expect(s.button().dataset.shortcut).toBe("⌥ gauche");
   });
 
   it("la touche Fn est refusée avec le message du moteur, sans rien garder", async () => {
@@ -215,7 +221,8 @@ describe("saisie vocale : choisir le raccourci", () => {
     await settle();
     expect(s.settingsCalls).toContain("raccourci null");
     expect(shortcutOf(voice)).toBe("Ctrl+Maj+D");
-    expect(s.button().title).toBe("Saisie vocale (Ctrl+Maj+D)");
+    expect(s.button().title).toBe("Saisie vocale");
+    expect(s.button().dataset.shortcut).toBe("⌃⇧D");
     expect(key(element).textContent).toBe("⌃⇧D");
     expect(resetButton(element).hidden).toBe(true);
   });
