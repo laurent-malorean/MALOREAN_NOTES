@@ -68,7 +68,7 @@ Le son reste sur le Mac : il est traité par macOS, jamais envoyé ni enregistr�
 
 Deux réglages pour la colonne Claude Code (voir « [Les IA](ia.md) ») :
 
-- **« Après avoir lu une page web, Claude doit-il demander avant de modifier mes notes ? »** : « Non, il modifie » ou « Oui, il demande mon accord ».
+- **« Après avoir lu une page web, Claude doit-il demander avant de modifier mes notes ? »** : « Oui, il demande mon accord » (le choix de départ : ses modifications sont retenues jusqu'à votre accord) ou « Non, il modifie ».
 - **Serveurs MCP** : les services extérieurs que Claude peut utiliser en plus des outils de l'application. Une case par service, aucune cochée au départ ; « Actualiser » relit la liste.
 
 ## Index

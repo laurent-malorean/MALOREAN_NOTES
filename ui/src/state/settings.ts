@@ -26,7 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   textSize: "medium",
   textWidth: "medium",
   appearance: "dark",
-  claudeChangesAfterWeb: "allow",
+  claudeChangesAfterWeb: "ask",
 };
 
 /** Ce que tout réglage montre sur l'écran de réglages (lu dans le catalogue à chaque lecture : la langue peut changer). */

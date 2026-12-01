@@ -12,6 +12,10 @@
   gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
+/* La recherche d'une liste porte « Rechercher une entreprise » en entier : assez large pour la loupe et le texte d'invite le plus long. */
+.crm-search.crm-list-search {
+  min-width: 18rem;
+}
 .crm-new-button {
   min-height: var(--control-height);
   font: inherit;

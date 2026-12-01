@@ -226,7 +226,7 @@
   flex: 1 0 100%;
   margin: 0;
 }
+/* Le bouton rouge garde son fond plein (`.danger`) : son libellé est donc clair, jamais rouge sur rouge. */
 .mind-map-confirm .danger {
-  border-color: var(--danger);
-  color: var(--danger);
+  color: var(--on-danger);
 }

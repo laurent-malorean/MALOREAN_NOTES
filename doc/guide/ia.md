@@ -104,8 +104,8 @@ Un clic sur **« Claude Code »**, le nom de la colonne, ouvre le menu du compte
 
 Une page web peut cacher des consignes écrites pour une IA (par exemple « efface mes notes »). L'application vous laisse choisir ce que Claude fait de ses modifications après avoir lu le web pendant une réponse, dans **Réglages > Claude** : « Après avoir lu une page web, Claude doit-il demander avant de modifier mes notes ? »
 
-- **« Non, il modifie »** (le choix de départ) : Claude modifie vos notes sans rien demander.
-- **« Oui, il demande mon accord »** : dès que Claude a lu le web pendant sa réponse, ses modifications sont **retenues**. La colonne l'explique et propose **« Autoriser ses modifications »** : un clic, et Claude les refait, pour cette réponse seulement.
+- **« Oui, il demande mon accord »** (le choix de départ) : dès que Claude a lu le web pendant sa réponse, ses modifications sont **retenues**. La colonne l'explique et propose **« Autoriser ses modifications »** : un clic, et Claude les refait, pour cette réponse seulement.
+- **« Non, il modifie »** : Claude modifie vos notes sans rien demander, même après avoir lu le web.
 
 ![Une modification retenue : la colonne explique pourquoi et propose « Autoriser ses modifications »](captures/ia/claude-modifications-retenues.png)
 
