@@ -14,6 +14,7 @@ import {
   noteAttached,
   noteDetached,
   openNoteFollowed,
+  runningAgents,
   runningAgentsText,
   saveTurnSettings,
   settingsText,
@@ -157,6 +158,13 @@ describe("pastilles de la réponse en cours", () => {
     expect(runningAgentsText({ agents: [agent("A", "running"), agent("B", "running")] })).toBe(
       "● 2 agents",
     );
+  });
+
+  it("le nombre de sous-agents qui travaillent ne compte pas ceux qui ont fini", () => {
+    expect(runningAgents(NO_AGENTS)).toBe(0);
+    expect(runningAgents({ agents: [agent("A", "done"), agent("B", "failed")] })).toBe(0);
+    expect(runningAgents({ agents: [agent("A", "running"), agent("B", "done")] })).toBe(1);
+    expect(runningAgents({ agents: [agent("A", "running"), agent("B", "running")] })).toBe(2);
   });
 
   it("la durée de la réponse se lit à la seconde", () => {

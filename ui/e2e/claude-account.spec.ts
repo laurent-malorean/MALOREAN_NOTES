@@ -19,17 +19,21 @@ async function open(page: Page, extra: Record<string, string> = {}) {
 
 const column = (page: Page) => page.getByRole("region", { name: "Claude Code" });
 const account = (page: Page) => column(page).locator(".claude-account");
+const toggle = (page: Page) =>
+  column(page).getByRole("button", { name: "Claude Code", exact: true });
 const headline = (page: Page) => account(page).locator(".claude-account-summary");
 const progress = (page: Page) => account(page).getByRole("status");
 const input = (page: Page) => column(page).getByRole("textbox", { name: "Message à Claude" });
 const calls = (page: Page) => page.evaluate(() => window.backend.claudeAccountCalls);
 
-test("le compte Claude se voit en haut de la colonne ; changer de compte se fait à la souris", async ({
+test("le compte Claude est dans le menu du nom de la colonne ; changer de compte se fait à la souris", async ({
   page,
 }) => {
   await open(page);
+  await expect(account(page)).toBeHidden();
+  await expect(page.getByText("moi@example.com")).toBeHidden();
+  await toggle(page).click();
   await expect(headline(page)).toHaveText("Compte Claude · moi@example.com · Moi");
-  await headline(page).click();
   await expect(account(page)).toContainText("aussi pour Claude Code dans le Terminal et VS Code");
   await account(page).getByRole("button", { name: "Changer de compte" }).click();
   await expect(headline(page)).toHaveText("Compte Claude · autre@example.com · Autre");
@@ -44,7 +48,7 @@ test("se déconnecter puis se connecter : la colonne dit où en est la connexion
   page,
 }) => {
   await open(page, { claudeLogin: "hanging" });
-  await headline(page).click();
+  await toggle(page).click();
   await account(page).getByRole("button", { name: "Se déconnecter" }).click();
   await expect(headline(page)).toHaveText("Compte Claude · non connecté");
   await expect(column(page).getByRole("alert")).toHaveText(CLAUDE_UNAVAILABLE.loggedOut ?? "");
@@ -65,7 +69,7 @@ test("se déconnecter puis se connecter : la colonne dit où en est la connexion
 
 test("une connexion qui n'aboutit pas dit quoi faire", async ({ page }) => {
   await open(page, { claude: "loggedOut", claudeLogin: "failed" });
-  await headline(page).click();
+  await toggle(page).click();
   await account(page).getByRole("button", { name: "Se connecter" }).click();
   await expect(progress(page)).toHaveText(
     CLAUDE_LOGIN_FAILED.charAt(0).toUpperCase() + CLAUDE_LOGIN_FAILED.slice(1),
@@ -74,10 +78,28 @@ test("une connexion qui n'aboutit pas dit quoi faire", async ({ page }) => {
 
 test("pendant que Claude répond, on ne peut pas changer de compte", async ({ page }) => {
   await open(page, { claudeTurn: "hanging" });
-  await headline(page).click();
+  await toggle(page).click();
   await input(page).fill("Bonjour");
   await column(page).getByRole("button", { name: "Envoyer" }).click();
+  await toggle(page).click();
   await expect(account(page).getByRole("button", { name: "Changer de compte" })).toBeDisabled();
   await column(page).getByRole("button", { name: "Arrêter" }).click();
+  await toggle(page).click();
   await expect(account(page).getByRole("button", { name: "Changer de compte" })).toBeEnabled();
+});
+
+test("le menu du compte se ferme par un clic ailleurs ou Échap, qui rend le focus au nom de la colonne", async ({
+  page,
+}) => {
+  await open(page);
+  await toggle(page).click();
+  await expect(toggle(page)).toHaveAttribute("aria-expanded", "true");
+  await expect(account(page)).toBeVisible();
+  await input(page).click();
+  await expect(account(page)).toBeHidden();
+  await toggle(page).click();
+  await account(page).getByRole("button", { name: "Se déconnecter" }).focus();
+  await page.keyboard.press("Escape");
+  await expect(account(page)).toBeHidden();
+  await expect(toggle(page)).toBeFocused();
 });

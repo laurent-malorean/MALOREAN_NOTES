@@ -112,14 +112,18 @@ function toggler(layout: ClaudeColumnDeps["layout"], shown: () => void) {
   };
 }
 
-/** Le compte Claude en haut de la colonne ; `changed` oublie les conversations. */
+/** Le menu du compte Claude, ouvert par le nom de la colonne ; `changed` oublie les conversations. */
 function accountOf(deps: ClaudeColumnDeps, view: ClaudeColumnView, changed: () => void): Account {
-  const container = deps.layout.claudeColumn.querySelector(".claude-account");
-  const account: Account = createAccount(container as HTMLDetailsElement, {
-    ...{ backend: deps.backend, error: deps.error, changed },
-    refresh: () => void checkStatus(view, deps.backend, account),
-    busy: (reason) => view.showUnavailable(reason),
-  });
+  const find = (selector: string) => deps.layout.claudeColumn.querySelector(selector);
+  const account: Account = createAccount(
+    find(".claude-account") as HTMLElement,
+    find(".claude-account-toggle") as HTMLButtonElement,
+    {
+      ...{ backend: deps.backend, error: deps.error, changed },
+      refresh: () => void checkStatus(view, deps.backend, account),
+      busy: (reason) => view.showUnavailable(reason),
+    },
+  );
   return account;
 }
 

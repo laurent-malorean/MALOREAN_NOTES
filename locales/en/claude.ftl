@@ -58,6 +58,7 @@ claude-compte-deconnecter = Sign Out
 claude-compte-deconnecter-aide = Sign Claude Code out of this Claude account
 claude-compte-connecter = Sign In
 claude-compte-connecter-aide = Connect Claude Code to a Claude account, in the browser
+claude-compte-menu-aide = Claude account: switch account, sign out or sign in
 claude-compte-navigateur-ferme = Browser didn’t open? Open this address:
 claude-compte-copier-lien = Copy Link
 claude-compte-annuler = Cancel Sign-In
@@ -206,6 +207,7 @@ claude-agents-pastille =
 claude-agents-carte-montrer = Show the Agent Map
 claude-duree-reponse = Response time
 claude-joindre-note = Attach a Note
+claude-note-jointe-etiquette = Attached note:{ " " }
 claude-note-retirer = Remove “{ $titre }” from the message
 
 ## La charge : contexte et limite d'utilisation
