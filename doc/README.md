@@ -11,7 +11,8 @@
 
 ## Dossiers
 
-- [`specs/`](specs/) : les spécifications fonctionnelles validées, une par fonction : ce que voit et fait l'utilisateur.
+- [`guide/`](guide/README.md) : **pour utiliser l'application** : le guide de l'utilisateur, écrit pour quelqu'un qui découvre le produit (démarrer, ranger et retrouver, les notes, la carte mentale, le cahier de recherche, le canvas, le CRM, les IA, les Réglages), avec des captures d'écran de l'application.
+- [`specs/`](specs/) : les spécifications fonctionnelles validées, une par fonction : ce que voit et fait l'utilisateur. **Destinées à l'équipe de développement** (elles décrivent le comportement attendu, avec le détail des cas et des règles) ; pour utiliser l'application, voir le guide.
 - [`format/`](format/) : les formats de fichier, seule description de ce que l'application lit et écrit sur le disque :
   - [`espace-de-travail.md`](format/espace-de-travail.md) : l'organisation d'un espace de travail (dossiers, pièces jointes, corbeille, historique des versions, noms de fichier) ;
   - [`note.md`](format/note.md) : la note Markdown, son en-tête, ses liens, la note du jour et les modèles ;
