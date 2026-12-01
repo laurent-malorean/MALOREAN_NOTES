@@ -1,6 +1,7 @@
 import { t } from "../i18n";
-import { shortcutText } from "../state/shortcut-text";
+import { commandShortcut } from "../state/format-bar";
 import { appIcon } from "./app-icons";
+import { setHelp } from "./tooltip";
 import { buildDisplayTools } from "./editor-tools";
 import { buildWindowBar } from "./window-bar";
 
@@ -120,7 +121,7 @@ const sideEntryHtml = (attribute: string, icon: string, label: string, title?: s
 const foldersHtml = (): string => `
       <aside class="folders">
         <header class="side-panel-header">
-          <button class="workspace-switcher" aria-haspopup="menu" title="${h(t("fenetre-espace-changer"))}"><span class="workspace-name"></span></button>
+          <button class="workspace-switcher" aria-haspopup="menu"><span class="workspace-name"></span></button>
         </header>
         <nav class="side-shortcuts">
           ${sideEntryHtml("data-favorites", iconHtml("star"), t("commun-favoris"), t("fenetre-favoris-aide"))}
@@ -134,7 +135,7 @@ const foldersHtml = (): string => `
         <nav class="tags-list" aria-label="${h(t("commun-etiquettes"))}" hidden></nav>
         <footer class="side-panel-footer">
           ${sideEntryHtml("data-trash", iconHtml("trash"), t("commun-corbeille"))}
-          <button class="side-entry" data-settings title="${h(t("fenetre-reglages-aide"))}">${iconHtml("settings")}<span class="side-entry-name">${h(t("commun-reglages"))}</span><span class="side-entry-shortcut" aria-hidden="true">${h(shortcutText("Cmd+,"))}</span></button>
+          <button class="side-entry" data-settings>${iconHtml("settings")}<span class="side-entry-name">${h(t("commun-reglages"))}</span><span class="side-entry-shortcut" aria-hidden="true">${h(commandShortcut("open-settings") ?? "")}</span></button>
         </footer>
       </aside>`;
 
@@ -144,7 +145,7 @@ const notesPanelHtml = (): string => `
         <header class="side-panel-header">
           <span class="list-heading"></span>
           <span class="new-content">
-            <button class="icon" data-new title="${h(t("fenetre-nouvelle-note-aide"))}">＋</button>
+            <button class="icon" data-new>＋</button>
             <button class="icon new-content-chevron" data-new-menu aria-label="${h(t("fenetre-nouveau-contenu"))}" aria-haspopup="menu" aria-expanded="false" title="${h(t("fenetre-nouveau-contenu-aide"))}"></button>
           </span>
         </header>
@@ -206,6 +207,14 @@ export function createLayout(root: HTMLElement): Layout {
   buildDisplayTools(root.querySelector(".display-tools") as HTMLElement);
   buildWindowBar(root.querySelector(".window-left") as HTMLElement);
   const find = <T extends HTMLElement>(selector: string) => root.querySelector(selector) as T;
+  // Le nom d'aide de ces boutons est celui de leur commande, le raccourci celui de la liste des commandes (fiche 0136).
+  setHelp(
+    find(".workspace-switcher"),
+    t("commun-changer-d-espace-de-travail"),
+    commandShortcut("switch-workspace"),
+  );
+  setHelp(find("[data-settings]"), t("commun-reglages"), commandShortcut("open-settings"));
+  setHelp(find("[data-new]"), t("fenetre-nouvelle-note-aide"), commandShortcut("new-note"));
   return {
     welcome: find(".welcome"),
     mainArea: find(".main-area"),

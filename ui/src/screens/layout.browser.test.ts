@@ -103,9 +103,18 @@ describe("mise en page", () => {
       expect(entry.firstElementChild?.getAttribute("aria-hidden")).toBe("true");
       expect(entry.querySelector(".side-entry-name")).not.toBeNull();
     }
+    // Le nom d'aide et le raccourci des trois boutons viennent de leur commande (fiche 0136), jamais d'un texte du catalogue.
+    expect(layout.workspaceSwitcher.title).toBe("Changer d'espace de travail");
+    expect(layout.workspaceSwitcher.dataset.shortcut).toBe("⇧⌘E");
+    expect(layout.settingsButton.title).toBe("Réglages");
+    expect(layout.settingsButton.dataset.shortcut).toBe("⌘,");
+    expect(layout.newNoteButton.title).toBe(
+      "Nouvelle note ; maintenir pour choisir un autre contenu",
+    );
+    expect(layout.newNoteButton.dataset.shortcut).toBe("⌘N");
     // Le raccourci de « Réglages » est écrit à droite, sans entrer dans son nom : Favoris, Récentes et Corbeille n'en ont pas.
     const shortcut = layout.settingsButton.querySelector(".side-entry-shortcut") as HTMLElement;
-    expect(shortcut.textContent).toBe("Cmd+,");
+    expect(shortcut.textContent).toBe("⌘,");
     expect(shortcut.getAttribute("aria-hidden")).toBe("true");
     expect(layout.settingsButton.querySelector(".side-entry-name")?.textContent).toBe("Réglages");
     for (const entry of [layout.favoritesButton, layout.recentButton, layout.trashButton])
