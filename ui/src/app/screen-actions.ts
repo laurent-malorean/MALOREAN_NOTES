@@ -3,7 +3,8 @@
 import type * as Bridge from "../bridge";
 import type { NoteRenaming } from "../screens/note-menu";
 import type { ScreenActions } from "../screens/screen-view";
-import { noteClosed, notePlaced } from "../state/columns";
+import { noteClosed, notePlaced, type Placement } from "../state/columns";
+import type { CardToReveal } from "../state/crm-reveal";
 import { searchedQuery, searchTyped } from "../state/screen";
 import { INDEX_CATEGORY } from "../state/settings-categories";
 import type { OpenColumns } from "./columns";
@@ -64,22 +65,8 @@ function creations({ workspace, notebooks, run }: ScreenActionsDeps): Creations 
   };
 }
 
-export function screenActions(deps: ScreenActionsDeps): ScreenActions {
-  const {
-    backend,
-    screen,
-    columns,
-    folders,
-    workspace,
-    trash,
-    tags,
-    recent,
-    exporting,
-    history,
-    renaming,
-    settings,
-    run,
-  } = deps;
+/** Ouvrir ce que la recherche a trouvé : la fenêtre se ferme, et l'élément s'ouvre sur ce qui a été cherché. */
+function searchOpening({ screen, columns }: ScreenActionsDeps) {
   /** Ferme la fenêtre de recherche, et vide le champ ; sans fenêtre ouverte, ne touche à rien. */
   const closeSearch = () => {
     if (searchedQuery(screen.get()) !== null) screen.show(searchTyped(screen.get(), ""));
@@ -92,8 +79,35 @@ export function screenActions(deps: ScreenActionsDeps): ScreenActions {
     if (node !== null) return columns.activePane().revealNode(node);
     if (query !== null) columns.activePane().editor.reveal(query);
   };
+  /** Ouvre le CRM de l'action ou du projet trouvé (ici, ou à `placement`), puis le lui fait montrer ; la fenêtre se ferme. */
+  const openCard = async (card: CardToReveal, placement?: Placement) => {
+    if (placement === undefined) await columns.openNote(card.crm);
+    else await columns.update((now) => notePlaced(now, card.crm, placement));
+    closeSearch();
+    columns.activePane().revealCrmCard(card);
+  };
+  return { closeSearch, openAtSearch, openCard };
+}
+
+export function screenActions(deps: ScreenActionsDeps): ScreenActions {
+  const {
+    backend,
+    columns,
+    folders,
+    workspace,
+    trash,
+    tags,
+    recent,
+    exporting,
+    history,
+    renaming,
+    settings,
+    run,
+  } = deps;
+  const { closeSearch, openAtSearch, openCard } = searchOpening(deps);
   return {
     open: (path, node) => run(openAtSearch(path, node)),
+    openCard: (card, placement) => run(openCard(card, placement)),
     select: (folder) => run(folders.select(folder)),
     create: (parent, name) => run(folders.create(parent, name)),
     rename: (path, name) => run(folders.rename(path, name)),

@@ -20,6 +20,8 @@ function setup(searching: string | null = null) {
   columns.panes.set(0, {
     editor: { reveal: (query: string) => void calls.push(`montrer ${query}`) },
     revealNode: (node: string) => void calls.push(`nœud ${node}`),
+    revealCrmCard: (card: { kind: string; name: string }) =>
+      void calls.push(`CRM ${card.kind} ${card.name}`),
   } as unknown as Pane);
   const screen = {
     get: () => ({ kind: "workspace", search: searching && { query: searching, results: null } }),
@@ -194,6 +196,34 @@ describe("demandes de l'écran", () => {
     plain.actions.open("b.md");
     await Promise.all(plain.ran);
     expect(plain.calls).toEqual([]);
+  });
+
+  it("une action trouvée s'ouvre par son CRM, qui la montre, et la recherche se ferme avant", async () => {
+    const t = setup("devis");
+    t.actions.openCard({ crm: "clients.md", kind: "action", name: "devis" });
+    await Promise.all(t.ran);
+    expect(t.columns.log).toEqual(["ouvrir clients.md"]);
+    expect(t.calls).toEqual(["écran sans recherche", "CRM action devis"]);
+    expect(t.calls).not.toContain("montrer devis");
+  });
+
+  it("un projet trouvé s'ouvre de même, sans chercher le terme dans le texte", async () => {
+    const t = setup("refonte");
+    t.actions.openCard({ crm: "clients.md", kind: "project", name: "refonte" });
+    await Promise.all(t.ran);
+    expect(t.calls).toEqual(["écran sans recherche", "CRM project refonte"]);
+  });
+
+  it("une fiche trouvée placée dans un nouvel onglet place son CRM, le montre, et ferme la recherche", async () => {
+    const t = setup("devis");
+    t.actions.openCard({ crm: "clients.md", kind: "action", name: "devis" }, "newTab");
+    await Promise.all(t.ran);
+    expect(t.columns.log).toEqual(["colonnes"]);
+    expect(t.columns.columns().list[0]?.tabs.map((tab) => tab.note)).toEqual([
+      "a.md",
+      "clients.md",
+    ]);
+    expect(t.calls).toEqual(["écran sans recherche", "CRM action devis"]);
   });
 
   it("une carte mentale ouverte par un nœud ferme aussi la recherche", async () => {

@@ -19,6 +19,7 @@ import { renderScreen, type ScreenActions } from "./screen-view";
 
 const ignore: ScreenActions = {
   open: () => {},
+  openCard: () => {},
   select: () => {},
   create: () => {},
   rename: () => {},

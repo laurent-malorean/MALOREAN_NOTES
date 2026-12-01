@@ -7,6 +7,7 @@ import type * as Bridge from "../bridge";
 import { t } from "../i18n";
 import { lookupsOf } from "../state/crm-card";
 import { weekAround } from "../state/crm-days";
+import type { CardToReveal } from "../state/crm-reveal";
 import type { Move } from "../state/crm-drop";
 import {
   type CrmTab,
@@ -27,6 +28,7 @@ import { type BoardActions, type BoardContext, kanbanBoard } from "./crm-board";
 import { datum, h } from "./crm-dom";
 import { createFiltersBar, type FiltersBar } from "./crm-filters";
 import { createLists, isListTab, type Lists, type UnfoldedMemory } from "./crm-lists";
+import { projectUnfoldKey } from "./crm-projects";
 import type { FicheBackend } from "./crm-fiche-ui";
 import type { ListsBackend } from "./crm-lists-ui";
 import type { QuickAdd } from "./crm-quick-add";
@@ -78,6 +80,8 @@ export interface CrmView {
   reload(): Promise<void>;
   /** L'onglet montré. */
   tab(): CrmTab;
+  /** Montre une action (Kanban, sa fenêtre ouverte) ou un projet (onglet Projets, déplié) ; rien tant que le CRM n'est pas lu. */
+  reveal(card: Pick<CardToReveal, "kind" | "name">): void;
   destroy(): void;
 }
 
@@ -124,6 +128,13 @@ class CrmScreen implements CrmView {
 
   tab(): CrmTab {
     return this.current;
+  }
+
+  reveal({ kind, name }: Pick<CardToReveal, "kind" | "name">): void {
+    if (this.data === null) return;
+    if (kind === "project") this.lists.unfold(projectUnfoldKey(name));
+    this.select(kind === "project" ? "projects" : "kanban");
+    if (kind === "action") this.showWindow({ kind: "existing", name });
   }
 
   destroy(): void {

@@ -4,7 +4,9 @@ import { setLanguage, useCatalog } from "../i18n";
 import { resultKey, type Row } from "../state/search-rows";
 import { type ResultContext, resultElement, type SearchResultActions } from "./search-results";
 
-const ignore: SearchResultActions = { open: () => {}, place: () => {}, closeNote: () => {} };
+const ignore: SearchResultActions = {
+  ...{ open: () => {}, openCard: () => {}, place: () => {}, closeNote: () => {} },
+};
 const context: ResultContext = { workspaceName: "Notes", query: "pain" };
 
 function item(fields: Partial<SearchResultItem>): SearchResultItem {
@@ -160,7 +162,7 @@ describe("ouvrir un résultat", () => {
       actions: {
         open: (path, at) => opened.push(`ouvrir ${path} ${at}`),
         place: (path, placement) => opened.push(`placer ${path} ${placement}`),
-        closeNote: () => {},
+        ...{ openCard: () => {}, closeNote: () => {} },
       },
     });
     element.click();
@@ -175,6 +177,7 @@ describe("ouvrir un résultat", () => {
         open: (path) => asked.push(`ouvrir ${path}`),
         place: (path, placement) => asked.push(`placer ${path} ${placement}`),
         closeNote: (path) => asked.push(`fermer ${path}`),
+        openCard: () => {},
       },
     });
     const buttons = () => [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")];
@@ -215,5 +218,61 @@ describe("ouvrir un résultat", () => {
     await vi.waitFor(() => expect(names()).toContain("Renommer…"));
     [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")][4]?.click();
     expect(started).toEqual(["courses.md"]);
+  });
+});
+
+describe("ouvrir une action, un projet, une personne ou une entreprise trouvés", () => {
+  const log: string[] = [];
+  const actions: SearchResultActions = {
+    open: (path, node) => void log.push(`ouvrir ${path} ${node}`),
+    openCard: (card, placement) =>
+      void log.push(`CRM ${card.crm} ${card.kind} ${card.name} ${placement}`),
+    place: (path, placement) => void log.push(`placer ${path} ${placement}`),
+    closeNote: (path) => void log.push(`fermer ${path}`),
+  };
+  const found = (contentType: SearchResultItem["contentType"], path: string) =>
+    show(item({ contentType, path, container: "clients.md" }), { actions });
+  const metaClick = (element: HTMLElement) =>
+    element.dispatchEvent(new MouseEvent("click", { bubbles: true, metaKey: true }));
+  const choose = (element: HTMLElement, label: string) => {
+    element.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")]
+      .find((button) => button.textContent === label)
+      ?.click();
+  };
+
+  afterEach(() => void (log.length = 0));
+
+  it("une action s'ouvre dans son CRM, qui la montre, et non comme une note", () => {
+    found("crmAction", "clients/actions/2026-11-24-devis.md").click();
+    expect(log).toEqual(["CRM clients.md action 2026-11-24-devis undefined"]);
+  });
+
+  it("un projet s'ouvre dans son CRM, qui le montre", () => {
+    found("crmProject", "clients/projets/refonte.md").click();
+    expect(log).toEqual(["CRM clients.md project refonte undefined"]);
+  });
+
+  it("une action avec Cmd+clic place son CRM dans un nouvel onglet", () => {
+    metaClick(found("crmAction", "clients/actions/devis.md"));
+    expect(log).toEqual(["CRM clients.md action devis newTab"]);
+  });
+
+  it("le menu d'une action place ou ferme son CRM", () => {
+    const element = found("crmAction", "clients/actions/devis.md");
+    choose(element, "Ouvrir à gauche");
+    choose(element, "Fermer");
+    expect(log).toEqual(["CRM clients.md action devis left", "fermer clients.md"]);
+  });
+
+  it("une personne et une entreprise s'ouvrent par leur fiche, comme une note", () => {
+    found("crmPerson", "clients/personnes/jean.md").click();
+    found("crmCompany", "clients/entreprises/acme.md").click();
+    metaClick(found("crmPerson", "clients/personnes/jean.md"));
+    expect(log).toEqual([
+      "ouvrir clients/personnes/jean.md null",
+      "ouvrir clients/entreprises/acme.md null",
+      "placer clients/personnes/jean.md newTab",
+    ]);
   });
 });

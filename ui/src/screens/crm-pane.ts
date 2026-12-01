@@ -3,6 +3,7 @@
 // garde le texte de la note, caché, pour l'historique et le suivi des changements venus d'ailleurs.
 import { isCrmContent, type CrmTab } from "../state/crm";
 import { crmFichePath } from "../state/crm-fiche";
+import type { CardToReveal } from "../state/crm-reveal";
 import { storedUnfolded } from "./crm-lists";
 import { type CrmBackend, type CrmView, createCrmView } from "./crm-view";
 
@@ -33,6 +34,8 @@ export interface CrmPane {
   refresh(changed: readonly string[]): Promise<void>;
   /** Le CRM est affiché. */
   shown(): boolean;
+  /** Montre dans le CRM montré l'action ou le projet de `card` ; rien si la colonne montre un autre CRM. */
+  reveal(card: CardToReveal): void;
   destroy(): void;
 }
 
@@ -72,6 +75,10 @@ class ColumnCrm implements CrmPane {
 
   shown(): boolean {
     return this.view !== null;
+  }
+
+  reveal(card: CardToReveal): void {
+    if (card.crm === this.path) this.view?.reveal(card);
   }
 
   async sync(path: string | null, content: string): Promise<void> {

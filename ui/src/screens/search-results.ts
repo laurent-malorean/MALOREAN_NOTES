@@ -3,7 +3,9 @@
 import type { SearchResultItem } from "../bridge";
 import { t } from "../i18n";
 import { relativeDateText } from "../i18n/dates";
+import type { Placement } from "../state/columns";
 import { fileTypeOf, placeLabel, typeIcon } from "../state/content-type";
+import { type CardToReveal, cardToReveal } from "../state/crm-reveal";
 import { markedParts } from "../state/search-match";
 import type { Row } from "../state/search-rows";
 import { typeColorVariable } from "../state/type-colors";
@@ -20,6 +22,8 @@ import {
 /** Ce qu'une note trouvée peut demander : l'ouvrir, ici ou ailleurs, ou fermer son onglet. */
 export interface SearchResultActions extends NoteOpening {
   readonly closeNote: (path: string) => void;
+  /** Ouvre le CRM d'une action ou d'un projet trouvé (à `placement` s'il est donné) et le lui fait montrer. */
+  readonly openCard: (card: CardToReveal, placement?: Placement) => void;
   /** Renommer la note par son menu ; sans lui, le menu n'a pas « Renommer… ». */
   readonly renaming?: NoteRenaming;
 }
@@ -131,14 +135,20 @@ export function resultElement(
   const excerpt = excerptElement(result, meaning);
   if (excerpt !== null) body.append(excerpt);
   item.append(iconElement(result), body);
-  openOnClick(item, result.path, actions, result.node);
+  const card = cardToReveal(result.contentType, result.path);
+  if (card === null) openOnClick(item, result.path, actions, result.node);
+  else
+    item.addEventListener("click", (event) =>
+      actions.openCard(card, event.metaKey ? "newTab" : undefined),
+    );
   item.addEventListener("contextmenu", (event) => {
     event.preventDefault();
     const { clientX, clientY } = event;
     withRename(result.path, actions.renaming, (rename) => {
       const entries = noteMenu({
-        place: (placement) => actions.place(result.path, placement),
-        close: () => actions.closeNote(result.path),
+        place: (placement) =>
+          card === null ? actions.place(result.path, placement) : actions.openCard(card, placement),
+        close: () => actions.closeNote(card?.crm ?? result.path),
         rename,
       });
       showContextMenu(clientX, clientY, entries);

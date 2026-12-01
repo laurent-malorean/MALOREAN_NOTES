@@ -19,7 +19,9 @@ import {
   unfoldButton,
 } from "./crm-lists-ui";
 
-const unfoldKey = (project: CrmProjectItem) => `projects:${project.name}`;
+/** La clé, dans ce qui est déplié, du projet de ce nom de fichier. */
+export const projectUnfoldKey = (name: string) => `projects:${name}`;
+const unfoldKey = (project: CrmProjectItem) => projectUnfoldKey(project.name);
 
 /** Le choix de couleur : les 10 de la palette ; celles d'un autre projet sont grisées mais se choisissent. */
 function paletteChoice(ctx: ListsContext, project: CrmProjectItem): HTMLElement {
