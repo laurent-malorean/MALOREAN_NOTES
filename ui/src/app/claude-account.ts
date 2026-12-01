@@ -1,4 +1,4 @@
-// Compte Claude de la colonne Claude Code : montre avec quel compte Claude Code est connecté, et
+// Menu du compte Claude de la colonne Claude Code : montre avec quel compte Claude Code est connecté, et
 // s'en déconnecte, s'y connecte ou change de compte depuis la colonne ; la connexion attend le
 // navigateur, son adresse arrive à part, « Annuler » l'arrête. Ensuite, la connexion est revérifiée
 // (fiche 0032).
@@ -43,7 +43,11 @@ export interface Account {
   turnRunning(running: boolean): void;
 }
 
-export function createAccount(container: HTMLDetailsElement, deps: AccountDeps): Account {
+export function createAccount(
+  container: HTMLElement,
+  toggle: HTMLButtonElement,
+  deps: AccountDeps,
+): Account {
   const { backend } = deps;
   let status: Bridge.ClaudeStatusItem | null = null;
   let activity: AccountActivity = ACCOUNT_IDLE;
@@ -78,7 +82,7 @@ export function createAccount(container: HTMLDetailsElement, deps: AccountDeps):
     deps.changed();
     await logIn(true);
   };
-  const show = createAccountView(container, {
+  const show = createAccountView(container, toggle, {
     changeAccount: () => void logOut(true),
     logOut: () => void logOut(false),
     logIn: () => void logIn(false),

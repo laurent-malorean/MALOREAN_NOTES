@@ -5,7 +5,8 @@ import { t } from "../i18n";
 import type { CommandId } from "../state/commands";
 import { formatIcon } from "./format-icons";
 import { MICROPHONE_COMMAND } from "./microphone";
-import { FORMAT_BAR, formatButtonName, formatButtonTitle } from "../state/format-bar";
+import { FORMAT_BAR, commandShortcut, formatButtonName } from "../state/format-bar";
+import { setHelp } from "./tooltip";
 
 /** Pose les groupes de boutons et la mention d'enregistrement dans la barre ; un clic lance la commande du bouton. */
 export function buildFormatBar(bar: HTMLElement, run: (command: CommandId) => void): void {
@@ -26,7 +27,7 @@ export function buildFormatBar(bar: HTMLElement, run: (command: CommandId) => vo
           button.dataset.command = command;
           button.append(formatIcon(icon));
           button.setAttribute("aria-label", formatButtonName(command));
-          button.title = formatButtonTitle(command);
+          setHelp(button, formatButtonName(command), commandShortcut(command));
           // Le micro dit lui-même pourquoi il est grisé : la saisie vocale le règle.
           button.disabled = command === MICROPHONE_COMMAND;
           button.addEventListener("click", () => run(command));

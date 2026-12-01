@@ -1,8 +1,8 @@
 // Barre de mise en forme et bloc d'outils d'affichage : leurs boutons, en pilules. Leur raccourci
 // vient de la liste des commandes, la même que la palette et la barre des menus.
 import { t } from "../i18n";
-import { shortcutText } from "./shortcut-text";
 import { COMMANDS, type Command, type CommandId, shortcutOf } from "./commands";
+import { macSymbols } from "./voice-shortcut";
 
 /** Les icônes dessinées de la barre : une par bouton. */
 export type FormatIcon =
@@ -59,9 +59,10 @@ export function formatButtonName(id: CommandId): string {
   return command(id).label;
 }
 
-/** La bulle d'aide : le nom de la commande, et son raccourci s'il en a un. */
-export function formatButtonTitle(id: CommandId): string {
-  return displayToolTitle(command(id).label, id);
+/** Le raccourci de la commande en symboles du Mac (« ⌘B »), celui de la liste des commandes ; rien sans raccourci. */
+export function commandShortcut(id: CommandId): string | null {
+  const shortcut = shortcutOf(command(id));
+  return shortcut ? macSymbols(shortcut) : null;
 }
 
 /** Un bouton du bloc d'outils d'affichage : sa clé (`data-<clé>` dans la fenêtre), son nom de départ, sa commande, son icône. */
@@ -92,9 +93,3 @@ export const DISPLAY_TOOLS: readonly DisplayTool[] = [
   },
   { key: "claude", label: "Claude", command: "toggle-claude-column", icon: "claude" },
 ];
-
-/** La bulle d'aide d'un bouton d'affichage : son nom du moment, et le raccourci de sa commande. */
-export function displayToolTitle(label: string, id: CommandId): string {
-  const shortcut = shortcutOf(command(id));
-  return shortcut ? `${label} (${shortcutText(shortcut)})` : label;
-}

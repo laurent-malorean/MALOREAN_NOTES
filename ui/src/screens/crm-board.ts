@@ -76,7 +76,7 @@ export function footer(ctx: BoardContext, key: string): HTMLElement {
   return foot;
 }
 
-/** L'en-tête : le nom (celui d'une étape se change), le nombre de cartes, en rouge le nombre en retard. */
+/** L'en-tête : le nom (celui d'une étape se change), le nombre de cartes, à droite la pastille rouge « N en retard » (texte lu tel quel). */
 function header(ctx: BoardContext, column: ColumnItem, isStage: boolean): HTMLElement {
   const head = h("header", "crm-column-header");
   head.append(
@@ -86,9 +86,7 @@ function header(ctx: BoardContext, column: ColumnItem, isStage: boolean): HTMLEl
     h("span", "crm-count", String(column.count)),
   );
   if (column.late > 0) {
-    const late = h("span", "crm-late-count", String(column.late));
-    late.title = t("crm-en-retard", { nombre: column.late });
-    head.append(late);
+    head.append(h("span", "crm-late-count", t("crm-colonne-en-retard", { nombre: column.late })));
   }
   if (isStage) head.append(removeButton(column.status, ctx.act));
   return head;

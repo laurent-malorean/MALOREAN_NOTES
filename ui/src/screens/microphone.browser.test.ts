@@ -13,7 +13,7 @@ function setup() {
   return { bar, button };
 }
 
-const idle: Microphone = { kind: "idle", title: "Saisie vocale (Ctrl+Maj+D)", enabled: true };
+const idle: Microphone = { kind: "idle", title: "Saisie vocale", shortcut: "⌃⇧D", enabled: true };
 
 describe("le micro de la bande du haut", () => {
   it("est un bouton de la barre de mise en forme, juste avant le sélecteur de date", () => {
@@ -24,7 +24,8 @@ describe("le micro de la bande du haut", () => {
     expect(names.at(-1)).toBe("Insérer la date du jour");
     expect(group).toBe(bar.firstElementChild);
     expect(button.classList.contains("format-button")).toBe(true);
-    expect(button.title).toBe("Saisie vocale (Ctrl+Maj+D)");
+    expect(button.title).toBe("Saisie vocale");
+    expect(button.dataset.shortcut).toBe("⌃⇧D");
   });
 
   it("garde la taille de ses voisins", () => {
@@ -41,7 +42,8 @@ describe("le micro de la bande du haut", () => {
   it("au repos : icône de micro, non enfoncé, cliquable", () => {
     const { button } = setup();
     showMicrophone(button, idle);
-    expect(button.title).toBe("Saisie vocale (Ctrl+Maj+D)");
+    expect(button.title).toBe("Saisie vocale");
+    expect(button.dataset.shortcut).toBe("⌃⇧D");
     expect(button.getAttribute("aria-label")).toBe("Saisie vocale");
     expect(button.getAttribute("aria-pressed")).toBe("false");
     expect(button.disabled).toBe(false);
@@ -55,6 +57,7 @@ describe("le micro de la bande du haut", () => {
     showMicrophone(button, {
       kind: "preparing",
       title: "Saisie vocale : préparation de la langue…",
+      shortcut: null,
       enabled: true,
     });
     expect(button.dataset.icon).toBe("spinner");
@@ -71,7 +74,7 @@ describe("le micro de la bande du haut", () => {
     const { button } = setup();
     showMicrophone(
       button,
-      { kind: "listening", title: "Arrêter la saisie vocale", enabled: true },
+      { kind: "listening", title: "Arrêter la saisie vocale", shortcut: null, enabled: true },
       0.6,
     );
     expect(button.title).toBe("Arrêter la saisie vocale");
@@ -91,7 +94,7 @@ describe("le micro de la bande du haut", () => {
     );
     showMicrophone(
       button,
-      { kind: "listening", title: "Arrêter la saisie vocale", enabled: true },
+      { kind: "listening", title: "Arrêter la saisie vocale", shortcut: null, enabled: true },
       0.2,
     );
     expect(gauge.style.getPropertyValue("--voice-level")).toBe("0.2");
@@ -100,7 +103,11 @@ describe("le micro de la bande du haut", () => {
 
   it("revenu au repos : le témoin disparaît", () => {
     const { button } = setup();
-    showMicrophone(button, { kind: "listening", title: "Arrêter", enabled: true }, 0.5);
+    showMicrophone(
+      button,
+      { kind: "listening", title: "Arrêter", shortcut: null, enabled: true },
+      0.5,
+    );
     showMicrophone(button, idle);
     expect((button.querySelector(".voice-level") as HTMLElement).hidden).toBe(true);
     expect(button.dataset.icon).toBe("microphone");
@@ -111,6 +118,7 @@ describe("le micro de la bande du haut", () => {
     showMicrophone(button, {
       kind: "unavailable",
       title: "Saisie vocale : ouvrez une note",
+      shortcut: null,
       enabled: false,
     });
     expect(button.disabled).toBe(true);
@@ -123,6 +131,7 @@ describe("le micro de la bande du haut", () => {
     showMicrophone(button, {
       kind: "unavailable",
       title: "Saisie vocale : accès au micro refusé",
+      shortcut: null,
       enabled: true,
     });
     expect(button.disabled).toBe(false);
@@ -134,7 +143,7 @@ describe("le micro de la bande du haut", () => {
     expect(button.disabled).toBe(true);
     showMicrophone(button, idle);
     expect(button.disabled).toBe(false);
-    showMicrophone(button, { kind: "unavailable", title: "x", enabled: false });
+    showMicrophone(button, { kind: "unavailable", title: "x", shortcut: null, enabled: false });
     expect(button.disabled).toBe(true);
   });
 

@@ -22,7 +22,8 @@ test("le micro est dans la bande du haut, avant le sélecteur de date, avec son 
 }) => {
   await launch(page);
   await expect(mic(page)).toBeEnabled();
-  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale (Ctrl+Maj+D)");
+  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale");
+  await expect(mic(page)).toHaveAttribute("data-shortcut", "⌃⇧D");
   await expect(mic(page)).toHaveAttribute("aria-pressed", "false");
   const names = await page
     .getByRole("toolbar", { name: "Mise en forme" })
@@ -48,7 +49,8 @@ test("un clic démarre l'écoute au curseur, l'éditeur garde le focus ; un seco
   await expect(mic(page).locator(".voice-level")).toBeVisible();
   await mic(page).click();
   await expect(mic(page)).toHaveAttribute("aria-pressed", "false");
-  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale (Ctrl+Maj+D)");
+  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale");
+  await expect(mic(page)).toHaveAttribute("data-shortcut", "⌃⇧D");
   expect((await voice(page)).stops).toBe(1);
   await expect(page.locator(".cm-content")).toBeFocused();
 });
@@ -253,7 +255,8 @@ test("le micro est grisé hors d'un éditeur de texte : canvas ; actif dans un c
   const zone = page.locator(".notebook-entry-microphone");
   await expect(mic(page)).toHaveCount(0);
   await expect(zone).toBeEnabled();
-  await expect(zone).toHaveAttribute("title", "Saisie vocale (Ctrl+Maj+D)");
+  await expect(zone).toHaveAttribute("title", "Saisie vocale");
+  await expect(zone).toHaveAttribute("data-shortcut", "⌃⇧D");
   // Un canvas n'est pas un éditeur de texte : ni barre de mise en forme, ni micro.
   await page.locator(".note-item", { hasText: "plan" }).click();
   await expect(mic(page)).toHaveCount(0);
@@ -330,7 +333,8 @@ test("Réglages : choisir le raccourci de la saisie vocale ; la bulle, le clavie
   expect(await page.evaluate(() => window.backend.voice.shortcut)).toBe("Ctrl+Maj+E");
   await page.keyboard.press("Escape");
   await expect(settings(page)).toBeHidden();
-  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale (Ctrl+Maj+E)");
+  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale");
+  await expect(mic(page)).toHaveAttribute("data-shortcut", "⌃⇧E");
 
   await cursorAtEnd(page);
   await page.keyboard.press("Control+Shift+D");
@@ -347,7 +351,8 @@ test("Réglages : choisir le raccourci de la saisie vocale ; la bulle, le clavie
   await expect(again.getByRole("button", { name: "Raccourci : ⌃⇧D" })).toBeVisible();
   expect(await page.evaluate(() => window.backend.voice.shortcut)).toBeNull();
   await page.keyboard.press("Escape");
-  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale (Ctrl+Maj+D)");
+  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale");
+  await expect(mic(page)).toHaveAttribute("data-shortcut", "⌃⇧D");
 });
 
 test("Réglages : un raccourci déjà pris est refusé en nommant la commande ; Échap annule la saisie sans fermer les réglages", async ({
@@ -441,7 +446,8 @@ test("Réglages : choisir Cmd droite seule ; elle s'écrit ⌘ droite, la bulle 
   await expect(panel.getByRole("button", { name: "Raccourci : ⌘ droite" })).toBeVisible();
   expect(await page.evaluate(() => window.backend.voice.shortcut)).toBe("Cmd droite");
   await page.keyboard.press("Escape");
-  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale (Cmd droite)");
+  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale");
+  await expect(mic(page)).toHaveAttribute("data-shortcut", "⌘ droite");
 
   await cursorAtEnd(page);
   await tap(page, "MetaRight");
@@ -495,7 +501,8 @@ test("Option droite seule démarre l'écoute, et aussi dans un champ de formulai
 }) => {
   await launch(page);
   await chooseTap(page, "AltRight");
-  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale (Alt droite)");
+  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale");
+  await expect(mic(page)).toHaveAttribute("data-shortcut", "⌥ droite");
   await cursorAtEnd(page);
   await tap(page, "AltRight");
   await expect(mic(page)).toHaveAttribute("aria-pressed", "true");
@@ -529,7 +536,8 @@ test("Réglages : F5 seule est permise et lance l'écoute ; une touche qui tape 
   await expect(panel.getByRole("button", { name: "Raccourci : F5" })).toBeVisible();
   expect(await page.evaluate(() => window.backend.voice.shortcut)).toBe("F5");
   await page.keyboard.press("Escape");
-  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale (F5)");
+  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale");
+  await expect(mic(page)).toHaveAttribute("data-shortcut", "F5");
 
   await cursorAtEnd(page);
   await page.keyboard.press("F5");
@@ -551,7 +559,8 @@ test("un raccourci avec Option (Ctrl+Option+E) bascule deux fois de suite ; puis
   expect(await page.evaluate(() => window.backend.voice.shortcut)).toBe("Ctrl+Alt+E");
   await page.keyboard.press("Escape");
   await expect(settings(page)).toBeHidden();
-  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale (Ctrl+Alt+E)");
+  await expect(mic(page)).toHaveAttribute("title", "Saisie vocale");
+  await expect(mic(page)).toHaveAttribute("data-shortcut", "⌃⌥E");
 
   await cursorAtEnd(page);
   const toggle = async (chord: string, listening: boolean) => {

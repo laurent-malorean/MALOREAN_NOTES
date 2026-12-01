@@ -81,6 +81,22 @@ function checkBar(trial: Trial): void {
   checkHeight(trial, "panneaux montrés");
 }
 
+/** Les flèches du parcours suivent le bouton des panneaux, sur la même ligne, et reçoivent le pointeur. */
+function checkArrows(trial: Trial, element: HTMLButtonElement, box: Rect): void {
+  const arrows = ["data-trail-back", "data-trail-forward"].map((mark) =>
+    find<HTMLButtonElement>(`.window-left [${mark}]`),
+  );
+  trial.check(
+    "les flèches du parcours sont à droite du bouton, sur la même ligne, et reçoivent le pointeur",
+    arrows.every((arrow, index) => {
+      if (arrow === null) return false;
+      const rect = rectOf(arrow);
+      const before = rectOf(index === 0 ? element : (arrows[0] as HTMLElement));
+      return rect.x >= before.x + before.width && Math.abs(centreOf(rect).y - centreOf(box).y) < 1;
+    }) && arrows.every((arrow) => arrow !== null && (arrow.disabled || pointable(arrow))),
+  );
+}
+
 function checkButton(trial: Trial, element: HTMLButtonElement): void {
   const box = rectOf(element);
   trial.measure("boutonDesPanneaux", box);
@@ -100,25 +116,15 @@ function checkButton(trial: Trial, element: HTMLButtonElement): void {
     search !== null && Math.abs(centreOf(box).y - centreOf(rectOf(search)).y) < 1,
     JSON.stringify([centreOf(box).y, search === null ? null : centreOf(rectOf(search)).y]),
   );
-  const arrows = ["data-trail-back", "data-trail-forward"].map((mark) =>
-    find<HTMLButtonElement>(`.window-left [${mark}]`),
-  );
-  trial.check(
-    "les flèches du parcours sont à droite du bouton, sur la même ligne, et reçoivent le pointeur",
-    arrows.every((arrow, index) => {
-      if (arrow === null) return false;
-      const rect = rectOf(arrow);
-      const before = rectOf(index === 0 ? element : (arrows[0] as HTMLElement));
-      return rect.x >= before.x + before.width && Math.abs(centreOf(rect).y - centreOf(box).y) < 1;
-    }) && arrows.every((arrow) => arrow !== null && (arrow.disabled || pointable(arrow))),
-  );
+  checkArrows(trial, element, box);
   trial.check("le bouton reçoit le pointeur", pointable(element));
   trial.check(
     "le bouton est une icône seule, avec la bulle d'aide du raccourci",
     (element.textContent ?? "").trim() === "" &&
       element.querySelector("svg") !== null &&
-      element.title === "Panneaux latéraux (Cmd+0)",
-    element.title,
+      element.title === "Panneaux latéraux" &&
+      element.dataset.shortcut === "⌘0",
+    `${element.title} ${element.dataset.shortcut ?? ""}`,
   );
 }
 

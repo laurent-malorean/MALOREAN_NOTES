@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { setLanguage, useCatalog } from "../i18n";
+import { setLanguage, t, useCatalog } from "../i18n";
 import { countText, tallyBadges } from "../state/crm-lists";
 import { lateText } from "../state/crm-card";
 import { weekTitle } from "../state/crm-days";
@@ -83,5 +83,32 @@ describe("le CRM lit ses textes dans le catalogue", () => {
     expect(weekTitle("2026-11-23", "2026-11-29", "2026-11-25")).toBe("Week of Nov 23 to Nov 29");
     // Pas encore traduit : le français prend le relais.
     expect(countText(2, "ouverte")).toBe("2 ouvertes");
+  });
+});
+
+describe("CRM : pastille de retard d'un en-tête de colonne", () => {
+  const LATE = { nombre: 3 };
+  const ONE = { nombre: 1 };
+
+  it("dit le nombre en toutes lettres en français", () => {
+    useCatalog();
+    expect(t("crm-colonne-en-retard", ONE)).toBe("1 en retard");
+    expect(t("crm-colonne-en-retard", LATE)).toBe("3 en retard");
+  });
+
+  it("accorde au pluriel dans les langues qui en ont un, avec les vrais catalogues", () => {
+    useCatalog();
+    const said = (language: string, values: { nombre: number }): string => {
+      setLanguage(language);
+      return t("crm-colonne-en-retard", values);
+    };
+    expect(said("en", ONE)).toBe("1 overdue");
+    expect(said("en", LATE)).toBe("3 overdue");
+    expect(said("pt-BR", ONE)).toBe("1 atrasada");
+    expect(said("pt-BR", LATE)).toBe("3 atrasadas");
+    expect(said("es", ONE)).toBe("1 atrasada");
+    expect(said("es", LATE)).toBe("3 atrasadas");
+    expect(said("it", LATE)).toBe("3 in ritardo");
+    expect(said("de", LATE)).toBe("3 überfällig");
   });
 });

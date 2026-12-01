@@ -1,7 +1,8 @@
-// Compte Claude, en haut de la colonne Claude Code : un bloc repliable dont le titre dit avec quel
-// compte Claude Code est connecté ; déplié, « Changer de compte » et « Se déconnecter », ou « Se
-// connecter », la progression d'une connexion (adresse de connexion, « Annuler ») et le rappel que le
-// compte vaut aussi pour le Terminal et VS Code. Tout se fait à la souris.
+// Menu du compte Claude de la colonne Claude Code : il s'ouvre au clic sur le nom de la colonne, en
+// tête, et dit avec quel compte Claude Code est connecté ; « Changer de compte » et « Se
+// déconnecter », ou « Se connecter », la progression d'une connexion (adresse de connexion,
+// « Annuler ») et le rappel que le compte vaut aussi pour le Terminal et VS Code. Un clic ailleurs ou
+// Échap le ferme ; une connexion ou une déconnexion l'ouvre. Tout se fait à la souris (fiche 0135).
 import type { ClaudeStatusItem } from "../bridge";
 import { t } from "../i18n";
 import {
@@ -32,7 +33,7 @@ export type ShowAccount = (
 export const duringTurn = () => t("claude-compte-pendant-tour");
 
 const template = () => `
-  <summary class="claude-account-summary"></summary>
+  <p class="claude-account-summary"></p>
   <div class="claude-account-actions">
     <button type="button" class="tool" data-change-account title="${escapeHtml(t("claude-compte-changer-aide"))}">${escapeHtml(t("claude-compte-changer"))}</button>
     <button type="button" class="tool" data-log-out title="${escapeHtml(t("claude-compte-deconnecter-aide"))}">${escapeHtml(t("claude-compte-deconnecter"))}</button>
@@ -47,12 +48,36 @@ const template = () => `
   <button type="button" class="tool" data-cancel-login hidden>${escapeHtml(t("claude-compte-annuler"))}</button>
   <p class="claude-account-note">${escapeHtml(everywhere())}</p>`;
 
-/** Remplit le bloc `container` du compte Claude et branche ses boutons. */
+/** Ouvre le menu `menu` (caché) ou le ferme ; rend la fonction qui l'ouvre. Il se ferme par un clic ailleurs ou Échap. */
+function connectMenu(toggle: HTMLButtonElement, menu: HTMLElement): () => void {
+  const show = (open: boolean) => {
+    menu.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+  toggle.addEventListener("click", () => show(menu.hidden === true));
+  document.addEventListener("mousedown", (event) => {
+    const target = event.target as Node;
+    if (!menu.contains(target) && !toggle.contains(target)) show(false);
+  });
+  const escape = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || menu.hidden) return;
+    show(false);
+    toggle.focus();
+  };
+  // Sur toute la page : WebKit ne donne pas le focus à un bouton cliqué, Échap doit marcher après un clic.
+  document.addEventListener("keydown", escape);
+  show(false);
+  return () => show(true);
+}
+
+/** Remplit le menu `container` du compte Claude, que le bouton `toggle` ouvre, et branche ses boutons. */
 export function createAccountView(
-  container: HTMLDetailsElement,
+  container: HTMLElement,
+  toggle: HTMLButtonElement,
   handlers: AccountHandlers,
 ): ShowAccount {
   container.innerHTML = template();
+  const reveal = connectMenu(toggle, container);
   const find = <T extends HTMLElement>(selector: string) => container.querySelector(selector) as T;
   const summary = find<HTMLElement>(".claude-account-summary");
   const progress = find<HTMLElement>(".claude-account-progress");
@@ -87,6 +112,6 @@ export function createAccountView(
     shownAddress = address ?? "";
     link.textContent = shownAddress;
     cancel.hidden = activity.kind !== "loggingIn";
-    if (activity.kind !== "idle") container.open = true;
+    if (activity.kind !== "idle") reveal();
   };
 }

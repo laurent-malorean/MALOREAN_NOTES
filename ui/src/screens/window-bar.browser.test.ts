@@ -39,7 +39,8 @@ describe("réserve gauche de la bande du haut", () => {
     expect(button.type).toBe("button");
     expect(button.hasAttribute("data-side-panels")).toBe(true);
     expect(button.getAttribute("aria-label")).toBe("Panneaux latéraux");
-    expect(button.title).toBe("Panneaux latéraux (Cmd+0)");
+    expect(button.title).toBe("Panneaux latéraux");
+    expect(button.dataset.shortcut).toBe("⌘0");
     expect(button.textContent).toBe("");
     expect(button.querySelectorAll("svg")).toHaveLength(1);
     expect(button.getAttribute("aria-pressed")).toBe("true");
@@ -59,6 +60,7 @@ describe("réserve gauche de la bande du haut", () => {
     expect(button.innerHTML).toBe(appIcon("side-panels-shown").outerHTML);
     expect(button.querySelectorAll("svg")).toHaveLength(1);
     expect(button.getAttribute("aria-label")).toBe("Panneaux latéraux");
-    expect(button.title).toBe("Panneaux latéraux (Cmd+0)");
+    expect(button.title).toBe("Panneaux latéraux");
+    expect(button.dataset.shortcut).toBe("⌘0");
   });
 });

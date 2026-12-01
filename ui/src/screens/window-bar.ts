@@ -1,9 +1,10 @@
 // Réserve gauche de la bande du haut (fiches 0098 et 0138) : la place des trois boutons de fenêtre du Mac, puis le
 // bouton des panneaux latéraux, toujours visible, panneaux cachés comme montrés, puis les flèches du parcours.
 import { t } from "../i18n";
-import { formatButtonName, formatButtonTitle } from "../state/format-bar";
+import { commandShortcut, formatButtonName } from "../state/format-bar";
 import type { SidePanels } from "../state/side-panels-preference";
 import { appIcon } from "./app-icons";
+import { setHelp } from "./tooltip";
 
 /** Pose le bouton des panneaux et les deux flèches dans la réserve, qu'on saisit pour déplacer la fenêtre (Tauri lit `data-tauri-drag-region`). */
 export function buildWindowBar(left: HTMLElement): void {
@@ -13,7 +14,7 @@ export function buildWindowBar(left: HTMLElement): void {
   button.className = "window-button";
   button.setAttribute("data-side-panels", "");
   button.setAttribute("aria-label", formatButtonName("toggle-side-panels"));
-  button.title = formatButtonTitle("toggle-side-panels");
+  setHelp(button, formatButtonName("toggle-side-panels"), commandShortcut("toggle-side-panels"));
   paint(button, "shown");
   left.replaceChildren(
     button,
@@ -29,7 +30,7 @@ function trailButton(arrow: string, mark: string, label: string): HTMLButtonElem
   button.className = "window-button trail-step";
   button.setAttribute(mark, "");
   button.setAttribute("aria-label", label);
-  button.title = label;
+  setHelp(button, label);
   button.textContent = arrow;
   button.disabled = true;
   return button;

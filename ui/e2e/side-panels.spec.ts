@@ -96,7 +96,7 @@ test("les panneaux latéraux se cachent et se montrent, en plein écran comme en
   await launch(page);
   await page.getByTitle("Diviser la colonne").first().click();
   await expect(panelsButton(page)).toHaveAttribute("aria-pressed", "true");
-  await expect(panelsButton(page)).toHaveAttribute("title", /\(Cmd\+0\)$/);
+  await expect(panelsButton(page)).toHaveAttribute("data-shortcut", "⌘0");
   // Bouton : les colonnes prennent toute la largeur, en gardant leurs parts et leur texte en haut.
   await panelsButton(page).click();
   await expect(folders(page)).toBeHidden();

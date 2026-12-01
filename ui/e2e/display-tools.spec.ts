@@ -54,8 +54,10 @@ test("les trois boutons sont des icônes seules, trouvées par leur nom, avec ra
     await expect(tool(page, name)).toHaveText("");
     await expect(tool(page, name).locator("svg")).toHaveCount(1);
   }
-  await expect(tool(page, "Focus")).toHaveAttribute("title", "Focus (Cmd+Maj+F)");
-  await expect(tool(page, "Claude")).toHaveAttribute("title", "Claude (Ctrl+Cmd+L)");
+  await expect(tool(page, "Focus")).toHaveAttribute("title", "Focus");
+  await expect(tool(page, "Focus")).toHaveAttribute("data-shortcut", "⇧⌘F");
+  await expect(tool(page, "Claude")).toHaveAttribute("title", "Claude");
+  await expect(tool(page, "Claude")).toHaveAttribute("data-shortcut", "⌃⌘L");
 });
 
 test("sur une fenêtre large, la recherche puis l'affichage sont sur une seule ligne, dans l'ordre", async ({
@@ -112,8 +114,9 @@ test("le nom du plein écran change avec son état, et le bouton actif est surli
   await tool(page, "Plein écran").click();
   await expect(tool(page, "Quitter le plein écran")).toHaveAttribute(
     "title",
-    "Quitter le plein écran (Ctrl+Cmd+F)",
+    "Quitter le plein écran",
   );
+  await expect(tool(page, "Quitter le plein écran")).toHaveAttribute("data-shortcut", "⌃⌘F");
   await expect(tool(page, "Quitter le plein écran")).toHaveAttribute("aria-pressed", "true");
   // Sous le pointeur, un bouton actif garde sa couleur d'accent.
   expect(await color("Quitter le plein écran")).not.toBe(idle);

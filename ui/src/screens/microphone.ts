@@ -3,6 +3,7 @@
 import { formatButtonName } from "../state/format-bar";
 import type { Microphone } from "../state/voice-input";
 import { formatIcon } from "./format-icons";
+import { setHelp } from "./tooltip";
 
 /** Le nom de la commande du micro dans la barre : le bouton qui la lance. */
 export const MICROPHONE_COMMAND = "voice-input";
@@ -43,7 +44,7 @@ export function showMicrophone(button: HTMLElement, microphone: Microphone, leve
     button.prepend(formatIcon(icon));
     button.dataset.icon = icon;
   }
-  button.title = microphone.title;
+  setHelp(button, microphone.title, microphone.shortcut);
   button.setAttribute("aria-label", formatButtonName(MICROPHONE_COMMAND));
   button.setAttribute("aria-pressed", String(kind === "listening" || kind === "preparing"));
   button.classList.add("voice-button");

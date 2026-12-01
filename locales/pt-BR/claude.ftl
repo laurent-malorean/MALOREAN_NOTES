@@ -3,7 +3,6 @@
 
 ## La colonne
 claude-colonne-masquer = Ocultar a coluna Claude Code
-claude-colonne-masquer-aide = Ocultar a coluna Claude Code (Ctrl+Cmd+L)
 claude-nouvelle-conversation = Nova conversa
 claude-nouvelle-conversation-aide = Nova conversa: abre uma aba de conversa vazia; suas outras conversas continuam nas abas delas
 claude-message-placeholder = Sua mensagem para o Claude
@@ -59,6 +58,7 @@ claude-compte-deconnecter = Sair
 claude-compte-deconnecter-aide = Desconectar o Claude Code desta conta Claude
 claude-compte-connecter = Entrar
 claude-compte-connecter-aide = Conectar o Claude Code a uma conta Claude, no navegador
+claude-compte-menu-aide = Conta Claude: trocar de conta, sair ou entrar
 claude-compte-navigateur-ferme = O navegador não abriu? Abra este endereço:
 claude-compte-copier-lien = Copiar link
 claude-compte-annuler = Cancelar o login
@@ -207,6 +207,7 @@ claude-agents-pastille =
 claude-agents-carte-montrer = Mostrar o mapa de agentes
 claude-duree-reponse = Tempo de resposta
 claude-joindre-note = Anexar uma nota
+claude-note-jointe-etiquette = Nota anexada:{ " " }
 claude-note-retirer = Remover “{ $titre }” da mensagem
 
 ## La charge : contexte et limite d'utilisation

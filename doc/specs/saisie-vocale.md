@@ -18,17 +18,17 @@ Ces mots entrent dans `doc/ontology.md` avant le code.
 ## 3. Décisions déjà prises
 
 - Moteur : SpeechAnalyzer d'Apple, sur le Mac. Pas la dictée intégrée de macOS (trop lente).
-- macOS 26 minimum. Sur un macOS plus ancien, le micro est grisé et son info-bulle dit « Saisie vocale : macOS 26 minimum ». Pas de moteur de repli.
+- macOS 26 minimum. Sur un macOS plus ancien, le micro est grisé et sa bulle d'aide dit « Saisie vocale : macOS 26 minimum ». Pas de moteur de repli.
 - Plus tard, en option : relecture par Whisper en fin de dictée pour les termes techniques (hors de cette spécification, § 11).
 
 ## 4. Le micro
 
 - Dans la bande du haut, avec les boutons de mise en forme, avant le sélecteur de date. Même taille et même survol que les boutons voisins.
-- Visible quand le contenu ouvert a un éditeur de texte ou la zone de saisie d'un cahier de recherche (§ 6) ; grisé sinon, avec l'info-bulle « Saisie vocale : ouvrez une note ».
+- Visible quand le contenu ouvert a un éditeur de texte ou la zone de saisie d'un cahier de recherche (§ 6) ; grisé sinon, avec la bulle d'aide « Saisie vocale : ouvrez une note ».
 - Trois états :
-  - **repos** : icône de micro ; info-bulle « Saisie vocale » et le raccourci ;
-  - **écoute** : icône pleine, rouge, avec un petit témoin de niveau sonore qui bouge avec la voix ; info-bulle « Arrêter la saisie vocale » ; `aria-pressed` vrai ;
-  - **indisponible** : grisé (macOS trop ancien, accès refusé, § 8), avec l'info-bulle qui dit pourquoi.
+  - **repos** : icône de micro ; bulle d'aide « Saisie vocale » et le raccourci ;
+  - **écoute** : icône pleine, rouge, avec un petit témoin de niveau sonore qui bouge avec la voix ; bulle d'aide « Arrêter la saisie vocale » ; `aria-pressed` vrai ;
+  - **indisponible** : grisé (macOS trop ancien, accès refusé, § 8), avec la bulle d'aide qui dit pourquoi.
 - Raccourci : **Ctrl + Maj + D** par défaut, choisissable dans les réglages (§ 14) : une combinaison, une touche de fonction seule (F1 à F12) ou une **touche de modificateur seule** (⌘, ⌥, ⌃ ou ⇧, à gauche ou à droite, déclenchée au tapotement). Même effet que le clic. Il est vérifié contre les raccourcis existants avant d'être posé.
 
 ## 5. Ce qui se passe quand on parle
@@ -100,7 +100,7 @@ Ce qui change, parce que c'est un champ de texte simple et non l'éditeur :
 ## 7. Langue
 
 - La langue de la saisie vocale est celle choisie dans **Réglages > Saisie vocale**, par défaut **la langue du Mac**. La liste propose les langues que macOS sait transcrire.
-- Au premier usage d'une langue, macOS peut devoir télécharger son modèle de langue : le micro passe en « préparation » (icône qui tourne, info-bulle « Saisie vocale : préparation de la langue… ») jusqu'à la fin ; si le téléchargement échoue (pas de réseau), un message le dit et propose de réessayer. Ensuite tout fonctionne hors connexion.
+- Au premier usage d'une langue, macOS peut devoir télécharger son modèle de langue : le micro passe en « préparation » (icône qui tourne, bulle d'aide « Saisie vocale : préparation de la langue… ») jusqu'à la fin ; si le téléchargement échoue (pas de réseau), un message le dit et propose de réessayer. Ensuite tout fonctionne hors connexion.
 - Changer de langue pendant l'écoute n'est pas possible : il faut arrêter d'abord.
 
 ## 8. Autorisations et erreurs
@@ -148,7 +148,7 @@ Ce que le moteur offre à l'interface (fiche 0103). Les arguments sont en camelC
 
 - `VoiceInputStatusItem`, un objet à `kind` :
   - `{ kind: "available", access: "allowed" | "denied" | "undecided", language: string | null, languageName: string | null, usingMacLanguage: boolean, languages: VoiceLanguageItem[], listening: boolean }` : le moteur répond. `access` est l'autorisation du micro (`undecided` : le premier clic la demande ; `denied` : micro grisé, § 8). `language` est la langue utilisée (la langue choisie, sinon celle du Mac ; `null` si le Mac n'en propose aucune), `usingMacLanguage` vaut vrai tant qu'aucune langue n'est choisie. `listening` : une saisie vocale est en cours (ou se termine).
-  - `{ kind: "unavailable", code: "systemTooOld" | "engineMissing", error: ApiError }` : micro grisé, l'info-bulle dit le texte de `error` (clé `erreurs-saisie-vocale-…` et ses valeurs, traduite par l'interface, fiche 0121 ; en français : « Saisie vocale : macOS 26 minimum » ; « Le moteur de la saisie vocale est introuvable : réinstallez l'application. »).
+  - `{ kind: "unavailable", code: "systemTooOld" | "engineMissing", error: ApiError }` : micro grisé, la bulle d'aide dit le texte de `error` (clé `erreurs-saisie-vocale-…` et ses valeurs, traduite par l'interface, fiche 0121 ; en français : « Saisie vocale : macOS 26 minimum » ; « Le moteur de la saisie vocale est introuvable : réinstallez l'application. »).
 - `VoiceLanguageItem` : `{ id: string, name: string, ready: boolean }` : une langue que macOS sait transcrire (`fr-FR`, « français (France) », triées par nom) ; `ready` faux : son modèle n'est pas encore sur le Mac, le premier usage le télécharge (« préparation », § 7).
 - `VoiceEventItem`, un objet à `kind` (événement `voice-input-event`) :
   - `{ kind: "preparing" }` : le modèle de la langue se télécharge ; le micro tourne (« préparation ») ;
@@ -182,7 +182,7 @@ Ce que le moteur offre à l'interface (fiche 0103). Les arguments sont en camelC
 
 ### À faire par l'interface
 
-Le micro (états, info-bulles, raccourci), le décor du texte provisoire, l'écriture du texte fixé au curseur et le blanc entre phrases (§ 5.5), l'étape d'annulation unique (§ 5.3), l'arrêt aux changements de contenu, à Échap et à l'arrière-plan, la catégorie « Saisie vocale » des Réglages (langue, état du modèle, « préparation »), les messages.
+Le micro (états, bulles d'aide, raccourci), le décor du texte provisoire, l'écriture du texte fixé au curseur et le blanc entre phrases (§ 5.5), l'étape d'annulation unique (§ 5.3), l'arrêt aux changements de contenu, à Échap et à l'arrière-plan, la catégorie « Saisie vocale » des Réglages (langue, état du modèle, « préparation »), les messages.
 
 ## 14. Interface réalisée
 

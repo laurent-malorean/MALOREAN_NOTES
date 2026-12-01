@@ -77,8 +77,8 @@ describe("la colonne Claude Code lit ses textes dans le catalogue", () => {
       "/locales/en/claude.ftl": 'claude-compte-changer = Switch <b>"account"</b> & more',
     });
     setLanguage("en");
-    const account = document.createElement("details");
-    createAccountView(account, accountHandlers());
+    const account = document.createElement("div");
+    createAccountView(account, document.createElement("button"), accountHandlers());
     expect(account.querySelector("[data-change-account]")?.textContent).toBe(
       'Switch <b>"account"</b> & more',
     );
@@ -102,8 +102,18 @@ describe("la colonne Claude Code lit ses textes dans le catalogue", () => {
       attach: () => undefined,
       detach: () => undefined,
     });
-    input.showAgents({ agents: [] });
-    expect(chips.querySelector(".claude-agents-chip")?.textContent).toBe("● 0 agents");
+    const running = (id: string) =>
+      ({
+        id,
+        parent: null,
+        description: id,
+        state: "running",
+        durationMs: null,
+        tokens: null,
+        actions: 0,
+      }) as const;
+    input.showAgents({ agents: [running("A"), running("B")] });
+    expect(chips.querySelector(".claude-agents-chip")?.textContent).toBe("● 2 agents");
     input.showElapsed(7000);
     expect(chips.querySelector(".claude-elapsed")?.textContent).toBe("7 sec");
   });

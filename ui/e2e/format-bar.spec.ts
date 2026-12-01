@@ -63,11 +63,10 @@ test("la barre est sous les onglets de la colonne, au-dessus des étiquettes et 
   expect(textBox.y).toBeGreaterThanOrEqual(barBox.y + barBox.height - 1);
   // Plus rien de la mise en forme dans la bande du haut.
   await expect(page.locator(".window-bar").getByRole("toolbar")).toHaveCount(0);
-  await expect(button(page, "Gras")).toHaveAttribute("title", "Gras (Cmd+B)");
-  await expect(button(page, "Copier en Markdown")).toHaveAttribute(
-    "title",
-    "Copier en Markdown (Ctrl+Cmd+C)",
-  );
+  await expect(button(page, "Gras")).toHaveAttribute("title", "Gras");
+  await expect(button(page, "Gras")).toHaveAttribute("data-shortcut", "⌘B");
+  await expect(button(page, "Copier en Markdown")).toHaveAttribute("title", "Copier en Markdown");
+  await expect(button(page, "Copier en Markdown")).toHaveAttribute("data-shortcut", "⌃⌘C");
 });
 
 test("Gras, Italique et Lien posent leur syntaxe autour de la sélection, qui reste dans l'éditeur", async ({
