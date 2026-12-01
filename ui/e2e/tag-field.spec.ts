@@ -40,6 +40,8 @@ async function launch(page: Page, notes: Notes = NOTES) {
 }
 
 const bar = (page: Page) => page.locator(".column .tag-bar");
+/** Le champ d'étiquettes d'une fiche d'entreprise ou de personne : dans son panneau (fiche 0144), pas sous les onglets. */
+const panelBar = (page: Page) => page.locator(".crm-fp .tag-bar");
 const chips = (page: Page) => bar(page).locator(".tag-chip");
 const field = (page: Page) => bar(page).getByLabel("Ajouter une étiquette");
 const opener = (page: Page) => bar(page).getByRole("button", { name: "+ étiquette" });
@@ -214,7 +216,7 @@ test("le canvas : les étiquettes sont à la racine du fichier, les autres propr
   await expect(page.locator(".canvas-view")).toBeVisible();
 });
 
-test("les fiches du CRM : une entreprise et une personne ont leur champ d'étiquettes", async ({
+test("les fiches du CRM : une entreprise et une personne ont leur champ d'étiquettes, dans leur panneau", async ({
   page,
 }) => {
   await launch(page);
@@ -222,11 +224,11 @@ test("les fiches du CRM : une entreprise et une personne ont leur champ d'étiqu
   await page.locator(".crm-tab", { hasText: "Entreprises" }).click();
   await page.locator(".crm-node-company .crm-name", { hasText: "Acme" }).click();
   await expect(page.locator(".crm-fiche-title")).toHaveText("Acme");
-  await expect(chips(page)).toHaveText(["grand compte×"]);
-  await opener(page).click();
-  await field(page).fill("industrie");
-  await field(page).press("Enter");
-  await expect(chips(page)).toHaveText(["grand compte×", "industrie×"]);
+  await expect(panelBar(page).locator(".tag-chip")).toHaveText(["grand compte×"]);
+  await panelBar(page).getByRole("button", { name: "+ étiquette" }).click();
+  await panelBar(page).getByLabel("Ajouter une étiquette").fill("industrie");
+  await panelBar(page).getByLabel("Ajouter une étiquette").press("Enter");
+  await expect(panelBar(page).locator(".tag-chip")).toHaveText(["grand compte×", "industrie×"]);
   expect(await saved(page, "clients/entreprises/acme.md")).toContain(
     "tags: [grand compte, industrie]",
   );
@@ -239,11 +241,11 @@ test("la fiche d'une personne a le sien, vide au départ", async ({ page }) => {
   await page.locator(".crm-tab", { hasText: "Personnes" }).click();
   await page.locator(".crm-row .crm-name", { hasText: "Jean Dupont" }).click();
   await expect(page.locator(".crm-fiche-title")).toHaveText("Jean Dupont");
-  await expect(chips(page)).toHaveCount(0);
-  await opener(page).click();
-  await field(page).fill("décideur");
-  await field(page).press("Enter");
-  await expect(chips(page)).toHaveText(["décideur×"]);
+  await expect(panelBar(page).locator(".tag-chip")).toHaveCount(0);
+  await panelBar(page).getByRole("button", { name: "+ étiquette" }).click();
+  await panelBar(page).getByLabel("Ajouter une étiquette").fill("décideur");
+  await panelBar(page).getByLabel("Ajouter une étiquette").press("Enter");
+  await expect(panelBar(page).locator(".tag-chip")).toHaveText(["décideur×"]);
   expect(await saved(page, "clients/personnes/jean.md")).toBe(
     "---\ntype: crm-personne\nentreprise: '[[acme]]'\ntags: [décideur]\n---\n# Jean Dupont\n",
   );

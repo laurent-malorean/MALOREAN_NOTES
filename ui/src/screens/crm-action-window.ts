@@ -30,7 +30,7 @@ import {
   type WindowModel,
 } from "./crm-action-fields";
 import { linkedNotesSection, tagsSection } from "./crm-action-links";
-import { actionButton, h } from "./crm-dom";
+import { actionButton, h, panelMicrophone } from "./crm-dom";
 import "./crm-action-window.css";
 
 /** Ce que la fenêtre demande à l'écran du CRM et à l'application. */
@@ -48,8 +48,8 @@ export interface WindowEnvironment {
   readonly copy: (text: string) => Promise<void>;
   readonly notice: (message: string) => void;
   readonly error: (error: unknown) => void;
-  /** Ouvre la fiche d'une personne ; sans elle, la fenêtre ne propose pas le lien. */
-  readonly openPerson?: (reference: string) => void;
+  /** Ouvre la fiche d'une personne (le lien de la fenêtre vers sa fiche). */
+  readonly openPerson: (reference: string) => void;
   /** La fenêtre vient de se fermer. */
   readonly closed: () => void;
 }
@@ -192,25 +192,12 @@ class Window implements ActionWindow {
     const close = actionButton("crm-aw-close link", closeText());
     close.addEventListener("click", () => this.close());
     const tools = h("div", "crm-aw-head-tools");
-    tools.append(this.microphone(), close);
+    tools.append(panelMicrophone(), close);
     head.append(
       h("h2", "crm-aw-heading", this.name === null ? newTitle() : existingTitle()),
       tools,
     );
     return head;
-  }
-
-  /**
-   * Le micro de la saisie vocale (fiche 0140) : le fond assombri de la fenêtre garde la souris, la bande du haut n'est pas
-   * atteignable. L'application le règle et le lance comme les autres micros (`app/voice-input.ts`) ; un clic ne prend pas le focus,
-   * le champ dicté garde son curseur.
-   */
-  private microphone(): HTMLElement {
-    const button = h("button", "format-button panel-microphone");
-    button.type = "button";
-    button.disabled = true;
-    button.addEventListener("mousedown", (event) => event.preventDefault());
-    return button;
   }
 
   private foot(): HTMLElement {

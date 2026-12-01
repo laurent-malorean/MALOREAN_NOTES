@@ -265,14 +265,26 @@ describe("ouvrir une action, un projet, une personne ou une entreprise trouvés"
     expect(log).toEqual(["CRM clients.md action devis left", "fermer clients.md"]);
   });
 
-  it("une personne et une entreprise s'ouvrent par leur fiche, comme une note", () => {
+  it("une personne et une entreprise s'ouvrent dans leur CRM, qui montre leur fiche, et non comme une note", () => {
     found("crmPerson", "clients/personnes/jean.md").click();
     found("crmCompany", "clients/entreprises/acme.md").click();
     metaClick(found("crmPerson", "clients/personnes/jean.md"));
     expect(log).toEqual([
-      "ouvrir clients/personnes/jean.md null",
-      "ouvrir clients/entreprises/acme.md null",
-      "placer clients/personnes/jean.md newTab",
+      "CRM clients.md person jean undefined",
+      "CRM clients.md company acme undefined",
+      "CRM clients.md person jean newTab",
     ]);
+  });
+
+  it("le menu d'une personne place ou ferme son CRM", () => {
+    const element = found("crmPerson", "clients/personnes/jean.md");
+    choose(element, "Ouvrir à droite");
+    choose(element, "Fermer");
+    expect(log).toEqual(["CRM clients.md person jean right", "fermer clients.md"]);
+  });
+
+  it("une fiche rangée hors du dossier de son CRM s'ouvre comme une note", () => {
+    found("crmPerson", "jean.md").click();
+    expect(log).toEqual(["ouvrir jean.md null"]);
   });
 });

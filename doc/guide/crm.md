@@ -110,7 +110,7 @@ Cet onglet montre les actions ouvertes jour par jour : une colonne « En retard 
 
 L'onglet « Personnes » liste toutes les personnes. Cherchez par nom avec « Rechercher une personne », ajoutez-en avec « Nouvelle personne ». Un clic sur une flèche déplie la personne et montre ses actions ; un clic sur un nom ouvre sa fiche.
 
-**La fiche d'une personne** s'ouvre dans un onglet de la fenêtre, comme une note. Elle montre son entreprise, sa fonction, son e-mail, son téléphone, son LinkedIn, vos notes libres, et toutes ses actions : d'abord les ouvertes, puis les terminées. Cliquez sur un champ pour le modifier.
+**La fiche d'une personne** s'ouvre dans un panneau à droite du CRM, comme la fenêtre d'une action : un clic à côté ou la touche Échap le ferme. Il n'y a qu'un panneau à la fois, et une action ouverte depuis la fiche prend sa place. Elle montre son entreprise, sa fonction, son e-mail, son téléphone, son LinkedIn, vos notes libres, et toutes ses actions : d'abord les ouvertes, puis les terminées. Cliquez sur un champ pour le modifier. Un résultat « Personne » ou « Entreprise » de la recherche de l'application ouvre le CRM sur l'onglet voulu, avec ce panneau ouvert ; un lien `[[…]]` vers une personne fait de même.
 
 ![La fiche d'une personne](captures/crm/fiche-personne.png)
 
@@ -126,7 +126,7 @@ Si vous saisissez un e-mail déjà connu d'une autre personne, l'application vou
 
 L'onglet « Entreprises » montre NODATA en premier, puis vos entreprises, avec le nombre de personnes et d'actions ouvertes. Chaque entreprise se déplie sur ses personnes, chaque personne sur ses actions ouvertes. Même repliées, elles affichent en rouge le nombre d'actions en retard et en orange celles à faire aujourd'hui.
 
-**La fiche d'une entreprise** (un clic sur son nom) montre son site, son secteur, son adresse, son téléphone, vos notes libres, ses personnes avec leurs dix dernières actions, et une section repliée « Anciennes personnes » pour celles qui sont parties.
+**La fiche d'une entreprise** (un clic sur son nom) s'ouvre aussi dans un panneau à droite ; elle montre son site, son secteur, son adresse, son téléphone, vos notes libres, ses personnes avec leurs dix dernières actions, et une section repliée « Anciennes personnes » pour celles qui sont parties.
 
 ![La fiche d'une entreprise](captures/crm/fiche-entreprise.png)
 

@@ -2,7 +2,12 @@
 // chaque appel, la mémoire de l'onglet, les erreurs, les questions posées.
 import { expect, vi } from "vitest";
 import type { CrmActionChangeItem, CrmFiltersItem, CrmItem, StageChangeItem } from "../src/bridge";
-import { type CrmBackend, createCrmView, type CrmView } from "../src/screens/crm-view";
+import {
+  type CrmBackend,
+  createCrmView,
+  type CrmView,
+  type CrmViewDeps,
+} from "../src/screens/crm-view";
 import type { CrmTab } from "../src/state/crm";
 import { sample } from "./crm-fixture";
 import { moreBackend } from "./crm-lists-fixture";
@@ -28,15 +33,16 @@ export interface MountedCrm {
   delays: number[];
   /** Ce que la recherche de notes rend au prochain « Lier une note » (`null` : on annule). */
   chosenNote: { value: string | null };
-  /** Les titres de notes ouverts, les messages dits, les adresses ouvertes, les textes copiés, les fiches de personnes ouvertes. */
+  /** Les titres de notes ouverts, les messages dits, les adresses ouvertes, les textes copiés. */
   opened: string[];
   notices: string[];
   addresses: string[];
   copied: string[];
-  people: string[];
-  /** Les chemins des fiches d'entreprise ou de personne ouvertes par un clic sur un nom (fiche 0063), et ce qui est gardé déplié. */
-  fiches: string[];
+  /** Ce qui est gardé déplié. */
   kept: string[];
+  /** Les étiquettes de chaque fiche (par son chemin) et le nombre de fois où l'application a été avertie d'un changement d'étiquettes. */
+  tagged: Map<string, string[]>;
+  tagChanges: { count: number };
 }
 
 export interface MountOptions {
@@ -45,8 +51,8 @@ export interface MountOptions {
   width?: number;
   /** Faux : le CRM n'est pas lu à l'ouverture. */
   load?: boolean;
-  /** Vrai : la fenêtre d'une action propose le lien vers la fiche d'une personne. */
-  withPersonLink?: boolean;
+  /** Vrai : les fiches d'entreprise et de personne ont un champ d'étiquettes (un faux gardé dans `tagged`). */
+  withTags?: boolean;
   /** Ce qui était gardé déplié dans les listes (texte JSON). */
   unfolded?: string | null;
 }
@@ -102,6 +108,19 @@ function fakeBackend(mounted: MountedCrm, calls: Call[]): CrmBackend {
   };
 }
 
+/** Le faux des étiquettes d'une fiche : lues et écrites dans `tagged`. */
+function fakeTags(mounted: MountedCrm): NonNullable<CrmViewDeps["tags"]> {
+  return {
+    read: async (path) => mounted.tagged.get(path) ?? [],
+    suggestions: async () => [{ name: "vip" }],
+    change: async (path, tags) => {
+      mounted.tagged.set(path, [...tags]);
+      return [...tags];
+    },
+    changed: () => void (mounted.tagChanges.count += 1),
+  };
+}
+
 export async function mountCrm(options: MountOptions = {}): Promise<MountedCrm> {
   const host = document.createElement("div");
   host.className = "column";
@@ -112,7 +131,7 @@ export async function mountCrm(options: MountOptions = {}): Promise<MountedCrm> 
     ...{ host, calls, errors: [], questions: [], stored: [] },
     ...{ fail: { next: null, read: null }, answer: { value: true }, delays: [] },
     ...{ chosenNote: { value: null }, opened: [], notices: [], addresses: [], copied: [] },
-    ...{ people: [], fiches: [], kept: [] },
+    ...{ kept: [], tagged: new Map(), tagChanges: { count: 0 } },
     disk: { crm: options.crm ?? sample() },
     view: undefined as never,
   };
@@ -122,16 +141,13 @@ export async function mountCrm(options: MountOptions = {}): Promise<MountedCrm> 
     chooseNote: async () => mounted.chosenNote.value,
     openNote: (title) => mounted.opened.push(title),
     notice: (message) => mounted.notices.push(message),
-    ...(options.withPersonLink === true
-      ? { openPerson: (reference: string) => mounted.people.push(reference) }
-      : {}),
+    ...(options.withTags === true ? { tags: fakeTags(mounted) } : {}),
     confirm: async (question) => {
       mounted.questions.push(question);
       await mounted.answer.wait;
       return mounted.answer.value;
     },
     error: (error) => mounted.errors.push(error),
-    openFiche: (path) => void mounted.fiches.push(path),
     unfolded: { load: () => options.unfolded ?? null, store: (raw) => void mounted.kept.push(raw) },
     tab: {
       load: () => options.tab ?? null,

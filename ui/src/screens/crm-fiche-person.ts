@@ -2,7 +2,7 @@
 // libres, son parcours, toutes ses actions, « Nouvelle action » et « Changer d'entreprise ».
 import type { CrmActionItem, CrmPersonItem } from "../bridge";
 import { t } from "../i18n";
-import { careerLines, crmFichePath, personActions } from "../state/crm-fiche";
+import { careerLines, personActions } from "../state/crm-fiche";
 import { actionLine, NODATA } from "../state/crm-lists";
 import { actionList } from "./crm-action-line";
 import { actionButton, h } from "./crm-dom";
@@ -48,9 +48,7 @@ function companyRow(ctx: FicheContext, person: CrmPersonItem): HTMLElement {
   if (company === null || title === undefined) row.append(h("span", "crm-name nodata", NODATA));
   else {
     const link = actionButton("crm-name link", title);
-    link.addEventListener("click", () =>
-      ctx.act.openFiche(crmFichePath(ctx.path, "company", company)),
-    );
+    link.addEventListener("click", () => ctx.act.openFiche("company", company));
     row.append(link);
   }
   const change = actionButton("crm-new-button", t("crm-personne-changer-entreprise"));

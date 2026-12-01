@@ -33,6 +33,7 @@ function mount(withCrm = true, failing = false, make: () => CrmItem = sample) {
   const errors: unknown[] = [];
   const opened: string[] = [];
   const links: string[] = [];
+  const tagReads: string[] = [];
   const ignore = () => {};
   const shared = createSharedNotes({
     backend: fake.backend,
@@ -69,9 +70,15 @@ function mount(withCrm = true, failing = false, make: () => CrmItem = sample) {
       },
       resolveImage: (src) => src,
       ...(withCrm ? { crm } : {}),
+      tags: {
+        read: async (path) => (tagReads.push(path), []),
+        change: async (_path, tags) => [...tags],
+        suggestions: async () => [],
+        changed: () => {},
+      },
     },
   );
-  return { pane, element, format, star, reads, errors, opened, links };
+  return { pane, element, format, star, reads, errors, opened, links, tagReads };
 }
 
 const shown = (element: HTMLElement) => element.classList.contains("crm-shown");
@@ -212,24 +219,41 @@ describe("colonne : les listes d'un CRM", () => {
     ).toBe("true");
   });
 
+  it("montre la fiche d'une personne ou d'une entreprise dans son panneau, avec son champ d'étiquettes, quand la recherche le demande", async () => {
+    const m = mount(true, false, listsSample);
+    await m.pane.load("Clients/prospects.md");
+    await vi.waitFor(() => expect(cards(m.element)).toBe(4));
+    m.pane.revealCrmCard({ crm: "Clients/prospects.md", kind: "person", name: "jean-dupont" });
+    expect(m.element.querySelector(".crm-tab[aria-selected='true']")?.textContent).toBe(
+      "Personnes",
+    );
+    expect(document.querySelector(".crm-fp .crm-fiche-title")?.textContent).toBe("Jean Dupont");
+    m.pane.revealCrmCard({ crm: "Clients/prospects.md", kind: "company", name: "acme" });
+    expect(document.querySelectorAll(".crm-fp")).toHaveLength(1);
+    expect(document.querySelector(".crm-fp .crm-fiche-title")?.textContent).toBe("Acme");
+    await vi.waitFor(() => expect(m.tagReads).toContain("Clients/prospects/entreprises/acme.md"));
+  });
+
   it("ne montre rien quand la colonne montre un autre CRM, une note ordinaire ou rien", async () => {
     const m = mount(true, false, listsSample);
     await m.pane.load("Clients/prospects.md");
     await vi.waitFor(() => expect(cards(m.element)).toBe(4));
     m.pane.revealCrmCard({ crm: "Autre/clients.md", kind: "action", name: "devis" });
+    m.pane.revealCrmCard({ crm: "Autre/clients.md", kind: "person", name: "jean-dupont" });
     expect(document.querySelector(".crm-aw")).toBeNull();
     await m.pane.load("autre.md");
     m.pane.revealCrmCard({ crm: "autre.md", kind: "action", name: "devis" });
     expect(document.querySelector(".crm-aw")).toBeNull();
   });
 
-  it("ouvre la fiche d'une personne dans la colonne au clic sur son nom", async () => {
-    const m = mount();
+  it("ouvre la fiche d'une personne dans son panneau, pas dans la colonne, au clic sur son nom", async () => {
+    const m = mount(true, false, listsSample);
     await m.pane.load("Clients/prospects.md");
     await vi.waitFor(() => expect(cards(m.element)).toBe(4));
     tab(m.element, "people")?.click();
     (m.element.querySelector(".crm-name") as HTMLElement).click();
-    expect(m.opened).toEqual(["Clients/prospects/personnes/jean-dupont.md"]);
+    expect(m.opened).toEqual([]);
+    expect(document.querySelector(".crm-fp .crm-fiche-title")?.textContent).toBe("Jean Dupont");
   });
 });
 

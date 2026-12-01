@@ -68,12 +68,15 @@ const shot = async (page: Page, name: string) => {
 
 const column = (page: Page) => page.locator(".column").first();
 const click = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+const openJean = (page: Page) =>
+  page.locator(".crm-row .crm-name", { hasText: "Jean Dupont" }).click();
 
 test("fiche de personne : champs, notes, changer d'entreprise", async ({ page }) => {
   await openClients(page, "Personnes");
-  await page.locator(".crm-row .crm-name", { hasText: "Jean Dupont" }).click();
-  await expect(page.locator(".crm-fiche-title")).toHaveText("Jean Dupont");
+  await openJean(page);
+  await expect(page.locator(".crm-fp .crm-fiche-title")).toHaveText("Jean Dupont");
   await expect(page.locator(".cm-editor")).toBeHidden();
+  await expect(page.locator(".tab", { hasText: "Jean Dupont" })).toHaveCount(0);
   await expect(page.locator(".crm-fiche-company")).toContainText("Acme");
   await shot(page, "fiche-personne");
   await page.getByRole("button", { name: "Modifier : Fonction" }).click();
@@ -94,17 +97,41 @@ test("fiche de personne : champs, notes, changer d'entreprise", async ({ page })
   );
   await page.locator(".crm-fiche-actions .crm-line").click();
   await expect(page.locator('.crm-aw [data-field="title"]')).toHaveValue("Devis");
+  // Une action ouverte depuis la fiche prend la place du panneau : un seul panneau à la fois.
+  await expect(page.locator(".crm-fp")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(page.locator(".crm-aw")).toHaveCount(0);
+  await openJean(page);
   await click(page, "Nouvelle action");
   await expect(page.locator(".crm-aw-heading")).toHaveText("Nouvelle action");
   await expect(page.locator(".crm-aw-people")).toContainText("Jean Dupont");
   await page.keyboard.press("Escape");
+  await openJean(page);
   await click(page, "Changer d'entreprise");
   await page.locator(".crm-career-form select").selectOption("");
   await click(page, "Valider");
   await expect(page.locator(".crm-fiche-company .crm-name")).toHaveText("NODATA");
   expect(await savedContent(page, "clients/personnes/jean-dupont.md")).not.toContain("entreprise:");
+  // Un clic à côté ferme le panneau ; Échap aussi.
+  await page.locator(".crm-aw-backdrop").click({ position: { x: 10, y: 10 } });
+  await expect(page.locator(".crm-fp")).toHaveCount(0);
+  await openJean(page);
+  await expect(page.locator(".crm-fp")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".crm-fp")).toHaveCount(0);
+});
+
+test("fiche de personne : ce qui est tapé dans les notes est enregistré quand on ferme le panneau par Échap", async ({
+  page,
+}) => {
+  await openClients(page, "Personnes");
+  await openJean(page);
+  await page.locator(".crm-fiche-notes").fill("Rappeler en février");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".crm-fp")).toHaveCount(0);
+  await expect
+    .poll(() => savedContent(page, "clients/personnes/jean-dupont.md"))
+    .toContain("Rappeler en février");
 });
 
 test("fiche d'entreprise : un nom ouvre la fiche d'une autre, nouvelle personne, supprimer", async ({
@@ -112,7 +139,7 @@ test("fiche d'entreprise : un nom ouvre la fiche d'une autre, nouvelle personne,
 }) => {
   await openClients(page, "Entreprises");
   await page.locator(".crm-node-company .crm-name", { hasText: "Acme" }).click();
-  await expect(page.locator(".crm-fiche-title")).toHaveText("Acme");
+  await expect(page.locator(".crm-fp .crm-fiche-title")).toHaveText("Acme");
   await page.getByRole("button", { name: "Modifier : Site" }).click();
   await page.locator(".crm-fiche-input").fill("https://acme.fr");
   await page.locator(".crm-fiche-input").press("Enter");
@@ -140,7 +167,8 @@ test("fiche d'entreprise : supprimer, après confirmation", async ({ page }) => 
     "Supprimer l'entreprise « Acme » ? Sa personne passe à NODATA.",
   );
   await page.locator("dialog button.danger").click();
-  await expect(page.locator(".crm-fiche-gone")).toHaveText("Cette fiche n'existe plus.");
+  await expect(page.locator(".crm-fp")).toHaveCount(0);
+  await expect(page.locator(".crm-node-company", { hasText: "Acme" })).toHaveCount(0);
   expect(await savedContent(page, "clients/entreprises/acme.md")).toBeNull();
   expect(await savedContent(page, "clients/personnes/jean-dupont.md")).not.toContain("entreprise:");
   await expect(column(page)).toBeVisible();

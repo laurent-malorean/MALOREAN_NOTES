@@ -161,7 +161,31 @@ async function projectsTab(env: Env, trial: Trial, folder: string): Promise<void
   await colorChoice(env, trial, folder);
 }
 
-/** Un clic sur le nom d'une personne ouvre sa fiche à la place de l'éditeur ; un champ s'y modifie. */
+/** Le champ « Fonction » de la fiche ouverte se modifie ; la valeur est écrite dans le fichier `file`. */
+async function editRole(env: Env, trial: Trial, file: string): Promise<void> {
+  const role = find<HTMLElement>('.crm-fiche-field[data-field="role"] button');
+  reachable(trial, "le champ Fonction", role);
+  role?.click();
+  const input = await until(
+    "le champ ouvert",
+    () => find<HTMLInputElement>(".crm-fiche-input"),
+    WAIT,
+  );
+  input.value = "Directrice";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  const text = await until(
+    "la fonction écrite",
+    async () => {
+      const written = await disk(env, file);
+      return written?.includes("fonction: Directrice") === true ? written : null;
+    },
+    WAIT,
+  ).catch(() => null);
+  trial.check("la fonction modifiée est écrite sur le disque", text !== null, text ?? "absente");
+}
+
+/** Un clic sur le nom d'une personne ouvre sa fiche dans un panneau à droite du CRM (fiche 0144) ; un champ s'y modifie ; Échap ferme le panneau. */
 async function ficheScenario(env: Env, trial: Trial, path: string, folder: string): Promise<void> {
   tab("people")?.click();
   await until("la liste des personnes", () => find(".crm-people .crm-table"), WAIT);
@@ -174,33 +198,16 @@ async function ficheScenario(env: Env, trial: Trial, path: string, folder: strin
   name?.click();
   const title = await until("la fiche de la personne", () => find(".crm-fiche-title"), WAIT);
   trial.check("la fiche dit le nom", title.textContent === "Marie Durand", title.textContent ?? "");
-  const editor = find<HTMLElement>(".cm-editor");
   trial.check(
-    "la fiche remplace l'éditeur de texte",
-    editor === null || getComputedStyle(editor).display === "none",
+    "la fiche est dans un panneau, au-dessus du CRM qui reste montré",
+    find(".crm-fp .crm-aw-panel") !== null && find(".crm-people .crm-table") !== null,
   );
   reachable(trial, "le titre de la fiche", title);
-  const role = find<HTMLElement>('.crm-fiche-field[data-field="role"] button');
-  reachable(trial, "le champ Fonction", role);
-  role?.click();
-  const input = await until(
-    "le champ ouvert",
-    () => find<HTMLInputElement>(".crm-fiche-input"),
-    WAIT,
+  await editRole(env, trial, `${folder}/personnes/${marie?.name ?? "marie-durand"}.md`);
+  find<HTMLElement>(".crm-fp .crm-aw-panel")?.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
   );
-  input.value = "Directrice";
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-  input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-  const file = `${folder}/personnes/${marie?.name ?? "marie-durand"}.md`;
-  const text = await until(
-    "la fonction écrite",
-    async () => {
-      const written = await disk(env, file);
-      return written?.includes("fonction: Directrice") === true ? written : null;
-    },
-    WAIT,
-  ).catch(() => null);
-  trial.check("la fonction modifiée est écrite sur le disque", text !== null, text ?? "absente");
+  trial.check("Échap ferme le panneau de la fiche", find(".crm-fp") === null);
 }
 
 async function tabsScenario(env: Env, trial: Trial): Promise<void> {

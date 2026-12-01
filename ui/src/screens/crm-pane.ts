@@ -2,10 +2,9 @@
 // de l'éditeur de texte, sur toute la surface de la colonne. Rust lit et écrit les fichiers ; l'éditeur
 // garde le texte de la note, caché, pour l'historique et le suivi des changements venus d'ailleurs.
 import { isCrmContent, type CrmTab } from "../state/crm";
-import { crmFichePath } from "../state/crm-fiche";
 import type { CardToReveal } from "../state/crm-reveal";
 import { storedUnfolded } from "./crm-lists";
-import { type CrmBackend, type CrmView, createCrmView } from "./crm-view";
+import { type CrmBackend, type CrmView, type CrmViewDeps, createCrmView } from "./crm-view";
 
 /** Ce que le CRM d'une colonne demande à Rust et à l'application. */
 export interface CrmDeps {
@@ -23,8 +22,8 @@ export interface CrmPaneOptions {
   readonly openNote: (title: string) => void;
   /** Dit quelque chose à l'utilisateur (« E-mails copiés. »). */
   readonly notice: (message: string) => void;
-  /** Ouvre la note d'une entreprise ou d'une personne, par son chemin, dans la colonne (fiche 0063). */
-  readonly openFiche: (path: string) => void;
+  /** Les étiquettes d'une fiche d'entreprise ou de personne (son panneau, fiche 0144) ; sans elles, le panneau n'a pas de champ d'étiquettes. */
+  readonly tags?: CrmViewDeps["tags"];
 }
 
 export interface CrmPane {
@@ -34,7 +33,7 @@ export interface CrmPane {
   refresh(changed: readonly string[]): Promise<void>;
   /** Le CRM est affiché. */
   shown(): boolean;
-  /** Montre dans le CRM montré l'action ou le projet de `card` ; rien si la colonne montre un autre CRM. */
+  /** Montre dans le CRM montré l'action, le projet, la personne ou l'entreprise de `card` ; rien si la colonne montre un autre CRM. */
   reveal(card: CardToReveal): void;
   destroy(): void;
 }
@@ -99,12 +98,12 @@ class ColumnCrm implements CrmPane {
 
   private open(path: string): void {
     this.close();
-    const { deps, error, openNote, notice, openFiche } = this.options;
+    const { deps, error, openNote, notice, tags } = this.options;
     this.path = path;
     this.view = createCrmView({
       ...{ ...deps, path, error, openNote, notice, tab: tabMemory(path) },
-      ...{ unfolded: storedUnfolded(path), openFiche },
-      openPerson: (reference) => openFiche(crmFichePath(path, "person", reference)),
+      ...{ unfolded: storedUnfolded(path) },
+      ...(tags === undefined ? {} : { tags }),
     });
     this.column.append(this.view.element);
     this.column.classList.add("crm-shown");

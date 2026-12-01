@@ -46,6 +46,7 @@ export function fakePane(note: string | null = null, log: string[] = []) {
     followCrm: vi.fn(
       async (changed: readonly string[]) => void log.push(`fiches ${shown} ${changed.join(",")}`),
     ),
+    revealCrmCard: vi.fn(),
     destroy: vi.fn(),
   };
   return pane as typeof pane & Pane;

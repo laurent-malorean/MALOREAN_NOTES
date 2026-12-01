@@ -247,14 +247,14 @@ Un CRM sans fiche affiche, au centre, en couleur atténuée : « Ajoutez une pre
 
 ![La liste des personnes](captures/crm/personnes.png)
 
-- Une recherche par nom, « Nouvelle personne », puis le tableau : nom (un clic ouvre sa fiche), fonction, entreprise, nombre d'actions ouvertes.
+- Une recherche par nom, « Nouvelle personne », puis le tableau : nom (un clic ouvre sa fiche, dans son panneau, § 9), fonction, entreprise, nombre d'actions ouvertes.
 - Une personne **se déplie** sur ses actions, les ouvertes d'abord ; un clic sur une action ouvre la fenêtre de l'action.
 
 ### 7.4 Entreprises
 
 ![La liste des entreprises](captures/crm/entreprises.png)
 
-- Une recherche (nom, sans compter majuscules ni accents), « Nouvelle entreprise », puis NODATA (masquée pendant une recherche), puis les entreprises : nom (un clic ouvre sa fiche), nombre de personnes, nombre d'actions ouvertes de ses personnes (une action à plusieurs personnes de la même entreprise ne compte qu'une fois).
+- Une recherche (nom, sans compter majuscules ni accents), « Nouvelle entreprise », puis NODATA (masquée pendant une recherche), puis les entreprises : nom (un clic ouvre sa fiche, dans son panneau, § 9), nombre de personnes, nombre d'actions ouvertes de ses personnes (une action à plusieurs personnes de la même entreprise ne compte qu'une fois).
 - **Arbre** : chaque entreprise (NODATA comprise) se déplie sur ses personnes, chaque personne sur ses actions ouvertes, la plus en retard d'abord. Entreprise et personne, même repliées, montrent en rouge le nombre d'actions en retard et en orange le nombre d'actions à faire aujourd'hui, quand il y en a.
 
 ### 7.5 Projets
@@ -277,7 +277,7 @@ Une ligne d'action dit, avant son titre, ce que l'écran ne dit pas déjà : `da
 
 ![La fenêtre d'une action, à droite du Kanban](captures/crm/fenetre-action.png)
 
-Un panneau à droite de la fenêtre, sur toute sa hauteur, de 600 points de large au plus, qui défile quand il est long. Un clic à côté, ou Échap, le ferme.
+Un panneau à droite de la fenêtre, sur toute sa hauteur, de 600 points de large au plus, qui défile quand il est long. Un clic à côté, ou Échap, le ferme. Il n'y a qu'un panneau à la fois : ouvrir une action ferme la fiche ouverte (§ 9), et le lien vers la fiche d'une personne ferme la fenêtre pour ouvrir cette fiche.
 
 **Mise en page** : une grille de 4 points (décision 0084) : 24 points entre deux blocs et de marge, 12 entre un titre de bloc et son contenu, des contrôles et des boutons de 36 points de haut, des cibles de clic de 32 au moins, un texte de 15 points sur 1,5 d'interligne ; la même échelle pour les fiches, les listes, le Kanban et la fenêtre de confirmation.
 
@@ -301,9 +301,22 @@ Un panneau à droite de la fenêtre, sur toute sa hauteur, de 600 points de larg
 
 ## 9. Fiches entreprise et personne
 
-Une fiche d'entreprise ou de personne s'ouvre dans un onglet d'une colonne d'édition, comme une note, à la place de l'éditeur de texte.
+Une fiche d'entreprise ou de personne s'ouvre dans un **panneau à droite du CRM**, comme la fenêtre d'une action (§ 8) : sur toute la hauteur de la fenêtre, de 600 points de large au plus, il défile quand il est long, avec son titre (« Personne » ou « Entreprise »), un bouton « Fermer » et le micro de la saisie vocale. Un clic à côté, ou Échap, le ferme (Échap dans un champ en cours de modification abandonne seulement la saisie). Elle ne s'ouvre plus dans un onglet à part (décision 0144). Le contenu de la fiche est le même qu'avant : seul l'endroit où elle se montre change.
 
-Comme tout contenu, elle a, sous les onglets de sa colonne, le **champ d'étiquettes** de l'application (§ 4.9) : ses étiquettes en pastilles avec « × », un champ « Ajouter une étiquette » avec « + » et la liste des étiquettes de l'espace de travail (celles du contenu écartées, filtrée par ce qu'on tape, avec leur nombre de notes quand il est connu, choisie d'un clic ou aux flèches et Entrée ; une étiquette inconnue se crée par « Créer « mot » »). Il en va de même du CRM lui-même.
+**Un seul panneau à la fois**, fiche ou fenêtre d'action : en ouvrir un ferme celui qui était ouvert. Ce qui est tapé dans un champ ou dans les notes est enregistré à la fermeture. Le CRM derrière reste à l'écran ; un geste fait dans la fiche (champ, notes, changer d'entreprise, nouvelle personne, suppression) l'écrit comme tout geste du CRM et la liste derrière se met à jour avec elle. Supprimer la personne ou l'entreprise ferme le panneau ; une fiche qui disparaît du CRM (supprimée ailleurs) le ferme aussi.
+
+**Ce qui ouvre le panneau** :
+- un clic sur le nom d'une personne ou d'une entreprise dans la liste des personnes, dans celle des entreprises (une entreprise, ou une personne dépliée dessous) ;
+- sur une fiche : l'entreprise d'une personne, une personne d'une entreprise, « Toutes les actions » d'une personne (le panneau passe à l'autre fiche) ;
+- le lien vers la fiche d'une personne dans la fenêtre d'une action ;
+- un résultat de la recherche (§ 12) ;
+- un lien `[[…]]` vers une personne ou une entreprise : le CRM s'ouvre sur l'onglet Personnes ou Entreprises avec le panneau ouvert. Si le CRM de la fiche est introuvable, la fiche s'ouvre comme une note, dans un onglet (repli). Les autres chemins qui ouvrent le fichier d'une fiche comme une note (liens entrants, récentes) la montrent aussi dans cet onglet, comme avant.
+
+**Une action ouverte depuis la fiche** (un clic sur une action, « Nouvelle action ») ouvre la fenêtre de l'action à la place du panneau, comme toute fenêtre d'action : un seul panneau à la fois. Échap ferme la fenêtre ; la fiche se rouvre d'un clic sur le nom.
+
+Si la personne ou l'entreprise demandée n'existe plus dans le CRM (résultat de recherche périmé), le CRM s'ouvre sur l'onglet voulu et dit « Cette fiche n'existe plus. », sans panneau.
+
+Comme tout contenu, elle a, en haut de son panneau, le **champ d'étiquettes** de l'application (§ 4.9) : ses étiquettes en pastilles avec « × », un champ « Ajouter une étiquette » avec « + » et la liste des étiquettes de l'espace de travail (celles du contenu écartées, filtrée par ce qu'on tape, avec leur nombre de notes quand il est connu, choisie d'un clic ou aux flèches et Entrée ; une étiquette inconnue se crée par « Créer « mot » »). Il en va de même du CRM lui-même.
 
 ### 9.1 Fiche entreprise
 
@@ -334,11 +347,11 @@ Comme tout contenu, elle a, sous les onglets de sa colonne, le **champ d'étique
   - changer les étapes : le CRM et les actions des étapes touchées.
   Une première fiche crée aussi son dossier.
 - **Historique des versions** : celui de toute note.
-- **Changement venu d'ailleurs** (Claude, Obsidian, iCloud, le même CRM dans une autre colonne) : le CRM ouvert se met à jour aussitôt ; la fenêtre d'une action aussi, sauf pendant la saisie d'un titre, d'une description, d'un nom ou d'un commentaire (la mise à jour attend la fin de la saisie) ; un champ d'ajout (élément, checklist, étiquette) garde son texte à part et ne retient jamais la mise à jour.
+- **Changement venu d'ailleurs** (Claude, Obsidian, iCloud, le même CRM dans une autre colonne) : le CRM ouvert se met à jour aussitôt ; le panneau d'une fiche aussi ; la fenêtre d'une action aussi, sauf pendant la saisie d'un titre, d'une description, d'un nom ou d'un commentaire (la mise à jour attend la fin de la saisie) ; un champ d'ajout (élément, checklist, étiquette) garde son texte à part et ne retient jamais la mise à jour.
 - **Conflit** : un geste ne change que son champ, sur la version la plus récente du fichier (§ 4.8). Si la fiche touchée n'existe plus, le geste est abandonné et le message « Cette fiche n'existe plus. » s'affiche ; la fenêtre d'une action supprimée se ferme.
 - **Fiche supprimée hors de l'application** : une action qui la désigne (personne ou projet) la garde dans son fichier, ignorée à l'affichage, jusqu'à son prochain enregistrement ; chaque geste sur l'action l'enregistre et en retire alors cette référence.
 - **Erreur d'écriture** : un message le dit, le geste est retenté à l'enregistrement suivant.
-- **Type retiré** : si le fichier n'a plus son `type:`, l'onglet le montre comme une note ordinaire.
+- **Type retiré** : si le fichier n'a plus son `type:`, la fiche disparaît du CRM (son panneau se ferme) ; ouvert comme une note, le fichier se montre comme une note ordinaire.
 
 ## 11. Corbeille
 
@@ -362,11 +375,11 @@ Une fiche supprimée part à la corbeille et se restaure comme une note (avec se
 
 **Chaque fiche est un résultat à elle seule**, rangée dans l'index avec son CRM comme conteneur. Le résultat montre son titre, le dossier du CRM, son type (« Entreprise », « Personne », « Action », « Projet ») avec « · titre du CRM », discret, et un extrait.
 - **Ce qui trouve une fiche** : entreprise : nom, site, secteur, adresse, notes libres ; personne : nom, fonction, e-mail, notes libres ; action : titre, description, étiquettes, texte des listes à cocher, commentaires ; projet : nom.
-- **Un clic** ouvre une entreprise ou une personne dans sa fiche ; une action dans le CRM, onglet Kanban, avec sa fenêtre ouverte ; un projet dans l'onglet Projets, déplié.
-  - Pour une action ou un projet, « Cmd+clic » et les choix « Ouvrir dans un nouvel onglet », « Ouvrir à gauche » et « Ouvrir à droite » du clic droit placent le CRM de la même façon, et « Fermer » ferme l'onglet du CRM. L'onglet choisi (Kanban ou Projets) reste celui du CRM ensuite.
+- **Un clic** ouvre une entreprise dans le CRM, onglet Entreprises, avec le panneau de sa fiche ouvert (§ 9) ; une personne dans l'onglet Personnes, de même ; une action dans le CRM, onglet Kanban, avec sa fenêtre ouverte ; un projet dans l'onglet Projets, déplié. Si le CRM est déjà ouvert dans un onglet de l'application, c'est ce CRM-là qui s'ouvre et se met sur l'onglet voulu.
+  - Pour une action, un projet, une personne ou une entreprise, « Cmd+clic » et les choix « Ouvrir dans un nouvel onglet », « Ouvrir à gauche » et « Ouvrir à droite » du clic droit placent le CRM de la même façon, et « Fermer » ferme l'onglet du CRM. L'onglet choisi (Kanban, Projets, Personnes ou Entreprises) reste celui du CRM ensuite.
 - **Le CRM lui-même** est un résultat, de type « CRM » : son titre et ses étiquettes le trouvent.
 - **Recherche par le sens** : chaque fiche donne un segment (titre, puis texte), qui garde le titre du CRM ; un résultat s'ouvre comme ci-dessus.
-- **Liens entrants** : une note montre, dans ses liens entrants, les actions qui la listent en notes liées ou qui la citent dans leur description ou un commentaire (« Action · titre » ; un clic ouvre l'action dans son CRM). Le CRM et ses fiches se retrouvent par `[[titre]]` comme toute note.
+- **Liens entrants** : une note montre, dans ses liens entrants, les actions qui la listent en notes liées ou qui la citent dans leur description ou un commentaire (« Action · titre » ; un clic ouvre l'action dans son CRM). Le CRM et ses fiches se retrouvent par `[[titre]]` comme toute note ; un lien vers une personne ou une entreprise ouvre son CRM avec le panneau de la fiche (§ 9).
 - **Étiquettes** : celles de l'en-tête d'une action valent pour elle ; le filtre par étiquette de l'application la montre.
 
 ## 13. Claude

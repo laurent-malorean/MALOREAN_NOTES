@@ -6,6 +6,7 @@ import type { CrmActionDraftItem, CrmItem, StageChangeItem } from "../bridge";
 import type * as Bridge from "../bridge";
 import { t } from "../i18n";
 import { lookupsOf } from "../state/crm-card";
+import type { FicheKind } from "../state/crm-fiche";
 import { weekAround } from "../state/crm-days";
 import type { CardToReveal } from "../state/crm-reveal";
 import type { Move } from "../state/crm-drop";
@@ -27,8 +28,10 @@ import {
 import { type BoardActions, type BoardContext, kanbanBoard } from "./crm-board";
 import { datum, h } from "./crm-dom";
 import { createFiltersBar, type FiltersBar } from "./crm-filters";
+import { goneText } from "./crm-fiche-render";
 import { createLists, isListTab, type Lists, type UnfoldedMemory } from "./crm-lists";
 import { projectUnfoldKey } from "./crm-projects";
+import { createFichePanel, type FichePanel, type FichePanelEnv } from "./crm-fiche-panel";
 import type { FicheBackend } from "./crm-fiche-ui";
 import type { ListsBackend } from "./crm-lists-ui";
 import type { QuickAdd } from "./crm-quick-add";
@@ -66,10 +69,8 @@ export interface CrmViewDeps {
   readonly openNote: (title: string) => void;
   /** La fenêtre d'une action : dit quelque chose à l'utilisateur (« E-mails copiés. »). */
   readonly notice: (message: string) => void;
-  /** La fenêtre d'une action : ouvre la fiche d'une personne ; sans elle, pas de lien vers la fiche. */
-  readonly openPerson?: (reference: string) => void;
-  /** Ouvre la note d'une entreprise ou d'une personne dans la colonne (fiche 0063) ; sans lui, un clic sur un nom ne fait rien. */
-  readonly openFiche?: (path: string) => void;
+  /** Les étiquettes d'une fiche d'entreprise ou de personne, lues et écrites comme celles d'une note ; sans elles, le panneau n'a pas de champ d'étiquettes. */
+  readonly tags?: FichePanelEnv["tags"];
   /** Ce qui est déplié dans les listes, gardé sur ce Mac ; sans lui, gardé le temps de l'écran. */
   readonly unfolded?: UnfoldedMemory;
 }
@@ -80,10 +81,18 @@ export interface CrmView {
   reload(): Promise<void>;
   /** L'onglet montré. */
   tab(): CrmTab;
-  /** Montre une action (Kanban, sa fenêtre ouverte) ou un projet (onglet Projets, déplié) ; rien tant que le CRM n'est pas lu. */
+  /** Montre une action (Kanban, sa fenêtre ouverte), un projet (onglet Projets, déplié), une personne ou une entreprise (sa liste, sa fiche ouverte) ; rien tant que le CRM n'est pas lu. */
   reveal(card: Pick<CardToReveal, "kind" | "name">): void;
   destroy(): void;
 }
+
+/** L'onglet où se montre chaque sorte de fiche trouvée. */
+const TABS = {
+  action: "kanban",
+  project: "projects",
+  person: "people",
+  company: "companies",
+} as const;
 
 /** Ce qui est écrit au centre d'un CRM sans aucune fiche. */
 export const emptyText = () => t("crm-vide");
@@ -102,6 +111,7 @@ class CrmScreen implements CrmView {
   private readonly closedMore = new Map<string, number>();
   private quick: QuickAdd | null = null;
   private win: ActionWindow | null = null;
+  private fiche: FichePanel | null = null;
   private readonly lists: Lists;
   private lastPerson = "";
   private stageEdit: StageEdit | null = null;
@@ -133,13 +143,15 @@ class CrmScreen implements CrmView {
   reveal({ kind, name }: Pick<CardToReveal, "kind" | "name">): void {
     if (this.data === null) return;
     if (kind === "project") this.lists.unfold(projectUnfoldKey(name));
-    this.select(kind === "project" ? "projects" : "kanban");
+    this.select(TABS[kind]);
     if (kind === "action") this.showWindow({ kind: "existing", name });
+    if (kind === "person" || kind === "company") this.showFiche(kind, name);
   }
 
   destroy(): void {
     this.generation += 1;
     this.win?.close();
+    this.fiche?.close();
     this.element.remove();
   }
 
@@ -189,7 +201,7 @@ class CrmScreen implements CrmView {
         focus: (key) => void (this.focusKey = key),
         gesture: (run) => this.gesture(run),
         confirm: deps.confirm,
-        openFiche: (path) => deps.openFiche?.(path),
+        openFiche: (kind, name) => this.showFiche(kind, name),
         openAction: (name) => this.showWindow({ kind: "existing", name }),
         showProject: (project) => this.showProject(project),
         redrawing: () => this.redrawing,
@@ -230,6 +242,7 @@ class CrmScreen implements CrmView {
     this.restoreFocus(keep);
     this.redrawing = false;
     this.win?.update(data);
+    this.fiche?.update(data);
   }
 
   private content(data: CrmItem): HTMLElement[] {
@@ -276,17 +289,45 @@ class CrmScreen implements CrmView {
     return done;
   }
 
-  /** Ouvre la fenêtre d'une action, la précédente fermée d'abord. */
+  /** Ouvre la fenêtre d'une action, le panneau déjà ouvert (fenêtre ou fiche) fermé d'abord. */
   private showWindow(start: Start): void {
     const data = this.data;
     if (data === null) return;
-    this.win?.close();
+    this.closePanels();
     this.win = createActionWindow(data, start, this.windowEnvironment());
+  }
+
+  /** Ouvre la fiche d'une entreprise ou d'une personne dans son panneau, le panneau déjà ouvert fermé d'abord ; si elle n'existe plus, le dit. */
+  private showFiche(kind: FicheKind, name: string): void {
+    const data = this.data;
+    if (data === null) return;
+    this.closePanels();
+    this.fiche = createFichePanel(data, kind, name, this.ficheEnvironment());
+    if (this.fiche === null) this.deps.notice(goneText());
+  }
+
+  /** Un seul panneau à la fois : la fenêtre d'une action ou une fiche. */
+  private closePanels(): void {
+    this.win?.close();
+    this.fiche?.close();
+  }
+
+  private ficheEnvironment(): FichePanelEnv {
+    const { backend, path, error, confirm, tags } = this.deps;
+    return {
+      ...{ backend, error, confirm, crm: path },
+      ...(tags === undefined ? {} : { tags }),
+      gesture: (run) => this.gesture(run),
+      openFiche: (kind, name) => this.showFiche(kind, name),
+      openAction: (name) => this.showWindow({ kind: "existing", name }),
+      newAction: (person) => this.showWindow({ kind: "new", prefill: { person } }),
+      closed: () => void (this.fiche = null),
+    };
   }
 
   private windowEnvironment(): WindowEnvironment {
     const { backend, path, error } = this.deps;
-    const { confirm, chooseNote, openNote, notice, openPerson } = this.deps;
+    const { confirm, chooseNote, openNote, notice } = this.deps;
     return {
       ...{ confirm, chooseNote, openNote, notice, error },
       change: (action, change) => this.gesture(() => backend.changeCrmAction(path, action, change)),
@@ -294,7 +335,7 @@ class CrmScreen implements CrmView {
       remove: (action) => this.gesture(() => backend.deleteCrmAction(path, action)),
       openAddress: (url) => void backend.openWebAddress(url).catch(error),
       copy: async (text) => void (await backend.copyPlainText(text)),
-      ...(openPerson === undefined ? {} : { openPerson }),
+      openPerson: (reference) => this.showFiche("person", reference),
       closed: () => void (this.win = null),
     };
   }

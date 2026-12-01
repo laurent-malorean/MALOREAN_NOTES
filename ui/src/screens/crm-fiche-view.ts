@@ -1,20 +1,14 @@
-// La fiche d'une entreprise ou d'une personne à l'écran (fiche 0063, spécification § 9) : Rust lit et
-// écrit les fichiers ; l'écran affiche la vue complète du CRM, en retient la fiche, et, à chaque
-// geste, la relit. Une saisie en cours (un champ, les notes) est retrouvée après le dessin.
+// La fiche d'une entreprise ou d'une personne à la place de l'éditeur d'une colonne (fiche 0063,
+// spécification § 9), repli quand la fiche est ouverte comme une note (fiche 0144) : Rust lit et écrit les
+// fichiers ; cet hôte lit le CRM, le rend au dessin de la fiche (`crm-fiche-render.ts`) et, à chaque geste,
+// le relit. La fenêtre d'une action ouverte depuis la fiche est la même que celle du CRM (fiche 0062).
 import type { CrmBackend } from "./crm-view";
-import { t } from "../i18n";
 import { NO_FILTERS } from "../state/crm";
-import { lookupsOf } from "../state/crm-card";
-import type { FicheTarget } from "../state/crm-fiche";
-import { companyFiche } from "./crm-fiche-company";
-import { personFiche } from "./crm-fiche-person";
-import { type FicheContext, newFicheState } from "./crm-fiche-ui";
-import { h } from "./crm-dom";
+import { crmFichePath, type FicheKind, type FicheTarget } from "../state/crm-fiche";
+import { type FicheHost, FicheRender } from "./crm-fiche-render";
 import { type ActionWindow, createActionWindow, type Start } from "./crm-action-window";
-import "./crm-lists.css";
 
-/** Ce que dit la fiche dont le fichier n'existe plus (§ 10). */
-export const goneText = () => t("crm-fiche-disparue");
+export { goneText } from "./crm-fiche-render";
 
 export interface FicheViewDeps {
   readonly backend: CrmBackend;
@@ -38,16 +32,21 @@ export interface FicheView {
 }
 
 class FicheScreen implements FicheView {
-  readonly element = h("div", "crm-fiche");
-  private readonly state = newFicheState();
+  private readonly render: FicheRender;
   private data: Awaited<ReturnType<CrmBackend["readCrm"]>> | null = null;
-  private focusKey: string | null = null;
   private win: ActionWindow | null = null;
   private generation = 0;
-  private redrawing = false;
 
   constructor(private readonly deps: FicheViewDeps) {
-    this.element.dataset.kind = deps.target.kind;
+    this.render = new FicheRender({
+      backend: deps.backend,
+      target: deps.target,
+      host: this.host(),
+    });
+  }
+
+  get element(): HTMLElement {
+    return this.render.element;
   }
 
   destroy(): void {
@@ -63,10 +62,23 @@ class FicheScreen implements FicheView {
       const data = await backend.readCrm(target.crm, NO_FILTERS, null);
       if (generation !== this.generation) return;
       this.data = data;
-      this.render();
+      this.render.update(data);
+      this.win?.update(data);
     } catch (error) {
       if (generation === this.generation) this.deps.error(error);
     }
+  }
+
+  private host(): FicheHost {
+    const { deps } = this;
+    return {
+      gesture: (run) => this.gesture(run),
+      confirm: deps.confirm,
+      openFiche: (kind: FicheKind, name: string) =>
+        deps.openFiche(crmFichePath(deps.target.crm, kind, name)),
+      openAction: (name) => this.showWindow({ kind: "existing", name }),
+      newAction: (person) => this.showWindow({ kind: "new", prefill: { person } }),
+    };
   }
 
   /** Un geste : l'écran relit toujours le CRM ensuite, réussi ou refusé, pour montrer ce qu'il en est. */
@@ -80,24 +92,6 @@ class FicheScreen implements FicheView {
     }
     await this.reload();
     return done;
-  }
-
-  private context(data: NonNullable<FicheScreen["data"]>): FicheContext {
-    const { deps } = this;
-    return {
-      ...{ crm: data, path: deps.target.crm, lookups: lookupsOf(data), state: this.state },
-      backend: deps.backend,
-      act: {
-        redraw: () => this.render(),
-        focus: (key) => void (this.focusKey = key),
-        gesture: (run) => this.gesture(run),
-        confirm: deps.confirm,
-        openFiche: deps.openFiche,
-        openAction: (name) => this.showWindow({ kind: "existing", name }),
-        newAction: (person) => this.showWindow({ kind: "new", prefill: { person } }),
-        redrawing: () => this.redrawing,
-      },
-    };
   }
 
   /** Ouvre la fenêtre d'une action, la précédente fermée d'abord ; elle est la même que celle du CRM (fiche 0062). */
@@ -116,52 +110,6 @@ class FicheScreen implements FicheView {
       copy: async (text) => void (await backend.copyPlainText(text)),
       closed: () => void (this.win = null),
     });
-  }
-
-  private content(data: NonNullable<FicheScreen["data"]>): HTMLElement[] {
-    const { kind, name } = this.deps.target;
-    const ctx = this.context(data);
-    const company = kind === "company" ? data.companies.find((c) => c.name === name) : undefined;
-    const person = kind === "person" ? data.people.find((p) => p.name === name) : undefined;
-    if (company !== undefined) return companyFiche(ctx, company);
-    if (person !== undefined) return personFiche(ctx, person);
-    return [h("p", "crm-fiche-gone", goneText())];
-  }
-
-  private render(): void {
-    const data = this.data;
-    if (data === null) return;
-    const keep = this.keptFocus();
-    this.redrawing = true;
-    this.element.replaceChildren(...this.content(data));
-    this.restoreFocus(keep);
-    this.redrawing = false;
-    this.win?.update(data);
-  }
-
-  /** Le champ qui a le curseur, à retrouver après le dessin : une saisie en cours n'est pas perdue. */
-  private keptFocus(): { key: string; start: number | null; end: number | null } | null {
-    const active = document.activeElement;
-    if (!(active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement)) return null;
-    const key = active.dataset.keep;
-    if (key === undefined || !this.element.contains(active)) return null;
-    return { key, start: active.selectionStart, end: active.selectionEnd };
-  }
-
-  private restoreFocus(keep: ReturnType<FicheScreen["keptFocus"]>): void {
-    const key = this.focusKey ?? keep?.key;
-    this.focusKey = null;
-    const field =
-      key === undefined
-        ? null
-        : this.element.querySelector<HTMLInputElement | HTMLTextAreaElement>(
-            `[data-keep="${key}"]`,
-          );
-    if (field === null) return;
-    field.focus();
-    if (keep !== null && keep.start !== null && keep.end !== null)
-      field.setSelectionRange(keep.start, keep.end);
-    else if (field instanceof HTMLInputElement) field.select();
   }
 }
 

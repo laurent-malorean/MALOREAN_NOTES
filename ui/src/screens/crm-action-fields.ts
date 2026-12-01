@@ -36,7 +36,7 @@ export interface WindowActions {
     set(key: string, value: string): void;
   };
   readonly copyEmails: () => void;
-  readonly openPerson: ((reference: string) => void) | undefined;
+  readonly openPerson: (reference: string) => void;
   readonly linkNote: () => void;
   readonly openNote: (title: string) => void;
   readonly openAddress: (url: string) => void;
@@ -93,10 +93,12 @@ export function peopleSection(model: WindowModel, act: WindowActions): HTMLEleme
     const where = crm.companies.find((c) => c.name === company)?.title;
     const row = h("li", "crm-aw-person");
     const name = found?.title ?? person;
-    const shown = act.openPerson
-      ? actionButton("crm-aw-person-name link", name, t("crm-action-fiche-de", { nom: name }))
-      : h("span", "crm-aw-person-name", name);
-    if (act.openPerson) shown.addEventListener("click", () => act.openPerson?.(person));
+    const shown = actionButton(
+      "crm-aw-person-name link",
+      name,
+      t("crm-action-fiche-de", { nom: name }),
+    );
+    shown.addEventListener("click", () => act.openPerson(person));
     const remove = actionButton("crm-aw-remove", "×", t("crm-retirer", { nom: name }));
     remove.addEventListener("click", () => act.change({ kind: "removePerson", person }));
     row.append(shown, ...(where === undefined ? [] : [h("span", "crm-aw-company", ` · ${where}`)]));

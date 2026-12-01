@@ -54,9 +54,11 @@ describe("onglet Personnes : le tableau", () => {
   });
 
   it("ouvre la fiche de la personne au clic sur son nom", async () => {
-    const m = await open();
+    await open();
     (rows()[0]?.querySelector(".crm-name") as HTMLElement).click();
-    expect(m.fiches).toEqual(["clients/personnes/jean-dupont.md"]);
+    expect(document.querySelectorAll(".crm-aw.crm-fp")).toHaveLength(1);
+    expect(text(document, ".crm-fp .crm-fiche-title")).toBe("Jean Dupont");
+    expect(document.querySelector(".crm-tab[aria-selected=true]")?.textContent).toBe("Personnes");
   });
 });
 

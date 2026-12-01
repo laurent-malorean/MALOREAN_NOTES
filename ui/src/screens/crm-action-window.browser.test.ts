@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { listsSample } from "../../test-support/crm-lists-fixture";
 import { callsTo, card, dayColumn, mountCrm, press } from "../../test-support/crm-view-fixture";
 import {
   buttonIn,
@@ -363,15 +364,12 @@ describe("fenêtre d'une action existante : enregistrement à chaque geste", () 
     expect(sent(m)).toEqual([{ kind: "removePerson", person: "marie-durand" }]);
   });
 
-  it("propose le lien vers la fiche d'une personne quand l'application sait l'ouvrir", async () => {
-    const m = await openedWindow("devis", { withPersonLink: true });
+  it("ouvre la fiche d'une personne dans son panneau, qui prend la place de la fenêtre de l'action", async () => {
+    await openedWindow("devis", { crm: listsSample() });
     buttonIn("Fiche de Jean Dupont").click();
-    expect(m.people).toEqual(["jean-dupont"]);
-  });
-
-  it("ne propose pas de lien vers la fiche quand l'application ne sait pas l'ouvrir", async () => {
-    await openedWindow();
-    expect(document.querySelector(".crm-aw-person-name.link")).toBeNull();
-    expect(document.querySelector(".crm-aw-person button.link")).toBeNull();
+    expect(document.querySelectorAll(".crm-aw")).toHaveLength(1);
+    expect(document.querySelector(".crm-aw.crm-fp")).not.toBeNull();
+    expect(document.querySelector(".crm-aw .crm-fiche-title")?.textContent).toBe("Jean Dupont");
+    expect(document.querySelector('.crm-aw [data-field="title"]')).toBeNull();
   });
 });

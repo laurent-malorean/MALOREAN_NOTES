@@ -4,6 +4,7 @@ import type * as Bridge from "../bridge";
 import type { CrmItem } from "../bridge";
 import { t } from "../i18n";
 import type { Lookups } from "../state/crm-card";
+import type { FicheKind } from "../state/crm-fiche";
 import { actionButton, h } from "./crm-dom";
 
 /** Ce que les fiches demandent à Rust, par le pont. */
@@ -43,8 +44,8 @@ export interface FicheActions {
   /** Un geste : l'écran relit le CRM ensuite ; vrai s'il a réussi. */
   readonly gesture: (run: () => Promise<unknown>) => Promise<boolean>;
   readonly confirm: (question: string, confirm: string) => Promise<boolean>;
-  /** Ouvre une autre fiche, dans la colonne. */
-  readonly openFiche: (path: string) => void;
+  /** Ouvre la fiche d'une autre entreprise ou personne. */
+  readonly openFiche: (kind: FicheKind, name: string) => void;
   /** Ouvre la fenêtre de l'action `reference` (§ 8). */
   readonly openAction: (reference: string) => void;
   /** Ouvre la fenêtre d'une nouvelle action, la personne déjà donnée (§ 9.2). */
