@@ -191,11 +191,26 @@ class Window implements ActionWindow {
     const head = h("header", "crm-aw-head");
     const close = actionButton("crm-aw-close link", closeText());
     close.addEventListener("click", () => this.close());
+    const tools = h("div", "crm-aw-head-tools");
+    tools.append(this.microphone(), close);
     head.append(
       h("h2", "crm-aw-heading", this.name === null ? newTitle() : existingTitle()),
-      close,
+      tools,
     );
     return head;
+  }
+
+  /**
+   * Le micro de la saisie vocale (fiche 0140) : le fond assombri de la fenêtre garde la souris, la bande du haut n'est pas
+   * atteignable. L'application le règle et le lance comme les autres micros (`app/voice-input.ts`) ; un clic ne prend pas le focus,
+   * le champ dicté garde son curseur.
+   */
+  private microphone(): HTMLElement {
+    const button = h("button", "format-button panel-microphone");
+    button.type = "button";
+    button.disabled = true;
+    button.addEventListener("mousedown", (event) => event.preventDefault());
+    return button;
   }
 
   private foot(): HTMLElement {

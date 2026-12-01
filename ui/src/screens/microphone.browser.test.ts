@@ -117,12 +117,12 @@ describe("le micro de la bande du haut", () => {
     const { button } = setup();
     showMicrophone(button, {
       kind: "unavailable",
-      title: "Saisie vocale : ouvrez une note",
+      title: "Saisie vocale : placez le curseur dans un champ de texte",
       shortcut: null,
       enabled: false,
     });
     expect(button.disabled).toBe(true);
-    expect(button.title).toBe("Saisie vocale : ouvrez une note");
+    expect(button.title).toBe("Saisie vocale : placez le curseur dans un champ de texte");
     expect(getComputedStyle(button).opacity).toBe(
       getComputedStyle(document.documentElement)
         .getPropertyValue("--format-bar-disabled-opacity")

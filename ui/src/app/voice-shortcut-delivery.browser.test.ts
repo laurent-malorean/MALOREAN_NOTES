@@ -204,3 +204,27 @@ describe("une seule livraison par pression", () => {
     expect([m.starts(), m.stops()]).toEqual([1, 1]);
   });
 });
+
+describe("une fenêtre ouverte garde le clavier, sauf pour dicter dans l'un de ses champs de texte (fiche 0140)", () => {
+  it("le raccourci ne fait rien dans la fenêtre sans champ de texte, et dicte dans son champ", async () => {
+    const m = await mount();
+    const dialog = document.createElement("dialog");
+    const field = document.createElement("input");
+    const button = document.createElement("button");
+    dialog.append(field, button);
+    document.body.append(dialog);
+    dialog.showModal();
+    try {
+      button.focus();
+      const kept = await press(m, DEFAULT);
+      expect([kept.defaultPrevented, m.starts()]).toEqual([false, 0]);
+      field.focus();
+      const passed = await press(m, DEFAULT);
+      expect([passed.defaultPrevented, m.starts()]).toEqual([true, 1]);
+      expect(field.classList.contains("dictating")).toBe(true);
+    } finally {
+      dialog.close();
+      dialog.remove();
+    }
+  });
+});

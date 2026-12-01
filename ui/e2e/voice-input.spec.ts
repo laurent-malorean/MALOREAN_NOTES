@@ -32,7 +32,10 @@ test("le micro est dans la bande du haut, avant le sélecteur de date, avec son 
   expect(names.indexOf("Saisie vocale") + 1).toBe(names.indexOf("Insérer la date du jour"));
   const sizes = await page.evaluate(() => {
     const box = (label: string) =>
-      document.querySelector(`[aria-label="${label}"]`)?.getBoundingClientRect().toJSON();
+      document
+        .querySelector(`.format-bar [aria-label="${label}"]`)
+        ?.getBoundingClientRect()
+        .toJSON();
     return [box("Saisie vocale"), box("Insérer la date du jour")].map((b) => [b.width, b.height]);
   });
   expect(sizes[0]).toEqual(sizes[1]);

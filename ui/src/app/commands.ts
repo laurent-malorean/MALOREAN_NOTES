@@ -72,7 +72,7 @@ export interface CommandsDeps {
   /** L'aide à l'écriture, sur la sélection de la colonne active. */
   readonly assistant: Pick<WritingAssistance, "propose">;
   /** La saisie vocale : le micro, et Échap qui l'arrête. */
-  readonly voice: Pick<VoiceInput, "toggle" | "escape">;
+  readonly voice: Pick<VoiceInput, "toggle" | "escape" | "inField">;
   /** La colonne Claude Code, affichée ou masquée. */
   readonly claude: { toggle(): void };
   /** La recherche par le sens : son mode, et les notes proches sous le texte. */
@@ -234,6 +234,14 @@ export function dialogOpen(): boolean {
   return document.querySelector("dialog[open]") !== null;
 }
 
+/**
+ * Une fenêtre de l'interface est ouverte et garde la touche : Échap la ferme, sans quitter le plein écran. Seule la saisie vocale
+ * passe, quand le focus est dans un champ de texte de la fenêtre (renommer, choisir une note…).
+ */
+function windowKeeps(voice: Pick<VoiceInput, "inField">, shortcut: Shortcut | null): boolean {
+  return dialogOpen() && !(shortcut === "voice-input" && voice.inField());
+}
+
 /** Lance ce que demande la touche ; faux si elle n'a servi à rien et reste à la fenêtre. */
 function runShortcut(
   deps: CommandsDeps,
@@ -259,12 +267,12 @@ export function connectCommands(deps: CommandsDeps): Readonly<Record<MenuCommand
   };
   const editing: ReadonlySet<string> = new Set(Object.keys(editingActions(deps.columns)));
   // Le raccourci de la saisie vocale peut être une touche de modificateur seule : elle se déclenche au tapotement.
-  connectTapShortcut({ voice: deps.voice, blocked: dialogOpen });
+  connectTapShortcut({ voice: deps.voice, blocked: () => windowKeeps(deps.voice, "voice-input") });
   document.addEventListener("keydown", (event) => {
     // Une touche déjà prise par l'éditeur (Échap ferme sa recherche) ne sert pas une seconde fois.
-    // Une fenêtre ouverte (réglages, choix) garde le clavier : Échap la ferme, sans quitter le plein écran.
-    if (event.defaultPrevented || dialogOpen()) return;
+    if (event.defaultPrevented) return;
     const shortcut = shortcutFor(event);
+    if (windowKeeps(deps.voice, shortcut)) return;
     // Prise sans rien faire : passée à la barre des menus, elle mettrait la note en forme.
     if (shortcut && editing.has(shortcut) && typingElsewhere(event.target))
       return event.preventDefault();

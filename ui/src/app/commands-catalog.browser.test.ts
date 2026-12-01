@@ -12,7 +12,7 @@ const deps = {
   picker,
   columns: { openNote: async () => undefined },
   recent: { paths: () => [] },
-  voice: { toggle: () => undefined, escape: () => false },
+  voice: { toggle: () => undefined, escape: () => false, inField: () => false },
   tags: { clear: () => false },
   run: () => undefined,
 } as unknown as CommandsDeps;

@@ -1,13 +1,15 @@
-// Saisie vocale dans la zone de saisie du cahier de recherche (fiche 0111, spécification « saisie-vocale » § 6) : la même
-// dictée que dans l'éditeur, pour un champ de texte simple. Un champ de texte n'a pas de décor : le texte provisoire est écrit
+// Saisie vocale dans un champ de texte simple (fiche 0111, spécification « saisie-vocale » §§ 6.1 et 6.2) : la zone de saisie
+// du cahier de recherche, et tout autre champ de texte de l'application (fiche 0140 : zone ou ligne) ; la même dictée que
+// dans l'éditeur. Un champ de texte n'a pas de décor : le texte provisoire est écrit
 // dans le champ lui-même, à la suite du curseur, et remplacé en entier à chaque mise à jour ; il est fixé tel quel à l'arrêt
 // (jamais perdu). La dictée n'ajoute jamais d'entrée au cahier : seul le bouton « Ajouter l'entrée » le fait.
 import { type Dictation, spaced } from "./dictation";
+import type { TextField } from "./text-field";
 
 /** Ce que l'éditeur d'un cahier offre à la saisie vocale pour sa zone de saisie. */
 export interface EntryDictation extends Dictation {
   /** La zone de saisie est montrée : c'est elle qui reçoit la dictée. */
-  bind(field: HTMLTextAreaElement): void;
+  bind(field: TextField): void;
   /** La zone de saisie disparaît (autre note) : plus rien à dicter. */
   unbind(): void;
   /** La zone de saisie est montrée, la dictée peut y écrire. */
@@ -26,7 +28,7 @@ interface Span {
 export const DICTATING_CLASS = "dictating";
 
 class EntryFieldDictation implements EntryDictation {
-  private field: HTMLTextAreaElement | null = null;
+  private field: TextField | null = null;
   private active = false;
   /** Où est le texte provisoire dans le champ ; rien s'il n'y en a pas. */
   private shown: Span | null = null;
@@ -45,7 +47,7 @@ class EntryFieldDictation implements EntryDictation {
       this.settle();
   };
 
-  bind(field: HTMLTextAreaElement): void {
+  bind(field: TextField): void {
     this.unbind();
     this.field = field;
     field.addEventListener("input", this.typed);
@@ -143,12 +145,13 @@ class EntryFieldDictation implements EntryDictation {
   }
 
   private selection(): Span {
-    const field = this.field as HTMLTextAreaElement;
-    return { start: field.selectionStart, end: field.selectionEnd };
+    const field = this.field as TextField;
+    // Une ligne de texte ou de recherche a toujours un curseur ; seuls les types qu'on ne dicte pas n'en ont pas.
+    return { start: field.selectionStart ?? 0, end: field.selectionEnd ?? 0 };
   }
 
   private before(pos: number): string {
-    return pos === 0 ? "" : (this.field as HTMLTextAreaElement).value.slice(pos - 1, pos);
+    return pos === 0 ? "" : (this.field as TextField).value.slice(pos - 1, pos);
   }
 
   /**
@@ -156,7 +159,7 @@ class EntryFieldDictation implements EntryDictation {
    * l'annulation (Cmd + Z) la connaît ; sinon directement.
    */
   private replace(base: Span, text: string): void {
-    const field = this.field as HTMLTextAreaElement;
+    const field = this.field as TextField;
     this.writing = true;
     try {
       field.setSelectionRange(base.start, base.end);
@@ -178,5 +181,10 @@ class EntryFieldDictation implements EntryDictation {
 
 /** La saisie vocale de la zone de saisie d'un cahier : elle reçoit sa zone (`bind`) quand le cahier la montre. */
 export function createEntryDictation(): EntryDictation {
+  return new EntryFieldDictation();
+}
+
+/** La saisie vocale d'un champ de texte quelconque (fiche 0140) : liée au champ qui a le focus au départ de l'écoute, déliée à sa fin. */
+export function createFieldDictation(): EntryDictation {
   return new EntryFieldDictation();
 }

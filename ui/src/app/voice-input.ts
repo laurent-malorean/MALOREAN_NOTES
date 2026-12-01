@@ -5,6 +5,8 @@ import type * as Bridge from "../bridge";
 import type { VoiceEventItem, VoiceInputStatusItem, VoiceSettingsItem } from "../bridge";
 import { errorMessage } from "../bridge/error-message";
 import type { Dictation } from "../editor/voice/dictation";
+import { createFieldDictation, type EntryDictation } from "../editor/voice/entry-dictation";
+import { dictatableField, type TextField } from "../editor/voice/text-field";
 import { t } from "../i18n";
 import { microphoneButtons, showMicrophone } from "../screens/microphone";
 import type { Pane } from "../screens/note-pane";
@@ -61,23 +63,36 @@ export interface VoiceInput {
   escape(): boolean;
   /** Les colonnes ont changé : l'écoute s'arrête si l'on a changé de contenu. */
   follow(columns: Columns): void;
-  /** Ce que montre la colonne active a changé : le micro se règle (éditeur de texte ou non). */
+  /** Ce que montre la colonne active a changé : le micro se règle (éditeur de texte ou champ de texte, ou rien où écrire). */
   refresh(): void;
+  /** Le focus est dans un champ de texte où la dictée peut écrire (fiche 0140) : le raccourci marche même dans une fenêtre ouverte. */
+  inField(): boolean;
   /** Pourquoi la langue de l'interface ne peut pas changer maintenant (une écoute dure ou se prépare), ou rien. */
   languageRefusal(): string | null;
   /** L'onglet « Saisie vocale » des réglages. */
   settingsGroups(): HTMLElement[];
 }
 
-/** Où écrit l'écoute en cours : l'éditeur de la colonne qui était active au départ, ou la zone de saisie de son cahier de recherche. */
+/** Le champ de texte ordinaire où écrit l'écoute (fiche 0140), avec la dictée liée à lui le temps de l'écoute. */
+interface FieldTarget {
+  readonly element: TextField;
+  readonly dictation: EntryDictation;
+}
+
+/** Où écrit l'écoute en cours : le champ de texte qui avait le focus au départ, sinon l'éditeur de la colonne qui était active (ou la zone de saisie de son cahier de recherche). */
 interface Target {
   readonly pane: Pane;
   readonly column: number;
   readonly dictation: Dictation;
+  readonly field: FieldTarget | null;
 }
 
-/** Le micro de la zone de saisie d'un cahier de recherche (fiche 0131) : le même que celui de la bande du haut, en plus. */
-const ZONE_MICROPHONE = ".notebook-entry-microphone";
+/**
+ * Les micros posés ailleurs que dans la bande du haut : celui de la zone de saisie d'un cahier de recherche (fiche 0131) et celui
+ * de l'en-tête de la fenêtre d'une action du CRM (fiche 0140), dont le fond assombri garde la souris. Chacun est le même que celui de
+ * la bande du haut, en plus.
+ */
+const ZONE_MICROPHONE = ".notebook-entry-microphone, .panel-microphone";
 
 const ACTIVE: ReadonlySet<VoiceSession> = new Set(["starting", "preparing", "listening"]);
 
@@ -88,6 +103,8 @@ class VoiceInputGestures implements VoiceInput {
   private editable = false;
   private level = 0;
   private target: Target | null = null;
+  /** Surveille la disparition du champ dicté. */
+  private observer: MutationObserver | null = null;
   /** Un échec est en cours : l'état du moteur est relu une fois l'écoute finie. */
   private failed = false;
   private setting: VoiceSetting | null = null;
@@ -113,6 +130,10 @@ class VoiceInputGestures implements VoiceInput {
     });
     window.addEventListener("blur", () => this.background());
     document.addEventListener("visibilitychange", () => document.hidden && this.background());
+    // Un champ de texte prend ou perd le focus : le micro se règle ; la dictée d'un champ s'arrête quand il le perd.
+    document.addEventListener("focusin", () => this.refresh());
+    document.addEventListener("keydown", (event) => this.escapeField(event), true);
+    document.addEventListener("focusout", (event) => this.focusLeft(event));
   }
 
   toggle(): void {
@@ -127,14 +148,20 @@ class VoiceInputGestures implements VoiceInput {
     return true;
   }
 
-  refresh(): void {
-    this.editable = this.deps.columns.activePane().dictation() !== null;
+  refresh(next: Element | null = this.focused()): void {
+    this.editable =
+      dictatableField(next) !== null || this.deps.columns.activePane().dictation() !== null;
     this.paint();
+  }
+
+  inField(): boolean {
+    return dictatableField(this.focused()) !== null;
   }
 
   follow(columns: Columns): void {
     const { target } = this;
-    if (target === null) return;
+    // Un champ de texte ne tient ni à une note ni à une colonne : il s'arrête quand le champ perd le focus ou disparaît.
+    if (target === null || target.field !== null) return;
     const column = columns.list.find((each) => each.id === target.column);
     const unchanged =
       column !== undefined &&
@@ -142,9 +169,61 @@ class VoiceInputGestures implements VoiceInput {
       shownNote(column) === target.pane.note();
     if (unchanged) return;
     // Le texte provisoire est fixé dans la note qu'on quitte, qui est encore montrée ; le moteur n'écrit plus rien.
+    this.abandon(target);
+  }
+
+  /** Le texte provisoire est fixé là où il est, le moteur n'écrit plus rien, l'écoute s'arrête. */
+  private abandon(target: Target): void {
     target.dictation.end();
+    this.release();
     this.target = null;
     this.stop();
+  }
+
+  /** Le champ de texte qui a le focus, s'il peut recevoir la dictée : la dictée liée à lui, le temps de l'écoute. */
+  private fieldTarget(): FieldTarget | null {
+    const element = dictatableField(this.focused());
+    if (element === null) return null;
+    const dictation = createFieldDictation();
+    dictation.bind(element);
+    return { element, dictation };
+  }
+
+  private focused(): Element | null {
+    return this.deps.bar.ownerDocument.activeElement;
+  }
+
+  /** Le champ dicté quitte le focus : la dictée s'arrête. (Cliquer le micro ne change pas le focus : `mousedown` sans effet.) */
+  private focusLeft(event: FocusEvent): void {
+    const { target } = this;
+    if (target?.field?.element === event.target) this.abandon(target);
+    else this.refresh(event.relatedTarget instanceof Element ? event.relatedTarget : null);
+  }
+
+  /** Échap dans le champ dicté arrête la dictée, avant la fenêtre qui contient le champ (une chose à la fois) ; ailleurs il passe son chemin. */
+  private escapeField(event: KeyboardEvent): void {
+    const { target } = this;
+    if (event.key !== "Escape" || target?.field?.element !== event.target) return;
+    event.stopPropagation();
+    event.preventDefault();
+    this.escape();
+  }
+
+  /** Le champ dicté disparaît du document sans perdre le focus par un événement : la dictée s'arrête. */
+  private watch(element: TextField): void {
+    const observer = new MutationObserver(() => {
+      const { target } = this;
+      if (target?.field?.element === element && !element.isConnected) this.abandon(target);
+    });
+    observer.observe(element.ownerDocument.body, { childList: true, subtree: true });
+    this.observer = observer;
+  }
+
+  /** La dictée du champ est déliée de lui et le champ n'est plus surveillé. */
+  private release(): void {
+    this.observer?.disconnect();
+    this.observer = null;
+    this.target?.field?.dictation.unbind();
   }
 
   languageRefusal(): string | null {
@@ -183,16 +262,19 @@ class VoiceInputGestures implements VoiceInput {
   private async start(): Promise<void> {
     const { columns, backend } = this.deps;
     const pane = columns.activePane();
-    const dictation = pane.dictation();
+    const field = this.fieldTarget();
+    const dictation = field?.dictation ?? pane.dictation();
     if (dictation === null) return;
-    this.target = { pane, column: columns.current().active, dictation };
+    this.target = { pane, column: columns.current().active, dictation, field };
     dictation.begin();
+    if (field !== null) this.watch(field.element);
     this.session = "starting";
     this.paint();
     try {
       await backend.startVoiceInput();
     } catch (error) {
       dictation.drop();
+      this.release();
       this.target = null;
       this.session = "idle";
       this.paint();
@@ -256,9 +338,12 @@ class VoiceInputGestures implements VoiceInput {
 
   private endListening(): void {
     this.target?.dictation.end();
+    this.release();
     this.target = null;
     this.session = "idle";
     this.level = 0;
+    // Le champ dicté a pu disparaître ou perdre le focus pendant l'écoute : le micro se règle sur ce qui a le focus maintenant.
+    this.refresh();
     if (this.failed) {
       this.failed = false;
       this.deps.run(this.readStatus());

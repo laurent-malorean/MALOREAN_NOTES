@@ -43,6 +43,11 @@
 .crm-aw-foot {
   border-top: 1px solid var(--border);
 }
+.crm-aw-head-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
 .crm-aw-heading {
   margin: 0;
   font-size: calc(var(--ui-text-size) * 1.2);
