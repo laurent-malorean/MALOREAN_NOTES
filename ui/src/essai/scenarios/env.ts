@@ -49,6 +49,17 @@ export const centreOf = (rect: Rect) => ({
   y: rect.y + rect.height / 2,
 });
 
+/** Ce que le pointeur trouve au centre de l'élément (« balise.classe < parent.classe »), pour dire ce qui le recouvre. */
+export function coverOf(element: Element): string {
+  const at = centreOf(rectOf(element));
+  const hit = document.elementFromPoint(at.x, at.y);
+  const name = (node: Element | null) =>
+    node === null
+      ? "rien"
+      : `${node.tagName.toLowerCase()}.${String(node.className).trim().replace(/\s+/g, ".")}`;
+  return `en ${Math.round(at.x)},${Math.round(at.y)} : ${name(hit)} < ${name(hit?.parentElement ?? null)}`;
+}
+
 export function pointer(target: EventTarget, type: string, at: { x: number; y: number }): void {
   const init = { bubbles: true, button: 0, clientX: at.x, clientY: at.y, pointerId: 1 };
   target.dispatchEvent(new PointerEvent(type, init));

@@ -44,8 +44,17 @@ async function searchWorkspace(env: Env, trial: Trial): Promise<void> {
   trial.measure("vecteursCalculés", done?.withVector ?? 0);
 }
 
+/** Distance du coin bas gauche de la fenêtre où l'on vérifie que le fond assombri reçoit le pointeur, en pixels. */
+const BACKDROP_CORNER = 4;
+
 const opaque = (colour: string) =>
   !/^rgba\(.*,\s*0(\.\d+)?\)$/.test(colour) && colour !== "transparent";
+
+/** La couleur assombrit ce qu'elle recouvre : elle n'est pas transparente (une teinte translucide, comme celle du fond assombri, compte). */
+const darkens = (colour: string) => {
+  const alpha = /^rgba\(.*,\s*([\d.]+)\)$/.exec(colour)?.[1];
+  return colour !== "transparent" && (alpha === undefined || Number(alpha) > 0);
+};
 
 /** Les points de la fenêtre qui ne lui appartiennent pas (une autre couche la recouvre). */
 function covered(box: Rect): number[][] {
@@ -131,9 +140,18 @@ function checkExtracts(trial: Trial): void {
 /** Le fond assombri recouvre l'application, et la fenêtre montre un résultat choisi avec son aperçu. */
 function checkBackdrop(trial: Trial): void {
   const backdrop = find<HTMLElement>(".search-backdrop");
-  const shown =
-    backdrop !== null && !backdrop.hidden && opaque(getComputedStyle(backdrop).backgroundColor);
-  trial.check("le fond assombri est montré", shown);
+  const colour = backdrop === null ? "absent" : getComputedStyle(backdrop).backgroundColor;
+  trial.check(
+    "le fond assombri est montré, d'une teinte qui assombrit",
+    backdrop !== null && !backdrop.hidden && darkens(colour),
+    `fond : ${colour}`,
+  );
+  const corner = document.elementFromPoint(BACKDROP_CORNER, window.innerHeight - BACKDROP_CORNER);
+  trial.check(
+    "le fond assombri recouvre l'application : il reçoit le pointeur en bas à gauche",
+    backdrop !== null && corner === backdrop,
+    corner === null ? "rien" : `${corner.tagName.toLowerCase()}.${corner.className}`,
+  );
   trial.check("un résultat est choisi", find(".search-result.selected") !== null);
   trial.check("l'aperçu a un titre", (find(".search-preview-title")?.textContent ?? "") !== "");
 }

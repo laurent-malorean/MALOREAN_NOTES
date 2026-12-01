@@ -3,7 +3,7 @@
 // colonne, les noms au même bord ; le menu est entier dans la fenêtre et chaque choix reçoit le pointeur.
 import type { Scenario, Trial } from "../runner";
 import { until } from "../wait";
-import { centreOf, find, findAll, rectOf } from "./env";
+import { centreOf, coverOf, find, findAll, rectOf } from "./env";
 
 const WAIT = 20_000;
 /** Le plus petit côté d'une icône visible, en pixels. */
@@ -46,7 +46,7 @@ function entryProblems(entry: HTMLButtonElement): string[] {
   const at = centreOf(rectOf(entry));
   const hit = document.elementFromPoint(at.x, at.y);
   if (hit === null || !entry.contains(hit))
-    found.push(`${label(entry)} : le pointeur ne l'atteint pas`);
+    found.push(`${label(entry)} : le pointeur ne l'atteint pas (${coverOf(entry)})`);
   return found;
 }
 

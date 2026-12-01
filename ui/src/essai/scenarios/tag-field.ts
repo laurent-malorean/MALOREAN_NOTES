@@ -4,7 +4,7 @@
 // ajouter une étiquette l'écrit dans le fichier (l'en-tête, ou la racine d'un canvas) ; la croix la retire (fiche 0138).
 import type { Scenario, Trial } from "../runner";
 import { until } from "../wait";
-import { type Env, centreOf, find, findAll, notesFolder, readDisk, rectOf } from "./env";
+import { type Env, centreOf, coverOf, find, findAll, notesFolder, readDisk, rectOf } from "./env";
 
 const WAIT = 20_000;
 const TAG = "essai";
@@ -145,7 +145,9 @@ async function projectScenario(env: Env, trial: Trial): Promise<void> {
   trial.check(
     "un projet : le champ et le « + » reçoivent le pointeur",
     reachable(input()) && reachable(find(`.crm-project[data-project="${project}"] .tag-add`)),
-    "",
+    [input(), find(`.crm-project[data-project="${project}"] .tag-add`)]
+      .map((one) => (one === null ? "absent" : `${JSON.stringify(rectOf(one))} ${coverOf(one)}`))
+      .join(" ; "),
   );
   const field = input() as HTMLInputElement;
   field.value = TAG;

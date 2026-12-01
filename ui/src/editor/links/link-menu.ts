@@ -62,8 +62,9 @@ class LinkMenu {
     this.sync();
   }
 
+  /** Le menu part avec l'éditeur ou l'état qu'on remplace (une autre note) ; une liste qui arrive après ne le rouvre pas. */
   destroy(): void {
-    this.popup?.remove();
+    this.close();
   }
 
   /** La touche est pour le menu : vrai si elle a servi. */
