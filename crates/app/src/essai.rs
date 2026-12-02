@@ -10,8 +10,9 @@ use std::env;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
+use api::{ExportFile, Session};
 use base64::Engine as _;
 use serde::Serialize;
 use tauri::ipc::Invoke;
@@ -63,24 +64,6 @@ impl Essai {
             settings: Settings::from_environment(|name| env::var(name).ok()),
             destination: Mutex::new(None),
         }
-    }
-}
-
-/// Le fichier choisi dans la fenêtre d'enregistrement : même forme que celle du Mac.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct ChosenFile {
-    path: String,
-    folder: String,
-}
-
-impl ChosenFile {
-    fn at(path: String) -> Self {
-        let folder = Path::new(&path)
-            .parent()
-            .map(|parent| parent.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        Self { path, folder }
     }
 }
 
@@ -148,17 +131,22 @@ pub(crate) fn essai_quit<R: Runtime>(app: AppHandle<R>) {
 }
 
 /// La fenêtre d'enregistrement de l'essai : rend le fichier donné par `essai_set_destination`, une
-/// seule fois.
+/// seule fois, et le retient comme le fait la vraie fenêtre ([`api::Session::chosen_export`]) : seul un
+/// emplacement ainsi choisi peut recevoir un export.
 #[tauri::command]
-pub(crate) fn choose_export_file(essai: State<'_, Essai>) -> Result<Option<ChosenFile>, String> {
+pub(crate) fn choose_export_file(
+    essai: State<'_, Essai>,
+    session: State<'_, Arc<Session>>,
+) -> Result<Option<ExportFile>, String> {
     let given = essai
         .destination
         .lock()
         .map_err(|error| error.to_string())?
-        .take();
-    given
-        .map(|path| Some(ChosenFile::at(path)))
-        .ok_or_else(|| "essai : aucun fichier d'export donné à la fenêtre d'enregistrement".into())
+        .take()
+        .ok_or("essai : aucun fichier d'export donné à la fenêtre d'enregistrement")?;
+    session
+        .chosen_export(Some(Path::new(&given)))
+        .map_err(|error| format!("{error:?}"))
 }
 
 /// Les commandes de l'essai.
@@ -263,14 +251,6 @@ mod tests {
         assert!(!path.exists());
         prepare_destination(Path::new("sans-dossier.png"))?;
         Ok(())
-    }
-
-    #[test]
-    fn the_chosen_file_knows_its_folder() {
-        let chosen = ChosenFile::at("/espace/exports/carte.png".into());
-        assert_eq!(chosen.path, "/espace/exports/carte.png");
-        assert_eq!(chosen.folder, "/espace/exports");
-        assert_eq!(ChosenFile::at("carte.png".into()).folder, "");
     }
 
     #[test]
