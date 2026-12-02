@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use base64::Engine;
-use domain::export::{ExportDestination, ExportFormat};
+use domain::export::ExportFormat;
 use tauri::{AppHandle, Manager, Runtime, Webview};
 use tauri_plugin_dialog::DialogExt;
 
@@ -103,13 +103,15 @@ pub async fn export_image(
 ///
 /// # Errors
 ///
-/// Le message de l'erreur, prêt à afficher : emplacement invalide, impression impossible.
+/// Le message de l'erreur, prêt à afficher : emplacement invalide ou que l'utilisateur n'a pas
+/// choisi, impression impossible.
 #[tauri::command]
 pub async fn export_pdf<R: Runtime>(
     webview: Webview<R>,
+    session: SharedSession<'_>,
     destination: String,
 ) -> Result<(), ApiError> {
-    let destination = ExportDestination::parse(&destination)?;
+    let destination = session.chosen_destination(&destination)?;
     on_page(webview, move |page, window| {
         crate::pdf::print_to_pdf(page, window, destination.location())
     })

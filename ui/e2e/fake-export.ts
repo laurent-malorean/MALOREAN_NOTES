@@ -11,6 +11,9 @@ export interface FakeExports {
   nextExport?: string | null;
   /** Chaque fenêtre d'enregistrement ouverte : le nom proposé et le dossier demandé. */
   saveDialogs: { name: string; folder: string | null }[];
+  /** Les emplacements choisis dans la fenêtre d'enregistrement et pas encore utilisés : comme Rust,
+   * un export n'écrit qu'à l'un d'eux, une fois. */
+  chosenExports: string[];
   /** Les fichiers exportés, par emplacement : le texte d'un Markdown, le HTML imprimé d'un PDF. */
   exported: Record<string, string>;
   /** Les images PNG exportées, par emplacement : leurs octets. */
@@ -28,6 +31,17 @@ const DOCUMENTS = "/Users/moi/Documents";
 const WORKSPACE = "/Users/moi/Notes";
 const EXTENSIONS: Record<string, string> = { pdf: "pdf", markdown: "md", png: "png" };
 
+/** Comme Rust : refuse l'emplacement que l'utilisateur n'a pas choisi, et consomme celui qu'il a choisi. */
+export function takeChosen(exports: Pick<FakeExports, "chosenExports">, destination: string) {
+  const at = exports.chosenExports.indexOf(destination);
+  if (at < 0) {
+    throw {
+      message: `l'emplacement « ${destination} » n'a pas été choisi dans la fenêtre d'enregistrement : rien n'est écrit`,
+    };
+  }
+  exports.chosenExports.splice(at, 1);
+}
+
 export function fakeExport(exports: FakeExports): Record<string, Handler> {
   return {
     choose_export_file: ({ title = "", format = "", folder, near }) => {
@@ -39,13 +53,17 @@ export function fakeExport(exports: FakeExports): Record<string, Handler> {
       exports.saveDialogs.push({ name, folder: start });
       const path =
         exports.nextExport === undefined ? `${start ?? DOCUMENTS}/${name}` : exports.nextExport;
-      return path === null ? null : { path, folder: path.slice(0, path.lastIndexOf("/")) };
+      if (path === null) return null;
+      exports.chosenExports.push(path);
+      return { path, folder: path.slice(0, path.lastIndexOf("/")) };
     },
     export_markdown: ({ path = "", destination = "" }) => {
+      takeChosen(exports, destination);
       exports.exported[destination] = exports.notes[path]?.content ?? "";
       return null;
     },
     export_pdf: ({ destination = "" }) => {
+      takeChosen(exports, destination);
       exports.exported[destination] = sheet();
       return null;
     },

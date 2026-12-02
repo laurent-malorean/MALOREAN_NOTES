@@ -25,6 +25,7 @@ erreurs-note-illisible = Die Notiz „{ $chemin }“ ist kein lesbarer Text (UTF
 erreurs-dossier-introuvable = Der Ordner „{ $chemin }“ existiert nicht
 erreurs-dossier-existe = Ein Ordner „{ $chemin }“ existiert bereits
 erreurs-dossier-dans-lui-meme = Der Ordner „{ $chemin }“ kann weder in sich selbst noch in einen seiner Unterordner verschoben werden
+erreurs-dossier-fiches-protege = Der Ordner „{ $chemin }“ enthält die Datensätze eines CRM (oder die Ereignisse eines Agenda 12): Er folgt seinem CRM, das ihn mitnimmt, wenn es umbenannt, verschoben oder in den Papierkorb gelegt wird
 erreurs-racine-fixe = Der Arbeitsbereich selbst kann weder umbenannt noch verschoben werden
 erreurs-racine-pas-a-la-corbeille = Der Arbeitsbereich selbst kann nicht in den Papierkorb gelegt werden
 erreurs-piece-jointe-refusee = „{ $type }“ kann nicht an eine Notiz angehängt werden: nur Bilder (PNG, JPEG, GIF, WebP, HEIC, TIFF, SVG) und PDFs
@@ -168,6 +169,7 @@ erreurs-sens-echec = Die Suche nach Bedeutung ist fehlgeschlagen ({ $cause }); b
 
 ## Export, impression, fenêtre, système
 erreurs-export-indisponible = Der Export ist nicht verfügbar
+erreurs-export-non-choisi = Der Speicherort „{ $emplacement }“ wurde nicht im Speichern-Fenster gewählt: Es wird nichts geschrieben
 erreurs-presse-papiers-indisponible = Die Zwischenablage ist nicht verfügbar
 erreurs-pdf-echec = Das PDF konnte nicht geschrieben werden: { $raison }
 erreurs-impression-echec = Der Druck konnte nicht beginnen: { $raison }

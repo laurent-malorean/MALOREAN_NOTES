@@ -9,7 +9,7 @@ Règles communes aux outils qui changent un dossier :
 - la racine de l'espace ne se renomme, ne se déplace ni ne se jette ;
 - renommer ou déplacer un dossier garde ce qu'il contient : notes, sous-dossiers, dossiers de pièces jointes (leurs liens, relatifs, restent valables), historique des versions ; l'index de recherche suit ;
 - les liens `[[Dossier/titre]]` ne sont pas réécrits : le dossier n'y est qu'une précision, le lien reste valable tant que le titre est unique ;
-- les dossiers de fiches d'un CRM ne se renomment, ne se déplacent ni ne se jettent à la main (consigne du serveur) : un CRM se range avec `move_note` et se jette avec `trash_note`, qui emportent ses fiches.
+- **le dossier des fiches d'un CRM** (`clients/` pour `clients.md`, quand il ne contient que ses fiches), celui des événements d'un agenda 12, et leurs sous-dossiers sont **protégés** : `rename_folder`, `move_folder` et `trash_folder` les refusent, comme l'écran (une seule règle, décision 0147) ; un CRM se renomme avec `rename_note`, se range avec `move_note` et se jette avec `trash_note`, qui emportent ses fiches. Un dossier qui contient aussi une note ordinaire n'est pas protégé (il est montré par `list_folders`).
 
 L'organisation d'un espace de travail sur le disque (dossiers, pièces jointes, corbeille) est décrite dans [`doc/format/espace-de-travail.md`](../format/espace-de-travail.md).
 
@@ -90,6 +90,7 @@ Renomme un dossier : il reste à sa place, avec tout ce qu'il contient.
 
 - « `path` is missing » ou « `name` is missing » (champ absent) ;
 - nom refusé : « nom de dossier invalide : « … » » ;
+- le dossier des fiches d'un CRM (ou des événements d'un agenda 12), ou un de ses sous-dossiers : « le dossier « … » est celui des fiches d'un CRM (ou des événements d'un agenda 12) : il suit son CRM, qui l'emmène quand on le renomme, le déplace ou le met à la corbeille » ;
 - nom pris par un dossier voisin : « un dossier « … » existe déjà » ;
 - dossier introuvable : « le dossier « … » n'existe pas » ;
 - la racine : « l'espace de travail lui-même ne peut être ni renommé ni déplacé ».
@@ -125,6 +126,7 @@ Déplace un dossier dans un autre, avec tout ce qu'il contient ; il garde son no
 **Erreurs** (rien n'est changé) :
 
 - « `path` is missing » ou « `folder` is missing » (champ absent) ;
+- le dossier des fiches d'un CRM (ou des événements d'un agenda 12), ou un de ses sous-dossiers : « le dossier « … » est celui des fiches d'un CRM (ou des événements d'un agenda 12) : il suit son CRM, qui l'emmène quand on le renomme, le déplace ou le met à la corbeille » ;
 - dossier ou dossier d'arrivée introuvable : « le dossier « … » n'existe pas » ;
 - dossier d'arrivée qui est le dossier lui-même ou l'un de ses sous-dossiers : « le dossier « … » ne peut pas aller dans lui-même ni dans l'un de ses sous-dossiers » ;
 - un dossier du même nom déjà dans le dossier d'arrivée : « un dossier « … » existe déjà » ;
@@ -160,6 +162,7 @@ Met un dossier, avec tout ce qu'il contient (notes, sous-dossiers, pièces joint
 **Erreurs** :
 
 - « `path` is missing » (champ absent) ;
+- le dossier des fiches d'un CRM (ou des événements d'un agenda 12), ou un de ses sous-dossiers : « le dossier « … » est celui des fiches d'un CRM (ou des événements d'un agenda 12) : il suit son CRM, qui l'emmène quand on le renomme, le déplace ou le met à la corbeille » ;
 - dossier introuvable : « le dossier « … » n'existe pas » ;
 - la racine : « l'espace de travail lui-même ne peut pas aller dans la corbeille ».
 

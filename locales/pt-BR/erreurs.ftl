@@ -25,6 +25,7 @@ erreurs-note-illisible = A nota “{ $chemin }” não é um texto legível (UTF
 erreurs-dossier-introuvable = A pasta “{ $chemin }” não existe
 erreurs-dossier-existe = Já existe uma pasta “{ $chemin }”
 erreurs-dossier-dans-lui-meme = A pasta “{ $chemin }” não pode ser movida para dentro dela mesma nem de uma de suas subpastas
+erreurs-dossier-fiches-protege = A pasta “{ $chemin }” contém as fichas de um CRM (ou os eventos de uma agenda 12): ela acompanha o seu CRM, que a leva junto quando é renomeado, movido ou enviado para a lixeira
 erreurs-racine-fixe = O espaço de trabalho em si não pode ser renomeado nem movido
 erreurs-racine-pas-a-la-corbeille = O espaço de trabalho em si não pode ser movido para a Lixeira
 erreurs-piece-jointe-refusee = “{ $type }” não pode ser anexado a uma nota: apenas imagens (PNG, JPEG, GIF, WebP, HEIC, TIFF, SVG) e PDFs
@@ -168,6 +169,7 @@ erreurs-sens-echec = A busca por significado falhou ({ $cause }); enquanto isso,
 
 ## Export, impression, fenêtre, système
 erreurs-export-indisponible = A exportação não está disponível
+erreurs-export-non-choisi = O local “{ $emplacement }” não foi escolhido na janela de salvamento: nada é gravado
 erreurs-presse-papiers-indisponible = A área de transferência não está disponível
 erreurs-pdf-echec = Não foi possível gerar o PDF: { $raison }
 erreurs-impression-echec = Não foi possível iniciar a impressão: { $raison }

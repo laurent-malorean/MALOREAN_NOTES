@@ -64,11 +64,12 @@ impl Session {
     /// # Errors
     ///
     /// Un [`ApiError`] dont le message dit ce qui a échoué ; nom ou chemin invalide,
-    /// racine, nom déjà pris, dossier absent, aucun espace de travail ouvert.
+    /// racine, dossier des fiches d'un CRM, nom déjà pris, dossier absent, aucun espace de travail
+    /// ouvert.
     pub fn rename_folder(&self, path: &str, name: &str) -> Result<String, ApiError> {
-        let store = self.store()?;
-        let renamed =
-            RenameFolder::new(&*store).execute(&Folder::parse(path)?, FolderName::parse(name)?)?;
+        let opened = self.opened()?;
+        let renamed = RenameFolder::new(&*opened.store, &*opened.index)
+            .execute(&Folder::parse(path)?, FolderName::parse(name)?)?;
         Ok(renamed.to_path())
     }
 
@@ -77,11 +78,12 @@ impl Session {
     /// # Errors
     ///
     /// Un [`ApiError`] dont le message dit ce qui a échoué ; chemin invalide, racine,
-    /// déplacement dans lui-même, nom déjà pris, dossier absent, aucun espace de travail ouvert.
+    /// dossier des fiches d'un CRM, déplacement dans lui-même, nom déjà pris, dossier absent, aucun
+    /// espace de travail ouvert.
     pub fn move_folder(&self, path: &str, into: &str) -> Result<String, ApiError> {
-        let store = self.store()?;
-        let moved =
-            MoveFolder::new(&*store).execute(&Folder::parse(path)?, &Folder::parse(into)?)?;
+        let opened = self.opened()?;
+        let moved = MoveFolder::new(&*opened.store, &*opened.index)
+            .execute(&Folder::parse(path)?, &Folder::parse(into)?)?;
         Ok(moved.to_path())
     }
 }

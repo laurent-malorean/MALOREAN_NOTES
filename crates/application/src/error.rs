@@ -60,6 +60,10 @@ pub enum AppError {
     /// Un dossier ne peut pas aller dans lui-même ni dans l'un de ses sous-dossiers.
     #[error("le dossier « {} » ne peut pas aller dans lui-même ni dans l'un de ses sous-dossiers", .0.to_path())]
     FolderInsideItself(Folder),
+    /// Le dossier des fiches d'un CRM (ou des événements d'un agenda 12) suit son CRM : il ne se
+    /// renomme, ne se déplace et ne va à la corbeille que par lui (fiche 0147).
+    #[error("le dossier « {} » est celui des fiches d'un CRM (ou des événements d'un agenda 12) : il suit son CRM, qui l'emmène quand on le renomme, le déplace ou le met à la corbeille", .0.to_path())]
+    FicheFolderProtected(Folder),
     /// La racine (l'espace de travail lui-même) ne se renomme ni ne se déplace dans l'application.
     #[error("l'espace de travail lui-même ne peut être ni renommé ni déplacé")]
     RootIsFixed,

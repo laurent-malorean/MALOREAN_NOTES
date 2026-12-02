@@ -1,6 +1,8 @@
 // Pièces jointes et images exportées simulées pour les parcours : même nommage que Rust, en plus
 // simple. Le contenu arrive en base64, comme par Rust.
 
+import { type FakeExports, takeChosen } from "./fake-export";
+
 export interface Files {
   attachments: Record<string, number>;
   exportedImages: Record<string, Uint8Array>;
@@ -49,7 +51,11 @@ export interface ExportImageArgs {
 }
 
 /** L'image PNG d'une carte (reçue en base64, comme par Rust), gardée à son emplacement. */
-export function keepImage(backend: Files, { destination, png }: ExportImageArgs) {
+export function keepImage(
+  backend: Files & Pick<FakeExports, "chosenExports">,
+  { destination, png }: ExportImageArgs,
+) {
+  takeChosen(backend, destination);
   backend.exportedImages[destination] = Uint8Array.from(atob(png), (c) => c.charCodeAt(0));
   return null;
 }

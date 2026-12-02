@@ -25,6 +25,7 @@ erreurs-note-illisible = la nota “{ $chemin }” no es un texto legible (UTF-8
 erreurs-dossier-introuvable = la carpeta “{ $chemin }” no existe
 erreurs-dossier-existe = ya existe una carpeta “{ $chemin }”
 erreurs-dossier-dans-lui-meme = la carpeta “{ $chemin }” no puede ir dentro de sí misma ni de ninguna de sus subcarpetas
+erreurs-dossier-fiches-protege = la carpeta “{ $chemin }” contiene las fichas de un CRM (o los eventos de una agenda 12): sigue a su CRM, que se la lleva cuando se le cambia el nombre, se mueve o se envía a la papelera
 erreurs-racine-fixe = el propio espacio de trabajo no se puede renombrar ni mover
 erreurs-racine-pas-a-la-corbeille = el propio espacio de trabajo no se puede mover a la Papelera
 erreurs-piece-jointe-refusee = “{ $type }” no se puede adjuntar a una nota: solo imágenes (PNG, JPEG, GIF, WebP, HEIC, TIFF, SVG) y PDF
@@ -168,6 +169,7 @@ erreurs-sens-echec = la búsqueda por significado ha fallado ({ $cause }); mient
 
 ## Export, impression, fenêtre, système
 erreurs-export-indisponible = la exportación no está disponible
+erreurs-export-non-choisi = la ubicación “{ $emplacement }” no se eligió en la ventana de guardado: no se escribe nada
 erreurs-presse-papiers-indisponible = el portapapeles no está disponible
 erreurs-pdf-echec = no se ha podido escribir el PDF: { $raison }
 erreurs-impression-echec = no se ha podido iniciar la impresión: { $raison }

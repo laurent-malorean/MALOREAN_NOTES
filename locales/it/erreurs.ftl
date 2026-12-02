@@ -25,6 +25,7 @@ erreurs-note-illisible = La nota “{ $chemin }” non è un testo leggibile (UT
 erreurs-dossier-introuvable = La cartella “{ $chemin }” non esiste
 erreurs-dossier-existe = Esiste già una cartella “{ $chemin }”
 erreurs-dossier-dans-lui-meme = La cartella “{ $chemin }” non può essere spostata in sé stessa né in una delle sue sottocartelle
+erreurs-dossier-fiches-protege = La cartella “{ $chemin }” contiene i record di un CRM (o gli eventi di un’agenda 12): segue il suo CRM, che la porta con sé quando viene rinominato, spostato o messo nel cestino
 erreurs-racine-fixe = Lo spazio di lavoro stesso non può essere né rinominato né spostato
 erreurs-racine-pas-a-la-corbeille = Lo spazio di lavoro stesso non può essere spostato nel Cestino
 erreurs-piece-jointe-refusee = “{ $type }” non può essere allegato a una nota: solo le immagini (PNG, JPEG, GIF, WebP, HEIC, TIFF, SVG) e i PDF
@@ -168,6 +169,7 @@ erreurs-sens-echec = La ricerca per significato non è riuscita ({ $cause }); ne
 
 ## Export, impression, fenêtre, système
 erreurs-export-indisponible = L’esportazione non è disponibile
+erreurs-export-non-choisi = La posizione “{ $emplacement }” non è stata scelta nella finestra di salvataggio: non viene scritto nulla
 erreurs-presse-papiers-indisponible = Gli appunti non sono disponibili
 erreurs-pdf-echec = Non è stato possibile scrivere il PDF: { $raison }
 erreurs-impression-echec = Non è stato possibile avviare la stampa: { $raison }

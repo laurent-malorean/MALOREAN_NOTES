@@ -94,6 +94,7 @@ const backend: FakeBackend = {
   attachments: {},
   opened: [],
   saveDialogs: [],
+  chosenExports: [],
   exported: {},
   exportedImages: {},
   printed: [],

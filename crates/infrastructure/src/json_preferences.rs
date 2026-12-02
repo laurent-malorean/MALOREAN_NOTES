@@ -1,8 +1,9 @@
 //! Préférences dans un petit fichier JSON, dans le dossier de configuration de l'application.
 
 use std::fs;
-use std::io;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use application::{
     Preferences, StoreError, Workspace, WorkspaceLocation, WorkspaceName, Workspaces,
@@ -99,8 +100,19 @@ impl StoredReporting {
     }
 }
 
+/// La version du format du fichier, écrite à chaque enregistrement (fiche 0147).
+const VERSION: u32 = 1;
+
+/// Le fichier d'avant la version est de la première.
+fn first_version() -> u32 {
+    VERSION
+}
+
 #[derive(Default, Serialize, Deserialize)]
 struct Stored {
+    /// La version du format du fichier ; absente (fichier d'avant) : la première.
+    #[serde(default = "first_version")]
+    version: u32,
     /// Le seul dossier gardé avant les espaces de travail (`last_library` avant encore) : il
     /// devient le premier espace de travail, nommé d'après lui. Lu, jamais réécrit.
     #[serde(alias = "last_library", skip_serializing)]
@@ -196,6 +208,7 @@ impl Stored {
 
     fn of(workspaces: &Workspaces) -> Self {
         Self {
+            version: VERSION,
             last_workspace: None,
             workspaces: workspaces
                 .list()
@@ -260,20 +273,29 @@ fn folder_name(folder: &str) -> String {
 #[derive(Debug)]
 pub struct JsonPreferences {
     file: PathBuf,
+    /// Une seule lecture ou relecture-puis-écriture à la fois : deux réglages enregistrés en même
+    /// temps ne se perdent pas l'un l'autre (fiche 0147).
+    lock: Mutex<()>,
 }
 
 impl JsonPreferences {
     /// Des préférences gardées dans `file`, créé au premier enregistrement.
     #[must_use]
     pub fn new(file: PathBuf) -> Self {
-        Self { file }
+        Self {
+            file,
+            lock: Mutex::new(()),
+        }
     }
 
+    /// Lit le fichier. Un fichier illisible est mis de côté en entier (`set_aside`), puis on repart
+    /// des valeurs par défaut : il n'est jamais écrasé sans copie.
     fn load(&self) -> Result<Stored, StoreError> {
-        match fs::read_to_string(&self.file) {
+        match fs::read(&self.file) {
             // Des préférences abîmées ne doivent pas empêcher le lancement : on repart de zéro.
-            Ok(text) => Ok(serde_json::from_str(&text).unwrap_or_else(|error| {
-                tracing::warn!(%error, "préférences illisibles, ignorées");
+            Ok(bytes) => Ok(serde_json::from_slice(&bytes).unwrap_or_else(|error| {
+                tracing::warn!(%error, "préférences illisibles, mises de côté");
+                self.set_aside();
                 Stored::default()
             })),
             Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Stored::default()),
@@ -281,104 +303,167 @@ impl JsonPreferences {
         }
     }
 
-    fn save(&self, stored: &Stored) -> Result<(), StoreError> {
-        if let Some(parent) = self.file.parent() {
-            fs::create_dir_all(parent).map_err(|e| unavailable(&e))?;
+    /// Met le fichier illisible de côté, sous un nom qui n'écrase aucune copie : `….abime`, sinon
+    /// `….abime-AAAA-MM-JJ-HHMMSS` (la date, en UTC, de sa dernière modification), et un numéro
+    /// (`-2`, `-3`…) si ce nom est pris aussi. Il quitte sa place : les lectures suivantes
+    /// trouvent l'absence de fichier, donc les valeurs par défaut, sans empiler de copies.
+    fn set_aside(&self) {
+        let mut base = self.file.clone().into_os_string();
+        base.push(".abime");
+        let base = PathBuf::from(base);
+        let dated = self.dated(&base);
+        let candidates = std::iter::once(base).chain(dated.iter().flat_map(|dated| {
+            std::iter::once(dated.clone()).chain((2..).map(|number| numbered(dated, number)))
+        }));
+        let Some(free) = candidates.into_iter().find(|candidate| !candidate.exists()) else {
+            return;
+        };
+        if let Err(error) = fs::rename(&self.file, &free) {
+            tracing::warn!(%error, "préférences illisibles, copie impossible");
         }
-        let text = serde_json::to_string_pretty(stored).map_err(|e| unavailable(&e))?;
-        let temporary = self.file.with_extension("json.enregistrement");
-        fs::write(&temporary, text)
-            .and_then(|()| fs::rename(&temporary, &self.file))
-            .map_err(|e| unavailable(&e))
     }
+
+    /// `base` suivi de la date de dernière modification du fichier ; rien si elle est inconnue.
+    fn dated(&self, base: &Path) -> Option<PathBuf> {
+        let modified = fs::metadata(&self.file).and_then(|m| m.modified()).ok()?;
+        let moment = jiff::Timestamp::try_from(modified).ok()?;
+        let mut name = base.as_os_str().to_owned();
+        name.push(moment.strftime("-%Y-%m-%d-%H%M%S").to_string());
+        Some(PathBuf::from(name))
+    }
+
+    /// Écrit le fichier : un fichier temporaire à nom unique dans le même dossier, puis le
+    /// renommage.
+    fn save(&self, stored: &Stored) -> Result<(), StoreError> {
+        let parent = self.file.parent().unwrap_or_else(|| Path::new("."));
+        fs::create_dir_all(parent).map_err(|e| unavailable(&e))?;
+        let text = serde_json::to_string_pretty(stored).map_err(|e| unavailable(&e))?;
+        let mut temporary = tempfile::NamedTempFile::new_in(parent).map_err(|e| unavailable(&e))?;
+        temporary
+            .write_all(text.as_bytes())
+            .map_err(|e| unavailable(&e))?;
+        temporary
+            .persist(&self.file)
+            .map(drop)
+            .map_err(|e| unavailable(&e.error))
+    }
+
+    /// Lit une valeur du fichier, sans qu'un enregistrement ne s'y glisse.
+    fn read<T>(&self, get: impl FnOnce(Stored) -> T) -> Result<T, StoreError> {
+        let _guard = self.lock.lock().unwrap_or_else(PoisonError::into_inner);
+        self.load().map(get)
+    }
+
+    /// Relit le fichier, change ce qu'il garde, l'écrit : une seule fois à la fois, pour que
+    /// deux réglages enregistrés en même temps y soient tous les deux.
+    fn update(&self, change: impl FnOnce(Stored) -> Stored) -> Result<(), StoreError> {
+        let _guard = self.lock.lock().unwrap_or_else(PoisonError::into_inner);
+        let kept = self.load()?;
+        self.save(&change(kept))
+    }
+}
+
+/// `dated` suivi de `-number`.
+fn numbered(dated: &Path, number: u32) -> PathBuf {
+    let mut name = dated.as_os_str().to_owned();
+    name.push(format!("-{number}"));
+    PathBuf::from(name)
 }
 
 impl Preferences for JsonPreferences {
     fn workspaces(&self) -> Result<Workspaces, StoreError> {
-        Ok(self.load()?.workspaces())
+        self.read(|stored| stored.workspaces())
     }
 
     fn save_workspaces(&self, workspaces: &Workspaces) -> Result<(), StoreError> {
-        let kept = self.load()?;
-        self.save(&kept.replacing_workspaces(workspaces))
+        self.update(|kept| kept.replacing_workspaces(workspaces))
     }
 
     fn meaning_model(&self) -> Result<MeaningModel, StoreError> {
-        Ok(self
-            .load()?
-            .meaning_model
-            .and_then(|name| MeaningModel::from_name(&name))
-            .unwrap_or(MeaningModel::DEFAULT))
+        self.read(|stored| {
+            stored
+                .meaning_model
+                .and_then(|name| MeaningModel::from_name(&name))
+                .unwrap_or(MeaningModel::DEFAULT)
+        })
     }
 
     fn save_meaning_model(&self, model: MeaningModel) -> Result<(), StoreError> {
         // Un fichier d'avant les espaces de travail les garde sous sa forme actuelle : on ne
         // réécrit pas l'ancienne clé.
-        let mut kept = self.load()?;
-        kept.meaning_model = Some(model.name().to_owned());
-        self.save(&kept.rewritten())
+        self.update(|mut kept| {
+            kept.meaning_model = Some(model.name().to_owned());
+            kept.rewritten()
+        })
     }
 
     fn voice_language(&self) -> Result<Option<String>, StoreError> {
-        Ok(self.load()?.voice_language)
+        self.read(|stored| stored.voice_language)
     }
 
     fn save_voice_language(&self, language: Option<&str>) -> Result<(), StoreError> {
-        let mut kept = self.load()?;
-        kept.voice_language = language.map(str::to_owned);
-        self.save(&kept.rewritten())
+        self.update(|mut kept| {
+            kept.voice_language = language.map(str::to_owned);
+            kept.rewritten()
+        })
     }
 
     fn interface_language(&self) -> Result<Option<String>, StoreError> {
-        Ok(self.load()?.interface_language)
+        self.read(|stored| stored.interface_language)
     }
 
     fn save_interface_language(&self, language: Option<&str>) -> Result<(), StoreError> {
-        let mut kept = self.load()?;
-        kept.interface_language = language.map(str::to_owned);
-        self.save(&kept.rewritten())
+        self.update(|mut kept| {
+            kept.interface_language = language.map(str::to_owned);
+            kept.rewritten()
+        })
     }
 
     fn voice_shortcut(&self) -> Result<VoiceShortcut, StoreError> {
-        Ok(self
-            .load()?
-            .voice_shortcut
-            .and_then(|written| written.parse().ok())
-            .unwrap_or_default())
+        self.read(|stored| {
+            stored
+                .voice_shortcut
+                .and_then(|written| written.parse().ok())
+                .unwrap_or_default()
+        })
     }
 
     fn save_voice_shortcut(&self, shortcut: &VoiceShortcut) -> Result<(), StoreError> {
-        let mut kept = self.load()?;
-        kept.voice_shortcut = (!shortcut.is_default()).then(|| shortcut.to_string());
-        self.save(&kept.rewritten())
+        self.update(|mut kept| {
+            kept.voice_shortcut = (!shortcut.is_default()).then(|| shortcut.to_string());
+            kept.rewritten()
+        })
     }
 
     fn voice_beeps(&self) -> Result<bool, StoreError> {
-        Ok(self.load()?.voice_beeps)
+        self.read(|stored| stored.voice_beeps)
     }
 
     fn save_voice_beeps(&self, beeps: bool) -> Result<(), StoreError> {
-        let mut kept = self.load()?;
-        kept.voice_beeps = beeps;
-        self.save(&kept.rewritten())
+        self.update(|mut kept| {
+            kept.voice_beeps = beeps;
+            kept.rewritten()
+        })
     }
 
     fn allowed_servers(&self) -> Result<Vec<ServerName>, StoreError> {
-        Ok(self
-            .load()?
-            .allowed_mcp_servers
-            .iter()
-            .filter_map(|name| ServerName::new(name))
-            .collect())
+        self.read(|stored| {
+            stored
+                .allowed_mcp_servers
+                .iter()
+                .filter_map(|name| ServerName::new(name))
+                .collect()
+        })
     }
 
     fn save_allowed_servers(&self, servers: &[ServerName]) -> Result<(), StoreError> {
-        let mut kept = self.load()?;
-        kept.allowed_mcp_servers = servers
-            .iter()
-            .map(|name| name.as_str().to_owned())
-            .collect();
-        self.save(&kept.rewritten())
+        self.update(|mut kept| {
+            kept.allowed_mcp_servers = servers
+                .iter()
+                .map(|name| name.as_str().to_owned())
+                .collect();
+            kept.rewritten()
+        })
     }
 }
 

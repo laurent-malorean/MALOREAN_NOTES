@@ -66,7 +66,9 @@ pub use crm::{
 pub use export::ExportMarkdown;
 pub use favorites::{FavoriteContent, Favorites, FavoritesList};
 pub use favorites_note::{FavoritesNote, ManageFavoritesNote};
-pub use folders::{CreateFolder, ListFolders, ListShownFolders, MoveFolder, RenameFolder};
+pub use folders::{
+    CreateFolder, ListFolders, ListShownFolders, MoveFolder, RenameFolder, TrashFolder,
+};
 pub use history::{
     CompareVersion, KeepVersion, KeepVersionsBeforeChange, ListVersions, ReadVersion,
     RestoreVersion,
