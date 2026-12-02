@@ -9,12 +9,20 @@ const ATTACHMENT_SUFFIX: &str = ".assets";
 /// Le dossier de dépendances : les paquets d'outils de programmation, pas des notes.
 const DEPENDENCY_FOLDER: &str = "node_modules";
 const FIRST_DUPLICATE_NUMBER: u32 = 2;
+/// Le plus long nom de dossier, en octets : la limite d'un nom sur le disque du Mac (255).
+const MAX_NAME_BYTES: usize = 255;
+/// Le plus long chemin de dossier depuis la racine, en octets : la moitié de la limite d'un chemin
+/// sur le disque du Mac (1024), qui laisse la place du dossier de l'espace de travail, du dossier
+/// caché de l'historique ou de la corbeille et du nom de la note. Au-delà, le chemin est refusé
+/// avant qu'un seul dossier soit créé (fiche 0153).
+const MAX_PATH_BYTES: usize = 512;
 
 /// Nom d'un dossier : un seul élément de chemin, tel que l'utilisateur l'a écrit.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct FolderName(String);
 
-/// Nom ou chemin de dossier refusé : vide, caché, hors espace de travail, ou dossier de pièces jointes.
+/// Nom ou chemin de dossier refusé : vide, caché, hors espace de travail, trop long, ou dossier de
+/// pièces jointes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InvalidFolderName(pub String);
 
@@ -39,10 +47,12 @@ impl FolderName {
     /// # Errors
     ///
     /// [`InvalidFolderName`] si le nom est vide, caché, contient un séparateur
-    /// ou désigne un dossier de pièces jointes (`….assets`) ou de dépendances (`node_modules`).
+    /// ou désigne un dossier de pièces jointes (`….assets`) ou de dépendances (`node_modules`), ou
+    /// fait plus de 255 octets.
     pub fn parse(name: &str) -> Result<Self, InvalidFolderName> {
         let trimmed = name.trim();
         let is_safe = !trimmed.is_empty()
+            && trimmed.len() <= MAX_NAME_BYTES
             && !trimmed.starts_with('.')
             && !trimmed.contains(['/', '\\', '\0'])
             && !trimmed.to_lowercase().ends_with(ATTACHMENT_SUFFIX)
@@ -76,10 +86,14 @@ impl Folder {
     ///
     /// # Errors
     ///
-    /// [`InvalidFolderName`] (avec le chemin entier) si l'un des noms est refusé.
+    /// [`InvalidFolderName`] (avec le chemin entier) si l'un des noms est refusé ou si le chemin
+    /// fait plus de 512 octets.
     pub fn parse(path: &str) -> Result<Self, InvalidFolderName> {
         if path.is_empty() {
             return Ok(Self::root());
+        }
+        if path.len() > MAX_PATH_BYTES {
+            return Err(InvalidFolderName(path.to_owned()));
         }
         path.split(SEPARATOR)
             .map(|part| match FolderName::parse(part) {
@@ -402,5 +416,32 @@ mod tests {
                 "{bad:?}"
             );
         }
+    }
+
+    #[test]
+    fn a_folder_name_is_at_most_255_bytes() {
+        // Deux octets par « é » : la longueur compte en octets, pas en caractères.
+        assert!(FolderName::parse(&"a".repeat(255)).is_ok());
+        assert!(FolderName::parse(&"a".repeat(256)).is_err());
+        assert!(FolderName::parse(&"é".repeat(127)).is_ok());
+        assert!(FolderName::parse(&"é".repeat(128)).is_err());
+    }
+
+    #[test]
+    fn a_folder_path_is_at_most_512_bytes() {
+        let path = |depth: usize| vec!["abcdefg"; depth].join("/");
+        // 63 noms de 7 octets et 62 barres : 503 octets ; un nom de 8 et sa barre font 512.
+        assert_eq!(path(63).len(), 503);
+        let longest = Folder::parse(&format!("{}/abcdefgh", path(63))).unwrap();
+        assert_eq!(longest.to_path().len(), 512);
+        assert!(Folder::parse(&format!("{}/abcdefghi", path(63))).is_err());
+        assert!(Folder::parse(&path(65)).is_err());
+    }
+
+    #[test]
+    fn a_note_path_is_bounded_by_its_folder() {
+        let path = |depth: usize| vec!["abcdefg"; depth].join("/");
+        assert!(NotePath::parse(&format!("{}/note.md", path(65))).is_err());
+        assert!(NotePath::parse(&format!("{}/note.md", path(5))).is_ok());
     }
 }

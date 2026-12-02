@@ -334,6 +334,39 @@ fn a_file_of_the_workspace_becomes_an_attachment_of_the_note() {
 }
 
 #[test]
+fn a_folder_path_that_starts_with_a_slash_is_refused_not_read_from_the_root() {
+    let session = opened(&[]);
+    let message = failed(&session, "create_folder", json!({ "path": "/tmp/dehors" }));
+    assert_eq!(message, "nom de dossier invalide : « /tmp/dehors »");
+    let folders = session.list_folders().unwrap();
+    assert!(!folders.contains(&"tmp".to_owned()));
+}
+
+#[test]
+fn a_folder_path_with_one_bad_level_creates_none_of_the_levels_before_it() {
+    let session = opened(&[]);
+    for path in ["Neuf/..", "Neuf/.cache", "Neuf/a\\b", "Neuf/node_modules"] {
+        assert!(
+            failed(&session, "create_folder", json!({ "path": path }))
+                .starts_with("nom de dossier invalide"),
+            "{path}"
+        );
+    }
+    assert!(!session.list_folders().unwrap().contains(&"Neuf".to_owned()));
+}
+
+#[test]
+fn a_folder_path_longer_than_the_system_accepts_is_refused_before_any_level_is_created() {
+    let session = opened(&[]);
+    let deep = "a/".repeat(2000);
+    assert!(
+        failed(&session, "create_folder", json!({ "path": deep }))
+            .starts_with("nom de dossier invalide")
+    );
+    assert!(!session.list_folders().unwrap().contains(&"a".to_owned()));
+}
+
+#[test]
 fn every_changing_tool_needs_the_note_it_changes() {
     let session = opened(&[]);
     for tool in [
