@@ -115,7 +115,12 @@ impl MeaningWorker {
             .name("meaning".to_owned())
             .spawn(move || worker.work());
         if let Err(error) = spawned {
-            tracing::warn!(%error, "le calcul du sens n'a pas pu démarrer");
+            tracing::warn!(
+                operation = "start-meaning-worker",
+                result = "failed",
+                cause = %error,
+                "le calcul du sens n'a pas pu démarrer"
+            );
             let mut state = self.state();
             state.running = false;
             self.idle.notify_all();

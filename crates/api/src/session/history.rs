@@ -7,9 +7,9 @@ use application::HistoryOpener;
 use application::use_cases::{
     CompareVersion, KeepVersion, ListVersions, ReadVersion, RestoreVersion,
 };
-use domain::NotePath;
 use domain::diff::Difference;
 use domain::history::Version;
+use domain::{HasErrorText, NotePath};
 
 use super::{Session, note_content};
 use crate::{ApiError, DifferenceItem, DifferenceKind, NoteContent, VersionItem};
@@ -115,7 +115,12 @@ impl Session {
         let keeping = KeepVersion::new(&*opened.store, &*opened.history, &*self.clock);
         for note in pending {
             if let Err(error) = keeping.execute(&note) {
-                tracing::warn!(?error, "une version n'a pas pu être gardée");
+                tracing::warn!(
+                    operation = "keep-version",
+                    result = "failed",
+                    code = error.error_text().key(),
+                    "une version n'a pas pu être gardée"
+                );
             }
         }
     }

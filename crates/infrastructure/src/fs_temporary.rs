@@ -68,7 +68,7 @@ fn create_unique(folder: &Path) -> io::Result<(fs::File, PathBuf)> {
 /// Retire un fichier temporaire dont on n'a plus besoin ; s'il est déjà parti, rien à faire.
 pub(crate) fn discard(path: &Path) {
     if let Err(cleanup) = fs::remove_file(path) {
-        tracing::debug!(%cleanup, "fichier temporaire déjà absent");
+        tracing::debug!(operation = "clean-temporary", cause = %cleanup, "fichier temporaire déjà absent");
     }
 }
 

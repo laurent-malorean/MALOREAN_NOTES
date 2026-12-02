@@ -23,6 +23,7 @@ use tauri::webview::InvokeRequest;
 use tauri::{WebviewWindow, WebviewWindowBuilder};
 
 const BRIDGE_SOURCE: &str = include_str!("../../../../ui/src/bridge/index.ts");
+const INDEX_STATUS_SOURCE: &str = include_str!("../../../../ui/src/bridge/index-status.ts");
 
 /// Une fenêtre simulée sur un espace de travail en mémoire, déjà rouvert.
 fn window(notes: &[(&str, &str)]) -> WebviewWindow<MockRuntime> {
@@ -150,7 +151,7 @@ fn the_index_is_rebuilt_on_request_of_the_interface() {
         json!({"folder": "", "order": "title"}),
     );
     assert_eq!(paths(&notes), ["a.md", "b.md"]);
-    assert!(BRIDGE_SOURCE.contains("\"rebuild_index\""));
+    assert!(INDEX_STATUS_SOURCE.contains("\"rebuild_index\""));
 }
 
 #[test]
@@ -163,7 +164,7 @@ fn the_index_overview_is_read_on_request_of_the_interface() {
     call(&window, "rebuild_index", json!({}));
     let after = call(&window, "index_overview", json!({}));
     assert_eq!(after["rebuilt"], "2026-11-16 18h30");
-    assert!(BRIDGE_SOURCE.contains("\"index_overview\""));
+    assert!(INDEX_STATUS_SOURCE.contains("\"index_overview\""));
 }
 
 #[test]

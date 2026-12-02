@@ -27,6 +27,7 @@ test("change de catégorie à la souris et au clavier, et rouvre la dernière ca
     "Écriture",
     "Favoris",
     "Saisie vocale",
+    "Journal technique",
     "Claude",
     "Index",
     "Brancher une IA",
@@ -48,6 +49,7 @@ test("change de catégorie à la souris et au clavier, et rouvre la dernière ca
   await page.keyboard.press("ArrowDown");
   await expect(tab("Favoris")).toHaveAttribute("aria-selected", "true");
   await expect(tab("Favoris")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await expect(tab("Claude")).toBeFocused();

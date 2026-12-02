@@ -331,6 +331,7 @@ fn api_errors() -> Vec<ApiError> {
         ApiError::download_running(MeaningModel::Small),
         ApiError::removing_while_downloading(MeaningModel::Large),
         ApiError::internal(&"tâche interrompue"),
+        ApiError::technical_log_unavailable(),
     ]);
     errors
 }

@@ -237,3 +237,68 @@ fn settings_saved_at_the_same_time_are_all_kept() {
         Some("de")
     );
 }
+
+/// Joue `work` avec un journal technique qui écrit dans `dir/logs`, et rend tout ce qu'il a écrit.
+fn logged(dir: &TempDir, work: impl FnOnce()) -> String {
+    let log = infrastructure::TechnicalLog::default();
+    log.attach(
+        dir.path().join("logs"),
+        infrastructure::LogLimits::default(),
+    )
+    .unwrap();
+    let subscriber =
+        tracing_subscriber::layer::SubscriberExt::with(tracing_subscriber::registry(), log.layer());
+    tracing::subscriber::with_default(subscriber, work);
+    fs::read_dir(dir.path().join("logs"))
+        .unwrap()
+        .map(|entry| fs::read_to_string(entry.unwrap().path()).unwrap())
+        .collect()
+}
+
+#[test]
+fn a_file_set_aside_is_remembered_for_the_launch_and_logged_without_its_content() {
+    let dir = TempDir::new().unwrap();
+    let (file, preferences) = preferences_in(&dir);
+    // Du JSON de la mauvaise forme : le message de serde citerait la valeur.
+    fs::write(&file, r#"{"workspaces": "CONTENU-SECRET-DE-NOTE"}"#).unwrap();
+    assert!(!preferences.was_set_aside());
+    let written = logged(&dir, || {
+        assert_eq!(preferences.workspaces().unwrap(), Workspaces::default());
+    });
+    assert!(preferences.was_set_aside());
+    assert!(written.contains("read-preferences"), "{written}");
+    assert!(written.contains("set-aside"), "{written}");
+    assert!(!written.contains("CONTENU-SECRET"), "{written}");
+    assert!(!written.contains("preferences.json"), "{written}");
+}
+
+#[test]
+fn preferences_that_cannot_be_written_are_logged_as_a_failure() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = TempDir::new().unwrap();
+    let folder = dir.path().join("config");
+    fs::create_dir(&folder).unwrap();
+    // Un dossier en lecture seule : l'absence du fichier se lit, mais rien ne s'y écrit.
+    fs::set_permissions(&folder, fs::Permissions::from_mode(0o500)).unwrap();
+    let preferences = JsonPreferences::new(folder.join("p.json"));
+    let written = logged(&dir, || {
+        preferences.save_workspaces(&one()).unwrap_err();
+    });
+    fs::set_permissions(&folder, fs::Permissions::from_mode(0o700)).unwrap();
+    assert!(written.contains("save-preferences"), "{written}");
+    assert!(written.contains("failed"), "{written}");
+}
+
+#[test]
+fn preferences_that_cannot_be_read_are_logged_as_a_failure() {
+    let dir = TempDir::new().unwrap();
+    // Le fichier des préférences est un dossier : la lecture échoue, sans être une absence.
+    fs::create_dir(dir.path().join("p.json")).unwrap();
+    let preferences = JsonPreferences::new(dir.path().join("p.json"));
+    let written = logged(&dir, || {
+        preferences.workspaces().unwrap_err();
+    });
+    assert!(written.contains("read-preferences"), "{written}");
+    assert!(written.contains("failed"), "{written}");
+    assert!(!preferences.was_set_aside());
+}

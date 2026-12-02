@@ -1058,6 +1058,12 @@ button {
   gap: 0.6rem;
   pointer-events: none;
 }
+/* Les messages qui restent (avertissements de l'application), sous les messages passagers. */
+.status-pinned {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
 .toast {
   --toast-color: var(--success);
   display: grid;

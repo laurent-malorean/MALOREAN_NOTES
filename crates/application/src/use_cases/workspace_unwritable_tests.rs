@@ -52,4 +52,7 @@ impl Preferences for Unwritable {
     fn save_allowed_servers(&self, servers: &[ServerName]) -> Result<(), StoreError> {
         self.0.save_allowed_servers(servers)
     }
+    fn was_set_aside(&self) -> bool {
+        self.0.was_set_aside()
+    }
 }

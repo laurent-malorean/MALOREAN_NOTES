@@ -3,6 +3,7 @@
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, PoisonError};
 
 use application::{
@@ -276,6 +277,8 @@ pub struct JsonPreferences {
     /// Une seule lecture ou relecture-puis-écriture à la fois : deux réglages enregistrés en même
     /// temps ne se perdent pas l'un l'autre (fiche 0147).
     lock: Mutex<()>,
+    /// Un fichier illisible a été mis de côté depuis le lancement.
+    set_aside: AtomicBool,
 }
 
 impl JsonPreferences {
@@ -285,6 +288,7 @@ impl JsonPreferences {
         Self {
             file,
             lock: Mutex::new(()),
+            set_aside: AtomicBool::new(false),
         }
     }
 
@@ -294,12 +298,26 @@ impl JsonPreferences {
         match fs::read(&self.file) {
             // Des préférences abîmées ne doivent pas empêcher le lancement : on repart de zéro.
             Ok(bytes) => Ok(serde_json::from_slice(&bytes).unwrap_or_else(|error| {
-                tracing::warn!(%error, "préférences illisibles, mises de côté");
+                // Jamais le message de serde : il peut citer une valeur du fichier.
+                tracing::warn!(
+                    operation = "read-preferences",
+                    result = "set-aside",
+                    cause = %damage(&error),
+                    "préférences illisibles, mises de côté"
+                );
                 self.set_aside();
                 Stored::default()
             })),
             Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Stored::default()),
-            Err(error) => Err(unavailable(&error)),
+            Err(error) => {
+                tracing::warn!(
+                    operation = "read-preferences",
+                    result = "failed",
+                    cause = %error,
+                    "préférences impossibles à lire"
+                );
+                Err(unavailable(&error))
+            }
         }
     }
 
@@ -308,6 +326,7 @@ impl JsonPreferences {
     /// (`-2`, `-3`…) si ce nom est pris aussi. Il quitte sa place : les lectures suivantes
     /// trouvent l'absence de fichier, donc les valeurs par défaut, sans empiler de copies.
     fn set_aside(&self) {
+        self.set_aside.store(true, Ordering::SeqCst);
         let mut base = self.file.clone().into_os_string();
         base.push(".abime");
         let base = PathBuf::from(base);
@@ -319,7 +338,12 @@ impl JsonPreferences {
             return;
         };
         if let Err(error) = fs::rename(&self.file, &free) {
-            tracing::warn!(%error, "préférences illisibles, copie impossible");
+            tracing::warn!(
+                operation = "set-aside-preferences",
+                result = "failed",
+                cause = %error,
+                "préférences illisibles, copie impossible"
+            );
         }
     }
 
@@ -359,7 +383,16 @@ impl JsonPreferences {
     fn update(&self, change: impl FnOnce(Stored) -> Stored) -> Result<(), StoreError> {
         let _guard = self.lock.lock().unwrap_or_else(PoisonError::into_inner);
         let kept = self.load()?;
-        self.save(&change(kept))
+        self.save(&change(kept)).inspect_err(|error| {
+            if let StoreError::Unavailable(cause) = error {
+                tracing::warn!(
+                    operation = "save-preferences",
+                    result = "failed",
+                    cause = %cause,
+                    "préférences impossibles à écrire"
+                );
+            }
+        })
     }
 }
 
@@ -456,6 +489,10 @@ impl Preferences for JsonPreferences {
         })
     }
 
+    fn was_set_aside(&self) -> bool {
+        self.set_aside.load(Ordering::SeqCst)
+    }
+
     fn save_allowed_servers(&self, servers: &[ServerName]) -> Result<(), StoreError> {
         self.update(|mut kept| {
             kept.allowed_mcp_servers = servers
@@ -465,6 +502,17 @@ impl Preferences for JsonPreferences {
             kept.rewritten()
         })
     }
+}
+
+/// Ce que le journal dit d'un fichier illisible : la sorte d'erreur et sa place, sans une
+/// valeur du fichier.
+fn damage(error: &serde_json::Error) -> String {
+    format!(
+        "JSON {:?}, ligne {} colonne {}",
+        error.classify(),
+        error.line(),
+        error.column()
+    )
 }
 
 fn unavailable(error: &dyn std::error::Error) -> StoreError {

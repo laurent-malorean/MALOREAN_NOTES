@@ -34,13 +34,23 @@ pub struct TauriScreen<R: Runtime>(pub AppHandle<R>);
 impl<R: Runtime> crate::AppScreen for TauriScreen<R> {
     fn show_note(&self, path: &str) {
         if let Err(error) = self.0.emit(CLAUDE_SHOWS_NOTE, path) {
-            tracing::warn!(%error, "note à montrer non transmise à l'interface");
+            tracing::warn!(
+                operation = "send-note-to-show",
+                result = "failed",
+                cause = %error,
+                "note à montrer non transmise à l'interface"
+            );
         }
     }
 
     fn ask_view(&self, request: u64) {
         if let Err(error) = self.0.emit(CLAUDE_ASKS_VIEW, request) {
-            tracing::warn!(%error, "demande de la note regardée non transmise à l'interface");
+            tracing::warn!(
+                operation = "send-view-request",
+                result = "failed",
+                cause = %error,
+                "demande de la note regardée non transmise à l'interface"
+            );
         }
     }
 }
@@ -107,7 +117,12 @@ pub async fn send_to_claude<R: Runtime>(
             turn_settings(settings, changes_allowed),
             |event| {
                 if let Err(error) = app.emit(CLAUDE_EVENT, event) {
-                    tracing::warn!(%error, "événement de Claude non transmis à l'interface");
+                    tracing::warn!(
+                        operation = "send-claude-event",
+                        result = "failed",
+                        cause = %error,
+                        "événement de Claude non transmis à l'interface"
+                    );
                 }
             },
         )
@@ -142,7 +157,12 @@ pub async fn log_in_to_claude<R: Runtime>(
     in_background(move || {
         session.log_in_to_claude(|address| {
             if let Err(error) = app.emit(CLAUDE_SIGN_IN, address) {
-                tracing::warn!(%error, "adresse de connexion non transmise à l'interface");
+                tracing::warn!(
+                    operation = "send-sign-in-address",
+                    result = "failed",
+                    cause = %error,
+                    "adresse de connexion non transmise à l'interface"
+                );
             }
         })
     })

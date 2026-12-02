@@ -127,4 +127,84 @@ describe("messages", () => {
     messages.run(Promise.reject(new Error("refusé")));
     await vi.waitFor(() => expect(texts(status)).toEqual(["traduit : refusé"]));
   });
+
+  describe("messages qui restent", () => {
+    const pinned = (status: HTMLElement) =>
+      [...status.querySelectorAll<HTMLElement>(".status-pinned > .toast")].map(
+        (t) => t.textContent,
+      );
+
+    it("reste après les cinq secondes, sous les messages passagers", () => {
+      vi.useFakeTimers();
+      const { status, messages } = mount();
+      messages.pin({ message: "À savoir", kind: "warning" });
+      messages.show("Fait");
+      vi.advanceTimersByTime(STATUS_DURATION_MS * 3);
+      expect(pinned(status)).toEqual(["À savoir"]);
+      expect(status.firstElementChild?.className).toBe("status-pinned");
+    });
+
+    it("n'est pas compté parmi les quatre messages visibles, et ne les chasse pas", () => {
+      const { status, messages } = mount();
+      messages.pin({ message: "Reste", kind: "warning" });
+      for (let i = 0; i < MAX_TOASTS + 2; i++) messages.show(`Message ${i}`);
+      expect(pinned(status)).toHaveLength(1);
+      expect(status.querySelectorAll(":scope > .toast")).toHaveLength(MAX_TOASTS);
+    });
+
+    it("est un avertissement : orange, avec sa croix, annoncé comme les autres messages", () => {
+      const { status, messages } = mount();
+      messages.pin({ message: "Attention", kind: "warning" });
+      const toast = status.querySelector<HTMLElement>(".status-pinned > .toast");
+      expect(toast?.className).toBe("toast toast-warning");
+      expect(toast?.querySelector<HTMLButtonElement>(".toast-close")?.type).toBe("button");
+    });
+
+    it("la croix le retire et dit qu'il a été fermé", () => {
+      const { status, messages } = mount();
+      const removed = vi.fn();
+      messages.pin({ message: "Attention", kind: "warning", removed });
+      status.querySelector<HTMLButtonElement>(".status-pinned .toast-close")?.click();
+      expect(pinned(status)).toEqual([]);
+      expect(removed).toHaveBeenCalledExactlyOnceWith(true);
+    });
+
+    it("son bouton d'action le retire, lance l'action et dit qu'il n'a pas été fermé", async () => {
+      const { status, messages } = mount();
+      const removed = vi.fn();
+      const run = vi.fn(async () => undefined);
+      messages.pin({
+        message: "Attention",
+        kind: "warning",
+        action: { label: "Faire", run },
+        removed,
+      });
+      const button = status.querySelector<HTMLButtonElement>(".status-pinned .toast-action");
+      expect(button?.textContent).toBe("Faire");
+      button?.click();
+      expect(pinned(status)).toEqual([]);
+      expect(run).toHaveBeenCalledOnce();
+      expect(removed).toHaveBeenCalledExactlyOnceWith(false);
+    });
+
+    it("l'erreur de son action est montrée", async () => {
+      const { status, messages } = mount();
+      messages.pin({
+        message: "Attention",
+        kind: "warning",
+        action: { label: "Faire", run: () => Promise.reject(new Error("refusé")) },
+      });
+      status.querySelector<HTMLButtonElement>(".status-pinned .toast-action")?.click();
+      await vi.waitFor(() => expect(texts(status)).toContain("traduit : refusé"));
+    });
+
+    it("se retire par ce que `pin` rend, sans dire qu'il a été fermé", () => {
+      const { status, messages } = mount();
+      const removed = vi.fn();
+      const remove = messages.pin({ message: "Attention", kind: "warning", removed });
+      remove();
+      expect(pinned(status)).toEqual([]);
+      expect(removed).not.toHaveBeenCalled();
+    });
+  });
 });

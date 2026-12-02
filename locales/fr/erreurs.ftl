@@ -178,3 +178,4 @@ erreurs-menu-echec = la barre des menus n'a pas pu être construite : { $raison 
 erreurs-pas-une-adresse-web = « { $texte } » n'est pas une adresse web
 erreurs-reglages-macos-pas-ouverts = les réglages de macOS ne se sont pas ouverts : { $raison }
 erreurs-interne = erreur interne : { $raison }
+erreurs-journal-technique-indisponible = le journal technique n'est pas disponible

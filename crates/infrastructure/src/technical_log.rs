@@ -1,0 +1,171 @@
+//! Le journal technique (fiche 0153) : ce que l'application raconte d'elle-même, gardé dans des
+//! fichiers du dossier des données de l'application, pour comprendre un incident après la
+//! fermeture. Une ligne JSON par événement, jamais le contenu d'une note, d'une conversation, d'un
+//! secret ni d'une recherche : seuls les champs de [`ALLOWED_FIELDS`] sont écrits.
+
+mod files;
+mod line;
+
+use std::fmt::Debug;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, PoisonError, RwLock};
+
+use jiff::Timestamp;
+use tracing::level_filters::LevelFilter;
+use tracing::{Event, Subscriber};
+use tracing_subscriber::filter::Targets;
+use tracing_subscriber::layer::{Context, Layer};
+
+pub use files::{FILE_BYTES, FOLDER_BYTES, KEPT_DAYS, LogLimits};
+pub use line::ALLOWED_FIELDS;
+
+use files::LogFiles;
+use line::Line;
+
+/// Le niveau gardé par défaut : les informations rares (démarrage), les avertissements et les
+/// erreurs ; jamais le détail d'un cas normal.
+pub const DEFAULT_LEVEL: LevelFilter = LevelFilter::INFO;
+
+/// Les crates dont les événements sont gardés au niveau choisi ; ceux des dépendances ne le sont
+/// qu'à partir de l'avertissement.
+const OWN_TARGETS: [&str; 5] = [
+    "malorean_notes",
+    "api",
+    "application",
+    "infrastructure",
+    "domain",
+];
+
+/// Le niveau demandé par `name` (`error`, `warn`, `info` ou `debug`, majuscules ignorées) ; le
+/// niveau par défaut pour tout autre texte.
+#[must_use]
+pub fn level_named(name: Option<&str>) -> LevelFilter {
+    match name.map(str::to_ascii_lowercase).as_deref() {
+        Some("error") => LevelFilter::ERROR,
+        Some("warn") => LevelFilter::WARN,
+        Some("debug") => LevelFilter::DEBUG,
+        _ => DEFAULT_LEVEL,
+    }
+}
+
+/// Le filtre du journal : le `level` pour les crates de l'application, l'avertissement pour le
+/// reste.
+#[must_use]
+pub fn log_filter(level: LevelFilter) -> Targets {
+    Targets::new()
+        .with_default(LevelFilter::WARN)
+        .with_targets(OWN_TARGETS.map(|target| (target, level)))
+}
+
+/// Ce qui donne l'heure du journal.
+pub trait LogTime: Send + Sync + Debug {
+    /// L'instant présent.
+    fn now(&self) -> Timestamp;
+}
+
+/// L'heure du Mac.
+#[derive(Debug, Default)]
+struct SystemLogTime;
+
+impl LogTime for SystemLogTime {
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "l'horloge du journal est, avec l'horloge réelle, le seul endroit qui lit l'heure"
+    )]
+    fn now(&self) -> Timestamp {
+        Timestamp::now()
+    }
+}
+
+#[derive(Debug)]
+struct Sink {
+    files: RwLock<Option<LogFiles>>,
+    time: Arc<dyn LogTime>,
+}
+
+/// Le journal technique : prêt dès le lancement, il n'écrit dans un dossier qu'une fois
+/// [`TechnicalLog::attach`] appelé (le dossier des données de l'application n'est connu qu'au
+/// démarrage de Tauri).
+#[derive(Debug, Clone)]
+pub struct TechnicalLog {
+    sink: Arc<Sink>,
+}
+
+impl Default for TechnicalLog {
+    fn default() -> Self {
+        Self::with_time(Arc::new(SystemLogTime))
+    }
+}
+
+impl TechnicalLog {
+    /// Un journal qui lit l'heure sur `time`.
+    #[must_use]
+    pub fn with_time(time: Arc<dyn LogTime>) -> Self {
+        Self {
+            sink: Arc::new(Sink {
+                files: RwLock::new(None),
+                time,
+            }),
+        }
+    }
+
+    /// La couche à brancher sur les événements de `tracing`.
+    #[must_use]
+    pub fn layer(&self) -> TechnicalLogLayer {
+        TechnicalLogLayer {
+            sink: Arc::clone(&self.sink),
+        }
+    }
+
+    /// Écrit désormais dans `folder`, créé au besoin et nettoyé selon `limits`.
+    ///
+    /// # Errors
+    ///
+    /// Le dossier ne peut pas être créé : le journal reste muet, l'application continue.
+    pub fn attach(&self, folder: PathBuf, limits: LogLimits) -> io::Result<()> {
+        let files = LogFiles::open(folder, limits, self.sink.time.now())?;
+        *self
+            .sink
+            .files
+            .write()
+            .unwrap_or_else(PoisonError::into_inner) = Some(files);
+        Ok(())
+    }
+
+    /// Le dossier du journal, une fois branché.
+    #[must_use]
+    pub fn folder(&self) -> Option<PathBuf> {
+        let files = self
+            .sink
+            .files
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        files
+            .as_ref()
+            .map(|files| Path::to_path_buf(files.folder()))
+    }
+}
+
+/// La couche qui écrit chaque événement dans le journal.
+#[derive(Debug)]
+pub struct TechnicalLogLayer {
+    sink: Arc<Sink>,
+}
+
+impl<S: Subscriber> Layer<S> for TechnicalLogLayer {
+    fn on_event(&self, event: &Event<'_>, _context: Context<'_, S>) {
+        let files = self
+            .sink
+            .files
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        let Some(files) = files.as_ref() else {
+            return;
+        };
+        let now = self.sink.time.now();
+        // Le journal ne peut pas se plaindre de lui-même : une ligne perdue (disque plein) ne
+        // doit jamais arrêter l'application.
+        files.append(&Line::of(event, now).json(), now).ok();
+    }
+}

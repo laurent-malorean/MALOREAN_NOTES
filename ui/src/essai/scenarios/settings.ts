@@ -385,6 +385,7 @@ const TABS = [
   "Écriture",
   "Favoris",
   "Saisie vocale",
+  "Journal technique",
   "Claude",
   "Index",
   "Brancher une IA",
@@ -429,7 +430,7 @@ function checkClose(trial: Trial, { fermer, fenêtre }: Boxes): void {
   );
 }
 
-/** La fenêtre des Réglages garde la même taille et la même place sur les sept catégories, la croix dans l'écran. */
+/** La fenêtre des Réglages garde la même taille et la même place sur les huit catégories, la croix dans l'écran. */
 async function fixedSize(trial: Trial): Promise<void> {
   const window = await openSettings();
   const first = await showCategory(window, TABS[0] as string).then(() => windowBoxes(window));
@@ -489,6 +490,58 @@ async function allowedWorkspacesCategory(trial: Trial, env: Env): Promise<void> 
   closeSettings(window);
 }
 
+/** Le bouton « Afficher dans le Finder » (actif, assez haut, dans la fenêtre) et le dossier montré (tenant dans la fenêtre). */
+function checkLogButton(
+  trial: Trial,
+  window: HTMLElement,
+  panel: HTMLElement,
+  shown: HTMLElement,
+): void {
+  const button = findAll<HTMLButtonElement>("button", panel).find(
+    (b) => b.textContent === "Afficher dans le Finder",
+  );
+  const [frame, box] = [rectOf(window), button ? rectOf(button) : null];
+  trial.measure("journal technique", { fenêtre: frame, bouton: box, dossier: rectOf(shown) });
+  trial.check(
+    "le bouton « Afficher dans le Finder » est actif, visible et dans la fenêtre",
+    button !== undefined &&
+      !button.disabled &&
+      box !== null &&
+      box.width > 0 &&
+      box.height > MIN_HEIGHT &&
+      box.x >= frame.x &&
+      box.x + box.width <= frame.x + frame.width,
+    box === null ? "absent" : `${Math.round(box.width)}x${Math.round(box.height)}`,
+  );
+  trial.check(
+    "le dossier du journal tient dans la fenêtre, sans être coupé",
+    rectOf(shown).x + rectOf(shown).width <= frame.x + frame.width &&
+      shown.scrollWidth <= shown.clientWidth + PIXEL,
+  );
+}
+
+/** La catégorie « Journal technique » : le dossier du vrai journal est lu par le vrai Rust, montré et atteignable. */
+async function technicalLogCategory(trial: Trial, env: Env): Promise<void> {
+  const window = await openSettings();
+  const panel = await showCategory(window, "Journal technique");
+  const shown = await until(
+    "le dossier du journal technique",
+    () => {
+      const folder = find<HTMLElement>(".technical-log-folder", panel);
+      return folder && !folder.hidden && folder.textContent?.startsWith("/") ? folder : null;
+    },
+    WAIT,
+  );
+  const real = await env.bridge.technicalLogFolder();
+  trial.check(
+    "le dossier montré est celui que Rust donne, dans le dossier de données de l'application",
+    shown.textContent === real && real.endsWith("/logs"),
+    String(shown.textContent),
+  );
+  checkLogButton(trial, window, panel, shown);
+  closeSettings(window);
+}
+
 export const settingsScenarios = (env: Env): Scenario[] => [
   { name: "Réglages : catégorie Index, barre de progression", run: (t) => indexCategory(t) },
   {
@@ -499,6 +552,10 @@ export const settingsScenarios = (env: Env): Scenario[] => [
     name: "Réglages : catégorie Brancher une IA, cases des espaces de travail",
     run: (t) => allowedWorkspacesCategory(t, env),
   },
-  { name: "Réglages : même fenêtre sur les sept catégories", run: (t) => fixedSize(t) },
+  { name: "Réglages : même fenêtre sur les huit catégories", run: (t) => fixedSize(t) },
+  {
+    name: "Réglages : catégorie Journal technique, dossier réel",
+    run: (t) => technicalLogCategory(t, env),
+  },
   { name: "Réglages : choix de dossier (modèles, journal)", run: (t) => folderChoices(t, env) },
 ];

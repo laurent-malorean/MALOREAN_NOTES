@@ -361,7 +361,15 @@ impl ClaudeCodeCli {
         let mut command = claude_command(program);
         command.stdin(Stdio::piped()).stdout(Stdio::piped());
         configure(&mut command);
-        let mut child = command.spawn().map_err(|_| ClaudeError::Missing)?;
+        let mut child = command.spawn().map_err(|error| {
+            tracing::warn!(
+                operation = "launch-claude",
+                result = "failed",
+                cause = %error,
+                "le programme claude n'a pas pu être lancé"
+            );
+            ClaudeError::Missing
+        })?;
         let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
             unreachable!("l'entrée et la sortie sont demandées en tuyaux")
         };
@@ -399,6 +407,12 @@ impl ClaudeCodeCli {
         if succeeded || summarized {
             Ok(())
         } else {
+            // Ce que `claude` a dit peut citer la conversation : le journal n'en garde rien.
+            tracing::warn!(
+                operation = "run-claude",
+                result = "failed",
+                "le tour de Claude s'est terminé sans bilan ni succès"
+            );
             Err(ClaudeError::Failed(
                 reason.unwrap_or_else(|| "aucun bilan".to_owned()),
             ))

@@ -178,3 +178,4 @@ erreurs-menu-echec = Non è stato possibile creare la barra dei menu: { $raison 
 erreurs-pas-une-adresse-web = “{ $texte }” non è un indirizzo web
 erreurs-reglages-macos-pas-ouverts = Le impostazioni di macOS non si sono aperte: { $raison }
 erreurs-interne = Errore interno: { $raison }
+erreurs-journal-technique-indisponible = Il registro tecnico non è disponibile

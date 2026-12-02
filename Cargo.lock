@@ -118,6 +118,7 @@ version = "0.1.0"
 dependencies = [
  "domain",
  "thiserror 2.0.21",
+ "tracing",
 ]
 
 [[package]]
@@ -2447,6 +2448,7 @@ dependencies = [
  "tempfile",
  "tokenizers 0.22.2",
  "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

@@ -65,7 +65,6 @@ import type { WorkspaceChanged } from "./generated/WorkspaceChanged";
 import type { WorkspaceInfo } from "./generated/WorkspaceInfo";
 import type { WorkspaceItem } from "./generated/WorkspaceItem";
 import type { WorkspaceNoteItem } from "./generated/WorkspaceNoteItem";
-import type { IndexOverviewItem } from "./generated/IndexOverviewItem";
 import type { LinkingNoteItem } from "./generated/LinkingNoteItem";
 import type { LinkResolutionItem } from "./generated/LinkResolutionItem";
 import type { LinkableItem } from "./generated/LinkableItem";
@@ -87,6 +86,8 @@ import type { WritingActionItem } from "./generated/WritingActionItem";
 
 // L'agenda 12 a son propre fichier : ses commandes et ses types sont ceux du pont.
 export * from "./agenda-12";
+export * from "./app-status";
+export * from "./index-status";
 export * from "./language";
 export * from "./mcp-servers";
 export * from "./mind-map";
@@ -219,9 +220,6 @@ export const noteTags = (path: string) => invoke<string[]>("note_tags", { path }
 /** Donne ces étiquettes au contenu `path`, le reste du fichier inchangé ; rend celles qui sont écrites. */
 export const changeNoteTags = (path: string, tags: readonly string[]) =>
   invoke<string[]>("change_note_tags", { path, tags });
-/** Reconstruit l'index de l'espace de travail ouvert à partir de ses fichiers. */
-export const rebuildIndex = () => invoke<null>("rebuild_index");
-export const indexOverview = () => invoke<IndexOverviewItem>("index_overview");
 /** Ce que désigne chacune des cibles de liens (`titre`, `nom.canvas`, `Dossier/titre`), dans le même ordre ; `from` est la note où elles sont écrites. */
 export const resolveLinks = (targets: readonly string[], from?: string) =>
   invoke<LinkResolutionItem[]>("resolve_links", { targets, from });

@@ -23,6 +23,7 @@ const CATEGORY_ICONS: Readonly<Record<string, AppIcon>> = {
   Écriture: "edit",
   Favoris: "star",
   "Saisie vocale": "microphone",
+  "Journal technique": "lines",
   Claude: "claude",
   Index: "search",
   "Brancher une IA": "plug",

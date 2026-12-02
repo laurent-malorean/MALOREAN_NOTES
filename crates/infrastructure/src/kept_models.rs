@@ -134,7 +134,11 @@ impl Drop for KeptModels {
         if let Some(purger) = self.purger.take()
             && purger.join().is_err()
         {
-            tracing::warn!("le fil de purge du modèle de sens s'est arrêté sur une erreur");
+            tracing::warn!(
+                operation = "purge-meaning-model",
+                result = "failed",
+                "le fil de purge du modèle de sens s'est arrêté sur une erreur"
+            );
         }
     }
 }

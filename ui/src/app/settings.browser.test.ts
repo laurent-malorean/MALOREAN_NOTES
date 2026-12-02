@@ -29,6 +29,8 @@ function setup(
   const backend = {
     interfaceLanguage: vi.fn(async () => null as string | null),
     chooseInterfaceLanguage: vi.fn(async () => null),
+    technicalLogFolder: vi.fn(async () => "/Users/moi/Library/Application Support/notes/logs"),
+    openTechnicalLogFolder: vi.fn(async () => null),
   };
   const reload = vi.fn();
   const shown: string[] = [];
@@ -37,6 +39,7 @@ function setup(
     {
       ...{ columns: columns.open, storage, systemDark, groups, reload },
       ...{ backend, show: (message: string) => void shown.push(message), error: () => undefined },
+      run: (action: Promise<unknown>) => void action.catch(() => undefined),
     },
   );
   return {

@@ -54,7 +54,12 @@ impl WorkspaceWatcher for FsWorkspaceWatcher {
                             listener(change);
                         }
                     }
-                    Err(error) => tracing::warn!(%error, "surveillance de l'espace de travail"),
+                    Err(error) => tracing::warn!(
+                        operation = "watch-workspace",
+                        result = "failed",
+                        cause = %error,
+                        "surveillance de l'espace de travail"
+                    ),
                 },
             )
             .map_err(unavailable)?;

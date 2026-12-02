@@ -2,9 +2,9 @@
 
 use std::sync::{Arc, PoisonError};
 
-use application::use_cases::{KeepVersionsBeforeChange, RefreshIndex};
+use application::use_cases::KeepVersionsBeforeChange;
 use application::{AppError, WorkspaceWatcher};
-use domain::NotePath;
+use domain::{HasErrorText, NotePath};
 
 use super::Session;
 use crate::{ApiError, WorkspaceChanged};
@@ -36,6 +36,7 @@ impl Session {
         };
         let opened = self.opened()?;
         let (store, index, history) = (opened.store, opened.index, opened.history);
+        let indexed = opened.indexed;
         let clock = Arc::clone(&self.clock);
         let worker = Arc::clone(&self.worker);
         let watching = watcher
@@ -47,14 +48,15 @@ impl Session {
                         KeepVersionsBeforeChange::new(&*store, &*index, &*history, &*clock);
                     if let Err(error) = keeping.execute(&change.notes) {
                         tracing::warn!(
-                            ?error,
+                            operation = "keep-version-before-change",
+                            result = "failed",
+                            code = error.error_text().key(),
                             "le texte d'avant le changement n'a pas pu être gardé"
                         );
                     }
-                    // L'index suit les fichiers avant que l'interface ne relise la liste.
-                    if let Err(error) = RefreshIndex::new(&*store, &*index).execute() {
-                        tracing::warn!(?error, "l'index n'a pas pu suivre le changement");
-                    }
+                    // L'index suit les fichiers avant que l'interface ne relise la liste ; s'il ne
+                    // le peut pas, il est à reconstruire (les notes, elles, n'ont rien perdu).
+                    indexed.refresh_index();
                     worker.request();
                     announce(WorkspaceChanged {
                         notes: change.notes.iter().map(NotePath::to_path).collect(),

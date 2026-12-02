@@ -24,7 +24,8 @@ impl WorkspaceOpener for FsWorkspaceOpener {
         let orphans = store.remove_orphan_temporaries();
         if orphans > 0 {
             tracing::info!(
-                orphans,
+                operation = "remove-orphan-writes",
+                result = "removed",
                 "fichiers temporaires d'une écriture interrompue retirés"
             );
         }

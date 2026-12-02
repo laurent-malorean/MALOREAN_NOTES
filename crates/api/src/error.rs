@@ -35,6 +35,7 @@ pub struct ApiError {
 impl ApiError {
     /// L'erreur dite par `text`, avec `message` pour les IA et les journaux.
     pub(crate) fn said(text: &ErrorText, message: String) -> Self {
+        log_failure(text);
         Self {
             message,
             key: text.key().to_owned(),
@@ -139,6 +140,14 @@ impl ApiError {
         )
     }
 
+    /// Le journal technique n'a pas de dossier : il est muet (fiche 0153).
+    pub(crate) fn technical_log_unavailable() -> Self {
+        Self::said(
+            &ErrorText::new("erreurs-journal-technique-indisponible"),
+            "le journal technique n'est pas disponible".to_owned(),
+        )
+    }
+
     /// Cette session n'a pas de quoi brancher une IA.
     pub(crate) fn connection_unavailable() -> Self {
         Self::said(
@@ -196,11 +205,39 @@ impl ApiError {
     }
 
     pub(crate) fn internal(reason: &impl Display) -> Self {
-        tracing::error!(%reason, "erreur interne");
         Self::said(
             &ErrorText::new("erreurs-interne").with("raison", reason),
             format!("erreur interne : {reason}"),
         )
+    }
+}
+
+/// Une erreur rendue à l'interface laisse une trace dans le journal technique : sa clé de
+/// catalogue (`code`). Une erreur qui porte une `raison` est un échec du système : avertissement,
+/// avec cette phrase du système (`cause`). Les autres sont des refus : information, rien de plus.
+/// Jamais les autres paramètres : ils nomment des notes, des dossiers, des termes.
+fn log_failure(text: &ErrorText) {
+    let key = text.key();
+    let cause = text
+        .params()
+        .iter()
+        .find(|(name, _)| *name == "raison")
+        .map(|(_, value)| value.as_str());
+    if let Some(cause) = cause {
+        tracing::warn!(
+            operation = "command",
+            result = "failed",
+            code = key,
+            cause,
+            "commande en échec"
+        );
+    } else {
+        tracing::info!(
+            operation = "command",
+            result = "refused",
+            code = key,
+            "commande refusée"
+        );
     }
 }
 

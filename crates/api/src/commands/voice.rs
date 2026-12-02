@@ -25,7 +25,12 @@ pub struct TauriVoiceEvents<R: Runtime>(pub AppHandle<R>);
 impl<R: Runtime> application::VoiceEvents for TauriVoiceEvents<R> {
     fn voice_event(&self, event: &VoiceEvent) {
         if let Err(error) = self.0.emit(VOICE_INPUT_EVENT, VoiceEventItem::from(event)) {
-            tracing::warn!(%error, "événement de la saisie vocale non transmis à l'interface");
+            tracing::warn!(
+                operation = "send-voice-event",
+                result = "failed",
+                cause = %error,
+                "événement de la saisie vocale non transmis à l'interface"
+            );
         }
     }
 }

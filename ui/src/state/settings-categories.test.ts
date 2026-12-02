@@ -31,12 +31,13 @@ const broken = {
 };
 
 describe("catégories des réglages", () => {
-  it("sont Affichage, Écriture, Favoris, Saisie vocale, puis Claude, Index et Brancher une IA", () => {
+  it("sont Affichage, Écriture, Favoris, Saisie vocale, Journal technique, puis Claude, Index et Brancher une IA", () => {
     expect(SETTINGS_CATEGORIES.map((category) => category.name)).toEqual([
       "Affichage",
       "Écriture",
       "Favoris",
       "Saisie vocale",
+      "Journal technique",
       "Claude",
       "Index",
       "Brancher une IA",
@@ -49,6 +50,7 @@ describe("catégories des réglages", () => {
       "Écriture",
       "Favoris",
       "Saisie vocale",
+      "Journal technique",
       "Claude",
       "Index",
       "Brancher une IA",
@@ -61,14 +63,16 @@ describe("catégories des réglages", () => {
       ["Écriture", "Modèles", "Journal", "Reporting"],
       ["Favoris"],
       ["Saisie vocale"],
+      ["Journal technique"],
       ["Claude", "Serveurs MCP"],
       ["Index", "Recherche par le sens"],
       ["Brancher une IA", "Ce que les IA peuvent faire"],
     ]);
   });
 
-  it("rangent les quatre premières dans le groupe sans titre, les trois autres sous « Intelligence »", () => {
+  it("rangent les cinq premières dans le groupe sans titre, les trois autres sous « Intelligence »", () => {
     expect(SETTINGS_CATEGORIES.map((category) => category.section)).toEqual([
+      "general",
       "general",
       "general",
       "general",
@@ -78,6 +82,7 @@ describe("catégories des réglages", () => {
       "intelligence",
     ]);
     expect(SETTINGS_CATEGORIES.map((_, index) => sectionTitle(index))).toEqual([
+      null,
       null,
       null,
       null,
@@ -102,6 +107,7 @@ describe("catégories des réglages", () => {
       "Ce que les IA peuvent faire",
       "Favoris",
       "Saisie vocale",
+      "Journal technique",
       "Index",
       "Recherche par le sens",
     ].map((name) => ({ name }));
@@ -110,6 +116,7 @@ describe("catégories des réglages", () => {
       ["Écriture", "Modèles", "Journal", "Reporting"],
       ["Favoris"],
       ["Saisie vocale"],
+      ["Journal technique"],
       ["Claude", "Serveurs MCP"],
       ["Index", "Recherche par le sens"],
       ["Brancher une IA", "Ce que les IA peuvent faire"],
@@ -118,7 +125,7 @@ describe("catégories des réglages", () => {
 
   it("mettent une partie inconnue dans la première catégorie", () => {
     const placed = placeInCategories([{ name: "Autre" }, { name: "Claude" }]);
-    expect(placed.map((category) => category.length)).toEqual([1, 0, 0, 0, 1, 0, 0]);
+    expect(placed.map((category) => category.length)).toEqual([1, 0, 0, 0, 0, 1, 0, 0]);
   });
 
   it("passent à la catégorie voisine avec les flèches haut et bas, en faisant le tour", () => {
@@ -140,9 +147,9 @@ describe("catégories des réglages", () => {
 
   it("rouvrent la dernière catégorie ouverte, gardée sous la clé d'avant les catégories", () => {
     const storage = memoryStorage();
-    saveSettingsCategory(storage, 5);
+    saveSettingsCategory(storage, 6);
     expect(storage.items.get("malorean.settings-tab")).toBe("Index");
-    expect(loadSettingsCategory(storage)).toBe(5);
+    expect(loadSettingsCategory(storage)).toBe(6);
   });
 
   it("retombent sur la première catégorie si rien n'est gardé, si la valeur est illisible ou si le stockage est refusé", () => {

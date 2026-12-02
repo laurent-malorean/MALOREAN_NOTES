@@ -173,3 +173,11 @@ reglages-langue-espanol = Español
 reglages-langue-deutsch = Deutsch
 reglages-langue-refus-saisie-vocale = Beende die Spracheingabe, bevor du die Sprache wechselst.
 reglages-langue-refus-telechargement = Warte, bis der Download des Modells beendet ist, bevor du die Sprache wechselst.
+
+# Le journal technique (fiche 0153)
+reglages-categorie-journal-technique = Protokoll
+reglages-journal-technique-objet = Was die App über sich selbst festhält, um einen Vorfall nachträglich zu verstehen: eine Zeile pro Ereignis, mit der Operation, ihrem Ergebnis und einem Fehlercode. Niemals der Inhalt von Notizen, von Unterhaltungen mit Claude oder Geheimnisse. Nichts verlässt diesen Mac, und die ältesten Dateien werden automatisch gelöscht.
+reglages-journal-technique-dossier = Ordner des technischen Protokolls
+reglages-journal-technique-lecture = Ordner des technischen Protokolls wird gelesen…
+reglages-journal-technique-ouvrir = Im Finder zeigen
+reglages-journal-technique-ouvrir-aide = Öffnet den Ordner des technischen Protokolls im Finder

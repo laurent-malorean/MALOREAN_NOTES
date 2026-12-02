@@ -23,8 +23,9 @@ export interface SettingsCategory {
 export const DISPLAY_CATEGORY = { id: "Affichage" } as const;
 export const FAVORITES_CATEGORY = { id: "Favoris" } as const;
 export const INDEX_CATEGORY = { id: "Index" } as const;
+export const TECHNICAL_LOG_CATEGORY = { id: "Journal technique" } as const;
 
-/** Les catégories, dans l'ordre de la colonne : Affichage, Écriture, Favoris, Saisie vocale, puis le groupe « Intelligence ». */
+/** Les catégories, dans l'ordre de la colonne : Affichage, Écriture, Favoris, Saisie vocale, Journal technique, puis le groupe « Intelligence ». */
 export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
   {
     id: DISPLAY_CATEGORY.id,
@@ -70,6 +71,16 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
     get groups() {
       // Le titre de la partie vient de son propre module : la catégorie et la partie ne peuvent pas diverger.
       return [t("commun-saisie-vocale")];
+    },
+  },
+  {
+    id: TECHNICAL_LOG_CATEGORY.id,
+    section: "general",
+    get name() {
+      return t("reglages-categorie-journal-technique");
+    },
+    get groups() {
+      return [t("reglages-categorie-journal-technique")];
     },
   },
   {

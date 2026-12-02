@@ -39,6 +39,7 @@ mod tags;
 mod templates;
 mod trash;
 mod voice;
+mod warnings;
 mod watching;
 mod workspace;
 mod writing;
@@ -123,6 +124,9 @@ struct OpenWorkspaceState {
     name: WorkspaceName,
     location: WorkspaceLocation,
     store: Arc<dyn NoteStore>,
+    /// Le même magasin que `store`, pour savoir si l'index est à reconstruire (fiche 0153) : un
+    /// échec de l'index n'est jamais un échec de l'enregistrement.
+    indexed: IndexedStore,
     index: Arc<dyn NoteIndex>,
     meaning: Arc<dyn MeaningStore>,
     history: Arc<dyn History>,
@@ -318,10 +322,12 @@ impl Session {
             Arc::clone(&self.preferences),
             location.clone(),
         ));
+        let indexed = IndexedStore::new(following, Arc::clone(&index));
         Ok(OpenWorkspaceState {
             name: opened.workspace.name,
             location,
-            store: Arc::new(IndexedStore::new(following, Arc::clone(&index))),
+            store: Arc::new(indexed.clone()),
+            indexed,
             index,
             meaning,
             history,

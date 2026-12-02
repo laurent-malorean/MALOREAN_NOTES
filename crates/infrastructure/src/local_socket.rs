@@ -130,7 +130,12 @@ impl SocketPlace {
                 let (answer, open) = (Arc::clone(&answer), Arc::clone(&accepting));
                 thread::spawn(move || {
                     if let Err(error) = converse(connection, &*answer) {
-                        tracing::warn!(%error, "échange interrompu sur la prise locale");
+                        tracing::warn!(
+                            operation = "answer-on-socket",
+                            result = "failed",
+                            cause = %error,
+                            "échange interrompu sur la prise locale"
+                        );
                     }
                     open.forget(registered);
                 });
