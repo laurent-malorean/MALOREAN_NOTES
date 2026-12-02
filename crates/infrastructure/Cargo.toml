@@ -32,3 +32,10 @@ application = { workspace = true, features = ["testing"] }
 
 [lints]
 workspace = true
+
+# Le banc de mesure de performance (à la demande : scripts/mesure-performance.sh, fiche 0155). Ses
+# tests (générateur, statistiques, rapport) se jouent avec ceux de la crate.
+[[example]]
+name = "mesure_performance"
+path = "examples/mesure_performance/main.rs"
+test = true

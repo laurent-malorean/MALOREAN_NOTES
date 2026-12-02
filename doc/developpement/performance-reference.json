@@ -1,0 +1,409 @@
+{
+  "charge": "1 000 notes : charge de 7,7 à 8,0 sur 10 cœurs ; 10 000 notes (mesures gardées seulement) : 7,8 à 7,9. Limite visée : 7,0, donc série légèrement au-dessus. Les autres mesures de 10 000 notes (charge de 7,9 à 21) sont écartées.",
+  "commit": "86cc4151 (fichiers modifies non commites)",
+  "date": "2026-12-02 14:07",
+  "graine": 20261202,
+  "machine": "Apple M4, 10 cœurs, 32 Gio, macOS 26.6.1 (25G76)",
+  "mesures": [
+    {
+      "froid_ms": 756.525584,
+      "id": "indexation/initiale",
+      "max_ms": 932.046084,
+      "mediane_ms": 788.7770830000001,
+      "p95_ms": 932.046084,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 10.413667,
+      "id": "ouverture/index-a-jour",
+      "max_ms": 14.987541,
+      "mediane_ms": 9.111541,
+      "p95_ms": 14.987541,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 0.084584,
+      "id": "liste/racine",
+      "max_ms": 0.041916,
+      "mediane_ms": 0.025332999999999998,
+      "p95_ms": 0.041916,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 0.7649170000000001,
+      "id": "liste/toutes-les-notes",
+      "max_ms": 0.7062919999999999,
+      "mediane_ms": 0.615334,
+      "p95_ms": 0.7062919999999999,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 0.759458,
+      "id": "liste/compte-par-dossier",
+      "max_ms": 0.7767499999999999,
+      "mediane_ms": 0.6480840000000001,
+      "p95_ms": 0.7767499999999999,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 0.903458,
+      "id": "liste/etiquettes",
+      "max_ms": 0.81925,
+      "mediane_ms": 0.602541,
+      "p95_ms": 0.81925,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 0.14525000000000002,
+      "id": "liste/une-etiquette",
+      "max_ms": 0.072208,
+      "mediane_ms": 0.056666,
+      "p95_ms": 0.072208,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 0.261583,
+      "id": "liste/dossier-peuple",
+      "max_ms": 0.608541,
+      "mediane_ms": 0.095917,
+      "p95_ms": 0.608541,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 0.100437,
+      "id": "ouverture-d-une-note/petite",
+      "max_ms": 0.23225,
+      "mediane_ms": 0.08624899999999999,
+      "p95_ms": 0.195625,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 0.09414600000000001,
+      "id": "ouverture-d-une-note/moyenne",
+      "max_ms": 0.240125,
+      "mediane_ms": 0.079979,
+      "p95_ms": 0.137875,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 0.131354,
+      "id": "ouverture-d-une-note/grande",
+      "max_ms": 0.279,
+      "mediane_ms": 0.093,
+      "p95_ms": 0.20995899999999998,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 0.14225,
+      "id": "ouverture-d-une-note/tres-grande",
+      "max_ms": 0.690916,
+      "mediane_ms": 0.1185,
+      "p95_ms": 0.275958,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 46.878707999999996,
+      "id": "recherche-textuelle/mot-frequent",
+      "max_ms": 43.966417,
+      "mediane_ms": 42.503167000000005,
+      "p95_ms": 43.966417,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 2.073375,
+      "id": "recherche-textuelle/mot-peu-frequent",
+      "max_ms": 1.9423750000000002,
+      "mediane_ms": 1.394666,
+      "p95_ms": 1.9423750000000002,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 0.503667,
+      "id": "recherche-textuelle/mot-rare",
+      "max_ms": 0.235083,
+      "mediane_ms": 0.167583,
+      "p95_ms": 0.235083,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 50.797583,
+      "id": "recherche-textuelle/deux-mots",
+      "max_ms": 54.063624999999995,
+      "mediane_ms": 50.890084,
+      "p95_ms": 54.063624999999995,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 34.433291999999994,
+      "id": "recherche-textuelle/mot-court",
+      "max_ms": 34.286084,
+      "mediane_ms": 33.26325,
+      "p95_ms": 34.286084,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 0.151958,
+      "id": "recherche-textuelle/mot-absent",
+      "max_ms": 0.045208,
+      "mediane_ms": 0.03216599999999999,
+      "p95_ms": 0.045208,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 5.571312,
+      "id": "enregistrement-d-une-note/petite",
+      "max_ms": 10.510375,
+      "mediane_ms": 5.551915999999999,
+      "p95_ms": 8.194042,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 5.867979,
+      "id": "enregistrement-d-une-note/moyenne",
+      "max_ms": 12.782375,
+      "mediane_ms": 6.0043750000000005,
+      "p95_ms": 10.816915999999999,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 6.37977,
+      "id": "enregistrement-d-une-note/grande",
+      "max_ms": 14.929124999999999,
+      "mediane_ms": 6.725833,
+      "p95_ms": 11.47075,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 15.150396,
+      "id": "enregistrement-d-une-note/tres-grande",
+      "max_ms": 24.63575,
+      "mediane_ms": 11.868084,
+      "p95_ms": 22.544208,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 31.176979,
+      "id": "liens-entrants",
+      "max_ms": 34.906209000000004,
+      "mediane_ms": 29.56,
+      "p95_ms": 32.259833,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 7.71875,
+      "id": "menu-des-liens",
+      "max_ms": 8.481584,
+      "mediane_ms": 7.471,
+      "p95_ms": 8.481584,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 5.754291,
+      "id": "creation-d-une-note/a-la-racine",
+      "max_ms": 6.4425,
+      "mediane_ms": 5.654542,
+      "p95_ms": 6.4425,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 7.067375,
+      "id": "creation-d-une-note/dans-le-dossier-le-plus-peuple",
+      "max_ms": 10.236542,
+      "mediane_ms": 6.871666,
+      "p95_ms": 10.236542,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 6.036917,
+      "id": "indexation/incrementale-une-note",
+      "max_ms": 8.011791,
+      "mediane_ms": 5.560875,
+      "p95_ms": 8.011791,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 5.356083,
+      "id": "indexation/mise-a-jour-sans-changement",
+      "max_ms": 6.69725,
+      "mediane_ms": 4.576167,
+      "p95_ms": 6.69725,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 504.71900000000005,
+      "id": "indexation/reconstruction",
+      "max_ms": 577.1117919999999,
+      "mediane_ms": 533.213667,
+      "p95_ms": 577.1117919999999,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 687.1392910000001,
+      "id": "sens/chargement-du-modele",
+      "max_ms": 495.04925,
+      "mediane_ms": 485.821125,
+      "p95_ms": 495.04925,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 6.512124999999999,
+      "id": "sens/vecteur-d-une-question",
+      "max_ms": 10.761334,
+      "mediane_ms": 7.839041,
+      "p95_ms": 9.923124999999999,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 645.437,
+      "id": "sens/calcul-d-un-lot",
+      "max_ms": 759.6245419999999,
+      "mediane_ms": 619.371083,
+      "p95_ms": 759.6245419999999,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 7.456499999999999,
+      "id": "sens/segments-les-plus-proches",
+      "max_ms": 8.282375,
+      "mediane_ms": 6.840875,
+      "p95_ms": 8.282375,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 21.25325,
+      "id": "sens/recherche-complete",
+      "max_ms": 51.610583,
+      "mediane_ms": 19.670083,
+      "p95_ms": 34.89858400000001,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 9.006229,
+      "id": "sens/notes-proches",
+      "max_ms": 29.554083,
+      "mediane_ms": 9.44325,
+      "p95_ms": 20.372708,
+      "taille": 1000
+    },
+    {
+      "froid_ms": 8521.803708,
+      "id": "indexation/initiale",
+      "max_ms": 8075.053709000001,
+      "mediane_ms": 7965.265313,
+      "p95_ms": 8075.053709000001,
+      "taille": 10000
+    },
+    {
+      "froid_ms": 117.502334,
+      "id": "ouverture/index-a-jour",
+      "max_ms": 103.982333,
+      "mediane_ms": 79.949083,
+      "p95_ms": 103.982333,
+      "taille": 10000
+    },
+    {
+      "froid_ms": 1.140666,
+      "id": "liste/racine",
+      "max_ms": 1.577083,
+      "mediane_ms": 0.69525,
+      "p95_ms": 1.577083,
+      "taille": 10000
+    },
+    {
+      "froid_ms": 17.583584,
+      "id": "liste/toutes-les-notes",
+      "max_ms": 22.147208000000003,
+      "mediane_ms": 17.427583,
+      "p95_ms": 22.147208000000003,
+      "taille": 10000
+    },
+    {
+      "froid_ms": 13.16875,
+      "id": "liste/compte-par-dossier",
+      "max_ms": 29.768,
+      "mediane_ms": 16.869666,
+      "p95_ms": 29.768,
+      "taille": 10000
+    },
+    {
+      "froid_ms": 23.603749999999998,
+      "id": "liste/etiquettes",
+      "max_ms": 22.792416,
+      "mediane_ms": 14.714125,
+      "p95_ms": 22.792416,
+      "taille": 10000
+    },
+    {
+      "froid_ms": 2.6345,
+      "id": "liste/une-etiquette",
+      "max_ms": 2.514458,
+      "mediane_ms": 1.791917,
+      "p95_ms": 2.514458,
+      "taille": 10000
+    },
+    {
+      "froid_ms": 1.010625,
+      "id": "liste/dossier-peuple",
+      "max_ms": 0.417875,
+      "mediane_ms": 0.31262500000000004,
+      "p95_ms": 0.417875,
+      "taille": 10000
+    },
+    {
+      "froid_ms": 0.203458,
+      "id": "ouverture-d-une-note/petite",
+      "max_ms": 0.645917,
+      "mediane_ms": 0.207062,
+      "p95_ms": 0.41854199999999997,
+      "taille": 10000
+    },
+    {
+      "froid_ms": 0.275395,
+      "id": "ouverture-d-une-note/moyenne",
+      "max_ms": 3.523542,
+      "mediane_ms": 0.20604099999999997,
+      "p95_ms": 0.587208,
+      "taille": 10000
+    },
+    {
+      "froid_ms": 0.178479,
+      "id": "ouverture-d-une-note/grande",
+      "max_ms": 0.792917,
+      "mediane_ms": 0.207438,
+      "p95_ms": 0.432208,
+      "taille": 10000
+    },
+    {
+      "froid_ms": 0.206521,
+      "id": "ouverture-d-une-note/tres-grande",
+      "max_ms": 0.518833,
+      "mediane_ms": 0.238125,
+      "p95_ms": 0.40625,
+      "taille": 10000
+    },
+    {
+      "froid_ms": 187.14320800000002,
+      "id": "recherche-textuelle/mot-frequent",
+      "max_ms": 229.285042,
+      "mediane_ms": 129.745209,
+      "p95_ms": 229.285042,
+      "taille": 10000
+    },
+    {
+      "froid_ms": 43.135833999999996,
+      "id": "recherche-textuelle/mot-peu-frequent",
+      "max_ms": 60.90025,
+      "mediane_ms": 46.769917,
+      "p95_ms": 60.90025,
+      "taille": 10000
+    },
+    {
+      "froid_ms": 6.285208,
+      "id": "recherche-textuelle/mot-rare",
+      "max_ms": 4.100917,
+      "mediane_ms": 2.878083,
+      "p95_ms": 4.100917,
+      "taille": 10000
+    }
+  ]
+}
