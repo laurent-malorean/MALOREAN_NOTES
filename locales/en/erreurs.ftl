@@ -26,6 +26,7 @@ erreurs-dossier-introuvable = The folder “{ $chemin }” doesn’t exist
 erreurs-dossier-existe = A folder “{ $chemin }” already exists
 erreurs-dossier-dans-lui-meme = The folder “{ $chemin }” can’t be moved into itself or into one of its subfolders
 erreurs-dossier-fiches-protege = The folder “{ $chemin }” holds the records of a CRM (or the events of an agenda 12): it follows its CRM, which takes it along when the CRM is renamed, moved or put in the trash
+erreurs-fiche-reste-avec-son-crm = “{ $chemin }” is a record of a CRM (or an event of an agenda 12): it stays in the folder of its CRM
 erreurs-racine-fixe = The workspace itself can be neither renamed nor moved
 erreurs-racine-pas-a-la-corbeille = The workspace itself can’t be moved to Trash
 erreurs-piece-jointe-refusee = “{ $type }” can’t be attached to a note: only images (PNG, JPEG, GIF, WebP, HEIC, TIFF, SVG) and PDFs

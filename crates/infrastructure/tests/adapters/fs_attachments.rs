@@ -173,3 +173,71 @@ fn an_unreadable_file_of_the_workspace_says_the_storage_is_unavailable() {
     set_mode(&file, 0o644);
     assert!(matches!(read, Err(StoreError::Unavailable(_))), "{read:?}");
 }
+
+/// Un espace de travail dont la note `voyage.md` a un dossier de pièces jointes qui n'est qu'un
+/// lien vers un dossier de l'extérieur (un coffre récupéré), avec un fichier dedans.
+fn workspace_with_attachments_linked_outside() -> (TempDir, TempDir, FsNoteStore) {
+    let (dir, store) = workspace_with_note();
+    let outside = TempDir::new().unwrap();
+    fs::write(outside.path().join("photo.png"), "SECRET-DEHORS").unwrap();
+    std::os::unix::fs::symlink(outside.path(), dir.path().join("voyage.assets")).unwrap();
+    (dir, outside, store)
+}
+
+#[test]
+fn an_attachment_is_never_written_through_a_link_to_the_outside() {
+    let (_dir, outside, store) = workspace_with_attachments_linked_outside();
+
+    let written = store.write_attachment(&note("voyage.md"), &attachment("neuve.png"), b"x");
+
+    assert!(
+        matches!(written, Err(StoreError::Unavailable(_))),
+        "{written:?}"
+    );
+    assert!(!outside.path().join("neuve.png").exists());
+    assert_eq!(fs::read_dir(outside.path()).unwrap().count(), 1);
+}
+
+#[test]
+fn an_attachment_is_never_read_or_listed_through_a_link_to_the_outside() {
+    let (_dir, _outside, store) = workspace_with_attachments_linked_outside();
+    let name = attachment("photo.png");
+
+    assert!(store.attachment_names(&note("voyage.md")).is_err());
+    assert!(store.read_attachment(&note("voyage.md"), &name).is_err());
+    assert!(
+        store
+            .attachment_location(&note("voyage.md"), &name)
+            .is_err()
+    );
+}
+
+#[test]
+fn an_attachment_that_is_a_link_to_a_file_outside_is_never_read() {
+    let (dir, store) = workspace_with_note();
+    let outside = TempDir::new().unwrap();
+    fs::write(outside.path().join("secret.png"), "SECRET-DEHORS").unwrap();
+    fs::create_dir(dir.path().join("voyage.assets")).unwrap();
+    std::os::unix::fs::symlink(
+        outside.path().join("secret.png"),
+        dir.path().join("voyage.assets/lien.png"),
+    )
+    .unwrap();
+
+    assert!(
+        store
+            .read_attachment(&note("voyage.md"), &attachment("lien.png"))
+            .is_err()
+    );
+    assert!(
+        store
+            .attachment_location(&note("voyage.md"), &attachment("lien.png"))
+            .is_err()
+    );
+    assert!(
+        store
+            .attachment_names(&note("voyage.md"))
+            .unwrap()
+            .is_empty()
+    );
+}

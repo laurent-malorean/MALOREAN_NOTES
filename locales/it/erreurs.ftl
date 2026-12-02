@@ -26,6 +26,7 @@ erreurs-dossier-introuvable = La cartella “{ $chemin }” non esiste
 erreurs-dossier-existe = Esiste già una cartella “{ $chemin }”
 erreurs-dossier-dans-lui-meme = La cartella “{ $chemin }” non può essere spostata in sé stessa né in una delle sue sottocartelle
 erreurs-dossier-fiches-protege = La cartella “{ $chemin }” contiene i record di un CRM (o gli eventi di un’agenda 12): segue il suo CRM, che la porta con sé quando viene rinominato, spostato o messo nel cestino
+erreurs-fiche-reste-avec-son-crm = “{ $chemin }” è un record di un CRM (o un evento di un’agenda 12): resta nella cartella del suo CRM
 erreurs-racine-fixe = Lo spazio di lavoro stesso non può essere né rinominato né spostato
 erreurs-racine-pas-a-la-corbeille = Lo spazio di lavoro stesso non può essere spostato nel Cestino
 erreurs-piece-jointe-refusee = “{ $type }” non può essere allegato a una nota: solo le immagini (PNG, JPEG, GIF, WebP, HEIC, TIFF, SVG) e i PDF

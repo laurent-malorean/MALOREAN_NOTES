@@ -9,7 +9,7 @@ use domain::links::same_title;
 use domain::mind_map::with_list;
 use domain::tag::{retagged, same_tag, tags, writable_tag};
 use domain::title::retitled;
-use domain::{Folder, NoteOrder, NotePath};
+use domain::{Folder, FolderName, InvalidFolderName, NoteOrder, NotePath};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -136,23 +136,42 @@ impl Session {
     }
 
     /// Le dossier `path` existe, avec chaque dossier qui manquait sur son chemin ; rend son chemin.
+    /// Le chemin entier est lu avant qu'un dossier soit créé : un chemin refusé (absolu, `..`,
+    /// caché) ne laisse rien derrière lui (fiche 0156).
     fn ensure_folder(&self, path: &str) -> Result<String, String> {
+        // Un chemin qui commence par `/` est un chemin du disque, pas un chemin de l'espace de
+        // travail : refusé, pas relu depuis la racine.
+        if path.starts_with('/') {
+            return Err(said(InvalidFolderName(path.to_owned())));
+        }
+        let names = path
+            .split('/')
+            .filter(|name| !name.is_empty())
+            .map(FolderName::parse)
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(said)?;
+        // Le chemin entier, avec ses bornes de longueur, est lu avant de créer le premier dossier.
+        let wanted = Folder::parse(
+            &names
+                .iter()
+                .map(FolderName::as_str)
+                .collect::<Vec<_>>()
+                .join("/"),
+        )
+        .map_err(said)?;
         let existing = self
             .list_existing_folders()
             .map_err(|error| error.message)?;
-        let mut parent = String::new();
-        for name in path.split('/').filter(|name| !name.is_empty()) {
-            let folder = if parent.is_empty() {
-                name.to_owned()
-            } else {
-                format!("{parent}/{name}")
-            };
-            if !existing.contains(&folder) {
-                self.create_folder(&parent, name).map_err(said)?;
+        let mut parent = Folder::root();
+        for name in wanted.names() {
+            let folder = parent.join(name.clone());
+            if !existing.contains(&folder.to_path()) {
+                self.create_folder(&parent.to_path(), name.as_str())
+                    .map_err(said)?;
             }
             parent = folder;
         }
-        Ok(parent)
+        Ok(parent.to_path())
     }
 
     /// Une carte mentale neuve, titrée `title`, dans `folder` : sa liste de départ `content`.

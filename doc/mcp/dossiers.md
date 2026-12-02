@@ -51,12 +51,12 @@ Crée un dossier, avec chacun des dossiers qui manquent sur son chemin ; un doss
 
 | Nom | Type | Obligatoire | Description |
 |---|---|---|---|
-| `path` | texte | oui | Le chemin du dossier depuis la racine, séparé par `/` : `Animaux/Chiens`. Non vide. |
+| `path` | texte | oui | Le chemin du dossier depuis la racine, séparé par `/` : `Animaux/Chiens`. Non vide, sans `/` de tête, au plus 512 octets (255 par nom). |
 | `workspace` | texte | non | L'espace de travail visé. |
 
 **Rend** : `path`, le chemin du dossier.
 
-**Erreurs** : « `path` is missing » (absent ou vide) ; nom refusé (« nom de dossier invalide : « … » ») ; stockage indisponible.
+**Erreurs** : « `path` is missing » (absent ou vide) ; nom refusé (« nom de dossier invalide : « … » ») : un niveau caché, un `..`, un chemin qui commence par `/` ou trop long est refusé avant qu'aucun niveau ne soit créé (fiche 0156) ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 

@@ -189,7 +189,7 @@ Range une note dans un autre dossier, avec ses pièces jointes et son historique
 
 **Rend** : `path`, le nouveau chemin.
 
-**Erreurs** : « `path` is missing » ; note introuvable ; dossier d'arrivée invalide ou introuvable (« le dossier « … » n'existe pas ») ; note illisible ; stockage indisponible.
+**Erreurs** : « `path` is missing » ; note introuvable ; dossier d'arrivée invalide ou introuvable (« le dossier « … » n'existe pas ») ; fiche d'un CRM (ou événement d'un agenda 12) qu'on sortirait du dossier de son CRM (« … est une fiche d'un CRM … : elle reste dans le dossier de son CRM », fiche 0156 ; la ranger dans ce même dossier, ou dans l'un de ses sous-dossiers, reste permis) ; note illisible ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 

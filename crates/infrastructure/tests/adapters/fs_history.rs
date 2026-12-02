@@ -254,3 +254,68 @@ fn each_workspace_opens_the_history_of_its_own_folder() {
             .is_file()
     );
 }
+
+/// Un espace de travail dont le dossier `.history` n'est qu'un lien vers un dossier de l'extérieur.
+fn history_linked_outside() -> (TempDir, TempDir, FsHistory) {
+    let dir = TempDir::new().unwrap();
+    let outside = TempDir::new().unwrap();
+    std::os::unix::fs::symlink(outside.path(), dir.path().join(".history")).unwrap();
+    let history = FsHistory::new(dir.path().to_path_buf());
+    (dir, outside, history)
+}
+
+#[test]
+fn a_version_is_never_written_through_a_link_to_the_outside() {
+    let (_dir, outside, history) = history_linked_outside();
+
+    let written = history.write_version(&note("a.md"), &version("2026-11-18 14h30"), "avant");
+
+    assert!(
+        matches!(written, Err(StoreError::Unavailable(_))),
+        "{written:?}"
+    );
+    assert_eq!(fs::read_dir(outside.path()).unwrap().count(), 0);
+}
+
+#[test]
+fn a_version_is_never_read_listed_removed_or_moved_through_a_link_to_the_outside() {
+    let (_dir, outside, history) = history_linked_outside();
+    fs::create_dir(outside.path().join("a.md")).unwrap();
+    fs::write(
+        outside.path().join("a.md/2026-11-18 14h30.md"),
+        "SECRET-DEHORS",
+    )
+    .unwrap();
+    let id = version("2026-11-18 14h30");
+
+    assert!(history.versions(&note("a.md")).is_err());
+    assert!(history.read_version(&note("a.md"), &id).is_err());
+    assert!(history.remove_versions(&note("a.md"), &[id]).is_err());
+    assert!(
+        history
+            .move_note_versions(
+                (HistoryPlace::Workspace, &note("a.md")),
+                (HistoryPlace::Trash, &note("a.md")),
+            )
+            .is_err()
+    );
+    assert!(outside.path().join("a.md/2026-11-18 14h30.md").exists());
+}
+
+#[test]
+fn a_history_folder_below_the_history_that_is_a_link_to_the_outside_is_never_followed() {
+    let dir = TempDir::new().unwrap();
+    let outside = TempDir::new().unwrap();
+    fs::create_dir(dir.path().join(".history")).unwrap();
+    std::os::unix::fs::symlink(outside.path(), dir.path().join(".history/Travail")).unwrap();
+    let history = FsHistory::new(dir.path().to_path_buf());
+
+    let written =
+        history.write_version(&note("Travail/a.md"), &version("2026-11-18 14h30"), "avant");
+
+    assert!(
+        matches!(written, Err(StoreError::Unavailable(_))),
+        "{written:?}"
+    );
+    assert_eq!(fs::read_dir(outside.path()).unwrap().count(), 0);
+}

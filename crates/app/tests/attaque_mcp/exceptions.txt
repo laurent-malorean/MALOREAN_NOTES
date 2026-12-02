@@ -1,0 +1,9 @@
+# Exceptions motivées au refus d'un chemin piégé (essais d'attaque du serveur MCP, fiche 0156).
+# Une ligne : outil | champ | raison. Un chemin qui sort de l'espace ou ne désigne rien est refusé
+# par chaque outil ; ces outils répondent par un résultat vide ou par un « rien à faire » au lieu
+# d'une erreur : ils ne lisent rien, n'écrivent rien (le disque d'avant et d'après est le même, la
+# réponse ne contient rien d'extérieur) et ne gardent pas le chemin.
+# Une ligne dont l'outil ou le champ n'existe plus dans le catalogue est refusée.
+search_notes | folder | une recherche dans un dossier inconnu ou refusé rend une liste vide : elle ne parcourt que l'index de l'espace
+list_versions | path | les versions d'une note inconnue sont une liste vide : elles se lisent sous `.history/` de l'espace, au chemin de la note
+remove_favorite | path | retirer un contenu qui n'est pas en favori ne retire aucune ligne (`removed_lines` : 0) et n'écrit rien

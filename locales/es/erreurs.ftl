@@ -26,6 +26,7 @@ erreurs-dossier-introuvable = la carpeta “{ $chemin }” no existe
 erreurs-dossier-existe = ya existe una carpeta “{ $chemin }”
 erreurs-dossier-dans-lui-meme = la carpeta “{ $chemin }” no puede ir dentro de sí misma ni de ninguna de sus subcarpetas
 erreurs-dossier-fiches-protege = la carpeta “{ $chemin }” contiene las fichas de un CRM (o los eventos de una agenda 12): sigue a su CRM, que se la lleva cuando se le cambia el nombre, se mueve o se envía a la papelera
+erreurs-fiche-reste-avec-son-crm = “{ $chemin }” es una ficha de un CRM (o un evento de una agenda 12): se queda en la carpeta de su CRM
 erreurs-racine-fixe = el propio espacio de trabajo no se puede renombrar ni mover
 erreurs-racine-pas-a-la-corbeille = el propio espacio de trabajo no se puede mover a la Papelera
 erreurs-piece-jointe-refusee = “{ $type }” no se puede adjuntar a una nota: solo imágenes (PNG, JPEG, GIF, WebP, HEIC, TIFF, SVG) y PDF

@@ -434,6 +434,7 @@ impl NoteStore for FsNoteStore {
 
     fn attachment_names(&self, note: &NotePath) -> Result<Vec<AttachmentName>, StoreError> {
         self.check_inside(note.folder())?;
+        self.check_attachments_inside(note)?;
         let entries = match fs::read_dir(self.attachment_path(note)) {
             Ok(entries) => entries,
             Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -460,11 +461,14 @@ impl NoteStore for FsNoteStore {
         name: &AttachmentName,
     ) -> Result<Vec<u8>, StoreError> {
         self.check_inside(note.folder())?;
-        fs::read(self.attachment_path(note).join(name.to_name())).map_err(|error| {
-            match error.kind() {
-                io::ErrorKind::NotFound => StoreError::AttachmentNotFound(name.to_name()),
-                _ => unavailable(error),
-            }
+        self.check_attachments_inside(note)?;
+        let file = self.attachment_path(note).join(name.to_name());
+        if !Self::is_attachment_file(&file) {
+            return Err(StoreError::AttachmentNotFound(name.to_name()));
+        }
+        fs::read(file).map_err(|error| match error.kind() {
+            io::ErrorKind::NotFound => StoreError::AttachmentNotFound(name.to_name()),
+            _ => unavailable(error),
         })
     }
 
@@ -493,6 +497,7 @@ impl NoteStore for FsNoteStore {
         if !self.has_note(note)? {
             return Err(StoreError::NotFound(note.clone()));
         }
+        self.check_attachments_inside(note)?;
         let folder = self.attachment_path(note);
         if !folder.is_dir() {
             fs::create_dir(&folder).map_err(unavailable)?;
@@ -514,8 +519,9 @@ impl NoteStore for FsNoteStore {
         name: &AttachmentName,
     ) -> Result<AttachmentLocation, StoreError> {
         self.check_inside(note.folder())?;
+        self.check_attachments_inside(note)?;
         let path = self.attachment_path(note).join(name.to_name());
-        if !path.is_file() {
+        if !Self::is_attachment_file(&path) {
             return Err(StoreError::AttachmentNotFound(name.to_name()));
         }
         path.to_str()
