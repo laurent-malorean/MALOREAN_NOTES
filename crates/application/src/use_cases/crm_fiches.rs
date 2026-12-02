@@ -5,8 +5,8 @@
 //! événements, archives comprises (fiche 0104) : ce sont les mêmes gestes, la même règle.
 
 use domain::crm::{
-    CrmFiches, CrmKind, fiches_folder, is_in_fiche_folder, names_of_folders_in,
-    owner_of_fiche_folder, retargeted,
+    CrmFiches, CrmKind, fiche_folder_accepts, fiches_folder, is_in_fiche_folder,
+    names_of_folders_in, owner_of_fiche_folder, retargeted,
 };
 use domain::saving::moved_note;
 use domain::{ContentType, FileName, Folder, Modified, NotePath, NoteSummary};
@@ -64,12 +64,26 @@ pub(super) fn fiche_folder_of(
     store: &dyn NoteStore,
     note: &NotePath,
 ) -> Result<Option<Folder>, AppError> {
-    let mut current = Some(note.folder().clone());
+    Ok(fiche_folder_around(store, note.folder(), |_| true)?.map(|(folder, _)| folder))
+}
+
+/// Le dossier des fiches (et le type de son CRM ou de son agenda 12) qui est `folder` ou qui le
+/// contient, tant qu'il ne contient que des fiches (ou des événements) ; le plus proche d'abord.
+/// `wanted` écarte d'avance le type d'un propriétaire : il évite de lister un dossier dont on n'a
+/// pas besoin.
+fn fiche_folder_around(
+    store: &dyn NoteStore,
+    folder: &Folder,
+    wanted: impl Fn(ContentType) -> bool,
+) -> Result<Option<(Folder, ContentType)>, AppError> {
+    let mut current = Some(folder.clone());
     while let Some(candidate) = current {
         if let Some(owner) = owner_of_fiche_folder(&candidate)
             && let Ok(read) = store.read_indexed(&owner)
             && owns_a_folder(&read.content)
+            && wanted(ContentType::of(&read.content))
         {
+            let kind = ContentType::of(&read.content);
             let mut notes = vec![NoteSummary::new(owner, &read.content, Modified(0))];
             for inside in store.folders()?.iter().filter(|f| f.is_within(&candidate)) {
                 notes.extend(
@@ -80,12 +94,39 @@ pub(super) fn fiche_folder_of(
                 );
             }
             if is_in_fiche_folder(&candidate, &notes) {
-                return Ok(Some(candidate));
+                return Ok(Some((candidate, kind)));
             }
         }
         current = candidate.parent();
     }
     Ok(None)
+}
+
+/// Refuse qu'un contenu de type `entering` arrive dans `folder` quand `folder` est le dossier des
+/// fiches d'un CRM (ou des événements d'un agenda 12), ou l'un de ses sous-dossiers, qui n'accepte
+/// pas ce type : seules les fiches de son CRM y entrent (fiche 0158). Une seule règle pour toute
+/// voie d'entrée d'une note (création, déplacement, restauration, enregistrement) : l'écran, les
+/// outils MCP et Claude. Un dossier qui contient déjà une note ordinaire n'est pas un dossier de
+/// fiches : il n'est pas touché.
+///
+/// # Errors
+///
+/// [`AppError::OnlyFichesInTheirFolder`] si le dossier refuse ce type, [`AppError::StorageUnavailable`]
+/// si le stockage ne répond pas.
+pub(crate) fn ensure_fiche_folder_accepts(
+    store: &dyn NoteStore,
+    folder: &Folder,
+    entering: ContentType,
+) -> Result<(), AppError> {
+    // Le type de l'arrivant ne passe pas pour le propriétaire du dossier : seul compte le premier
+    // dossier de fiches trouvé qui le refuse.
+    let refused = fiche_folder_around(store, folder, |owner| {
+        !fiche_folder_accepts(owner, entering)
+    })?;
+    match refused {
+        Some(_) => Err(AppError::OnlyFichesInTheirFolder(folder.clone())),
+        None => Ok(()),
+    }
 }
 
 /// Les noms que le CRM ne peut pas prendre dans `folders`, en plus de ceux des notes : celui d'un

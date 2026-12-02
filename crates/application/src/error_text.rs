@@ -42,6 +42,9 @@ impl HasErrorText for AppError {
             Self::FicheFolderProtected(folder) => {
                 ErrorText::new("erreurs-dossier-fiches-protege").with("chemin", folder.to_path())
             }
+            Self::OnlyFichesInTheirFolder(folder) => {
+                ErrorText::new("erreurs-dossier-fiches-reserve").with("chemin", folder.to_path())
+            }
             Self::FicheStaysWithItsCrm(note) => {
                 ErrorText::new("erreurs-fiche-reste-avec-son-crm").with("chemin", note.to_path())
             }

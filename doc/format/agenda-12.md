@@ -50,7 +50,7 @@ Règles de lecture de `type:` : les mêmes que pour le CRM (`doc/format/crm.md`,
 - Seul le sous-dossier nommé exactement `archives` est celui des événements clos. Un autre sous-dossier est ignoré par l'agenda 12.
 - L'agenda 12 d'un événement se déduit uniquement de son chemin : `pro/salons/x.md` et `pro/salons/archives/x.md` appartiennent à `pro/salons.md`. Aucune propriété de l'événement ne nomme son agenda 12.
 - **Ouvert ou clos** se déduit uniquement du dossier : un événement dans `archives/` est clos, un événement hors de `archives/` est ouvert, quelle que soit la clé `clos-le`.
-- Le dossier des événements n'est pas montré dans la liste des dossiers, sauf s'il contient une note ordinaire (même règle que le dossier des fiches du CRM).
+- Le dossier des événements n'est pas montré dans la liste des dossiers, sauf s'il contient une note ordinaire posée hors de l'application ou déjà là avant l'agenda : l'application n'y range que des événements (même règle que le dossier des fiches du CRM, décision 0158).
 
 ### 3.3 Nom de fichier d'un événement
 

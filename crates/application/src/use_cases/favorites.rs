@@ -90,7 +90,7 @@ impl<'a> Favorites<'a> {
         next: &str,
     ) -> Result<(), AppError> {
         self.keeping.keep(&note.path, &note.content)?;
-        Ok(edit.overwrite(note, next)?)
+        edit.overwrite(note, next)
     }
 
     /// Le contenu `content` est-il en favori ? Faux sans note des favoris, et pour la note des

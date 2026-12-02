@@ -11,6 +11,8 @@ mod crm_fiches;
 mod export;
 mod favorites;
 mod favorites_note;
+#[cfg(test)]
+mod fiche_folder_reserved_tests;
 mod folders;
 mod history;
 mod index;
@@ -63,6 +65,7 @@ pub use crm::{
     DeletePerson, DeleteProject, MoveAction, NoDataEntry, PersonChange, PersonEntry, Placement,
     ProjectChange, ProjectEntry, ReadCrm, RecoverGestures, StageChange, WeekView,
 };
+pub(crate) use crm_fiches::ensure_fiche_folder_accepts;
 pub use export::ExportMarkdown;
 pub use favorites::{FavoriteContent, Favorites, FavoritesList};
 pub use favorites_note::{FavoritesNote, ManageFavoritesNote};

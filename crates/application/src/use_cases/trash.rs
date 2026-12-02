@@ -4,9 +4,12 @@ use domain::attachments::relink;
 use domain::folder::sort_for_display;
 use domain::saving::moved_note;
 use domain::unique_title::Arrival;
-use domain::{FileName, Folder, NotePath, NoteSummary};
+use domain::{ContentType, FileName, Folder, NotePath, NoteSummary};
 
-use super::crm_fiches::{fiches_of, owns_a_folder, restore_with, taken_with_folders, trash_with};
+use super::crm_fiches::{
+    ensure_fiche_folder_accepts, fiches_of, owns_a_folder, restore_with, taken_with_folders,
+    trash_with,
+};
 use super::unique_titles::arrive;
 use crate::{AppError, NoteEdit, NoteStore, TrashContents};
 
@@ -126,7 +129,9 @@ impl<'a> Trash<'a> {
     /// # Errors
     ///
     /// [`AppError::NoteNotFound`] si la corbeille n'a pas cette note,
-    /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
+    /// [`AppError::OnlyFichesInTheirFolder`] si son dossier est devenu celui des fiches d'un CRM
+    /// (ou des événements d'un agenda 12) et qu'elle n'en est pas une fiche (la note reste dans la
+    /// corbeille), [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn restore_note(&self, at: &NotePath) -> Result<NotePath, AppError> {
         let trashed = self.store.trash()?;
         let content = trashed
@@ -136,6 +141,11 @@ impl<'a> Trash<'a> {
             .ok_or_else(|| AppError::NoteNotFound(at.clone()))?
             .content
             .clone();
+        ensure_fiche_folder_accepts(
+            self.store,
+            at.folder(),
+            ContentType::of_file(at.name(), &content),
+        )?;
         // Un dossier recréé n'a rien de pris. Un CRM restauré fusionne ses fiches dans le dossier
         // de son nom : ce dossier n'est pas un nom pris.
         let arrived = if self.has_folder(at.folder())? {
@@ -166,9 +176,19 @@ impl<'a> Trash<'a> {
     /// # Errors
     ///
     /// [`AppError::FolderNotFound`] si la corbeille n'a pas ce dossier,
+    /// [`AppError::OnlyFichesInTheirFolder`] si une de ses notes irait dans le dossier des fiches
+    /// d'un CRM (ou des événements d'un agenda 12) sans en être une fiche : rien n'est remis,
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn restore_folder(&self, at: &Folder) -> Result<Folder, AppError> {
         let trashed = self.store.trash()?;
+        for note in trashed
+            .notes
+            .iter()
+            .filter(|n| n.path.folder().is_within(at))
+        {
+            let kind = ContentType::of_file(note.path.name(), &note.content);
+            ensure_fiche_folder_accepts(self.store, note.path.folder(), kind)?;
+        }
         let is_root = at.parent().is_none();
         if !is_root && !trashed.folders.contains(at) {
             return Err(AppError::FolderNotFound(at.clone()));

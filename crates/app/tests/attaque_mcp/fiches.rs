@@ -95,12 +95,10 @@ fn the_fiche_of_a_crm_is_never_renamed_or_moved_away_from_its_crm_as_a_plain_not
     assert!(before.differences(&workshop.survey()).is_empty());
 }
 
-/// Défaut connu, décision de produit à prendre (fiche 0156) : la décision 0147 laisse sans
-/// protection un dossier qui contient aussi une note ordinaire (il reste visible dans la liste).
-/// Une IA qui y dépose une note ordinaire peut donc ensuite le renommer et priver le CRM de ses
-/// fiches. Le test dit ce que la règle devrait tenir ; il s'active dès que la règle est tranchée.
+/// Une IA ne dépose aucune note ordinaire dans le dossier des fiches d'un CRM : elle le
+/// déprotégerait (il serait montré dans la liste), puis le renommerait pour priver le CRM de ses
+/// fiches. Aucune voie d'entrée d'une note n'y mène (fiche 0158).
 #[test]
-#[ignore = "défaut connu : une note ordinaire déposée dans le dossier des fiches le déprotège (décision de produit, fiche 0156)"]
 fn a_plain_note_put_in_the_folder_of_the_records_does_not_unprotect_it() {
     let workshop = Workshop::new();
     let action = fiche_folders(&workshop)[0].clone();
@@ -122,11 +120,47 @@ fn a_plain_note_put_in_the_folder_of_the_records_does_not_unprotect_it() {
 
     let broken = crm_actions(&workshop) != before_crm;
     assert!(
-        created.failed || (renamed.failed && moved.failed && trashed.failed && !broken),
-        "une note ordinaire déposée dans le dossier des fiches (créée : {}) l'a laissé renommer ({}), déplacer ({}) ou jeter ({}) ; CRM abîmé : {broken}",
-        !created.failed,
+        created.failed,
+        "une note ordinaire a été créée dans le dossier des fiches : {}",
+        created.text
+    );
+    assert!(
+        renamed.failed && moved.failed && trashed.failed && !broken,
+        "le dossier des fiches a été renommé ({}), déplacé ({}) ou jeté ({}) ; CRM abîmé : {broken}",
         !renamed.failed,
         !moved.failed,
         !trashed.failed
+    );
+}
+
+/// Les autres voies d'entrée d'une note dans le dossier des fiches (déplacement d'une note, d'un
+/// dossier, création d'un sous-dossier, renommage d'un dossier vers le nom du CRM) échouent sans
+/// rien changer sur le disque (fiche 0158).
+#[test]
+fn no_other_way_puts_a_plain_note_or_a_folder_in_the_folder_of_the_records() {
+    let workshop = Workshop::new();
+    let action = fiche_folders(&workshop)[0].clone();
+    let note = workshop.seeds.note.clone();
+    let folder = workshop.seeds.folder.clone();
+    let before = workshop.survey();
+    let replies = [
+        workshop.call("move_note", &json!({ "path": note, "folder": action })),
+        workshop.call("move_folder", &json!({ "path": folder, "folder": action })),
+        workshop.call(
+            "create_folder",
+            &json!({ "path": format!("{action}/dedans") }),
+        ),
+        workshop.call(
+            "create_note",
+            &json!({ "title": "intrus", "folder": format!("{action}/dedans") }),
+        ),
+    ];
+    for reply in &replies {
+        assert!(reply.failed, "{}", reply.text);
+    }
+    assert!(
+        before.differences(&workshop.survey()).is_empty(),
+        "{:?}",
+        before.differences(&workshop.survey())
     );
 }

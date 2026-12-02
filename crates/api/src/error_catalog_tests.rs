@@ -171,6 +171,7 @@ fn voice_and_crm_errors() -> Vec<AppError> {
     errors.push(domain::canvas::CanvasError("la racine n'est pas un objet".into()).into());
     errors.push(InvalidDay("hier".into()).into());
     errors.push(AppError::FicheFolderProtected(folder()));
+    errors.push(AppError::OnlyFichesInTheirFolder(folder()));
     errors.push(AppError::FicheStaysWithItsCrm(
         NotePath::parse("a/b.md").unwrap(),
     ));

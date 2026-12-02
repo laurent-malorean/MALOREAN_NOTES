@@ -12,14 +12,19 @@
 //! ([`NoteEdit::hold`], dans l'ordre de leurs clés), jamais l'une après l'autre dans un autre
 //! ordre ; un CRM prend sa propre note en premier, puis ses fiches une à une (toute opération du
 //! CRM suit cet ordre, aucune ne prend une fiche avant son CRM).
+//!
+//! C'est aussi la porte de toute écriture de note : `create` et les réécritures refusent qu'une note
+//! qui n'est pas une fiche de son CRM (ou un événement de son agenda 12) arrive dans le dossier des
+//! fiches (fiche 0158), pour l'écran, les outils MCP et Claude à la fois.
 
 use std::cell::RefCell;
 use std::marker::PhantomData;
 use std::ops::Deref;
 
-use domain::NotePath;
+use domain::{ContentType, NotePath};
 
-use crate::{NoteGuard, NoteStore, StoreError, StoredNote, lock_key};
+use crate::use_cases::ensure_fiche_folder_accepts;
+use crate::{AppError, NoteGuard, NoteStore, StoreError, StoredNote, lock_key};
 
 /// Une modification : les gardes qu'elle tient, jusqu'à sa fin.
 #[derive(Debug)]
@@ -82,9 +87,12 @@ impl<'a> NoteEdit<'a> {
     ///
     /// # Errors
     ///
-    /// Celles de [`NoteStore::write`].
-    pub fn overwrite(&self, note: &OpenNote<'_>, content: &str) -> Result<(), StoreError> {
-        self.store.write(&note.path, content)
+    /// [`AppError::OnlyFichesInTheirFolder`] si la note est une fiche (ou un événement) qui
+    /// deviendrait une autre sorte de contenu dans le dossier des fiches de son CRM ; celles de
+    /// [`NoteStore::write`].
+    pub fn overwrite(&self, note: &OpenNote<'_>, content: &str) -> Result<(), AppError> {
+        self.ensure_type_stays(note, content)?;
+        Ok(self.store.write(&note.path, content)?)
     }
 
     /// Réécrit la note lue par [`Self::open`] sans changer sa date de modification (épingler, ou
@@ -92,13 +100,14 @@ impl<'a> NoteEdit<'a> {
     ///
     /// # Errors
     ///
-    /// Celles de [`NoteStore::write_keeping_date`].
+    /// Celles de [`Self::overwrite`] et de [`NoteStore::write_keeping_date`].
     pub fn overwrite_keeping_date(
         &self,
         note: &OpenNote<'_>,
         content: &str,
-    ) -> Result<(), StoreError> {
-        self.store.write_keeping_date(&note.path, content)
+    ) -> Result<(), AppError> {
+        self.ensure_type_stays(note, content)?;
+        Ok(self.store.write_keeping_date(&note.path, content)?)
     }
 
     /// Écrit une note qu'on n'a pas lue : une note neuve, la copie de conflit, ou le texte entier
@@ -107,10 +116,26 @@ impl<'a> NoteEdit<'a> {
     ///
     /// # Errors
     ///
-    /// Celles de [`NoteStore::write`].
-    pub fn create(&self, note: &NotePath, content: &str) -> Result<(), StoreError> {
+    /// [`AppError::OnlyFichesInTheirFolder`] si la note arrive dans le dossier des fiches d'un
+    /// CRM (ou des événements d'un agenda 12) sans en être une fiche ; celles de
+    /// [`NoteStore::write`].
+    pub fn create(&self, note: &NotePath, content: &str) -> Result<(), AppError> {
         self.hold(&[note]);
-        self.store.write(note, content)
+        let kind = ContentType::of_file(note.name(), content);
+        ensure_fiche_folder_accepts(self.store, note.folder(), kind)?;
+        Ok(self.store.write(note, content)?)
+    }
+
+    /// Refuse qu'une note change de type dans le dossier des fiches d'un CRM : une fiche dont on
+    /// ôterait le type deviendrait une note ordinaire et rendrait son dossier visible, donc
+    /// déprotégé. Sans changement de type, rien à lire ni à contrôler.
+    fn ensure_type_stays(&self, note: &OpenNote<'_>, content: &str) -> Result<(), AppError> {
+        let before = ContentType::of_file(note.path.name(), &note.content);
+        let after = ContentType::of_file(note.path.name(), content);
+        if before == after {
+            return Ok(());
+        }
+        ensure_fiche_folder_accepts(self.store, note.path.folder(), after)
     }
 }
 

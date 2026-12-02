@@ -12,7 +12,7 @@
 **Décision** : la règle est dans le domaine, une seule fois : `is_in_fiche_folder` (même définition que `without_fiche_folders`, qui cache ce dossier : porte le nom du fichier d'un CRM ou d'un agenda 12 et ne contient que ses fiches ou ses événements ; ses sous-dossiers en font partie). Les cas d'usage `RenameFolder`, `MoveFolder` et `TrashFolder` (nouveau ; `Trash::put_folder` n'est plus appelable que par lui) la lisent dans l'index et refusent avec l'erreur `FicheFolderProtected` (clé `erreurs-dossier-fiches-protege`, six langues ; l'outil MCP rend la phrase en français). Toutes les voies passent par ces cas d'usage : écran, outils MCP, Claude.
 
 - **Le CRM lui-même n'est pas touché** : renommer, déplacer ou mettre à la corbeille le CRM emmène son dossier par `CrmFiches` (`crm_fiches.rs`), qui appelle le stockage directement. Des tests l'affirment (renommage, déplacement, corbeille d'un CRM par l'écran et par l'outil).
-- **Un dossier qui contient aussi une note ordinaire** n'est pas protégé : il est montré dans la liste, comme avant.
+- **Un dossier qui contient aussi une note ordinaire** n'est pas protégé : il est montré dans la liste, comme avant. *Modifié par la fiche 0158* : l'application ne range plus aucune note ordinaire dans le dossier des fiches (création, déplacement, restauration, changement de type) tant que son CRM existe, il reste donc protégé ; seule une note écrite hors de l'application, ou déjà là avant le CRM, le rend visible.
 - **Écarté** : ne refuser que le dossier de premier niveau (`clients/`) : `clients/actions` renommé casserait tout autant le CRM.
 
 ## 2. L'export n'écrit que là où l'utilisateur a choisi

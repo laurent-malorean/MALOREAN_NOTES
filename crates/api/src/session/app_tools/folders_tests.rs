@@ -13,13 +13,13 @@ use super::workspaces_tests::world;
 use crate::session::Session;
 
 /// Joue `tool` pendant un tour ; rend ce qu'il rend, lu en JSON.
-fn call(session: &Session, tool: &str, arguments: Value) -> Value {
+pub(super) fn call(session: &Session, tool: &str, arguments: Value) -> Value {
     let tools = session.open_tools(notes_workspace()).unwrap();
     found(session, tools.key().as_str(), tool, arguments)
 }
 
 /// Joue `tool`, qui échoue ; rend pourquoi.
-fn fails(session: &Session, tool: &str, arguments: Value) -> String {
+pub(super) fn fails(session: &Session, tool: &str, arguments: Value) -> String {
     let tools = session.open_tools(notes_workspace()).unwrap();
     refused(session, tools.key().as_str(), tool, arguments)
 }
@@ -53,7 +53,7 @@ fn the_folders_are_listed_by_path_in_the_order_of_the_tree_without_the_root() {
     );
 }
 
-fn with_a_crm() -> Session {
+pub(super) fn with_a_crm() -> Session {
     opened(&[
         ("Clients/crm1.md", "---\ntype: crm\n---\n# CRM1\n"),
         (
@@ -153,7 +153,7 @@ fn a_folder_with_an_ordinary_note_is_listed_even_when_named_like_a_crm() {
 }
 
 #[test]
-fn asking_for_a_folder_of_the_fiches_of_a_crm_to_exist_changes_nothing_and_does_not_fail() {
+fn asking_for_the_folder_of_the_fiches_of_a_crm_to_exist_changes_nothing_and_does_not_fail() {
     let session = with_a_crm();
 
     assert_eq!(
@@ -164,9 +164,9 @@ fn asking_for_a_folder_of_the_fiches_of_a_crm_to_exist_changes_nothing_and_does_
         call(
             &session,
             "create_folder",
-            json!({ "path": "Clients/crm1/archives" })
+            json!({ "path": "Clients/crm1/actions" })
         ),
-        json!({ "path": "Clients/crm1/archives" })
+        json!({ "path": "Clients/crm1/actions" })
     );
 }
 

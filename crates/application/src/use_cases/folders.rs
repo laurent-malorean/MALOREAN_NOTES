@@ -2,8 +2,9 @@
 
 use domain::crm::{is_in_fiche_folder, without_fiche_folders};
 use domain::folder::sort_for_display;
-use domain::{Folder, FolderName};
+use domain::{ContentType, Folder, FolderName};
 
+use super::crm_fiches::ensure_fiche_folder_accepts;
 use crate::use_cases::Trash;
 use crate::{AppError, NoteIndex, NoteStore};
 
@@ -66,6 +67,28 @@ fn ensure_not_a_fiche_folder(index: &dyn NoteIndex, folder: &Folder) -> Result<(
     Ok(())
 }
 
+/// Refuse qu'un dossier de contenu `from` arrive à `to` si l'une de ses notes ne peut pas se ranger
+/// là : `to` (ou un de ses sous-dossiers) deviendrait le dossier des fiches d'un CRM (ou des
+/// événements d'un agenda 12) avec une note qui n'en est pas une fiche (fiche 0158).
+fn ensure_content_fits(
+    store: &dyn NoteStore,
+    index: &dyn NoteIndex,
+    (from, to): (&Folder, &Folder),
+) -> Result<(), AppError> {
+    let mut seen: Vec<(Folder, ContentType)> = Vec::new();
+    for note in index.all_notes()? {
+        if !note.path().folder().is_within(from) {
+            continue;
+        }
+        let arrival = (note.path().folder().moved(from, to), note.content_type());
+        if !seen.contains(&arrival) {
+            ensure_fiche_folder_accepts(store, &arrival.0, arrival.1)?;
+            seen.push(arrival);
+        }
+    }
+    Ok(())
+}
+
 /// Crée un dossier vide dans un autre.
 #[derive(Debug)]
 pub struct CreateFolder<'a> {
@@ -83,9 +106,12 @@ impl<'a> CreateFolder<'a> {
     ///
     /// # Errors
     ///
-    /// [`AppError::FolderNameTaken`] si ce dossier existe déjà, [`AppError::FolderNotFound`]
-    /// si `parent` n'existe pas, [`AppError::StorageUnavailable`] si le stockage ne répond pas.
+    /// [`AppError::OnlyFichesInTheirFolder`] si `parent` est le dossier des fiches d'un CRM (ou des
+    /// événements d'un agenda 12) ou l'un de ses sous-dossiers, [`AppError::FolderNameTaken`] si ce
+    /// dossier existe déjà, [`AppError::FolderNotFound`] si `parent` n'existe pas,
+    /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, parent: &Folder, name: FolderName) -> Result<Folder, AppError> {
+        ensure_fiche_folder_accepts(self.store, parent, ContentType::Note)?;
         let folder = parent.join(name);
         self.store.create_folder(&folder)?;
         Ok(folder)
@@ -111,13 +137,17 @@ impl<'a> RenameFolder<'a> {
     /// # Errors
     ///
     /// [`AppError::RootIsFixed`] pour la racine, [`AppError::FicheFolderProtected`] pour le dossier
-    /// des fiches d'un CRM, [`AppError::FolderNameTaken`] si un dossier voisin porte ce nom, [`AppError::FolderNotFound`] si le dossier n'existe pas,
+    /// des fiches d'un CRM, [`AppError::OnlyFichesInTheirFolder`] si le nouveau nom est celui d'un
+    /// CRM (ou d'un agenda 12) voisin et que le dossier contient une note qui n'en serait pas une
+    /// fiche, [`AppError::FolderNameTaken`] si un dossier voisin porte ce nom,
+    /// [`AppError::FolderNotFound`] si le dossier n'existe pas,
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, folder: &Folder, name: FolderName) -> Result<Folder, AppError> {
         let parent = folder.parent().ok_or(AppError::RootIsFixed)?;
         ensure_not_a_fiche_folder(self.index, folder)?;
         let renamed = parent.join(name);
         if &renamed != folder {
+            ensure_content_fits(self.store, self.index, (folder, &renamed))?;
             self.store.move_folder(folder, &renamed)?;
         }
         Ok(renamed)
@@ -143,7 +173,10 @@ impl<'a> MoveFolder<'a> {
     /// # Errors
     ///
     /// [`AppError::RootIsFixed`] pour la racine, [`AppError::FicheFolderProtected`] pour le dossier
-    /// des fiches d'un CRM, [`AppError::FolderInsideItself`] si `into`
+    /// des fiches d'un CRM, [`AppError::OnlyFichesInTheirFolder`] si `into` est le dossier des
+    /// fiches d'un CRM (ou l'un de ses sous-dossiers), ou si le dossier prend le nom d'un CRM
+    /// voisin en emportant une note qui n'en serait pas une fiche,
+    /// [`AppError::FolderInsideItself`] si `into`
     /// est le dossier ou l'un de ses sous-dossiers, [`AppError::FolderNameTaken`] si `into`
     /// contient déjà un dossier de ce nom, [`AppError::FolderNotFound`] si l'un des deux
     /// n'existe pas, [`AppError::StorageUnavailable`] si le stockage ne répond pas.
@@ -155,6 +188,8 @@ impl<'a> MoveFolder<'a> {
         }
         let moved = into.join(name.clone());
         if &moved != folder {
+            ensure_fiche_folder_accepts(self.store, into, ContentType::Note)?;
+            ensure_content_fits(self.store, self.index, (folder, &moved))?;
             self.store.move_folder(folder, &moved)?;
         }
         Ok(moved)
