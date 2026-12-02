@@ -39,5 +39,5 @@ Règle : le comportement de l'écran, que l'utilisateur connaît, l'emporte.
 
 ## Preuves
 
-- Rust : les gestes de l'écran un par un et les cinq dépôts (`session/mind_map.rs`), le cas d'usage sans version (`use_cases/mind_map.rs`), les 20 cas partagés (`session/mind_map_contract_tests.rs`), la commande par IPC avec les noms d'arguments de l'interface (`tests/ipc_mind_map.rs`), l'exemple d'erreur du contrat des erreurs.
+- Rust : les gestes de l'écran un par un et les cinq dépôts (`session/mind_map.rs`), le cas d'usage sans version (`use_cases/mind_map.rs`), les 20 cas partagés (`session/mind_map_contract_tests.rs`), la commande par IPC avec les noms d'arguments de l'interface (`tests/ipc_commands/mind_map.rs`), l'exemple d'erreur du contrat des erreurs.
 - Interface : `state/mind-map-gestures.test.ts` (traduction des intentions en gestes), `screens/mind-map-editor.test.ts` (file, refus, rejeu, annulation), `screens/mind-map-view.browser.test.ts` et `mind-map-drag.browser.test.ts` (chaque geste dit à Rust, conflits, annulation), `screens/mind-map-gestures-contract.test.ts` (le faux), parcours `ui/e2e/mind-map*.spec.ts` inchangés.

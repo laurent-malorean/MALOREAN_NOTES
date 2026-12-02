@@ -44,7 +44,7 @@ Date : 29/11/2026. Spécification : `doc/specs/multilingue.md` (§ 9, étape 4 ;
 
 ## Preuves
 
-- Rust : `crates/domain/src/default_names.rs` (langues du catalogue, noms, reconnaissance), `crates/domain/tests/working_language.rs`, `crates/api/tests/ipc_language.rs` (le choix gardé).
+- Rust : `crates/domain/src/default_names.rs` (langues du catalogue, noms, reconnaissance), `crates/domain/tests/working_language.rs`, `crates/api/tests/ipc_commands/language.rs` (le choix gardé).
 - Interface : `ui/src/i18n/catalog-languages.test.ts`, `dates.test.ts`, `countries.test.ts`, `language-choice.test.ts`, `ui/src/state/agenda-12-dates.test.ts`, `interface-language.browser.test.ts`.
 - Parcours : `ui/e2e/languages.spec.ts`, `ui/e2e/language.spec.ts`, `ui/e2e/languages-layout.spec.ts`.
 

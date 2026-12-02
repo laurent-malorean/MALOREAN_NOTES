@@ -8,8 +8,10 @@
 #   4. un groupe joué avec un faux cargo-mutants : arguments, coupure, bilan chiffré, survivant = échec,
 #      dépassement persistant = avertissement, groupe vide = succès ;
 #   5. le résumé dit chaque groupe, signale un survivant et un groupe sans bilan ;
-#   6. le travail GitHub : groupes en parallèle sans arrêt au premier échec, 60 minutes, résumé toujours joué,
-#      actions épinglées.
+#   6. le travail GitHub : groupes en parallèle sans arrêt au premier échec, 160 minutes par groupe (étape de
+#      mutation coupée à 150), résumé toujours joué, actions épinglées ;
+#   7. le coût d'une erreur de l'api : peu de programmes de test à lier (fiche 0149) ; et, si cargo-mutants est là,
+#      chaque partie d'un groupe de l'api a au plus erreurs_max_par_partie erreurs listées.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
@@ -25,7 +27,7 @@ all=$($G matrice)
   || fail "chaque entrée de la matrice a nom, titre, crate, machine et délai"
 [ "$(jq -r '.include[] | select(.nom == "domaine-canvas-1sur2") | "\(.crate) \(.machine) \(.delai)"' <<< "$all")" = "domain ubuntu-latest 30" ] || fail "le domaine : machine Linux, coupure 30 s"
 [ "$(jq -r '.include[] | select(.nom == "application-faux-1sur2") | .delai' <<< "$all")" = 90 ] || fail "ailleurs que le domaine : coupure 90 s"
-[ "$(jq -r '.include[] | select(.nom == "api-session-1sur5") | .machine' <<< "$all")" = macos-latest ] || fail "api : machine macOS (Tauri, Accelerate)"
+[ "$(jq -r '.include[] | select(.nom == "api-session-1sur9") | .machine' <<< "$all")" = macos-latest ] || fail "api : machine macOS (Tauri, Accelerate)"
 [ "$(jq '[.include[] | select(.nom == "domaine-canvas")] | length' <<< "$all")" -eq 0 ] || fail "un groupe à parties n'est plus joué entier"
 one=$($G matrice domaine-sens)
 [ "$(jq '.include | length' <<< "$one")" -eq 1 ] || fail "un groupe nommé sans parties : une seule entrée"
@@ -38,13 +40,13 @@ for inconnu in domaine-canvas-3sur2 domaine-canvas-0sur2 domaine-canvas-1sur3 do
   if $G matrice "$inconnu" >/dev/null 2>&1; then fail "matrice : une partie qui n'existe pas est refusée : $inconnu"; fi
 done
 [ "$($G delai domaine-canvas-1sur2)" = 30 ] && [ "$($G delai domaine-canvas)" = 30 ] || fail "délai du domaine"
-[ "$($G delai api-autres-22sur22)" = 90 ] || fail "délai d'une partie : celui de la crate"
+[ "$($G delai api-autres-38sur38)" = 90 ] || fail "délai d'une partie : celui de la crate"
 entier=$($G arguments domaine-canvas)
 grep -q -e '--shard' <<< "$entier" && fail "le groupe entier n'a pas de --shard"
 [ "$($G arguments domaine-canvas-1sur2 | tail -2 | paste -sd' ' -)" = "--shard 0/2" ] || fail "la partie 1 sur 2 : --shard 0/2"
 [ "$($G arguments domaine-canvas-2sur2 | tail -2 | paste -sd' ' -)" = "--shard 1/2" ] || fail "la partie 2 sur 2 : --shard 1/2"
-[ "$($G arguments api-autres-3sur22 | tail -2 | paste -sd' ' -)" = "--shard 2/22" ] || fail "le groupe « autres » se joue aussi en parties"
-autres=$($G arguments api-autres-3sur22)
+[ "$($G arguments api-autres-3sur38 | tail -2 | paste -sd' ' -)" = "--shard 2/38" ] || fail "le groupe « autres » se joue aussi en parties"
+autres=$($G arguments api-autres-3sur38)
 grep -q -e '--exclude' <<< "$autres" || fail "une partie du groupe « autres » exclut les fichiers des autres groupes"
 
 # 2. fichier sain
@@ -114,6 +116,15 @@ if command -v cargo-mutants >/dev/null 2>&1 && [ -f Cargo.toml ]; then
       cargo mutants --list --all-features "${args[@]}" 2>/dev/null >> "$work/$nom.parts"
     done
     sort "$work/$nom.parts" | diff -q - "$work/$nom.whole" >/dev/null || fail "$nom : la réunion de ses parties n'est pas le groupe entier"
+  done
+  # … et la taille des parties (fiche 0149) : au plus erreurs_max_par_partie erreurs listées par partie (cargo-mutants
+  # découpe en tranches consécutives de taille ceil(total / parties))
+  for nom in $(jq -r '.crates as $c | .groupes[] | select($c[.crate].erreurs_max_par_partie != null) | .nom' scripts/mutation-groupes.json); do
+    max=$(jq -r --arg nom "$nom" '.crates as $c | .groupes[] | select(.nom == $nom) | $c[.crate].erreurs_max_par_partie' scripts/mutation-groupes.json)
+    parts=$(jq -r --arg nom "$nom" '.groupes[] | select(.nom == $nom) | (.parties // 1)' scripts/mutation-groupes.json)
+    args=(); while IFS= read -r a; do args+=("$a"); done < <($G arguments "$nom")
+    total=$(cargo mutants --list --all-features "${args[@]}" 2>/dev/null | wc -l | tr -d ' ')
+    [ $(((total + parts - 1) / parts)) -le "$max" ] || fail "$nom : $total erreurs en $parts parties, plus de $max par partie : augmenter « parties »"
   done
 else
   printf '(cargo-mutants absent : contrôle contre sa liste de fichiers sauté)\n'
@@ -193,7 +204,8 @@ if command -v ruby >/dev/null 2>&1; then
   chk '(.["true"] // .on).workflow_dispatch.inputs.groupe.required == false' "entrée facultative « groupe »"
   chk '.jobs.mutation.strategy["fail-fast"] == false' "fail-fast: false"
   chk '.jobs.mutation.strategy.matrix == "${{ fromJSON(needs.matrice.outputs.matrice) }}"' "matrice lue du fichier de groupes"
-  chk '.jobs.mutation["timeout-minutes"] == 60' "60 minutes par groupe"
+  chk '.jobs.mutation["timeout-minutes"] == 160' "160 minutes par groupe"
+  chk '[.jobs.mutation.steps[] | select(.name == "Mutation du groupe")][0]["timeout-minutes"] == 150' "étape de mutation coupée à 150 minutes (10 de moins que le travail : le bilan est toujours joint)"
   chk '.jobs.mutation["runs-on"] == "${{ matrix.machine }}"' "machine du groupe"
   chk '.jobs.resume.if | contains("always()")' "résumé toujours joué"
   chk '[.jobs.resume.steps[].name] | index("Summary") != null' "étape Summary"
@@ -201,4 +213,10 @@ else
   printf '(ruby absent : validation du YAML sautée)\n'
 fi
 grep -E '^\s*(- )?uses:' "$wf" | grep -q -v -E '@v[0-9]+\.[0-9]+\.[0-9]+$' && fail "une action n'est pas épinglée à une version exacte"
-printf '✓ mutation par groupes : matrice, exhaustivité, groupe, résumé, travail GitHub\n'
+
+# 7. le coût d'une erreur de l'api : chaque fichier de tests/ est un programme à lier à toute la crate (Tauri compris) à
+# chaque erreur essayée ; les commandes sont réunies dans tests/ipc_commands/ (un seul programme)
+programmes=$(find crates/api/tests -maxdepth 1 -name '*.rs' | wc -l | tr -d ' ')
+[ "$programmes" -le 6 ] || fail "crates/api/tests : $programmes programmes de test (6 au plus) : ranger les nouveaux tests d'IPC dans tests/ipc_commands/ (fiche 0149)"
+[ -f crates/api/tests/ipc_commands/main.rs ] || fail "les tests d'IPC sont réunis dans tests/ipc_commands/main.rs"
+printf '✓ mutation par groupes : matrice, exhaustivité, groupe, résumé, travail GitHub, coût de l'"'"'api\n'

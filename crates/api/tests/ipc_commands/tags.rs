@@ -6,7 +6,7 @@
     reason = "code de test : un échec doit arrêter le test"
 )]
 
-mod common;
+use crate::common;
 
 use std::sync::Arc;
 
@@ -22,7 +22,7 @@ use tauri::test::{
 use tauri::webview::InvokeRequest;
 use tauri::{WebviewWindow, WebviewWindowBuilder};
 
-const BRIDGE_SOURCE: &str = include_str!("../../../ui/src/bridge/index.ts");
+const BRIDGE_SOURCE: &str = include_str!("../../../../ui/src/bridge/index.ts");
 
 /// Une fenêtre simulée sur un espace de travail en mémoire, déjà rouvert.
 fn window(notes: &[(&str, &str)]) -> WebviewWindow<MockRuntime> {

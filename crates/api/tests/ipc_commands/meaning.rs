@@ -6,7 +6,7 @@
     reason = "code de test : un échec doit arrêter le test"
 )]
 
-mod common;
+use crate::common;
 
 use std::sync::{Arc, Mutex};
 

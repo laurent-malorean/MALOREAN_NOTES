@@ -6,7 +6,7 @@
     reason = "code de test : un échec doit arrêter le test"
 )]
 
-mod common;
+use crate::common;
 
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -28,7 +28,7 @@ use tauri::test::{
 use tauri::webview::InvokeRequest;
 use tauri::{Listener, Manager, WebviewWindow, WebviewWindowBuilder};
 
-const BRIDGE_SOURCE: &str = include_str!("../../../ui/src/bridge/index.ts");
+const BRIDGE_SOURCE: &str = include_str!("../../../../ui/src/bridge/index.ts");
 
 /// Une fenêtre simulée, avec ce transcripteur (ou aucun) ; rend aussi les préférences.
 fn window(

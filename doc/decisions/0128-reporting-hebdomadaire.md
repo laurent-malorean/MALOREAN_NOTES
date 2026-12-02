@@ -16,6 +16,6 @@ Date : 30/11/2026. Spécification : `doc/specs/reporting-hebdomadaire.md`. Forma
 
 - Domaine : `crates/domain/src/reporting/` (semaine, jours, réglages, textes, nom et contenu, ligne ajoutée, six langues), `content_type.rs`, `saving.rs`, `reading.rs`, `replacing.rs`, `app_tools_tests.rs`, `app_tool_part_tests.rs`.
 - Application : `use_cases/reporting.rs`, `use_cases/reporting_line.rs`, `use_cases/workspace.rs`, `testing/preferences_contract.rs` ; infrastructure : `tests/json_preferences.rs`.
-- API : `session/reporting.rs`, `session/app_tools/reporting_tests.rs`, `session/app_tools/reporting_entry_tests.rs`, `tests/ipc_reporting.rs`, `tests/ipc_connection.rs` (75 outils).
+- API : `session/reporting.rs`, `session/app_tools/reporting_tests.rs`, `session/app_tools/reporting_entry_tests.rs`, `tests/ipc_commands/reporting.rs`, `tests/ipc_commands/connection.rs` (75 outils).
 - Interface : `state/reporting.test.ts`, `screens/reporting-setting.browser.test.ts`, `app/reporting.browser.test.ts`, `bridge/bridge-reporting.browser.test.ts`, `state/type-colors.test.ts`.
 - Parcours : `ui/e2e/reporting.spec.ts` (commande, menu, réglages gardés d'un rechargement à l'autre, case grisée, repère turquoise).
