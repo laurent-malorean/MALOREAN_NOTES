@@ -6,14 +6,12 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use application::{
-    AttachmentLocation, IndexedNote, NoteGuard, NoteStamp, NoteStore, StoreError, StoredNote,
-    TrashContents,
+    AttachmentLocation, IndexedNote, NoteGuard, NoteLocks, NoteStamp, NoteStore, StoreError,
+    StoredNote, TrashContents,
 };
 use domain::{AttachmentName, FileName, Folder, FolderName, Modified, NotePath};
 
-use crate::fs_note_lock::NoteLocks;
 use crate::fs_temporary::{discard, remove_orphans, write_temporary};
-use checks::lock_key;
 
 /// Un fichier temporaire plus ancien est celui d'une écriture interrompue par un arrêt : une
 /// écriture n'en dure pas le dixième.
@@ -68,7 +66,7 @@ impl FsNoteStore {
         date: Option<SystemTime>,
     ) -> Result<(), StoreError> {
         self.check_inside(note.folder())?;
-        let _guard = self.locks.lock(&[lock_key(note)]);
+        let _guard = self.locks.lock(&[note]);
         self.refuse_other_file_of_that_name(note)?;
         let temporary = write_temporary(&self.folder_path(note.folder()), content.as_bytes(), date)
             .map_err(unavailable)?;
@@ -197,7 +195,7 @@ impl FsNoteStore {
 
 impl NoteStore for FsNoteStore {
     fn lock_note(&self, note: &NotePath) -> NoteGuard<'_> {
-        self.locks.lock(&[lock_key(note)])
+        self.locks.lock(&[note])
     }
 
     /// Une note qui n'est pas en UTF-8 reste listée, avec un titre tiré de ce qui est lisible.
@@ -264,7 +262,7 @@ impl NoteStore for FsNoteStore {
 
     fn write_keeping_date(&self, note: &NotePath, content: &str) -> Result<(), StoreError> {
         self.check_inside(note.folder())?;
-        let _guard = self.locks.lock(&[lock_key(note)]);
+        let _guard = self.locks.lock(&[note]);
         if !self.note_names(note.folder())?.contains(note.name()) {
             return Err(StoreError::NotFound(note.clone()));
         }
@@ -277,7 +275,7 @@ impl NoteStore for FsNoteStore {
     fn move_note(&self, from: &NotePath, to: &NotePath) -> Result<(), StoreError> {
         self.check_inside(from.folder())?;
         self.check_inside(to.folder())?;
-        let _guard = self.locks.lock(&[lock_key(from), lock_key(to)]);
+        let _guard = self.locks.lock(&[from, to]);
         if !self.note_names(from.folder())?.contains(from.name()) {
             return Err(StoreError::NotFound(from.clone()));
         }
@@ -364,7 +362,7 @@ impl NoteStore for FsNoteStore {
 
     fn trash_note(&self, note: &NotePath, at: &NotePath) -> Result<(), StoreError> {
         self.check_inside(note.folder())?;
-        let _guard = self.locks.lock(&[lock_key(note)]);
+        let _guard = self.locks.lock(&[note]);
         if !self.has_note(note)? {
             return Err(StoreError::NotFound(note.clone()));
         }
@@ -397,7 +395,7 @@ impl NoteStore for FsNoteStore {
         if !trash.exists() || !trash.has_note(at)? {
             return Err(StoreError::NotFound(at.clone()));
         }
-        let _guard = self.locks.lock(&[lock_key(to)]);
+        let _guard = self.locks.lock(&[to]);
         if self.name_taken(to, None)? || self.attachment_path(to).exists() {
             return Err(StoreError::AlreadyExists(to.clone()));
         }

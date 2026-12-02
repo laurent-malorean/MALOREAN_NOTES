@@ -12,7 +12,7 @@ use domain::{Folder, NotePath};
 use super::files::{AgendaFiles, read_event};
 use crate::use_cases::crm_fiches::ensure_folder;
 use crate::use_cases::{CreateNote, Trash};
-use crate::{AppError, NoteStore};
+use crate::{AppError, NoteEdit, NoteStore};
 
 /// Créer un agenda 12 vide.
 #[derive(Debug)]
@@ -61,10 +61,12 @@ impl<'a> ChangeColumns<'a> {
     /// [`AppError::NotAnAgenda12`] si la note n'est pas un agenda 12 ;
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, agenda: &NotePath, columns: Columns) -> Result<(), AppError> {
+        let edit = NoteEdit::new(self.store);
+        edit.hold(&[agenda]);
         let files = AgendaFiles::open(self.store, agenda)?;
         let written = with_columns(&files.content, columns);
         if written != files.content {
-            self.store.write(agenda, &written)?;
+            edit.overwrite(&edit.open(agenda)?, &written)?;
         }
         Ok(())
     }
@@ -91,10 +93,12 @@ impl<'a> ChangeLayout<'a> {
     /// [`AppError::NotAnAgenda12`] si la note n'est pas un agenda 12 ;
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, agenda: &NotePath, layout: Layout) -> Result<(), AppError> {
+        let edit = NoteEdit::new(self.store);
+        edit.hold(&[agenda]);
         let files = AgendaFiles::open(self.store, agenda)?;
         let written = with_layout(&files.content, layout);
         if written != files.content {
-            self.store.write(agenda, &written)?;
+            edit.overwrite(&edit.open(agenda)?, &written)?;
         }
         Ok(())
     }
@@ -215,6 +219,8 @@ impl<'a> ChangeAgenda12Event<'a> {
     /// [`AppError::EventTitle`] si le nouveau titre est refusé ; [`AppError::EventDate`] si la
     /// nouvelle date n'existe pas ; [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, event: &NotePath, change: EventChange) -> Result<(), AppError> {
+        let edit = NoteEdit::new(self.store);
+        edit.hold(&[event]);
         let file = read_event(self.store, event)?;
         let content = &file.content;
         let written = match change {
@@ -225,7 +231,7 @@ impl<'a> ChangeAgenda12Event<'a> {
             EventChange::Tags(tags) => with_tags(content, &tags),
         };
         if written != *content {
-            self.store.write(&file.path, &written)?;
+            edit.overwrite(&edit.open(&file.path)?, &written)?;
         }
         Ok(())
     }

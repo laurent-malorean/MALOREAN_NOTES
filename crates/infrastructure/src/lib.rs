@@ -14,7 +14,6 @@ mod fs_connection_keys;
 mod fs_export_store;
 mod fs_gestures;
 mod fs_history;
-mod fs_note_lock;
 mod fs_note_store;
 mod fs_temporary;
 mod fs_watcher;

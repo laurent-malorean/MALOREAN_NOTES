@@ -16,7 +16,7 @@ use domain::crm::{Crm, Day, Name};
 use domain::{FileName, Folder, NotePath, Title};
 
 use crate::use_cases::unique_titles::arrive;
-use crate::{AppError, Clock, NoteStore};
+use crate::{AppError, Clock, NoteEdit, NoteStore};
 
 pub use actions::{
     ActionChange, ActionDraft, ChangeAction, CreateAction, DeleteAction, MoveAction, Placement,
@@ -64,7 +64,7 @@ impl<'a> CreateCrm<'a> {
         let name = FileName::from_title(Title::of(&content).as_ref());
         let arrived = arrive(self.store, folder, &content, &name, true)?;
         let crm = NotePath::new(folder.clone(), arrived.name);
-        self.store.write(&crm, &arrived.content)?;
+        NoteEdit::new(self.store).create(&crm, &arrived.content)?;
         Ok(crm)
     }
 }

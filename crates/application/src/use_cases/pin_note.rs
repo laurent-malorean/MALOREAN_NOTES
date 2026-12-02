@@ -3,7 +3,7 @@
 use domain::NotePath;
 use domain::front_matter::{pinned, unpinned};
 
-use crate::{AppError, NoteStore, StoredNote};
+use crate::{AppError, NoteEdit, NoteStore, StoredNote};
 
 /// Épingle ou désépingle une note, sans changer sa date de modification.
 #[derive(Debug)]
@@ -43,12 +43,16 @@ impl<'a> PinNote<'a> {
         note: &NotePath,
         decide: impl Fn(&str) -> String,
     ) -> Result<StoredNote, AppError> {
-        let stored = self.store.read(note)?;
+        let edit = NoteEdit::new(self.store);
+        let stored = edit.open(note)?;
         let content = decide(&stored.content);
         if content != stored.content {
-            self.store.write_keeping_date(note, &content)?;
+            edit.overwrite_keeping_date(&stored, &content)?;
         }
-        Ok(StoredNote { content, ..stored })
+        Ok(StoredNote {
+            content,
+            ..(*stored).clone()
+        })
     }
 }
 

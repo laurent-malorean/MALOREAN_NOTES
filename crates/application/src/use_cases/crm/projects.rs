@@ -32,7 +32,7 @@ impl<'a> CreateProject<'a> {
     /// sur plusieurs lignes ou déjà celui d'un autre projet ; [`AppError::StorageUnavailable`] si le
     /// stockage ne répond pas.
     pub fn execute(&self, crm: &NotePath, name: &str) -> Result<Reference, AppError> {
-        let files = CrmFiles::open(self.store, crm)?;
+        let files = CrmFiles::open_for_change(self.store, crm)?;
         let fiches = files.load()?;
         let name = Name::unique(name, fiches.projects.iter().map(|(_, p)| p.name.as_str()))?;
         let color = Color::least_used(fiches.projects.iter().map(|(_, p)| p.color));
@@ -79,7 +79,7 @@ impl<'a> ChangeProject<'a> {
         project: &Reference,
         change: ProjectChange,
     ) -> Result<(), AppError> {
-        let files = CrmFiles::open(self.store, crm)?;
+        let files = CrmFiles::open_for_change(self.store, crm)?;
         let fiche = files.read(CrmKind::Project, project)?;
         let content = &fiche.content;
         let written = match change {
@@ -96,7 +96,7 @@ impl<'a> ChangeProject<'a> {
             ProjectChange::Tags(tags) => with_tags(content, &tags),
         };
         if written != *content {
-            self.store.write(&fiche.path, &written)?;
+            files.overwrite(&fiche.path, &written)?;
         }
         Ok(())
     }
@@ -125,7 +125,7 @@ impl<'a> DeleteProject<'a> {
     /// [`AppError::NotACrm`] si la note n'est pas un CRM ; [`AppError::FicheGone`] si le projet
     /// n'existe plus ; [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, crm: &NotePath, project: &Reference) -> Result<(), AppError> {
-        let files = CrmFiles::open(self.store, crm)?;
+        let files = CrmFiles::open_for_change(self.store, crm)?;
         let fiche = files.read(CrmKind::Project, project)?;
         let mut steps: Vec<GestureStep> = files
             .load()?

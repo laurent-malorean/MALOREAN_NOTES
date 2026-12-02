@@ -7,7 +7,7 @@ use domain::crm::Day;
 use super::files::read_event;
 use crate::use_cases::crm_fiches::ensure_folder;
 use crate::use_cases::{CreateNote, MoveNote};
-use crate::{AppError, Clock, NoteStore};
+use crate::{AppError, Clock, NoteEdit, NoteStore};
 
 /// Ce que devient l'événement qu'on clôt.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -55,6 +55,8 @@ impl<'a> CloseAgenda12Event<'a> {
     /// [`AppError::EventAlreadyClosed`] s'il est déjà clos ; [`AppError::StorageUnavailable`] si le
     /// stockage ne répond pas.
     pub fn execute(&self, event: &NotePath, closing: Closing) -> Result<Closed, AppError> {
+        let edit = NoteEdit::new(self.store);
+        edit.hold(&[event]);
         let file = read_event(self.store, event)?;
         if file.place.closed {
             return Err(AppError::EventAlreadyClosed);
@@ -66,8 +68,7 @@ impl<'a> CloseAgenda12Event<'a> {
             return Err(AppError::NotAnAgenda12Event);
         };
         let today = Day::from_moment(self.clock.now())?;
-        self.store
-            .write(&file.path, &closed_on(&file.content, today))?;
+        edit.overwrite(&edit.open(&file.path)?, &closed_on(&file.content, today))?;
         ensure_folder(self.store, &archives)?;
         let closed = MoveNote::new(self.store).execute(&file.path, &archives)?;
         let successor = match closing {
@@ -105,12 +106,14 @@ impl<'a> ReopenAgenda12Event<'a> {
     /// [`AppError::EventNotClosed`] s'il n'est pas clos ; [`AppError::StorageUnavailable`] si le
     /// stockage ne répond pas.
     pub fn execute(&self, event: &NotePath) -> Result<NotePath, AppError> {
+        let edit = NoteEdit::new(self.store);
+        edit.hold(&[event]);
         let file = read_event(self.store, event)?;
         if !file.place.closed {
             return Err(AppError::EventNotClosed);
         }
         let events = events_folder(&file.place.agenda).ok_or(AppError::NotAnAgenda12Event)?;
-        self.store.write(&file.path, &reopened(&file.content))?;
+        edit.overwrite(&edit.open(&file.path)?, &reopened(&file.content))?;
         MoveNote::new(self.store).execute(&file.path, &events)
     }
 }

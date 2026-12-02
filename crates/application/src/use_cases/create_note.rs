@@ -5,7 +5,7 @@ use domain::template::{note_from_template, titled_note_from_template};
 use domain::{FileName, Folder, NotePath, Title};
 
 use super::unique_titles::arrive;
-use crate::{AppError, Clock, NoteStore};
+use crate::{AppError, Clock, NoteEdit, NoteStore};
 
 /// Une nouvelle note vide, sans titre, qui n'écrase aucune autre note. Son titre est unique dans
 /// son dossier (fiche 0117) : « Sans titre », puis « Sans titre 2 »…
@@ -46,7 +46,7 @@ impl<'a> CreateNote<'a> {
         let name = FileName::from_title(Title::of(content).as_ref());
         let arrived = arrive(self.store, folder, content, &name, true)?;
         let note = NotePath::new(folder.clone(), arrived.name);
-        self.store.write(&note, &arrived.content)?;
+        NoteEdit::new(self.store).create(&note, &arrived.content)?;
         Ok(note)
     }
 }
@@ -123,13 +123,16 @@ impl<'a> CreateDailyNote<'a> {
     ) -> Result<NotePath, AppError> {
         let now = self.clock.now();
         let note = NotePath::new(journal.clone(), daily_note_name(&now));
+        // Deux demandes de la note du jour en même temps n'en écrivent pas deux : la seconde la trouve.
+        let edit = NoteEdit::new(self.store);
+        edit.hold(&[&note]);
         self.create_folders(journal)?;
         if self.store.names(journal)?.contains(note.name()) {
             return Ok(note);
         }
         let template = template.map(|path| self.store.read(path)).transpose()?;
         let content = daily_note(template.as_ref().map(|t| t.content.as_str()), &now);
-        self.store.write(&note, &content)?;
+        edit.create(&note, &content)?;
         Ok(note)
     }
 

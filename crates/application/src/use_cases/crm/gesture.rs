@@ -3,7 +3,7 @@
 //! il est terminé à l'ouverture suivante de l'espace de travail, ou avant le geste suivant.
 
 use crate::use_cases::Trash;
-use crate::{AppError, Gesture, GestureStep, NoteStore, PendingGestures, StoreError};
+use crate::{AppError, Gesture, GestureStep, NoteEdit, NoteStore, PendingGestures, StoreError};
 
 /// Termine les gestes que l'application a laissés à moitié faits (coupure, arrêt, écriture ratée).
 #[derive(Debug)]
@@ -76,11 +76,14 @@ fn apply_steps(store: &dyn NoteStore, gesture: &Gesture) -> Result<(), AppError>
 /// Une note qui n'existe plus laisse son pas sans effet.
 fn apply_step(store: &dyn NoteStore, step: &GestureStep) -> Result<(), AppError> {
     match step {
-        GestureStep::Rewrite { note, content } => match store.read(note) {
-            Ok(_) => Ok(store.write(note, content)?),
-            Err(StoreError::NotFound(_)) => Ok(()),
-            Err(error) => Err(error.into()),
-        },
+        GestureStep::Rewrite { note, content } => {
+            let edit = NoteEdit::new(store);
+            match edit.open(note) {
+                Ok(open) => Ok(edit.overwrite(&open, content)?),
+                Err(StoreError::NotFound(_)) => Ok(()),
+                Err(error) => Err(error.into()),
+            }
+        }
         GestureStep::Trash { note } => match Trash::new(store).put_note(note) {
             Err(AppError::NoteNotFound(_)) => Ok(()),
             trashed => trashed.map(drop),

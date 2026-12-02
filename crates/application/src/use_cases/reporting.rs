@@ -8,7 +8,7 @@ use domain::reporting::{
 };
 use domain::{Folder, NotePath};
 
-use crate::{AppError, Clock, NoteStore};
+use crate::{AppError, Clock, NoteEdit, NoteStore};
 
 /// Le reporting d'une semaine, tel que le cas d'usage le rend.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -73,6 +73,11 @@ impl<'a> OpenWeeklyReporting<'a> {
             last_day: week.last(),
             created,
         };
+        // Deux ouvertures simultanées d'une semaine sans reporting n'écrivent pas chacune le leur :
+        // la seconde trouve celui de la première.
+        let note = NotePath::new(folder.clone(), file_name(&week, texts));
+        let edit = NoteEdit::new(self.store);
+        edit.hold(&[&note]);
         let folders = self.store.folders()?;
         if folders.contains(&folder) {
             let mut names = self.store.names(&folder)?;
@@ -82,9 +87,7 @@ impl<'a> OpenWeeklyReporting<'a> {
             }
         }
         self.create_folders(&folder, &folders)?;
-        let note = NotePath::new(folder, file_name(&week, texts));
-        self.store
-            .write(&note, &new_reporting(&week, settings, texts))?;
+        edit.create(&note, &new_reporting(&week, settings, texts))?;
         Ok(describe(note, true))
     }
 

@@ -5,7 +5,7 @@ use domain::NotePath;
 use domain::diff::{Difference, differences};
 use domain::history::{Version, before_outside_change, next_version, retained};
 
-use crate::{AppError, Clock, History, NoteIndex, NoteStore, StoreError, StoredNote};
+use crate::{AppError, Clock, History, NoteEdit, NoteIndex, NoteStore, StoreError, StoredNote};
 
 /// Garde une version d'une note, sauf si son texte est déjà celui de la plus récente ; les
 /// versions que la conservation ne garde plus sont alors retirées.
@@ -173,8 +173,10 @@ impl<'a> RestoreVersion<'a> {
     pub fn execute(&self, note: &NotePath, version: &Version) -> Result<StoredNote, AppError> {
         let KeepVersion { store, history, .. } = self.keeping;
         let restored = history.read_version(note, version)?;
+        let edit = NoteEdit::new(store);
+        let open = edit.open(note)?;
         self.keeping.execute(note)?;
-        store.write(note, &restored)?;
+        edit.overwrite(&open, &restored)?;
         Ok(store.read(note)?)
     }
 }

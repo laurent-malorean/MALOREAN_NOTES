@@ -77,12 +77,3 @@ impl FsNoteStore {
         Ok(Self::new(path))
     }
 }
-
-/// La clé de garde d'une note : son chemin sans casse ni forme Unicode, comme le disque du Mac.
-pub(super) fn lock_key(note: &NotePath) -> String {
-    format!(
-        "{}/{}",
-        note.folder().to_path().to_lowercase(),
-        note.name().comparison_key()
-    )
-}

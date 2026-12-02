@@ -1,0 +1,9 @@
+# Exceptions au contrôle des écritures de notes (scripts/controle-ecritures-de-notes.sh, fiche 0150) : toute
+# réécriture d'une note passe par `NoteEdit`, sauf ici.
+# Une ligne par fichier : chemin | raison.
+# Une ligne qui ne correspond plus à rien est refusée : retirer l'exception avec le code qui la justifiait.
+crates/application/src/note_edit.rs | le mécanisme lui-même : seul endroit qui appelle `NoteStore::write` et `write_keeping_date`, après avoir gardé la note
+crates/application/src/indexed_store.rs | enveloppeur du port `NoteStore` : transmet l'écriture reçue (la garde est prise par le cas d'usage qui l'appelle) et suit l'index
+crates/application/src/favorites_store.rs | enveloppeur du port `NoteStore` : transmet l'écriture reçue et suit les favoris
+crates/application/src/keeping_store.rs | enveloppeur du port `NoteStore` : transmet l'écriture reçue après avoir gardé la version d'avant
+crates/application/src/versioned_store.rs | enveloppeur du port `NoteStore` : transmet l'écriture reçue et suit l'historique

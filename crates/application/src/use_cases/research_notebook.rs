@@ -5,7 +5,7 @@ use domain::research_notebook::{Entry, RefusedEntry, entries, new_notebook, with
 use domain::{ContentType, Folder, NotePath};
 
 use crate::use_cases::CreateNote;
-use crate::{AppError, Clock, NoteStore};
+use crate::{AppError, Clock, NoteEdit, NoteStore};
 
 /// Un nouveau cahier de recherche, sans entrée, qui n'écrase aucune autre note.
 #[derive(Debug)]
@@ -52,10 +52,11 @@ impl<'a> AddEntry<'a> {
     /// [`AppError::EntryRefused`] si la note n'est pas un cahier, si l'entrée est vide ; [`AppError::NoteNotFound`] si le cahier n'existe pas ;
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, notebook: &NotePath, text: &str) -> Result<Entry, AppError> {
-        let stored = self.store.read(notebook)?;
+        let edit = NoteEdit::new(self.store);
+        let stored = edit.open(notebook)?;
         let now = self.clock.now();
         let content = with_entry(&stored.content, &now, text)?;
-        self.store.write(notebook, &content)?;
+        edit.overwrite(&stored, &content)?;
         entries(&content)
             .pop()
             .ok_or_else(|| unreachable!("le cahier a au moins l'entrée ajoutée"))

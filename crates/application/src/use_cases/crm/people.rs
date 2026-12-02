@@ -40,7 +40,7 @@ impl<'a> CreatePerson<'a> {
         name: &str,
         company: Option<&Reference>,
     ) -> Result<Reference, AppError> {
-        let files = CrmFiles::open(self.store, crm)?;
+        let files = CrmFiles::open_for_change(self.store, crm)?;
         let today = today_of(self.clock)?;
         let fiches = files.load()?;
         let name = Name::unique(name, fiches.people.iter().map(|(_, p)| p.name.as_str()))?;
@@ -94,7 +94,7 @@ impl<'a> ChangePerson<'a> {
         person: &Reference,
         change: PersonChange,
     ) -> Result<(), AppError> {
-        let files = CrmFiles::open(self.store, crm)?;
+        let files = CrmFiles::open_for_change(self.store, crm)?;
         let fiche = files.read(CrmKind::Person, person)?;
         let content = &fiche.content;
         let written = match change {
@@ -117,7 +117,7 @@ impl<'a> ChangePerson<'a> {
             }
         };
         if written != *content {
-            self.store.write(&fiche.path, &written)?;
+            files.overwrite(&fiche.path, &written)?;
         }
         Ok(())
     }
@@ -146,7 +146,7 @@ impl<'a> DeletePerson<'a> {
     /// [`AppError::NotACrm`] si la note n'est pas un CRM ; [`AppError::FicheGone`] si la personne
     /// n'existe plus ; [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, crm: &NotePath, person: &Reference) -> Result<(), AppError> {
-        let files = CrmFiles::open(self.store, crm)?;
+        let files = CrmFiles::open_for_change(self.store, crm)?;
         let fiche = files.read(CrmKind::Person, person)?;
         let mut steps: Vec<GestureStep> = files
             .load()?

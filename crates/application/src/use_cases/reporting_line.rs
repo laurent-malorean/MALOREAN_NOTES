@@ -6,7 +6,7 @@ use domain::crm::Day;
 use domain::reporting::{ReportingLine, ReportingSettings, WeekTexts, with_line};
 
 use crate::use_cases::{KeepVersion, OpenWeeklyReporting, WeeklyReporting};
-use crate::{AppError, Clock, History, NoteStore};
+use crate::{AppError, Clock, History, NoteEdit, NoteStore};
 
 /// Ce qu'a donné l'ajout d'une ligne.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -54,10 +54,11 @@ impl<'a> AddReportingLine<'a> {
     ) -> Result<AddedReportingLine, AppError> {
         let line = ReportingLine::parse(text)?;
         let reporting = self.opening.execute(settings, texts, date)?;
-        let current = self.store.read(&reporting.path)?.content;
-        let added = with_line(&current, reporting.day, texts, &line);
-        self.keeping.keep(&reporting.path, &current)?;
-        self.store.write(&reporting.path, &added.content)?;
+        let edit = NoteEdit::new(self.store);
+        let current = edit.open(&reporting.path)?;
+        let added = with_line(&current.content, reporting.day, texts, &line);
+        self.keeping.keep(&reporting.path, &current.content)?;
+        edit.overwrite(&current, &added.content)?;
         Ok(AddedReportingLine {
             reporting,
             section_created: added.section_created,

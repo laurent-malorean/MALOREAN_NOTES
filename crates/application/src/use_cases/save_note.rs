@@ -5,7 +5,7 @@ use domain::saving::plan_save;
 use domain::tag::tags;
 use domain::{Fingerprint, NotePath};
 
-use crate::{AppError, Clock, NoteStore, StoreError};
+use crate::{AppError, Clock, NoteEdit, NoteStore, OpenNote, StoreError};
 
 /// Ce qu'a donné un enregistrement.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -58,13 +58,17 @@ impl<'a> SaveNote<'a> {
         let (on_disk, conflict_copy, plan) = {
             // Lire, comparer et écrire se font sans qu'une autre écriture de la note s'intercale
             // (écran et outil MCP en même temps) : l'une des deux garde l'autre en copie de conflit.
-            let _guard = self.store.lock_note(current);
-            let on_disk = self.on_disk(current)?;
-            let conflict_copy =
-                self.keep_changed_version(current, on_disk.as_deref(), content, known)?;
+            let edit = NoteEdit::new(self.store);
+            let on_disk = self.on_disk(&edit, current)?;
+            let text = on_disk.as_ref().map(|note| note.content.as_str());
+            let conflict_copy = self.keep_changed_version(&edit, current, text, content, known)?;
             let existing = self.store.names(current.folder())?;
             let plan = plan_save(current.name(), content, &existing);
-            self.store.write(current, plan.content())?;
+            match &on_disk {
+                Some(note) => edit.overwrite(note, plan.content())?,
+                None => edit.create(current, plan.content())?,
+            }
+            let on_disk = on_disk.map(|note| note.content.clone());
             (on_disk, conflict_copy, plan)
         };
         if plan.file_name() != current.name() {
@@ -78,10 +82,14 @@ impl<'a> SaveNote<'a> {
         })
     }
 
-    /// Le contenu de la note sur le disque, ou rien si elle n'existe plus.
-    fn on_disk(&self, current: &NotePath) -> Result<Option<String>, AppError> {
-        match self.store.read(current) {
-            Ok(note) => Ok(Some(note.content)),
+    /// La note sur le disque, gardée par `edit`, ou rien si elle n'existe plus (elle reste gardée).
+    fn on_disk<'e>(
+        &self,
+        edit: &'e NoteEdit<'a>,
+        current: &NotePath,
+    ) -> Result<Option<OpenNote<'e>>, AppError> {
+        match edit.open(current) {
+            Ok(note) => Ok(Some(note)),
             Err(StoreError::NotFound(_)) => Ok(None),
             Err(error) => Err(error.into()),
         }
@@ -91,6 +99,7 @@ impl<'a> SaveNote<'a> {
     /// et diffère de ce qu'on va écrire.
     fn keep_changed_version(
         &self,
+        edit: &NoteEdit<'_>,
         current: &NotePath,
         on_disk: Option<&str>,
         content: &str,
@@ -108,7 +117,7 @@ impl<'a> SaveNote<'a> {
             &self.clock.now(),
             &existing,
         ));
-        self.store.write(&copy, on_disk)?;
+        edit.create(&copy, on_disk)?;
         Ok(Some(copy))
     }
 }

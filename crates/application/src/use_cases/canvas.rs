@@ -4,7 +4,7 @@ use domain::canvas::Canvas;
 use domain::{FileName, Folder, NotePath};
 
 use super::unique_titles::arrive;
-use crate::{AppError, NoteStore};
+use crate::{AppError, NoteEdit, NoteStore};
 
 /// Un nouveau canvas vide, qui n'écrase aucun fichier.
 #[derive(Debug)]
@@ -35,7 +35,7 @@ impl<'a> CreateCanvas<'a> {
         )?
         .name;
         let path = NotePath::new(folder.clone(), name);
-        self.store.write(&path, &Canvas::default().to_text())?;
+        NoteEdit::new(self.store).create(&path, &Canvas::default().to_text())?;
         Ok(path)
     }
 }
@@ -112,7 +112,9 @@ impl<'a> SaveCanvas<'a> {
         if !path.name().is_canvas() {
             return Err(AppError::NotACanvas);
         }
-        let current = self.store.read(path)?.content;
+        let edit = NoteEdit::new(self.store);
+        let open = edit.open(path)?;
+        let current = &open.content;
         // L'écran ne reçoit pas les cartes d'une sorte inconnue : Rust les reprend du texte lu.
         let canvas = if current == base_text {
             Canvas::parse(base_text)
@@ -120,11 +122,11 @@ impl<'a> SaveCanvas<'a> {
         } else {
             let base = Canvas::parse(base_text)?;
             let mine = mine.clone().with_kept_of(&base);
-            Canvas::merged(&base, &mine, &Canvas::parse(&current)?)
+            Canvas::merged(&base, &mine, &Canvas::parse(current)?)
         };
         let text = canvas.to_text();
-        if text != current {
-            self.store.write(path, &text)?;
+        if text != *current {
+            edit.overwrite(&open, &text)?;
         }
         Ok(SavedCanvas {
             canvas: canvas.with_deduced_sides(),

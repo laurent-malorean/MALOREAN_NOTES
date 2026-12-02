@@ -3,7 +3,7 @@
 use domain::crm::{Action, Company, Crm, CrmKind, Person, Project, Reference, Stages};
 use domain::{FileName, Folder, FolderName, NotePath};
 
-use crate::{AppError, NoteStore, StoreError};
+use crate::{AppError, NoteEdit, NoteStore, StoreError};
 
 /// Le CRM ouvert : sa note, lue, et les dossiers de ses fiches.
 #[derive(Debug)]
@@ -14,6 +14,11 @@ pub(super) struct CrmFiles<'a> {
     pub(super) crm: Crm,
     /// Le dossier qui porte le nom de fichier du CRM et contient un dossier par sorte de fiche.
     base: Folder,
+    /// Les gardes que ce CRM tient, jusqu'à la fin du cas d'usage : sa note, puis les fiches qu'il
+    /// change (fiche 0150).
+    edit: NoteEdit<'a>,
+    /// Le CRM est ouvert pour être changé : il est gardé, et chaque fiche lue l'est aussi.
+    changing: bool,
 }
 
 /// Une fiche lue sur le disque : sa référence, son chemin, son texte.
@@ -36,8 +41,27 @@ pub(super) struct Fiches {
 }
 
 impl<'a> CrmFiles<'a> {
-    /// Ouvre le CRM de la note `path`.
+    /// Ouvre le CRM de la note `path`, pour le lire : rien n'est gardé.
     pub(super) fn open(store: &'a dyn NoteStore, path: &NotePath) -> Result<Self, AppError> {
+        Self::opened(store, path, false)
+    }
+
+    /// Ouvre le CRM de la note `path`, pour le changer : sa note est gardée avant d'être lue, et
+    /// elle le reste jusqu'à la fin du cas d'usage. Toute opération du CRM prend la garde de la note
+    /// du CRM avant celle d'une fiche : deux changements d'un même CRM (ou d'une fiche et d'un
+    /// geste de plusieurs fiches) ne s'entremêlent jamais.
+    pub(super) fn open_for_change(
+        store: &'a dyn NoteStore,
+        path: &NotePath,
+    ) -> Result<Self, AppError> {
+        Self::opened(store, path, true)
+    }
+
+    fn opened(store: &'a dyn NoteStore, path: &NotePath, changing: bool) -> Result<Self, AppError> {
+        let edit = NoteEdit::new(store);
+        if changing {
+            edit.hold(&[path]);
+        }
         let content = store.read(path)?.content;
         let crm = Crm::parse(&content).ok_or(AppError::NotACrm)?;
         let stem = FolderName::parse(path.name().stem()).map_err(|_| AppError::NotACrm)?;
@@ -46,7 +70,14 @@ impl<'a> CrmFiles<'a> {
             content,
             crm,
             base: path.folder().join(stem),
+            edit,
+            changing,
         })
+    }
+
+    /// Réécrit la fiche `path`, lue par [`Self::read`] sous la garde du CRM.
+    pub(super) fn overwrite(&self, path: &NotePath, content: &str) -> Result<(), AppError> {
+        Ok(self.edit.overwrite(&self.edit.open(path)?, content)?)
     }
 
     pub(super) fn stages(&self) -> &Stages {
@@ -74,6 +105,9 @@ impl<'a> CrmFiles<'a> {
     /// [`AppError::FicheGone`] si la fiche n'existe plus ou n'a plus le `type:` de sa sorte.
     pub(super) fn read(&self, kind: CrmKind, name: &Reference) -> Result<FicheText, AppError> {
         let path = self.fiche_path(kind, name)?;
+        if self.changing {
+            self.edit.hold(&[&path]);
+        }
         let content = match self.store.read(&path) {
             Ok(note) => note.content,
             Err(StoreError::NotFound(_) | StoreError::FolderNotFound(_)) => {
@@ -166,8 +200,8 @@ impl<'a> CrmFiles<'a> {
             .ok_or_else(|| AppError::InvalidReference(file.stem().to_owned()))?;
         let folder = self.folder(kind);
         self.ensure(&folder)?;
-        self.store
-            .write(&NotePath::new(folder, file.clone()), content)?;
+        self.edit
+            .create(&NotePath::new(folder, file.clone()), content)?;
         Ok(reference)
     }
 
