@@ -1,5 +1,5 @@
 {
-  "commentaire": "Source unique des groupes de mutation (doc/decisions/0059). Un groupe : nom, titre, crate, fichiers (motifs cargo-mutants --file, chemins depuis la racine du dépôt, * ne traverse pas les dossiers, ** les traverse). Le groupe « autres » d'une crate (champ autres) mute tout fichier qu'aucun autre groupe de la crate ne nomme (--exclude de leurs motifs) : un fichier neuf n'échappe jamais. Un groupe trop long pour tenir sous 45 minutes sur GitHub se joue en parties (champ parties, N >= 2) : N travaux de même fichiers, de noms <nom>-<k>sur<N> (k de 1 à N), chacun une part de ses erreurs (cargo-mutants --shard, par tranches consécutives) ; viser au plus environ 160 erreurs listées par part pour domain et application, 40 pour api et infrastructure (macOS).",
+  "commentaire": "Source unique des groupes de mutation (doc/decisions/0059). Un groupe : nom, titre, crate, fichiers (motifs cargo-mutants --file, chemins depuis la racine du dépôt, * ne traverse pas les dossiers, ** les traverse). Le groupe « autres » d'une crate (champ autres) mute tout fichier qu'aucun autre groupe de la crate ne nomme (--exclude de leurs motifs) : un fichier neuf n'échappe jamais. Un groupe trop long pour tenir sous 45 minutes sur GitHub se joue en parties (champ parties, N >= 2) : N travaux de même fichiers, de noms <nom>-<k>sur<N> (k de 1 à N), chacun une part de ses erreurs (cargo-mutants --shard, par tranches consécutives) ; viser au plus environ 160 erreurs listées par part pour domain et application, 40 pour infrastructure (macOS), 20 pour api (champ erreurs_max_par_partie de la crate, vérifié par scripts/test-ci-mutation-groupes.sh ; fiche 0149).",
   "crates": {
     "domain": {
       "delai": 30,
@@ -15,7 +15,8 @@
     },
     "api": {
       "delai": 90,
-      "machine": "macos-latest"
+      "machine": "macos-latest",
+      "erreurs_max_par_partie": 20
     }
   },
   "groupes": [
@@ -295,7 +296,7 @@
       "nom": "api-outils-lecture",
       "titre": "API : outils de l'application, lecture et catalogue",
       "crate": "api",
-      "parties": 5,
+      "parties": 9,
       "fichiers": [
         "crates/api/src/session/app_tools.rs",
         "crates/api/src/session/app_tools/catalog.rs",
@@ -308,7 +309,7 @@
       "nom": "api-outils-ecran",
       "titre": "API : outils de l'application, modification et écran",
       "crate": "api",
-      "parties": 4,
+      "parties": 6,
       "fichiers": [
         "crates/api/src/session/app_tools/changing.rs",
         "crates/api/src/session/app_tools/screen.rs"
@@ -318,7 +319,7 @@
       "nom": "api-claude-reglages",
       "titre": "API : Claude, connexion, réglages et espaces de travail",
       "crate": "api",
-      "parties": 4,
+      "parties": 7,
       "fichiers": [
         "crates/api/src/session.rs",
         "crates/api/src/session/claude.rs",
@@ -337,6 +338,7 @@
       "nom": "api-commandes",
       "titre": "API : commandes, erreurs et données échangées",
       "crate": "api",
+      "parties": 8,
       "fichiers": [
         "crates/api/src/commands.rs",
         "crates/api/src/commands/canvas.rs",
@@ -358,7 +360,7 @@
       "nom": "api-session",
       "titre": "API : session des notes, du sens et de l'historique",
       "crate": "api",
-      "parties": 5,
+      "parties": 9,
       "fichiers": [
         "crates/api/src/session/attachments.rs",
         "crates/api/src/session/canvas.rs",
@@ -386,7 +388,7 @@
       "nom": "api-autres",
       "titre": "API : tout fichier qu'aucun autre groupe ne nomme",
       "crate": "api",
-      "parties": 22,
+      "parties": 38,
       "autres": true
     }
   ]

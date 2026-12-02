@@ -1,12 +1,11 @@
-//! Les commandes des canvas, appelées comme le fait l'interface : nom, arguments
-//! JSON.
+//! La liste des notes dit le type de contenu de chaque élément (fiche 0125), pour le repère de type.
 
 #![expect(
     clippy::unwrap_used,
     reason = "code de test : un échec doit arrêter le test"
 )]
 
-mod common;
+use crate::common;
 
 use std::sync::Arc;
 
@@ -21,8 +20,6 @@ use tauri::test::{
 };
 use tauri::webview::InvokeRequest;
 use tauri::{WebviewWindow, WebviewWindowBuilder};
-
-const BRIDGE_SOURCE: &str = include_str!("../../../ui/src/bridge/index.ts");
 
 /// Une fenêtre simulée sur un espace de travail en mémoire, déjà rouvrable.
 fn window(notes: &[(&str, &str)]) -> WebviewWindow<MockRuntime> {
@@ -67,47 +64,49 @@ fn call(window: &WebviewWindow<MockRuntime>, command: &str, args: Value) -> Resu
 }
 
 #[test]
-fn a_canvas_is_created_read_and_saved_with_the_argument_names_used_by_the_interface() {
-    let window = window(&[("note.md", "# Note")]);
+fn each_listed_note_carries_the_content_type_the_interface_draws_its_type_mark_from() {
+    let window = window(&[
+        ("note.md", "# Une note"),
+        (
+            "cahier.md",
+            "---\ntype: cahier-de-recherche\n---\n# Un cahier",
+        ),
+        ("carte.md", "---\ntype: carte-mentale\n---\n# Une carte"),
+        ("toile.canvas", "{\"nodes\":[],\"edges\":[]}"),
+        ("crm.md", "---\ntype: crm\n---\n# Un CRM"),
+        ("agenda.md", "---\ntype: agenda-12\n---\n# Un agenda"),
+        ("inconnu.md", "---\ntype: kanban\n---\n# Un inconnu"),
+    ]);
     call(&window, "reopen_last_workspace", json!({})).unwrap();
-    let created = call(
+    let listed = call(
         &window,
-        "create_canvas",
-        json!({ "folder": "", "title": "Projet" }),
+        "list_notes",
+        json!({ "folder": "", "order": "title" }),
     )
     .unwrap();
-    assert_eq!(created, json!({ "path": "projet.canvas" }));
-    let read = call(&window, "read_canvas", json!({ "path": "projet.canvas" })).unwrap();
-    let canvas = json!({
-        "cards": [{
-            "id": "a3f9c2d41b7e8056", "kind": "text", "text": "Bonjour", "file": null,
-            "subpath": null, "url": null, "label": null, "background": null,
-            "backgroundStyle": null, "x": 10.0, "y": 20.0, "width": 250.0, "height": 60.0,
-            "color": null, "palette": "bleu", "extra": []
-        }],
-        "arrows": [],
-        "extra": [],
-    });
-    let saved = call(
-        &window,
-        "save_canvas",
-        json!({ "path": "projet.canvas", "base": read["text"], "canvas": canvas }),
-    )
-    .unwrap();
-    assert_eq!(saved["canvas"]["cards"][0]["color"], "#2563eb");
-    assert_eq!(saved["canvas"]["cards"][0]["x"], 10.0);
-    assert!(BRIDGE_SOURCE.contains("\"create_canvas\", { folder, title }"));
-    assert!(BRIDGE_SOURCE.contains("\"read_canvas\", { path }"));
-    assert!(BRIDGE_SOURCE.contains("\"save_canvas\", { path, base, canvas }"));
-}
-
-#[test]
-fn a_note_that_is_not_a_canvas_is_refused() {
-    let window = window(&[("note.md", "# Note")]);
-    call(&window, "reopen_last_workspace", json!({})).unwrap();
-    let refused = call(&window, "read_canvas", json!({ "path": "note.md" }));
-    assert_eq!(
-        refused.unwrap_err()["message"],
-        "ce fichier n'est pas un canvas"
-    );
+    let types: Vec<(&str, &str)> = listed
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|note| {
+            (
+                note["path"].as_str().unwrap(),
+                note["contentType"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    for expected in [
+        ("note.md", "note"),
+        ("cahier.md", "researchNotebook"),
+        ("carte.md", "mindMap"),
+        ("toile.canvas", "canvas"),
+        ("crm.md", "crm"),
+        ("agenda.md", "agenda12"),
+        ("inconnu.md", "note"),
+    ] {
+        assert!(
+            types.contains(&expected),
+            "{expected:?} absent de {types:?}"
+        );
+    }
 }

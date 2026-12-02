@@ -2,6 +2,13 @@
 
 Mesures prises les 26 et 27/11/2026 en jouant les groupes de mutation en local, l'un après l'autre, avec `scripts/mutation-groupe.sh <groupe>` (le script que joue l'action GitHub `mutation`). Les groupes sont décrits dans `scripts/mutation-groupes.json` (32 groupes depuis le découpage du 27/11).
 
+## Nuit du 02/12/2026 sur GitHub : l'api coupée à 57 minutes, recalibrée (fiche 0149)
+
+- 23 groupes de l'api sur 41 ont été coupés à 57 minutes : une erreur viable coûte en moyenne 456 s de compilation (781 mesures) pour 8 s de tests, une erreur non compilable 87 s (291 mesures) ; compilation de départ de 131 à 259 s ; `--jobs 4` sur des Macs à 3 cœurs, soit environ 114 s de machine par erreur viable.
+- Cause mesurée sur le Mac de développement : 26 programmes de test à lier à chaque erreur (le code de la crate et 25 fichiers de `crates/api/tests/`), 48 à 59 s de temps processeur par reconstruction. `CARGO_PROFILE_DEV_DEBUG=0` : aucun gain (54 à 57 s). Réunir les 20 fichiers d'IPC en un programme (`tests/ipc_commands/`) : 14 à 15 s.
+- Réglages : api en 77 parties de 20 erreurs listées au plus (au lieu de 41 de 28 à 35), coupure de l'étape à 150 minutes (travail à 160), 16 survivants corrigés par des tests (liste dans la fiche). Durée attendue d'une partie de l'api : environ 15 minutes (pire cas avec les coûts d'avant : 35 minutes), à confirmer par la prochaine nuit.
+- `domain`, `application` : Linux, 6 à 39 minutes ; `infrastructure` : macOS, 6 à 52 minutes (deux passages à 57 minutes sur d'autres nuits), coupure à 150 minutes ; mêmes 25 programmes de test à regrouper (fiche 0149, points ouverts).
+
 ## Nuit du 30/11/2026 sur GitHub : groupes coupés à 57 minutes
 
 Sept groupes n'ont pas fini leur étape de 57 minutes (aucun verdict) : `domaine-autres` (599 erreurs), `api-autres` (738), `api-session` (165), `api-outils-lecture` (170), `api-outils-ecran` (110), `api-claude-reglages` (130), `infrastructure-autres` (146). Débits lus dans les journaux : environ 5 secondes par erreur sur Linux (domaine, application) ; sur macOS, 20 à 40 secondes de compilation par erreur, jusqu'à 383 s pour une commande de Tauri. Les groupes sont maintenant joués en parties (champ `parties` de `scripts/mutation-groupes.json`, fiche 0059, mise à jour du 30/11) : 79 travaux, chacun d'au plus environ 160 erreurs listées sur Linux et 40 sur macOS. Première nuit à mesurer : les durées ci-dessous restent celles des groupes entiers mesurés en local avant ce découpage.
@@ -9,7 +16,7 @@ Sept groupes n'ont pas fini leur étape de 57 minutes (aucun verdict) : `domaine
 ## Conditions de la mesure
 
 - Mac à 10 cœurs, `nice -n 15`, `--jobs 4` (réglage par défaut du script), puis `--jobs 1` ou 2 quand le disque manquait ; dossier de compilation séparé.
-- Un Mac de GitHub est plus lent ou plus rapide selon la machine : ces durées donnent l'ordre de grandeur de chaque groupe et le rang des plus longs, pas la durée exacte sur GitHub. Le plafond d'un groupe sur GitHub est de 60 minutes.
+- Un Mac de GitHub est plus lent ou plus rapide selon la machine : ces durées donnent l'ordre de grandeur de chaque groupe et le rang des plus longs, pas la durée exacte sur GitHub. Le plafond d'un groupe sur GitHub est de 150 minutes depuis le 02/12 (60 auparavant).
 - La nuit du 27 au 28/11, la mutation locale s'est arrêtée à cause de la saturation de la machine (d'autres applications à plein processeur) : la vérification de départ d'un groupe durait plus de 2 heures au lieu de 74 secondes. Les groupes restants sont à jouer sur GitHub.
 
 ## Avancement

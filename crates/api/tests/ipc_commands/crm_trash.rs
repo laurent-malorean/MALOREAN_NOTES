@@ -1,11 +1,11 @@
-//! La commande « Renommer… » d'un contenu, appelée comme le fait l'interface (fiche 0090).
+//! La corbeille d'un CRM, appelée comme le fait l'interface (fiche 0091).
 
 #![expect(
     clippy::unwrap_used,
     reason = "code de test : un échec doit arrêter le test"
 )]
 
-mod common;
+use crate::common;
 
 use std::sync::Arc;
 
@@ -21,11 +21,17 @@ use tauri::webview::InvokeRequest;
 use tauri::{WebviewWindow, WebviewWindowBuilder};
 
 fn window() -> WebviewWindow<MockRuntime> {
+    window_with(&[
+        ("c.md", "---\ntype: crm\n---\n# CRM1\n"),
+        ("c/actions/a.md", "---\ntype: crm-action\n---\n# Action\n"),
+    ])
+}
+
+fn window_with(notes: &[(&str, &str)]) -> WebviewWindow<MockRuntime> {
     let session = Session::new(
-        Arc::new(FakeOpener::new(Arc::new(InMemoryNoteStore::with_notes(&[
-            ("a.md", "# Alpha"),
-            ("idee.md", "# Idée"),
-        ])))),
+        Arc::new(FakeOpener::new(Arc::new(InMemoryNoteStore::with_notes(
+            notes,
+        )))),
         Arc::new(FakePreferences::default()),
         Arc::new(FixedClock::default()),
     );
@@ -62,40 +68,26 @@ fn call(window: &WebviewWindow<MockRuntime>, command: &str, args: Value) -> Resu
 }
 
 #[test]
-fn renaming_a_note_takes_the_path_and_title_arguments_of_the_interface() {
+fn a_crm_goes_to_the_trash_with_its_fiches_the_interface_asks_how_many_first() {
     let window = window();
-    let renamed = call(
-        &window,
-        "rename_note",
-        json!({ "path": "a.md", "title": "Bêta" }),
-    )
-    .unwrap();
-    assert_eq!(renamed["path"], "beta.md");
-    assert_eq!(renamed["title"], "Bêta");
-    assert_eq!(renamed["conflictCopy"], Value::Null);
+    let count = call(&window, "crm_fiches_in_trash", json!({ "path": "c.md" })).unwrap();
+    assert_eq!(count, json!(1));
+    call(&window, "trash_note", json!({ "path": "c.md" })).unwrap();
+    let trash = call(&window, "list_trash", json!({})).unwrap();
+    assert_eq!(trash["notes"].as_array().unwrap().len(), 2);
 }
 
 #[test]
-fn a_refused_title_comes_back_as_a_french_message() {
-    let window = window();
-    let empty = call(
-        &window,
-        "rename_note",
-        json!({ "path": "a.md", "title": " " }),
-    )
-    .unwrap_err();
-    assert_eq!(empty["message"], "le titre est vide");
-}
-
-#[test]
-fn a_taken_title_comes_back_numbered() {
-    let window = window();
-    let renamed = call(
-        &window,
-        "rename_note",
-        json!({ "path": "a.md", "title": "Idée" }),
-    )
-    .unwrap();
-    assert_eq!(renamed["title"], "Idée 2");
-    assert_eq!(renamed["path"], "idee-2.md");
+fn the_count_is_the_number_of_fiches_of_the_crm_and_zero_for_an_ordinary_note() {
+    let window = window_with(&[
+        ("c.md", "---\ntype: crm\n---\n# CRM1\n"),
+        ("c/actions/a.md", "---\ntype: crm-action\n---\n# Action 1\n"),
+        ("c/actions/b.md", "---\ntype: crm-action\n---\n# Action 2\n"),
+        ("c/actions/d.md", "---\ntype: crm-action\n---\n# Action 3\n"),
+        ("note.md", "# Note\n"),
+    ]);
+    let count = call(&window, "crm_fiches_in_trash", json!({ "path": "c.md" })).unwrap();
+    assert_eq!(count, json!(3));
+    let count = call(&window, "crm_fiches_in_trash", json!({ "path": "note.md" })).unwrap();
+    assert_eq!(count, json!(0));
 }

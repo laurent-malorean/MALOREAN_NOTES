@@ -1,0 +1,30 @@
+//! Les commandes, appelées comme le fait l'interface (une par fonction : un fichier par module de ce
+//! dossier). Un seul programme de test pour tous : chaque fichier de `tests/` est un programme à part,
+//! que Cargo lie à toute la crate (Tauri compris) ; vingt programmes à lier à chaque erreur de
+//! la mutation coûtaient presque tout le temps d'une partie (fiche 0149). `ipc.rs`, `ipc_export.rs` et
+//! `ipc_menu.rs` (sans le lanceur de tests habituel) restent à part.
+
+#[path = "../common/mod.rs"]
+mod common;
+
+mod agenda_12;
+mod canvas;
+mod claude;
+mod claude_account;
+mod connection;
+mod crm;
+mod crm_trash;
+mod favorites;
+mod history;
+mod language;
+mod mcp_servers;
+mod meaning;
+mod mind_map;
+mod note_list_types;
+mod rename;
+mod reporting;
+mod research_notebook;
+mod tags;
+mod templates;
+mod voice;
+mod writing;

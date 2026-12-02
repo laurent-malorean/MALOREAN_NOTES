@@ -13,7 +13,7 @@ Date : 29/11/2026. Spécification : `doc/specs/repere-de-type.md`.
 
 ## Preuves
 
-- Rust : `crates/api/tests/ipc_note_list_types.rs` (le type de chaque élément de la liste).
+- Rust : `crates/api/tests/ipc_commands/note_list_types.rs` (le type de chaque élément de la liste).
 - Interface : `ui/src/state/type-colors.test.ts` (chaque type d'un fichier a une couleur de la palette, deux familles n'en partagent pas, inconnu = note), `ui/src/screens/notes-list.browser.test.ts`.
 - Parcours : `ui/e2e/type-mark.spec.ts` (une note de chaque type : couleur, largeur, arrondi, place du texte, survol, sélection, thèmes clair et sombre).
 

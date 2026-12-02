@@ -30,6 +30,8 @@ mod mind_map_contract_tests;
 mod quick_open;
 mod recent_notes;
 mod redirect;
+#[cfg(test)]
+mod renaming_pending_tests;
 mod reporting;
 mod research_notebook;
 mod saving;
