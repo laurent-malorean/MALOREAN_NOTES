@@ -51,18 +51,20 @@ Notes/                                  ← racine de l'espace de travail (le do
 - Les **dossiers** sont de vrais dossiers du disque, à toute profondeur. Créer un dossier dans le Finder le fait apparaître dans l'application, et inversement.
 - Une note est désignée par son **chemin de note** depuis la racine, séparé par `/` : `Travail/Réunions/lundi.md`, ou `lundi.md` à la racine. Un dossier est désigné de la même façon : `Travail/Réunions` ; la racine est le chemin vide.
 - Les noms de dossiers sont gardés tels que l'utilisateur les a écrits : majuscules, accents et espaces intérieurs compris (`Travail`, `Réunions`, `Mes projets`). Ils ne sont jamais convertis en kebab-case.
+- Un nom **existant** (lu sur le disque ou dans un chemin déjà donné) est gardé exactement, **espaces au début et à la fin comprises** : `Matériel ` (avec une espace à la fin) est un dossier de l'espace de travail, distinct de `Matériel` ; l'application le liste, le lit, le déplace, le jette et l'indexe comme les autres. Un nom **saisi** (tapé par l'utilisateur, envoyé par une IA pour créer ou renommer) perd ses espaces autour : « Travail  » donne `Travail` (fiche 0161).
 - Les noms de dossiers sont comparés à l'identique : la casse compte, même sur un disque qui l'ignore. Renommer `travail` en `Travail` est permis. Les noms de notes se comparent autrement pour savoir si un nom est pris : voir « Nom déjà pris » (fiche 0146).
 
 ### Ce qui est un dossier de notes
 
 Un dossier du disque est un dossier de l'espace de travail seulement si son nom est un **nom de dossier** accepté. Sont refusés, et donc ignorés avec tout ce qu'ils contiennent (ni listés, ni cherchés, ni indexés, ni étiquetés, ni liés, ni surveillés) :
 
-- un nom vide ;
-- un nom **caché**, qui commence par `.` (`.trash`, `.history`, `.git`, `.obsidian`…) ;
+- un nom vide, ou fait seulement d'espaces ;
+- un nom **caché**, dont le premier caractère est `.` (`.trash`, `.history`, `.git`, `.obsidian`…) : ` .x` (une espace avant le point) n'est pas caché ;
 - un nom qui contient `/`, `\` ou le caractère nul ;
-- un nom qui se termine par `.assets` (majuscules ignorées) : c'est un **dossier de pièces jointes**, jamais un dossier de notes ;
-- `node_modules` (majuscules ignorées) : un **dossier de dépendances** d'outils de programmation ;
-- un nom qui commence ou finit par une espace (le nom écrit doit être identique au nom sans espaces autour).
+- un nom qui se termine par `.assets` (majuscules ignorées) : c'est un **dossier de pièces jointes**, jamais un dossier de notes (`voyage.assets ` avec une espace à la fin ne se termine pas par `.assets` : c'est un dossier de notes) ;
+- `node_modules` (majuscules ignorées) : un **dossier de dépendances** d'outils de programmation.
+
+Un nom qui commence ou finit par une espace n'est **pas** refusé (fiche 0161) : l'application l'accepte tel quel. Les noms se comparent à l'identique : `Matériel` et `Matériel ` sont deux dossiers, déplacer l'un sur l'autre est refusé (« existe déjà »), jamais fusionné.
 
 Les **liens symboliques** (vers un dossier ou vers un fichier) ne sont jamais suivis : ce ne sont ni des dossiers ni des notes. Un chemin reçu de l'écran, d'un outil MCP ou de Claude qui passe par un dossier lié (`Raccourci/note.md`, où `Raccourci` est un lien vers un dossier hors de l'espace de travail) est refusé comme celui d'un dossier absent : aucune note n'y est lue, écrite, déplacée, mise à la corbeille ni listée. Un seul contrôle le fait, avant chaque opération : le dossier visé, ses liens suivis, doit rester sous la racine de l'espace de travail. La corbeille `.trash`, si c'est un lien vers l'extérieur, n'est pas utilisée non plus (fiche 0146). Il en va de même du dossier de pièces jointes d'une note (`<note>.assets`) et du dossier d'historique d'une note (`.history/<chemin>`) : un lien qui sort de l'espace de travail ne laisse ni lire, ni écrire, ni jeter, ni lister (fiche 0156) ; un lien qui ne mène nulle part compte comme un lien extérieur.
 
@@ -76,7 +78,7 @@ L'application refuse de créer ou de renommer un dossier avec un nom refusé ; e
 
 ## Notes et autres fichiers
 
-- Une **note** est un fichier dont le nom se termine par `.md` (majuscules ignorées : `Note.MD` est une note), qui ne commence pas par `.` et qui est un fichier ordinaire (pas un lien symbolique).
+- Une **note** est un fichier dont le nom se termine par `.md` (majuscules ignorées : `Note.MD` est une note), qui ne commence pas par `.` et qui est un fichier ordinaire (pas un lien symbolique). Son nom est lu tel quel : `ma note .md` (une espace avant l'extension) et ` ma note.md` (une espace au début) sont des notes, distinctes de `ma note.md` ; `note.md ` (une espace **après** l'extension) n'est pas une note, son nom ne se termine pas par `.md` (fiche 0161).
 - Un fichier qui se termine par `.canvas` est un **canvas** : il suit les mêmes règles de nom et de rangement qu'une note ; son format est dans `doc/format/canvas.md`.
 - Tout autre fichier (`.txt`, `.png` hors d'un dossier de pièces jointes, `.pdf`…) est ignoré : ni listé ni indexé, jamais modifié ni supprimé. Une image ou un PDF rangé ainsi peut être joint à une note : il est alors copié dans le dossier de pièces jointes de la note, l'original reste en place.
 - Un fichier caché (`.DS_Store`, `.mon-brouillon.md`) n'est jamais une note.

@@ -356,6 +356,10 @@ mod entry_tests;
 mod own_tests;
 
 #[cfg(test)]
+#[path = "links_edge_space_tests.rs"]
+mod edge_space_tests;
+
+#[cfg(test)]
 #[path = "links_equivalence_tests.rs"]
 mod equivalence_tests;
 

@@ -6,7 +6,7 @@ use crate::{FileName, Folder, FolderName, NotePath, NoteSummary};
 /// Le dossier des fiches du CRM `crm` : `clients/` pour `clients.md`, à côté de lui.
 #[must_use]
 pub fn fiches_folder(crm: &NotePath) -> Option<Folder> {
-    let stem = FolderName::parse(crm.name().stem()).ok()?;
+    let stem = FolderName::existing(crm.name().stem()).ok()?;
     Some(crm.folder().join(stem))
 }
 

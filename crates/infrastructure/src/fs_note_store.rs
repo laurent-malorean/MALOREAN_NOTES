@@ -101,17 +101,16 @@ impl FsNoteStore {
         Ok(names)
     }
 
-    /// Les noms exacts des sous-dossiers de `folder` : ni cachés, ni pièces jointes, ni liens.
+    /// Les noms exacts des sous-dossiers de `folder`, espaces au début et à la fin comprises (fiche
+    /// 0161) : ni cachés, ni pièces jointes, ni liens.
     fn sub_folders(&self, folder: &Folder) -> Result<Vec<Folder>, StoreError> {
         let mut folders = Vec::new();
         for entry in fs::read_dir(self.folder_path(folder)).map_err(unavailable)? {
             let entry = entry.map_err(unavailable)?;
             let is_dir = entry.file_type().map_err(unavailable)?.is_dir();
             let name = entry.file_name();
-            let parsed = name.to_str().map(|n| (n, FolderName::parse(n)));
-            if let (true, Some((written, Ok(name)))) = (is_dir, parsed)
-                && name.as_str() == written
-            {
+            let parsed = name.to_str().map(FolderName::existing);
+            if let (true, Some(Ok(name))) = (is_dir, parsed) {
                 folders.push(folder.join(name));
             }
         }

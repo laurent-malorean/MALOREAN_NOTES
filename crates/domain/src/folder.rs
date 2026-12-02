@@ -42,7 +42,8 @@ impl crate::HasErrorText for InvalidFolderName {
 }
 
 impl FolderName {
-    /// Accepte un nom de dossier s'il est sûr ; les espaces autour sont retirés.
+    /// Accepte un nom de dossier saisi (par l'utilisateur, ou envoyé par une IA pour créer ou
+    /// renommer) s'il est sûr ; les espaces autour sont retirés (fiche 0161).
     ///
     /// # Errors
     ///
@@ -51,14 +52,26 @@ impl FolderName {
     /// fait plus de 255 octets.
     pub fn parse(name: &str) -> Result<Self, InvalidFolderName> {
         let trimmed = name.trim();
-        let is_safe = !trimmed.is_empty()
-            && trimmed.len() <= MAX_NAME_BYTES
-            && !trimmed.starts_with('.')
-            && !trimmed.contains(['/', '\\', '\0'])
-            && !trimmed.to_lowercase().ends_with(ATTACHMENT_SUFFIX)
-            && !trimmed.eq_ignore_ascii_case(DEPENDENCY_FOLDER);
-        if is_safe {
+        if is_safe_name(trimmed) {
             Ok(Self(trimmed.to_owned()))
+        } else {
+            Err(InvalidFolderName(name.to_owned()))
+        }
+    }
+
+    /// Accepte le nom d'un dossier qui existe (lu sur le disque, ou dans un chemin déjà donné),
+    /// tel quel : ses espaces au début et à la fin sont gardés (`Matériel ` n'est pas `Matériel`),
+    /// comme sur le disque (fiche 0161). Les mêmes refus que [`Self::parse`], sur le nom entier ;
+    /// un nom fait seulement d'espaces est refusé.
+    ///
+    /// # Errors
+    ///
+    /// [`InvalidFolderName`] si le nom est vide ou fait d'espaces seulement, caché (son premier
+    /// caractère est un point), contient un séparateur, se termine par `.assets`, est `node_modules`
+    /// ou fait plus de 255 octets.
+    pub fn existing(name: &str) -> Result<Self, InvalidFolderName> {
+        if is_safe_name(name) {
+            Ok(Self(name.to_owned()))
         } else {
             Err(InvalidFolderName(name.to_owned()))
         }
@@ -69,6 +82,19 @@ impl FolderName {
     pub fn as_str(&self) -> &str {
         &self.0
     }
+}
+
+/// Le nom d'un dossier est sûr : il a au moins un caractère qui n'est pas une espace, tient dans
+/// 255 octets, n'est pas caché, n'a pas de séparateur, et n'est ni un dossier de pièces jointes ni
+/// celui des dépendances. La seule règle des noms de dossiers : celle du nom saisi (retaillé) comme
+/// celle du nom existant (gardé tel quel).
+fn is_safe_name(name: &str) -> bool {
+    !name.trim().is_empty()
+        && name.len() <= MAX_NAME_BYTES
+        && !name.starts_with('.')
+        && !name.contains(['/', '\\', '\0'])
+        && !name.to_lowercase().ends_with(ATTACHMENT_SUFFIX)
+        && !name.eq_ignore_ascii_case(DEPENDENCY_FOLDER)
 }
 
 /// Un dossier de l'espace de travail, désigné par son chemin depuis la racine (l'espace de travail lui-même).
@@ -86,7 +112,8 @@ impl Folder {
     ///
     /// # Errors
     ///
-    /// [`InvalidFolderName`] (avec le chemin entier) si l'un des noms est refusé ou si le chemin
+    /// [`InvalidFolderName`] (avec le chemin entier) si l'un des noms est refusé (chacun est lu tel
+    /// quel, espaces autour comprises : `Matériel /Sous` n'est pas `Matériel/Sous`) ou si le chemin
     /// fait plus de 512 octets.
     pub fn parse(path: &str) -> Result<Self, InvalidFolderName> {
         if path.is_empty() {
@@ -96,10 +123,7 @@ impl Folder {
             return Err(InvalidFolderName(path.to_owned()));
         }
         path.split(SEPARATOR)
-            .map(|part| match FolderName::parse(part) {
-                Ok(name) if name.as_str() == part => Ok(name),
-                _ => Err(InvalidFolderName(path.to_owned())),
-            })
+            .map(|part| FolderName::existing(part).map_err(|_| InvalidFolderName(path.to_owned())))
             .collect::<Result<_, _>>()
             .map(Self)
     }
@@ -276,6 +300,118 @@ mod tests {
     }
 
     #[test]
+    fn an_existing_folder_name_keeps_its_edge_spaces() {
+        for existing in ["Matériel ", " Matériel", "  Mat ériel  ", "Matériel\u{a0}"] {
+            assert_eq!(FolderName::existing(existing).unwrap().as_str(), existing);
+        }
+        // Le nom saisi, lui, perd ses espaces autour : deux notions, deux noms.
+        assert_eq!(FolderName::parse("Matériel ").unwrap().as_str(), "Matériel");
+        assert_ne!(
+            FolderName::existing("Matériel ").unwrap(),
+            FolderName::existing("Matériel").unwrap()
+        );
+    }
+
+    #[test]
+    fn an_existing_folder_name_made_of_spaces_or_unsafe_is_refused() {
+        for bad in [
+            "",
+            " ",
+            "\t \u{a0}",
+            ".git",
+            ".git ",
+            "a/b ",
+            "a\\b",
+            "x\0",
+            "voyage.assets",
+            "V.ASSETS",
+            "node_modules",
+            "Node_Modules",
+        ] {
+            assert_eq!(
+                FolderName::existing(bad),
+                Err(InvalidFolderName(bad.to_owned())),
+                "{bad:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_existing_folder_name_is_hidden_by_its_own_first_character_only() {
+        // Un espace avant le point : le Finder ne le cache pas, l'application non plus.
+        assert!(FolderName::existing(" .caché").is_ok());
+        // Une espace après `.assets` : ce n'est pas un dossier de pièces jointes.
+        assert!(FolderName::existing("voyage.assets ").is_ok());
+        assert!(FolderName::existing("node_modules ").is_ok());
+    }
+
+    #[test]
+    fn an_existing_folder_name_is_at_most_255_bytes_spaces_included() {
+        assert!(FolderName::existing(&format!("{} ", "a".repeat(254))).is_ok());
+        assert!(FolderName::existing(&format!("{} ", "a".repeat(255))).is_err());
+        assert!(FolderName::existing(&format!(" {}", "é".repeat(128))).is_err());
+        assert!(FolderName::existing(&format!(" {}", "é".repeat(127))).is_ok());
+    }
+
+    #[test]
+    fn a_path_keeps_the_edge_spaces_of_each_folder() {
+        let path = "Matériel /Sous /Niveau 3 /Niveau 4 ";
+        let folder = Folder::parse(path).unwrap();
+        assert_eq!(folder.to_path(), path);
+        assert_eq!(folder.names().len(), 4);
+        assert_eq!(folder.name().unwrap().as_str(), "Niveau 4 ");
+        assert_eq!(
+            folder.parent().unwrap().to_path(),
+            "Matériel /Sous /Niveau 3 "
+        );
+    }
+
+    #[test]
+    fn two_folders_that_differ_by_an_edge_space_stay_two_folders() {
+        let (bare, spaced) = (folder("Matériel"), folder("Matériel "));
+        assert_ne!(bare, spaced);
+        assert!(!spaced.is_within(&bare) && !bare.is_within(&spaced));
+        assert_eq!(
+            spaced.moved(&folder("Matériel "), &folder("Archives")),
+            folder("Archives")
+        );
+        assert_eq!(bare.moved(&folder("Matériel "), &folder("Archives")), bare);
+        // Un nom libre ne les confond pas : `Matériel` pris laisse `Matériel ` libre, et inversement.
+        let taken = [bare.clone()];
+        assert_eq!(spaced.clone().deduplicated(|f| taken.contains(f)), spaced);
+        let taken = [spaced.clone()];
+        assert_eq!(bare.clone().deduplicated(|f| taken.contains(f)), bare);
+    }
+
+    #[test]
+    fn a_path_with_a_blank_or_empty_folder_is_refused() {
+        for bad in ["a/ /b", "a//b", " ", "a/ ", "/a", "a/"] {
+            assert_eq!(
+                Folder::parse(bad),
+                Err(InvalidFolderName(bad.to_owned())),
+                "{bad:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_note_path_keeps_the_edge_spaces_of_its_folders_and_its_file() {
+        let path = "Matériel /Sous /Niveau 3 /Niveau 4 /ma note .md";
+        let note = NotePath::parse(path).unwrap();
+        assert_eq!(note.to_path(), path);
+        assert_eq!(note.name().as_str(), "ma note .md");
+        assert_eq!(
+            note.folder().to_path(),
+            "Matériel /Sous /Niveau 3 /Niveau 4 "
+        );
+        assert_ne!(
+            note,
+            NotePath::parse("Matériel/Sous/Niveau 3/Niveau 4/ma note.md").unwrap()
+        );
+        assert!(NotePath::parse(" ma note.md").is_ok());
+    }
+
+    #[test]
     fn a_folder_name_keeps_the_spelling_of_the_user() {
         assert_eq!(
             FolderName::parse("  Projets perso ").unwrap().as_str(),
@@ -340,8 +476,8 @@ mod tests {
     }
 
     #[test]
-    fn a_path_with_a_bad_or_padded_part_is_refused_whole() {
-        for bad in ["a//b", "a/../b", "/a", "a/", "a/ b", "a/x.assets"] {
+    fn a_path_with_a_bad_part_is_refused_whole() {
+        for bad in ["a//b", "a/../b", "/a", "a/", "a/x.assets"] {
             assert_eq!(Folder::parse(bad), Err(InvalidFolderName(bad.to_owned())));
         }
     }

@@ -53,13 +53,13 @@ impl Session {
         let chosen: Vec<(WorkspaceLocation, Folder)> = chosen
             .iter()
             .filter_map(|item| {
-                let folder = item.folder.trim();
-                if folder.is_empty() {
+                // Le dossier gardé est un chemin existant : lu tel quel, sans retailler ses espaces.
+                if item.folder.trim().is_empty() {
                     return None;
                 }
                 Some((
                     WorkspaceLocation::new(&item.location).ok()?,
-                    Folder::parse(folder).ok()?,
+                    Folder::parse(&item.folder).ok()?,
                 ))
             })
             .collect();

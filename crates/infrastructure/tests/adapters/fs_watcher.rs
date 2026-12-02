@@ -83,6 +83,24 @@ fn a_note_written_outside_the_app_is_announced() {
 }
 
 #[test]
+fn a_note_in_folders_with_edge_spaces_is_announced_by_its_exact_path() {
+    let folder = tempfile::tempdir().unwrap();
+    fs::create_dir_all(folder.path().join("Matériel /Sous /Niveau 3 /Niveau 4 ")).unwrap();
+    let (_watching, received) = watch(&folder);
+    fs::write(
+        folder
+            .path()
+            .join("Matériel /Sous /Niveau 3 /Niveau 4 /ma note .md"),
+        "# Ma note",
+    )
+    .unwrap();
+    assert!(announces(
+        &received,
+        "Matériel /Sous /Niveau 3 /Niveau 4 /ma note .md"
+    ));
+}
+
+#[test]
 fn a_note_in_a_folder_changed_then_deleted_is_announced() {
     let folder = tempfile::tempdir().unwrap();
     fs::create_dir(folder.path().join("Travail")).unwrap();

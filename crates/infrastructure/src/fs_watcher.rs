@@ -106,9 +106,10 @@ fn workspace_parts(root: &Path, path: &Path) -> Option<Vec<String>> {
             _ => HIDDEN_PREFIX.to_owned(),
         })
         .collect();
-    // Les règles d'un nom de dossier sont celles de tout l'espace de travail : un élément
-    // caché, de pièces jointes ou de dépendances met le chemin hors de l'espace.
-    let ignored = parts.is_empty() || parts.iter().any(|part| FolderName::parse(part).is_err());
+    // Les règles d'un nom de dossier sont celles de tout l'espace de travail, lu tel quel (espaces
+    // au début et à la fin comprises, fiche 0161) : un élément caché, de pièces jointes ou de
+    // dépendances met le chemin hors de l'espace.
+    let ignored = parts.is_empty() || parts.iter().any(|part| FolderName::existing(part).is_err());
     (!ignored).then_some(parts)
 }
 
@@ -148,6 +149,42 @@ mod tests {
     #[test]
     fn a_folder_change_is_announced_without_notes() {
         assert_eq!(change(&["/Users/moi/Notes/Travail"]), Some(vec![]));
+    }
+
+    #[test]
+    fn a_note_in_folders_with_edge_spaces_is_announced_by_its_exact_path() {
+        let deep = "Matériel /Sous /Niveau 3 /Niveau 4 /ma note .md";
+        assert_eq!(
+            change(&[
+                &format!("/Users/moi/Notes/{deep}"),
+                "/Users/moi/Notes/Matériel/ma note.md"
+            ]),
+            Some(vec![deep.to_owned(), "Matériel/ma note.md".to_owned()])
+        );
+        // Un dossier seul : annoncé, sans note.
+        assert_eq!(change(&["/Users/moi/Notes/Matériel "]), Some(vec![]));
+    }
+
+    #[test]
+    fn spaces_make_a_name_neither_hidden_nor_blank_nor_an_attachment_folder() {
+        assert_eq!(
+            change(&["/Users/moi/Notes/ .pas-caché/a.md"]),
+            Some(vec![" .pas-caché/a.md".to_owned()])
+        );
+        assert_eq!(
+            change(&["/Users/moi/Notes/voyage.assets /a.md"]),
+            Some(vec!["voyage.assets /a.md".to_owned()])
+        );
+        assert_eq!(
+            change(&[
+                "/Users/moi/Notes/.caché /a.md",
+                "/Users/moi/Notes/voyage.assets/a.md",
+                "/Users/moi/Notes/Projet /node_modules/a.md",
+                "/Users/moi/Notes/   /a.md",
+                "/Users/moi/Notes/Matériel /   /a.md",
+            ]),
+            None
+        );
     }
 
     #[test]

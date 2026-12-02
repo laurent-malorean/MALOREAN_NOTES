@@ -249,6 +249,9 @@ mod tests;
 mod agenda_12_tests;
 
 #[cfg(test)]
+mod edge_space_tests;
+
+#[cfg(test)]
 mod canvas_catalog_tests;
 
 #[cfg(test)]

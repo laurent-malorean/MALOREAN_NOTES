@@ -5,7 +5,8 @@ Cinq outils, les **outils de dossier** : voir l'arbre des dossiers, créer, reno
 Règles communes aux outils qui changent un dossier :
 
 - un dossier se désigne par son chemin depuis la racine de l'espace de travail, séparé par `/` : `Animaux/Chiens` ; la racine est le chemin vide ;
-- un nom de dossier refusé l'est comme dans l'interface : vide, caché (commence par `.`), terminé par `.assets`, `node_modules`, ou contenant `/`, `\` ou un caractère nul ; le message est « nom de dossier invalide : « … » » ;
+- un nom de dossier refusé l'est comme dans l'interface : vide ou fait d'espaces, caché (son premier caractère est `.`), terminé par `.assets`, `node_modules`, ou contenant `/`, `\` ou un caractère nul ; le message est « nom de dossier invalide : « … » » ;
+- **les espaces au début et à la fin d'un nom** (`Matériel `, avec une espace à la fin) sont acceptées (décision 0161) : dans un **chemin qui désigne un dossier ou une note existants**, chaque nom est lu **tel quel**, espaces comprises, et `Matériel ` n'est pas `Matériel` (deux dossiers distincts, comme sur le disque) ; un **nom que l'IA donne pour créer ou renommer** (`name` de `rename_folder`, niveau neuf d'un chemin de `create_folder`, de `create_note` et des autres créations avec `folder`) perd ses espaces autour. Un niveau d'un chemin à créer qui existe déjà à cette place est lu tel quel, un niveau neuf est retaillé ;
 - la racine de l'espace ne se renomme, ne se déplace ni ne se jette ;
 - renommer ou déplacer un dossier garde ce qu'il contient : notes, sous-dossiers, dossiers de pièces jointes (leurs liens, relatifs, restent valables), historique des versions ; l'index de recherche suit ;
 - les liens `[[Dossier/titre]]` ne sont pas réécrits : le dossier n'y est qu'une précision, le lien reste valable tant que le titre est unique ;
