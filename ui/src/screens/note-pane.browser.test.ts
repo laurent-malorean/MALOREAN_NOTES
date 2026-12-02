@@ -335,12 +335,13 @@ describe("colonne : pièces jointes, images et liens de sa note", () => {
   });
 
   it("Cmd+clic ouvre une pièce jointe de sa note, et dit un échec", async () => {
-    const m = mount({ "a.md": "[Billet](a.assets/billet.pdf)" });
+    // Dans une phrase : seul sur sa ligne, le lien est remplacé par le lecteur de PDF (son bouton « Ouvrir »).
+    const m = mount({ "a.md": "Voir [Billet](a.assets/billet.pdf)" });
     await m.pane.load("a.md");
-    metaClick(m.view() as EditorView, 2);
+    metaClick(m.view() as EditorView, 7);
     expect(m.calls).toContain("ouvrir a.md a.assets/billet.pdf");
     m.backend.fail = true;
-    metaClick(m.view() as EditorView, 2);
+    metaClick(m.view() as EditorView, 7);
     await expect.poll(() => m.errors).toEqual(["introuvable"]);
   });
 

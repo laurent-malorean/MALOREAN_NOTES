@@ -48,12 +48,14 @@ build_application() {
     || fail "le macOS minimum ou l'architecture de l'application d'essai n'est pas celui attendu"
 }
 
-# Les espaces de travail de l'essai : `notes` (une image, la carte mentale d'exemple copiée) et `recherche`
+# Les espaces de travail de l'essai : `notes` (une image, deux PDF d'essai, la carte mentale d'exemple copiée) et `recherche`
 # (400 notes). Rien ne vient de l'espace d'exemple du dépôt ni de celui de l'utilisateur.
 prepare_workspaces() {
   local notes=$1/notes search=$1/recherche n
   mkdir -p "$notes/Fixtures" "$notes/Essai/Sous" "$search"
   cp "$FIXTURES/image.png" "$notes/Fixtures/image.png"
+  cp "$FIXTURES/lecteur.pdf" "$notes/Fixtures/lecteur.pdf"
+  cp "$FIXTURES/lecteur-protege.pdf" "$notes/Fixtures/lecteur-protege.pdf"
   cp "$FIXTURES/toto.md" "$notes/toto.md"
   for ((n = 1; n <= NOTE_COUNT; n++)); do
     printf '# Richesse numéro %d\n\nLa richesse des nations, passage %d : le travail, les marchés et le commerce.\n' "$n" "$n" > "$search/richesse-$n.md"

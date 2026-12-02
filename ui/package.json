@@ -24,7 +24,8 @@
     "@fluent/bundle": "^0.19.1",
     "@lezer/common": "^1.5.5",
     "@lezer/highlight": "^1.2.5",
-    "@tauri-apps/api": "^2.12.5"
+    "@tauri-apps/api": "^2.12.5",
+    "pdfjs-dist": "^6.5.438"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -147,6 +147,18 @@ Dès que votre curseur quitte le tableau, il se dessine proprement. Pour le modi
 
 L'image est rangée dans un dossier du même nom que la note, posé juste à côté d'elle. Ce dossier n'apparaît pas dans la liste des dossiers. Si vous renommez la note, le dossier de ses images la suit ; si vous la mettez à la corbeille, ses images partent avec elle.
 
+**Un PDF.** Collez un PDF (⌘V) ou glissez-le depuis le Finder : il est rangé comme une image, dans le dossier de la note, et se lit directement dans la note, dans un lecteur.
+
+![Un PDF lu dans une note : barre d'outils avec le numéro de page et le zoom, pages dessous](captures/notes/lecteur-pdf.png)
+
+- **Les pages** défilent dans le lecteur, à la molette. En haut, « Page précédente » et « Page suivante », et le numéro de page : « 1 sur 3 » ; tapez un numéro puis Entrée pour aller à une page.
+- **Le zoom** : « Zoom arrière », « Zoom avant » ou la liste (« Zoom automatique », « Largeur de la page », de 50 % à 200 %). Le zoom automatique ajuste la page à la largeur de la note. La lecture reste nette sur un écran Retina.
+- **Au clavier**, cliquez d'abord dans les pages : les flèches gauche et droite (ou Page précédente et suivante) changent de page, Début et Fin vont à la première et à la dernière, ⌘+ et ⌘− zooment, ⌘0 revient au zoom automatique.
+- Le bouton tout à droite de la barre ouvre le PDF dans l'application que le Mac réserve aux PDF (Aperçu en général).
+- La page du PDF reste blanche, même quand l'application est en thème sombre.
+- Un PDF protégé par un mot de passe, abîmé ou introuvable ne peut pas s'afficher : le lecteur le dit, et le bouton d'ouverture reste là.
+- Pour modifier ou retirer le PDF de la note, mettez le curseur sur sa ligne : le texte du lien réapparaît à la place du lecteur. Un lien vers un PDF au milieu d'une phrase reste un simple lien : cliquez sur son texte en tenant ⌘ pour l'ouvrir.
+
 ## Revenir à une version précédente
 
 L'application garde l'historique de chaque note. Vous pouvez relire une ancienne version et la remettre.

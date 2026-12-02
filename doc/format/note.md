@@ -241,7 +241,7 @@ Les fichiers joints à une note sont rangés dans son dossier `<nom de la note>.
 ### Liens insérés par l'application
 
 - Image : `![](<nom de la note>.assets/<nom>)`, par exemple `![](mon-idee-du-jour.assets/image-2026-11-16-1830.png)`. L'image est affichée dans la note.
-- PDF : `[<nom>](<nom de la note>.assets/<nom>)`, par exemple `[devis signe.pdf](mon-idee-du-jour.assets/devis%20signe.pdf)`. Le PDF se lit par son nom.
+- PDF : `[<nom>](<nom de la note>.assets/<nom>)`, par exemple `[devis signe.pdf](mon-idee-du-jour.assets/devis%20signe.pdf)`. Dans le texte brut, le PDF se lit par son nom. Dans l'application, une ligne qui ne contient que ce lien (ou la même cible écrite comme une image, `![](…pdf)`) est remplacée à l'écran par un lecteur de PDF (pages, zoom) ; le fichier n'est pas modifié. Un lien de PDF dans une phrase, une liste ou une citation reste un lien (`doc/specs/lecteur-de-pdf.md`).
 - Dans la cible (et seulement là), l'espace, `(` et `)` sont encodés en `%20`, `%28` et `%29` ; les autres caractères, accents compris, sont écrits tels quels. Le texte entre crochets n'est pas encodé.
 - Une pièce jointe collée est insérée à la place de la sélection ; une pièce jointe glissée, là où elle est déposée ; plusieurs fichiers donnent un lien par ligne. Une pièce jointe ajoutée par une IA est ajoutée à la fin de la note, sur sa propre ligne, après une ligne vide (les blancs de fin de note sont d'abord retirés).
 

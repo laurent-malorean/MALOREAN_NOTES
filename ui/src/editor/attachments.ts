@@ -83,8 +83,25 @@ async function insertLinks(
   }
   if (links.length === 0 || view.state.field(shownNote) !== note) return;
   const from = Math.min(at, view.state.doc.length);
-  const insert = links.join("\n");
-  view.dispatch({ changes: { from, insert }, selection: { anchor: from + insert.length } });
+  const text = links.join("\n");
+  const { insert, anchor } = afterPdfLine(view.state, from, text);
+  view.dispatch({ changes: { from, insert }, selection: { anchor } });
+}
+
+const ENDS_WITH_PDF = /\.pdf\)$/i;
+
+/**
+ * Un PDF joint seul sur sa ligne s'affiche en lecteur dès que le curseur la quitte : le curseur passe donc à la
+ * ligne suivante (créée au besoin), au lieu de rester sur le lien dont le Markdown resterait montré.
+ */
+function afterPdfLine(state: EditorState, from: number, text: string) {
+  const line = state.doc.lineAt(from);
+  const alone = state.sliceDoc(line.from, from).trim() === "";
+  const next = state.sliceDoc(from, from + 1);
+  if (!alone || !ENDS_WITH_PDF.test(text) || (next !== "" && next !== "\n"))
+    return { insert: text, anchor: from + text.length };
+  if (next === "") return { insert: `${text}\n`, anchor: from + text.length + 1 };
+  return { insert: text, anchor: from + text.length + 1 };
 }
 
 const filesOf = (list: FileList | null | undefined): File[] => [...(list ?? [])];
