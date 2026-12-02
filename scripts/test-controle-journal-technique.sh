@@ -3,7 +3,7 @@
 # (JOURNAL_RACINE) : un événement avec un champ permis (`operation`, `result`, `code`, `cause`, `version`) passe, sur une ou
 # plusieurs lignes ; une erreur entière (`%error`), un champ inconnu (`path`, `title`), une valeur dans le message (`{}`) ou un
 # message qui n'est pas une chaîne échouent, avec leur numéro de ligne ; les commentaires, un module de tests, `*_tests.rs`,
-# `tests.rs`, `testing/` et `tests/` passent ; le vrai dépôt est conforme ; la barrière joue ce contrôle.
+# `tests.rs`, `testing/` et `tests/` passent ; un abonné `tracing` installé à la main (`subscriber::with_default`, `set_default`) échoue, partout sauf dans `testing/events.rs` ; le vrai dépôt est conforme ; la barrière joue ce contrôle.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -77,7 +77,22 @@ expect_ok "dossier testing"
 clean; source_file api tests/a.rs 'fn g() { tracing::warn!(%error, "x"); }'
 expect_ok "dossier tests"
 
-# 4. Le vrai dépôt, et la barrière.
+# 4. Les abonnés `tracing` installés à la main (tests compris), sauf dans `testing/events.rs`.
+clean; source_file api tests/a.rs 'fn g() { application::testing::with_subscriber(s, || {}); }'
+expect_ok "abonné installé par le contrôle commun"
+clean; source_file api tests/a.rs 'fn g() { tracing::subscriber::with_default(s, || {}); }'
+expect_ko "abonné à la main dans un test" "crates/api/tests/a.rs:1 : abonné installé à la main"
+clean; source_file infrastructure src/a_tests.rs 'fn g() {
+    let _guard = tracing::subscriber::set_default(s);
+}'
+expect_ko "abonné gardé à la main" "crates/infrastructure/src/a_tests.rs:2 : abonné installé à la main"
+clean; source_file api tests/a.rs '// tracing::subscriber::with_default(s, f) dans un commentaire
+fn g() {}'
+expect_ok "commentaire"
+clean; source_file application src/testing/events.rs 'fn g() { tracing::subscriber::with_default(s, work) }'
+expect_ok "le fichier de l'abonné commun"
+
+# 5. Le vrai dépôt, et la barrière.
 "$ROOT/scripts/controle-journal-technique.sh" || fail "le dépôt n'est pas conforme"
 grep -q 'scripts/controle-journal-technique.sh' "$ROOT/scripts/ci.sh" || fail "la barrière ne joue pas le contrôle"
 grep -q 'scripts/test-controle-journal-technique.sh' "$ROOT/scripts/ci.sh" || fail "la barrière ne joue pas ses preuves"

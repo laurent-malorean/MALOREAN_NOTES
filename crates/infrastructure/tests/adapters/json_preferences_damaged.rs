@@ -248,7 +248,7 @@ fn logged(dir: &TempDir, work: impl FnOnce()) -> String {
     .unwrap();
     let subscriber =
         tracing_subscriber::layer::SubscriberExt::with(tracing_subscriber::registry(), log.layer());
-    tracing::subscriber::with_default(subscriber, work);
+    application::testing::with_subscriber(subscriber, work);
     fs::read_dir(dir.path().join("logs"))
         .unwrap()
         .map(|entry| fs::read_to_string(entry.unwrap().path()).unwrap())

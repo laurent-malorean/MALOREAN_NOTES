@@ -6,6 +6,7 @@ pub mod clipboard_contract;
 pub mod connection_contract;
 pub mod contract;
 pub mod edit_contract;
+mod events;
 pub mod export_contract;
 mod fake_claude;
 mod fake_clipboard;
@@ -31,6 +32,7 @@ mod slow_writing_store;
 mod trash_contract;
 pub mod writing_contract;
 
+pub use events::with_subscriber;
 pub use fake_claude::{ClaudeRequest, FakeClaudeCode};
 pub use fake_clipboard::InMemoryClipboard;
 pub use fake_connection::{CountingSecretMaker, FakeConnectionSocket, InMemoryConnectionKeys};

@@ -52,7 +52,7 @@ fn journal(dir: &TempDir, time: &Arc<Moving>, limits: LogLimits) -> TechnicalLog
 /// Joue `events` sous une couche qui écrit dans `log`.
 fn recording(log: &TechnicalLog, events: impl FnOnce()) {
     let subscriber = tracing_subscriber::registry().with(log.layer());
-    tracing::subscriber::with_default(subscriber, events);
+    application::testing::with_subscriber(subscriber, events);
 }
 
 fn names(dir: &TempDir) -> Vec<String> {
@@ -457,7 +457,7 @@ fn the_filter_keeps_the_applications_events_at_the_level_and_the_others_from_war
     let log = journal(&dir, &Moving::at(NOON), LogLimits::default());
     let subscriber =
         tracing_subscriber::registry().with(log.layer().with_filter(log_filter(LevelFilter::INFO)));
-    tracing::subscriber::with_default(subscriber, || {
+    application::testing::with_subscriber(subscriber, || {
         tracing::debug!(target: "infrastructure::x", "trop détaillé");
         tracing::info!(target: "infrastructure::x", "gardé");
         tracing::info!(target: "hyper::client", "bruit d'une dépendance");
