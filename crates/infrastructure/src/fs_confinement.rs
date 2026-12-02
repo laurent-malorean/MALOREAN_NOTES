@@ -1,6 +1,6 @@
 //! Rester dans l'espace de travail : un lien symbolique posé dans l'espace (venu d'un coffre
 //! récupéré, d'un dépôt cloné) ne fait jamais lire ni écrire au bout du lien, hors de l'espace
-//! (fiche 0153). Le seul contrôle de résolution des dossiers et fichiers que l'application range
+//! (fiche 0156). Le seul contrôle de résolution des dossiers et fichiers que l'application range
 //! elle-même (historique, pièces jointes) ; celui des dossiers de notes est `FsNoteStore::check_inside`.
 
 use std::fs;

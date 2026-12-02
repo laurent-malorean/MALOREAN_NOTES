@@ -65,7 +65,7 @@ pub enum AppError {
     #[error("le dossier « {} » est celui des fiches d'un CRM (ou des événements d'un agenda 12) : il suit son CRM, qui l'emmène quand on le renomme, le déplace ou le met à la corbeille", .0.to_path())]
     FicheFolderProtected(Folder),
     /// Une fiche d'un CRM (ou un événement d'un agenda 12) reste dans le dossier de son CRM : elle ne
-    /// se range pas ailleurs comme une note ordinaire (fiche 0153).
+    /// se range pas ailleurs comme une note ordinaire (fiche 0156).
     #[error("« {} » est une fiche d'un CRM (ou un événement d'un agenda 12) : elle reste dans le dossier de son CRM", .0.to_path())]
     FicheStaysWithItsCrm(NotePath),
     /// La racine (l'espace de travail lui-même) ne se renomme ni ne se déplace dans l'application.

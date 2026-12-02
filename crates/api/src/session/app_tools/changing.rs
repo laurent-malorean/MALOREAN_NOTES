@@ -137,7 +137,7 @@ impl Session {
 
     /// Le dossier `path` existe, avec chaque dossier qui manquait sur son chemin ; rend son chemin.
     /// Le chemin entier est lu avant qu'un dossier soit créé : un chemin refusé (absolu, `..`,
-    /// caché) ne laisse rien derrière lui (fiche 0153).
+    /// caché) ne laisse rien derrière lui (fiche 0156).
     fn ensure_folder(&self, path: &str) -> Result<String, String> {
         // Un chemin qui commence par `/` est un chemin du disque, pas un chemin de l'espace de
         // travail : refusé, pas relu depuis la racine.

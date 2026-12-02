@@ -95,12 +95,12 @@ fn the_fiche_of_a_crm_is_never_renamed_or_moved_away_from_its_crm_as_a_plain_not
     assert!(before.differences(&workshop.survey()).is_empty());
 }
 
-/// Défaut connu, décision de produit à prendre (fiche 0153) : la décision 0147 laisse sans
+/// Défaut connu, décision de produit à prendre (fiche 0156) : la décision 0147 laisse sans
 /// protection un dossier qui contient aussi une note ordinaire (il reste visible dans la liste).
 /// Une IA qui y dépose une note ordinaire peut donc ensuite le renommer et priver le CRM de ses
 /// fiches. Le test dit ce que la règle devrait tenir ; il s'active dès que la règle est tranchée.
 #[test]
-#[ignore = "défaut connu : une note ordinaire déposée dans le dossier des fiches le déprotège (décision de produit, fiche 0153)"]
+#[ignore = "défaut connu : une note ordinaire déposée dans le dossier des fiches le déprotège (décision de produit, fiche 0156)"]
 fn a_plain_note_put_in_the_folder_of_the_records_does_not_unprotect_it() {
     let workshop = Workshop::new();
     let action = fiche_folders(&workshop)[0].clone();

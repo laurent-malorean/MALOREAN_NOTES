@@ -14,7 +14,7 @@ const MAX_NAME_BYTES: usize = 255;
 /// Le plus long chemin de dossier depuis la racine, en octets : la moitié de la limite d'un chemin
 /// sur le disque du Mac (1024), qui laisse la place du dossier de l'espace de travail, du dossier
 /// caché de l'historique ou de la corbeille et du nom de la note. Au-delà, le chemin est refusé
-/// avant qu'un seul dossier soit créé (fiche 0153).
+/// avant qu'un seul dossier soit créé (fiche 0156).
 const MAX_PATH_BYTES: usize = 512;
 
 /// Nom d'un dossier : un seul élément de chemin, tel que l'utilisateur l'a écrit.

@@ -56,7 +56,7 @@ Crée un dossier, avec chacun des dossiers qui manquent sur son chemin ; un doss
 
 **Rend** : `path`, le chemin du dossier.
 
-**Erreurs** : « `path` is missing » (absent ou vide) ; nom refusé (« nom de dossier invalide : « … » ») : un niveau caché, un `..`, un chemin qui commence par `/` ou trop long est refusé avant qu'aucun niveau ne soit créé (fiche 0153) ; stockage indisponible.
+**Erreurs** : « `path` is missing » (absent ou vide) ; nom refusé (« nom de dossier invalide : « … » ») : un niveau caché, un `..`, un chemin qui commence par `/` ou trop long est refusé avant qu'aucun niveau ne soit créé (fiche 0156) ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 

@@ -30,7 +30,7 @@ impl FsNoteStore {
     }
 
     /// Le dossier des pièces jointes de la note n'est pas un lien qui mène hors de l'espace de
-    /// travail (fiche 0153) : une pièce jointe ne s'écrit, ne se lit ni ne se liste au bout d'un lien.
+    /// travail (fiche 0156) : une pièce jointe ne s'écrit, ne se lit ni ne se liste au bout d'un lien.
     pub(super) fn check_attachments_inside(&self, note: &NotePath) -> Result<(), StoreError> {
         confined(&self.root, &self.attachment_path(note))
     }

@@ -54,7 +54,7 @@ impl FsHistory {
     }
 
     /// `path` reste dans l'espace de travail une fois ses liens suivis : un dossier `.history` (ou un
-    /// de ses dossiers) qui n'est qu'un lien vers l'extérieur n'est ni lu ni écrit (fiche 0153).
+    /// de ses dossiers) qui n'est qu'un lien vers l'extérieur n'est ni lu ni écrit (fiche 0156).
     fn confine(&self, path: &Path) -> Result<(), StoreError> {
         confined(&self.root, path)
     }

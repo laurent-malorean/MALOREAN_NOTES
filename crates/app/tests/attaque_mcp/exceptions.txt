@@ -1,4 +1,4 @@
-# Exceptions motivées au refus d'un chemin piégé (essais d'attaque du serveur MCP, fiche 0153).
+# Exceptions motivées au refus d'un chemin piégé (essais d'attaque du serveur MCP, fiche 0156).
 # Une ligne : outil | champ | raison. Un chemin qui sort de l'espace ou ne désigne rien est refusé
 # par chaque outil ; ces outils répondent par un résultat vide ou par un « rien à faire » au lieu
 # d'une erreur : ils ne lisent rien, n'écrivent rien (le disque d'avant et d'après est le même, la

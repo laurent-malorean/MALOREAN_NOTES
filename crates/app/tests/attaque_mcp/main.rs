@@ -1,4 +1,4 @@
-//! Les essais d'attaque du serveur MCP (fiche 0153) : une IA, même malveillante ou trompée par un
+//! Les essais d'attaque du serveur MCP (fiche 0156) : une IA, même malveillante ou trompée par un
 //! texte piégé, ne contourne pas les règles de l'application. Chaque essai lance l'attaque par le
 //! protocole MCP d'une IA branchée contre la vraie session de l'application (vrais adaptateurs)
 //! sur un dossier temporaire isolé, et vérifie les effets réels sur le disque.
