@@ -15,6 +15,7 @@ import { linkMenuScenarios } from "./link-menu";
 import { menuIconsScenarios } from "./menu-icons";
 import { newContentMenuScenarios } from "./new-content-menu";
 import { noteScenarios } from "./notes";
+import { pdfReaderScenarios } from "./pdf-reader";
 import { renameScenarios } from "./rename";
 import { searchScenarios } from "./search";
 import { settingsScenarios } from "./settings";
@@ -27,6 +28,7 @@ export function scenariosFor(env: Env): Scenario[] {
     ...canvasScenariosFor(env),
     ...exportScenarios(env),
     ...noteScenarios(env),
+    ...pdfReaderScenarios(env),
     ...crmScenarios(env),
     ...crmTabsScenarios(env),
     ...crmActionScenarios(env),

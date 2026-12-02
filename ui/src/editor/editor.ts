@@ -19,6 +19,7 @@ import type { FocusUnit } from "./focus/focus-range";
 import { liveFormatting } from "./live-formatting";
 import { noteProperties, visibleStart } from "./properties";
 import { type ImageResolver, imageResolver, livePreview } from "./live-preview/plugin";
+import { pdfReaders } from "./pdf/pdf-block";
 import { liveTables } from "./live-preview/tables";
 import { openSearchPanel } from "@codemirror/search";
 import { findReplace, openReplacePanel } from "./writing/find-replace";
@@ -349,6 +350,9 @@ export function createEditor(
     typewriter.extension(),
     resolveImage ? imageResolver.of(resolveImage) : [],
     attachmentActions ? attachments(attachmentActions) : [],
+    resolveImage && attachmentActions
+      ? pdfReaders({ address: resolveImage, open: attachmentActions.open })
+      : [],
     openLink ? noteLinks(openLink) : [],
     options.links ? [linkMenu(options.links), linkStatus(options.links)] : [],
     researchNotebook(fromElsewhere, today, options, entryDictation),

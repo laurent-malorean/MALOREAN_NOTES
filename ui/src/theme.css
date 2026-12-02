@@ -271,6 +271,14 @@
   --tooltip-radius: 6px;
   --tooltip-max-width: 22rem;
   --tooltip-arrow-size: 8px;
+  /* Lecteur de PDF (fiche 0145) : la page d'un PDF reste blanche dans les deux thèmes (hors palette) ; le reste suit le thème */
+  --pdf-page-background: #ffffff;
+  --pdf-page-shadow: 0 1px 4px var(--shadow);
+  --pdf-reader-height: min(36rem, 70vh);
+  --pdf-reader-gap: var(--space-3);
+  --pdf-reader-padding: var(--space-3);
+  --pdf-reader-icon-size: 1.1rem;
+  --pdf-reader-page-input-width: 3.2em;
   /* Flèche du parcours d'un onglet qui ne mène nulle part. */
   --trail-disabled-opacity: 0.35;
 }

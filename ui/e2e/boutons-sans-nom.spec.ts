@@ -17,6 +17,10 @@ const CRM = "---\ntype: crm\n---\n# Clients\n";
 const AGENDA = "---\ntype: agenda-12\n---\n# Salons\n";
 const NOTES = {
   "courses.md": { content: "# Courses\n- lait\n\nVoir [[Plan]].", modified: 90 },
+  "Tout/billet.md": {
+    content: "# Billet\n\n[Billet.pdf](billet.assets/Billet.pdf)\n",
+    modified: 85,
+  },
   "Tout/plan.canvas": { content: CANVAS, modified: 80 },
   "Tout/lancement.md": { content: MAP, modified: 70 },
   "Tout/levures.md": { content: NOTEBOOK, modified: 60 },
@@ -59,6 +63,7 @@ async function launch(page: Page) {
     notes: JSON.stringify(NOTES),
     folders: JSON.stringify(["Tout"]),
     remembered: "1",
+    servedPdf: "1",
   });
   await page.goto(`/e2e/app.html?${params.toString()}`);
   await waitForNote(page, "Courses");
@@ -105,6 +110,9 @@ test("tout bouton-icône d'un écran principal a un nom d'aide", async ({ page }
     await check(`${screen}, un élément choisi`);
     await page.keyboard.press("Escape");
   }
+  await openIn(page, "Billet");
+  await expect(page.locator(".pdf-reader canvas").first()).toBeVisible();
+  await check("note avec un lecteur de PDF");
   await openIn(page, "Courses");
   await page.evaluate(() => window.backend.chooseMenu("note-history"));
   await check("historique");

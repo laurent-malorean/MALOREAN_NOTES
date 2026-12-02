@@ -3,6 +3,7 @@
 import { emit } from "@tauri-apps/api/event";
 import { mockConvertFileSrc, mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { type FakeClaude, fakeClaude, fakeClaudeState } from "./fake-claude";
+import { serveFiles } from "./fake-served-files";
 import { type AttachArgs, type ExportImageArgs, attachFile, keepImage } from "./fake-attachments";
 import {
   type FakeConnection,
@@ -586,15 +587,4 @@ mockIPC(
 
 mockConvertFileSrc("macos");
 
-/**
- * Parcours des images : l'adresse d'un fichier de l'espace de travail devient celle d'une vraie
- * image servie par le serveur des parcours (`1` : 64 × 40, `tall` : 300 × 600), pour vérifier l'affichage.
- */
-const served = { "1": "served-image.png", tall: "served-tall.png" }[
-  params.get("servedImages") ?? ""
-];
-if (served !== undefined)
-  (
-    window as unknown as { __TAURI_INTERNALS__: { convertFileSrc: (path: string) => string } }
-  ).__TAURI_INTERNALS__.convertFileSrc = (path) =>
-    `/e2e/${served}?path=${encodeURIComponent(path)}`;
+serveFiles(params);

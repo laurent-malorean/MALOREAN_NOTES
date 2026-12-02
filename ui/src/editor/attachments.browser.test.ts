@@ -87,6 +87,51 @@ describe("pièces jointes collées", () => {
   });
 });
 
+describe("un PDF joint seul sur sa ligne", () => {
+  const pdfLink = (file: File) => `[${file.name}](n.assets/${file.name})`;
+  const pdf = () => new File(["x"], "b.pdf", { type: "application/pdf" });
+
+  /** Colle le PDF au curseur placé en `anchor` ; rend l'éditeur une fois le lien inséré. */
+  async function pasted(content: string, anchor: number) {
+    const mounted = mount(content, pdfLink);
+    mounted.view.dispatch({ selection: { anchor } });
+    mounted.view.contentDOM.dispatchEvent(eventWith("paste", "clipboardData", transferOf([pdf()])));
+    await expect.poll(() => mounted.view.state.doc.toString()).not.toBe(content);
+    return mounted.view;
+  }
+
+  it("à la fin de la note, le lien est suivi d'une ligne neuve où passe le curseur", async () => {
+    const view = await pasted("Note\n", 5);
+    expect(view.state.doc.toString()).toBe("Note\n[b.pdf](n.assets/b.pdf)\n");
+    expect(view.state.selection.main.head).toBe(view.state.doc.length);
+  });
+
+  it("devant une ligne qui existe, le curseur passe au début de cette ligne, sans ligne de plus", async () => {
+    const view = await pasted("\nfin", 0);
+    expect(view.state.doc.toString()).toBe("[b.pdf](n.assets/b.pdf)\nfin");
+    expect(view.state.selection.main.head).toBe("[b.pdf](n.assets/b.pdf)\n".length);
+  });
+
+  it("collé après du texte, ou devant du texte, le lien reste dans la ligne", async () => {
+    const after = await pasted("texte ", 6);
+    expect(after.state.doc.toString()).toBe("texte [b.pdf](n.assets/b.pdf)");
+    expect(after.state.selection.main.head).toBe(after.state.doc.length);
+    const before = await pasted("suite", 0);
+    expect(before.state.doc.toString()).toBe("[b.pdf](n.assets/b.pdf)suite");
+    expect(before.state.selection.main.head).toBe("[b.pdf](n.assets/b.pdf)".length);
+  });
+
+  it("une image seule sur sa ligne n'ajoute pas de ligne : elle s'affiche déjà", async () => {
+    const { view } = mount("Note\n");
+    view.dispatch({ selection: { anchor: 5 } });
+    view.contentDOM.dispatchEvent(
+      eventWith("paste", "clipboardData", transferOf([image("a.png")])),
+    );
+    await expect.poll(() => view.state.doc.toString()).toBe("Note\n![](n.assets/a.png)");
+    expect(view.state.selection.main.head).toBe(view.state.doc.length);
+  });
+});
+
 describe("pièces jointes glissées", () => {
   it("joint les fichiers glissés sous leur nom, à l'endroit où on les dépose", async () => {
     const { view, attached } = mount("un deux");

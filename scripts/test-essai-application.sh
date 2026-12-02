@@ -3,7 +3,7 @@
 # (un petit programme shell qui vérifie son environnement et écrit un rapport), dans un faux dossier personnel :
 # la construction n'a pas lieu et rien de réel n'est touché. Le dernier contrôle construit l'interface deux fois (avec et sans code d'essai).
 #   rapport réussi -> sortie 0 ; échoué -> 1 avec la raison lisible ; aucun rapport, rapport illisible, programme
-#   bloqué (tué au délai) -> 2 ; espaces de travail préparés (image, carte mentale copiée à l'identique, 400 notes) ;
+#   bloqué (tué au délai) -> 2 ; espaces de travail préparés (image, deux PDF, carte mentale copiée à l'identique, 400 notes) ;
 #   préférences et notes de l'utilisateur intactes ; langue de l'interface de l'essai fixée au français ; modèle de sens cloné ; la barrière n'appelle pas l'essai.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -30,6 +30,8 @@ cat > "$fake" <<'APP'
 set -e
 [ -n "$MALOREAN_ESSAI" ] && [ -n "$MALOREAN_ESSAI_ESPACE" ] || exit 7
 cmp -s "$MALOREAN_ESSAI_ESPACE/notes/Fixtures/image.png" "$FAKE_FIXTURES/image.png" || exit 8
+cmp -s "$MALOREAN_ESSAI_ESPACE/notes/Fixtures/lecteur.pdf" "$FAKE_FIXTURES/lecteur.pdf" || exit 14
+cmp -s "$MALOREAN_ESSAI_ESPACE/notes/Fixtures/lecteur-protege.pdf" "$FAKE_FIXTURES/lecteur-protege.pdf" || exit 15
 cmp -s "$MALOREAN_ESSAI_ESPACE/notes/toto.md" "$FAKE_FIXTURES/toto.md" || exit 9
 [ "$(ls "$MALOREAN_ESSAI_ESPACE/recherche" | wc -l | tr -d ' ')" = 400 ] || exit 10
 grep -q 'richesse' "$MALOREAN_ESSAI_ESPACE/recherche/richesse-400.md" || exit 11
