@@ -188,7 +188,8 @@ fn link_at(chars: &[char], at: usize) -> Option<(String, usize)> {
     if !starts(open, "[") {
         return None;
     }
-    let close = find(open + 1, "]")?;
+    // `open` est un `[` : chercher le `]` à partir de lui revient à le chercher à partir du caractère suivant.
+    let close = find(open, "]")?;
     if !starts(close + 1, "(") {
         return None;
     }
@@ -279,6 +280,12 @@ mod tests {
             plain_text("[crochets] seuls et [a](b"),
             "[crochets] seuls et [a](b"
         );
+    }
+
+    #[test]
+    fn a_closing_parenthesis_inside_the_link_text_does_not_end_the_link() {
+        assert_eq!(plain_text("[a)b](u) fin"), "a)b fin");
+        assert_eq!(plain_text("[](u) fin"), "fin");
     }
 
     #[test]

@@ -288,6 +288,19 @@ fn an_arrow_is_added_with_its_sides_deduced_and_the_options_that_are_given() {
 }
 
 #[test]
+fn the_added_arrow_comes_back_with_the_path_of_its_canvas() {
+    let session = board();
+
+    let result = done(
+        &session,
+        "add_canvas_arrow",
+        json!({ "path": "board.canvas", "from": "a", "to": "d" }),
+    );
+
+    assert_eq!(result["path"], "board.canvas");
+}
+
+#[test]
 fn an_arrow_is_changed_reconnected_and_removed() {
     let session = board();
     let id = added_arrow(&session)["id"].as_str().unwrap().to_owned();
@@ -483,6 +496,19 @@ fn mistakes() -> [(&'static str, Value, &'static str); 12] {
         ),
         ("add_canvas_group", json!({ "x": 1 }), "give either `cards`"),
     ]
+}
+
+#[test]
+fn a_group_around_cards_has_no_size_of_its_own() {
+    let session = board();
+    for size in [json!({ "width": 50 }), json!({ "height": 50 })] {
+        let mut arguments = json!({ "path": "board.canvas", "cards": ["a"] });
+        arguments["width"] = size["width"].clone();
+        arguments["height"] = size["height"].clone();
+        let said = failed(&session, "add_canvas_group", arguments);
+        assert!(said.contains("not both"), "{said}");
+    }
+    assert_eq!(text(&session), BOARD);
 }
 
 #[test]

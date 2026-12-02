@@ -188,6 +188,23 @@ fn an_email_that_belongs_to_another_person_is_kept_with_a_warning() {
 }
 
 #[test]
+fn only_an_email_is_checked_against_the_other_persons() {
+    let session = clients();
+    change_person(
+        &session,
+        json!({ "operation": "field", "field": "email", "value": "jean@acme.fr" }),
+    );
+    let phone = call(
+        &session,
+        "change_crm_person",
+        json!({ "person": "marie-durand", "operation": "field", "field": "phone", "value": "jean@acme.fr" }),
+    );
+
+    assert_eq!(phone["person"]["phone"], "jean@acme.fr");
+    assert!(phone.get("warning").is_none());
+}
+
+#[test]
 fn a_person_changes_company_on_a_day_and_the_old_passage_is_closed() {
     let session = clients();
 

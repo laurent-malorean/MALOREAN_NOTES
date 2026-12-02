@@ -263,3 +263,40 @@ fn each_crm_content_type_has_its_name_and_the_others_have_none() {
     assert_eq!(typed_name_of(ContentTypeItem::Note), None);
     assert_eq!(typed_name_of(ContentTypeItem::Canvas), None);
 }
+
+#[test]
+fn the_agenda_12_its_events_and_the_reporting_have_their_type_name() {
+    use super::meaning::typed_name_of;
+    use crate::ContentTypeItem;
+
+    assert_eq!(typed_name_of(ContentTypeItem::Agenda12), Some("agenda-12"));
+    assert_eq!(
+        typed_name_of(ContentTypeItem::Agenda12Event),
+        Some("agenda-12-evenement")
+    );
+    assert_eq!(typed_name_of(ContentTypeItem::Reporting), Some("reporting"));
+}
+
+#[test]
+fn a_container_is_a_crm_for_a_crm_record_an_agenda_for_an_event_and_nothing_else() {
+    use super::meaning::containers_of;
+    use crate::ContentTypeItem;
+
+    let container = || Some("Clients.md".to_owned());
+    assert_eq!(
+        containers_of(ContentTypeItem::CrmPerson, container()),
+        (container(), None)
+    );
+    assert_eq!(
+        containers_of(ContentTypeItem::Agenda12Event, container()),
+        (None, container())
+    );
+    assert_eq!(
+        containers_of(ContentTypeItem::Agenda12, container()),
+        (None, None)
+    );
+    assert_eq!(
+        containers_of(ContentTypeItem::Note, container()),
+        (None, None)
+    );
+}

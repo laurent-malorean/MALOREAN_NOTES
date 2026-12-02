@@ -52,7 +52,7 @@ pub(super) fn typed_name_of(content_type: ContentTypeItem) -> Option<&'static st
 
 /// Ce que la fiche d'un CRM ou l'événement d'un agenda 12 a pour conteneur : le chemin de son CRM,
 /// et celui de son agenda 12.
-fn containers_of(
+pub(super) fn containers_of(
     content_type: ContentTypeItem,
     container: Option<String>,
 ) -> (Option<String>, Option<String>) {

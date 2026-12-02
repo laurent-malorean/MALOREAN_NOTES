@@ -190,6 +190,25 @@ fn a_text_longer_than_the_place_is_cut_and_marked_and_the_next_action_is_left_ou
 }
 
 #[test]
+fn the_cut_texts_of_actions_people_and_companies_are_all_counted() {
+    let text = "é".repeat(60_000);
+    let (person_path, person_text) = person(1);
+    let (company_path, company_text) = company(1);
+    let notes = vec![
+        action(1, &text),
+        (person_path, format!("{person_text}\n{text}\n")),
+        (company_path, format!("{company_text}\n{text}\n")),
+    ];
+
+    let (read, _) = read(&session_of(&notes));
+
+    assert_eq!(read["people"][0]["text_truncated"], true);
+    assert_eq!(read["companies"][0]["text_truncated"], true);
+    let message = read["message"].as_str().unwrap();
+    assert!(message.contains("3 record(s) have a cut text: they carry `text_truncated`"));
+}
+
+#[test]
 fn a_long_text_is_read_whole_once_the_filters_leave_room() {
     let text = "é".repeat(20_000);
     let notes = vec![action(1, &text), action(2, &text), action(3, "court")];
