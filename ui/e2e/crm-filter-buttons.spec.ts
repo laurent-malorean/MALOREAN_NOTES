@@ -1,9 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 import { waitForNote } from "./journey";
 
-// Boutons de filtre du Kanban (fiche 0060, spécification § 7.1) : « Tous les projets » allume tous les
-// boutons de projets, et un bouton enfoncé se voit d'un coup d'œil d'un bouton inactif, en thème clair
-// comme en thème sombre. Les couleurs sont mesurées sur l'écran réel, jamais supposées.
+// Boutons de filtre du Kanban (fiches 0060 et 0151, spécification § 7.1) : « Tous les projets » allume
+// tous les boutons de projets, et un bouton enfoncé (fond et contour d'accent, texte sur accent) se voit
+// d'un coup d'œil d'un bouton inactif, en thème clair comme en thème sombre, et au clavier. Les
+// couleurs sont mesurées sur l'écran réel, jamais supposées.
 
 type Notes = Record<string, { content: string; modified: number }>;
 const COLORS = [
@@ -18,12 +19,10 @@ const COLORS = [
   "marron",
   "ardoise",
 ];
-/** Écart minimal, en rapport de contraste WCAG, entre le fond d'un bouton enfoncé et celui d'un inactif. */
-const MIN_FILL_CONTRAST = 1.5;
-/** Contraste minimal du contour d'un bouton enfoncé sur la page. */
-const MIN_RING_CONTRAST = 7;
-/** Contraste minimal du texte d'un bouton enfoncé sur son fond (WCAG, grand texte gras). */
-const MIN_TEXT_CONTRAST = 3;
+/** Contraste minimal du texte d'un bouton enfoncé sur son fond (WCAG, texte courant). */
+const MIN_TEXT_CONTRAST = 4.5;
+/** Contraste minimal du fond d'un bouton enfoncé sur la page (WCAG, élément d'interface). */
+const MIN_FILL_CONTRAST = 3;
 
 const fiche = (type: string, title: string, header: string[] = []) =>
   `---\ntype: ${type}\n${header.map((l) => `${l}\n`).join("")}---\n# ${title}\n`;
@@ -130,47 +129,105 @@ test("« Tous les projets » allume tous les boutons de projets ; un clic n'en g
   await expect(page.locator('.crm-filter-projects .crm-pill[aria-pressed="true"]')).toHaveCount(11);
 });
 
+/** Une couleur du thème (`--accent`, `--on-accent`…) telle que l'écran la dessine : « rgb(...) ». */
+const token = (page: Page, name: string) =>
+  page.evaluate((variable) => {
+    const probe = document.createElement("span");
+    probe.style.color = `var(${variable})`;
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, name);
+
 for (const scheme of ["light", "dark"] as const) {
-  test(`un bouton enfoncé se distingue nettement d'un bouton inactif, thème ${scheme}`, async ({
+  test(`un bouton enfoncé a le fond et le contour d'accent, lisibles, et se distingue d'un bouton inactif, thème ${scheme}`, async ({
     page,
   }, info) => {
     await openKanban(page, scheme);
-    const surface = await page
-      .locator(".crm-filters")
-      .evaluate((el) => getComputedStyle(el).backgroundColor);
     const page_bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    // Le fond derrière les boutons : le premier fond opaque (la rangée n'en a pas toujours un).
-    const behind = surface === "rgba(0, 0, 0, 0)" ? page_bg : surface;
+    const [accent, onAccent] = [await token(page, "--accent"), await token(page, "--on-accent")];
     const report: string[] = [];
 
-    // Étiquette « client », inactive puis enfoncée.
+    // Une étiquette (« client ») : inactive, puis enfoncée.
     const off = await styleOf(page, "client");
     expect(off.pressed).toBe("false");
     await page.locator(".crm-pill", { hasText: /^client$/ }).click();
+    await expect(page.locator(".crm-pill", { hasText: /^client$/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     const on = await styleOf(page, "client");
     expect(on.pressed).toBe("true");
-    expect(on.background).not.toBe(off.background);
 
-    // Tous les boutons de projets sont enfoncés d'office : on mesure chacun des 10 coloris.
-    for (const color of COLORS) {
-      const pill = await styleOf(page, `Projet ${color}`);
-      expect(pill.pressed).toBe("true");
-      const fill = await contrast(page, pill.background, behind);
-      const text = await contrast(page, pill.color, pill.background);
-      report.push(`${color}: fond/page ${fill.toFixed(2)}, texte/fond ${text.toFixed(2)}`);
-      const ring = await contrast(page, pill.border, behind);
-      report.push(`${color}: contour/page ${ring.toFixed(2)}`);
-      expect(ring, `${color} contour enfoncé / page`).toBeGreaterThanOrEqual(MIN_RING_CONTRAST);
-      expect(fill, `${color} fond enfoncé / page`).toBeGreaterThanOrEqual(MIN_FILL_CONTRAST);
-      expect(text, `${color} texte / fond enfoncé`).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    // Un projet : un clic n'en garde qu'un d'enfoncé, les autres sont inactifs.
+    await page.locator(".crm-pill", { hasText: "Projet bleu" }).click();
+    await expect(page.locator(".crm-pill", { hasText: "Projet rouge" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    const projectOn = await styleOf(page, "Projet bleu");
+    const projectOff = await styleOf(page, "Projet rouge");
+    expect([projectOn.pressed, projectOff.pressed]).toEqual(["true", "false"]);
+
+    for (const [name, pressed, normal] of [
+      ["étiquette", on, off],
+      ["projet", projectOn, projectOff],
+    ] as const) {
+      expect(pressed.background, `${name} enfoncé : fond d'accent`).toBe(accent);
+      expect(pressed.border, `${name} enfoncé : contour d'accent`).toBe(accent);
+      expect(pressed.color, `${name} enfoncé : texte sur accent`).toBe(onAccent);
+      expect(normal.background, `${name} inactif : fond différent`).not.toBe(pressed.background);
+      expect(normal.border, `${name} inactif : contour différent`).not.toBe(pressed.border);
+      const text = await contrast(page, pressed.color, pressed.background);
+      const fill = await contrast(page, pressed.background, page_bg);
+      report.push(`${name}: texte/fond ${text.toFixed(2)}, fond/page ${fill.toFixed(2)}`);
+      expect(text, `${name} texte / fond enfoncé`).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+      expect(fill, `${name} fond enfoncé / page`).toBeGreaterThanOrEqual(MIN_FILL_CONTRAST);
     }
-    const inactive = await styleOf(page, "client");
-    report.push(`inactif (étiquette avant clic) fond ${off.background} texte ${off.color}`);
-    report.push(`actif (étiquette) fond ${inactive.background} texte ${inactive.color}`);
     await info.attach(`mesures-${scheme}`, { body: report.join("\n"), contentType: "text/plain" });
     console.log(`MESURES ${scheme}\n${report.join("\n")}`);
     await page.locator(".crm-filters").screenshot({
       path: info.outputPath(`filtres-${scheme}.png`),
     });
+  });
+
+  test(`chaque coloris de projet reste lisible une fois enfoncé (tous le sont d'office), thème ${scheme}`, async ({
+    page,
+  }) => {
+    await openKanban(page, scheme);
+    const accent = await token(page, "--accent");
+    for (const color of COLORS) {
+      const pill = await styleOf(page, `Projet ${color}`);
+      expect(pill.pressed).toBe("true");
+      expect(pill.background, color).toBe(accent);
+      const text = await contrast(page, pill.color, pill.background);
+      expect(text, `${color} texte / fond`).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    }
+  });
+
+  test(`le bouton de filtre a un cercle de focus visible au clavier, thème ${scheme}`, async ({
+    page,
+  }) => {
+    await openKanban(page, scheme);
+    const pill = page.locator(".crm-pill", { hasText: /^client$/ });
+    // Au clavier (Option+Tab : WebKit n'arrête pas Tab sur les boutons), depuis le champ de recherche.
+    await page.locator(".crm-search").focus();
+    for (let i = 0; i < 25 && !(await pill.evaluate((el) => el === document.activeElement)); i++)
+      await page.keyboard.press("Alt+Tab");
+    await expect(pill).toBeFocused();
+    const ring = await pill.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { style: s.outlineStyle, width: parseFloat(s.outlineWidth), color: s.outlineColor };
+    });
+    expect(ring.style).not.toBe("none");
+    expect(ring.width).toBeGreaterThanOrEqual(2);
+    const page_bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(await contrast(page, ring.color, page_bg)).toBeGreaterThanOrEqual(3);
+    // Entrée l'enfonce, comme un clic.
+    await page.keyboard.press("Enter");
+    await expect(pill).toHaveAttribute("aria-pressed", "true");
+    // Le clavier garde sa place : le bouton qu'on vient d'enfoncer a toujours le focus.
+    await expect(pill).toBeFocused();
   });
 }

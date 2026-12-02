@@ -221,6 +221,30 @@ describe("espace de travail ouvert", () => {
     expect(t.columns.columns()).toBe(t.state.restored);
   });
 
+  it("les colonnes gardées avec l'onglet d'une fiche d'avant la fiche 0144 s'ouvrent sur son CRM, qui montre la fiche", async () => {
+    const t = setup(welcome, columnsStarted, ["clients.md"]);
+    const pane = fakePane("clients.md", []);
+    t.columns.panes.set(0, pane);
+    t.state.restored = noteOpened(noteOpened(columnsStarted, "a.md"), "clients/personnes/jean.md");
+    await t.workspace.open({ name: "Notes", path: "/notes" });
+    expect(t.columns.columns().list[0]?.tabs.map((tab) => tab.note)).toEqual([
+      "a.md",
+      "clients.md",
+    ]);
+    expect(pane.revealCrmCard).toHaveBeenCalledWith({
+      ...{ crm: "clients.md", kind: "person" },
+      name: "jean",
+    });
+  });
+
+  it("sans colonnes gardées, ou sans fiche parmi elles, aucune fiche n'est lue ni montrée", async () => {
+    const t = setup(welcome, columnsStarted, ["clients.md"]);
+    await t.workspace.open({ name: "Notes", path: "/notes" });
+    t.state.restored = noteOpened(columnsStarted, "a.md");
+    await t.workspace.open({ name: "Notes", path: "/notes" });
+    expect(t.reads).toEqual([]);
+  });
+
   it("relit ses dossiers, et la liste du dossier affiché avec la recherche en cours", async () => {
     const t = setup(workspaceScreen([], (screen) => ({ ...screen, folder: "projets" })));
     await t.workspace.refreshFolders();

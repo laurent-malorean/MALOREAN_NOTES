@@ -117,4 +117,40 @@ describe("fiche de CRM ouverte par son chemin", () => {
     expect(order).toEqual(["entre", "montrer"]);
     expect(t.columns.log).toEqual(["ouvrir clients.md"]);
   });
+
+  it("les colonnes gardées : l'onglet d'une fiche (avant la fiche 0144) montre son CRM, qui montre la fiche de l'onglet actif de sa colonne", async () => {
+    const t = setup();
+    const saved = noteOpened(
+      noteOpened(noteOpened(columnsStarted, "a.md"), "clients/personnes/jean.md"),
+      "clients/entreprises/acme.md",
+    );
+    const { columns, reveals } = await t.cards.restored(saved);
+    expect(columns.list[0]?.tabs.map((tab) => tab.note)).toEqual(["a.md", "clients.md"]);
+    expect(reveals).toEqual(
+      new Map([[0, { ...{ crm: "clients.md", kind: "company" }, name: "acme" }]]),
+    );
+  });
+
+  it("les colonnes gardées : l'onglet d'une fiche qui n'est plus une fiche (CRM perdu, simple note) reste tel quel, rien à montrer", async () => {
+    const t = setup();
+    const saved = noteOpened(
+      noteOpened(noteOpened(columnsStarted, "perdu/personnes/zoe.md"), "a.md"),
+      "clients/personnes/simple.md",
+    );
+    const { columns, reveals } = await t.cards.restored(saved);
+    expect(columns).toBe(saved);
+    expect(reveals.size).toBe(0);
+  });
+
+  it("les colonnes gardées : l'onglet d'une fiche qui n'est pas actif est absorbé par le CRM déjà ouvert, sans rien montrer ; ne lit que les chemins de fiche", async () => {
+    const t = setup();
+    const saved = noteOpened(
+      noteOpened(noteOpened(columnsStarted, "clients/personnes/jean.md"), "a.md"),
+      "clients.md",
+    );
+    const { columns, reveals } = await t.cards.restored(saved);
+    expect(columns.list[0]?.tabs.map((tab) => tab.note)).toEqual(["clients.md", "a.md"]);
+    expect(reveals.size).toBe(0);
+    expect(t.reads).toEqual(["clients/personnes/jean.md", "clients.md"]);
+  });
 });

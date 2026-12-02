@@ -135,7 +135,10 @@ async function refreshList(deps: WorkspaceDeps) {
   if (screen.kind === "workspace" && screen.search) await deps.search(screen.search.query);
 }
 
-async function openWorkspace(deps: WorkspaceDeps, workspace: WorkspaceInfo) {
+/** Aucune colonne gardée : rien à retrouver ni à montrer. */
+const NOTHING_SAVED = { columns: null, reveals: new Map<number, CardToReveal>() };
+
+async function openWorkspace(deps: WorkspaceDeps, cards: CardOpening, workspace: WorkspaceInfo) {
   const order = loadNoteOrder(deps.storage, workspace.path);
   const folders = await deps.backend.listFolders();
   const notes = await deps.backend.listNotes("", order);
@@ -144,15 +147,18 @@ async function openWorkspace(deps: WorkspaceDeps, workspace: WorkspaceInfo) {
   const opened = workspaceOpened(workspace, folders, notes, folded, order);
   const counts = await deps.backend.countNotesByFolder();
   deps.screen.show(countsRefreshed(tagsRefreshed(opened, tags), counts));
-  const restored = await deps.layout.restore(workspace.path);
+  const saved = await deps.layout.restore(workspace.path);
+  // Un onglet de fiche gardé avant la fiche 0144 s'ouvre sur son CRM, qui montre la fiche.
+  const { columns, reveals } = saved === null ? NOTHING_SAVED : await cards.restored(saved);
   // Sans colonnes gardées : celles d'avant montraient peut-être des notes d'un autre espace de travail.
   await deps.columns.change(
-    restored ??
+    columns ??
       noteShown(
         notesRemoved(deps.columns.current(), () => true),
         selectedNote(deps.screen.get()),
       ),
   );
+  reveals.forEach((card, columnId) => deps.columns.panes().get(columnId)?.revealCrmCard(card));
 }
 
 async function sortBy(deps: WorkspaceDeps, workspace: string, order: NoteOrder) {
@@ -253,7 +259,7 @@ export function createWorkspace(deps: WorkspaceDeps): Workspace {
   const refreshTags = () => deps.screen.answer(deps.backend.listTags(), tagsRefreshed);
   const open = (workspace: WorkspaceInfo) => {
     workspacePath = workspace.path;
-    return openWorkspace(deps, workspace);
+    return openWorkspace(deps, cards, workspace);
   };
   const refreshFolders = async () => {
     const before = currentFolder(deps.screen.get());

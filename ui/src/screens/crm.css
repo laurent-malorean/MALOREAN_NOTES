@@ -102,14 +102,29 @@
   color: var(--text);
   background: transparent;
 }
-/* Enfoncé : plein, à la couleur du bouton telle quelle (palette inchangée), cerné du texte du thème
-   (une couleur claire sur fond clair, jaune ou turquoise, se voit encore) ; le texte passe en blanc
-   ou en noir selon la clarté de cette couleur (syntaxe de couleur relative), pour rester lisible. */
+/* Enfoncé : plein, fond et contour d'accent, texte sur accent (jetons du thème, palette des 10 couleurs
+   intacte ; contraste du texte mesuré par le parcours crm-filter-buttons, 4,5 au moins) ; gras en plus, pour
+   qu'il ne se lise pas qu'à la couleur. La couleur du projet ou de l'étiquette reste dans le point. */
 .crm-pill[aria-pressed="true"] {
-  background: var(--label-color);
-  border-color: var(--text);
-  color: oklch(from var(--label-color) clamp(0, (0.6 - l) * 1000, 1) 0 0);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
   font-weight: 700;
+}
+.crm-pill:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+/* Le point de couleur d'un projet ou d'une étiquette : toujours là, cerné pour se voir sur l'accent. */
+.crm-pill-colored::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background: var(--label-color);
+  box-shadow: 0 0 0 1.5px var(--on-accent);
 }
 
 /* Le corps, vide de fiches ou pas encore réalisé */

@@ -42,6 +42,16 @@ async function launch(page: Page, recent: string[] = []) {
 
 const backlink = (page: Page, title: string) => page.locator(".backlink", { hasText: title });
 
+test("les liens entrants d'une fiche du CRM montrent « Type · titre », comme les résultats de recherche ; une note, son titre seul", async ({
+  page,
+}) => {
+  await launch(page);
+  await expect(page.locator(".backlink-title")).toHaveText([
+    "Action · Devis urgent",
+    "Personne · Jean Dupont",
+  ]);
+});
+
 test("une action des liens entrants s'ouvre dans le Kanban de son CRM, sa fenêtre ouverte", async ({
   page,
 }) => {

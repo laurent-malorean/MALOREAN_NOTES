@@ -104,3 +104,35 @@ test("une disposition gardée abîmée n'empêche pas de démarrer", async ({ pa
   await expect(tabs(page, 0)).toHaveText(["Courses×"]);
   await expect(firstLine(page, 0)).toHaveText("Courses");
 });
+
+test("un onglet de fiche gardé avant la fiche 0144 s'ouvre au relancement sur son CRM, la fiche dans son panneau, sans onglet de fiche", async ({
+  page,
+}) => {
+  const fiche = (type: string, title: string, header = "") =>
+    `---\ntype: ${type}\n${header}---\n# ${title}\n`;
+  const notes: Notes = {
+    ...WORKSPACE,
+    "clients.md": { content: fiche("crm", "Clients"), modified: 5 },
+    "clients/personnes/jean-dupont.md": {
+      content: fiche("crm-personne", "Jean Dupont"),
+      modified: 4,
+    },
+  };
+  await launch(page, notes);
+  // La disposition telle que l'enregistrait l'application avant la fiche 0144 : la fiche avait son onglet.
+  const old = {
+    version: 1,
+    active: 0,
+    columns: [{ width: 1, tabs: ["courses.md", "clients/personnes/jean-dupont.md"], activeTab: 1 }],
+  };
+  await page.evaluate(
+    (layout) => localStorage.setItem("malorean.layout:/Users/moi/Notes", layout),
+    JSON.stringify(old),
+  );
+  await page.reload();
+  await expect(columns(page).first().locator(".tab")).toHaveText(["Courses×", "Clients×"]);
+  await expect(columns(page).first().locator(".tab[aria-selected='true']")).toHaveText("Clients×");
+  await expect(page.locator(".crm-tab[aria-selected='true']")).toHaveText("Personnes");
+  await expect(page.locator(".crm-fp .crm-fiche-title")).toHaveText("Jean Dupont");
+  await expect(page.locator(".fiche-shown")).toHaveCount(0);
+});

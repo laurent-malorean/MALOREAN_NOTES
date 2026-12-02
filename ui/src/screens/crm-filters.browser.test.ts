@@ -245,4 +245,52 @@ describe("CRM : recherche et filtres", () => {
       expect(pills("crm-filter-projects")[0]).toEqual(["Tous les projets", "true"]),
     );
   });
+
+  it("« Tous les projets » ne remet à zéro que le filtre de projet : étiquette, personne, entreprise et recherche gardent leur valeur", async () => {
+    const m = await mountCrm();
+    buttonNamed("Refonte du site").click();
+    buttonNamed("urgent").click();
+    choose(select("Filtrer par personne"), "marie-durand");
+    choose(select("Filtrer par entreprise"), "company:acme");
+    type(document.querySelector(".crm-search") as HTMLInputElement, "dev");
+    const kept = {
+      tags: ["urgent"],
+      person: "marie-durand",
+      company: { kind: "company", name: "acme" },
+      search: "dev",
+    };
+    await vi.waitFor(() =>
+      expect(lastFilters(m)).toMatchObject({ projects: ["refonte"], ...kept }),
+    );
+    buttonNamed("Tous les projets").click();
+    await vi.waitFor(() => expect(lastFilters(m)).toMatchObject({ projects: [], ...kept }));
+    expect(select("Filtrer par personne").value).toBe("marie-durand");
+    expect(select("Filtrer par entreprise").value).toBe("company:acme");
+    expect((document.querySelector(".crm-search") as HTMLInputElement).value).toBe("dev");
+    expect(pills("crm-filter-tags")[1]).toEqual(["urgent", "true"]);
+  });
+
+  it("un bouton ou une liste de filtre activé au clavier garde le focus quand la rangée est redessinée", async () => {
+    const m = await mountCrm();
+    buttonNamed("urgent").focus();
+    buttonNamed("urgent").click();
+    await vi.waitFor(() => expect(pills("crm-filter-tags")[1]).toEqual(["urgent", "true"]));
+    expect(document.activeElement).toBe(buttonNamed("urgent"));
+    select("Filtrer par personne").focus();
+    choose(select("Filtrer par personne"), "marie-durand");
+    await vi.waitFor(() => expect(lastFilters(m)).toMatchObject({ person: "marie-durand" }));
+    await vi.waitFor(() => expect(document.activeElement).toBe(select("Filtrer par personne")));
+  });
+
+  it("ne vole pas le focus : tapé dans la recherche, il y reste ; hors de la rangée, il n'y va pas", async () => {
+    const m = await mountCrm();
+    const outside = document.createElement("button");
+    document.body.append(outside);
+    outside.focus();
+    buttonNamed("urgent").click();
+    await vi.waitFor(() => expect(lastFilters(m)).toMatchObject({ tags: ["urgent"] }));
+    await vi.waitFor(() => expect(pills("crm-filter-tags")[1]).toEqual(["urgent", "true"]));
+    expect(document.activeElement).toBe(outside);
+    outside.remove();
+  });
 });

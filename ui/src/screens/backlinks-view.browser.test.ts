@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LinkingNoteItem } from "../bridge";
+import { placeLabel } from "../state/content-type";
 import { renderBacklinks } from "./backlinks-view";
 
 const note = (path: string, title: string, folder = ""): LinkingNoteItem => ({
@@ -38,6 +39,34 @@ describe("liens entrants", () => {
       ["Lundi", "Travail"],
       ["Mardi", null],
     ]);
+  });
+
+  it("montrent « Type · titre » pour une fiche du CRM ou un contenu typé, comme les résultats de recherche", () => {
+    const { container } = render([
+      { ...note("clients/actions/devis.md", "Devis", "clients/actions"), contentType: "crmAction" },
+      { ...note("clients/personnes/jean.md", "Jean"), contentType: "crmPerson" },
+      { ...note("clients/entreprises/acme.md", "Acme"), contentType: "crmCompany" },
+      { ...note("clients/projets/refonte.md", "Refonte"), contentType: "crmProject" },
+      { ...note("clients.md", "Clients"), contentType: "crm" },
+      { ...note("simple.md", "Simple"), contentType: "note" },
+    ]);
+    const titles = [...container.querySelectorAll(".backlink-title")].map((e) => e.textContent);
+    expect(titles).toEqual([
+      "Action · Devis",
+      "Personne · Jean",
+      "Entreprise · Acme",
+      "Projet · Refonte",
+      "CRM · Clients",
+      "Simple",
+    ]);
+    expect(container.querySelector(".backlink-folder")?.textContent).toBe("clients/actions");
+  });
+
+  it("le libellé « Type · titre » est celui des résultats de recherche (une seule fonction)", () => {
+    const { container } = render([{ ...note("a.md", "Devis"), contentType: "crmAction" }]);
+    expect(container.querySelector(".backlink-title")?.textContent).toBe(
+      placeLabel("crmAction", "Devis"),
+    );
   });
 
   it("ouvrent la note cliquée", () => {
