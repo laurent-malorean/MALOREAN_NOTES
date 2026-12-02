@@ -41,4 +41,4 @@ Spécification fonctionnelle (02/12/2026). Vocabulaire : « Journal technique »
 
 ## Textes (six langues)
 
-Le nom de la catégorie, la phrase d'objet, « Dossier du journal », « Lecture du dossier du journal… », « Afficher dans le Finder », son aide, l'erreur « journal technique indisponible », les deux avertissements : `locales/<langue>/reglages.ftl`, `notifications.ftl`, `erreurs.ftl` (clés `reglages-journal-technique-*`, `reglages-categorie-journal-technique`, `notifications-avertissement-*`, `erreurs-journal-technique-indisponible`).
+Le nom de la catégorie, la phrase d'objet, « Dossier du journal technique », « Lecture du dossier du journal technique… », « Afficher dans le Finder », son aide, l'erreur « journal technique indisponible », les deux avertissements : `locales/<langue>/reglages.ftl`, `notifications.ftl`, `erreurs.ftl` (clés `reglages-journal-technique-*`, `reglages-categorie-journal-technique`, `notifications-avertissement-*`, `erreurs-journal-technique-indisponible`).

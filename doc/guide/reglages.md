@@ -66,7 +66,7 @@ Le son reste sur le Mac : il est traité par macOS, jamais envoyé ni enregistr�
 
 L'application note, dans des fichiers sur votre Mac, ce qui s'est mal passé (une note qui ne s'enregistre pas, un index qui ne suit plus, des réglages illisibles, une IA qui n'arrive pas à se brancher), pour comprendre un incident après coup. **Jamais le contenu de vos notes, de vos échanges avec Claude, ni vos secrets**, et rien n'est envoyé hors de ce Mac. Les plus anciens fichiers sont supprimés tout seuls (14 jours au plus, 20 Mo au plus).
 
-- **Dossier du journal** : l'endroit où sont ces fichiers.
+- **Dossier du journal technique** : l'endroit où sont ces fichiers.
 - **« Afficher dans le Finder »** : ouvre ce dossier.
 
 Deux situations sont aussi dites par un message qui reste à l'écran jusqu'à sa fermeture : **« L'index de recherche n'est pas à jour »** (vos notes sont bien enregistrées ; le bouton « Reconstruire l'index » règle le problème) et **« Les réglages n'ont pas pu être lus »** (ils sont revenus à leurs valeurs par défaut ; l'ancien fichier est gardé à côté).

@@ -31,17 +31,15 @@ export function technicalLogGroup(open: () => void): TechnicalLogSetting {
   const fieldset = element("fieldset", "technical-log");
   const legend = element("legend", "", t("reglages-categorie-journal-technique"));
   const purpose = element("p", "setting-help", t("reglages-journal-technique-objet"));
-  const label = element("span", "technical-log-label", t("reglages-journal-technique-dossier"));
-  label.id = "technical-log-label";
-  const folder = element("code", "technical-log-folder");
-  folder.setAttribute("aria-labelledby", label.id);
+  const label = element("dt", "technical-log-label", t("reglages-journal-technique-dossier"));
+  const folder = element("dd", "technical-log-folder");
   const error = element("p", "setting-error");
   error.setAttribute("role", "alert");
   const button = element("button", "tool", t("reglages-journal-technique-ouvrir"));
   button.type = "button";
   setHelp(button, t("reglages-journal-technique-ouvrir-aide"));
   button.addEventListener("click", open);
-  const row = element("div", "technical-log-row");
+  const row = element("dl", "technical-log-row");
   row.append(label, folder);
   fieldset.append(legend, purpose, row, error, button);
   const show = (state: TechnicalLogState) => {

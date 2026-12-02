@@ -177,7 +177,7 @@ reglages-langue-refus-telechargement = Espera a que termine la descarga del mode
 # Le journal technique (fiche 0153)
 reglages-categorie-journal-technique = Registro técnico
 reglages-journal-technique-objet = Lo que la aplicación cuenta de sí misma para entender un incidente después: una línea por evento, con la operación, su resultado y un código de error. Nunca el contenido de las notas, de las conversaciones con Claude ni los secretos. Nada sale de este Mac y los archivos más antiguos se eliminan automáticamente.
-reglages-journal-technique-dossier = Carpeta del registro
-reglages-journal-technique-lecture = Leyendo la carpeta del registro…
+reglages-journal-technique-dossier = Carpeta del registro técnico
+reglages-journal-technique-lecture = Leyendo la carpeta del registro técnico…
 reglages-journal-technique-ouvrir = Mostrar en el Finder
 reglages-journal-technique-ouvrir-aide = Abre la carpeta del registro técnico en el Finder

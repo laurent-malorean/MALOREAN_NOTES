@@ -45,7 +45,7 @@ describe("réglages : le journal technique (fiche 0153)", () => {
   it("montre la lecture en cours : bouton grisé, pas d'erreur", () => {
     const t = setup();
     const group = t.open();
-    expect(folder(group).textContent).toBe("Lecture du dossier du journal…");
+    expect(folder(group).textContent).toBe("Lecture du dossier du journal technique…");
     expect(button(group).disabled).toBe(true);
     expect(error(group).hidden).toBe(true);
   });
@@ -69,12 +69,14 @@ describe("réglages : le journal technique (fiche 0153)", () => {
     expect(button(group).type).toBe("button");
   });
 
-  it("le dossier est nommé par son intitulé, pour la lecture d'écran", async () => {
+  it("le dossier est dit par son intitulé, en liste de définition (aucun nom accessible qui en croise un autre)", async () => {
     const t = setup();
     const group = t.open();
     const label = group.querySelector(".technical-log-label") as HTMLElement;
-    expect(label.textContent).toBe("Dossier du journal");
-    expect(folder(group).getAttribute("aria-labelledby")).toBe(label.id);
+    expect(label.textContent).toBe("Dossier du journal technique");
+    expect([label.tagName, folder(group).tagName]).toEqual(["DT", "DD"]);
+    expect(label.nextElementSibling).toBe(folder(group));
+    expect(group.querySelector("[aria-labelledby], [aria-label]")).toBeNull();
   });
 
   it("dit que le journal est muet quand Rust n'a pas de dossier : pas de chemin, bouton grisé", async () => {
@@ -107,7 +109,7 @@ describe("réglages : le journal technique (fiche 0153)", () => {
     t.reads[0]?.resolve("/ancien/dossier");
     await Promise.resolve();
     await Promise.resolve();
-    expect(folder(first).textContent).toBe("Lecture du dossier du journal…");
+    expect(folder(first).textContent).toBe("Lecture du dossier du journal technique…");
     expect(folder(second).textContent).toBe(FOLDER);
   });
 });

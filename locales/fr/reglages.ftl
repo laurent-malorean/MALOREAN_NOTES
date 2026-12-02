@@ -177,7 +177,7 @@ reglages-langue-refus-telechargement = Attendez la fin du téléchargement du mo
 # Le journal technique (fiche 0153)
 reglages-categorie-journal-technique = Journal technique
 reglages-journal-technique-objet = Ce que l'application raconte d'elle-même pour comprendre un incident après coup : une ligne par événement, avec l'opération, son résultat et un code d'erreur. Jamais le contenu de vos notes, de vos échanges avec Claude, ni vos secrets. Rien n'est envoyé hors de ce Mac, et les plus anciens fichiers sont supprimés automatiquement.
-reglages-journal-technique-dossier = Dossier du journal
-reglages-journal-technique-lecture = Lecture du dossier du journal…
+reglages-journal-technique-dossier = Dossier du journal technique
+reglages-journal-technique-lecture = Lecture du dossier du journal technique…
 reglages-journal-technique-ouvrir = Afficher dans le Finder
 reglages-journal-technique-ouvrir-aide = Ouvre le dossier du journal technique dans le Finder

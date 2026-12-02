@@ -177,7 +177,7 @@ reglages-langue-refus-telechargement = Wait for the model download to finish bef
 # Le journal technique (fiche 0153)
 reglages-categorie-journal-technique = Technical Log
 reglages-journal-technique-objet = What the app tells about itself so an incident can be understood afterwards: one line per event, with the operation, its result and an error code. Never the content of notes, of conversations with Claude, or secrets. Nothing leaves this Mac, and the oldest files are deleted automatically.
-reglages-journal-technique-dossier = Log folder
-reglages-journal-technique-lecture = Reading the log folder…
+reglages-journal-technique-dossier = Technical log folder
+reglages-journal-technique-lecture = Reading the technical log folder…
 reglages-journal-technique-ouvrir = Show in Finder
 reglages-journal-technique-ouvrir-aide = Opens the technical log folder in the Finder
