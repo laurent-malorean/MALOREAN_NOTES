@@ -34,6 +34,17 @@ Application Mac de notes, toutes en Markdown. Rust + Tauri 2 + CodeMirror 6.
 - Chaque tâche : TDD, mini CI, commit, case cochée dans `todo.md` aussitôt.
 - Une tâche marquée « à préciser » ou « à discuter » attend l'utilisateur : ne pas la coder.
 
+## Terminé veut dire (référentiel d'ingénierie, repris le 02/12 d'après l'historique des bugs du projet)
+
+Une fonction n'est terminée que si, en plus de ses tests :
+
+- **Interface** : tous les états (survol, focus clavier, grisé, erreur, vide) sont montrés ; tout se fait au clavier ; thème clair ET sombre ; fenêtres de 900×600, 1100×700 et 1500×900 ; six langues (textes longs) ; aucun texte tronqué, recouvert ou inatteignable ; tout bouton-icône a son nom et sa bulle d'aide ; un libellé lisible sur son fond (jamais une couleur de la palette pour un bouton d'action dangereuse : jetons de `ui/src/theme.css`). Après un changement transversal de l'interface (barre, menus, fenêtres, nouvelle fonction qui s'ouvre dans le vrai moteur), `scripts/essai-application.sh` est joué avant de dire « terminé » : un scénario en échec est un vrai défaut ou un scénario périmé, jamais assoupli pour faire passer.
+- **Réponses tardives** : un menu, une fenêtre ou un panneau qui attend une réponse de Rust se ferme et ignore la réponse si son contexte a disparu ou changé (test avec réponse retardée ou inversée).
+- **Back** : toute écriture de fichier est atomique (fichier temporaire à nom unique, puis renommage) ; tout chemin reçu (écran, MCP, Claude) devient un type du domaine avant usage et reste dans l'espace de travail (liens symboliques, casse, `..`) ; une règle métier n'existe qu'à un endroit, appelée par l'écran, par les outils MCP et par Claude (jamais réécrite d'un côté) ; un réglage n'a qu'une valeur par défaut, celle de Rust, et la documentation la reprend.
+- **Contrats** : un type ou un outil ajouté côté Rust est généré ou vérifié côté écran et côté MCP, jamais recopié à la main sans test de concordance.
+- **Bug corrigé** : un test qui échoue avant la correction et passe après ; les autres endroits qui partagent la cause sont cherchés dans le même travail. **Si la même cause revient une 2e fois** (même zone, même famille), on ne corrige plus localement : on traite la cause commune (primitive, composant, contrat ou contrôle automatique de la barrière), on la documente dans une fiche de décision et on met la règle ci-dessus à jour.
+- Une règle écrite ici sans contrôle automatique reste une consigne : quand un bug montre qu'elle a été oubliée, ajouter le contrôle à `./scripts/ci.sh`, pas seulement un rappel.
+
 ## CI : barrière à chaque commit, mutation ciblée et non bloquante (doc/decisions/0049)
 
 - **Barrière de commit** : avant chaque commit de code, `./scripts/ci.sh` (moins de 3 minutes). **Un commit qui ne touche que de la documentation (fichiers Markdown, `doc/`, `CLAUDE.md`) ne lance aucune CI** : le code est inchangé, la CI n'aurait rien à vérifier ; il se commite directement, même si une autre CI tourne. Secrets exclus, vocabulaire, longueur des fichiers, mise en forme, lints sans avertissement, dépendances, tests avec couverture (Rust ≥ 95 %, interface : seuils de Vitest). **Elle autorise le commit et le push** ; si elle échoue : ne pas commiter, corriger, relancer. Jamais de contournement (`--no-verify`, test désactivé, lint levé sans raison).
