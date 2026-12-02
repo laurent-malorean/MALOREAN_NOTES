@@ -34,6 +34,7 @@ function translatedCatalog() {
       "reglages-branchement-copier-nom = Copy: { $titre }",
       "reglages-branchement-copie-nom = Copied: { $titre }",
       "reglages-branchement-cle = Connection key",
+      "reglages-branchement-web = An AI connected from outside reads the web with its own tools.",
       "reglages-branchement-coller-codex = Paste this block at the end of the file { $fichier }.",
     ].join("\n"),
   };
@@ -130,6 +131,17 @@ describe("l'onglet « Brancher une IA » lit ses textes dans le catalogue", () =
     expect(where?.querySelector("code")?.textContent).toBe("~/.codex/config.toml");
     // Pas encore traduit : le français prend le relais.
     expect(frame.textContent).toContain("Révoquer la clé");
+  });
+
+  it("dit dans la langue que l'IA extérieure lit le web sans retenue, en français tant que ce n'est pas traduit", () => {
+    expect(
+      connection({ key: null }).querySelector(".connection-web-notice")?.textContent,
+    ).toContain("lit le web avec ses propres outils");
+    useCatalog(translatedCatalog());
+    setLanguage("en");
+    expect(connection({ key: null }).querySelector(".connection-web-notice")?.textContent).toBe(
+      "An AI connected from outside reads the web with its own tools.",
+    );
   });
 
   it("propose de créer une clé dans la langue quand il n'y en a pas", () => {

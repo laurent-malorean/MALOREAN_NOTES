@@ -147,6 +147,12 @@ La clé est un secret : ne la partagez pas, et ne mettez pas le fichier `.mcp.js
 - Les mêmes règles que pour vous s'appliquent : la corbeille, les pièces jointes, les cahiers de recherche où l'on ne fait qu'ajouter des entrées.
 - Les réglages de l'application (apparence, largeur du texte…) ne sont jamais ouverts à une IA.
 
+### Ce que l'application ne peut pas surveiller
+
+- **Une IA branchée de l'extérieur lit le web avec ses propres outils.** MALOREAN Notes ne le voit pas : contrairement à la colonne Claude, elle ne peut pas retenir les modifications de notes qui suivent une lecture du web, ni vous demander votre accord.
+- **Les cases des espaces de travail sont la seule limite.** Une page web peut cacher des consignes qui poussent une IA à modifier ou effacer des notes : n'ouvrez un espace de travail qu'à des IA et à des espaces de confiance. L'application le rappelle sous les cases, dans la catégorie « Brancher une IA ».
+- L'application demande aussi à l'IA, à la connexion, de ne rien créer, modifier ni supprimer après une lecture du web sans votre accord explicite. C'est une consigne, pas un contrôle : une IA peut l'ignorer. Comptez sur les cases, et sur l'historique des versions pour revenir en arrière.
+
 ### Révoquer la clé
 
 Cliquez sur **« Révoquer la clé »** : l'application demande confirmation (« Révoquer la clé de branchement ? Les IA branchées sont coupées tout de suite ; une nouvelle clé n'aura rien à voir avec celle-ci. »). La clé est effacée, les IA branchées sont coupées aussitôt, et le bouton « Créer une clé de branchement » revient.

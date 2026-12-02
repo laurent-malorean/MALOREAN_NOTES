@@ -129,6 +129,7 @@ reglages-branchement-lecture = Verbindungsschlüssel wird gelesen…
 reglages-branchement-objet = Gibt einer externen KI die Werkzeuge von MALOREAN Notes, etwa der Claude-Erweiterung für VS Code oder Codex. Es wird kein Netzwerkport geöffnet: Die App hört der KI nur zu, solange sie läuft.
 reglages-branchement-espaces-titre = Für KIs geöffnete Arbeitsbereiche
 reglages-branchement-espaces-aide = Verbundene KIs sehen nur die angehakten Arbeitsbereiche; anfangs ist keiner angehakt.
+reglages-branchement-web = Eine von außen verbundene KI liest das Web mit ihren eigenen Werkzeugen: Die App kann das weder sehen noch ihre Notizänderungen zurückhalten, wie sie es bei der Claude-Spalte tut. Die Kontrollkästchen oben sind die einzige Grenze: Öffnen Sie einen Arbeitsbereich nur für KIs und Arbeitsbereiche, denen Sie vertrauen.
 reglages-branchement-espaces-lecture = Arbeitsbereiche werden gelesen…
 reglages-branchement-espaces-vide = Kein Arbeitsbereich: Füge einen über die Arbeitsbereich-Auswahl hinzu.
 reglages-branchement-coller-claude = Füge diesen Block unverändert in die Datei { $fichier } im Stammordner des im Editor geöffneten Ordners ein. Existiert die Datei schon, füge den Eintrag des Blocks unter „mcpServers“ hinzu.

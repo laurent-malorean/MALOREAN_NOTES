@@ -129,6 +129,7 @@ reglages-branchement-lecture = Reading the connection key…
 reglages-branchement-objet = Gives MALOREAN Notes’ tools to an outside AI, such as the Claude extension for VS Code or Codex. No network port is opened: the AI is only listened to while the app is running.
 reglages-branchement-espaces-titre = Workspaces open to AIs
 reglages-branchement-espaces-aide = Connected AIs only see the checked workspaces; none is checked at first.
+reglages-branchement-web = An AI connected from outside reads the web with its own tools: the app can neither see this nor hold back its note changes, as it does for the Claude column. The checkboxes above are the only limit: open a workspace only to AIs and workspaces you trust.
 reglages-branchement-espaces-lecture = Reading the workspaces…
 reglages-branchement-espaces-vide = No workspace: add one from the workspace picker.
 reglages-branchement-coller-claude = Paste this block as is into the file { $fichier }, at the root of the folder open in the editor. If the file already exists, add the block’s entry to “mcpServers”.
