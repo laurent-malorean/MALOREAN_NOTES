@@ -108,21 +108,20 @@ pub fn with_name(content: &str, name: &Name) -> String {
 }
 
 /// Le nom de fichier d'une entreprise, d'une personne ou d'un projet : son nom en kebab-case,
-/// suivi de `-2`, `-3`… s'il est pris.
+/// suivi de `-2`, `-3`… s'il est pris par l'un des fichiers `existing` du dossier. Un nom est pris
+/// à la casse et à la forme Unicode près, comme pour une note (fiche 0146) : le disque du Mac ne
+/// distingue pas `Paul.md` de `paul.md`.
 #[must_use]
-pub fn file_name_of(name: &Name, is_taken: impl FnMut(&FileName) -> bool) -> FileName {
-    FileName::from_text(name.as_str()).deduplicated(is_taken)
+pub fn file_name_of(name: &Name, existing: &[FileName]) -> FileName {
+    FileName::from_text(name.as_str()).deduplicated(|candidate| candidate.is_among(existing))
 }
 
 /// Le nom de fichier d'une action : la date de sa création et son titre en kebab-case, suivis d'un
-/// numéro si le nom est pris.
+/// numéro si l'un des fichiers `existing` du dossier le prend (même règle que [`file_name_of`]).
 #[must_use]
-pub fn action_file_name(
-    created: Day,
-    title: &Name,
-    is_taken: impl FnMut(&FileName) -> bool,
-) -> FileName {
-    FileName::from_text(&format!("{created} {}", title.as_str())).deduplicated(is_taken)
+pub fn action_file_name(created: Day, title: &Name, existing: &[FileName]) -> FileName {
+    FileName::from_text(&format!("{created} {}", title.as_str()))
+        .deduplicated(|candidate| candidate.is_among(existing))
 }
 
 /// Un e-mail déjà connu d'une autre personne du CRM : un risque de doublon, signalé à la saisie

@@ -4,6 +4,10 @@ fn name(text: &str) -> Name {
     Name::parse(text).unwrap()
 }
 
+fn files(names: &[&str]) -> Vec<FileName> {
+    names.iter().map(|n| FileName::parse(n).unwrap()).collect()
+}
+
 #[test]
 fn a_name_is_one_line_and_never_empty() {
     assert_eq!(name("  Jean Dupont ").as_str(), "Jean Dupont");
@@ -58,35 +62,41 @@ fn a_renamed_fiche_changes_only_its_title() {
 
 #[test]
 fn the_file_name_of_a_company_a_person_or_a_project_is_its_name_in_kebab_case() {
-    let free = |_: &FileName| false;
-    assert_eq!(file_name_of(&name("Acme"), free).as_str(), "acme.md");
+    let free = [];
+    assert_eq!(file_name_of(&name("Acme"), &free).as_str(), "acme.md");
     assert_eq!(
-        file_name_of(&name("Jean Dupont"), free).as_str(),
+        file_name_of(&name("Jean Dupont"), &free).as_str(),
         "jean-dupont.md"
     );
     assert_eq!(
-        file_name_of(&name("Société Générale"), free).as_str(),
+        file_name_of(&name("Société Générale"), &free).as_str(),
         "societe-generale.md"
     );
 }
 
 #[test]
 fn a_taken_file_name_gets_a_number() {
-    let taken = |file: &FileName| ["acme.md", "acme-2.md"].contains(&file.as_str());
-    assert_eq!(file_name_of(&name("Acme"), taken).as_str(), "acme-3.md");
+    let taken = files(&["acme.md", "acme-2.md"]);
+    assert_eq!(file_name_of(&name("Acme"), &taken).as_str(), "acme-3.md");
+}
+
+#[test]
+fn a_file_name_is_taken_whatever_its_case() {
+    let taken = files(&["Acme.md", "ACME-2.md"]);
+    assert_eq!(file_name_of(&name("Acme"), &taken).as_str(), "acme-3.md");
+    assert_eq!(file_name_of(&name("Globex"), &taken).as_str(), "globex.md");
 }
 
 #[test]
 fn the_file_name_of_an_action_starts_with_the_day_of_its_creation() {
     let day = Day::parse("2026-11-24").unwrap();
-    let free = |_: &FileName| false;
     assert_eq!(
-        action_file_name(day, &name("Demande de devis"), free).as_str(),
+        action_file_name(day, &name("Demande de devis"), &[]).as_str(),
         "2026-11-24-demande-de-devis.md"
     );
-    let taken = |file: &FileName| file.as_str() == "2026-11-24-demande-de-devis.md";
+    let taken = files(&["2026-11-24-Demande-de-Devis.md"]);
     assert_eq!(
-        action_file_name(day, &name("Demande de devis"), taken).as_str(),
+        action_file_name(day, &name("Demande de devis"), &taken).as_str(),
         "2026-11-24-demande-de-devis-2.md"
     );
 }
