@@ -1,11 +1,12 @@
 //! Les liens entrants d'un contenu : les notes qui pointent vers lui par un `[[lien]]`.
 
-use domain::crm::action_links;
-use domain::links::{LinkIndex, linked_targets};
-use domain::title::displayed_title_of_note;
-use domain::{ContentType, Folder, Modified, NotePath, NoteSummary};
+use std::collections::{HashMap, HashSet};
 
-use crate::{AppError, NoteStore, StoredNote};
+use domain::links::LinkIndex;
+use domain::{ContentType, Modified, NotePath};
+
+use super::ListAllNotes;
+use crate::{AppError, NoteIndex, NoteStore};
 
 /// Une note dont un lien désigne la note ouverte.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -22,78 +23,71 @@ pub struct LinkingNote {
     pub container: Option<NotePath>,
 }
 
-/// Vrai si un lien de la note de texte `content` désigne le contenu `path` : une action du CRM
-/// n'en a que par ses notes liées, sa description et ses commentaires (spécification du CRM,
-/// § 12), les autres notes par tout leur texte. Un lien ambigu ne désigne aucun contenu.
-fn links_to(content: &str, path: &NotePath, links: &LinkIndex) -> bool {
-    let designates = |target: &str| links.resolve(target).designated() == Some(path);
-    match action_links(content) {
-        Some(targets) => targets.iter().any(|target| designates(target)),
-        None => linked_targets(content).into_iter().any(designates),
-    }
-}
-
 /// Les liens entrants des notes de l'espace de travail.
 ///
-/// Comme la recherche, chaque demande relit toutes les notes (fiche de décision 0016).
+/// L'index garde les liens que chaque note écrit (fiche 0159) : une demande lit ceux qui peuvent
+/// désigner la note, sans relire aucune note, puis les résout comme le fait l'écran. Un lien
+/// désigne une note par son titre : la liste des liens entrants se refait donc à la demande, car
+/// elle change aussi quand une autre note change de titre.
 #[derive(Debug)]
 pub struct NoteLinks<'a> {
     store: &'a dyn NoteStore,
+    index: &'a dyn NoteIndex,
 }
 
 impl<'a> NoteLinks<'a> {
-    /// Le cas d'usage, branché sur l'espace de travail ouvert.
+    /// Le cas d'usage, branché sur l'espace de travail ouvert et son index.
     #[must_use]
-    pub fn new(store: &'a dyn NoteStore) -> Self {
-        Self { store }
-    }
-
-    /// Toutes les notes, la plus récemment modifiée en premier.
-    fn all_notes(&self) -> Result<Vec<StoredNote>, AppError> {
-        let mut notes = Vec::new();
-        for folder in std::iter::once(Folder::root()).chain(self.store.folders()?) {
-            notes.extend(self.store.list(&folder)?);
-        }
-        // Tri stable : à date égale, l'ordre des dossiers est gardé.
-        notes.sort_by_key(|note| std::cmp::Reverse(note.modified));
-        Ok(notes)
+    pub fn new(store: &'a dyn NoteStore, index: &'a dyn NoteIndex) -> Self {
+        Self { store, index }
     }
 
     /// Les liens entrants de la note `path` : les autres notes dont un lien la désigne (par son
-    /// titre, ou son nom de fichier pour un canvas), la plus récente en premier.
+    /// titre, ou son nom de fichier pour un canvas), la plus récente en premier. Un lien ambigu ne
+    /// désigne aucune note ; une action du CRM n'a de liens que par ses notes liées, sa
+    /// description et ses commentaires (spécification du CRM, § 12).
     ///
     /// # Errors
     ///
     /// [`AppError::NoteNotFound`] si la note n'existe pas, [`AppError::StorageUnavailable`]
-    /// si l'espace de travail ne peut pas être lue.
+    /// si l'espace de travail ou l'index ne peut pas être lu.
     pub fn backlinks(&self, path: &NotePath) -> Result<Vec<LinkingNote>, AppError> {
         self.store.read(path)?;
-        let notes = self.all_notes()?;
-        let links = LinkIndex::new(notes.iter().map(|note| {
-            let title = displayed_title_of_note(&note.content, note.path.name());
-            (note.path.clone(), title)
-        }))
+        let notes = ListAllNotes::new(self.index).execute()?;
+        let links = LinkIndex::new(
+            notes
+                .iter()
+                .map(|note| (note.path().clone(), note.title().to_owned())),
+        )
         .with_notebooks(
             notes
                 .iter()
-                .filter(|note| {
-                    NoteSummary::new(note.path.clone(), &note.content, note.modified).content_type()
-                        == ContentType::ResearchNotebook
-                })
-                .map(|note| note.path.clone()),
+                .filter(|note| note.content_type() == ContentType::ResearchNotebook)
+                .map(|note| note.path().clone()),
         );
+        let Some(key) = links.key_of(path) else {
+            return Ok(Vec::new());
+        };
+        // Une même cible, écrite par plusieurs notes, ne se résout qu'une fois.
+        let mut designates: HashMap<String, bool> = HashMap::new();
+        let mut linking: HashSet<NotePath> = HashSet::new();
+        for (source, target) in self.index.links_by_key(&key)? {
+            let designated = *designates
+                .entry(target)
+                .or_insert_with_key(|target| links.resolve(target).designated() == Some(path));
+            if designated && source != *path {
+                linking.insert(source);
+            }
+        }
         Ok(notes
             .into_iter()
-            .filter(|note| note.path != *path && links_to(&note.content, path, &links))
-            .map(|note| {
-                let summary = NoteSummary::new(note.path.clone(), &note.content, note.modified);
-                LinkingNote {
-                    title: displayed_title_of_note(&note.content, note.path.name()),
-                    content_type: summary.content_type(),
-                    container: summary.container().cloned(),
-                    path: note.path,
-                    modified: note.modified,
-                }
+            .filter(|note| linking.contains(note.path()))
+            .map(|note| LinkingNote {
+                title: note.title().to_owned(),
+                content_type: note.content_type(),
+                container: note.container().cloned(),
+                modified: note.modified(),
+                path: note.path().clone(),
             })
             .collect())
     }
@@ -102,14 +96,14 @@ impl<'a> NoteLinks<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testing::InMemoryNoteStore;
+    use crate::testing::{InMemoryNoteStore, indexed};
 
     fn path(text: &str) -> NotePath {
         NotePath::parse(text).unwrap()
     }
 
     fn backlinks(store: &InMemoryNoteStore, note: &str) -> Vec<String> {
-        NoteLinks::new(store)
+        NoteLinks::new(store, &indexed(store))
             .backlinks(&path(note))
             .unwrap()
             .into_iter()
@@ -171,7 +165,7 @@ mod tests {
             ),
             ("autre.md", "# Autre\n[[Cahier des charges]]"),
         ]);
-        let linking = NoteLinks::new(&store)
+        let linking = NoteLinks::new(&store, &indexed(&store))
             .backlinks(&path("cahier.md"))
             .unwrap();
         let described: Vec<_> = linking
@@ -211,7 +205,7 @@ mod tests {
     fn backlinks_of_a_missing_note_are_refused() {
         let store = InMemoryNoteStore::with_notes(&[]);
         assert!(matches!(
-            NoteLinks::new(&store).backlinks(&path("absente.md")),
+            NoteLinks::new(&store, &indexed(&store)).backlinks(&path("absente.md")),
             Err(AppError::NoteNotFound(_))
         ));
     }
@@ -262,3 +256,7 @@ mod tests {
         assert!(backlinks(&store, "courses.md").is_empty());
     }
 }
+
+#[cfg(test)]
+#[path = "note_links_follow_tests.rs"]
+mod follow_tests;

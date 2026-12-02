@@ -320,6 +320,10 @@ fn folded(title: &str) -> Vec<String> {
         .collect()
 }
 
+#[path = "links_keys.rs"]
+mod keys;
+pub use keys::{indexed_links, link_keys, written_targets};
+
 #[cfg(test)]
 #[path = "links_entry_tests.rs"]
 mod entry_tests;

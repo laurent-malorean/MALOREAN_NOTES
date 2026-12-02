@@ -385,8 +385,9 @@ pub(crate) fn rebuilding(ctx: &Context<'_>, stack: &Stack) -> Result<Measurement
 }
 
 /// Les liens entrants d'une note (`NoteLinks::backlinks`) : l'écran les demande à chaque ouverture
-/// et à chaque enregistrement d'une note, et le cas d'usage relit toutes les notes de l'espace de
-/// travail à chaque demande (fiche 0016). Mesuré sur les notes moyennes d'essai.
+/// et à chaque enregistrement d'une note. Avant la fiche 0159, le cas d'usage relisait toutes les
+/// notes de l'espace de travail à chaque demande ; il lit maintenant les liens gardés par l'index.
+/// Mesuré sur les notes moyennes d'essai.
 ///
 /// # Errors
 ///
@@ -399,7 +400,7 @@ pub(crate) fn backlinks(ctx: &Context<'_>, stack: &Stack) -> Result<Measurement,
         ctx.passes.quick,
         &paths,
         |path| {
-            let linking = NoteLinks::new(&*stack.store)
+            let linking = NoteLinks::new(&*stack.store, &*stack.index)
                 .backlinks(path)
                 .map_err(failure)?;
             Ok(Observed::results(linking.len()))

@@ -53,7 +53,8 @@ impl Session {
     /// espace de travail illisible, aucun espace de travail ouvert.
     pub fn list_backlinks(&self, path: &str) -> Result<Vec<LinkingNoteItem>, ApiError> {
         let store = self.store()?;
-        let notes = NoteLinks::new(&*store).backlinks(&NotePath::parse(path)?)?;
+        let index = self.index()?;
+        let notes = NoteLinks::new(&*store, &*index).backlinks(&NotePath::parse(path)?)?;
         Ok(notes
             .into_iter()
             .map(|note| {

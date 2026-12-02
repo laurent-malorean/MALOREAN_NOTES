@@ -57,6 +57,10 @@ impl NoteIndex for FlakyIndex {
     fn tagged(&self, tag: &str) -> Result<Vec<NoteSummary>, StoreError> {
         self.index.tagged(tag)
     }
+    fn links_by_key(&self, key: &str) -> Result<Vec<(NotePath, String)>, StoreError> {
+        self.index.links_by_key(key)
+    }
+
     fn search(
         &self,
         query: &domain::search::SearchQuery,
