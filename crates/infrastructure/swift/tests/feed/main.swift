@@ -1,6 +1,6 @@
 // Vérifie `Feed` (swift/voice.swift), le tampon entre le micro et l'analyseur (fiche 0107) :
 // le son capté pendant que le modèle se prépare n'est pas perdu, et « listening » sort une seule
-// fois, au bon moment. Joué par `crates/infrastructure/tests/swift_feed.rs` ; écrit « ok » si tout
+// fois, au bon moment. Joué par `crates/infrastructure/tests/adapters/swift_feed.rs` ; écrit « ok » si tout
 // passe, sinon une ligne par échec et un code de sortie non nul.
 
 import AVFoundation

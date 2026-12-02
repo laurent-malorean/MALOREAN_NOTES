@@ -10,8 +10,8 @@
 #   5. le résumé dit chaque groupe, signale un survivant et un groupe sans bilan ;
 #   6. le travail GitHub : groupes en parallèle sans arrêt au premier échec, 160 minutes par groupe (étape de
 #      mutation coupée à 150), résumé toujours joué, actions épinglées ;
-#   7. le coût d'une erreur de l'api : peu de programmes de test à lier (fiche 0149) ; et, si cargo-mutants est là,
-#      chaque partie d'un groupe de l'api a au plus erreurs_max_par_partie erreurs listées.
+#   7. le coût d'une erreur de l'api et d'infrastructure : peu de programmes de test à lier (fiches 0149 et 0152) ;
+#      et, si cargo-mutants est là, chaque partie d'un groupe de l'api a au plus erreurs_max_par_partie erreurs listées.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
@@ -214,9 +214,13 @@ else
 fi
 grep -E '^\s*(- )?uses:' "$wf" | grep -q -v -E '@v[0-9]+\.[0-9]+\.[0-9]+$' && fail "une action n'est pas épinglée à une version exacte"
 
-# 7. le coût d'une erreur de l'api : chaque fichier de tests/ est un programme à lier à toute la crate (Tauri compris) à
-# chaque erreur essayée ; les commandes sont réunies dans tests/ipc_commands/ (un seul programme)
+# 7. le coût d'une erreur de l'api et d'infrastructure : chaque fichier de tests/ est un programme à lier à toute la crate
+# (Tauri compris pour l'api) à chaque erreur essayée ; les commandes de l'api sont réunies dans tests/ipc_commands/ (un
+# seul programme), les adaptateurs d'infrastructure dans tests/adapters/ (un seul programme, plus tests/meaning/)
 programmes=$(find crates/api/tests -maxdepth 1 -name '*.rs' | wc -l | tr -d ' ')
 [ "$programmes" -le 6 ] || fail "crates/api/tests : $programmes programmes de test (6 au plus) : ranger les nouveaux tests d'IPC dans tests/ipc_commands/ (fiche 0149)"
 [ -f crates/api/tests/ipc_commands/main.rs ] || fail "les tests d'IPC sont réunis dans tests/ipc_commands/main.rs"
-printf '✓ mutation par groupes : matrice, exhaustivité, groupe, résumé, travail GitHub, coût de l'"'"'api\n'
+programmes=$(find crates/infrastructure/tests -maxdepth 1 -name '*.rs' | wc -l | tr -d ' ')
+[ "$programmes" -le 6 ] || fail "crates/infrastructure/tests : $programmes programmes de test (6 au plus) : ranger les nouveaux tests dans tests/adapters/ (fiche 0152)"
+[ -f crates/infrastructure/tests/adapters/main.rs ] || fail "les tests des adaptateurs sont réunis dans tests/adapters/main.rs"
+printf '✓ mutation par groupes : matrice, exhaustivité, groupe, résumé, travail GitHub, coût de l'"'"'api et d'"'"'infrastructure\n'

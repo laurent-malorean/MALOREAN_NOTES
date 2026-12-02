@@ -137,7 +137,7 @@ func prepareCommand(_ name: String) async {
 /// est prêt (fiche 0107), dans l'ordre et sans rien perdre. C'est aussi lui qui annonce
 /// « listening », au premier son réellement capté et une fois le modèle prêt à servir. Il ne
 /// connaît ni l'analyseur ni la sortie : tout lui est donné, ce qui le rend vérifiable seul
-/// (`swift/tests/feed/main.swift`, joué par `tests/swift_feed.rs`).
+/// (`swift/tests/feed/main.swift`, joué par `tests/adapters/swift_feed.rs`).
 final class Feed: @unchecked Sendable {
     private let lock = NSLock()
     private let announce: () -> Void

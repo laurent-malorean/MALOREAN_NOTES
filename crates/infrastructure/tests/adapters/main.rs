@@ -1,0 +1,39 @@
+//! Les adaptateurs sur le vrai système : disque, base d'index, prises locales, Claude Code lancé
+//! avec un faux, préférences, Mac (un fichier par module de ce dossier). Un seul programme de test
+//! pour tous : chaque fichier de `tests/` est un programme à part, que Cargo lie à toute la crate à
+//! chaque erreur essayée par la mutation, et vingt-sept programmes à lier coûtaient presque tout le
+//! temps d'une partie (fiche 0152). `meaning/` reste à part : il est déjà un seul programme, et ses
+//! modules s'appellent entre eux par `crate::`. Un nouveau test se range ici, jamais dans un
+//! nouveau fichier de `tests/`.
+//!
+//! Aucun de ces tests ne change l'état du processus (variables d'environnement, dossier courant) :
+//! chacun travaille dans son dossier temporaire, ses prises sont dans ce dossier, et la lecture de
+//! `HOME` est en lecture seule ; ils se jouent donc ensemble sans se gêner.
+
+mod apple_voice;
+mod apple_writing;
+mod claude_account;
+mod claude_code_cli;
+mod claude_servers;
+mod claude_status;
+mod connection_command;
+mod connection_keys;
+mod connection_socket;
+mod daily_note;
+mod fs_agenda_12;
+mod fs_attachments;
+mod fs_crm_fiches;
+mod fs_exports;
+mod fs_gestures;
+mod fs_history;
+mod fs_note_edits;
+mod fs_note_integrity;
+mod fs_note_store;
+mod fs_trash;
+mod fs_watcher;
+mod json_preferences;
+mod json_preferences_damaged;
+mod local_socket;
+mod sqlite_index;
+mod sqlite_meaning_index;
+mod swift_feed;
