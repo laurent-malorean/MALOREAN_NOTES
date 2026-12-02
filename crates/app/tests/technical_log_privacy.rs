@@ -103,7 +103,7 @@ fn nothing_the_user_writes_and_no_secret_reaches_the_log() {
     let subscriber = tracing_subscriber::registry()
         .with(log.layer().with_filter(log_filter(LevelFilter::DEBUG)));
 
-    tracing::subscriber::with_default(subscriber, || play(&session, &notes, &index));
+    application::testing::with_subscriber(subscriber, || play(&session, &notes, &index));
 
     let log = written(&dir);
     for told in [

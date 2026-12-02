@@ -7,12 +7,17 @@ publish.workspace = true
 
 [features]
 # Faux en mémoire et tests de contrat, partagés avec infrastructure.
-testing = []
+testing = ["dep:tracing-subscriber"]
 
 [dependencies]
 domain.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
+# Le sous-système d'événements des tests (`testing::with_subscriber`) ; absent de l'application livrée.
+tracing-subscriber = { workspace = true, optional = true }
+
+[dev-dependencies]
+tracing-subscriber.workspace = true
 
 [lints]
 workspace = true

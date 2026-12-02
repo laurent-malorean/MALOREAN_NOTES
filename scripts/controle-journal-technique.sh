@@ -11,6 +11,11 @@
 # et `tests.rs`, `crates/application/src/testing/`, les dossiers `tests/`) et les commentaires (`//`). Les appels sur plusieurs
 # lignes sont vus en entier.
 #
+# Un second contrôle, sur tout fichier `.rs` des crates, tests compris : un test installe son abonné `tracing` par
+# `application::testing::with_subscriber` (crates/application/src/testing/events.rs), jamais par
+# `tracing::subscriber::with_default` ni `set_default` : seul, un tel abonné fait ignorer en silence, selon l'ordre des
+# tests, un événement que l'abonné d'un autre test a vu en premier (doc/developpement/code.md). Ce fichier est le seul permis.
+#
 # Sortie : 0 tout est conforme ; 1 sinon, avec chaque écart lisible (fichier:ligne, ce qui est refusé).
 # JOURNAL_RACINE : racine du dépôt à lire (celle du dépôt par défaut ; preuves : scripts/test-controle-journal-technique.sh).
 set -euo pipefail
@@ -88,5 +93,18 @@ while IFS= read -r file; do
   fi
 done < <(find "$ROOT/crates" -name '*.rs' -path '*/src/*' -not -name '*_tests.rs' -not -name 'tests.rs' \
   -not -path '*/testing/*' -not -path '*/tests/*' | sort)
+
+# Les abonnés installés à la main : une ligne « fichier:ligne » par appel, hors commentaires et hors le fichier permis.
+while IFS= read -r file; do
+  name=${file#"$ROOT"/}
+  [ "$name" != crates/application/src/testing/events.rs ] || continue
+  report=$(grep -n -E 'subscriber::(with_default|set_default)\(' "$file" | grep -v -E '^[0-9]+:[[:space:]]*//' || true)
+  [ -z "$report" ] || {
+    printf '%s\n' "$report" | while IFS= read -r hit; do
+      printf '✗ %s:%s : abonné installé à la main, utiliser `application::testing::with_subscriber`\n' "$name" "${hit%%:*}" >&2
+    done
+    errors=$((errors + 1))
+  }
+done < <(find "$ROOT/crates" -name '*.rs' | sort)
 
 [ "$errors" -eq 0 ] || exit 1
