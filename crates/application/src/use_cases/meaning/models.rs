@@ -392,6 +392,12 @@ mod tests {
         fn tagged(&self, tag: &str) -> Result<Vec<domain::NoteSummary>, crate::StoreError> {
             self.0.tagged(tag)
         }
+        fn links_by_key(
+            &self,
+            key: &str,
+        ) -> Result<Vec<(domain::NotePath, String)>, crate::StoreError> {
+            self.0.links_by_key(key)
+        }
         fn search(
             &self,
             query: &domain::search::SearchQuery,

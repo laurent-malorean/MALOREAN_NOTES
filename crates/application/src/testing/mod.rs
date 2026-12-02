@@ -22,6 +22,7 @@ mod flaky_index;
 pub mod gestures_contract;
 pub mod history_contract;
 pub mod index_contract;
+pub mod index_links_contract;
 pub mod meaning_contract;
 pub mod meaning_index_contract;
 pub mod name_contract;

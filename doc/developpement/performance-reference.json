@@ -182,11 +182,11 @@
       "taille": 1000
     },
     {
-      "froid_ms": 31.176979,
+      "froid_ms": 1.35,
       "id": "liens-entrants",
-      "max_ms": 34.906209000000004,
-      "mediane_ms": 29.56,
-      "p95_ms": 32.259833,
+      "max_ms": 1.5,
+      "mediane_ms": 1.32,
+      "p95_ms": 1.4,
       "taille": 1000
     },
     {
@@ -404,6 +404,17 @@
       "mediane_ms": 2.878083,
       "p95_ms": 4.100917,
       "taille": 10000
+    },
+    {
+      "froid_ms": 18.58,
+      "id": "liens-entrants",
+      "max_ms": 20.56,
+      "mediane_ms": 17.99,
+      "p95_ms": 19.96,
+      "taille": 10000
     }
+  ],
+  "mises_a_jour": [
+    "2026-12-02 : « liens-entrants » (1 000 et 10 000 notes) remesuré après la fiche 0159 (liens gardés par l'index), commit 60de5c14, charge de 1,9 à 2,2 sur 10 cœurs ; les autres mesures restent celles de la première série."
   ]
 }

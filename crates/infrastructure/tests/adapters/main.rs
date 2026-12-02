@@ -35,6 +35,7 @@ mod json_preferences;
 mod json_preferences_damaged;
 mod local_socket;
 mod sqlite_index;
+mod sqlite_index_migration;
 mod sqlite_meaning_index;
 mod swift_feed;
 mod technical_log;

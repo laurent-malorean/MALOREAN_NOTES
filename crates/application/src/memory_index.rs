@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use domain::links::indexed_links;
 use domain::mind_map::indexed_node_entries;
 use domain::research_notebook::indexed_entries;
 use domain::search::{SearchQuery, search};
@@ -22,6 +23,8 @@ struct Known {
     /// dont seuls le titre et les étiquettes comptent.
     searchable: String,
     entries: Vec<(NoteSummary, String)>,
+    /// Ses liens entre notes : chaque cible écrite avec chacune de ses clés.
+    links: Vec<(String, String)>,
 }
 
 /// Index rangé en mémoire, vide à sa création.
@@ -63,6 +66,7 @@ impl NoteIndex for MemoryIndex {
                 content: note.content.clone(),
                 searchable,
                 entries,
+                links: indexed_links(&note.content),
             };
             known.insert(note.stamp.path.clone(), kept);
         }
@@ -98,6 +102,20 @@ impl NoteIndex for MemoryIndex {
         Ok(self.summaries(|known| known.summary.tags().iter().any(|t| t == tag)))
     }
 
+    fn links_by_key(&self, key: &str) -> Result<Vec<(NotePath, String)>, StoreError> {
+        Ok(self
+            .notes()
+            .iter()
+            .flat_map(|(path, known)| {
+                known
+                    .links
+                    .iter()
+                    .filter(move |(_, linked)| linked == key)
+                    .map(move |(target, _)| (path.clone(), target.clone()))
+            })
+            .collect())
+    }
+
     fn search(
         &self,
         query: &SearchQuery,
@@ -130,10 +148,12 @@ impl IndexOpener for MemoryIndexes {
 mod tests {
     use super::*;
     use crate::testing::index_contract::note_index_contract;
+    use crate::testing::index_links_contract::index_links_contract;
 
     #[test]
     fn the_memory_index_honours_the_contract() {
         note_index_contract(MemoryIndex::default);
+        index_links_contract(MemoryIndex::default);
     }
 
     #[test]

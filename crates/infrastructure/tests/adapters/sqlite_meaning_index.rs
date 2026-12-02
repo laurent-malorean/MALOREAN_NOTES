@@ -193,7 +193,7 @@ fn a_base_of_another_format_loses_its_segments() {
     drop((index, meaning));
     Connection::open(&file)
         .unwrap()
-        .pragma_update(None, "user_version", FORMAT_VERSION - 1)
+        .pragma_update(None, "user_version", FORMAT_VERSION - 2)
         .unwrap();
     let (index, meaning) = open(&file);
     assert!(index.all_notes().unwrap().is_empty());
@@ -204,7 +204,7 @@ fn a_base_of_another_format_loses_its_segments() {
         .query_row("PRAGMA user_version", [], |row| row.get(0))
         .unwrap();
     assert_eq!(version, FORMAT_VERSION);
-    assert_eq!(FORMAT_VERSION, 9);
+    assert_eq!(FORMAT_VERSION, 10);
 }
 
 #[test]

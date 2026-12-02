@@ -513,6 +513,16 @@ pub trait NoteIndex: Send + Sync + Debug {
     /// [`StoreError::Unavailable`] si l'index ne répond pas.
     fn tagged(&self, tag: &str) -> Result<Vec<NoteSummary>, StoreError>;
 
+    /// Les liens entre notes de l'espace de travail qui peuvent désigner un contenu dont le nom a
+    /// la clé `key` (voir `domain::links::link_keys`) : chacun avec la note qui l'écrit et sa
+    /// cible telle qu'écrite, dans aucun ordre. L'index ne dit pas ce que le lien désigne : cela
+    /// dépend des titres de toutes les notes, que l'appelant connaît.
+    ///
+    /// # Errors
+    ///
+    /// [`StoreError::Unavailable`] si l'index ne répond pas.
+    fn links_by_key(&self, key: &str) -> Result<Vec<(NotePath, String)>, StoreError>;
+
     /// Les notes de l'un des types de contenu `types` qui contiennent tous les mots de `query`
     /// (voir [`domain::search`]), avec leur contenu pour en tirer l'extrait, dans aucun ordre.
     /// Aucun type : rien n'est trouvé.

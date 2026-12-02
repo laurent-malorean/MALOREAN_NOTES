@@ -31,10 +31,10 @@ Deux espaces synthétiques, 1 000 et 10 000 notes, produits par un générateur 
 
 Relevés en lisant le code, pas encore chiffrés au moment de leur écriture :
 
-- **Liens entrants** : l'écran les demande à chaque ouverture et à chaque enregistrement d'une note, et le cas d'usage relit toutes les notes de l'espace par le magasin. Coût attendu : proportionnel au nombre de notes, à chaque ouverture.
+- **Liens entrants** : confirmé puis corrigé (fiche 0159) : l'écran les demandait à chaque ouverture et à chaque enregistrement d'une note, et le cas d'usage relisait toutes les notes de l'espace. Ils viennent maintenant de l'index (voir « Liens entrants : avant et après »).
 - **Recherche par les mots** : pour un mot fréquent, la recherche lit le contenu complet de chaque résultat avant de couper à 100. Les mots de deux lettres passent par un balayage, pas par l'index.
 - **Indexation initiale et reconstruction** : coût proportionnel à la taille totale des notes ; l'index de sens ajoute le calcul des vecteurs (lots de seize segments, modèle E5 petit).
-- **Menu des liens** et **création d'une note** : lisent aussi toutes les notes.
+- **Menu des liens** et **création d'une note** : lisent aussi toutes les notes. Le menu des liens est mesuré à 10 000 notes (voir plus bas) : 653 à 669 ms.
 
 ## Chiffres
 
@@ -70,11 +70,24 @@ Première référence, mesurée le 2 décembre 2026 (commit 86cc4151, Apple M4, 
 
 ### Ce que les chiffres disent des suspects
 
-- **Liens entrants : confirmé à 1 000 notes** (29,6 ms contre 0,1 ms pour ouvrir la note, à chaque ouverture et chaque enregistrement). À 10 000 notes aucun chiffre valide ; les deux séries polluées donnent toutes deux un ordre de la seconde et non du dixième de seconde, ce qui va dans le sens d'un coût proportionnel au nombre de notes, mais n'est pas une mesure. À confirmer machine calme.
+- **Liens entrants : confirmé** (29,6 ms à 1 000 notes contre 0,1 ms pour ouvrir la note, à chaque ouverture et chaque enregistrement ; 754 ms à 10 000 notes, mesure du 2 décembre en fin de journée, machine calme), **puis corrigé** par la fiche 0159 : 1,3 ms à 1 000 notes, 18 ms à 10 000 notes (section suivante).
 - **Recherche par les mots, mot fréquent : confirmé.** 42,5 ms contre 1,4 ms pour un mot peu fréquent à 1 000 notes ; 129,8 ms contre 46,8 ms à 10 000 notes. Le mot de deux lettres (balayage du texte) coûte 33 ms à 1 000 notes ; à 10 000 notes, pas de chiffre valide.
 - **Indexation initiale : proportionnelle**, 0,8 ms par note (0,79 s pour 1 000, 8,0 s pour 10 000). Pas de dérive visible.
 - **Calcul des vecteurs de sens : le plus gros coût mesuré.** 193 s pour 1 000 notes et environ 36 minutes pour 10 000 (calculés), contre moins d'une seconde pour tout le reste de l'indexation. Il se paie une fois par note modifiée en tâche de fond.
-- **Menu des liens et création d'une note** : 7,5 ms et 5,7 ms à 1 000 notes, pas de signal. À 10 000 notes, pas de chiffre valide.
+- **Menu des liens et création d'une note** : 7,5 ms et 5,7 ms à 1 000 notes, pas de signal. À 10 000 notes (série du soir, machine calme) : le menu des liens 653 à 669 ms (signal, voir plus bas), la création d'une note 14 ms.
 - **Ouverture, listes, enregistrement à 1 000 notes** : tous sous 25 ms. Rien de lent.
+
+### Liens entrants : avant et après (fiche 0159)
+
+Mesure du 2 décembre 2026 (soir), Apple M4, 10 cœurs, 32 Gio, macOS 26.6.1, `release`, mêmes espaces générés (graine 20261202), même note de départ, 72 passes chaudes. Le « avant » est le binaire du banc construit sur le commit 775b3f8b (liens entrants relus dans tous les fichiers), le « après » celui du commit 60de5c14 (liens lus dans l'index). Les deux séries ont été jouées l'une après l'autre sur la même machine, un banc à la fois, aucune CI en cours. Le rapport du « avant » porte le commit 60de5c14 : le rapport écrit le commit du dépôt au moment de la mesure, pas celui du binaire.
+
+- Charge de la machine : « avant » de 4,2 à 2,8 sur 10 cœurs (1 000 notes : 4,0 ; 10 000 notes : de 3,3 à 2,8) ; « après » de 1,9 à 2,2. Sous la limite visée (7,0) : les chiffres sont valides. Une première série « après », jouée juste après la CI à une charge de 6,2 à 6,4, donnait 1,26 ms (1 000 notes) et 20,6 ms (10 000 notes) : le même ordre de grandeur.
+- 1 000 notes. Avant : 26,8 ms à chaud (froid 26,9 ms, 95e centile 27,9 ms, maximum 28,3 ms). Après : 1,32 ms à chaud (froid 1,35 ms, 95e centile 1,40 ms, maximum 1,50 ms).
+- 10 000 notes. Avant : 754 ms à chaud (froid 749 ms, 95e centile 830 ms, maximum 877 ms). Après : 18,0 ms à chaud (froid 18,6 ms, 95e centile 20,0 ms, maximum 20,6 ms).
+- Pour mémoire, la première référence (charge de 7,7 à 8,0) donnait 29,6 ms à 1 000 notes ; la série « avant » de ce soir, plus calme, 26,8 ms.
+- Le coût d'une demande n'est plus proportionnel au nombre de notes lues dans les fichiers : il n'en lit plus aucune. Il reste proportionnel au nombre de notes par la liste des résumés que l'index donne (titres, types) pour résoudre les liens : environ 1,3 ms pour 1 000 notes et 18 ms pour 10 000, soit 55 fois moins à 10 000 notes.
+- Ce que la mesure ne dit pas : la note de départ du banc (la première des notes moyennes d'essai) n'a aucun lien entrant (« 0 résultats » avant comme après) ; l'équivalence des résultats est affirmée par les tests de caractérisation, pas par le banc.
+- Le suivi des liens à l'écriture ne coûte pas de façon mesurable : enregistrement d'une note moyenne 6,0 ms avant, 6,2 ms après (1 000 notes) ; indexation initiale 398 ms avant, 408 ms après (1 000 notes), 6,06 s avant, 6,27 s après (10 000 notes, soit 3 % de plus) ; reconstruction 396 ms avant, 397 ms après (1 000 notes) ; mise à jour de l'index sans changement 3,8 ms avant et après (1 000 notes), 55 ms avant et après (10 000 notes).
+- Nouveau chiffre : le **menu des liens** coûte 653 ms (avant) et 669 ms (après, même code) à 10 000 notes contre 6,4 ms à 1 000 notes : plus que proportionnel (le lien à écrire est cherché pour chaque contenu). Suspect à traiter à part ; hors de la fiche 0159.
 
 Aucun budget n'est proposé : les cibles se décident ensuite, avec une série machine calme.

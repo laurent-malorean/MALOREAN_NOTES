@@ -13,6 +13,7 @@ use domain::{ContentType, Folder, Modified, NotePath, NoteSummary};
 use rusqlite::{Connection, ErrorCode, OptionalExtension, Row, ToSql, params, params_from_iter};
 
 mod entries;
+mod links;
 mod nodes;
 
 /// Le format de la base : à changer à chaque changement du schéma ; un index d'un autre format
@@ -21,15 +22,19 @@ mod nodes;
 /// recherche et leurs entrées (fiche 0041). 6 : les segments des notes et leurs vecteurs de sens
 /// (fiche 0044). 7 : les cartes mentales, nouveau type de contenu (fiche 0050). 8 : leurs nœuds,
 /// cherchés à part, et le nœud de chaque segment. 9 : le CRM et ses fiches, nouveaux types de
-/// contenu, avec leur CRM pour conteneur (fiche 0058).
-pub const FORMAT_VERSION: i32 = 9;
+/// contenu, avec leur CRM pour conteneur (fiche 0058). 10 : les liens entre notes de chaque note, avec
+/// la clé de chaque cible (fiche 0159) ; un index du format 9 est migré sur place, sans perdre ses
+/// segments ni ses vecteurs de sens.
+pub const FORMAT_VERSION: i32 = 10;
+/// Le format précédent, que l'on fait passer au format du jour sans rien perdre.
+const MIGRATED_FROM: i32 = 9;
 const FILE_PREFIX: &str = "index-";
 const FILE_SUFFIX: &str = ".sqlite";
 /// Séparateur des étiquettes d'une note dans sa colonne : une étiquette tient sur une ligne.
 const TAG_SEPARATOR: char = '\n';
 /// Les trigrammes de la recherche plein texte ne trouvent que les mots d'au moins 3 caractères.
 const TRIGRAM: usize = 3;
-/// Les tables du schéma, toutes présentes dans une base utilisable.
+/// Les tables du format 9, toutes présentes dans une base utilisable (celle des liens s'y ajoute).
 const EXPECTED_TABLES: i64 = 9;
 
 const SETTINGS: &str = "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; \
@@ -209,13 +214,14 @@ fn is_damage(error: &rusqlite::Error) -> bool {
     )
 }
 
-/// La base de `file` si elle s'ouvre, se lit et est au bon format. Le contrôle reste léger
-/// (en-tête et schéma) : un contrôle complet relirait toute la base à chaque ouverture.
+/// La base de `file` si elle s'ouvre, se lit et est au bon format ; celle du format précédent est
+/// migrée sur place. Le contrôle reste léger (en-tête et schéma) : un contrôle complet relirait
+/// toute la base à chaque ouverture.
 fn usable(file: &Path) -> Option<Connection> {
     if !file.exists() {
         return None;
     }
-    let connection = Connection::open(file).ok()?;
+    let mut connection = Connection::open(file).ok()?;
     let version: i32 = connection
         .query_row("PRAGMA user_version", [], |row| row.get(0))
         .ok()?;
@@ -227,9 +233,17 @@ fn usable(file: &Path) -> Option<Connection> {
             |row| row.get(0),
         )
         .ok()?;
-    (version == FORMAT_VERSION && tables == EXPECTED_TABLES)
-        .then_some(connection)
-        .filter(|connection| connection.execute_batch(SETTINGS).is_ok())
+    if tables != EXPECTED_TABLES {
+        return None;
+    }
+    let has_links = links::exists(&connection).ok()?;
+    connection.execute_batch(SETTINGS).ok()?;
+    match version {
+        FORMAT_VERSION if has_links => {}
+        MIGRATED_FROM if !has_links => links::migrate(&mut connection).ok()?,
+        _ => return None,
+    }
+    Some(connection)
 }
 
 /// Efface la base. Les fichiers que SQLite pose à côté d'elle (`-wal`, `-shm`) peuvent rester :
@@ -251,6 +265,7 @@ fn fresh(file: &Path) -> rusqlite::Result<Connection> {
     let connection = Connection::open(file)?;
     connection.execute_batch(SETTINGS)?;
     connection.execute_batch(SCHEMA)?;
+    connection.execute_batch(links::SCHEMA)?;
     connection.pragma_update(None, "user_version", FORMAT_VERSION)?;
     Ok(connection)
 }
@@ -327,6 +342,10 @@ impl NoteIndex for SqliteIndex {
             "WHERE id IN (SELECT note FROM note_tags WHERE tag = ?1)",
             &[&tag],
         )
+    }
+
+    fn links_by_key(&self, key: &str) -> Result<Vec<(NotePath, String)>, StoreError> {
+        self.read_links(key)
     }
 
     fn search(
@@ -446,6 +465,7 @@ fn keep(connection: &Connection, note: &IndexedNote) -> rusqlite::Result<()> {
     }
     entries::keep_entries(connection, id, &summary, &note.content)?;
     nodes::keep_nodes(connection, id, &summary, &note.content)?;
+    links::keep_links(connection, id, &note.content)?;
     Ok(())
 }
 
@@ -515,86 +535,4 @@ pub(crate) fn unavailable(error: &impl std::fmt::Display) -> StoreError {
 }
 
 #[cfg(test)]
-mod tests {
-    use rusqlite::ffi;
-    use tempfile::TempDir;
-
-    use super::*;
-
-    fn failure(code: i32) -> rusqlite::Error {
-        rusqlite::Error::SqliteFailure(ffi::Error::new(code), None)
-    }
-
-    #[test]
-    fn a_damaged_base_loses_its_file_and_a_rebuild_starts_a_new_one() {
-        let dir = TempDir::new().unwrap();
-        let file = dir.path().join("index.sqlite");
-        let index = SqliteIndex::open(&file).unwrap();
-        let failed = index.run(|_| Err::<(), _>(failure(ffi::SQLITE_CORRUPT)));
-        assert!(matches!(failed, Err(StoreError::Unavailable(_))));
-        assert!(!file.exists());
-        fs::write(&file, "pas une base").unwrap();
-        let failed = index.run(|_| Err::<(), _>(failure(ffi::SQLITE_NOTADB)));
-        assert!(matches!(failed, Err(StoreError::Unavailable(_))));
-        assert!(!file.exists());
-        index.clear().unwrap();
-        assert!(file.exists());
-        assert!(index.all_notes().unwrap().is_empty());
-    }
-
-    /// Un élément rangé dans un conteneur, comme le gardera un type à venir : le format n'a pas
-    /// à changer pour lui.
-    #[test]
-    fn an_element_kept_with_a_container_is_read_back_with_it() {
-        let dir = TempDir::new().unwrap();
-        let index = SqliteIndex::open(&dir.path().join("index.sqlite")).unwrap();
-        index
-            .run(|connection| {
-                connection.execute(
-                    "INSERT INTO notes (path, folder, title, modified, size, pinned, tags, type, \
-                     container, content) VALUES ('CRM/carte.md', 'CRM', 'Carte', 1, 1, 0, '', \
-                     'note', 'CRM/tableau.md', '# Carte')",
-                    [],
-                )
-            })
-            .unwrap();
-        let all = index.all_notes().unwrap();
-        assert_eq!(
-            all[0].container(),
-            Some(&NotePath::parse("CRM/tableau.md").unwrap())
-        );
-        assert_eq!(all[0].content_type(), ContentType::Note);
-    }
-
-    #[test]
-    fn an_unknown_type_or_container_cannot_be_read() {
-        let dir = TempDir::new().unwrap();
-        let index = SqliteIndex::open(&dir.path().join("index.sqlite")).unwrap();
-        for (kind, container) in [("page", "NULL"), ("note", "'../hors.md'")] {
-            index
-                .run(|connection| {
-                    connection.execute("DELETE FROM notes", [])?;
-                    connection.execute(
-                        &format!(
-                            "INSERT INTO notes (path, folder, title, modified, size, pinned, \
-                             tags, type, container, content) VALUES ('a.md', '', 'A', 1, 1, 0, \
-                             '', '{kind}', {container}, '')"
-                        ),
-                        [],
-                    )
-                })
-                .unwrap();
-            assert!(matches!(index.all_notes(), Err(StoreError::Unavailable(_))));
-        }
-    }
-
-    #[test]
-    fn another_failure_keeps_the_base() {
-        let dir = TempDir::new().unwrap();
-        let file = dir.path().join("index.sqlite");
-        let index = SqliteIndex::open(&file).unwrap();
-        let failed = index.run(|_| Err::<(), _>(failure(ffi::SQLITE_BUSY)));
-        assert!(matches!(failed, Err(StoreError::Unavailable(_))));
-        assert!(file.exists());
-    }
-}
+mod tests;
