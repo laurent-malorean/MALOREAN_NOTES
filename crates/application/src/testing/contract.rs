@@ -47,6 +47,7 @@ pub fn note_store_contract<S: NoteStore>(empty_store: impl Fn() -> S) {
     rewriting_a_missing_note_while_keeping_the_date_is_refused(&empty_store());
     stamps_give_date_and_size_without_the_content(&empty_store());
     a_note_read_for_the_index_comes_with_its_stamp(&empty_store());
+    super::name_contract::name_contract(&empty_store);
     super::trash_contract::trash_contract(&empty_store);
 }
 

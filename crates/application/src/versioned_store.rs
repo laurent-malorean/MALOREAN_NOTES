@@ -7,8 +7,8 @@ use std::sync::Arc;
 use domain::{AttachmentName, FileName, Folder, NotePath};
 
 use crate::{
-    AttachmentLocation, History, HistoryPlace, IndexedNote, NoteStamp, NoteStore, StoreError,
-    StoredNote, TrashContents,
+    AttachmentLocation, History, HistoryPlace, IndexedNote, NoteGuard, NoteStamp, NoteStore,
+    StoreError, StoredNote, TrashContents,
 };
 
 use HistoryPlace::{Trash, Workspace};
@@ -43,6 +43,10 @@ impl NoteStore for VersionedStore {
 
     fn read(&self, note: &NotePath) -> Result<StoredNote, StoreError> {
         self.store.read(note)
+    }
+
+    fn lock_note(&self, note: &NotePath) -> NoteGuard<'_> {
+        self.store.lock_note(note)
     }
 
     fn write(&self, note: &NotePath, content: &str) -> Result<(), StoreError> {

@@ -1,0 +1,88 @@
+//! Les contrôles du stockage sur disque : l'espace de travail ne se quitte pas par un lien, et un
+//! nom qui ne diffère que par la casse n'écrase pas un autre fichier.
+
+use std::fs;
+
+use application::StoreError;
+use domain::{Folder, NotePath};
+
+use super::{FsNoteStore, TRASH_FOLDER, unavailable};
+
+impl FsNoteStore {
+    /// Le dossier est dans l'espace de travail une fois ses liens suivis : le seul contrôle de
+    /// résolution, avant toute lecture, écriture, déplacement ou mise à la corbeille. Un dossier
+    /// absent n'en sort pas : l'opération échoue d'elle-même.
+    pub(super) fn check_inside(&self, folder: &Folder) -> Result<(), StoreError> {
+        if folder.parent().is_none() {
+            return Ok(());
+        }
+        let Ok(real) = fs::canonicalize(self.folder_path(folder)) else {
+            return Ok(());
+        };
+        let root = fs::canonicalize(&self.root).map_err(unavailable)?;
+        if real.starts_with(root) {
+            Ok(())
+        } else {
+            Err(StoreError::FolderNotFound(folder.clone()))
+        }
+    }
+
+    /// Écrire sous ce nom remplacerait un autre fichier du dossier si le disque ignore la casse
+    /// et la forme Unicode : c'est refusé. Un dossier absent n'a pas de fichier à écraser.
+    pub(super) fn refuse_other_file_of_that_name(&self, note: &NotePath) -> Result<(), StoreError> {
+        let names = match self.note_names(note.folder()) {
+            Err(StoreError::FolderNotFound(_)) => Vec::new(),
+            names => names?,
+        };
+        if names
+            .iter()
+            .any(|name| name != note.name() && name.same_file_as(note.name()))
+        {
+            return Err(StoreError::AlreadyExists(note.clone()));
+        }
+        Ok(())
+    }
+
+    /// Vrai si un fichier du dossier de `to` porte son nom, casse et forme Unicode ignorées.
+    /// `moving` est la note qu'on y met : elle ne compte pas contre elle-même quand elle ne fait
+    /// que changer la casse de son nom.
+    pub(super) fn name_taken(
+        &self,
+        to: &NotePath,
+        moving: Option<&NotePath>,
+    ) -> Result<bool, StoreError> {
+        let names = match self.note_names(to.folder()) {
+            Err(StoreError::FolderNotFound(_)) => Vec::new(),
+            names => names?,
+        };
+        let itself = moving.filter(|from| from.folder() == to.folder());
+        Ok(names.iter().any(|name| {
+            name == to.name()
+                || (name.same_file_as(to.name()) && itself.is_none_or(|from| name != from.name()))
+        }))
+    }
+
+    /// La corbeille, vue comme un petit espace de travail rangé dans le dossier caché.
+    pub(super) fn trash_store(&self) -> Result<Self, StoreError> {
+        let path = self.root.join(TRASH_FOLDER);
+        let inside = match (fs::canonicalize(&path), fs::canonicalize(&self.root)) {
+            (Ok(real), Ok(root)) => real.starts_with(root),
+            _ => true,
+        };
+        if !inside {
+            return Err(StoreError::Unavailable(
+                "la corbeille sort de l'espace de travail".to_owned(),
+            ));
+        }
+        Ok(Self::new(path))
+    }
+}
+
+/// La clé de garde d'une note : son chemin sans casse ni forme Unicode, comme le disque du Mac.
+pub(super) fn lock_key(note: &NotePath) -> String {
+    format!(
+        "{}/{}",
+        note.folder().to_path().to_lowercase(),
+        note.name().comparison_key()
+    )
+}

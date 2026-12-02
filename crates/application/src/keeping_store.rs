@@ -9,8 +9,8 @@ use domain::{AttachmentName, FileName, Folder, NotePath};
 
 use crate::use_cases::KeepVersion;
 use crate::{
-    AppError, AttachmentLocation, Clock, History, IndexedNote, NoteStamp, NoteStore, StoreError,
-    StoredNote, TrashContents,
+    AppError, AttachmentLocation, Clock, History, IndexedNote, NoteGuard, NoteStamp, NoteStore,
+    StoreError, StoredNote, TrashContents,
 };
 
 /// L'espace de travail `store`, dont chaque écriture d'une note qui existe garde d'abord son texte
@@ -68,6 +68,10 @@ impl NoteStore for KeepingStore {
 
     fn read(&self, note: &NotePath) -> Result<StoredNote, StoreError> {
         self.store.read(note)
+    }
+
+    fn lock_note(&self, note: &NotePath) -> NoteGuard<'_> {
+        self.store.lock_note(note)
     }
 
     fn write(&self, note: &NotePath, content: &str) -> Result<(), StoreError> {

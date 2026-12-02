@@ -4,7 +4,7 @@ pub use crate::preferences::Preferences;
 use std::fmt::Debug;
 use std::sync::Arc;
 
-use crate::{MeaningStore, MemoryMeaningIndex};
+use crate::{MeaningStore, MemoryMeaningIndex, NoteGuard};
 use domain::export::ExportDestination;
 use domain::history::Version;
 use domain::search::SearchQuery;
@@ -81,6 +81,12 @@ pub enum StoreError {
 
 /// Les notes d'un espace de travail, rangées dans ses dossiers.
 pub trait NoteStore: Send + Sync + Debug {
+    /// Prend la garde de la note : la lecture, la comparaison et l'écriture d'un enregistrement
+    /// se font alors sans qu'une autre écriture de la même note s'intercale (écran et outil MCP
+    /// qui enregistrent en même temps). Les lectures ne sont jamais bloquées : une écriture
+    /// publie toujours un fichier entier.
+    fn lock_note(&self, note: &NotePath) -> NoteGuard<'_>;
+
     /// Les notes du dossier, sans celles de ses sous-dossiers. Une note qui n'est pas
     /// du texte UTF-8 y figure quand même, avec ce qui en est lisible.
     ///
@@ -114,10 +120,13 @@ pub trait NoteStore: Send + Sync + Debug {
     /// n'est pas du texte UTF-8, [`StoreError::Unavailable`] si le stockage ne répond pas.
     fn read(&self, note: &NotePath) -> Result<StoredNote, StoreError>;
 
-    /// Écrit la note entière, en la créant si besoin ; jamais de fichier à moitié écrit.
+    /// Écrit la note entière, en la créant si besoin ; jamais de fichier à moitié écrit, même si
+    /// deux écritures de la même note se croisent : l'une des deux l'emporte, entière.
     ///
     /// # Errors
     ///
+    /// [`StoreError::AlreadyExists`] si un autre fichier du dossier porte ce nom à la casse ou à
+    /// la forme Unicode près (sur le Mac, c'est le même fichier : il serait écrasé),
     /// [`StoreError::Unavailable`] si l'écriture échoue ; l'ancienne version reste intacte.
     fn write(&self, note: &NotePath, content: &str) -> Result<(), StoreError>;
 
@@ -135,7 +144,8 @@ pub trait NoteStore: Send + Sync + Debug {
     /// # Errors
     ///
     /// [`StoreError::AlreadyExists`] si le nouveau nom (ou son dossier de pièces jointes)
-    /// est pris, [`StoreError::NotFound`] si la note n'existe pas,
+    /// est pris, casse et forme Unicode ignorées (changer seulement la casse du nom de la
+    /// note elle-même reste permis), [`StoreError::NotFound`] si la note n'existe pas,
     /// [`StoreError::Unavailable`] si le stockage ne répond pas.
     fn rename(&self, from: &NotePath, to: &FileName) -> Result<(), StoreError> {
         self.move_note(from, &from.renamed(to.clone()))
@@ -146,9 +156,10 @@ pub trait NoteStore: Send + Sync + Debug {
     ///
     /// # Errors
     ///
-    /// [`StoreError::AlreadyExists`] si `to` (ou son dossier de pièces jointes) est pris,
-    /// [`StoreError::NotFound`] si la note n'existe pas, [`StoreError::FolderNotFound`] si le
-    /// dossier de `to` n'existe pas, [`StoreError::Unavailable`] si le stockage ne répond pas.
+    /// [`StoreError::AlreadyExists`] si `to` (ou son dossier de pièces jointes) est pris, casse et
+    /// forme Unicode ignorées (changer seulement la casse du nom de la note elle-même reste
+    /// permis), [`StoreError::NotFound`] si la note n'existe pas, [`StoreError::FolderNotFound`]
+    /// si le dossier de `to` n'existe pas ou n'est pas dans l'espace de travail (lien), [`StoreError::Unavailable`] si le stockage ne répond pas.
     fn move_note(&self, from: &NotePath, to: &NotePath) -> Result<(), StoreError>;
 
     /// Les noms des notes du dossier, sans lire leur contenu.

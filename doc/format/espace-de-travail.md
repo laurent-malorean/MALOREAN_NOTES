@@ -51,7 +51,7 @@ Notes/                                  ← racine de l'espace de travail (le do
 - Les **dossiers** sont de vrais dossiers du disque, à toute profondeur. Créer un dossier dans le Finder le fait apparaître dans l'application, et inversement.
 - Une note est désignée par son **chemin de note** depuis la racine, séparé par `/` : `Travail/Réunions/lundi.md`, ou `lundi.md` à la racine. Un dossier est désigné de la même façon : `Travail/Réunions` ; la racine est le chemin vide.
 - Les noms de dossiers sont gardés tels que l'utilisateur les a écrits : majuscules, accents et espaces intérieurs compris (`Travail`, `Réunions`, `Mes projets`). Ils ne sont jamais convertis en kebab-case.
-- Les noms sont comparés à l'identique : la casse compte, même sur un disque qui l'ignore. Renommer `travail` en `Travail` est permis.
+- Les noms de dossiers sont comparés à l'identique : la casse compte, même sur un disque qui l'ignore. Renommer `travail` en `Travail` est permis. Les noms de notes se comparent autrement pour savoir si un nom est pris : voir « Nom déjà pris » (fiche 0146).
 
 ### Ce qui est un dossier de notes
 
@@ -64,7 +64,7 @@ Un dossier du disque est un dossier de l'espace de travail seulement si son nom 
 - `node_modules` (majuscules ignorées) : un **dossier de dépendances** d'outils de programmation ;
 - un nom qui commence ou finit par une espace (le nom écrit doit être identique au nom sans espaces autour).
 
-Les **liens symboliques** (vers un dossier ou vers un fichier) ne sont jamais suivis : ce ne sont ni des dossiers ni des notes.
+Les **liens symboliques** (vers un dossier ou vers un fichier) ne sont jamais suivis : ce ne sont ni des dossiers ni des notes. Un chemin reçu de l'écran, d'un outil MCP ou de Claude qui passe par un dossier lié (`Raccourci/note.md`, où `Raccourci` est un lien vers un dossier hors de l'espace de travail) est refusé comme celui d'un dossier absent : aucune note n'y est lue, écrite, déplacée, mise à la corbeille ni listée. Un seul contrôle le fait, avant chaque opération : le dossier visé, ses liens suivis, doit rester sous la racine de l'espace de travail. La corbeille `.trash`, si c'est un lien vers l'extérieur, n'est pas utilisée non plus (fiche 0146).
 
 L'application refuse de créer ou de renommer un dossier avec un nom refusé ; elle refuse aussi un nom déjà pris dans le dossier parent.
 
@@ -113,6 +113,7 @@ Aucune longueur maximale n'est imposée par la règle.
 ### Nom déjà pris : suffixes `-2`, `-3`…
 
 - Si le nom voulu est déjà pris par une autre note **du même dossier**, il reçoit le premier suffixe libre : `idee.md`, puis `idee-2.md`, `idee-3.md`… (le suffixe se place avant l'extension). La note elle-même ne compte pas comme une autre.
+- **La casse et la forme Unicode ne distinguent pas deux noms** (fiche 0146) : sur le Mac (APFS), `Courses.md` et `courses.md` sont le même fichier, comme `é` écrit en un caractère ou en deux (`e` + accent). Un nom est donc pris dès qu'un autre fichier du dossier porte le même nom à la casse et à la forme Unicode près : une note importée `Courses.md` n'est jamais écrasée par une note dont le titre « Courses » donnerait `courses.md` ; celle-ci reçoit `courses-2.md`. Le stockage lui-même refuse d'écrire, de renommer, de déplacer, de mettre à la corbeille ou de restaurer une note sous un nom pris de cette façon (erreur « nom déjà pris »), quelle que soit la règle qui a calculé le nom. Une note qui ne change que la casse de son propre nom (`courses.md` en `Courses.md`) n'est pas en conflit avec elle-même : c'est permis.
 - Deux dossiers différents peuvent contenir chacun `idee.md`.
 - La même règle vaut pour une note mise à la corbeille là où une note du même chemin s'y trouve déjà, et, sous un titre libre, pour une note déplacée ou restaurée dans un dossier où son nom est pris.
 - **Le titre est unique, pas seulement le nom** (fiche 0117) : un contenu créé, renommé, déplacé ou restauré dans un dossier où un autre porte son titre reçoit un numéro dans son titre (« Idée 2 »), et son nom le suit (`idee-2.md`). Voir `doc/format/note.md`, « Titre unique dans un dossier ». Le suffixe `-2` ci-dessus ne s'applique donc seul qu'aux noms pris sous un titre libre (un nom écrit par un autre outil) et à ce qui n'a pas de titre.
@@ -213,7 +214,11 @@ Le dossier caché `.pending-gestures/` à la racine garde, le temps de les appli
 
 ## Fichiers temporaires
 
-Une note est toujours écrite de façon atomique : d'abord un fichier caché `.<nom>.enregistrement` dans le même dossier (par exemple `.lundi.md.enregistrement`), puis renommé à la place de la note. Une pièce jointe est écrite de la même façon dans son dossier `.assets` : fichier caché puis lien sous son vrai nom, qui échoue si le nom est pris. Un tel fichier caché laissé par une coupure peut être supprimé sans risque.
+Une note est toujours écrite de façon atomique (fiche 0146) : d'abord un fichier caché au **nom unique à chaque écriture** (`.<seize chiffres hexadécimaux>.enregistrement`, tirés au hasard) dans le même dossier, écrit en entier et mis sur le disque, puis renommé à la place de la note. Deux écritures de la même note qui se croisent (l'écran et un outil MCP) ne partagent donc jamais de fichier temporaire : l'une des deux l'emporte, entière. L'application garde en outre chaque note le temps d'un enregistrement : la lecture du fichier, la comparaison avec ce que l'écran connaît et l'écriture se suivent sans qu'une autre écriture de la même note s'intercale ; la seconde trouve la version de la première et la garde dans une copie de conflit. Une pièce jointe est écrite de la même façon dans son dossier `.assets` : fichier caché puis lien sous son vrai nom, qui échoue si le nom est pris.
+
+Un fichier `*.enregistrement` laissé par une coupure en pleine écriture peut être supprimé sans risque ; l'application retire elle-même, à l'ouverture de l'espace de travail, ceux qui datent de plus d'une heure (un plus récent peut être une écriture en cours). Les dossiers cachés (`.obsidian`, `.git`…) et les liens symboliques ne sont pas parcourus.
+
+L'index est un cache des fichiers : si l'application ne peut pas le mettre à jour après avoir écrit un fichier (disque plein, base verrouillée), l'écriture réussit quand même, l'index est signalé à reconstruire, et il se remet à jour sur les fichiers au changement suivant qu'il peut suivre ou à la prochaine mise à jour de l'espace de travail.
 
 ## Encodage et fins de ligne
 

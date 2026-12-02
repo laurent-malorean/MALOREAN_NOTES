@@ -6,8 +6,8 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use domain::{AttachmentName, FileName, Folder, Modified, Moment, NotePath};
 
 use crate::{
-    AttachmentLocation, Clock, IndexedNote, NoteStamp, NoteStore, StoreError, StoredNote,
-    TrashContents,
+    AttachmentLocation, Clock, IndexedNote, NoteGuard, NoteStamp, NoteStore, StoreError,
+    StoredNote, TrashContents,
 };
 
 /// Emplacement fictif d'une pièce jointe en mémoire.
@@ -82,6 +82,14 @@ fn add_with_parents(folders: &mut BTreeSet<Folder>, folder: &Folder) {
 }
 
 type Notes = BTreeMap<NotePath, (String, Modified)>;
+
+/// Une autre note que `except` porte ce nom, casse et forme Unicode ignorées : sur le disque du
+/// Mac, c'est le même fichier.
+fn same_file_taken(notes: &Notes, path: &NotePath, except: &NotePath) -> bool {
+    notes.keys().any(|other| {
+        other != except && other.folder() == path.folder() && other.name().same_file_as(path.name())
+    })
+}
 
 /// Déplace d'un ensemble à l'autre les dossiers et les notes qui sont dans `from`, vers `to`.
 fn transfer(
@@ -162,6 +170,10 @@ impl InMemoryNoteStore {
 }
 
 impl NoteStore for InMemoryNoteStore {
+    fn lock_note(&self, _note: &NotePath) -> NoteGuard<'_> {
+        NoteGuard::none()
+    }
+
     fn list(&self, folder: &Folder) -> Result<Vec<StoredNote>, StoreError> {
         let state = self.state();
         if !state.has_folder(folder) {
@@ -217,6 +229,9 @@ impl NoteStore for InMemoryNoteStore {
         if state.requiring_folders && !state.has_folder(name.folder()) {
             return Err(StoreError::FolderNotFound(name.folder().clone()));
         }
+        if same_file_taken(&state.notes, name, name) {
+            return Err(StoreError::AlreadyExists(name.clone()));
+        }
         state.add_folder(name.folder());
         state.tick += 1;
         let modified = Modified(state.tick);
@@ -244,7 +259,7 @@ impl NoteStore for InMemoryNoteStore {
         if !state.has_folder(to.folder()) {
             return Err(StoreError::FolderNotFound(to.folder().clone()));
         }
-        if state.notes.contains_key(to) {
+        if state.notes.contains_key(to) || same_file_taken(&state.notes, to, from) {
             return Err(StoreError::AlreadyExists(to.clone()));
         }
         if let Some(note) = state.notes.remove(from) {
@@ -316,7 +331,7 @@ impl NoteStore for InMemoryNoteStore {
 
     fn trash_note(&self, note: &NotePath, at: &NotePath) -> Result<(), StoreError> {
         let mut state = self.state();
-        if state.trashed_notes.contains_key(at) {
+        if state.trashed_notes.contains_key(at) || same_file_taken(&state.trashed_notes, at, at) {
             return Err(StoreError::AlreadyExists(at.clone()));
         }
         let value = state
@@ -357,7 +372,7 @@ impl NoteStore for InMemoryNoteStore {
         if !state.trashed_notes.contains_key(at) {
             return Err(StoreError::NotFound(at.clone()));
         }
-        if state.notes.contains_key(to) {
+        if state.notes.contains_key(to) || same_file_taken(&state.notes, to, to) {
             return Err(StoreError::AlreadyExists(to.clone()));
         }
         if let Some(value) = state.trashed_notes.remove(at) {
