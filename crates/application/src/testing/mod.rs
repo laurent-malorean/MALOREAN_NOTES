@@ -18,6 +18,7 @@ mod fake_voice;
 mod fake_watcher;
 mod fake_writing;
 mod fakes;
+mod flaky_index;
 pub mod gestures_contract;
 pub mod history_contract;
 pub mod index_contract;
@@ -37,6 +38,7 @@ pub use fake_meaning::{FakeEmbedder, FakeMeaningModels, FakeUptime};
 pub use fake_voice::{FakeTranscriber, RecordingVoiceEvents};
 pub use fake_watcher::FakeWatcher;
 pub use fake_writing::FakeWritingAssistant;
+pub use flaky_index::FlakyIndex;
 pub use slow_writing_store::SlowFirstWrite;
 
 use crate::{MemoryIndex, NoteStore};

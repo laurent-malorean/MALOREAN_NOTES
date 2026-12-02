@@ -11,3 +11,7 @@ notifications-corbeille-question = { $fiches ->
     }
 notifications-retrait-question = Retirer « { $nom } » de la liste des espaces de travail ? Ses notes restent dans leur dossier.
 notifications-modele-question = Supprimer le modèle « { $nom } » du Mac ? Pour l'utiliser de nouveau, il faudra le télécharger.
+
+# Les avertissements de l'application, qui restent jusqu'à leur fermeture (fiche 0153)
+notifications-avertissement-index = L'index de recherche n'est pas à jour. Vos notes sont bien enregistrées ; la recherche peut manquer les dernières modifications tant que l'index n'est pas reconstruit.
+notifications-avertissement-preferences = Les réglages n'ont pas pu être lus : ils sont revenus à leurs valeurs par défaut. L'ancien fichier est conservé à côté, avec « .abime » à la fin de son nom.

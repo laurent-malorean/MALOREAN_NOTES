@@ -36,6 +36,7 @@ const NAMES = [
   "Écriture",
   "Favoris",
   "Saisie vocale",
+  "Journal technique",
   "Claude",
   "Index",
   "Brancher une IA",
@@ -97,16 +98,16 @@ describe("écran de réglages", () => {
     expect(tabs.map((t) => t.textContent)).toEqual(NAMES);
     expect(tabs.map((t) => t.getAttribute("aria-selected"))).toEqual([
       "true",
-      ...Array(6).fill("false"),
+      ...Array(7).fill("false"),
     ]);
     const list = dialog.querySelector("[role=tablist]");
     expect(list?.getAttribute("aria-label")).toBe("Catégories des réglages");
     expect(list?.getAttribute("aria-orientation")).toBe("vertical");
     const panels = [...dialog.querySelectorAll<HTMLElement>("[role=tabpanel]")];
-    expect(panels.map((p) => p.hidden)).toEqual([false, ...Array(6).fill(true)]);
+    expect(panels.map((p) => p.hidden)).toEqual([false, ...Array(7).fill(true)]);
     expect(panels[1]?.getAttribute("aria-labelledby")).toBe(tabs[1]?.id);
     expect(tabs[1]?.getAttribute("aria-controls")).toBe(panels[1]?.id);
-    expect(tabs.map((t) => t.tabIndex)).toEqual([0, ...Array(6).fill(-1)]);
+    expect(tabs.map((t) => t.tabIndex)).toEqual([0, ...Array(7).fill(-1)]);
   });
 
   it("montre chaque catégorie avec son icône, et le titre « Intelligence » devant les trois dernières", () => {
@@ -120,7 +121,7 @@ describe("écran de réglages", () => {
     expect(titles.map((title) => title.textContent)).toEqual(["Intelligence"]);
     expect(titles[0]?.getAttribute("role")).toBe("presentation");
     expect(titles[0]?.nextElementSibling?.textContent).toBe("Claude");
-    expect(titles[0]?.previousElementSibling?.textContent).toBe("Saisie vocale");
+    expect(titles[0]?.previousElementSibling?.textContent).toBe("Journal technique");
   });
 
   it("donne à chaque page le nom de sa catégorie en titre, et masque l'intertitre qui le répète", () => {
@@ -135,18 +136,18 @@ describe("écran de réglages", () => {
   it("donne leurs classes à la colonne, aux pages et aux boutons", () => {
     const { dialog } = open();
     expect(dialog.querySelector("[role=tablist]")?.className).toBe("settings-categories");
-    expect(dialog.querySelectorAll(".settings-panels > section")).toHaveLength(7);
+    expect(dialog.querySelectorAll(".settings-panels > section")).toHaveLength(8);
     const panels = dialog.querySelectorAll("[role=tabpanel]");
-    expect([...panels].map((p) => p.className)).toEqual(Array(7).fill("settings-panel"));
+    expect([...panels].map((p) => p.className)).toEqual(Array(8).fill("settings-panel"));
     const types = [...dialog.querySelectorAll<HTMLButtonElement>("[role=tab]")].map((t) => t.type);
-    expect(types).toEqual(Array(7).fill("button"));
+    expect(types).toEqual(Array(8).fill("button"));
   });
 
   it("ne prend pas le focus à l'ouverture ni au clic sur une catégorie", () => {
     const { dialog } = open(DEFAULT_SETTINGS, memoryStorage({ "malorean.settings-tab": "Claude" }));
     const tabs = [...dialog.querySelectorAll<HTMLElement>("[role=tab]")];
-    expect(tabs[4]?.getAttribute("aria-selected")).toBe("true");
-    expect(document.activeElement).not.toBe(tabs[4]);
+    expect(tabs[5]?.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).not.toBe(tabs[5]);
     tabs[1]?.click();
     expect(document.activeElement).not.toBe(tabs[1]);
   });
@@ -180,11 +181,11 @@ describe("écran de réglages", () => {
   it("change de page au clic sur une catégorie, et se souvient de la dernière catégorie ouverte", () => {
     const storage = memoryStorage();
     const first = open(DEFAULT_SETTINGS, storage);
-    first.dialog.querySelectorAll<HTMLElement>("[role=tab]")[5]?.click();
+    first.dialog.querySelectorAll<HTMLElement>("[role=tab]")[6]?.click();
     const shown = [...first.dialog.querySelectorAll<HTMLElement>("[role=tabpanel]")].map(
       (p) => !p.hidden,
     );
-    expect(shown).toEqual([false, false, false, false, false, true, false]);
+    expect(shown).toEqual([false, false, false, false, false, false, true, false]);
     const second = open(DEFAULT_SETTINGS, storage);
     const selected = second.dialog.querySelector("[role=tab][aria-selected=true]");
     expect(selected?.textContent).toBe("Index");
@@ -199,12 +200,12 @@ describe("écran de réglages", () => {
     expect(tabs[1]?.getAttribute("aria-selected")).toBe("true");
     expect(document.activeElement).toBe(tabs[1]);
     press(tabs[1], "End");
-    expect(tabs[6]?.getAttribute("aria-selected")).toBe("true");
-    press(tabs[6], "ArrowDown");
+    expect(tabs[7]?.getAttribute("aria-selected")).toBe("true");
+    press(tabs[7], "ArrowDown");
     expect(tabs[0]?.getAttribute("aria-selected")).toBe("true");
     press(tabs[0], "ArrowUp");
-    expect(tabs[6]?.getAttribute("aria-selected")).toBe("true");
-    press(tabs[6], "Home");
+    expect(tabs[7]?.getAttribute("aria-selected")).toBe("true");
+    press(tabs[7], "Home");
     expect(tabs[0]?.getAttribute("aria-selected")).toBe("true");
     for (const key of ["a", "ArrowRight", "ArrowLeft"]) {
       const other = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
@@ -236,6 +237,7 @@ describe("écran de réglages", () => {
       ["Écriture", "Modèles", "Journal"],
       ["Favoris"],
       ["Saisie vocale"],
+      [],
       ["Claude"],
       ["Index", "Recherche par le sens"],
       ["Brancher une IA"],
@@ -347,7 +349,7 @@ describe("écran de réglages", () => {
       const dialog = openTall();
       tab(dialog, 0);
       const first = boxes(dialog);
-      for (let index = 1; index < 7; index++) {
+      for (let index = 1; index < 8; index++) {
         tab(dialog, index);
         expect(boxes(dialog)).toEqual(first);
       }
@@ -358,7 +360,7 @@ describe("écran de réglages", () => {
 
     it("fait défiler dans la page une catégorie plus haute que la fenêtre", () => {
       const dialog = openTall();
-      tab(dialog, 6);
+      tab(dialog, 7);
       const panel = dialog.querySelector<HTMLElement>(".settings-panel:not([hidden])");
       if (!panel) throw new Error("panneau introuvable");
       expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight);
@@ -387,13 +389,13 @@ describe("focus à l'ouverture des réglages", () => {
     const storage = memoryStorage({ "malorean.settings-tab": "Claude" });
     openSettings(dialog, DEFAULT_SETTINGS, () => {}, [], storage);
     const tabs = [...dialog.querySelectorAll<HTMLElement>("[role=tab]")];
-    return { dialog, tabs, active: tabs[4] as HTMLElement };
+    return { dialog, tabs, active: tabs[5] as HTMLElement };
   }
 
   it("ne met aucun cadre sur une catégorie qui n'est pas la catégorie ouverte", () => {
     const { dialog, tabs } = openOnClaude();
     expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual([
-      ...Array(4).fill("false"),
+      ...Array(5).fill("false"),
       "true",
       "false",
       "false",
@@ -420,8 +422,8 @@ describe("focus à l'ouverture des réglages", () => {
   it("change de catégorie aux flèches depuis la catégorie ouverte, et Échap ferme la fenêtre", async () => {
     const { dialog, tabs } = openOnClaude();
     await userEvent.keyboard("{Tab}{ArrowDown}");
-    expect(document.activeElement).toBe(tabs[5]);
-    expect(tabs[5]?.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(tabs[6]);
+    expect(tabs[6]?.getAttribute("aria-selected")).toBe("true");
     await userEvent.keyboard("{Escape}");
     expect(dialog.open).toBe(false);
   });

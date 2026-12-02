@@ -5,7 +5,7 @@ Les Réglages permettent d'adapter l'apparence de l'application, la façon dont 
 ## Ouvrir et fermer les Réglages
 
 - Cliquez sur **« Réglages »**, en bas de la barre latérale, ou utilisez **⌘,** (le même raccourci que dans les autres applications du Mac, et aussi « Réglages… » dans le menu de l'application).
-- À gauche, la colonne des **catégories**, chacune avec son icône. Dans l'ordre : « Affichage », « Écriture », « Favoris », « Saisie vocale » ; puis, sous le titre « INTELLIGENCE » : « Claude », « Index », « Brancher une IA ». À droite, les réglages de la catégorie choisie.
+- À gauche, la colonne des **catégories**, chacune avec son icône. Dans l'ordre : « Affichage », « Écriture », « Favoris », « Saisie vocale », « Journal technique » ; puis, sous le titre « INTELLIGENCE » : « Claude », « Index », « Brancher une IA ». À droite, les réglages de la catégorie choisie.
 - **Il n'y a rien à valider** : chaque réglage s'applique dès que vous le changez. Il n'y a donc pas de bouton « Fermer » : fermez avec **Échap** ou avec la croix en haut à droite de la fenêtre.
 - L'application se souvient de la dernière catégorie ouverte. Au clavier, **↑** et **↓** (ou Début et Fin) changent de catégorie.
 - Quelques réglages sont propres à l'espace de travail ouvert (le dossier des modèles, les reportings, la note des favoris) ; les autres valent pour toute l'application.
@@ -61,6 +61,15 @@ Elle demande **macOS 26 ou plus récent**. Sur un Mac plus ancien, le micro est 
 - **« Bip au début et à la fin de la dictée »** : un court son quand le micro écoute, un autre quand il s'arrête. Décoché au départ.
 
 Le son reste sur le Mac : il est traité par macOS, jamais envoyé ni enregistré.
+
+## Journal technique
+
+L'application note, dans des fichiers sur votre Mac, ce qui s'est mal passé (une note qui ne s'enregistre pas, un index qui ne suit plus, des réglages illisibles, une IA qui n'arrive pas à se brancher), pour comprendre un incident après coup. **Jamais le contenu de vos notes, de vos échanges avec Claude, ni vos secrets**, et rien n'est envoyé hors de ce Mac. Les plus anciens fichiers sont supprimés tout seuls (14 jours au plus, 20 Mo au plus).
+
+- **Dossier du journal** : l'endroit où sont ces fichiers.
+- **« Afficher dans le Finder »** : ouvre ce dossier.
+
+Deux situations sont aussi dites par un message qui reste à l'écran jusqu'à sa fermeture : **« L'index de recherche n'est pas à jour »** (vos notes sont bien enregistrées ; le bouton « Reconstruire l'index » règle le problème) et **« Les réglages n'ont pas pu être lus »** (ils sont revenus à leurs valeurs par défaut ; l'ancien fichier est gardé à côté).
 
 ## Claude
 

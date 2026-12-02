@@ -1,5 +1,6 @@
 //! Préférences en mémoire (voir `preferences_contract`).
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, PoisonError};
 
 use domain::MeaningModel;
@@ -18,6 +19,7 @@ pub struct FakePreferences {
     voice_shortcut: Mutex<VoiceShortcut>,
     voice_beeps: Mutex<bool>,
     allowed_servers: Mutex<Vec<ServerName>>,
+    set_aside: AtomicBool,
 }
 
 impl Default for FakePreferences {
@@ -30,7 +32,17 @@ impl Default for FakePreferences {
             voice_shortcut: Mutex::default(),
             voice_beeps: Mutex::new(false),
             allowed_servers: Mutex::default(),
+            set_aside: AtomicBool::new(false),
         }
+    }
+}
+
+impl FakePreferences {
+    /// Ces préférences, dont un fichier illisible vient d'être mis de côté.
+    #[must_use]
+    pub fn with_set_aside(self) -> Self {
+        self.set_aside.store(true, Ordering::SeqCst);
+        self
     }
 }
 
@@ -143,5 +155,9 @@ impl Preferences for FakePreferences {
             .lock()
             .unwrap_or_else(PoisonError::into_inner) = servers.to_vec();
         Ok(())
+    }
+
+    fn was_set_aside(&self) -> bool {
+        self.set_aside.load(Ordering::SeqCst)
     }
 }

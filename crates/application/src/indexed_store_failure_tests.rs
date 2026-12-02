@@ -1,73 +1,13 @@
 //! Un index qui ne peut plus écrire ne fait pas échouer un changement de fichier déjà fait.
 
-use std::sync::atomic::{AtomicBool, Ordering};
-
-use domain::{FileName, Folder, NotePath, NoteSummary};
+use domain::{FileName, Folder, NotePath};
 
 use super::*;
-use crate::testing::InMemoryNoteStore;
-use crate::{MemoryIndex, NoteIndex};
+use crate::NoteIndex;
+use crate::testing::{FlakyIndex, InMemoryNoteStore};
 
 fn path(text: &str) -> NotePath {
     NotePath::parse(text).unwrap()
-}
-
-/// Un index en mémoire qui, tant qu'il est « en panne », ne peut ni garder ni oublier une note.
-#[derive(Debug, Default)]
-struct FlakyIndex {
-    index: MemoryIndex,
-    broken: AtomicBool,
-}
-
-impl FlakyIndex {
-    fn break_down(&self, broken: bool) {
-        self.broken.store(broken, Ordering::SeqCst);
-    }
-
-    fn writable(&self) -> Result<(), StoreError> {
-        if self.broken.load(Ordering::SeqCst) {
-            Err(StoreError::Unavailable("base verrouillée".to_owned()))
-        } else {
-            Ok(())
-        }
-    }
-}
-
-impl NoteIndex for FlakyIndex {
-    fn stamps(&self) -> Result<Vec<NoteStamp>, StoreError> {
-        self.index.stamps()
-    }
-    fn put(&self, notes: &[IndexedNote]) -> Result<(), StoreError> {
-        self.writable()?;
-        self.index.put(notes)
-    }
-    fn remove(&self, notes: &[NotePath]) -> Result<(), StoreError> {
-        self.writable()?;
-        self.index.remove(notes)
-    }
-    fn clear(&self) -> Result<(), StoreError> {
-        self.writable()?;
-        self.index.clear()
-    }
-    fn content(&self, note: &NotePath) -> Result<Option<String>, StoreError> {
-        self.index.content(note)
-    }
-    fn notes_in(&self, folder: &Folder) -> Result<Vec<NoteSummary>, StoreError> {
-        self.index.notes_in(folder)
-    }
-    fn all_notes(&self) -> Result<Vec<NoteSummary>, StoreError> {
-        self.index.all_notes()
-    }
-    fn tagged(&self, tag: &str) -> Result<Vec<NoteSummary>, StoreError> {
-        self.index.tagged(tag)
-    }
-    fn search(
-        &self,
-        query: &domain::search::SearchQuery,
-        types: &[domain::ContentType],
-    ) -> Result<Vec<(NoteSummary, String)>, StoreError> {
-        self.index.search(query, types)
-    }
 }
 
 struct Workspace {
@@ -167,4 +107,18 @@ fn a_copy_of_the_store_shares_what_the_index_missed() {
     w.index.break_down(true);
     w.store.write(&path("a.md"), "# Alpha").unwrap();
     assert!(copy.index_to_rebuild());
+}
+
+#[test]
+fn the_state_follows_what_the_session_tells_after_a_refresh_or_a_rebuild() {
+    let w = workspace(&[("a.md", "# A")]);
+    let broken = StoreError::Unavailable("disque plein".into());
+    w.store.index_followed(Some(&broken));
+    assert!(w.store.index_to_rebuild());
+    w.store.index_followed(Some(&broken));
+    assert!(w.store.index_to_rebuild());
+    w.store.index_followed(None);
+    assert!(!w.store.index_to_rebuild());
+    w.store.index_followed(None);
+    assert!(!w.store.index_to_rebuild());
 }

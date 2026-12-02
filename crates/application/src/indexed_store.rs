@@ -116,8 +116,34 @@ impl IndexedStore {
             }
             Ok(())
         });
-        self.to_rebuild.store(caught_up.is_err(), Ordering::SeqCst);
+        self.index_followed(caught_up.err().as_ref());
         Ok(())
+    }
+
+    /// L'index relit les fichiers qui ont changé hors de l'application ; s'il ne le peut pas, il est
+    /// à reconstruire.
+    pub fn refresh_index(&self) {
+        self.index_followed(self.refreshed().err().as_ref());
+    }
+
+    /// Prend note que l'index a suivi les fichiers (`failure` vide) ou non : le journal technique
+    /// le dit une fois quand l'état change, jamais à chaque changement de fichier.
+    pub fn index_followed(&self, failure: Option<&StoreError>) {
+        let before = self.to_rebuild.swap(failure.is_some(), Ordering::SeqCst);
+        match (before, failure) {
+            (false, Some(error)) => tracing::warn!(
+                operation = "follow-index",
+                result = "index-to-rebuild",
+                cause = %error.technical_cause(),
+                "l'index n'a pas pu suivre un changement de fichier : à reconstruire"
+            ),
+            (true, None) => tracing::info!(
+                operation = "follow-index",
+                result = "caught-up",
+                "l'index a rattrapé les fichiers"
+            ),
+            _ => {}
+        }
     }
 
     /// L'index relit la note ; il l'oublie si elle n'existe plus.

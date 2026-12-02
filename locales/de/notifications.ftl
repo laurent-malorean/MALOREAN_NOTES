@@ -11,3 +11,7 @@ notifications-corbeille-question = { $fiches ->
     }
 notifications-retrait-question = „{ $nom }“ aus der Liste der Arbeitsbereiche entfernen? Die Notizen bleiben in ihrem Ordner.
 notifications-modele-question = Das Modell „{ $nom }“ vom Mac löschen? Um es wieder zu verwenden, muss es erneut geladen werden.
+
+# Les avertissements de l'application, qui restent jusqu'à leur fermeture (fiche 0153)
+notifications-avertissement-index = Der Suchindex ist nicht auf dem neuesten Stand. Die Notizen sind gespeichert; die Suche findet die letzten Änderungen eventuell nicht, bis der Index neu aufgebaut wird.
+notifications-avertissement-preferences = Die Einstellungen konnten nicht gelesen werden und wurden auf die Standardwerte zurückgesetzt. Die alte Datei bleibt daneben erhalten, mit „.abime“ am Ende des Namens.

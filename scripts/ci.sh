@@ -250,6 +250,9 @@ check_rust() {
   step "Rust : toute réécriture de note passe par NoteEdit (fiche 0150)"
   scripts/controle-ecritures-de-notes.sh
 
+  step "Rust : le journal technique ne reçoit que des champs permis, sans valeur dans le message (fiche 0153)"
+  scripts/controle-journal-technique.sh
+
   step "Rust : mise en forme"
   cargo fmt --all --check
 
@@ -442,6 +445,10 @@ run_barrier() {
     step "Écritures de notes : appel direct refusé, tests exceptés, exceptions motivées (fiche 0150)"
     scripts/test-controle-ecritures-de-notes.sh
   fi
+  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-journal-technique|test-controle-journal-technique)'; then
+    step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
+    scripts/test-controle-journal-technique.sh
+  fi
   if printf '%s\n' "$changed" | grep -q -E '^(scripts/|\.github/workflows/|Cargo\.toml$|ui/package\.json$)'; then
     step "Numéro de version : Cargo.toml et ui/package.json identiques, fabrication sur GitHub (fiche 0083)"
     scripts/test-version-coherente.sh
@@ -598,6 +605,8 @@ if [ -f Cargo.toml ]; then
   scripts/test-controle-graphe-crates.sh
   step "Écritures de notes : appel direct refusé, tests exceptés, exceptions motivées (fiche 0150)"
   scripts/test-controle-ecritures-de-notes.sh
+  step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
+  scripts/test-controle-journal-technique.sh
   step "Numéro de version : cohérence et fabrication sur GitHub (fiche 0083)"
   scripts/test-version-coherente.sh
   step "macOS minimum : 13.0 déclaré, contrôle de la construction ; dmg fabriqué à la main (fiche 0115)"

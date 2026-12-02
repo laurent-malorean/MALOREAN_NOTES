@@ -10,6 +10,7 @@ const TABS = [
   "Écriture",
   "Favoris",
   "Saisie vocale",
+  "Journal technique",
   "Claude",
   "Index",
   "Brancher une IA",
@@ -55,7 +56,7 @@ async function boxesPerTab(page: Page, settings: Locator) {
 }
 
 for (const theme of ["light", "dark"]) {
-  test(`la fenêtre a la même boîte sur les sept catégories (thème ${theme})`, async ({ page }) => {
+  test(`la fenêtre a la même boîte sur les huit catégories (thème ${theme})`, async ({ page }) => {
     const settings = await launch(page, WIDE, theme);
     const boxes = await boxesPerTab(page, settings);
     expect(boxes).toHaveLength(TABS.length);

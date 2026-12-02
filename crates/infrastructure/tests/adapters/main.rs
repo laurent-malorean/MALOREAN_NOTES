@@ -37,3 +37,4 @@ mod local_socket;
 mod sqlite_index;
 mod sqlite_meaning_index;
 mod swift_feed;
+mod technical_log;

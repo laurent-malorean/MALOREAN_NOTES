@@ -22,6 +22,7 @@ mod note_locks;
 pub mod ports;
 mod preferences;
 mod segmenting_index;
+mod store_cause;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
 pub mod use_cases;

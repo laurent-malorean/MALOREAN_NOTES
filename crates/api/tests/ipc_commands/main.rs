@@ -8,6 +8,7 @@
 mod common;
 
 mod agenda_12;
+mod app_status;
 mod canvas;
 mod claude;
 mod claude_account;

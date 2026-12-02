@@ -177,3 +177,4 @@ erreurs-menu-echec = The menu bar couldn’t be built: { $raison }
 erreurs-pas-une-adresse-web = “{ $texte }” isn’t a web address
 erreurs-reglages-macos-pas-ouverts = macOS System Settings didn’t open: { $raison }
 erreurs-interne = Internal error: { $raison }
+erreurs-journal-technique-indisponible = The technical log isn’t available

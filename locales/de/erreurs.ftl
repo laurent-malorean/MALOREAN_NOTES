@@ -177,3 +177,4 @@ erreurs-menu-echec = Die Menüleiste konnte nicht aufgebaut werden: { $raison }
 erreurs-pas-une-adresse-web = „{ $texte }“ ist keine Webadresse
 erreurs-reglages-macos-pas-ouverts = Die Systemeinstellungen wurden nicht geöffnet: { $raison }
 erreurs-interne = Interner Fehler: { $raison }
+erreurs-journal-technique-indisponible = Das technische Protokoll ist nicht verfügbar

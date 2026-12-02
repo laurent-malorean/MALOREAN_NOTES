@@ -5,6 +5,7 @@ use std::ffi::OsString;
 use std::path::Path;
 use std::sync::Arc;
 
+use api::commands::app_status::TechnicalLogFolder;
 use api::{Session, commands};
 use application::{
     ConnectionSocket, IndexOpener, NoteIndex, OpenedIndex, SegmentingIndex, StoreError,
@@ -13,11 +14,15 @@ use application::{
 use infrastructure::{
     AppToolsRelay, AppleTranscriber, AppleWritingAssistant, CONNECT_OPTION, ClaudeCodeCli,
     FsConnectionKeys, FsExportStore, FsHistories, FsPendingGesturesOpener, FsWorkspaceOpener,
-    FsWorkspaceWatcher, JsonPreferences, KeptModels, MacClipboard, ModelFolder, PermanentSocket,
-    RELAY_OPTION, SocketPlace, SqliteIndexes, SystemClock, SystemSecretMaker, SystemUptime,
-    claude_folders, connect, relay,
+    FsWorkspaceWatcher, JsonPreferences, KeptModels, LogLimits, MacClipboard, ModelFolder,
+    PermanentSocket, RELAY_OPTION, SocketPlace, SqliteIndexes, SystemClock, SystemSecretMaker,
+    SystemUptime, TechnicalLog, claude_folders, connect, level_named, log_filter, relay,
 };
 use tauri::{Manager, RunEvent};
+use tracing_subscriber::Layer;
+use tracing_subscriber::filter::LevelFilter;
+use tracing_subscriber::layer::SubscriberExt;
+use tracing_subscriber::util::SubscriberInitExt;
 
 #[cfg(feature = "essai")]
 mod essai;
@@ -26,6 +31,38 @@ const PREFERENCES_FILE: &str = "preferences.json";
 
 /// Le fichier de la clé de branchement, dans le dossier de configuration (fiche 0056).
 const CONNECTION_KEY_FILE: &str = "connection-key.json";
+
+/// La variable d'environnement qui change le niveau du journal technique (`error`, `warn`, `info`
+/// ou `debug`) ; sans elle, `DEFAULT_LEVEL` (fiche 0153).
+const LOG_LEVEL_VARIABLE: &str = "MALOREAN_LOG";
+
+/// Le dossier du journal technique, dans le dossier des données de l'application (jamais dans un
+/// espace de travail).
+const LOG_FOLDER: &str = "logs";
+
+/// Branche les événements de `tracing` sur la console et sur le journal technique ; le journal
+/// n'écrit nulle part avant d'être attaché à son dossier (`attach_log`).
+fn start_logging() -> TechnicalLog {
+    let log = TechnicalLog::default();
+    let level = level_named(env::var(LOG_LEVEL_VARIABLE).ok().as_deref());
+    tracing_subscriber::registry()
+        .with(tracing_subscriber::fmt::layer().with_filter(LevelFilter::INFO))
+        .with(log.layer().with_filter(log_filter(level)))
+        .init();
+    log
+}
+
+/// Attache le journal technique à son dossier ; rien si le dossier ne peut pas le recevoir (le
+/// journal reste muet, l'application continue).
+fn attach_log(app: &tauri::App, log: &TechnicalLog) -> Option<std::path::PathBuf> {
+    let folder = app.path().app_data_dir().ok()?.join(LOG_FOLDER);
+    log.attach(folder.clone(), LogLimits::default())
+        .inspect_err(|error| {
+            tracing::warn!(operation = "open-technical-log", result = "failed", cause = %error, "journal technique non ouvert");
+        })
+        .ok()?;
+    Some(folder)
+}
 
 /// Lancée par Claude Code avec `--relais-mcp <prise> <clé>`, l'application n'est que le relais des
 /// outils de l'application (fiche 0040) : rien d'autre ne démarre, et rien d'autre n'est écrit sur
@@ -106,7 +143,12 @@ fn serve_app_tools(app: &tauri::App, place: SocketPlace, session: &Arc<Session>)
         Ok(socket) => {
             app.manage(socket);
         }
-        Err(error) => tracing::warn!(%error, "prise des outils non ouverte"),
+        Err(error) => tracing::warn!(
+            operation = "open-app-tools-socket",
+            result = "failed",
+            cause = %error,
+            "prise des outils non ouverte"
+        ),
     }
 }
 
@@ -138,7 +180,12 @@ fn open_connection(session: &Arc<Session>, socket: &PermanentSocket) {
         answering.answer_connection(key, line)
     }));
     if let Err(error) = session.open_connection() {
-        tracing::warn!(error = %error.message, "prise de branchement non ouverte");
+        tracing::warn!(
+            operation = "open-connection-socket",
+            result = "failed",
+            code = error.key,
+            "prise de branchement non ouverte"
+        );
     }
 }
 
@@ -181,7 +228,14 @@ fn base_session(
 
 /// Prépare l'application au lancement : préférences, session avec ses stockages, outils de
 /// l'application pour Claude (prise du tour) et pour les IA extérieures (prise de branchement).
-fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+fn setup(app: &mut tauri::App, log: &TechnicalLog) -> Result<(), Box<dyn std::error::Error>> {
+    app.manage(TechnicalLogFolder(attach_log(app, log)));
+    tracing::info!(
+        operation = "start",
+        result = "ok",
+        version = env!("CARGO_PKG_VERSION"),
+        "application démarrée"
+    );
     let preferences = JsonPreferences::new(app.path().app_config_dir()?.join(PREFERENCES_FILE));
     let connection = app
         .path()
@@ -192,7 +246,14 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     // La prise locale des outils de l'application : réservée au compte de l'utilisateur,
     // aucun port réseau (fiche 0040). Sans elle, Claude n'a que ses propres outils.
     let place = SocketPlace::new()
-        .inspect_err(|error| tracing::warn!(%error, "prise des outils non préparée"))
+        .inspect_err(|error| {
+            tracing::warn!(
+                operation = "prepare-app-tools-socket",
+                result = "failed",
+                cause = %error,
+                "prise des outils non préparée"
+            );
+        })
         .ok();
     let home = app.path().home_dir().ok();
     let claude = claude_code(home.as_deref(), place.as_ref());
@@ -229,7 +290,7 @@ fn main() {
     {
         run_connect(&arguments);
     }
-    tracing_subscriber::fmt::init();
+    let log = start_logging();
     // Les commandes de l'essai de l'application réelle, seulement dans l'application construite pour
     // lui (fiche 0054).
     let handler = commands::invoke_handler();
@@ -242,7 +303,7 @@ fn main() {
         .on_menu_event(|app, event| commands::menu::chosen(app, &event))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .setup(setup)
+        .setup(move |app| setup(app, &log))
         .invoke_handler(handler)
         .build(tauri::generate_context!());
     match started {
@@ -250,6 +311,7 @@ fn main() {
             // Quitter l'application, c'est quitter ses notes : une version de chacune de celles
             // enregistrées depuis leur dernière version.
             if let RunEvent::Exit = event {
+                tracing::info!(operation = "exit", result = "ok", "application fermée");
                 let session = app.state::<Arc<Session>>();
                 session.keep_pending_versions();
                 session.stop_meaning();
@@ -257,7 +319,12 @@ fn main() {
             }
         }),
         Err(error) => {
-            tracing::error!(%error, "l'application n'a pas pu démarrer");
+            tracing::error!(
+                operation = "start",
+                result = "failed",
+                cause = %error,
+                "l'application n'a pas pu démarrer"
+            );
             std::process::exit(1);
         }
     }

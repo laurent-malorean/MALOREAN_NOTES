@@ -11,3 +11,7 @@ notifications-corbeille-question = { $fiches ->
     }
 notifications-retrait-question = Remove “{ $nom }” from the workspace list? Its notes stay in their folder.
 notifications-modele-question = Delete the template “{ $nom }” from this Mac? To use it again, you will need to download it.
+
+# Les avertissements de l'application, qui restent jusqu'à leur fermeture (fiche 0153)
+notifications-avertissement-index = The search index is out of date. Your notes are safely saved; search may miss the latest changes until the index is rebuilt.
+notifications-avertissement-preferences = The settings couldn’t be read: they went back to their default values. The old file is kept alongside, with “.abime” at the end of its name.

@@ -170,7 +170,12 @@ async fn on_page<R: Runtime>(
     webview
         .with_webview(move |page| {
             if let Err(error) = sent.send(print(page.inner(), page.ns_window())) {
-                tracing::warn!(%error, "fin de l'impression non transmise");
+                tracing::warn!(
+                    operation = "send-print-end",
+                    result = "failed",
+                    cause = %error,
+                    "fin de l'impression non transmise"
+                );
             }
         })
         .map_err(|e| ApiError::internal(&e))?;

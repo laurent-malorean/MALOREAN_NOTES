@@ -154,7 +154,13 @@ impl SqliteIndex {
     pub fn open(file: &Path) -> Result<Self, StoreError> {
         let connection = match usable(file) {
             Some(connection) => connection,
-            None => fresh(file).map_err(|e| unavailable(&e))?,
+            None => {
+                // Un fichier abîmé ou d'un autre format est remplacé ; la mise à jour le remplit.
+                if file.exists() {
+                    log_damage("open-index", "recreated", "damaged or of another format");
+                }
+                fresh(file).map_err(|e| unavailable(&e))?
+            }
         };
         Ok(Self {
             file: file.to_path_buf(),
@@ -174,6 +180,7 @@ impl SqliteIndex {
             .unwrap_or_else(PoisonError::into_inner);
         work(&mut connection).map_err(|error| {
             if is_damage(&error) {
+                log_damage("use-index", "damaged", &error.to_string());
                 remove_files(&self.file);
             }
             unavailable(&error)
@@ -229,8 +236,13 @@ fn usable(file: &Path) -> Option<Connection> {
 /// SQLite ne les reprend pas pour une base neuve.
 fn remove_files(file: &Path) {
     if let Err(error) = fs::remove_file(file) {
-        tracing::debug!(%error, "fichier de l'index déjà absent");
+        tracing::debug!(cause = %error, "fichier de l'index déjà absent");
     }
+}
+
+/// Dit au journal technique qu'un index abîmé ou d'un autre format est refait (jamais de nom de fichier).
+fn log_damage(operation: &str, result: &str, cause: &str) {
+    tracing::warn!(operation, result, cause, "l'index est refait à vide");
 }
 
 /// Une base vide, au format du jour, à la place de ce que contenait `file`.

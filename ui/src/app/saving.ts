@@ -9,7 +9,7 @@ import type { RecentNotes } from "./recent-notes";
 
 export interface SavingDeps {
   readonly columns: Pick<OpenColumns, "update">;
-  readonly messages: Messages;
+  readonly messages: Pick<Messages, "show" | "error" | "run">;
   readonly workspace: {
     refreshFolders(): Promise<void>;
     refreshList(): Promise<void>;

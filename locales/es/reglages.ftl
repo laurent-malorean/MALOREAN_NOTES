@@ -173,3 +173,11 @@ reglages-langue-espanol = Español
 reglages-langue-deutsch = Deutsch
 reglages-langue-refus-saisie-vocale = Termina la entrada de voz antes de cambiar de idioma.
 reglages-langue-refus-telechargement = Espera a que termine la descarga del modelo antes de cambiar de idioma.
+
+# Le journal technique (fiche 0153)
+reglages-categorie-journal-technique = Registro técnico
+reglages-journal-technique-objet = Lo que la aplicación cuenta de sí misma para entender un incidente después: una línea por evento, con la operación, su resultado y un código de error. Nunca el contenido de las notas, de las conversaciones con Claude ni los secretos. Nada sale de este Mac y los archivos más antiguos se eliminan automáticamente.
+reglages-journal-technique-dossier = Carpeta del registro
+reglages-journal-technique-lecture = Leyendo la carpeta del registro…
+reglages-journal-technique-ouvrir = Mostrar en el Finder
+reglages-journal-technique-ouvrir-aide = Abre la carpeta del registro técnico en el Finder

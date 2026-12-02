@@ -103,7 +103,11 @@ impl FsPendingGestures {
             .ok()
             .and_then(|steps| steps.into_iter().map(StepFile::step).collect());
         if steps.is_none() {
-            tracing::warn!(geste = id.0, "geste en attente illisible : retiré");
+            tracing::warn!(
+                operation = "read-pending-gesture",
+                result = "removed",
+                "geste en attente illisible : retiré"
+            );
             self.end(id)?;
         }
         Ok(steps.map(Gesture::new))
@@ -132,7 +136,7 @@ impl PendingGestures for FsPendingGestures {
                         .and_then(|()| fs::rename(&temporary, self.file(id)));
                     if let Err(error) = written {
                         if let Err(cleanup) = fs::remove_file(&temporary) {
-                            tracing::debug!(%cleanup, "fichier temporaire déjà absent");
+                            tracing::debug!(operation = "clean-temporary", cause = %cleanup, "fichier temporaire déjà absent");
                         }
                         return Err(unavailable(&error));
                     }

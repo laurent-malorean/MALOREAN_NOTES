@@ -26,6 +26,7 @@ impl Session {
     pub fn rebuild_index(&self) -> Result<(), ApiError> {
         let opened = self.opened()?;
         RebuildIndex::new(&*opened.store, &*opened.index).execute()?;
+        opened.indexed.index_followed(None);
         self.rebuilt
             .lock()
             .unwrap_or_else(PoisonError::into_inner)

@@ -138,6 +138,11 @@ pub fn enable_menu_items<R: Runtime>(
 /// Les éléments standard ne passent pas par ici : le Mac les fait lui-même.
 pub fn chosen<R: Runtime>(app: &AppHandle<R>, event: &MenuEvent) {
     if let Err(error) = app.emit(MENU_COMMAND_EVENT, event.id().as_ref()) {
-        tracing::error!(%error, "la commande de menu n'a pas pu être envoyée à l'interface");
+        tracing::error!(
+            operation = "send-menu-command",
+            result = "failed",
+            cause = %error,
+            "la commande de menu n'a pas pu être envoyée à l'interface"
+        );
     }
 }

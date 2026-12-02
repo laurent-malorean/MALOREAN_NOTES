@@ -19,9 +19,16 @@ fn workspace(name: &str, folder: &str) -> Workspace {
     }
 }
 
+fn nothing_is_set_aside_at_first_launch(preferences: &impl Preferences) {
+    assert!(!preferences.was_set_aside());
+    preferences.save_workspaces(&Workspaces::default()).unwrap();
+    assert!(!preferences.was_set_aside());
+}
+
 /// Joue tout le contrat ; `fresh` fabrique des préférences jamais écrites à chaque appel.
 pub fn preferences_contract<P: Preferences>(fresh: impl Fn() -> P) {
     nothing_is_known_at_first_launch(&fresh());
+    nothing_is_set_aside_at_first_launch(&fresh());
     saved_workspaces_are_read_back_in_order_with_the_open_one(&fresh());
     saving_replaces_the_whole_list(&fresh());
     the_default_meaning_model_is_chosen_at_first_launch(&fresh());
@@ -511,10 +518,16 @@ fn saving_replaces_the_whole_list(preferences: &impl Preferences) {
 
 #[cfg(test)]
 mod tests {
+    use crate::Preferences;
     use crate::testing::FakePreferences;
 
     #[test]
     fn the_fake_preferences_keep_the_contract() {
         super::preferences_contract(FakePreferences::default);
+    }
+
+    #[test]
+    fn the_fake_preferences_can_have_a_file_set_aside() {
+        assert!(FakePreferences::default().with_set_aside().was_set_aside());
     }
 }

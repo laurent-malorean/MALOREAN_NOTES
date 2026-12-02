@@ -7,6 +7,7 @@ import { connectExternalChanges, type ExternalChangesDeps } from "./external-cha
 import { launch, type LaunchDeps } from "./launch";
 import type { Messages } from "./messages";
 import type { AppSettings } from "./settings";
+import { connectWarnings, type WarningsDeps } from "./warnings";
 import { fixWorkingLanguage } from "./working-language";
 
 export type StartDeps = Omit<LaunchDeps, "error" | "bridge"> & {
@@ -19,14 +20,17 @@ export type StartDeps = Omit<LaunchDeps, "error" | "bridge"> & {
       | "listAllNotes"
       | "setWorkingLanguage"
       | "journalNames"
+      | "appWarnings"
     >;
     readonly messages: Messages;
+    readonly workspace: WarningsDeps["workspace"];
   };
 
-/** Surveille les modifications extérieures, donne à Rust la langue de l'interface, puis lance l'application. */
+/** Surveille les modifications extérieures et les avertissements de l'application, donne à Rust la langue de l'interface, puis lance l'application. */
 export function start(deps: StartDeps): Promise<void> {
   const { bridge, messages } = deps;
   connectExternalChanges({ ...deps, backend: bridge, messages });
+  connectWarnings({ backend: bridge, messages, workspace: deps.workspace });
   deps.settings.reconcileLanguage().catch(messages.error);
   return fixWorkingLanguage({ bridge, error: messages.error }).then(() =>
     launch({ ...deps, bridge, error: messages.error }),

@@ -21,6 +21,7 @@ import { fakeLinks } from "./fake-links";
 import { fakeReporting } from "./fake-reporting";
 import { fakeAgenda12 } from "./fake-agenda-12";
 import { type FakeMcpServers, fakeMcpServers, fakeMcpServersState } from "./fake-mcp-servers";
+import { type FakeAppStatus, fakeAppStatus, fakeAppStatusState } from "./fake-app-status";
 import { type FakeVoice, fakeVoice, fakeVoiceState } from "./fake-voice";
 import { fakeCrms } from "./fake-crm";
 import { listContentType, searchContentType, searchTitle } from "./fake-search-types";
@@ -48,6 +49,7 @@ export interface FakeBackend
     FakeMeaning,
     FakeConnection,
     FakeMcpServers,
+    FakeAppStatus,
     FakeVoice {
   notes: Record<string, FakeNote>;
   folders: string[];
@@ -108,6 +110,7 @@ const backend: FakeBackend = {
   ...fakeConnectionState(params),
   ...fakeVoiceState(params),
   ...fakeMcpServersState(params),
+  ...fakeAppStatusState(params),
   searchDuration: 0,
   // Lecture ralentie : paramètre `readDelay` de l'adresse, ou `VITE_READ_DELAY` pour tous les parcours.
   readDelay: Number(params.get("readDelay") ?? import.meta.env.VITE_READ_DELAY ?? 0),
@@ -461,6 +464,7 @@ const commands: Record<string, (args: Record<string, string>) => unknown> = {
   ...fakeLinks({ notes: () => backend.notes, titleOf, folded, folderOf }),
   ...fakeVoice(backend),
   ...fakeMcpServers(backend),
+  ...fakeAppStatus(backend),
   ...fakeFavorites(params, {
     ...{ notes: () => backend.notes, titleOf, freeName, slug },
     write: (path, content) => void backend.changeOutside(path, content),
@@ -488,7 +492,11 @@ const commands: Record<string, (args: Record<string, string>) => unknown> = {
       .sort(listOrder(order)),
   list_tags: () => listTags(),
   // Le faux n'a pas d'index : la liste et la recherche relisent toujours les notes.
-  rebuild_index: () => ((indexRebuilt = "23 novembre 2026 à 14:30"), null),
+  rebuild_index: () => {
+    indexRebuilt = "23 novembre 2026 à 14:30";
+    backend.appStatus.warnings.indexToRebuild = false;
+    return null;
+  },
   index_overview: () => ({
     notes: Object.keys(backend.notes).length,
     total: Object.keys(backend.notes).length,

@@ -105,7 +105,12 @@ impl Session {
                 RevokeConnectionKey::new(&*connection.keys)
                     .execute()
                     .unwrap_or_else(|error| {
-                        tracing::warn!(%error, "clé de branchement non retirée");
+                        tracing::warn!(
+                            operation = "remove-connection-key",
+                            result = "failed",
+                            cause = %error,
+                            "clé de branchement non retirée"
+                        );
                     });
             }
             return Err(AppError::from(error).into());

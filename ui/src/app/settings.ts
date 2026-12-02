@@ -7,6 +7,10 @@ import { loadSettings, saveSettings, type Settings } from "../state/settings";
 import { SETTINGS_CATEGORIES, saveSettingsCategory } from "../state/settings-categories";
 import type { OpenColumns } from "./columns";
 import { createInterfaceLanguage, type InterfaceLanguageDeps } from "./interface-language";
+import {
+  createTechnicalLogSettings,
+  type TechnicalLogSettingsDeps,
+} from "./technical-log-settings";
 
 export interface SettingsParts {
   /** L'élément racine de l'interface (`html`), qui porte les réglages d'affichage. */
@@ -28,7 +32,10 @@ export interface SettingsGroups {
   languageRefusal?(): string | null;
 }
 
-export interface SettingsDeps extends Pick<InterfaceLanguageDeps, "backend" | "show" | "error"> {
+export interface SettingsDeps extends Pick<InterfaceLanguageDeps, "show" | "error"> {
+  readonly backend: InterfaceLanguageDeps["backend"] & TechnicalLogSettingsDeps["backend"];
+  /** Lance une action sans l'attendre ; son erreur éventuelle est montrée. */
+  readonly run: TechnicalLogSettingsDeps["run"];
   readonly columns: Pick<OpenColumns, "panes" | "flushAll">;
   /** Recharge la fenêtre quand la langue change ; celle du navigateur par défaut. */
   readonly reload?: () => void;
@@ -77,8 +84,11 @@ export function connectSettings(parts: SettingsParts, deps: SettingsDeps): AppSe
         .find((source) => source.languageRefusal?.())
         ?.languageRefusal?.() ?? null,
   });
+  const technicalLog = createTechnicalLogSettings({ backend: deps.backend, run: deps.run });
   const open = () => {
-    const extra = [language, ...deps.groups()].flatMap((source) => source.settingsGroups());
+    const extra = [language, technicalLog, ...deps.groups()].flatMap((source) =>
+      source.settingsGroups(),
+    );
     openSettings(parts.settings, settings, apply, extra, deps.storage);
   };
   const openCategory = (name: string) => {

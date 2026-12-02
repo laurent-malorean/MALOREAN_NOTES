@@ -51,6 +51,7 @@ test("les réglages, catégorie par catégorie", async ({ page }) => {
     "Writing",
     "Favorites",
     "Voice Input",
+    "Technical Log",
     "Claude",
     "Index",
     "Connect an AI",

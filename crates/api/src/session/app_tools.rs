@@ -159,11 +159,23 @@ impl Session {
             .filter(|turn| turn.key.as_str() == key);
         match turn {
             Some(turn) => mcp::answer(line, None, |tool, arguments| {
-                self.call_tool(&turn.scope, tool, arguments)
+                let outcome = self.call_tool(&turn.scope, tool, arguments);
+                if outcome.is_err() {
+                    // Le refus dit à l'IA ce qui a manqué ; le journal ne garde que l'outil.
+                    tracing::info!(operation = tool.name(), result = "refused", "outil refusé");
+                }
+                outcome
             }),
-            None => mcp::answer(line, Some(TURN_KEY_REFUSED), |_, _| {
-                unreachable!("demande refusée")
-            }),
+            None => {
+                tracing::warn!(
+                    operation = "app-tools",
+                    result = "refused-key",
+                    "demande aux outils sans la clé du tour en cours"
+                );
+                mcp::answer(line, Some(TURN_KEY_REFUSED), |_, _| {
+                    unreachable!("demande refusée")
+                })
+            }
         }
     }
 

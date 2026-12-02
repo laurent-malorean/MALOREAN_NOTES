@@ -104,7 +104,7 @@ impl History for FsHistory {
             .map_err(|error| {
                 // Nettoyage best-effort : l'erreur d'origine est celle que l'on rapporte.
                 if let Err(cleanup) = fs::remove_file(&temporary) {
-                    tracing::debug!(%cleanup, "version temporaire déjà absente");
+                    tracing::debug!(operation = "clean-temporary", cause = %cleanup, "version temporaire déjà absente");
                 }
                 unavailable(&error)
             })

@@ -23,11 +23,21 @@ fn follow_workspace<R: Runtime>(
     let interface = app.clone();
     let watched = session.watch_workspace(move |change| {
         if let Err(error) = interface.emit(WORKSPACE_CHANGED_EVENT, change) {
-            tracing::warn!(%error, "changement de l'espace de travail non transmis à l'interface");
+            tracing::warn!(
+                operation = "send-workspace-change",
+                result = "failed",
+                cause = %error,
+                "changement de l'espace de travail non transmis à l'interface"
+            );
         }
     });
     if let Err(error) = watched {
-        tracing::warn!(message = %error.message, "espace de travail ouvert sans surveillance");
+        tracing::warn!(
+            operation = "watch-workspace",
+            result = "failed",
+            code = error.key,
+            "espace de travail ouvert sans surveillance"
+        );
     }
     Ok(workspace)
 }

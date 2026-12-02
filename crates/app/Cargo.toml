@@ -30,6 +30,7 @@ serde = { workspace = true, optional = true }
 base64 = { workspace = true, optional = true }
 
 [dev-dependencies]
+application = { workspace = true, features = ["testing"] }
 tempfile.workspace = true
 serde_json.workspace = true
 

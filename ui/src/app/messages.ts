@@ -17,11 +17,23 @@ export interface MessageAction {
   readonly run: () => Promise<unknown>;
 }
 
+/** Un message qui reste jusqu'à ce qu'on le ferme, ou que ce qui l'a fait naître disparaisse (fiche 0153). */
+export interface PinnedMessage {
+  readonly message: string;
+  readonly kind: MessageKind;
+  /** Un bouton d'action (« Reconstruire l'index ») : un clic retire le message et lance l'action. */
+  readonly action?: MessageAction;
+  /** Appelée quand l'utilisateur retire le message : `closed` vaut vrai pour la croix, faux pour le bouton d'action. */
+  readonly removed?: (closed: boolean) => void;
+}
+
 export interface Messages {
   /** Montre un message quelques secondes ; un succès sauf indication contraire, avec un bouton d'action si on en donne un. */
   show(message: string, kind?: MessageKind, action?: MessageAction): void;
   /** Montre une erreur, dite avec les mots de l'utilisateur. */
   error(error: unknown): void;
+  /** Montre un message qui reste, sous les autres ; rend de quoi le retirer (sans appeler `removed`). */
+  pin(message: PinnedMessage): () => void;
   /** Lance une action sans l'attendre ; son erreur éventuelle est montrée. */
   run(action: Promise<unknown>): void;
 }
@@ -44,7 +56,7 @@ function toastFor(
     button.className = "toast-action";
     button.type = "button";
     button.textContent = action.label;
-    button.addEventListener("click", () => (remove(), action.click()));
+    button.addEventListener("click", action.click);
     toast.append(text, button);
   } else toast.append(text);
   const close = document.createElement("button");
@@ -66,13 +78,33 @@ export function createMessages(
       message,
       kind,
       () => toast.remove(),
-      action && { label: action.label, click: () => run(action.run()) },
+      action && { label: action.label, click: () => (toast.remove(), run(action.run())) },
     );
     setTimeout(() => toast.remove(), STATUS_DURATION_MS);
     status.prepend(toast);
-    [...status.children].slice(MAX_TOASTS).forEach((oldest) => oldest.remove());
+    [...status.querySelectorAll(":scope > .toast")]
+      .slice(MAX_TOASTS)
+      .forEach((oldest) => oldest.remove());
+  };
+  // Les messages qui restent ont leur place sous les autres, hors du compte des quatre messages visibles.
+  let pinned: HTMLElement | null = null;
+  const pin = ({ message, kind, action, removed }: PinnedMessage) => {
+    pinned ??= status.appendChild(
+      Object.assign(document.createElement("div"), { className: "status-pinned" }),
+    );
+    const toast = toastFor(
+      message,
+      kind,
+      () => (toast.remove(), removed?.(true)),
+      action && {
+        label: action.label,
+        click: () => (toast.remove(), removed?.(false), run(action.run())),
+      },
+    );
+    pinned.append(toast);
+    return () => toast.remove();
   };
   const error = (failure: unknown) => show(describe(failure), "error");
   const run = (action: Promise<unknown>) => void action.catch(error);
-  return { show, error, run };
+  return { show, pin, error, run };
 }

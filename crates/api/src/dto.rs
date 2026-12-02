@@ -23,6 +23,7 @@ mod reporting;
 mod templates;
 mod turn_settings;
 mod voice;
+mod warnings;
 
 pub use agenda_12::{
     Agenda12CellItem, Agenda12ClosedItem, Agenda12EndItem, Agenda12EventDetailItem,
@@ -64,6 +65,7 @@ pub(crate) use turn_settings::{continued_conversation, turn_settings};
 pub use voice::{
     VoiceAccessItem, VoiceEventItem, VoiceInputStatusItem, VoiceLanguageItem, VoiceSettingsItem,
 };
+pub use warnings::AppWarningsItem;
 
 /// L'espace de travail ouvert.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

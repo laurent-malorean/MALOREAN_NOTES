@@ -118,4 +118,9 @@ pub trait Preferences: Send + Sync + Debug {
     ///
     /// [`StoreError::Unavailable`] si les préférences ne peuvent pas être écrites.
     fn save_allowed_servers(&self, servers: &[ServerName]) -> Result<(), StoreError>;
+
+    /// Vrai si, depuis le lancement, un fichier de préférences illisible a été mis de côté : les
+    /// réglages sont repartis de leurs valeurs par défaut, et l'ancien fichier est gardé à côté
+    /// (fiche 0147). L'interface le dit à l'utilisateur ; le fait ne s'efface qu'au relancement.
+    fn was_set_aside(&self) -> bool;
 }
