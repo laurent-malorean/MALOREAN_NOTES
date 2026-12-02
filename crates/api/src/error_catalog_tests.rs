@@ -17,8 +17,8 @@ use domain::history::{InvalidVersion, Version};
 use domain::voice_input::VoiceFailure;
 use domain::voice_shortcut::ShortcutError;
 use domain::{
-    Folder, InvalidFileName, InvalidFingerprint, InvalidFolderName, MeaningModel, ModelFile,
-    NotePath, RefusedAttachment,
+    ContentType, Folder, InvalidFileName, InvalidFingerprint, InvalidFolderName, MeaningModel,
+    ModelFile, NotePath, RefusedAttachment,
 };
 
 use crate::ApiError;
@@ -139,6 +139,14 @@ fn app_errors() -> Vec<AppError> {
         },
         domain::replacing::RefusedReplacement::EmptyText.into(),
         domain::reporting::RefusedReportingLine::Empty.into(),
+    ]
+}
+
+/// Les refus du dossier des fiches (fiches 0158 et 0163) qui ne se lisent qu'avec un type de contenu.
+fn filled_folder_errors() -> Vec<AppError> {
+    vec![
+        AppError::FolderAlreadyHoldsNotes(folder(), ContentType::Crm),
+        AppError::FolderAlreadyHoldsNotes(folder(), ContentType::Agenda12),
     ]
 }
 
@@ -299,6 +307,7 @@ fn api_errors() -> Vec<ApiError> {
     let mut errors: Vec<ApiError> = app_errors().into_iter().map(ApiError::from).collect();
     errors.extend(state_texts());
     errors.extend(voice_and_crm_errors().into_iter().map(ApiError::from));
+    errors.extend(filled_folder_errors().into_iter().map(ApiError::from));
     errors.extend(agenda_and_meaning_errors().into_iter().map(ApiError::from));
     errors.extend(assistant_errors().into_iter().map(ApiError::from));
     errors.extend([

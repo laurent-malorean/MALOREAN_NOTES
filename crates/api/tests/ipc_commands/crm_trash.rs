@@ -91,3 +91,20 @@ fn the_count_is_the_number_of_fiches_of_the_crm_and_zero_for_an_ordinary_note() 
     let count = call(&window, "crm_fiches_in_trash", json!({ "path": "note.md" })).unwrap();
     assert_eq!(count, json!(0));
 }
+
+#[test]
+fn a_crm_whose_folder_holds_an_ordinary_note_does_not_come_back_and_the_screen_says_why() {
+    let window = window_with(&[
+        ("Clients.md", "---\ntype: crm\n---\n# Clients\n"),
+        ("Clients/actions/a.md", "---\ntype: crm-action\n---\n# A\n"),
+        ("Clients/notes.md", "# Notes\n"),
+    ]);
+    call(&window, "trash_note", json!({ "path": "Clients.md" })).unwrap();
+    let refused = call(&window, "restore_note", json!({ "path": "Clients.md" })).unwrap_err();
+    assert_eq!(
+        refused,
+        json!({ "message": "un dossier « Clients » contient déjà des notes : choisis un autre nom pour le CRM" })
+    );
+    let trash = call(&window, "list_trash", json!({})).unwrap();
+    assert_eq!(trash["notes"].as_array().unwrap().len(), 2);
+}

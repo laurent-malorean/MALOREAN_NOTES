@@ -81,6 +81,11 @@ fn an_agenda_whose_folder_holds_only_events_takes_the_whole_folder() {
 #[test]
 fn a_restored_agenda_brings_back_its_events_in_the_grid_and_in_the_archives() {
     let store = workspace();
+    // Une note ordinaire dans le dossier des événements le rendrait mélangé : elle est refusée au
+    // retour de l'agenda (fiche 0163), l'agenda revient donc d'un dossier qui n'a que ses événements.
+    store
+        .move_note(&path("pro/salons/notes.md"), &path("pro/notes.md"))
+        .unwrap();
     let trash = Trash::new(&store);
     let at = trash.put_note(&agenda()).unwrap();
     let back = trash.restore_note(&at).unwrap();
@@ -91,7 +96,6 @@ fn a_restored_agenda_brings_back_its_events_in_the_grid_and_in_the_archives() {
             "pro/salons/archives/salon-passe.md",
             "pro/salons/archives/salon-tres-passe.md",
             "pro/salons/audit-iso.md",
-            "pro/salons/notes.md",
             "pro/salons/salon-embedded-world.md",
             "pro/salons/sans-mois.md",
             "pro/salons/vivatech.md",

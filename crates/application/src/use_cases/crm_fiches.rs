@@ -37,12 +37,23 @@ pub(super) fn fiches_of(
     let Some(folder) = fiches_folder(note) else {
         return Ok(None);
     };
+    let Some(notes) = notes_under(store, &folder)? else {
+        return Ok(None);
+    };
+    Ok(CrmFiches::of(note, &notes))
+}
+
+/// Les notes de `folder` et de ses sous-dossiers ; rien si le dossier n'existe pas.
+fn notes_under(
+    store: &dyn NoteStore,
+    folder: &Folder,
+) -> Result<Option<Vec<NoteSummary>>, AppError> {
     let folders = store.folders()?;
-    if !folders.contains(&folder) {
+    if !folders.contains(folder) {
         return Ok(None);
     }
     let mut notes: Vec<NoteSummary> = Vec::new();
-    for inside in folders.iter().filter(|f| f.is_within(&folder)) {
+    for inside in folders.iter().filter(|f| f.is_within(folder)) {
         notes.extend(
             store
                 .list(inside)?
@@ -50,7 +61,36 @@ pub(super) fn fiches_of(
                 .map(super::list_notes::summary),
         );
     }
-    Ok(CrmFiches::of(note, &notes))
+    Ok(Some(notes))
+}
+
+/// Refuse de remettre le CRM (ou l'agenda 12) `crm`, de type `owner`, là où son dossier des fiches
+/// existe déjà et contient une note qui n'est pas une fiche de ce CRM, sous-dossiers compris : il
+/// deviendrait un dossier mélangé, montré et non protégé (fiche 0163). Un dossier qui n'existe pas,
+/// vide ou qui ne contient que ses fiches est accepté. Même règle de « fiche » que
+/// [`fiche_folder_accepts`] : la fiche d'un autre CRM n'en est pas une.
+///
+/// # Errors
+///
+/// [`AppError::FolderAlreadyHoldsNotes`] si le dossier contient une autre note,
+/// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
+pub(super) fn ensure_fiche_folder_is_free(
+    store: &dyn NoteStore,
+    crm: &NotePath,
+    owner: ContentType,
+) -> Result<(), AppError> {
+    let Some(folder) = fiches_folder(crm) else {
+        return Ok(());
+    };
+    let Some(notes) = notes_under(store, &folder)? else {
+        return Ok(());
+    };
+    match CrmFiches::of(crm, &notes) {
+        Some(fiches) if !fiches.holds_only_fiches() => {
+            Err(AppError::FolderAlreadyHoldsNotes(folder, owner))
+        }
+        _ => Ok(()),
+    }
 }
 
 /// Le dossier des fiches (ou des événements) qui contient `note`, s'il y en a un : celui du CRM ou

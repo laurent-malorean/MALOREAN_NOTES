@@ -3,8 +3,9 @@
 //! gestes sur une carte mentale ou un canvas, espace non autorisé) ne sont jamais traduits : leur
 //! phrase est dite telle quelle.
 
-use domain::{ErrorText, HasErrorText, RefusedAttachment};
+use domain::{ContentType, ErrorText, HasErrorText, RefusedAttachment};
 
+use crate::error::folder_name;
 use crate::use_cases::ServersUnavailable;
 use crate::{
     AppError, ClaudeError, ClaudeStatus, EmptyLocation, MeaningError, MeaningIndexError,
@@ -44,6 +45,13 @@ impl HasErrorText for AppError {
             }
             Self::OnlyFichesInTheirFolder(folder) => {
                 ErrorText::new("erreurs-dossier-fiches-reserve").with("chemin", folder.to_path())
+            }
+            Self::FolderAlreadyHoldsNotes(folder, ContentType::Agenda12) => {
+                ErrorText::new("erreurs-dossier-deja-rempli-agenda")
+                    .with("nom", folder_name(folder))
+            }
+            Self::FolderAlreadyHoldsNotes(folder, _) => {
+                ErrorText::new("erreurs-dossier-deja-rempli-crm").with("nom", folder_name(folder))
             }
             Self::FicheStaysWithItsCrm(note) => {
                 ErrorText::new("erreurs-fiche-reste-avec-son-crm").with("chemin", note.to_path())

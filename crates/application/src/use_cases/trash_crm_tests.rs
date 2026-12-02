@@ -192,15 +192,28 @@ fn an_emptied_subfolder_comes_back_too() {
 }
 
 #[test]
-fn an_ordinary_note_stays_where_it_was_when_the_crm_comes_back() {
+fn a_crm_does_not_come_back_into_a_folder_that_kept_an_ordinary_note_until_it_leaves() {
     let store = workspace();
     store
         .write(&note("toto/crm1/ma-note.md"), "# Ma note")
         .unwrap();
     let trash = Trash::new(&store);
     trash.put_note(&note("toto/crm1.md")).unwrap();
+    // L'ancien dossier mélangé garde sa note : le CRM ne s'y remet pas (fiche 0163).
+    assert_eq!(
+        trash.restore_note(&note("toto/crm1.md")),
+        Err(AppError::FolderAlreadyHoldsNotes(
+            folder("toto/crm1"),
+            ContentType::Crm
+        ))
+    );
+    assert_eq!(trashed(&store).len(), 5);
+    // La note partie ailleurs, le CRM revient avec ses fiches.
+    store
+        .move_note(&note("toto/crm1/ma-note.md"), &note("toto/ma-note.md"))
+        .unwrap();
     trash.restore_note(&note("toto/crm1.md")).unwrap();
-    assert_eq!(kept(&store, "toto/crm1").len(), 5);
+    assert_eq!(kept(&store, "toto/crm1").len(), 4);
     assert!(trash.contents().unwrap().notes.is_empty());
 }
 

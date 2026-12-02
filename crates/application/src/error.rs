@@ -6,9 +6,23 @@ use domain::reading::RefusedReading;
 use domain::replacing::RefusedReplacement;
 use domain::reporting::RefusedReportingLine;
 use domain::research_notebook::RefusedEntry;
-use domain::{Folder, NotePath, RefusedAttachment};
+use domain::{ContentType, Folder, NotePath, RefusedAttachment};
 
 use crate::{AssistError, MeaningError, MeaningIndexError, StoreError, Unavailability};
+
+/// Le nom du dossier, tel que l'utilisateur le lit (vide pour la racine, qui n'en a pas).
+pub(crate) fn folder_name(folder: &Folder) -> &str {
+    folder.name().map_or("", |name| name.as_str())
+}
+
+/// Le propriétaire d'un dossier de fiches, avec son article : « le CRM » ou « l'agenda 12 ».
+fn owner_with_article(owner: ContentType) -> &'static str {
+    if owner == ContentType::Agenda12 {
+        "l'agenda 12"
+    } else {
+        "le CRM"
+    }
+}
 
 /// Ce que dit l'erreur d'un espace de travail que les IA ne peuvent pas viser.
 fn workspace_not_allowed(name: &str, allowed: &[String]) -> String {
@@ -70,6 +84,11 @@ pub enum AppError {
     /// type d'une fiche) ; une note qui le rendrait visible le déprotégerait (fiche 0158).
     #[error("le dossier « {} » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre", .0.to_path())]
     OnlyFichesInTheirFolder(Folder),
+    /// Un CRM (ou un agenda 12) ne revient pas de la corbeille dans un dossier de son nom qui contient
+    /// déjà des notes ordinaires : ce dossier serait mélangé, montré et non protégé. Rien ne bouge ;
+    /// l'utilisateur choisit un autre nom (fiche 0163). Porte le dossier et le type du propriétaire.
+    #[error("un dossier « {} » contient déjà des notes : choisis un autre nom pour {}", folder_name(.0), owner_with_article(*.1))]
+    FolderAlreadyHoldsNotes(Folder, ContentType),
     /// Une fiche d'un CRM (ou un événement d'un agenda 12) reste dans le dossier de son CRM : elle ne
     /// se range pas ailleurs comme une note ordinaire (fiche 0156).
     #[error("« {} » est une fiche d'un CRM (ou un événement d'un agenda 12) : elle reste dans le dossier de son CRM", .0.to_path())]
@@ -433,6 +452,14 @@ mod tests {
         assert_eq!(
             AppError::OnlyFichesInTheirFolder(folder("a/b")).to_string(),
             "le dossier « a/b » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre"
+        );
+        assert_eq!(
+            AppError::FolderAlreadyHoldsNotes(folder("a/Clients"), ContentType::Crm).to_string(),
+            "un dossier « Clients » contient déjà des notes : choisis un autre nom pour le CRM"
+        );
+        assert_eq!(
+            AppError::FolderAlreadyHoldsNotes(folder("salons"), ContentType::Agenda12).to_string(),
+            "un dossier « salons » contient déjà des notes : choisis un autre nom pour l'agenda 12"
         );
     }
 

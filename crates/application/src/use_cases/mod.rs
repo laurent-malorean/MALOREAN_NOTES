@@ -12,6 +12,8 @@ mod export;
 mod favorites;
 mod favorites_note;
 #[cfg(test)]
+mod fiche_folder_filled_tests;
+#[cfg(test)]
 mod fiche_folder_reserved_tests;
 mod folders;
 mod history;
