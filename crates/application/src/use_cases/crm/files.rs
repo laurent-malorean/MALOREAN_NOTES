@@ -64,7 +64,7 @@ impl<'a> CrmFiles<'a> {
         }
         let content = store.read(path)?.content;
         let crm = Crm::parse(&content).ok_or(AppError::NotACrm)?;
-        let stem = FolderName::parse(path.name().stem()).map_err(|_| AppError::NotACrm)?;
+        let stem = FolderName::existing(path.name().stem()).map_err(|_| AppError::NotACrm)?;
         Ok(Self {
             store,
             content,

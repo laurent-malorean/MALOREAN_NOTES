@@ -32,3 +32,16 @@ La barre du haut, la barre de mise en forme, les étiquettes de la note ouverte 
 ## 5. Décidé par l'utilisateur
 
 La racine ne montre que les notes posées à la racine, comme avant ; son nombre est celui de ces notes. Son nom, « Toutes les notes » (maquette), ne veut donc pas dire qu'elle liste toutes les notes de l'espace de travail : **décidé par l'utilisateur, qui a validé la barre latérale à la main, on garde ce comportement**. Une autre fonction pourrait lui faire lister toutes les notes de l'espace de travail (son nombre serait alors le total) : elle n'est pas demandée.
+
+## 6. Noms de dossiers et de notes qui commencent ou finissent par une espace (fiche 0161)
+
+Un dossier importé d'ailleurs peut porter une espace au début ou à la fin de son nom (`Matériel `, avec une espace à la fin). Il était écarté sans message, avec toutes ses notes ; c'est corrigé :
+
+- **Il est montré et géré comme les autres** : dans l'arbre des dossiers (avec son compte de notes et ses sous-dossiers), dans la liste des notes, par la recherche, les favoris, les onglets, la corbeille. Renommer, déplacer, mettre à la corbeille et restaurer ce dossier et ses notes marchent comme pour tout dossier ; ses pièces jointes suivent leur note.
+- **L'application ne renomme rien sur le disque** : le dossier garde son nom exact.
+- **Deux dossiers qui ne diffèrent que par cette espace** (`Matériel` et `Matériel `) restent deux dossiers distincts, comme dans le Finder, chacun avec ses notes. Déplacer l'un sur l'autre est refusé comme pour deux noms pris (« existe déjà »), jamais fusionné. L'espace de bord n'est pas visible dans l'arbre : les deux lignes paraissent identiques (afficher l'espace est à décider avec l'utilisateur).
+- **Ce que l'utilisateur tape est retaillé** : le nom saisi pour créer ou renommer un dossier perd ses espaces autour (« Travail  » donne `Travail`) ; un nom fait seulement d'espaces est refusé. Pour renommer un dossier à espace de bord, on tape le nouveau nom (« Matériel » est refusé si ce dossier-là existe déjà).
+- **Les autres refus ne changent pas** : vide, caché par un point initial, terminé par `.assets`, `node_modules`, contenant `/` ou `\`, plus de 255 octets (espaces comprises).
+- **Notes** : un fichier dont le nom a une espace avant l'extension (`ma note .md`) ou au début est une note comme les autres, distincte de `ma note.md`. Un fichier dont le nom finit par une espace après l'extension (`note.md `) n'est pas une note.
+- **Liens** : une note rangée dans un tel dossier se lie par son titre comme toute autre. Un lien ne distingue pas deux dossiers qui ne diffèrent que par l'espace de bord : si leurs notes ont le même titre, le lien est ambigu (voir `doc/format/note.md`).
+- Aucun texte nouveau à l'écran, aucun changement de forme : mêmes états, mêmes thèmes, mêmes fenêtres.

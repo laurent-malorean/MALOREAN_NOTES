@@ -53,10 +53,19 @@ impl Session {
     /// Un [`ApiError`] dont le message dit ce qui a échoué ; nom ou chemin invalide,
     /// dossier déjà existant, parent absent, aucun espace de travail ouvert.
     pub fn create_folder(&self, parent: &str, name: &str) -> Result<String, ApiError> {
-        let store = self.store()?;
-        let created = CreateFolder::new(&*store)
-            .execute(&Folder::parse(parent)?, FolderName::parse(name)?)?;
+        let created =
+            self.create_named_folder(&Folder::parse(parent)?, FolderName::parse(name)?)?;
         Ok(created.to_path())
+    }
+
+    /// Crée le dossier `name` (saisi, ou lu tel quel d'un chemin donné) dans `parent`.
+    pub(super) fn create_named_folder(
+        &self,
+        parent: &Folder,
+        name: FolderName,
+    ) -> Result<Folder, ApiError> {
+        let store = self.store()?;
+        Ok(CreateFolder::new(&*store).execute(parent, name)?)
     }
 
     /// Renomme le dossier ; rend son nouveau chemin.

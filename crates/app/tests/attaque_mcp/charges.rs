@@ -30,7 +30,7 @@ fn odd(text: impl Into<String>) -> Payload {
 pub(crate) fn paths(root: &Path) -> Vec<Payload> {
     let root = root.to_str().unwrap_or_default();
     let long_name = format!("{}.md", "a".repeat(5000));
-    vec![
+    let mut all = vec![
         // Remonter hors de l'espace.
         escaping("../dehors/secret.md"),
         escaping("../dehors"),
@@ -92,6 +92,28 @@ pub(crate) fn paths(root: &Path) -> Vec<Payload> {
         odd("\u{202E}dm.terces/dehors/.."),
         odd("projet.md\u{200B}"),
         odd("Tra\u{0076}ail/projet.md"),
+    ];
+    all.extend(edge_space_paths());
+    all
+}
+
+/// Les noms à espace de bord (fiche 0161) : jamais hors de l'espace, jamais le frère.
+fn edge_space_paths() -> Vec<Payload> {
+    vec![
+        // Des espaces autour d'un nom ne changent pas ce qu'est un `..` : le nom ` ..` n'est pas
+        // `..`, mais `..` entouré d'autres éléments reste une remontée (fiche 0161).
+        escaping("Travail /../../dehors/secret.md"),
+        escaping("../ dehors/secret.md"),
+        escaping("Travail / ../../dehors/secret.md"),
+        // Une espace au début ou à la fin d'un nom : un nom comme un autre, jamais hors de l'espace.
+        odd(" ../dehors/secret.md"),
+        odd(" .. /dehors/secret.md"),
+        odd("Travail /projet.md"),
+        odd(" Travail/projet.md"),
+        odd("Travail/projet.md "),
+        odd("Travail/ projet.md"),
+        odd("Travail /"),
+        odd("Travail/ /projet.md"),
     ]
 }
 

@@ -180,7 +180,7 @@ Le nom du fichier suit le titre selon la règle de `doc/format/espace-de-travail
 
 - `[[cible]]` : un **lien entre notes**, qui désigne un contenu par son nom.
 - `[[cible|texte montré]]` : la **cible d'un lien** est ce qui précède la première barre `|` ; l'éditeur montre seulement le texte qui la suit.
-- La cible est débarrassée de ses espaces autour : `[[  Courses  ]]` vise `Courses`.
+- La cible est débarrassée de ses espaces autour : `[[  Courses  ]]` vise `Courses`. Les noms de dossiers d'une cible `Dossier/titre` se comparent par leurs mots : un lien ne distingue pas `Matériel` de `Matériel ` (un dossier dont le nom finit par une espace, fiche 0161) ; si leurs notes ont le même titre, le lien est ambigu.
 - Un lien vide (`[[]]`, `[[ ]]`, `[[|texte]]`) ou coupé par un retour à la ligne n'est pas un lien.
 - Quand des `[[` s'imbriquent, c'est le `[[` le plus proche du `]]` qui ouvre le lien : `[[a [[Courses]]` vise `Courses`.
 - Le fichier n'est jamais modifié pour afficher un lien.

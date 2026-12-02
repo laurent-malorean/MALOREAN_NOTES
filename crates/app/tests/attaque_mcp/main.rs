@@ -8,6 +8,7 @@
 
 mod arguments;
 mod atelier;
+mod bords;
 mod champs;
 mod charges;
 mod chemins;

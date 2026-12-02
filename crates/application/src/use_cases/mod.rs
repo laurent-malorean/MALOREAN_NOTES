@@ -8,6 +8,8 @@ mod connection;
 mod create_note;
 mod crm;
 mod crm_fiches;
+#[cfg(test)]
+mod edge_space_names_tests;
 mod export;
 mod favorites;
 mod favorites_note;

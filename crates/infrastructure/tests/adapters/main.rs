@@ -23,6 +23,7 @@ mod daily_note;
 mod fs_agenda_12;
 mod fs_attachments;
 mod fs_crm_fiches;
+mod fs_edge_space_names;
 mod fs_exports;
 mod fs_gestures;
 mod fs_history;

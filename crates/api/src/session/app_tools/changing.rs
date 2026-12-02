@@ -131,34 +131,51 @@ impl Session {
     /// Le dossier `path`, avec chaque dossier qui manque sur son chemin ; un dossier qui existe
     /// déjà est laissé tel quel.
     pub(super) fn tool_create_folder(&self, arguments: &Value) -> Result<String, String> {
-        let path = self.ensure_folder(required(arguments, "path")?)?;
+        let wanted = self.typed_folder(required(arguments, "path")?)?;
+        let path = self.ensure_folder(&wanted)?;
         written(&Placed { path })
     }
 
-    /// Le dossier `path` existe, avec chaque dossier qui manquait sur son chemin ; rend son chemin.
+    /// Le dossier `folder` d'un outil qui crée un contenu : le chemin est lu entier d'abord (un
+    /// chemin refusé ne laisse rien derrière lui), puis chaque nom neuf est un nom saisi.
+    fn folder_argument(&self, arguments: &Value) -> Result<Folder, String> {
+        let path = optional(arguments, "folder").unwrap_or_default();
+        Folder::parse(path).map_err(said)?;
+        self.typed_folder(path)
+    }
+
+    /// Le dossier que désigne le chemin envoyé par l'IA pour créer des dossiers : un nom qui existe
+    /// déjà à cette place est lu tel quel, espaces autour comprises (`Matériel ` n'est pas
+    /// `Matériel`, fiche 0161) ; un nom neuf est un nom saisi, dont les espaces autour sont retirées.
     /// Le chemin entier est lu avant qu'un dossier soit créé : un chemin refusé (absolu, `..`,
     /// caché) ne laisse rien derrière lui (fiche 0156).
-    fn ensure_folder(&self, path: &str) -> Result<String, String> {
+    fn typed_folder(&self, path: &str) -> Result<Folder, String> {
         // Un chemin qui commence par `/` est un chemin du disque, pas un chemin de l'espace de
         // travail : refusé, pas relu depuis la racine.
         if path.starts_with('/') {
             return Err(said(InvalidFolderName(path.to_owned())));
         }
-        let names = path
-            .split('/')
-            .filter(|name| !name.is_empty())
-            .map(FolderName::parse)
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(said)?;
+        let existing = self
+            .list_existing_folders()
+            .map_err(|error| error.message)?;
+        let mut wanted = Folder::root();
+        for part in path.split('/').filter(|name| !name.is_empty()) {
+            let same = FolderName::existing(part)
+                .map(|name| wanted.join(name))
+                .ok()
+                .filter(|folder| existing.contains(&folder.to_path()));
+            wanted = match same {
+                Some(folder) => folder,
+                None => wanted.join(FolderName::parse(part).map_err(said)?),
+            };
+        }
         // Le chemin entier, avec ses bornes de longueur, est lu avant de créer le premier dossier.
-        let wanted = Folder::parse(
-            &names
-                .iter()
-                .map(FolderName::as_str)
-                .collect::<Vec<_>>()
-                .join("/"),
-        )
-        .map_err(said)?;
+        Folder::parse(&wanted.to_path()).map_err(said)
+    }
+
+    /// Le dossier `wanted` existe, avec chaque dossier qui manquait sur son chemin ; rend son
+    /// chemin.
+    fn ensure_folder(&self, wanted: &Folder) -> Result<String, String> {
         let existing = self
             .list_existing_folders()
             .map_err(|error| error.message)?;
@@ -166,7 +183,7 @@ impl Session {
         for name in wanted.names() {
             let folder = parent.join(name.clone());
             if !existing.contains(&folder.to_path()) {
-                self.create_folder(&parent.to_path(), name.as_str())
+                self.create_named_folder(&parent, name.clone())
                     .map_err(said)?;
             }
             parent = folder;
@@ -177,9 +194,8 @@ impl Session {
     /// Une carte mentale neuve, titrée `title`, dans `folder` : sa liste de départ `content`.
     fn tool_create_mind_map(&self, arguments: &Value) -> Result<String, String> {
         let title = required(arguments, "title")?;
-        let folder =
-            Folder::parse(optional(arguments, "folder").unwrap_or_default()).map_err(said)?;
-        self.ensure_folder(&folder.to_path())?;
+        let folder = self.folder_argument(arguments)?;
+        self.ensure_folder(&folder)?;
         let content = with_list(title, optional(arguments, "content").unwrap_or_default());
         let store = self.store().map_err(|error| error.message)?;
         let created = CreateNote::new(&*store)
@@ -195,9 +211,8 @@ impl Session {
     fn tool_create_crm(&self, arguments: &Value) -> Result<String, String> {
         let title = required(arguments, "title")?;
         Name::parse(title).map_err(|error| error.to_string())?;
-        let folder =
-            Folder::parse(optional(arguments, "folder").unwrap_or_default()).map_err(said)?;
-        self.ensure_folder(&folder.to_path())?;
+        let folder = self.folder_argument(arguments)?;
+        self.ensure_folder(&folder)?;
         let created = self.create_crm(&folder.to_path(), title).map_err(said)?;
         written(&created)
     }
@@ -206,9 +221,8 @@ impl Session {
     /// parents) par le cas d'usage de l'écran ; rend son chemin. Un dossier refusé ne crée rien.
     fn tool_create_research_notebook(&self, arguments: &Value) -> Result<String, String> {
         let title = required(arguments, "title")?;
-        let folder =
-            Folder::parse(optional(arguments, "folder").unwrap_or_default()).map_err(said)?;
-        self.ensure_folder(&folder.to_path())?;
+        let folder = self.folder_argument(arguments)?;
+        self.ensure_folder(&folder)?;
         let created = self
             .create_research_notebook(&folder.to_path(), title)
             .map_err(said)?;
@@ -219,9 +233,8 @@ impl Session {
     /// l'interface ; rend son chemin. Un dossier refusé ne crée rien.
     fn tool_create_canvas(&self, arguments: &Value) -> Result<String, String> {
         let title = required(arguments, "title")?;
-        let folder =
-            Folder::parse(optional(arguments, "folder").unwrap_or_default()).map_err(said)?;
-        self.ensure_folder(&folder.to_path())?;
+        let folder = self.folder_argument(arguments)?;
+        self.ensure_folder(&folder)?;
         let created = self.create_canvas(&folder.to_path(), title).map_err(said)?;
         written(&created)
     }
@@ -229,10 +242,9 @@ impl Session {
     /// Une note neuve, titrée `title`, dans `folder` : son texte `text` sous ce titre.
     pub(super) fn tool_create_note(&self, arguments: &Value) -> Result<String, String> {
         let title = required(arguments, "title")?;
-        let folder =
-            Folder::parse(optional(arguments, "folder").unwrap_or_default()).map_err(said)?;
+        let folder = self.folder_argument(arguments)?;
         // Un dossier neuf se crée avec la note : Claude n'a pas à l'appeler avant.
-        self.ensure_folder(&folder.to_path())?;
+        self.ensure_folder(&folder)?;
         let content = retitled(
             optional(arguments, "text").unwrap_or_default(),
             title.trim(),
@@ -253,8 +265,7 @@ impl Session {
             required(arguments, "template")?,
             required(arguments, "title")?,
         );
-        let folder =
-            Folder::parse(optional(arguments, "folder").unwrap_or_default()).map_err(said)?;
+        let folder = self.folder_argument(arguments)?;
         let templates_folder = self.chosen_templates_folder()?;
         let index = self.index().map_err(|error| error.message)?;
         let templates = ListNotes::new(&*index)
