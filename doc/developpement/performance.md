@@ -34,7 +34,7 @@ Relevés en lisant le code, pas encore chiffrés au moment de leur écriture :
 - **Liens entrants** : confirmé puis corrigé (fiche 0159) : l'écran les demandait à chaque ouverture et à chaque enregistrement d'une note, et le cas d'usage relisait toutes les notes de l'espace. Ils viennent maintenant de l'index (voir « Liens entrants : avant et après »).
 - **Recherche par les mots** : pour un mot fréquent, la recherche lit le contenu complet de chaque résultat avant de couper à 100. Les mots de deux lettres passent par un balayage, pas par l'index.
 - **Indexation initiale et reconstruction** : coût proportionnel à la taille totale des notes ; l'index de sens ajoute le calcul des vecteurs (lots de seize segments, modèle E5 petit).
-- **Menu des liens** et **création d'une note** : lisent aussi toutes les notes. Le menu des liens est mesuré à 10 000 notes (voir plus bas) : 653 à 669 ms.
+- **Menu des liens** : confirmé puis corrigé (fiche 0160) ; il ne relisait aucun fichier, mais le lien à écrire de chaque contenu parcourait tous les contenus (voir « Menu des liens : avant et après »). **Création d'une note** : lit les notes du dossier ; pas de signal.
 
 ## Chiffres
 
@@ -74,7 +74,7 @@ Première référence, mesurée le 2 décembre 2026 (commit 86cc4151, Apple M4, 
 - **Recherche par les mots, mot fréquent : confirmé.** 42,5 ms contre 1,4 ms pour un mot peu fréquent à 1 000 notes ; 129,8 ms contre 46,8 ms à 10 000 notes. Le mot de deux lettres (balayage du texte) coûte 33 ms à 1 000 notes ; à 10 000 notes, pas de chiffre valide.
 - **Indexation initiale : proportionnelle**, 0,8 ms par note (0,79 s pour 1 000, 8,0 s pour 10 000). Pas de dérive visible.
 - **Calcul des vecteurs de sens : le plus gros coût mesuré.** 193 s pour 1 000 notes et environ 36 minutes pour 10 000 (calculés), contre moins d'une seconde pour tout le reste de l'indexation. Il se paie une fois par note modifiée en tâche de fond.
-- **Menu des liens et création d'une note** : 7,5 ms et 5,7 ms à 1 000 notes, pas de signal. À 10 000 notes (série du soir, machine calme) : le menu des liens 653 à 669 ms (signal, voir plus bas), la création d'une note 14 ms.
+- **Menu des liens et création d'une note** : 7,5 ms et 5,7 ms à 1 000 notes, pas de signal. À 10 000 notes (série du soir, machine calme) : le menu des liens 653 à 669 ms (signal : confirmé puis corrigé par la fiche 0160, voir plus bas), la création d'une note 14 ms.
 - **Ouverture, listes, enregistrement à 1 000 notes** : tous sous 25 ms. Rien de lent.
 
 ### Liens entrants : avant et après (fiche 0159)
@@ -88,6 +88,19 @@ Mesure du 2 décembre 2026 (soir), Apple M4, 10 cœurs, 32 Gio, macOS 26.6.1, `r
 - Le coût d'une demande n'est plus proportionnel au nombre de notes lues dans les fichiers : il n'en lit plus aucune. Il reste proportionnel au nombre de notes par la liste des résumés que l'index donne (titres, types) pour résoudre les liens : environ 1,3 ms pour 1 000 notes et 18 ms pour 10 000, soit 55 fois moins à 10 000 notes.
 - Ce que la mesure ne dit pas : la note de départ du banc (la première des notes moyennes d'essai) n'a aucun lien entrant (« 0 résultats » avant comme après) ; l'équivalence des résultats est affirmée par les tests de caractérisation, pas par le banc.
 - Le suivi des liens à l'écriture ne coûte pas de façon mesurable : enregistrement d'une note moyenne 6,0 ms avant, 6,2 ms après (1 000 notes) ; indexation initiale 398 ms avant, 408 ms après (1 000 notes), 6,06 s avant, 6,27 s après (10 000 notes, soit 3 % de plus) ; reconstruction 396 ms avant, 397 ms après (1 000 notes) ; mise à jour de l'index sans changement 3,8 ms avant et après (1 000 notes), 55 ms avant et après (10 000 notes).
-- Nouveau chiffre : le **menu des liens** coûte 653 ms (avant) et 669 ms (après, même code) à 10 000 notes contre 6,4 ms à 1 000 notes : plus que proportionnel (le lien à écrire est cherché pour chaque contenu). Suspect à traiter à part ; hors de la fiche 0159.
+- Nouveau chiffre : le **menu des liens** coûte 653 ms (avant) et 669 ms (après, même code) à 10 000 notes contre 6,4 ms à 1 000 notes : plus que proportionnel. Traité par la fiche 0160 (section suivante).
+
+### Menu des liens : avant et après (fiche 0160)
+
+Mesure du 2 décembre 2026 (soir), Apple M4, 10 cœurs, 32 Gio, macOS 26.6.1, `release`, mêmes espaces générés (graine 20261202), 9 passes chaudes. Le « avant » est le banc construit avec le code du domaine du commit 9ca846e1 (liens parcourant tous les contenus), le « après » celui du commit de la fiche 0160. Les deux séries ont été jouées l'une après l'autre, un banc à la fois, aucune CI en cours.
+
+- Charge de la machine : « avant » de 4,7 à 3,5 sur 10 cœurs, « après » de 4,7 à 3,4, sous la limite visée (7,0), aucun avertissement du banc : les chiffres sont valides.
+- 1 000 notes. Avant : 6,33 ms à chaud (froid 6,46 ms, 95e centile 6,53 ms). Après : 2,67 ms à chaud (froid 2,74 ms, 95e centile 2,74 ms).
+- 10 000 notes. Avant : 665 ms à chaud (froid 663 ms, 95e centile 672 ms). Après : 35,3 ms à chaud (froid 35,9 ms, 95e centile 36,4 ms). Soit 19 fois moins à 10 000 notes.
+- Avant, dix fois plus de notes coûtaient 105 fois plus de temps (carré du nombre de contenus) ; après, 13 fois plus pour 10 fois plus de notes : le coût est proportionnel au nombre de contenus.
+- Où va le temps après la correction (10 000 notes, mesure ponctuelle avec des chronomètres posés puis retirés, charge de 5,5) : lecture des résumés dans l'index 9,5 ms, construction de la table des noms 9,3 ms, lien à écrire de chaque contenu 14 ms.
+- Séries antérieures, polluées (charge de 7,0 à 16,3), gardées pour mémoire : avant 664 ms, après de 44,5 à 55,9 ms à 10 000 notes. La série calme de la fiche 0159 donnait déjà 653 à 669 ms avant.
+- Le filtrage de ce qui est tapé se fait côté écran sur la liste reçue : mesuré à 10 000 contenus dans Node (sans la WebView, hors du banc), de 10 ms (rien qui correspond) à 37 ms (plusieurs mots) par lettre. Ni le passage par le pont Tauri (10 000 lignes à convertir) ni l'affichage ne sont mesurés par le banc.
+- Les liens entrants, les favoris et la résolution des liens d'une note passent par la même table : ils en profitent, sans nouveau chiffre.
 
 Aucun budget n'est proposé : les cibles se décident ensuite, avec une série machine calme.
