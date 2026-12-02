@@ -37,6 +37,19 @@ fn a_project_takes_the_least_used_color_of_the_crm_the_first_in_case_of_tie() {
 }
 
 #[test]
+fn a_project_whose_file_name_differs_only_by_case_from_a_file_gets_the_next_free_name() {
+    let store = workspace();
+    store
+        .write(&path("clients/projets/Salon.md"), "Une note.\n")
+        .unwrap();
+    store
+        .write(&path("clients/projets/SALON-2.md"), "Une autre.\n")
+        .unwrap();
+    assert_eq!(create(&store, "salon").unwrap().as_str(), "salon-3");
+    assert_eq!(text(&store, "clients/projets/Salon.md"), "Une note.\n");
+}
+
+#[test]
 fn two_projects_never_share_a_name() {
     let store = workspace();
     assert_eq!(

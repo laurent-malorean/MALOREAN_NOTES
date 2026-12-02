@@ -44,6 +44,20 @@ fn two_companies_never_share_a_name_but_may_share_a_file_name() {
 }
 
 #[test]
+fn a_company_whose_file_name_differs_only_by_case_from_a_file_gets_the_next_free_name() {
+    let store = workspace();
+    store
+        .write(&path("clients/entreprises/Zeta.md"), "Une note.\n")
+        .unwrap();
+    store
+        .write(&path("clients/entreprises/ZETA-2.md"), "Une autre.\n")
+        .unwrap();
+    let created = CreateCompany::new(&store).execute(&crm(), "zeta").unwrap();
+    assert_eq!(created.as_str(), "zeta-3");
+    assert_eq!(text(&store, "clients/entreprises/Zeta.md"), "Une note.\n");
+}
+
+#[test]
 fn a_company_is_renamed_keeps_its_file_name_and_its_other_fields_change_alone() {
     let store = workspace();
     change(

@@ -119,6 +119,7 @@ Format : `doc/format/crm.md`. Le texte sous le titre d'un projet n'est jamais mo
 - Dans un CRM, deux entreprises, deux personnes ou deux projets ne portent pas le même nom : deux noms sont les mêmes quand ils sont égaux sans majuscules, sans accents et sans ponctuation. Le nom est refusé avec un message.
 - Un **e-mail déjà connu** d'une autre personne du CRM est signalé à la saisie (risque de doublon), sans bloquer.
 - Plusieurs actions peuvent porter le même titre.
+- **Le nom de fichier d'une fiche neuve est toujours libre** (fiche 0162) : quel que soit le chemin de création (écran, outil de Claude, serveur MCP), si un fichier du dossier de la sorte a déjà ce nom, à la casse près (`Paul.md` et `paul.md` sont le même fichier sur le Mac), la fiche prend le premier suffixe libre, `-2`, `-3`… (`paul-2.md`), comme une note ordinaire. La création n'est jamais refusée pour cette raison et n'écrase jamais le fichier existant. Seul le **nom** (le titre) d'une entreprise, d'une personne ou d'un projet reste refusé quand une autre fiche du CRM le porte déjà (premier point de ce paragraphe).
 
 ### 4.8 Ce que le CRM change en enregistrant
 

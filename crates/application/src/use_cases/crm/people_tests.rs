@@ -68,6 +68,25 @@ fn two_people_never_share_a_name_but_may_share_a_file_name() {
 }
 
 #[test]
+fn a_person_whose_file_name_differs_only_by_case_from_a_file_gets_the_next_free_name() {
+    let store = workspace();
+    store
+        .write(&path("clients/personnes/Paul-Martin.md"), "Une note.\n")
+        .unwrap();
+    store
+        .write(&path("clients/personnes/PAUL-MARTIN-2.md"), "Une autre.\n")
+        .unwrap();
+    assert_eq!(
+        create(&store, "paul martin", None).unwrap().as_str(),
+        "paul-martin-3"
+    );
+    assert_eq!(
+        text(&store, "clients/personnes/Paul-Martin.md"),
+        "Une note.\n"
+    );
+}
+
+#[test]
 fn the_first_person_creates_her_folder() {
     let store = InMemoryNoteStore::with_notes(&[("c.md", "---\ntype: crm\n---\n# C\n")]);
     CreatePerson::new(&store, &FixedClock::default())

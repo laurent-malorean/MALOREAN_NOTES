@@ -11,6 +11,7 @@ Règles communes :
 - **Un seul geste par appel** : le changement d'une fiche prend une `operation` qui nomme le geste de l'interface ; une opération inconnue donne « `…` is not an operation of change_crm_…: … » avec la liste des opérations.
 - **Les colonnes du Kanban** sont `TODO`, les étapes du CRM, `Done` et `Cancel` ; le statut d'une action se change avec `move_crm_action`, avec le nom exact d'une colonne.
 - **Une couleur** est un nom de la palette de l'application (rouge, orange, jaune, vert, turquoise, bleu, violet, rose, marron, ardoise ; majuscules et espaces ignorés), jamais un hexadécimal.
+- **Une fiche créée prend toujours un nom de fichier libre** (`create_crm_action`, `create_crm_person`, `create_crm_company`, `create_crm_project`) : si le dossier a déjà un fichier de ce nom, à la casse près, la `ref` rendue porte le premier suffixe libre (`jean-dupont-2`), sans erreur. Seul un **nom** déjà porté par une autre entreprise, personne ou projet du CRM est refusé (fiche 0162).
 - **Un jour** s'écrit `2026-11-24`.
 - **Un canal** est l'un de : appel, e-mail, rendez-vous, courrier, salon, réseau social, autre (majuscules et accents ignorés).
 - **Une suppression** met la fiche à la corbeille (jamais effacée) et nettoie les fiches qui la nomment, comme l'interface. Ne rien supprimer sans que l'utilisateur le demande.

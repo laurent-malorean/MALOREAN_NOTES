@@ -71,6 +71,29 @@ fn two_actions_of_the_same_title_the_same_day_get_two_names() {
 }
 
 #[test]
+fn an_action_whose_file_name_differs_only_by_case_from_a_file_gets_the_next_free_name() {
+    let store = workspace();
+    store
+        .write(
+            &path("clients/actions/2026-11-16-Appeler-Paul.md"),
+            "Une note.\n",
+        )
+        .unwrap();
+    assert_eq!(
+        create(&store, titled("appeler paul")).unwrap().as_str(),
+        "2026-11-16-appeler-paul-2"
+    );
+    assert_eq!(
+        create(&store, titled("APPELER PAUL")).unwrap().as_str(),
+        "2026-11-16-appeler-paul-3"
+    );
+    assert_eq!(
+        text(&store, "clients/actions/2026-11-16-Appeler-Paul.md"),
+        "Une note.\n"
+    );
+}
+
+#[test]
 fn the_first_action_creates_its_folders() {
     let store =
         InMemoryNoteStore::with_notes(&[("Ventes/pipeline.md", "---\ntype: crm\n---\n# P\n")]);

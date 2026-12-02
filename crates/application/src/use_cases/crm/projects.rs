@@ -37,7 +37,7 @@ impl<'a> CreateProject<'a> {
         let name = Name::unique(name, fiches.projects.iter().map(|(_, p)| p.name.as_str()))?;
         let color = Color::least_used(fiches.projects.iter().map(|(_, p)| p.color));
         let taken = files.names(CrmKind::Project)?;
-        let file = file_name_of(&name, |candidate| taken.contains(candidate));
+        let file = file_name_of(&name, &taken);
         files.write_new(CrmKind::Project, &file, &Project::new_content(&name, color))
     }
 }

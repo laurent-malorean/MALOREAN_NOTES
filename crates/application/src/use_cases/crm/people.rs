@@ -48,7 +48,7 @@ impl<'a> CreatePerson<'a> {
             files.read(CrmKind::Company, company)?;
         }
         let taken = files.names(CrmKind::Person)?;
-        let file = file_name_of(&name, |candidate| taken.contains(candidate));
+        let file = file_name_of(&name, &taken);
         let content = Person::new_content(&name, company, today);
         files.write_new(CrmKind::Person, &file, &content)
     }
