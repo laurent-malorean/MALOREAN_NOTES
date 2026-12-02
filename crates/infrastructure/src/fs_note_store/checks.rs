@@ -6,6 +6,8 @@ use std::fs;
 use application::StoreError;
 use domain::{Folder, NotePath};
 
+use crate::fs_confinement::confined;
+
 use super::{FsNoteStore, TRASH_FOLDER, unavailable};
 
 impl FsNoteStore {
@@ -25,6 +27,18 @@ impl FsNoteStore {
         } else {
             Err(StoreError::FolderNotFound(folder.clone()))
         }
+    }
+
+    /// Le dossier des pièces jointes de la note n'est pas un lien qui mène hors de l'espace de
+    /// travail (fiche 0153) : une pièce jointe ne s'écrit, ne se lit ni ne se liste au bout d'un lien.
+    pub(super) fn check_attachments_inside(&self, note: &NotePath) -> Result<(), StoreError> {
+        confined(&self.root, &self.attachment_path(note))
+    }
+
+    /// Une pièce jointe est un vrai fichier du dossier des pièces jointes, pas un lien (qui pourrait
+    /// mener hors de l'espace de travail).
+    pub(super) fn is_attachment_file(path: &std::path::Path) -> bool {
+        fs::symlink_metadata(path).is_ok_and(|metadata| metadata.is_file())
     }
 
     /// Écrire sous ce nom remplacerait un autre fichier du dossier si le disque ignore la casse

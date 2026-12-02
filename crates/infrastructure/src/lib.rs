@@ -10,6 +10,7 @@ mod claude_launch;
 mod claude_server_access;
 mod claude_servers;
 mod claude_stream;
+mod fs_confinement;
 mod fs_connection_keys;
 mod fs_export_store;
 mod fs_gestures;

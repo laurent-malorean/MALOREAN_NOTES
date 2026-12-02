@@ -13,6 +13,7 @@ use application::{History, HistoryOpener, HistoryPlace, StoreError, WorkspaceLoc
 use domain::history::Version;
 use domain::{Folder, FolderName, NotePath};
 
+use crate::fs_confinement::confined;
 use crate::fs_note_store::TRASH_FOLDER;
 
 /// Le dossier de l'historique : caché, il n'est ni listé, ni cherché, ni indexé, ni surveillé.
@@ -52,6 +53,12 @@ impl FsHistory {
             .join(note.name().as_str())
     }
 
+    /// `path` reste dans l'espace de travail une fois ses liens suivis : un dossier `.history` (ou un
+    /// de ses dossiers) qui n'est qu'un lien vers l'extérieur n'est ni lu ni écrit (fiche 0153).
+    fn confine(&self, path: &Path) -> Result<(), StoreError> {
+        confined(&self.root, path)
+    }
+
     fn version_path(&self, note: &NotePath, version: &Version) -> PathBuf {
         self.note_path(HistoryPlace::Workspace, note)
             .join(format!("{}{VERSION_EXTENSION}", version.id()))
@@ -60,7 +67,9 @@ impl FsHistory {
 
 impl History for FsHistory {
     fn versions(&self, note: &NotePath) -> Result<Vec<Version>, StoreError> {
-        let entries = match fs::read_dir(self.note_path(HistoryPlace::Workspace, note)) {
+        let folder = self.note_path(HistoryPlace::Workspace, note);
+        self.confine(&folder)?;
+        let entries = match fs::read_dir(folder) {
             Ok(entries) => entries,
             Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
             Err(error) => return Err(unavailable(&error)),
@@ -78,7 +87,9 @@ impl History for FsHistory {
     }
 
     fn read_version(&self, note: &NotePath, version: &Version) -> Result<String, StoreError> {
-        fs::read_to_string(self.version_path(note, version)).map_err(|error| {
+        let path = self.version_path(note, version);
+        self.confine(&path)?;
+        fs::read_to_string(path).map_err(|error| {
             if error.kind() == io::ErrorKind::NotFound {
                 StoreError::VersionNotFound(*version)
             } else {
@@ -94,6 +105,7 @@ impl History for FsHistory {
         content: &str,
     ) -> Result<(), StoreError> {
         let folder = self.note_path(HistoryPlace::Workspace, note);
+        self.confine(&folder)?;
         let temporary = folder.join(format!(
             "{TEMPORARY_PREFIX}{}{VERSION_EXTENSION}",
             version.id()
@@ -111,6 +123,7 @@ impl History for FsHistory {
     }
 
     fn remove_versions(&self, note: &NotePath, versions: &[Version]) -> Result<(), StoreError> {
+        self.confine(&self.note_path(HistoryPlace::Workspace, note))?;
         for version in versions {
             match fs::remove_file(self.version_path(note, version)) {
                 Err(error) if error.kind() != io::ErrorKind::NotFound => {
@@ -127,11 +140,13 @@ impl History for FsHistory {
         (from_place, from): (HistoryPlace, &NotePath),
         (to_place, to): (HistoryPlace, &NotePath),
     ) -> Result<(), StoreError> {
-        merge_into(
-            &self.note_path(from_place, from),
-            &self.note_path(to_place, to),
-        )
-        .map_err(|e| unavailable(&e))
+        let (from, to) = (
+            self.note_path(from_place, from),
+            self.note_path(to_place, to),
+        );
+        self.confine(&from)?;
+        self.confine(&to)?;
+        merge_into(&from, &to).map_err(|e| unavailable(&e))
     }
 
     fn move_folder_versions(
@@ -139,15 +154,19 @@ impl History for FsHistory {
         (from_place, from): (HistoryPlace, &Folder),
         (to_place, to): (HistoryPlace, &Folder),
     ) -> Result<(), StoreError> {
-        merge_into(
-            &self.folder_path(from_place, from),
-            &self.folder_path(to_place, to),
-        )
-        .map_err(|e| unavailable(&e))
+        let (from, to) = (
+            self.folder_path(from_place, from),
+            self.folder_path(to_place, to),
+        );
+        self.confine(&from)?;
+        self.confine(&to)?;
+        merge_into(&from, &to).map_err(|e| unavailable(&e))
     }
 
     fn empty_trash(&self) -> Result<(), StoreError> {
-        match fs::remove_dir_all(self.base(HistoryPlace::Trash)) {
+        let base = self.base(HistoryPlace::Trash);
+        self.confine(&base)?;
+        match fs::remove_dir_all(base) {
             Err(error) if error.kind() != io::ErrorKind::NotFound => Err(unavailable(&error)),
             _ => Ok(()),
         }
