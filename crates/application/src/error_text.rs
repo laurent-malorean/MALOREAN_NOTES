@@ -39,6 +39,9 @@ impl HasErrorText for AppError {
             Self::FolderInsideItself(folder) => {
                 ErrorText::new("erreurs-dossier-dans-lui-meme").with("chemin", folder.to_path())
             }
+            Self::FicheFolderProtected(folder) => {
+                ErrorText::new("erreurs-dossier-fiches-protege").with("chemin", folder.to_path())
+            }
             Self::RootIsFixed => ErrorText::new("erreurs-racine-fixe"),
             Self::RootCannotBeTrashed => ErrorText::new("erreurs-racine-pas-a-la-corbeille"),
             Self::AttachmentRefused(RefusedAttachment::UnsupportedType(kind)) => {

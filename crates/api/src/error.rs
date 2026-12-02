@@ -88,6 +88,17 @@ impl ApiError {
         )
     }
 
+    /// L'export vise un emplacement que l'utilisateur n'a pas choisi dans la fenêtre
+    /// d'enregistrement (ou qu'un export a déjà utilisé) : rien n'est écrit.
+    pub(crate) fn export_not_chosen(location: &str) -> Self {
+        Self::said(
+            &ErrorText::new("erreurs-export-non-choisi").with("emplacement", location),
+            format!(
+                "l'emplacement « {location} » n'a pas été choisi dans la fenêtre d'enregistrement : rien n'est écrit"
+            ),
+        )
+    }
+
     /// La session n'a pas de presse-papiers où copier.
     pub(crate) fn clipboard_unavailable() -> Self {
         Self::said(

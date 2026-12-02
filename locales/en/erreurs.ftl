@@ -25,6 +25,7 @@ erreurs-note-illisible = The note “{ $chemin }” isn’t readable text (UTF-8
 erreurs-dossier-introuvable = The folder “{ $chemin }” doesn’t exist
 erreurs-dossier-existe = A folder “{ $chemin }” already exists
 erreurs-dossier-dans-lui-meme = The folder “{ $chemin }” can’t be moved into itself or into one of its subfolders
+erreurs-dossier-fiches-protege = The folder “{ $chemin }” holds the records of a CRM (or the events of an agenda 12): it follows its CRM, which takes it along when the CRM is renamed, moved or put in the trash
 erreurs-racine-fixe = The workspace itself can be neither renamed nor moved
 erreurs-racine-pas-a-la-corbeille = The workspace itself can’t be moved to Trash
 erreurs-piece-jointe-refusee = “{ $type }” can’t be attached to a note: only images (PNG, JPEG, GIF, WebP, HEIC, TIFF, SVG) and PDFs
@@ -168,6 +169,7 @@ erreurs-sens-echec = Search by meaning failed ({ $cause }); meanwhile, only the 
 
 ## Export, impression, fenêtre, système
 erreurs-export-indisponible = Export isn’t available
+erreurs-export-non-choisi = The location “{ $emplacement }” was not chosen in the save window: nothing is written
 erreurs-presse-papiers-indisponible = The clipboard isn’t available
 erreurs-pdf-echec = The PDF couldn’t be written: { $raison }
 erreurs-impression-echec = Printing couldn’t start: { $raison }

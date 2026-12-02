@@ -25,6 +25,7 @@ erreurs-note-illisible = la note « { $chemin } » n'est pas un texte lisible (U
 erreurs-dossier-introuvable = le dossier « { $chemin } » n'existe pas
 erreurs-dossier-existe = un dossier « { $chemin } » existe déjà
 erreurs-dossier-dans-lui-meme = le dossier « { $chemin } » ne peut pas aller dans lui-même ni dans l'un de ses sous-dossiers
+erreurs-dossier-fiches-protege = le dossier « { $chemin } » est celui des fiches d'un CRM (ou des événements d'un agenda 12) : il suit son CRM, qui l'emmène quand on le renomme, le déplace ou le met à la corbeille
 erreurs-racine-fixe = l'espace de travail lui-même ne peut être ni renommé ni déplacé
 erreurs-racine-pas-a-la-corbeille = l'espace de travail lui-même ne peut pas aller dans la corbeille
 erreurs-piece-jointe-refusee = « { $type } » ne peut pas être joint à une note : seulement les images (PNG, JPEG, GIF, WebP, HEIC, TIFF, SVG) et les PDF
@@ -168,6 +169,7 @@ erreurs-sens-echec = la recherche par le sens a échoué ({ $cause }) ; en atten
 
 ## Export, impression, fenêtre, système
 erreurs-export-indisponible = l'export n'est pas disponible
+erreurs-export-non-choisi = l'emplacement « { $emplacement } » n'a pas été choisi dans la fenêtre d'enregistrement : rien n'est écrit
 erreurs-presse-papiers-indisponible = le presse-papiers n'est pas disponible
 erreurs-pdf-echec = le PDF n'a pas pu être écrit : { $raison }
 erreurs-impression-echec = l'impression n'a pas pu commencer : { $raison }

@@ -1,9 +1,10 @@
 //! Ranger les notes dans des dossiers : les lister, en créer, les renommer, les déplacer.
 
-use domain::crm::without_fiche_folders;
+use domain::crm::{is_in_fiche_folder, without_fiche_folders};
 use domain::folder::sort_for_display;
 use domain::{Folder, FolderName};
 
+use crate::use_cases::Trash;
 use crate::{AppError, NoteIndex, NoteStore};
 
 /// Les dossiers de l'espace de travail, dans l'ordre de l'arbre.
@@ -55,6 +56,16 @@ impl<'a> ListShownFolders<'a> {
     }
 }
 
+/// Refuse d'agir sur le dossier des fiches d'un CRM (ou des événements d'un agenda 12), ou l'un de
+/// ses sous-dossiers : il suit son CRM, qui l'emmène quand il change de nom, de place ou d'état
+/// (fiche 0147). Une seule règle pour l'écran, les outils des IA et Claude.
+fn ensure_not_a_fiche_folder(index: &dyn NoteIndex, folder: &Folder) -> Result<(), AppError> {
+    if is_in_fiche_folder(folder, &index.all_notes()?) {
+        return Err(AppError::FicheFolderProtected(folder.clone()));
+    }
+    Ok(())
+}
+
 /// Crée un dossier vide dans un autre.
 #[derive(Debug)]
 pub struct CreateFolder<'a> {
@@ -85,24 +96,26 @@ impl<'a> CreateFolder<'a> {
 #[derive(Debug)]
 pub struct RenameFolder<'a> {
     store: &'a dyn NoteStore,
+    index: &'a dyn NoteIndex,
 }
 
 impl<'a> RenameFolder<'a> {
-    /// Le cas d'usage, branché sur l'espace de travail ouvert.
+    /// Le cas d'usage, branché sur l'espace de travail ouvert et son index.
     #[must_use]
-    pub fn new(store: &'a dyn NoteStore) -> Self {
-        Self { store }
+    pub fn new(store: &'a dyn NoteStore, index: &'a dyn NoteIndex) -> Self {
+        Self { store, index }
     }
 
     /// Le dossier sous son nouveau nom.
     ///
     /// # Errors
     ///
-    /// [`AppError::RootIsFixed`] pour la racine, [`AppError::FolderNameTaken`] si un
-    /// dossier voisin porte ce nom, [`AppError::FolderNotFound`] si le dossier n'existe pas,
+    /// [`AppError::RootIsFixed`] pour la racine, [`AppError::FicheFolderProtected`] pour le dossier
+    /// des fiches d'un CRM, [`AppError::FolderNameTaken`] si un dossier voisin porte ce nom, [`AppError::FolderNotFound`] si le dossier n'existe pas,
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, folder: &Folder, name: FolderName) -> Result<Folder, AppError> {
         let parent = folder.parent().ok_or(AppError::RootIsFixed)?;
+        ensure_not_a_fiche_folder(self.index, folder)?;
         let renamed = parent.join(name);
         if &renamed != folder {
             self.store.move_folder(folder, &renamed)?;
@@ -115,25 +128,28 @@ impl<'a> RenameFolder<'a> {
 #[derive(Debug)]
 pub struct MoveFolder<'a> {
     store: &'a dyn NoteStore,
+    index: &'a dyn NoteIndex,
 }
 
 impl<'a> MoveFolder<'a> {
-    /// Le cas d'usage, branché sur l'espace de travail ouvert.
+    /// Le cas d'usage, branché sur l'espace de travail ouvert et son index.
     #[must_use]
-    pub fn new(store: &'a dyn NoteStore) -> Self {
-        Self { store }
+    pub fn new(store: &'a dyn NoteStore, index: &'a dyn NoteIndex) -> Self {
+        Self { store, index }
     }
 
     /// Le dossier à sa nouvelle place, dans `into` ; inchangé s'il y est déjà.
     ///
     /// # Errors
     ///
-    /// [`AppError::RootIsFixed`] pour la racine, [`AppError::FolderInsideItself`] si `into`
+    /// [`AppError::RootIsFixed`] pour la racine, [`AppError::FicheFolderProtected`] pour le dossier
+    /// des fiches d'un CRM, [`AppError::FolderInsideItself`] si `into`
     /// est le dossier ou l'un de ses sous-dossiers, [`AppError::FolderNameTaken`] si `into`
     /// contient déjà un dossier de ce nom, [`AppError::FolderNotFound`] si l'un des deux
     /// n'existe pas, [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, folder: &Folder, into: &Folder) -> Result<Folder, AppError> {
         let name = folder.name().ok_or(AppError::RootIsFixed)?;
+        ensure_not_a_fiche_folder(self.index, folder)?;
         if into.is_within(folder) {
             return Err(AppError::FolderInsideItself(folder.clone()));
         }
@@ -142,6 +158,35 @@ impl<'a> MoveFolder<'a> {
             self.store.move_folder(folder, &moved)?;
         }
         Ok(moved)
+    }
+}
+
+/// Met un dossier, avec tout ce qu'il contient, à la corbeille.
+#[derive(Debug)]
+pub struct TrashFolder<'a> {
+    store: &'a dyn NoteStore,
+    index: &'a dyn NoteIndex,
+}
+
+impl<'a> TrashFolder<'a> {
+    /// Le cas d'usage, branché sur l'espace de travail ouvert et son index.
+    #[must_use]
+    pub fn new(store: &'a dyn NoteStore, index: &'a dyn NoteIndex) -> Self {
+        Self { store, index }
+    }
+
+    /// Le chemin du dossier dans la corbeille (`Nom 2`, `Nom 3`… s'il y en a déjà un).
+    ///
+    /// # Errors
+    ///
+    /// [`AppError::RootCannotBeTrashed`] pour la racine, [`AppError::FicheFolderProtected`] pour
+    /// le dossier des fiches d'un CRM (il part avec son CRM), [`AppError::FolderNotFound`] si le
+    /// dossier n'existe pas, [`AppError::StorageUnavailable`] si le stockage ne répond pas.
+    pub fn execute(&self, folder: &Folder) -> Result<Folder, AppError> {
+        if folder.parent().is_some() {
+            ensure_not_a_fiche_folder(self.index, folder)?;
+        }
+        Trash::new(self.store).put_folder(folder)
     }
 }
 
@@ -233,7 +278,7 @@ mod tests {
     #[test]
     fn a_renamed_folder_keeps_its_place_and_its_notes() {
         let store = store();
-        let renamed = RenameFolder::new(&store)
+        let renamed = RenameFolder::new(&store, &indexed(&store))
             .execute(&folder("Travail/Réunions"), name("Comptes rendus"))
             .unwrap();
         assert_eq!(renamed, folder("Travail/Comptes rendus"));
@@ -244,7 +289,7 @@ mod tests {
     #[test]
     fn renaming_a_folder_to_its_own_name_changes_nothing() {
         let store = store();
-        let renamed = RenameFolder::new(&store)
+        let renamed = RenameFolder::new(&store, &indexed(&store))
             .execute(&folder("perso"), name("perso"))
             .unwrap();
         assert_eq!(renamed, folder("perso"));
@@ -254,11 +299,11 @@ mod tests {
     fn the_root_cannot_be_renamed_nor_moved() {
         let store = store();
         assert_eq!(
-            RenameFolder::new(&store).execute(&Folder::root(), name("x")),
+            RenameFolder::new(&store, &indexed(&store)).execute(&Folder::root(), name("x")),
             Err(AppError::RootIsFixed)
         );
         assert_eq!(
-            MoveFolder::new(&store).execute(&Folder::root(), &folder("perso")),
+            MoveFolder::new(&store, &indexed(&store)).execute(&Folder::root(), &folder("perso")),
             Err(AppError::RootIsFixed)
         );
     }
@@ -266,7 +311,7 @@ mod tests {
     #[test]
     fn a_moved_folder_takes_its_notes_along() {
         let store = store();
-        let moved = MoveFolder::new(&store)
+        let moved = MoveFolder::new(&store, &indexed(&store))
             .execute(&folder("Travail/Réunions"), &folder("perso"))
             .unwrap();
         assert_eq!(moved, folder("perso/Réunions"));
@@ -277,7 +322,7 @@ mod tests {
     #[test]
     fn a_folder_moved_where_it_already_is_stays() {
         let store = store();
-        let moved = MoveFolder::new(&store)
+        let moved = MoveFolder::new(&store, &indexed(&store))
             .execute(&folder("Travail/Réunions"), &folder("Travail"))
             .unwrap();
         assert_eq!(moved, folder("Travail/Réunions"));
@@ -288,7 +333,8 @@ mod tests {
         let store = store();
         for into in ["Travail", "Travail/Réunions"] {
             assert_eq!(
-                MoveFolder::new(&store).execute(&folder("Travail"), &folder(into)),
+                MoveFolder::new(&store, &indexed(&store))
+                    .execute(&folder("Travail"), &folder(into)),
                 Err(AppError::FolderInsideItself(folder("Travail")))
             );
         }
@@ -298,8 +344,71 @@ mod tests {
     fn moving_onto_a_taken_name_is_refused() {
         let store = InMemoryNoteStore::with_notes(&[("a/x/n.md", ""), ("x/m.md", "")]);
         assert_eq!(
-            MoveFolder::new(&store).execute(&folder("a/x"), &Folder::root()),
+            MoveFolder::new(&store, &indexed(&store)).execute(&folder("a/x"), &Folder::root()),
             Err(AppError::FolderNameTaken(folder("x")))
+        );
+    }
+
+    fn crm_workspace() -> InMemoryNoteStore {
+        InMemoryNoteStore::with_notes(&[
+            ("toto/crm1.md", "---\ntype: crm\n---\n# CRM1\n"),
+            (
+                "toto/crm1/actions/a.md",
+                "---\ntype: crm-action\n---\n# A\n",
+            ),
+            ("toto/autre/x.md", "# X"),
+        ])
+    }
+
+    #[test]
+    fn the_folder_of_the_fiches_of_a_crm_is_neither_renamed_nor_moved_nor_trashed() {
+        let store = crm_workspace();
+        let index = indexed(&store);
+        for protected in ["toto/crm1", "toto/crm1/actions"] {
+            let target = folder(protected);
+            let refused = Err(AppError::FicheFolderProtected(target.clone()));
+            assert_eq!(
+                RenameFolder::new(&store, &index).execute(&target, name("autre-nom")),
+                refused
+            );
+            assert_eq!(
+                MoveFolder::new(&store, &index).execute(&target, &folder("toto/autre")),
+                refused
+            );
+            assert_eq!(TrashFolder::new(&store, &index).execute(&target), refused);
+        }
+        assert!(
+            store
+                .folders()
+                .unwrap()
+                .contains(&folder("toto/crm1/actions"))
+        );
+        assert!(store.trash().unwrap().folders.is_empty());
+    }
+
+    #[test]
+    fn an_ordinary_folder_still_gets_all_three_gestes() {
+        let store = crm_workspace();
+        let index = indexed(&store);
+        let renamed = RenameFolder::new(&store, &index)
+            .execute(&folder("toto/autre"), name("divers"))
+            .unwrap();
+        assert_eq!(renamed, folder("toto/divers"));
+        let moved = MoveFolder::new(&store, &index)
+            .execute(&renamed, &Folder::root())
+            .unwrap();
+        assert_eq!(moved, folder("divers"));
+        let trashed = TrashFolder::new(&store, &index).execute(&moved).unwrap();
+        assert_eq!(trashed, folder("divers"));
+        assert_eq!(store.trash().unwrap().folders, [folder("divers")]);
+    }
+
+    #[test]
+    fn the_root_is_still_refused_by_its_own_error_when_trashed() {
+        let store = store();
+        assert_eq!(
+            TrashFolder::new(&store, &indexed(&store)).execute(&Folder::root()),
+            Err(AppError::RootCannotBeTrashed)
         );
     }
 }

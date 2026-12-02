@@ -28,6 +28,16 @@ const BRIDGE_SOURCE: &str = include_str!("../../../ui/src/bridge/index.ts");
 
 /// Une fenêtre simulée sur un espace de travail en mémoire, dont les exports vont dans `exports`.
 fn window(notes: &[(&str, &str)], exports: Arc<InMemoryExportStore>) -> WebviewWindow<MockRuntime> {
+    window_with_chosen(notes, exports, &[])
+}
+
+/// La même fenêtre, où l'utilisateur a déjà choisi les fichiers `chosen` dans la fenêtre
+/// d'enregistrement du Mac.
+fn window_with_chosen(
+    notes: &[(&str, &str)],
+    exports: Arc<InMemoryExportStore>,
+    chosen: &[&str],
+) -> WebviewWindow<MockRuntime> {
     let preferences = FakePreferences::default();
     let first = Workspace {
         name: WorkspaceName::new("Notes").unwrap(),
@@ -43,6 +53,11 @@ fn window(notes: &[(&str, &str)], exports: Arc<InMemoryExportStore>) -> WebviewW
         Arc::new(FixedClock::default()),
     )
     .with_exports(exports);
+    for file in chosen {
+        session
+            .chosen_export(Some(std::path::Path::new(file)))
+            .unwrap();
+    }
     let app = mock_builder()
         .manage(Arc::new(session))
         .invoke_handler(invoke_handler())
@@ -88,7 +103,11 @@ fn send(
 #[test]
 fn a_note_is_exported_in_markdown_with_the_argument_names_used_by_the_interface() {
     let exports = Arc::new(InMemoryExportStore::default());
-    let window = window(&[("a.md", "# Alpha\ntexte")], Arc::clone(&exports));
+    let window = window_with_chosen(
+        &[("a.md", "# Alpha\ntexte")],
+        Arc::clone(&exports),
+        &["/Users/moi/Documents/Alpha.md"],
+    );
     call(&window, "reopen_last_workspace", json!({})).unwrap();
     let args = json!({ "path": "a.md", "destination": "/Users/moi/Documents/Alpha.md" });
     call(&window, "export_markdown", args).unwrap();
@@ -97,6 +116,37 @@ fn a_note_is_exported_in_markdown_with_the_argument_names_used_by_the_interface(
         Some(b"# Alpha\ntexte".to_vec())
     );
     assert!(BRIDGE_SOURCE.contains("\"export_markdown\", { path, destination }"));
+}
+
+#[test]
+fn an_export_to_a_file_the_user_did_not_choose_is_refused_by_the_three_commands() {
+    let exports = Arc::new(InMemoryExportStore::default());
+    let window = window_with_chosen(
+        &[("a.md", "# Alpha")],
+        Arc::clone(&exports),
+        &["/Users/moi/Documents/Alpha.md"],
+    );
+    call(&window, "reopen_last_workspace", json!({})).unwrap();
+    let elsewhere = "/Users/moi/Library/LaunchAgents/x.plist";
+    let said = "n'a pas été choisi dans la fenêtre d'enregistrement : rien n'est écrit";
+    for (command, args) in [
+        (
+            "export_markdown",
+            json!({ "path": "a.md", "destination": elsewhere }),
+        ),
+        (
+            "export_image",
+            json!({ "destination": elsewhere, "png": "iVBORw==" }),
+        ),
+        ("export_pdf", json!({ "destination": elsewhere })),
+    ] {
+        let refused = call(&window, command, args).unwrap_err();
+        assert!(
+            refused["message"].as_str().unwrap().ends_with(said),
+            "{command}"
+        );
+    }
+    assert_eq!(exports.file(elsewhere), None);
 }
 
 #[test]
@@ -180,7 +230,11 @@ fn copying_without_a_clipboard_says_so() {
 #[test]
 fn an_image_is_written_to_its_destination_whatever_way_the_webview_carries_it() {
     let exports = Arc::new(InMemoryExportStore::default());
-    let window = window(&[], Arc::clone(&exports));
+    let window = window_with_chosen(
+        &[],
+        Arc::clone(&exports),
+        &["/Users/moi/Documents/Carte été.png"],
+    );
     call(&window, "reopen_last_workspace", json!({})).unwrap();
     // Les arguments sont du JSON ordinaire : ils arrivent pareil par le protocole `ipc://`
     // et par le repli `postMessage` de Tauri (où un corps brut deviendrait une liste JSON).

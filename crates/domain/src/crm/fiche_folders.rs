@@ -28,6 +28,22 @@ pub fn without_fiche_folders(folders: Vec<Folder>, notes: &[NoteSummary]) -> Vec
         .collect()
 }
 
+/// Vrai si `folder` est un dossier de fiches (ou d'événements) caché par [`without_fiche_folders`],
+/// ou un de ses sous-dossiers : un dossier que les gestes sur les dossiers (renommer, déplacer,
+/// mettre à la corbeille) ne touchent pas, car il suit son CRM (fiche 0147).
+/// `notes` : toutes les notes de l'espace de travail.
+#[must_use]
+pub fn is_in_fiche_folder(folder: &Folder, notes: &[NoteSummary]) -> bool {
+    let mut current = Some(folder.clone());
+    while let Some(candidate) = current {
+        if is_fiche_folder(&candidate, notes) {
+            return true;
+        }
+        current = candidate.parent();
+    }
+    false
+}
+
 /// Vrai si `folder` porte le nom du fichier d'un CRM ou d'un agenda 12 et ne contient que ses
 /// fiches ou ses événements.
 fn is_fiche_folder(folder: &Folder, notes: &[NoteSummary]) -> bool {
@@ -258,5 +274,42 @@ mod tests {
         );
         let crm = [note("c.md", "crm"), note("c/a.md", EVENT)];
         assert_eq!(shown(&["c"], &crm), ["c"]);
+    }
+
+    fn inside(path: &str, notes: &[NoteSummary]) -> bool {
+        is_in_fiche_folder(&Folder::parse(path).unwrap(), notes)
+    }
+
+    #[test]
+    fn the_fiches_folder_and_its_subfolders_are_in_a_fiche_folder() {
+        let notes = crm_with_fiches();
+        assert!(inside("toto/crm1", &notes));
+        assert!(inside("toto/crm1/actions", &notes));
+    }
+
+    #[test]
+    fn an_ordinary_folder_the_parent_of_a_fiches_folder_and_the_root_are_not() {
+        let notes = crm_with_fiches();
+        assert!(!inside("toto", &notes));
+        assert!(!inside("toto/autre", &notes));
+        assert!(!inside("", &notes));
+    }
+
+    #[test]
+    fn a_folder_that_shows_in_the_list_is_not_in_a_fiche_folder() {
+        let mut notes = crm_with_fiches();
+        notes.push(plain("toto/crm1/ma-note.md"));
+        assert!(!inside("toto/crm1", &notes));
+        assert!(!inside("toto/crm1/actions", &notes));
+    }
+
+    #[test]
+    fn the_events_folder_of_an_agenda_12_is_in_a_fiche_folder() {
+        let notes = [
+            note("salons.md", "agenda-12"),
+            note("salons/archives/b.md", EVENT),
+        ];
+        assert!(inside("salons", &notes));
+        assert!(inside("salons/archives", &notes));
     }
 }

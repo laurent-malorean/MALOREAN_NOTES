@@ -83,6 +83,8 @@ pub struct Session {
     watcher: Option<Arc<dyn WorkspaceWatcher>>,
     watching: Mutex<Option<Box<dyn Watching>>>,
     exports: Option<Arc<dyn ExportStore>>,
+    /// Les emplacements d'export choisis dans la fenêtre d'enregistrement, pas encore utilisés.
+    chosen_exports: Mutex<export::ChosenExports>,
     clipboard: Option<Arc<dyn Clipboard>>,
     assistant: Option<Arc<dyn WritingAssistant>>,
     /// La saisie vocale (fiche 0103) ; sans elle, elle se dit indisponible.
@@ -153,6 +155,7 @@ impl Session {
             watcher: None,
             watching: Mutex::new(None),
             exports: None,
+            chosen_exports: Mutex::default(),
             clipboard: None,
             assistant: None,
             voice: None,

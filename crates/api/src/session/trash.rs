@@ -1,6 +1,6 @@
 //! La corbeille de l'espace de travail ouvert, vue depuis l'interface.
 
-use application::use_cases::Trash;
+use application::use_cases::{Trash, TrashFolder};
 use domain::{Folder, NotePath};
 
 use super::Session;
@@ -38,11 +38,12 @@ impl Session {
     /// # Errors
     ///
     /// Un [`ApiError`] dont le message dit ce qui a échoué ; chemin invalide, espace de travail
-    /// lui-même, dossier absent, stockage indisponible, aucun espace de travail ouvert.
+    /// lui-même, dossier des fiches d'un CRM, dossier absent, stockage indisponible, aucun espace de
+    /// travail ouvert.
     pub fn trash_folder(&self, path: &str) -> Result<String, ApiError> {
-        let store = self.store()?;
-        Ok(Trash::new(&*store)
-            .put_folder(&Folder::parse(path)?)?
+        let opened = self.opened()?;
+        Ok(TrashFolder::new(&*opened.store, &*opened.index)
+            .execute(&Folder::parse(path)?)?
             .to_path())
     }
 

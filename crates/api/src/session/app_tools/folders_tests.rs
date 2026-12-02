@@ -78,6 +78,67 @@ fn the_folders_of_the_fiches_of_a_crm_are_not_listed() {
     );
 }
 
+const PROTECTED: &str = "le dossier « Clients/crm1 » est celui des fiches d'un CRM (ou des \
+événements d'un agenda 12) : il suit son CRM, qui l'emmène quand on le renomme, le déplace ou le \
+met à la corbeille";
+
+#[test]
+fn the_folder_of_the_fiches_of_a_crm_is_refused_by_the_three_folder_tools_and_stays_in_place() {
+    let session = with_a_crm();
+    for (tool, arguments) in [
+        (
+            "rename_folder",
+            json!({ "path": "Clients/crm1", "name": "autre" }),
+        ),
+        (
+            "move_folder",
+            json!({ "path": "Clients/crm1", "folder": "Clients/notes" }),
+        ),
+        ("trash_folder", json!({ "path": "Clients/crm1" })),
+    ] {
+        assert_eq!(fails(&session, tool, arguments), PROTECTED, "{tool}");
+    }
+    assert!(session.read_note("Clients/crm1/actions/devis.md").is_ok());
+    assert!(session.list_trash().unwrap().folders.is_empty());
+}
+
+#[test]
+fn the_subfolder_of_the_fiches_is_refused_too_by_the_screen_commands() {
+    let session = with_a_crm();
+    let said = "le dossier « Clients/crm1/actions » est celui des fiches d'un CRM";
+    for error in [
+        session
+            .rename_folder("Clients/crm1/actions", "x")
+            .unwrap_err(),
+        session
+            .move_folder("Clients/crm1/actions", "Clients")
+            .unwrap_err(),
+        session.trash_folder("Clients/crm1/actions").unwrap_err(),
+    ] {
+        assert!(error.message.starts_with(said), "{}", error.message);
+        assert_eq!(error.key, "erreurs-dossier-fiches-protege");
+    }
+}
+
+#[test]
+fn an_ordinary_folder_next_to_the_fiches_is_still_renamed_moved_and_trashed() {
+    let session = with_a_crm();
+    let renamed = call(
+        &session,
+        "rename_folder",
+        json!({ "path": "Clients/notes", "name": "divers" }),
+    );
+    assert_eq!(renamed, json!({ "path": "Clients/divers" }));
+    let moved = call(
+        &session,
+        "move_folder",
+        json!({ "path": "Clients/divers", "folder": "" }),
+    );
+    assert_eq!(moved, json!({ "path": "divers" }));
+    let trashed = call(&session, "trash_folder", json!({ "path": "divers" }));
+    assert_eq!(trashed, json!({ "trashed": "divers" }));
+}
+
 #[test]
 fn a_folder_with_an_ordinary_note_is_listed_even_when_named_like_a_crm() {
     let session = opened(&[

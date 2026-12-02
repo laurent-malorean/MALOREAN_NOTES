@@ -1,7 +1,7 @@
 //! Les exports d'une note de l'espace de travail ouvert, vus depuis l'interface.
 
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError};
 
 use application::use_cases::ExportMarkdown;
 use application::{AppError, Clipboard, ExportStore};
@@ -10,6 +10,36 @@ use domain::export::{ExportDestination, export_file_name};
 
 use super::Session;
 use crate::{ApiError, ExportFile, ExportFormatItem};
+
+/// Combien d'emplacements choisis, pas encore utilisés, la session retient : les plus anciens sont
+/// oubliés au-delà.
+const MAX_CHOSEN_EXPORTS: usize = 16;
+
+/// Les emplacements que l'utilisateur a choisis dans la fenêtre d'enregistrement du Mac et qu'aucun
+/// export n'a encore utilisés (fiche 0147). Un export n'écrit qu'à un emplacement de cette liste,
+/// une seule fois : l'interface ne peut pas faire écrire où l'utilisateur n'a pas choisi.
+#[derive(Debug, Default)]
+pub(super) struct ChosenExports(Vec<String>);
+
+impl ChosenExports {
+    fn allow(&mut self, location: &str) {
+        if self.0.iter().any(|chosen| chosen == location) {
+            return;
+        }
+        self.0.push(location.to_owned());
+        if self.0.len() > MAX_CHOSEN_EXPORTS {
+            self.0.remove(0);
+        }
+    }
+
+    fn take(&mut self, location: &str) -> bool {
+        let Some(position) = self.0.iter().position(|chosen| chosen == location) else {
+            return false;
+        };
+        self.0.remove(position);
+        true
+    }
+}
 
 impl Session {
     /// La même session, qui peut écrire les exports.
@@ -48,6 +78,7 @@ impl Session {
     /// # Errors
     ///
     /// Un [`ApiError`] si l'emplacement choisi n'est pas un texte lisible ou pas un fichier.
+    /// L'emplacement choisi devient le seul où un export peut écrire, une fois.
     pub fn chosen_export(&self, file: Option<&Path>) -> Result<Option<ExportFile>, ApiError> {
         let Some(file) = file else {
             return Ok(None);
@@ -56,10 +87,35 @@ impl Session {
             .to_str()
             .ok_or_else(|| ApiError::unreadable_folder_name(file))?;
         let destination = ExportDestination::parse(path)?;
+        self.chosen_exports
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .allow(destination.location());
         Ok(Some(ExportFile {
             path: destination.location().to_owned(),
             folder: destination.folder().to_owned(),
         }))
+    }
+
+    /// L'emplacement `location` d'un export, si l'utilisateur l'a choisi dans la fenêtre
+    /// d'enregistrement ([`Session::chosen_export`]) : il ne vaut qu'une fois.
+    ///
+    /// # Errors
+    ///
+    /// Un [`ApiError`] si l'emplacement n'est pas un chemin complet vers un fichier, ou si
+    /// l'utilisateur ne l'a pas choisi (ou l'a déjà utilisé).
+    pub fn chosen_destination(&self, location: &str) -> Result<ExportDestination, ApiError> {
+        let destination = ExportDestination::parse(location)?;
+        let chosen = self
+            .chosen_exports
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take(destination.location());
+        if chosen {
+            Ok(destination)
+        } else {
+            Err(ApiError::export_not_chosen(destination.location()))
+        }
     }
 
     /// Exporte la note `path` en Markdown au fichier `destination`, avec ses pièces jointes.
@@ -67,14 +123,15 @@ impl Session {
     /// # Errors
     ///
     /// Un [`ApiError`] dont le message dit ce qui a échoué ; chemin ou emplacement invalide,
-    /// note absente ou illisible, fichier impossible à écrire, aucun espace de travail ouvert.
+    /// emplacement que l'utilisateur n'a pas choisi, note absente ou illisible, fichier impossible
+    /// à écrire, aucun espace de travail ouvert.
     pub fn export_markdown(&self, path: &str, destination: &str) -> Result<(), ApiError> {
         let store = self.store()?;
         let exports = self
             .exports
             .as_deref()
             .ok_or_else(ApiError::exports_unavailable)?;
-        let destination = ExportDestination::parse(destination)?;
+        let destination = self.chosen_destination(destination)?;
         ExportMarkdown::new(&*store, exports).execute(&NotePath::parse(path)?, &destination)?;
         Ok(())
     }
@@ -83,14 +140,14 @@ impl Session {
     ///
     /// # Errors
     ///
-    /// Un [`ApiError`] dont le message dit ce qui a échoué : emplacement invalide, fichier
-    /// impossible à écrire, export indisponible.
+    /// Un [`ApiError`] dont le message dit ce qui a échoué : emplacement invalide ou que
+    /// l'utilisateur n'a pas choisi, fichier impossible à écrire, export indisponible.
     pub fn export_image(&self, destination: &str, bytes: &[u8]) -> Result<(), ApiError> {
         let exports = self
             .exports
             .as_deref()
             .ok_or_else(ApiError::exports_unavailable)?;
-        let destination = ExportDestination::parse(destination)?;
+        let destination = self.chosen_destination(destination)?;
         exports
             .write_image(&destination, bytes)
             .map_err(AppError::from)?;
@@ -215,10 +272,16 @@ mod tests {
         );
     }
 
+    /// Fait comme la fenêtre d'enregistrement du Mac : l'utilisateur choisit `location`.
+    fn choose(session: &Session, location: &str) {
+        session.chosen_export(Some(Path::new(location))).unwrap();
+    }
+
     #[test]
     fn a_note_is_exported_with_its_text_as_it_is() {
         let exports = Arc::new(InMemoryExportStore::default());
         let session = opened(&[("a.md", "# A\ntexte")]).with_exports(Arc::clone(&exports) as _);
+        choose(&session, "/Users/moi/Documents/A.md");
         session
             .export_markdown("a.md", "/Users/moi/Documents/A.md")
             .unwrap();
@@ -232,6 +295,7 @@ mod tests {
     fn an_image_is_exported_as_it_is() {
         let exports = Arc::new(InMemoryExportStore::default());
         let session = opened(&[]).with_exports(Arc::clone(&exports) as _);
+        choose(&session, "/Users/moi/Documents/Carte.png");
         session
             .export_image("/Users/moi/Documents/Carte.png", b"\x89PNG")
             .unwrap();
@@ -273,6 +337,7 @@ mod tests {
             session.export_markdown("a.md", "A.md").unwrap_err().message,
             "emplacement d'export invalide : « A.md »"
         );
+        choose(&session, "/A.md");
         assert_eq!(
             session
                 .export_markdown("x.md", "/A.md")
@@ -280,5 +345,91 @@ mod tests {
                 .message,
             "la note « x.md » n'existe pas"
         );
+    }
+
+    const NOT_CHOSEN: &str = "l'emplacement « /Users/moi/.ssh/authorized_keys » n'a pas été \
+choisi dans la fenêtre d'enregistrement : rien n'est écrit";
+
+    #[test]
+    fn a_destination_the_user_did_not_choose_is_refused_whatever_it_is_and_nothing_is_written() {
+        let exports = Arc::new(InMemoryExportStore::default());
+        let session = opened(&[("a.md", "# A")]).with_exports(Arc::clone(&exports) as _);
+        choose(&session, "/Users/moi/Documents/A.md");
+        let other = "/Users/moi/.ssh/authorized_keys";
+        let markdown = session.export_markdown("a.md", other).unwrap_err();
+        assert_eq!(markdown.message, NOT_CHOSEN);
+        assert_eq!(markdown.key, "erreurs-export-non-choisi");
+        assert_eq!(
+            session.export_image(other, b"x").unwrap_err().message,
+            NOT_CHOSEN
+        );
+        assert_eq!(
+            session.chosen_destination(other).unwrap_err().message,
+            NOT_CHOSEN
+        );
+        assert_eq!(exports.file(other), None);
+    }
+
+    #[test]
+    fn a_chosen_destination_is_good_for_one_export_only() {
+        let exports = Arc::new(InMemoryExportStore::default());
+        let session = opened(&[("a.md", "# A")]).with_exports(Arc::clone(&exports) as _);
+        choose(&session, "/Users/moi/Documents/A.md");
+        session
+            .export_markdown("a.md", "/Users/moi/Documents/A.md")
+            .unwrap();
+        assert_eq!(
+            session
+                .export_markdown("a.md", "/Users/moi/Documents/A.md")
+                .unwrap_err()
+                .key,
+            "erreurs-export-non-choisi"
+        );
+        choose(&session, "/Users/moi/Documents/A.md");
+        assert!(
+            session
+                .export_markdown("a.md", "/Users/moi/Documents/A.md")
+                .is_ok()
+        );
+    }
+
+    #[test]
+    fn a_pdf_destination_is_taken_once_and_only_if_it_was_chosen() {
+        let session = opened(&[]);
+        choose(&session, "/Users/moi/Documents/A.pdf");
+        assert_eq!(
+            session
+                .chosen_destination("/Users/moi/Documents/A.pdf")
+                .unwrap()
+                .location(),
+            "/Users/moi/Documents/A.pdf"
+        );
+        assert!(
+            session
+                .chosen_destination("/Users/moi/Documents/A.pdf")
+                .is_err()
+        );
+        assert_eq!(
+            session.chosen_destination("A.pdf").unwrap_err().message,
+            "emplacement d'export invalide : « A.pdf »"
+        );
+    }
+
+    #[test]
+    fn the_user_cancelling_the_dialog_chooses_nothing() {
+        let session = opened(&[]);
+        assert_eq!(session.chosen_export(None).unwrap(), None);
+        assert!(session.chosen_destination("/A.md").is_err());
+    }
+
+    #[test]
+    fn the_oldest_choices_are_forgotten_beyond_sixteen() {
+        let session = opened(&[]);
+        for number in 0..17 {
+            choose(&session, &format!("/Documents/{number}.md"));
+        }
+        assert!(session.chosen_destination("/Documents/0.md").is_err());
+        assert!(session.chosen_destination("/Documents/1.md").is_ok());
+        assert!(session.chosen_destination("/Documents/16.md").is_ok());
     }
 }

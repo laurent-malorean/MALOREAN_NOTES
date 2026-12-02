@@ -77,14 +77,15 @@ impl<'a> Trash<'a> {
     }
 
     /// Place le dossier, avec tout ce qu'il contient, dans la corbeille, à son chemin d'origine ;
-    /// s'il y est déjà, il devient `Nom 2`, `Nom 3`… Rend son chemin dans la corbeille.
+    /// s'il y est déjà, il devient `Nom 2`, `Nom 3`… Rend son chemin dans la corbeille. Réservé au
+    /// cas d'usage [`super::TrashFolder`], qui refuse d'abord le dossier des fiches d'un CRM.
     ///
     /// # Errors
     ///
     /// [`AppError::RootCannotBeTrashed`] pour l'espace de travail lui-même,
     /// [`AppError::FolderNotFound`] si le dossier n'existe pas,
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
-    pub fn put_folder(&self, folder: &Folder) -> Result<Folder, AppError> {
+    pub(super) fn put_folder(&self, folder: &Folder) -> Result<Folder, AppError> {
         if folder.parent().is_none() {
             return Err(AppError::RootCannotBeTrashed);
         }

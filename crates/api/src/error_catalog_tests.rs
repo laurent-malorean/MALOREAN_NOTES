@@ -170,6 +170,7 @@ fn voice_and_crm_errors() -> Vec<AppError> {
     errors.push(domain::research_notebook::RefusedEntry::Empty.into());
     errors.push(domain::canvas::CanvasError("la racine n'est pas un objet".into()).into());
     errors.push(InvalidDay("hier".into()).into());
+    errors.push(AppError::FicheFolderProtected(folder()));
     for name in [NameError::Empty, NameError::NotOneLine, NameError::Taken] {
         errors.push(name.into());
     }
@@ -314,6 +315,7 @@ fn api_errors() -> Vec<ApiError> {
         ApiError::incomplete_export_image(),
         ApiError::unknown_conversation(),
         ApiError::exports_unavailable(),
+        ApiError::export_not_chosen("/a/b.md"),
         ApiError::clipboard_unavailable(),
         ApiError::pdf_failed("pas prête"),
         ApiError::print_failed("pas prête"),
