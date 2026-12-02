@@ -13,6 +13,8 @@ export const workspacesTitle = () => t("reglages-branchement-espaces-titre");
 export const workspacesHelp = () => t("reglages-branchement-espaces-aide");
 export const workspacesLoading = () => t("reglages-branchement-espaces-lecture");
 export const workspacesEmpty = () => t("reglages-branchement-espaces-vide");
+/** L'information sous les cases : une IA extérieure lit le web sans que l'application le voie ni le retienne (fiche 0157). */
+export const webReadingNotice = () => t("reglages-branchement-web");
 
 /** Les fichiers où coller les blocs de configuration (documentation de Claude Code et de Codex). */
 export const CLAUDE_CONFIG_FILE = ".mcp.json";
@@ -153,6 +155,7 @@ function workspaceChecks(
     label.append(box, element("span", "", workspace.name));
     block.append(label);
   }
+  block.append(element("p", "setting-help connection-web-notice", t("reglages-branchement-web")));
   return block;
 }
 

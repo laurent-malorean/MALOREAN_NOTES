@@ -52,6 +52,7 @@ Ces mots entrent dans l'ontologie avant le code.
 - **Les serveurs non cochés sont invisibles pour Claude** : il ne voit pas leurs outils et ne peut pas les appeler.
 - **Les connecteurs arrivent après le début du tour** : ils mettent quelques secondes à se connecter. Claude peut aller chercher leurs outils une fois prêts, au lieu de répondre qu'ils n'existent pas.
 - **Affichage d'une action** : l'appel d'un outil d'un serveur permis est une action de Claude comme les autres, montrée avec le nom du serveur et celui de l'outil (« Noota · search_records »), puis son issue.
+- **Ne vaut que pour la colonne Claude** : le garde-fou du web est posé par l'application sur le Claude Code qu'elle lance. Une IA branchée de l'extérieur (spécification « Brancher une IA ») lit le web avec ses propres outils, que l'application ne voit pas : aucune retenue pour elle, l'écran « Brancher une IA » le dit (fiche 0157).
 - **Garde-fou du web** : la réponse d'un serveur MCP extérieur vient de l'extérieur, comme une page web. Elle compte comme une lecture du web : quand les modifications après une lecture du web sont retenues, les créations et modifications de notes qui suivent dans le tour attendent l'accord de l'utilisateur.
 - **Rien d'autre ne s'ouvre** : les réglages de Claude Code de l'utilisateur et ceux posés dans l'espace de travail (`.mcp.json`, `.claude/`) restent ignorés. Seuls les serveurs cochés passent.
 - **Les IA branchées** (catégorie « Brancher une IA ») ne sont pas concernées : cette rubrique ne règle que la colonne Claude Code.

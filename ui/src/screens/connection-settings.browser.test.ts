@@ -15,6 +15,7 @@ import {
   renderConnectionSettings,
   workspacesEmpty,
   workspacesHelp,
+  webReadingNotice,
   workspacesLoading,
   workspacesTitle,
 } from "./connection-settings";
@@ -67,6 +68,7 @@ describe("partie « Brancher une IA » de l'écran de réglages", () => {
       connectionPurpose(),
       workspacesTitle(),
       workspacesHelp(),
+      webReadingNotice(),
       connectionLoading(),
     ]);
     expect(t.buttons()).toEqual([]);
@@ -86,6 +88,7 @@ describe("partie « Brancher une IA » de l'écran de réglages", () => {
       connectionPurpose(),
       workspacesTitle(),
       workspacesHelp(),
+      webReadingNotice(),
       "Clé de branchement créée le 25 novembre 2026.",
       "Clé de branchement",
       "Configuration pour Claude (extension VS Code, Claude Code hors de l'application)",
@@ -307,6 +310,49 @@ describe("partie « Brancher une IA » de l'écran de réglages", () => {
       expect(workspacesTitle()).toBe("Espaces de travail ouverts aux IA");
       expect(workspacesHelp()).toContain("ne voient que les espaces cochés");
       expect(workspacesHelp()).toContain("aucun n'est coché au départ");
+    });
+
+    it("informe que l'IA extérieure lit le web avec ses propres outils, sans retenue, et que les cases sont la seule limite", () => {
+      const notice = webReadingNotice();
+      expect(notice).toContain("lit le web avec ses propres outils");
+      expect(notice).toContain("ne peut ni le voir ni retenir");
+      expect(notice).toContain("colonne Claude");
+      expect(notice).toContain("seule limite");
+      expect(notice).toContain("de confiance");
+    });
+
+    it("montre l'information avec ou sans clé, pendant la lecture des espaces comme sans espace, sous les cases", () => {
+      for (const [info, workspaces] of [
+        [{ key: null }, WORKSPACES],
+        [KEY, WORKSPACES],
+        [null, WORKSPACES],
+        [{ key: null }, null],
+        [{ key: null }, []],
+      ] as const) {
+        const t = setup(info, true, workspaces as AiWorkspaceItem[] | null);
+        const shown = t.frame.querySelectorAll<HTMLElement>(".connection-web-notice");
+        expect(shown).toHaveLength(1);
+        const [one] = shown;
+        expect(one?.textContent).toBe(webReadingNotice());
+        expect(one?.parentElement?.classList.contains("allowed-workspaces")).toBe(true);
+        const lastBox = [...t.frame.querySelectorAll(".allowed-workspace")].at(-1);
+        if (lastBox) {
+          expect(lastBox.compareDocumentPosition(one as Node)).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING,
+          );
+        }
+      }
+    });
+
+    it("se lit en entier et dans une couleur lisible sur son fond", () => {
+      const t = setup({ key: null });
+      const notice = t.frame.querySelector(".connection-web-notice") as HTMLElement;
+      const style = getComputedStyle(notice);
+      expect(style.display).not.toBe("none");
+      expect(style.overflow).toBe("visible");
+      expect(notice.scrollHeight - notice.clientHeight).toBeLessThanOrEqual(1);
+      expect(notice.getBoundingClientRect().height).toBeGreaterThan(0);
+      expect(style.color).not.toBe(getComputedStyle(document.body).backgroundColor);
     });
 
     it("aligne la case et le nom sur une ligne", () => {

@@ -129,6 +129,7 @@ reglages-branchement-lecture = Lettura della chiave di connessione…
 reglages-branchement-objet = Dà gli strumenti di MALOREAN Notes a un’IA esterna, come l’estensione Claude di VS Code o Codex. Nessuna porta di rete viene aperta: l’IA è in ascolto solo finché l’app è aperta.
 reglages-branchement-espaces-titre = Spazi di lavoro aperti alle IA
 reglages-branchement-espaces-aide = Le IA collegate vedono solo gli spazi selezionati; all’inizio nessuno è selezionato.
+reglages-branchement-web = Un’IA collegata dall’esterno legge il web con i propri strumenti: l’app non può né vederlo né trattenere le sue modifiche alle note, come fa per la colonna di Claude. Le caselle qui sopra sono l’unico limite: apri uno spazio di lavoro solo a IA e spazi di cui ti fidi.
 reglages-branchement-espaces-lecture = Lettura degli spazi di lavoro…
 reglages-branchement-espaces-vide = Nessuno spazio di lavoro: aggiungine uno dal selettore dello spazio di lavoro.
 reglages-branchement-coller-claude = Incolla questo blocco così com’è nel file { $fichier }, nella radice della cartella aperta nell’editor. Se il file esiste già, aggiungi la voce del blocco in “mcpServers”.

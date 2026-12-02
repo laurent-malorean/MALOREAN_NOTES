@@ -74,6 +74,22 @@ for (const theme of ["light", "dark"]) {
     expect(colors.text).not.toBe(colors.background);
     expect(colors.file).not.toBe(colors.background);
 
+    // L'information sur le web se lit sur son fond (contraste d'au moins 4,5 : seuil du texte courant, WCAG AA).
+    const contrast = await panel.locator(".connection-web-notice").evaluate((line) => {
+      const rgb = (css: string) => (css.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+      const light = (css: string) => {
+        const [r, g, b] = rgb(css).map((v) => {
+          const c = v / 255;
+          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+      };
+      const fond = getComputedStyle(line.closest(".settings") ?? document.body).backgroundColor;
+      const [a, b] = [light(getComputedStyle(line).color), light(fond)];
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+
     // Rien ne déborde de la fenêtre des Réglages : ni la zone de contenu, ni les phrases, ni les blocs.
     const window = await settings.boundingBox();
     if (!window) throw new Error("fenêtre des Réglages absente");
@@ -170,6 +186,25 @@ test("les espaces de travail : une case chacun, décochée au départ, avec ou s
   await expect(panel.locator(".allowed-workspace input").first()).toBeChecked();
   await panel.locator(".allowed-workspace input").first().uncheck();
   await expect(panel.locator(".allowed-workspace input").first()).not.toBeChecked();
+});
+
+test("l'information sur le web : une IA extérieure le lit sans que l'application le voie, les cases sont la seule limite", async ({
+  page,
+}) => {
+  const settings = await launch(page);
+  const panel = settings.locator(".connection-settings");
+  const notice = panel.locator(".connection-web-notice");
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText("lit le web avec ses propres outils");
+  await expect(notice).toContainText("ne peut ni le voir ni retenir");
+  await expect(notice).toContainText("seule limite");
+  // Elle reste visible une fois la clé créée.
+  await panel.getByRole("button", { name: "Créer une clé de branchement" }).click();
+  await expect(panel.locator(".connection-text").first()).toHaveText("cle-de-branchement-1");
+  await expect(notice).toBeVisible();
+  // Lue en entier : le texte ne dépasse pas sa boîte.
+  const cut = await notice.evaluate((element) => element.scrollHeight - element.clientHeight);
+  expect(cut).toBeLessThanOrEqual(1);
 });
 
 test("« Ce que les IA peuvent faire » : les outils par partie, repliés, chacun avec son nom et son résumé", async ({

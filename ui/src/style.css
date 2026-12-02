@@ -2892,6 +2892,12 @@ button.claude-chip:hover {
 .allowed-workspaces-title {
   font-weight: 600;
 }
+/* L'information sur le web : sous les cases, à part, du texte courant qui passe à la ligne */
+.allowed-workspaces .connection-web-notice {
+  margin: 0.4rem 0 0;
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--border);
+}
 .allowed-workspace {
   display: flex;
   align-items: center;
