@@ -38,4 +38,43 @@ Relevés en lisant le code, pas encore chiffrés au moment de leur écriture :
 
 ## Chiffres
 
-Voir la section ci-dessous (remplie avec la première série valide) et `doc/developpement/performance-reference.json`.
+Première référence, mesurée le 2 décembre 2026 (commit 86cc4151, Apple M4, 10 cœurs, 32 Gio, macOS 26.6.1, `release`, graine 20261202). Les médianes sont des médianes de passes chaudes (neuf passes, soixante-douze pour les notes ; deux pour l'indexation et la reconstruction). Le froid est « premier passage du processus ».
+
+### Conditions et validité
+
+- La machine est partagée avec d'autres agents et d'autres CI : la charge n'est jamais descendue sous la limite visée (7,0 pour 10 cœurs, soit 0,7 par cœur). Trois séries complètes ont été jouées (14:07, 14:34 et 15:12). Seule la première est exploitable ; la deuxième (charge de 43 à 45, puis de 45 à 13) et la troisième (charge de 41 à 71) sont polluées et ne sont pas citées.
+- Espace de 1 000 notes : charge de 7,7 à 8,0 pendant toute la série, soit légèrement au-dessus de la limite. Finder et `mds_stores` tournaient en tâche de fond. Chiffres **indicatifs** à quelques dizaines de pour cent près, valables pour l'ordre de grandeur.
+- Espace de 10 000 notes : seules les mesures faites à une charge de 7,8 à 7,9 sont gardées (indexation initiale, ouverture de l'espace, listes, ouverture d'une note, recherche de mots fréquent, peu fréquent et rare). Les autres (recherche de deux mots et de deux lettres, enregistrement, liens entrants, menu des liens, création, indexation incrémentale, reconstruction, sens) ont été faites à une charge de 9,8 à 21 : **aucun chiffre n'est donné**. À refaire machine calme.
+- `performance-reference.json` ne contient que les mesures gardées.
+
+### Espace de 1 000 notes (4,2 Mo de texte)
+
+- Ouverture de l'espace avec index à jour : 9 ms (médiane chaude), 10 ms à froid.
+- Indexation initiale (ouverture sans index) : 789 ms. Reconstruction : 533 ms. Indexation d'une note changée hors de l'application : 5,6 ms. Mise à jour sans aucun changement : 4,6 ms.
+- Listes : 0,6 à 0,7 ms pour toutes les notes, les comptes par dossier ou les étiquettes ; moins de 0,1 ms pour la racine et pour une étiquette.
+- Ouverture d'une note : de 0,08 à 0,12 ms, quelle que soit sa taille (de 0,9 Ko à 77 Ko).
+- Enregistrement d'une note : 5,6 ms (petite), 6,0 ms (moyenne), 6,7 ms (grande), 11,9 ms (très grande, 77 Ko) ; maximum 24,6 ms.
+- Recherche par les mots : « projet » (mot fréquent) 42,5 ms ; deux mots fréquents 50,9 ms ; « du » (deux lettres, balayage du texte) 33,3 ms ; « zinzolin » (une note sur cent) 1,4 ms ; « quasar » (une note sur mille) 0,17 ms ; mot absent 0,03 ms.
+- Liens entrants d'une note : 29,6 ms (maximum 34,9 ms). L'écran les demande à chaque ouverture et à chaque enregistrement. C'est 300 fois le coût d'ouverture de la note elle-même.
+- Menu des liens : 7,5 ms. Création d'une note : 5,7 ms à la racine, 6,9 ms dans le dossier le plus peuplé.
+- Sens : chargement du modèle 486 ms (une fois par session) ; vecteur d'une question 7,8 ms ; 200 segments les plus proches 6,8 ms (vecteurs synthétiques) ; recherche par le sens complète 19,7 ms (maximum 51,6 ms) ; notes proches 9,4 ms (maximum 29,6 ms).
+- Calcul des vecteurs d'un lot de 16 segments avec le vrai modèle : 619 ms (médiane), soit environ 26 segments par seconde. Pour les 4 978 segments de cet espace : 193 s, **calculé** (312 lots) d'après cette médiane, non joué en entier.
+
+### Espace de 10 000 notes (48,6 Mo de texte), mesures gardées
+
+- Indexation initiale : 8,0 s. Ouverture de l'espace avec index à jour : 80 ms (117 ms à froid).
+- Listes : 17,4 ms pour toutes les notes, 14,7 ms pour les étiquettes, 16,9 ms pour les comptes par dossier ; 0,3 à 1,8 ms pour un dossier ou une étiquette.
+- Ouverture d'une note : de 0,21 à 0,24 ms, quelle que soit sa taille.
+- Recherche par les mots : « projet » 129,8 ms ; « zinzolin » 46,8 ms ; « quasar » 2,9 ms.
+- Sens : 56 639 segments, soit 3 540 lots de seize ; avec la médiane d'un lot mesurée à 1 000 notes (619 ms), le calcul complet prendrait environ 2 190 s (36 minutes), **calculé** et non joué.
+
+### Ce que les chiffres disent des suspects
+
+- **Liens entrants : confirmé à 1 000 notes** (29,6 ms contre 0,1 ms pour ouvrir la note, à chaque ouverture et chaque enregistrement). À 10 000 notes aucun chiffre valide ; les deux séries polluées donnent toutes deux un ordre de la seconde et non du dixième de seconde, ce qui va dans le sens d'un coût proportionnel au nombre de notes, mais n'est pas une mesure. À confirmer machine calme.
+- **Recherche par les mots, mot fréquent : confirmé.** 42,5 ms contre 1,4 ms pour un mot peu fréquent à 1 000 notes ; 129,8 ms contre 46,8 ms à 10 000 notes. Le mot de deux lettres (balayage du texte) coûte 33 ms à 1 000 notes ; à 10 000 notes, pas de chiffre valide.
+- **Indexation initiale : proportionnelle**, 0,8 ms par note (0,79 s pour 1 000, 8,0 s pour 10 000). Pas de dérive visible.
+- **Calcul des vecteurs de sens : le plus gros coût mesuré.** 193 s pour 1 000 notes et environ 36 minutes pour 10 000 (calculés), contre moins d'une seconde pour tout le reste de l'indexation. Il se paie une fois par note modifiée en tâche de fond.
+- **Menu des liens et création d'une note** : 7,5 ms et 5,7 ms à 1 000 notes, pas de signal. À 10 000 notes, pas de chiffre valide.
+- **Ouverture, listes, enregistrement à 1 000 notes** : tous sous 25 ms. Rien de lent.
+
+Aucun budget n'est proposé : les cibles se décident ensuite, avec une série machine calme.
