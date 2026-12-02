@@ -303,6 +303,8 @@ mod crm_trash_tests;
 mod crm_tests;
 
 #[cfg(test)]
+mod folders_reserved_tests;
+#[cfg(test)]
 mod folders_tests;
 
 #[cfg(test)]

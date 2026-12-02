@@ -57,7 +57,7 @@ La sorte d'un fichier est donnée par la propriété `type:` de son en-tête.
   - un fichier rangé dans le sous-dossier d'une autre sorte (une `crm-personne` dans `entreprises/`) n'est pas lu ;
   - un fichier sans le bon `type:` (une note ordinaire posée dans `personnes/`) n'est pas lu ;
   - un fichier `.canvas` n'est jamais une fiche.
-- Une note ordinaire, ou un autre CRM avec son propre dossier des fiches, peut être rangé dans le dossier des fiches : l'application la laisse en place et ne la lit pas comme une fiche. Ce dossier est alors montré dans la liste des dossiers (voir la spécification pour l'écran).
+- L'application ne range aucune note ordinaire (ni autre CRM, ni autre contenu) dans le dossier des fiches (décision 0158). Une note posée là hors de l'application (Finder, Obsidian, script), ou qui y était avant la création du CRM, reste en place et n'est pas lue comme une fiche ; ce dossier est alors montré dans la liste des dossiers et n'est plus protégé (voir la spécification pour l'écran).
 - Le CRM qui contient une fiche se déduit uniquement de son chemin : `A/B/ventes/actions/x.md` appartient à `A/B/ventes.md`. Aucune propriété de la fiche ne nomme son CRM.
 
 ### 3.3 Nom de fichier d'une fiche

@@ -64,6 +64,12 @@ pub enum AppError {
     /// renomme, ne se déplace et ne va à la corbeille que par lui (fiche 0147).
     #[error("le dossier « {} » est celui des fiches d'un CRM (ou des événements d'un agenda 12) : il suit son CRM, qui l'emmène quand on le renomme, le déplace ou le met à la corbeille", .0.to_path())]
     FicheFolderProtected(Folder),
+    /// Le dossier des fiches d'un CRM (ou des événements d'un agenda 12) ne reçoit que les fiches
+    /// (ou les événements) de son CRM : ni note ordinaire, ni autre contenu, ni dossier n'y entre,
+    /// quelle que soit la voie (création, déplacement, copie de conflit, restauration, changement de
+    /// type d'une fiche) ; une note qui le rendrait visible le déprotégerait (fiche 0158).
+    #[error("le dossier « {} » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre", .0.to_path())]
+    OnlyFichesInTheirFolder(Folder),
     /// Une fiche d'un CRM (ou un événement d'un agenda 12) reste dans le dossier de son CRM : elle ne
     /// se range pas ailleurs comme une note ordinaire (fiche 0156).
     #[error("« {} » est une fiche d'un CRM (ou un événement d'un agenda 12) : elle reste dans le dossier de son CRM", .0.to_path())]
@@ -423,6 +429,10 @@ mod tests {
         assert_eq!(
             AppError::RootIsFixed.to_string(),
             "l'espace de travail lui-même ne peut être ni renommé ni déplacé"
+        );
+        assert_eq!(
+            AppError::OnlyFichesInTheirFolder(folder("a/b")).to_string(),
+            "le dossier « a/b » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre"
         );
     }
 

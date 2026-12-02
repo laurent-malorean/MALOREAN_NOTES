@@ -83,10 +83,22 @@ fn a_crm_needs_an_open_workspace() {
 }
 
 #[test]
+fn a_crm_is_not_created_in_the_folder_of_the_fiches_of_another() {
+    let session = session();
+    let error = session.create_crm("clients", "Pipeline").unwrap_err();
+    assert_eq!(error.key, "erreurs-dossier-fiches-reserve");
+    assert!(
+        session
+            .read_crm("clients/pipeline.md", CrmFiltersItem::default(), None)
+            .is_err()
+    );
+}
+
+#[test]
 fn a_crm_is_created_and_read_with_its_title_and_its_day() {
     let session = session();
-    let created = session.create_crm("clients", "Pipeline").unwrap();
-    assert_eq!(created.path, "clients/pipeline.md");
+    let created = session.create_crm("", "Pipeline").unwrap();
+    assert_eq!(created.path, "pipeline.md");
     let view = session
         .read_crm(&created.path, CrmFiltersItem::default(), Some("2026-11-25"))
         .unwrap();

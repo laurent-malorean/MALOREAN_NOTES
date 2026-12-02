@@ -26,6 +26,7 @@ erreurs-dossier-introuvable = A pasta “{ $chemin }” não existe
 erreurs-dossier-existe = Já existe uma pasta “{ $chemin }”
 erreurs-dossier-dans-lui-meme = A pasta “{ $chemin }” não pode ser movida para dentro dela mesma nem de uma de suas subpastas
 erreurs-dossier-fiches-protege = A pasta “{ $chemin }” contém as fichas de um CRM (ou os eventos de uma agenda 12): ela acompanha o seu CRM, que a leva junto quando é renomeado, movido ou enviado para a lixeira
+erreurs-dossier-fiches-reserve = A pasta “{ $chemin }” é reservada às fichas do seu CRM (ou aos eventos da sua agenda 12): nenhuma outra nota nem pasta entra nela
 erreurs-fiche-reste-avec-son-crm = “{ $chemin }” é uma ficha de um CRM (ou um evento de uma agenda 12): ela fica na pasta do seu CRM
 erreurs-racine-fixe = O espaço de trabalho em si não pode ser renomeado nem movido
 erreurs-racine-pas-a-la-corbeille = O espaço de trabalho em si não pode ser movido para a Lixeira

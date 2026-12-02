@@ -57,15 +57,26 @@ fn is_fiche_folder(folder: &Folder, notes: &[NoteSummary]) -> bool {
     else {
         return false;
     };
-    let belongs: fn(&NoteSummary) -> bool = match kind {
-        ContentType::Crm => is_fiche,
-        ContentType::Agenda12 => is_event,
-        _ => return false,
-    };
+    if !matches!(kind, ContentType::Crm | ContentType::Agenda12) {
+        return false;
+    }
     notes
         .iter()
         .filter(|note| note.path().folder().is_within(folder))
-        .all(belongs)
+        .all(|note| fiche_folder_accepts(kind, note.content_type()))
+}
+
+/// Vrai si le dossier des fiches d'un contenu de type `owner` (un CRM ou un agenda 12) peut
+/// recevoir un contenu de type `entering` : une fiche pour un CRM, un événement pour un agenda 12,
+/// rien d'autre. Une note ordinaire (ou un autre CRM) n'y entre pas : elle le rendrait visible et
+/// sans protection (fiche 0158). Faux pour un `owner` qui n'a pas de dossier de fiches.
+#[must_use]
+pub fn fiche_folder_accepts(owner: ContentType, entering: ContentType) -> bool {
+    match owner {
+        ContentType::Crm => entering.crm_kind().is_some_and(|kind| kind != CrmKind::Crm),
+        ContentType::Agenda12 => entering == ContentType::Agenda12Event,
+        _ => false,
+    }
 }
 
 /// Le chemin du fichier du CRM (ou de l'agenda 12) dont `folder` serait le dossier des fiches :
@@ -75,18 +86,6 @@ pub fn owner_of_fiche_folder(folder: &Folder) -> Option<NotePath> {
     let stem = folder.name()?.as_str();
     let name = FileName::parse(&format!("{stem}.md")).ok()?;
     Some(NotePath::new(folder.parent()?, name))
-}
-
-/// Vrai pour un événement d'un agenda 12.
-fn is_event(note: &NoteSummary) -> bool {
-    note.content_type() == ContentType::Agenda12Event
-}
-
-/// Vrai pour une fiche d'entreprise, de personne, d'action ou de projet ; faux pour le CRM.
-fn is_fiche(note: &NoteSummary) -> bool {
-    note.content_type()
-        .crm_kind()
-        .is_some_and(|kind| kind != CrmKind::Crm)
 }
 
 #[cfg(test)]
@@ -312,6 +311,62 @@ mod tests {
         ];
         assert!(inside("salons", &notes));
         assert!(inside("salons/archives", &notes));
+    }
+
+    #[test]
+    fn the_folder_of_a_crm_takes_its_fiches_and_nothing_else() {
+        for kind in [
+            ContentType::CrmCompany,
+            ContentType::CrmPerson,
+            ContentType::CrmAction,
+            ContentType::CrmProject,
+        ] {
+            assert!(fiche_folder_accepts(ContentType::Crm, kind), "{kind:?}");
+        }
+        for kind in [
+            ContentType::Note,
+            ContentType::Crm,
+            ContentType::Agenda12,
+            ContentType::Agenda12Event,
+            ContentType::Canvas,
+            ContentType::MindMap,
+            ContentType::ResearchNotebook,
+            ContentType::Reporting,
+        ] {
+            assert!(!fiche_folder_accepts(ContentType::Crm, kind), "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn the_folder_of_an_agenda_12_takes_its_events_and_nothing_else() {
+        assert!(fiche_folder_accepts(
+            ContentType::Agenda12,
+            ContentType::Agenda12Event
+        ));
+        for kind in [
+            ContentType::Note,
+            ContentType::Agenda12,
+            ContentType::Crm,
+            ContentType::CrmAction,
+            ContentType::Canvas,
+        ] {
+            assert!(
+                !fiche_folder_accepts(ContentType::Agenda12, kind),
+                "{kind:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_note_that_owns_no_folder_takes_nothing() {
+        assert!(!fiche_folder_accepts(
+            ContentType::Note,
+            ContentType::CrmAction
+        ));
+        assert!(!fiche_folder_accepts(
+            ContentType::CrmAction,
+            ContentType::CrmAction
+        ));
     }
 
     #[test]

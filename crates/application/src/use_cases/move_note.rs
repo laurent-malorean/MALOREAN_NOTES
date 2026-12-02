@@ -1,8 +1,8 @@
 //! Déplacer une note dans un autre dossier.
 
-use domain::{Folder, NotePath};
+use domain::{ContentType, Folder, NotePath};
 
-use super::crm_fiches::{fiche_folder_of, fiches_of, move_with};
+use super::crm_fiches::{ensure_fiche_folder_accepts, fiche_folder_of, fiches_of, move_with};
 use super::unique_titles::arrive;
 use crate::{AppError, NoteEdit, NoteStore};
 
@@ -33,7 +33,9 @@ impl<'a> MoveNote<'a> {
     /// `into` n'existe pas, [`AppError::FicheStaysWithItsCrm`] si la note est une fiche d'un CRM (ou un
     /// événement d'un agenda 12) et que `into` est hors du dossier de son CRM,
     /// [`AppError::FolderInsideItself`] si un CRM va dans son propre dossier
-    /// de fiches, [`AppError::NoteUnreadable`] si elle doit être renommée mais
+    /// de fiches, [`AppError::OnlyFichesInTheirFolder`] si `into` est le dossier des fiches d'un
+    /// CRM (ou des événements d'un agenda 12) et que la note n'en est pas une fiche,
+    /// [`AppError::NoteUnreadable`] si elle doit être renommée mais
     /// n'est pas du texte UTF-8, [`AppError::NameTaken`] si son nom est pris entre-temps,
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, note: &NotePath, into: &Folder) -> Result<NotePath, AppError> {
@@ -55,6 +57,12 @@ impl<'a> MoveNote<'a> {
         {
             return Err(AppError::FolderInsideItself(fiches.folder().clone()));
         }
+        // Le dossier des fiches d'un CRM ne reçoit que ses fiches (fiche 0158).
+        ensure_fiche_folder_accepts(
+            self.store,
+            into,
+            ContentType::of_file(note.name(), &content),
+        )?;
         let arrived = arrive(self.store, into, &content, note.name(), true)?;
         let moved = NotePath::new(into.clone(), arrived.name);
         if let Some(fiches) = &fiches {

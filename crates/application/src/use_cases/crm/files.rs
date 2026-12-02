@@ -77,7 +77,7 @@ impl<'a> CrmFiles<'a> {
 
     /// Réécrit la fiche `path`, lue par [`Self::read`] sous la garde du CRM.
     pub(super) fn overwrite(&self, path: &NotePath, content: &str) -> Result<(), AppError> {
-        Ok(self.edit.overwrite(&self.edit.open(path)?, content)?)
+        self.edit.overwrite(&self.edit.open(path)?, content)
     }
 
     pub(super) fn stages(&self) -> &Stages {

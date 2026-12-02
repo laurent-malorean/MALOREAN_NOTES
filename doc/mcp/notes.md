@@ -67,7 +67,7 @@ Crée une note selon les règles de l'application : le titre `# title` en tête,
 
 **Rend** : `path`, le chemin de la note créée.
 
-**Erreurs** : « `title` is missing » (titre absent ou vide) ; dossier invalide ou refusé (mêmes règles que [`create_folder`](dossiers.md#create_folder)) ; stockage indisponible.
+**Erreurs** : « `title` is missing » (titre absent ou vide) ; dossier invalide ou refusé (mêmes règles que [`create_folder`](dossiers.md#create_folder)) ; dossier qui est celui des fiches d'un CRM (ou des événements d'un agenda 12) : « le dossier « … » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre » (fiche 0158) ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 
@@ -189,7 +189,7 @@ Range une note dans un autre dossier, avec ses pièces jointes et son historique
 
 **Rend** : `path`, le nouveau chemin.
 
-**Erreurs** : « `path` is missing » ; note introuvable ; dossier d'arrivée invalide ou introuvable (« le dossier « … » n'existe pas ») ; fiche d'un CRM (ou événement d'un agenda 12) qu'on sortirait du dossier de son CRM (« … est une fiche d'un CRM … : elle reste dans le dossier de son CRM », fiche 0156 ; la ranger dans ce même dossier, ou dans l'un de ses sous-dossiers, reste permis) ; note illisible ; stockage indisponible.
+**Erreurs** : « `path` is missing » ; note introuvable ; dossier d'arrivée invalide ou introuvable (« le dossier « … » n'existe pas ») ; fiche d'un CRM (ou événement d'un agenda 12) qu'on sortirait du dossier de son CRM (« … est une fiche d'un CRM … : elle reste dans le dossier de son CRM », fiche 0156 ; la ranger dans ce même dossier, ou dans l'un de ses sous-dossiers, reste permis) ; dossier d'arrivée qui est celui des fiches d'un CRM (ou des événements d'un agenda 12) pour une note qui n'en est pas une fiche (« le dossier « … » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre », fiche 0158) ; note illisible ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 
@@ -207,7 +207,7 @@ Réponse :
 
 ## `trash_note`
 
-Met une note à la corbeille de l'application, avec ses pièces jointes et son historique : jamais effacée, l'utilisateur la restaure. Un CRM part avec ses fiches (entreprises, personnes, actions, projets, avec leurs pièces jointes), un agenda 12 avec ses événements (ouverts et clos) : leur dossier entier s'il ne contient que des fiches ou des événements, sinon ceux-là seuls ; il revient avec eux à la restauration. Une note ordinaire rangée dans le dossier des fiches reste en place.
+Met une note à la corbeille de l'application, avec ses pièces jointes et son historique : jamais effacée, l'utilisateur la restaure. Un CRM part avec ses fiches (entreprises, personnes, actions, projets, avec leurs pièces jointes), un agenda 12 avec ses événements (ouverts et clos) : leur dossier entier s'il ne contient que des fiches ou des événements, sinon ceux-là seuls ; il revient avec eux à la restauration. Une note ordinaire que contiendrait le dossier des fiches (posée hors de l'application, ou là avant le CRM) reste en place.
 
 **Paramètres** :
 

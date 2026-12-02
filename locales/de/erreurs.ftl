@@ -26,6 +26,7 @@ erreurs-dossier-introuvable = Der Ordner „{ $chemin }“ existiert nicht
 erreurs-dossier-existe = Ein Ordner „{ $chemin }“ existiert bereits
 erreurs-dossier-dans-lui-meme = Der Ordner „{ $chemin }“ kann weder in sich selbst noch in einen seiner Unterordner verschoben werden
 erreurs-dossier-fiches-protege = Der Ordner „{ $chemin }“ enthält die Datensätze eines CRM (oder die Ereignisse eines Agenda 12): Er folgt seinem CRM, das ihn mitnimmt, wenn es umbenannt, verschoben oder in den Papierkorb gelegt wird
+erreurs-dossier-fiches-reserve = Der Ordner „{ $chemin }“ ist den Datensätzen seines CRM (oder den Ereignissen seines Agenda 12) vorbehalten: Keine andere Notiz und kein Ordner kommt hinein
 erreurs-fiche-reste-avec-son-crm = „{ $chemin }“ ist ein Datensatz eines CRM (oder ein Ereignis eines Agenda 12): Er bleibt im Ordner seines CRM
 erreurs-racine-fixe = Der Arbeitsbereich selbst kann weder umbenannt noch verschoben werden
 erreurs-racine-pas-a-la-corbeille = Der Arbeitsbereich selbst kann nicht in den Papierkorb gelegt werden

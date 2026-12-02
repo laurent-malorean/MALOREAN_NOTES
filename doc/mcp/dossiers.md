@@ -9,7 +9,7 @@ Règles communes aux outils qui changent un dossier :
 - la racine de l'espace ne se renomme, ne se déplace ni ne se jette ;
 - renommer ou déplacer un dossier garde ce qu'il contient : notes, sous-dossiers, dossiers de pièces jointes (leurs liens, relatifs, restent valables), historique des versions ; l'index de recherche suit ;
 - les liens `[[Dossier/titre]]` ne sont pas réécrits : le dossier n'y est qu'une précision, le lien reste valable tant que le titre est unique ;
-- **le dossier des fiches d'un CRM** (`clients/` pour `clients.md`, quand il ne contient que ses fiches), celui des événements d'un agenda 12, et leurs sous-dossiers sont **protégés** : `rename_folder`, `move_folder` et `trash_folder` les refusent, comme l'écran (une seule règle, décision 0147) ; un CRM se renomme avec `rename_note`, se range avec `move_note` et se jette avec `trash_note`, qui emportent ses fiches. Un dossier qui contient aussi une note ordinaire n'est pas protégé (il est montré par `list_folders`).
+- **le dossier des fiches d'un CRM** (`clients/` pour `clients.md`, quand il ne contient que ses fiches), celui des événements d'un agenda 12, et leurs sous-dossiers sont **protégés** : `rename_folder`, `move_folder` et `trash_folder` les refusent, comme l'écran (une seule règle, décision 0147) ; un CRM se renomme avec `rename_note`, se range avec `move_note` et se jette avec `trash_note`, qui emportent ses fiches. Ils ne reçoivent que les fiches de leur CRM (ou les événements de leur agenda 12) : `create_note`, `create_folder`, `move_note`, `move_folder` et `rename_folder` refusent d'y ranger une note ordinaire ou un dossier, et de donner à un dossier qui contient une note ordinaire le nom d'un CRM voisin, par « le dossier « … » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre » (décision 0158) ; ils restent donc cachés et protégés tant que leur CRM existe. Un dossier qui contenait déjà une note ordinaire avant son CRM n'est pas protégé (il est montré par `list_folders`).
 
 L'organisation d'un espace de travail sur le disque (dossiers, pièces jointes, corbeille) est décrite dans [`doc/format/espace-de-travail.md`](../format/espace-de-travail.md).
 
@@ -56,7 +56,7 @@ Crée un dossier, avec chacun des dossiers qui manquent sur son chemin ; un doss
 
 **Rend** : `path`, le chemin du dossier.
 
-**Erreurs** : « `path` is missing » (absent ou vide) ; nom refusé (« nom de dossier invalide : « … » ») : un niveau caché, un `..`, un chemin qui commence par `/` ou trop long est refusé avant qu'aucun niveau ne soit créé (fiche 0156) ; stockage indisponible.
+**Erreurs** : « `path` is missing » (absent ou vide) ; nom refusé (« nom de dossier invalide : « … » ») : un niveau caché, un `..`, un chemin qui commence par `/` ou trop long est refusé avant qu'aucun niveau ne soit créé (fiche 0156) ; un dossier à créer dans le dossier des fiches d'un CRM (ou des événements d'un agenda 12), ou dans l'un de ses sous-dossiers : « le dossier « … » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre » (fiche 0158) ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 
@@ -91,6 +91,7 @@ Renomme un dossier : il reste à sa place, avec tout ce qu'il contient.
 - « `path` is missing » ou « `name` is missing » (champ absent) ;
 - nom refusé : « nom de dossier invalide : « … » » ;
 - le dossier des fiches d'un CRM (ou des événements d'un agenda 12), ou un de ses sous-dossiers : « le dossier « … » est celui des fiches d'un CRM (ou des événements d'un agenda 12) : il suit son CRM, qui l'emmène quand on le renomme, le déplace ou le met à la corbeille » ;
+- un dossier qui contient une note ordinaire et dont le nouveau nom est celui d'un CRM (ou d'un agenda 12) voisin : « le dossier « … » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre » (fiche 0158) ;
 - nom pris par un dossier voisin : « un dossier « … » existe déjà » ;
 - dossier introuvable : « le dossier « … » n'existe pas » ;
 - la racine : « l'espace de travail lui-même ne peut être ni renommé ni déplacé ».
@@ -127,6 +128,7 @@ Déplace un dossier dans un autre, avec tout ce qu'il contient ; il garde son no
 
 - « `path` is missing » ou « `folder` is missing » (champ absent) ;
 - le dossier des fiches d'un CRM (ou des événements d'un agenda 12), ou un de ses sous-dossiers : « le dossier « … » est celui des fiches d'un CRM (ou des événements d'un agenda 12) : il suit son CRM, qui l'emmène quand on le renomme, le déplace ou le met à la corbeille » ;
+- dossier d'arrivée qui est le dossier des fiches d'un CRM (ou des événements d'un agenda 12) ou l'un de ses sous-dossiers, ou dossier qui prendrait le nom d'un CRM voisin en emportant une note ordinaire : « le dossier « … » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre » (fiche 0158) ;
 - dossier ou dossier d'arrivée introuvable : « le dossier « … » n'existe pas » ;
 - dossier d'arrivée qui est le dossier lui-même ou l'un de ses sous-dossiers : « le dossier « … » ne peut pas aller dans lui-même ni dans l'un de ses sous-dossiers » ;
 - un dossier du même nom déjà dans le dossier d'arrivée : « un dossier « … » existe déjà » ;
