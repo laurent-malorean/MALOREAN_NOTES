@@ -10,6 +10,8 @@
 //! - `[[Cahier#0007]]` désigne l'entrée numéro 7 d'un cahier de recherche, comme un lien HTML avec
 //!   une ancre ([`Resolution::Entry`]) ; le texte entier est d'abord pris pour un titre.
 
+use std::collections::HashMap;
+
 use crate::NotePath;
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
@@ -149,6 +151,20 @@ fn folded_path(path: &str) -> Vec<String> {
 #[derive(Debug, Clone, Default)]
 pub struct LinkIndex {
     entries: Vec<Linkable>,
+    /// Les contenus qui portent un nom, dans l'ordre de `entries` : retrouver un nom ne parcourt
+    /// pas tous les contenus (fiche 0160). La clé est le nom ramené à ses mots, précédé de son
+    /// genre (canvas ou non).
+    by_name: HashMap<NameKey, Vec<usize>>,
+    /// La place de chaque chemin dans `entries` (la première, si un chemin était donné deux fois).
+    by_path: HashMap<NotePath, usize>,
+}
+
+/// Un nom de contenu ramené à ses mots, et si c'est un canvas : deux contenus de même clé portent
+/// le même nom.
+type NameKey = (bool, String);
+
+fn name_key(words: &[String], canvas: bool) -> NameKey {
+    (canvas, words.join(" "))
 }
 
 impl LinkIndex {
@@ -156,9 +172,12 @@ impl LinkIndex {
     /// celui de son fichier, sans autre titre.
     #[must_use]
     pub fn new(contents: impl IntoIterator<Item = (NotePath, String)>) -> Self {
-        let entries = contents
+        let mut by_name = HashMap::<NameKey, Vec<usize>>::new();
+        let mut by_path = HashMap::new();
+        let entries: Vec<Linkable> = contents
             .into_iter()
-            .map(|(path, title)| {
+            .enumerate()
+            .map(|(place, (path, title))| {
                 let canvas = path.name().is_canvas();
                 let written = if canvas {
                     format!("{}{CANVAS_EXTENSION}", path.name().stem())
@@ -176,6 +195,11 @@ impl LinkIndex {
                     .iter()
                     .map(|name| folded(name.as_str()).join(" "))
                     .collect();
+                by_name
+                    .entry(name_key(&name, canvas))
+                    .or_default()
+                    .push(place);
+                by_path.entry(path.clone()).or_insert(place);
                 Linkable {
                     path,
                     written,
@@ -186,7 +210,11 @@ impl LinkIndex {
                 }
             })
             .collect();
-        Self { entries }
+        Self {
+            entries,
+            by_name,
+            by_path,
+        }
     }
 
     /// Les contenus donnés sont des cahiers de recherche : un lien peut viser leurs entrées. Les
@@ -194,12 +222,8 @@ impl LinkIndex {
     #[must_use]
     pub fn with_notebooks(mut self, notebooks: impl IntoIterator<Item = NotePath>) -> Self {
         for notebook in notebooks {
-            for entry in self
-                .entries
-                .iter_mut()
-                .filter(|entry| entry.path == notebook)
-            {
-                entry.notebook = true;
+            if let Some(&place) = self.by_path.get(&notebook) {
+                self.entries[place].notebook = true;
             }
         }
         self
@@ -240,9 +264,9 @@ impl LinkIndex {
     }
 
     fn is_notebook(&self, path: &NotePath) -> bool {
-        self.entries
-            .iter()
-            .any(|entry| entry.notebook && entry.path == *path)
+        self.by_path
+            .get(path)
+            .is_some_and(|&place| self.entries[place].notebook)
     }
 
     /// Ce que désigne la cible lue comme un nom, `#` compris : un seul contenu, plusieurs, ou aucun.
@@ -269,7 +293,7 @@ impl LinkIndex {
     /// pas un contenu connu.
     #[must_use]
     pub fn written(&self, path: &NotePath) -> Option<String> {
-        let entry = self.entries.iter().find(|entry| entry.path == *path)?;
+        let entry = &self.entries[*self.by_path.get(path)?];
         let qualified = format!(
             "{}{FOLDER_SEPARATOR}{}",
             path.folder().to_path(),
@@ -284,13 +308,12 @@ impl LinkIndex {
     }
 
     fn matching(&self, name: &[String], folder: Option<&[String]>, canvas: bool) -> Vec<&NotePath> {
-        self.entries
-            .iter()
-            .filter(|entry| {
-                entry.canvas == canvas
-                    && entry.name == name
-                    && folder.is_none_or(|folder| entry.folder == folder)
-            })
+        self.by_name
+            .get(&name_key(name, canvas))
+            .into_iter()
+            .flatten()
+            .map(|&place| &self.entries[place])
+            .filter(|entry| folder.is_none_or(|folder| entry.folder == folder))
             .map(|entry| &entry.path)
             .collect()
     }
@@ -331,6 +354,10 @@ mod entry_tests;
 #[cfg(test)]
 #[path = "links_own_tests.rs"]
 mod own_tests;
+
+#[cfg(test)]
+#[path = "links_equivalence_tests.rs"]
+mod equivalence_tests;
 
 #[cfg(test)]
 mod tests {

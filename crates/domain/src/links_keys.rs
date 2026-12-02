@@ -78,7 +78,7 @@ impl LinkIndex {
     /// La clé du nom du contenu `path` ; `None` si `path` n'est pas un contenu connu.
     #[must_use]
     pub fn key_of(&self, path: &NotePath) -> Option<String> {
-        let entry = self.entries.iter().find(|entry| entry.path == *path)?;
+        let entry = &self.entries[*self.by_path.get(path)?];
         Some(key_of_name(&entry.name, entry.canvas))
     }
 }
