@@ -7,7 +7,12 @@ Mesures prises les 26 et 27/11/2026 en jouant les groupes de mutation en local, 
 - 23 groupes de l'api sur 41 ont été coupés à 57 minutes : une erreur viable coûte en moyenne 456 s de compilation (781 mesures) pour 8 s de tests, une erreur non compilable 87 s (291 mesures) ; compilation de départ de 131 à 259 s ; `--jobs 4` sur des Macs à 3 cœurs, soit environ 114 s de machine par erreur viable.
 - Cause mesurée sur le Mac de développement : 26 programmes de test à lier à chaque erreur (le code de la crate et 25 fichiers de `crates/api/tests/`), 48 à 59 s de temps processeur par reconstruction. `CARGO_PROFILE_DEV_DEBUG=0` : aucun gain (54 à 57 s). Réunir les 20 fichiers d'IPC en un programme (`tests/ipc_commands/`) : 14 à 15 s.
 - Réglages : api en 77 parties de 20 erreurs listées au plus (au lieu de 41 de 28 à 35), coupure de l'étape à 150 minutes (travail à 160), 16 survivants corrigés par des tests (liste dans la fiche). Durée attendue d'une partie de l'api : environ 15 minutes (pire cas avec les coûts d'avant : 35 minutes), à confirmer par la prochaine nuit.
-- `domain`, `application` : Linux, 6 à 39 minutes ; `infrastructure` : macOS, 6 à 52 minutes (deux passages à 57 minutes sur d'autres nuits), coupure à 150 minutes ; mêmes 25 programmes de test à regrouper (fiche 0149, points ouverts).
+- `domain`, `application` : Linux, 6 à 39 minutes ; `infrastructure` : macOS, 6 à 52 minutes (deux passages à 57 minutes sur d'autres nuits), coupure à 150 minutes.
+
+## Infrastructure : tests regroupés (fiche 0152)
+
+- Même défaut que l'api : 29 programmes de test (le code de la crate, 27 fichiers de `crates/infrastructure/tests/`, le dossier `meaning/`) à lier à chaque erreur. Mesure sur le Mac de développement, `touch` d'un fichier de la crate puis `cargo test -p infrastructure --no-run` : 40,1 et 41,0 s de temps processeur (15 à 17 s de durée) avant ; 7,5, 7,0 et 6,8 s (5,5 à 6,7 s de durée) après le regroupement des 27 fichiers dans `tests/adapters/` (3 programmes).
+- Les 399 tests passent avant et après (2 ignorés : le modèle réel et le micro). Les groupes de `scripts/mutation-groupes.json` ne changent pas : l'effet sur GitHub est à lire sur la prochaine nuit, avant de redécouper en parties de 20 erreurs.
 
 ## Nuit du 30/11/2026 sur GitHub : groupes coupés à 57 minutes
 

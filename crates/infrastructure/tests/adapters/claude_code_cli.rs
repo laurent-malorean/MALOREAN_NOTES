@@ -23,9 +23,9 @@ use infrastructure::{AppToolsRelay, ClaudeCodeCli};
 use tempfile::TempDir;
 
 /// Un flux enregistré avec le vrai `claude` : une conversation continuée.
-const RESUMED: &str = include_str!("claude_streams/resumed.jsonl");
+const RESUMED: &str = include_str!("../claude_streams/resumed.jsonl");
 /// Un flux enregistré avec le vrai `claude` : une conversation inconnue, en erreur.
-const UNKNOWN_CONVERSATION: &str = include_str!("claude_streams/unknown_conversation.jsonl");
+const UNKNOWN_CONVERSATION: &str = include_str!("../claude_streams/unknown_conversation.jsonl");
 const INIT: &str = r#"{"type":"system","subtype":"init","session_id":"conversation-1"}"#;
 const SUMMARY: &str = r#"{"type":"result","is_error":false,"duration_ms":5}"#;
 
@@ -423,7 +423,7 @@ fn variables_of_the_application_other_than_the_kept_ones_never_reach_claude_code
     let status = Command::new(std::env::current_exe().unwrap())
         .args([
             "--exact",
-            "claude_code_receives_only_the_kept_variables",
+            "claude_code_cli::claude_code_receives_only_the_kept_variables",
             "--quiet",
         ])
         .env("ANTHROPIC_API_KEY", "clé-de-test")
