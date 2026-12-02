@@ -42,6 +42,9 @@ impl HasErrorText for AppError {
             Self::FicheFolderProtected(folder) => {
                 ErrorText::new("erreurs-dossier-fiches-protege").with("chemin", folder.to_path())
             }
+            Self::FicheStaysWithItsCrm(note) => {
+                ErrorText::new("erreurs-fiche-reste-avec-son-crm").with("chemin", note.to_path())
+            }
             Self::RootIsFixed => ErrorText::new("erreurs-racine-fixe"),
             Self::RootCannotBeTrashed => ErrorText::new("erreurs-racine-pas-a-la-corbeille"),
             Self::AttachmentRefused(RefusedAttachment::UnsupportedType(kind)) => {

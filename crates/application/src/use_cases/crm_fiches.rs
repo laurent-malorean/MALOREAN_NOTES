@@ -4,9 +4,12 @@
 //! d'usage `Trash` et `MoveNote` l'appellent. Un agenda 12 emporte de même son dossier des
 //! événements, archives comprises (fiche 0104) : ce sont les mêmes gestes, la même règle.
 
-use domain::crm::{CrmFiches, CrmKind, fiches_folder, names_of_folders_in, retargeted};
+use domain::crm::{
+    CrmFiches, CrmKind, fiches_folder, is_in_fiche_folder, names_of_folders_in,
+    owner_of_fiche_folder, retargeted,
+};
 use domain::saving::moved_note;
-use domain::{ContentType, FileName, Folder, NotePath, NoteSummary};
+use domain::{ContentType, FileName, Folder, Modified, NotePath, NoteSummary};
 
 use crate::{AppError, NoteStore, StoreError, TrashContents};
 
@@ -48,6 +51,41 @@ pub(super) fn fiches_of(
         );
     }
     Ok(CrmFiches::of(note, &notes))
+}
+
+/// Le dossier des fiches (ou des événements) qui contient `note`, s'il y en a un : celui du CRM ou
+/// de l'agenda 12 dont `note` est une fiche, tant qu'il ne contient que des fiches (même règle que
+/// la liste des dossiers, fiche 0147).
+///
+/// # Errors
+///
+/// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
+pub(super) fn fiche_folder_of(
+    store: &dyn NoteStore,
+    note: &NotePath,
+) -> Result<Option<Folder>, AppError> {
+    let mut current = Some(note.folder().clone());
+    while let Some(candidate) = current {
+        if let Some(owner) = owner_of_fiche_folder(&candidate)
+            && let Ok(read) = store.read_indexed(&owner)
+            && owns_a_folder(&read.content)
+        {
+            let mut notes = vec![NoteSummary::new(owner, &read.content, Modified(0))];
+            for inside in store.folders()?.iter().filter(|f| f.is_within(&candidate)) {
+                notes.extend(
+                    store
+                        .list(inside)?
+                        .into_iter()
+                        .map(super::list_notes::summary),
+                );
+            }
+            if is_in_fiche_folder(&candidate, &notes) {
+                return Ok(Some(candidate));
+            }
+        }
+        current = candidate.parent();
+    }
+    Ok(None)
 }
 
 /// Les noms que le CRM ne peut pas prendre dans `folders`, en plus de ceux des notes : celui d'un

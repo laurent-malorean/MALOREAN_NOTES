@@ -47,7 +47,7 @@ pub fn is_in_fiche_folder(folder: &Folder, notes: &[NoteSummary]) -> bool {
 /// Vrai si `folder` porte le nom du fichier d'un CRM ou d'un agenda 12 et ne contient que ses
 /// fiches ou ses événements.
 fn is_fiche_folder(folder: &Folder, notes: &[NoteSummary]) -> bool {
-    let Some(owner) = crm_of(folder) else {
+    let Some(owner) = owner_of_fiche_folder(folder) else {
         return false;
     };
     let Some(kind) = notes
@@ -68,9 +68,10 @@ fn is_fiche_folder(folder: &Folder, notes: &[NoteSummary]) -> bool {
         .all(belongs)
 }
 
-/// Le chemin du fichier du CRM dont `folder` serait le dossier des fiches : `clients.md` à côté
-/// de `clients/`.
-fn crm_of(folder: &Folder) -> Option<NotePath> {
+/// Le chemin du fichier du CRM (ou de l'agenda 12) dont `folder` serait le dossier des fiches :
+/// `clients.md` à côté de `clients/`. Aucun pour la racine.
+#[must_use]
+pub fn owner_of_fiche_folder(folder: &Folder) -> Option<NotePath> {
     let stem = folder.name()?.as_str();
     let name = FileName::parse(&format!("{stem}.md")).ok()?;
     Some(NotePath::new(folder.parent()?, name))
@@ -311,5 +312,18 @@ mod tests {
         ];
         assert!(inside("salons", &notes));
         assert!(inside("salons/archives", &notes));
+    }
+
+    #[test]
+    fn the_owner_of_a_folder_is_the_file_of_the_same_name_beside_it() {
+        assert_eq!(
+            owner_of_fiche_folder(&Folder::parse("toto/crm1").unwrap()),
+            Some(NotePath::parse("toto/crm1.md").unwrap())
+        );
+        assert_eq!(
+            owner_of_fiche_folder(&Folder::parse("crm1").unwrap()),
+            Some(NotePath::parse("crm1.md").unwrap())
+        );
+        assert_eq!(owner_of_fiche_folder(&Folder::root()), None);
     }
 }
