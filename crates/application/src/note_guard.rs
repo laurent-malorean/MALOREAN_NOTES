@@ -17,11 +17,6 @@ impl<'a> NoteGuard<'a> {
             release: Some(Box::new(release)),
         }
     }
-
-    /// Une garde qui ne garde rien : un stockage sans écritures simultanées n'en a pas besoin.
-    pub fn none() -> Self {
-        Self { release: None }
-    }
 }
 
 impl Debug for NoteGuard<'_> {

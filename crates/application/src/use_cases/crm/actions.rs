@@ -71,7 +71,7 @@ impl<'a> CreateAction<'a> {
     /// [`AppError::FicheGone`] si une personne ou le projet n'existe plus ;
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, crm: &NotePath, draft: ActionDraft) -> Result<Reference, AppError> {
-        let files = CrmFiles::open(self.store, crm)?;
+        let files = CrmFiles::open_for_change(self.store, crm)?;
         let today = today_of(self.clock)?;
         let title = Name::parse(&draft.title)?;
         let status = match &draft.status {
@@ -192,12 +192,12 @@ impl<'a> ChangeAction<'a> {
         action: &Reference,
         change: ActionChange,
     ) -> Result<(), AppError> {
-        let files = CrmFiles::open(self.store, crm)?;
+        let files = CrmFiles::open_for_change(self.store, crm)?;
         let fiche = files.read(CrmKind::Action, action)?;
         let changed = changed(&files, &fiche.content, action, change, self.clock)?;
         let written = without_lost_references(&files, &changed)?;
         if written != fiche.content {
-            self.store.write(&fiche.path, &written)?;
+            files.overwrite(&fiche.path, &written)?;
         }
         Ok(())
     }
@@ -302,7 +302,7 @@ impl<'a> MoveAction<'a> {
         status: &str,
         placement: &Placement,
     ) -> Result<(), AppError> {
-        let files = CrmFiles::open(self.store, crm)?;
+        let files = CrmFiles::open_for_change(self.store, crm)?;
         let status = status_of(&files, status)?;
         let fiches = files.load()?;
         if fiches
@@ -383,7 +383,7 @@ impl<'a> DeleteAction<'a> {
     /// [`AppError::NotACrm`] si la note n'est pas un CRM ; [`AppError::FicheGone`] si l'action n'existe
     /// plus ; [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, crm: &NotePath, action: &Reference) -> Result<NotePath, AppError> {
-        let files = CrmFiles::open(self.store, crm)?;
+        let files = CrmFiles::open_for_change(self.store, crm)?;
         let fiche = files.read(CrmKind::Action, action)?;
         Trash::new(self.store).put_note(&fiche.path)
     }

@@ -4,7 +4,7 @@ use domain::{Folder, NotePath};
 
 use super::crm_fiches::{fiches_of, move_with};
 use super::unique_titles::arrive;
-use crate::{AppError, NoteStore};
+use crate::{AppError, NoteEdit, NoteStore};
 
 /// Déplace une note, avec ses pièces jointes, dans un autre dossier de l'espace de travail. Un CRM
 /// emporte ses fiches (fiche 0091).
@@ -38,6 +38,8 @@ impl<'a> MoveNote<'a> {
         if note.folder() == into {
             return Ok(note.clone());
         }
+        let edit = NoteEdit::new(self.store);
+        edit.hold(&[note]);
         let content = self.store.read_indexed(note)?.content;
         let fiches = fiches_of(self.store, note)?;
         if let Some(fiches) = &fiches
@@ -57,7 +59,7 @@ impl<'a> MoveNote<'a> {
         }
         self.store.move_note(note, &moved)?;
         if rewritten {
-            self.store.write(&moved, &arrived.content)?;
+            edit.overwrite(&edit.open(&moved)?, &arrived.content)?;
         }
         Ok(moved)
     }

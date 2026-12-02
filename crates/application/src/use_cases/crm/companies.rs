@@ -33,7 +33,7 @@ impl<'a> CreateCompany<'a> {
     /// sur plusieurs lignes ou déjà celui d'une autre entreprise ; [`AppError::StorageUnavailable`]
     /// si le stockage ne répond pas.
     pub fn execute(&self, crm: &NotePath, name: &str) -> Result<Reference, AppError> {
-        let files = CrmFiles::open(self.store, crm)?;
+        let files = CrmFiles::open_for_change(self.store, crm)?;
         let fiches = files.load()?;
         let name = Name::unique(name, fiches.companies.iter().map(|(_, c)| c.name.as_str()))?;
         let taken = files.names(CrmKind::Company)?;
@@ -79,7 +79,7 @@ impl<'a> ChangeCompany<'a> {
         company: &Reference,
         change: CompanyChange,
     ) -> Result<(), AppError> {
-        let files = CrmFiles::open(self.store, crm)?;
+        let files = CrmFiles::open_for_change(self.store, crm)?;
         let fiche = files.read(CrmKind::Company, company)?;
         let content = &fiche.content;
         let written = match change {
@@ -96,7 +96,7 @@ impl<'a> ChangeCompany<'a> {
             CompanyChange::Notes(notes) => with_notes(content, &notes),
         };
         if written != *content {
-            self.store.write(&fiche.path, &written)?;
+            files.overwrite(&fiche.path, &written)?;
         }
         Ok(())
     }
@@ -135,7 +135,7 @@ impl<'a> DeleteCompany<'a> {
     /// [`AppError::NotACrm`] si la note n'est pas un CRM ; [`AppError::FicheGone`] si l'entreprise
     /// n'existe plus ; [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, crm: &NotePath, company: &Reference) -> Result<(), AppError> {
-        let files = CrmFiles::open(self.store, crm)?;
+        let files = CrmFiles::open_for_change(self.store, crm)?;
         let today = today_of(self.clock)?;
         let fiche = files.read(CrmKind::Company, company)?;
         let mut steps: Vec<GestureStep> = files

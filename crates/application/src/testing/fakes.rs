@@ -6,7 +6,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use domain::{AttachmentName, FileName, Folder, Modified, Moment, NotePath};
 
 use crate::{
-    AttachmentLocation, Clock, IndexedNote, NoteGuard, NoteStamp, NoteStore, StoreError,
+    AttachmentLocation, Clock, IndexedNote, NoteGuard, NoteLocks, NoteStamp, NoteStore, StoreError,
     StoredNote, TrashContents,
 };
 
@@ -17,6 +17,7 @@ const MEMORY_LOCATION: &str = "mémoire://";
 #[derive(Debug, Default)]
 pub struct InMemoryNoteStore {
     state: Mutex<State>,
+    locks: NoteLocks,
 }
 
 #[derive(Debug, Default)]
@@ -170,8 +171,8 @@ impl InMemoryNoteStore {
 }
 
 impl NoteStore for InMemoryNoteStore {
-    fn lock_note(&self, _note: &NotePath) -> NoteGuard<'_> {
-        NoteGuard::none()
+    fn lock_note(&self, note: &NotePath) -> NoteGuard<'_> {
+        self.locks.lock(&[note])
     }
 
     fn list(&self, folder: &Folder) -> Result<Vec<StoredNote>, StoreError> {

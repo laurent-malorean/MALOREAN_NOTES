@@ -6,7 +6,7 @@ use domain::replacing::replaced;
 use domain::{ContentType, Fingerprint, NotePath, Title};
 
 use crate::use_cases::{KeepVersion, SaveNote};
-use crate::{AppError, Clock, History, NoteStore};
+use crate::{AppError, Clock, History, NoteEdit, NoteStore};
 
 /// Ce qu'a donné un remplacement.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -59,19 +59,21 @@ impl<'a> ReplaceInNote<'a> {
         new_text: &str,
         replace_all: bool,
     ) -> Result<ReplacedNote, AppError> {
-        let current = self.store.read(note)?.content;
-        let kind = ContentType::of_file(note.name(), &current);
-        let done = replaced(kind, &current, old_text, new_text, replace_all)?;
-        self.keeping.keep(note, &current)?;
+        let edit = NoteEdit::new(self.store);
+        let open = edit.open(note)?;
+        let current = &open.content;
+        let kind = ContentType::of_file(note.name(), current);
+        let done = replaced(kind, current, old_text, new_text, replace_all)?;
+        self.keeping.keep(note, current)?;
         // Le fichier ne change de nom que si le remplacement change le titre : un chemin que l'IA
         // vient d'utiliser reste valable tant qu'elle ne touche pas au titre.
-        let (path, fingerprint) = if Title::of(&current) == Title::of(&done.content) {
-            self.store.write(note, &done.content)?;
+        let (path, fingerprint) = if Title::of(current) == Title::of(&done.content) {
+            edit.overwrite(&open, &done.content)?;
             (note.clone(), Fingerprint::of(&done.content))
         } else {
             let saved = self
                 .saving
-                .execute(note, &done.content, &Fingerprint::of(&current))?;
+                .execute(note, &done.content, &Fingerprint::of(current))?;
             (saved.path, saved.fingerprint)
         };
         Ok(ReplacedNote {

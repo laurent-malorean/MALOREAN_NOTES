@@ -13,7 +13,9 @@ use domain::links::LinkIndex;
 use domain::{ContentType, NotePath, NoteSummary};
 
 use crate::use_cases::{FavoritesNote, KeepVersion, ListAllNotes, ManageFavoritesNote};
-use crate::{AppError, Clock, History, NoteIndex, NoteStore, Preferences, WorkspaceName};
+use crate::{
+    AppError, Clock, History, NoteEdit, NoteIndex, NoteStore, OpenNote, Preferences, WorkspaceName,
+};
 
 /// Un contenu en favori, tel que la liste le montre.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -79,10 +81,16 @@ impl<'a> Favorites<'a> {
         self.choice.current()?.ok_or(AppError::NoFavoritesNote)
     }
 
-    /// Garde le texte d'avant en version, puis écrit `next` dans la note des favoris.
-    fn write(&self, note: &NotePath, current: &str, next: &str) -> Result<(), AppError> {
-        self.keeping.keep(note, current)?;
-        Ok(self.store.write(note, next)?)
+    /// Garde le texte d'avant en version, puis écrit `next` dans la note des favoris `note`, lue
+    /// sous la garde de `edit`.
+    fn keep_and_overwrite(
+        &self,
+        edit: &NoteEdit<'_>,
+        note: &OpenNote<'_>,
+        next: &str,
+    ) -> Result<(), AppError> {
+        self.keeping.keep(&note.path, &note.content)?;
+        Ok(edit.overwrite(note, next)?)
     }
 
     /// Le contenu `content` est-il en favori ? Faux sans note des favoris, et pour la note des
@@ -125,15 +133,17 @@ impl<'a> Favorites<'a> {
                 AppError::FicheHasNoStar
             });
         }
-        let text = self.store.read(&note.path)?.content;
+        let edit = NoteEdit::new(self.store);
+        let favorites = edit.open(&note.path)?;
+        let text = &favorites.content;
         let (links, _) = self.links()?;
-        if is_favorite(&text, &links, content) {
+        if is_favorite(text, &links, content) {
             return Ok(());
         }
         let link = links
             .written(content)
             .ok_or_else(|| AppError::NoteNotFound(content.clone()))?;
-        self.write(&note.path, &text, &with_favorite(&text, &link))
+        self.keep_and_overwrite(&edit, &favorites, &with_favorite(text, &link))
     }
 
     /// Retire des favoris le contenu `content` : toutes les lignes de la note des favoris qui le
@@ -148,10 +158,11 @@ impl<'a> Favorites<'a> {
     /// [`AppError::StorageUnavailable`] si le stockage ou l'historique ne répond pas.
     pub fn remove(&self, content: &NotePath) -> Result<Vec<RemovedLine>, AppError> {
         let note = self.chosen()?;
-        let text = self.store.read(&note.path)?.content;
-        let removal = without_favorite(&text, &self.links()?.0, content);
+        let edit = NoteEdit::new(self.store);
+        let favorites = edit.open(&note.path)?;
+        let removal = without_favorite(&favorites.content, &self.links()?.0, content);
         if !removal.removed.is_empty() {
-            self.write(&note.path, &text, &removal.text)?;
+            self.keep_and_overwrite(&edit, &favorites, &removal.text)?;
         }
         Ok(removal.removed)
     }
@@ -169,8 +180,10 @@ impl<'a> Favorites<'a> {
         if removed.is_empty() {
             return Ok(());
         }
-        let text = self.store.read(&note.path)?.content;
-        self.write(&note.path, &text, &with_lines_back(&text, removed))
+        let edit = NoteEdit::new(self.store);
+        let favorites = edit.open(&note.path)?;
+        let next = with_lines_back(&favorites.content, removed);
+        self.keep_and_overwrite(&edit, &favorites, &next)
     }
 
     /// La note des favoris et les contenus en favori, dans l'ordre de la note.

@@ -1,11 +1,24 @@
-//! Une garde par note : une seule tâche à la fois écrit, déplace ou met à la corbeille une note
-//! (écran et outil MCP qui enregistrent en même temps).
+//! Une garde par note : une seule tâche à la fois modifie, déplace ou met à la corbeille une note
+//! (écran et outil MCP qui modifient la même note en même temps). Le vrai stockage et le faux en
+//! mémoire s'en servent tous les deux : c'est le même mécanisme, sur le disque comme dans les tests.
 
 use std::collections::HashMap;
 use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, ThreadId};
 
-use application::NoteGuard;
+use domain::NotePath;
+
+use crate::NoteGuard;
+
+/// La clé de garde d'une note : son chemin sans casse ni forme Unicode, comme le disque du Mac.
+#[must_use]
+pub fn lock_key(note: &NotePath) -> String {
+    format!(
+        "{}/{}",
+        note.folder().to_path().to_lowercase(),
+        note.name().comparison_key()
+    )
+}
 
 /// Qui garde une note, et combien de fois : la tâche qui garde déjà une note la reprend sans
 /// attendre (une garde prise par l'enregistrement, puis les écritures de l'enregistrement).
@@ -18,7 +31,7 @@ struct Holder {
 /// Les notes gardées en ce moment, par clé (le chemin sans casse : deux noms qui ne diffèrent que
 /// par la casse sont le même fichier sur le Mac, donc la même garde).
 #[derive(Debug, Default)]
-pub(crate) struct NoteLocks {
+pub struct NoteLocks {
     held: Mutex<HashMap<String, Holder>>,
     released: Condvar,
 }
@@ -28,10 +41,15 @@ impl NoteLocks {
         self.held.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Prend la garde de chaque clé de `keys`, dans l'ordre des clés : deux tâches qui prennent
+    /// Prend la garde de chacune de ces notes, dans l'ordre de leurs clés : deux tâches qui prennent
     /// les mêmes notes (un déplacement dans un sens, un autre dans l'autre) ne s'attendent jamais
     /// l'une l'autre.
-    pub(crate) fn lock<'a>(&'a self, keys: &[String]) -> NoteGuard<'a> {
+    pub fn lock(&self, notes: &[&NotePath]) -> NoteGuard<'_> {
+        let keys: Vec<String> = notes.iter().map(|note| lock_key(note)).collect();
+        self.lock_keys(&keys)
+    }
+
+    fn lock_keys<'a>(&'a self, keys: &[String]) -> NoteGuard<'a> {
         let mut keys = keys.to_vec();
         keys.sort();
         keys.dedup();
@@ -82,7 +100,7 @@ impl NoteLocks {
 
     /// Le nombre de notes gardées en ce moment.
     #[cfg(test)]
-    pub(crate) fn count(&self) -> usize {
+    fn count(&self) -> usize {
         self.held().len()
     }
 }
@@ -102,7 +120,7 @@ mod tests {
     #[test]
     fn a_held_note_is_free_again_once_its_guard_is_dropped() {
         let locks = NoteLocks::default();
-        let guard = locks.lock(&keys(&["a"]));
+        let guard = locks.lock_keys(&keys(&["a"]));
         assert_eq!(locks.count(), 1);
         drop(guard);
         assert_eq!(locks.count(), 0);
@@ -111,8 +129,8 @@ mod tests {
     #[test]
     fn the_task_holding_a_note_takes_it_again_without_waiting() {
         let locks = NoteLocks::default();
-        let outer = locks.lock(&keys(&["a"]));
-        let inner = locks.lock(&keys(&["a", "b", "b"]));
+        let outer = locks.lock_keys(&keys(&["a"]));
+        let inner = locks.lock_keys(&keys(&["a", "b", "b"]));
         drop(inner);
         assert_eq!(
             locks.count(),
@@ -126,12 +144,12 @@ mod tests {
     #[test]
     fn another_task_waits_for_the_guard_to_be_dropped() {
         let locks = Arc::new(NoteLocks::default());
-        let guard = locks.lock(&keys(&["a"]));
+        let guard = locks.lock_keys(&keys(&["a"]));
         let entered = Arc::new(AtomicBool::new(false));
         let other = {
             let (locks, entered) = (Arc::clone(&locks), Arc::clone(&entered));
             thread::spawn(move || {
-                let _guard = locks.lock(&keys(&["a"]));
+                let _guard = locks.lock_keys(&keys(&["a"]));
                 entered.store(true, Ordering::SeqCst);
             })
         };
@@ -152,7 +170,7 @@ mod tests {
                 let locks = Arc::clone(&locks);
                 thread::spawn(move || {
                     for _ in 0..200 {
-                        let _guard = locks.lock(&order);
+                        let _guard = locks.lock_keys(&order);
                     }
                 })
             })

@@ -55,7 +55,7 @@ impl<'a> ChangeStages<'a> {
     /// [`AppError::NotACrm`] si la note n'est pas un CRM ; [`AppError::CrmStage`] si le nom est refusé
     /// ou l'étape inconnue ; [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, crm: &NotePath, change: &StageChange) -> Result<Stages, AppError> {
-        let files = CrmFiles::open(self.store, crm)?;
+        let files = CrmFiles::open_for_change(self.store, crm)?;
         let old = files.stages();
         let new = match change {
             StageChange::Add(name) => old.added(name)?,

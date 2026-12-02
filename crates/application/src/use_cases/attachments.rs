@@ -3,7 +3,7 @@
 use domain::attachments::with_link_appended;
 use domain::{AttachmentName, Folder, NotePath, RefusedAttachment, WebAddress};
 
-use crate::{AppError, AttachmentLocation, Clock, NoteStore};
+use crate::{AppError, AttachmentLocation, Clock, NoteEdit, NoteStore};
 
 /// Taille au-delà de laquelle un fichier n'est pas joint, en mégaoctets.
 pub const MAX_ATTACHMENT_MEGABYTES: usize = 50;
@@ -108,15 +108,15 @@ impl<'a> AttachWorkspaceFile<'a> {
                 .map_or(file_name, |(_, kind)| kind);
             AppError::AttachmentRefused(RefusedAttachment::UnsupportedType(kind.to_owned()))
         })?;
-        let content = self.store.read(note)?.content;
+        let edit = NoteEdit::new(self.store);
+        let open = edit.open(note)?;
         let bytes = self.store.read_file(folder, &name)?;
         let link = AttachFile::new(self.store, self.clock).execute(
             note,
             AttachmentSource::Dropped { file_name },
             &bytes,
         )?;
-        self.store
-            .write(note, &with_link_appended(&content, &link))?;
+        edit.overwrite(&open, &with_link_appended(&open.content, &link))?;
         Ok(link)
     }
 }

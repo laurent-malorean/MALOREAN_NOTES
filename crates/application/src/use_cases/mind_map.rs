@@ -6,7 +6,7 @@ use domain::title::displayed_title_of_note;
 use domain::{Folder, NotePath};
 
 use crate::use_cases::{CreateNote, KeepVersion};
-use crate::{AppError, Clock, History, NoteStore};
+use crate::{AppError, Clock, History, NoteEdit, NoteStore};
 
 /// Une nouvelle carte mentale, sans nœud, qui n'écrase aucune autre note.
 #[derive(Debug)]
@@ -90,11 +90,12 @@ impl<'a> SaveMindMap<'a> {
     /// [`AppError::NotAMindMap`] si la note n'en est pas une ; [`AppError::NoteNotFound`] si elle
     /// n'existe pas ; [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, path: &NotePath, map: &MindMap) -> Result<(), AppError> {
-        let original = self.store.read(path)?.content;
-        if !is_mind_map(&original) {
+        let edit = NoteEdit::new(self.store);
+        let original = edit.open(path)?;
+        if !is_mind_map(&original.content) {
             return Err(AppError::NotAMindMap);
         }
-        self.store.write(path, &map.written_on(&original))?;
+        edit.overwrite(&original, &map.written_on(&original.content))?;
         Ok(())
     }
 }
@@ -152,17 +153,18 @@ impl<'a> EditMindMap<'a> {
         path: &NotePath,
         gesture: impl FnOnce(&mut MindMap) -> Result<T, RefusedMindMapEdit>,
     ) -> Result<EditedMindMap<T>, AppError> {
-        let original = self.store.read(path)?.content;
-        if !is_mind_map(&original) {
+        let edit = NoteEdit::new(self.store);
+        let original = edit.open(path)?;
+        if !is_mind_map(&original.content) {
             return Err(AppError::NotAMindMap);
         }
-        let mut map = MindMap::parse(&original);
+        let mut map = MindMap::parse(&original.content);
         let outcome = gesture(&mut map)?;
-        let content = map.written_on(&original);
+        let content = map.written_on(&original.content);
         if let Some(keeping) = &self.keeping {
-            keeping.keep(path, &original)?;
+            keeping.keep(path, &original.content)?;
         }
-        self.store.write(path, &content)?;
+        edit.overwrite(&original, &content)?;
         Ok(EditedMindMap { outcome, content })
     }
 }

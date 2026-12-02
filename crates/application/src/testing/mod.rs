@@ -5,6 +5,7 @@ pub mod claude_contract;
 pub mod clipboard_contract;
 pub mod connection_contract;
 pub mod contract;
+pub mod edit_contract;
 pub mod export_contract;
 mod fake_claude;
 mod fake_clipboard;
@@ -24,6 +25,7 @@ pub mod meaning_contract;
 pub mod meaning_index_contract;
 pub mod name_contract;
 pub mod preferences_contract;
+mod slow_writing_store;
 mod trash_contract;
 pub mod writing_contract;
 
@@ -35,6 +37,7 @@ pub use fake_meaning::{FakeEmbedder, FakeMeaningModels, FakeUptime};
 pub use fake_voice::{FakeTranscriber, RecordingVoiceEvents};
 pub use fake_watcher::FakeWatcher;
 pub use fake_writing::FakeWritingAssistant;
+pub use slow_writing_store::SlowFirstWrite;
 
 use crate::{MemoryIndex, NoteStore};
 

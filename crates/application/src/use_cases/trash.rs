@@ -8,7 +8,7 @@ use domain::{FileName, Folder, NotePath, NoteSummary};
 
 use super::crm_fiches::{fiches_of, owns_a_folder, restore_with, taken_with_folders, trash_with};
 use super::unique_titles::arrive;
-use crate::{AppError, NoteStore, TrashContents};
+use crate::{AppError, NoteEdit, NoteStore, TrashContents};
 
 /// Ce que montre la corbeille : ses dossiers dans l'ordre de l'arbre, ses notes par chemin.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -46,6 +46,8 @@ impl<'a> Trash<'a> {
     /// doit être renommée mais n'est pas du texte UTF-8, [`AppError::StorageUnavailable`] si le
     /// stockage ne répond pas.
     pub fn put_note(&self, note: &NotePath) -> Result<NotePath, AppError> {
+        let edit = NoteEdit::new(self.store);
+        edit.hold(&[note]);
         let trashed = self.store.trash()?;
         let fiches = fiches_of(self.store, note)?;
         let mut taken = names_in(&trashed, note.folder());
@@ -54,9 +56,9 @@ impl<'a> Trash<'a> {
         }
         let at = moved_note(note, note.folder(), &taken);
         if at.name() != note.name() {
-            let content = self.store.read(note)?.content;
-            self.store
-                .write_keeping_date(note, &relink(&content, note.name(), at.name()))?;
+            let open = edit.open(note)?;
+            let relinked = relink(&open.content, note.name(), at.name());
+            edit.overwrite_keeping_date(&open, &relinked)?;
         }
         if let Some(fiches) = fiches {
             trash_with(self.store, &fiches, &at)?;
@@ -145,9 +147,11 @@ impl<'a> Trash<'a> {
             }
         };
         let to = NotePath::new(at.folder().clone(), arrived.name);
+        let edit = NoteEdit::new(self.store);
+        edit.hold(&[&to]);
         self.store.restore_note(at, &to)?;
         if arrived.content != content {
-            self.store.write_keeping_date(&to, &arrived.content)?;
+            edit.overwrite_keeping_date(&edit.open(&to)?, &arrived.content)?;
         }
         if owns_a_folder(&content) {
             restore_with(self.store, &trashed, (at, &to))?;

@@ -4,7 +4,7 @@ use domain::note::sorted;
 use domain::tag::{file_retagged, file_tags, tag_counts, written_tags};
 use domain::{NoteOrder, NotePath, NoteSummary};
 
-use crate::{AppError, NoteIndex, NoteStore};
+use crate::{AppError, NoteEdit, NoteIndex, NoteStore};
 
 /// Les notes de tout l'espace de travail qui portent une étiquette : le filtre par étiquette.
 #[derive(Debug)]
@@ -103,10 +103,11 @@ impl<'a> ChangeTags<'a> {
     /// n'est écrit), [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, path: &NotePath, tags: &[String]) -> Result<Vec<String>, AppError> {
         let written = written_tags(tags);
-        let current = self.store.read(path)?.content;
-        let content = file_retagged(path.name(), &current, &written)?;
-        if content != current {
-            self.store.write(path, &content)?;
+        let edit = NoteEdit::new(self.store);
+        let current = edit.open(path)?;
+        let content = file_retagged(path.name(), &current.content, &written)?;
+        if content != current.content {
+            edit.overwrite(&current, &content)?;
         }
         Ok(file_tags(path.name(), &content))
     }
