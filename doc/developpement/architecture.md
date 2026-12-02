@@ -193,7 +193,7 @@ Chaque décision qui engage la structure (technologie, format des données, déc
 | `0148-controles-du-graphe-des-crates-et-des-outils-mcp.md` | Contrôles de la barrière : graphe des dépendances entre crates et effets système seulement dans `infrastructure` (script, exceptions motivées), schémas des outils MCP d'accord avec leur code et leur documentation (tests), dossier `bindings/` périmé supprimé et ignoré |
 | `0153-journal-technique-et-avertissements.md` | Journal technique local (un fichier JSON par jour, champs d'une liste fermée, aucun contenu ni chemin, 14 jours / 2 Mio / 20 Mio, `MALOREAN_LOG`) et avertissements à l'écran « index à reconstruire » et « préférences mises de côté » (la note reste la source de vérité), catégorie « Journal technique » des réglages |
 | `0159-liens-entrants-dans-l-index.md` | Liens entrants : l'index garde, pour chaque note, les cibles de ses liens avec la clé de leur nom (jamais ce qu'ils désignent) ; une demande lit les seuls liens de la clé de la note et les résout comme l'écran ; index au format 10, migré sur place depuis le 9 |
-| `0160-menu-des-liens-par-nom.md` | Menu des liens : la table des liens retrouve les contenus par leur nom (table bâtie une fois), au lieu de parcourir tous les contenus pour chaque lien à écrire ; même règle, même résultat ; 664 ms à 44 ms pour 10 000 notes |
+| `0160-menu-des-liens-par-nom.md` | Menu des liens : la table des liens retrouve les contenus par leur nom (table bâtie une fois), au lieu de parcourir tous les contenus pour chaque lien à écrire ; même règle, même résultat ; 665 ms à 35 ms pour 10 000 notes |
 
 ## Construire l'application (`.app`)
 

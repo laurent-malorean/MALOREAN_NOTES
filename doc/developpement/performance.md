@@ -92,12 +92,14 @@ Mesure du 2 décembre 2026 (soir), Apple M4, 10 cœurs, 32 Gio, macOS 26.6.1, `r
 
 ### Menu des liens : avant et après (fiche 0160)
 
-Mesure du 2 décembre 2026 (soir), Apple M4, 10 cœurs, 32 Gio, macOS 26.6.1, `release`, mêmes espaces générés (graine 20261202), 9 passes chaudes. Le « avant » est le banc construit sur le code de la fiche 0159 (commit 9ca846e1), le « après » le banc construit avec la table des contenus par nom. Un banc à la fois, jamais deux séries en même temps.
+Mesure du 2 décembre 2026 (soir), Apple M4, 10 cœurs, 32 Gio, macOS 26.6.1, `release`, mêmes espaces générés (graine 20261202), 9 passes chaudes. Le « avant » est le banc construit avec le code du domaine du commit 9ca846e1 (liens parcourant tous les contenus), le « après » celui du commit de la fiche 0160. Les deux séries ont été jouées l'une après l'autre, un banc à la fois, aucune CI en cours.
 
-- Charge de la machine : « avant » de 10,4 à 16,3 sur 10 cœurs, **au-dessus de la limite visée (7,0)** ; « après » (deuxième série) de 7,0 à 9,4, légèrement au-dessus aussi, autre agent au travail. Les chiffres sont **indicatifs** ; l'ordre de grandeur est sûr. Pour mémoire, la série calme de la fiche 0159 (charge de 2,8 à 3,3) donnait déjà 653 à 669 ms avant, à 10 000 notes.
-- 1 000 notes. Avant : 6,33 ms à chaud (froid 6,74 ms, maximum 6,42 ms). Après : 2,65 ms à chaud (froid 2,79 ms, maximum 2,69 ms).
-- 10 000 notes. Avant : 664 ms à chaud (froid 662 ms, 95e centile 687 ms). Après : 44,5 ms à chaud (froid 51,8 ms, 95e centile 48,3 ms) ; une première série « après » à charge de 7,5 à 8,6 donnait 55,9 ms ; une mesure détaillée à charge de 5,5 donnait environ 33 ms. Soit 15 fois moins à 10 000 notes.
-- Où va le temps après la correction (10 000 notes, charge de 5,5, mesure ponctuelle avec des chronomètres posés puis retirés) : lecture des résumés dans l'index 9,5 ms, construction de la table des noms 9,3 ms, lien à écrire de chaque contenu 14 ms. Le coût est maintenant proportionnel au nombre de contenus : 1 000 notes, 2,65 ms ; 10 000 notes, 44,5 ms (17 fois plus pour 10 fois plus de notes, à la précision de la charge).
+- Charge de la machine : « avant » de 4,7 à 3,5 sur 10 cœurs, « après » de 4,7 à 3,4, sous la limite visée (7,0), aucun avertissement du banc : les chiffres sont valides.
+- 1 000 notes. Avant : 6,33 ms à chaud (froid 6,46 ms, 95e centile 6,53 ms). Après : 2,67 ms à chaud (froid 2,74 ms, 95e centile 2,74 ms).
+- 10 000 notes. Avant : 665 ms à chaud (froid 663 ms, 95e centile 672 ms). Après : 35,3 ms à chaud (froid 35,9 ms, 95e centile 36,4 ms). Soit 19 fois moins à 10 000 notes.
+- Avant, dix fois plus de notes coûtaient 105 fois plus de temps (carré du nombre de contenus) ; après, 13 fois plus pour 10 fois plus de notes : le coût est proportionnel au nombre de contenus.
+- Où va le temps après la correction (10 000 notes, mesure ponctuelle avec des chronomètres posés puis retirés, charge de 5,5) : lecture des résumés dans l'index 9,5 ms, construction de la table des noms 9,3 ms, lien à écrire de chaque contenu 14 ms.
+- Séries antérieures, polluées (charge de 7,0 à 16,3), gardées pour mémoire : avant 664 ms, après de 44,5 à 55,9 ms à 10 000 notes. La série calme de la fiche 0159 donnait déjà 653 à 669 ms avant.
 - Le filtrage de ce qui est tapé se fait côté écran sur la liste reçue : mesuré à 10 000 contenus dans Node (sans la WebView, hors du banc), de 10 ms (rien qui correspond) à 37 ms (plusieurs mots) par lettre. Ni le passage par le pont Tauri (10 000 lignes à convertir) ni l'affichage ne sont mesurés par le banc.
 - Les liens entrants, les favoris et la résolution des liens d'une note passent par la même table : ils en profitent, sans nouveau chiffre.
 
