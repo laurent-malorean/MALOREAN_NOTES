@@ -34,6 +34,13 @@ export function placeLabel(contentType: ContentTypeItem, containerTitle: string 
     : t("menus-type-et-conteneur", { type: label, conteneur: containerTitle });
 }
 
+/** Le titre d'un contenu précédé de son type (« Action · Devis ») ; le titre seul pour une note ou sans type connu. Même libellé que `placeLabel`. */
+export function titleWithType(contentType: ContentTypeItem | undefined, title: string): string {
+  return contentType === undefined || contentType === "note"
+    ? title
+    : placeLabel(contentType, title);
+}
+
 /** Le dessin de chaque type de contenu, celui du menu de création ; un nœud a celui de sa carte, une entrée celui de son cahier. */
 const ICONS: Record<ContentTypeItem, NewContentIcon> = {
   note: "note",

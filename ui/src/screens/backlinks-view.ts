@@ -1,6 +1,7 @@
 // Liens entrants : sous le texte, les notes qui pointent vers la note ouverte ; un clic en ouvre une.
 import type { LinkingNoteItem } from "../bridge";
 import { t } from "../i18n";
+import { titleWithType } from "../state/content-type";
 
 function span(className: string, text: string): HTMLSpanElement {
   const element = document.createElement("span");
@@ -12,7 +13,7 @@ function span(className: string, text: string): HTMLSpanElement {
 function entry(note: LinkingNoteItem, open: (path: string) => void): HTMLButtonElement {
   const button = document.createElement("button");
   button.className = "backlink";
-  button.append(span("backlink-title", note.title));
+  button.append(span("backlink-title", titleWithType(note.contentType, note.title)));
   if (note.folder) button.append(span("backlink-folder", note.folder));
   button.addEventListener("click", () => open(note.path));
   return button;

@@ -61,11 +61,14 @@ function companyChoice(value: string): CompanyChoiceItem | null {
   return { kind: "company", name: value.slice(COMPANY_PREFIX.length) };
 }
 
-/** Un bouton arrondi à une couleur de la palette, actif ou non. */
+/** Un bouton arrondi, actif (enfoncé, aux couleurs d'accent) ou non ; avec une couleur de la palette, un point de cette couleur et un contour qui la reprend. */
 function pill(text: string, color: string | null, active: boolean, click: () => void) {
   const button = actionButton("crm-pill", text);
   button.setAttribute("aria-pressed", String(active));
-  if (color !== null) button.style.setProperty("--label-color", `var(--palette-${color})`);
+  if (color !== null) {
+    button.classList.add("crm-pill-colored");
+    button.style.setProperty("--label-color", `var(--palette-${color})`);
+  }
   button.addEventListener("click", click);
   return button;
 }
@@ -98,6 +101,13 @@ function tagRow(crm: CrmItem, filters: CrmFiltersItem, act: FilterActions): HTML
   return row;
 }
 
+const CONTROLS = "select, button";
+
+/** Le rang, parmi les listes et les boutons de la rangée, de celui qui a le focus ; `-1` si aucun. */
+function focusedRank(rest: HTMLElement): number {
+  return [...rest.querySelectorAll(CONTROLS)].indexOf(document.activeElement as Element);
+}
+
 export function createFiltersBar(act: FilterActions): FiltersBar {
   const element = h("div", "crm-filters");
   const search = h("input", "crm-search");
@@ -116,6 +126,8 @@ export function createFiltersBar(act: FilterActions): FiltersBar {
         value: COMPANY_PREFIX + c.name,
         text: c.title,
       }));
+      // Les listes et boutons sont refaits : celui qui avait le focus (clavier) le garde.
+      const rank = focusedRank(rest);
       rest.replaceChildren(
         select(
           t("crm-filtre-par-personne"),
@@ -133,6 +145,7 @@ export function createFiltersBar(act: FilterActions): FiltersBar {
         ),
         ...[projectRow(crm, filters, act), tagRow(crm, filters, act)].filter((row) => row !== null),
       );
+      if (rank >= 0) rest.querySelectorAll<HTMLElement>(CONTROLS)[rank]?.focus();
     },
   };
 }

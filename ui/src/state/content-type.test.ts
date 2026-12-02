@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contentTypeLabel, fileTypeOf, placeLabel, typeIcon } from "./content-type";
+import { contentTypeLabel, fileTypeOf, placeLabel, titleWithType, typeIcon } from "./content-type";
 
 describe("type de contenu", () => {
   it("chaque type a son nom", () => {
@@ -33,6 +33,19 @@ describe("type de contenu", () => {
   it("une entrée est suivie du titre de son cahier, une note de rien", () => {
     expect(placeLabel("entry", "Levures")).toBe("Entrée · Levures");
     expect(placeLabel("note", null)).toBe("Note");
+  });
+});
+
+describe("titre précédé de son type", () => {
+  it("un contenu typé (fiche du CRM, CRM, agenda 12) : « Type · titre »", () => {
+    expect(titleWithType("crmAction", "Devis")).toBe("Action · Devis");
+    expect(titleWithType("crmProject", "Refonte")).toBe("Projet · Refonte");
+    expect(titleWithType("agenda12Event", "Salon")).toBe("Événement · Salon");
+  });
+
+  it("une note, ou un contenu dont le type est inconnu : le titre seul", () => {
+    expect(titleWithType("note", "Lundi")).toBe("Lundi");
+    expect(titleWithType(undefined, "Lundi")).toBe("Lundi");
   });
 });
 

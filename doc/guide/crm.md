@@ -58,8 +58,9 @@ La rangée au-dessus des colonnes réduit ce que le Kanban montre :
 
 - « Rechercher une action » cherche le mot dans les titres, les descriptions et les commentaires.
 - « Toutes les personnes » et « Toutes les entreprises » ne gardent que les actions d'une personne ou d'une entreprise.
-- Un bouton par projet, à sa couleur : au départ « Tous les projets » est enfoncé. Un clic sur un projet ne garde que lui ; d'autres clics en ajoutent.
+- Un bouton par projet, précédé d'un point à sa couleur : au départ « Tous les projets » est enfoncé. Un clic sur un projet ne garde que lui ; d'autres clics en ajoutent. « Tous les projets » ne change que le choix des projets : la recherche, la personne, l'entreprise et les étiquettes restent comme vous les avez réglées.
 - Un bouton par étiquette : cliquez-en un ou plusieurs pour ne garder que les actions qui portent l'une d'elles.
+- Un bouton enfoncé est plein, en bleu d'accent, avec son texte en gras ; un bouton non enfoncé n'a que son contour. Au clavier, le bouton qui a le focus est entouré d'un cercle.
 
 Les filtres se cumulent : une action reste visible si elle répond à tous. Ils valent aussi pour « Ma semaine » et ne sont pas gardés d'une ouverture à l'autre.
 

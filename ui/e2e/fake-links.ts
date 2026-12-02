@@ -4,6 +4,7 @@
 import type { LinkResolutionItem, LinkableItem } from "../src/bridge";
 import { isNotebook } from "./fake-notebook";
 import { fakeContentType } from "./fake-mind-map";
+import { listContentType } from "./fake-search-types";
 
 interface FakeNote {
   content: string;
@@ -49,6 +50,10 @@ function linkedTitles(content: string, folded: (text: string) => string) {
     return [folded(target), folded(target.replace(/#\d+$/, ""))];
   });
 }
+
+/** `{ contentType }` pour un type de CRM ou d'agenda 12, rien pour une note (Rust ne le dit pas). */
+const typedOnly = (contentType: string) =>
+  /^(crm|agenda12)/.test(contentType) ? { contentType } : {};
 
 export function fakeLinks(helpers: LinkHelpers): Record<string, Handler> {
   const { notes, titleOf, folded, folderOf } = helpers;
@@ -105,6 +110,8 @@ export function fakeLinks(helpers: LinkHelpers): Record<string, Handler> {
         path: other,
         title: titleOf(note.content) ?? "Sans titre",
         folder: folderOf(other),
+        // Comme Rust : le type seulement pour le CRM, ses fiches, l'agenda 12 et ses événements.
+        ...typedOnly(listContentType(other, note.content)),
       }));
   };
 

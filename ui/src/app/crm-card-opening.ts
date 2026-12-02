@@ -3,7 +3,8 @@
 // chemin est une fiche, à montrer dans son CRM, sinon une note » : la recherche, les liens
 // `[[…]]`, les liens entrants, Récentes, l'ouverture rapide et les favoris y passent tous.
 import type * as Bridge from "../bridge";
-import { notePlaced, type Placement } from "../state/columns";
+import { cardTabsConverted } from "../state/card-tabs";
+import { type Columns, notePlaced, type Placement, shownNote } from "../state/columns";
 import { isCrmContent } from "../state/crm";
 import { type CardToReveal, cardOfNote, isCardPath } from "../state/crm-reveal";
 import type { OpenColumns } from "./columns";
@@ -27,6 +28,18 @@ export interface CardOpening {
   reveal(card: CardToReveal, placement?: Placement, beforeReveal?: () => void): Promise<void>;
   /** Ouvre le contenu de ce chemin (ici, ou à `placement`) : une fiche dans son CRM, sinon une note. Vrai pour une fiche. */
   open(path: string, placement?: Placement): Promise<boolean>;
+  /**
+   * Les colonnes gardées d'avant la fiche 0144 montraient une fiche dans un onglet à part : chaque
+   * onglet d'une fiche de CRM montre son CRM, et `reveals` dit, par colonne, la fiche à montrer
+   * (celle de l'onglet actif). Lecture seule : les fichiers ne sont pas réécrits.
+   */
+  restored(columns: Columns): Promise<RestoredColumns>;
+}
+
+export interface RestoredColumns {
+  readonly columns: Columns;
+  /** Par identifiant de colonne : la fiche que son CRM doit montrer. */
+  readonly reveals: ReadonlyMap<number, CardToReveal>;
 }
 
 export function createCardOpening({ backend, columns }: CardOpeningDeps): CardOpening {
@@ -56,5 +69,19 @@ export function createCardOpening({ backend, columns }: CardOpeningDeps): CardOp
     await reveal(card, placement);
     return true;
   };
-  return { cardAt, reveal, open };
+  const restored = async (saved: Columns): Promise<RestoredColumns> => {
+    const paths = [...new Set(saved.list.flatMap((column) => column.tabs.map((tab) => tab.note)))];
+    const found = await Promise.all(paths.map(async (path) => [path, await cardAt(path)] as const));
+    const cards = new Map(
+      found.filter((entry): entry is [string, CardToReveal] => entry[1] !== null),
+    );
+    const reveals = new Map<number, CardToReveal>();
+    for (const column of saved.list) {
+      const card = cards.get(shownNote(column) ?? "");
+      if (card !== undefined) reveals.set(column.id, card);
+    }
+    const crmOf = new Map([...cards].map(([path, card]) => [path, card.crm] as const));
+    return { columns: cardTabsConverted(saved, crmOf), reveals };
+  };
+  return { cardAt, reveal, open, restored };
 }
