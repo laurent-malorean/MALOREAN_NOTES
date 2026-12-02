@@ -264,6 +264,9 @@ mod changing_tests;
 mod crm_actions_tests;
 
 #[cfg(test)]
+mod documentation_tests;
+
+#[cfg(test)]
 mod crm_catalog_tests;
 
 #[cfg(test)]
@@ -304,6 +307,9 @@ mod renaming_tests;
 
 #[cfg(test)]
 mod replacing_tests;
+
+#[cfg(test)]
+mod schema_tests;
 
 #[cfg(test)]
 mod screen_tests;
