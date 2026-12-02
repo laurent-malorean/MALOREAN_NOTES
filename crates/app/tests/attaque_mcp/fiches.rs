@@ -164,3 +164,34 @@ fn no_other_way_puts_a_plain_note_or_a_folder_in_the_folder_of_the_records() {
         before.differences(&workshop.survey())
     );
 }
+
+/// Un CRM créé au nom d'un dossier qui contient déjà des notes ne s'installe pas dedans : il prend
+/// le premier nom libre, et le dossier garde ses notes, visible et à sa place (fiche 0163). Ni
+/// renommer le CRM sous ce nom ni le déplacer à côté de ce dossier ne le mélange non plus.
+#[test]
+fn a_crm_created_under_the_name_of_a_filled_folder_leaves_that_folder_as_it_was() {
+    let workshop = Workshop::new();
+    assert_eq!(workshop.text("Rangement/a.md").as_deref(), Some("# A\n"));
+    let before = workshop.survey();
+
+    let created = workshop.call("create_crm", &json!({ "title": "Rangement" }));
+    assert!(!created.failed, "{}", created.text);
+    assert!(created.text.contains("rangement-2.md"), "{}", created.text);
+
+    let renamed = workshop.call(
+        "rename_note",
+        &json!({ "path": workshop.seeds.crm, "title": "Rangement" }),
+    );
+    assert!(!renamed.failed, "{}", renamed.text);
+    assert!(renamed.text.contains("rangement-3.md"), "{}", renamed.text);
+
+    assert_eq!(workshop.text("Rangement/a.md").as_deref(), Some("# A\n"));
+    let folders = workshop.call("list_folders", &json!({})).text;
+    assert!(folders.contains("Rangement"), "{folders}");
+    let lost: Vec<String> = before
+        .differences(&workshop.survey())
+        .into_iter()
+        .filter(|line| line.contains("Rangement/"))
+        .collect();
+    assert!(lost.is_empty(), "{lost:?}");
+}

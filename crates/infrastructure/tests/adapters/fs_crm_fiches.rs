@@ -88,7 +88,7 @@ fn restoring_a_crm_brings_back_its_folder_and_attachments_and_empties_the_trash(
 }
 
 #[test]
-fn an_ordinary_note_in_the_folder_stays_and_the_attachments_follow_their_fiche() {
+fn an_ordinary_note_in_the_folder_stays_and_the_attachments_follow_their_fiche_once_it_leaves() {
     let (dir, store) = workspace();
     store
         .write(&note("generated_mcp/crm1/ma-note.md"), "# Ma note")
@@ -101,12 +101,26 @@ fn an_ordinary_note_in_the_folder_stays_and_the_attachments_follow_their_fiche()
         dir.path(),
         ".trash/generated_mcp/crm1/actions/a.assets/plan.png"
     ));
+    // Le dossier garde sa note ordinaire : le CRM n'y revient pas, rien ne bouge sur le disque (fiche 0163).
+    assert!(trash.restore_note(&note("generated_mcp/crm1.md")).is_err());
+    assert!(on_disk(dir.path(), "generated_mcp/crm1/ma-note.md"));
+    assert!(on_disk(dir.path(), ".trash/generated_mcp/crm1.md"));
+    assert!(on_disk(
+        dir.path(),
+        ".trash/generated_mcp/crm1/actions/a.assets/plan.png"
+    ));
+    store
+        .move_note(
+            &note("generated_mcp/crm1/ma-note.md"),
+            &note("generated_mcp/ma-note.md"),
+        )
+        .unwrap();
     trash.restore_note(&note("generated_mcp/crm1.md")).unwrap();
     assert!(on_disk(
         dir.path(),
         "generated_mcp/crm1/actions/a.assets/plan.png"
     ));
-    assert!(on_disk(dir.path(), "generated_mcp/crm1/ma-note.md"));
+    assert!(on_disk(dir.path(), "generated_mcp/ma-note.md"));
 }
 
 #[test]

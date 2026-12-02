@@ -45,7 +45,7 @@ La sorte d'un fichier est donnée par la propriété `type:` de son en-tête.
 
 - Où l'on veut dans l'espace de travail, avec l'extension `.md`.
 - Son nom de fichier suit les règles de toute note (`doc/format/note.md`). L'application le tire du titre à la création, puis à chaque renommage du CRM.
-- Le dossier `x/` posé à côté d'un fichier `x.md` de type `crm` est son dossier des fiches. À la mise à la corbeille et au déplacement, l'application donne au CRM un suffixe (`x-2.md`, dossier `x-2/`) quand un dossier de ce nom existe déjà à l'arrivée ; un renommage vers un nom dont le dossier existe est refusé. La création d'un CRM fait le même contrôle : un CRM neuf dont le nom de fichier est celui d'un dossier voisin prend le premier suffixe libre (`x-2.md`, puis `x-3.md`), pour ne pas prendre ce dossier pour son dossier des fiches. Un CRM posé à la main (Finder, Obsidian) à côté d'un dossier du même nom le prend, lui, pour dossier des fiches.
+- Le dossier `x/` posé à côté d'un fichier `x.md` de type `crm` est son dossier des fiches. À la mise à la corbeille et au déplacement, l'application donne au CRM un suffixe (`x-2.md`, dossier `x-2/`) quand un dossier de ce nom existe déjà à l'arrivée ; un renommage vers un nom dont le dossier existe reçoit de même le suffixe. La création d'un CRM fait le même contrôle : un CRM neuf dont le nom de fichier est celui d'un dossier voisin prend le premier suffixe libre (`x-2.md`, puis `x-3.md`), pour ne pas prendre ce dossier pour son dossier des fiches. Un CRM posé à la main (Finder, Obsidian) à côté d'un dossier du même nom le prend, lui, pour dossier des fiches. À la restauration depuis la corbeille, le CRM revient sous son nom dans le dossier de ce nom, qui reçoit ses fiches ; l'application refuse si ce dossier contient une note qui n'est pas une de ses fiches (décision 0163).
 
 ### 3.2 Le dossier des fiches
 
@@ -57,7 +57,7 @@ La sorte d'un fichier est donnée par la propriété `type:` de son en-tête.
   - un fichier rangé dans le sous-dossier d'une autre sorte (une `crm-personne` dans `entreprises/`) n'est pas lu ;
   - un fichier sans le bon `type:` (une note ordinaire posée dans `personnes/`) n'est pas lu ;
   - un fichier `.canvas` n'est jamais une fiche.
-- L'application ne range aucune note ordinaire (ni autre CRM, ni autre contenu) dans le dossier des fiches (décision 0158). Une note posée là hors de l'application (Finder, Obsidian, script), ou qui y était avant la création du CRM, reste en place et n'est pas lue comme une fiche ; ce dossier est alors montré dans la liste des dossiers et n'est plus protégé (voir la spécification pour l'écran).
+- L'application ne range aucune note ordinaire (ni autre CRM, ni autre contenu) dans le dossier des fiches (décision 0158). Une note posée là hors de l'application (Finder, Obsidian, script), (ou qui y était avant le CRM), reste en place et n'est pas lue comme une fiche ; ce dossier est alors montré dans la liste des dossiers et n'est plus protégé (voir la spécification pour l'écran).
 - Le CRM qui contient une fiche se déduit uniquement de son chemin : `A/B/ventes/actions/x.md` appartient à `A/B/ventes.md`. Aucune propriété de la fiche ne nomme son CRM.
 
 ### 3.3 Nom de fichier d'une fiche

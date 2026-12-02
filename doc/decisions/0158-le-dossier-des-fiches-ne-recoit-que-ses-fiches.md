@@ -28,9 +28,9 @@ La règle est écrite une seule fois : `fiche_folder_accepts` (domaine, ce qu'un
 - Le CRM et l'agenda 12 eux-mêmes : créer, renommer, déplacer, mettre à la corbeille ou restaurer un CRM emporte toujours son dossier (`CrmFiches`, fiche 0091). Des tests l'affirment.
 - Les dossiers qui ne portent le nom d'aucun CRM, et les notes d'un dossier de CRM qui contenait déjà une note ordinaire (voir ci-dessous).
 
-## Hors périmètre (à décider plus tard par l'utilisateur)
+## Hors périmètre, traité par la fiche 0163
 
-Un dossier qui contenait déjà des notes ordinaires avant la création d'un CRM du même nom reste non protégé et montré, comme avant : la règle ne le reconnaît pas comme un dossier de fiches.
+Un dossier qui contenait déjà des notes ordinaires avant la création d'un CRM du même nom reste non protégé et montré : la règle ne le reconnaît pas comme un dossier de fiches. La fiche 0163 empêche l'application d'en fabriquer un : la création, le renommage et le déplacement d'un CRM prennent le premier nom libre, et sa restauration de la corbeille est refusée dans un dossier rempli de notes.
 
 Deux conséquences minces de la règle, acceptées : une note ordinaire mise à la corbeille depuis un dossier avant que le CRM de ce nom naisse ne se restaure plus à cet endroit (elle reste dans la corbeille, avec le message de refus) ; « tout restaurer » de la corbeille est alors refusé en entier.
 
