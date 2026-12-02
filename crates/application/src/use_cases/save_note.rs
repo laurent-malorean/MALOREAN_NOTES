@@ -55,12 +55,18 @@ impl<'a> SaveNote<'a> {
         content: &str,
         known: &Fingerprint,
     ) -> Result<SaveOutcome, AppError> {
-        let on_disk = self.on_disk(current)?;
-        let conflict_copy =
-            self.keep_changed_version(current, on_disk.as_deref(), content, known)?;
-        let existing = self.store.names(current.folder())?;
-        let plan = plan_save(current.name(), content, &existing);
-        self.store.write(current, plan.content())?;
+        let (on_disk, conflict_copy, plan) = {
+            // Lire, comparer et écrire se font sans qu'une autre écriture de la note s'intercale
+            // (écran et outil MCP en même temps) : l'une des deux garde l'autre en copie de conflit.
+            let _guard = self.store.lock_note(current);
+            let on_disk = self.on_disk(current)?;
+            let conflict_copy =
+                self.keep_changed_version(current, on_disk.as_deref(), content, known)?;
+            let existing = self.store.names(current.folder())?;
+            let plan = plan_save(current.name(), content, &existing);
+            self.store.write(current, plan.content())?;
+            (on_disk, conflict_copy, plan)
+        };
         if plan.file_name() != current.name() {
             self.store.rename(current, plan.file_name())?;
         }
@@ -159,6 +165,32 @@ mod tests {
         let saved = save(&store, "brouillon.md", "# Idée");
         assert_eq!(saved, name("idee-2.md"));
         assert_eq!(store.read(&name("idee.md")).unwrap().content, "# Idée");
+    }
+
+    #[test]
+    fn a_title_typed_in_lower_case_never_overwrites_an_imported_name_with_capitals() {
+        let store = InMemoryNoteStore::with_notes(&[
+            ("Courses.md", "# Courses\nimportée"),
+            ("x.md", "# X"),
+        ]);
+        let saved = save(&store, "x.md", "# courses\ntapée");
+        assert_eq!(saved, name("courses-2.md"));
+        assert_eq!(
+            store.read(&name("Courses.md")).unwrap().content,
+            "# Courses\nimportée"
+        );
+        assert_eq!(store.read(&saved).unwrap().content, "# courses\ntapée");
+    }
+
+    #[test]
+    fn a_note_with_capitals_in_its_name_may_lower_them_by_being_saved() {
+        let store = InMemoryNoteStore::with_notes(&[("Courses.md", "# Courses")]);
+        let saved = save(&store, "Courses.md", "# Courses\n- pain");
+        assert_eq!(saved, name("courses.md"));
+        assert_eq!(
+            store.names(&domain::Folder::root()).unwrap(),
+            [domain::FileName::parse("courses.md").unwrap()]
+        );
     }
 
     #[test]

@@ -42,8 +42,11 @@ pub fn plan_save(current: &FileName, content: &str, existing: &[FileName]) -> Sa
         }
         _ => current.clone(),
     };
+    // Une note qui ne change que la casse de son propre nom (`Courses.md` → `courses.md`) ne se
+    // heurte pas à elle-même ; tout autre fichier de même nom, casse ignorée, est pris.
+    let others: Vec<FileName> = existing.iter().filter(|n| *n != current).cloned().collect();
     let file_name =
-        wanted.deduplicated(|candidate| candidate != current && existing.contains(candidate));
+        wanted.deduplicated(|candidate| candidate != current && candidate.is_among(&others));
     let content = if &file_name == current {
         content.to_owned()
     } else {
@@ -68,14 +71,14 @@ pub fn moved_note(note: &NotePath, into: &Folder, existing: &[FileName]) -> Note
     let name = note
         .name()
         .clone()
-        .deduplicated(|candidate| existing.contains(candidate));
+        .deduplicated(|candidate| candidate.is_among(existing));
     NotePath::new(into.clone(), name)
 }
 
 /// Le nom d'une nouvelle note vide : `sans-titre.md`, ou le premier suffixe libre.
 #[must_use]
 pub fn new_note_name(existing: &[FileName]) -> FileName {
-    FileName::from_title(None).deduplicated(|candidate| existing.contains(candidate))
+    FileName::from_title(None).deduplicated(|candidate| candidate.is_among(existing))
 }
 
 /// Le nom d'une note créée avec le texte `content` : tiré de son titre, ou le premier
@@ -83,7 +86,7 @@ pub fn new_note_name(existing: &[FileName]) -> FileName {
 #[must_use]
 pub fn created_note_name(content: &str, existing: &[FileName]) -> FileName {
     FileName::from_title(Title::of(content).as_ref())
-        .deduplicated(|candidate| existing.contains(candidate))
+        .deduplicated(|candidate| candidate.is_among(existing))
 }
 
 #[cfg(test)]
@@ -103,6 +106,20 @@ mod tests {
         );
         assert_eq!(plan.file_name(), &name("courses.md"));
         assert_eq!(plan.content(), "# Courses\n- pain");
+    }
+
+    #[test]
+    fn a_name_taken_by_another_note_differing_only_by_case_gets_a_numbered_suffix() {
+        let existing = [name("brouillon.md"), name("Courses.md")];
+        let plan = plan_save(&name("brouillon.md"), "# Courses", &existing);
+        assert_eq!(plan.file_name(), &name("courses-2.md"));
+    }
+
+    #[test]
+    fn a_note_changing_only_the_case_of_its_own_name_is_not_a_collision() {
+        let existing = [name("Courses.md")];
+        let plan = plan_save(&name("Courses.md"), "# Courses", &existing);
+        assert_eq!(plan.file_name(), &name("courses.md"));
     }
 
     #[test]
@@ -190,6 +207,28 @@ mod tests {
         let existing = [name("courses.md"), name("courses-2.md")];
         let moved = moved_note(&path("Travail/courses.md"), &Folder::root(), &existing);
         assert_eq!(moved, path("courses-3.md"));
+    }
+
+    #[test]
+    fn a_moved_note_whose_name_differs_only_by_case_from_a_note_there_is_suffixed() {
+        let moved = moved_note(
+            &path("Travail/courses.md"),
+            &Folder::root(),
+            &[name("Courses.md")],
+        );
+        assert_eq!(moved, path("courses-2.md"));
+    }
+
+    #[test]
+    fn a_created_note_never_takes_a_name_differing_only_by_case() {
+        assert_eq!(
+            created_note_name("# Idée", &[name("IDEE.md")]),
+            name("idee-2.md")
+        );
+        assert_eq!(
+            new_note_name(&[name("Sans-Titre.md")]),
+            name("sans-titre-2.md")
+        );
     }
 
     #[test]

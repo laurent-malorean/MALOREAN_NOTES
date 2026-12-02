@@ -16,6 +16,7 @@ mod memory_history;
 mod memory_index;
 mod memory_meaning_index;
 mod no_meaning_models;
+mod note_guard;
 pub mod ports;
 mod preferences;
 mod segmenting_index;
@@ -47,6 +48,7 @@ pub use memory_history::{MemoryHistories, MemoryHistory};
 pub use memory_index::{MemoryIndex, MemoryIndexes};
 pub use memory_meaning_index::{MemoryMeaningIndex, MemoryMeaningIndexes};
 pub use no_meaning_models::NoMeaningModels;
+pub use note_guard::NoteGuard;
 pub use ports::{
     AttachmentLocation, ChangeListener, Clipboard, Clock, EmptyLocation, ExportStore,
     ExportedAttachment, IndexOpener, IndexedNote, NoteIndex, NoteStamp, NoteStore, OpenedIndex,

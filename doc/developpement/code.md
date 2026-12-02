@@ -67,6 +67,7 @@ Une donnée gardée (mémoire, index, cache, fichier) sert un besoin et ne conti
 - **Pas de plantage caché** : pas d'`unwrap`, `expect`, `panic!`, `todo!` hors des tests. *Vérifié par : Clippy (`unwrap_used`, `expect_used`, `panic`, `todo`).*
 - **Pas d'erreur avalée en silence** : un `Result` n'est jamais jeté (`let _ = …`). Il est propagé (`?`), journalisé, ou ignoré avec sa raison écrite. *Vérifié par : Clippy (`let_underscore_must_use`) et `#[must_use]`.*
 - **Nettoyer en cas d'échec** : une écriture ratée ne laisse pas de demi-état (fichier temporaire puis renommage atomique).
+- **Stockage des notes** (fiche 0146) : toute écriture de fichier passe par `fs_temporary::write_temporary` (nom unique tiré au hasard, mis sur le disque, puis renommage ou lien) ; deux noms de note se comparent par `FileName::same_file_as` / `is_among` (casse et forme Unicode ignorées, comme le disque du Mac), jamais par `==` ni `contains` quand il s'agit de savoir si un nom est pris ; tout chemin de dossier reçu passe par `FsNoteStore::check_inside` avant d'être suivi sur le disque ; un cas d'usage qui lit puis réécrit une note prend `NoteStore::lock_note` ; une erreur de l'index après un changement de fichier réussi ne fait jamais échouer ce changement. *Vérifié par : `crates/application/src/testing/name_contract.rs` (contrat joué sur le faux et le vrai), `crates/infrastructure/tests/fs_note_integrity.rs`, revue.*
 - **Message lisible** : l'erreur dit ce qui s'est passé et ce qu'on peut faire.
 
 ## 6. Temps, aléa, environnement

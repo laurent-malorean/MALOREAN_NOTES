@@ -74,7 +74,7 @@ pub fn conflict_copy_name(original: &FileName, at: &Moment, existing: &[FileName
         .unwrap_or_else(|_| {
             unreachable!("le nom d'une note suivi d'un suffixe reste un nom de note")
         })
-        .deduplicated(|candidate| existing.contains(candidate))
+        .deduplicated(|candidate| candidate.is_among(existing))
 }
 
 #[cfg(test)]
@@ -87,6 +87,13 @@ mod tests {
 
     fn evening() -> Moment {
         Moment::new(2026, 11, 6, 8, 5).unwrap()
+    }
+
+    #[test]
+    fn a_conflict_copy_never_takes_a_name_differing_only_by_case() {
+        let taken = name("Courses (CONFLIT 2026-11-06 08h05).md");
+        let copy = conflict_copy_name(&name("courses.md"), &evening(), &[taken]);
+        assert_eq!(copy, name("courses (conflit 2026-11-06 08h05)-2.md"));
     }
 
     #[test]

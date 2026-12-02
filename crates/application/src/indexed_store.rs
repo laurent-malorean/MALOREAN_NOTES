@@ -3,12 +3,13 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use domain::{AttachmentName, Folder, NotePath};
 
 use crate::{
-    AttachmentLocation, IndexedNote, NoteIndex, NoteStamp, NoteStore, StoreError, StoredNote,
-    TrashContents,
+    AttachmentLocation, IndexedNote, NoteGuard, NoteIndex, NoteStamp, NoteStore, StoreError,
+    StoredNote, TrashContents,
 };
 
 /// Le nombre de notes que la mise à jour écrit d'un coup dans l'index.
@@ -75,17 +76,48 @@ pub(crate) fn notes_on_disk(
 
 /// L'espace de travail ouvert, dont l'index suit chaque écriture, déplacement et mise à la
 /// corbeille faits par l'application.
+///
+/// Le fichier est la seule vérité : si l'index ne peut pas suivre un changement déjà fait (disque
+/// plein, base verrouillée), le changement réussit quand même, et l'index est signalé à
+/// reconstruire. Il se remet à jour sur les fichiers au prochain changement qu'il peut suivre,
+/// ou à la prochaine mise à jour de l'espace de travail.
 #[derive(Debug, Clone)]
 pub struct IndexedStore {
     store: Arc<dyn NoteStore>,
     index: Arc<dyn NoteIndex>,
+    to_rebuild: Arc<AtomicBool>,
 }
 
 impl IndexedStore {
     /// L'espace de travail `store`, dont `index` suit les changements.
     #[must_use]
     pub fn new(store: Arc<dyn NoteStore>, index: Arc<dyn NoteIndex>) -> Self {
-        Self { store, index }
+        Self {
+            store,
+            index,
+            to_rebuild: Arc::default(),
+        }
+    }
+
+    /// Vrai si l'index n'a pas pu suivre un changement des fichiers : il est en retard sur eux
+    /// jusqu'à sa prochaine mise à jour.
+    #[must_use]
+    pub fn index_to_rebuild(&self) -> bool {
+        self.to_rebuild.load(Ordering::SeqCst)
+    }
+
+    /// La suite d'un changement de fichier réussi : l'échec de l'index n'annule pas le changement
+    /// (le fichier est écrit) ; il signale l'index à reconstruire. Un index qui répond de nouveau
+    /// se remet à jour sur les fichiers, par la mise à jour de l'espace de travail.
+    fn after_change(&self, indexing: Result<(), StoreError>) -> Result<(), StoreError> {
+        let caught_up = indexing.and_then(|()| {
+            if self.index_to_rebuild() {
+                refresh(&*self.store, &*self.index)?;
+            }
+            Ok(())
+        });
+        self.to_rebuild.store(caught_up.is_err(), Ordering::SeqCst);
+        Ok(())
     }
 
     /// L'index relit la note ; il l'oublie si elle n'existe plus.
@@ -120,20 +152,27 @@ impl NoteStore for IndexedStore {
         self.store.read(note)
     }
 
+    fn lock_note(&self, note: &NotePath) -> NoteGuard<'_> {
+        self.store.lock_note(note)
+    }
+
     fn write(&self, note: &NotePath, content: &str) -> Result<(), StoreError> {
         self.store.write(note, content)?;
-        self.reindex(note)
+        self.after_change(self.reindex(note))
     }
 
     fn write_keeping_date(&self, note: &NotePath, content: &str) -> Result<(), StoreError> {
         self.store.write_keeping_date(note, content)?;
-        self.reindex(note)
+        self.after_change(self.reindex(note))
     }
 
     fn move_note(&self, from: &NotePath, to: &NotePath) -> Result<(), StoreError> {
         self.store.move_note(from, to)?;
-        self.index.remove(std::slice::from_ref(from))?;
-        self.reindex(to)
+        self.after_change(
+            self.index
+                .remove(std::slice::from_ref(from))
+                .and_then(|()| self.reindex(to)),
+        )
     }
 
     fn names(&self, folder: &Folder) -> Result<Vec<domain::FileName>, StoreError> {
@@ -150,7 +189,7 @@ impl NoteStore for IndexedStore {
 
     fn move_folder(&self, from: &Folder, to: &Folder) -> Result<(), StoreError> {
         self.store.move_folder(from, to)?;
-        self.refreshed()
+        self.after_change(self.refreshed())
     }
 
     fn trash(&self) -> Result<TrashContents, StoreError> {
@@ -159,22 +198,22 @@ impl NoteStore for IndexedStore {
 
     fn trash_note(&self, note: &NotePath, at: &NotePath) -> Result<(), StoreError> {
         self.store.trash_note(note, at)?;
-        self.index.remove(std::slice::from_ref(note))
+        self.after_change(self.index.remove(std::slice::from_ref(note)))
     }
 
     fn trash_folder(&self, folder: &Folder, at: &Folder) -> Result<(), StoreError> {
         self.store.trash_folder(folder, at)?;
-        self.refreshed()
+        self.after_change(self.refreshed())
     }
 
     fn restore_note(&self, at: &NotePath, to: &NotePath) -> Result<(), StoreError> {
         self.store.restore_note(at, to)?;
-        self.reindex(to)
+        self.after_change(self.reindex(to))
     }
 
     fn restore_folder(&self, at: &Folder, to: &Folder) -> Result<(), StoreError> {
         self.store.restore_folder(at, to)?;
-        self.refreshed()
+        self.after_change(self.refreshed())
     }
 
     fn empty_trash(&self) -> Result<(), StoreError> {
@@ -214,6 +253,10 @@ impl NoteStore for IndexedStore {
         self.store.attachment_location(note, name)
     }
 }
+
+#[cfg(test)]
+#[path = "indexed_store_failure_tests.rs"]
+mod failure_tests;
 
 #[cfg(test)]
 mod tests {

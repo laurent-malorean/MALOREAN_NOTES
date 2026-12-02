@@ -12,8 +12,8 @@ use domain::favorites_note::PlaceChange;
 use domain::{AttachmentName, FileName, Folder, NotePath};
 
 use crate::{
-    AttachmentLocation, IndexedNote, NoteStamp, NoteStore, Preferences, StoreError, StoredNote,
-    TrashContents, WorkspaceLocation,
+    AttachmentLocation, IndexedNote, NoteGuard, NoteStamp, NoteStore, Preferences, StoreError,
+    StoredNote, TrashContents, WorkspaceLocation,
 };
 
 /// L'espace de travail `store`, dont `preferences` garde la note des favoris.
@@ -69,6 +69,10 @@ impl NoteStore for FavoritesStore {
 
     fn read(&self, note: &NotePath) -> Result<StoredNote, StoreError> {
         self.store.read(note)
+    }
+
+    fn lock_note(&self, note: &NotePath) -> NoteGuard<'_> {
+        self.store.lock_note(note)
     }
 
     fn write(&self, note: &NotePath, content: &str) -> Result<(), StoreError> {

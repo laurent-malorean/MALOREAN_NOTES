@@ -94,6 +94,21 @@ mod tests {
     }
 
     #[test]
+    fn a_name_differing_only_by_case_from_a_note_there_never_overwrites_it() {
+        let store = store_with_folder(&[("courses.md", "# Lait")]);
+        store.write(&path("Perso/Courses.md"), "# Pain").unwrap();
+        let moved = MoveNote::new(&store)
+            .execute(&path("courses.md"), &folder("Perso"))
+            .unwrap();
+        assert_eq!(moved, path("Perso/courses-2.md"));
+        assert_eq!(
+            store.read(&path("Perso/Courses.md")).unwrap().content,
+            "# Pain"
+        );
+        assert_eq!(store.read(&moved).unwrap().content, "# Lait");
+    }
+
+    #[test]
     fn a_taken_name_gets_a_suffix_and_attachment_links_follow() {
         let store = store_with_folder(&[("voyage.md", "![vue](voyage.assets/vue.png)")]);
         store.write(&path("Perso/voyage.md"), "autre").unwrap();

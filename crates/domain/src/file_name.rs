@@ -111,6 +111,27 @@ impl FileName {
             .unwrap_or(self)
     }
 
+    /// Vrai si les deux noms désignent le même fichier sur un disque qui ignore la casse et la forme
+    /// Unicode (`Courses.md` et `courses.md`, `é` composé ou décomposé) : le Mac (APFS) est ainsi.
+    #[must_use]
+    pub fn same_file_as(&self, other: &Self) -> bool {
+        self.comparison_key() == other.comparison_key()
+    }
+
+    /// Vrai si l'un de `names` est le même fichier que ce nom (voir [`Self::same_file_as`]).
+    #[must_use]
+    pub fn is_among(&self, names: &[Self]) -> bool {
+        let key = self.comparison_key();
+        names.iter().any(|name| name.comparison_key() == key)
+    }
+
+    /// Le nom sans casse ni forme Unicode : deux noms qui désignent le même fichier ont la même
+    /// clé. Sert à comparer des noms, jamais à écrire un fichier.
+    #[must_use]
+    pub fn comparison_key(&self) -> String {
+        self.0.to_lowercase().nfd().collect()
+    }
+
     /// Nom du dossier qui contient les pièces jointes de la note.
     #[must_use]
     pub fn attachment_folder(&self) -> String {
@@ -269,6 +290,32 @@ mod tests {
             .unwrap()
             .deduplicated(|candidate| taken.contains(&candidate.as_str()));
         assert_eq!(name.as_str(), "note-3.md");
+    }
+
+    #[test]
+    fn two_names_are_the_same_file_without_case_or_unicode_form() {
+        let name = |text: &str| FileName::parse(text).unwrap();
+        assert!(name("Courses.md").same_file_as(&name("courses.md")));
+        assert!(name("COURSES.MD").same_file_as(&name("courses.md")));
+        assert!(name("\u{e9}t\u{e9}.md").same_file_as(&name("e\u{301}te\u{301}.md")));
+        assert!(name("\u{c9}t\u{e9}.md").same_file_as(&name("e\u{301}te\u{301}.md")));
+        assert!(!name("courses.md").same_file_as(&name("courses-2.md")));
+        assert!(!name("courses.md").same_file_as(&name("courses.canvas")));
+    }
+
+    #[test]
+    fn a_name_is_among_the_names_that_are_the_same_file() {
+        let names = [FileName::parse("Courses.md").unwrap()];
+        assert!(FileName::parse("courses.md").unwrap().is_among(&names));
+        assert!(!FileName::parse("idee.md").unwrap().is_among(&names));
+        assert!(!FileName::parse("idee.md").unwrap().is_among(&[]));
+    }
+
+    #[test]
+    fn the_comparison_key_ignores_case_and_unicode_form() {
+        let key = |text: &str| FileName::parse(text).unwrap().comparison_key();
+        assert_eq!(key("Courses.md"), key("COURSES.md"));
+        assert_ne!(key("courses.md"), key("courses-2.md"));
     }
 
     #[test]

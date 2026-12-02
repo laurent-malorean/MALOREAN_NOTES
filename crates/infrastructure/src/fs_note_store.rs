@@ -3,33 +3,47 @@
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use application::{
-    AttachmentLocation, IndexedNote, NoteStamp, NoteStore, StoreError, StoredNote, TrashContents,
-    WorkspaceLocation, WorkspaceOpener,
+    AttachmentLocation, IndexedNote, NoteGuard, NoteStamp, NoteStore, StoreError, StoredNote,
+    TrashContents,
 };
 use domain::{AttachmentName, FileName, Folder, FolderName, Modified, NotePath};
 
-const TEMPORARY_PREFIX: &str = ".";
-const TEMPORARY_SUFFIX: &str = ".enregistrement";
+use crate::fs_note_lock::NoteLocks;
+use crate::fs_temporary::{discard, remove_orphans, write_temporary};
+use checks::lock_key;
+
+/// Un fichier temporaire plus ancien est celui d'une écriture interrompue par un arrêt : une
+/// écriture n'en dure pas le dixième.
+const ORPHAN_AGE: Duration = Duration::from_secs(3600);
 /// La corbeille : un dossier caché à la racine, comme dans Obsidian ; elle n'est donc jamais
 /// listée parmi les dossiers de l'espace de travail.
 pub(crate) const TRASH_FOLDER: &str = ".trash";
 const HIDDEN_PREFIX: char = '.';
 
+mod checks;
+mod opener;
+
+pub use opener::FsWorkspaceOpener;
+
 /// Les notes d'un dossier de l'espace de travail.
 #[derive(Debug)]
 pub struct FsNoteStore {
     root: PathBuf,
+    /// Une garde par note : les écritures d'une même note se suivent, jamais ne s'entremêlent.
+    locks: NoteLocks,
 }
 
 impl FsNoteStore {
     /// Les notes du dossier `root`.
     #[must_use]
     pub fn new(root: PathBuf) -> Self {
-        Self { root }
+        Self {
+            root,
+            locks: NoteLocks::default(),
+        }
     }
 
     fn folder_path(&self, folder: &Folder) -> PathBuf {
@@ -38,32 +52,28 @@ impl FsNoteStore {
         path
     }
 
-    /// Écrit un fichier temporaire puis le met à la place de la note : jamais de note à moitié
-    /// écrite. Avec `date`, le fichier garde cette date de modification.
+    /// Retire les fichiers temporaires qu'une écriture interrompue par un arrêt a laissés dans
+    /// l'espace de travail ; ceux d'une écriture en cours (plus récents) restent. Rend leur nombre.
+    pub fn remove_orphan_temporaries(&self) -> usize {
+        remove_orphans(&self.root, ORPHAN_AGE)
+    }
+
+    /// Écrit un fichier temporaire à nom unique, le met sur le disque, puis le met à la place de
+    /// la note : jamais de note à moitié écrite, jamais de temporaire partagé entre deux
+    /// écritures. Avec `date`, le fichier garde cette date de modification.
     fn write_atomically(
         &self,
         note: &NotePath,
         content: &str,
         date: Option<SystemTime>,
     ) -> Result<(), StoreError> {
-        let temporary = self.folder_path(note.folder()).join(format!(
-            "{TEMPORARY_PREFIX}{}{TEMPORARY_SUFFIX}",
-            note.name().as_str()
-        ));
-        let written = fs::write(&temporary, content)
-            .and_then(|()| match date {
-                Some(date) => fs::File::options()
-                    .write(true)
-                    .open(&temporary)?
-                    .set_modified(date),
-                None => Ok(()),
-            })
-            .and_then(|()| fs::rename(&temporary, self.path(note)));
-        written.map_err(|error| {
-            // Nettoyage best-effort : l'erreur d'origine est celle que l'on rapporte.
-            if let Err(cleanup) = fs::remove_file(&temporary) {
-                tracing::debug!(%cleanup, "fichier temporaire déjà absent");
-            }
+        self.check_inside(note.folder())?;
+        let _guard = self.locks.lock(&[lock_key(note)]);
+        self.refuse_other_file_of_that_name(note)?;
+        let temporary = write_temporary(&self.folder_path(note.folder()), content.as_bytes(), date)
+            .map_err(unavailable)?;
+        fs::rename(&temporary, self.path(note)).map_err(|error| {
+            discard(&temporary);
             unavailable(error)
         })
     }
@@ -118,11 +128,6 @@ impl FsNoteStore {
                 Ok(self.has_folder(&parent)? && self.sub_folders(&parent)?.contains(folder))
             }
         }
-    }
-
-    /// La corbeille, vue comme un petit espace de travail rangé dans le dossier caché.
-    fn trash_store(&self) -> Self {
-        Self::new(self.root.join(TRASH_FOLDER))
     }
 
     fn exists(&self) -> bool {
@@ -191,8 +196,13 @@ impl FsNoteStore {
 }
 
 impl NoteStore for FsNoteStore {
+    fn lock_note(&self, note: &NotePath) -> NoteGuard<'_> {
+        self.locks.lock(&[lock_key(note)])
+    }
+
     /// Une note qui n'est pas en UTF-8 reste listée, avec un titre tiré de ce qui est lisible.
     fn list(&self, folder: &Folder) -> Result<Vec<StoredNote>, StoreError> {
+        self.check_inside(folder)?;
         let mut notes = Vec::new();
         for name in self.note_names(folder)? {
             let name = NotePath::new(folder.clone(), name);
@@ -208,6 +218,7 @@ impl NoteStore for FsNoteStore {
     }
 
     fn stamps(&self, folder: &Folder) -> Result<Vec<NoteStamp>, StoreError> {
+        self.check_inside(folder)?;
         let mut stamps = Vec::new();
         for name in self.note_names(folder)? {
             stamps.push(self.stamp(&NotePath::new(folder.clone(), name))?);
@@ -218,6 +229,7 @@ impl NoteStore for FsNoteStore {
     /// Le relevé est pris avant la lecture : un fichier changé entre les deux sera relu. Une
     /// note d'un dossier disparu est introuvable, comme celle d'un dossier qui existe.
     fn read_indexed(&self, note: &NotePath) -> Result<IndexedNote, StoreError> {
+        self.check_inside(note.folder())?;
         let names = match self.note_names(note.folder()) {
             Err(StoreError::FolderNotFound(_)) => Vec::new(),
             names => names?,
@@ -233,6 +245,7 @@ impl NoteStore for FsNoteStore {
     }
 
     fn read(&self, name: &NotePath) -> Result<StoredNote, StoreError> {
+        self.check_inside(name.folder())?;
         if !self.note_names(name.folder())?.contains(name.name()) {
             return Err(StoreError::NotFound(name.clone()));
         }
@@ -250,6 +263,8 @@ impl NoteStore for FsNoteStore {
     }
 
     fn write_keeping_date(&self, note: &NotePath, content: &str) -> Result<(), StoreError> {
+        self.check_inside(note.folder())?;
+        let _guard = self.locks.lock(&[lock_key(note)]);
         if !self.note_names(note.folder())?.contains(note.name()) {
             return Err(StoreError::NotFound(note.clone()));
         }
@@ -260,6 +275,9 @@ impl NoteStore for FsNoteStore {
     }
 
     fn move_note(&self, from: &NotePath, to: &NotePath) -> Result<(), StoreError> {
+        self.check_inside(from.folder())?;
+        self.check_inside(to.folder())?;
+        let _guard = self.locks.lock(&[lock_key(from), lock_key(to)]);
         if !self.note_names(from.folder())?.contains(from.name()) {
             return Err(StoreError::NotFound(from.clone()));
         }
@@ -267,7 +285,11 @@ impl NoteStore for FsNoteStore {
             return Err(StoreError::FolderNotFound(to.folder().clone()));
         }
         let new_assets = self.attachment_path(to);
-        if self.note_names(to.folder())?.contains(to.name()) || new_assets.exists() {
+        // Ne changer que la casse de son nom reste permis : le dossier de pièces jointes
+        // `x.assets` est alors le même que `X.assets`.
+        let same_entry = from.folder() == to.folder() && from.name().same_file_as(to.name());
+        let assets_taken = !same_entry && new_assets.exists();
+        if self.name_taken(to, Some(from))? || assets_taken {
             return Err(StoreError::AlreadyExists(to.clone()));
         }
         fs::rename(self.path(from), self.path(to)).map_err(|e| not_found_or(from, e))?;
@@ -279,6 +301,7 @@ impl NoteStore for FsNoteStore {
     }
 
     fn names(&self, folder: &Folder) -> Result<Vec<FileName>, StoreError> {
+        self.check_inside(folder)?;
         self.note_names(folder)
     }
 
@@ -296,6 +319,7 @@ impl NoteStore for FsNoteStore {
 
     fn create_folder(&self, folder: &Folder) -> Result<(), StoreError> {
         let parent = folder.parent().unwrap_or_else(Folder::root);
+        self.check_inside(&parent)?;
         if !self.has_folder(&parent)? {
             return Err(StoreError::FolderNotFound(parent));
         }
@@ -312,6 +336,7 @@ impl NoteStore for FsNoteStore {
     /// un dossier pris, même sur un disque qui ignore la casse.
     fn move_folder(&self, from: &Folder, to: &Folder) -> Result<(), StoreError> {
         let parent = to.parent().unwrap_or_else(Folder::root);
+        self.check_inside(&parent)?;
         if !self.has_folder(from)? {
             return Err(StoreError::FolderNotFound(from.clone()));
         }
@@ -328,7 +353,7 @@ impl NoteStore for FsNoteStore {
     }
 
     fn trash(&self) -> Result<TrashContents, StoreError> {
-        let trash = self.trash_store();
+        let trash = self.trash_store()?;
         if !trash.exists() {
             return Ok(TrashContents::default());
         }
@@ -338,11 +363,13 @@ impl NoteStore for FsNoteStore {
     }
 
     fn trash_note(&self, note: &NotePath, at: &NotePath) -> Result<(), StoreError> {
+        self.check_inside(note.folder())?;
+        let _guard = self.locks.lock(&[lock_key(note)]);
         if !self.has_note(note)? {
             return Err(StoreError::NotFound(note.clone()));
         }
-        let trash = self.trash_store();
-        if trash.path(at).exists() || trash.attachment_path(at).exists() {
+        let trash = self.trash_store()?;
+        if (trash.exists() && trash.name_taken(at, None)?) || trash.attachment_path(at).exists() {
             return Err(StoreError::AlreadyExists(at.clone()));
         }
         fs::create_dir_all(trash.folder_path(at.folder())).map_err(unavailable)?;
@@ -357,7 +384,7 @@ impl NoteStore for FsNoteStore {
         if !self.has_folder(folder)? {
             return Err(StoreError::FolderNotFound(folder.clone()));
         }
-        let target = self.trash_store().folder_path(at);
+        let target = self.trash_store()?.folder_path(at);
         if target.exists() {
             return Err(StoreError::FolderAlreadyExists(at.clone()));
         }
@@ -365,11 +392,13 @@ impl NoteStore for FsNoteStore {
     }
 
     fn restore_note(&self, at: &NotePath, to: &NotePath) -> Result<(), StoreError> {
-        let trash = self.trash_store();
+        self.check_inside(to.folder())?;
+        let trash = self.trash_store()?;
         if !trash.exists() || !trash.has_note(at)? {
             return Err(StoreError::NotFound(at.clone()));
         }
-        if self.has_note(to)? || self.attachment_path(to).exists() {
+        let _guard = self.locks.lock(&[lock_key(to)]);
+        if self.name_taken(to, None)? || self.attachment_path(to).exists() {
             return Err(StoreError::AlreadyExists(to.clone()));
         }
         fs::create_dir_all(self.folder_path(to.folder())).map_err(unavailable)?;
@@ -382,7 +411,8 @@ impl NoteStore for FsNoteStore {
     }
 
     fn restore_folder(&self, at: &Folder, to: &Folder) -> Result<(), StoreError> {
-        let trash = self.trash_store();
+        self.check_inside(&to.parent().unwrap_or_else(Folder::root))?;
+        let trash = self.trash_store()?;
         if at.parent().is_none() || !trash.exists() || !trash.has_folder(at)? {
             return Err(StoreError::FolderNotFound(at.clone()));
         }
@@ -397,7 +427,7 @@ impl NoteStore for FsNoteStore {
     }
 
     fn empty_trash(&self) -> Result<(), StoreError> {
-        let trash = self.trash_store();
+        let trash = self.trash_store()?;
         if !trash.exists() {
             return Ok(());
         }
@@ -405,6 +435,7 @@ impl NoteStore for FsNoteStore {
     }
 
     fn attachment_names(&self, note: &NotePath) -> Result<Vec<AttachmentName>, StoreError> {
+        self.check_inside(note.folder())?;
         let entries = match fs::read_dir(self.attachment_path(note)) {
             Ok(entries) => entries,
             Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -430,6 +461,7 @@ impl NoteStore for FsNoteStore {
         note: &NotePath,
         name: &AttachmentName,
     ) -> Result<Vec<u8>, StoreError> {
+        self.check_inside(note.folder())?;
         fs::read(self.attachment_path(note).join(name.to_name())).map_err(|error| {
             match error.kind() {
                 io::ErrorKind::NotFound => StoreError::AttachmentNotFound(name.to_name()),
@@ -440,6 +472,7 @@ impl NoteStore for FsNoteStore {
 
     fn read_file(&self, folder: &Folder, name: &AttachmentName) -> Result<Vec<u8>, StoreError> {
         let missing = || StoreError::AttachmentNotFound(name.to_name());
+        self.check_inside(folder).map_err(|_| missing())?;
         let file = self.folder_path(folder).join(name.to_name());
         // Un lien symbolique ne fait pas sortir de l'espace de travail.
         let real = file.canonicalize().map_err(|_| missing())?;
@@ -458,6 +491,7 @@ impl NoteStore for FsNoteStore {
         name: &AttachmentName,
         bytes: &[u8],
     ) -> Result<(), StoreError> {
+        self.check_inside(note.folder())?;
         if !self.has_note(note)? {
             return Err(StoreError::NotFound(note.clone()));
         }
@@ -466,13 +500,10 @@ impl NoteStore for FsNoteStore {
             fs::create_dir(&folder).map_err(unavailable)?;
         }
         let file_name = name.to_name();
-        let temporary = folder.join(format!("{TEMPORARY_PREFIX}{file_name}{TEMPORARY_SUFFIX}"));
-        let linked = fs::write(&temporary, bytes)
-            .and_then(|()| fs::hard_link(&temporary, folder.join(&file_name)));
+        let temporary = write_temporary(&folder, bytes, None).map_err(unavailable)?;
+        let linked = fs::hard_link(&temporary, folder.join(&file_name));
         // Le fichier temporaire part dans tous les cas : seul le lien sous le vrai nom reste.
-        if let Err(cleanup) = fs::remove_file(&temporary) {
-            tracing::debug!(%cleanup, "fichier temporaire déjà absent");
-        }
+        discard(&temporary);
         linked.map_err(|error| match error.kind() {
             io::ErrorKind::AlreadyExists => StoreError::AttachmentAlreadyExists(file_name),
             _ => unavailable(error),
@@ -484,6 +515,7 @@ impl NoteStore for FsNoteStore {
         note: &NotePath,
         name: &AttachmentName,
     ) -> Result<AttachmentLocation, StoreError> {
+        self.check_inside(note.folder())?;
         let path = self.attachment_path(note).join(name.to_name());
         if !path.is_file() {
             return Err(StoreError::AttachmentNotFound(name.to_name()));
@@ -514,23 +546,6 @@ fn move_into_place(folder: &Path, target: &Path) -> io::Result<()> {
         fs::create_dir_all(parent)?;
     }
     fs::rename(folder, target)
-}
-
-/// Ouvre un espace de travail : un dossier existant sur le disque.
-#[derive(Debug)]
-pub struct FsWorkspaceOpener;
-
-impl WorkspaceOpener for FsWorkspaceOpener {
-    fn open(&self, location: &WorkspaceLocation) -> Result<Arc<dyn NoteStore>, StoreError> {
-        let root = PathBuf::from(location.as_str());
-        if !root.is_dir() {
-            return Err(StoreError::Unavailable(format!(
-                "le dossier « {} » est introuvable",
-                location.as_str()
-            )));
-        }
-        Ok(Arc::new(FsNoteStore::new(root)))
-    }
 }
 
 fn modified(path: &Path) -> io::Result<Modified> {
