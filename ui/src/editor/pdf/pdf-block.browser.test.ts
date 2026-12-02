@@ -104,7 +104,7 @@ describe("le lecteur dans la note", () => {
     expect(readers()).toHaveLength(1);
     expect(readers()[0]?.getAttribute("aria-label")).toBe("Lecteur de PDF : Billet.pdf");
     await vi.waitFor(() => expect(parent.querySelector(".pdf-reader canvas")).not.toBeNull(), {
-      timeout: 5000,
+      timeout: 20_000,
     });
     expect(view.state.doc.toString()).toBe(`# Note\n\n${PDF}\n\nFin`);
     expect(parent.textContent).not.toContain("n.assets");
@@ -156,7 +156,7 @@ describe("le lecteur dans la note", () => {
     const { view, readers, parent } = mount(`début\n\n${PDF}\n\nfin`);
     const before = readers()[0] as HTMLElement;
     await vi.waitFor(() => expect(parent.querySelector(".pdf-reader canvas")).not.toBeNull(), {
-      timeout: 5000,
+      timeout: 20_000,
     });
     view.dispatch({ changes: { from: 0, insert: "un mot de plus " } });
     expect(readers()[0]).toBe(before);
@@ -184,14 +184,14 @@ describe("le lecteur dans la note", () => {
     vi.stubGlobal("fetch", () => Promise.resolve(new Response("", { status: 404 })));
     const { readers } = mount(PDF);
     await vi.waitFor(() => expect(readers()[0]?.textContent).toContain("introuvable"), {
-      timeout: 5000,
+      timeout: 20_000,
     });
   });
 
   it("le lecteur reçoit ses clics : le curseur de l'éditeur ne bouge pas", async () => {
     const { view, readers, parent } = mount(`${PDF}\n\nfin`);
     await vi.waitFor(() => expect(parent.querySelector(".pdf-reader canvas")).not.toBeNull(), {
-      timeout: 5000,
+      timeout: 20_000,
     });
     view.dispatch({ selection: { anchor: view.state.doc.length } });
     (

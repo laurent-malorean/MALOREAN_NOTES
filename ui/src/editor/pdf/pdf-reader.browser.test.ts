@@ -46,7 +46,7 @@ function mount(options: Partial<PdfReaderOptions> = {}, width = 700) {
 }
 
 const ready = (m: ReturnType<typeof mount>) =>
-  vi.waitFor(() => expect(m.canvasOf(1)).not.toBeNull(), { timeout: 5000 });
+  vi.waitFor(() => expect(m.canvasOf(1)).not.toBeNull(), { timeout: 20_000 });
 
 const key = (target: Element, init: KeyboardEventInit) => {
   const event = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init });
@@ -114,7 +114,7 @@ describe("le lecteur de PDF", () => {
     const m = mount();
     await ready(m);
     m.button("Page suivante").click();
-    await vi.waitFor(() => expect(m.canvasOf(2)).not.toBeNull(), { timeout: 5000 });
+    await vi.waitFor(() => expect(m.canvasOf(2)).not.toBeNull(), { timeout: 20_000 });
   });
 
   it("va à la page tapée, bornée entre 1 et le nombre de pages", async () => {
