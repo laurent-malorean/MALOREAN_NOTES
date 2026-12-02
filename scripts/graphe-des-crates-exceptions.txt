@@ -1,0 +1,11 @@
+# Exceptions au contrôle des effets système (scripts/controle-graphe-crates.sh, fiche 0148) : `std::fs`,
+# `std::process` et `std::net` n'apparaissent que dans la crate infrastructure, sauf ici.
+# Une ligne par fichier et par effet : chemin | effet (fs, process ou net) | raison.
+# Une ligne qui ne correspond plus à rien est refusée : retirer l'exception avec le code qui la justifiait.
+crates/app/build.rs | fs | script de construction : crée le dossier des assistants Swift et écrit un assistant de remplacement avant la compilation, hors de l'application
+crates/app/build.rs | process | script de construction : lance `swiftc` avant la compilation, hors de l'application
+crates/app/src/essai.rs | fs | essai de l'application réelle (fiche 0054) : écrit son rapport de scénarios, atomiquement, hors de tout espace de travail ; absent de l'application livrée
+crates/app/src/main.rs | process | assemblage : code de sortie du relais des outils et de l'application, seul endroit qui arrête le processus
+crates/domain/src/default_names.rs | fs | test seulement : liste les fichiers du catalogue `locales/` pour vérifier les noms par défaut
+crates/domain/src/reporting/mod.rs | fs | test seulement : lit `locales/<langue>/fichiers.ftl` pour vérifier le texte du reporting
+crates/domain/src/reporting/texts.rs | fs | test seulement : lit `locales/<langue>/fichiers.ftl` pour vérifier les textes du reporting

@@ -5,6 +5,8 @@ CLAUDE.local.md
 target/
 # Tout ce que les outils fabriquent (interface construite, couverture, rapports, caches) : un seul dossier
 /build/
+# Dossier d'export par défaut de ts-rs quand TS_RS_EXPORT_DIR manque (un outil lancé hors de .cargo/config.toml) : les types partagés vivent dans ui/src/bridge/generated, jamais ici (fiche 0148)
+/bindings/
 crates/app/binaries/
 node_modules/
 todo.md 

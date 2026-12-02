@@ -2,7 +2,8 @@
 # CI locale (doc/developpement/code.md, « Temps de la CI » ; doc/decisions/0047 et 0049). La mutation n'est plus une barrière.
 #   scripts/ci.sh            BARRIÈRE DE COMMIT (moins de 3 minutes) : fichiers privés, vocabulaire, longueur des
 #                            fichiers, mise en forme, lints, dépendances, tests avec couverture (Rust ≥ 95 %,
-#                            interface : seuils de Vitest), types partagés à jour. Seulement ce qui a changé :
+#                            interface : seuils de Vitest), types partagés à jour, graphe des dépendances entre
+#                            crates et effets système seulement dans infrastructure (fiche 0148). Seulement ce qui a changé :
 #                            Rust si le code Rust ou ses réglages changent, interface si ui/ change. Pas de
 #                            parcours complets, pas de mutation. Un commit de documentation Markdown seule
 #                            (doc/**/*.md, README.md ; scripts/ci-doc-only.sh) ne joue que les contrôles du texte.
@@ -243,6 +244,9 @@ check_rust() {
   require cargo llvm-cov --version
   require cargo deny --version
 
+  step "Rust : graphe des dépendances entre crates, effets système seulement dans infrastructure (fiche 0148)"
+  scripts/controle-graphe-crates.sh
+
   step "Rust : mise en forme"
   cargo fmt --all --check
 
@@ -427,6 +431,10 @@ run_barrier() {
     scripts/test-controle-textes.sh
     scripts/test-doublons-textes.sh
   fi
+  if printf '%s\n' "$changed" | grep -q -E '^(scripts/(controle-graphe-crates|graphe-des-crates|test-controle-graphe-crates)|crates/[^/]+/Cargo\.toml$)'; then
+    step "Graphe des crates : liaisons permises, effets système, exceptions (fiche 0148)"
+    scripts/test-controle-graphe-crates.sh
+  fi
   if printf '%s\n' "$changed" | grep -q -E '^(scripts/|\.github/workflows/|Cargo\.toml$|ui/package\.json$)'; then
     step "Numéro de version : Cargo.toml et ui/package.json identiques, fabrication sur GitHub (fiche 0083)"
     scripts/test-version-coherente.sh
@@ -579,6 +587,8 @@ if [ -f Cargo.toml ]; then
   scripts/test-inventaire-textes.sh
   scripts/test-controle-textes.sh
   scripts/test-doublons-textes.sh
+  step "Graphe des crates : liaisons permises, effets système, exceptions (fiche 0148)"
+  scripts/test-controle-graphe-crates.sh
   step "Numéro de version : cohérence et fabrication sur GitHub (fiche 0083)"
   scripts/test-version-coherente.sh
   step "macOS minimum : 13.0 déclaré, contrôle de la construction ; dmg fabriqué à la main (fiche 0115)"
