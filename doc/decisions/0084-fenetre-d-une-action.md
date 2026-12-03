@@ -50,7 +50,7 @@ listes, confirmation), valeurs avant, puis la cible choisie et ce que le test d'
 l'est par le même test (texte discret et boutons pleins).
 
 - **Pas d'échelle** : des marges de 14, 18,7 (marge par défaut d'un `h3`), 12, 10, 6, 4, 2 points, des rayons
-  de 5, 6, 8, 10, des tailles en `rem` quelconques. Cible : grille de 4 points (`--space-1` à `--space-6`),
+  de 5, 6, 8, 10, des tailles en `rem` quelconques. Cible : grille de 4 points (`--space-xs` à `--space-2xl`),
   rayon 8, écrits une seule fois dans `theme.css`.
 - **Blocs collés** : 14 points entre deux blocs de la fenêtre d'une action (18,7 sous un titre de bloc, par
   hasard) ; 8 points entre deux blocs d'une fiche. Cible : 24 dans la fenêtre d'une action, 16 dans une fiche.

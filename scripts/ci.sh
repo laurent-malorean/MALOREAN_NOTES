@@ -239,7 +239,7 @@ check_theme() {
   [ -z "$hard_coded" ] || fail "valeurs d'apparence écrites en dur, à déplacer dans ${THEME_FILE} :
 $hard_coded"
 
-  step "Interface : superpositions, rayons, tailles de texte et graisses pris dans les échelles du thème (fiche 0164)"
+  step "Interface : superpositions, rayons, tailles de texte, graisses et espacements pris dans les échelles du thème (fiche 0164)"
   scripts/controle-echelles-du-theme.sh
 
   step "Interface : chaque composant du design system figure dans sa page (fiche 0164 ; sens des dépendances : ESLint)"

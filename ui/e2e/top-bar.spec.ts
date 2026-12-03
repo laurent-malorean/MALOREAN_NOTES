@@ -7,7 +7,7 @@ import { waitForNote } from "./journey";
 
 /** Le minimum du champ de recherche : 6 rem. */
 const SEARCH_MINIMUM = 96;
-/** L'écart minimal entre la recherche et le bloc d'affichage : un pas de l'échelle d'espacement (--space-3). */
+/** L'écart minimal entre la recherche et le bloc d'affichage : un pas de l'échelle d'espacement (--space-m). */
 const MINIMUM_GAP = 12;
 /** Tolérance sur une hauteur : le sous-pixel des mesures. */
 const HEIGHT_TOLERANCE = 0.5;

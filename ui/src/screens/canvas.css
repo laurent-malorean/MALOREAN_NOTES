@@ -75,7 +75,7 @@
   inset: 0;
   overflow: hidden;
   border-radius: var(--radius-small);
-  padding: 8px 10px;
+  padding: var(--space-s) var(--space-s);
 }
 .canvas-card.only-selected .canvas-card-body {
   overflow: auto;
@@ -124,7 +124,7 @@
   top: -30px;
   max-width: 100%;
   box-sizing: border-box;
-  padding: 3px 10px;
+  padding: var(--space-2xs) var(--space-s);
   border-radius: var(--radius-medium) var(--radius-medium) 0 0;
   overflow: hidden;
   white-space: nowrap;
@@ -167,7 +167,7 @@
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: 8px 10px;
+  padding: var(--space-s) var(--space-s);
   border: 0;
   resize: none;
   background: var(--bg);
@@ -181,7 +181,7 @@
   top: -32px;
   width: 200px;
   height: 28px;
-  padding: 2px 8px;
+  padding: var(--space-2xs) var(--space-s);
 }
 
 /* Poignées : huit pour redimensionner, quatre ronds pour tirer une flèche */
@@ -194,7 +194,7 @@
   display: block;
   width: 12px;
   height: 12px;
-  margin: -6px;
+  translate: -50% -50%;
   border-radius: 50%;
   background: var(--accent);
 }
@@ -243,7 +243,7 @@
   display: block;
   width: 14px;
   height: 14px;
-  margin: -7px;
+  translate: -50% -50%;
   border-radius: 50%;
   background: var(--card-color, var(--accent));
   border: 2px solid var(--bg);
@@ -307,7 +307,7 @@
 .canvas-arrow-label {
   position: absolute;
   transform: translate(-50%, -50%);
-  padding: 2px 8px;
+  padding: var(--space-2xs) var(--space-s);
   border-radius: var(--radius-small);
   background: var(--bg);
   color: var(--text);
@@ -325,7 +325,7 @@
   width: 160px;
   height: 28px;
   transform: translate(-50%, -50%);
-  padding: 2px 8px;
+  padding: var(--space-2xs) var(--space-s);
 }
 
 /* Boutons */
@@ -386,8 +386,8 @@
   flex-wrap: wrap;
   flex-basis: 100%;
   justify-content: center;
-  gap: 6px;
-  padding: 8px;
+  gap: var(--space-xs);
+  padding: var(--space-s);
   border-top: 1px solid var(--border);
 }
 .canvas-swatches[hidden] {

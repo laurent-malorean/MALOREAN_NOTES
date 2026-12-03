@@ -3,7 +3,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-s);
   font-family: var(--sans);
   font-size: var(--ui-label-size);
 }
@@ -16,7 +16,7 @@
   height: 28px;
   border: 1px solid var(--label-color);
   border-radius: var(--radius-pill);
-  padding: 0 0 0 var(--space-3);
+  padding: 0 0 0 var(--space-m);
   background: color-mix(in srgb, var(--label-color) 22%, var(--bg));
   color: var(--text);
 }
@@ -28,7 +28,7 @@
   font: inherit;
   font-size: var(--ui-text-size);
   line-height: 1;
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-s);
   cursor: pointer;
 }
 .tag-remove {
@@ -42,7 +42,7 @@
   min-height: var(--control-height);
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-m);
 }
 .tag-add:hover {
   color: var(--text);
@@ -58,26 +58,26 @@
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-m);
 }
 
 /* Le champ compact des colonnes (fiche 0138) : une ligne basse, « + étiquette » en pointillés à la place du champ. */
 .tag-field-compact {
-  gap: var(--space-2);
+  gap: var(--space-s);
 }
 .tag-field-compact .tag-chip {
   height: 22px;
-  padding-left: var(--space-2);
+  padding-left: var(--space-s);
   font-size: var(--ui-label-size);
 }
 .tag-field-compact .tag-remove {
   min-width: 22px;
-  padding: 0 var(--space-1);
+  padding: 0 var(--space-xs);
 }
 .tag-new {
   box-sizing: border-box;
   height: 24px;
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-m);
   font: inherit;
   font-size: var(--ui-label-size);
   line-height: 1;
@@ -107,7 +107,7 @@
   box-sizing: border-box;
   max-height: 296px;
   margin: 0;
-  padding: var(--space-1);
+  padding: var(--space-xs);
   overflow-y: auto;
   list-style: none;
   font-family: var(--sans);
@@ -122,10 +122,10 @@
 .tag-suggestion {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-s);
   box-sizing: border-box;
   height: var(--control-height);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-m);
   border-radius: var(--control-radius);
   cursor: pointer;
 }

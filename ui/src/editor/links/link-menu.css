@@ -12,22 +12,22 @@
   font-size: var(--ui-text-size);
 }
 .link-menu-title {
-  padding: 0.4rem 0.7rem 0.2rem;
+  padding: var(--space-s) var(--space-m) var(--space-xs);
   color: var(--muted);
   font-size: var(--ui-label-size);
 }
 .link-menu-list {
   list-style: none;
   margin: 0;
-  padding: 0.25rem;
+  padding: var(--space-xs);
   max-height: var(--picker-max-height);
   overflow-y: auto;
 }
 .link-menu-option {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.3rem 0.5rem;
+  gap: var(--space-l);
+  padding: var(--space-xs) var(--space-s);
   border-radius: var(--radius-medium);
   cursor: pointer;
 }
@@ -37,7 +37,7 @@
 .link-menu-label {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-s);
 }
 .link-menu-label svg {
   width: 1rem;

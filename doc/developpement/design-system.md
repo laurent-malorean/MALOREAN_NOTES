@@ -2,7 +2,7 @@
 
 Ce qui fixe l'apparence et le comportement communs de l'interface. Décision : fiche 0164 (atomic design adapté en quatre niveaux) ; vocabulaire : `doc/ontology.md`. La page se lit seule ; elle se met à jour dans le même commit que tout changement d'une variable du thème ou d'un composant.
 
-**État au 03/12** : complet pour les quatre niveaux : variables et échelles du thème (§ 2), valeurs encore écrites en dur et leur contrôle (§ 3), composants de base et assemblés avec leurs contrats (§ 4), dispositions d'écran (§ 5). Restent hors de la page, en attente d'une décision de l'utilisateur : le catalogue vivant des composants et une échelle des espacements.
+**État au 03/12** : complet pour les quatre niveaux : variables et échelles du thème (§ 2), valeurs encore écrites en dur et leur contrôle (§ 3), composants de base et assemblés avec leurs contrats (§ 4), dispositions d'écran (§ 5). Échelle des espacements ajoutée le 03/12 (§ 2.3).
 
 ## 1. Les quatre niveaux
 
@@ -22,7 +22,7 @@ Ce qu'un composant peut importer (fiche 0164), tests exceptés (un test peut mon
 
 ## 2. Variables du thème
 
-`ui/src/theme.css` compte 223 variables au 03/12 : 57 dans le bloc des couleurs claires (qui sert aussi à la feuille d'impression), dont 35 redéfinies pour le thème sombre, et 166 communes aux deux thèmes (polices, tailles, espacements, dimensions). Les réglages d'affichage ne font que poser des attributs sur l'interface (`data-font`, `data-text-size`, `data-text-width`, `data-appearance`), que le thème traduit en variables.
+`ui/src/theme.css` compte 224 variables au 03/12 (223, plus `--space-2xs` de l'échelle des espacements) : 57 dans le bloc des couleurs claires (qui sert aussi à la feuille d'impression), dont 35 redéfinies pour le thème sombre, et 166 communes aux deux thèmes (polices, tailles, espacements, dimensions). Les réglages d'affichage ne font que poser des attributs sur l'interface (`data-font`, `data-text-size`, `data-text-width`, `data-appearance`), que le thème traduit en variables.
 
 ### 2.1 Couleurs
 
@@ -127,11 +127,13 @@ Règles d'usage :
 
 - `--serif` (texte des notes par défaut), `--sans` (interface), `--mono` (code) ; `--text-font` suit le réglage « Police » (serif, sans, mono).
 
-### 2.3 Échelle d'espacement et contrôles (fiche 0084)
+### 2.3 Échelle des espacements et contrôles (fiches 0084 et 0164)
 
-Une grille de 4 points, à employer pour toute nouvelle marge, tout nouvel écart et tout nouveau retrait :
+Toute marge, tout retrait et tout écart des feuilles de style prend une valeur de l'échelle (validée par l'utilisateur le 03/12), nommée du plus petit au plus grand ; la barrière refuse une longueur écrite en dur (§ 3) :
 
-- `--space-1` 4px, `--space-2` 8px, `--space-3` 12px, `--space-4` 16px, `--space-5` 24px, `--space-6` 32px.
+- `--space-2xs` 2px, `--space-xs` 4px, `--space-s` 8px, `--space-m` 12px, `--space-l` 16px, `--space-xl` 24px, `--space-2xl` 32px (une grille de 4 points au-dessus de 2).
+- Un espacement plus grand ou négatif se compose de l'échelle : `calc(2 * var(--space-xl))` (48px, haut et bas du texte d'une note), `calc(-1 * var(--space-s))` ; une progression aussi (retraits du plan : `--space-m`, puis 2 et 3 fois). Restent permis `0`, `auto` et les valeurs relatives au texte ou au conteneur (`em`, `%`).
+- Les anciens noms `--space-1` à `--space-6` (4 à 32 pixels) sont devenus `--space-xs` à `--space-2xl` le 03/12 : un seul nom par valeur.
 - `--control-height` 36px (hauteur d'un champ ou d'un bouton de fenêtre), `--control-radius` 8px, `--target-size` 32px (cible de clic minimale).
 - Interligne de l'interface : `--ui-line-height` 1.5.
 
@@ -163,18 +165,18 @@ Toute valeur de ces familles prend une valeur de ces échelles : les feuilles de
 
 Les 139 autres variables communes portent le nom de ce qu'il règle : `--claude-*` (14, colonne Claude Code), `--canvas-icon-*` (2, icônes du canvas), `--button-disabled-opacity` (1, bouton grisé), `--format-*` (9, barre de mise en forme), `--tooltip-*` (8, bulle d'aide), `--new-content-*` (7, menu de création), `--voice-*` (7, saisie vocale), `--pdf-*` (7, lecteur de PDF), `--folders-*` et `--folder-*` (11, arbre des dossiers), `--side-*` (6, panneaux latéraux), `--context-menu-*` (5), `--tag-*` et `--tags-*` (7), `--workspace-*` (5), `--window-*` (5, bande du haut), `--search-*` (4), `--history-*` (4), `--mind-map-*` (4), et quelques autres (fenêtre « À propos », proposition, plan, liens entrants, onglets). S'y ajoutent, dans le bloc des couleurs, 8 variables `--entry-*` de mesure de l'entrée de cahier de recherche.
 
-Règle : une variable propre se construit, quand c'est possible, à partir de l'échelle (`var(--space-3)`, `var(--radius-medium)`, `var(--ui-label-size)`) ou d'une couleur du thème, plutôt que d'une nouvelle valeur. Les rayons et les tailles de texte des variables propres sont pris dans les échelles depuis le 03/12 (24 variables ramenées, par exemple `--tooltip-radius` ou `--side-row-text-size`) ; restent en valeurs propres les tailles des titres de la carte mentale (`--mind-map-title-size-*`, 19,2 à 10,24 points, fixées par sa spécification), les tailles d'icônes et de boutons, et les espacements (`0.3rem`), à ramener sur l'échelle quand on touche le composant.
+Règle : une variable propre se construit, quand c'est possible, à partir de l'échelle (`var(--space-m)`, `var(--radius-medium)`, `var(--ui-label-size)`) ou d'une couleur du thème, plutôt que d'une nouvelle valeur. Les rayons et les tailles de texte des variables propres sont pris dans les échelles depuis le 03/12 (24 variables ramenées, par exemple `--tooltip-radius` ou `--side-row-text-size`) ; restent en valeurs propres les tailles des titres de la carte mentale (`--mind-map-title-size-*`, 19,2 à 10,24 points, fixées par sa spécification), les tailles d'icônes et de boutons, et les espacements des variables propres du thème (`0.3rem`), à ramener sur l'échelle quand on touche le composant (le contrôle ne lit que les feuilles de style hors du thème).
 
 ## 3. Valeurs encore écrites en dur (relevé du 03/12, après la migration des échelles)
 
-Mesuré sur les 24 feuilles de style de `ui/src/` autres que le thème (7 100 lignes), commentaires exclus. Une déclaration compte une fois même si elle porte plusieurs valeurs. Les superpositions, rayons, tailles de texte et graisses ont été ramenés aux échelles du § 2.3 bis le 03/12 ; le contrôle `scripts/controle-echelles-du-theme.sh` de la barrière refuse depuis tout nombre écrit en dur dans ces quatre familles (fiche 0164).
+Mesuré sur les 24 feuilles de style de `ui/src/` autres que le thème (7 100 lignes), commentaires exclus. Une déclaration compte une fois même si elle porte plusieurs valeurs. Les superpositions, rayons, tailles de texte et graisses ont été ramenés aux échelles du § 2.3 bis le 03/12, puis les espacements à celle du § 2.3 ; le contrôle `scripts/controle-echelles-du-theme.sh` de la barrière refuse depuis tout nombre écrit en dur dans ces cinq familles (fiche 0164).
 
 - **Couleurs : aucune.** La règle « couleurs dans le thème » est tenue, dans les feuilles de style comme dans le code TypeScript (aucune couleur hexadécimale hors du thème et des tests).
 - **Superpositions (`z-index`)** : 22 déclarations, toutes sur une couche `--layer-*` (avant : 22 en dur, 9 valeurs de `1` à `2000`, aucun ordre écrit).
 - **Rayons** : aucune longueur en dur ; 155 déclarations sur une variable (avant : 97 en dur, 9 valeurs, et 58 sur une variable). Restent sans variable, comme permis : 13 cercles (`50%`) et 2 rayons nuls (`0`).
 - **Tailles de texte** : 154 déclarations sur une variable (avant : 87). Plus aucune taille en `px` ou `rem` (avant : 70), sans exception : les titres d'un agenda 12 (24 points, 28 dans son champ) et d'une fiche du CRM (24 points), plus grands que le haut de l'échelle, ont pris le grand titre `--ui-heading-size` (20 points) le 03/12 (décision de l'utilisateur ; prouvé par `ui/src/screens/heading-sizes.browser.test.ts`). Restent permises 18 tailles relatives au texte qui les entoure (`em`, `%`, `inherit`).
 - **Graisses** : 79 déclarations, toutes sur `--weight-normal` ou `--weight-strong` (avant : aucune variable ; `600` (64), `400` (8), `700` (5), `500` (2)).
-- **Espacements** (marges, retraits, écarts, positions) : 287 déclarations en dur (248 emploient déjà une variable), 43 valeurs différentes ; les plus fréquentes : `0.5rem` (56), `0.4rem` (36), `0.3rem` (32), `0.6rem` (31), `0.8rem` (30), `1rem` (22), `0.2rem` (18), `0.7rem` (18), `0.25rem` (15), `0.35rem` (13). La plupart ne tombent pas sur la grille de 4 points (`0.3rem` = 4,8px, `0.6rem` = 9,6px). Échelle des espacements non décidée : pas de contrôle.
+- **Espacements** (marges `margin*`, retraits `padding*`, écarts `gap`, `row-gap`, `column-gap`) : aucune longueur en dur depuis le 03/12 ; 494 déclarations sur une variable `--space-*` (avant : 264 déclarations en dur, 366 longueurs, 38 valeurs différentes, et 232 sur une variable). Chaque longueur est allée à la valeur la plus proche de l'échelle (§ 2.3), à égale distance au plus petit : `0.5rem`, `0.4rem`, `0.6rem`, `0.45rem`, `0.55rem`, `8px`, `10px` à 8 (142) ; `0.3rem`, `0.25rem`, `0.2rem`, `0.35rem`, `6px`, `4px` à 4 (87) ; `0.8rem`, `0.7rem`, `0.75rem`, `12px` à 12 (54) ; `1rem`, `0.9rem`, `1.2rem`, `1.1rem` à 16 (41) ; `0.15rem`, `0.1rem`, `0.05rem`, `2px`, `3px`, `1px` à 2 (28) ; `1.6rem`, `1.5rem`, `1.4rem` à 24 (7) ; `2rem`, `2.2rem` à 32 (3) ; `3rem` à `calc(2 * var(--space-xl))` ; les trois négatives en `calc(-1 * …)`. Trois cas faits à la main : les retraits du plan (`0.8rem`, `1.6rem`, `2.4rem`) gardent leur progression en multiples de `--space-m` ; les poignées et les points de lien d'une carte du canvas, centrés sur le bord par une marge de moins la moitié de leur taille, le sont par `translate: -50% -50%` (même rendu). Les positions (`top`, `left`…) ne sont pas des espacements : hors du contrôle.
 - **Largeurs et hauteurs** : 124 déclarations en dur (151 avec une variable).
 - **Ombres** : 33 déclarations avec une taille en dur (39 avec une variable) ; la couleur vient toujours du thème.
 - **Interlignes** : 21 déclarations en dur (12 avec une variable).

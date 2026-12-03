@@ -43,7 +43,7 @@
   box-sizing: border-box;
   width: max-content;
   min-width: calc(10ch + 24px);
-  padding: 6px 12px;
+  padding: var(--space-xs) var(--space-m);
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
   background: var(--side-panel);
@@ -98,7 +98,7 @@
   margin: 0;
 }
 .mind-map-detail {
-  margin-top: 4px;
+  margin-top: var(--space-xs);
   max-width: 40ch;
   font-size: 85%;
   font-weight: var(--weight-normal);
@@ -126,7 +126,7 @@
   transform: translate(50%, -50%);
   min-width: 20px;
   height: 20px;
-  padding: 0 6px;
+  padding: 0 var(--space-xs);
   border: 1px solid var(--border);
   border-radius: var(--radius-large);
   background: var(--bg);
@@ -156,7 +156,7 @@
   width: max-content;
   min-width: 12rem;
   min-height: 2.4rem;
-  padding: 6px 12px;
+  padding: var(--space-xs) var(--space-m);
   border: 2px solid var(--accent);
   border-radius: var(--radius-medium);
   background: var(--bg);
@@ -185,7 +185,7 @@
 .mind-map-button {
   min-width: 2rem;
   height: 2rem;
-  padding: 0 0.6rem;
+  padding: 0 var(--space-s);
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
   background: var(--bg);
@@ -204,7 +204,7 @@
   content: " ✓";
 }
 .context-menu button.separated {
-  margin-top: 0.25rem;
+  margin-top: var(--space-xs);
   border-top: 1px solid var(--border);
   border-radius: 0 0 var(--radius-small) var(--radius-small);
 }
@@ -215,9 +215,9 @@
   transform: translateX(-50%);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-s);
   max-width: 24rem;
-  padding: 1rem;
+  padding: var(--space-l);
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
   background: var(--bg);

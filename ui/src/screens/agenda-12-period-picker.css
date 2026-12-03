@@ -9,9 +9,9 @@
 .agenda-period-trigger {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-s);
   width: 100%;
-  padding-right: calc(var(--control-height) + var(--space-1));
+  padding-right: calc(var(--control-height) + var(--space-xs));
   text-align: left;
   cursor: pointer;
 }
@@ -37,7 +37,7 @@
 }
 .agenda-period-clear {
   position: absolute;
-  right: var(--space-1);
+  right: var(--space-xs);
   display: grid;
   place-items: center;
   width: var(--target-size);
@@ -64,9 +64,9 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-m);
   width: 22rem;
-  padding: var(--space-3);
+  padding: var(--space-m);
   overflow: auto;
   font-family: var(--sans);
   font-size: var(--ui-text-size);
@@ -80,7 +80,7 @@
 .agenda-period-calendar {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-m);
   min-width: 0;
 }
 /* En large (la place le permet) : deux colonnes, l'année et les mois à gauche avec la consigne et les deux boutons,
@@ -94,7 +94,7 @@
     "choice calendar"
     "hint calendar"
     "foot calendar";
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-m) var(--space-l);
   align-items: start;
   width: 37rem;
 }
@@ -115,7 +115,7 @@
 .agenda-period-popup[data-layout="wide"] > .agenda-period-calendar {
   grid-area: calendar;
   align-self: stretch;
-  padding-left: var(--space-4);
+  padding-left: var(--space-l);
   border-left: 1px solid var(--border);
 }
 .agenda-period-popup[data-layout="wide"] > .agenda-period-hint[hidden] {
@@ -125,7 +125,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-1);
+  gap: var(--space-xs);
 }
 .agenda-period-step,
 .agenda-period-year {
@@ -165,12 +165,12 @@
 .agenda-period-years {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-1);
+  gap: var(--space-xs);
 }
 .agenda-period-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  row-gap: 2px;
+  row-gap: var(--space-2xs);
 }
 .agenda-period-weekday {
   text-align: center;
@@ -232,7 +232,7 @@
 }
 .agenda-period-foot {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-s);
 }
 .agenda-period-action {
   flex: 1 1 0;

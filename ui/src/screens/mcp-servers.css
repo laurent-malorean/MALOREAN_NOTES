@@ -1,14 +1,14 @@
 /* Réglages, onglet « Claude » : la rubrique « Serveurs MCP » (mesures de l'échelle --space-* du thème) */
 .mcp-intro {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-m);
 }
 .mcp-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-m);
   min-height: var(--control-height);
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-s);
 }
 .mcp-status {
   flex: 1;
@@ -43,9 +43,9 @@
   z-index: var(--layer-content);
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-s);
   margin: 0;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-s) var(--space-m);
   font-size: var(--ui-label-size);
   font-weight: var(--weight-strong);
   background: var(--code-block-background);
@@ -57,7 +57,7 @@
 }
 .mcp-hint {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-s) var(--space-m);
   font-size: var(--ui-label-size);
   color: var(--muted);
   border-bottom: 1px solid var(--border);
@@ -65,10 +65,10 @@
 .mcp-hint code {
   font-family: var(--mono);
   font-size: 0.9em;
-  padding: 1px var(--space-1);
+  padding: var(--space-2xs) var(--space-xs);
   background: var(--code-block-background);
   border: 1px solid var(--border);
-  border-radius: var(--space-1);
+  border-radius: var(--space-xs);
 }
 .mcp-servers {
   margin: 0;
@@ -79,9 +79,9 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: var(--space-3);
+  column-gap: var(--space-m);
   min-height: var(--control-height);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-s) var(--space-m);
 }
 .mcp-server + .mcp-server {
   border-top: 1px solid var(--border);
@@ -111,5 +111,5 @@
   color: var(--danger);
 }
 .mcp-fold {
-  margin: var(--space-2) var(--space-3);
+  margin: var(--space-s) var(--space-m);
 }

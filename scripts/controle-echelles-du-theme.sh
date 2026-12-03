@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Les feuilles de style prennent leurs superpositions, rayons, tailles de texte et graisses dans les échelles du thème
+# Les feuilles de style prennent leurs superpositions, rayons, tailles de texte, graisses et espacements dans les échelles du thème
 # (doc/developpement/design-system.md, § 2.3 bis ; fiche 0164) : une valeur écrite en dur échappe à l'échelle et
 # l'ordre des couches se perd (un menu passé sous une fenêtre). Ce contrôle refuse, dans les feuilles de style de
 # `ui/src/` autres que `ui/src/theme.css`, commentaires exclus :
@@ -8,7 +8,9 @@
 #     pourcentages, comme le `50%` d'un cercle, passent) ;
 #   - toute taille de texte (`font-size`, `font`) en `px` ou en `rem` (`--ui-*-size` ; les `em` et `%`, relatifs au
 #     texte qui les entoure, passent) ;
-#   - toute graisse numérique (`--weight-*`).
+#   - toute graisse numérique (`--weight-*`) ;
+#   - tout espacement (marge `margin*`, retrait `padding*`, écart `gap`, `row-gap`, `column-gap`) avec une longueur en
+#     `px` ou en `rem` non nulle, même dans un `calc` (`--space-*` ; `0`, `auto`, les `em` et `%` passent).
 # Seules les exceptions écrites une à une, avec leur raison, dans scripts/echelles-du-theme-exceptions.txt le peuvent
 # (un fichier, une déclaration, une raison) ; une exception qui ne correspond plus à rien est refusée.
 #
@@ -40,7 +42,7 @@ find_hard_values() {
       my $n = 0;
       for my $line (split /\n/, $text, -1) {
         $n++;
-        while ($line =~ /((?:z-index|border(?:-[a-z]+)*-radius|font-size|font-weight|font)\s*:\s*[^;}]*)/g) {
+        while ($line =~ /(?<![\w-])((?:z-index|border(?:-[a-z]+)*-radius|font-size|font-weight|font|(?:margin|padding)(?:-[a-z]+)*|gap|row-gap|column-gap)\s*:\s*[^;}]*)/g) {
           my $decl = $1; $decl =~ s/\s+$//;
           my ($property, $value) = $decl =~ /^([a-z-]+)\s*:\s*(.*)$/;
           my $hard = 0;
@@ -49,6 +51,9 @@ find_hard_values() {
             while ($value =~ /(?<![\w.-])([0-9]*\.?[0-9]+)(px|rem|em)\b/g) { $hard = 1 if $1 + 0 != 0 }
           }
           elsif ($property eq "font-weight") { $hard = $value =~ /^[0-9]/ }
+          elsif ($property =~ /^(?:margin|padding|gap|row-gap|column-gap)/) {
+            while ($value =~ /(?<![\w.-])-?([0-9]*\.?[0-9]+)(px|rem)\b/g) { $hard = 1 if $1 + 0 != 0 }
+          }
           else { $hard = $value =~ /(?<![\w.-])[0-9]*\.?[0-9]+(px|rem)\b/ }
           print "$name\t$n\t$decl\n" if $hard;
         }
@@ -72,10 +77,10 @@ check_hard_values() {
   done < "$work/exceptions"
   while IFS=$'\t' read -r file line declaration; do
     awk -F'\t' -v f="$file" -v d="$declaration" '$1 == f && $2 == d { found = 1 } END { exit !found }' "$work/exceptions" \
-      || problem "valeur en dur hors des échelles du thème : $file:$line: $declaration (prendre une variable --layer-*, --radius-*, --ui-*-size ou --weight-* de ui/src/theme.css ; sinon une exception motivée dans ${EXCEPTIONS#"$ROOT"/})"
+      || problem "valeur en dur hors des échelles du thème : $file:$line: $declaration (prendre une variable --layer-*, --radius-*, --ui-*-size, --weight-* ou --space-* de ui/src/theme.css ; sinon une exception motivée dans ${EXCEPTIONS#"$ROOT"/})"
   done < "$work/found"
 }
 
 check_hard_values
 [ "$errors" -eq 0 ] || exit 1
-printf '✓ superpositions, rayons, tailles de texte et graisses pris dans les échelles du thème\n'
+printf '✓ superpositions, rayons, tailles de texte, graisses et espacements pris dans les échelles du thème\n'
