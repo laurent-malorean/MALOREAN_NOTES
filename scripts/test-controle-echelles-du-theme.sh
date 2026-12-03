@@ -2,9 +2,11 @@
 # Preuves de scripts/controle-echelles-du-theme.sh (fiche 0164), jouées sur un faux dépôt rangé dans un dossier
 # temporaire (ECHELLES_RACINE) :
 #   un `z-index` numérique, un rayon en dur (px, rem, em, valeur décimale, plusieurs coins, côté d'un coin), une taille de
-#   texte en px ou en rem (aussi dans `font`), une graisse numérique échouent, avec fichier, ligne et déclaration ;
-#   les variables du thème, un `calc` sur une couche, un rayon nul ou en pourcentage, une taille en em ou en %, une
-#   graisse en mot, un commentaire (sur une ou plusieurs lignes) et le thème lui-même passent ; une exception motivée
+#   texte en px ou en rem (aussi dans `font`), une graisse numérique, un espacement (marge, retrait, écart) en px ou en
+#   rem (aussi négatif, dans un `calc`, sur un seul côté) échouent, avec fichier, ligne et déclaration ;
+#   les variables du thème, un `calc` sur une couche ou un espacement, un rayon nul ou en pourcentage, une taille ou un
+#   espacement en em ou en %, `0` et `auto`, une graisse en mot, une propriété voisine (`scroll-margin`), un commentaire
+#   (sur une ou plusieurs lignes) et le thème lui-même passent ; une exception motivée
 #   passe ; une exception périmée ou sans raison échoue ; le vrai dépôt est conforme ; la barrière joue ce contrôle.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -51,6 +53,24 @@ clean; sheet a.css '.x { font: 600 12px/1.5 var(--sans); }'
 expect_ko "taille en px dans font" "font: 600 12px/1.5 var(--sans)"
 clean; sheet a.css '.x { font-weight: 700; }'
 expect_ko "graisse numérique" "font-weight: 700"
+clean; sheet a.css '.x { margin: 0.5rem 0; }'
+expect_ko "marge en rem" "ui/src/a.css:1: margin: 0.5rem 0"
+clean; sheet a.css '.x { padding: var(--space-s) 6px; }'
+expect_ko "un retrait en px parmi des variables" "padding: var(--space-s) 6px"
+clean; sheet a.css '.x { padding-left: 1.6rem; }'
+expect_ko "retrait d'un côté" "padding-left: 1.6rem"
+clean; sheet a.css '.x { margin-inline-start: 2px; }'
+expect_ko "marge logique" "margin-inline-start: 2px"
+clean; sheet a.css '.x { gap: 0.3rem 0.6rem; }'
+expect_ko "écart" "gap: 0.3rem 0.6rem"
+clean; sheet a.css '.x { row-gap: 4px; }'
+expect_ko "écart des lignes" "row-gap: 4px"
+clean; sheet a.css '.x { column-gap: 1rem; }'
+expect_ko "écart des colonnes" "column-gap: 1rem"
+clean; sheet a.css '.x { margin: -0.4rem; }'
+expect_ko "marge négative" "margin: -0.4rem"
+clean; sheet a.css '.x { margin: calc(100% - 1rem); }'
+expect_ko "marge en rem dans un calc" "margin: calc(100% - 1rem)"
 clean; sheet a.css '.x { color: var(--text); font-weight: 500; z-index: 2; }'
 out=$(check || true)
 [ "$(printf '%s\n' "$out" | grep -c 'valeur en dur')" = 2 ] || fail "deux écarts sur une ligne : deux erreurs attendues ($out)"
@@ -72,11 +92,19 @@ clean; sheet a.css '/* z-index: 10; border-radius: 6px; */
   font-weight: var(--weight-strong);
   font-weight: bold;
   font-family: var(--sans);
+  margin: 0 auto;
+  margin: var(--space-s) 0 calc(-1 * var(--space-2xs));
+  padding: 0.5em 1em;
+  padding-left: 10%;
+  gap: var(--space-m) var(--space-xl);
+  padding: calc(2 * var(--space-xl)) 0;
+  scroll-margin-top: 3rem;
+  scroll-padding: 1rem;
 }
 .y { z-index: calc(var(--layer-bars) - 1); }'
 sheet theme.css ':root { --radius-small: 4px; --layer-menus: 600; --ui-label-size: 13px; --weight-strong: 600; }
-.z { z-index: 3; font-size: 12px; }'
-expect_ok "variables, calc, rayon nul ou en pourcentage, em, %, mots, commentaires, thème"
+.z { z-index: 3; font-size: 12px; margin: 0.5rem; }'
+expect_ok "variables, calc, rayon nul ou en pourcentage, em, %, 0, auto, mots, propriétés voisines, commentaires, thème"
 
 # 3. Les exceptions.
 clean; sheet a.css '.x { font-size: 1.5rem; }'

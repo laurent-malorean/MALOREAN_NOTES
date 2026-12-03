@@ -146,7 +146,7 @@ describe("bande d'un événement : sa présentation", () => {
     await m.band.reload();
     const title = field("Titre");
     expect(getComputedStyle(title).borderTopColor).toBe("rgba(0, 0, 0, 0)");
-    expect(Number.parseFloat(getComputedStyle(title).fontSize)).toBeGreaterThan(24);
+    expect(getComputedStyle(title).fontSize).toBe("20px");
     title.focus();
     expect(getComputedStyle(title).borderTopColor).not.toBe("rgba(0, 0, 0, 0)");
   });

@@ -42,8 +42,12 @@ import { type EditHost, editArrowLabel, editGroupLabel, editText } from "./canva
 import { attachGestures } from "./canvas-gestures";
 import { alignMenu, helpMenu, senseMenu, settingsMenu } from "./canvas-menus";
 import { createSelectionBar } from "./canvas-selection-bar";
-import type { MenuEntry } from "../components/assembled/context-menu";
-import { closeContextMenu, showContextMenu } from "../components/assembled/context-menu";
+import {
+  closeContextMenu,
+  type MenuEntry,
+  showContextMenu,
+} from "../components/assembled/context-menu";
+import { type CardKeyboard, canvasShortcut, connectCardKeyboard } from "./canvas-keyboard";
 import "./canvas.css";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -120,6 +124,7 @@ class View implements CanvasView {
   private readonly painter: CardPainter;
   private readonly controls: ViewControls;
   private readonly actions: Actions;
+  private readonly keyboard: CardKeyboard;
   private bar: HTMLElement | null = null;
   private data: CanvasItem = { cards: [], arrows: [], extra: [] };
   private base = "";
@@ -174,6 +179,12 @@ class View implements CanvasView {
         addMedia: (at) => void this.actions.addFile(at, options.chooseMedia),
       }),
     );
+    this.keyboard = connectCardKeyboard({
+      ...{ element: this.element, cards: () => this.data.cards },
+      elementOf: (id) => this.elements.get(id),
+      chosen: () => (this.selected.length === 1 ? (this.ids("card")[0] ?? null) : null),
+      choose: (id) => this.select([{ kind: "card", id }]),
+    });
     this.listen();
     this.attachGestures();
     this.render();
@@ -181,7 +192,6 @@ class View implements CanvasView {
 
   private build(): void {
     this.element.className = "canvas-view";
-    this.element.tabIndex = 0;
     this.surface.className = "canvas-surface";
     this.world.className = "canvas-world";
     this.groupLayer.className = "canvas-groups";
@@ -419,6 +429,7 @@ class View implements CanvasView {
     drawArrows(this.lines, this.labels, this.data, new Set(this.ids("arrow")), editingArrow);
     this.applyView();
     this.controls.exportable(this.data.cards.length > 0);
+    this.keyboard?.update();
     this.drawBar();
   }
 
@@ -554,36 +565,14 @@ class View implements CanvasView {
     ]);
   }
 
-  /** Les raccourcis avec Cmd (ou Ctrl) : tout sélectionner, annuler, rétablir. */
-  private metaShortcut(key: string, shift: boolean): (() => void) | undefined {
-    const table: Record<string, () => void> = {
-      a: () => this.selectAll(),
-      z: () => (shift ? this.redo() : this.undo()),
-      y: () => this.redo(),
-    };
-    return table[key];
-  }
-
-  /** Les autres : Espace, Suppr, Échap, Maj + 1 et Maj + 2. */
-  private plainShortcut(event: KeyboardEvent): (() => void) | undefined {
-    const digit = event.shiftKey ? event.code : "";
-    const table: Record<string, () => void> = {
-      " ": () => this.setSpace(true),
-      Delete: () => this.removeSelection(),
-      Backspace: () => this.removeSelection(),
-      Escape: () => this.select([]),
-    };
-    if (digit === "Digit1") return () => this.fitAll();
-    if (digit === "Digit2") return () => this.zoomToSelection();
-    return table[event.key];
-  }
-
   /** Le raccourci tapé : ce qu'il fait ; faux s'il ne sert à rien ici. Seuls ceux de la spécification existent. */
   private shortcut(event: KeyboardEvent): boolean {
-    const meta = event.metaKey || event.ctrlKey;
-    const run = meta
-      ? this.metaShortcut(event.key.toLowerCase(), event.shiftKey)
-      : this.plainShortcut(event);
+    const run = canvasShortcut(event, {
+      ...{ selectAll: () => this.selectAll(), undo: () => this.undo(), redo: () => this.redo() },
+      ...{ space: () => this.setSpace(true), remove: () => this.removeSelection() },
+      ...{ unselect: () => this.select([]), fitAll: () => this.fitAll() },
+      zoomToSelection: () => this.zoomToSelection(),
+    });
     run?.();
     return run !== undefined;
   }

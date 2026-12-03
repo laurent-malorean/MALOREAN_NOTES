@@ -1,5 +1,6 @@
 // Menu contextuel (clic droit) : quelques choix, fermé dès qu'on choisit, clique ailleurs ou tape Échap.
 // Chaque choix a son icône devant son nom, toutes dans une même colonne (vide pour un choix sans icône).
+import { t } from "../../i18n";
 import { shortcutText } from "../../state/shortcut-text";
 import { type AppIcon, appIcon } from "../base/icon";
 import { textButton } from "../base/button";
@@ -39,6 +40,11 @@ export interface MenuOptions {
   readonly opener?: HTMLElement;
   /** Appelé à la fermeture, quelle qu'en soit la cause. */
   readonly onClose?: () => void;
+  /**
+   * Le nom de l'élément visé (une note, une carte…) : le menu se nomme « Actions de » suivi de ce nom pour les lecteurs
+   * d'écran, « Actions » seul sans lui (fiche 0164).
+   */
+  readonly subject?: string;
 }
 
 let open: { readonly element: HTMLElement; readonly close: () => void } | null = null;
@@ -157,10 +163,25 @@ function place(element: HTMLElement, x: number, y: number, above: boolean): void
   element.style.top = `${Math.max(0, top - overflow(top + box.height, window.innerHeight))}px`;
 }
 
+/** Le cadre du menu, à la position `x`, `y`, nommé « Actions de » suivi du nom de l'élément visé (« Actions » sans lui). */
+function menuElement(x: number, y: number, options: MenuOptions): HTMLDivElement {
+  const element = document.createElement("div");
+  element.className = "context-menu";
+  element.setAttribute("role", "menu");
+  element.setAttribute(
+    "aria-label",
+    options.subject ? t("menus-actions-de", { nom: options.subject }) : t("menus-actions"),
+  );
+  element.style.left = `${x}px`;
+  element.style.top = `${y}px`;
+  if (options.minWidth !== undefined) element.style.minWidth = `${options.minWidth}px`;
+  return element;
+}
+
 /**
  * Ouvre un menu à la position `x`, `y` de la fenêtre ; il remplace celui qui serait ouvert. `note`,
  * s'il y en a une, s'écrit sous les choix (pourquoi certains sont grisés). Les flèches parcourent les
- * choix, Échap ferme.
+ * choix, Échap ou Tab ferment.
  */
 export function showContextMenu(
   x: number,
@@ -170,19 +191,18 @@ export function showContextMenu(
   options: MenuOptions = {},
 ): void {
   closeContextMenu();
-  const element = document.createElement("div");
-  element.className = "context-menu";
-  element.setAttribute("role", "menu");
-  element.style.left = `${x}px`;
-  element.style.top = `${y}px`;
-  if (options.minWidth !== undefined) element.style.minWidth = `${options.minWidth}px`;
+  const element = menuElement(x, y, options);
   const opener = options.focus === true ? (options.opener ?? document.activeElement) : null;
   const onPointer = (event: MouseEvent) => {
     if (!element.contains(event.target as Node)) close();
   };
   const onKey = (event: KeyboardEvent) => {
+    // Tab ferme sans rien choisir, comme Échap ; le focus reste à l'élément d'origine (fiche 0164).
     if (event.key === "Escape") close();
-    else if (navigate(element, event.key)) event.preventDefault();
+    else if (event.key === "Tab") {
+      event.preventDefault();
+      close();
+    } else if (navigate(element, event.key)) event.preventDefault();
   };
   function close() {
     const active = document.activeElement;

@@ -151,7 +151,7 @@ export function resultElement(
         close: () => actions.closeNote(card?.crm ?? result.path),
         rename,
       });
-      showContextMenu(clientX, clientY, entries);
+      showContextMenu(clientX, clientY, entries, undefined, { subject: result.title });
     });
   });
   return item;

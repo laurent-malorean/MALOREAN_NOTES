@@ -6,8 +6,8 @@
   z-index: var(--layer-floating);
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 2px;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
   background: var(--side-panel);
@@ -43,6 +43,6 @@
 .view-controls-separator {
   align-self: stretch;
   width: 1px;
-  margin: 4px 2px;
+  margin: var(--space-xs) var(--space-2xs);
   background: var(--border);
 }

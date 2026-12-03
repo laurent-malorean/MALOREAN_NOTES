@@ -68,7 +68,7 @@
   /* Numéro d'entrée : un bouton dans la marge gauche, à gauche de la barre ; sa largeur (4 chiffres de
      chasse fixe, en em du texte du cahier, plus ses retraits et son contour) suit la taille du texte */
   --entry-number-border: color-mix(in srgb, var(--muted) 70%, var(--bg));
-  --entry-number-width: calc(2.5em + 2 * var(--space-3) + 2px);
+  --entry-number-width: calc(2.5em + 2 * var(--space-m) + 2px);
   --entry-number-gap: 0.6rem;
   /* Entrée montrée par un lien vers une entrée (fiche 0107) : son fond s'éclaircit de cette couleur
      (une teinte de l'accent) jusqu'à disparaître, sur cette durée */
@@ -89,13 +89,16 @@
   --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   --mono: "SF Mono", ui-monospace, Menlo, monospace;
 
-  /* Fenêtres et écrans du CRM, confirmation (décision 0084) : une grille de 4 points, des contrôles de 36, des cibles de clic de 32 au moins */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
+  /* Échelle des espacements (fiche 0164) : toute marge, tout retrait, tout écart des feuilles de style en prend une
+     valeur, du plus petit (2xs) au plus grand (2xl) ; une grille de 4 points au-dessus de 2 (décision 0084). Contrôles
+     de 36, cibles de clic de 32 au moins. */
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 12px;
+  --space-l: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
   --control-height: 36px;
   --control-radius: var(--radius-medium);
   --target-size: 32px;
@@ -252,9 +255,9 @@
   --window-bar-inset: 78px;
   /* Trois boutons (panneaux, note précédente, note suivante) séparés d'un pas, puis un écart (fiche 0138). */
   --window-reserve: calc(
-    var(--window-bar-inset) + 3 * var(--window-button-size) + 2 * var(--space-1) + var(--space-2)
+    var(--window-bar-inset) + 3 * var(--window-button-size) + 2 * var(--space-xs) + var(--space-s)
   );
-  --window-bar-height: calc(var(--format-pill-height) + 2 * var(--space-2) + 1px);
+  --window-bar-height: calc(var(--format-pill-height) + 2 * var(--space-s) + 1px);
   --window-button-size: 30px;
   --window-button-icon-size: 20px;
   --side-panel-max-width: min(28rem, 30vw);
@@ -284,7 +287,7 @@
   --canvas-icon-size: 18px;
   --canvas-icon-stroke: 1.7;
   /* Écart entre deux blocs voisins de la bande du haut (les pilules et la recherche) : un pas de l'échelle. */
-  --tool-block-gap: var(--space-3);
+  --tool-block-gap: var(--space-m);
   /* Micro de la saisie vocale : tour de l'icône en préparation, témoin du niveau sonore (barre à droite de l'icône) */
   --voice-spin-duration: 1s;
   --voice-level-width: 3px;
@@ -297,8 +300,8 @@
   --tooltip-background: var(--text);
   --tooltip-text: var(--bg);
   --tooltip-shortcut: color-mix(in srgb, var(--bg) 70%, var(--text));
-  --tooltip-gap: var(--space-4);
-  --tooltip-padding: var(--space-1) var(--space-3);
+  --tooltip-gap: var(--space-l);
+  --tooltip-padding: var(--space-xs) var(--space-m);
   --tooltip-radius: var(--radius-medium);
   --tooltip-max-width: 22rem;
   --tooltip-arrow-size: 8px;
@@ -306,8 +309,8 @@
   --pdf-page-background: #ffffff;
   --pdf-page-shadow: 0 1px 4px var(--shadow);
   --pdf-reader-height: min(36rem, 70vh);
-  --pdf-reader-gap: var(--space-3);
-  --pdf-reader-padding: var(--space-3);
+  --pdf-reader-gap: var(--space-m);
+  --pdf-reader-padding: var(--space-m);
   --pdf-reader-icon-size: 1.1rem;
   --pdf-reader-page-input-width: 3.2em;
   /* Flèche du parcours d'un onglet qui ne mène nulle part. */

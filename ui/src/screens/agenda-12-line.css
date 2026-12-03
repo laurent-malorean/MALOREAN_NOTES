@@ -44,13 +44,13 @@
     --a12-title: minmax(0, 1fr);
   }
   .agenda-cell .agenda-events {
-    padding-inline: var(--space-1);
+    padding-inline: var(--space-xs);
   }
   .agenda-events .agenda-flag {
     display: none;
   }
   .agenda-events .agenda-line {
-    padding-inline: var(--space-1);
+    padding-inline: var(--space-xs);
   }
   .agenda-events .agenda-date,
   .agenda-events .agenda-year {
@@ -68,7 +68,7 @@
   align-items: center;
   box-sizing: border-box;
   min-height: var(--target-size);
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-xs) var(--space-s);
   color: var(--text);
   background: none;
   border: 0;
@@ -120,7 +120,7 @@
 }
 .agenda-city {
   grid-column: 2;
-  margin-right: var(--space-2);
+  margin-right: var(--space-s);
 }
 .agenda-title {
   grid-column: 5;
@@ -133,7 +133,7 @@
   justify-self: start;
   display: inline-block;
   line-height: 1.4;
-  padding: 0 var(--space-1);
+  padding: 0 var(--space-xs);
   border-radius: var(--control-radius);
   font-size: var(--ui-label-size);
   font-variant-numeric: tabular-nums;

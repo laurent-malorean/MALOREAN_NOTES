@@ -31,7 +31,7 @@ button {
   z-index: var(--layer-bars);
   display: grid;
   grid-template-columns: subgrid;
-  padding-block: var(--space-2);
+  padding-block: var(--space-s);
   border-bottom: 1px solid var(--border);
   background: var(--bg);
 }
@@ -46,7 +46,7 @@ button {
   justify-self: start;
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-xs);
   width: var(--window-reserve);
   height: var(--format-pill-height);
   padding-left: var(--window-bar-inset);
@@ -89,7 +89,7 @@ button {
   display: grid;
   place-content: center;
   text-align: center;
-  gap: 0.5rem;
+  gap: var(--space-s);
 }
 .welcome h1 {
   font-family: var(--serif);
@@ -98,14 +98,14 @@ button {
 }
 .welcome p {
   color: var(--muted);
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-l);
 }
 .primary {
   background: var(--accent);
   color: var(--on-accent);
   border: 0;
   border-radius: var(--radius-medium);
-  padding: 0.6rem 1.2rem;
+  padding: var(--space-s) var(--space-l);
 }
 
 .main-area {
@@ -143,7 +143,9 @@ button {
   right: auto;
   left: 0;
 }
-.panel-edge:hover {
+/* Le bord est un séparateur atteint par Tab (fiche 0164) : au clavier, il se voit comme au survol */
+.panel-edge:hover,
+.panel-edge:focus-visible {
   background: var(--accent);
 }
 .main-area.resizing {
@@ -173,7 +175,7 @@ button {
   flex: 1;
   min-height: var(--folders-tree-min-height);
   overflow-y: auto;
-  padding: 0 0.35rem;
+  padding: 0 var(--space-xs);
 }
 /* Hauteur réglée (poignée de hauteur) : l'arborescence a la sienne, le bloc du bas prend le reste */
 .folders.tree-sized > .folders-list {
@@ -234,8 +236,8 @@ button {
   background: none;
   border: 0;
   border-radius: var(--radius-medium);
-  padding: 0.35rem 0.5rem;
-  padding-left: calc(0.5rem + var(--depth) * var(--folder-indent));
+  padding: var(--space-xs) var(--space-s);
+  padding-left: calc(var(--space-s) + var(--depth) * var(--folder-indent));
   font-size: var(--side-row-text-size);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -283,7 +285,7 @@ button {
 .folder-input {
   width: 100%;
   font: inherit;
-  padding: 0.3rem 0.5rem;
+  padding: var(--space-xs) var(--space-s);
   border: 1px solid var(--accent);
   border-radius: var(--radius-medium);
   background: var(--bg);
@@ -300,7 +302,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.9rem 1rem;
+  padding: var(--space-l) var(--space-l);
   font-weight: var(--weight-strong);
 }
 /* Sélecteur d'espace de travail : une pastille (la première lettre du nom), le nom de l'espace ouvert et un chevron ; il ouvre le menu des espaces */
@@ -311,8 +313,8 @@ button {
   min-width: 0;
   flex: 1;
   overflow: hidden;
-  padding: 0.15rem 0.4rem;
-  margin-left: -0.4rem;
+  padding: var(--space-2xs) var(--space-s);
+  margin-left: calc(-1 * var(--space-s));
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -355,7 +357,7 @@ button {
   background: none;
   border: 0;
   font-size: var(--ui-heading-size);
-  padding: 0 0.3rem;
+  padding: 0 var(--space-xs);
   color: var(--muted);
 }
 .icon:hover {
@@ -387,7 +389,7 @@ button {
 .notes-list {
   flex: 1;
   overflow-y: auto;
-  padding: 0 0.5rem;
+  padding: 0 var(--space-s);
 }
 /* Champ de recherche : dans la bande du haut, à droite des trois blocs d'icônes */
 .search-field {
@@ -397,7 +399,7 @@ button {
   /* La hauteur d'une pilule : la recherche s'aligne sur les blocs d'icônes, au pixel. */
   box-sizing: border-box;
   height: var(--format-pill-height);
-  padding: 0 0.6rem;
+  padding: 0 var(--space-s);
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
   background: var(--bg);
@@ -412,7 +414,7 @@ button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.2rem 0.5rem;
+  gap: var(--space-xs) var(--space-s);
   font-size: var(--note-order-text-size);
 }
 .download-progress progress {
@@ -429,13 +431,13 @@ button {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   column-gap: var(--note-icon-gap);
-  row-gap: 0.15rem;
+  row-gap: var(--space-2xs);
   width: 100%;
   text-align: left;
   background: none;
   border: 0;
   border-radius: var(--radius-medium);
-  padding: 0.55rem 0.7rem;
+  padding: var(--space-s) var(--space-m);
 }
 .note-type-icon {
   grid-row: 1;
@@ -474,7 +476,7 @@ button {
   display: flex;
   flex-direction: column;
   min-width: 10rem;
-  padding: 0.25rem;
+  padding: var(--space-xs);
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
@@ -485,7 +487,7 @@ button {
   background: none;
   border: 0;
   border-radius: var(--radius-small);
-  padding: 0.4rem 0.7rem;
+  padding: var(--space-s) var(--space-m);
   color: var(--text);
   font: inherit;
   cursor: pointer;
@@ -550,7 +552,7 @@ button {
 }
 .context-menu-note {
   max-width: 16rem;
-  margin: 0.25rem 0.7rem;
+  margin: var(--space-xs) var(--space-m);
   font-size: var(--context-menu-note-text-size);
   color: var(--muted);
   white-space: pre-line;
@@ -559,7 +561,7 @@ button {
   grid-column: 2;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: var(--space-xs);
   max-width: 100%;
 }
 .note-tag {
@@ -570,7 +572,7 @@ button {
   color: var(--tag-text);
   background: var(--tag-background);
   border-radius: var(--tag-radius);
-  padding: 0 0.45rem;
+  padding: 0 var(--space-s);
   line-height: 1.6;
   white-space: nowrap;
 }
@@ -580,14 +582,14 @@ button {
 /* Une entrée de la barre latérale (Favoris, Récentes, Corbeille, Réglages) : son icône, son nom, la même taille et la même couleur que les dossiers */
 .side-shortcuts {
   flex: none;
-  padding: 0 0.5rem;
+  padding: 0 var(--space-s);
 }
 .side-entry {
   display: flex;
   align-items: center;
   gap: var(--folder-icon-gap);
   width: 100%;
-  padding: 0.35rem 0.6rem;
+  padding: var(--space-xs) var(--space-s);
   text-align: left;
   background: none;
   border: 0;
@@ -623,7 +625,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.5rem 1rem 0.2rem;
+  padding: var(--space-s) var(--space-l) var(--space-xs);
   color: var(--muted);
   font-size: var(--side-heading-text-size);
   letter-spacing: 0.04em;
@@ -631,17 +633,17 @@ button {
 }
 .side-heading {
   flex: none;
-  padding-right: 0.8rem;
+  padding-right: var(--space-m);
 }
 /* Le titre des étiquettes est dans la liste (retrait de 0,5 rem) : son texte s'aligne sur celui des dossiers */
 .tags-list .tags-heading {
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
+  padding-left: var(--space-s);
+  padding-right: var(--space-s);
 }
 .folder-count,
 .tag-count {
   margin-left: auto;
-  padding-left: 0.3rem;
+  padding-left: var(--space-xs);
   color: var(--muted);
   font-size: var(--tags-list-text-size);
   font-variant-numeric: tabular-nums;
@@ -650,7 +652,7 @@ button {
   flex: none;
   max-height: var(--tags-list-max-height);
   overflow-y: auto;
-  padding: 0 0.5rem 0.5rem;
+  padding: 0 var(--space-s) var(--space-s);
 }
 .tags-list[hidden],
 .tag-filter[hidden] {
@@ -665,7 +667,7 @@ button {
   background: none;
   border: 0;
   border-radius: var(--radius-medium);
-  padding: 0.25rem 0.6rem;
+  padding: var(--space-xs) var(--space-s);
   font-size: var(--side-row-text-size);
 }
 .tag-item:hover {
@@ -690,8 +692,8 @@ button {
 .note-order {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  margin: 0 0.75rem 0.5rem;
+  gap: var(--space-s);
+  margin: 0 var(--space-m) var(--space-s);
   color: var(--muted);
   font-size: var(--note-order-text-size);
 }
@@ -710,9 +712,9 @@ button {
 .tag-filter {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  margin: 0 0.75rem 0.6rem;
-  padding: 0.25rem 0.3rem 0.25rem 0.6rem;
+  gap: var(--space-s);
+  margin: 0 var(--space-m) var(--space-s);
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-s);
   border-radius: var(--radius-medium);
   background: var(--tag-background);
   color: var(--tag-text);
@@ -728,7 +730,7 @@ button {
   background: none;
   border: 0;
   border-radius: var(--radius-small);
-  padding: 0 0.35rem;
+  padding: 0 var(--space-xs);
   color: var(--muted);
 }
 .tag-filter-clear:hover {
@@ -736,7 +738,7 @@ button {
   color: var(--text);
 }
 .side-panel-footer {
-  padding: 0.5rem;
+  padding: var(--space-s);
   border-top: 1px solid var(--border);
 }
 .link {
@@ -767,7 +769,7 @@ button {
 .editor-tools {
   grid-column: 1 / -2;
   grid-row: 1;
-  padding: 0 0.8rem 0 calc(var(--window-reserve) + 0.8rem);
+  padding: 0 var(--space-m) 0 calc(var(--window-reserve) + var(--space-m));
 }
 /* Une seule ligne, toujours (fiche 0138) : le champ de recherche, qui rétrécit quand la place manque, puis le bloc
    d'outils d'affichage, rangés à droite de la bande. */
@@ -784,8 +786,8 @@ button {
   flex: none;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--tool-block-gap);
-  padding: var(--space-1) var(--space-4);
+  gap: var(--space-xs) var(--tool-block-gap);
+  padding: var(--space-xs) var(--space-l);
   border-bottom: 1px solid var(--border);
 }
 .format-bar[hidden] {
@@ -864,7 +866,7 @@ button {
   background: transparent;
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
-  padding: 0.2rem 0.6rem;
+  padding: var(--space-xs) var(--space-s);
   cursor: pointer;
 }
 .tool[aria-pressed="true"] {
@@ -889,12 +891,12 @@ button {
   font-family: var(--text-font);
   font-size: var(--text-size);
   line-height: var(--line-height);
-  padding: 3rem 0;
+  padding: calc(2 * var(--space-xl)) 0;
 }
 .editor .cm-content {
   max-width: var(--text-width);
   margin: 0 auto;
-  padding: 0 2rem;
+  padding: 0 var(--space-2xl);
   caret-color: var(--accent);
 }
 .editor .cm-line {
@@ -950,7 +952,7 @@ button {
 }
 /* L'intertitre d'un jour : petites majuscules espacées, à la place des titres d'année, de mois et de jour. */
 .editor .notebook-day {
-  padding: 1.6rem 0 0;
+  padding: var(--space-xl) 0 0;
   color: var(--muted);
   font-family: var(--sans);
   font-size: var(--ui-label-size);
@@ -961,8 +963,8 @@ button {
 .editor .notebook-badge {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.2rem 0 0.6rem;
+  gap: var(--space-m);
+  padding: var(--space-xs) 0 var(--space-s);
   color: var(--muted);
   font-family: var(--sans);
   font-size: var(--ui-label-size);
@@ -970,8 +972,8 @@ button {
 .editor .notebook-badge-type {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.15rem 0.7rem;
+  gap: var(--space-s);
+  padding: var(--space-2xs) var(--space-m);
   border-radius: var(--radius-pill);
   background: var(--selected);
   color: var(--text);
@@ -1005,7 +1007,7 @@ button {
   justify-content: center;
   min-width: var(--entry-number-width);
   height: var(--target-size);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-m);
   border: 1px solid var(--entry-number-border);
   border-radius: var(--control-radius);
   background: transparent;
@@ -1055,22 +1057,22 @@ button {
   width: min(26rem, calc(100vw - 2rem));
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: var(--space-s);
   pointer-events: none;
 }
 /* Les messages qui restent (avertissements de l'application), sous les messages passagers. */
 .status-pinned {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: var(--space-s);
 }
 .toast {
   --toast-color: var(--success);
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.8rem 0.9rem;
+  gap: var(--space-m);
+  padding: var(--space-m) var(--space-l);
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--border);
@@ -1122,7 +1124,7 @@ button {
   font: inherit;
   font-weight: var(--weight-strong);
   cursor: pointer;
-  padding: 0.2rem 0.4rem;
+  padding: var(--space-xs) var(--space-s);
   pointer-events: auto;
 }
 .toast-close {
@@ -1130,7 +1132,7 @@ button {
   border: 0;
   color: var(--muted);
   cursor: pointer;
-  padding: 0.2rem 0.4rem;
+  padding: var(--space-xs) var(--space-s);
   pointer-events: auto;
 }
 .toast-close::before {
@@ -1230,13 +1232,13 @@ button {
   fill: currentColor;
 }
 .trash-header {
-  padding: 0.4rem 0.7rem 0.6rem;
+  padding: var(--space-s) var(--space-m) var(--space-s);
 }
 .trash-confirm {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-s);
   font-size: var(--ui-label-size);
 }
 .danger {
@@ -1244,15 +1246,15 @@ button {
   color: var(--on-danger);
   border: 0;
   border-radius: var(--radius-medium);
-  padding: 0.3rem 0.7rem;
+  padding: var(--space-xs) var(--space-m);
   font: inherit;
 }
 .trash-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.45rem 0.7rem;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-m);
 }
 .trash-folder .trash-label {
   font-weight: var(--weight-strong);
@@ -1306,7 +1308,7 @@ button {
   color: var(--muted);
   font-family: var(--sans);
   font-size: var(--status-bar-text-size);
-  padding: 0.3rem 1rem;
+  padding: var(--space-xs) var(--space-l);
   text-align: center;
 }
 
@@ -1327,7 +1329,7 @@ button {
 }
 /* Les étiquettes du contenu montré, sous les onglets */
 .tag-bar {
-  padding: var(--space-1) var(--space-4);
+  padding: var(--space-xs) var(--space-l);
 }
 .tag-bar[hidden] {
   display: none;
@@ -1352,9 +1354,9 @@ button {
 .tab {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: var(--space-xs);
   max-width: var(--tab-max-width);
-  padding: 0.35rem 0.4rem 0.35rem 0.8rem;
+  padding: var(--space-xs) var(--space-s) var(--space-xs) var(--space-m);
   border-right: 1px solid var(--border);
   font-family: var(--sans);
   font-size: var(--tab-text-size);
@@ -1375,7 +1377,7 @@ button {
 .tab-close {
   border: 0;
   background: none;
-  padding: 0 0.2rem;
+  padding: 0 var(--space-xs);
   color: var(--muted);
   font: inherit;
   visibility: hidden;
@@ -1411,7 +1413,7 @@ button {
 /* Le micro de l'en-tête (fiche 0140) : pour une colonne dont la barre de mise en forme est cachée (CRM, canvas, carte mentale, fiche) ; la barre montrée a le sien. */
 .column-microphone {
   flex: none;
-  margin-left: var(--space-1);
+  margin-left: var(--space-xs);
 }
 .column:has(> .format-bar:not([hidden])) .column-microphone {
   display: none;
@@ -1438,7 +1440,7 @@ button {
   grid-row: 1;
   width: var(--outline-width);
   overflow-y: auto;
-  padding: 0.5rem 0.8rem;
+  padding: var(--space-s) var(--space-m);
   border-left: 1px solid var(--border);
   font-family: var(--sans);
   font-size: var(--outline-text-size);
@@ -1459,22 +1461,22 @@ button {
   background: none;
   color: var(--text);
   font: inherit;
-  padding: 0.2rem 0;
+  padding: var(--space-xs) 0;
   cursor: pointer;
 }
 .outline-item:hover {
   color: var(--accent);
 }
 .outline-level-2 {
-  padding-left: 0.8rem;
+  padding-left: var(--space-m);
 }
 .outline-level-3 {
-  padding-left: 1.6rem;
+  padding-left: calc(2 * var(--space-m));
 }
 .outline-level-4,
 .outline-level-5,
 .outline-level-6 {
-  padding-left: 2.4rem;
+  padding-left: calc(3 * var(--space-m));
 }
 .outline-empty {
   color: var(--muted);
@@ -1519,7 +1521,7 @@ button {
 .settings h2 {
   flex: none;
   margin: 0;
-  padding: 1rem 1.4rem 0.8rem;
+  padding: var(--space-l) var(--space-xl) var(--space-m);
   font-size: var(--ui-heading-size);
 }
 /* La croix de fermeture : en haut à droite de la fenêtre, après le contenu dans l'ordre de Tab */
@@ -1557,8 +1559,8 @@ button {
 .settings-categories {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
-  padding: 0.8rem 0.6rem;
+  gap: var(--space-2xs);
+  padding: var(--space-m) var(--space-s);
   overflow-y: auto;
   background: var(--side-panel);
   border-right: 1px solid var(--border);
@@ -1566,7 +1568,7 @@ button {
 .settings-categories [role="tab"] {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-s);
   min-width: 0;
   font: inherit;
   color: var(--text);
@@ -1574,7 +1576,7 @@ button {
   background: none;
   border: 0;
   border-radius: var(--radius-medium);
-  padding: 0.45rem 0.6rem;
+  padding: var(--space-s) var(--space-s);
   cursor: pointer;
 }
 .settings-categories [role="tab"] span {
@@ -1600,20 +1602,20 @@ button {
   color: var(--accent);
 }
 .settings-section-title {
-  margin: 1rem 0.6rem 0.3rem;
+  margin: var(--space-l) var(--space-s) var(--space-xs);
   font-size: var(--ui-detail-size);
   font-weight: var(--weight-strong);
   text-transform: uppercase;
   color: var(--muted);
 }
 .settings-panel-title {
-  margin: 0 0 0.8rem;
+  margin: 0 0 var(--space-m);
   font-size: var(--ui-heading-size);
 }
 .setting {
   display: grid;
-  gap: 0.3rem;
-  margin-bottom: 1rem;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-l);
 }
 .setting label {
   font-weight: var(--weight-strong);
@@ -1624,7 +1626,7 @@ button {
   background: var(--side-panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
-  padding: 0.3rem 0.5rem;
+  padding: var(--space-xs) var(--space-s);
   width: 10rem;
 }
 .setting input[aria-invalid="true"] {
@@ -1647,7 +1649,7 @@ button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-s);
 }
 .folder-new[hidden] {
   display: none;
@@ -1660,14 +1662,14 @@ button {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 1.1rem 1.6rem;
+  padding: var(--space-l) var(--space-xl);
 }
 .settings-panel[hidden] {
   display: none;
 }
 .settings fieldset {
   border: 0;
-  margin: 0 0 1.5rem;
+  margin: 0 0 var(--space-xl);
   padding: 0;
 }
 .settings legend {
@@ -1675,11 +1677,11 @@ button {
   font-weight: var(--weight-strong);
   text-transform: uppercase;
   color: var(--muted);
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--space-s);
 }
 .settings .tool {
   min-height: 2rem;
-  padding: 0.4rem 0.9rem;
+  padding: var(--space-s) var(--space-l);
   font-size: var(--ui-label-size);
 }
 .setting select {
@@ -1689,7 +1691,7 @@ button {
   background: var(--side-panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
-  padding: 0.3rem 0.5rem;
+  padding: var(--space-xs) var(--space-s);
   width: 14rem;
 }
 
@@ -1700,12 +1702,12 @@ button {
 .favorites-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  gap: var(--space-s);
+  margin-bottom: var(--space-l);
 }
 .favorites-new {
   display: grid;
-  gap: 0.3rem;
+  gap: var(--space-xs);
 }
 .favorites-new[hidden] {
   display: none;
@@ -1725,14 +1727,14 @@ button {
   order: 1;
   max-height: var(--backlinks-max-height);
   overflow-y: auto;
-  padding: 0.5rem 1rem 0.7rem;
+  padding: var(--space-s) var(--space-l) var(--space-m);
   border-top: 1px solid var(--border);
   font-family: var(--sans);
   font-size: var(--backlinks-text-size);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.3rem 0.8rem;
+  gap: var(--space-xs) var(--space-m);
 }
 .backlinks[hidden] {
   display: none;
@@ -1752,7 +1754,7 @@ button {
 }
 .backlink-folder {
   color: var(--muted);
-  margin-left: 0.3rem;
+  margin-left: var(--space-xs);
 }
 
 /* Notes proches : la liste des liens entrants, à sa suite */
@@ -1762,23 +1764,23 @@ button {
 
 /* Réglages de la recherche par le sens : les modèles, l'index de sens */
 .index-settings p.setting-help {
-  margin: 0 0 0.35rem;
+  margin: 0 0 var(--space-xs);
 }
 .index-settings .tool,
 .meaning-settings > .tool {
-  margin-top: 0.9rem;
+  margin-top: var(--space-l);
 }
 /* Deux index dans l'onglet : un filet et de l'air entre eux */
 .index-settings + .meaning-settings {
   border-top: 1px solid var(--border);
-  padding-top: 1.5rem;
+  padding-top: var(--space-xl);
 }
 .meaning-model {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem 0.8rem;
-  margin-bottom: 0.9rem;
+  gap: var(--space-s) var(--space-m);
+  margin-bottom: var(--space-l);
 }
 .meaning-model label {
   font-weight: var(--weight-strong);
@@ -1793,17 +1795,17 @@ button {
   font-size: var(--ui-label-size);
 }
 .meaning-index {
-  margin: 1.2rem 0 0;
+  margin: var(--space-l) 0 0;
 }
 .meaning-index p {
-  margin: 0 0 0.35rem;
+  margin: 0 0 var(--space-xs);
 }
 /* Barre d'un index : nom, piste grise remplie en orange, pourcentage */
 .index-bar {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  margin: 0 0 0.7rem;
+  gap: var(--space-m);
+  margin: 0 0 var(--space-m);
 }
 .index-bar-name {
   flex: none;
@@ -1836,7 +1838,7 @@ button {
 .confirmation {
   width: min(var(--confirmation-width), 90vw);
   box-sizing: border-box;
-  padding: var(--space-5);
+  padding: var(--space-xl);
   border: 1px solid var(--border);
   border-radius: var(--radius-large);
   background: var(--bg);
@@ -1850,14 +1852,14 @@ button {
   background: var(--shadow);
 }
 .confirmation-question {
-  margin: 0 0 var(--space-5);
+  margin: 0 0 var(--space-xl);
 }
 .name-prompt-input {
   display: block;
   box-sizing: border-box;
   width: 100%;
-  margin-top: 0.5rem;
-  padding: 0.35rem 0.5rem;
+  margin-top: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
   background: var(--bg);
@@ -1865,7 +1867,7 @@ button {
   font: inherit;
 }
 .name-prompt-error {
-  margin: 0.5rem 0 0;
+  margin: var(--space-s) 0 0;
   color: var(--danger);
 }
 .name-prompt-error:empty {
@@ -1873,13 +1875,13 @@ button {
 }
 /* L'en-tête YAML d'une note, replié dans l'éditeur sur une ligne « Propriétés » (éditeur : properties.ts, fiche 0131). */
 .editor .properties-block {
-  padding: var(--space-2) 0;
+  padding: var(--space-s) 0;
 }
 .editor .properties-line {
   display: inline-flex;
   align-items: center;
   min-height: var(--target-size);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-m);
   color: var(--muted);
   background: none;
   border: 1px solid var(--border);
@@ -1896,10 +1898,10 @@ button {
 /* Zone de saisie collée au bas de la page d'un cahier de recherche : le jour, puis une boîte compacte (une ligne
    vide, qui grandit avec le texte jusqu'à --entry-rows lignes, puis défile) avec le micro et « Ajouter l'entrée ». */
 .editor .notebook-entry {
-  padding: 0.5rem 1.2rem 0.7rem;
+  padding: var(--space-s) var(--space-l) var(--space-m);
 }
 .editor .notebook-entry-day {
-  margin: 0 0 0.35rem;
+  margin: 0 0 var(--space-xs);
   color: var(--accent);
   font-family: var(--sans);
   font-size: var(--ui-label-size);
@@ -1909,8 +1911,8 @@ button {
 .editor .notebook-entry-box {
   display: flex;
   align-items: flex-end;
-  gap: var(--space-2);
-  padding: 0.25rem 0.4rem 0.25rem 0.8rem;
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-s) var(--space-xs) var(--space-m);
   border: 1px solid var(--border);
   border-radius: var(--radius-large);
   background: var(--bg);
@@ -1923,7 +1925,7 @@ button {
   min-width: 0;
   box-sizing: border-box;
   max-height: calc(var(--entry-rows) * var(--line-height) * 1em + 0.9rem);
-  padding: 0.45rem 0;
+  padding: var(--space-s) 0;
   border: 0;
   outline: none;
   background: transparent;
@@ -1950,12 +1952,12 @@ input.dictating {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-m);
 }
 /* « Annuler » est un bouton à bordure, comme celui de l'action : deux cibles de 36 points. */
 .confirmation-buttons button {
   min-height: var(--control-height);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-l);
   font-size: var(--confirmation-text-size);
   border-radius: var(--control-radius);
 }
@@ -1971,7 +1973,7 @@ input.dictating {
 /* À propos : l'icône, le nom, la version, l'auteur et le site, centrés */
 .about {
   width: min(var(--about-width), 90vw);
-  padding: 1.2rem 1.1rem 1rem;
+  padding: var(--space-l) var(--space-l) var(--space-l);
   border: 1px solid var(--border);
   border-radius: var(--radius-large);
   background: var(--bg);
@@ -1989,18 +1991,18 @@ input.dictating {
   height: var(--about-icon-size);
 }
 .about-name {
-  margin: 0.4rem 0 0.2rem;
+  margin: var(--space-s) 0 var(--space-xs);
   font-size: var(--about-name-size);
   font-weight: var(--weight-strong);
 }
 .about-version,
 .about-author {
-  margin: 0.2rem 0;
+  margin: var(--space-xs) 0;
   color: var(--muted);
 }
 .about-site {
   display: inline-block;
-  margin: 0.3rem 0 1rem;
+  margin: var(--space-xs) 0 var(--space-l);
   color: var(--accent);
 }
 .about-buttons {
@@ -2011,7 +2013,7 @@ input.dictating {
 /* Historique d'une note : la liste datée à gauche, la version choisie et ses différences à droite */
 .history {
   width: min(var(--history-width), 92vw);
-  padding: 1rem 1.1rem;
+  padding: var(--space-l) var(--space-l);
   border: 1px solid var(--border);
   border-radius: var(--radius-large);
   background: var(--bg);
@@ -2024,12 +2026,12 @@ input.dictating {
   background: var(--shadow);
 }
 .history-title {
-  margin: 0 0 0.8rem;
+  margin: 0 0 var(--space-m);
   font-size: 1.1em;
 }
 .history-body {
   display: flex;
-  gap: 0.8rem;
+  gap: var(--space-m);
   height: var(--history-height);
 }
 .history-versions {
@@ -2042,7 +2044,7 @@ input.dictating {
 .history-version {
   display: block;
   width: 100%;
-  padding: 0.35rem 0.5rem;
+  padding: var(--space-xs) var(--space-s);
   border: none;
   border-radius: var(--radius-medium);
   background: none;
@@ -2056,7 +2058,7 @@ input.dictating {
 .history-preview {
   flex: 1;
   margin: 0;
-  padding: 0.5rem;
+  padding: var(--space-s);
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
@@ -2079,7 +2081,7 @@ input.dictating {
   color: var(--muted);
 }
 .history-legend {
-  margin: 0.6rem 0;
+  margin: var(--space-s) 0;
 }
 .history-legend .added {
   background: var(--difference-added-background);
@@ -2091,7 +2093,7 @@ input.dictating {
 /* Proposition de l'aide à l'écriture : la sélection et la proposition côte à côte */
 .proposal {
   width: min(var(--proposal-width), 92vw);
-  padding: 1rem 1.1rem;
+  padding: var(--space-l) var(--space-l);
   border: 1px solid var(--border);
   border-radius: var(--radius-large);
   background: var(--bg);
@@ -2104,14 +2106,14 @@ input.dictating {
   background: var(--shadow);
 }
 .proposal-title {
-  margin: 0 0 0.8rem;
+  margin: 0 0 var(--space-m);
   font-size: 1.1em;
 }
 .proposal-body {
   display: flex;
-  gap: 0.8rem;
+  gap: var(--space-m);
   max-height: var(--proposal-height);
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-l);
 }
 .proposal-side {
   display: flex;
@@ -2120,14 +2122,14 @@ input.dictating {
   min-width: 0;
 }
 .proposal-side-title {
-  margin: 0 0 0.4rem;
+  margin: 0 0 var(--space-s);
   font-size: 0.9em;
   color: var(--muted);
 }
 .proposal-text {
   flex: 1;
   margin: 0;
-  padding: 0.5rem;
+  padding: var(--space-s);
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
@@ -2161,7 +2163,7 @@ input.dictating {
   width: 100%;
   font: inherit;
   font-size: var(--ui-text-size);
-  padding: 0.7rem 0.9rem;
+  padding: var(--space-m) var(--space-l);
   border: 0;
   border-bottom: 1px solid var(--border);
   background: transparent;
@@ -2171,15 +2173,15 @@ input.dictating {
 .picker-list {
   list-style: none;
   margin: 0;
-  padding: 0.3rem;
+  padding: var(--space-xs);
   max-height: var(--picker-max-height);
   overflow-y: auto;
 }
 .picker-option {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.4rem 0.6rem;
+  gap: var(--space-l);
+  padding: var(--space-s) var(--space-s);
   border-radius: var(--radius-medium);
   cursor: pointer;
 }
@@ -2189,7 +2191,7 @@ input.dictating {
 .picker-label {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-s);
 }
 .picker-label svg {
   width: 1rem;
@@ -2204,13 +2206,13 @@ input.dictating {
 }
 .picker-empty {
   display: block;
-  padding: 0.4rem 0.6rem;
+  padding: var(--space-s) var(--space-s);
 }
 /* Une case à cocher, suivie de son nom sur la même ligne. */
 .setting-check {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-s);
 }
 .setting-check input {
   margin: 0;
@@ -2361,16 +2363,16 @@ input.dictating {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.6rem 0.8rem;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-m);
 }
 /* Le nom de la colonne ouvre le menu du compte. */
 .claude-title {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  margin: 0 auto 0 -0.4rem;
-  padding: 0.15rem 0.4rem;
+  gap: var(--space-xs);
+  margin: 0 auto 0 calc(-1 * var(--space-s));
+  padding: var(--space-2xs) var(--space-s);
   border: 0;
   border-radius: var(--radius-medium);
   background: none;
@@ -2408,7 +2410,7 @@ input.dictating {
   display: flex;
   flex: none;
   align-items: center;
-  padding: 0 0.2rem;
+  padding: 0 var(--space-xs);
 }
 .claude-tabs-arrow[hidden] {
   display: none;
@@ -2431,11 +2433,11 @@ input.dictating {
 .claude-tab {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: var(--space-xs);
   box-sizing: border-box;
   flex: 1 0 var(--claude-tab-width);
   min-width: 0;
-  padding: 0.3rem 0.3rem 0.3rem 0.7rem;
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-m);
   border-right: 1px solid var(--border);
   font-size: var(--tab-text-size);
   color: var(--muted);
@@ -2463,7 +2465,7 @@ input.dictating {
 .claude-tab-close {
   border: 0;
   background: none;
-  padding: 0 0.2rem;
+  padding: 0 var(--space-xs);
   color: var(--muted);
   font: inherit;
   visibility: hidden;
@@ -2482,7 +2484,7 @@ input.dictating {
   top: 100%;
   left: 0.8rem;
   right: 0.8rem;
-  padding: 0.6rem;
+  padding: var(--space-s);
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
@@ -2494,18 +2496,18 @@ input.dictating {
   display: none;
 }
 .claude-account-summary {
-  margin: 0 0 0.4rem;
+  margin: 0 0 var(--space-s);
   overflow-wrap: anywhere;
 }
 .claude-account-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--space-s);
 }
 .claude-account-progress,
 .claude-account-address,
 .claude-account-note {
-  margin: 0.4rem 0 0;
+  margin: var(--space-s) 0 0;
 }
 .claude-account-progress {
   color: var(--text);
@@ -2527,8 +2529,8 @@ input.dictating {
   cursor: default;
 }
 .claude-unavailable {
-  margin: 0 0.8rem 0.6rem;
-  padding: 0.5rem 0.6rem;
+  margin: 0 var(--space-m) var(--space-s);
+  padding: var(--space-s) var(--space-s);
   border: 1px solid var(--danger);
   border-radius: var(--radius-medium);
   color: var(--text);
@@ -2537,7 +2539,7 @@ input.dictating {
   display: none;
 }
 .claude-agents {
-  margin: 0 0.8rem 0.6rem;
+  margin: 0 var(--space-m) var(--space-s);
   font-size: var(--claude-detail-text-size);
   color: var(--muted);
 }
@@ -2546,7 +2548,7 @@ input.dictating {
 }
 .claude-agents-summary {
   display: flex;
-  gap: 0.4rem;
+  gap: var(--space-s);
   cursor: pointer;
   list-style-position: inside;
 }
@@ -2554,7 +2556,7 @@ input.dictating {
   font-weight: var(--weight-strong);
 }
 .claude-agents[open] > .claude-agents-summary {
-  margin-bottom: 0.3rem;
+  margin-bottom: var(--space-xs);
 }
 .claude-agent-tree {
   margin: 0;
@@ -2565,15 +2567,15 @@ input.dictating {
 }
 .claude-agent-tree .claude-agent-tree {
   max-height: none;
-  margin-left: 0.8rem;
-  padding-left: 0.5rem;
+  margin-left: var(--space-m);
+  padding-left: var(--space-s);
   border-left: 2px solid var(--border);
 }
 .claude-agent {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 0.4rem;
-  padding: 0.1rem 0;
+  column-gap: var(--space-s);
+  padding: var(--space-2xs) 0;
 }
 .claude-agent > .claude-agent-tree {
   flex-basis: 100%;
@@ -2591,10 +2593,10 @@ input.dictating {
 .claude-conversation {
   flex: 1;
   overflow-y: auto;
-  padding: 0 0.8rem 0.6rem;
+  padding: 0 var(--space-m) var(--space-s);
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--space-s);
 }
 .claude-empty,
 .claude-working,
@@ -2610,7 +2612,7 @@ input.dictating {
 .claude-user {
   align-self: flex-end;
   max-width: 85%;
-  padding: 0.4rem 0.6rem;
+  padding: var(--space-s) var(--space-s);
   border-radius: var(--radius-medium);
   background: var(--selected);
   white-space: pre-wrap;
@@ -2623,7 +2625,7 @@ input.dictating {
 }
 .claude-reply pre {
   overflow-x: auto;
-  padding: 0.4rem;
+  padding: var(--space-s);
   background: var(--code-block-background);
   border-radius: var(--radius-small);
 }
@@ -2632,15 +2634,15 @@ input.dictating {
   color: var(--code);
 }
 .claude-sub-agent {
-  margin-left: 0.8rem;
-  padding-left: 0.5rem;
+  margin-left: var(--space-m);
+  padding-left: var(--space-s);
   border-left: 2px solid var(--border);
 }
 .claude-action,
 .claude-changed-note {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: var(--space-xs);
   font-size: var(--claude-detail-text-size);
   color: var(--muted);
 }
@@ -2667,8 +2669,8 @@ input.dictating {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.4rem;
-  padding: 0.5rem 0.6rem;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-s);
   border: 1px solid var(--accent);
   border-radius: var(--radius-medium);
 }
@@ -2689,16 +2691,16 @@ input.dictating {
 .claude-form {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.6rem 0.8rem;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-m);
   border-top: 1px solid var(--border);
 }
 /* Le message, les pastilles et Envoyer forment un seul cadre, qui prend l'accent quand on écrit. */
 .claude-composer {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  padding: 0.4rem 0.5rem;
+  gap: var(--space-xs);
+  padding: var(--space-s) var(--space-s);
   border: 1px solid var(--border);
   border-radius: var(--radius-large);
   background: var(--bg);
@@ -2709,7 +2711,7 @@ input.dictating {
 .claude-input {
   resize: none;
   max-height: var(--claude-input-max-height);
-  padding: 0.1rem 0.1rem;
+  padding: var(--space-2xs) var(--space-2xs);
   border: 0;
   outline: none;
   background: none;
@@ -2722,14 +2724,14 @@ input.dictating {
 .claude-input-bar {
   display: flex;
   align-items: flex-end;
-  gap: 0.4rem;
+  gap: var(--space-s);
 }
 .claude-chips {
   flex: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.3rem;
+  gap: var(--space-xs);
   min-width: 0;
 }
 .claude-attachments {
@@ -2738,8 +2740,8 @@ input.dictating {
 .claude-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
-  padding: 0.1rem 0.5rem;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) var(--space-s);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--bg);
@@ -2778,7 +2780,7 @@ button.claude-chip:hover {
   border-color: var(--danger);
 }
 .claude-agents-empty {
-  margin: 0.3rem 0 0;
+  margin: var(--space-xs) 0 0;
   color: var(--muted);
   font-size: var(--claude-detail-text-size);
 }
@@ -2804,8 +2806,8 @@ button.claude-chip:hover {
   left: 0.8rem;
   bottom: 100%;
   display: flex;
-  gap: 0.4rem;
-  padding: 0.3rem;
+  gap: var(--space-s);
+  padding: var(--space-xs);
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
@@ -2817,13 +2819,13 @@ button.claude-chip:hover {
   min-width: 7rem;
 }
 .claude-settings-heading {
-  padding: 0.2rem 0.5rem;
+  padding: var(--space-xs) var(--space-s);
   color: var(--muted);
   font-size: var(--claude-detail-text-size);
 }
 .claude-settings-choice {
   text-align: left;
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-xs) var(--space-s);
   border: 0;
   border-radius: var(--radius-small);
   background: none;
@@ -2871,23 +2873,23 @@ button.claude-chip:hover {
   display: none;
 }
 .claude-user-notes {
-  margin-top: 0.2rem;
+  margin-top: var(--space-xs);
   color: var(--muted);
   font-size: var(--claude-detail-text-size);
 }
 
 .connection-settings .tool {
   align-self: flex-start;
-  margin: 0.3rem 0;
+  margin: var(--space-xs) 0;
 }
 .connection-settings > p.setting-help {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-l);
 }
 .allowed-workspaces {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem 1.2rem;
-  margin: 0 0 0.75rem;
+  gap: var(--space-xs) var(--space-l);
+  margin: 0 0 var(--space-m);
 }
 .allowed-workspaces .setting-help {
   flex-basis: 100%;
@@ -2900,26 +2902,26 @@ button.claude-chip:hover {
 }
 /* L'information sur le web : sous les cases, à part, du texte courant qui passe à la ligne */
 .allowed-workspaces .connection-web-notice {
-  margin: 0.4rem 0 0;
-  padding-left: 0.7rem;
+  margin: var(--space-s) 0 0;
+  padding-left: var(--space-m);
   border-left: 2px solid var(--border);
 }
 .allowed-workspace {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-s);
 }
 /* Ce que les IA peuvent faire : une partie repliable par groupe d'outils, un outil par ligne */
 .connection-tools > p.setting-help {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-m);
 }
 .ai-tools-title {
   cursor: pointer;
-  padding: 0.25rem 0;
+  padding: var(--space-xs) 0;
   font-weight: var(--weight-strong);
 }
 .ai-tools[open] > .ai-tools-title {
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-s);
 }
 .ai-tools-part {
   border-top: 1px solid var(--border);
@@ -2931,8 +2933,8 @@ button.claude-chip:hover {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 1rem;
-  padding: 0.5rem 0.25rem;
+  gap: var(--space-l);
+  padding: var(--space-s) var(--space-xs);
   cursor: pointer;
   font-weight: var(--weight-strong);
 }
@@ -2943,16 +2945,16 @@ button.claude-chip:hover {
 }
 .ai-tools-list {
   list-style: none;
-  margin: 0 0 0.5rem;
-  padding: 0 0.25rem;
+  margin: 0 0 var(--space-s);
+  padding: 0 var(--space-xs);
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--space-s);
 }
 .ai-tool {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: var(--space-2xs);
 }
 .ai-tool-name {
   font-family: var(--mono);
@@ -2964,22 +2966,22 @@ button.claude-chip:hover {
 .connection-copyable {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  margin: 0 0 0.75rem;
+  gap: var(--space-s);
+  margin: 0 0 var(--space-m);
 }
 .connection-copyable .setting-help {
   font-weight: var(--weight-strong);
 }
 /* La phrase « où coller le bloc » : texte courant, le nom du fichier en police de code */
 .connection-copyable .setting-help.connection-where {
-  margin: -0.25rem 0 0;
+  margin: calc(-1 * var(--space-xs)) 0 0;
   font-weight: var(--weight-normal);
   overflow-wrap: anywhere;
 }
 .connection-where code {
   font-family: var(--mono);
   font-size: 0.85em;
-  padding: 0.05rem 0.3rem;
+  padding: var(--space-2xs) var(--space-xs);
   background: var(--code-block-background);
   border: 1px solid var(--border);
   border-radius: var(--radius-small);
@@ -2992,7 +2994,7 @@ button.claude-chip:hover {
 }
 .connection-text {
   margin: 0;
-  padding: 0.4rem 0.5rem;
+  padding: var(--space-s) var(--space-s);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   user-select: text;
@@ -3053,7 +3055,7 @@ button.claude-chip:hover {
 /* Réglages, onglet « Saisie vocale » : l'état du modèle de la langue utilisée */
 .voice-status {
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-s);
 }
 
 /* Réglages, onglet « Saisie vocale » : le raccourci (une touche de clavier qui attend la combinaison) et les bips */
@@ -3061,14 +3063,14 @@ button.claude-chip:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-m);
 }
 .shortcut-row [hidden] {
   display: none;
 }
 .shortcut-key {
   min-width: 5.5rem;
-  padding: 0.35rem 0.9rem;
+  padding: var(--space-xs) var(--space-l);
   font: inherit;
   font-size: var(--ui-title-size);
   font-weight: var(--weight-strong);
@@ -3096,7 +3098,7 @@ button.claude-chip:hover {
 .voice-beeps {
   grid-template-columns: auto 1fr;
   align-items: center;
-  column-gap: 0.5rem;
+  column-gap: var(--space-s);
 }
 .voice-beeps input {
   width: auto;
@@ -3110,7 +3112,7 @@ button.claude-chip:hover {
 .reporting-days-boxes {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem 0.9rem;
+  gap: var(--space-xs) var(--space-l);
 }
 .reporting-days-boxes input:disabled + label {
   color: var(--muted);

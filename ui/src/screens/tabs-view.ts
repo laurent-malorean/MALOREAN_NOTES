@@ -79,7 +79,9 @@ function showTabMenu(x: number, y: number, tab: Tab, alone: boolean, actions: Ta
       },
       rename,
     });
-    showContextMenu(x, y, [...menu, printing, copying, markdown, history]);
+    showContextMenu(x, y, [...menu, printing, copying, markdown, history], undefined, {
+      subject: tabLabel(tab),
+    });
   });
 }
 

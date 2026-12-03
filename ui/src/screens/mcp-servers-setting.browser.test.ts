@@ -326,7 +326,7 @@ describe("réglages : la rubrique « Serveurs MCP »", () => {
     expect(new Set(colors).size).toBe(3);
   });
 
-  it("aère les lignes : 36 points au moins (--control-height), 8 sur 12 de marge (--space-2, --space-3), un filet entre deux lignes", () => {
+  it("aère les lignes : 36 points au moins (--control-height), 8 sur 12 de marge (--space-s, --space-m), un filet entre deux lignes", () => {
     const m = mount();
     m.group.show({ kind: "listed", servers: [server(), server({ name: "b" })] });
     const [first, second] = m.rows() as unknown as [HTMLElement, HTMLElement];

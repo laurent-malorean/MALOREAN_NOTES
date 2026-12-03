@@ -3,11 +3,11 @@ import { type Columns, MAX_COLUMNS, type Placement, type TabDrop } from "../stat
 import { t } from "../i18n";
 import type { CommandId } from "../state/commands";
 import { MICROPHONE_COMMAND } from "../state/format-bar";
-import { buildFormatBar } from "../components/assembled/format-bar";
+import { buildFormatBar, microphoneButton } from "../components/assembled/format-bar";
+import { favoriteStarButton } from "./favorite-star";
 import type { NoteRenaming } from "./note-menu";
 import { renderTabs } from "./tabs-view";
 import { iconButton } from "../components/base/button";
-import { reachable } from "../components/base/reachable";
 
 /** Ce qu'une colonne offre à l'éditeur qui s'y pose : son élément, la place des étiquettes, des liens entrants et des notes proches. */
 export interface ColumnParts {
@@ -166,8 +166,7 @@ function columnElement(
     className: "column-split",
   });
   split.addEventListener("click", () => handlers.split());
-  const star = reachable(document.createElement("button"));
-  star.className = "icon favorite-star";
+  const star = favoriteStarButton();
   header.append(headerMicrophone(handlers.command), tabs, star, split);
   const format = document.createElement("div");
   format.className = "format-bar";
@@ -201,11 +200,8 @@ function columnElement(
  * un clic ne change pas le focus : le champ garde son curseur.
  */
 function headerMicrophone(run: (command: CommandId) => void): HTMLButtonElement {
-  const button = reachable(document.createElement("button"));
-  button.type = "button";
-  button.className = "format-button column-microphone";
+  const button = microphoneButton("column-microphone");
   button.dataset.command = MICROPHONE_COMMAND;
-  button.disabled = true;
   button.addEventListener("mousedown", (event) => event.preventDefault());
   button.addEventListener("click", () => run(MICROPHONE_COMMAND));
   return button;

@@ -3,10 +3,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 1.5rem;
-  row-gap: 0.15rem;
+  column-gap: var(--space-xl);
+  row-gap: var(--space-2xs);
   margin-bottom: 0;
-  padding: 0.8rem 0;
+  padding: var(--space-m) 0;
   border-bottom: 1px solid var(--border);
 }
 .setting-row > label,
@@ -55,7 +55,7 @@
   cursor: pointer;
 }
 .segmented-option span {
-  padding: 0.35rem 0.9rem;
+  padding: var(--space-xs) var(--space-l);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -87,7 +87,7 @@
 .setting-slider {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: var(--space-m);
 }
 .setting .setting-slider input {
   width: 10rem;
@@ -103,14 +103,14 @@
 
 /* Aperçu : un extrait de note, dans la police, la taille et la largeur du texte des notes */
 .settings-preview {
-  margin-top: 1.2rem;
-  padding: 1rem 1.2rem;
+  margin-top: var(--space-l);
+  padding: var(--space-l) var(--space-l);
   background: var(--side-panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-large);
 }
 .settings-preview-label {
-  margin: 0 0 0.6rem;
+  margin: 0 0 var(--space-s);
   font-size: var(--ui-small-size);
   font-weight: var(--weight-strong);
   text-transform: uppercase;

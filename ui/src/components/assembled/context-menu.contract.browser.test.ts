@@ -16,14 +16,14 @@ import { closeContextMenu, type MenuEntry, showContextMenu } from "./context-men
 const menu = () => document.querySelector<HTMLElement>(".context-menu");
 const items = () => [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")];
 
-function open(done: string[], focus = true): HTMLButtonElement {
+function open(done: string[], focus = true, subject?: string): HTMLButtonElement {
   const button = origin();
   const entries: MenuEntry[] = [
     { label: "Ouvrir", icon: "note", shortcut: "Cmd+O", run: () => done.push("ouvrir") },
     { label: "Renommer", disabled: true, run: () => done.push("renommer") },
     { label: "Supprimer", run: () => done.push("supprimer") },
   ];
-  showContextMenu(10, 10, entries, undefined, { focus, opener: button });
+  showContextMenu(10, 10, entries, undefined, { focus, opener: button, subject });
   return button;
 }
 
@@ -91,5 +91,36 @@ describe("contrat du menu contextuel", () => {
     windowLayer();
     open([]);
     expectOnMenuLayer(menu() as HTMLElement);
+  });
+
+  it("Tab le ferme sans rien choisir, comme Échap, et rend le focus à l'élément d'origine", async () => {
+    const done: string[] = [];
+    const button = open(done);
+    await userEvent.keyboard("{Tab}");
+    expect(menu()).toBeNull();
+    expect(done).toEqual([]);
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("ouvert à la souris, Tab le ferme aussi et le focus reste à l'élément d'origine", async () => {
+    const done: string[] = [];
+    const button = open(done, false);
+    await userEvent.keyboard("{Tab}");
+    expect(menu()).toBeNull();
+    expect(done).toEqual([]);
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("se nomme « Actions de » suivi du nom de l'élément visé", () => {
+    open([], true, "Courses");
+    expect(spokenName(menu() as HTMLElement)).toBe("Actions de Courses");
+  });
+
+  it("se nomme « Actions » quand l'élément visé n'a pas de nom", () => {
+    open([]);
+    expect(spokenName(menu() as HTMLElement)).toBe("Actions");
+    closeContextMenu();
+    open([], true, "");
+    expect(spokenName(menu() as HTMLElement)).toBe("Actions");
   });
 });

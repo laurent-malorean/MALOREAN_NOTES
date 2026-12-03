@@ -17,15 +17,15 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
   border-bottom: 1px solid var(--border);
 }
 .pdf-reader-pages-group,
 .pdf-reader-zoom-group {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-xs);
 }
 .pdf-reader-spacer {
   flex: 1;
@@ -66,7 +66,7 @@
 }
 .pdf-reader-page-input {
   width: var(--pdf-reader-page-input-width);
-  padding: 2px var(--space-1);
+  padding: var(--space-2xs) var(--space-xs);
   border: 1px solid var(--border);
   border-radius: var(--radius-small);
   background: var(--bg);
@@ -79,7 +79,7 @@
   white-space: nowrap;
 }
 .pdf-reader-zoom {
-  padding: 2px var(--space-1);
+  padding: var(--space-2xs) var(--space-xs);
   border: 1px solid var(--border);
   border-radius: var(--radius-small);
   background: var(--bg);
@@ -118,7 +118,7 @@
 }
 .pdf-reader-message {
   margin: 0;
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-xl) var(--space-l);
   color: var(--muted);
   text-align: center;
 }

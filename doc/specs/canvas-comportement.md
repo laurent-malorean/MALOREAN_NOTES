@@ -124,6 +124,17 @@ Un canvas venu d'Obsidian qui contient une autre couleur est affiché tel quel, 
 - **Rétablir** : Cmd + Maj + Z (ou Cmd + Y).
 - Il n'y a pas de bouton (décidé le 30/11, fiche 0133) ; l'aide de la barre de contrôles (§ 9) rappelle ces deux raccourcis.
 
+## 11 bis. Parcourir les cartes au clavier (décidé le 03/12, fiche 0164)
+
+Écart voulu avec Obsidian, qui n'a pas de parcours des cartes au clavier ; il suit le modèle d'accessibilité du web (WAI-ARIA).
+
+- **Tab entre une seule fois dans les cartes** : sur la carte choisie, sinon sur la dernière carte atteinte, sinon sur la première (la plus haute, puis la plus à gauche) ; les autres cartes ne sont pas dans l'ordre de Tab. Le canvas lui-même n'est atteint par Tab que s'il n'a aucune carte. Le Tab suivant va à la barre de la sélection, puis à la barre du bas et à la barre de contrôles de la vue.
+- **Une carte atteinte au clavier devient la carte choisie** : sa barre de la sélection paraît, Suppr la supprime, Échap la désélectionne (le focus reste sur elle).
+- **Les flèches** vont à la carte la plus proche dans leur direction : parmi les cartes dont le centre est devant (à 45° de part et d'autre de la direction), sinon dans tout le demi-plan devant, la plus proche à vol d'oiseau ; un groupe qui entoure la carte de départ n'est dans aucune direction. Sans carte dans la direction, rien ne bouge.
+- **Entrée entre dans la carte** : le focus va à son premier lien (lien d'une carte de note, adresse d'une carte page web, liens du texte d'une carte texte) ; Tab et Maj + Tab passent d'un lien à l'autre, en boucle, sans sortir de la carte ; Entrée sur un lien l'ouvre. Une carte sans lien ne change rien à Entrée.
+- **Échap revient à la carte** ; ses liens quittent l'ordre de Tab. Tant qu'on n'est pas entré dans une carte, ses liens ne sont pas dans l'ordre de Tab.
+- La vue ne se déplace pas vers la carte atteinte : une carte hors de la vue se montre par « Zoom sur la sélection » (Maj + 2).
+
 ## 12. Exporter en image
 
 Bouton **« Exporter en image »** de la barre de contrôles (§ 9, écart voulu avec Obsidian pour la cohérence avec la carte mentale) ou commande **« Canvas : exporter en image »** (bureau) : la même action. L'application enregistre directement tout le canvas en image PNG : la fenêtre d'enregistrement du Mac propose le nom du canvas en `.png` (près du fichier du canvas) ; une fois le fichier choisi, un message dit « « titre » exporté dans … ». *Non réalisé à ce jour : les options « Zone » (canvas entier ou fenêtre seulement), « Zoom » (qualité, taille estimée affichée), « Afficher le logo » (activé par défaut) et « Mode confidentiel » (masque tout le texte, désactivé par défaut) ; aucune fenêtre d'options ne précède l'enregistrement.* Un canvas vide ne s'exporte pas. Si une image du canvas ne peut pas être lue, l'export est refusé avec un message qui nomme le fichier (« L'image « … » n'a pas pu être lue : l'export est annulé. ») et aucun fichier n'est écrit ; une image n'est jamais exportée vide en silence.
@@ -152,7 +163,7 @@ Ces points, non décrits par l'aide d'Obsidian, sont réglés ; **rien n'est sup
 
 - **Pas de création de carte texte au clavier** : seul le double-clic (et les boutons de la barre du bas) crée une carte texte.
 - **Pas de duplication** (Option + glisser) : l'utilisateur ne l'a pas trouvée dans Obsidian ; elle n'est pas reprise.
-- **Aucun raccourci clavier** autre que ceux cités dans ce document.
+- **Aucun raccourci clavier** autre que ceux cités dans ce document (le parcours des cartes au clavier, § 11 bis, décidé le 03/12).
 - **Aucune limite** de taille ni de nombre de cartes.
 
 ## 16. Non réalisé à ce jour

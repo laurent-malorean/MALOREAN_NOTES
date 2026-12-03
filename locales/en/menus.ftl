@@ -63,3 +63,7 @@ menus-type-entree = Entry
 menus-type-noeud = Node
 menus-type-evenement = Event
 menus-type-et-conteneur = { $type } · { $conteneur }
+
+# Nom du menu contextuel pour un lecteur d'écran (fiche 0164)
+menus-actions = Actions
+menus-actions-de = Actions for { $nom }

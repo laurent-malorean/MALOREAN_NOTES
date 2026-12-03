@@ -1,6 +1,7 @@
 import { t } from "../i18n";
 import { commandShortcut } from "../state/format-bar";
 import { appIcon } from "../components/base/icon";
+import { buttonSlot, iconButton, placeButtons, textButton } from "../components/base/button";
 import { setHelp } from "../components/base/tooltip";
 import { buildDisplayTools } from "./editor-tools";
 import { buildWindowBar } from "../components/assembled/window-bar";
@@ -82,9 +83,6 @@ export interface Layout {
   readonly printSheet: HTMLElement;
 }
 
-/** Une icône du jeu, écrite dans le HTML du gabarit. */
-const iconHtml = (icon: Parameters<typeof appIcon>[0]): string => appIcon(icon).outerHTML;
-
 /** Un texte du catalogue, écrit dans le HTML du gabarit : ses signes `&`, `<`, `>` et `"` ne sont jamais du HTML. */
 const h = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -95,7 +93,7 @@ const welcomeHtml = (): string => `
       <div class="welcome-drag" data-tauri-drag-region></div>
       <h1>${h(t("commun-nom-application"))}</h1>
       <p>${h(t("fenetre-accueil-texte"))}</p>
-      <button tabindex="0" class="primary" data-add>${h(t("fenetre-accueil-choisir"))}</button>
+      ${buttonSlot("add")}
     </section>`;
 
 /** La bande du haut : la réserve gauche, puis la recherche et les outils d'affichage. */
@@ -110,29 +108,25 @@ const windowBarHtml = (): string => `
         </div>
       </header>`;
 
-/** Un bouton de la barre latérale : son dessin du jeu d'icônes, puis son nom. */
-const sideEntryHtml = (attribute: string, icon: string, label: string, title?: string): string =>
-  `<button tabindex="0" class="side-entry" ${attribute}${title === undefined ? "" : ` title="${h(title)}"`}>${icon}<span class="side-entry-name">${h(label)}</span></button>`;
-
 /** La barre latérale : espace de travail, Favoris et Récentes, dossiers, étiquettes, pied de colonne. */
 const foldersHtml = (): string => `
       <aside class="folders">
         <header class="side-panel-header">
-          <button tabindex="0" class="workspace-switcher" aria-haspopup="menu"><span class="workspace-name"></span></button>
+          ${buttonSlot("workspaceSwitcher")}
         </header>
         <nav class="side-shortcuts">
-          ${sideEntryHtml("data-favorites", iconHtml("star"), t("commun-favoris"), t("fenetre-favoris-aide"))}
-          ${sideEntryHtml("data-recent", iconHtml("history"), t("commun-recentes"), t("fenetre-recentes-aide"))}
+          ${buttonSlot("favorites")}
+          ${buttonSlot("recent")}
         </nav>
         <div class="side-heading">
           <span class="side-heading-name">${h(t("commun-dossiers"))}</span>
-          <button tabindex="0" class="icon" data-new-folder title="${h(t("commun-nouveau-dossier"))}" aria-label="${h(t("commun-nouveau-dossier"))}">＋</button>
+          ${buttonSlot("newFolder")}
         </div>
         <nav class="folders-list"></nav>
         <nav class="tags-list" aria-label="${h(t("commun-etiquettes"))}" hidden></nav>
         <footer class="side-panel-footer">
-          ${sideEntryHtml("data-trash", iconHtml("trash"), t("commun-corbeille"))}
-          <button tabindex="0" class="side-entry" data-settings>${iconHtml("settings")}<span class="side-entry-name">${h(t("commun-reglages"))}</span><span class="side-entry-shortcut" aria-hidden="true">${h(commandShortcut("open-settings") ?? "")}</span></button>
+          ${buttonSlot("trash")}
+          ${buttonSlot("settings")}
         </footer>
       </aside>`;
 
@@ -141,7 +135,7 @@ const notesPanelHtml = (): string => `
       <aside class="notes-panel">
         <header class="side-panel-header">
           <span class="list-heading"></span>
-          <button tabindex="0" class="new-content-button" data-new-menu aria-label="${h(t("fenetre-nouveau-contenu"))}" aria-haspopup="menu" aria-expanded="false"><span aria-hidden="true">＋</span> ${h(t("fenetre-nouveau"))}</button>
+          ${buttonSlot("newMenu")}
         </header>
         <div class="tag-filter" hidden></div>
         <label class="note-order">${h(t("commun-trier-par"))} <select aria-label="${h(t("commun-trier-la-liste"))}"></select></label>
@@ -163,7 +157,7 @@ const searchWindowHtml = (): string => `
     <dialog class="search-window" aria-label="${h(t("fenetre-recherche-resultats"))}">
       <div class="search-window-bar">
         <div class="search-filters" role="group" aria-label="${h(t("recherche-filtres"))}"></div>
-        <button tabindex="0" class="icon search-window-close" aria-label="${h(t("fenetre-recherche-fermer"))}" title="${h(t("fenetre-recherche-fermer-aide"))}">×</button>
+        ${buttonSlot("searchClose")}
       </div>
       <div class="search-body">
         <div class="search-list"></div>
@@ -196,8 +190,71 @@ ${editorHtml()}
 ${searchWindowHtml()}
 ${dialogsHtml()}`;
 
+/** Un morceau de texte d'un bouton, dans sa classe ; `hidden` : décoratif, non lu. */
+function part(className: string, text: string, hidden = false): HTMLSpanElement {
+  const span = document.createElement("span");
+  span.className = className;
+  span.textContent = text;
+  if (hidden) span.setAttribute("aria-hidden", "true");
+  return span;
+}
+
+/** Un bouton marqué d'une donnée `data-<key>`, que l'écran retrouve. */
+function marked<T extends HTMLElement>(element: T, key: string): T {
+  element.dataset[key] = "";
+  return element;
+}
+
+/** Une entrée de la barre latérale : son dessin du jeu d'icônes, son nom, puis ce qui suit. */
+const sideEntry = (
+  key: string,
+  icon: Parameters<typeof appIcon>[0],
+  label: string,
+  options: { help?: string; after?: readonly Node[] } = {},
+) =>
+  marked(
+    textButton([appIcon(icon), part("side-entry-name", label), ...(options.after ?? [])], {
+      className: "side-entry",
+      ...(options.help === undefined ? {} : { help: options.help }),
+    }),
+    key,
+  );
+
+/** Les boutons des gabarits, faits par le composant bouton, chacun posé à son emplacement (fiche 0164). */
+function layoutButtons(): Record<string, HTMLButtonElement> {
+  const switcher = textButton([part("workspace-name", "")], { className: "workspace-switcher" });
+  switcher.setAttribute("aria-haspopup", "menu");
+  const newMenu = textButton([part("", "＋", true), ` ${t("fenetre-nouveau")}`], {
+    className: "new-content-button",
+    label: t("fenetre-nouveau-contenu"),
+  });
+  newMenu.setAttribute("aria-haspopup", "menu");
+  newMenu.setAttribute("aria-expanded", "false");
+  const shortcut = part("side-entry-shortcut", commandShortcut("open-settings") ?? "", true);
+  return {
+    add: marked(textButton(t("fenetre-accueil-choisir"), { look: "primary" }), "add"),
+    workspaceSwitcher: switcher,
+    favorites: sideEntry("favorites", "star", t("commun-favoris"), {
+      help: t("fenetre-favoris-aide"),
+    }),
+    recent: sideEntry("recent", "history", t("commun-recentes"), {
+      help: t("fenetre-recentes-aide"),
+    }),
+    newFolder: marked(iconButton("＋", t("commun-nouveau-dossier"), { look: "icon" }), "newFolder"),
+    trash: sideEntry("trash", "trash", t("commun-corbeille")),
+    settings: sideEntry("settings", "settings", t("commun-reglages"), { after: [shortcut] }),
+    newMenu: marked(newMenu, "newMenu"),
+    searchClose: iconButton("×", t("fenetre-recherche-fermer"), {
+      look: "icon",
+      className: "search-window-close",
+      help: t("fenetre-recherche-fermer-aide"),
+    }),
+  };
+}
+
 export function createLayout(root: HTMLElement): Layout {
   root.innerHTML = template();
+  placeButtons(root, layoutButtons());
   buildDisplayTools(root.querySelector(".display-tools") as HTMLElement);
   buildWindowBar(root.querySelector(".window-left") as HTMLElement);
   const find = <T extends HTMLElement>(selector: string) => root.querySelector(selector) as T;

@@ -3,14 +3,14 @@
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-4) var(--space-5) var(--space-5);
+  padding: var(--space-l) var(--space-xl) var(--space-xl);
 }
 .crm-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  gap: var(--space-m);
+  margin-bottom: var(--space-l);
 }
 /* La recherche d'une liste porte « Rechercher une entreprise » en entier : assez large pour la loupe et le texte d'invite le plus long. */
 .crm-search.crm-list-search {
@@ -23,13 +23,13 @@
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-l);
 }
 .crm-new-button:hover {
   border-color: var(--accent);
 }
 .crm-new-form {
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-l);
 }
 .crm-new-name,
 .crm-project-rename,
@@ -41,10 +41,10 @@
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-m);
 }
 .crm-list-empty {
-  margin: 8px 0;
+  margin: var(--space-s) 0;
   color: var(--muted);
 }
 
@@ -83,7 +83,7 @@ button.crm-name:hover {
 }
 .crm-badge {
   border-radius: var(--radius-pill);
-  padding: 0 0.5rem;
+  padding: 0 var(--space-s);
   font-size: var(--ui-label-size);
   color: var(--on-danger);
 }
@@ -104,11 +104,11 @@ button.crm-name:hover {
   font-weight: var(--weight-strong);
   color: var(--muted);
   font-size: var(--ui-label-size);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-s) var(--space-m);
   border-bottom: 1px solid var(--border);
 }
 .crm-table td {
-  padding: var(--space-3);
+  padding: var(--space-m);
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
@@ -116,7 +116,7 @@ button.crm-name:hover {
   text-align: right;
 }
 .crm-sub-cell {
-  padding-left: 2.2rem;
+  padding-left: var(--space-2xl);
 }
 
 /* Entreprises : l'arbre */
@@ -131,16 +131,16 @@ button.crm-name:hover {
 .crm-tree-people,
 .crm-node > .crm-action-list,
 .crm-node > .crm-list-empty {
-  margin-left: 1.6rem;
+  margin-left: var(--space-xl);
 }
 .crm-node-row,
 .crm-project-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-m);
   min-height: 40px;
-  padding: var(--space-1) 0;
+  padding: var(--space-xs) 0;
 }
 .crm-node-row .crm-open-count {
   margin-left: auto;
@@ -164,12 +164,12 @@ button.crm-name:hover {
 }
 .crm-project-show {
   display: flex;
-  gap: 6px;
+  gap: var(--space-xs);
   align-items: center;
   margin-left: auto;
   background: none;
   border: 0;
-  padding: 0.1rem 0.4rem;
+  padding: var(--space-2xs) var(--space-s);
   border-radius: var(--radius-medium);
 }
 .crm-project-show:hover {
@@ -184,7 +184,7 @@ button.crm-name:hover {
   border-radius: var(--control-radius);
   color: var(--muted);
   min-height: var(--target-size);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-m);
 }
 .crm-project-rename-button:hover,
 .crm-project-remove:hover {
@@ -194,8 +194,8 @@ button.crm-name:hover {
 .crm-palette {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: var(--space-1) 0 var(--space-3) 2rem;
+  gap: var(--space-s);
+  padding: var(--space-xs) 0 var(--space-m) var(--space-2xl);
 }
 .crm-palette-color {
   --label-color: var(--accent);
@@ -224,7 +224,7 @@ button.crm-name:hover {
   border: 0;
   border-radius: var(--control-radius);
   min-height: var(--target-size);
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-xs) var(--space-s);
 }
 .crm-line:hover {
   background: var(--side-panel);
@@ -240,7 +240,7 @@ button.crm-name:hover {
   --label-color: var(--accent);
   border: 1px solid var(--label-color);
   border-radius: var(--radius-pill);
-  padding: 0 0.5rem;
+  padding: 0 var(--space-s);
   font-size: var(--ui-label-size);
   background: color-mix(in srgb, var(--label-color) 22%, var(--bg));
   color: var(--text);
@@ -260,9 +260,9 @@ button.crm-name:hover {
 .crm-fiche {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-l);
   overflow-y: auto;
-  padding: var(--space-5) var(--space-6) var(--space-6);
+  padding: var(--space-xl) var(--space-2xl) var(--space-2xl);
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
@@ -272,33 +272,33 @@ button.crm-name:hover {
 .crm-fiche .link,
 .crm-list .link {
   min-height: var(--target-size);
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-s);
 }
 .crm-fiche-value.crm-fiche-title,
 .crm-fiche-title {
   align-self: flex-start;
-  font-size: 1.5rem;
+  font-size: var(--ui-heading-size);
   font-weight: var(--weight-strong);
 }
 .crm-fiche-heading {
-  margin: var(--space-3) 0 var(--space-1);
+  margin: var(--space-m) 0 var(--space-xs);
   font-size: var(--ui-title-size);
 }
 .crm-fiche-subheading {
-  margin: 8px 0 2px;
+  margin: var(--space-s) 0 var(--space-2xs);
   font-size: var(--ui-text-size);
   color: var(--muted);
 }
 .crm-fiche-section-head {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-m);
 }
 .crm-fiche-field {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-m);
 }
 .crm-fiche-label {
   width: 7rem;
@@ -311,7 +311,7 @@ button.crm-name:hover {
   border: 1px solid transparent;
   border-radius: var(--control-radius);
   min-height: var(--target-size);
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-s);
   text-align: left;
 }
 .crm-fiche-value:hover {
@@ -326,17 +326,17 @@ button.crm-name:hover {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-s) var(--space-m);
   resize: vertical;
 }
 .crm-fiche-person {
-  padding: var(--space-2) 0 var(--space-3);
+  padding: var(--space-s) 0 var(--space-m);
   border-bottom: 1px solid var(--border);
 }
 .crm-fiche-person-head {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: var(--space-m);
 }
 .crm-fiche-role {
   color: var(--muted);
@@ -347,16 +347,16 @@ button.crm-name:hover {
 .crm-former > summary {
   cursor: pointer;
   color: var(--muted);
-  padding: 4px 0;
+  padding: var(--space-xs) 0;
 }
 .crm-career {
   margin: 0;
-  padding-left: 1.2rem;
+  padding-left: var(--space-l);
 }
 .crm-career-form {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-s);
   align-items: center;
 }
 .crm-fiche-warning {
@@ -365,14 +365,14 @@ button.crm-name:hover {
 }
 .crm-fiche-delete {
   align-self: flex-start;
-  margin-top: var(--space-4);
+  margin-top: var(--space-l);
   min-height: var(--control-height);
   font: inherit;
   color: var(--palette-rouge);
   background: none;
   border: 1px solid var(--palette-rouge);
   border-radius: var(--control-radius);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-l);
 }
 /* La fiche dans son panneau (fiche 0144) : le corps du panneau défile et donne la marge, la fiche n'a ni l'un ni l'autre. */
 .crm-fp .crm-fiche {
@@ -380,7 +380,7 @@ button.crm-name:hover {
   overflow: visible;
 }
 .crm-fp .tag-bar {
-  padding: 0 0 var(--space-4);
+  padding: 0 0 var(--space-l);
 }
 .crm-fiche-gone {
   margin: auto;

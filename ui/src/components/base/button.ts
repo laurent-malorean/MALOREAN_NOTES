@@ -91,3 +91,28 @@ export function actionButton(className: string, text: string, label?: string): H
     return iconButton(text, label, { className });
   return textButton(text, { className, ...(label === undefined ? {} : { label }) });
 }
+
+/**
+ * L'emplacement d'un bouton dans le texte d'un gabarit HTML (`innerHTML`) : le gabarit garde sa structure, et le bouton
+ * du composant y prend sa place par `placeButtons`, jamais une balise `<button` écrite dans le gabarit.
+ */
+export const buttonSlot = (name: string): string => `<span data-button="${name}"></span>`;
+
+/**
+ * Pose chaque bouton du composant à la place de son emplacement (`buttonSlot`) dans `root`. Un bouton sans emplacement
+ * ou un emplacement resté vide est refusé : le gabarit et l'écran ne s'accordent plus.
+ */
+export function placeButtons(
+  root: ParentNode,
+  buttons: Readonly<Record<string, HTMLButtonElement>>,
+): void {
+  for (const [name, button] of Object.entries(buttons)) {
+    const slot = root.querySelector(`[data-button="${name}"]`);
+    // Message pour le développeur, jamais montré à l'utilisateur : en anglais, comme ceux du catalogue.
+    if (slot === null) throw new Error(`no slot for the button "${name}" in the template`);
+    slot.replaceWith(button);
+  }
+  const left = root.querySelector<HTMLElement>("[data-button]");
+  if (left !== null)
+    throw new Error(`no button for the slot "${left.dataset.button}" in the template`);
+}

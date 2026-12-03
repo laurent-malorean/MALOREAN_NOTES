@@ -13,6 +13,7 @@ import {
   everywhere,
 } from "../state/claude-account";
 import { escapeHtml } from "./claude-html";
+import { buttonSlot, placeButtons, textButton } from "../components/base/button";
 
 export interface AccountHandlers {
   changeAccount(): void;
@@ -35,18 +36,46 @@ export const duringTurn = () => t("claude-compte-pendant-tour");
 const template = () => `
   <p class="claude-account-summary"></p>
   <div class="claude-account-actions">
-    <button tabindex="0" type="button" class="tool" data-change-account title="${escapeHtml(t("claude-compte-changer-aide"))}">${escapeHtml(t("claude-compte-changer"))}</button>
-    <button tabindex="0" type="button" class="tool" data-log-out title="${escapeHtml(t("claude-compte-deconnecter-aide"))}">${escapeHtml(t("claude-compte-deconnecter"))}</button>
-    <button tabindex="0" type="button" class="tool" data-log-in title="${escapeHtml(t("claude-compte-connecter-aide"))}">${escapeHtml(t("claude-compte-connecter"))}</button>
+    ${buttonSlot("change")}
+    ${buttonSlot("logOut")}
+    ${buttonSlot("logIn")}
   </div>
   <p class="claude-account-progress" role="status" hidden></p>
   <p class="claude-account-address" hidden>
     ${escapeHtml(t("claude-compte-navigateur-ferme"))}
     <span class="claude-account-link"></span>
-    <button tabindex="0" type="button" class="tool" data-copy-address>${escapeHtml(t("claude-compte-copier-lien"))}</button>
+    ${buttonSlot("copyAddress")}
   </p>
-  <button tabindex="0" type="button" class="tool" data-cancel-login hidden>${escapeHtml(t("claude-compte-annuler"))}</button>
+  ${buttonSlot("cancel")}
   <p class="claude-account-note">${escapeHtml(everywhere())}</p>`;
+
+/** Un bouton encadré du menu du compte, marqué de `data-<key>`, avec sa bulle d'aide s'il en a une. */
+function accountButton(key: string, text: string, help?: string): HTMLButtonElement {
+  const button = textButton(text, { look: "tool", ...(help === undefined ? {} : { help }) });
+  button.dataset[key] = "";
+  return button;
+}
+
+/** Les boutons du gabarit, faits par le composant bouton, chacun posé à son emplacement (fiche 0164). */
+function accountButtons(): Record<string, HTMLButtonElement> {
+  const cancel = accountButton("cancelLogin", t("claude-compte-annuler"));
+  cancel.hidden = true;
+  return {
+    change: accountButton(
+      "changeAccount",
+      t("claude-compte-changer"),
+      t("claude-compte-changer-aide"),
+    ),
+    logOut: accountButton(
+      "logOut",
+      t("claude-compte-deconnecter"),
+      t("claude-compte-deconnecter-aide"),
+    ),
+    logIn: accountButton("logIn", t("claude-compte-connecter"), t("claude-compte-connecter-aide")),
+    copyAddress: accountButton("copyAddress", t("claude-compte-copier-lien")),
+    cancel,
+  };
+}
 
 /** Ouvre le menu `menu` (caché) ou le ferme ; rend la fonction qui l'ouvre. Il se ferme par un clic ailleurs ou Échap. */
 function connectMenu(toggle: HTMLButtonElement, menu: HTMLElement): () => void {
@@ -77,6 +106,7 @@ export function createAccountView(
   handlers: AccountHandlers,
 ): ShowAccount {
   container.innerHTML = template();
+  placeButtons(container, accountButtons());
   const reveal = connectMenu(toggle, container);
   const find = <T extends HTMLElement>(selector: string) => container.querySelector(selector) as T;
   const summary = find<HTMLElement>(".claude-account-summary");

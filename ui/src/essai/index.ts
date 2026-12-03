@@ -1,11 +1,12 @@
 // Essai de l'application réelle (fiche 0054) : le point d'entrée, chargé par `main.ts` seulement dans
 // l'application construite pour l'essai (`__ESSAI__`). Il relie l'application (pont, colonnes, liste) aux
-// commandes de l'essai de Rust, et lance le déroulement.
+// commandes de l'essai de Rust, lance le déroulement et branche la commande du catalogue vivant (`catalog.ts`).
 import { invoke } from "@tauri-apps/api/core";
 import type * as Bridge from "../bridge";
 import type { OpenColumns } from "../app/columns";
 import type { Workspace } from "../app/workspace";
 import type { ScreenActions } from "../screens/screen-view";
+import { connectCatalogShortcut } from "./catalog";
 import { type Host, type Settings, conduct } from "./conduct";
 import { scenariosFor } from "./scenarios";
 import type { Env } from "./scenarios/env";
@@ -40,6 +41,8 @@ async function prepare(app: AppHandles, settings: Settings) {
 }
 
 export function start(app: AppHandles): void {
+  // Le catalogue vivant du design system (fiche 0164) : écran caché, ouvert par une commande de développement.
+  connectCatalogShortcut(window);
   const host: Host = {
     settings: () => invoke<Settings | null>("essai_settings"),
     writeReport: (report) => invoke<null>("essai_write_report", { report }),

@@ -20,7 +20,7 @@ a demandé de différencier par des sous-sections et de mettre les notes en dern
   moins proche pour le sens). Le classement et l'affichage d'un résultat ne changent pas.
 - **Un type inconnu va dans « Notes »** : pas de section « Autres » ; un résultat n'est jamais perdu.
 - **Le titre est un repère** : un `h3` discret (petites majuscules, couleur atténuée, filet entre deux sections,
-  espacements `--space-3`, `--space-1`, `--space-2` du thème), ni bouton ni focalisable, caché au lecteur d'écran
+  espacements `--space-m`, `--space-xs`, `--space-s` du thème), ni bouton ni focalisable, caché au lecteur d'écran
   parce que le groupe `role="group"` qui contient la section porte le même nom (`aria-label`). Un résultat reste
   un bouton : seuls les résultats se choisissent au clavier ; les titres ne se choisissent jamais.
 - **Pas de navigation aux flèches ajoutée.** La fenêtre n'en avait pas (les résultats sont des boutons, le champ

@@ -184,6 +184,9 @@ describe("ouvrir un résultat", () => {
     const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
     element.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
+    expect(document.querySelector(".context-menu")?.getAttribute("aria-label")).toBe(
+      "Actions de Courses",
+    );
     expect(buttons().map((b) => b.textContent)).toEqual([
       "Ouvrir dans un nouvel onglet",
       "Ouvrir à gauche",

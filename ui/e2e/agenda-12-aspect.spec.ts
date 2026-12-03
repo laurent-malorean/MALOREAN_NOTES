@@ -64,14 +64,13 @@ for (const appearance of ["light", "dark"]) {
       "5 – 11 octobre 2026 · Lisbonne, Portugal",
     );
 
-    // Le titre se lit comme un titre : grand, sans cadre tant qu'on ne le survole ni ne le modifie.
+    // Le titre se lit comme un titre : grand (la plus grande taille de l'échelle du thème, 20 points ; fiche 0164,
+    // « Cas tranchés »), sans cadre tant qu'on ne le survole ni ne le modifie.
     const title = field(page, "Titre");
     expect(await title.evaluate((e) => getComputedStyle(e).borderTopColor)).toBe(
       "rgba(0, 0, 0, 0)",
     );
-    expect(
-      await title.evaluate((e) => Number.parseFloat(getComputedStyle(e).fontSize)),
-    ).toBeGreaterThan(24);
+    expect(await title.evaluate((e) => Number.parseFloat(getComputedStyle(e).fontSize))).toBe(20);
 
     // Quand : jour, mois, année, puis « au », jour et mois de la fin ; Où : pays, ville.
     const when = band(page).getByRole("group", { name: "Quand" });

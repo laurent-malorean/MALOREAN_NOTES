@@ -5,6 +5,7 @@ import type { CanvasCardItem } from "../bridge";
 import { noteHtml } from "../rendering/note-html";
 import { cardTitle } from "../state/canvas-model";
 import { canvasIcon } from "../components/base/icon";
+import { reachable } from "../components/base/reachable";
 import { wikiToLinks } from "./mind-map-nodes";
 
 const IMAGE = /\.(png|jpe?g|gif|webp|svg|bmp|avif|heic)$/i;
@@ -124,7 +125,8 @@ class Painter implements CardPainter {
       image.src = this.options.resolveImage(file);
       return image;
     }
-    const link = document.createElement("a");
+    // Hors de l'ordre de Tab tant qu'on n'est pas entré dans la carte : le parcours au clavier le règle (canvas-keyboard.ts).
+    const link = reachable(document.createElement("a"));
     link.className = "canvas-card-note";
     link.href = `#note-${encodeURIComponent(file)}`;
     link.dataset.file = file;
@@ -137,7 +139,8 @@ class Painter implements CardPainter {
   }
 
   private page(url: string): HTMLElement {
-    const link = document.createElement("a");
+    // Hors de l'ordre de Tab tant qu'on n'est pas entré dans la carte : le parcours au clavier le règle (canvas-keyboard.ts).
+    const link = reachable(document.createElement("a"));
     link.className = "canvas-card-page";
     link.href = url;
     link.textContent = url;

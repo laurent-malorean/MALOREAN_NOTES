@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import "../../style.css";
 import "../../theme.css";
-import { actionButton, iconButton, textButton } from "./button";
+import { actionButton, buttonSlot, iconButton, placeButtons, textButton } from "./button";
 import { HELP_DELAY_MS, connectTooltips } from "./tooltip";
 
 const svg = () => document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -218,5 +218,25 @@ describe("bouton d'action (forme courte du CRM et de l'agenda 12)", () => {
     expect(button.getAttribute("aria-label")).toBe("Ajouter une action");
     expect(button.hasAttribute("title")).toBe(false);
     expect(actionButton("tool", "3 lignes", "Lignes").hasAttribute("title")).toBe(false);
+  });
+});
+
+describe("bouton d'un gabarit HTML", () => {
+  it("le bouton du composant prend la place de son emplacement, entre les éléments du gabarit", () => {
+    const root = document.createElement("div");
+    root.innerHTML = `<p>avant</p>${buttonSlot("fermer")}<p>après</p>`;
+    const close = iconButton("×", "Fermer");
+    placeButtons(root, { fermer: close });
+    expect(root.children[1]).toBe(close);
+    expect(root.querySelector("[data-button]")).toBeNull();
+    expect(root.children).toHaveLength(3);
+  });
+
+  it("refuse un bouton sans emplacement dans le gabarit, et un emplacement resté vide", () => {
+    const root = document.createElement("div");
+    root.innerHTML = buttonSlot("fermer");
+    expect(() => placeButtons(root, { ouvrir: textButton("Ouvrir") })).toThrow(/ouvrir/);
+    root.innerHTML = buttonSlot("fermer") + buttonSlot("ouvrir");
+    expect(() => placeButtons(root, { ouvrir: textButton("Ouvrir") })).toThrow(/fermer/);
   });
 });

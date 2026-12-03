@@ -223,6 +223,9 @@ describe("notes épinglées", () => {
     const { asked, actions } = recorded();
     renderNotesList(container, withPinned, null, actions);
     rightClick(container.querySelectorAll(".note-item")[1] as Element);
+    expect(document.querySelector(".context-menu")?.getAttribute("aria-label")).toBe(
+      "Actions de Alpha",
+    );
     expect(menuEntries().slice(0, 4)).toEqual([
       "Ouvrir dans un nouvel onglet",
       "Ouvrir à gauche",

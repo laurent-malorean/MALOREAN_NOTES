@@ -5,6 +5,7 @@ fenetre-auteur = Realizzato da Laurent Deséchalliers
 fenetre-largeur-dossiers = Larghezza delle cartelle
 fenetre-largeur-notes = Larghezza dell’elenco delle note
 fenetre-largeur-claude = Larghezza della colonna Claude Code
+fenetre-largeur-valeur = { $pixels } pixel
 fenetre-bord-aide = Trascina per cambiare la larghezza; doppio clic: larghezza predefinita
 fenetre-accueil-texte = Le tue note sono semplici file Markdown, nella cartella che scegli.
 fenetre-accueil-choisir = Scegli una cartella di note

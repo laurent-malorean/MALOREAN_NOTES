@@ -4,16 +4,16 @@
 .agenda-list {
   box-sizing: border-box;
   max-width: 64rem;
-  padding: var(--space-3) var(--space-5) var(--space-6);
+  padding: var(--space-m) var(--space-xl) var(--space-2xl);
 }
 .agenda-month-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  min-height: calc(var(--target-size) + var(--space-2));
-  margin-top: var(--space-5);
-  padding: var(--space-2) var(--space-2) var(--space-1) var(--space-3);
+  min-height: calc(var(--target-size) + var(--space-s));
+  margin-top: var(--space-xl);
+  padding: var(--space-s) var(--space-s) var(--space-xs) var(--space-m);
   border-bottom: 1px solid var(--border);
 }
 .agenda-month-group:first-child .agenda-month-head {
@@ -25,7 +25,7 @@
 }
 /* Un mois sans événement garde son titre et son « + », en retrait. */
 .agenda-month-group[data-empty="true"] .agenda-month-head {
-  margin-top: var(--space-3);
+  margin-top: var(--space-m);
   border-bottom-color: transparent;
 }
 .agenda-month-group[data-empty="true"] .agenda-month {
@@ -35,7 +35,7 @@
 }
 .agenda-month-events {
   margin: 0;
-  padding: var(--space-2) 0 0;
+  padding: var(--space-s) 0 0;
   list-style: none;
 }
 .agenda-month-events:empty {
@@ -76,12 +76,12 @@
   }
   .agenda-list .agenda-year {
     grid-column: 2;
-    margin-left: var(--space-2);
+    margin-left: var(--space-s);
   }
   .agenda-list .agenda-place {
     display: block;
     grid-column: 3;
-    margin-left: var(--space-4);
+    margin-left: var(--space-l);
     white-space: nowrap;
   }
   .agenda-list .agenda-city {
@@ -89,6 +89,6 @@
   }
   .agenda-list .agenda-title {
     grid-column: 4;
-    margin-left: var(--space-4);
+    margin-left: var(--space-l);
   }
 }

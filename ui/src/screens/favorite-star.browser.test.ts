@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createFavoriteStar } from "./favorite-star";
+import { createFavoriteStar, favoriteStarButton } from "./favorite-star";
 
 function mount() {
-  const button = document.createElement("button");
+  const button = favoriteStarButton();
   document.body.replaceChildren(button);
   const clicks: string[] = [];
   const star = createFavoriteStar(button, () => clicks.push("clic"));
@@ -15,6 +15,8 @@ describe("étoile des favoris", () => {
     expect(button.hidden).toBe(true);
     expect(button.getAttribute("aria-label")).toBe("Étoile");
     expect(button.type).toBe("button");
+    expect(button.className).toBe("icon favorite-star");
+    expect(button.getAttribute("tabindex")).toBe("0");
   });
 
   it("creuse : propose d'ajouter aux favoris, non pressée", () => {

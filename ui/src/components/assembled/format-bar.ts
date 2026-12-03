@@ -12,6 +12,19 @@ import {
 } from "../../state/format-bar";
 import { iconButton } from "../base/button";
 
+/**
+ * Un micro de la saisie vocale hors de la barre (en-tête d'une colonne, panneau du CRM, entrée de cahier de
+ * recherche) : un bouton de la barre de mise en forme, nommé et dessiné comme le sien, grisé jusqu'à ce que
+ * l'application le règle (`app/voice-input.ts`).
+ */
+export function microphoneButton(className: string): HTMLButtonElement {
+  const button = iconButton(formatIcon("microphone"), formatButtonName(MICROPHONE_COMMAND), {
+    className: `format-button ${className}`,
+    disabled: true,
+  });
+  return button;
+}
+
 /** Pose les groupes de boutons et la mention d'enregistrement dans la barre ; un clic lance la commande du bouton. */
 export function buildFormatBar(bar: HTMLElement, run: (command: CommandId) => void): void {
   bar.setAttribute("role", "toolbar");
