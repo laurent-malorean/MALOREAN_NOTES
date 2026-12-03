@@ -24,6 +24,38 @@ impl TechnicalLogFolder {
     }
 }
 
+/// Ce qui ouvre un dossier dans le Finder : l'assemblage y met le plugin d'ouverture du Mac
+/// ([`FinderOpening::of_the_mac`]), les tests un double qui note le chemin demandé (le plugin
+/// ouvrirait vraiment une fenêtre du Finder). Le chemin est celui que le Finder montre.
+#[derive(Clone)]
+pub struct FinderOpening(Arc<OpenFolder>);
+
+/// Ce qu'exécute l'ouvreur : le chemin à ouvrir, ou la raison de l'échec.
+type OpenFolder = dyn Fn(&str) -> Result<(), String> + Send + Sync;
+
+impl std::fmt::Debug for FinderOpening {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("FinderOpening")
+    }
+}
+
+impl FinderOpening {
+    /// Un ouvreur qui exécute `open` ; son erreur est le texte de la raison de l'échec.
+    pub fn new(open: impl Fn(&str) -> Result<(), String> + Send + Sync + 'static) -> Self {
+        Self(Arc::new(open))
+    }
+
+    /// L'ouvreur du vrai Mac : le plugin d'ouverture de l'application.
+    #[must_use]
+    pub fn of_the_mac<R: Runtime>(app: AppHandle<R>) -> Self {
+        Self::new(move |path| {
+            app.opener()
+                .open_path(path, None::<&str>)
+                .map_err(|error| error.to_string())
+        })
+    }
+}
+
 /// Les avertissements du moment : l'index de l'espace de travail ouvert à reconstruire, des
 /// préférences illisibles mises de côté.
 ///
@@ -60,11 +92,9 @@ pub fn technical_log_folder(folder: State<'_, TechnicalLogFolder>) -> Result<Str
 ///
 /// Le journal n'a pas de dossier, ou le Mac n'a pas pu l'ouvrir.
 #[tauri::command]
-pub fn open_technical_log_folder<R: Runtime>(
-    app: AppHandle<R>,
+pub fn open_technical_log_folder(
     folder: State<'_, TechnicalLogFolder>,
+    opening: State<'_, FinderOpening>,
 ) -> Result<(), ApiError> {
-    app.opener()
-        .open_path(folder.path()?.to_string_lossy(), None::<&str>)
-        .map_err(|error| ApiError::internal(&error))
+    (opening.0)(&folder.path()?.to_string_lossy()).map_err(|reason| ApiError::internal(&reason))
 }

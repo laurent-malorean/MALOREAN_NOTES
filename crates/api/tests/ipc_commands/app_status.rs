@@ -1,7 +1,8 @@
 //! Les commandes de ce que l'application dit d'elle-même, appelées comme le fait l'interface (nom,
 //! réponse JSON en camelCase) : les avertissements du moment et le dossier du journal technique
-//! (fiche 0153), et la version de l'application avec son commit (fiche 0165). L'ouverture du dossier dans le Finder passe par le plugin d'ouverture du Mac : elle
-//! n'est pas jouée ici, seul son nom est vérifié dans le pont.
+//! (fiche 0153), et la version de l'application avec son commit (fiche 0165). L'ouverture du dossier
+//! dans le Finder passe par un ouvreur que l'assemblage fournit (le plugin d'ouverture du Mac) : ici,
+//! un double note le chemin demandé, rien ne s'ouvre vraiment.
 
 #![expect(
     clippy::unwrap_used,
@@ -11,9 +12,9 @@
 use crate::common;
 
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
-use api::commands::app_status::TechnicalLogFolder;
+use api::commands::app_status::{FinderOpening, TechnicalLogFolder};
 use api::commands::invoke_handler;
 use api::{AppBuildItem, Session};
 use application::testing::{FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore};
@@ -42,6 +43,16 @@ fn window_built(
     folder: Option<&str>,
     build: AppBuildItem,
 ) -> WebviewWindow<MockRuntime> {
+    window_opening(preferences, folder, build, FinderOpening::new(|_| Ok(())))
+}
+
+/// La même, avec l'ouvreur du Finder que l'assemblage donnerait à la commande d'ouverture.
+fn window_opening(
+    preferences: FakePreferences,
+    folder: Option<&str>,
+    build: AppBuildItem,
+    opening: FinderOpening,
+) -> WebviewWindow<MockRuntime> {
     let session = Session::new(
         Arc::new(FakeOpener::new(Arc::new(InMemoryNoteStore::default()))),
         Arc::new(preferences),
@@ -52,6 +63,7 @@ fn window_built(
         .manage(Arc::new(session))
         .manage(TechnicalLogFolder(folder.map(PathBuf::from)))
         .manage(build)
+        .manage(opening)
         .invoke_handler(invoke_handler())
         .build(mock_context(noop_assets()))
         .unwrap();
@@ -111,6 +123,61 @@ fn a_silent_log_has_no_folder_and_says_so() {
     assert_eq!(
         call(&window, "technical_log_folder").unwrap_err(),
         json!({ "message": "le journal technique n'est pas disponible" })
+    );
+}
+
+/// Une fenêtre dont l'ouvreur note les chemins demandés, et ces chemins ; l'ouvreur répond `answer`.
+fn window_that_records_openings(
+    folder: Option<&str>,
+    answer: Result<(), &'static str>,
+) -> (WebviewWindow<MockRuntime>, Arc<Mutex<Vec<String>>>) {
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    let noted = Arc::clone(&asked);
+    let opening = FinderOpening::new(move |path| {
+        noted.lock().unwrap().push(path.to_owned());
+        answer.map_err(str::to_owned)
+    });
+    let build = AppBuildItem::new("1.2.3", None, false);
+    let window = window_opening(FakePreferences::default(), folder, build, opening);
+    (window, asked)
+}
+
+#[test]
+fn opening_the_log_folder_asks_the_finder_for_that_folder() {
+    let folder = "/Users/moi/Library/Application Support/MALOREAN Notes/logs";
+    let (window, asked) = window_that_records_openings(Some(folder), Ok(()));
+    assert_eq!(
+        call(&window, "open_technical_log_folder").unwrap(),
+        Value::Null
+    );
+    assert_eq!(*asked.lock().unwrap(), vec![folder.to_owned()]);
+}
+
+#[test]
+fn a_finder_that_cannot_open_the_log_folder_gives_an_internal_error() {
+    let (window, asked) = window_that_records_openings(Some("/logs"), Err("accès refusé"));
+    assert_eq!(
+        call(&window, "open_technical_log_folder").unwrap_err(),
+        json!({ "message": "erreur interne : accès refusé" })
+    );
+    assert_eq!(asked.lock().unwrap().len(), 1);
+}
+
+#[test]
+fn a_silent_log_opens_nothing_and_says_so() {
+    let (window, asked) = window_that_records_openings(None, Ok(()));
+    assert_eq!(
+        call(&window, "open_technical_log_folder").unwrap_err(),
+        json!({ "message": "le journal technique n'est pas disponible" })
+    );
+    assert!(asked.lock().unwrap().is_empty());
+}
+
+#[test]
+fn the_finder_opening_is_named_in_a_debug_trace_without_its_closure() {
+    assert_eq!(
+        format!("{:?}", FinderOpening::new(|_| Ok(()))),
+        "FinderOpening"
     );
 }
 

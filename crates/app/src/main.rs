@@ -5,7 +5,7 @@ use std::ffi::OsString;
 use std::path::Path;
 use std::sync::Arc;
 
-use api::commands::app_status::TechnicalLogFolder;
+use api::commands::app_status::{FinderOpening, TechnicalLogFolder};
 use api::{AppBuildItem, Session, commands};
 use application::{
     ConnectionSocket, IndexOpener, NoteIndex, OpenedIndex, SegmentingIndex, StoreError,
@@ -230,6 +230,7 @@ fn base_session(
 /// l'application pour Claude (prise du tour) et pour les IA extérieures (prise de branchement).
 fn setup(app: &mut tauri::App, log: &TechnicalLog) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(TechnicalLogFolder(attach_log(app, log)));
+    app.manage(FinderOpening::of_the_mac(app.handle().clone()));
     // Le commit fixé à la compilation par build.rs (fiche 0165) ; rien s'il n'a pas pu être su.
     app.manage(AppBuildItem::new(
         env!("CARGO_PKG_VERSION"),
