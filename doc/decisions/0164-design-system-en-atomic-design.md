@@ -84,6 +84,10 @@ Chaque cas suit le comportement habituel d'un logiciel Mac ou le modèle d'acces
 - **Vue du canvas et clavier** : une carte atteinte au clavier est amenée dans la vue par le plus petit déplacement, sans changer le zoom ; rien ne bouge si elle est déjà visible.
 - **Exceptions de l'ordre de Tab** : restent, motivées, le contenu rendu d'une note (liens, adresses, case grisée) et la case d'une tâche dans l'éditeur ; les deux lignes du texte riche, qui ne créent aucun élément, sortent de la liste : le contrôle ne les compte plus.
 
+## Bilan : seconde série de cas tranchés (03/12)
+
+- **Survol des boutons** : les variantes outil, principale et danger n'avaient aucun survol (seuls le lien et le bouton-icône en avaient un). Cinq variables du thème (`--button-hover-shade`, noire en clair et blanche en sombre, `--button-hover-amount` 8 %, et un fond de survol par variante, dérivé de l'accent, du danger ou transparent) ; règles dans `ui/src/components/base/button.css`, sans effet sur un bouton grisé. Mesuré dans WebKit (`button.browser.test.ts`) : le fond s'assombrit en clair, s'éclaircit en sombre, le libellé garde un contraste d’au moins 4,5 (calcul WCAG du bouton danger en sombre, libellé blanc : 5,44 au repos, 4,78 au survol à 8 %, 4,47 à 12 %, d’où 8 %). Le catalogue vivant le montre (ligne « survol » de chaque variante, clair et sombre, captures refaites).
+
 ## Échelles retenues (validées par l'utilisateur le 03/12)
 
 Les valeurs écrites en dur se ramènent à des échelles nommées dans le thème ; le léger changement d'apparence (un ou deux pixels, une graisse) est accepté. Valeurs et répartition : `doc/developpement/design-system.md` § 2.3 bis.

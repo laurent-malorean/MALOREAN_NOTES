@@ -4,3 +4,15 @@
   opacity: var(--button-disabled-opacity);
   cursor: default;
 }
+
+/* Survol (fiche 0164) : le fond des variantes outil, principale et danger s'assombrit en thème clair et s'éclaircit en
+   thème sombre (variables `--button-hover-*` du thème) ; un bouton grisé ne réagit pas. */
+.tool:not(:disabled):hover {
+  background: var(--button-hover-tool-background);
+}
+.primary:not(:disabled):hover {
+  background: var(--button-hover-primary-background);
+}
+.danger:not(:disabled):hover {
+  background: var(--button-hover-danger-background);
+}

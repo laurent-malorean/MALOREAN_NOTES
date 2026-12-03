@@ -113,6 +113,19 @@ describe("catalogue vivant", () => {
     expect(rowNamed(root, "Menu contextuel").querySelector(".context-menu")).not.toBeNull();
   });
 
+  it("les boutons d'outil, principal et danger changent de fond au survol, en clair et en sombre", () => {
+    for (const dark of [false, true]) {
+      showTheme(document, dark);
+      const root = mounted();
+      for (const look of ["tool", "primary", "danger"]) {
+        const row = rowNamed(root, `Bouton « ${look} »`);
+        const background = (state: string) => getComputedStyle(example(row, state)).backgroundColor;
+        expect(background("survol")).not.toBe(background("repos"));
+      }
+      document.body.replaceChildren();
+    }
+  });
+
   it("le bord d'un panneau atteint au clavier se voit comme au survol", () => {
     const root = mounted();
     const edges = rowNamed(root, "Bords des panneaux");
