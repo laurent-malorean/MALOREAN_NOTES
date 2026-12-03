@@ -1,0 +1,95 @@
+// Contrat du menu contextuel (fiche 0164 ; fiche 0139 : « flèches, Entrée, Échap qui rend le focus au bouton : le même
+// menu contextuel que les autres menus ») : ce qu'il garantit partout où il est employé.
+import { afterEach, describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
+import "../../theme.css";
+import "../../style.css";
+import {
+  clickOutside,
+  expectOnMenuLayer,
+  origin,
+  spokenName,
+  windowLayer,
+} from "../../../test-support/contract";
+import { closeContextMenu, type MenuEntry, showContextMenu } from "./context-menu";
+
+const menu = () => document.querySelector<HTMLElement>(".context-menu");
+const items = () => [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")];
+
+function open(done: string[], focus = true): HTMLButtonElement {
+  const button = origin();
+  const entries: MenuEntry[] = [
+    { label: "Ouvrir", icon: "note", shortcut: "Cmd+O", run: () => done.push("ouvrir") },
+    { label: "Renommer", disabled: true, run: () => done.push("renommer") },
+    { label: "Supprimer", run: () => done.push("supprimer") },
+  ];
+  showContextMenu(10, 10, entries, undefined, { focus, opener: button });
+  return button;
+}
+
+afterEach(() => {
+  closeContextMenu();
+  document.body.replaceChildren();
+});
+
+describe("contrat du menu contextuel", () => {
+  it("ouvert au clavier, le premier choix a le focus ; ouvert à la souris, le focus ne bouge pas", () => {
+    const button = open([], false);
+    expect(document.activeElement).toBe(button);
+    closeContextMenu();
+    open([]);
+    expect(document.activeElement).toBe(items()[0]);
+  });
+
+  it("Échap le ferme sans rien faire et rend le focus à l'élément d'origine", async () => {
+    const done: string[] = [];
+    const button = open(done);
+    await userEvent.keyboard("{Escape}");
+    expect(menu()).toBeNull();
+    expect(done).toEqual([]);
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("un clic dehors le ferme sans rien faire", () => {
+    const done: string[] = [];
+    open(done);
+    clickOutside();
+    expect(menu()).toBeNull();
+    expect(done).toEqual([]);
+  });
+
+  it("les flèches parcourent les choix possibles ; Entrée fait le choix et rend le focus à l'origine", async () => {
+    const done: string[] = [];
+    const button = open(done);
+    await userEvent.keyboard("{ArrowDown}");
+    expect(document.activeElement).toBe(items()[2]);
+    await userEvent.keyboard("{Enter}");
+    expect(done).toEqual(["supprimer"]);
+    expect(menu()).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("se lit comme un menu : chaque choix est un élément de menu nommé par son seul nom", () => {
+    open([]);
+    expect(menu()?.getAttribute("role")).toBe("menu");
+    expect(items().map((item) => item.getAttribute("role"))).toEqual([
+      "menuitem",
+      "menuitem",
+      "menuitem",
+    ]);
+    expect(items().map(spokenName)).toEqual(["Ouvrir", "Renommer", "Supprimer"]);
+  });
+
+  it("un choix grisé ne se fait pas", () => {
+    const done: string[] = [];
+    open(done);
+    items()[1]?.click();
+    expect(done).toEqual([]);
+  });
+
+  it("s'ouvre au-dessus d'une fenêtre, sur la couche des menus", () => {
+    windowLayer();
+    open([]);
+    expectOnMenuLayer(menu() as HTMLElement);
+  });
+});

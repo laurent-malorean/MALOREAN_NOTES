@@ -120,6 +120,7 @@ function segmentedControl(field: ChoiceField, { current, apply }: Editing): HTML
     radio.id = `setting-${field.key}-${choice.value}`;
     radio.checked = current()[field.key] === choice.value;
     radio.addEventListener("change", () => {
+      stopAtChecked(group);
       const next = radio.checked ? settingChanged(current(), field, choice.value) : null;
       if (next) apply(next);
     });
@@ -131,7 +132,18 @@ function segmentedControl(field: ChoiceField, { current, apply }: Editing): HTML
     label.append(radio, text);
     group.append(label);
   }
+  stopAtChecked(group);
   return group;
+}
+
+/**
+ * WebKit ne tabule sur un bouton radio que s'il porte un `tabindex` (réglage « Tabulation pour les éléments », éteint
+ * par défaut dans la fenêtre de l'application) : le choix en vigueur est la seule entrée de Tab du groupe, les flèches
+ * passent aux autres.
+ */
+function stopAtChecked(group: HTMLElement): void {
+  for (const radio of group.querySelectorAll<HTMLInputElement>("input[type=radio]"))
+    radio.tabIndex = radio.checked ? 0 : -1;
 }
 
 /** Un curseur à crans : un cran par choix, dans l'ordre ; le nom du cran est dit à côté et lu par les lecteurs d'écran. */

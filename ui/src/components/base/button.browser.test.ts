@@ -105,11 +105,10 @@ describe("états", () => {
   });
 
   it("focus clavier : il prend le focus à la tabulation et Entrée le déclenche", async () => {
+    // WebKit ne tabule pas sur un bouton sans tabindex (réglage de Safari « Tabulation pour les éléments », éteint
+    // par défaut, comme dans la fenêtre de l'application) : le composant le met dans l'ordre de Tab lui-même.
     const before = textButton("Avant");
     const button = textButton("Reconstruire", { look: "tool" });
-    // WebKit ne tabule pas sur un bouton sans tabindex (réglage de Safari « Tabulation pour les éléments »).
-    before.tabIndex = 0;
-    button.tabIndex = 0;
     let clicks = 0;
     button.addEventListener("click", () => clicks++);
     document.body.append(before, button);
@@ -175,7 +174,6 @@ describe("bouton-icône", () => {
 
   it("au focus clavier, sa bulle d'aide vient tout de suite ; au survol, après le délai", () => {
     const button = iconButton(svg(), "Gras", { shortcut: "⌘B" });
-    button.tabIndex = 0;
     document.body.append(button);
     button.focus();
     const bubble = () => document.querySelector<HTMLElement>("[role=tooltip]");

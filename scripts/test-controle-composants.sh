@@ -3,6 +3,8 @@
 #   1. présence dans la page (scripts/controle-composants.sh, COMPOSANTS_RACINE) : un composant de base ou assemblé
 #      absent de doc/developpement/design-system.md échoue, avec son chemin ; un composant cité, un test, un dépôt
 #      sans dossier de composants passent ; une page absente échoue ;
+#      contrat de comportement : un composant assemblé sans son `<composant>.contract.browser.test.ts` échoue, avec son
+#      chemin, même cité dans la page ; un contrat d'un autre nom ne compte pas ; un composant de base n'en demande pas ;
 #   2. sens des dépendances (la vraie configuration ESLint, ui/eslint.config.js) : un composant de base qui importe un
 #      composant assemblé, un écran, un module de l'application, le code d'essai, l'assemblage ou un appel de bridge/
 #      est refusé ; un composant assemblé qui importe un écran est refusé, même sur plusieurs lignes ; i18n/, state/,
@@ -26,14 +28,27 @@ clean() { rm -rf "$work/ui" "$work/doc"; }
 clean; page '# Design system'
 expect_ok "dépôt sans dossier de composants"
 clean; component base/tooltip.ts; component assembled/picker.ts; component assembled/picker.browser.test.ts
+component assembled/picker.contract.browser.test.ts
 page '- **Bulle d aide** (`components/base/tooltip.ts`)' '- **Sélecteur** (`components/assembled/picker.ts`)'
-expect_ok "composants cités, test non cité"
+expect_ok "composants cités, tests non cités, composant de base sans contrat"
 page '- **Bulle d aide** (`components/base/tooltip.ts`)'
 expect_ko "composant assemblé absent de la page" "composant absent de la page du design system (doc/developpement/design-system.md) : components/assembled/picker.ts"
 page '- **Sélecteur** (`components/assembled/picker.ts`)'
 expect_ko "composant de base absent de la page" "components/base/tooltip.ts"
 rm -rf "$work/doc"
 expect_ko "page absente" "page du design system introuvable"
+
+# 1 bis. Contrat de comportement de chaque composant assemblé.
+clean; component assembled/picker.ts; component assembled/picker.browser.test.ts
+page '- **Sélecteur** (`components/assembled/picker.ts`)'
+expect_ko "composant assemblé sans contrat" "composant assemblé sans son contrat de comportement (<composant>.contract.browser.test.ts) : components/assembled/picker.ts"
+component assembled/picker.contract.test.ts
+expect_ko "contrat d'un autre nom" "components/assembled/picker.ts"
+component assembled/picker.contract.browser.test.ts
+expect_ok "composant assemblé avec son contrat"
+component assembled/menu.ts
+page '- **Sélecteur** (`components/assembled/picker.ts`)' '- **Menu** (`components/assembled/menu.ts`)'
+expect_ko "second composant assemblé sans contrat" "components/assembled/menu.ts"
 
 # 2. Sens des dépendances, par la vraie configuration ESLint.
 clean

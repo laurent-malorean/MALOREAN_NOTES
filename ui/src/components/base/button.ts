@@ -1,8 +1,9 @@
 // Bouton (fiche 0164) : le seul point de création d'un bouton de l'interface. Il pose le type (aucun formulaire
-// envoyé, sauf demande), la classe du thème de sa variante, le nom pour lecteur d'écran et, pour un bouton sans texte
-// à lire, la bulle d'aide (`setHelp`, avec le raccourci venu de la liste des commandes). Les styles des variantes
-// sont dans `ui/src/style.css` (`.tool`, `.link`, `.primary`, `.danger`, `.icon`) ; leur état grisé, commun, dans
-// `button.css`. Hors de ce module et des tests, `scripts/controle-boutons.sh` refuse toute création directe.
+// envoyé, sauf demande), la classe du thème de sa variante, le nom pour lecteur d'écran, la place dans l'ordre de
+// Tab et, pour un bouton sans texte à lire, la bulle d'aide (`setHelp`, avec le raccourci venu de la liste des
+// commandes). Les styles des variantes sont dans `ui/src/style.css` (`.tool`, `.link`, `.primary`, `.danger`,
+// `.icon`) ; leur état grisé, commun, dans `button.css`. Hors de ce module et des tests, `scripts/controle-boutons.sh`
+// refuse toute création directe.
 import "./button.css";
 import { setHelp } from "./tooltip";
 
@@ -40,6 +41,10 @@ function create(options: ButtonOptions): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = options.submit === true ? "submit" : "button";
   button.className = [options.look, options.className].filter(Boolean).join(" ");
+  // WebKit ne tabule sur un bouton que s'il porte un `tabindex` (réglage « Tabulation pour les éléments », éteint
+  // par défaut dans la fenêtre de l'application) : sans lui, aucun bouton ne s'atteint au clavier. Un composant qui
+  // gère lui-même l'ordre de Tab (barre de contrôles de la vue, jours du calendrier) le retire après.
+  button.tabIndex = 0;
   if (options.disabled === true) button.disabled = true;
   return button;
 }
