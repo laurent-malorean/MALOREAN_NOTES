@@ -1,0 +1,35 @@
+# 0164 — Design system construit selon l'atomic design
+
+- **Date** : 2026-12-03
+- **Statut** : acceptée
+- **Spécification** : `doc/ontology.md` (design system, variable du thème, composant de base, composant assemblé, contrat de comportement, disposition d'écran), `doc/developpement/code.md` § 8 Interface. Complète les fiches 0127 (thème clair et sombre), 0125 (couleur par type de contenu), 0070 (champ d'étiquettes) et 0133 (barre de contrôles commune).
+- **Origine** : constat du 03/12. Les variables du thème existent, mais aucune page ne décrit l'ensemble. Les composants partagés ne sont décrits nulle part comme un ensemble : `ui/src/screens/` compte 152 fichiers de code rangés à plat par fonction ; onze composants y sont déjà partagés (le menu contextuel par 15 modules, la bulle d'aide par 11, le sélecteur par 9, le champ d'étiquettes et la barre de mise en forme par 8 chacun) ; deux seulement ont une fiche ; 85 boutons sont créés directement dans le code ; les icônes vivent dans quatre modules séparés. Les défauts d'interface reviennent fonction par fonction (état oublié, bulle d'aide absente, menu qui ne se ferme pas), signe d'une cause commune.
+
+## Décision
+
+L'interface a un design system, construit selon l'atomic design, adapté au projet en quatre niveaux :
+
+1. **Variables du thème** (les « atomes de valeur ») : seulement dans `ui/src/theme.css`, déjà la règle (fiche 0127). Elles s'étendent aux espacements, rayons, ombres et durées aujourd'hui écrits en dur dans les feuilles de style. La palette des 10 couleurs n'en change pas : seul l'utilisateur la modifie.
+2. **Composants de base** (les atomes) : la plus petite pièce réutilisable, qui ne contient aucun autre composant. Dossier `ui/src/components/base/`.
+3. **Composants assemblés** (les molécules et organismes réunis : la distinction n'apporte rien à une application de cette taille) : faits de composants de base, chacun avec son contrat de comportement vérifié par un test. Dossier `ui/src/components/assembled/`.
+4. **Dispositions d'écran** (les gabarits) : l'organisation commune d'un type d'écran ; elles se décrivent dans la documentation, sans dossier de code propre. Les écrans restent dans `ui/src/screens/`, par fonction.
+
+**Règle de réutilisation** : un écran emploie les composants existants. S'il lui en faut un nouveau, il l'ajoute au bon niveau, documenté dans la page du design system, jamais une copie locale. Un composant de base ne dépend d'aucun composant assemblé ni d'aucun écran ; un composant assemblé ne dépend d'aucun écran.
+
+**Documentation** : une seule page, `doc/developpement/design-system.md`, qui se lit seule : chaque variable du thème (valeur claire et sombre, usage permis et interdit), chaque composant (rôle, variantes, états, clavier, nom pour lecteur d'écran, textes longs des six langues, qui l'emploie), chaque contrat de comportement et chaque disposition d'écran.
+
+**Migration progressive** : les onze composants déjà partagés rejoignent leur dossier dans une tâche dédiée, sans changer leur comportement. Le reste (les 85 boutons créés directement, les quatre modules d'icônes) migre quand on touche l'écran concerné, jamais dans un grand remaniement d'un coup.
+
+**Contrôles** (dans `./scripts/ci.sh`, chacun ajouté avec son test et sa ligne dans `doc/developpement/code.md`) :
+
+- aucune couleur, taille, espacement, rayon, ombre ou durée en dur hors de `ui/src/theme.css` ;
+- aucun bouton créé directement hors du composant bouton : liste d'exceptions motivées, qui ne peut que diminuer ;
+- le sens des dépendances entre niveaux (base, puis assemblé, puis écran) ;
+- tout composant des deux dossiers figure dans la page du design system.
+
+## Écarté
+
+- **Les cinq niveaux de l'atomic design d'origine** (atomes, molécules, organismes, gabarits, pages) : la frontière entre molécule et organisme se discute à chaque composant sans rien éviter ; les pages sont les écrans eux-mêmes.
+- **Une bibliothèque de composants extérieure** : elle ajouterait une dépendance et un style étranger au thème, alors que les composants existent déjà dans le code.
+- **Tout migrer d'un coup** : risque de régressions sur des écrans que personne ne regarde, pour un gain qui ne se voit qu'au prochain changement de l'écran.
+- **Le mot « jeton »** pour une variable du thème : déjà pris par Claude Code (l'unité de texte du modèle). **« Modèle d'écran »** : « modèle » désigne déjà une note de départ.
