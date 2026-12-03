@@ -10,7 +10,8 @@
 #     sans `reachable(` sur la même ligne, hors du composant bouton (`ui/src/components/base/button.ts`) ; les
 #     fonctions qui cherchent sans créer (`querySelector`, `closest`…) ne comptent pas ;
 #   - une balise `<button`, `<a ` ou `<input … type="checkbox|radio|range|color"` écrite dans un gabarit HTML sans
-#     `tabindex=` sur la même ligne.
+#     `tabindex=` sur la même ligne ; un texte cherché (premier argument de `replaceAll`, `replace`, `includes`,
+#     `indexOf`, `split`…) ne crée aucun élément et ne compte pas, ce qui le remplace si.
 # Seuls les éléments écrits un à un, avec leur motif, dans scripts/tabulation-exceptions.txt peuvent rester hors de
 # l'ordre de Tab (une ligne par élément : « fichier | motif ») ; un fichier qui en a moins que de lignes d'exception
 # est refusé (exception périmée), un fichier qui en a plus aussi. Le nombre d'exceptions ne peut que diminuer : il est
@@ -57,8 +58,11 @@ find_unreachable() {
           print "$name\t$.\t$shown\n";
         }
       }
-      if ($line !~ /\btabindex=/) {
-        my $tags = () = $line =~ /<button\b|<a\s|<input\b[^>]*\btype=["\x27]?(?:checkbox|radio|range|color)\b/g;
+      # Un texte cherché (premier argument de replaceAll, replace, includes, indexOf, split…) ne crée aucun élément :
+      # il ne compte pas ; ce qui le remplace, si.
+      (my $made = $line) =~ s/\.(?:replaceAll|replace|includes|indexOf|lastIndexOf|startsWith|endsWith|split)\(\s*(["\x27`])(?:(?!\1).)*\1//g;
+      if ($made !~ /\btabindex=/) {
+        my $tags = () = $made =~ /<button\b|<a\s|<input\b[^>]*\btype=["\x27]?(?:checkbox|radio|range|color)\b/g;
         print "$name\t$.\t$shown\n" for 1 .. $tags;
       }
     ' "$ROOT/" "$CHOICES" "$BUTTON" "$file"

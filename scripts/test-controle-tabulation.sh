@@ -5,7 +5,8 @@
 #   lien ou un bouton créé sans `reachable(` sur sa ligne, une balise `<button`, `<a ` ou `<input type="checkbox">`
 #   d'un gabarit sans `tabindex=` échouent, avec fichier, ligne et texte ; le composant des contrôles de choix, le
 #   composant bouton, `reachable(…)` sur la ligne, `tabindex=` dans le gabarit, un test, une recherche
-#   (`querySelector`…), un commentaire et un champ de texte passent ; une exception motivée passe ; une exception sans
+#   (`querySelector`…), un commentaire, un champ de texte et un texte cherché (premier argument de `replaceAll`,
+#   `replace`, `includes`, `indexOf`, `split`…, aucun élément créé) passent ; la balise qui le remplace compte ; une exception motivée passe ; une exception sans
 #   motif, une exception périmée et un élément de plus que d'exceptions échouent ; le nombre d'exceptions ne peut pas
 #   monter au-dessus de celui du point de départ de la branche (vrai dépôt Git) ; le vrai dépôt est conforme ; la
 #   barrière joue ce contrôle.
@@ -71,8 +72,17 @@ const all = root.querySelectorAll("button");
 const up = target.closest("a");
 const field = document.createElement("input");
 field.type = "search";
-const label = "<abbr>x</abbr>";'
-expect_ok "composants, reachable, tabindex, tests, commentaires, recherches, champ de texte"
+const label = "<abbr>x</abbr>";
+const done = html.replaceAll(`<input type="checkbox" disabled checked>`, "☑");
+const todo = html.replace(`<input type="checkbox" disabled>`, "☐");
+const has = html.includes(`<button class="x">`) || html.indexOf("<a href") > 0 || html.split("<a ").length;'
+expect_ok "composants, reachable, tabindex, tests, commentaires, recherches, champ de texte, texte cherché"
+
+# Un texte cherché ne crée aucun élément ; ce qui le remplace, si : il compte.
+clean; code a.ts 'const out = html.replaceAll("[ ]", `<input type="checkbox">`);'
+expect_ko "balise mise à la place d'un texte cherché" "hors de l'ordre de Tab : ui/src/a.ts:1:"
+clean; code a.ts 'const out = html.replace("<b>", "") + `<button>x</button>`;'
+expect_ko "balise après un texte cherché, sur la même ligne" "hors de l'ordre de Tab : ui/src/a.ts:1:"
 
 # 3. Les exceptions.
 clean; code a.ts 'box.type = "checkbox";
