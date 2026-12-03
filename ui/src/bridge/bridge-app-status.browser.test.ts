@@ -26,7 +26,7 @@ describe("pont vers Rust : ce que l'application dit d'elle-même (fiche 0153)", 
     expect(calls).toEqual([{ command: "app_warnings", args: {} }]);
   });
 
-  it("lit la version et le commit dont l'application est construite (fiche 0164)", async () => {
+  it("lit la version et le commit dont l'application est construite (fiche 0165)", async () => {
     const build = { version: "1.2.3", commit: "0aa67dc2e1ab", modified: false };
     const calls = recordCalls(build);
     expect(await bridge.appBuildInfo()).toEqual(build);

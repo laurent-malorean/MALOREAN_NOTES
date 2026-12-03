@@ -520,7 +520,7 @@ function checkLogButton(
   );
 }
 
-/** La version et le commit (fiche 0164) : ceux que le vrai Rust a fixés à la compilation, montrés tels quels et dans la fenêtre. */
+/** La version et le commit (fiche 0165) : ceux que le vrai Rust a fixés à la compilation, montrés tels quels et dans la fenêtre. */
 async function checkBuild(trial: Trial, env: Env, window: HTMLElement, panel: HTMLElement) {
   const real = await env.bridge.appBuildInfo();
   const [version, commit] = [".technical-log-version", ".technical-log-commit"].map((selector) =>

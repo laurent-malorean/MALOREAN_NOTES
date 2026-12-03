@@ -153,7 +153,7 @@ test.describe("la ligne du journal technique dans les réglages", () => {
   });
 });
 
-test.describe("la version et le commit dans les réglages (fiche 0164)", () => {
+test.describe("la version et le commit dans les réglages (fiche 0165)", () => {
   test("montre la version de l'application et le commit dont elle est construite", async ({
     page,
   }) => {

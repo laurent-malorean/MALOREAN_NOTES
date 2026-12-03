@@ -98,7 +98,7 @@ assert "livraison/*.dmg" in release, "tous les dmg de livraison/ sont joints"
 assert "-aarch64.dmg" in release and "-x86_64.dmg" in release, "la Release nomme les deux fichiers"
 assert "Puce Apple" in release and "Processeur Intel" in release, "la Release dit comment choisir"
 assert "À propos de ce Mac" in release, "la Release dit où lire le processeur"
-# Version traçable (fiche 0164) : les sommes SHA-256 des dmg sont calculées par le script testé, jointes à la Release, et le
+# Version traçable (fiche 0165) : les sommes SHA-256 des dmg sont calculées par le script testé, jointes à la Release, et le
 # commit et les sommes sont dans son texte.
 assert any("actions/checkout" in step.get("uses", "") for step in publish), "la publication a le dépôt (le script des sommes)"
 assert publish.index(next(s for s in publish if "actions/checkout" in s.get("uses", ""))) < publish.index(next(s for s in publish if "download-artifact" in s.get("uses", ""))), "le dépôt est récupéré avant les dmg (il nettoie le dossier)"

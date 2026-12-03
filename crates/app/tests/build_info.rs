@@ -1,4 +1,4 @@
-//! Le commit fixé par `build.rs` arrive bien dans la compilation (fiche 0164) : dans un dépôt Git, l'application sait
+//! Le commit fixé par `build.rs` arrive bien dans la compilation (fiche 0165) : dans un dépôt Git, l'application sait
 //! son commit, et ce qu'elle sait est un numéro de commit (jamais un chemin ni un message).
 
 use std::path::Path;

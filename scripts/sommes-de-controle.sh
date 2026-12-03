@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Les sommes de contrôle d'une livraison (fiche 0164) : écrit dans <dossier> le fichier
+# Les sommes de contrôle d'une livraison (fiche 0165) : écrit dans <dossier> le fichier
 # `MALOREAN-Notes-<numéro>-SHA256.txt`, une ligne `somme  nom` par `.dmg` (le format de `shasum -a 256`, que
 # `shasum -a 256 -c` relit). Le numéro est celui des noms des `.dmg` (`MALOREAN-Notes-<numéro>-<architecture>.dmg`) :
 # ils doivent tous le même, sinon échec. Joué par .github/workflows/application.yml sur les `.dmg` joints à la Release.

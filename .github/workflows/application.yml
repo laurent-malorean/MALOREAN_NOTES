@@ -121,7 +121,7 @@ jobs:
           path: livraison
       - name: Calculer les sommes de contrôle des .dmg
         # Une ligne « somme  nom » par .dmg dans livraison/MALOREAN-Notes-<numéro>-SHA256.txt (scripts/sommes-de-controle.sh,
-        # fiche 0164) : calculées ici, sur les fichiers exacts qui vont dans la Release.
+        # fiche 0165) : calculées ici, sur les fichiers exacts qui vont dans la Release.
         env:
           NUMERO: ${{ needs.verifier.outputs.numero }}
         run: |

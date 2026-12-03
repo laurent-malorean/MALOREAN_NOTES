@@ -125,7 +125,7 @@ describe("réglages : le journal technique (fiche 0153)", () => {
     expect(folder(second).textContent).toBe(FOLDER);
   });
 
-  describe("la version et le commit dont l'application est construite (fiche 0164)", () => {
+  describe("la version et le commit dont l'application est construite (fiche 0165)", () => {
     it("montre la lecture en cours, sans erreur", () => {
       const t = setup();
       const group = t.open();

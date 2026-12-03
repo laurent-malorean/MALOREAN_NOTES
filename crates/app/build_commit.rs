@@ -1,4 +1,4 @@
-//! Le commit de la version (fiche 0164) : la règle qui décide, à la compilation, quel commit l'application
+//! Le commit de la version (fiche 0165) : la règle qui décide, à la compilation, quel commit l'application
 //! dit être. Fichier partagé : `build.rs` l'inclut (il lui donne les réponses de Git), et
 //! `tests/build_commit.rs` le joue sans Git.
 

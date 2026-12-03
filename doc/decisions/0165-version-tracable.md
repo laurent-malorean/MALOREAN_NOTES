@@ -1,4 +1,4 @@
-# 0164 — Version traçable : le commit dans l'application, une somme de contrôle par `.dmg`
+# 0165 — Version traçable : le commit dans l'application, une somme de contrôle par `.dmg`
 
 - **Date** : 2026-12-03
 - **Statut** : acceptée

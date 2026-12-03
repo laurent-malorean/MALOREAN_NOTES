@@ -1,4 +1,4 @@
-// Le pont vers ce que l'application dit d'elle-même (fiche 0153) : ses avertissements du moment, son journal technique, et sa version avec le commit dont elle est construite (fiche 0164).
+// Le pont vers ce que l'application dit d'elle-même (fiche 0153) : ses avertissements du moment, son journal technique, et sa version avec le commit dont elle est construite (fiche 0165).
 import { invoke } from "@tauri-apps/api/core";
 import type { AppBuildItem } from "./generated/AppBuildItem";
 import type { AppWarningsItem } from "./generated/AppWarningsItem";

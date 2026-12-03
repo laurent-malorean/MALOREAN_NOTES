@@ -1,6 +1,6 @@
 //! Les commandes de ce que l'application dit d'elle-même, appelées comme le fait l'interface (nom,
 //! réponse JSON en camelCase) : les avertissements du moment et le dossier du journal technique
-//! (fiche 0153), et la version de l'application avec son commit (fiche 0164). L'ouverture du dossier dans le Finder passe par le plugin d'ouverture du Mac : elle
+//! (fiche 0153), et la version de l'application avec son commit (fiche 0165). L'ouverture du dossier dans le Finder passe par le plugin d'ouverture du Mac : elle
 //! n'est pas jouée ici, seul son nom est vérifié dans le pont.
 
 #![expect(

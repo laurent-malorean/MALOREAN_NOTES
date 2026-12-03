@@ -1,4 +1,4 @@
-//! La version de l'application vue de l'interface (fiche 0164) : son numéro et le commit Git exact dont
+//! La version de l'application vue de l'interface (fiche 0165) : son numéro et le commit Git exact dont
 //! elle est construite, tels que l'assemblage les a fixés à la compilation.
 
 use serde::{Deserialize, Serialize};

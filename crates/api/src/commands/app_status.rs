@@ -1,6 +1,6 @@
 //! Ce que l'application dit d'elle-même (fiche 0153) : ses avertissements du moment, son
 //! journal technique, que l'utilisateur peut ouvrir dans le Finder, et sa version avec le commit
-//! Git dont elle est construite (fiche 0164).
+//! Git dont elle est construite (fiche 0165).
 
 use std::path::PathBuf;
 use std::sync::Arc;

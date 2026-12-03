@@ -3,7 +3,7 @@
 //! `malorean-writing` pour l'aide à l'écriture (fiche 0031) et `malorean-voice` pour la saisie
 //! vocale (fiche 0103). Tauri les pose à côté du programme de l'application, en développement
 //! comme dans l'application livrée. Il fixe aussi le commit Git dont l'application est construite
-//! (`MALOREAN_COMMIT`, fiche 0164), que l'application montre dans les Réglages.
+//! (`MALOREAN_COMMIT`, fiche 0165), que l'application montre dans les Réglages.
 
 use std::env;
 use std::fs;

@@ -1,5 +1,5 @@
 // Ce que l'application dit d'elle-même, simulé pour les parcours (fiche 0153) : les avertissements du moment, le
-// dossier du journal technique, et la version avec son commit (fiche 0164). Paramètres d'adresse : `warnings` = `index` (l'index est à reconstruire), `preferences`
+// dossier du journal technique, et la version avec son commit (fiche 0165). Paramètres d'adresse : `warnings` = `index` (l'index est à reconstruire), `preferences`
 // (des préférences illisibles ont été mises de côté) ou `both` ; `technicalLog` = `silent` (le journal est muet : aucun
 // dossier) ; `build` = `unknown` (commit inconnu) ou `modified` (modifications non commitées). Reconstruire l'index retire l'avertissement sur l'index, comme le moteur.
 import type { AppBuildItem, AppWarningsItem } from "../src/bridge";

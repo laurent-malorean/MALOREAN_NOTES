@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Preuves de scripts/sommes-de-controle.sh (fiche 0164), jouées sur de faux .dmg rangés dans un dossier temporaire :
+# Preuves de scripts/sommes-de-controle.sh (fiche 0165), jouées sur de faux .dmg rangés dans un dossier temporaire :
 #   le fichier MALOREAN-Notes-<numéro>-SHA256.txt est écrit dans le dossier, une ligne `somme  nom` par .dmg (format
 #   de `shasum -a 256`, trié par nom), ses sommes sont celles des fichiers et `shasum -a 256 -c` les relit ; son chemin
 #   est écrit sur la sortie ; un autre fichier du dossier n'y figure pas, et le relancer donne le même fichier ;

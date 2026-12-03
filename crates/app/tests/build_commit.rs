@@ -1,4 +1,4 @@
-//! Le commit de la version, fixé à la compilation (fiche 0164) : la règle de `build.rs` (`build_commit.rs`, le même
+//! Le commit de la version, fixé à la compilation (fiche 0165) : la règle de `build.rs` (`build_commit.rs`, le même
 //! fichier), jouée ici sans Git. Le commit de Git passe avant `GITHUB_SHA` ; ce qui n'est pas un numéro de commit
 //! (un chemin, un nom de machine, un message d'erreur) n'est jamais gardé.
 

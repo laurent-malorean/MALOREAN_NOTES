@@ -1,5 +1,5 @@
 // Le journal technique dans les réglages (fiche 0153) : le dossier où il est, lu à chaque ouverture des réglages, le bouton
-// qui l'ouvre dans le Finder, et la version de l'application avec son commit (fiche 0164). Rust ne dit rien d'autre : l'écran ne montre jamais le contenu du journal.
+// qui l'ouvre dans le Finder, et la version de l'application avec son commit (fiche 0165). Rust ne dit rien d'autre : l'écran ne montre jamais le contenu du journal.
 import type * as Bridge from "../bridge";
 import { errorMessage } from "../bridge/error-message";
 import { technicalLogGroup } from "../screens/technical-log-setting";

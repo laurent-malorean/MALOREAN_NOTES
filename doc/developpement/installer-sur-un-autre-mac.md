@@ -8,7 +8,7 @@ L'application n'est ni signée avec un compte développeur Apple ni notarisée. 
 
 ## Vérifier le téléchargement
 
-Chaque Release porte, avec les deux `.dmg`, un fichier `MALOREAN-Notes-<numéro>-SHA256.txt` (une ligne `somme  nom` par `.dmg`) ; les mêmes sommes et le commit complet sont aussi écrits dans le texte de la Release (fiche 0164).
+Chaque Release porte, avec les deux `.dmg`, un fichier `MALOREAN-Notes-<numéro>-SHA256.txt` (une ligne `somme  nom` par `.dmg`) ; les mêmes sommes et le commit complet sont aussi écrits dans le texte de la Release (fiche 0165).
 
 1. Télécharger le `.dmg` et le fichier de sommes dans le même dossier.
 2. Dans Terminal, depuis ce dossier : `shasum -a 256 -c MALOREAN-Notes-<numéro>-SHA256.txt`. La ligne du `.dmg` téléchargé doit finir par `: OK`. Une ligne « FAILED » dit que le fichier n'est pas celui de la Release : ne pas l'installer, le retélécharger. Une ligne « No such file » pour l'autre `.dmg` (celui qu'on n'a pas téléchargé) est normale ; `--ignore-missing` la fait taire.

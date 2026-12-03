@@ -230,7 +230,7 @@ fn base_session(
 /// l'application pour Claude (prise du tour) et pour les IA extérieures (prise de branchement).
 fn setup(app: &mut tauri::App, log: &TechnicalLog) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(TechnicalLogFolder(attach_log(app, log)));
-    // Le commit fixé à la compilation par build.rs (fiche 0164) ; rien s'il n'a pas pu être su.
+    // Le commit fixé à la compilation par build.rs (fiche 0165) ; rien s'il n'a pas pu être su.
     app.manage(AppBuildItem::new(
         env!("CARGO_PKG_VERSION"),
         option_env!("MALOREAN_COMMIT"),
