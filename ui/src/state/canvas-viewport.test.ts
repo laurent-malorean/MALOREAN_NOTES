@@ -4,6 +4,7 @@ import {
   MAX_SCALE,
   MIN_SCALE,
   ZOOM_STEP,
+  broughtIntoView,
   fitted,
   initial,
   panned,
@@ -62,5 +63,28 @@ describe("vue du canvas", () => {
     expect(
       wheeled(start, { ...wheel, ctrlKey: true, deltaY: -100 }, { x: 0, y: 0 }).scale,
     ).toBeCloseTo(Math.exp(1), 5);
+  });
+
+  it("une carte atteinte au clavier : amenée dans la vue par le plus petit déplacement, sans changer le zoom", () => {
+    const at = { x: 500, y: 300, scale: 2 };
+    // Entièrement visible, même au ras du bord : rien ne bouge.
+    const visible = { x: 0, y: 0, w: 250, h: 150 };
+    expect(broughtIntoView(at, visible, view)).toBe(at);
+    // Dépasse à droite (de 40 points de vue) : seul x bouge, juste assez pour la montrer avec une marge de 24.
+    expect(broughtIntoView(at, { x: 200, y: 0, w: 70, h: 10 }, view)).toEqual({
+      x: 500 - (1040 - 976),
+      y: 300,
+      scale: 2,
+    });
+    // Au-dessus de la vue : seul y bouge.
+    expect(broughtIntoView(at, { x: 0, y: -200, w: 10, h: 10 }, view)).toEqual({
+      x: 500,
+      y: 300 + (24 - (300 - 400)),
+      scale: 2,
+    });
+    // Plus grande que la vue : son coin haut gauche est montré.
+    expect(broughtIntoView(at, { x: -400, y: 0, w: 1000, h: 10 }, view).x).toBe(
+      500 + (24 - (500 - 800)),
+    );
   });
 });

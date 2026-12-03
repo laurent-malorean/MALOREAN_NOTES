@@ -6,6 +6,7 @@ import {
   type Viewport,
   centredOn,
   panned,
+  revealed,
   toMap,
 } from "./mind-map-viewport";
 
@@ -70,4 +71,24 @@ export function wheeled(
   }
   if (wheel.shiftKey && wheel.deltaX === 0) return panned(viewport, -wheel.deltaY, 0);
   return panned(viewport, -wheel.deltaX, -wheel.deltaY);
+}
+
+/**
+ * Une carte atteinte au clavier (spécification canvas-comportement.md § 11 bis) : la vue telle quelle si la carte y
+ * est tout entière, même au ras du bord ; sinon déplacée par le plus petit déplacement qui la montre, avec la marge
+ * d'un nœud de carte mentale montré (`revealed`), sans changer le zoom.
+ */
+export function broughtIntoView(
+  viewport: Viewport,
+  box: Rect,
+  view: { w: number; h: number },
+): Viewport {
+  const left = box.x * viewport.scale + viewport.x;
+  const top = box.y * viewport.scale + viewport.y;
+  const inside =
+    left >= 0 &&
+    top >= 0 &&
+    left + box.w * viewport.scale <= view.w &&
+    top + box.h * viewport.scale <= view.h;
+  return inside ? viewport : revealed(viewport, box, view);
 }
