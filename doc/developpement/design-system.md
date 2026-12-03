@@ -126,7 +126,25 @@ Une grille de 4 points, à employer pour toute nouvelle marge, tout nouvel écar
 
 - `--space-1` 4px, `--space-2` 8px, `--space-3` 12px, `--space-4` 16px, `--space-5` 24px, `--space-6` 32px.
 - `--control-height` 36px (hauteur d'un champ ou d'un bouton de fenêtre), `--control-radius` 8px, `--target-size` 32px (cible de clic minimale).
-- Texte de l'interface : `--ui-text-size` 15px, `--ui-label-size` 13px, `--ui-line-height` 1.5.
+- Interligne de l'interface : `--ui-line-height` 1.5.
+
+### 2.3 bis Échelles de l'interface (validées le 03/12)
+
+Toute nouvelle valeur prend une valeur de ces échelles ; une valeur écrite en dur y est ramenée quand on touche son écran (ramener 6px à 8px ou 700 à 600 change légèrement l'apparence : accepté).
+
+- **Rayons des coins** : `--radius-small` 4px, `--radius-medium` 8px (celui des contrôles, `--control-radius`), `--radius-large` 12px, `--radius-pill` 999px (forme de pilule). Les 6px actuels passent à 8px, les 10px à 12px, les 2px et 1px à 4px.
+- **Tailles de texte de l'interface** : `--ui-detail-size` 11px (détail), `--ui-small-size` 12px (petit), `--ui-label-size` 13px (libellé), `--ui-text-size` 15px (texte de l'interface), `--ui-title-size` 17px (titre de fenêtre), `--ui-heading-size` 20px (grand titre). Chaque valeur actuelle va à la taille la plus proche. Le texte des notes n'en dépend pas (§ 2.4).
+- **Graisses** : `--weight-normal` 400 et `--weight-strong` 600 ; les 700 et 500 actuels passent à 600.
+- **Superpositions**, de bas en haut (une fenêtre native `dialog`, comme le sélecteur ou la confirmation, passe au-dessus de tout, hors échelle) :
+  1. `--layer-content` 1 : ce qui dépasse à peine du contenu (outils et marque de dépôt des blocs de l'éditeur, bords des panneaux, titre collant d'un groupe des serveurs MCP) ;
+  2. `--layer-floating` 2 : ce qui flotte sur une vue (barre de contrôles de la vue) ;
+  3. `--layer-bars` 10 : les barres (bande du haut) ;
+  4. `--layer-windows` 500 : les fenêtres de l'application qui ne sont pas natives (fenêtre de recherche et son fond assombri, fenêtre d'une action du CRM) ;
+  5. `--layer-menus` 600 : tout ce qui s'ouvre sur un clic et se ferme ensuite (menu contextuel, menu des liens, menu du compte Claude, menu des réglages de Claude, liste des pays de l'agenda 12, calendrier du sélecteur de date, choix de la période, propositions du champ d'étiquettes) ; au-dessus des fenêtres, puisqu'un menu s'ouvre aussi dans une fenêtre ;
+  6. `--layer-messages` 1000 : les messages en haut à droite et l'image d'une fiche glissée du CRM ;
+  7. `--layer-tooltip` 2000 : la bulle d'aide, toujours au-dessus.
+
+  Une septième couche (messages) s'ajoute aux six prévues : le relevé l'a montrée nécessaire.
 
 ### 2.4 Lecture
 
@@ -158,7 +176,11 @@ Mesuré sur les 24 feuilles de style de `ui/src/` autres que le thème (7 100 li
 
 Fichiers les plus concernés : `ui/src/style.css` (3 120 lignes, la grande majorité des cas), puis les feuilles du CRM, du canvas, de la carte mentale et de la fenêtre de recherche.
 
-À décider avant le contrôle (avec l'utilisateur) : une échelle de rayons (par exemple petit, moyen, pilule), une échelle de tailles de texte de l'interface, des noms de graisse, et un ordre des couches (`z-index`) nommé dans le thème.
+Échelles décidées le 03/12 (§ 2.3 bis). Écarts relevés entre les superpositions actuelles et leur couche, à corriger en migrant :
+
+- Le menu contextuel, le menu du compte Claude, le menu des réglages de Claude et la liste des pays de l'agenda 12 sont à 10, au niveau de la bande du haut et de la fenêtre de recherche, et sous la fenêtre d'une action du CRM (500) ; le menu des liens est à 50. Tous vont à la couche des menus (600).
+- La fenêtre de recherche (10) et son fond (9) vont à la couche des fenêtres (500).
+- Les outils des blocs, les bords des panneaux et la réserve gauche de la bande du haut sont à 1, la barre de contrôles de la vue à 2 : déjà à leur couche.
 
 ## 4. Composants existants (inventaire du 03/12)
 
