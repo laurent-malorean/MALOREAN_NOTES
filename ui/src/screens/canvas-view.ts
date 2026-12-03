@@ -27,6 +27,7 @@ import {
   type Rect,
   type Viewport,
   ZOOM_STEP,
+  broughtIntoView,
   centredOn,
   fitted,
   initial,
@@ -184,6 +185,7 @@ class View implements CanvasView {
       elementOf: (id) => this.elements.get(id),
       chosen: () => (this.selected.length === 1 ? (this.ids("card")[0] ?? null) : null),
       choose: (id) => this.select([{ kind: "card", id }]),
+      reveal: (id) => this.reveal(id),
     });
     this.listen();
     this.attachGestures();
@@ -289,6 +291,14 @@ class View implements CanvasView {
     return this.data.cards
       .filter((c) => c.kind === "group")
       .map((c) => ({ id: c.id, title: c.label ?? "" }));
+  }
+
+  /** Une carte atteinte au clavier, amenée dans la vue sans changer le zoom (spécification § 11 bis). */
+  private reveal(id: string): void {
+    const shown = card(this.data, id);
+    if (shown === undefined) return;
+    const next = broughtIntoView(this.view, rectOf(shown), this.size());
+    if (next !== this.view) this.setView(next);
   }
 
   goToGroup(id: string): void {

@@ -125,4 +125,45 @@ describe("canvas : parcours des cartes au clavier", () => {
     await mount({ cards: [], arrows: [], extra: [] });
     expect(view().tabIndex).toBe(0);
   });
+
+  // Vue de 1000 × 640 à 100 % : le coin haut gauche du canvas au centre (x 500, y 320). « u » dépasse à droite
+  // (840 à 1040), « l » est hors de la vue (1300 à 1600), « n » touche le bas (540 à 640) sans dépasser.
+  it("une carte atteinte par une flèche est amenée dans la vue par le plus petit déplacement, sans changer le zoom", async () => {
+    const m = await mount();
+    click(cardEl("t"));
+    cardEl("t").focus();
+    expect(m.view.viewport()).toEqual({ x: 500, y: 320, scale: 1 });
+    await userEvent.keyboard("{ArrowRight}");
+    expect(focusedCard()).toBe("u");
+    expect(m.view.viewport()).toEqual({ x: 500 - (1040 - 976), y: 320, scale: 1 });
+    await userEvent.keyboard("{ArrowRight}");
+    expect(focusedCard()).toBe("l");
+    expect(m.view.viewport()).toEqual({ x: 436 - (1536 - 976), y: 320, scale: 1 });
+  });
+
+  it("rien ne bouge si la carte atteinte est déjà visible, même au ras du bord", async () => {
+    const m = await mount();
+    click(cardEl("t"));
+    cardEl("t").focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(focusedCard()).toBe("n");
+    expect(m.view.viewport()).toEqual({ x: 500, y: 320, scale: 1 });
+  });
+
+  it("Tab qui entre sur la carte choisie hors de la vue l'y amène", async () => {
+    const m = await mount();
+    click(cardEl("l"));
+    const before = document.createElement("input");
+    document.body.prepend(before);
+    before.focus();
+    await userEvent.tab();
+    expect(focusedCard()).toBe("l");
+    expect(m.view.viewport()).toEqual({ x: 500 - (1600 - 976), y: 320, scale: 1 });
+  });
+
+  it("une carte cliquée à la souris ne déplace pas la vue", async () => {
+    const m = await mount();
+    await userEvent.click(cardEl("u"));
+    expect(m.view.viewport()).toEqual({ x: 500, y: 320, scale: 1 });
+  });
 });

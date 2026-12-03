@@ -69,8 +69,8 @@
 }
 /* `:focus` et non `:focus-visible` : WebKit ne dit pas « visible » pour un bouton radio atteint aux flèches ; il ne le focalise pas au clic */
 .segmented-option input:focus + span {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-inset);
 }
 /* Chaque police se montre dans sa propre police */
 .segmented[data-field="font"] [data-value="serif"] span {

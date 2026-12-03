@@ -79,7 +79,7 @@ for (const appearance of ["light", "dark"]) {
       expect(contrast(close.color, close.backgroundColor)).toBeGreaterThanOrEqual(4.5);
     });
 
-    it("au survol « Clore » s'assombrit ou s'éclaircit sans changer de teinte, et garde un texte lisible ; au focus il a un contour orange", async () => {
+    it("au survol « Clore » s'assombrit ou s'éclaircit sans changer de teinte, et garde un texte lisible ; au focus il prend l'anneau commun du thème", async () => {
       dark();
       await mountBand();
       const close = named("Clore");
@@ -91,7 +91,7 @@ for (const appearance of ["light", "dark"]) {
       await userEvent.unhover(close);
       await userEvent.keyboard("{Tab}");
       close.focus({ focusVisible: true } as FocusOptions);
-      expect(style(close).outlineColor).toBe(themed("warning"));
+      expect(style(close).outlineColor).toBe(themed("accent"));
     });
 
     it("la corbeille reste une icône seule, grise, rouge au survol et au focus", async () => {
@@ -107,6 +107,7 @@ for (const appearance of ["light", "dark"]) {
       await userEvent.keyboard("{Tab}");
       trash.focus({ focusVisible: true } as FocusOptions);
       expect(style(trash).color).toBe(themed("danger"));
+      expect(style(trash).outlineColor).toBe(themed("accent"));
     });
 
     it("« Rouvrir » reste un bouton à bordure neutre, ni orange ni bleu plein", async () => {

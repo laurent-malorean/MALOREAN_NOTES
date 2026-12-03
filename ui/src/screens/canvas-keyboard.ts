@@ -3,6 +3,7 @@
 // (la plus haute, puis la plus à gauche). Les flèches vont à la carte la plus proche dans leur direction ; Entrée entre
 // dans la carte, où Tab et Maj + Tab parcourent ses liens en boucle ; Échap revient à la carte. Les liens d'une carte
 // restent hors de l'ordre de Tab tant qu'on n'y est pas entré : la carte tient seule l'ordre de Tab de son contenu.
+// Une carte atteinte au clavier est amenée dans la vue (le plus petit déplacement, zoom inchangé).
 import type { CanvasCardItem } from "../bridge";
 
 export interface CardKeyboardHost {
@@ -14,6 +15,8 @@ export interface CardKeyboardHost {
   chosen(): string | null;
   /** Choisit la carte (elle devient la sélection). */
   choose(id: string): void;
+  /** Amène la carte dans la vue, sans changer le zoom ; rien si elle y est déjà. */
+  reveal(id: string): void;
 }
 
 export interface CardKeyboard {
@@ -212,11 +215,16 @@ class Keyboard implements CardKeyboard {
     if (next !== undefined) focus(next);
   }
 
-  /** Une carte atteinte au clavier devient la carte choisie ; quitter une carte où l'on était entré en sort. */
+  /**
+   * Une carte atteinte devient la carte choisie ; quitter une carte où l'on était entré en sort. Atteinte au clavier
+   * (Tab, flèches : `:focus-visible`), elle est amenée dans la vue ; cliquée à la souris, la vue ne bouge pas.
+   */
   private focused(target: HTMLElement): void {
     if (!target.classList.contains("canvas-card")) return;
     if (this.entered !== null && this.entered !== target) this.leave();
-    this.choose(target.dataset.id ?? "");
+    const id = target.dataset.id ?? "";
+    this.choose(id);
+    if (target.matches(":focus-visible")) this.host.reveal(id);
   }
 }
 

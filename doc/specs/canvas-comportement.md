@@ -133,7 +133,7 @@ Un canvas venu d'Obsidian qui contient une autre couleur est affiché tel quel, 
 - **Les flèches** vont à la carte la plus proche dans leur direction : parmi les cartes dont le centre est devant (à 45° de part et d'autre de la direction), sinon dans tout le demi-plan devant, la plus proche à vol d'oiseau ; un groupe qui entoure la carte de départ n'est dans aucune direction. Sans carte dans la direction, rien ne bouge.
 - **Entrée entre dans la carte** : le focus va à son premier lien (lien d'une carte de note, adresse d'une carte page web, liens du texte d'une carte texte) ; Tab et Maj + Tab passent d'un lien à l'autre, en boucle, sans sortir de la carte ; Entrée sur un lien l'ouvre. Une carte sans lien ne change rien à Entrée.
 - **Échap revient à la carte** ; ses liens quittent l'ordre de Tab. Tant qu'on n'est pas entré dans une carte, ses liens ne sont pas dans l'ordre de Tab.
-- La vue ne se déplace pas vers la carte atteinte : une carte hors de la vue se montre par « Zoom sur la sélection » (Maj + 2).
+- **Une carte atteinte au clavier est amenée dans la vue** (Tab qui entre dans les cartes, flèches ; décidé le 03/12, fiche 0164) : par le plus petit déplacement qui la montre tout entière, avec une marge de 24 points (celle d'un nœud de carte mentale montré), sans changer le zoom ; une carte plus grande que la vue montre son coin haut gauche. Rien ne bouge si elle est déjà tout entière dans la vue, même au ras du bord. Une carte cliquée à la souris ne déplace pas la vue. « Zoom sur la sélection » (Maj + 2) reste le moyen de la voir de près.
 
 ## 12. Exporter en image
 

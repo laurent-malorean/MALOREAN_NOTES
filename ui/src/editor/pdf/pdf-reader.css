@@ -99,7 +99,8 @@
   outline: none;
 }
 .pdf-reader-pages:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--accent);
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-inset);
 }
 .pdf-reader-pages[hidden],
 .pdf-reader-message[hidden] {

@@ -85,10 +85,6 @@
   width: var(--canvas-icon-size);
   height: var(--canvas-icon-size);
 }
-/* Focus clavier forcé : l'anneau de WebKit, que la plupart des composants gardent (pas de style `:focus-visible` à eux). */
-.catalog-focus {
-  outline: auto 5px -webkit-focus-ring-color;
-}
 /* Une surface flottante (menu, bulle d'aide, barre de la vue) montrée à sa place dans la page. */
 .catalog-static.catalog-static {
   position: relative;

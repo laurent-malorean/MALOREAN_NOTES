@@ -112,8 +112,8 @@
   font-weight: var(--weight-strong);
 }
 .crm-pill:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 /* Le point de couleur d'un projet ou d'une étiquette : toujours là, cerné pour se voir sur l'accent. */
 .crm-pill-colored::before {

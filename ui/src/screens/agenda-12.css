@@ -65,11 +65,6 @@
   background: color-mix(in srgb, var(--warning) 85%, var(--text));
   border-color: color-mix(in srgb, var(--warning) 85%, var(--text));
 }
-.agenda-action.agenda-close:focus-visible,
-.confirmation-buttons .agenda-closing-choice:focus-visible {
-  outline: 2px solid var(--warning);
-  outline-offset: 2px;
-}
 .agenda-icon-action {
   display: inline-flex;
   align-items: center;
@@ -90,10 +85,6 @@
 .agenda-icon-action:focus-visible {
   color: var(--danger);
   background: var(--selected);
-}
-.agenda-icon-action:focus-visible {
-  outline: 2px solid var(--danger);
-  outline-offset: 1px;
 }
 
 /* Bandeau du haut : le titre, puis les outils groupés comme les pilules de la barre */

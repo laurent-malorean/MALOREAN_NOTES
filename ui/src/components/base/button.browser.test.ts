@@ -4,6 +4,7 @@ import "../../style.css";
 import "../../theme.css";
 import { actionButton, buttonSlot, iconButton, placeButtons, textButton } from "./button";
 import { HELP_DELAY_MS, connectTooltips } from "./tooltip";
+import { alpha, contrast, luminance, themed, unitChannels } from "../../../test-support/colors";
 
 const svg = () => document.createElementNS("http://www.w3.org/2000/svg", "svg");
 
@@ -239,4 +240,62 @@ describe("bouton d'un gabarit HTML", () => {
     root.innerHTML = buttonSlot("fermer") + buttonSlot("ouvrir");
     expect(() => placeButtons(root, { ouvrir: textButton("Ouvrir") })).toThrow(/fermer/);
   });
+});
+
+// Survol des variantes (fiche 0164, cas tranchés, seconde série) : le fond des boutons d'outil, principal et danger
+// s'assombrit légèrement en thème clair et s'éclaircit en thème sombre, par des variables du thème ; le grisé ne
+// réagit pas ; le libellé reste lisible.
+describe("survol des variantes outil, principale et danger", () => {
+  afterEach(async () => {
+    await userEvent.unhover(document.body);
+    delete document.documentElement.dataset.appearance;
+  });
+
+  for (const appearance of ["light", "dark"] as const) {
+    const dark = appearance === "dark";
+    const setTheme = () => {
+      if (dark) document.documentElement.dataset.appearance = "dark";
+    };
+
+    for (const look of ["primary", "danger"] as const) {
+      it(`${look}, thème ${appearance} : le fond ${dark ? "s'éclaircit" : "s'assombrit"} (variable du thème), le libellé reste lisible`, async () => {
+        setTheme();
+        const button = textButton("Enregistrer", { look });
+        document.body.append(button);
+        const rest = getComputedStyle(button).backgroundColor;
+        await userEvent.hover(button);
+        const hovered = getComputedStyle(button).backgroundColor;
+        expect(hovered).toBe(themed(`button-hover-${look}-background`, "backgroundColor"));
+        if (dark) expect(luminance(hovered)).toBeGreaterThan(luminance(rest));
+        else expect(luminance(hovered)).toBeLessThan(luminance(rest));
+        expect(contrast(getComputedStyle(button).color, hovered)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+
+    it(`tool, thème ${appearance} : un voile ${dark ? "clair" : "sombre"} léger sur le fond transparent`, async () => {
+      setTheme();
+      const button = textButton("Reconstruire", { look: "tool" });
+      document.body.append(button);
+      expect(alpha(getComputedStyle(button).backgroundColor)).toBe(0);
+      await userEvent.hover(button);
+      const hovered = getComputedStyle(button).backgroundColor;
+      expect(hovered).toBe(themed("button-hover-tool-background", "backgroundColor"));
+      expect(alpha(hovered)).toBeGreaterThan(0);
+      expect(alpha(hovered)).toBeLessThanOrEqual(0.1);
+      expect(unitChannels(hovered)).toEqual(dark ? [1, 1, 1] : [0, 0, 0]);
+    });
+
+    it(`grisé, thème ${appearance} : le survol ne change rien`, async () => {
+      setTheme();
+      for (const look of ["tool", "primary", "danger"] as const) {
+        const button = textButton("Enregistrer", { look });
+        button.disabled = true;
+        document.body.replaceChildren(button);
+        const rest = getComputedStyle(button).backgroundColor;
+        await userEvent.hover(button, { force: true });
+        expect(getComputedStyle(button).backgroundColor).toBe(rest);
+        await userEvent.unhover(button, { force: true });
+      }
+    });
+  }
 });
