@@ -6,12 +6,9 @@ import { describe, expect, it } from "vitest";
 
 import.meta.glob("../../**/*.css", { eager: true });
 
-/** Le contour au focus que la spécification de l'agenda 12 (§ 4.2) fixe autrement : orange pour « Clore », rouge de
- *  danger pour la corbeille. */
-const EXCEPTIONS = new Set([
-  "screens/agenda-12.css: .agenda-action.agenda-close:focus-visible, .confirmation-buttons .agenda-closing-choice:focus-visible",
-  "screens/agenda-12.css: .agenda-icon-action:focus-visible",
-]);
+/** Aucune exception : « Clore » et la corbeille de l'agenda 12 ont rejoint l'anneau commun (fiche 0164, décidé par
+ *  l'utilisateur le 03/12). Une exception à venir doit être motivée par une spécification écrite. */
+const EXCEPTIONS = new Set<string>([]);
 
 interface Rule {
   readonly where: string;
