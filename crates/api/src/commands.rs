@@ -9,8 +9,7 @@ use tauri::{Runtime, State};
 
 use crate::{
     ApiError, AttachedFile, IndexOverviewItem, LinkingNoteItem, NoteContent, NoteListItem,
-    NoteOrderItem, SaveResult, SavedNote, SearchResultItem, Session, TagItem, TrashInfo,
-    WorkspaceNoteItem,
+    NoteOrderItem, SaveResult, SavedNote, SearchResultItem, Session, TrashInfo, WorkspaceNoteItem,
 };
 
 /// Événement envoyé à l'interface quand l'espace de travail change hors de l'application ;
@@ -123,17 +122,6 @@ pub async fn list_recent_notes(
 ) -> Result<Vec<NoteListItem>, ApiError> {
     let session = Arc::clone(&session);
     in_background(move || session.list_recent_notes(&paths)).await
-}
-
-/// Chaque étiquette de l'espace de travail et son nombre de notes.
-///
-/// # Errors
-///
-/// Le message de l'erreur, prêt à afficher : voir la méthode correspondante de [`Session`].
-#[tauri::command]
-pub async fn list_tags(session: SharedSession<'_>) -> Result<Vec<TagItem>, ApiError> {
-    let session = Arc::clone(&session);
-    in_background(move || session.list_tags()).await
 }
 
 /// Reconstruit l'index de l'espace de travail ouvert, à partir de ses fichiers.
@@ -459,12 +447,13 @@ pub fn invoke_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         list_backlinks,
         list_all_notes,
         list_tagged_notes,
-        list_tags,
+        tags::list_tags,
         folders::count_notes_by_folder,
         tags::note_tags,
         tags::change_note_tags,
         rebuild_index,
         index_overview,
+        app_status::app_build_info,
         app_status::app_warnings,
         app_status::technical_log_folder,
         app_status::open_technical_log_folder,

@@ -1,5 +1,6 @@
-//! Ce que l'application dit d'elle-même (fiche 0153) : ses avertissements du moment, et son
-//! journal technique, que l'utilisateur peut ouvrir dans le Finder.
+//! Ce que l'application dit d'elle-même (fiche 0153) : ses avertissements du moment, son
+//! journal technique, que l'utilisateur peut ouvrir dans le Finder, et sa version avec le commit
+//! Git dont elle est construite (fiche 0164).
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -8,7 +9,7 @@ use tauri::{AppHandle, Runtime, State};
 use tauri_plugin_opener::OpenerExt;
 
 use super::{SharedSession, in_background};
-use crate::{ApiError, AppWarningsItem};
+use crate::{ApiError, AppBuildItem, AppWarningsItem};
 
 /// Le dossier du journal technique, tel que l'assemblage l'a préparé ; rien si le dossier des
 /// données de l'application n'a pas pu recevoir le journal (le journal est alors muet).
@@ -33,6 +34,14 @@ impl TechnicalLogFolder {
 pub async fn app_warnings(session: SharedSession<'_>) -> Result<AppWarningsItem, ApiError> {
     let session = Arc::clone(&session);
     in_background(move || Ok(session.app_warnings())).await
+}
+
+/// La version de l'application et le commit dont elle est construite, fixés à la compilation par
+/// l'assemblage.
+#[tauri::command]
+#[must_use]
+pub fn app_build_info(build: State<'_, AppBuildItem>) -> AppBuildItem {
+    build.inner().clone()
 }
 
 /// Où est le journal technique : le chemin de son dossier, tel que le Finder le montre.

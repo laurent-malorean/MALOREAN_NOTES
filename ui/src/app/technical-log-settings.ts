@@ -1,12 +1,15 @@
-// Le journal technique dans les réglages (fiche 0153) : le dossier où il est, lu à chaque ouverture des réglages, et le bouton
-// qui l'ouvre dans le Finder. Rust ne dit rien d'autre : l'écran ne montre jamais le contenu du journal.
+// Le journal technique dans les réglages (fiche 0153) : le dossier où il est, lu à chaque ouverture des réglages, le bouton
+// qui l'ouvre dans le Finder, et la version de l'application avec son commit (fiche 0164). Rust ne dit rien d'autre : l'écran ne montre jamais le contenu du journal.
 import type * as Bridge from "../bridge";
 import { errorMessage } from "../bridge/error-message";
 import { technicalLogGroup } from "../screens/technical-log-setting";
 import type { Messages } from "./messages";
 
 export interface TechnicalLogSettingsDeps extends Pick<Messages, "run"> {
-  readonly backend: Pick<typeof Bridge, "technicalLogFolder" | "openTechnicalLogFolder">;
+  readonly backend: Pick<
+    typeof Bridge,
+    "appBuildInfo" | "technicalLogFolder" | "openTechnicalLogFolder"
+  >;
 }
 
 export interface TechnicalLogSettings {
@@ -25,6 +28,12 @@ export function createTechnicalLogSettings(deps: TechnicalLogSettingsDeps): Tech
         (folder) => mine === latest && setting.show({ kind: "shown", folder }),
         (error) =>
           mine === latest && setting.show({ kind: "unavailable", message: errorMessage(error) }),
+      );
+      deps.backend.appBuildInfo().then(
+        (build) => mine === latest && setting.showBuild({ kind: "shown", build }),
+        (error) =>
+          mine === latest &&
+          setting.showBuild({ kind: "unavailable", message: errorMessage(error) }),
       );
       return [setting.element];
     },

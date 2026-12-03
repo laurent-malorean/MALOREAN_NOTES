@@ -110,22 +110,36 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
       - name: Télécharger les deux .dmg
         uses: actions/download-artifact@v4.1.8
         with:
           pattern: MALOREAN-Notes-dmg-*
           merge-multiple: true
           path: livraison
-      - name: Créer la Release du tag et y joindre les deux .dmg
+      - name: Calculer les sommes de contrôle des .dmg
+        # Une ligne « somme  nom » par .dmg dans livraison/MALOREAN-Notes-<numéro>-SHA256.txt (scripts/sommes-de-controle.sh,
+        # fiche 0164) : calculées ici, sur les fichiers exacts qui vont dans la Release.
+        env:
+          NUMERO: ${{ needs.verifier.outputs.numero }}
+        run: |
+          set -euo pipefail
+          [ -f "livraison/MALOREAN-Notes-${NUMERO}-aarch64.dmg" ] || { echo "dmg aarch64 absent" >&2; exit 1; }
+          [ -f "livraison/MALOREAN-Notes-${NUMERO}-x86_64.dmg" ] || { echo "dmg x86_64 absent" >&2; exit 1; }
+          fichier=$(scripts/sommes-de-controle.sh livraison)
+          [ "$fichier" = "$PWD/livraison/MALOREAN-Notes-${NUMERO}-SHA256.txt" ] || { echo "fichier de sommes inattendu : $fichier" >&2; exit 1; }
+          cat "$fichier"
+      - name: Créer la Release du tag et y joindre les deux .dmg et leurs sommes de contrôle
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           NUMERO: ${{ needs.verifier.outputs.numero }}
+          COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
           ls -l livraison
-          [ -f "livraison/MALOREAN-Notes-${NUMERO}-aarch64.dmg" ] || { echo "dmg aarch64 absent" >&2; exit 1; }
-          [ -f "livraison/MALOREAN-Notes-${NUMERO}-x86_64.dmg" ] || { echo "dmg x86_64 absent" >&2; exit 1; }
           cat > notes.md <<NOTES
           Application non signée : au premier lancement, clic droit sur l'application puis Ouvrir (le fichier LISEZ-MOI.txt du .dmg l'explique).
 
@@ -135,8 +149,16 @@ jobs:
           - « Processeur Intel » : MALOREAN-Notes-${NUMERO}-x86_64.dmg (Mac Intel).
 
           macOS 13 (Ventura) ou plus récent, pour les deux.
+
+          Commit : ${COMMIT}
+          (l'application en montre les 12 premiers caractères : Réglages, Journal technique.)
+
+          Sommes de contrôle SHA-256 (fichier MALOREAN-Notes-${NUMERO}-SHA256.txt, joint à cette Release ; vérification : shasum -a 256 -c MALOREAN-Notes-${NUMERO}-SHA256.txt dans le dossier des fichiers téléchargés) :
+
           NOTES
-          gh release create "$TAG" livraison/*.dmg \
+          # Les sommes en bloc de code (quatre espaces) : copiées telles quelles, sans que le shell n'en interprète rien.
+          sed 's/^/    /' "livraison/MALOREAN-Notes-${NUMERO}-SHA256.txt" >> notes.md
+          gh release create "$TAG" livraison/*.dmg "livraison/MALOREAN-Notes-${NUMERO}-SHA256.txt" \
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
             --title "MALOREAN Notes $NUMERO" \

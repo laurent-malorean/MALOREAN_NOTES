@@ -1,6 +1,6 @@
 //! Les commandes de ce que l'application dit d'elle-même, appelées comme le fait l'interface (nom,
 //! réponse JSON en camelCase) : les avertissements du moment et le dossier du journal technique
-//! (fiche 0153). L'ouverture du dossier dans le Finder passe par le plugin d'ouverture du Mac : elle
+//! (fiche 0153), et la version de l'application avec son commit (fiche 0164). L'ouverture du dossier dans le Finder passe par le plugin d'ouverture du Mac : elle
 //! n'est pas jouée ici, seul son nom est vérifié dans le pont.
 
 #![expect(
@@ -13,9 +13,9 @@ use crate::common;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use api::Session;
 use api::commands::app_status::TechnicalLogFolder;
 use api::commands::invoke_handler;
+use api::{AppBuildItem, Session};
 use application::testing::{FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore};
 use serde_json::{Value, json};
 use tauri::ipc::{CallbackFn, InvokeBody};
@@ -29,6 +29,19 @@ const BRIDGE_SOURCE: &str = include_str!("../../../../ui/src/bridge/app-status.t
 
 /// Une fenêtre simulée ; `preferences` : les préférences de la session ; `folder` : le dossier du journal.
 fn window(preferences: FakePreferences, folder: Option<&str>) -> WebviewWindow<MockRuntime> {
+    window_built(
+        preferences,
+        folder,
+        AppBuildItem::new("1.2.3", Some("0aa67dc2e1ab"), false),
+    )
+}
+
+/// La même, avec la version et le commit que l'assemblage a fixés à la compilation.
+fn window_built(
+    preferences: FakePreferences,
+    folder: Option<&str>,
+    build: AppBuildItem,
+) -> WebviewWindow<MockRuntime> {
     let session = Session::new(
         Arc::new(FakeOpener::new(Arc::new(InMemoryNoteStore::default()))),
         Arc::new(preferences),
@@ -38,6 +51,7 @@ fn window(preferences: FakePreferences, folder: Option<&str>) -> WebviewWindow<M
     let app = mock_builder()
         .manage(Arc::new(session))
         .manage(TechnicalLogFolder(folder.map(PathBuf::from)))
+        .manage(build)
         .invoke_handler(invoke_handler())
         .build(mock_context(noop_assets()))
         .unwrap();
@@ -100,9 +114,42 @@ fn a_silent_log_has_no_folder_and_says_so() {
     );
 }
 
+fn build_answer(build: AppBuildItem) -> Value {
+    call(
+        &window_built(FakePreferences::default(), None, build),
+        "app_build_info",
+    )
+    .unwrap()
+}
+
 #[test]
-fn the_bridge_names_the_three_commands() {
+fn the_build_is_the_version_and_the_commit_fixed_at_compilation() {
+    assert_eq!(
+        build_answer(AppBuildItem::new("1.2.3", Some("0aa67dc2e1ab"), false)),
+        json!({ "version": "1.2.3", "commit": "0aa67dc2e1ab", "modified": false })
+    );
+}
+
+#[test]
+fn a_build_with_uncommitted_changes_says_so() {
+    assert_eq!(
+        build_answer(AppBuildItem::new("0.1.0", Some("0aa67dc2e1ab"), true)),
+        json!({ "version": "0.1.0", "commit": "0aa67dc2e1ab", "modified": true })
+    );
+}
+
+#[test]
+fn a_build_without_a_known_commit_has_none_rather_than_a_text() {
+    assert_eq!(
+        build_answer(AppBuildItem::new("0.1.0", None, false)),
+        json!({ "version": "0.1.0", "commit": null, "modified": false })
+    );
+}
+
+#[test]
+fn the_bridge_names_the_four_commands() {
     for name in [
+        "\"app_build_info\"",
         "\"app_warnings\"",
         "\"technical_log_folder\"",
         "\"open_technical_log_folder\"",

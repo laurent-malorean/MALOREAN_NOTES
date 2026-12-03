@@ -7,6 +7,7 @@ use crate::ApiError;
 
 mod agenda_12;
 mod agenda_12_change;
+mod build;
 mod canvas;
 mod claude;
 mod claude_load;
@@ -33,6 +34,7 @@ pub use agenda_12_change::{Agenda12ClosingItem, Agenda12EventChangeItem, Agenda1
 pub(crate) use agenda_12_change::{
     columns as agenda_12_columns, country as agenda_12_country, month as agenda_12_month,
 };
+pub use build::AppBuildItem;
 pub use canvas::{CanvasArrowItem, CanvasCardItem, CanvasExtraItem, CanvasFileItem, CanvasItem};
 pub use claude::{ActionKindItem, AgentStateItem, ClaudeEventItem, ClaudeStatusItem};
 pub use connection::{AiWorkspaceItem, AppToolItem, ConnectionInfo, ConnectionKeyItem};

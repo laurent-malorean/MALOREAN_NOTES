@@ -457,6 +457,8 @@ run_barrier() {
     step "macOS minimum : 13.0 déclaré, contrôle de la construction ; dmg fabriqué à la main (fiche 0115)"
     scripts/test-macos-minimum.sh
     scripts/test-fabriquer-dmg.sh
+    step "Sommes de contrôle des dmg livrés (fiche 0164)"
+    scripts/test-sommes-de-controle.sh
   fi
   if printf '%s\n' "$changed" | grep -q -E '^(scripts/|\.github/workflows/)'; then
     step "Mutation par groupes : matrice, exhaustivité, travail GitHub (fiche 0059)"
@@ -612,6 +614,8 @@ if [ -f Cargo.toml ]; then
   step "macOS minimum : 13.0 déclaré, contrôle de la construction ; dmg fabriqué à la main (fiche 0115)"
   scripts/test-macos-minimum.sh
   scripts/test-fabriquer-dmg.sh
+  step "Sommes de contrôle des dmg livrés (fiche 0164)"
+  scripts/test-sommes-de-controle.sh
 fi
 
 if [ -n "$STARTED_TREE" ]; then
