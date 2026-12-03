@@ -5,7 +5,7 @@ import { t } from "../i18n";
 import type { CanvasDeps } from "../screens/canvas-pane";
 import type { PaneBackend } from "../screens/note-pane";
 import { askName } from "../screens/name-prompt";
-import { openPicker } from "../screens/picker";
+import { openPicker } from "../components/assembled/picker";
 import { folderOf } from "../state/folders";
 import { matchingNotes } from "../state/quick-open";
 

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { setLanguage, useCatalog } from "../i18n";
 import { createCountryField } from "./agenda-12-country";
-import { dateField } from "./date-picker";
+import { dateField } from "../components/assembled/date-picker";
 import "../theme.css";
 import "../style.css";
 

@@ -54,7 +54,7 @@
   }
   .agenda-events .agenda-date,
   .agenda-events .agenda-year {
-    font-size: calc(var(--ui-label-size) - 1px);
+    font-size: var(--ui-small-size);
   }
 }
 
@@ -124,7 +124,7 @@
 }
 .agenda-title {
   grid-column: 5;
-  font-weight: 500;
+  font-weight: var(--weight-strong);
 }
 
 /* La pastille de l'année : verte, orange, marron, ou neutre si l'année est passée. */

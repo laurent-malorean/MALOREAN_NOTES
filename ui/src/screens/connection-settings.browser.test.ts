@@ -19,6 +19,7 @@ import {
   workspacesLoading,
   workspacesTitle,
 } from "./connection-settings";
+import { outOfTabOrder } from "../../test-support/contract";
 
 afterEach(() => document.body.replaceChildren());
 
@@ -61,6 +62,12 @@ function setup(
 }
 
 describe("partie « Brancher une IA » de l'écran de réglages", () => {
+  it("chaque case d'un espace de travail est atteinte par Tab (fiche 0166)", () => {
+    const t = setup(KEY);
+    expect(t.frame.querySelectorAll("input[type=checkbox]").length).toBe(WORKSPACES.length);
+    expect(outOfTabOrder(t.frame)).toEqual([]);
+  });
+
   it("dit ce qu'elle fait tant que l'état est lu, sans aucun bouton", () => {
     const t = setup(null);
     expect(t.frame.querySelector("legend")?.textContent).toBe("Brancher une IA");

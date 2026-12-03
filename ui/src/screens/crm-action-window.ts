@@ -30,7 +30,9 @@ import {
   type WindowModel,
 } from "./crm-action-fields";
 import { linkedNotesSection, tagsSection } from "./crm-action-links";
-import { actionButton, h, panelMicrophone } from "./crm-dom";
+import { actionButton } from "../components/base/button";
+import { h } from "../components/base/element";
+import { panelMicrophone } from "./crm-dom";
 import "./crm-action-window.css";
 
 /** Ce que la fenêtre demande à l'écran du CRM et à l'application. */

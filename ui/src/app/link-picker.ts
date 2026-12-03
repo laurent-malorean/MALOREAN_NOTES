@@ -5,7 +5,7 @@ import type * as Bridge from "../bridge";
 import type { LinkableItem } from "../bridge";
 import { t } from "../i18n";
 import { linkEntry } from "../screens/link-entry";
-import { openPicker } from "../screens/picker";
+import { openPicker } from "../components/assembled/picker";
 import { matchingLinkable } from "../state/link-choice";
 
 /** Ce que la recherche demande à Rust : tout ce qu'on peut lier. */

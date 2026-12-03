@@ -1,9 +1,9 @@
 import { t } from "../i18n";
 import { commandShortcut } from "../state/format-bar";
-import { appIcon } from "./app-icons";
-import { setHelp } from "./tooltip";
+import { appIcon } from "../components/base/icon";
+import { setHelp } from "../components/base/tooltip";
 import { buildDisplayTools } from "./editor-tools";
-import { buildWindowBar } from "./window-bar";
+import { buildWindowBar } from "../components/assembled/window-bar";
 
 /** Les éléments de la fenêtre, cherchés une seule fois. */
 export interface Layout {
@@ -95,7 +95,7 @@ const welcomeHtml = (): string => `
       <div class="welcome-drag" data-tauri-drag-region></div>
       <h1>${h(t("commun-nom-application"))}</h1>
       <p>${h(t("fenetre-accueil-texte"))}</p>
-      <button class="primary" data-add>${h(t("fenetre-accueil-choisir"))}</button>
+      <button tabindex="0" class="primary" data-add>${h(t("fenetre-accueil-choisir"))}</button>
     </section>`;
 
 /** La bande du haut : la réserve gauche, puis la recherche et les outils d'affichage. */
@@ -112,13 +112,13 @@ const windowBarHtml = (): string => `
 
 /** Un bouton de la barre latérale : son dessin du jeu d'icônes, puis son nom. */
 const sideEntryHtml = (attribute: string, icon: string, label: string, title?: string): string =>
-  `<button class="side-entry" ${attribute}${title === undefined ? "" : ` title="${h(title)}"`}>${icon}<span class="side-entry-name">${h(label)}</span></button>`;
+  `<button tabindex="0" class="side-entry" ${attribute}${title === undefined ? "" : ` title="${h(title)}"`}>${icon}<span class="side-entry-name">${h(label)}</span></button>`;
 
 /** La barre latérale : espace de travail, Favoris et Récentes, dossiers, étiquettes, pied de colonne. */
 const foldersHtml = (): string => `
       <aside class="folders">
         <header class="side-panel-header">
-          <button class="workspace-switcher" aria-haspopup="menu"><span class="workspace-name"></span></button>
+          <button tabindex="0" class="workspace-switcher" aria-haspopup="menu"><span class="workspace-name"></span></button>
         </header>
         <nav class="side-shortcuts">
           ${sideEntryHtml("data-favorites", iconHtml("star"), t("commun-favoris"), t("fenetre-favoris-aide"))}
@@ -126,13 +126,13 @@ const foldersHtml = (): string => `
         </nav>
         <div class="side-heading">
           <span class="side-heading-name">${h(t("commun-dossiers"))}</span>
-          <button class="icon" data-new-folder title="${h(t("commun-nouveau-dossier"))}" aria-label="${h(t("commun-nouveau-dossier"))}">＋</button>
+          <button tabindex="0" class="icon" data-new-folder title="${h(t("commun-nouveau-dossier"))}" aria-label="${h(t("commun-nouveau-dossier"))}">＋</button>
         </div>
         <nav class="folders-list"></nav>
         <nav class="tags-list" aria-label="${h(t("commun-etiquettes"))}" hidden></nav>
         <footer class="side-panel-footer">
           ${sideEntryHtml("data-trash", iconHtml("trash"), t("commun-corbeille"))}
-          <button class="side-entry" data-settings>${iconHtml("settings")}<span class="side-entry-name">${h(t("commun-reglages"))}</span><span class="side-entry-shortcut" aria-hidden="true">${h(commandShortcut("open-settings") ?? "")}</span></button>
+          <button tabindex="0" class="side-entry" data-settings>${iconHtml("settings")}<span class="side-entry-name">${h(t("commun-reglages"))}</span><span class="side-entry-shortcut" aria-hidden="true">${h(commandShortcut("open-settings") ?? "")}</span></button>
         </footer>
       </aside>`;
 
@@ -141,7 +141,7 @@ const notesPanelHtml = (): string => `
       <aside class="notes-panel">
         <header class="side-panel-header">
           <span class="list-heading"></span>
-          <button class="new-content-button" data-new-menu aria-label="${h(t("fenetre-nouveau-contenu"))}" aria-haspopup="menu" aria-expanded="false"><span aria-hidden="true">＋</span> ${h(t("fenetre-nouveau"))}</button>
+          <button tabindex="0" class="new-content-button" data-new-menu aria-label="${h(t("fenetre-nouveau-contenu"))}" aria-haspopup="menu" aria-expanded="false"><span aria-hidden="true">＋</span> ${h(t("fenetre-nouveau"))}</button>
         </header>
         <div class="tag-filter" hidden></div>
         <label class="note-order">${h(t("commun-trier-par"))} <select aria-label="${h(t("commun-trier-la-liste"))}"></select></label>
@@ -163,7 +163,7 @@ const searchWindowHtml = (): string => `
     <dialog class="search-window" aria-label="${h(t("fenetre-recherche-resultats"))}">
       <div class="search-window-bar">
         <div class="search-filters" role="group" aria-label="${h(t("recherche-filtres"))}"></div>
-        <button class="icon search-window-close" aria-label="${h(t("fenetre-recherche-fermer"))}" title="${h(t("fenetre-recherche-fermer-aide"))}">×</button>
+        <button tabindex="0" class="icon search-window-close" aria-label="${h(t("fenetre-recherche-fermer"))}" title="${h(t("fenetre-recherche-fermer-aide"))}">×</button>
       </div>
       <div class="search-body">
         <div class="search-list"></div>

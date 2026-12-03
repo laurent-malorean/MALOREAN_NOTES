@@ -2,10 +2,12 @@
 import { type Columns, MAX_COLUMNS, type Placement, type TabDrop } from "../state/columns";
 import { t } from "../i18n";
 import type { CommandId } from "../state/commands";
-import { buildFormatBar } from "./format-bar";
-import { MICROPHONE_COMMAND } from "./microphone";
+import { MICROPHONE_COMMAND } from "../state/format-bar";
+import { buildFormatBar } from "../components/assembled/format-bar";
 import type { NoteRenaming } from "./note-menu";
 import { renderTabs } from "./tabs-view";
+import { iconButton } from "../components/base/button";
+import { reachable } from "../components/base/reachable";
 
 /** Ce qu'une colonne offre à l'éditeur qui s'y pose : son élément, la place des étiquettes, des liens entrants et des notes proches. */
 export interface ColumnParts {
@@ -159,12 +161,12 @@ function columnElement(
   tabs.className = "tabs";
   tabs.setAttribute("role", "tablist");
   tabs.setAttribute("aria-label", t("notes-onglets"));
-  const split = document.createElement("button");
-  split.className = "icon column-split";
-  split.title = t("commun-diviser-la-colonne");
-  split.textContent = "◫";
+  const split = iconButton("◫", t("commun-diviser-la-colonne"), {
+    look: "icon",
+    className: "column-split",
+  });
   split.addEventListener("click", () => handlers.split());
-  const star = document.createElement("button");
+  const star = reachable(document.createElement("button"));
   star.className = "icon favorite-star";
   header.append(headerMicrophone(handlers.command), tabs, star, split);
   const format = document.createElement("div");
@@ -199,7 +201,7 @@ function columnElement(
  * un clic ne change pas le focus : le champ garde son curseur.
  */
 function headerMicrophone(run: (command: CommandId) => void): HTMLButtonElement {
-  const button = document.createElement("button");
+  const button = reachable(document.createElement("button"));
   button.type = "button";
   button.className = "format-button column-microphone";
   button.dataset.command = MICROPHONE_COMMAND;

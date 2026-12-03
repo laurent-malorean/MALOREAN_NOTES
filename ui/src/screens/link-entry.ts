@@ -2,8 +2,8 @@
 import type { LinkableItem } from "../bridge";
 import { t } from "../i18n";
 import { linkIcon } from "../state/link-choice";
-import { appIcon } from "./app-icons";
-import type { PickerEntry } from "./picker";
+import { appIcon } from "../components/base/icon";
+import type { PickerEntry } from "../components/assembled/picker";
 
 /**
  * Ce que montre la ligne d'un contenu liable : son icône, son titre et son dossier, qui sépare deux

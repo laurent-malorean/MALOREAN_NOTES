@@ -5,6 +5,7 @@
 import { NO_DICTATION } from "../editor/voice/text-field";
 import { t } from "../i18n";
 import { folderChoices, newFolderPath } from "../state/folder-choice";
+import { textButton } from "../components/base/button";
 
 export interface FolderChoiceOptions {
   /** L'identifiant du contrôle ; son aide a le même, suivi de « -help ». */
@@ -29,10 +30,7 @@ const NEW_VALUE = "\0nouveau";
 const NO_FOLDER = "";
 
 function button(text: string, onClick: () => void): HTMLButtonElement {
-  const element = document.createElement("button");
-  element.type = "button";
-  element.className = "tool";
-  element.textContent = text;
+  const element = textButton(text, { look: "tool" });
   element.addEventListener("click", onClick);
   return element;
 }

@@ -13,9 +13,10 @@ import {
   saveSettingsCategory,
   sectionTitle,
 } from "../state/settings-categories";
-import { type AppIcon, appIcon } from "./app-icons";
-import { choiceField, type Editing, numberField } from "./settings-controls";
+import { type AppIcon, appIcon } from "../components/base/icon";
+import { choiceField, type Editing, numberField } from "../components/assembled/settings-controls";
 import { settingsPreview } from "./settings-preview";
+import { iconButton, textButton } from "../components/base/button";
 
 /** L'icône de chaque catégorie, par son identifiant. */
 const CATEGORY_ICONS: Readonly<Record<string, AppIcon>> = {
@@ -47,8 +48,7 @@ const groupName = (element: HTMLElement) => element.querySelector("legend")?.tex
 /** Le bouton d'une catégorie dans la colonne : son icône et son nom. */
 function categoryButton(index: number): HTMLButtonElement {
   const category = SETTINGS_CATEGORIES[index] as (typeof SETTINGS_CATEGORIES)[number];
-  const button = document.createElement("button");
-  button.type = "button";
+  const button = textButton([]);
   button.id = `settings-tab-${index}`;
   button.setAttribute("role", "tab");
   button.setAttribute("aria-controls", `settings-panel-${index}`);
@@ -127,12 +127,11 @@ function categories(panels: readonly HTMLElement[][], storage: PreferenceStorage
 
 /** La croix de fermeture, en haut à droite : le formulaire a `method="dialog"`, son envoi ferme la fenêtre. */
 function closeButton(): HTMLButtonElement {
-  const close = document.createElement("button");
-  close.className = "settings-close";
-  close.setAttribute("aria-label", t("commun-fermer"));
-  close.title = t("commun-fermer");
-  close.append(appIcon("close"));
-  return close;
+  // Bouton du formulaire « dialog » : il ferme la fenêtre.
+  return iconButton(appIcon("close"), t("commun-fermer"), {
+    className: "settings-close",
+    submit: true,
+  });
 }
 
 /**

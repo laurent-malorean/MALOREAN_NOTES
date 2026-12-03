@@ -70,4 +70,51 @@ export default tseslint.config(
     files: ["**/*.test.ts"],
     rules: { "max-lines-per-function": "off" },
   },
+  // Sens des dépendances entre niveaux du design system (fiche 0164) : un composant de base n'emploie ni composant
+  // assemblé ni écran, un composant assemblé n'emploie aucun écran. Les tests en sont exceptés : ils peuvent monter un
+  // écran pour vérifier l'emploi du composant. Preuves : scripts/test-controle-composants.sh.
+  {
+    files: ["src/components/assembled/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: { "@typescript-eslint/no-restricted-imports": ["error", componentImports([])] },
+  },
+  {
+    files: ["src/components/base/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        componentImports([
+          {
+            group: ["**/assembled/*", "**/assembled"],
+            message: "Un composant de base n'emploie aucun composant assemblé (fiche 0164).",
+          },
+        ]),
+      ],
+    },
+  },
 );
+
+/** Ce qu'un composant ne peut pas importer (fiche 0164), plus les interdits propres à son niveau (`extra`). */
+function componentImports(extra) {
+  return {
+    patterns: [
+      ...extra,
+      {
+        group: ["**/screens/*", "**/screens", "**/app/*", "**/app", "**/essai/*", "**/essai"],
+        message:
+          "Un composant n'emploie ni écran, ni module de l'application, ni code d'essai : il reçoit ce qu'il lui faut en paramètre (fiche 0164).",
+      },
+      {
+        group: ["**/main", "**/entry"],
+        message: "Un composant n'emploie pas l'assemblage de l'interface (fiche 0164).",
+      },
+      {
+        group: ["**/bridge", "**/bridge/*"],
+        allowTypeImports: true,
+        message:
+          "Un composant n'appelle pas Rust : seul `import type` est permis depuis bridge/ ; l'écran lui passe les données (fiche 0164).",
+      },
+    ],
+  };
+}

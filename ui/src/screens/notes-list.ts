@@ -4,8 +4,8 @@ import type { Placement } from "../state/columns";
 import { fileTypeOf, typeIcon } from "../state/content-type";
 import { cardToReveal } from "../state/crm-reveal";
 import { typeColorVariable } from "../state/type-colors";
-import { appIcon } from "./app-icons";
-import { type MenuEntry, showContextMenu } from "./context-menu";
+import { appIcon } from "../components/base/icon";
+import { type MenuEntry, showContextMenu } from "../components/assembled/context-menu";
 import {
   copyLabel,
   historyLabel,
@@ -18,6 +18,7 @@ import {
 import { startDragging, stopDragging } from "./dragging";
 import { tagChips } from "./tags-view";
 import { showFullNameWhenTruncated } from "./truncated-name";
+import { textButton } from "../components/base/button";
 
 /** Ce que l'utilisateur peut demander depuis la liste des notes. */
 export interface NoteActions {
@@ -143,8 +144,7 @@ export function renderNotesList(
 ): void {
   container.replaceChildren(
     ...notes.map((note) => {
-      const item = document.createElement("button");
-      item.className = "note-item";
+      const item = textButton([], { className: "note-item" });
       item.classList.toggle("selected", note.path === selected);
       const title = document.createElement("span");
       title.className = "note-title";

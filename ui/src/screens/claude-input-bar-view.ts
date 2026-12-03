@@ -19,6 +19,7 @@ import {
   type SettingChoice,
   settingsText,
 } from "../state/claude-input-bar";
+import { textButton } from "../components/base/button";
 
 export interface InputBarHandlers {
   /** Le modèle ou le niveau d'effort choisi : les réglages deviennent `settings`. */
@@ -50,12 +51,7 @@ export const settingsTitle = () => t("claude-reglages-aide");
 export const defaultChoice = () => t("claude-reglages-defaut");
 
 function button(className: string, text: string, title: string): HTMLButtonElement {
-  const created = document.createElement("button");
-  created.type = "button";
-  created.className = className;
-  created.textContent = text;
-  created.title = title;
-  return created;
+  return textButton(text, { className, help: title });
 }
 
 /** Un groupe du choix des réglages : son nom, « Par défaut », puis chaque choix, l'actuel coché. */

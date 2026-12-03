@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import packageInfo from "../../package.json";
 import { MALOREAN_SITE, openAbout } from "./about-view";
+import { outOfTabOrder } from "../../test-support/contract";
 
 function dialog() {
   const element = document.createElement("dialog");
@@ -9,6 +10,12 @@ function dialog() {
 }
 
 describe("fenêtre « À propos »", () => {
+  it("le lien du site est atteint par Tab (fiche 0166)", () => {
+    const element = dialog();
+    openAbout(element, () => undefined);
+    expect(outOfTabOrder(element)).toEqual([]);
+  });
+
   it("montre l'icône, le nom, la version, l'auteur et le site", () => {
     const element = dialog();
     openAbout(element, () => undefined);

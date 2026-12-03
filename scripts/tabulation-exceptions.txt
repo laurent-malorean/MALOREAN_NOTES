@@ -1,0 +1,24 @@
+# Exceptions au contrôle de la tabulation (scripts/controle-tabulation.sh, fiche 0166) : tout bouton, lien, case à
+# cocher, bouton radio, curseur ou choix de couleur est atteint par Tab, sauf ici.
+# Une ligne par élément : fichier | motif. Un fichier qui en laisse moins hors de l'ordre de Tab qu'il n'a de lignes
+# est refusé (retirer la ligne avec l'élément qui la justifiait) ; le nombre de lignes ne peut que diminuer (comparé à
+# `main`).
+#
+# Contenu d'une note, pas contrôle de l'interface : le HTML rendu d'une note (export, copie, message de Claude, titre
+# d'un nœud de carte mentale, corps d'une carte du canvas) garde ses liens et ses cases tels quels ; dans la fenêtre,
+# un clic n'y mène nulle part (message de Claude) ou appartient à la surface qui les montre.
+ui/src/rendering/note-html.ts | HTML rendu d'une note : lien Markdown `[texte](adresse)`
+ui/src/rendering/note-html.ts | HTML rendu d'une note : adresse web écrite seule
+ui/src/rendering/note-html.ts | HTML rendu d'une note : case d'une tâche, grisée (rien à cocher)
+ui/src/rendering/rich-text.ts | texte cherché pour le remplacer par « ☑ », aucun élément créé
+ui/src/rendering/rich-text.ts | texte cherché pour le remplacer par « ☐ », aucun élément créé
+#
+# Case d'une tâche dans l'éditeur : elle est dans le texte de la note, où Tab indente (CodeMirror, `indentWithTab`) ;
+# au clavier, on coche en écrivant `x` entre les crochets.
+ui/src/editor/live-preview/widgets.ts | case d'une tâche dans l'aperçu en direct, cochée au clavier par le texte
+#
+# Cartes du canvas : la surface du canvas tient seule son clavier (sélection, suppression, annulation) et n'a pas encore
+# de parcours de ses cartes au clavier ; mettre chaque lien de carte dans l'ordre de Tab demande cette décision
+# (spécification du canvas), pas une correction mécanique.
+ui/src/screens/canvas-cards.ts | lien d'une carte de note du canvas
+ui/src/screens/canvas-cards.ts | lien d'une carte de page web du canvas

@@ -45,7 +45,7 @@
   min-width: calc(10ch + 24px);
   padding: 6px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-medium);
   background: var(--side-panel);
   color: var(--text);
   font-family: var(--sans);
@@ -56,7 +56,7 @@
   border-width: 3px;
 }
 .mind-map-node.root .mind-map-title {
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 .mind-map-node.level-1 {
   font-size: var(--mind-map-title-size-1);
@@ -101,7 +101,7 @@
   margin-top: 4px;
   max-width: 40ch;
   font-size: 85%;
-  font-weight: 400;
+  font-weight: var(--weight-normal);
   color: var(--muted);
   overflow-wrap: anywhere;
   user-select: text;
@@ -128,11 +128,11 @@
   height: 20px;
   padding: 0 6px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-large);
   background: var(--bg);
   color: var(--muted);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--ui-detail-size);
   line-height: 1;
   cursor: pointer;
 }
@@ -158,11 +158,12 @@
   min-height: 2.4rem;
   padding: 6px 12px;
   border: 2px solid var(--accent);
-  border-radius: 8px;
+  border-radius: var(--radius-medium);
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
-  font-size: 16px;
+  /* Le texte saisi a la taille d'un nœud de niveau 2 (spécification de la carte mentale). */
+  font-size: var(--mind-map-title-size-2);
   resize: both;
 }
 .mind-map-input.refused {
@@ -186,7 +187,7 @@
   height: 2rem;
   padding: 0 0.6rem;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-medium);
   background: var(--bg);
   color: var(--text);
   font: inherit;
@@ -205,7 +206,7 @@
 .context-menu button.separated {
   margin-top: 0.25rem;
   border-top: 1px solid var(--border);
-  border-radius: 0 0 4px 4px;
+  border-radius: 0 0 var(--radius-small) var(--radius-small);
 }
 .mind-map-confirm {
   position: absolute;
@@ -218,7 +219,7 @@
   max-width: 24rem;
   padding: 1rem;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-medium);
   background: var(--bg);
   box-shadow: 0 4px 16px var(--shadow);
 }

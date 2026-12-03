@@ -8,8 +8,9 @@ import type { CommentItem } from "../bridge/generated/CommentItem";
 import { type ActionFields, CHANNELS, emailsToCopy } from "../state/crm-action-window";
 import { t } from "../i18n";
 import { PALETTE } from "../state/palette";
-import { actionButton, h } from "./crm-dom";
-import { dateField } from "./date-picker";
+import { actionButton } from "../components/base/button";
+import { h } from "../components/base/element";
+import { dateField } from "../components/assembled/date-picker";
 import { personChoices } from "./crm-quick-add";
 
 /** Ce que la fenêtre montre : les fiches du CRM, les champs, l'action lue (rien pour une nouvelle). */

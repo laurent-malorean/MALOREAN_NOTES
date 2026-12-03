@@ -3,7 +3,7 @@ import packageInfo from "../../package.json";
 import { setLanguage, useCatalog } from "../i18n";
 import { openAbout } from "./about-view";
 import { createLayout } from "./layout";
-import { connectPanelEdges } from "./panel-edges";
+import { connectPanelEdges } from "../components/assembled/panel-edges";
 
 const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {
   query: "?raw",

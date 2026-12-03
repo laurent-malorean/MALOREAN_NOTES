@@ -4,12 +4,13 @@ import type { Extension } from "@codemirror/state";
 import { EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import { t } from "../../i18n";
 import { type Heading, outlineOf } from "./outline";
+import { textButton } from "../../components/base/button";
 
 function item(view: EditorView, heading: Heading): HTMLLIElement {
   const entry = document.createElement("li");
-  const button = document.createElement("button");
-  button.className = `outline-item outline-level-${heading.level}`;
-  button.textContent = heading.text;
+  const button = textButton(heading.text, {
+    className: `outline-item outline-level-${heading.level}`,
+  });
   button.addEventListener("click", () => {
     view.dispatch({
       selection: { anchor: heading.from },

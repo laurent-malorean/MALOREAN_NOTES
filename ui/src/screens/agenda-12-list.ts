@@ -3,7 +3,7 @@
 // la mise en colonnes est faite par le style, jamais par un calcul d'écran.
 import type { Agenda12CellItem } from "../bridge";
 import { monthName } from "../state/agenda-12";
-import { h } from "./crm-dom";
+import { h } from "../components/base/element";
 import "./agenda-12-list.css";
 
 /** Ce que la liste emprunte à l'écran de l'agenda 12 : sa ligne d'événement et son « + » de mois. */

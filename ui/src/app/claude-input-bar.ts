@@ -5,7 +5,7 @@
 import type * as Bridge from "../bridge";
 import { t } from "../i18n";
 import type { InputBarView } from "../screens/claude-input-bar-view";
-import { openPicker } from "../screens/picker";
+import { openPicker } from "../components/assembled/picker";
 import {
   type AttachedNote,
   type Attachments,

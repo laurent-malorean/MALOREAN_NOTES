@@ -2,6 +2,7 @@
 import { t } from "../i18n";
 import type { IndexBarView } from "../state/index-status";
 import { indexBar } from "./index-bar";
+import { textButton } from "../components/base/button";
 
 function help(text: string): HTMLElement {
   const element = document.createElement("p");
@@ -29,10 +30,7 @@ export function renderIndexSettings(
 ): void {
   const legend = document.createElement("legend");
   legend.textContent = t("reglages-categorie-index");
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "tool";
-  button.textContent = t("commun-reconstruire-l-index");
+  const button = textButton(t("commun-reconstruire-l-index"), { look: "tool" });
   button.addEventListener("click", rebuild);
   const progress =
     bar === null ? [] : [indexBar(t("reglages-index-barre"), bar.percent, bar.written)];

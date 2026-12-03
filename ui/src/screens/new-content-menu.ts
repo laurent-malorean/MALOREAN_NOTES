@@ -1,8 +1,12 @@
 // Menu de création : un seul bouton « + Nouveau » en tête de la liste des notes. Un clic, Entrée,
 // Espace ou ↓ ouvrent le menu des contenus à créer (la note en premier) ; le bouton ne crée rien
 // lui-même, chaque choix du menu crée.
-import { contextMenuOpen, type MenuEntry, showContextMenu } from "./context-menu";
-import { appIcon } from "./app-icons";
+import {
+  contextMenuOpen,
+  type MenuEntry,
+  showContextMenu,
+} from "../components/assembled/context-menu";
+import { appIcon } from "../components/base/icon";
 
 /** Ce que le menu de création demande à l'application. */
 export interface NewContentMenuActions {

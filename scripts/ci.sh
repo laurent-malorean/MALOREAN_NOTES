@@ -238,6 +238,18 @@ check_theme() {
   } )
   [ -z "$hard_coded" ] || fail "valeurs d'apparence écrites en dur, à déplacer dans ${THEME_FILE} :
 $hard_coded"
+
+  step "Interface : superpositions, rayons, tailles de texte et graisses pris dans les échelles du thème (fiche 0164)"
+  scripts/controle-echelles-du-theme.sh
+
+  step "Interface : chaque composant du design system figure dans sa page (fiche 0164 ; sens des dépendances : ESLint)"
+  scripts/controle-composants.sh
+
+  step "Interface : aucun bouton créé hors du composant bouton, sauf exceptions motivées qui ne font que baisser (fiche 0164)"
+  scripts/controle-boutons.sh
+
+  step "Interface : tout bouton, lien, case à cocher, bouton radio et curseur atteint par Tab, sauf exceptions motivées qui ne font que baisser (fiche 0166)"
+  scripts/controle-tabulation.sh
 }
 
 check_rust() {
@@ -445,6 +457,22 @@ run_barrier() {
     step "Écritures de notes : appel direct refusé, tests exceptés, exceptions motivées (fiche 0150)"
     scripts/test-controle-ecritures-de-notes.sh
   fi
+  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-echelles-du-theme|echelles-du-theme-exceptions|test-controle-echelles-du-theme)'; then
+    step "Échelles du thème : valeurs en dur refusées, commentaires et thème exceptés, exceptions motivées (fiche 0164)"
+    scripts/test-controle-echelles-du-theme.sh
+  fi
+  if printf '%s\n' "$changed" | grep -q -E '^(scripts/(controle-composants|test-controle-composants)|ui/eslint\.config\.js$)'; then
+    step "Composants : présence dans la page du design system, sens des dépendances refusé par ESLint (fiche 0164)"
+    scripts/test-controle-composants.sh
+  fi
+  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-boutons|boutons-exceptions|test-controle-boutons)'; then
+    step "Contrôle des boutons changé : ses preuves"
+    scripts/test-controle-boutons.sh
+  fi
+  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-tabulation|tabulation-exceptions|test-controle-tabulation)'; then
+    step "Contrôle de la tabulation changé : ses preuves"
+    scripts/test-controle-tabulation.sh
+  fi
   if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-journal-technique|test-controle-journal-technique)'; then
     step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
     scripts/test-controle-journal-technique.sh
@@ -607,6 +635,14 @@ if [ -f Cargo.toml ]; then
   scripts/test-controle-graphe-crates.sh
   step "Écritures de notes : appel direct refusé, tests exceptés, exceptions motivées (fiche 0150)"
   scripts/test-controle-ecritures-de-notes.sh
+  step "Échelles du thème : valeurs en dur refusées, commentaires et thème exceptés, exceptions motivées (fiche 0164)"
+  scripts/test-controle-echelles-du-theme.sh
+  step "Composants : présence dans la page du design system, sens des dépendances refusé par ESLint (fiche 0164)"
+  scripts/test-controle-composants.sh
+  step "Boutons : création directe refusée, tests et composant exceptés, exceptions motivées qui ne font que baisser (fiche 0164)"
+  scripts/test-controle-boutons.sh
+  step "Tabulation : élément hors de l'ordre de Tab refusé, composants, reachable et tabindex exceptés, exceptions motivées qui ne font que baisser (fiche 0166)"
+  scripts/test-controle-tabulation.sh
   step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
   scripts/test-controle-journal-technique.sh
   step "Numéro de version : cohérence et fabrication sur GitHub (fiche 0083)"

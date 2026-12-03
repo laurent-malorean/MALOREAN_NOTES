@@ -3,9 +3,9 @@
 import type * as Bridge from "../bridge";
 import type { WorkspaceItem } from "../bridge";
 import { t } from "../i18n";
-import type { MenuEntry } from "../screens/context-menu";
+import type { MenuEntry } from "../components/assembled/context-menu";
 import type { NamePromptOptions } from "../screens/name-prompt";
-import { openPicker } from "../screens/picker";
+import { openPicker } from "../components/assembled/picker";
 import { matching } from "../state/quick-open";
 import { workspaceRenamed } from "../state/screen";
 import type { OpenColumns } from "./columns";

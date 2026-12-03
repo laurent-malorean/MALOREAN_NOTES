@@ -3,6 +3,7 @@
 import type { TagItem } from "../bridge";
 import { t } from "../i18n";
 import { tagColor } from "../state/tag-field";
+import { iconButton, textButton } from "../components/base/button";
 
 /** Ce que l'utilisateur peut demander depuis une étiquette. */
 export interface TagActions {
@@ -64,8 +65,7 @@ export function renderTagsList(
   container.replaceChildren(
     heading,
     ...tags.map((tag) => {
-      const item = document.createElement("button");
-      item.className = "tag-item";
+      const item = textButton([], { className: "tag-item" });
       item.classList.toggle("selected", tag.name === active);
       const name = document.createElement("span");
       name.className = "tag-name";
@@ -87,11 +87,10 @@ export function renderTagFilter(bar: HTMLElement, tag: string | null, clear: () 
   const name = document.createElement("span");
   name.className = "tag-filter-name";
   name.textContent = label(tag);
-  const cross = document.createElement("button");
-  cross.className = "tag-filter-clear";
-  cross.textContent = "×";
-  cross.title = t("etiquettes-retirer-filtre-aide");
-  cross.setAttribute("aria-label", t("etiquettes-retirer-filtre"));
+  const cross = iconButton("×", t("etiquettes-retirer-filtre"), {
+    className: "tag-filter-clear",
+    help: t("etiquettes-retirer-filtre-aide"),
+  });
   cross.addEventListener("click", clear);
   bar.replaceChildren(name, cross);
 }

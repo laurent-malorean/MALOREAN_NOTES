@@ -41,7 +41,7 @@ import {
   zoomed,
 } from "../state/mind-map-viewport";
 import { mapImage } from "./mind-map-image";
-import { showContextMenu } from "./context-menu";
+import { showContextMenu } from "../components/assembled/context-menu";
 import { nodeMenu } from "./mind-map-menu";
 import { MapEditor } from "./mind-map-editor";
 import { inputOf, placedInput } from "./mind-map-input";
@@ -55,7 +55,7 @@ import {
   pathOfTarget,
 } from "./mind-map-paint";
 import { dropTarget, startDrag, startPan } from "./mind-map-drag";
-import { createViewControls, type ViewControls } from "./view-controls";
+import { createViewControls, type ViewControls } from "../components/assembled/view-controls";
 import "./mind-map.css";
 
 export interface MindMapDeps {

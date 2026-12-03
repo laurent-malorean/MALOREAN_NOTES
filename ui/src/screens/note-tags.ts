@@ -2,7 +2,7 @@
 // (note, cahier de recherche, carte mentale, canvas, fiche du CRM). Rust lit et écrit ; la barre
 // montre ce qu'il rend, et n'est redessinée que si les étiquettes ou les suggestions changent.
 import type { TagSuggestion } from "../state/tag-field";
-import { tagField } from "./tag-field";
+import { tagField } from "../components/assembled/tag-field";
 
 /** Ce que la barre demande à l'application. */
 export interface NoteTagsDeps {

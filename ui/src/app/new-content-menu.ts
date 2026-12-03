@@ -1,7 +1,7 @@
 // Menu de création : ce que chaque entrée lance. Rien de nouveau : ce sont les actions du clic
 // droit sur un dossier (la note, le cahier, la carte mentale, le canvas, le CRM), prises dans le
 // dossier affiché, et la note depuis un modèle de la palette.
-import type { MenuEntry } from "../screens/context-menu";
+import type { MenuEntry } from "../components/assembled/context-menu";
 import type { ScreenActions } from "../screens/screen-view";
 import { NEW_CONTENT_MENU, type NewContentItem } from "../state/new-content-menu";
 import { currentFolder } from "../state/screen";

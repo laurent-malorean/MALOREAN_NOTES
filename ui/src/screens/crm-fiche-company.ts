@@ -5,7 +5,8 @@ import { t } from "../i18n";
 import { formerPeople, LAST_ACTIONS, lastActions } from "../state/crm-fiche";
 import { actionLine } from "../state/crm-lists";
 import { actionList } from "./crm-action-line";
-import { h, actionButton } from "./crm-dom";
+import { actionButton } from "../components/base/button";
+import { h } from "../components/base/element";
 import { type FicheContext, editable, fieldRow, heading, notesField } from "./crm-fiche-ui";
 
 /** Les champs d'une entreprise : le nom du champ dans le fichier et son libellé. */

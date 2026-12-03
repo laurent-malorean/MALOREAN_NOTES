@@ -19,7 +19,7 @@ import {
   surface,
 } from "../../test-support/canvas-fixture";
 import "../theme.css";
-import { closeContextMenu } from "./context-menu";
+import { closeContextMenu } from "../components/assembled/context-menu";
 
 beforeEach(() => closeContextMenu());
 afterEach(() => closeContextMenu());

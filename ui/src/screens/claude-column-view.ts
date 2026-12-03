@@ -13,9 +13,9 @@ import { t } from "../i18n";
 import type { AgentMap } from "../state/agent-map";
 import { commandShortcut } from "../state/format-bar";
 import { createAgentMapView } from "./agent-map-view";
-import { CLAUDE_RAY_COUNT, claudeRay } from "./claude-icon";
+import { CLAUDE_RAY_COUNT, claudeRay } from "../components/base/icon";
 import { escapeHtml } from "./claude-html";
-import { setHelp } from "./tooltip";
+import { setHelp } from "../components/base/tooltip";
 import {
   type ConversationTabsHandlers,
   createConversationTabsView,
@@ -26,6 +26,7 @@ import {
   type InputBarHandlers,
   type InputBarView,
 } from "./claude-input-bar-view";
+import { textButton } from "../components/base/button";
 
 export interface ClaudeColumnHandlers
   extends Omit<InputBarHandlers, "showAgentMap">, ConversationTabsHandlers {
@@ -86,10 +87,10 @@ const CHEVRON = `<svg class="claude-title-chevron" viewBox="0 0 16 16" width="1e
 
 const template = () => `
   <header class="claude-header">
-    <button type="button" class="claude-title claude-account-toggle" title="${escapeHtml(t("claude-compte-menu-aide"))}" aria-expanded="false" aria-controls="claude-account-menu">${escapeHtml(t("commun-claude-code"))}${CHEVRON}</button>
+    <button tabindex="0" type="button" class="claude-title claude-account-toggle" title="${escapeHtml(t("claude-compte-menu-aide"))}" aria-expanded="false" aria-controls="claude-account-menu">${escapeHtml(t("commun-claude-code"))}${CHEVRON}</button>
     <div class="claude-account" id="claude-account-menu" hidden></div>
-    <button class="icon claude-new-conversation" data-new-conversation title="${escapeHtml(t("claude-nouvelle-conversation-aide"))}" aria-label="${escapeHtml(t("claude-nouvelle-conversation"))}">${CLAUDE_ICON}</button>
-    <button class="icon" data-close aria-label="${escapeHtml(t("claude-colonne-masquer"))}">×</button>
+    <button tabindex="0" class="icon claude-new-conversation" data-new-conversation title="${escapeHtml(t("claude-nouvelle-conversation-aide"))}" aria-label="${escapeHtml(t("claude-nouvelle-conversation"))}">${CLAUDE_ICON}</button>
+    <button tabindex="0" class="icon" data-close aria-label="${escapeHtml(t("claude-colonne-masquer"))}">×</button>
   </header>
   <div class="claude-tabs-bar"></div>
   <p class="claude-unavailable" role="alert" hidden></p>
@@ -100,8 +101,8 @@ const template = () => `
       <textarea class="claude-input" rows="3" placeholder="${escapeHtml(t("claude-message-placeholder"))}" aria-label="${escapeHtml(t("claude-message-etiquette"))}" spellcheck="true"></textarea>
       <div class="claude-input-bar">
         <div class="claude-chips"></div>
-        <button type="button" class="claude-stop" data-stop hidden title="${escapeHtml(t("claude-arreter-aide"))}" aria-label="${escapeHtml(t("claude-arreter"))}"><span class="claude-stop-square"></span></button>
-        <button type="submit" class="claude-send" data-send title="${escapeHtml(t("claude-envoyer-aide"))}" aria-label="${escapeHtml(t("claude-envoyer"))}">↑</button>
+        <button tabindex="0" type="button" class="claude-stop" data-stop hidden title="${escapeHtml(t("claude-arreter-aide"))}" aria-label="${escapeHtml(t("claude-arreter"))}"><span class="claude-stop-square"></span></button>
+        <button tabindex="0" type="submit" class="claude-send" data-send title="${escapeHtml(t("claude-envoyer-aide"))}" aria-label="${escapeHtml(t("claude-envoyer"))}">↑</button>
       </div>
     </div>
   </form>
@@ -157,8 +158,7 @@ function action(entry: Extract<ChatEntry, { kind: "action" }>, workspacePath: st
 
 function changedNote(path: string, handlers: ClaudeColumnHandlers) {
   const shown = element("div", "claude-changed-note", t("claude-note-modifiee"));
-  const open = element("button", "claude-note-link", path) as HTMLButtonElement;
-  open.title = t("claude-note-ouvrir");
+  const open = textButton(path, { className: "claude-note-link", help: t("claude-note-ouvrir") });
   open.addEventListener("click", () => handlers.openNote(path));
   shown.append(open);
   return shown;

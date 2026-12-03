@@ -47,7 +47,7 @@
 .crm-tab[aria-selected="true"] {
   color: var(--text);
   border-bottom-color: var(--accent);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 /* Recherche et filtres */
@@ -95,10 +95,10 @@
 .crm-pill {
   --label-color: var(--accent);
   border: 1px solid var(--label-color);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   min-height: var(--target-size);
   padding: 0 var(--space-3);
-  font-size: 0.85rem;
+  font-size: var(--ui-label-size);
   color: var(--text);
   background: transparent;
 }
@@ -109,7 +109,7 @@
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 .crm-pill:focus-visible {
   outline: 2px solid var(--text);
@@ -161,8 +161,8 @@
 }
 .crm-week-title {
   margin: 0 0 0 var(--space-2);
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--ui-text-size);
+  font-weight: var(--weight-strong);
 }
 .crm-week-arrow,
 .crm-week-today {
@@ -189,7 +189,7 @@
   flex-direction: column;
   min-height: 0;
   background: var(--side-panel);
-  border-radius: 8px;
+  border-radius: var(--radius-medium);
 }
 .crm-column.dragging {
   opacity: 0.5;
@@ -212,7 +212,7 @@
 }
 .crm-column-name {
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   background: none;
   border: 0;
   padding: 0;
@@ -220,15 +220,15 @@
 }
 .crm-count {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--ui-label-size);
 }
 .crm-late-count {
   background: var(--palette-rouge);
   color: var(--on-danger);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 0 0.5rem;
   margin-left: auto;
-  font-size: 0.8rem;
+  font-size: var(--ui-label-size);
   white-space: nowrap;
 }
 .crm-late-count ~ .crm-stage-remove {
@@ -241,7 +241,7 @@
   min-width: var(--target-size);
   min-height: var(--target-size);
   color: var(--muted);
-  font-size: 1.25rem;
+  font-size: var(--ui-heading-size);
   line-height: 1;
 }
 .crm-stage-remove:hover {
@@ -327,22 +327,22 @@
 }
 .crm-ghost {
   position: fixed;
-  z-index: 1000;
+  z-index: var(--layer-messages);
   margin: 0;
   opacity: 0.85;
   pointer-events: none;
   box-shadow: 0 6px 18px var(--shadow);
   background: var(--side-panel);
-  border-radius: 8px;
+  border-radius: var(--radius-medium);
 }
 .crm-card-when {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--ui-label-size);
 }
 .crm-card-when.late,
 .crm-card-when.today {
   align-self: flex-start;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 0 0.5rem;
 }
 .crm-card-when.late {
@@ -358,13 +358,13 @@
   --label-color: var(--accent);
   align-self: flex-start;
   border: 1px solid var(--label-color);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 0 0.5rem;
-  font-size: 0.8rem;
+  font-size: var(--ui-label-size);
   background: color-mix(in srgb, var(--label-color) 22%, var(--bg));
 }
 .crm-card-title {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   overflow-wrap: anywhere;
 }
 .crm-card-people {
@@ -372,7 +372,7 @@
   padding: 0;
   list-style: none;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--ui-label-size);
 }
 .crm-card-tags,
 .crm-card-marks {
@@ -382,5 +382,5 @@
 }
 .crm-card-marks {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--ui-label-size);
 }

@@ -20,6 +20,8 @@ import {
   unfoldText,
 } from "../state/mcp-servers";
 import "./mcp-servers.css";
+import { textButton } from "../components/base/button";
+import { checkbox } from "../components/base/choice-input";
 
 /** Ce que l'utilisateur peut demander depuis la rubrique : chacun est lancé par l'application. */
 export interface McpServersActions {
@@ -62,13 +64,10 @@ function line(
   hintId: string | null,
   actions: McpServersActions,
 ): HTMLLIElement {
-  const checkbox = document.createElement("input");
-  checkbox.type = "checkbox";
-  checkbox.id = id;
-  checkbox.checked = server.allowed;
-  checkbox.title = checkboxHelp();
-  checkbox.setAttribute("aria-labelledby", `${id}-name`);
-  checkbox.addEventListener("change", () => actions.toggle(server.name, checkbox.checked));
+  const box = checkbox({ id, checked: server.allowed });
+  box.title = checkboxHelp();
+  box.setAttribute("aria-labelledby", `${id}-name`);
+  box.addEventListener("change", () => actions.toggle(server.name, box.checked));
   const name = document.createElement("label");
   name.id = `${id}-name`;
   name.htmlFor = id;
@@ -78,10 +77,10 @@ function line(
   state.id = `${id}-state`;
   state.className = `mcp-server-state mcp-server-${server.state}`;
   state.textContent = stateLabels()[server.state];
-  checkbox.setAttribute("aria-describedby", [state.id, hintId].filter(Boolean).join(" "));
+  box.setAttribute("aria-describedby", [state.id, hintId].filter(Boolean).join(" "));
   const item = document.createElement("li");
   item.className = "mcp-server";
-  item.append(checkbox, name, state);
+  item.append(box, name, state);
   return item;
 }
 
@@ -109,10 +108,10 @@ function block(
 
 /** Le bouton qui déplie ou replie les serveurs « À connecter » non cochés. */
 function foldButton(hidden: number, folded: boolean, onClick: () => void): HTMLButtonElement {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "tool mcp-fold";
-  button.textContent = folded ? unfoldText(hidden) : foldText();
+  const button = textButton(folded ? unfoldText(hidden) : foldText(), {
+    look: "tool",
+    className: "mcp-fold",
+  });
   button.setAttribute("aria-expanded", String(!folded));
   button.addEventListener("click", onClick);
   return button;
@@ -151,10 +150,7 @@ export function mcpServersGroup(actions: McpServersActions): McpServersSetting {
   const intro = document.createElement("p");
   intro.className = "setting-help mcp-intro";
   intro.textContent = introText();
-  const refresh = document.createElement("button");
-  refresh.type = "button";
-  refresh.className = "tool mcp-refresh";
-  refresh.textContent = refreshText();
+  const refresh = textButton(refreshText(), { look: "tool", className: "mcp-refresh" });
   refresh.addEventListener("click", actions.refresh);
   const status = document.createElement("p");
   status.className = "mcp-status";

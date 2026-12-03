@@ -6,7 +6,7 @@ import { page } from "vitest/browser";
 import { listsSample, mountFiche } from "../../test-support/crm-lists-fixture";
 import { mountCrm, tabNamed } from "../../test-support/crm-view-fixture";
 import { openedWindow } from "../../test-support/crm-window-fixture";
-import { askConfirmation } from "./confirmation";
+import { askConfirmation } from "../components/assembled/confirmation";
 import "../theme.css";
 import "../style.css";
 
@@ -90,16 +90,16 @@ describe("espacements : fenêtre d'une action", () => {
     expect((fields[2] as DOMRect).left - (fields[1] as DOMRect).right).toBe(12);
   });
 
-  it("écrit le texte en 15 points sur 1,5 d'interligne, les titres de section en 16 points gras, les noms de champ en 13", async () => {
+  it("écrit le texte en 15 points sur 1,5 d'interligne, les titres de section en 15 points gras, les noms de champ en 13, le titre en 17 (échelles du thème)", async () => {
     await openedWindow();
     expect(style(".crm-aw-panel").fontSize).toBe("15px");
     expect(px(style(".crm-aw-panel").lineHeight)).toBe(22.5);
     expect([
       style(".crm-aw-section-title").fontSize,
       style(".crm-aw-section-title").fontWeight,
-    ]).toEqual(["16px", "600"]);
+    ]).toEqual(["15px", "600"]);
     expect(style(".crm-aw-field > .crm-aw-label").fontSize).toBe("13px");
-    expect(style('[data-field="title"]').fontSize).toBe("18px");
+    expect(style('[data-field="title"]').fontSize).toBe("17px");
   });
 
   it("met 12 points entre le titre d'une section et ce qu'elle contient, et 32 entre la description et les checklists", async () => {

@@ -17,7 +17,11 @@ import {
   settingsMenu,
 } from "./canvas-menus";
 import type { CardMenuKind, MenuActions } from "./canvas-menus";
-import { closeContextMenu, type MenuEntry, showContextMenu } from "./context-menu";
+import {
+  closeContextMenu,
+  type MenuEntry,
+  showContextMenu,
+} from "../components/assembled/context-menu";
 import { renderFoldersList } from "./folders-list";
 import { nodeMenu } from "./mind-map-menu";
 import { noteMenu } from "./note-menu";

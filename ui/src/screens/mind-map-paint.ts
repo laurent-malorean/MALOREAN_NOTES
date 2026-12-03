@@ -5,16 +5,12 @@ import { descendantsCount, pathKey } from "../state/mind-map";
 import type { Box, Layout } from "../state/mind-map-layout";
 import type { NodePath } from "../state/mind-map";
 import { type NodeRenderer, WIKI_ADDRESS } from "./mind-map-nodes";
-import { setHelp } from "./tooltip";
+import { textButton } from "../components/base/button";
 
 const SVG = "http://www.w3.org/2000/svg";
 
 export function button(label: string, text: string, onClick: () => void): HTMLButtonElement {
-  const element = document.createElement("button");
-  element.type = "button";
-  element.className = "mind-map-button";
-  element.textContent = text;
-  element.setAttribute("aria-label", label);
+  const element = textButton(text, { className: "mind-map-button", label });
   element.addEventListener("click", onClick);
   return element;
 }
@@ -59,13 +55,9 @@ export function nodeElement(
   if (state.selected) element.classList.add("selected");
   if (state.editing) element.classList.add("editing");
   if (!box.hasChildren) return element;
-  const toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "mind-map-fold";
-  toggle.textContent = box.folded ? `+${descendantsCount(box.node)}` : "−";
   const name = box.folded ? t("carte-mentale-deplier") : t("carte-mentale-plier");
-  toggle.setAttribute("aria-label", name);
-  setHelp(toggle, name, null);
+  const text = box.folded ? `+${descendantsCount(box.node)}` : "−";
+  const toggle = textButton(text, { className: "mind-map-fold", label: name, help: name });
   toggle.addEventListener("click", (event) => {
     event.stopPropagation();
     onFold();

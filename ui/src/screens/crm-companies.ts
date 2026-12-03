@@ -6,7 +6,7 @@ import type { CrmPersonItem } from "../bridge";
 type TallyItem = CrmPersonItem["tally"];
 import { t } from "../i18n";
 import { countText, matchesName, NODATA } from "../state/crm-lists";
-import { h } from "./crm-dom";
+import { h } from "../components/base/element";
 import {
   actionsOf,
   badges,

@@ -6,10 +6,11 @@
 import { t } from "../i18n";
 import { canMoveInto, folderTree } from "../state/folders";
 import { hasSubfolders, visibleFolders } from "../state/folding";
-import { type MenuEntry, showContextMenu } from "./context-menu";
+import { type MenuEntry, showContextMenu } from "../components/assembled/context-menu";
 import { type Dragged, dragged, startDragging, stopDragging } from "./dragging";
 import { renameLabel } from "./note-menu";
 import { showFullNameWhenTruncated } from "./truncated-name";
+import { textButton } from "../components/base/button";
 
 /** Ce que l'utilisateur peut demander depuis la liste des dossiers. */
 export interface FolderActions {
@@ -103,8 +104,7 @@ interface Row {
 
 function item(row: Row, selected: string | null, actions: FolderActions) {
   const { path, name, depth, folding, count } = row;
-  const button = document.createElement("button");
-  button.className = "folder-item";
+  const button = textButton([], { className: "folder-item" });
   button.dataset.path = path;
   button.classList.toggle("selected", path === selected);
   button.style.setProperty("--depth", String(depth));

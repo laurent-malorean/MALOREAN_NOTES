@@ -3,6 +3,7 @@ import type { JournalSettings } from "../state/journal";
 import { DEFAULT_SETTINGS } from "../state/settings";
 import { journalGroup } from "./journal-setting";
 import { openSettings } from "./settings-view";
+import { outOfTabOrder } from "../../test-support/contract";
 
 const FOLDERS = ["Journal", "Notes", "Notes/Perso"];
 
@@ -28,6 +29,12 @@ const labelOf = (dialog: HTMLElement, text: string) =>
 afterEach(() => document.body.replaceChildren());
 
 describe("réglages du journal", () => {
+  it("la case de la note du jour au lancement est atteinte par Tab (fiche 0166)", () => {
+    const { dialog, atLaunch } = open({ folder: "Journal", atLaunch: false });
+    expect(atLaunch.getAttribute("tabindex")).toBe("0");
+    expect(outOfTabOrder(dialog)).toEqual([]);
+  });
+
   it("a sa partie, avec le dossier du journal en liste et la case de la note du jour au lancement", () => {
     const { dialog, folder, atLaunch } = open({ folder: "Notes", atLaunch: false });
     const legends = [...dialog.querySelectorAll("legend")].map((l) => l.textContent);

@@ -9,8 +9,8 @@ import { type CardToReveal, cardToReveal } from "../state/crm-reveal";
 import { markedParts } from "../state/search-match";
 import type { Row } from "../state/search-rows";
 import { typeColorVariable } from "../state/type-colors";
-import { appIcon } from "./app-icons";
-import { showContextMenu } from "./context-menu";
+import { appIcon } from "../components/base/icon";
+import { showContextMenu } from "../components/assembled/context-menu";
 import {
   type NoteOpening,
   type NoteRenaming,
@@ -18,6 +18,7 @@ import {
   openOnClick,
   withRename,
 } from "./note-menu";
+import { textButton } from "../components/base/button";
 
 /** Ce qu'une note trouvée peut demander : l'ouvrir, ici ou ailleurs, ou fermer son onglet. */
 export interface SearchResultActions extends NoteOpening {
@@ -123,8 +124,7 @@ export function resultElement(
   actions: SearchResultActions,
 ): HTMLElement {
   const { result } = row;
-  const item = document.createElement("button");
-  item.className = "search-result";
+  const item = textButton([], { className: "search-result" });
   item.classList.toggle("selected", chosen);
   if (chosen) item.setAttribute("aria-current", "true");
   const body = document.createElement("span");

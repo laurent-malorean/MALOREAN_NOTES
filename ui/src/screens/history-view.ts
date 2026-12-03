@@ -3,6 +3,7 @@
 import type { DifferenceItem, VersionItem } from "../bridge";
 import { t } from "../i18n";
 import { momentText } from "../i18n/dates";
+import { textButton } from "../components/base/button";
 
 export interface HistoryOptions {
   /** Le titre de la note, en tête de la fenêtre. */
@@ -53,8 +54,7 @@ function versionsPane(options: HistoryOptions, restore: HTMLButtonElement) {
   const preview = element("pre", "history-preview");
   let chosen: string | null = null;
   const buttons = options.versions.map((version) => {
-    const button = element("button", "history-version", momentText(version.id));
-    button.type = "button";
+    const button = textButton(momentText(version.id), { className: "history-version" });
     button.setAttribute("role", "option");
     button.addEventListener("click", () => choose(version.id, button));
     const item = document.createElement("li");
@@ -79,9 +79,8 @@ function versionsPane(options: HistoryOptions, restore: HTMLButtonElement) {
 
 /** Ouvre l'historique de la note dans `dialog`, la version la plus récente choisie. */
 export function showHistory(dialog: HTMLDialogElement, options: HistoryOptions): void {
-  const restore = element("button", "", t("commun-restaurer"));
-  restore.disabled = true;
-  const close = element("button", "link", t("commun-fermer"));
+  const restore = textButton(t("commun-restaurer"), { submit: true, disabled: true });
+  const close = textButton(t("commun-fermer"), { look: "link", submit: true });
   const buttons = element("div", "confirmation-buttons");
   buttons.append(close, restore);
   // Chaque bouton d'un formulaire « dialog » ferme la fenêtre, comme Échap.

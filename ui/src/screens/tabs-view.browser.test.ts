@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Column } from "../state/columns";
-import { closeContextMenu } from "./context-menu";
+import { closeContextMenu } from "../components/assembled/context-menu";
 import { renderTabs, tabLabel } from "./tabs-view";
 import "../theme.css";
 import "../style.css";

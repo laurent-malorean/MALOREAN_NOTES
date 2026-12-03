@@ -1,0 +1,6 @@
+/* Bouton (fiche 0164) : l'état grisé des variantes du thème, le même pour toutes. Leurs autres styles sont dans
+   ui/src/style.css (.tool, .link, .primary, .danger, .icon). */
+:is(.tool, .link, .primary, .danger, .icon):disabled {
+  opacity: var(--button-disabled-opacity);
+  cursor: default;
+}

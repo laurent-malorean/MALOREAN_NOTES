@@ -3,6 +3,7 @@ import type { McpServerItem } from "../bridge";
 import { mcpServersGroup } from "./mcp-servers-setting";
 import "../theme.css";
 import "../style.css";
+import { outOfTabOrder } from "../../test-support/contract";
 
 const server = (changes: Partial<McpServerItem> = {}): McpServerItem => ({
   name: "claude.ai Noota",
@@ -44,6 +45,13 @@ function mount() {
 }
 
 describe("réglages : la rubrique « Serveurs MCP »", () => {
+  it("chaque case d'un serveur est atteinte par Tab (fiche 0166)", () => {
+    const m = mount();
+    m.group.show({ kind: "listed", servers: [server(), server({ name: "b", allowed: true })] });
+    expect(m.rows().length).toBe(2);
+    expect(outOfTabOrder(m.group.element)).toEqual([]);
+  });
+
   it("s'intitule « Serveurs MCP », donne la phrase d'introduction et offre « Actualiser »", () => {
     const m = mount();
     expect(m.group.element.querySelector("legend")?.textContent).toBe("Serveurs MCP");

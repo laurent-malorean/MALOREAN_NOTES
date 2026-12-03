@@ -5,9 +5,12 @@ import type { ChecklistItem } from "../bridge/generated/ChecklistItem";
 import type { CommentItem } from "../bridge/generated/CommentItem";
 import { t } from "../i18n";
 import { newestFirst, progress, segmentsOf } from "../state/crm-action-window";
-import { actionButton, h } from "./crm-dom";
+import { actionButton } from "../components/base/button";
+import { h } from "../components/base/element";
 import { section, type WindowActions, type WindowModel } from "./crm-action-fields";
 import { addControl } from "./crm-action-links";
+import { checkbox } from "../components/base/choice-input";
+import { reachable } from "../components/base/reachable";
 
 const EDIT_PREFIX = "comment-edit-";
 const NEW_COMMENT = "comment-new";
@@ -37,10 +40,11 @@ function itemRow(
   act: WindowActions,
 ) {
   const row = h("li", "crm-aw-item");
-  const box = h("input", "crm-aw-check");
-  box.type = "checkbox";
-  box.checked = item.done;
-  box.setAttribute("aria-label", t("crm-checklist-cocher", { texte: item.text }));
+  const box = checkbox({
+    className: "crm-aw-check",
+    checked: item.done,
+    label: t("crm-checklist-cocher", { texte: item.text }),
+  });
   const text = editable(
     {
       label: t("crm-checklist-element", { texte: item.text }),
@@ -140,7 +144,7 @@ function commentText(comment: CommentItem, act: WindowActions): HTMLElement {
       text.append(segment.text);
       continue;
     }
-    const link = h("a", "crm-aw-comment-link", segment.text);
+    const link = reachable(h("a", "crm-aw-comment-link", segment.text));
     link.href = segment.url;
     link.addEventListener("click", (event) => {
       event.preventDefault();

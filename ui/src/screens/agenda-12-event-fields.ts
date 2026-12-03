@@ -8,7 +8,7 @@ import { type Choice } from "../state/agenda-12-date-pick";
 import { endBeforeStart, endWraps } from "../state/agenda-12-when";
 import { type CountryField, createCountryField } from "./agenda-12-country";
 import { createPeriodPicker, type PeriodPicker } from "./agenda-12-period-picker";
-import { h } from "./crm-dom";
+import { h } from "../components/base/element";
 import "./agenda-12-when.css";
 
 /** Ce que les champs demandent à la bande. */

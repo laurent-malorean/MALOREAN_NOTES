@@ -2,7 +2,7 @@
 // demande comment clore, la corbeille, et l'ouverture d'une note dans la colonne active.
 import type * as Bridge from "../bridge";
 import type { Agenda12Deps } from "../screens/agenda-12-pane";
-import { askClosing } from "../screens/confirmation";
+import { askClosing } from "../components/assembled/confirmation";
 import type { OpenColumns } from "./columns";
 import type { Trash } from "./trash";
 

@@ -15,6 +15,7 @@ import {
   resultElement,
   type SearchResultActions,
 } from "./search-results";
+import { textButton } from "../components/base/button";
 
 /** Ce que la liste demande en plus de ce que demande un résultat : les Réglages > Index quand le sens manque. */
 export interface SearchListActions extends SearchResultActions {
@@ -29,14 +30,12 @@ export interface ListContext extends ResultContext {
 
 /** Une puce de filtre : son nom et son nombre ; un clic filtre. */
 function chipElement(chip: Chip, active: boolean, choose: (filter: Filter) => void): HTMLElement {
-  const button = document.createElement("button");
-  button.className = "search-chip";
-  button.classList.toggle("active", active);
-  button.setAttribute("aria-pressed", String(active));
   const count = document.createElement("span");
   count.className = "search-chip-count";
   count.textContent = numberText(chip.count);
-  button.append(document.createTextNode(chip.label), count);
+  const button = textButton([chip.label, count], { className: "search-chip" });
+  button.classList.toggle("active", active);
+  button.setAttribute("aria-pressed", String(active));
   button.addEventListener("click", () => choose(chip.id));
   return button;
 }
@@ -112,9 +111,10 @@ function wordsSection(rows: SearchRows, context: ListContext, actions: SearchLis
 
 /** Le sens manque : une seule ligne, qui ouvre les Réglages > Index. */
 function missingLine(actions: SearchListActions): HTMLElement {
-  const button = document.createElement("button");
-  button.className = "tool search-index-settings";
-  button.textContent = t("recherche-sens-indisponible");
+  const button = textButton(t("recherche-sens-indisponible"), {
+    look: "tool",
+    className: "search-index-settings",
+  });
   button.addEventListener("click", () => actions.openIndexSettings());
   return button;
 }

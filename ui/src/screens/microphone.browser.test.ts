@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildFormatBar } from "./format-bar";
+import { buildFormatBar } from "../components/assembled/format-bar";
 import { microphoneButton, microphoneButtons, showMicrophone } from "./microphone";
 import type { Microphone } from "../state/voice-input";
 import "../theme.css";

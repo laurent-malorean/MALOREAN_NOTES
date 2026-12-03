@@ -25,4 +25,4 @@ Le plein écran cachait d'office les listes des dossiers et des notes. Avec les 
 - La liste des dossiers et celle des notes changent de largeur quand on tire leur bord droit ; la colonne Claude Code (fiche 0032) quand on tire son bord gauche. Le bord s'éclaire au survol et montre le curseur de redimensionnement ; un double-clic rend la largeur par défaut. Tout se fait à la souris, sans raccourci (fiche 0033).
 - Bornes dans le thème, les colonnes d'édition prenant le reste : panneaux latéraux entre 9rem et le plus petit de 28rem et 30 % de la fenêtre ; colonne Claude Code entre 16rem et le plus petit de 40rem et 35 % de la fenêtre (340 pixels par défaut). La largeur gardée est celle vraiment prise, pour que le bord reparte aussitôt quand le pointeur revient.
 - Gardées dans le stockage de la page, comme le choix des panneaux, les mêmes pour tous les espaces de travail. Cacher les panneaux ou passer en plein écran ne les change pas ; la colonne Claude Code garde la sienne, masquée puis affichée.
-- Un même module, `ui/src/screens/panel-edges.ts`, pose les trois bords.
+- Un même module, `ui/src/components/assembled/panel-edges.ts`, pose les trois bords.

@@ -3,7 +3,7 @@
    Mêmes couleurs et même survol que les boutons-icônes (`.icon`). */
 .editor .cm-block-tools {
   position: absolute;
-  z-index: 1;
+  z-index: var(--layer-content);
   display: flex;
   align-items: center;
   transform: translateX(-100%);
@@ -52,13 +52,13 @@
 }
 .editor .cm-block-dragged {
   position: absolute;
-  z-index: 1;
+  z-index: var(--layer-content);
   pointer-events: none;
   background: var(--block-dragged-veil);
 }
 .editor .cm-block-drop-mark {
   position: absolute;
-  z-index: 1;
+  z-index: var(--layer-content);
   pointer-events: none;
   height: var(--block-drop-mark-thickness);
   transform: translateY(-50%);

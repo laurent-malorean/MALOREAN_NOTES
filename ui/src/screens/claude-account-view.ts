@@ -35,17 +35,17 @@ export const duringTurn = () => t("claude-compte-pendant-tour");
 const template = () => `
   <p class="claude-account-summary"></p>
   <div class="claude-account-actions">
-    <button type="button" class="tool" data-change-account title="${escapeHtml(t("claude-compte-changer-aide"))}">${escapeHtml(t("claude-compte-changer"))}</button>
-    <button type="button" class="tool" data-log-out title="${escapeHtml(t("claude-compte-deconnecter-aide"))}">${escapeHtml(t("claude-compte-deconnecter"))}</button>
-    <button type="button" class="tool" data-log-in title="${escapeHtml(t("claude-compte-connecter-aide"))}">${escapeHtml(t("claude-compte-connecter"))}</button>
+    <button tabindex="0" type="button" class="tool" data-change-account title="${escapeHtml(t("claude-compte-changer-aide"))}">${escapeHtml(t("claude-compte-changer"))}</button>
+    <button tabindex="0" type="button" class="tool" data-log-out title="${escapeHtml(t("claude-compte-deconnecter-aide"))}">${escapeHtml(t("claude-compte-deconnecter"))}</button>
+    <button tabindex="0" type="button" class="tool" data-log-in title="${escapeHtml(t("claude-compte-connecter-aide"))}">${escapeHtml(t("claude-compte-connecter"))}</button>
   </div>
   <p class="claude-account-progress" role="status" hidden></p>
   <p class="claude-account-address" hidden>
     ${escapeHtml(t("claude-compte-navigateur-ferme"))}
     <span class="claude-account-link"></span>
-    <button type="button" class="tool" data-copy-address>${escapeHtml(t("claude-compte-copier-lien"))}</button>
+    <button tabindex="0" type="button" class="tool" data-copy-address>${escapeHtml(t("claude-compte-copier-lien"))}</button>
   </p>
-  <button type="button" class="tool" data-cancel-login hidden>${escapeHtml(t("claude-compte-annuler"))}</button>
+  <button tabindex="0" type="button" class="tool" data-cancel-login hidden>${escapeHtml(t("claude-compte-annuler"))}</button>
   <p class="claude-account-note">${escapeHtml(everywhere())}</p>`;
 
 /** Ouvre le menu `menu` (caché) ou le ferme ; rend la fonction qui l'ouvre. Il se ferme par un clic ailleurs ou Échap. */

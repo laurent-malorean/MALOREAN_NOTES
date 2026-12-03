@@ -1,12 +1,9 @@
 // Le micro de la bande du haut : un bouton de la barre de mise en forme (même taille, même survol) qui montre
 // l'état de la saisie vocale. Couleurs et tailles viennent du thème (`theme.css`, `style.css`).
-import { formatButtonName } from "../state/format-bar";
+import { MICROPHONE_COMMAND, formatButtonName } from "../state/format-bar";
 import type { Microphone } from "../state/voice-input";
-import { formatIcon } from "./format-icons";
-import { setHelp } from "./tooltip";
-
-/** Le nom de la commande du micro dans la barre : le bouton qui la lance. */
-export const MICROPHONE_COMMAND = "voice-input";
+import { formatIcon } from "../components/base/icon";
+import { setHelp } from "../components/base/tooltip";
 
 const LEVEL_PROPERTY = "--voice-level";
 

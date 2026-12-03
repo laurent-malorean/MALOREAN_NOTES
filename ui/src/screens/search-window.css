@@ -3,7 +3,9 @@
 .search-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 9;
+  /* Juste sous la bande du haut : son champ de recherche reste net et utilisable (fiche 0132) ; la fenêtre, elle, est
+     dans la couche des fenêtres. */
+  z-index: calc(var(--layer-bars) - 1);
   background: var(--search-backdrop);
 }
 .search-backdrop[hidden] {
@@ -22,12 +24,12 @@
   overflow: hidden;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-large);
   background: var(--bg);
   color: var(--text);
   box-shadow: 0 10px 30px var(--shadow);
   font-family: var(--sans);
-  z-index: 10;
+  z-index: var(--layer-windows);
 }
 .search-window[open] {
   display: flex;
@@ -53,11 +55,11 @@
   gap: var(--space-1);
   padding: var(--space-1) var(--space-3);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--ui-label-size);
   cursor: pointer;
 }
 .search-chip:hover {
@@ -88,8 +90,8 @@
 .search-preview-label,
 .search-section-title {
   margin: 0;
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--ui-detail-size);
+  font-weight: var(--weight-strong);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
@@ -97,7 +99,7 @@
 .search-preview-title {
   margin: var(--space-3) 0;
   font-family: var(--serif);
-  font-size: 1.25rem;
+  font-size: var(--ui-heading-size);
 }
 .search-preview-text {
   margin: 0;
@@ -113,7 +115,7 @@
   padding: var(--space-2) var(--space-4);
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--ui-small-size);
 }
 .search-window-close {
   flex: none;
@@ -128,7 +130,7 @@
 }
 .search-count {
   margin-left: var(--space-2);
-  font-weight: 400;
+  font-weight: var(--weight-normal);
 }
 .search-meaning {
   border-left: 2px solid var(--accent);
@@ -139,7 +141,7 @@
 .search-message {
   padding: 0.55rem 0.7rem;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--ui-text-size);
 }
 .search-notice {
   color: var(--warning);
@@ -155,7 +157,7 @@
   width: 100%;
   padding: var(--space-2) var(--space-3);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-medium);
   background: none;
   color: inherit;
   font: inherit;
@@ -194,15 +196,15 @@
 .search-excerpt mark {
   background: var(--highlight);
   color: inherit;
-  border-radius: 2px;
+  border-radius: var(--radius-small);
 }
 .search-also {
   flex: none;
   padding: 0 var(--space-2);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--muted) 18%, transparent);
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: var(--ui-detail-size);
 }
 .search-place {
   display: flex;
@@ -210,7 +212,7 @@
   gap: var(--space-2);
   margin-left: auto;
   min-width: 0;
-  font-size: 0.75rem;
+  font-size: var(--ui-small-size);
   color: var(--muted);
 }
 .search-folder {
@@ -228,7 +230,7 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: 0.85rem;
+  font-size: var(--ui-label-size);
   color: var(--text);
 }
 .search-quote {

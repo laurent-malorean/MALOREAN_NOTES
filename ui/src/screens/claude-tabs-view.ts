@@ -2,6 +2,7 @@
 // VS Code : un onglet par conversation, avec son titre et sa croix ; celui qui répond porte un
 // témoin (fiche 0032). Tout à la souris.
 import { t } from "../i18n";
+import { iconButton } from "../components/base/button";
 
 /** Ce que la barre montre d'un onglet de conversation. */
 export interface ShownConversationTab {
@@ -39,14 +40,10 @@ function tabElement(tab: ShownConversationTab, handlers: ConversationTabsHandler
   const label = document.createElement("span");
   label.className = "claude-tab-title";
   label.textContent = tab.title;
-  const close = document.createElement("button");
-  close.type = "button";
-  close.className = "claude-tab-close";
-  close.title = tab.running
-    ? t("claude-onglet-fermer-arreter-aide")
-    : t("claude-onglet-fermer-aide");
-  close.setAttribute("aria-label", t("claude-onglet-fermer-nomme", { titre: tab.title }));
-  close.textContent = "×";
+  const close = iconButton("×", t("claude-onglet-fermer-nomme", { titre: tab.title }), {
+    className: "claude-tab-close",
+    help: tab.running ? t("claude-onglet-fermer-arreter-aide") : t("claude-onglet-fermer-aide"),
+  });
   close.addEventListener("click", (event) => {
     // L'onglet fermé n'est pas montré au passage.
     event.stopPropagation();
@@ -84,14 +81,12 @@ function chevron(side: Side) {
 }
 
 function arrowButton(side: Side, scrollBy: (direction: number) => void) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "icon claude-tabs-arrow";
+  const button = iconButton(chevron(side), arrowLabels()[side], {
+    look: "icon",
+    className: "claude-tabs-arrow",
+  });
   button.dataset.tabsScroll = side;
-  button.title = arrowLabels()[side];
-  button.setAttribute("aria-label", arrowLabels()[side]);
   button.hidden = true;
-  button.append(chevron(side));
   button.addEventListener("click", () => scrollBy(DIRECTION[side]));
   return button;
 }

@@ -2,22 +2,18 @@
 // sélection, sa barre (supprimer, couleur, zoom sur la sélection, modifier, et le sens d'une flèche ou l'alignement de
 // plusieurs cartes). Les contrôles de la vue (zoom, tout afficher, image, réglages, aide) sont dans la barre commune
 // `view-controls.ts` (fiche 0133).
-import { type CanvasIcon, canvasIcon } from "./canvas-icons";
+import { iconButton } from "../components/base/button";
+import { type CanvasIcon, canvasIcon } from "../components/base/icon";
 import { t } from "../i18n";
-import { createViewControls, type ViewControls } from "./view-controls";
+import { createViewControls, type ViewControls } from "../components/assembled/view-controls";
 
 /** Un bouton carré : une icône, un nom pour les lecteurs d'écran et l'infobulle. */
-export function iconButton(
+export function canvasButton(
   icon: CanvasIcon,
   label: string,
   run: (event: MouseEvent) => void,
 ): HTMLButtonElement {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "canvas-button";
-  button.title = label;
-  button.setAttribute("aria-label", label);
-  button.append(canvasIcon(icon));
+  const button = iconButton(canvasIcon(icon), label, { className: "canvas-button" });
   button.addEventListener("click", (event) => {
     event.stopPropagation();
     run(event);
@@ -68,7 +64,7 @@ function barButton(
   label: string,
   add: (at: { x: number; y: number } | null) => void,
 ): HTMLButtonElement {
-  const button = iconButton(icon, label, () => add(null));
+  const button = canvasButton(icon, label, () => add(null));
   button.addEventListener("pointerdown", (down) => {
     window.addEventListener(
       "pointerup",

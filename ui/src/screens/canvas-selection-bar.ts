@@ -4,7 +4,8 @@
 import { PALETTE } from "../state/palette";
 import { t } from "../i18n";
 import type { Sense } from "../state/canvas-model";
-import { iconButton } from "./canvas-controls";
+import { canvasButton } from "./canvas-controls";
+import { iconButton } from "../components/base/button";
 
 /** Ce que la sélection permet de faire. */
 export interface SelectionContext {
@@ -32,12 +33,8 @@ function swatches(current: string | null, choose: (name: string | null) => void)
   const row = document.createElement("div");
   row.className = "canvas-swatches";
   for (const name of PALETTE) {
-    const swatch = document.createElement("button");
-    swatch.type = "button";
-    swatch.className = "canvas-swatch";
+    const swatch = iconButton("", name, { className: "canvas-swatch" });
     swatch.dataset.color = name;
-    swatch.title = name;
-    swatch.setAttribute("aria-label", name);
     swatch.style.setProperty("--swatch", `var(--palette-${name})`);
     swatch.classList.toggle("current", name === current);
     swatch.addEventListener("click", (event) => {
@@ -62,15 +59,15 @@ export function createSelectionBar(
   const palette = swatches(context.color, actions.color);
   palette.hidden = true;
   bar.append(
-    iconButton("trash", t("commun-supprimer"), actions.remove),
-    iconButton("palette", t("commun-couleur"), () => {
+    canvasButton("trash", t("commun-supprimer"), actions.remove),
+    canvasButton("palette", t("commun-couleur"), () => {
       palette.hidden = !palette.hidden;
     }),
-    iconButton("focus", t("canvas-selection-zoom"), actions.zoom),
+    canvasButton("focus", t("canvas-selection-zoom"), actions.zoom),
   );
   if (context.sense !== undefined)
     bar.append(
-      iconButton(
+      canvasButton(
         context.sense === "none" ? "line" : context.sense === "both" ? "double-arrow" : "arrow",
         t("canvas-selection-sens"),
         (e) => actions.sense(e.currentTarget as HTMLElement),
@@ -78,11 +75,11 @@ export function createSelectionBar(
     );
   if (context.cards >= 2)
     bar.append(
-      iconButton("align", t("canvas-selection-aligner"), (e) =>
+      canvasButton("align", t("canvas-selection-aligner"), (e) =>
         actions.align(e.currentTarget as HTMLElement),
       ),
     );
-  if (context.editable) bar.append(iconButton("edit", t("commun-modifier"), actions.edit));
+  if (context.editable) bar.append(canvasButton("edit", t("commun-modifier"), actions.edit));
   bar.append(palette);
   return bar;
 }

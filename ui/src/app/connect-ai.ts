@@ -9,7 +9,7 @@ import {
   connectionSettingsGroup,
   renderConnectionSettings,
 } from "../screens/connection-settings";
-import { askConfirmation, type ConfirmationOptions } from "../screens/confirmation";
+import { askConfirmation, type ConfirmationOptions } from "../components/assembled/confirmation";
 import type { Messages } from "./messages";
 
 export const revocation = (): ConfirmationOptions => ({

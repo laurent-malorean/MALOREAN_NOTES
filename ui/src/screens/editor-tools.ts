@@ -5,8 +5,9 @@ import type { FocusUnit } from "../editor/focus/focus-range";
 import { t } from "../i18n";
 import type { CommandId } from "../state/commands";
 import { DISPLAY_TOOLS, commandShortcut } from "../state/format-bar";
-import { formatIcon } from "./format-icons";
-import { setHelp } from "./tooltip";
+import { formatIcon } from "../components/base/icon";
+import { setHelp } from "../components/base/tooltip";
+import { iconButton } from "../components/base/button";
 
 /** Donne au bouton son nom du moment : nom accessible, et bulle d'aide avec le raccourci de sa commande. */
 function nameTool(button: HTMLElement, label: string, command: CommandId): void {
@@ -20,13 +21,12 @@ export function buildDisplayTools(group: HTMLElement): void {
   group.setAttribute("aria-label", t("commun-affichage"));
   group.replaceChildren(
     ...DISPLAY_TOOLS.map(({ key, label, command, icon }) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "format-button";
+      const button = iconButton(formatIcon(icon), label, {
+        className: "format-button",
+        shortcut: commandShortcut(command),
+      });
       button.setAttribute(`data-${key}`, "");
       button.setAttribute("aria-pressed", "false");
-      button.append(formatIcon(icon));
-      nameTool(button, label, command);
       return button;
     }),
   );

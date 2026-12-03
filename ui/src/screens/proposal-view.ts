@@ -3,6 +3,7 @@
 // la note sans l'un des deux premiers boutons (fiche 0031).
 import type { DifferenceItem, ProposalItem } from "../bridge";
 import { t } from "../i18n";
+import { textButton } from "../components/base/button";
 
 export interface ProposalOptions {
   /** Le nom de l'action : « Corriger », « Reformuler », « Résumer ». */
@@ -51,10 +52,9 @@ export function showProposal(dialog: HTMLDialogElement, options: ProposalOptions
     side(t("ecriture-selection"), selection),
     side(t("ecriture-proposition"), proposal),
   );
-  const cancel = element("button", "link", t("commun-annuler"));
-  const insert = element("button", "", t("ecriture-inserer-dessous"));
-  const replace = element("button", "", t("commun-remplacer"));
-  insert.disabled = replace.disabled = true;
+  const cancel = textButton(t("commun-annuler"), { look: "link", submit: true });
+  const insert = textButton(t("ecriture-inserer-dessous"), { submit: true, disabled: true });
+  const replace = textButton(t("commun-remplacer"), { submit: true, disabled: true });
   const buttons = element("div", "confirmation-buttons", cancel, insert, replace);
   // Chaque bouton d'un formulaire « dialog » ferme la fenêtre, comme Échap.
   const form = document.createElement("form");

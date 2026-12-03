@@ -3,6 +3,8 @@ import { t } from "../i18n";
 import type { ModelRow } from "../state/meaning";
 import { downloadProgress } from "./download-progress";
 import { indexBar } from "./index-bar";
+import { textButton } from "../components/base/button";
+import { radioButton } from "../components/base/choice-input";
 
 /** Ce que les réglages du sens peuvent demander. */
 export interface MeaningSettingsActions {
@@ -29,14 +31,10 @@ function text(tag: "span" | "p", className: string, content: string): HTMLElemen
 }
 
 function button(label: string, name: string, act: () => void): HTMLButtonElement {
-  const element = document.createElement("button");
-  element.type = "button";
-  element.className = "tool";
-  element.textContent = label;
-  element.setAttribute(
-    "aria-label",
-    t("reglages-sens-action-nom", { action: label, modele: name }),
-  );
+  const element = textButton(label, {
+    look: "tool",
+    label: t("reglages-sens-action-nom", { action: label, modele: name }),
+  });
   element.addEventListener("click", act);
   return element;
 }
@@ -53,11 +51,11 @@ function action(row: ModelRow, actions: MeaningSettingsActions): HTMLElement {
 }
 
 function modelLine(row: ModelRow, actions: MeaningSettingsActions): HTMLElement {
-  const radio = document.createElement("input");
-  radio.type = "radio";
-  radio.name = "meaning-model";
-  radio.id = `meaning-model-${row.model}`;
-  radio.checked = row.used;
+  const radio = radioButton({
+    name: "meaning-model",
+    id: `meaning-model-${row.model}`,
+    checked: row.used,
+  });
   radio.addEventListener("change", () => actions.choose(row.model));
   const label = document.createElement("label");
   label.htmlFor = radio.id;
@@ -85,10 +83,7 @@ export function renderMeaningSettings(
   index.className = "meaning-index";
   if (view.percent !== null) index.append(indexBar(t("reglages-sens-barre"), view.percent));
   index.append(...view.lines.map((line) => text("p", "setting-help", line)));
-  const rebuild = document.createElement("button");
-  rebuild.type = "button";
-  rebuild.className = "tool";
-  rebuild.textContent = t("reglages-sens-reconstruire");
+  const rebuild = textButton(t("reglages-sens-reconstruire"), { look: "tool" });
   rebuild.addEventListener("click", actions.rebuild);
   fieldset.replaceChildren(
     legend,

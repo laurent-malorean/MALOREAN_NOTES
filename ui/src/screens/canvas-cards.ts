@@ -4,7 +4,7 @@
 import type { CanvasCardItem } from "../bridge";
 import { noteHtml } from "../rendering/note-html";
 import { cardTitle } from "../state/canvas-model";
-import { canvasIcon } from "./canvas-icons";
+import { canvasIcon } from "../components/base/icon";
 import { wikiToLinks } from "./mind-map-nodes";
 
 const IMAGE = /\.(png|jpe?g|gif|webp|svg|bmp|avif|heic)$/i;

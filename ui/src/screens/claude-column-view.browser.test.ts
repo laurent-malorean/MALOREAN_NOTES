@@ -10,6 +10,7 @@ import {
   workingText,
 } from "./claude-column-view";
 import { noSubAgent } from "./agent-map-view";
+import { outOfTabOrder } from "../../test-support/contract";
 
 const log: string[] = [];
 let container: HTMLElement;
@@ -52,6 +53,10 @@ beforeEach(() => {
 });
 
 describe("colonne Claude Code : l'en-tête", () => {
+  it("chaque bouton de l'en-tête et de la saisie est atteint par Tab (fiche 0166)", () => {
+    expect(outOfTabOrder(container)).toEqual([]);
+  });
+
   it("le nom de la colonne est un bouton à chevron qui ouvre le menu du compte, caché au départ", () => {
     const toggle = find<HTMLButtonElement>(".claude-account-toggle");
     expect(toggle.type).toBe("button");
