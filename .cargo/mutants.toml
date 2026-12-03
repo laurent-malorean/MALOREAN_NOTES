@@ -7,7 +7,7 @@
 # la construction normale et Clippy restent stricts.
 cap_lints = true
 
-# Tout `crates/application/src/testing/` est de l'outillage de test (module compilé seulement pour
+# motif : tout `crates/application/src/testing/` est de l'outillage de test (module compilé seulement pour
 # les tests et la fonctionnalité `testing`, absent de l'application livrée) : les tests de contrat
 # (joués sur le faux et sur le vrai stockage), les faux en mémoire (stockage, index, presse-papiers,
 # Claude, voix…), les doubles qui tombent en panne ou qui ralentissent (`FlakyIndex`,
@@ -16,7 +16,7 @@ cap_lints = true
 # genre la nuit du 02/12). Ce qui fait foi du comportement d'un faux, c'est le contrat joué dessus.
 exclude_globs = ["crates/application/src/testing/**"]
 
-# Commandes qui ouvrent une fenêtre de choix du Mac (enregistrement, dossier) : le simulateur de
+# motif : commandes qui ouvrent une fenêtre de choix du Mac (enregistrement, dossier) : le simulateur de
 # Tauri n'a pas ces fenêtres, aucun test automatique ne peut les ouvrir. Ce qu'elles font du
 # choix est testé à part (`Session::chosen_export`, `Session::chosen_folder`). Et la commande qui
 # ouvre les réglages de confidentialité de macOS (le simulateur n'a pas le module d'ouverture, et

@@ -131,7 +131,10 @@ impl SimpleBackend for RandomWeights {
         let count = shape.elem_count();
         let values: Vec<f32> = match hint {
             Init::Const(value) => {
-                #[expect(clippy::cast_possible_truncation, reason = "constante simple")]
+                #[expect(
+                    clippy::cast_possible_truncation,
+                    reason = "constante d'initialisation du modèle de test (0, 1 : valeurs simples) : f64 vers f32 ne perd rien"
+                )]
                 let value = value as f32;
                 vec![value; count]
             }

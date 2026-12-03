@@ -14,6 +14,8 @@ snap=$(mktemp -d)
 log=$(mktemp)
 trap 'rm -rf -- "$work" "$snap" "$log"' EXIT
 cp -R scripts "$work/scripts"
+# Le dépôt jetable n'a pas ui/ : les exclusions de Stryker du vrai dépôt y seraient des exceptions périmées.
+rm -f "$work/scripts/exceptions-de-configuration.txt"
 printf '_SECRET\nCLAUDE.local.md\ntmp/\n' > "$work/.gitignore"
 # Contrôles joués par la barrière quand .github/workflows/ ou .cargo/ change : remplacés par des faux, dont l'un écrit
 # dans le fichier que STUB_ECRIT désigne, comme le ferait quelqu'un qui travaille pendant le passage.

@@ -43,6 +43,7 @@ build() {
     *) flags="-arch $3" ;;
   esac
   mkdir -p "$1"
+  # motif : `flags` contient deux options (`-arch arm64 -arch x86_64`) : elles doivent se découper en mots à l'appel.
   # shellcheck disable=SC2086
   cc $flags -mmacosx-version-min="$4" "$work/petit.c" -o "$1/$2" 2>/dev/null || fail "compilation de $2 ($3, macOS $4)"
 }

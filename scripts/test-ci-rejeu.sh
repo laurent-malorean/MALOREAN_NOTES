@@ -14,6 +14,8 @@ log=$(mktemp)
 stub_log=$(mktemp)
 trap 'rm -rf -- "$work" "$log" "$stub_log"' EXIT
 cp -R scripts "$work/scripts"
+# Le dépôt jetable n'a pas ui/ : les exclusions de Stryker du vrai dépôt y seraient des exceptions périmées.
+rm -f "$work/scripts/exceptions-de-configuration.txt"
 printf '_SECRET\nCLAUDE.local.md\ntmp/\n' > "$work/.gitignore"
 # Faux cargo-mutants. Première passe (sans --iterate) : 10 erreurs, 5 attrapées, 1 survivante si STUB_MISSED=1,
 # STUB_TIMEOUT dépassements. Rejeu (--iterate) : ne rejoue que survivants et dépassements ; le sort des

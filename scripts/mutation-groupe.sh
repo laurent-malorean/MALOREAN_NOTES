@@ -42,6 +42,7 @@ fin() { # écrit le bilan chiffré du groupe
   cat "$bilan/bilan.json"
 }
 
+# motif : `MUTANTS_BIN` peut valoir « cargo mutants » (deux mots) : il doit se découper en mots à l'appel.
 # shellcheck disable=SC2086
 listed=$(env -u CARGO_TARGET_DIR ${MUTANTS_BIN:-cargo mutants} --list "${common[@]}" "${args[@]}" | wc -l | tr -d ' ')
 if [ "$listed" -eq 0 ]; then
@@ -53,6 +54,7 @@ fi
 
 code=0
 echo en-cours > "$bilan/statut.txt"
+# motif : `MUTANTS_BIN` peut valoir « cargo mutants » (deux mots) : il doit se découper en mots à l'appel.
 # shellcheck disable=SC2086
 env -u CARGO_TARGET_DIR ${MUTANTS_BIN:-cargo mutants} "${args[@]}" "${common[@]}" --timeout "$delai" -o "$out" || code=$?
 # Codes de cargo-mutants : 0 tout attrapé, 2 survivant, 3 délais (avec ou sans survivant), 4 tests de base en échec.

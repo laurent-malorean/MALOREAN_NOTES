@@ -3,7 +3,10 @@ import tseslint from "typescript-eslint";
 
 // Mêmes limites qu'en Rust (doc/developpement/code.md).
 export default tseslint.config(
+  // Un commentaire `eslint-disable` qui ne désactive plus rien est une exception périmée : ESLint la refuse (par défaut il avertit seulement).
+  { linterOptions: { reportUnusedDisableDirectives: "error" } },
   {
+    // motif : dépendances et types fabriqués par ts-rs, qu'aucun humain n'écrit
     ignores: ["node_modules/", "src/bridge/generated/"],
   },
   js.configs.recommended,
@@ -31,13 +34,13 @@ export default tseslint.config(
         "error",
         { "ts-expect-error": "allow-with-description" },
       ],
-      "eslint-comments/require-description": "off",
     },
   },
   {
     // Dates, nombres, tri et noms de pays suivent la langue de l'interface (fiche 0120) : ils passent par `src/i18n/`,
     // jamais par une langue écrite en dur ni par `Intl` appelé directement.
     files: ["src/**/*.ts"],
+    // motif : `src/i18n/` est le seul endroit qui appelle `Intl` et les dates ; un test peut citer une langue écrite en dur
     ignores: ["src/i18n/**", "**/*.test.ts"],
     rules: {
       "no-restricted-syntax": [
@@ -68,6 +71,7 @@ export default tseslint.config(
   },
   {
     files: ["**/*.test.ts"],
+    // motif : un fichier de test est une suite de cas, la longueur de sa fonction `describe` ne dit rien de sa clarté
     rules: { "max-lines-per-function": "off" },
   },
   // Sens des dépendances entre niveaux du design system (fiche 0164) : un composant de base n'emploie ni composant
@@ -75,11 +79,13 @@ export default tseslint.config(
   // écran pour vérifier l'emploi du composant. Preuves : scripts/test-controle-composants.sh.
   {
     files: ["src/components/assembled/**/*.ts"],
+    // motif : un test monte un écran pour vérifier l'emploi du composant (voir le commentaire plus haut)
     ignores: ["**/*.test.ts"],
     rules: { "@typescript-eslint/no-restricted-imports": ["error", componentImports([])] },
   },
   {
     files: ["src/components/base/**/*.ts"],
+    // motif : un test monte un écran pour vérifier l'emploi du composant (voir le commentaire plus haut)
     ignores: ["**/*.test.ts"],
     rules: {
       "@typescript-eslint/no-restricted-imports": [

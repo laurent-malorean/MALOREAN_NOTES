@@ -57,7 +57,7 @@ export default defineConfig({
       provider: "istanbul",
       reportsDirectory: "../build/coverage",
       include: ["src/**/*.ts"],
-      // L'essai de l'application réelle (index.ts, scenarios/) ne se joue que dans la vraie fenêtre :
+      // motif : l'essai de l'application réelle (index.ts, scenarios/) ne se joue que dans la vraie fenêtre :
       // sa logique (runner, png, conduct, wait) est testée, ses scénarios sont le test.
       exclude: [
         ...["src/**/*.test.ts", "src/bridge/generated/**", "src/main.ts", "src/entry.ts"],

@@ -1,0 +1,11 @@
+# Exceptions des réglages qui ne peuvent pas porter de commentaire (scripts/controle-exceptions.mjs, doc/developpement/code.md,
+# « Exceptions aux règles ») : le JSON de Stryker n'a pas de commentaire, le motif de chaque exclusion s'écrit donc ici.
+# Une ligne par exclusion : fichier | entrée | motif (au moins deux mots). Une exclusion sans sa ligne, une ligne sans motif
+# ou qui ne correspond plus à une exclusion est refusée.
+ui/stryker.config.json | !src/**/*.test.ts | les tests ne se mutent pas : on mute le code qu'ils vérifient
+ui/stryker.config.json | !src/bridge/generated/** | types fabriqués par ts-rs, sans logique écrite à la main ; leur concordance est vérifiée par la CI
+ui/stryker.config.json | !src/main.ts | assemblage sans logique (150 lignes au plus), couvert par les parcours complets
+ui/stryker.config.json | !src/entry.ts | entrée de la page : choix de la langue et de l'apparence sur le vrai navigateur, couvert par les parcours complets
+ui/stryker.config.json | !src/i18n/catalog-files.ts | `import.meta.glob` n'accepte que des arguments écrits en toutes lettres : une erreur introduite dans ses arguments ne se construit pas
+ui/stryker.config.json | !src/essai/index.ts | essai de l'application réelle : ne se joue que dans la vraie fenêtre
+ui/stryker.config.json | !src/essai/scenarios/** | essai de l'application réelle : les scénarios sont eux-mêmes le test, joués dans la vraie fenêtre

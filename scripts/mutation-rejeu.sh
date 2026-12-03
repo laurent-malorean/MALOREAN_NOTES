@@ -41,6 +41,7 @@ while IFS= read -r line; do
   [ -z "$line" ] || replay+=(--re "^$(printf '%s' "$line" | sed 's/[][\\.*^$(){}+?|/]/\\&/g')\$")
 done < "$first/timeout.txt"
 status=0
+# motif : `MUTANTS_BIN` peut valoir « cargo mutants » (deux mots) : il doit se découper en mots à l'appel.
 # shellcheck disable=SC2086
 env -u CARGO_TARGET_DIR ${MUTANTS_BIN:-cargo mutants} "${replay[@]}" --timeout "$new" --iterate -o "$dir" || status=$?
 case "$status" in 0 | 2 | 3) ;; *) echo "✗ rejeu : cargo-mutants a rendu le code $status" >&2; exit 1 ;; esac
