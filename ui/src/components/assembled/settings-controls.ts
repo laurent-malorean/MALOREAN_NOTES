@@ -1,14 +1,14 @@
 // Les contrôles de l'écran de réglages : chaque réglage sur sa ligne (nom et aide à gauche, contrôle à droite),
 // avec le contrôle qui lui va : champ de nombre, liste déroulante, boutons segmentés ou curseur à crans.
-import { t } from "../i18n";
-import { numberText } from "../i18n/dates";
+import { t } from "../../i18n";
+import { numberText } from "../../i18n/dates";
 import {
   type ChoiceField,
   type NumberField,
   type SettingField,
   type Settings,
   settingChanged,
-} from "../state/settings";
+} from "../../state/settings";
 import "./settings-controls.css";
 
 /** Ce dont chaque champ a besoin : les réglages en cours, et de quoi en appliquer de nouveaux. */

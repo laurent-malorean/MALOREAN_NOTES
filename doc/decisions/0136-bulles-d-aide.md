@@ -10,7 +10,7 @@ Les boutons-icônes n'avaient pour toute aide que l'attribut `title`, que macOS 
 
 ## Décisions
 
-- **Un mot : « bulle d'aide »** (`ui/src/screens/tooltip.ts`). « Info-bulle » et « infobulle » disparaissent des documents et des commentaires.
+- **Un mot : « bulle d'aide »** (`ui/src/components/base/tooltip.ts`). « Info-bulle » et « infobulle » disparaissent des documents et des commentaires.
 - **Un seul module, branché une fois** : `connectTooltips(document)` écoute au niveau du document (`pointerover`, `pointerout`, `focusin`, `focusout`, `pointerdown`, `keydown`, `scroll`, `wheel`, en phase de capture). Aucun bouton n'est touché un par un, et un contrôle ajouté plus tard a sa bulle sans rien faire.
 - **Convention nom / raccourci** : `title` porte le nom seul ; `data-shortcut` porte le raccourci, déjà écrit en symboles du Mac. L'aide `setHelp(élément, nom, raccourci)` de `tooltip.ts` écrit les deux (et retire `data-shortcut` sans raccourci). Le raccourci est lu dans `shortcutOf` (liste des commandes, `ui/src/state/commands.ts`) et écrit par `macSymbols` (`ui/src/state/voice-shortcut.ts`), les mêmes que la barre des menus et la palette. Rejeté : extraire le raccourci de « Nom (Cmd+B) » par une expression régulière (un nom peut contenir des parenthèses, et les symboles du Mac n'y sont pas) ; un attribut propre au nom (le `title` natif sert de repli sans le mécanisme).
 - **Délai et focus** : 400 ms au survol, aucun délai au focus clavier (seulement quand le focus est visible, `:focus-visible` : un clic de souris n'en montre pas) ; un seul élément de bulle, réutilisé. Échap et toute frappe la ferment sans retenir la touche (un dialogue ouvert se ferme encore à Échap).

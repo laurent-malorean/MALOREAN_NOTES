@@ -241,6 +241,9 @@ $hard_coded"
 
   step "Interface : superpositions, rayons, tailles de texte et graisses pris dans les échelles du thème (fiche 0164)"
   scripts/controle-echelles-du-theme.sh
+
+  step "Interface : chaque composant du design system figure dans sa page (fiche 0164 ; sens des dépendances : ESLint)"
+  scripts/controle-composants.sh
 }
 
 check_rust() {
@@ -452,6 +455,10 @@ run_barrier() {
     step "Échelles du thème : valeurs en dur refusées, commentaires et thème exceptés, exceptions motivées (fiche 0164)"
     scripts/test-controle-echelles-du-theme.sh
   fi
+  if printf '%s\n' "$changed" | grep -q -E '^(scripts/(controle-composants|test-controle-composants)|ui/eslint\.config\.js$)'; then
+    step "Composants : présence dans la page du design system, sens des dépendances refusé par ESLint (fiche 0164)"
+    scripts/test-controle-composants.sh
+  fi
   if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-journal-technique|test-controle-journal-technique)'; then
     step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
     scripts/test-controle-journal-technique.sh
@@ -616,6 +623,8 @@ if [ -f Cargo.toml ]; then
   scripts/test-controle-ecritures-de-notes.sh
   step "Échelles du thème : valeurs en dur refusées, commentaires et thème exceptés, exceptions motivées (fiche 0164)"
   scripts/test-controle-echelles-du-theme.sh
+  step "Composants : présence dans la page du design system, sens des dépendances refusé par ESLint (fiche 0164)"
+  scripts/test-controle-composants.sh
   step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
   scripts/test-controle-journal-technique.sh
   step "Numéro de version : cohérence et fabrication sur GitHub (fiche 0083)"

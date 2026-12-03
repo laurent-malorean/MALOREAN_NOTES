@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import "../theme.css";
-import "../style.css";
-import { tagColor } from "../state/tag-field";
+import "../../theme.css";
+import "../../style.css";
+import { tagColor } from "../../state/tag-field";
 import { removeLabel, type TagFieldOptions, tagField } from "./tag-field";
 
 const ADD_TAG = "Ajouter une étiquette";

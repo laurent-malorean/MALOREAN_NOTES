@@ -1,12 +1,16 @@
 // Barre de mise en forme (fiche 0138) : sous les onglets de chaque colonne, les boutons qui lancent les commandes de
 // mise en forme et de copie sur la note de la colonne active, sans prendre le focus de l'éditeur, et la mention
 // d'enregistrement à droite.
-import { t } from "../i18n";
-import type { CommandId } from "../state/commands";
-import { formatIcon } from "./format-icons";
-import { MICROPHONE_COMMAND } from "./microphone";
-import { FORMAT_BAR, commandShortcut, formatButtonName } from "../state/format-bar";
-import { setHelp } from "./tooltip";
+import { t } from "../../i18n";
+import type { CommandId } from "../../state/commands";
+import { formatIcon } from "../base/format-icons";
+import {
+  FORMAT_BAR,
+  MICROPHONE_COMMAND,
+  commandShortcut,
+  formatButtonName,
+} from "../../state/format-bar";
+import { setHelp } from "../base/tooltip";
 
 /** Pose les groupes de boutons et la mention d'enregistrement dans la barre ; un clic lance la commande du bouton. */
 export function buildFormatBar(bar: HTMLElement, run: (command: CommandId) => void): void {

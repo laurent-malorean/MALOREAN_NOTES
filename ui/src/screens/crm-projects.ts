@@ -8,8 +8,8 @@ import { t } from "../i18n";
 import { countText, takenColors } from "../state/crm-lists";
 import { PALETTE } from "../state/palette";
 import type { TagSuggestion } from "../state/tag-field";
-import { actionButton, h } from "./crm-dom";
-import { tagField } from "./tag-field";
+import { actionButton, h } from "../components/base/element";
+import { tagField } from "../components/assembled/tag-field";
 import {
   actionsOf,
   countElement,

@@ -2,7 +2,7 @@
 import { t } from "../i18n";
 import type { Column, Placement, Tab } from "../state/columns";
 import { nameOf } from "../state/folders";
-import { showContextMenu } from "./context-menu";
+import { showContextMenu } from "../components/assembled/context-menu";
 import {
   copyLabel,
   historyLabel,

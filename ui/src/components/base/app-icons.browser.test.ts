@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NEW_CONTENT_MENU } from "../state/new-content-menu";
+import { NEW_CONTENT_MENU } from "../../state/new-content-menu";
 import { APP_ICONS, appIcon } from "./app-icons";
 import { CANVAS_ICON_PATHS } from "./canvas-icons";
 import { FORMAT_ICON_PATHS } from "./format-icons";

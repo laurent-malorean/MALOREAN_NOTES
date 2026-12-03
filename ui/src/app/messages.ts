@@ -1,7 +1,7 @@
 // Messages de l'application : de petites cartes en haut à droite, qui paraissent un moment, et
 // les erreurs qui s'y lisent. Un type par gravité : succès, information, avertissement, erreur.
 import { t } from "../i18n";
-import { setHelp } from "../screens/tooltip";
+import { setHelp } from "../components/base/tooltip";
 
 /** Durée pendant laquelle un message reste visible. */
 export const STATUS_DURATION_MS = 5000;

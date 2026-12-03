@@ -1,7 +1,7 @@
 // Le jeu d'icônes des menus (menu de création, clic droit) et des listes de liens : traits fins de la
 // couleur du texte, dans une grille de 24 sur 24, comme celles de la barre de mise en forme. Les dessins
 // qu'ont déjà la barre de mise en forme et le canvas sont repris d'eux, jamais redessinés.
-import type { NewContentIcon } from "../state/new-content-menu";
+import type { NewContentIcon } from "../../state/new-content-menu";
 import { CANVAS_ICON_PATHS } from "./canvas-icons";
 import { CLAUDE_RAY_COUNT, claudeRay } from "./claude-icon";
 import { FORMAT_ICON_PATHS } from "./format-icons";

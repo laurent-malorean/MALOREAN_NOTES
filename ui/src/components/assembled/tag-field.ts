@@ -6,7 +6,7 @@
 // une carte mentale, un canvas, une fiche du CRM et la fenêtre d'une action : l'appelant dit seulement
 // les étiquettes, celles qui existent et le geste. Dans la barre d'étiquettes des colonnes, le champ est compact
 // (fiche 0138) : les pastilles, puis « + étiquette », qui devient le petit champ au clic ; le reste est le même.
-import { t } from "../i18n";
+import { t } from "../../i18n";
 import {
   noteCount,
   type TagChoice,
@@ -15,8 +15,8 @@ import {
   type TagSuggestion,
   withoutTag,
   withTag,
-} from "../state/tag-field";
-import { actionButton, h } from "./crm-dom";
+} from "../../state/tag-field";
+import { actionButton, h } from "../base/element";
 import "./tag-field.css";
 
 /** Le nom du bouton « × » d'une étiquette. */

@@ -2,8 +2,8 @@
 import type { Alignment, Distribution } from "../state/canvas-align";
 import { t } from "../i18n";
 import type { Sense } from "../state/canvas-model";
-import type { AppIcon } from "./app-icons";
-import type { MenuEntry } from "./context-menu";
+import type { AppIcon } from "../components/base/app-icons";
+import type { MenuEntry } from "../components/assembled/context-menu";
 
 /** Un choix de menu ; `readOnly` : il ne change rien, il reste en lecture seule. */
 export type CanvasEntry = MenuEntry & { readonly readOnly?: true };

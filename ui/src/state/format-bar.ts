@@ -31,6 +31,9 @@ export interface FormatButton {
 }
 
 /** Les groupes de boutons de la barre de mise en forme, de gauche à droite : la mise en forme, puis les deux copies. */
+/** Le nom de la commande du micro dans la barre : le bouton qui la lance. */
+export const MICROPHONE_COMMAND = "voice-input";
+
 export const FORMAT_BAR: readonly (readonly FormatButton[])[] = [
   [
     { command: "bold", icon: "bold" },

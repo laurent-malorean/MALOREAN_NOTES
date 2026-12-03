@@ -5,7 +5,7 @@
 // Copie en Markdown : le texte de la note tel quel, en texte brut, dans le presse-papiers.
 import type * as Bridge from "../bridge";
 import { t } from "../i18n";
-import { openPicker } from "../screens/picker";
+import { openPicker } from "../components/assembled/picker";
 import { activeNote } from "../state/columns";
 import { EXPORT_FORMATS, loadExportFolder, saveExportFolder } from "../state/export";
 import type { PreferenceStorage } from "../state/focus-preference";

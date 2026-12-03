@@ -6,7 +6,7 @@
 import { t } from "../i18n";
 import { canMoveInto, folderTree } from "../state/folders";
 import { hasSubfolders, visibleFolders } from "../state/folding";
-import { type MenuEntry, showContextMenu } from "./context-menu";
+import { type MenuEntry, showContextMenu } from "../components/assembled/context-menu";
 import { type Dragged, dragged, startDragging, stopDragging } from "./dragging";
 import { renameLabel } from "./note-menu";
 import { showFullNameWhenTruncated } from "./truncated-name";

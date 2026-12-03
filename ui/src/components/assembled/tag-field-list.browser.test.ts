@@ -3,8 +3,8 @@
 // choisit ; une étiquette inconnue se crée toujours (« Créer “mot” »).
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import "../theme.css";
-import "../style.css";
+import "../../theme.css";
+import "../../style.css";
 import { type TagFieldOptions, tagField } from "./tag-field";
 
 beforeAll(() => page.viewport(1000, 800));

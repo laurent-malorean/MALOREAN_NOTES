@@ -5,7 +5,7 @@ import { descendantsCount, pathKey } from "../state/mind-map";
 import type { Box, Layout } from "../state/mind-map-layout";
 import type { NodePath } from "../state/mind-map";
 import { type NodeRenderer, WIKI_ADDRESS } from "./mind-map-nodes";
-import { setHelp } from "./tooltip";
+import { setHelp } from "../components/base/tooltip";
 
 const SVG = "http://www.w3.org/2000/svg";
 

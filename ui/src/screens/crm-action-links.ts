@@ -1,9 +1,9 @@
 // Les étiquettes et les notes liées dans la fenêtre d'une action (fiche 0062, spécification § 8).
 import { t } from "../i18n";
-import { appIcon } from "./app-icons";
-import { actionButton, h } from "./crm-dom";
+import { appIcon } from "../components/base/app-icons";
+import { actionButton, h } from "../components/base/element";
 import { section, type WindowActions, type WindowModel } from "./crm-action-fields";
-import { tagField } from "./tag-field";
+import { tagField } from "../components/assembled/tag-field";
 
 /** La clé du texte en cours de saisie dans le champ des étiquettes. */
 const TAG_KEY = "tag";

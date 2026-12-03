@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setLanguage, useCatalog } from "../i18n";
-import "../theme.css";
+import { setLanguage, useCatalog } from "../../i18n";
+import "../../theme.css";
 import { createViewControls, type ViewControls, type ViewControlsOptions } from "./view-controls";
 
 let mounted: ViewControls | null = null;

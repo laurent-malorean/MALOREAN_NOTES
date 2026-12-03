@@ -4,7 +4,7 @@
 // à son code source.
 import type { AppBuildItem } from "../bridge";
 import { t } from "../i18n";
-import { setHelp } from "./tooltip";
+import { setHelp } from "../components/base/tooltip";
 import "./technical-log.css";
 
 /** Où en est la lecture du dossier du journal. */

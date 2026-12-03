@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { detailOf } from "../../test-support/agenda-12-fixture";
 import { createEventBand } from "./agenda-12-event-band";
-import { askClosing } from "./confirmation";
+import { askClosing } from "../components/assembled/confirmation";
 import "../theme.css";
 import "../style.css";
 

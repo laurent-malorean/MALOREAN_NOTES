@@ -1,6 +1,6 @@
 // Sélecteur d'espace de travail : le nom de l'espace ouvert (avec sa pastille), en tête de la barre latérale ;
 // un clic ouvre le menu des espaces de travail, sous lui.
-import { type MenuEntry, showContextMenu } from "./context-menu";
+import { type MenuEntry, showContextMenu } from "../components/assembled/context-menu";
 
 /** Branche le sélecteur : `entries` donne le menu à chaque clic, `error` reçoit un échec. */
 export function connectWorkspaceSwitcher(

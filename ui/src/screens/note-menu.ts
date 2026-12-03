@@ -2,7 +2,7 @@
 // ou la fermer), dans la liste ou sur un onglet.
 import { t } from "../i18n";
 import type { Placement } from "../state/columns";
-import type { MenuEntry } from "./context-menu";
+import type { MenuEntry } from "../components/assembled/context-menu";
 
 /** Ce que le menu d'un onglet ajoute à « Fermer » : fermer les autres onglets de la colonne, ou tous. */
 export interface TabClosing {

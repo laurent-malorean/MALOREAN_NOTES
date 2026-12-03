@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { closeContextMenu } from "./context-menu";
+import { closeContextMenu } from "../components/assembled/context-menu";
 import { createLayout } from "./layout";
 import { connectNewContentMenu } from "./new-content-menu";
 

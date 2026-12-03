@@ -5,7 +5,7 @@ import { t } from "../i18n";
 import type { NewContents } from "./new-contents";
 import type * as Bridge from "../bridge";
 import { openAbout } from "../screens/about-view";
-import { openPicker } from "../screens/picker";
+import { openPicker } from "../components/assembled/picker";
 import { type Shortcut, shortcutFor } from "../screens/shortcuts";
 import type { WindowDisplay } from "../screens/window-display";
 import { activeTabClosed, type Placement, tabStepped } from "../state/columns";

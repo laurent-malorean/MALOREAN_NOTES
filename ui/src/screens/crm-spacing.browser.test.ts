@@ -6,7 +6,7 @@ import { page } from "vitest/browser";
 import { listsSample, mountFiche } from "../../test-support/crm-lists-fixture";
 import { mountCrm, tabNamed } from "../../test-support/crm-view-fixture";
 import { openedWindow } from "../../test-support/crm-window-fixture";
-import { askConfirmation } from "./confirmation";
+import { askConfirmation } from "../components/assembled/confirmation";
 import "../theme.css";
 import "../style.css";
 

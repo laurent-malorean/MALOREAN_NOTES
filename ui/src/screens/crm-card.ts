@@ -2,7 +2,7 @@
 // pastille, le projet, le titre, les personnes, les étiquettes, les repères.
 import { t } from "../i18n";
 import type { CardView } from "../state/crm-card";
-import { h } from "./crm-dom";
+import { h } from "../components/base/element";
 
 /** Une pastille de couleur de la palette, pour le projet et les étiquettes. */
 function label(text: string, color: string, className: string): HTMLElement {

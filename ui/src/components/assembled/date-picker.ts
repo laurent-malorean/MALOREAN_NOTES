@@ -14,11 +14,11 @@ import {
   movedBy,
   parseDate,
   weekdayList,
-} from "../state/date-picker";
-import { NO_DICTATION } from "../editor/voice/text-field";
-import { t } from "../i18n";
-import { appIcon } from "./app-icons";
-import { actionButton, h } from "./crm-dom";
+} from "../../state/date-picker";
+import { NO_DICTATION } from "../../editor/voice/text-field";
+import { t } from "../../i18n";
+import { appIcon } from "../base/app-icons";
+import { actionButton, h } from "../base/element";
 import "./date-picker.css";
 
 /** Le décalage entre le champ et le calendrier, en points. */

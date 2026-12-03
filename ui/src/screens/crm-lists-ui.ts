@@ -7,7 +7,7 @@ import type { Lookups } from "../state/crm-card";
 import type { FicheKind } from "../state/crm-fiche";
 import { type ActionLine, actionLine, type LineScope, tallyBadges } from "../state/crm-lists";
 import { actionList } from "./crm-action-line";
-import { actionButton, h } from "./crm-dom";
+import { actionButton, h } from "../components/base/element";
 
 /** Ce que les listes demandent à Rust, par le pont. */
 export type ListsBackend = Pick<

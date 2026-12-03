@@ -36,7 +36,7 @@ import { createTrash } from "./app/trash";
 import { createVoiceInput } from "./app/voice-input";
 import { createWritingAssistant } from "./app/writing-assistant";
 import { connectWritingModes } from "./app/writing-modes";
-import { askTrash, askWorkspaceRemoval } from "./screens/confirmation";
+import { askTrash, askWorkspaceRemoval } from "./components/assembled/confirmation";
 import { createLayout } from "./screens/layout";
 import { askName } from "./screens/name-prompt";
 import { renderScreen, type ScreenActions } from "./screens/screen-view";

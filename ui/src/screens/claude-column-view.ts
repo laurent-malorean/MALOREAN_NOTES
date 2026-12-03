@@ -13,9 +13,9 @@ import { t } from "../i18n";
 import type { AgentMap } from "../state/agent-map";
 import { commandShortcut } from "../state/format-bar";
 import { createAgentMapView } from "./agent-map-view";
-import { CLAUDE_RAY_COUNT, claudeRay } from "./claude-icon";
+import { CLAUDE_RAY_COUNT, claudeRay } from "../components/base/claude-icon";
 import { escapeHtml } from "./claude-html";
-import { setHelp } from "./tooltip";
+import { setHelp } from "../components/base/tooltip";
 import {
   type ConversationTabsHandlers,
   createConversationTabsView,

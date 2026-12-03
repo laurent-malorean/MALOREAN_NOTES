@@ -2,7 +2,7 @@
 import type { MessageKind } from "./messages";
 import type * as Bridge from "../bridge";
 import { t } from "../i18n";
-import { openPicker } from "../screens/picker";
+import { openPicker } from "../components/assembled/picker";
 import { loadingTemplatesFolderGroup } from "../screens/templates-setting";
 import { notePlaced } from "../state/columns";
 import { matchingNotes } from "../state/quick-open";

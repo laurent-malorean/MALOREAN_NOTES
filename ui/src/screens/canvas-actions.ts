@@ -30,7 +30,7 @@ import {
   cardMenu,
 } from "./canvas-menus";
 import { naturalSize } from "./canvas-cards";
-import { showContextMenu } from "./context-menu";
+import { showContextMenu } from "../components/assembled/context-menu";
 
 const IMAGE = /\.(png|jpe?g|gif|webp|svg|bmp|avif|heic)$/i;
 

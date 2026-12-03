@@ -3,7 +3,7 @@
 // devient le lien.
 import type { LinkSite } from "../editor/links/link-site";
 import { t } from "../i18n";
-import { openPicker } from "../screens/picker";
+import { openPicker } from "../components/assembled/picker";
 import { LINK_KINDS } from "../state/link-choice";
 import { matching } from "../state/quick-open";
 import { chooseLinkable, type LinkPickerBackend } from "./link-picker";

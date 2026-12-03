@@ -15,8 +15,8 @@ import {
   wholeMonth,
 } from "../state/agenda-12-date-pick";
 import { t } from "../i18n";
-import { appIcon } from "./app-icons";
-import { actionButton, h } from "./crm-dom";
+import { appIcon } from "../components/base/app-icons";
+import { actionButton, h } from "../components/base/element";
 import { drawPeriodPopup, type PopupHandlers } from "./agenda-12-period-popup";
 import "./agenda-12-period-picker.css";
 

@@ -4,7 +4,7 @@
 import type { CrmPersonItem } from "../bridge";
 import { t } from "../i18n";
 import { matchesName, NODATA } from "../state/crm-lists";
-import { h } from "./crm-dom";
+import { h } from "../components/base/element";
 import {
   actionsOf,
   countElement,

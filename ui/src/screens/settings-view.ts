@@ -13,8 +13,8 @@ import {
   saveSettingsCategory,
   sectionTitle,
 } from "../state/settings-categories";
-import { type AppIcon, appIcon } from "./app-icons";
-import { choiceField, type Editing, numberField } from "./settings-controls";
+import { type AppIcon, appIcon } from "../components/base/app-icons";
+import { choiceField, type Editing, numberField } from "../components/assembled/settings-controls";
 import { settingsPreview } from "./settings-preview";
 
 /** L'icône de chaque catégorie, par son identifiant. */

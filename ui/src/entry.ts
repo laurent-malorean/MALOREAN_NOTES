@@ -4,7 +4,7 @@
 import { setLanguage, supportedLanguages } from "./i18n";
 import { saveLanguageChoice, startLanguage } from "./i18n/language-choice";
 import { startAppearance } from "./screens/display";
-import { connectTooltips } from "./screens/tooltip";
+import { connectTooltips } from "./components/base/tooltip";
 import "./theme.css";
 
 // L'essai de l'application réelle joue ses scénarios en français : le choix est fixé, quelle que soit la langue du Mac.

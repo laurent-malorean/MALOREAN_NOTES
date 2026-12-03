@@ -1,6 +1,6 @@
 // Icônes de la barre de mise en forme et du bloc d'outils d'affichage : traits fins de la couleur du texte, dans le style des
 // symboles du Mac. Chaque icône est une liste de tracés dans une grille de 24 sur 24.
-import type { FormatIcon } from "../state/format-bar";
+import type { FormatIcon } from "../../state/format-bar";
 import { CLAUDE_RAY_COUNT, claudeRay } from "./claude-icon";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";

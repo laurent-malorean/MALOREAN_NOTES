@@ -19,7 +19,7 @@ import {
   weekdayList,
 } from "../state/agenda-12-calendar";
 import { yearChoices } from "../state/agenda-12-when";
-import { actionButton, h } from "./crm-dom";
+import { actionButton, h } from "../components/base/element";
 
 /** Ce que la fenêtre montre. */
 export interface PopupModel {

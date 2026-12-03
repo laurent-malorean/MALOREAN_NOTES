@@ -1,7 +1,7 @@
 // Confirmation : petite fenêtre qui pose une question avant une action. Échap ou « Annuler » ne
 // fait rien ; Entrée ou le bouton de l'action la lance.
-import type { Agenda12ClosingItem } from "../bridge";
-import { t } from "../i18n";
+import type { Agenda12ClosingItem } from "../../bridge";
+import { t } from "../../i18n";
 
 export interface ConfirmationOptions {
   readonly question: string;

@@ -7,11 +7,18 @@ Ce qui fixe l'apparence et le comportement communs de l'interface. Décision : f
 ## 1. Les quatre niveaux
 
 1. **Variables du thème** : toutes dans `ui/src/theme.css`, seul fichier où s'écrivent une couleur, une police, une taille, un espacement, un rayon, une ombre ou une durée (fiche 0127).
-2. **Composants de base** (`ui/src/components/base/`, à créer) : la plus petite pièce réutilisable, sans autre composant à l'intérieur (bouton, bouton-icône, champ de texte, case à cocher, interrupteur, liste déroulante, pastille, icône, bulle d'aide).
-3. **Composants assemblés** (`ui/src/components/assembled/`, à créer) : faits de composants de base, chacun avec un contrat de comportement vérifié par un test.
+2. **Composants de base** (`ui/src/components/base/`) : la plus petite pièce réutilisable, sans autre composant à l'intérieur (bouton, bouton-icône, champ de texte, case à cocher, interrupteur, liste déroulante, pastille, icône, bulle d'aide).
+3. **Composants assemblés** (`ui/src/components/assembled/`) : faits de composants de base, chacun avec un contrat de comportement vérifié par un test.
 4. **Dispositions d'écran** : l'organisation commune d'un type d'écran, décrite ici, sans dossier de code. Les écrans restent dans `ui/src/screens/`.
 
-Sens des dépendances : un écran emploie des composants assemblés et de base ; un composant assemblé emploie des composants de base ; un composant de base n'emploie que les variables du thème.
+Sens des dépendances : un écran emploie des composants assemblés et de base ; un composant assemblé emploie des composants de base ; un composant de base n'emploie que les variables du thème et d'autres composants de base.
+
+Ce qu'un composant peut importer (fiche 0164), tests exceptés (un test peut monter un écran pour vérifier l'emploi du composant) :
+
+- **Permis** : les composants de son niveau et ceux du niveau au-dessous (un composant assemblé emploie un composant de base), `ui/src/i18n/` (textes du catalogue, dates, nombres), `ui/src/state/` (logique sans DOM : listes de boutons, calculs), `ui/src/editor/` pour une constante ou un outil sans écran (la marque qui écarte un champ de la saisie vocale), les feuilles de style de son dossier, et `import type` depuis `ui/src/bridge/` (un type généré depuis Rust).
+- **Refusé** : un écran (`ui/src/screens/`), un module de l'application (`ui/src/app/`), le code d'essai (`ui/src/essai/`), l'assemblage (`main.ts`, `entry.ts`), un appel à Rust (un import qui n'est pas `import type` depuis `ui/src/bridge/`) ; pour un composant de base, en plus, un composant assemblé. Un composant reçoit ce qu'il lui faut en paramètre : c'est l'écran qui appelle Rust et lui passe les données.
+
+*Vérifié par* : ESLint dans la barrière (`ui/eslint.config.js`, règle `@typescript-eslint/no-restricted-imports` par dossier), et `scripts/controle-composants.sh` (chaque fichier de code de `ui/src/components/`, tests exceptés, est cité ici par son chemin) ; leurs preuves : `scripts/test-controle-composants.sh`.
 
 ## 2. Variables du thème
 
@@ -182,29 +189,34 @@ Mesuré sur les 24 feuilles de style de `ui/src/` autres que le thème (7 100 li
 
 ## 4. Composants existants (inventaire du 03/12)
 
-Les composants vivent encore dans `ui/src/screens/`, parmi les écrans. Ils rejoindront `ui/src/components/` dans une tâche dédiée, sans changement de comportement (fiche 0164). « Employé par » compte les modules de l'interface qui l'importent, tests exclus.
+Les composants partagés ont rejoint `ui/src/components/` le 03/12, sans changement de comportement (fiche 0164) ; leurs tests et leurs feuilles de style les ont suivis. Chaque chemin s'écrit depuis `ui/src/`. « Employé par » compte les modules de l'interface qui l'importent, tests exclus.
 
 ### 4.1 Composants de base
 
-Aucun n'existe encore comme composant : **85 boutons sont créés directement dans le code** (`createElement("button")`), chacun posant lui-même ses classes, son nom pour lecteur d'écran et sa bulle d'aide. Les icônes sont dessinées dans quatre modules séparés : `app-icons.ts`, `canvas-icons.ts`, `format-icons.ts`, `claude-icon.ts`.
+Le bouton n'existe pas encore comme composant : **85 boutons sont créés directement dans le code** (`createElement("button")`), chacun posant lui-même ses classes, son nom pour lecteur d'écran et sa bulle d'aide.
 
-Deux mécanismes communs tiennent déjà lieu de composant de base :
+Ce qui tient déjà lieu de composant de base :
 
-- **Bulle d'aide** (`screens/tooltip.ts`, fiche 0136, employée par 11 modules) : un seul mécanisme pour toute la fenêtre ; un contrôle a une bulle quand il porte un nom d'aide, posé par `setHelp(élément, nom, raccourci)`, le raccourci venant de la liste des commandes. Test : `tooltip.browser.test.ts`.
-- **Champ de recherche** (`screens/search-field.ts`, employé par 1 module) : chaque frappe donne tout le texte, Échap le vide. Test : un fichier.
+- **Icônes** : dessinées dans quatre modules séparés, rangés parmi les composants de base parce que le menu contextuel, la barre de mise en forme, la barre de contrôles de la vue, la réserve gauche de la bande du haut et le sélecteur de date les emploient : `components/base/app-icons.ts` (le jeu d'icônes de l'application, fiche 0073), `components/base/canvas-icons.ts` (canvas et barre de contrôles de la vue), `components/base/format-icons.ts` (barre de mise en forme), `components/base/claude-icon.ts` (les douze rayons de Claude). Leur réunion en un seul composant icône reste à faire, quand on touche l'écran concerné.
+- **Élément et bouton d'action** (`components/base/element.ts`) : `h` crée un élément d'une balise et d'une classe, avec son texte ; `actionButton` un bouton qui ne soumet aucun formulaire, dont le nom pour lecteur d'écran est aussi la bulle d'aide quand il ne montre qu'une icône ou un signe. Nés dans le CRM (fiche 0060), employés par le CRM, l'agenda 12, le champ d'étiquettes et le sélecteur de date. Test : `element.browser.test.ts`.
+
+- **Bulle d'aide** (`components/base/tooltip.ts`, fiche 0136, employée par 11 modules) : un seul mécanisme pour toute la fenêtre ; un contrôle a une bulle quand il porte un nom d'aide, posé par `setHelp(élément, nom, raccourci)`, le raccourci venant de la liste des commandes. Test : `tooltip.browser.test.ts`.
+- **Champ de recherche** (`components/base/search-field.ts`, employé par 1 module) : chaque frappe donne tout le texte, Échap le vide. Test : un fichier.
 
 ### 4.2 Composants assemblés
 
-- **Menu contextuel** (`screens/context-menu.ts`, employé par 15 modules : listes des dossiers et des notes, onglets, résultats de recherche, menu de création, menu d'une note, sélecteur et liste des espaces de travail, carte mentale, canvas, aide à l'écriture). Quelques choix, chacun avec son icône dans une même colonne ; se ferme quand on choisit, qu'on clique ailleurs ou qu'on tape Échap ; flèches du clavier ; rôles pour lecteur d'écran. Test : un fichier.
-- **Sélecteur** (`screens/picker.ts`, employé par 9 modules : ouverture rapide, palette de commandes, choix d'un modèle, export, choix et saisie d'un lien, espaces de travail, pièce jointe de la colonne Claude Code, hôte du canvas). Fenêtre de choix : on tape pour filtrer, flèches ou clic choisissent, Entrée valide, Échap ou clic à côté ferment (fenêtre native `dialog`). Test : un fichier.
-- **Champ d'étiquettes** (`screens/tag-field.ts`, fiche 0070, employé par 8 modules : note, liste des étiquettes, CRM). Pastilles colorées avec « × », champ d'ajout qui propose les étiquettes existantes ; clavier complet. Tests : quatre fichiers.
-- **Barre de mise en forme** (`screens/format-bar.ts`, fiche 0138, employée par 8 modules). Boutons de mise en forme et de copie sous les onglets de chaque colonne, sans prendre le focus de l'éditeur ; bulles d'aide posées. Test : un fichier.
-- **Confirmation** (`screens/confirmation.ts`, employée par 5 modules : fenêtre principale, brancher une IA, CRM, recherche par le sens, agenda 12). Petite fenêtre native qui pose une question avant une action ; Échap ou « Annuler » ne fait rien, Entrée ou le bouton de l'action la lance. Tests : trois fichiers.
-- **Sélecteur de date** (`screens/date-picker.ts`, fiche 0084, employé par 3 modules : agenda 12, CRM). Champ « JJ/MM/AAAA » et calendrier dans la langue de l'interface, le même partout où l'on demande une date. Test : un fichier.
-- **Barre de contrôles de la vue** (`screens/view-controls.ts`, fiche 0133, employée par 3 modules : carte mentale, canvas). Zoom, tout afficher, export en image, boutons propres à la vue, aide. Test : un fichier.
-- **Bande du haut, réserve gauche** (`screens/window-bar.ts`, fiches 0098 et 0138, employée par 3 modules). Place des boutons de fenêtre du Mac, bouton des panneaux latéraux, flèches du parcours ; bulles d'aide posées. Test : un fichier.
-- **Contrôles des réglages** (`screens/settings-controls.ts`, employés par l'écran des Réglages). Une ligne par réglage (nom et aide à gauche, contrôle à droite) : champ de nombre, liste déroulante, boutons segmentés, curseur à crans. Test : un fichier.
-- **Bords des panneaux** (`screens/panel-edges.ts`, employés par 1 module). Largeur des panneaux latéraux et de la colonne Claude Code réglée en tirant le bord, double-clic pour la largeur par défaut. Test : un fichier.
+- **Menu contextuel** (`components/assembled/context-menu.ts`, employé par 15 modules : listes des dossiers et des notes, onglets, résultats de recherche, menu de création, menu d'une note, sélecteur et liste des espaces de travail, carte mentale, canvas, aide à l'écriture). Quelques choix, chacun avec son icône dans une même colonne ; se ferme quand on choisit, qu'on clique ailleurs ou qu'on tape Échap ; flèches du clavier ; rôles pour lecteur d'écran. Test : un fichier.
+- **Sélecteur** (`components/assembled/picker.ts`, employé par 9 modules : ouverture rapide, palette de commandes, choix d'un modèle, export, choix et saisie d'un lien, espaces de travail, pièce jointe de la colonne Claude Code, hôte du canvas). Fenêtre de choix : on tape pour filtrer, flèches ou clic choisissent, Entrée valide, Échap ou clic à côté ferment (fenêtre native `dialog`). Test : un fichier.
+- **Champ d'étiquettes** (`components/assembled/tag-field.ts`, fiche 0070, employé par 8 modules : note, liste des étiquettes, CRM). Pastilles colorées avec « × », champ d'ajout qui propose les étiquettes existantes ; clavier complet. Tests : quatre fichiers.
+- **Barre de mise en forme** (`components/assembled/format-bar.ts`, fiche 0138, employée par 8 modules). Boutons de mise en forme et de copie sous les onglets de chaque colonne, sans prendre le focus de l'éditeur ; bulles d'aide posées. Test : un fichier.
+- **Confirmation** (`components/assembled/confirmation.ts`, employée par 5 modules : fenêtre principale, brancher une IA, CRM, recherche par le sens, agenda 12). Petite fenêtre native qui pose une question avant une action ; Échap ou « Annuler » ne fait rien, Entrée ou le bouton de l'action la lance. Tests : trois fichiers.
+- **Sélecteur de date** (`components/assembled/date-picker.ts`, fiche 0084, employé par 3 modules : agenda 12, CRM). Champ « JJ/MM/AAAA » et calendrier dans la langue de l'interface, le même partout où l'on demande une date. Test : un fichier.
+- **Barre de contrôles de la vue** (`components/assembled/view-controls.ts`, fiche 0133, employée par 3 modules : carte mentale, canvas). Zoom, tout afficher, export en image, boutons propres à la vue, aide. Test : un fichier.
+- **Bande du haut, réserve gauche** (`components/assembled/window-bar.ts`, fiches 0098 et 0138, employée par 3 modules). Place des boutons de fenêtre du Mac, bouton des panneaux latéraux, flèches du parcours ; bulles d'aide posées. Test : un fichier.
+- **Contrôles des réglages** (`components/assembled/settings-controls.ts`, employés par l'écran des Réglages). Une ligne par réglage (nom et aide à gauche, contrôle à droite) : champ de nombre, liste déroulante, boutons segmentés, curseur à crans. Test : un fichier.
+- **Bords des panneaux** (`components/assembled/panel-edges.ts`, employés par 1 module). Largeur des panneaux latéraux et de la colonne Claude Code réglée en tirant le bord, double-clic pour la largeur par défaut. Test : un fichier.
+
+La réserve gauche de la bande du haut et les bords des panneaux ne servent qu'à la fenêtre principale, mais ils n'emploient aucun écran (seulement le catalogue, la logique de `state/`, les icônes et la bulle d'aide) : ils sont rangés parmi les composants assemblés, comme les autres pièces qu'un écran reçoit toutes faites.
 
 Composants refaits ailleurs, à rapprocher quand on les touche : la fenêtre d'une action du CRM (`screens/crm-action-window.ts`, fiche 0084) et les menus propres à la carte mentale, au canvas et aux notes (`mind-map-menu.ts`, `canvas-menus.ts`, `note-menu.ts`, `new-content-menu.ts`), qui s'appuient sur le menu contextuel mais ajoutent chacun leur propre construction.
 

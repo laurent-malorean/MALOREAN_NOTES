@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { actionButton } from "./crm-dom";
+import { actionButton } from "./element";
 
-describe("bouton d'action du CRM", () => {
+describe("bouton d'action", () => {
   it("sans nom : un bouton nu, ni nom accessible ni bulle d'aide", () => {
     const button = actionButton("tool", "Ajouter");
     expect(button.type).toBe("button");

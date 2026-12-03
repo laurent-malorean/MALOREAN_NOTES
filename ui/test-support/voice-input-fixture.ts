@@ -4,7 +4,7 @@ import { settle } from "./app-fixture";
 import type { VoiceEventItem, VoiceInputStatusItem, VoiceSettingsItem } from "../src/bridge";
 import { createVoiceInput, type VoiceInputDeps } from "../src/app/voice-input";
 import type { Editor } from "../src/editor/editor";
-import { buildFormatBar } from "../src/screens/format-bar";
+import { buildFormatBar } from "../src/components/assembled/format-bar";
 import { microphoneButton } from "../src/screens/microphone";
 import { columnsStarted, noteOpened } from "../src/state/columns";
 

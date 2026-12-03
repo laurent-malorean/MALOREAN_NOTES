@@ -1,9 +1,9 @@
 import { t } from "../i18n";
 import { commandShortcut } from "../state/format-bar";
-import { appIcon } from "./app-icons";
-import { setHelp } from "./tooltip";
+import { appIcon } from "../components/base/app-icons";
+import { setHelp } from "../components/base/tooltip";
 import { buildDisplayTools } from "./editor-tools";
-import { buildWindowBar } from "./window-bar";
+import { buildWindowBar } from "../components/assembled/window-bar";
 
 /** Les éléments de la fenêtre, cherchés une seule fois. */
 export interface Layout {

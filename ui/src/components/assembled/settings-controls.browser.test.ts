@@ -1,10 +1,10 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { DEFAULT_SETTINGS, type Settings } from "../state/settings";
-import { openSettings } from "./settings-view";
-import { emphasized } from "./settings-preview";
-import "../theme.css";
-import "../style.css";
+import { DEFAULT_SETTINGS, type Settings } from "../../state/settings";
+import { openSettings } from "../../screens/settings-view";
+import { emphasized } from "../../screens/settings-preview";
+import "../../theme.css";
+import "../../style.css";
 
 function memoryStorage() {
   const items = new Map<string, string>();

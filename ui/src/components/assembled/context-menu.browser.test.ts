@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import "../theme.css";
-import "../style.css";
-import "./mind-map.css";
+import "../../theme.css";
+import "../../style.css";
+import "../../screens/mind-map.css";
 import { closeContextMenu, contextMenuOpen, showContextMenu } from "./context-menu";
 
 const menu = () => document.querySelector<HTMLElement>(".context-menu");

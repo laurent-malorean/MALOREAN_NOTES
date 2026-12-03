@@ -3,7 +3,7 @@ import { setLanguage, useCatalog } from "../i18n";
 import { DISPLAY_TOOLS } from "../state/format-bar";
 import { noSelection, WRITING_ACTIONS } from "../state/writing-assist";
 import { buildDisplayTools, showFullScreen } from "./editor-tools";
-import { buildFormatBar } from "./format-bar";
+import { buildFormatBar } from "../components/assembled/format-bar";
 import { showProposal } from "./proposal-view";
 
 const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {

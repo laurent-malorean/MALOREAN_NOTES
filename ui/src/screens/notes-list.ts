@@ -4,8 +4,8 @@ import type { Placement } from "../state/columns";
 import { fileTypeOf, typeIcon } from "../state/content-type";
 import { cardToReveal } from "../state/crm-reveal";
 import { typeColorVariable } from "../state/type-colors";
-import { appIcon } from "./app-icons";
-import { type MenuEntry, showContextMenu } from "./context-menu";
+import { appIcon } from "../components/base/app-icons";
+import { type MenuEntry, showContextMenu } from "../components/assembled/context-menu";
 import {
   copyLabel,
   historyLabel,

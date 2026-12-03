@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { setLanguage, useCatalog } from "../i18n";
+import { setLanguage, useCatalog } from "../../i18n";
 import { askClosing, askTrash, askWorkspaceRemoval } from "./confirmation";
 
 const FRENCH = import.meta.glob<string>("@locales/fr/*.ftl", {

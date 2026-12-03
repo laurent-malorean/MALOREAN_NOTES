@@ -27,6 +27,15 @@ L'interface a un design system, construit selon l'atomic design, adapté au proj
 - le sens des dépendances entre niveaux (base, puis assemblé, puis écran) ;
 - tout composant des deux dossiers figure dans la page du design system.
 
+## Ce qu'un composant peut importer (précisé le 03/12, au rangement des composants)
+
+Le sens des dépendances se lit sur les imports des fichiers de code des deux dossiers ; les tests en sont exceptés (un test peut monter un écran pour vérifier l'emploi du composant).
+
+- **Permis** : les composants de son niveau et du niveau au-dessous ; `ui/src/i18n/` (catalogue, dates, nombres) ; `ui/src/state/` (logique sans DOM) ; `ui/src/editor/` pour une constante ou un outil sans écran (la marque qui écarte un champ de la saisie vocale) ; les feuilles de style de son dossier ; `import type` depuis `ui/src/bridge/`.
+- **Refusé** : `ui/src/screens/`, `ui/src/app/`, `ui/src/essai/`, l'assemblage (`main.ts`, `entry.ts`), toute valeur importée de `ui/src/bridge/` (un composant n'appelle pas Rust : l'écran lui passe les données) ; pour un composant de base, en plus, `ui/src/components/assembled/`.
+- **Contrôle** : la règle ESLint `@typescript-eslint/no-restricted-imports`, par dossier (`ui/eslint.config.js`), plutôt qu'un script : elle lit les imports sur plusieurs lignes et distingue `import type`. `scripts/controle-composants.sh` vérifie que chaque fichier de code des deux dossiers est cité dans la page du design system. Preuves des deux : `scripts/test-controle-composants.sh`.
+- **Rangement du 03/12** : les onze composants partagés ont rejoint leur dossier. Pour cela, quatre dépendances vers des écrans ont été retirées sans changer le comportement : les quatre modules d'icônes (`app-icons`, `canvas-icons`, `format-icons`, `claude-icon`) sont rangés parmi les composants de base (une icône en est un) ; l'élément et le bouton d'action (`h`, `actionButton`), nés dans le CRM, vont dans `components/base/element.ts` ; le nom de la commande du micro va avec les boutons de la barre de mise en forme (`state/format-bar.ts`). La réserve gauche de la bande du haut et les bords des panneaux, qui ne servent qu'à la fenêtre principale, n'emploient aucun écran : ils sont des composants assemblés.
+
 ## Échelles retenues (validées par l'utilisateur le 03/12)
 
 Les valeurs écrites en dur se ramènent à des échelles nommées dans le thème ; le léger changement d'apparence (un ou deux pixels, une graisse) est accepté. Valeurs et répartition : `doc/developpement/design-system.md` § 2.3 bis.

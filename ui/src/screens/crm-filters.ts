@@ -5,7 +5,7 @@ import type { CompanyChoiceItem, CrmFiltersItem, CrmItem } from "../bridge";
 import { t } from "../i18n";
 import { compareText } from "../i18n/dates";
 import { tagColor } from "../state/tag-field";
-import { actionButton, h } from "./crm-dom";
+import { actionButton, h } from "../components/base/element";
 
 /** Le nom montré de l'entreprise des personnes qui n'en ont pas. */
 export const NODATA = "NODATA";

@@ -1,7 +1,7 @@
 // Boutons de la fenêtre et champ de recherche : chacun lance l'action du module de son domaine.
 import type { Layout } from "../screens/layout";
 import { connectNewContentMenu } from "../screens/new-content-menu";
-import { connectSearchField } from "../screens/search-field";
+import { connectSearchField } from "../components/base/search-field";
 import { connectSearchWindow } from "../screens/search-window";
 import { connectWorkspaceSwitcher } from "../screens/workspace-switcher";
 import { type NewContentMenuDeps, newContentEntries } from "./new-content-menu";

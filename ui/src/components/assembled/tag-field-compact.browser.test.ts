@@ -1,8 +1,8 @@
 // Le champ d'étiquettes compact des colonnes (fiche 0138) : les pastilles, puis « + étiquette » qui devient un petit champ.
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import "../theme.css";
-import "../style.css";
+import "../../theme.css";
+import "../../style.css";
 import { type TagFieldOptions, tagField } from "./tag-field";
 
 beforeAll(() => page.viewport(1000, 800));

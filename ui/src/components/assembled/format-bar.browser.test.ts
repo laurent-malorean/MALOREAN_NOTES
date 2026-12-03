@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { CommandId } from "../state/commands";
+import type { CommandId } from "../../state/commands";
 import { buildFormatBar } from "./format-bar";
-import "../theme.css";
-import "../style.css";
+import "../../theme.css";
+import "../../style.css";
 
 function setup() {
   const bar = document.createElement("div");

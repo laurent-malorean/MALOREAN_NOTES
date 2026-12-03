@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { openPicker } from "./picker";
-import "../theme.css";
-import "../style.css";
+import "../../theme.css";
+import "../../style.css";
 
 interface Fruit {
   readonly name: string;

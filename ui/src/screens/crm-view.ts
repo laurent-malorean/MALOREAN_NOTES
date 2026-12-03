@@ -26,7 +26,8 @@ import {
   type WindowEnvironment,
 } from "./crm-action-window";
 import { type BoardActions, type BoardContext, kanbanBoard } from "./crm-board";
-import { datum, h } from "./crm-dom";
+import { h } from "../components/base/element";
+import { datum } from "./crm-dom";
 import { createFiltersBar, type FiltersBar } from "./crm-filters";
 import { goneText } from "./crm-fiche-render";
 import { createLists, isListTab, type Lists, type UnfoldedMemory } from "./crm-lists";

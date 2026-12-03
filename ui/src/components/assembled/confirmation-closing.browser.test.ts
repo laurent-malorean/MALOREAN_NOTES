@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { askClosing } from "./confirmation";
-import "../theme.css";
-import "../style.css";
-import "./agenda-12.css";
+import "../../theme.css";
+import "../../style.css";
+import "../../screens/agenda-12.css";
 
 function open() {
   const element = document.createElement("dialog");

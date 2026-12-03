@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import "../theme.css";
+import "../../theme.css";
 import { HELP_DELAY_MS, HELP_MARGIN, connectTooltips, setHelp } from "./tooltip";
 
 let disconnect = (): void => undefined;

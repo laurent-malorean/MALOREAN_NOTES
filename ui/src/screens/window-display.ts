@@ -4,8 +4,8 @@ import { type PreferenceStorage } from "../state/focus-preference";
 import { loadSidePanels, nextSidePanels, saveSidePanels } from "../state/side-panels-preference";
 import { showFullScreen } from "./editor-tools";
 import { connectFoldersHandle, type FoldersParts } from "./folders-handle";
-import { connectPanelEdges } from "./panel-edges";
-import { showSidePanels } from "./window-bar";
+import { connectPanelEdges } from "../components/assembled/panel-edges";
+import { showSidePanels } from "../components/assembled/window-bar";
 
 /** Ce que la fenêtre du Mac sait faire de son plein écran. */
 export interface WindowControl {

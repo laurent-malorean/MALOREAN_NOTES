@@ -1,7 +1,7 @@
 // Les étapes, depuis le Kanban (fiche 0060, spécification § 7.1) : « + Ajouter une étape », cliquer
 // le nom pour le changer, « × » pour retirer. « TODO », « Done » et « Cancel » n'ont rien de tout cela.
 import { t } from "../i18n";
-import { actionButton, h } from "./crm-dom";
+import { actionButton, h } from "../components/base/element";
 
 /** Le champ d'étape ouvert : le renommage d'une étape, ou l'ajout d'une nouvelle. */
 export type StageEdit =

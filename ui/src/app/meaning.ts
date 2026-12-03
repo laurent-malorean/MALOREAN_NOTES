@@ -3,7 +3,7 @@
 import type * as Bridge from "../bridge";
 import { errorMessage } from "../bridge/error-message";
 import { t } from "../i18n";
-import { askModelRemoval } from "../screens/confirmation";
+import { askModelRemoval } from "../components/assembled/confirmation";
 import type { Layout } from "../screens/layout";
 import { meaningSettingsFrame, renderMeaningSettings } from "../screens/meaning-settings";
 import type { RelatedNotes } from "../screens/note-pane";

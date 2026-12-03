@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { closeContextMenu } from "./context-menu";
+import { closeContextMenu } from "../components/assembled/context-menu";
 import { startDragging, stopDragging } from "./dragging";
 import { type FolderActions, renderFoldersList, startFolderCreation } from "./folders-list";
 import "../theme.css";

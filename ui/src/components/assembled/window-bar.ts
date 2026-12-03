@@ -1,10 +1,10 @@
 // Réserve gauche de la bande du haut (fiches 0098 et 0138) : la place des trois boutons de fenêtre du Mac, puis le
 // bouton des panneaux latéraux, toujours visible, panneaux cachés comme montrés, puis les flèches du parcours.
-import { t } from "../i18n";
-import { commandShortcut, formatButtonName } from "../state/format-bar";
-import type { SidePanels } from "../state/side-panels-preference";
-import { appIcon } from "./app-icons";
-import { setHelp } from "./tooltip";
+import { t } from "../../i18n";
+import { commandShortcut, formatButtonName } from "../../state/format-bar";
+import type { SidePanels } from "../../state/side-panels-preference";
+import { appIcon } from "../base/app-icons";
+import { setHelp } from "../base/tooltip";
 
 /** Pose le bouton des panneaux et les deux flèches dans la réserve, qu'on saisit pour déplacer la fenêtre (Tauri lit `data-tauri-drag-region`). */
 export function buildWindowBar(left: HTMLElement): void {

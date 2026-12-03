@@ -9,8 +9,8 @@ import { type CardToReveal, cardToReveal } from "../state/crm-reveal";
 import { markedParts } from "../state/search-match";
 import type { Row } from "../state/search-rows";
 import { typeColorVariable } from "../state/type-colors";
-import { appIcon } from "./app-icons";
-import { showContextMenu } from "./context-menu";
+import { appIcon } from "../components/base/app-icons";
+import { showContextMenu } from "../components/assembled/context-menu";
 import {
   type NoteOpening,
   type NoteRenaming,

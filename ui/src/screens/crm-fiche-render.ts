@@ -9,7 +9,7 @@ import type { FicheKind, FicheTarget } from "../state/crm-fiche";
 import { companyFiche } from "./crm-fiche-company";
 import { personFiche } from "./crm-fiche-person";
 import { type FicheBackend, type FicheContext, newFicheState } from "./crm-fiche-ui";
-import { h } from "./crm-dom";
+import { h } from "../components/base/element";
 import "./crm-lists.css";
 
 /** Ce que dit la fiche dont l'entreprise ou la personne n'existe plus (§ 10). */

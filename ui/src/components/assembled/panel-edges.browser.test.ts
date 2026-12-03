@@ -1,9 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import { createLayout } from "./layout";
+import { createLayout } from "../../screens/layout";
 import { connectPanelEdges } from "./panel-edges";
-import "../theme.css";
-import "../style.css";
+import "../../theme.css";
+import "../../style.css";
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const items = new Map(Object.entries(initial));

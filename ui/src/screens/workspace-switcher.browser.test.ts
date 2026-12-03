@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { closeContextMenu } from "./context-menu";
+import { closeContextMenu } from "../components/assembled/context-menu";
 import { connectWorkspaceSwitcher } from "./workspace-switcher";
 
 // Sans la feuille de style de l'application, un menu occuperait toute la largeur de la page.

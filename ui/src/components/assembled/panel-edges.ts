@@ -3,9 +3,14 @@
 // largeur par défaut. Le minimum et le maximum
 // sont ceux du thème, appliqués par la grille de la fenêtre : la largeur gardée est celle qu'elle
 // a vraiment prise, pour que le bord reparte aussitôt quand le pointeur revient.
-import { t } from "../i18n";
-import type { PreferenceStorage } from "../state/focus-preference";
-import { forgetPanelWidth, loadPanelWidth, type Panel, savePanelWidth } from "../state/panel-width";
+import { t } from "../../i18n";
+import type { PreferenceStorage } from "../../state/focus-preference";
+import {
+  forgetPanelWidth,
+  loadPanelWidth,
+  type Panel,
+  savePanelWidth,
+} from "../../state/panel-width";
 
 /**
  * Chaque panneau : son élément dans la fenêtre, la variable du thème de sa largeur, son nom, et

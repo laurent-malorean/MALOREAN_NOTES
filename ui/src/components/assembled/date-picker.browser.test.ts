@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { dictatableField } from "../editor/voice/text-field";
+import { dictatableField } from "../../editor/voice/text-field";
 import { dateField, type DateFieldOptions } from "./date-picker";
-import "../theme.css";
-import "../style.css";
+import "../../theme.css";
+import "../../style.css";
 
 beforeAll(() => page.viewport(1000, 800));
 

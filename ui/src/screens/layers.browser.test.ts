@@ -5,7 +5,7 @@ import "./agenda-12.css";
 import "./crm.css";
 import "./crm-action-window.css";
 import "./search-window.css";
-import "./tooltip.css";
+import "../components/base/tooltip.css";
 import "../editor/links/link-menu.css";
 
 // Les superpositions de l'interface (doc/developpement/design-system.md, § 2.3 bis) : chaque élément est posé sur

@@ -37,12 +37,13 @@ import { Actions } from "./canvas-actions";
 import { curveOf, drawArrows } from "./canvas-arrows";
 import { type CardPainter, type CardPainterOptions, createCardPainter } from "./canvas-cards";
 import { createBar, createCanvasControls } from "./canvas-controls";
-import type { ViewControls } from "./view-controls";
+import type { ViewControls } from "../components/assembled/view-controls";
 import { type EditHost, editArrowLabel, editGroupLabel, editText } from "./canvas-edit";
 import { attachGestures } from "./canvas-gestures";
 import { alignMenu, helpMenu, senseMenu, settingsMenu } from "./canvas-menus";
 import { createSelectionBar } from "./canvas-selection-bar";
-import { type MenuEntry, closeContextMenu, showContextMenu } from "./context-menu";
+import type { MenuEntry } from "../components/assembled/context-menu";
+import { closeContextMenu, showContextMenu } from "../components/assembled/context-menu";
 import "./canvas.css";
 
 const SVG = "http://www.w3.org/2000/svg";

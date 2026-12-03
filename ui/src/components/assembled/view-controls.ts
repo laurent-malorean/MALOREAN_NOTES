@@ -2,9 +2,9 @@
 // (carte mentale, canvas, vues à venir). De gauche à droite : zoom arrière, niveau de zoom (lecture seule), zoom avant,
 // un séparateur, tout afficher, exporter en image, les boutons propres à la vue, puis, après un séparateur, l'aide de la
 // vue si elle en a une. Elle reçoit les actions et le niveau de zoom ; elle ne connaît aucune vue.
-import { t } from "../i18n";
-import { percentText } from "../i18n/dates";
-import { type CanvasIcon, canvasIcon } from "./canvas-icons";
+import { t } from "../../i18n";
+import { percentText } from "../../i18n/dates";
+import { type CanvasIcon, canvasIcon } from "../base/canvas-icons";
 import "./view-controls.css";
 
 /** Un bouton que seule la vue a (les réglages du canvas, par exemple) ; `run` reçoit le bouton cliqué. */

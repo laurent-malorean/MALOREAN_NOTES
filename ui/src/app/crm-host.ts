@@ -3,7 +3,7 @@
 import type * as Bridge from "../bridge";
 import type { CrmDeps } from "../screens/crm-pane";
 import type { CrmBackend } from "../screens/crm-view";
-import { askConfirmation } from "../screens/confirmation";
+import { askConfirmation } from "../components/assembled/confirmation";
 import { chooseLinkable } from "./link-picker";
 
 /** Ce que le CRM d'une colonne demande à Rust : ses gestes, et la liste de ce qu'on peut lier pour en lier un à une action. */

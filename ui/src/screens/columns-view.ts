@@ -2,8 +2,8 @@
 import { type Columns, MAX_COLUMNS, type Placement, type TabDrop } from "../state/columns";
 import { t } from "../i18n";
 import type { CommandId } from "../state/commands";
-import { buildFormatBar } from "./format-bar";
-import { MICROPHONE_COMMAND } from "./microphone";
+import { MICROPHONE_COMMAND } from "../state/format-bar";
+import { buildFormatBar } from "../components/assembled/format-bar";
 import type { NoteRenaming } from "./note-menu";
 import { renderTabs } from "./tabs-view";
 

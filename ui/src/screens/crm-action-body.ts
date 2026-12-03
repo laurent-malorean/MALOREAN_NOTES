@@ -5,7 +5,7 @@ import type { ChecklistItem } from "../bridge/generated/ChecklistItem";
 import type { CommentItem } from "../bridge/generated/CommentItem";
 import { t } from "../i18n";
 import { newestFirst, progress, segmentsOf } from "../state/crm-action-window";
-import { actionButton, h } from "./crm-dom";
+import { actionButton, h } from "../components/base/element";
 import { section, type WindowActions, type WindowModel } from "./crm-action-fields";
 import { addControl } from "./crm-action-links";
 

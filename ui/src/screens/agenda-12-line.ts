@@ -2,7 +2,7 @@
 // disparaissant avec son séparateur ; l'année est une pastille dont la couleur vient du thème. À l'écran, la ligne
 // tient sur un rang en colonnes fixes (date, année, drapeau, ville, titre) : voir agenda-12-line.css.
 import type { Agenda12LineItem } from "../bridge";
-import { h } from "./crm-dom";
+import { h } from "../components/base/element";
 import "./agenda-12-line.css";
 
 /** Ce qui sépare deux parties d'une ligne. */

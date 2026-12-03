@@ -1,7 +1,7 @@
 // Carte mentale (fiche 0050, spécification § 7.2) : le menu du clic droit sur un nœud.
 import { t } from "../i18n";
 import { type NodePath, PALETTE } from "../state/mind-map";
-import type { MenuEntry } from "./context-menu";
+import type { MenuEntry } from "../components/assembled/context-menu";
 
 /** Ce que le menu fait faire à la carte. */
 export interface MenuHost {

@@ -3,7 +3,7 @@ import { detailText } from "../bridge/error-message";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AssistantStatus, ProposalItem } from "../bridge";
 import { createEditor } from "../editor/editor";
-import { closeContextMenu } from "../screens/context-menu";
+import { closeContextMenu } from "../components/assembled/context-menu";
 import type { Pane } from "../screens/note-pane";
 import { createWritingAssistant } from "./writing-assistant";
 
