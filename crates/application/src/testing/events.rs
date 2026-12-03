@@ -11,9 +11,13 @@
 //! fois pour le programme de test (jamais seul) rend l'intérêt « oui » ou « peut-être » : chaque
 //! événement atteint l'abonné de son fil.
 
-use std::sync::Once;
+use std::collections::BTreeMap;
+use std::fmt::Debug;
+use std::sync::{Arc, Mutex, Once, PoisonError};
 
-use tracing::Subscriber;
+use tracing::field::{Field, Visit};
+use tracing::{Level, Subscriber};
+use tracing_subscriber::layer::SubscriberExt;
 
 static GLOBAL_SUBSCRIBER: Once = Once::new();
 
@@ -28,6 +32,56 @@ pub fn with_subscriber<R>(
         tracing::subscriber::set_global_default(tracing_subscriber::registry()).ok();
     });
     tracing::subscriber::with_default(subscriber, work)
+}
+
+/// Un événement `tracing` reçu par [`recorded_events`] : son niveau et ses champs (le message est
+/// le champ `message`), chaque valeur écrite comme le journal technique l'écrirait.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecordedEvent {
+    /// Le niveau de l'événement.
+    pub level: Level,
+    /// Ses champs, par nom.
+    pub fields: BTreeMap<String, String>,
+}
+
+/// Les champs d'un événement, lus un à un.
+#[derive(Default)]
+struct Fields(BTreeMap<String, String>);
+
+impl Visit for Fields {
+    fn record_str(&mut self, field: &Field, value: &str) {
+        self.0.insert(field.name().to_owned(), value.to_owned());
+    }
+
+    fn record_debug(&mut self, field: &Field, value: &dyn Debug) {
+        self.0.insert(field.name().to_owned(), format!("{value:?}"));
+    }
+}
+
+/// Garde chaque événement reçu.
+struct Recording(Arc<Mutex<Vec<RecordedEvent>>>);
+
+impl<S: Subscriber> tracing_subscriber::Layer<S> for Recording {
+    fn on_event(&self, event: &tracing::Event<'_>, _: tracing_subscriber::layer::Context<'_, S>) {
+        let mut fields = Fields::default();
+        event.record(&mut fields);
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(RecordedEvent {
+                level: *event.metadata().level(),
+                fields: fields.0,
+            });
+    }
+}
+
+/// Joue `work` et rend, dans l'ordre, les événements `tracing` que ce fil a émis pendant `work`
+/// (par [`with_subscriber`] : jamais `tracing::subscriber::with_default` à la main).
+pub fn recorded_events(work: impl FnOnce()) -> Vec<RecordedEvent> {
+    let events = Arc::new(Mutex::new(Vec::new()));
+    let subscriber = tracing_subscriber::registry().with(Recording(Arc::clone(&events)));
+    with_subscriber(subscriber, work);
+    std::mem::take(&mut *events.lock().unwrap_or_else(PoisonError::into_inner))
 }
 
 #[cfg(test)]

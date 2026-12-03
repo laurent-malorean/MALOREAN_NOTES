@@ -182,3 +182,29 @@ fn moving_a_crm_onto_its_own_folder_changes_nothing() {
     assert_eq!(moved, path("toto/crm1.md"));
     assert_eq!(all(&store).len(), 5);
 }
+
+#[test]
+fn a_fiche_stays_in_the_folder_of_its_crm() {
+    let store = workspace();
+    assert_eq!(
+        MoveNote::new(&store).execute(&path("toto/crm1/actions/a.md"), &folder("Perso")),
+        Err(AppError::FicheStaysWithItsCrm(path(
+            "toto/crm1/actions/a.md"
+        )))
+    );
+    assert!(store.read(&path("toto/crm1/actions/a.md")).is_ok());
+    assert!(store.list(&folder("Perso")).unwrap().is_empty());
+    // Dans le dossier de son CRM, elle se range où elle veut.
+    store
+        .create_folder(&folder("toto/crm1/actions/archives"))
+        .unwrap();
+    assert_eq!(
+        MoveNote::new(&store)
+            .execute(
+                &path("toto/crm1/actions/a.md"),
+                &folder("toto/crm1/actions/archives")
+            )
+            .unwrap(),
+        path("toto/crm1/actions/archives/a.md")
+    );
+}

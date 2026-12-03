@@ -207,6 +207,16 @@ mod tests {
     }
 
     #[test]
+    fn the_segmenting_index_gives_the_links_of_the_words_index() {
+        crate::testing::index_links_contract::index_links_contract(|| {
+            SegmentingIndex::new(
+                Arc::new(MemoryIndex::default()),
+                Arc::new(MemoryMeaningIndex::default()),
+            )
+        });
+    }
+
+    #[test]
     fn opening_a_workspace_segments_every_note() {
         let workspace = workspace(&[
             ("a.md", "# A\n\n## Un\n\ntexte"),

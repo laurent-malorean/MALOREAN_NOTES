@@ -7,9 +7,14 @@
 # la construction normale et Clippy restent stricts.
 cap_lints = true
 
-# Les tests de contrat sont des tests (joués sur le faux et sur le vrai stockage) : les muter
-# reviendrait à tester les tests.
-exclude_globs = ["crates/application/src/testing/*contract.rs"]
+# Tout `crates/application/src/testing/` est de l'outillage de test (module compilé seulement pour
+# les tests et la fonctionnalité `testing`, absent de l'application livrée) : les tests de contrat
+# (joués sur le faux et sur le vrai stockage), les faux en mémoire (stockage, index, presse-papiers,
+# Claude, voix…), les doubles qui tombent en panne ou qui ralentissent (`FlakyIndex`,
+# `SlowFirstWrite`) et l'abonné aux événements. Les muter reviendrait à tester les tests : un faux
+# dont une méthode est remplacée par `Ok(())` ne dit rien sur l'application (38 survivants de ce
+# genre la nuit du 02/12). Ce qui fait foi du comportement d'un faux, c'est le contrat joué dessus.
+exclude_globs = ["crates/application/src/testing/**"]
 
 # Commandes qui ouvrent une fenêtre de choix du Mac (enregistrement, dossier) : le simulateur de
 # Tauri n'a pas ces fenêtres, aucun test automatique ne peut les ouvrir. Ce qu'elles font du

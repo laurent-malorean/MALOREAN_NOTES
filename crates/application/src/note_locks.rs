@@ -117,6 +117,26 @@ mod tests {
         names.iter().map(|n| (*n).to_owned()).collect()
     }
 
+    fn note(text: &str) -> NotePath {
+        NotePath::parse(text).unwrap()
+    }
+
+    #[test]
+    fn the_key_of_a_note_is_its_folder_and_its_name_without_case() {
+        assert_eq!(lock_key(&note("Notes/Ma Note.md")), "notes/ma note.md");
+        assert_eq!(lock_key(&note("Note.md")), "/note.md");
+    }
+
+    #[test]
+    fn two_names_that_differ_only_by_case_share_a_key_and_two_notes_do_not() {
+        assert_eq!(
+            lock_key(&note("Dossier/NOTE.md")),
+            lock_key(&note("dossier/note.md"))
+        );
+        assert_ne!(lock_key(&note("a.md")), lock_key(&note("b.md")));
+        assert_ne!(lock_key(&note("T/a.md")), lock_key(&note("U/a.md")));
+    }
+
     #[test]
     fn a_held_note_is_free_again_once_its_guard_is_dropped() {
         let locks = NoteLocks::default();

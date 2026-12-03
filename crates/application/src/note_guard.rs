@@ -34,3 +34,14 @@ impl Drop for NoteGuard<'_> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::NoteGuard;
+
+    #[test]
+    fn a_guard_tells_that_it_holds_its_note() {
+        let guard = NoteGuard::new(|| {});
+        assert_eq!(format!("{guard:?}"), "NoteGuard { held: true }");
+    }
+}

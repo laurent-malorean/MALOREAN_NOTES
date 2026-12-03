@@ -122,3 +122,41 @@ fn the_state_follows_what_the_session_tells_after_a_refresh_or_a_rebuild() {
     w.store.index_followed(None);
     assert!(!w.store.index_to_rebuild());
 }
+
+/// Les champs `operation`, `result` et `cause` d'un événement et son niveau, pour comparer.
+fn told(event: &crate::testing::RecordedEvent) -> (String, String, Option<String>) {
+    (
+        event.level.to_string(),
+        event.fields["result"].clone(),
+        event.fields.get("cause").cloned(),
+    )
+}
+
+#[test]
+fn the_technical_log_says_once_that_the_index_fell_behind_and_once_that_it_caught_up() {
+    let w = workspace(&[("a.md", "# A")]);
+    let broken = StoreError::Unavailable("disque plein".into());
+    let events = crate::testing::recorded_events(|| {
+        w.store.index_followed(None);
+        w.store.index_followed(Some(&broken));
+        w.store.index_followed(Some(&broken));
+        w.store.index_followed(None);
+        w.store.index_followed(None);
+    });
+    assert!(
+        events
+            .iter()
+            .all(|event| event.fields["operation"] == "follow-index")
+    );
+    assert_eq!(
+        events.iter().map(told).collect::<Vec<_>>(),
+        [
+            (
+                "WARN".to_owned(),
+                "index-to-rebuild".to_owned(),
+                Some("disque plein".to_owned())
+            ),
+            ("INFO".to_owned(), "caught-up".to_owned(), None),
+        ]
+    );
+}

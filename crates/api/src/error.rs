@@ -347,4 +347,62 @@ mod tests {
             "erreur interne : tâche interrompue"
         );
     }
+
+    /// Les champs de chaque événement du journal technique que `work` émet, dans l'ordre.
+    fn logged(work: impl FnOnce()) -> Vec<(String, Vec<(String, String)>)> {
+        application::testing::recorded_events(work)
+            .into_iter()
+            .map(|event| {
+                (
+                    event.level.to_string(),
+                    event.fields.into_iter().collect::<Vec<_>>(),
+                )
+            })
+            .collect()
+    }
+
+    fn field(name: &str, value: &str) -> (String, String) {
+        (name.to_owned(), value.to_owned())
+    }
+
+    #[test]
+    fn a_refusal_leaves_its_key_and_nothing_else_in_the_technical_log() {
+        let events = logged(|| {
+            drop(ApiError::from(AppError::NoteNotFound(
+                domain::NotePath::parse("secret/note.md").unwrap(),
+            )));
+        });
+        assert_eq!(
+            events,
+            [(
+                "INFO".to_owned(),
+                vec![
+                    field("code", "erreurs-note-introuvable"),
+                    field("message", "commande refusée"),
+                    field("operation", "command"),
+                    field("result", "refused"),
+                ]
+            )]
+        );
+    }
+
+    #[test]
+    fn a_failure_of_the_system_leaves_its_key_and_its_cause_in_the_technical_log() {
+        let events = logged(|| {
+            drop(ApiError::internal(&"tâche interrompue"));
+        });
+        assert_eq!(
+            events,
+            [(
+                "WARN".to_owned(),
+                vec![
+                    field("cause", "tâche interrompue"),
+                    field("code", "erreurs-interne"),
+                    field("message", "commande en échec"),
+                    field("operation", "command"),
+                    field("result", "failed"),
+                ]
+            )]
+        );
+    }
 }
