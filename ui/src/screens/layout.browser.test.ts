@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { createLayout } from "./layout";
+import { outOfTabOrder } from "../../test-support/contract";
 
 describe("mise en page", () => {
+  it("chaque bouton de l'accueil, de la barre latérale et de la fenêtre de recherche est atteint par Tab (fiche 0166)", () => {
+    const root = document.createElement("div");
+    document.body.replaceChildren(root);
+    createLayout(root);
+    expect(root.querySelectorAll("button").length).toBeGreaterThan(0);
+    expect(outOfTabOrder(root)).toEqual([]);
+  });
+
   it("montre l'accueil et cache l'espace de travail au départ", () => {
     const root = document.createElement("div");
     document.body.replaceChildren(root);

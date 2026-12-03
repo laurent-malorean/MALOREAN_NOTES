@@ -14,12 +14,19 @@ import { press, type } from "../../test-support/crm-view-fixture";
 import { removeChecklistQuestion } from "../state/crm-action-window";
 import "../theme.css";
 import "../style.css";
+import { outOfTabOrder } from "../../test-support/contract";
 
 const body = (change: object) => ({ kind: "body", change });
 const texts = (selector: string) =>
   [...document.querySelectorAll(`.crm-aw ${selector}`)].map((e) => e.textContent);
 
 describe("fenêtre d'une action : checklists", () => {
+  it("chaque case d'un élément est atteinte par Tab (fiche 0166)", async () => {
+    await openedWindow();
+    expect(document.querySelectorAll(".crm-aw-check").length).toBe(2);
+    expect(outOfTabOrder(document.body)).toEqual([]);
+  });
+
   it("montre chaque liste avec son nom, ses éléments et son avancement en pourcentage", async () => {
     await openedWindow();
     expect(texts(".crm-aw-progress")).toEqual(["50 %", "0 %"]);

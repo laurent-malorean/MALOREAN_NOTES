@@ -247,6 +247,9 @@ $hard_coded"
 
   step "Interface : aucun bouton créé hors du composant bouton, sauf exceptions motivées qui ne font que baisser (fiche 0164)"
   scripts/controle-boutons.sh
+
+  step "Interface : tout bouton, lien, case à cocher, bouton radio et curseur atteint par Tab, sauf exceptions motivées qui ne font que baisser (fiche 0166)"
+  scripts/controle-tabulation.sh
 }
 
 check_rust() {
@@ -466,6 +469,10 @@ run_barrier() {
     step "Contrôle des boutons changé : ses preuves"
     scripts/test-controle-boutons.sh
   fi
+  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-tabulation|tabulation-exceptions|test-controle-tabulation)'; then
+    step "Contrôle de la tabulation changé : ses preuves"
+    scripts/test-controle-tabulation.sh
+  fi
   if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-journal-technique|test-controle-journal-technique)'; then
     step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
     scripts/test-controle-journal-technique.sh
@@ -634,6 +641,8 @@ if [ -f Cargo.toml ]; then
   scripts/test-controle-composants.sh
   step "Boutons : création directe refusée, tests et composant exceptés, exceptions motivées qui ne font que baisser (fiche 0164)"
   scripts/test-controle-boutons.sh
+  step "Tabulation : élément hors de l'ordre de Tab refusé, composants, reachable et tabindex exceptés, exceptions motivées qui ne font que baisser (fiche 0166)"
+  scripts/test-controle-tabulation.sh
   step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
   scripts/test-controle-journal-technique.sh
   step "Numéro de version : cohérence et fabrication sur GitHub (fiche 0083)"

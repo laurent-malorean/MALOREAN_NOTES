@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { createEditor } from "../editor";
 import "../../style.css";
+import { outOfTabOrder, tabbable } from "../../../test-support/contract";
 
 function mount(content: string) {
   const parent = document.createElement("div");
@@ -52,6 +53,34 @@ describe("rechercher et remplacer dans la note ouverte", () => {
     );
     const options = [...parent.querySelectorAll(".cm-search label")].map((l) => l.textContent);
     expect(options).toEqual(["respecter la casse", "expression régulière", "mot entier"]);
+  });
+
+  it("chaque bouton et chaque case du panneau est atteint par Tab, dans l'ordre (fiche 0166)", async () => {
+    const { parent } = mount("pain");
+    await userEvent.keyboard("{Meta>}f{/Meta}");
+    const shown = panel(parent) as HTMLElement;
+    expect(outOfTabOrder(shown)).toEqual([]);
+    const reached = tabbable(shown).map(
+      (element) =>
+        (element as HTMLInputElement).name ||
+        element.textContent ||
+        element.getAttribute("aria-label"),
+    );
+    expect(reached).toEqual([
+      "search",
+      "next",
+      "prev",
+      "select",
+      "case",
+      "re",
+      "word",
+      "replace",
+      "replace",
+      "replaceAll",
+      "close",
+    ]);
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement).toBe(tabbable(shown)[1]);
   });
 
   it("s'ouvre aussi sur demande de l'application, le curseur dans le champ", () => {

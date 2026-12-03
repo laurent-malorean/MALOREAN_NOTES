@@ -73,13 +73,15 @@ describe("contrat des contrôles des réglages", () => {
     expect(tabbable(group).map((radio) => (radio as HTMLInputElement).value)).toEqual(["system"]);
   });
 
-  it("curseur à crans : nommé, il dit le nom du cran et change aux flèches", async () => {
+  it("curseur à crans : atteint par Tab, nommé, il dit le nom du cran et change aux flèches", async () => {
+    origin();
     const slider = field("textSize") as ChoiceField;
     const { row, applied } = mount((editing) => choiceField(slider, editing));
     const range = row.querySelector<HTMLInputElement>("input[type=range]") as HTMLInputElement;
     expect(nameOf(range)).toBe(slider.label);
     expect(range.getAttribute("aria-valuetext")).toBe(slider.choices[1]?.label);
-    range.focus();
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement).toBe(range);
     await userEvent.keyboard("{ArrowRight}");
     expect(applied.map((s) => s.textSize)).toEqual(["large"]);
     expect(range.getAttribute("aria-valuetext")).toBe(slider.choices[2]?.label);

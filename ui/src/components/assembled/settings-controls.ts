@@ -9,6 +9,7 @@ import {
   type Settings,
   settingChanged,
 } from "../../state/settings";
+import { radioButton, slider } from "../base/choice-input";
 import "./settings-controls.css";
 
 /** Ce dont chaque champ a besoin : les réglages en cours, et de quoi en appliquer de nouveaux. */
@@ -113,12 +114,12 @@ function segmentedControl(field: ChoiceField, { current, apply }: Editing): HTML
   group.setAttribute("role", "radiogroup");
   group.dataset.field = field.key;
   for (const choice of field.choices) {
-    const radio = document.createElement("input");
-    radio.type = "radio";
-    radio.name = field.key;
-    radio.value = choice.value;
-    radio.id = `setting-${field.key}-${choice.value}`;
-    radio.checked = current()[field.key] === choice.value;
+    const radio = radioButton({
+      name: field.key,
+      value: choice.value,
+      id: `setting-${field.key}-${choice.value}`,
+      checked: current()[field.key] === choice.value,
+    });
     radio.addEventListener("change", () => {
       stopAtChecked(group);
       const next = radio.checked ? settingChanged(current(), field, choice.value) : null;
@@ -148,13 +149,8 @@ function stopAtChecked(group: HTMLElement): void {
 
 /** Un curseur à crans : un cran par choix, dans l'ordre ; le nom du cran est dit à côté et lu par les lecteurs d'écran. */
 function sliderControl(field: ChoiceField, { current, apply }: Editing) {
-  const range = document.createElement("input");
-  range.type = "range";
-  range.min = "0";
-  range.max = String(field.choices.length - 1);
-  range.step = "1";
   const chosen = field.choices.findIndex((choice) => choice.value === current()[field.key]);
-  range.value = String(Math.max(chosen, 0));
+  const range = slider({ max: field.choices.length - 1, value: Math.max(chosen, 0) });
   const value = document.createElement("span");
   value.className = "slider-value";
   value.setAttribute("aria-hidden", "true");

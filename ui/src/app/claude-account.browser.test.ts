@@ -4,6 +4,7 @@ import type { ClaudeStatusItem } from "../bridge";
 import { duringTurn } from "../screens/claude-account-view";
 import { everywhere } from "../state/claude-account";
 import { type Account, createAccount, signingIn } from "./claude-account";
+import { outOfTabOrder } from "../../test-support/contract";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const READY: ClaudeStatusItem = { kind: "ready", email: "moi@example.com", organization: "Moi" };
@@ -62,6 +63,11 @@ beforeEach(() => {
 });
 
 describe("compte Claude : ce qui est montré", () => {
+  it("chaque bouton du compte est atteint par Tab (fiche 0166)", () => {
+    expect(container.querySelectorAll("button").length).toBe(5);
+    expect(outOfTabOrder(container)).toEqual([]);
+  });
+
   it("fermé au départ, il attend la vérification de la connexion, sans action possible", () => {
     expect(container.hidden).toBe(true);
     expect(find(".claude-account-summary").textContent).toBe("Compte Claude · vérification…");

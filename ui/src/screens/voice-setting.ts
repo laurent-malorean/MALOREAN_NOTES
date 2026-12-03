@@ -6,6 +6,7 @@ import { t } from "../i18n";
 import { TapDetector, tapShortcutOf } from "../state/tap-shortcut";
 import { macSymbols, recordKey } from "../state/voice-shortcut";
 import { textButton } from "../components/base/button";
+import { checkbox } from "../components/base/choice-input";
 
 /** Ce que l'utilisateur peut demander depuis l'onglet : chacun est lancé par l'application, qui relit ensuite l'état. */
 export interface VoiceSettingActions {
@@ -194,10 +195,7 @@ function shortcutLine(actions: VoiceSettingActions) {
 
 /** La case des bips, avec son aide. */
 function beepsLine(actions: VoiceSettingActions) {
-  const box = document.createElement("input");
-  box.type = "checkbox";
-  box.id = BEEPS_ID;
-  box.name = "voiceBeeps";
+  const box = checkbox({ id: BEEPS_ID, name: "voiceBeeps" });
   box.setAttribute("aria-describedby", `${BEEPS_ID}-help`);
   box.addEventListener("change", () => actions.chooseBeeps(box.checked));
   const label = document.createElement("label");

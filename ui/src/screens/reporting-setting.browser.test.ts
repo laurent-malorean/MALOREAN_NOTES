@@ -3,6 +3,7 @@ import type { ReportingSettingsItem } from "../bridge";
 import { DEFAULT_SETTINGS } from "../state/settings";
 import { loadingReportingGroup, reportingGroup } from "./reporting-setting";
 import { openSettings } from "./settings-view";
+import { outOfTabOrder } from "../../test-support/contract";
 
 const FOLDERS = ["Notes", "Notes/Perso", "agenda52"];
 const DEFAULTS: ReportingSettingsItem = {
@@ -55,6 +56,10 @@ const titleOf = (box: HTMLInputElement) => box.labels?.[0]?.title;
 afterEach(() => document.body.replaceChildren());
 
 describe("réglages du reporting", () => {
+  it("chaque jour se coche au clavier : sa case est atteinte par Tab (fiche 0166)", () => {
+    expect(outOfTabOrder(open().dialog)).toEqual([]);
+  });
+
   it("ont leur partie « Reporting » dans l'onglet Écriture, avec le dossier, le premier jour et les jours actifs", () => {
     const { dialog, folder, week } = open();
     const legends = [...dialog.querySelectorAll("legend")].map((l) => l.textContent);

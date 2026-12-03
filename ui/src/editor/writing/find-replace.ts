@@ -1,7 +1,8 @@
 // Rechercher et remplacer dans la note ouverte : le panneau de CodeMirror, en français.
-import { openSearchPanel, search, searchKeymap } from "@codemirror/search";
+import { openSearchPanel, search, searchKeymap, searchPanelOpen } from "@codemirror/search";
 import { EditorState, type Extension } from "@codemirror/state";
-import { type Command, keymap } from "@codemirror/view";
+import { type Command, EditorView, keymap } from "@codemirror/view";
+import { reachable } from "../../components/base/reachable";
 import { t } from "../../i18n";
 
 /** Les textes du panneau de recherche, traduits : la phrase de CodeMirror (en anglais) et son texte du catalogue. */
@@ -33,9 +34,23 @@ export const openReplacePanel: Command = (view) => {
   return true;
 };
 
+/**
+ * Les boutons et les cases du panneau, créés par CodeMirror sans `tabindex` : WebKit les sauterait à Tab (fiche 0166).
+ * Après chaque mise à jour où le panneau est ouvert (il vient d'être créé, ou CodeMirror l'a refait), chacun entre dans
+ * l'ordre de Tab ; les champs de texte y sont déjà.
+ */
+const panelReachable = EditorView.updateListener.of((update) => {
+  if (!searchPanelOpen(update.state)) return;
+  for (const control of update.view.dom.querySelectorAll<HTMLElement>(
+    ".cm-search button, .cm-search input",
+  ))
+    reachable(control);
+});
+
 /** Cmd+F rechercher, Cmd+Alt+F remplacer, Cmd+G suivant, Échap fermer. */
 export const findReplace = (): Extension[] => [
   search({ top: true }),
+  panelReachable,
   EditorState.phrases.of(phrases()),
   keymap.of([{ key: "Mod-Alt-f", run: openReplacePanel }, ...searchKeymap]),
 ];

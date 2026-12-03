@@ -2,6 +2,8 @@
 # bouton (ui/src/components/base/button.ts : textButton, iconButton), sauf ici.
 # Une ligne par création directe : fichier | motif. Un fichier qui crée moins de boutons qu'il n'a de lignes est refusé
 # (retirer la ligne avec la création qui la justifiait) ; le nombre de lignes ne peut que diminuer (comparé à `main`).
+# Chacun de ces boutons est atteint par Tab (fiche 0166) : `reachable(…)` sur sa ligne de création, `tabindex="0"` dans
+# son gabarit ; scripts/controle-tabulation.sh le vérifie.
 #
 # Micros de la saisie vocale : leur icône, leur nom et leur bulle d'aide sont posés après leur création par
 # l'application (app/voice-input.ts), qui les règle tous de la même façon ; un bouton-icône sans nom à sa création

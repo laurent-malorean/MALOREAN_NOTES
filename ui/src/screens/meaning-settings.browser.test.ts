@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ModelRow } from "../state/meaning";
 import { meaningSettingsFrame, renderMeaningSettings } from "./meaning-settings";
+import { outOfTabOrder } from "../../test-support/contract";
 
 const small: ModelRow = {
   ...{ model: "e5-small", label: "E5 petit", weight: "449 Mo", status: "téléchargé" },
@@ -36,6 +37,10 @@ function render(
 }
 
 describe("réglages de la recherche par le sens", () => {
+  it("chaque bouton radio d'un modèle est atteint par Tab (fiche 0166)", () => {
+    expect(outOfTabOrder(render([small, large]).fieldset)).toEqual([]);
+  });
+
   it("est une partie nommée de l'écran de réglages", () => {
     const { fieldset } = render([small]);
     expect(fieldset.tagName).toBe("FIELDSET");

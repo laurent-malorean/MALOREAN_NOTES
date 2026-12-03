@@ -5,6 +5,7 @@
 // `.icon`) ; leur état grisé, commun, dans `button.css`. Hors de ce module et des tests, `scripts/controle-boutons.sh`
 // refuse toute création directe.
 import "./button.css";
+import { reachable } from "./reachable";
 import { setHelp } from "./tooltip";
 
 /**
@@ -41,12 +42,11 @@ function create(options: ButtonOptions): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = options.submit === true ? "submit" : "button";
   button.className = [options.look, options.className].filter(Boolean).join(" ");
-  // WebKit ne tabule sur un bouton que s'il porte un `tabindex` (réglage « Tabulation pour les éléments », éteint
-  // par défaut dans la fenêtre de l'application) : sans lui, aucun bouton ne s'atteint au clavier. Un composant qui
-  // gère lui-même l'ordre de Tab (barre de contrôles de la vue, jours du calendrier) le retire après.
-  button.tabIndex = 0;
   if (options.disabled === true) button.disabled = true;
-  return button;
+  // WebKit ne tabule sur un bouton que s'il porte un `tabindex` (fiche 0166) : sans lui, aucun bouton ne s'atteint au
+  // clavier. Un composant qui gère lui-même l'ordre de Tab (barre de contrôles de la vue, jours du calendrier) le
+  // change après.
+  return reachable(button);
 }
 
 /** Un bouton qui a un texte à lire : son texte (ou son contenu, fait de morceaux) est son nom. */

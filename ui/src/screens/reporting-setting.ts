@@ -12,6 +12,7 @@ import {
   withDay,
 } from "../state/reporting";
 import { folderChoiceLine } from "./folder-choice";
+import { checkbox } from "../components/base/choice-input";
 
 /** Une ligne de réglage : son nom, son champ, et son aide s'il en a une. */
 function line(...parts: HTMLElement[]): HTMLElement {
@@ -68,13 +69,13 @@ function activeDaysLine(
     const current = settings();
     boxes.replaceChildren();
     for (const day of daysFrom(current.weekStart)) {
-      const box = document.createElement("input");
-      box.type = "checkbox";
-      box.id = `setting-reportingDay-${day}`;
-      box.name = `reportingDay-${day}`;
-      box.checked = current.activeDays.includes(day);
       const onlyOne = isOnlyActiveDay(current, day);
-      box.disabled = onlyOne;
+      const box = checkbox({
+        id: `setting-reportingDay-${day}`,
+        name: `reportingDay-${day}`,
+        checked: current.activeDays.includes(day),
+        disabled: onlyOne,
+      });
       if (onlyOne) box.setAttribute("aria-describedby", locked.id);
       box.addEventListener("change", () => change(day, box.checked));
       const label = document.createElement("label");

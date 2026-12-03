@@ -4,6 +4,7 @@ import icon from "../assets/app-icon.png";
 import { t } from "../i18n";
 import packageInfo from "../../package.json";
 import { textButton } from "../components/base/button";
+import { reachable } from "../components/base/reachable";
 
 /** Le site de MALOREAN. */
 export const MALOREAN_SITE = "https://malorean.net";
@@ -21,7 +22,7 @@ export function openAbout(dialog: HTMLDialogElement, openWebAddress: (address: s
   image.className = "about-icon";
   image.src = icon;
   image.alt = "";
-  const site = document.createElement("a");
+  const site = reachable(document.createElement("a"));
   site.className = "about-site";
   site.href = MALOREAN_SITE;
   site.textContent = "Malorean.net";

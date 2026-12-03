@@ -28,6 +28,7 @@ import { type Day, dayOfAnchor, notebookReading } from "./research-notebook-read
 import type { EntryDictation } from "./voice/entry-dictation";
 import { NO_DICTATION } from "./voice/text-field";
 import { textButton } from "../components/base/button";
+import { reachable } from "../components/base/reachable";
 
 /** Le nom du type de contenu des cahiers de recherche, tel que l'écrit leur en-tête. */
 const NOTEBOOK_TYPE = "cahier-de-recherche";
@@ -86,7 +87,7 @@ function entryArea(addEntry: AddEntry, today: () => Date, dictation?: EntryDicta
     dictation.bind(text);
     text.setAttribute(NO_DICTATION, "");
   }
-  const microphone = document.createElement("button");
+  const microphone = reachable(document.createElement("button"));
   microphone.type = "button";
   microphone.className = "format-button notebook-entry-microphone";
   // L'application le règle (état, bulle) et le lance comme le micro de la bande du haut : `app/voice-input.ts`.

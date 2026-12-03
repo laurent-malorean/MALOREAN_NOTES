@@ -3,6 +3,7 @@ import type { VoiceLanguageItem } from "../bridge";
 import { type VoiceChoices, type VoiceSettingState, voiceGroup } from "./voice-setting";
 import "../theme.css";
 import "../style.css";
+import { outOfTabOrder } from "../../test-support/contract";
 
 const FRENCH: VoiceLanguageItem = { id: "fr-FR", name: "français (France)", ready: true };
 const ENGLISH: VoiceLanguageItem = { id: "en-US", name: "anglais (États-Unis)", ready: false };
@@ -41,6 +42,12 @@ function mount() {
 }
 
 describe("réglages : l'onglet « Saisie vocale »", () => {
+  it("la case des bips est atteinte par Tab (fiche 0166)", () => {
+    const m = mount();
+    m.group.show(ready());
+    expect(outOfTabOrder(m.group.element)).toEqual([]);
+  });
+
   it("s'intitule « Saisie vocale », dit que le son reste sur le Mac, et attend la réponse du moteur", () => {
     const m = mount();
     expect(m.group.element.querySelector("legend")?.textContent).toBe("Saisie vocale");

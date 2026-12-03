@@ -21,6 +21,7 @@ import {
 } from "../state/mcp-servers";
 import "./mcp-servers.css";
 import { textButton } from "../components/base/button";
+import { checkbox } from "../components/base/choice-input";
 
 /** Ce que l'utilisateur peut demander depuis la rubrique : chacun est lancé par l'application. */
 export interface McpServersActions {
@@ -63,13 +64,10 @@ function line(
   hintId: string | null,
   actions: McpServersActions,
 ): HTMLLIElement {
-  const checkbox = document.createElement("input");
-  checkbox.type = "checkbox";
-  checkbox.id = id;
-  checkbox.checked = server.allowed;
-  checkbox.title = checkboxHelp();
-  checkbox.setAttribute("aria-labelledby", `${id}-name`);
-  checkbox.addEventListener("change", () => actions.toggle(server.name, checkbox.checked));
+  const box = checkbox({ id, checked: server.allowed });
+  box.title = checkboxHelp();
+  box.setAttribute("aria-labelledby", `${id}-name`);
+  box.addEventListener("change", () => actions.toggle(server.name, box.checked));
   const name = document.createElement("label");
   name.id = `${id}-name`;
   name.htmlFor = id;
@@ -79,10 +77,10 @@ function line(
   state.id = `${id}-state`;
   state.className = `mcp-server-state mcp-server-${server.state}`;
   state.textContent = stateLabels()[server.state];
-  checkbox.setAttribute("aria-describedby", [state.id, hintId].filter(Boolean).join(" "));
+  box.setAttribute("aria-describedby", [state.id, hintId].filter(Boolean).join(" "));
   const item = document.createElement("li");
   item.className = "mcp-server";
-  item.append(checkbox, name, state);
+  item.append(box, name, state);
   return item;
 }
 

@@ -86,17 +86,31 @@ export function expectInert(button: HTMLButtonElement, done: readonly unknown[])
 }
 
 /**
- * Les éléments de `root` que Tab atteint, dans l'ordre de la page (ni grisés, ni cachés, ni hors de l'ordre de Tab).
- * WebKit ne tabule sur un bouton que s'il porte un `tabindex` (réglage « Tabulation pour les éléments », éteint par
- * défaut, comme dans la fenêtre de l'application) ; les champs, eux, sont toujours atteints.
+ * Ce que WebKit saute sans `tabindex` (réglage « Tabulation pour les éléments », éteint par défaut, comme dans la
+ * fenêtre de l'application ; fiche 0166) : bouton, lien, case à cocher, bouton radio, curseur, choix de couleur. Les
+ * champs de texte et les listes déroulantes, eux, sont toujours atteints.
  */
+export const SKIPPED_WITHOUT_TABINDEX =
+  "button, a[href], input[type=checkbox], input[type=radio], input[type=range], input[type=color]";
+
+/**
+ * Les éléments de `root` que WebKit sauterait à Tab (fiche 0166) : ceux qu'il ne tabule qu'avec un `tabindex` et qui
+ * n'en portent aucun, donnés par leur début de balise pour un message lisible. Vide quand tout est atteint.
+ */
+export function outOfTabOrder(root: ParentNode): string[] {
+  return [...root.querySelectorAll<HTMLElement>(SKIPPED_WITHOUT_TABINDEX)]
+    .filter((element) => !element.hasAttribute("tabindex"))
+    .map((element) => element.outerHTML.slice(0, 90));
+}
+
+/** Les éléments de `root` que Tab atteint, dans l'ordre de la page (ni grisés, ni cachés, ni hors de l'ordre de Tab). */
 export function tabbable(root: ParentNode): HTMLElement[] {
   return [
-    ...root.querySelectorAll<HTMLElement>("button, input, select, textarea, [tabindex]"),
+    ...root.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, [tabindex]"),
   ].filter(
     (element) =>
       element.tabIndex >= 0 &&
-      (element.tagName !== "BUTTON" || element.hasAttribute("tabindex")) &&
+      (!element.matches(SKIPPED_WITHOUT_TABINDEX) || element.hasAttribute("tabindex")) &&
       !(element as HTMLButtonElement).disabled &&
       element.getClientRects().length > 0,
   );

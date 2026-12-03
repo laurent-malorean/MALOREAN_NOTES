@@ -2,6 +2,7 @@
 import { t } from "../i18n";
 import type { JournalSettings } from "../state/journal";
 import { folderChoiceLine } from "./folder-choice";
+import { checkbox } from "../components/base/choice-input";
 
 /** Une ligne de réglage : son nom, son champ, et son aide s'il en a une. */
 function line(label: HTMLLabelElement, ...parts: HTMLElement[]): HTMLElement {
@@ -35,11 +36,11 @@ export function journalGroup(
     choose: (chosen) => apply({ ...settings, folder: chosen as string }),
   });
 
-  const atLaunch = document.createElement("input");
-  atLaunch.type = "checkbox";
-  atLaunch.id = "setting-journalAtLaunch";
-  atLaunch.name = "journalAtLaunch";
-  atLaunch.checked = settings.atLaunch;
+  const atLaunch = checkbox({
+    id: "setting-journalAtLaunch",
+    name: "journalAtLaunch",
+    checked: settings.atLaunch,
+  });
   atLaunch.addEventListener("change", () => apply({ ...settings, atLaunch: atLaunch.checked }));
   const atLaunchLabel = document.createElement("label");
   atLaunchLabel.htmlFor = atLaunch.id;

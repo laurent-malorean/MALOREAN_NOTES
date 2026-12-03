@@ -4,6 +4,7 @@ import type { ModelRow } from "../state/meaning";
 import { downloadProgress } from "./download-progress";
 import { indexBar } from "./index-bar";
 import { textButton } from "../components/base/button";
+import { radioButton } from "../components/base/choice-input";
 
 /** Ce que les réglages du sens peuvent demander. */
 export interface MeaningSettingsActions {
@@ -50,11 +51,11 @@ function action(row: ModelRow, actions: MeaningSettingsActions): HTMLElement {
 }
 
 function modelLine(row: ModelRow, actions: MeaningSettingsActions): HTMLElement {
-  const radio = document.createElement("input");
-  radio.type = "radio";
-  radio.name = "meaning-model";
-  radio.id = `meaning-model-${row.model}`;
-  radio.checked = row.used;
+  const radio = radioButton({
+    name: "meaning-model",
+    id: `meaning-model-${row.model}`,
+    checked: row.used,
+  });
   radio.addEventListener("change", () => actions.choose(row.model));
   const label = document.createElement("label");
   label.htmlFor = radio.id;
