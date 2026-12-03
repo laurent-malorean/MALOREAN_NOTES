@@ -2,35 +2,8 @@
 # bouton (ui/src/components/base/button.ts : textButton, iconButton), sauf ici.
 # Une ligne par création directe : fichier | motif. Un fichier qui crée moins de boutons qu'il n'a de lignes est refusé
 # (retirer la ligne avec la création qui la justifiait) ; le nombre de lignes ne peut que diminuer (comparé à `main`).
-# Chacun de ces boutons est atteint par Tab (fiche 0166) : `reachable(…)` sur sa ligne de création, `tabindex="0"` dans
-# son gabarit ; scripts/controle-tabulation.sh le vérifie.
+# Un gabarit HTML n'écrit jamais de balise `<button` : il pose l'emplacement `buttonSlot("nom")`, où l'écran met le
+# bouton du composant par `placeButtons`. Un bouton dont l'état change après sa création (micro, étoile) reçoit son nom
+# à la création et le reste ensuite.
 #
-# Micros de la saisie vocale : leur icône, leur nom et leur bulle d'aide sont posés après leur création par
-# l'application (app/voice-input.ts), qui les règle tous de la même façon ; un bouton-icône sans nom à sa création
-# est refusé par le composant. À migrer quand le micro deviendra un composant qui reçoit son nom à la création.
-ui/src/screens/columns-view.ts | micro de l'en-tête d'une colonne, nommé ensuite par app/voice-input.ts
-ui/src/screens/crm-dom.ts | micro d'un panneau du CRM, nommé ensuite par app/voice-input.ts
-ui/src/editor/research-notebook.ts | micro de l'entrée de cahier de recherche, nommé ensuite par app/voice-input.ts
-# Étoile des favoris : son icône, son nom et son état sont posés ensuite par screens/favorite-star.ts.
-ui/src/screens/columns-view.ts | étoile des favoris de l'en-tête d'une colonne, nommée ensuite par screens/favorite-star.ts
-#
-# Gabarits HTML : le bouton est écrit dans le texte d'un gabarit (`innerHTML`) avec le reste de la structure, que
-# l'écran retrouve ensuite par ses `data-*`. Le migrer demande de refaire la construction de tout le gabarit en DOM :
-# hors d'une migration mécanique, à faire quand on touche l'écran.
-ui/src/screens/layout.ts | gabarit de l'accueil : « Choisir un espace de travail »
-ui/src/screens/layout.ts | gabarit de la barre latérale : une entrée (Favoris, Récentes, Corbeille)
-ui/src/screens/layout.ts | gabarit de la barre latérale : sélecteur d'espace de travail
-ui/src/screens/layout.ts | gabarit de la barre latérale : « + » nouveau dossier
-ui/src/screens/layout.ts | gabarit de la barre latérale : entrée Réglages avec son raccourci
-ui/src/screens/layout.ts | gabarit de la liste des notes : bouton « + Nouveau » du menu de création
-ui/src/screens/layout.ts | gabarit de la fenêtre de recherche : « × » fermer
-ui/src/screens/claude-column-view.ts | gabarit de la colonne Claude Code : titre et menu du compte
-ui/src/screens/claude-column-view.ts | gabarit de la colonne Claude Code : nouvelle conversation
-ui/src/screens/claude-column-view.ts | gabarit de la colonne Claude Code : « × » masquer la colonne
-ui/src/screens/claude-column-view.ts | gabarit de la colonne Claude Code : arrêter la réponse
-ui/src/screens/claude-column-view.ts | gabarit de la colonne Claude Code : envoyer le message
-ui/src/screens/claude-account-view.ts | gabarit du compte Claude : changer de compte
-ui/src/screens/claude-account-view.ts | gabarit du compte Claude : se déconnecter
-ui/src/screens/claude-account-view.ts | gabarit du compte Claude : se connecter
-ui/src/screens/claude-account-view.ts | gabarit du compte Claude : copier le lien de connexion
-ui/src/screens/claude-account-view.ts | gabarit du compte Claude : annuler la connexion
+# Aucune exception depuis le 03/12 (21 avant).

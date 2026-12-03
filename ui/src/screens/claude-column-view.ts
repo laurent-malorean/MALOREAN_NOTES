@@ -15,7 +15,6 @@ import { commandShortcut } from "../state/format-bar";
 import { createAgentMapView } from "./agent-map-view";
 import { CLAUDE_RAY_COUNT, claudeRay } from "../components/base/icon";
 import { escapeHtml } from "./claude-html";
-import { setHelp } from "../components/base/tooltip";
 import {
   type ConversationTabsHandlers,
   createConversationTabsView,
@@ -26,7 +25,7 @@ import {
   type InputBarHandlers,
   type InputBarView,
 } from "./claude-input-bar-view";
-import { textButton } from "../components/base/button";
+import { buttonSlot, iconButton, placeButtons, textButton } from "../components/base/button";
 
 export interface ClaudeColumnHandlers
   extends Omit<InputBarHandlers, "showAgentMap">, ConversationTabsHandlers {
@@ -87,10 +86,10 @@ const CHEVRON = `<svg class="claude-title-chevron" viewBox="0 0 16 16" width="1e
 
 const template = () => `
   <header class="claude-header">
-    <button tabindex="0" type="button" class="claude-title claude-account-toggle" title="${escapeHtml(t("claude-compte-menu-aide"))}" aria-expanded="false" aria-controls="claude-account-menu">${escapeHtml(t("commun-claude-code"))}${CHEVRON}</button>
+    ${buttonSlot("account")}
     <div class="claude-account" id="claude-account-menu" hidden></div>
-    <button tabindex="0" class="icon claude-new-conversation" data-new-conversation title="${escapeHtml(t("claude-nouvelle-conversation-aide"))}" aria-label="${escapeHtml(t("claude-nouvelle-conversation"))}">${CLAUDE_ICON}</button>
-    <button tabindex="0" class="icon" data-close aria-label="${escapeHtml(t("claude-colonne-masquer"))}">×</button>
+    ${buttonSlot("fresh")}
+    ${buttonSlot("close")}
   </header>
   <div class="claude-tabs-bar"></div>
   <p class="claude-unavailable" role="alert" hidden></p>
@@ -101,12 +100,69 @@ const template = () => `
       <textarea class="claude-input" rows="3" placeholder="${escapeHtml(t("claude-message-placeholder"))}" aria-label="${escapeHtml(t("claude-message-etiquette"))}" spellcheck="true"></textarea>
       <div class="claude-input-bar">
         <div class="claude-chips"></div>
-        <button tabindex="0" type="button" class="claude-stop" data-stop hidden title="${escapeHtml(t("claude-arreter-aide"))}" aria-label="${escapeHtml(t("claude-arreter"))}"><span class="claude-stop-square"></span></button>
-        <button tabindex="0" type="submit" class="claude-send" data-send title="${escapeHtml(t("claude-envoyer-aide"))}" aria-label="${escapeHtml(t("claude-envoyer"))}">↑</button>
+        ${buttonSlot("stop")}
+        ${buttonSlot("send")}
       </div>
     </div>
   </form>
   `;
+
+/** Un dessin SVG écrit en texte, devenu élément. */
+function drawing(svg: string): Element {
+  const holder = document.createElement("template");
+  holder.innerHTML = svg;
+  return holder.content.firstElementChild as Element;
+}
+
+/** Un bouton marqué d'une donnée `data-<key>`, que la colonne retrouve. */
+function marked(button: HTMLButtonElement, key: string): HTMLButtonElement {
+  button.dataset[key] = "";
+  return button;
+}
+
+/** Les boutons du gabarit, faits par le composant bouton, chacun posé à son emplacement (fiche 0164). */
+function columnButtons(): Record<string, HTMLButtonElement> {
+  const account = textButton([t("commun-claude-code"), drawing(CHEVRON)], {
+    className: "claude-title claude-account-toggle",
+    help: t("claude-compte-menu-aide"),
+  });
+  account.setAttribute("aria-expanded", "false");
+  account.setAttribute("aria-controls", "claude-account-menu");
+  const square = document.createElement("span");
+  square.className = "claude-stop-square";
+  const stop = iconButton(square, t("claude-arreter"), {
+    className: "claude-stop",
+    help: t("claude-arreter-aide"),
+  });
+  stop.hidden = true;
+  return {
+    account,
+    fresh: marked(
+      iconButton(drawing(CLAUDE_ICON), t("claude-nouvelle-conversation"), {
+        look: "icon",
+        className: "claude-new-conversation",
+        help: t("claude-nouvelle-conversation-aide"),
+      }),
+      "newConversation",
+    ),
+    close: marked(
+      iconButton("×", t("claude-colonne-masquer"), {
+        look: "icon",
+        shortcut: commandShortcut("toggle-claude-column"),
+      }),
+      "close",
+    ),
+    stop: marked(stop, "stop"),
+    send: marked(
+      iconButton("↑", t("claude-envoyer"), {
+        className: "claude-send",
+        help: t("claude-envoyer-aide"),
+        submit: true,
+      }),
+      "send",
+    ),
+  };
+}
 
 function element(tag: string, className: string, text = ""): HTMLElement {
   const created = document.createElement(tag);
@@ -256,8 +312,7 @@ export function createClaudeColumnView(
   handlers: ClaudeColumnHandlers,
 ): ClaudeColumnView {
   container.innerHTML = template();
-  const close = container.querySelector<HTMLElement>("[data-close]") as HTMLElement;
-  setHelp(close, t("claude-colonne-masquer"), commandShortcut("toggle-claude-column"));
+  placeButtons(container, columnButtons());
   const find = <T extends HTMLElement>(selector: string) => container.querySelector(selector) as T;
   const unavailable = find<HTMLElement>(".claude-unavailable");
   const log = find<HTMLElement>(".claude-conversation");

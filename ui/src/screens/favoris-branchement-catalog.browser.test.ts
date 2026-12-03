@@ -3,7 +3,7 @@ import "../theme.css";
 import "../style.css";
 import { setLanguage, useCatalog } from "../i18n";
 import { connectionSettingsGroup, renderConnectionSettings } from "./connection-settings";
-import { createFavoriteStar } from "./favorite-star";
+import { createFavoriteStar, favoriteStarButton } from "./favorite-star";
 import { favoritesGroup } from "./favorites-setting";
 
 afterEach(() => {
@@ -94,7 +94,7 @@ describe("l'onglet « Favoris » lit ses textes dans le catalogue", () => {
   it("donne à l'étoile son nom et sa bulle dans la langue", () => {
     useCatalog(translatedCatalog());
     setLanguage("en");
-    const button = document.createElement("button");
+    const button = favoriteStarButton();
     createFavoriteStar(button, () => undefined).show("empty");
     expect(button.title).toBe("Add to favorites");
     expect(button.getAttribute("aria-label")).toBe("Étoile");

@@ -2,6 +2,7 @@
 // Deux états, creuse et pleine ; le dessin et la couleur viennent du thème (`style.css`).
 
 import { t } from "../i18n";
+import { iconButton } from "../components/base/button";
 
 /** Ce que l'étoile montre : cachée (aucun contenu, note des favoris, fiche du CRM), creuse ou pleine. */
 export type StarState = "hidden" | "empty" | "filled";
@@ -23,13 +24,22 @@ function drawing(): SVGSVGElement {
   return svg;
 }
 
-/** Donne au bouton `button` le rôle d'étoile : un clic appelle `onClick`, `show` change son état. */
-export function createFavoriteStar(button: HTMLButtonElement, onClick: () => void): FavoriteStar {
-  button.type = "button";
-  // Le nom ne change pas : c'est `aria-pressed` qui dit si l'étoile est pleine ; la bulle dit ce que fait le clic.
-  button.setAttribute("aria-label", t("reglages-etoile-nom"));
+/**
+ * Le bouton de l'étoile, par le composant bouton, caché tant qu'on ne sait rien. Son nom ne change pas : c'est
+ * `aria-pressed` qui dit si l'étoile est pleine ; la bulle, posée par `show`, dit ce que fait le clic.
+ */
+export function favoriteStarButton(): HTMLButtonElement {
+  const button = iconButton(drawing(), t("reglages-etoile-nom"), {
+    look: "icon",
+    className: "favorite-star",
+  });
   button.hidden = true;
-  button.append(drawing());
+  return button;
+}
+
+/** Donne au bouton `button` (fait par `favoriteStarButton`) le rôle d'étoile : un clic appelle `onClick`, `show` change son état. */
+export function createFavoriteStar(button: HTMLButtonElement, onClick: () => void): FavoriteStar {
+  button.hidden = true;
   button.addEventListener("click", onClick);
   return {
     show(state) {
