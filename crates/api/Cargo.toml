@@ -27,6 +27,8 @@ objc2-web-kit.workspace = true
 [dev-dependencies]
 application = { workspace = true, features = ["testing"] }
 tauri = { workspace = true, features = ["test"] }
+# Un test lit les spans d'une commande passée sur un autre fil : seul un registre global les voit (fiche 0167).
+tracing-subscriber.workspace = true
 
 [lints]
 workspace = true

@@ -31,7 +31,7 @@ use std::hash::{BuildHasher, Hasher, RandomState};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{MutexGuard, PoisonError};
 
-use application::WorkspaceName;
+use application::{WorkspaceName, with_correlation};
 use domain::app_tools::{AppTool, AppToolsKey};
 use serde_json::Value;
 
@@ -153,6 +153,11 @@ impl Session {
     /// outils ne répondent qu'à la clé du tour en cours.
     #[must_use]
     pub fn answer_app_tools(&self, key: &str, line: &str) -> Option<String> {
+        // Chaque ligne du protocole est une action : ses événements portent un même numéro (fiche 0167).
+        with_correlation(|| self.answer_in_action(key, line))
+    }
+
+    fn answer_in_action(&self, key: &str, line: &str) -> Option<String> {
         let turn = self
             .tools_turn()
             .clone()
@@ -244,6 +249,9 @@ impl Session {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod correlation_tests;
 
 #[cfg(test)]
 mod agenda_12_tests;

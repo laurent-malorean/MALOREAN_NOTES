@@ -16,8 +16,10 @@ use std::fmt::Debug;
 use std::sync::{Arc, Mutex, Once, PoisonError};
 
 use tracing::field::{Field, Visit};
-use tracing::{Level, Subscriber};
-use tracing_subscriber::layer::SubscriberExt;
+use tracing::span::Attributes;
+use tracing::{Id, Level, Subscriber};
+use tracing_subscriber::layer::{Context, SubscriberExt};
+use tracing_subscriber::registry::LookupSpan;
 
 static GLOBAL_SUBSCRIBER: Once = Once::new();
 
@@ -42,6 +44,9 @@ pub struct RecordedEvent {
     pub level: Level,
     /// Ses champs, par nom.
     pub fields: BTreeMap<String, String>,
+    /// Le numéro de corrélation (`correlation`) dont il fait partie, s'il a été émis dans un span de corrélation
+    /// (voir [`crate::with_correlation`]).
+    pub correlation: Option<u64>,
 }
 
 /// Les champs d'un événement, lus un à un.
@@ -58,19 +63,55 @@ impl Visit for Fields {
     }
 }
 
+/// Le numéro de corrélation d'un span, lu à sa création.
+#[derive(Default)]
+struct CorrelationNumber(Option<u64>);
+
+impl Visit for CorrelationNumber {
+    fn record_u64(&mut self, field: &Field, value: u64) {
+        if field.name() == "correlation" {
+            self.0 = Some(value);
+        }
+    }
+
+    fn record_debug(&mut self, _: &Field, _: &dyn Debug) {}
+}
+
+/// Le numéro de corrélation gardé dans un span.
+struct Correlation(u64);
+
 /// Garde chaque événement reçu.
 struct Recording(Arc<Mutex<Vec<RecordedEvent>>>);
 
-impl<S: Subscriber> tracing_subscriber::Layer<S> for Recording {
-    fn on_event(&self, event: &tracing::Event<'_>, _: tracing_subscriber::layer::Context<'_, S>) {
+impl<S> tracing_subscriber::Layer<S> for Recording
+where
+    S: Subscriber + for<'span> LookupSpan<'span>,
+{
+    fn on_new_span(&self, attributes: &Attributes<'_>, id: &Id, context: Context<'_, S>) {
+        let mut number = CorrelationNumber::default();
+        attributes.record(&mut number);
+        if let (Some(number), Some(span)) = (number.0, context.span(id)) {
+            span.extensions_mut().insert(Correlation(number));
+        }
+    }
+
+    fn on_event(&self, event: &tracing::Event<'_>, context: Context<'_, S>) {
         let mut fields = Fields::default();
         event.record(&mut fields);
+        let correlation = context.event_scope(event).and_then(|scope| {
+            scope.into_iter().find_map(|span| {
+                span.extensions()
+                    .get::<Correlation>()
+                    .map(|correlation| correlation.0)
+            })
+        });
         self.0
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .push(RecordedEvent {
                 level: *event.metadata().level(),
                 fields: fields.0,
+                correlation,
             });
     }
 }

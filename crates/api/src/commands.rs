@@ -42,15 +42,11 @@ pub mod voice;
 pub mod workspaces;
 pub mod writing;
 
-type SharedSession<'a> = State<'a, Arc<Session>>;
+mod background;
 
-async fn in_background<T: Send + 'static>(
-    job: impl FnOnce() -> Result<T, ApiError> + Send + 'static,
-) -> Result<T, ApiError> {
-    tauri::async_runtime::spawn_blocking(job)
-        .await
-        .map_err(|e| ApiError::internal(&e))?
-}
+use background::in_background;
+
+type SharedSession<'a> = State<'a, Arc<Session>>;
 
 /// Les notes d'un dossier (`""` pour la racine), la plus récente en premier.
 ///

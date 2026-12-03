@@ -35,6 +35,7 @@ mod renaming_pending_tests;
 mod reporting;
 mod research_notebook;
 mod saving;
+mod slow_operations;
 mod tags;
 mod templates;
 mod trash;
@@ -54,9 +55,9 @@ use application::use_cases::{
 use application::{
     AppError, ClaudeCode, Clipboard, Clock, ExportStore, FavoritesStore, History, HistoryOpener,
     IndexOpener, IndexedStore, MeaningModels, MeaningStore, MemoryHistories, MemoryIndexes,
-    NoMeaningModels, NoteIndex, NoteStore, OpenedIndex, Preferences, StoredNote, VersionedStore,
-    Watching, WorkspaceLocation, WorkspaceName, WorkspaceOpener, WorkspaceWatcher,
-    WritingAssistant,
+    NoMeaningModels, NoteIndex, NoteStore, OpenedIndex, OperationTimer, Preferences, SlowOperation,
+    StoredNote, VersionedStore, Watching, WorkspaceLocation, WorkspaceName, WorkspaceOpener,
+    WorkspaceWatcher, WritingAssistant,
 };
 
 use application::use_cases::RecoverGestures;
@@ -115,6 +116,8 @@ pub struct Session {
     /// Le moment de la dernière reconstruction de l'index de mots, par espace de travail,
     /// depuis le lancement.
     rebuilt: Mutex<HashMap<String, Moment>>,
+    /// La mesure des opérations lentes, écrites au journal technique (fiche 0167).
+    timer: OperationTimer,
 }
 
 /// L'espace de travail ouvert : où il est, ses notes, leur index (de mots et de sens) et leur
@@ -176,6 +179,7 @@ impl Session {
             worker,
             download: Mutex::new(None),
             rebuilt: Mutex::default(),
+            timer: OperationTimer::default(),
         }
     }
 
@@ -207,12 +211,14 @@ impl Session {
         query: &str,
         order: NoteOrderItem,
     ) -> Result<Vec<SearchResultItem>, ApiError> {
-        let index = self.index()?;
-        let Some(query) = SearchQuery::parse(query) else {
-            return Ok(Vec::new());
-        };
-        let found = SearchNotes::new(&*index).execute(&query, order.into())?;
-        Ok(found.into_iter().map(search_result_item).collect())
+        self.timer.measure(SlowOperation::SearchNotes, || {
+            let index = self.index()?;
+            let Some(query) = SearchQuery::parse(query) else {
+                return Ok(Vec::new());
+            };
+            let found = SearchNotes::new(&*index).execute(&query, order.into())?;
+            Ok(found.into_iter().map(search_result_item).collect())
+        })
     }
 
     /// Le contenu d'une note, désignée par le chemin reçu de l'interface.

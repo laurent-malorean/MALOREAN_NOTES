@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Le journal technique ne contient jamais de contenu, de nom, de chemin ni de secret (doc/decisions/0153,
-# doc/developpement/code.md). La couche du journal ne garde que les champs `operation`, `result`, `code`, `cause`
-# et `version` ; ce contrôle refuse, dans le code (hors tests) de toutes les crates, un événement `tracing::…!`
+# doc/developpement/code.md). La couche du journal ne garde que les champs `operation`, `result`, `code`, `cause`,
+# `version` et `duration_ms` (un nombre de millisecondes, fiche 0167) ; ce contrôle refuse, dans le code (hors tests) de toutes les crates, un événement `tracing::…!`
 # qui porte un autre champ (donc une erreur entière `%error`, un chemin `%path`, un titre…) ou dont le message
-# n'est pas une phrase fixe (une accolade `{` = une valeur formatée dans le message).
+# n'est pas une phrase fixe (une accolade `{` = une valeur formatée dans le message). Un span (`tracing::…_span!`)
+# ne porte que le champ `correlation` (le numéro d'action posé à l'entrée des commandes, fiche 0167) : le journal ne
+# garde de tout span que lui, et ce contrôle refuse tout autre champ, `span!` et `#[instrument]` (qui écrirait les
+# arguments de la fonction en champs).
 #
 #   scripts/controle-journal-technique.sh
 #
@@ -21,16 +24,25 @@
 set -euo pipefail
 ROOT=${JOURNAL_RACINE:-$(cd "$(dirname "$0")/.." && pwd)}
 readonly ROOT
-ALLOWED='operation result code cause version'
+ALLOWED='operation result code cause version duration_ms'
+ALLOWED_SPAN='correlation'
 errors=0
 
 while IFS= read -r file; do
-  report=$(awk -v root="$ROOT/" -v file="$file" -v allowed="$ALLOWED" '
+  report=$(awk -v root="$ROOT/" -v file="$file" -v allowed="$ALLOWED" -v allowed_span="$ALLOWED_SPAN" '
     function fail(message) { name = file; sub("^" root, "", name); print name ":" start ": " message }
-    function allowed_field(name,   n, parts, i) {
-      n = split(allowed, parts, " ")
+    function allowed_field(name, list,   n, parts, i) {
+      n = split(list, parts, " ")
       for (i = 1; i <= n; i++) if (parts[i] == name) return 1
       return 0
+    }
+    # Le nom d un champ : « nom = valeur », « %nom », « ?nom » ou « nom » seul.
+    function field_name(arg,   field) {
+      field = arg
+      sub(/^[ \t\r\n]+/, "", field)
+      if (field ~ /^[%?]/) { sub(/^[%?]/, "", field); sub(/[^A-Za-z0-9_].*$/, "", field) }
+      else sub(/[ \t\r\n]*=.*$/, "", field)
+      return field
     }
     # Les arguments de l appel, coupés aux virgules du premier niveau (ni dans une chaîne, ni dans une parenthèse).
     function check(call,   depth, i, c, inString, arg, args, count, k, field, message) {
@@ -50,6 +62,14 @@ while IFS= read -r file; do
         arg = arg c
       }
       if (arg !~ /^[ \t\r\n]*$/) args[++count] = arg
+      if (isSpan) {
+        if (count == 0 || args[1] !~ /^[ \t\r\n]*"/) { fail("le nom du span doit être une phrase fixe entre guillemets"); return }
+        for (k = 2; k <= count; k++) {
+          field = field_name(args[k])
+          if (!allowed_field(field, allowed_span)) fail("champ de span non permis « " field " » (permis : " allowed_span ")")
+        }
+        return
+      }
       if (count == 0) { fail("événement sans message"); return }
       message = 0
       for (k = 1; k <= count; k++) if (args[k] ~ /^[ \t\r\n]*"/) { message = k; break }
@@ -58,11 +78,8 @@ while IFS= read -r file; do
       else if (args[message] ~ /\{/) fail("le message ne doit contenir aucune valeur : " args[message])
       for (k = 1; k <= count; k++) {
         if (k == message) continue
-        field = args[k]
-        sub(/^[ \t\r\n]+/, "", field)
-        if (field ~ /^[%?]/) { sub(/^[%?]/, "", field); sub(/[^A-Za-z0-9_].*$/, "", field) }
-        else sub(/[ \t\r\n]*=.*$/, "", field)
-        if (!allowed_field(field)) fail("champ non permis « " field " » (permis : " allowed ")")
+        field = field_name(args[k])
+        if (!allowed_field(field, allowed)) fail("champ non permis « " field " » (permis : " allowed ")")
       }
     }
     /^#\[cfg\(test\)\]/ { pending = 1; next }
@@ -73,7 +90,12 @@ while IFS= read -r file; do
       line = $0; sub(/\/\/.*/, "", line)
       if (collecting) {
         text = text "\n" line
-      } else if (match(line, /tracing::(error|warn|info|debug|trace)!\(/)) {
+      } else if (line ~ /#\[(tracing::)?instrument/) {
+        start = NR; fail("instrument non permis : il écrirait les arguments en champs, poser un span à la main"); next
+      } else if (line ~ /tracing::span!\(/) {
+        start = NR; fail("span! non permis : utiliser error_span! avec le seul champ correlation"); next
+      } else if (match(line, /tracing::(error|warn|info|debug|trace)(_span)?!\(/)) {
+        isSpan = (substr(line, RSTART, RLENGTH) ~ /_span!/)
         collecting = 1; start = NR; text = substr(line, RSTART + RLENGTH)
       } else next
       # L appel finit à la parenthèse qui ferme celle de l ouverture (le texte compté commence après elle).

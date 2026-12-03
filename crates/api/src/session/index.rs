@@ -2,8 +2,8 @@
 
 use std::sync::{Arc, PoisonError};
 
-use application::IndexOpener;
 use application::use_cases::{ReadIndexStatus, RebuildIndex};
+use application::{IndexOpener, SlowOperation};
 use domain::history::Version;
 
 use super::Session;
@@ -24,14 +24,16 @@ impl Session {
     /// Un [`ApiError`] dont le message dit ce qui a échoué ; aucun espace de travail ouvert,
     /// espace de travail illisible, index impossible à écrire.
     pub fn rebuild_index(&self) -> Result<(), ApiError> {
-        let opened = self.opened()?;
-        RebuildIndex::new(&*opened.store, &*opened.index).execute()?;
-        opened.indexed.index_followed(None);
-        self.rebuilt
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .insert(opened.name.as_str().to_owned(), self.clock.now());
-        Ok(())
+        self.timer.measure(SlowOperation::RebuildIndex, || {
+            let opened = self.opened()?;
+            RebuildIndex::new(&*opened.store, &*opened.index).execute()?;
+            opened.indexed.index_followed(None);
+            self.rebuilt
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .insert(opened.name.as_str().to_owned(), self.clock.now());
+            Ok(())
+        })
     }
 
     /// L'état de l'index de mots de l'espace de travail ouvert : ses notes, les notes qu'il doit

@@ -2,6 +2,7 @@
 
 - **Date** : 2026-12-02
 - **Statut** : proposée (décision de l'agent chargé de la fonction ; le contenu du journal et sa durée de garde sont à valider par l'utilisateur, voir « Points à décider »)
+- **Complétée par** la fiche 0167 (numéro de corrélation, opérations lentes).
 - **Complète** les fiches 0028 (index reconstructible), 0146 et 0147 (stockage des notes, préférences abîmées mises de côté), 0110 (catalogue de textes). Spécification : `doc/specs/journal-technique.md`.
 
 ## Constat
@@ -24,7 +25,7 @@
 
 ## Hors périmètre
 
-Pas d'écran de diagnostic complet, pas d'identifiant de corrélation, pas de rapport de plantage, pas d'envoi à distance.
+Pas d'écran de diagnostic complet, pas de rapport de plantage, pas d'envoi à distance. (L'identifiant de corrélation et les durées des opérations lentes, d'abord hors périmètre, sont venus avec la fiche 0167 : une ligne peut alors porter `correlation` et `duration_ms`.)
 
 ## Points à décider
 
