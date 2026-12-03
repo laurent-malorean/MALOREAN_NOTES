@@ -143,7 +143,9 @@ button {
   right: auto;
   left: 0;
 }
-.panel-edge:hover {
+/* Le bord est un séparateur atteint par Tab (fiche 0164) : au clavier, il se voit comme au survol */
+.panel-edge:hover,
+.panel-edge:focus-visible {
   background: var(--accent);
 }
 .main-area.resizing {

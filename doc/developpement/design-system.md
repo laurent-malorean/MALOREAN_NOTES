@@ -2,7 +2,7 @@
 
 Ce qui fixe l'apparence et le comportement communs de l'interface. Décision : fiche 0164 (atomic design adapté en quatre niveaux) ; vocabulaire : `doc/ontology.md`. La page se lit seule ; elle se met à jour dans le même commit que tout changement d'une variable du thème ou d'un composant.
 
-**État au 03/12** : complet pour les quatre niveaux : variables et échelles du thème (§ 2), valeurs encore écrites en dur et leur contrôle (§ 3), composants de base et assemblés avec leurs contrats (§ 4), dispositions d'écran (§ 5). Échelle des espacements ajoutée le 03/12 (§ 2.3).
+**État au 03/12** : complet pour les quatre niveaux : variables et échelles du thème (§ 2), valeurs encore écrites en dur et leur contrôle (§ 3), composants de base et assemblés avec leurs contrats (§ 4), dispositions d'écran (§ 5). Échelle des espacements ajoutée le 03/12 (§ 2.3). Catalogue vivant et ses captures ajoutés le 03/12 (§ 6).
 
 ## 1. Les quatre niveaux
 
@@ -294,3 +294,18 @@ Sous la bande du haut (`--search-window-top` 3.4rem), large de min(`--search-win
 ### 5.5 Vue graphique
 
 Carte mentale, canvas et vues graphiques à venir : la vue occupe tout le contenu de la colonne ; la barre de contrôles de la vue (fiche 0133) flotte en bas à droite (couche des éléments flottants) ; les menus de la vue sont des menus contextuels.
+
+## 6. Catalogue vivant (fiche 0164)
+
+Un écran caché de l'application d'essai (`ui/src/essai/catalog.ts`, ses exemples dans `ui/src/essai/catalog-sections.ts`) montre chaque composant de base et assemblé du § 4 dans ses états : repos, survol, focus clavier, grisé, erreur, vide, et coché pour les contrôles de choix. Il sert à regarder un composant sans chercher l'écran qui l'emploie, et à voir d'un coup ce que change une variable du thème.
+
+- **Ouvrir** : dans l'application construite pour l'essai (`MALOREAN_ESSAI_BUILD=1`), Cmd + Option + Maj + K ; le bouton « Clair / sombre » passe d'un thème à l'autre, × ferme et rend le thème d'avant. L'application livrée n'en contient rien (code de développement, textes en français, hors du contrôle des textes en dur).
+- **États forcés** : chaque règle `:hover`, `:focus` ou `:focus-visible` des feuilles de style est recopiée sous une classe (`catalog-hover`, `catalog-focus`) que le catalogue pose sur l'exemple ; un composant sans style de focus à lui montre l'anneau de focus de WebKit, comme dans la fenêtre.
+- **Surfaces** : le menu contextuel et la bulle d'aide sont posés à leur place dans la page ; le sélecteur et la confirmation, fenêtres natives, s'ouvrent pour de vrai par un bouton (ils ne figurent pas sur les captures).
+- **Captures** (tirées sans intervention par `ui/src/essai/catalog.browser.test.ts`, qui les écrit dans `build/vitest/catalogue/` ; les refaire : `cd ui && npx vitest run --project écran src/essai/catalog.browser.test.ts`, puis les copier ici) :
+  - thème clair : `doc/developpement/captures/design-system/catalogue-clair.png` ;
+  - thème sombre : `doc/developpement/captures/design-system/catalogue-sombre.png`.
+
+![Catalogue vivant, thème clair](captures/design-system/catalogue-clair.png)
+
+![Catalogue vivant, thème sombre](captures/design-system/catalogue-sombre.png)

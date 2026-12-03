@@ -1,0 +1,110 @@
+/* Catalogue vivant du design system (essai/catalog.ts, fiche 0164) : écran de développement, valeurs du thème seulement. */
+.catalog {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-windows);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--ui-text-size);
+}
+.catalog-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  padding: var(--space-m) var(--space-xl);
+  border-bottom: 1px solid var(--border);
+}
+.catalog-bar h1 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--ui-heading-size);
+  font-weight: var(--weight-strong);
+}
+.catalog-body {
+  flex: 1;
+  overflow: auto;
+  padding: var(--space-xl);
+}
+.catalog-section h2 {
+  margin: var(--space-xl) 0 var(--space-m);
+  font-size: var(--ui-title-size);
+  font-weight: var(--weight-strong);
+}
+.catalog-row {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-l);
+  padding: var(--space-m) 0;
+  border-bottom: 1px solid var(--border);
+}
+.catalog-row h3 {
+  margin: 0;
+  font-size: var(--ui-label-size);
+  font-weight: var(--weight-strong);
+  color: var(--muted);
+}
+.catalog-cells {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-l);
+}
+.catalog-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  max-width: 48rem;
+  margin: 0;
+}
+/* L'exemple garde sa taille propre : la colonne de la cellule ne l'étire pas. */
+.catalog-cell > :first-child {
+  flex: none;
+}
+/* Le bouton-icône prend la taille de l'icône qu'on lui donne : dans l'application, c'est la surface qui la fixe. */
+.catalog-cell .icon > svg {
+  width: 1em;
+  height: 1em;
+}
+.catalog-cell figcaption {
+  font-size: var(--ui-detail-size);
+  color: var(--muted);
+}
+.catalog-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-s);
+  max-width: 40rem;
+}
+.catalog-example > svg {
+  width: var(--canvas-icon-size);
+  height: var(--canvas-icon-size);
+}
+/* Focus clavier forcé : l'anneau de WebKit, que la plupart des composants gardent (pas de style `:focus-visible` à eux). */
+.catalog-focus {
+  outline: auto 5px -webkit-focus-ring-color;
+}
+/* Une surface flottante (menu, bulle d'aide, barre de la vue) montrée à sa place dans la page. */
+.catalog-static.catalog-static {
+  position: relative;
+  inset: auto;
+}
+.catalog-panels {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6rem 6rem 6rem;
+  gap: var(--space-s);
+  height: 4rem;
+}
+.catalog-panels > div {
+  position: relative;
+  width: 6rem;
+  min-width: 0;
+  height: 100%;
+  background: var(--side-panel);
+}
