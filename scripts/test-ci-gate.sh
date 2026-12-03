@@ -19,6 +19,8 @@ log=$(mktemp)
 stub_log=$(mktemp)
 trap 'rm -rf -- "$work" "$log" "$stub_log"' EXIT
 cp -R scripts "$work/scripts"
+# Le dépôt jetable n'a pas ui/ : les exclusions de Stryker du vrai dépôt y seraient des exceptions périmées.
+rm -f "$work/scripts/exceptions-de-configuration.txt"
 printf '_SECRET\nCLAUDE.local.md\ntmp/\n' > "$work/.gitignore"
 cat > "$work/stub-mutants.sh" <<'STUB'
 #!/usr/bin/env bash

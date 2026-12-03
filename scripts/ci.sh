@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # CI locale (doc/developpement/code.md, « Temps de la CI » ; doc/decisions/0047 et 0049). La mutation n'est plus une barrière.
 #   scripts/ci.sh            BARRIÈRE DE COMMIT (moins de 3 minutes) : fichiers privés, vocabulaire, longueur des
-#                            fichiers, mise en forme, lints, dépendances, tests avec couverture (Rust ≥ 95 %,
+#                            fichiers, exceptions aux règles toutes motivées (scripts/controle-exceptions.mjs), mise en forme, lints, dépendances, tests avec couverture (Rust ≥ 95 %,
 #                            interface : seuils de Vitest), types partagés à jour, graphe des dépendances entre
 #                            crates et effets système seulement dans infrastructure (fiche 0148). Seulement ce qui a changé :
 #                            Rust si le code Rust ou ses réglages changent, interface si ui/ change. Pas de
@@ -63,7 +63,7 @@ MUTATION_DIR=${MUTATION_DIR:-$(git rev-parse --path-format=absolute --git-common
 readonly MUTATION_DIR
 readonly SNAPSHOT_DIR=${CI_SNAPSHOT_DIR:-${HOME}/Library/Caches/malorean-notes-ci}
 readonly THEME_FILE=ui/src/theme.css
-# Assemblage : couvert par les tests des commandes et les parcours complets, pas par des tests unitaires.
+# motif : assemblage, couvert par les tests des commandes et les parcours complets, pas par des tests unitaires.
 readonly COVERAGE_IGNORED='crates/app/src/main\.rs'
 
 step() { printf '\n▶ %s\n' "$1"; }
@@ -88,6 +88,7 @@ run_mutants() {
   # Les copies mutées se construisent lints coupés (.cargo/mutants.toml, `cap_lints`).
   # Sans dossier de compilation commun : les copies mutées en parallèle le partageraient et leurs résultats
   # se mélangeraient (faux survivants).
+  # motif : `MUTANTS_BIN` peut valoir « cargo mutants » (deux mots) : il doit se découper en mots à l'appel.
   # shellcheck disable=SC2086
   env -u CARGO_TARGET_DIR $MUTANTS_BIN --all-features --jobs 4 "$@" || status=$?
   case "$status" in
@@ -216,6 +217,13 @@ check_file_length() {
   [ -z "$too_long" ] || fail "fichiers trop longs :
 $too_long"
   check_assembly_length
+}
+
+# Toute exception à un contrôle (lint levé, test ignoré, couverture ou mutation exclue) porte son motif écrit : une
+# exception sans motif n'est qu'un contournement silencieux (doc/developpement/code.md, « Exceptions aux règles »).
+check_exceptions() {
+  step "Exceptions aux règles : chacune porte son motif écrit"
+  node scripts/controle-exceptions.mjs
 }
 
 check_assembly_length() {
@@ -473,6 +481,10 @@ run_barrier() {
     step "Contrôle de la tabulation changé : ses preuves"
     scripts/test-controle-tabulation.sh
   fi
+  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-exceptions|exceptions-de-configuration|lib/exceptions-|test-controle-exceptions)'; then
+    step "Contrôle des exceptions changé : ses preuves"
+    scripts/test-controle-exceptions.sh
+  fi
   if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-journal-technique|test-controle-journal-technique)'; then
     step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
     scripts/test-controle-journal-technique.sh
@@ -594,6 +606,7 @@ if [ -z "${CI_IN_SNAPSHOT:-}" ]; then STARTED_TREE=$(tree_hash); fi
 check_private_files
 check_vocabulary
 check_file_length
+check_exceptions
 scripts/test-ci-doc-only.sh >/dev/null
 if [ "$MODE" = "" ]; then
   # Un commit qui ne touche que de la documentation Markdown ne rejoue pas les contrôles du code.
@@ -645,6 +658,8 @@ if [ -f Cargo.toml ]; then
   scripts/test-controle-tabulation.sh
   step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
   scripts/test-controle-journal-technique.sh
+  step "Exceptions aux règles : exception sans motif refusée, motif accepté, citations ignorées"
+  scripts/test-controle-exceptions.sh
   step "Numéro de version : cohérence et fabrication sur GitHub (fiche 0083)"
   scripts/test-version-coherente.sh
   step "macOS minimum : 13.0 déclaré, contrôle de la construction ; dmg fabriqué à la main (fiche 0115)"

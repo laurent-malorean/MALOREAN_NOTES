@@ -26,8 +26,10 @@ type Check = { name: string; ok: boolean; detail?: string };
 function play(page: Page, file: string, factory: string, name: string): Promise<Check[]> {
   return page.evaluate(
     async ([module, make, wanted]) => {
+      // motif : le chemin du module d'essai est un paramètre du test, Vite ne peut pas l'analyser et avertirait.
+      const loaded = await import(/* @vite-ignore */ module as string);
       const scenarios = (
-        (await import(/* @vite-ignore */ module as string))[make as string] as () => {
+        loaded[make as string] as () => {
           name: string;
           run(trial: unknown): Promise<void>;
         }[]
