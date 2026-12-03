@@ -9,6 +9,7 @@ Application Mac de notes, toutes en Markdown. Rust + Tauri 2 + CodeMirror 6.
 - `doc/produit.md` : vision, principes, périmètre.
 - `doc/developpement/architecture.md` (+ `architecture.svg`) : couches, organisation du projet, parcours d'une action.
 - `doc/developpement/code.md` : règles de qualité et leurs contrôles.
+- `doc/developpement/design-system.md` : le design system de l'interface (variables du thème, composants, dispositions d'écran) ; une nouvelle fonction réutilise ses composants (fiche 0164).
 - `doc/ontology.md` : vocabulaire, à employer partout.
 - `doc/developpement/travail-en-branches.md` : une branche et un dossier de travail (`worktrees/<fonction>`) par fonction ; nommage, création, fusion, nettoyage.
 - `doc/decisions/` : fiches des décisions d'architecture.
