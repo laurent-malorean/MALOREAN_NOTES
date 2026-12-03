@@ -2,7 +2,7 @@
 
 Ce qui fixe l'apparence et le comportement communs de l'interface. Décision : fiche 0164 (atomic design adapté en quatre niveaux) ; vocabulaire : `doc/ontology.md`. La page se lit seule ; elle se met à jour dans le même commit que tout changement d'une variable du thème ou d'un composant.
 
-**État au 03/12** : première version. Elle contient les variables du thème, le relevé des valeurs encore écrites en dur, l'inventaire des composants existants et le contrat de comportement de chaque composant assemblé (§ 4.2). Les fiches détaillées de chaque composant et les dispositions d'écran viendront avec les tâches suivantes (section « Design system » de `todo.md`).
+**État au 03/12** : complet pour les quatre niveaux : variables et échelles du thème (§ 2), valeurs encore écrites en dur et leur contrôle (§ 3), composants de base et assemblés avec leurs contrats (§ 4), dispositions d'écran (§ 5). Restent hors de la page, en attente d'une décision de l'utilisateur : le catalogue vivant des composants et une échelle des espacements.
 
 ## 1. Les quatre niveaux
 
@@ -260,4 +260,33 @@ Aucun composant assemblé n'attend aujourd'hui de réponse de Rust ni de promess
 
 ## 5. Dispositions d'écran
 
-À décrire : colonne d'édition, panneaux latéraux, fenêtre d'action, écran des Réglages, vue graphique (carte mentale, canvas), aux trois tailles de fenêtre de référence (900×600, 1100×700, 1500×900).
+Une nouvelle surface de l'interface prend l'une de ces dispositions ; une disposition nouvelle s'ajoute ici avant d'être codée. Chaque largeur vient d'une variable du thème et reste bornée par la fenêtre, pour tenir aux trois tailles de référence (900×600, 1100×700, 1500×900) : aucune surface ne dépasse la fenêtre, aucun texte n'est tronqué ni recouvert (vérifié par l'essai de l'application réelle, `scripts/essai-application.sh`, après tout changement transversal).
+
+### 5.1 Fenêtre principale
+
+De haut en bas, puis de gauche à droite :
+
+- **Bande du haut** (`window-bar`, couche des barres), unique (fiche 0098) : à gauche, la réserve des trois boutons de fenêtre du Mac (`--window-bar-inset` 78px), le bouton des panneaux latéraux et les flèches du parcours (`--window-button-size` 30px) ; au milieu, les pilules de la barre d'outils et le champ de recherche (fiche 0092). Sa hauteur est celle d'une pilule plus deux pas de l'échelle (`--window-bar-height`). Les outils ne passent jamais sous la réserve gauche.
+- **Panneaux latéraux** (fiche 0085), à gauche : la liste des dossiers (`--folders-width` 200px) puis la liste des notes (`--notes-panel-width` 280px). Chaque largeur se règle en tirant le bord droit (`--panel-edge-width` 6px, double-clic : largeur par défaut), entre `--side-panel-min-width` 9rem et `--side-panel-max-width` min(28rem, 30vw). Cachés ou montrés ensemble (Cmd+0, bouton de la bande).
+- **Colonnes d'édition**, au centre : elles se partagent la place restante à parts égales ; chacune a ses onglets (`--tab-max-width` 14rem), sa barre d'étiquettes, sa barre de mise en forme sous les onglets (fiche 0138), puis le contenu. Le texte d'une note est centré à la largeur de lecture réglée (`--text-width`, 42rem par défaut).
+- **Colonne Claude Code**, à droite des colonnes d'édition, quand elle est ouverte : `--claude-column-width` 340px, réglable en tirant son bord gauche entre `--claude-column-min-width` 16rem et `--claude-column-max-width` min(40rem, 35vw).
+- **Messages** (couche des messages) : des cartes empilées en haut à droite, le plus récent en haut, qui ne prennent jamais le clic sous elles.
+
+### 5.2 Fenêtre native (`dialog`)
+
+Une fenêtre qui pose une question ou montre un écran à part, au centre, sur un fond assombri, au-dessus de tout (hors échelle des superpositions) ; Échap la ferme ; le focus va dans la fenêtre à l'ouverture et revient à l'origine à la fermeture (contrats § 4.2).
+
+- **Réglages** : min(56rem, 94vw) × min(54rem, hauteur de la fenêtre − 2rem), même hauteur pour toutes les catégories ; les catégories en onglets dans une colonne à gauche, le contenu de la catégorie à droite, qui défile s'il est plus long.
+- **Confirmation** (`--confirmation-width` 26rem), **À propos** (`--about-width` 20rem), **Historique** (`--history-width` 56rem × `--history-height` 70vh), **Proposition de l'aide à l'écriture** (`--proposal-width` 60rem × `--proposal-height` 50vh), **Sélecteur** (ouverture rapide, palette de commandes, modèles ; hauteur de liste `--picker-max-height` 50vh).
+
+### 5.3 Fenêtre d'action (fiche 0084)
+
+Un panneau pleine hauteur collé au bord droit, large de min(600px, largeur de la fenêtre), sur un fond assombri, dans la couche des fenêtres ; ses menus et son calendrier s'ouvrent au-dessus (couche des menus). Sert aujourd'hui à la fenêtre d'une action du CRM.
+
+### 5.4 Fenêtre de recherche (fiche 0051)
+
+Sous la bande du haut (`--search-window-top` 3.4rem), large de min(`--search-window-width` 60rem, 94vw), haute jusqu'au bas de la fenêtre moins 1.5rem, dans la couche des fenêtres ; son fond assombri reste sous la bande du haut, dont le champ de recherche reste net et utilisable.
+
+### 5.5 Vue graphique
+
+Carte mentale, canvas et vues graphiques à venir : la vue occupe tout le contenu de la colonne ; la barre de contrôles de la vue (fiche 0133) flotte en bas à droite (couche des éléments flottants) ; les menus de la vue sont des menus contextuels.
