@@ -52,6 +52,21 @@ Le sens des dépendances se lit sur les imports des fichiers de code des deux do
 - **Réponse tardive** : aucun composant assemblé n'attend de réponse de Rust ni de promesse de l'écran ; le contrat s'ajoutera au premier qui en attendra une.
 - **Contrôle** : `scripts/controle-composants.sh` refuse un composant assemblé sans son contrat ; preuves dans `scripts/test-controle-composants.sh`.
 
+## Cas tranchés (validés par l'utilisateur le 03/12)
+
+Chaque cas suit le comportement habituel d'un logiciel Mac ou le modèle d'accessibilité du web (WAI-ARIA) ; il entre dans le contrat du composant.
+
+- **Titres au-dessus de l'échelle** : le titre d'un agenda (24 points, 28 dans son champ) et celui d'une fiche du CRM (24 points) passent à la plus grande taille de l'échelle, 20 points ; les trois exceptions disparaissent.
+- **Tab dans le menu contextuel** : ferme le menu sans rien choisir, comme Échap ; le focus revient à l'élément qui l'a ouvert.
+- **Nom du menu contextuel pour un lecteur d'écran** : « Actions de » suivi du nom de l'élément visé (une note, une carte…), tiré du catalogue des textes ; « Actions » seul quand l'élément n'a pas de nom.
+- **Clic à côté de la confirmation** : vaut « Annuler » ; rien n'est fait.
+- **Confirmation demandée alors qu'une autre est ouverte** : la première reste à l'écran et garde sa réponse ; la seconde répond aussitôt « annulé », sans rien afficher.
+- **Largeur des panneaux au clavier** : le bord d'un panneau est atteint par Tab ; les flèches gauche et droite changent la largeur de 16 pixels, Début et Fin la mettent à son minimum et à son maximum ; il annonce sa largeur au lecteur d'écran (séparateur réglable).
+- **Cartes du canvas au clavier** : Tab entre dans le canvas une seule fois, sur la carte choisie (ou la première) ; les flèches vont à la carte la plus proche dans leur direction ; Entrée entre dans la carte, où Tab parcourt ses liens ; Échap revient à la carte. Les liens des cartes quittent les exceptions de l'ordre de Tab.
+- **Échelle des espacements** (marges, retraits, écarts) : 2, 4, 8, 12, 16, 24 et 32 pixels, variables `--space-…` du thème ; une valeur en dur se ramène à la plus proche (relevé du 03/12 : 0,5 rem, soit 8 pixels, la plus employée) ; le contrôle des échelles du thème les ajoute.
+- **Boutons créés hors du composant** : les 21 exceptions sont rationalisées d'un coup (les 4 nommés après leur création et les 17 des gabarits HTML passent par le composant bouton ou un gabarit qui l'emploie) ; la liste d'exceptions finit vide, sauf cas motivé.
+- **Catalogue vivant** : un écran caché de l'application d'essai, ouvert par une commande de développement, montre chaque composant de base et assemblé dans tous ses états (repos, survol, focus clavier, grisé, erreur, vide), en thème clair et sombre ; les captures de la page du design system en sont tirées.
+
 ## Échelles retenues (validées par l'utilisateur le 03/12)
 
 Les valeurs écrites en dur se ramènent à des échelles nommées dans le thème ; le léger changement d'apparence (un ou deux pixels, une graisse) est accepté. Valeurs et répartition : `doc/developpement/design-system.md` § 2.3 bis.
