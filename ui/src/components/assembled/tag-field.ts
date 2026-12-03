@@ -16,7 +16,8 @@ import {
   withoutTag,
   withTag,
 } from "../../state/tag-field";
-import { actionButton, h } from "../base/element";
+import { actionButton, textButton } from "../base/button";
+import { h } from "../base/element";
 import "./tag-field.css";
 
 /** Le nom du bouton « × » d'une étiquette. */
@@ -244,8 +245,7 @@ export function tagField(options: TagFieldOptions): HTMLElement {
 
 /** « + étiquette » : la pastille en pointillés qui ouvre le champ. */
 function newTagButton(data: Readonly<Record<string, string>> | undefined): HTMLButtonElement {
-  const button = h("button", "tag-new", t("etiquettes-nouvelle"));
-  button.type = "button";
+  const button = textButton(t("etiquettes-nouvelle"), { className: "tag-new" });
   Object.assign(button.dataset, data);
   return button;
 }

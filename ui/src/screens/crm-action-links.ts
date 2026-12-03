@@ -1,7 +1,8 @@
 // Les étiquettes et les notes liées dans la fenêtre d'une action (fiche 0062, spécification § 8).
 import { t } from "../i18n";
 import { appIcon } from "../components/base/icon";
-import { actionButton, h } from "../components/base/element";
+import { actionButton } from "../components/base/button";
+import { h } from "../components/base/element";
 import { section, type WindowActions, type WindowModel } from "./crm-action-fields";
 import { tagField } from "../components/assembled/tag-field";
 

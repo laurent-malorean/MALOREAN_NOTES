@@ -4,8 +4,8 @@
 // à son code source.
 import type { AppBuildItem } from "../bridge";
 import { t } from "../i18n";
-import { setHelp } from "../components/base/tooltip";
 import "./technical-log.css";
+import { textButton } from "../components/base/button";
 
 /** Où en est la lecture du dossier du journal. */
 export type TechnicalLogState =
@@ -59,9 +59,10 @@ export function technicalLogGroup(open: () => void): TechnicalLogSetting {
   const folder = element("dd", "technical-log-folder");
   const error = element("p", "setting-error");
   error.setAttribute("role", "alert");
-  const button = element("button", "tool", t("reglages-journal-technique-ouvrir"));
-  button.type = "button";
-  setHelp(button, t("reglages-journal-technique-ouvrir-aide"));
+  const button = textButton(t("reglages-journal-technique-ouvrir"), {
+    look: "tool",
+    help: t("reglages-journal-technique-ouvrir-aide"),
+  });
   button.addEventListener("click", open);
   const row = element("dl", "technical-log-row");
   row.append(label, folder);

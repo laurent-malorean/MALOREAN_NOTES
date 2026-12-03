@@ -2,6 +2,7 @@
 // fait rien ; Entrée ou le bouton de l'action la lance.
 import type { Agenda12ClosingItem } from "../../bridge";
 import { t } from "../../i18n";
+import { textButton } from "../base/button";
 
 export interface ConfirmationOptions {
   readonly question: string;
@@ -9,11 +10,9 @@ export interface ConfirmationOptions {
   readonly confirm: string;
 }
 
+/** Chaque bouton d'un formulaire « dialog » ferme la fenêtre, comme Échap. */
 function button(text: string, className: string): HTMLButtonElement {
-  const element = document.createElement("button");
-  element.className = className;
-  element.textContent = text;
-  return element;
+  return textButton(text, { className, submit: true });
 }
 
 /** Ouvre la confirmation ; rend vrai si l'action est acceptée, faux si elle est refusée. */

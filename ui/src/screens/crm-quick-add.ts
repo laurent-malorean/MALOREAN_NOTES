@@ -3,7 +3,8 @@
 import type { CrmItem } from "../bridge";
 import { t } from "../i18n";
 import { compareText } from "../i18n/dates";
-import { actionButton, h } from "../components/base/element";
+import { actionButton } from "../components/base/button";
+import { h } from "../components/base/element";
 
 /** La ligne d'ajout rapide ouverte : où, ce qui est tapé, la personne choisie (`""` : aucune). */
 export interface QuickAdd {

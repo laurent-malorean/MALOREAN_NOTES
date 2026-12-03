@@ -4,7 +4,8 @@ import type { CountryItem } from "../bridge";
 import { t } from "../i18n";
 import { sortedCountries } from "../i18n/countries";
 import { countryText, matchingCountries } from "../state/agenda-12";
-import { actionButton, h } from "../components/base/element";
+import { actionButton } from "../components/base/button";
+import { h } from "../components/base/element";
 
 export interface CountryFieldDeps {
   /** Les pays de la norme, lus une fois, à la première ouverture de la liste. */

@@ -27,6 +27,7 @@ import { frontMatterEnd } from "./front-matter";
 import { type Day, dayOfAnchor, notebookReading } from "./research-notebook-reading";
 import type { EntryDictation } from "./voice/entry-dictation";
 import { NO_DICTATION } from "./voice/text-field";
+import { textButton } from "../components/base/button";
 
 /** Le nom du type de contenu des cahiers de recherche, tel que l'écrit leur en-tête. */
 const NOTEBOOK_TYPE = "cahier-de-recherche";
@@ -90,10 +91,7 @@ function entryArea(addEntry: AddEntry, today: () => Date, dictation?: EntryDicta
   microphone.className = "format-button notebook-entry-microphone";
   // L'application le règle (état, bulle) et le lance comme le micro de la bande du haut : `app/voice-input.ts`.
   microphone.disabled = true;
-  const add = document.createElement("button");
-  add.type = "button";
-  add.className = "primary";
-  add.textContent = t("cahier-de-recherche-ajouter");
+  const add = textButton(t("cahier-de-recherche-ajouter"), { look: "primary" });
   const submit = () => {
     if (add.disabled) return;
     add.disabled = true;
@@ -137,12 +135,7 @@ class EntryNumber extends WidgetType {
   override toDOM(): HTMLElement {
     const text = formatEntryNumber(this.number);
     const label = t("cahier-de-recherche-copier-reference", { numero: text });
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "entry-number";
-    button.textContent = text;
-    button.title = label;
-    button.setAttribute("aria-label", label);
+    const button = textButton(text, { className: "entry-number", label, help: label });
     button.addEventListener("click", () => this.copy(this.number));
     return button;
   }

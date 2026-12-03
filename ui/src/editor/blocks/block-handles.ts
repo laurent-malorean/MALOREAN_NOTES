@@ -12,6 +12,7 @@ import { type BlockDrag, startBlockDrag } from "./block-drag";
 import { changeBetween } from "./move-block";
 import { readBlocks, type TextBlock, wholeTree } from "./read-blocks";
 import "./block-handles.css";
+import { iconButton } from "../../components/base/button";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 /** Le dessin du « + » et celui de la poignée (six points), dans une grille de 24 sur 24. */
@@ -45,12 +46,7 @@ function icon(path: string): SVGSVGElement {
 }
 
 function button(className: string, label: string, path: string): HTMLButtonElement {
-  const element = document.createElement("button");
-  element.type = "button";
-  element.className = className;
-  element.title = label;
-  element.setAttribute("aria-label", label);
-  element.append(icon(path));
+  const element = iconButton(icon(path), label, { className });
   // Le bouton ne prend ni le focus ni la sélection de l'éditeur.
   element.addEventListener("mousedown", (event) => event.preventDefault());
   return element;

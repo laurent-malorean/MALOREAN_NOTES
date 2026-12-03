@@ -3,6 +3,7 @@
 import type { FavoritesNoteItem } from "../bridge";
 import { t } from "../i18n";
 import { folderChoiceLine } from "./folder-choice";
+import { textButton } from "../components/base/button";
 
 /** Ce que l'utilisateur peut demander depuis l'onglet : chacun est lancé par l'application, qui relit ensuite la note. */
 export interface FavoritesSettingActions {
@@ -25,10 +26,7 @@ export interface FavoritesSetting {
 export const proposedTitle = () => t("reglages-favoris-nom-propose");
 
 function button(text: string, onClick: () => void): HTMLButtonElement {
-  const element = document.createElement("button");
-  element.type = "button";
-  element.className = "tool";
-  element.textContent = text;
+  const element = textButton(text, { look: "tool" });
   element.addEventListener("click", onClick);
   return element;
 }

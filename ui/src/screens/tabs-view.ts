@@ -11,6 +11,7 @@ import {
   noteMenu,
   withRename,
 } from "./note-menu";
+import { iconButton } from "../components/base/button";
 
 /** Ce qu'on peut demander depuis la barre d'onglets d'une colonne. */
 export interface TabActions {
@@ -95,11 +96,7 @@ function tabElement(tab: Tab, active: boolean, alone: boolean, actions: TabActio
   const label = document.createElement("span");
   label.className = "tab-title";
   label.textContent = tabLabel(tab);
-  const close = document.createElement("button");
-  close.className = "tab-close";
-  close.title = t("commun-fermer-l-onglet");
-  close.setAttribute("aria-label", t("commun-fermer-l-onglet"));
-  close.textContent = "×";
+  const close = iconButton("×", t("commun-fermer-l-onglet"), { className: "tab-close" });
   close.addEventListener("click", (event) => {
     // L'onglet fermé ne devient pas actif au passage.
     event.stopPropagation();

@@ -2,6 +2,7 @@
 import type { LinkingNoteItem } from "../bridge";
 import { t } from "../i18n";
 import { titleWithType } from "../state/content-type";
+import { textButton } from "../components/base/button";
 
 function span(className: string, text: string): HTMLSpanElement {
   const element = document.createElement("span");
@@ -11,9 +12,9 @@ function span(className: string, text: string): HTMLSpanElement {
 }
 
 function entry(note: LinkingNoteItem, open: (path: string) => void): HTMLButtonElement {
-  const button = document.createElement("button");
-  button.className = "backlink";
-  button.append(span("backlink-title", titleWithType(note.contentType, note.title)));
+  const button = textButton([span("backlink-title", titleWithType(note.contentType, note.title))], {
+    className: "backlink",
+  });
   if (note.folder) button.append(span("backlink-folder", note.folder));
   button.addEventListener("click", () => open(note.path));
   return button;

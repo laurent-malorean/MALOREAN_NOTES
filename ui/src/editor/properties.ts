@@ -14,6 +14,7 @@ import { Decoration, type DecorationSet, EditorView, WidgetType } from "@codemir
 import { t } from "../i18n";
 import { frontMatterEnd } from "./front-matter";
 import { isResearchNotebook } from "./research-notebook";
+import { textButton } from "../components/base/button";
 
 /** Déplier (vrai) ou replier (faux) l'en-tête. */
 const unfold = StateEffect.define<boolean>();
@@ -29,10 +30,9 @@ class PropertiesLine extends WidgetType {
   }
 
   override toDOM(view: EditorView): HTMLElement {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "properties-line";
-    button.textContent = `${this.open ? "▾" : "▸"} ${t("editeur-proprietes")}`;
+    const button = textButton(`${this.open ? "▾" : "▸"} ${t("editeur-proprietes")}`, {
+      className: "properties-line",
+    });
     button.setAttribute("aria-expanded", String(this.open));
     button.addEventListener("click", () => view.dispatch({ effects: unfold.of(!this.open) }));
     // L'espace autour du bouton est dans le bloc (rembourrage, jamais de marge) : l'éditeur ne compte pas les marges d'un bloc, les clics seraient décalés.

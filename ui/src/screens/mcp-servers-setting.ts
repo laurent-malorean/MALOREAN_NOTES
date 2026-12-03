@@ -20,6 +20,7 @@ import {
   unfoldText,
 } from "../state/mcp-servers";
 import "./mcp-servers.css";
+import { textButton } from "../components/base/button";
 
 /** Ce que l'utilisateur peut demander depuis la rubrique : chacun est lancé par l'application. */
 export interface McpServersActions {
@@ -109,10 +110,10 @@ function block(
 
 /** Le bouton qui déplie ou replie les serveurs « À connecter » non cochés. */
 function foldButton(hidden: number, folded: boolean, onClick: () => void): HTMLButtonElement {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "tool mcp-fold";
-  button.textContent = folded ? unfoldText(hidden) : foldText();
+  const button = textButton(folded ? unfoldText(hidden) : foldText(), {
+    look: "tool",
+    className: "mcp-fold",
+  });
   button.setAttribute("aria-expanded", String(!folded));
   button.addEventListener("click", onClick);
   return button;
@@ -151,10 +152,7 @@ export function mcpServersGroup(actions: McpServersActions): McpServersSetting {
   const intro = document.createElement("p");
   intro.className = "setting-help mcp-intro";
   intro.textContent = introText();
-  const refresh = document.createElement("button");
-  refresh.type = "button";
-  refresh.className = "tool mcp-refresh";
-  refresh.textContent = refreshText();
+  const refresh = textButton(refreshText(), { look: "tool", className: "mcp-refresh" });
   refresh.addEventListener("click", actions.refresh);
   const status = document.createElement("p");
   status.className = "mcp-status";

@@ -6,6 +6,7 @@ import { t } from "../../i18n";
 import { percentText } from "../../i18n/dates";
 import { type CanvasIcon, canvasIcon } from "../base/icon";
 import "./view-controls.css";
+import { iconButton } from "../base/button";
 
 /** Un bouton que seule la vue a (les réglages du canvas, par exemple) ; `run` reçoit le bouton cliqué. */
 export interface ViewControlsExtra {
@@ -35,14 +36,9 @@ export interface ViewControls {
   exportable(canExport: boolean): void;
 }
 
-function iconButton(icon: CanvasIcon, label: string, run: (at: HTMLElement) => void) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "view-controls-button";
-  button.title = label;
-  button.setAttribute("aria-label", label);
+function controlButton(icon: CanvasIcon, label: string, run: (at: HTMLElement) => void) {
+  const button = iconButton(canvasIcon(icon), label, { className: "view-controls-button" });
   button.tabIndex = -1;
-  button.append(canvasIcon(icon));
   button.addEventListener("click", (event) => {
     event.stopPropagation();
     run(button);
@@ -109,12 +105,12 @@ export function createViewControls(options: ViewControlsOptions): ViewControls {
   level.textContent = percentText(1);
 
   const exportLabel = t("commun-exporter-en-image");
-  const zoomOut = iconButton("zoom-out", t("commun-zoom-arriere"), options.zoomOut);
-  const zoomIn = iconButton("zoom-in", t("commun-zoom-avant"), options.zoomIn);
-  const fit = iconButton("fit", t("commun-tout-afficher"), options.fitAll);
-  const image = iconButton("export", exportLabel, options.exportImage);
-  const extras = (options.extras ?? []).map((e) => iconButton(e.icon, e.label, e.run));
-  const help = options.help && iconButton("help", t("commun-aide"), options.help);
+  const zoomOut = controlButton("zoom-out", t("commun-zoom-arriere"), options.zoomOut);
+  const zoomIn = controlButton("zoom-in", t("commun-zoom-avant"), options.zoomIn);
+  const fit = controlButton("fit", t("commun-tout-afficher"), options.fitAll);
+  const image = controlButton("export", exportLabel, options.exportImage);
+  const extras = (options.extras ?? []).map((e) => controlButton(e.icon, e.label, e.run));
+  const help = options.help && controlButton("help", t("commun-aide"), options.help);
   const buttons = [zoomOut, zoomIn, fit, image, ...extras, ...(help ? [help] : [])];
 
   element.append(zoomOut, level, zoomIn, separator(), fit, image, ...extras);

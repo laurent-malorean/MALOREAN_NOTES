@@ -269,6 +269,8 @@
   /* Barre de mise en forme : écart entre les boutons d'un groupe, boutons grisés sans note */
   --format-button-gap: 0.25rem;
   --format-bar-disabled-opacity: 0.4;
+  /* Bouton grisé (composant bouton, variantes du thème) : le même effacement que la barre de mise en forme. */
+  --button-disabled-opacity: var(--format-bar-disabled-opacity);
   /* Pilules de la barre : fond, coins, marge, taille des boutons et de leurs icônes */
   --format-pill-background: color-mix(in srgb, var(--selected) 45%, var(--bg));
   --format-pill-radius: var(--radius-pill);

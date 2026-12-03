@@ -4,17 +4,16 @@ import { t } from "../../i18n";
 import { commandShortcut, formatButtonName } from "../../state/format-bar";
 import type { SidePanels } from "../../state/side-panels-preference";
 import { appIcon } from "../base/icon";
-import { setHelp } from "../base/tooltip";
+import { iconButton } from "../base/button";
 
 /** Pose le bouton des panneaux et les deux flèches dans la réserve, qu'on saisit pour déplacer la fenêtre (Tauri lit `data-tauri-drag-region`). */
 export function buildWindowBar(left: HTMLElement): void {
   left.setAttribute("data-tauri-drag-region", "");
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "window-button";
+  const button = iconButton(appIcon("side-panels-shown"), formatButtonName("toggle-side-panels"), {
+    className: "window-button",
+    shortcut: commandShortcut("toggle-side-panels"),
+  });
   button.setAttribute("data-side-panels", "");
-  button.setAttribute("aria-label", formatButtonName("toggle-side-panels"));
-  setHelp(button, formatButtonName("toggle-side-panels"), commandShortcut("toggle-side-panels"));
   paint(button, "shown");
   left.replaceChildren(
     button,
@@ -25,14 +24,11 @@ export function buildWindowBar(left: HTMLElement): void {
 
 /** Une flèche du parcours : grisée tant que l'application ne dit pas qu'elle mène quelque part. */
 function trailButton(arrow: string, mark: string, label: string): HTMLButtonElement {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "window-button trail-step";
+  const button = iconButton(arrow, label, {
+    className: "window-button trail-step",
+    disabled: true,
+  });
   button.setAttribute(mark, "");
-  button.setAttribute("aria-label", label);
-  setHelp(button, label);
-  button.textContent = arrow;
-  button.disabled = true;
   return button;
 }
 

@@ -26,6 +26,7 @@ import {
   type InputBarHandlers,
   type InputBarView,
 } from "./claude-input-bar-view";
+import { textButton } from "../components/base/button";
 
 export interface ClaudeColumnHandlers
   extends Omit<InputBarHandlers, "showAgentMap">, ConversationTabsHandlers {
@@ -157,8 +158,7 @@ function action(entry: Extract<ChatEntry, { kind: "action" }>, workspacePath: st
 
 function changedNote(path: string, handlers: ClaudeColumnHandlers) {
   const shown = element("div", "claude-changed-note", t("claude-note-modifiee"));
-  const open = element("button", "claude-note-link", path) as HTMLButtonElement;
-  open.title = t("claude-note-ouvrir");
+  const open = textButton(path, { className: "claude-note-link", help: t("claude-note-ouvrir") });
   open.addEventListener("click", () => handlers.openNote(path));
   shown.append(open);
   return shown;

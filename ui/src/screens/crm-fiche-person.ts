@@ -5,7 +5,8 @@ import { t } from "../i18n";
 import { careerLines, personActions } from "../state/crm-fiche";
 import { actionLine, NODATA } from "../state/crm-lists";
 import { actionList } from "./crm-action-line";
-import { actionButton, h } from "../components/base/element";
+import { actionButton } from "../components/base/button";
+import { h } from "../components/base/element";
 import { companyForm } from "./crm-fiche-career";
 import { type FicheContext, editable, fieldRow, heading, notesField } from "./crm-fiche-ui";
 

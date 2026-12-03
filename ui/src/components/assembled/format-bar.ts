@@ -10,7 +10,7 @@ import {
   commandShortcut,
   formatButtonName,
 } from "../../state/format-bar";
-import { setHelp } from "../base/tooltip";
+import { iconButton } from "../base/button";
 
 /** Pose les groupes de boutons et la mention d'enregistrement dans la barre ; un clic lance la commande du bouton. */
 export function buildFormatBar(bar: HTMLElement, run: (command: CommandId) => void): void {
@@ -25,15 +25,13 @@ export function buildFormatBar(bar: HTMLElement, run: (command: CommandId) => vo
       group.setAttribute("role", "group");
       group.append(
         ...buttons.map(({ command, icon }) => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "format-button";
+          const button = iconButton(formatIcon(icon), formatButtonName(command), {
+            className: "format-button",
+            shortcut: commandShortcut(command),
+            // Le micro dit lui-même pourquoi il est grisé : la saisie vocale le règle.
+            disabled: command === MICROPHONE_COMMAND,
+          });
           button.dataset.command = command;
-          button.append(formatIcon(icon));
-          button.setAttribute("aria-label", formatButtonName(command));
-          setHelp(button, formatButtonName(command), commandShortcut(command));
-          // Le micro dit lui-même pourquoi il est grisé : la saisie vocale le règle.
-          button.disabled = command === MICROPHONE_COMMAND;
           button.addEventListener("click", () => run(command));
           return button;
         }),

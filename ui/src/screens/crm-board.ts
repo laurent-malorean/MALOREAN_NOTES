@@ -7,7 +7,8 @@ import { cardView, type Lookups } from "../state/crm-card";
 import type { Move } from "../state/crm-drop";
 import { cardElement } from "./crm-card";
 import { type BoardDrag, dragCard, dragStage } from "./crm-board-drag";
-import { actionButton, h } from "../components/base/element";
+import { actionButton } from "../components/base/button";
+import { h } from "../components/base/element";
 import { type QuickAdd, type QuickAddActions, quickAddButton, quickAddForm } from "./crm-quick-add";
 import {
   addStageTile,

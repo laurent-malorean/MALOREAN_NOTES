@@ -1,7 +1,8 @@
 // Une action dans une liste (fiche 0063, spécification § 7.6) : un bouton qui dit, avant le titre,
 // `date · statut · [personnes · entreprises] · [projet] · titre`. Un clic ouvre la fenêtre de l'action.
 import type { ActionLine } from "../state/crm-lists";
-import { actionButton, h } from "../components/base/element";
+import { actionButton } from "../components/base/button";
+import { h } from "../components/base/element";
 
 /** Le séparateur entre deux parties de la ligne. */
 const SEPARATOR = " · ";

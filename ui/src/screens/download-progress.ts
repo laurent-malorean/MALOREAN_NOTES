@@ -1,6 +1,7 @@
 // La progression d'un téléchargement : une barre, ce qui est reçu sur ce qu'il faut recevoir, et de quoi annuler.
 import { t } from "../i18n";
 import type { Progress } from "../state/meaning";
+import { textButton } from "../components/base/button";
 
 /** Une barre de progression, son texte (« 120 Mo sur 449 Mo (27 %) ») et « Annuler le téléchargement ». */
 export function downloadProgress(progress: Progress, cancel: () => void): HTMLElement {
@@ -11,9 +12,7 @@ export function downloadProgress(progress: Progress, cancel: () => void): HTMLEl
   const text = document.createElement("span");
   text.className = "download-text";
   text.textContent = progress.text;
-  const stop = document.createElement("button");
-  stop.className = "link";
-  stop.textContent = t("commun-annuler-le-telechargement");
+  const stop = textButton(t("commun-annuler-le-telechargement"), { look: "link" });
   stop.addEventListener("click", cancel);
   const element = document.createElement("div");
   element.className = "download-progress";

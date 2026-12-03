@@ -18,7 +18,8 @@ import {
 import { NO_DICTATION } from "../../editor/voice/text-field";
 import { t } from "../../i18n";
 import { appIcon } from "../base/icon";
-import { actionButton, h } from "../base/element";
+import { actionButton } from "../base/button";
+import { h } from "../base/element";
 import "./date-picker.css";
 
 /** Le décalage entre le champ et le calendrier, en points. */

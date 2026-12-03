@@ -4,7 +4,6 @@
 import { percentText } from "../../i18n/dates";
 import { t } from "../../i18n";
 import { appIcon, canvasIcon } from "../../components/base/icon";
-import { setHelp } from "../../components/base/tooltip";
 import {
   openPdf,
   type PageRender,
@@ -24,6 +23,7 @@ import {
   type ZoomChoice,
 } from "./pdf-zoom";
 import "./pdf-reader.css";
+import { iconButton } from "../../components/base/button";
 
 export interface PdfReaderOptions {
   /** Le nom du fichier, pour le lecteur d'écran. */
@@ -64,17 +64,16 @@ function element<K extends keyof HTMLElementTagNameMap>(
 }
 
 /** Un bouton-icône : son nom d'aide (et son raccourci) dit ce qu'il fait. */
-function iconButton(
+function readerButton(
   icon: SVGElement,
   name: string,
   shortcut: string | undefined,
   run: () => void,
 ): HTMLButtonElement {
-  const button = element("button", "pdf-reader-button");
-  button.type = "button";
-  button.setAttribute("aria-label", name);
-  setHelp(button, name, shortcut);
-  button.append(icon);
+  const button = iconButton(icon, name, {
+    className: "pdf-reader-button",
+    shortcut: shortcut ?? null,
+  });
   button.addEventListener("click", run);
   return button;
 }
@@ -109,20 +108,20 @@ class Reader implements PdfReader {
   constructor(private readonly options: PdfReaderOptions) {
     this.element.setAttribute("role", "group");
     this.element.setAttribute("aria-label", t("editeur-pdf-lecteur", { nom: options.name }));
-    this.previous = iconButton(appIcon("chevron"), t("editeur-pdf-page-precedente"), "←", () =>
+    this.previous = readerButton(appIcon("chevron"), t("editeur-pdf-page-precedente"), "←", () =>
       this.goTo(this.page - 1),
     );
     this.previous.classList.add("pdf-reader-previous");
-    this.next = iconButton(appIcon("chevron"), t("editeur-pdf-page-suivante"), "→", () =>
+    this.next = readerButton(appIcon("chevron"), t("editeur-pdf-page-suivante"), "→", () =>
       this.goTo(this.page + 1),
     );
-    this.zoomOut = iconButton(canvasIcon("zoom-out"), t("commun-zoom-arriere"), "⌘−", () =>
+    this.zoomOut = readerButton(canvasIcon("zoom-out"), t("commun-zoom-arriere"), "⌘−", () =>
       this.step(-1),
     );
-    this.zoomIn = iconButton(canvasIcon("zoom-in"), t("commun-zoom-avant"), "⌘+", () =>
+    this.zoomIn = readerButton(canvasIcon("zoom-in"), t("commun-zoom-avant"), "⌘+", () =>
       this.step(1),
     );
-    const open = iconButton(
+    const open = readerButton(
       appIcon("external-link"),
       t("editeur-pdf-ouvrir-app"),
       undefined,

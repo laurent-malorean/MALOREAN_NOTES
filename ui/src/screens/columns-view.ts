@@ -6,6 +6,7 @@ import { MICROPHONE_COMMAND } from "../state/format-bar";
 import { buildFormatBar } from "../components/assembled/format-bar";
 import type { NoteRenaming } from "./note-menu";
 import { renderTabs } from "./tabs-view";
+import { iconButton } from "../components/base/button";
 
 /** Ce qu'une colonne offre à l'éditeur qui s'y pose : son élément, la place des étiquettes, des liens entrants et des notes proches. */
 export interface ColumnParts {
@@ -159,10 +160,10 @@ function columnElement(
   tabs.className = "tabs";
   tabs.setAttribute("role", "tablist");
   tabs.setAttribute("aria-label", t("notes-onglets"));
-  const split = document.createElement("button");
-  split.className = "icon column-split";
-  split.title = t("commun-diviser-la-colonne");
-  split.textContent = "◫";
+  const split = iconButton("◫", t("commun-diviser-la-colonne"), {
+    look: "icon",
+    className: "column-split",
+  });
   split.addEventListener("click", () => handlers.split());
   const star = document.createElement("button");
   star.className = "icon favorite-star";

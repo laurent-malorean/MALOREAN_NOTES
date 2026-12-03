@@ -244,6 +244,9 @@ $hard_coded"
 
   step "Interface : chaque composant du design system figure dans sa page (fiche 0164 ; sens des dépendances : ESLint)"
   scripts/controle-composants.sh
+
+  step "Interface : aucun bouton créé hors du composant bouton, sauf exceptions motivées qui ne font que baisser (fiche 0164)"
+  scripts/controle-boutons.sh
 }
 
 check_rust() {
@@ -459,6 +462,10 @@ run_barrier() {
     step "Composants : présence dans la page du design system, sens des dépendances refusé par ESLint (fiche 0164)"
     scripts/test-controle-composants.sh
   fi
+  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-boutons|boutons-exceptions|test-controle-boutons)'; then
+    step "Contrôle des boutons changé : ses preuves"
+    scripts/test-controle-boutons.sh
+  fi
   if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-journal-technique|test-controle-journal-technique)'; then
     step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
     scripts/test-controle-journal-technique.sh
@@ -625,6 +632,8 @@ if [ -f Cargo.toml ]; then
   scripts/test-controle-echelles-du-theme.sh
   step "Composants : présence dans la page du design system, sens des dépendances refusé par ESLint (fiche 0164)"
   scripts/test-controle-composants.sh
+  step "Boutons : création directe refusée, tests et composant exceptés, exceptions motivées qui ne font que baisser (fiche 0164)"
+  scripts/test-controle-boutons.sh
   step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
   scripts/test-controle-journal-technique.sh
   step "Numéro de version : cohérence et fabrication sur GitHub (fiche 0083)"

@@ -1,6 +1,7 @@
 // Demande d'un nom : petite fenêtre avec un champ déjà rempli. Échap ou « Annuler » ne fait rien ;
 // Entrée ou le bouton de l'action valide le nom tapé.
 import { t } from "../i18n";
+import { textButton } from "../components/base/button";
 
 export interface NamePromptOptions {
   readonly question: string;
@@ -13,13 +14,6 @@ export interface NamePromptOptions {
    * ouverte et s'écrit sous le champ ; `null` accepte le nom.
    */
   readonly refuse?: (name: string) => Promise<string | null>;
-}
-
-function button(text: string, className: string): HTMLButtonElement {
-  const element = document.createElement("button");
-  element.className = className;
-  element.textContent = text;
-  return element;
 }
 
 /** Ouvre la demande ; rend le nom tapé, ou `null` si elle est annulée. */
@@ -41,10 +35,9 @@ export function askName(
   input.addEventListener("input", () => (error.textContent = ""));
   const buttons = document.createElement("div");
   buttons.className = "confirmation-buttons";
-  const cancel = button(t("commun-annuler"), "link");
-  cancel.type = "button";
+  const cancel = textButton(t("commun-annuler"), { look: "link" });
   cancel.addEventListener("click", () => dialog.close());
-  buttons.append(cancel, button(confirm, "primary"));
+  buttons.append(cancel, textButton(confirm, { look: "primary", submit: true }));
   // Le bouton de l'action est le seul qui envoie le formulaire « dialog » : lui ou Entrée valident
   // et ferment la fenêtre. Échap et « Annuler » la ferment sans rien valider.
   const form = document.createElement("form");

@@ -5,7 +5,8 @@ import { t } from "../i18n";
 import { dayOfMonth, weekdayName, weekTitle } from "../state/crm-days";
 import { type BoardContext, cardsElement, footer } from "./crm-board";
 import { type BoardDrag, dragToDay } from "./crm-board-drag";
-import { actionButton, h } from "../components/base/element";
+import { actionButton } from "../components/base/button";
+import { h } from "../components/base/element";
 
 /** Ce que font les flèches et « Aujourd'hui », dits par l'écran. */
 export interface WeekNavigation {

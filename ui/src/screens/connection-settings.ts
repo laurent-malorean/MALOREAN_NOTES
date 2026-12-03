@@ -3,6 +3,7 @@
 // configuration à copier (Claude, Codex), et « Révoquer la clé ». Tout se fait à la souris.
 import type { AiWorkspaceItem, ConnectionInfo, ConnectionKeyItem } from "../bridge";
 import { t } from "../i18n";
+import { textButton } from "../components/base/button";
 
 // Les textes de cette partie tels que le catalogue les donne à la lecture du module, pour les tests ;
 // l'écran, lui, les lit à chaque rendu (la langue peut changer).
@@ -74,9 +75,7 @@ function element<K extends keyof HTMLElementTagNameMap>(
 }
 
 function button(text: string, label: string, onClick: () => void): HTMLButtonElement {
-  const created = element("button", "tool", text);
-  created.type = "button";
-  created.setAttribute("aria-label", label);
+  const created = textButton(text, { look: "tool", label });
   created.addEventListener("click", onClick);
   return created;
 }

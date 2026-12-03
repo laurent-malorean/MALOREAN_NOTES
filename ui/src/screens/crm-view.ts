@@ -26,6 +26,7 @@ import {
   type WindowEnvironment,
 } from "./crm-action-window";
 import { type BoardActions, type BoardContext, kanbanBoard } from "./crm-board";
+import { textButton } from "../components/base/button";
 import { h } from "../components/base/element";
 import { datum } from "./crm-dom";
 import { createFiltersBar, type FiltersBar } from "./crm-filters";
@@ -176,8 +177,7 @@ class CrmScreen implements CrmView {
   }
 
   private tabButton(id: CrmTab, label: string): HTMLButtonElement {
-    const button = h("button", "crm-tab", label);
-    button.type = "button";
+    const button = textButton(label, { className: "crm-tab" });
     button.setAttribute("role", "tab");
     button.dataset.tab = id;
     button.addEventListener("click", () => this.select(id));

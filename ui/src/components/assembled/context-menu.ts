@@ -2,6 +2,7 @@
 // Chaque choix a son icône devant son nom, toutes dans une même colonne (vide pour un choix sans icône).
 import { shortcutText } from "../../state/shortcut-text";
 import { type AppIcon, appIcon } from "../base/icon";
+import { textButton } from "../base/button";
 
 /** Un choix du menu. */
 export interface MenuEntry {
@@ -100,7 +101,7 @@ interface Columns {
 
 /** Le bouton d'un choix : sa coche, son icône ou sa pastille, son nom, son raccourci, son séparateur. */
 function entryButton(entry: MenuEntry, columns: Columns): HTMLButtonElement {
-  const button = document.createElement("button");
+  const button = textButton([]);
   button.setAttribute("role", "menuitem");
   button.classList.add("with-extras");
   if (columns.check)

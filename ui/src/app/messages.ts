@@ -1,7 +1,7 @@
 // Messages de l'application : de petites cartes en haut à droite, qui paraissent un moment, et
 // les erreurs qui s'y lisent. Un type par gravité : succès, information, avertissement, erreur.
 import { t } from "../i18n";
-import { setHelp } from "../components/base/tooltip";
+import { iconButton, textButton } from "../components/base/button";
 
 /** Durée pendant laquelle un message reste visible. */
 export const STATUS_DURATION_MS = 5000;
@@ -52,18 +52,11 @@ function toastFor(
   text.className = "toast-text";
   text.textContent = message;
   if (action) {
-    const button = document.createElement("button");
-    button.className = "toast-action";
-    button.type = "button";
-    button.textContent = action.label;
+    const button = textButton(action.label, { className: "toast-action" });
     button.addEventListener("click", action.click);
     toast.append(text, button);
   } else toast.append(text);
-  const close = document.createElement("button");
-  close.className = "toast-close";
-  close.type = "button";
-  close.setAttribute("aria-label", t("commun-fermer"));
-  setHelp(close, t("commun-fermer"));
+  const close = iconButton("", t("commun-fermer"), { className: "toast-close" });
   close.addEventListener("click", remove);
   toast.append(close);
   return toast;

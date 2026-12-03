@@ -3,6 +3,7 @@
 import type { TrashInfo } from "../bridge";
 import { t } from "../i18n";
 import { nameOf, parentOf } from "../state/folders";
+import { textButton, type ButtonLook } from "../components/base/button";
 
 /** Ce que l'utilisateur peut demander depuis la corbeille. */
 export interface TrashActions {
@@ -30,18 +31,14 @@ function row(kind: "note" | "folder", label: string, place: string, restore: () 
   where.className = "trash-origin";
   where.textContent = place;
   text.append(name, where);
-  const button = document.createElement("button");
-  button.className = "link";
-  button.textContent = t("commun-restaurer");
-  button.addEventListener("click", restore);
-  element.append(text, button);
+  const restoreButton = textButton(t("commun-restaurer"), { look: "link" });
+  restoreButton.addEventListener("click", restore);
+  element.append(text, restoreButton);
   return element;
 }
 
-function button(text: string, className: string, onClick: () => void): HTMLButtonElement {
-  const element = document.createElement("button");
-  element.className = className;
-  element.textContent = text;
+function button(text: string, look: ButtonLook, onClick: () => void): HTMLButtonElement {
+  const element = textButton(text, { look });
   element.addEventListener("click", onClick);
   return element;
 }

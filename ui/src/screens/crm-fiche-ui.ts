@@ -5,7 +5,8 @@ import type { CrmItem } from "../bridge";
 import { t } from "../i18n";
 import type { Lookups } from "../state/crm-card";
 import type { FicheKind } from "../state/crm-fiche";
-import { actionButton, h } from "../components/base/element";
+import { actionButton } from "../components/base/button";
+import { h } from "../components/base/element";
 
 /** Ce que les fiches demandent à Rust, par le pont. */
 export type FicheBackend = Pick<

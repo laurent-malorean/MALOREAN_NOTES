@@ -3,7 +3,8 @@
 import type { CrmPersonItem } from "../bridge";
 import { t } from "../i18n";
 import { NODATA } from "../state/crm-lists";
-import { actionButton, h } from "../components/base/element";
+import { actionButton, textButton } from "../components/base/button";
+import { h } from "../components/base/element";
 import type { FicheContext } from "./crm-fiche-ui";
 import { dateField } from "../components/assembled/date-picker";
 
@@ -45,8 +46,7 @@ export function companyForm(ctx: FicheContext, person: CrmPersonItem): HTMLEleme
     ctx.state.changing = null;
     ctx.act.redraw();
   });
-  const confirm = h("button", "crm-new-button", t("crm-valider"));
-  confirm.type = "submit";
+  const confirm = textButton(t("crm-valider"), { className: "crm-new-button", submit: true });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (chosen === "") return;

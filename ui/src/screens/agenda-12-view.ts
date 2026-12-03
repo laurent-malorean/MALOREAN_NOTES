@@ -13,7 +13,8 @@ import { t } from "../i18n";
 import { closedDay, COLUMN_CHOICES, LAYOUT_CHOICES, monthName } from "../state/agenda-12";
 import { lineParts } from "./agenda-12-line";
 import { monthList } from "./agenda-12-list";
-import { actionButton, h } from "../components/base/element";
+import { actionButton } from "../components/base/button";
+import { h } from "../components/base/element";
 import "./agenda-12.css";
 
 /** Ce que la grille demande à Rust. */
