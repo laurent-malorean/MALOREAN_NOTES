@@ -520,6 +520,37 @@ function checkLogButton(
   );
 }
 
+/** La version et le commit (fiche 0164) : ceux que le vrai Rust a fixés à la compilation, montrés tels quels et dans la fenêtre. */
+async function checkBuild(trial: Trial, env: Env, window: HTMLElement, panel: HTMLElement) {
+  const real = await env.bridge.appBuildInfo();
+  const [version, commit] = [".technical-log-version", ".technical-log-commit"].map((selector) =>
+    find<HTMLElement>(selector, panel),
+  );
+  trial.check(
+    "la version montrée est celle que Rust donne",
+    version?.textContent === real.version && /^\d+\.\d+\.\d+$/.test(real.version),
+    String(version?.textContent),
+  );
+  trial.check(
+    "le commit montré est celui de la compilation (12 caractères hexadécimaux), ou « inconnu »",
+    real.commit === null
+      ? commit?.textContent === "inconnu"
+      : /^[0-9a-f]{12}$/.test(real.commit) && (commit?.textContent ?? "").startsWith(real.commit),
+    String(commit?.textContent),
+  );
+  const frame = rectOf(window);
+  trial.check(
+    "la version et le commit tiennent dans la fenêtre, sans être coupés",
+    [version, commit].every(
+      (shown) =>
+        shown !== null &&
+        shown !== undefined &&
+        rectOf(shown).x + rectOf(shown).width <= frame.x + frame.width &&
+        shown.scrollWidth <= shown.clientWidth + PIXEL,
+    ),
+  );
+}
+
 /** La catégorie « Journal technique » : le dossier du vrai journal est lu par le vrai Rust, montré et atteignable. */
 async function technicalLogCategory(trial: Trial, env: Env): Promise<void> {
   const window = await openSettings();
@@ -539,6 +570,7 @@ async function technicalLogCategory(trial: Trial, env: Env): Promise<void> {
     String(shown.textContent),
   );
   checkLogButton(trial, window, panel, shown);
+  await checkBuild(trial, env, window, panel);
   closeSettings(window);
 }
 

@@ -111,15 +111,16 @@ for (const language of LANGUAGES) {
   });
 }
 
-test.describe("la ligne du journal technique dans les réglages", () => {
-  const open = async (page: Page, extra: Record<string, string> = {}) => {
-    await launch(page, extra);
-    await page.getByRole("button", { name: "Réglages" }).click();
-    const settings = page.getByRole("dialog", { name: "Réglages" });
-    await settings.getByRole("tab", { name: "Journal technique" }).click();
-    return settings;
-  };
+/** Les réglages ouverts sur « Journal technique ». */
+const open = async (page: Page, extra: Record<string, string> = {}) => {
+  await launch(page, extra);
+  await page.getByRole("button", { name: "Réglages" }).click();
+  const settings = page.getByRole("dialog", { name: "Réglages" });
+  await settings.getByRole("tab", { name: "Journal technique" }).click();
+  return settings;
+};
 
+test.describe("la ligne du journal technique dans les réglages", () => {
   test("montre le dossier du journal et l'ouvre dans le Finder", async ({ page }) => {
     const settings = await open(page);
     await expect(settings.locator(".technical-log-folder")).toHaveText(
@@ -151,3 +152,51 @@ test.describe("la ligne du journal technique dans les réglages", () => {
     await expect(settings.locator(".technical-log-folder")).toBeHidden();
   });
 });
+
+test.describe("la version et le commit dans les réglages (fiche 0164)", () => {
+  test("montre la version de l'application et le commit dont elle est construite", async ({
+    page,
+  }) => {
+    const settings = await open(page);
+    await expect(settings.locator(".technical-log-version")).toHaveText("1.2.3");
+    await expect(settings.locator(".technical-log-commit")).toHaveText("0aa67dc2e1ab");
+    await expect(settings.getByText("Version de l'application")).toBeVisible();
+    await expect(settings.getByText("Commit de la version")).toBeVisible();
+  });
+
+  test("le commit dit « inconnu » quand la compilation ne l'a pas su", async ({ page }) => {
+    const settings = await open(page, { build: "unknown" });
+    await expect(settings.locator(".technical-log-commit")).toHaveText("inconnu");
+  });
+
+  test("le commit dit les modifications non commitées", async ({ page }) => {
+    const settings = await open(page, { build: "modified" });
+    await expect(settings.locator(".technical-log-commit")).toHaveText(
+      "0aa67dc2e1ab (modifications non commitées)",
+    );
+  });
+
+  test("le commit se sélectionne et se copie en un triple-clic", async ({ page }) => {
+    const settings = await open(page);
+    await settings.locator(".technical-log-commit").click({ clickCount: 3 });
+    const selected = await page.evaluate(() => window.getSelection()?.toString().trim());
+    expect(selected).toBe("0aa67dc2e1ab");
+  });
+});
+
+for (const language of LANGUAGES) {
+  for (const theme of ["light", "dark"]) {
+    test.describe(`journal technique, version et commit en ${language.code} (thème ${theme})`, () => {
+      test.use({ locale: language.macs[0] });
+      test("aucun texte coupé, à la plus petite fenêtre, commit modifié", async ({ page }) => {
+        await page.setViewportSize(SIZES[0] as (typeof SIZES)[number]);
+        await launch(page, { build: "modified" }, theme);
+        await page.getByRole("button", { name: language.settings, exact: true }).click();
+        const settings = page.getByRole("dialog", { name: language.settings });
+        await settings.getByRole("tab", { name: language.tabs[4] as string }).click();
+        await expect(settings.locator(".technical-log-commit")).toContainText("0aa67dc2e1ab");
+        await expectNoOverflow(page, `journal technique (${language.code}, ${theme})`);
+      });
+    });
+  }
+}

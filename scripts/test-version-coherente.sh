@@ -98,5 +98,16 @@ assert "livraison/*.dmg" in release, "tous les dmg de livraison/ sont joints"
 assert "-aarch64.dmg" in release and "-x86_64.dmg" in release, "la Release nomme les deux fichiers"
 assert "Puce Apple" in release and "Processeur Intel" in release, "la Release dit comment choisir"
 assert "À propos de ce Mac" in release, "la Release dit où lire le processeur"
+# Version traçable (fiche 0164) : les sommes SHA-256 des dmg sont calculées par le script testé, jointes à la Release, et le
+# commit et les sommes sont dans son texte.
+assert any("actions/checkout" in step.get("uses", "") for step in publish), "la publication a le dépôt (le script des sommes)"
+assert publish.index(next(s for s in publish if "actions/checkout" in s.get("uses", ""))) < publish.index(next(s for s in publish if "download-artifact" in s.get("uses", ""))), "le dépôt est récupéré avant les dmg (il nettoie le dossier)"
+assert "scripts/sommes-de-controle.sh livraison" in release, "les sommes sont calculées par scripts/sommes-de-controle.sh"
+assert release.index("scripts/sommes-de-controle.sh") < release.index("gh release create"), "les sommes précèdent la création de la Release"
+create = release[release.index("gh release create"):]
+assert 'livraison/MALOREAN-Notes-${NUMERO}-SHA256.txt' in create.split("--repo")[0], "le fichier de sommes est joint à la Release"
+assert [step["env"]["COMMIT"] for step in publish if "COMMIT" in step.get("env", {})] == ["${{ github.sha }}"], "le commit de l'exécution est donné au texte de la Release"
+assert "${COMMIT}" in release and "shasum -a 256 -c" in release, "le texte de la Release donne le commit et dit comment vérifier"
+assert "-SHA256.txt\" >> notes.md" in release, "les sommes sont recopiées dans le texte de la Release"
 PY
 printf '✓ version-coherente : tous les cas passent\n'

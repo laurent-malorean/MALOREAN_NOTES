@@ -21,6 +21,7 @@ printf '#!/usr/bin/env bash\n[ -z "${STUB_ECRIT:-}" ] || echo "écrit pendant le
 printf '#!/usr/bin/env bash\nexit 0\n' > "$work/scripts/test-ci-mutation-groupes.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$work/scripts/test-macos-minimum.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$work/scripts/test-fabriquer-dmg.sh"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$work/scripts/test-sommes-de-controle.sh"
 cd "$work"
 export CI_SANS_MENAGE=1 CI_SNAPSHOT_DIR="$snap"
 git init -q . && git add -A && git -c user.name=t -c user.email=t@t commit -qm init

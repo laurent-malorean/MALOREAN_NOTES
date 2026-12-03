@@ -34,3 +34,10 @@ Quel fichier avez-vous téléchargé ?
 Menu Pomme, « À propos de ce Mac » : « Puce Apple M… » donne le fichier aarch64, « Processeur Intel » donne le fichier x86_64.
 
 L'application demande macOS 13 (Ventura) ou plus récent.
+
+Vérifier le téléchargement
+--------------------------
+
+La page de la Release donne aussi le fichier MALOREAN-Notes-<numéro>-SHA256.txt. Placez-le à côté du .dmg téléchargé, ouvrez le Terminal
+dans ce dossier et tapez : shasum -a 256 -c MALOREAN-Notes-<numéro>-SHA256.txt (la ligne de votre .dmg doit finir par « OK »).
+Le commit dont l'application est construite se lit dans Réglages, Journal technique.

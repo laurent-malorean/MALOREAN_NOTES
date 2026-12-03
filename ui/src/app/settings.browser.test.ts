@@ -29,6 +29,11 @@ function setup(
   const backend = {
     interfaceLanguage: vi.fn(async () => null as string | null),
     chooseInterfaceLanguage: vi.fn(async () => null),
+    appBuildInfo: vi.fn(async () => ({
+      version: "1.2.3",
+      commit: "0aa67dc2e1ab",
+      modified: false,
+    })),
     technicalLogFolder: vi.fn(async () => "/Users/moi/Library/Application Support/notes/logs"),
     openTechnicalLogFolder: vi.fn(async () => null),
   };

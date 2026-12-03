@@ -1,4 +1,4 @@
-/* Réglages, catégorie « Journal technique » : le dossier du journal et son bouton. */
+/* Réglages, catégorie « Journal technique » : la version et le commit, le dossier du journal et son bouton. */
 .technical-log {
   display: flex;
   flex-direction: column;
@@ -13,6 +13,7 @@
 .technical-log-label {
   font-weight: 600;
 }
+.technical-log-value,
 .technical-log-folder {
   margin: 0;
   font-family: var(--mono);
