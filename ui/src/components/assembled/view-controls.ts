@@ -4,7 +4,7 @@
 // vue si elle en a une. Elle reçoit les actions et le niveau de zoom ; elle ne connaît aucune vue.
 import { t } from "../../i18n";
 import { percentText } from "../../i18n/dates";
-import { type CanvasIcon, canvasIcon } from "../base/canvas-icons";
+import { type CanvasIcon, canvasIcon } from "../base/icon";
 import "./view-controls.css";
 
 /** Un bouton que seule la vue a (les réglages du canvas, par exemple) ; `run` reçoit le bouton cliqué. */

@@ -2,7 +2,7 @@
 import type { Alignment, Distribution } from "../state/canvas-align";
 import { t } from "../i18n";
 import type { Sense } from "../state/canvas-model";
-import type { AppIcon } from "../components/base/app-icons";
+import type { AppIcon } from "../components/base/icon";
 import type { MenuEntry } from "../components/assembled/context-menu";
 
 /** Un choix de menu ; `readOnly` : il ne change rien, il reste en lecture seule. */

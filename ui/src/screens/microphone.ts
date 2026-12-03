@@ -2,7 +2,7 @@
 // l'état de la saisie vocale. Couleurs et tailles viennent du thème (`theme.css`, `style.css`).
 import { MICROPHONE_COMMAND, formatButtonName } from "../state/format-bar";
 import type { Microphone } from "../state/voice-input";
-import { formatIcon } from "../components/base/format-icons";
+import { formatIcon } from "../components/base/icon";
 import { setHelp } from "../components/base/tooltip";
 
 const LEVEL_PROPERTY = "--voice-level";

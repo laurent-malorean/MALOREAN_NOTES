@@ -3,7 +3,7 @@
 // d'enregistrement à droite.
 import { t } from "../../i18n";
 import type { CommandId } from "../../state/commands";
-import { formatIcon } from "../base/format-icons";
+import { formatIcon } from "../base/icon";
 import {
   FORMAT_BAR,
   MICROPHONE_COMMAND,

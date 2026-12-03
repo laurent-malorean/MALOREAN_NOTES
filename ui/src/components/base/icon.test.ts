@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLAUDE_RAY_COUNT, claudeRay } from "./claude-icon";
+import { CLAUDE_RAY_COUNT, claudeRay } from "./icon";
 
 describe("rayons de l'icône de Claude", () => {
   it("sont douze, autour d'un centre vide, dans une grille de 24", () => {

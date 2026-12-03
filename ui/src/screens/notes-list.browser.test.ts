@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NoteListItem } from "../bridge";
 import { closeContextMenu } from "../components/assembled/context-menu";
 import { dragged, stopDragging } from "./dragging";
-import { appIcon } from "../components/base/app-icons";
+import { appIcon } from "../components/base/icon";
 import { type NoteActions, renderNotesList } from "./notes-list";
 import "../theme.css";
 import "../style.css";

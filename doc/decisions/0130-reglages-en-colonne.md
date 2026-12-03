@@ -13,4 +13,4 @@
 - **Aperçu** : un extrait de note dont la police, la taille et la largeur viennent des variables du thème que l'application pose déjà sur la racine (`--text-font`, `--text-size`, `--text-width`) : aucune règle de thème de plus, aucune couleur nouvelle. Le mot en gras du texte d'exemple s'écrit `**mot**` dans le catalogue.
 - **Choix écartés** : un panneau « liste de liens + page » sans rôles d'onglets (perd le motif ARIA connu) ; copier les règles `data-font`/`data-text-size` du thème pour l'aperçu (doublon du thème).
 - **Titre de la page** : le nom de la catégorie est un `h3` ; l'intertitre d'une partie qui porte le même nom est masqué (il restait dans le DOM : les tests et les lecteurs d'écran n'ont rien de plus ni de moins).
-- **Icônes** : le jeu de l'application (`app-icons.ts`) gagne `palette`, `microphone` (repris de la barre de mise en forme), `star`, `claude` (les rayons de l'icône de Claude), `search` et `plug`.
+- **Icônes** : le jeu de l'application (`components/base/icon.ts`) gagne `palette`, `microphone` (repris de la barre de mise en forme), `star`, `claude` (les rayons de l'icône de Claude), `search` et `plug`.

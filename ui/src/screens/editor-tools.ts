@@ -5,7 +5,7 @@ import type { FocusUnit } from "../editor/focus/focus-range";
 import { t } from "../i18n";
 import type { CommandId } from "../state/commands";
 import { DISPLAY_TOOLS, commandShortcut } from "../state/format-bar";
-import { formatIcon } from "../components/base/format-icons";
+import { formatIcon } from "../components/base/icon";
 import { setHelp } from "../components/base/tooltip";
 
 /** Donne au bouton son nom du moment : nom accessible, et bulle d'aide avec le raccourci de sa commande. */

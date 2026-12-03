@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { NEW_CONTENT_MENU } from "../../state/new-content-menu";
-import { APP_ICONS, appIcon } from "./app-icons";
-import { CANVAS_ICON_PATHS } from "./canvas-icons";
-import { FORMAT_ICON_PATHS } from "./format-icons";
+import { FORMAT_BAR } from "../../state/format-bar";
+import {
+  APP_ICONS,
+  appIcon,
+  CANVAS_ICON_PATHS,
+  CANVAS_ICONS,
+  canvasIcon,
+  FORMAT_ICON_PATHS,
+  formatIcon,
+} from "./icon";
 
 const shape = (svg: SVGElement) =>
   [...svg.querySelectorAll("path")].map((p) => p.getAttribute("d")).join("|");
@@ -52,5 +59,36 @@ describe("jeu d'icônes de l'application", () => {
     expect(shape(appIcon("trash"))).toBe(CANVAS_ICON_PATHS.trash.join("|"));
     expect(shape(appIcon("export"))).toBe(CANVAS_ICON_PATHS.export.join("|"));
     expect(shape(appIcon("edit"))).toBe(CANVAS_ICON_PATHS.edit.join("|"));
+  });
+
+  it("les rayons de Claude sont les mêmes dans la barre de mise en forme et dans les menus", () => {
+    expect(shape(formatIcon("claude"))).toBe(shape(appIcon("claude")));
+  });
+});
+
+describe("icônes du canvas et de la barre de contrôles de la vue", () => {
+  it("gardent leur rendu : classe du thème qui fixe taille et trait, décoratives", () => {
+    for (const icon of CANVAS_ICONS) {
+      const svg = canvasIcon(icon);
+      expect(svg.getAttribute("viewBox")).toBe("0 0 24 24");
+      expect(svg.getAttribute("aria-hidden")).toBe("true");
+      expect(svg.classList.contains("canvas-icon")).toBe(true);
+      expect(shape(svg)).toBe(CANVAS_ICON_PATHS[icon].join("|"));
+    }
+  });
+});
+
+describe("icônes de la barre de mise en forme", () => {
+  it("gardent leur rendu : trait de 1,6, couleur du texte, décoratives", () => {
+    for (const { icon } of FORMAT_BAR.flat()) {
+      const svg = formatIcon(icon);
+      expect(svg.getAttribute("viewBox")).toBe("0 0 24 24");
+      expect(svg.getAttribute("aria-hidden")).toBe("true");
+      expect(svg.getAttribute("focusable")).toBe("false");
+      expect(svg.getAttribute("fill")).toBe("none");
+      expect(svg.getAttribute("stroke")).toBe("currentColor");
+      expect(svg.getAttribute("stroke-width")).toBe("1.6");
+      expect(shape(svg)).toBe(FORMAT_ICON_PATHS[icon].join("|"));
+    }
   });
 });

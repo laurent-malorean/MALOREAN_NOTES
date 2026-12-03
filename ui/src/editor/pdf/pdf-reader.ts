@@ -3,8 +3,7 @@
 // seulement, à la résolution de l'écran. Il ne connaît ni l'éditeur ni Tauri : il reçoit de quoi lire le fichier et l'ouvrir.
 import { percentText } from "../../i18n/dates";
 import { t } from "../../i18n";
-import { appIcon } from "../../components/base/app-icons";
-import { canvasIcon } from "../../components/base/canvas-icons";
+import { appIcon, canvasIcon } from "../../components/base/icon";
 import { setHelp } from "../../components/base/tooltip";
 import {
   openPdf,

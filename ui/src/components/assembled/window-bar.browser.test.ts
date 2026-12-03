@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appIcon } from "../base/app-icons";
+import { appIcon } from "../base/icon";
 import { buildWindowBar, showSidePanels } from "./window-bar";
 
 function build() {

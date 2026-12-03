@@ -9,7 +9,7 @@ import { type CardToReveal, cardToReveal } from "../state/crm-reveal";
 import { markedParts } from "../state/search-match";
 import type { Row } from "../state/search-rows";
 import { typeColorVariable } from "../state/type-colors";
-import { appIcon } from "../components/base/app-icons";
+import { appIcon } from "../components/base/icon";
 import { showContextMenu } from "../components/assembled/context-menu";
 import {
   type NoteOpening,

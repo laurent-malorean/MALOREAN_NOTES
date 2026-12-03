@@ -6,7 +6,7 @@ import {
   type MenuEntry,
   showContextMenu,
 } from "../components/assembled/context-menu";
-import { appIcon } from "../components/base/app-icons";
+import { appIcon } from "../components/base/icon";
 
 /** Ce que le menu de création demande à l'application. */
 export interface NewContentMenuActions {

@@ -1,6 +1,6 @@
 import { t } from "../i18n";
 import { commandShortcut } from "../state/format-bar";
-import { appIcon } from "../components/base/app-icons";
+import { appIcon } from "../components/base/icon";
 import { setHelp } from "../components/base/tooltip";
 import { buildDisplayTools } from "./editor-tools";
 import { buildWindowBar } from "../components/assembled/window-bar";

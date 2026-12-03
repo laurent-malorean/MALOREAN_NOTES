@@ -2,7 +2,7 @@
 // sélection, sa barre (supprimer, couleur, zoom sur la sélection, modifier, et le sens d'une flèche ou l'alignement de
 // plusieurs cartes). Les contrôles de la vue (zoom, tout afficher, image, réglages, aide) sont dans la barre commune
 // `view-controls.ts` (fiche 0133).
-import { type CanvasIcon, canvasIcon } from "../components/base/canvas-icons";
+import { type CanvasIcon, canvasIcon } from "../components/base/icon";
 import { t } from "../i18n";
 import { createViewControls, type ViewControls } from "../components/assembled/view-controls";
 

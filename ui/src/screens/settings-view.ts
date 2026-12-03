@@ -13,7 +13,7 @@ import {
   saveSettingsCategory,
   sectionTitle,
 } from "../state/settings-categories";
-import { type AppIcon, appIcon } from "../components/base/app-icons";
+import { type AppIcon, appIcon } from "../components/base/icon";
 import { choiceField, type Editing, numberField } from "../components/assembled/settings-controls";
 import { settingsPreview } from "./settings-preview";
 

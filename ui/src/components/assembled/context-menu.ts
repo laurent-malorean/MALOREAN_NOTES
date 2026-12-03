@@ -1,7 +1,7 @@
 // Menu contextuel (clic droit) : quelques choix, fermé dès qu'on choisit, clique ailleurs ou tape Échap.
 // Chaque choix a son icône devant son nom, toutes dans une même colonne (vide pour un choix sans icône).
 import { shortcutText } from "../../state/shortcut-text";
-import { type AppIcon, appIcon } from "../base/app-icons";
+import { type AppIcon, appIcon } from "../base/icon";
 
 /** Un choix du menu. */
 export interface MenuEntry {

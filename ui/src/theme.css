@@ -278,6 +278,9 @@
   --format-pill-height: calc(var(--format-button-size) + 0.4rem + 2px);
   --format-button-radius: var(--radius-pill);
   --format-icon-size: 1.1rem;
+  /* Icônes du canvas et de la barre de contrôles de la vue (composant icône, `canvasIcon`) : taille et trait. */
+  --canvas-icon-size: 18px;
+  --canvas-icon-stroke: 1.7;
   /* Écart entre deux blocs voisins de la bande du haut (les pilules et la recherche) : un pas de l'échelle. */
   --tool-block-gap: var(--space-3);
   /* Micro de la saisie vocale : tour de l'icône en préparation, témoin du niveau sonore (barre à droite de l'icône) */

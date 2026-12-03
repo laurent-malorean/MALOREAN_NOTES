@@ -3,7 +3,7 @@
 import { t } from "../../i18n";
 import { commandShortcut, formatButtonName } from "../../state/format-bar";
 import type { SidePanels } from "../../state/side-panels-preference";
-import { appIcon } from "../base/app-icons";
+import { appIcon } from "../base/icon";
 import { setHelp } from "../base/tooltip";
 
 /** Pose le bouton des panneaux et les deux flèches dans la réserve, qu'on saisit pour déplacer la fenêtre (Tauri lit `data-tauri-drag-region`). */

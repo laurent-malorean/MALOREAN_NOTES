@@ -13,7 +13,7 @@ import type {
 import { t } from "../i18n";
 import { closedDay, eventSummary } from "../state/agenda-12";
 import { createEventFields, type EventFields } from "./agenda-12-event-fields";
-import { appIcon } from "../components/base/app-icons";
+import { appIcon } from "../components/base/icon";
 import { actionButton, h } from "../components/base/element";
 import "./agenda-12.css";
 

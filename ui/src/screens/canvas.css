@@ -349,11 +349,11 @@
   cursor: default;
 }
 .canvas-icon {
-  width: 18px;
-  height: 18px;
+  width: var(--canvas-icon-size);
+  height: var(--canvas-icon-size);
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: var(--canvas-icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
   pointer-events: none;

@@ -17,7 +17,7 @@ import {
 } from "../../state/date-picker";
 import { NO_DICTATION } from "../../editor/voice/text-field";
 import { t } from "../../i18n";
-import { appIcon } from "../base/app-icons";
+import { appIcon } from "../base/icon";
 import { actionButton, h } from "../base/element";
 import "./date-picker.css";
 
