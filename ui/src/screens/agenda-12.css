@@ -110,7 +110,7 @@
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  font-size: 1.5rem;
+  font-size: var(--ui-heading-size);
   font-weight: var(--weight-strong);
   line-height: 1.25;
   text-overflow: ellipsis;
@@ -425,7 +425,7 @@
   margin: 0 calc(-1 * var(--space-2));
   width: calc(100% + 2 * var(--space-2));
   font: inherit;
-  font-size: 1.75rem;
+  font-size: var(--ui-heading-size);
   font-weight: var(--weight-strong);
   line-height: 1.25;
   color: var(--text);

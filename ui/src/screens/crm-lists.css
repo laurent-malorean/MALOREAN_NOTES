@@ -277,7 +277,7 @@ button.crm-name:hover {
 .crm-fiche-value.crm-fiche-title,
 .crm-fiche-title {
   align-self: flex-start;
-  font-size: 1.5rem;
+  font-size: var(--ui-heading-size);
   font-weight: var(--weight-strong);
 }
 .crm-fiche-heading {

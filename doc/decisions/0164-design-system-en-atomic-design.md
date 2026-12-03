@@ -67,6 +67,10 @@ Chaque cas suit le comportement habituel d'un logiciel Mac ou le modèle d'acces
 - **Boutons créés hors du composant** : les 21 exceptions sont rationalisées d'un coup (les 4 nommés après leur création et les 17 des gabarits HTML passent par le composant bouton ou un gabarit qui l'emploie) ; la liste d'exceptions finit vide, sauf cas motivé.
 - **Catalogue vivant** : un écran caché de l'application d'essai, ouvert par une commande de développement, montre chaque composant de base et assemblé dans tous ses états (repos, survol, focus clavier, grisé, erreur, vide), en thème clair et sombre ; les captures de la page du design system en sont tirées.
 
+## Bilan : suite des cas tranchés (03/12)
+
+- **Titres** : le titre d'un agenda 12 (24 points, 28 dans son champ) et celui d'une fiche du CRM (24 points) prennent `--ui-heading-size` (20 points) ; les exceptions du contrôle des échelles passent de 3 à 0 (`ui/src/screens/heading-sizes.browser.test.ts`).
+
 ## Échelles retenues (validées par l'utilisateur le 03/12)
 
 Les valeurs écrites en dur se ramènent à des échelles nommées dans le thème ; le léger changement d'apparence (un ou deux pixels, une graisse) est accepté. Valeurs et répartition : `doc/developpement/design-system.md` § 2.3 bis.
