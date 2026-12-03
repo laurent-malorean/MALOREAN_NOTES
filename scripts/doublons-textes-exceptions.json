@@ -78,5 +78,9 @@
   {
     "cles": ["recherche-apercu", "reglages-apercu-titre"],
     "pourquoi": "Le titre de l'aperçu d'un résultat de la fenêtre de recherche et celui de l'aperçu en direct des Réglages n'ont pas le même sens (extrait d'un contenu, rendu de l'interface) : une langue peut les écrire autrement."
+  },
+  {
+    "cles": ["crm-actions", "menus-actions"],
+    "pourquoi": "« Actions » du CRM nomme les tâches de suivi d'une fiche ; celui du menu contextuel nomme, pour un lecteur d'écran, les commandes offertes sur un élément : une langue peut les écrire autrement."
   }
 ]

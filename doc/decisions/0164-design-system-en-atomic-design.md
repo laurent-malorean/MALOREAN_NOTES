@@ -70,6 +70,7 @@ Chaque cas suit le comportement habituel d'un logiciel Mac ou le modèle d'acces
 ## Bilan : suite des cas tranchés (03/12)
 
 - **Titres** : le titre d'un agenda 12 (24 points, 28 dans son champ) et celui d'une fiche du CRM (24 points) prennent `--ui-heading-size` (20 points) ; les exceptions du contrôle des échelles passent de 3 à 0 (`ui/src/screens/heading-sizes.browser.test.ts`).
+- **Contrats tranchés** ajoutés aux contrats des composants : Tab ferme le menu contextuel (focus rendu à l'ouvreur) ; le menu se nomme « Actions de <nom> » (liste des notes, onglet, résultat de recherche, dossier, nœud de carte mentale) ou « Actions » ; un clic à côté de la confirmation vaut « Annuler » ; une confirmation demandée pendant qu'une autre est ouverte répond aussitôt « annulé » ; le bord d'un panneau est un séparateur réglable au clavier (Tab, flèches ±16 pixels, Début et Fin, largeur annoncée). Trois textes nouveaux dans les six langues (`menus-actions`, `menus-actions-de`, `fenetre-largeur-valeur`) ; « Actions » du menu et celui du CRM gardés distincts (exception motivée des doublons du catalogue).
 
 ## Échelles retenues (validées par l'utilisateur le 03/12)
 

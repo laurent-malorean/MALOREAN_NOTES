@@ -563,8 +563,9 @@ class MindMapScreen implements MindMapView {
     const path = pathOfTarget(event.target);
     if (path === null) return;
     this.choose(path);
-    const current = nodeAt(this.current, path)?.color ?? null;
-    showContextMenu(event.clientX, event.clientY, nodeMenu(this.keyHost, path, current));
+    const node = nodeAt(this.current, path);
+    const entries = nodeMenu(this.keyHost, path, node?.color ?? null);
+    showContextMenu(event.clientX, event.clientY, entries, undefined, { subject: node?.title });
   }
 
   private key(event: KeyboardEvent): void {

@@ -128,7 +128,9 @@ function item(row: Row, selected: string | null, actions: FolderActions) {
   button.addEventListener("contextmenu", (event) => {
     event.preventDefault();
     const rename = path === ROOT ? undefined : () => startRenaming(label, name, path, actions);
-    showContextMenu(event.clientX, event.clientY, folderMenu(path, actions, rename));
+    showContextMenu(event.clientX, event.clientY, folderMenu(path, actions, rename), undefined, {
+      subject: name,
+    });
   });
   if (path !== ROOT) {
     button.draggable = true;

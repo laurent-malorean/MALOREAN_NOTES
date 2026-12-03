@@ -476,6 +476,9 @@ describe("carte mentale : menu et couleurs", () => {
       new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
     );
     expect(m.view.selected()).toEqual([1]);
+    expect(document.querySelector(".context-menu")?.getAttribute("aria-label")).toBe(
+      "Actions de Calendrier",
+    );
     expect(menu().map((b) => b.textContent)).toEqual([
       "rouge",
       "orange",

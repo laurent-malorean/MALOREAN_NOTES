@@ -113,7 +113,9 @@ function offerActions(item: HTMLElement, note: NoteListItem, actions: NoteAction
     event.preventDefault();
     const { clientX, clientY } = event;
     withRename(note.path, actions.renaming, (rename) =>
-      showContextMenu(clientX, clientY, menuOf(note, actions, rename)),
+      showContextMenu(clientX, clientY, menuOf(note, actions, rename), undefined, {
+        subject: note.title,
+      }),
     );
   });
   item.addEventListener("keydown", (event) => {

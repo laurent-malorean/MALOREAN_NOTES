@@ -82,4 +82,42 @@ describe("contrat de la confirmation", () => {
     const { dialog } = open();
     expectOnTop(dialog);
   });
+
+  it("un clic à côté vaut « Annuler » : rien n'est fait et le focus revient à l'élément d'origine", async () => {
+    const { button, dialog, answer } = open();
+    const box = dialog.getBoundingClientRect();
+    dialog.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, clientX: box.left - 5, clientY: box.top - 5 }),
+    );
+    await expect(answer).resolves.toBe(false);
+    expect(dialog.open).toBe(false);
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("un clic dans la fenêtre, hors des boutons, ne la ferme pas", () => {
+    const { dialog } = open();
+    const box = dialog.getBoundingClientRect();
+    dialog.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, clientX: box.left + 2, clientY: box.top + 2 }),
+    );
+    expect(dialog.open).toBe(true);
+  });
+
+  it("demandée pendant qu'une autre est ouverte, elle répond aussitôt « annulé » sans rien afficher", async () => {
+    const first = open();
+    const other = document.createElement("dialog");
+    document.body.append(other);
+    await expect(askConfirmation(other, { question: "Aussi ?", confirm: "Aussi" })).resolves.toBe(
+      false,
+    );
+    await expect(askClosing(other, "Réunion")).resolves.toBeNull();
+    await expect(
+      askConfirmation(first.dialog, { question: "Encore ?", confirm: "Encore" }),
+    ).resolves.toBe(false);
+    expect(other.open).toBe(false);
+    expect(first.dialog.open).toBe(true);
+    expect(first.dialog.querySelector(".confirmation-question")?.textContent).toBe("Partir ?");
+    await userEvent.keyboard("{Enter}");
+    await expect(first.answer).resolves.toBe(true);
+  });
 });

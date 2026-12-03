@@ -5,6 +5,7 @@ fenetre-auteur = Erstellt von Laurent Deséchalliers
 fenetre-largeur-dossiers = Breite der Ordner
 fenetre-largeur-notes = Breite der Notizliste
 fenetre-largeur-claude = Breite der Claude-Code-Spalte
+fenetre-largeur-valeur = { $pixels } Pixel
 fenetre-bord-aide = Ziehen, um die Breite zu ändern; Doppelklick: Standardbreite
 fenetre-accueil-texte = Deine Notizen sind einfache Markdown-Dateien in einem Ordner deiner Wahl.
 fenetre-accueil-choisir = Notizordner wählen

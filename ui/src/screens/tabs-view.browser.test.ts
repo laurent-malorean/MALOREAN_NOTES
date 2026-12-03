@@ -146,6 +146,7 @@ describe("onglets d'une colonne", () => {
     const menu = document.querySelector<HTMLElement>(".context-menu") as HTMLElement;
     expect(menu.style.left).toBe("15px");
     expect(menu.style.top).toBe("25px");
+    expect(menu.getAttribute("aria-label")).toBe("Actions de Réunion");
     const entries = () => [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")];
     expect(entries().map((b) => b.textContent)).toEqual([
       "Ouvrir dans un nouvel onglet",

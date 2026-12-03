@@ -270,6 +270,9 @@ describe("le menu d'un dossier", () => {
   it("le clic droit sur un dossier propose de créer, dans l'ordre, une note, une carte mentale, un canvas, un cahier de recherche, un CRM, un agenda 12, puis de le renommer et de le placer dans la corbeille", () => {
     const { container, calls } = column();
     expect(rightClick(item(container, "Travail")).defaultPrevented).toBe(true);
+    expect(document.querySelector(".context-menu")?.getAttribute("aria-label")).toBe(
+      "Actions de Travail",
+    );
     expect(entries().map((e) => e.textContent)).toEqual([
       "Nouvelle note",
       "Nouvelle carte mentale",
