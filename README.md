@@ -109,7 +109,7 @@ ui/node_modules/.bin/tauri build --bundles app --config '{"build":{"beforeBuildC
 
 Le résultat est `target/release/bundle/macos/MALOREAN Notes.app`.
 
-Contrôles avant chaque commit : `./scripts/ci.sh` (formatage, lints sans avertissement, licences des dépendances, tests et couverture).
+Contrôles avant chaque commit : `./scripts/ci.sh` (formatage, lints sans avertissement, licences des dépendances, tests et couverture). Outils à installer, compilation depuis un clone neuf et temps mesurés : [`doc/developpement/demarrer-depuis-zero.md`](doc/developpement/demarrer-depuis-zero.md).
 
 Pour aller plus loin :
 

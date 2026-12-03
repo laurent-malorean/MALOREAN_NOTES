@@ -30,4 +30,5 @@
   - [`design-system.md`](developpement/design-system.md) : le design system de l'interface (fiche 0164) : variables du thème, composants, relevé des valeurs encore en dur ;
   - [`performance.md`](developpement/performance.md) : le banc de mesure de performance (comment le lancer, ce qu'il mesure) et les chiffres mesurés de référence, avec leur contexte ;
   - [`travail-en-branches.md`](developpement/travail-en-branches.md) : une branche et un dossier de travail par fonction ;
+  - [`demarrer-depuis-zero.md`](developpement/demarrer-depuis-zero.md) : cloner, installer les outils, compiler et jouer les contrôles depuis un clone neuf ; prérequis nécessaires et facultatifs, ce que GitHub prouve déjà, temps mesurés ;
   - [`installer-sur-un-autre-mac.md`](developpement/installer-sur-un-autre-mac.md) : ouvrir l'application sur un autre Mac quand macOS la dit « endommagée » (quarantaine, signature locale).
