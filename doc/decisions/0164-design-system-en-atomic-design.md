@@ -27,7 +27,16 @@ L'interface a un design system, construit selon l'atomic design, adapté au proj
 - le sens des dépendances entre niveaux (base, puis assemblé, puis écran) ;
 - tout composant des deux dossiers figure dans la page du design system.
 
-## Écarté
+## Échelles retenues (validées par l'utilisateur le 03/12)
+
+Les valeurs écrites en dur se ramènent à des échelles nommées dans le thème ; le léger changement d'apparence (un ou deux pixels, une graisse) est accepté. Valeurs et répartition : `doc/developpement/design-system.md` § 2.3 bis.
+
+- **Rayons** : petit 4px, moyen 8px, grand 12px, pilule.
+- **Tailles de texte de l'interface** : 11, 12, 13, 15, 17 et 20 pixels.
+- **Graisses** : normale 400, appuyée 600.
+- **Superpositions** : contenu, éléments flottants, barres, fenêtres, menus, messages, bulle d'aide. Deux écarts avec la proposition validée, imposés par le relevé des 22 superpositions : les menus passent au-dessus des fenêtres (un menu s'ouvre aussi dans une fenêtre, comme le sélecteur de date de la fenêtre d'une action du CRM), et les messages forment une septième couche, sous la bulle d'aide.
+
+
 
 - **Les cinq niveaux de l'atomic design d'origine** (atomes, molécules, organismes, gabarits, pages) : la frontière entre molécule et organisme se discute à chaque composant sans rien éviter ; les pages sont les écrans eux-mêmes.
 - **Une bibliothèque de composants extérieure** : elle ajouterait une dépendance et un style étranger au thème, alors que les composants existent déjà dans le code.

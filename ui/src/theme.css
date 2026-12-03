@@ -97,11 +97,37 @@
   --space-5: 24px;
   --space-6: 32px;
   --control-height: 36px;
-  --control-radius: 8px;
+  --control-radius: var(--radius-medium);
   --target-size: 32px;
-  --ui-text-size: 15px;
-  --ui-label-size: 13px;
   --ui-line-height: 1.5;
+
+  /* Échelles du design system (fiche 0164, validées le 03/12) : toute nouvelle valeur en prend une ;
+     les valeurs écrites en dur des feuilles de style y sont ramenées au fil des écrans touchés. */
+  /* Rayons des coins */
+  --radius-small: 4px;
+  --radius-medium: 8px;
+  --radius-large: 12px;
+  --radius-pill: 999px;
+  /* Tailles de texte de l'interface (le texte des notes suit les réglages de lecture, plus bas) */
+  --ui-detail-size: 11px;
+  --ui-small-size: 12px;
+  --ui-label-size: 13px;
+  --ui-text-size: 15px;
+  --ui-title-size: 17px;
+  --ui-heading-size: 20px;
+  /* Graisses */
+  --weight-normal: 400;
+  --weight-strong: 600;
+  /* Superpositions, de bas en haut. Un menu passe au-dessus d'une fenêtre (il s'ouvre aussi dans une
+     fenêtre, comme le sélecteur de date de la fenêtre d'une action du CRM). Une fenêtre native (`dialog`)
+     passe au-dessus de tout, hors de cette échelle. */
+  --layer-content: 1;
+  --layer-floating: 2;
+  --layer-bars: 10;
+  --layer-windows: 500;
+  --layer-menus: 600;
+  --layer-messages: 1000;
+  --layer-tooltip: 2000;
 
   /* Lecture : la police, la taille et la largeur du texte suivent les réglages d'affichage */
   --text-font: var(--serif);
@@ -193,7 +219,7 @@
   --folder-icon-gap: 0.3rem;
   --folder-toggle-size: 12px;
   --tag-text-size: 11px;
-  --tag-radius: 999px;
+  --tag-radius: var(--radius-pill);
   --tags-list-text-size: 13px;
   --tags-list-max-height: 35%;
   --tag-filter-text-size: 13px;
@@ -245,12 +271,12 @@
   --format-bar-disabled-opacity: 0.4;
   /* Pilules de la barre : fond, coins, marge, taille des boutons et de leurs icônes */
   --format-pill-background: color-mix(in srgb, var(--selected) 45%, var(--bg));
-  --format-pill-radius: 999px;
+  --format-pill-radius: var(--radius-pill);
   --format-pill-padding: 0.2rem 0.4rem;
   --format-button-size: 1.8rem;
   /* Hauteur d'une pilule : le bouton, deux marges de 0,2 rem et la bordure. */
   --format-pill-height: calc(var(--format-button-size) + 0.4rem + 2px);
-  --format-button-radius: 999px;
+  --format-button-radius: var(--radius-pill);
   --format-icon-size: 1.1rem;
   /* Écart entre deux blocs voisins de la bande du haut (les pilules et la recherche) : un pas de l'échelle. */
   --tool-block-gap: var(--space-3);
