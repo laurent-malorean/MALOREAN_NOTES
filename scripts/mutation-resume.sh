@@ -1,28 +1,61 @@
 #!/usr/bin/env bash
 # RÉSUMÉ DE LA NUIT (doc/decisions/0059) : une ligne par groupe, en Markdown, pour l'étape « Summary » du travail.
 #   mutation-resume.sh <dossier des artefacts> <matrice JSON>
-# Chaque groupe a déposé <dossier>/mutation-<groupe>/bilan.json (artefact, scripts/mutation-groupe.sh). Un groupe
-# sans bilan (machine coupée à 60 minutes, installation en échec) est dit « sans bilan », jamais passé sous silence.
-# Totaux en fin. Rend toujours 0 : le verdict est celui des travaux de groupe, ce script ne fait que rapporter.
+# Chaque groupe a déposé <dossier>/mutation-<groupe>/bilan.json (artefact, scripts/mutation-groupe.sh). Sans bilan,
+# le statut du groupe (statut.txt, même script) dit pourquoi, sans rien inventer :
+#   - « en-cours » : la mutation a démarré et n'a jamais fini (étape coupée par GitHub à 150 minutes, machine perdue) ;
+#   - « echec »    : l'outil ou le rejeu a échoué avant le bilan ;
+#   - aucun statut : l'artefact manque (le groupe n'a pas démarré, ou son artefact n'a pas été joint).
+# Un groupe sans bilan n'est jamais compté réussi ni attrapé : il est listé à part et rend le résumé « incomplet ».
+# Le taux d'attrapées est calculé sur les seuls groupes avec bilan : attrapées / (erreurs - non compilables).
+# Rend toujours 0 : le verdict est celui des travaux de groupe, ce script ne fait que rapporter.
 set -uo pipefail
 dir=${1:?dossier des artefacts}
 matrice=${2:?matrice JSON}
 printf '## Mutation par groupes\n\n'
-tot=0 caught=0 missed=0 timeout=0 sans=0 n=0
+tot=0 caught=0 missed=0 timeout=0 unviable=0 n=0 avec=0 coupes=0 echecs=0 absents=0
+sans_resultat=()
 for nom in $(jq -r '.include[].nom' <<< "$matrice"); do
   n=$((n + 1))
-  f="$dir/mutation-$nom/bilan.json"
+  d="$dir/mutation-$nom"
+  f="$d/bilan.json"
   if [ ! -f "$f" ]; then
-    printf -- '- **%s** : sans bilan (coupé, ou échec avant la fin)\n' "$nom"
-    sans=$((sans + 1))
+    sans_resultat+=("$nom")
+    statut=$(cat "$d/statut.txt" 2>/dev/null || true)
+    case "$statut" in
+      en-cours)
+        printf -- '- **%s** : COUPÉ PAR GITHUB (la mutation a démarré et n'"'"'a pas fini : aucun résultat, ni réussi ni attrapé)\n' "$nom"
+        coupes=$((coupes + 1)) ;;
+      echec)
+        printf -- '- **%s** : ÉCHEC AVANT LA FIN (l'"'"'outil ou le rejeu a échoué : aucun résultat, ni réussi ni attrapé)\n' "$nom"
+        echecs=$((echecs + 1)) ;;
+      *)
+        printf -- '- **%s** : SANS BILAN (aucun artefact reçu : aucun résultat, ni réussi ni attrapé)\n' "$nom"
+        absents=$((absents + 1)) ;;
+    esac
     continue
   fi
+  avec=$((avec + 1))
   line=$(jq -r '"\(.total) erreurs, \(.caught) attrapées, \(.missed) survivantes, \(.timeout) dépassements (\(.avant) avant rejeu), \(.unviable) non compilables, \(.duree_s / 60 | floor) min \(.duree_s % 60) s"' "$f")
   mark=""
   [ "$(jq '.missed' "$f")" -eq 0 ] || mark=" : **SURVIVANT**"
   printf -- '- **%s** : %s%s\n' "$nom" "$line" "$mark"
   tot=$((tot + $(jq '.total' "$f"))); caught=$((caught + $(jq '.caught' "$f")))
   missed=$((missed + $(jq '.missed' "$f"))); timeout=$((timeout + $(jq '.timeout' "$f")))
+  unviable=$((unviable + $(jq '.unviable' "$f")))
 done
-printf '\n**Total** : %s groupes, %s erreurs, %s attrapées, %s survivantes, %s dépassements persistants, %s groupes sans bilan\n' \
-  "$n" "$tot" "$caught" "$missed" "$timeout" "$sans"
+compilables=$((tot - unviable))
+if [ "$compilables" -gt 0 ]; then
+  taux="$caught sur $compilables (erreurs moins non compilables, groupes avec bilan seulement) = $(awk -v c="$caught" -v d="$compilables" 'BEGIN { printf "%.1f", c * 100 / d }' | tr . ,) %"
+else
+  taux="sans objet (0 erreur compilable)"
+fi
+printf '\n**Total** : %s groupes\n' "$n"
+printf -- '- groupes avec bilan : %s ; coupés par GitHub : %s ; en échec avant la fin : %s ; sans bilan : %s\n' "$avec" "$coupes" "$echecs" "$absents"
+printf -- '- erreurs au total : %s ; attrapées : %s ; survivantes : %s ; non compilables : %s ; dépassements persistants : %s\n' \
+  "$tot" "$caught" "$missed" "$unviable" "$timeout"
+printf -- '- taux d'"'"'attrapées : %s\n' "$taux"
+if [ "${#sans_resultat[@]}" -gt 0 ]; then
+  printf -- '- sans résultat, ni réussis ni attrapés : %s\n' "$(IFS=,; echo "${sans_resultat[*]}" | sed 's/,/, /g')"
+  printf '\n**Incomplet** : %s groupe(s) sans résultat ; les nombres ci-dessus ne couvrent que les groupes avec bilan.\n' "${#sans_resultat[@]}"
+fi

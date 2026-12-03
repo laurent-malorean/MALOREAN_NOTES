@@ -138,6 +138,8 @@ out=.; prev=""; iterate=0; list=0
 for a in "$@"; do [ "$prev" = -o ] && out=$a; [ "$a" = --iterate ] && iterate=1; [ "$a" = --list ] && list=1; prev=$a; done
 if [ "$list" -eq 1 ]; then n=${STUB_LISTED:-10}; i=0; while [ "$i" -lt "$n" ]; do echo "crates/x.rs:$i:1: replace f$i"; i=$((i + 1)); done; exit 0; fi
 dir="$out/mutants.out"; mkdir -p "$dir"
+[ -z "${STUB_STATUT_VU:-}" ] || cat "$dir/statut.txt" > "$STUB_STATUT_VU" 2>/dev/null
+[ -z "${STUB_FAIL:-}" ] || exit "$STUB_FAIL"
 m=${STUB_MISSED:-0}; t=${STUB_TIMEOUT:-0}
 mk() { i=1; while [ "$i" -le "$2" ]; do echo "crates/domain/src/$1.rs:$i:1: replace f$i"; i=$((i + 1)); done; }
 if [ "$iterate" -eq 0 ]; then
@@ -182,17 +184,53 @@ STUB_LISTED=0 run domaine-autres-1sur4 "$work/out" || fail "groupe sans erreur :
 [ "$(grep -c -v -e '--list' "$STUB_LOG" || true)" -eq 0 ] || fail "groupe vide : rien n'est muté"
 if run groupe-qui-n-existe-pas "$work/out"; then fail "groupe inconnu : échec"; fi
 
-# 5. résumé
-mkdir -p "$work/bilans/mutation-domaine-canvas" "$work/bilans/mutation-domaine-sens"
+# le statut du groupe (lu par le résumé) : « en-cours » pendant la mutation, « fini » avec le bilan, « echec » si l'outil échoue
+STUB_STATUT_VU="$work/statut-vu" run domaine-canvas-1sur2 "$work/out" || fail "statut : le groupe réussit"
+[ "$(cat "$work/statut-vu")" = "en-cours" ] || fail "statut : « en-cours » tant que la mutation tourne (un groupe coupé le garde)"
+[ "$(cat "$work/out/mutants.out/statut.txt")" = "fini" ] || fail "statut : « fini » une fois le bilan écrit"
+if STUB_FAIL=4 run domaine-canvas-1sur2 "$work/out"; then fail "tests de base en échec : le groupe échoue"; fi
+[ "$(cat "$work/out/mutants.out/statut.txt")" = "echec" ] || fail "statut : « echec » quand l'outil échoue avant le bilan"
+[ ! -f "$work/out/mutants.out/bilan.json" ] || fail "échec de l'outil : pas de bilan"
+
+# 5. résumé : chaque groupe est dit tel qu'il est ; un groupe coupé ou sans bilan n'est jamais compté réussi ni attrapé
+mkdir -p "$work/bilans/mutation-domaine-canvas" "$work/bilans/mutation-domaine-sens" "$work/bilans/mutation-api-coupe" "$work/bilans/mutation-api-echec"
 echo '{"groupe":"domaine-canvas","crate":"domain","total":146,"caught":140,"missed":0,"timeout":1,"unviable":5,"avant":2,"apres":1,"duree_s":754}' > "$work/bilans/mutation-domaine-canvas/bilan.json"
 echo '{"groupe":"domaine-sens","crate":"domain","total":228,"caught":220,"missed":3,"timeout":0,"unviable":5,"avant":0,"apres":0,"duree_s":61}' > "$work/bilans/mutation-domaine-sens/bilan.json"
-matrice='{"include":[{"nom":"domaine-canvas"},{"nom":"domaine-sens"},{"nom":"api-session"}]}'
+echo 'en-cours' > "$work/bilans/mutation-api-coupe/statut.txt"
+echo 'echec' > "$work/bilans/mutation-api-echec/statut.txt"
+matrice='{"include":[{"nom":"domaine-canvas"},{"nom":"domaine-sens"},{"nom":"api-session"},{"nom":"api-coupe"},{"nom":"api-echec"}]}'
 scripts/mutation-resume.sh "$work/bilans" "$matrice" > "$work/resume.md"
-grep -q -F -e '- **domaine-canvas** : 146 erreurs, 140 attrapées, 0 survivantes, 1 dépassements (2 avant rejeu), 5 non compilables, 12 min 34 s' "$work/resume.md" || fail "résumé : une ligne chiffrée par groupe"
-grep -q -F -e 'domaine-sens** : 228 erreurs' "$work/resume.md" && grep -q 'SURVIVANT' "$work/resume.md" || fail "résumé : un survivant est signalé"
-grep -q -F -e '- **api-session** : sans bilan' "$work/resume.md" || fail "résumé : un groupe sans bilan est dit"
-grep -q -F -e '**Total** : 3 groupes, 374 erreurs, 360 attrapées, 3 survivantes, 1 dépassements persistants, 1 groupes sans bilan' "$work/resume.md" || fail "résumé : totaux"
+r() { grep -q -F -e "$1" "$work/resume.md" || fail "résumé : $2"; }
+r '- **domaine-canvas** : 146 erreurs, 140 attrapées, 0 survivantes, 1 dépassements (2 avant rejeu), 5 non compilables, 12 min 34 s' "groupe complet sans survivant : une ligne chiffrée"
+grep -F -e '**domaine-canvas**' "$work/resume.md" | grep -q 'SURVIVANT' && fail "résumé : un groupe sans survivant n'est pas signalé"
+r 'domaine-sens** : 228 erreurs, 220 attrapées, 3 survivantes' "groupe avec survivant : ligne chiffrée"
+grep -F -e '**domaine-sens**' "$work/resume.md" | grep -q 'SURVIVANT' || fail "résumé : un survivant est signalé"
+r '- **api-session** : SANS BILAN' "groupe sans rien reçu : dit « sans bilan »"
+r '- **api-coupe** : COUPÉ PAR GITHUB' "groupe coupé : dit « coupé par GitHub »"
+r '- **api-echec** : ÉCHEC AVANT LA FIN' "groupe en échec : distinct du groupe coupé"
+for g in api-session api-coupe api-echec; do
+  grep -F -e "**$g**" "$work/resume.md" | grep -q -E '[0-9]+ (erreurs|attrapées|survivantes)' && fail "résumé : $g n'est jamais compté attrapé ni réussi"
+done
+r 'Total** : 5 groupes' "total : nombre de groupes"
+r '- groupes avec bilan : 2 ; coupés par GitHub : 1 ; en échec avant la fin : 1 ; sans bilan : 1' "total : les groupes sans résultat sont comptés à part, par cause"
+r '- erreurs au total : 374 ; attrapées : 360 ; survivantes : 3 ; non compilables : 10 ; dépassements persistants : 1' "total : les cinq nombres"
+r '- taux d'"'"'attrapées : 360 sur 364 (erreurs moins non compilables, groupes avec bilan seulement) = 98,9 %' "total : taux avec son dénominateur"
+r '- sans résultat, ni réussis ni attrapés : api-session, api-coupe, api-echec' "total : les groupes sans résultat sont nommés"
+r '**Incomplet**' "total : un groupe sans résultat rend le résumé incomplet"
 if grep -q '^|' "$work/resume.md"; then fail "résumé : pas de tableau"; fi
+
+# tous les groupes ont un bilan : complet, et un taux de 100 % seulement s'il est atteint
+mkdir -p "$work/bilans2/mutation-domaine-canvas"
+cp "$work/bilans/mutation-domaine-canvas/bilan.json" "$work/bilans2/mutation-domaine-canvas/"
+scripts/mutation-resume.sh "$work/bilans2" '{"include":[{"nom":"domaine-canvas"}]}' > "$work/resume2.md"
+grep -q -F -e '**Incomplet**' "$work/resume2.md" && fail "résumé : tous les groupes ont un bilan, pas d'« incomplet »"
+grep -q -F -e '- taux d'"'"'attrapées : 140 sur 141 (erreurs moins non compilables, groupes avec bilan seulement) = 99,3 %' "$work/resume2.md" || fail "résumé : taux du groupe seul"
+grep -q -F -e 'sans résultat' "$work/resume2.md" && fail "résumé : pas de ligne « sans résultat » quand tous ont un bilan"
+# aucun groupe compilable : pas de division par zéro
+mkdir -p "$work/bilans3/mutation-vide"
+echo '{"groupe":"vide","crate":"domain","total":0,"caught":0,"missed":0,"timeout":0,"unviable":0,"avant":0,"apres":0,"duree_s":3}' > "$work/bilans3/mutation-vide/bilan.json"
+scripts/mutation-resume.sh "$work/bilans3" '{"include":[{"nom":"vide"}]}' > "$work/resume3.md" || fail "résumé : groupe vide sans erreur de calcul"
+grep -q -F -e '- taux d'"'"'attrapées : sans objet (0 erreur compilable)' "$work/resume3.md" || fail "résumé : taux sans objet quand aucune erreur compilable"
 
 # 6. le travail GitHub
 wf=.github/workflows/mutation.yml

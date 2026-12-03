@@ -7,6 +7,9 @@
 # Écrit <sortie>/mutants.out/bilan.json : {groupe, crate, total, caught, missed, timeout, unviable, avant, apres,
 # duree_s}. Rend 1 s'il reste un survivant ou si l'outil échoue ; un dépassement persistant n'est qu'un avertissement.
 # Un groupe sans aucune erreur à tester (groupe « autres » vide) réussit avec un bilan à zéro.
+# Écrit aussi <sortie>/mutants.out/statut.txt, lu par le résumé (scripts/mutation-resume.sh) quand le bilan manque :
+# « en-cours » dès que la mutation démarre (un groupe coupé par GitHub le garde : le script est tué, rien ne le change),
+# « echec » si l'outil ou le rejeu échoue avant le bilan, « fini » quand le bilan est écrit.
 # Variables pour les tests : MUTANTS_BIN (défaut : cargo mutants), MUTATION_JOBS (défaut : 4).
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -23,12 +26,19 @@ crate=${args[1]}
 common=(--all-features --jobs "${MUTATION_JOBS:-4}" --test-workspace=false)
 mkdir -p "$bilan"
 
+echec() { # le groupe échoue avant d'avoir un bilan : le résumé le distingue d'un groupe coupé
+  echo "$1"
+  echo echec > "$bilan/statut.txt"
+  exit 1
+}
+
 fin() { # écrit le bilan chiffré du groupe
   local avant=0 apres=0
   [ ! -f "$bilan/rejeu.txt" ] || { read -r avant apres < <(sed 's/AVANT=//; s/APRES=//' "$bilan/rejeu.txt"); }
   jq -c --arg g "$nom" --arg c "$crate" --argjson d "$((SECONDS - start))" --argjson av "${avant:-0}" --argjson ap "${apres:-0}" \
     '{groupe: $g, crate: $c, total: .total_mutants, caught, missed, timeout, unviable, avant: $av, apres: $ap, duree_s: $d}' \
     "$json" > "$bilan/bilan.json"
+  echo fini > "$bilan/statut.txt"
   cat "$bilan/bilan.json"
 }
 
@@ -42,14 +52,15 @@ if [ "$listed" -eq 0 ]; then
 fi
 
 code=0
+echo en-cours > "$bilan/statut.txt"
 # shellcheck disable=SC2086
 env -u CARGO_TARGET_DIR ${MUTANTS_BIN:-cargo mutants} "${args[@]}" "${common[@]}" --timeout "$delai" -o "$out" || code=$?
 # Codes de cargo-mutants : 0 tout attrapé, 2 survivant, 3 délais (avec ou sans survivant), 4 tests de base en échec.
 # Le verdict se lit dans le bilan : seuls un survivant ou une erreur de l'outil font échouer.
-[ -f "$json" ] || { echo "::error::aucun bilan (code $code)"; exit 1; }
-{ [ "$code" -le 3 ] && [ "$code" -ne 1 ]; } || { echo "::error::cargo-mutants a rendu le code $code"; exit 1; }
+[ -f "$json" ] || echec "::error::aucun bilan (code $code)"
+{ [ "$code" -le 3 ] && [ "$code" -ne 1 ]; } || echec "::error::cargo-mutants a rendu le code $code"
 scripts/mutation-rejeu.sh "$out" "$delai" "${args[@]}" "${common[@]}" \
-  || { echo "::error::le rejeu des dépassements a échoué"; exit 1; }
+  || echec "::error::le rejeu des dépassements a échoué"
 fin
 cat "$bilan/rejeu.txt"
 missed=$(jq '.missed' "$json")
