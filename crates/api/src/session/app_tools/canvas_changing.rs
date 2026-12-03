@@ -96,18 +96,6 @@ fn id_of<'a>(arguments: &'a Value, field: &str) -> Result<&'a str, String> {
     required(arguments, field)
 }
 
-/// L'outil a l'air de vouloir changer quelque chose : au moins un des champs est donné.
-fn something(arguments: &Value, fields: &[&str]) -> Result<(), String> {
-    if fields.iter().any(|field| !arguments[*field].is_null()) {
-        return Ok(());
-    }
-    let named: Vec<String> = fields.iter().map(|field| format!("`{field}`")).collect();
-    Err(format!(
-        "nothing to change: give at least one of {}",
-        named.join(", ")
-    ))
-}
-
 impl Session {
     /// Applique `gesture` au canvas désigné par `path` ; rend le chemin et ce que le geste a
     /// rendu, avec le canvas enregistré. `file` est un fichier de l'espace à vérifier d'abord.
@@ -210,7 +198,6 @@ impl Session {
 
     fn tool_change_canvas_card(&self, arguments: &Value) -> Result<String, String> {
         let id = id_of(arguments, "id")?;
-        something(arguments, &["text", "url", "file", "color"])?;
         let change = CardChange {
             text: text_of(arguments, "text")?,
             url: text_of(arguments, "url")?,
@@ -289,18 +276,6 @@ impl Session {
 
     fn tool_change_canvas_arrow(&self, arguments: &Value) -> Result<String, String> {
         let id = id_of(arguments, "id")?;
-        something(
-            arguments,
-            &[
-                "sense",
-                "label",
-                "color",
-                "from",
-                "from_side",
-                "to",
-                "to_side",
-            ],
-        )?;
         let change = ArrowChange {
             from: text_of(arguments, "from")?,
             from_side: side_of(arguments, "from_side")?,
@@ -379,7 +354,6 @@ impl Session {
 
     fn tool_change_canvas_group(&self, arguments: &Value) -> Result<String, String> {
         let id = id_of(arguments, "id")?;
-        something(arguments, &["label", "color"])?;
         let (label, color) = (text_of(arguments, "label")?, color_of(arguments)?);
         let (path, canvas, ()) = self.change_canvas(arguments, None, |canvas| {
             canvas.change_group(id, label, color)

@@ -188,15 +188,6 @@
       ]
     },
     {
-      "nom": "application-faux",
-      "titre": "Application : faux en mémoire des tests",
-      "crate": "application",
-      "parties": 2,
-      "fichiers": [
-        "crates/application/src/testing/**"
-      ]
-    },
-    {
       "nom": "application-autres",
       "titre": "Application : tout fichier qu'aucun autre groupe ne nomme",
       "crate": "application",

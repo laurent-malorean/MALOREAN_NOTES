@@ -148,3 +148,32 @@ pub trait Uptime: Send + Sync + Debug {
     /// Le temps passé depuis le point fixe de ce minuteur.
     fn elapsed(&self) -> Duration;
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Un moteur qui ne dit rien de son seuil de proximité.
+    #[derive(Debug)]
+    struct PlainEmbedder;
+
+    impl Embedder for PlainEmbedder {
+        fn model(&self) -> MeaningModel {
+            MeaningModel::Small
+        }
+
+        fn embed_segments(&self, _: &[String]) -> Result<Vec<MeaningVector>, MeaningError> {
+            Ok(Vec::new())
+        }
+
+        fn embed_query(&self, _: &str) -> Result<MeaningVector, MeaningError> {
+            Err(MeaningError::ComputationFailed("sans objet".to_owned()))
+        }
+    }
+
+    #[test]
+    fn an_embedder_that_says_nothing_asks_for_no_closeness_threshold() {
+        // Les ressemblances vont de -1 à 1 : un seuil à -1 ne retire aucun segment.
+        assert!((PlainEmbedder.min_similarity() - -1.0).abs() < f32::EPSILON);
+    }
+}

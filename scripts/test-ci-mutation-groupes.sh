@@ -26,7 +26,7 @@ all=$($G matrice)
 [ "$(jq '[.include[] | select(.nom and .titre and .crate and .machine and .delai)] | length' <<< "$all")" -eq "$(jq '.include | length' <<< "$all")" ] \
   || fail "chaque entrée de la matrice a nom, titre, crate, machine et délai"
 [ "$(jq -r '.include[] | select(.nom == "domaine-canvas-1sur2") | "\(.crate) \(.machine) \(.delai)"' <<< "$all")" = "domain ubuntu-latest 30" ] || fail "le domaine : machine Linux, coupure 30 s"
-[ "$(jq -r '.include[] | select(.nom == "application-faux-1sur2") | .delai' <<< "$all")" = 90 ] || fail "ailleurs que le domaine : coupure 90 s"
+[ "$(jq -r '.include[] | select(.nom == "application-cas-d-usage-1sur3") | .delai' <<< "$all")" = 90 ] || fail "ailleurs que le domaine : coupure 90 s"
 [ "$(jq -r '.include[] | select(.nom == "api-session-1sur9") | .machine' <<< "$all")" = macos-latest ] || fail "api : machine macOS (Tauri, Accelerate)"
 [ "$(jq '[.include[] | select(.nom == "domaine-canvas")] | length' <<< "$all")" -eq 0 ] || fail "un groupe à parties n'est plus joué entier"
 one=$($G matrice domaine-sens)
@@ -163,7 +163,7 @@ grep -q -e '--all-features' "$STUB_LOG" && grep -q -e '--jobs 4' "$STUB_LOG" && 
 [ "$(jq -r '"\(.groupe) \(.crate) \(.total) \(.caught) \(.missed) \(.timeout) \(.avant) \(.apres)"' "$work/out/mutants.out/bilan.json")" = "domaine-canvas-1sur2 domain 10 10 0 0 0 0" ] || fail "bilan chiffré"
 jq -e '.duree_s | type == "number"' "$work/out/mutants.out/bilan.json" >/dev/null || fail "le bilan dit la durée"
 
-run application-faux-1sur2 "$work/out" || fail "application : le groupe réussit"
+run application-cas-d-usage-1sur3 "$work/out" || fail "application : le groupe réussit"
 grep -q -e '--timeout 90' "$STUB_LOG" || fail "hors domaine : coupure 90 s"
 
 if STUB_MISSED=2 run domaine-canvas-1sur2 "$work/out"; then fail "un survivant fait échouer le groupe"; fi
