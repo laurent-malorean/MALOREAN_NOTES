@@ -126,6 +126,27 @@ describe("catalogue vivant", () => {
     }
   });
 
+  it("le focus clavier montre l'anneau commun, à la couleur d'accent du thème, en clair et en sombre", () => {
+    for (const dark of [false, true]) {
+      showTheme(document, dark);
+      const root = mounted();
+      const probe = document.createElement("i");
+      probe.style.color = "var(--accent)";
+      document.body.append(probe);
+      for (const name of [
+        "Bouton « tool »",
+        "Bouton « primary »",
+        "Bouton-icône",
+        "Case à cocher",
+      ]) {
+        const style = getComputedStyle(example(rowNamed(root, name), "focus clavier"));
+        expect(style.outlineStyle, name).toBe("solid");
+        expect(style.outlineColor, name).toBe(getComputedStyle(probe).color);
+      }
+      document.body.replaceChildren();
+    }
+  });
+
   it("le bord d'un panneau atteint au clavier se voit comme au survol", () => {
     const root = mounted();
     const edges = rowNamed(root, "Bords des panneaux");

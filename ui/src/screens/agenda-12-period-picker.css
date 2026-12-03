@@ -218,8 +218,8 @@
 .agenda-period-option:focus-visible,
 .agenda-period-day:focus-visible,
 .agenda-period-action:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 .agenda-period-hint {
   margin: 0;

@@ -295,6 +295,13 @@
   --format-bar-disabled-opacity: 0.4;
   /* Bouton grisé (composant bouton, variantes du thème) : le même effacement que la barre de mise en forme. */
   --button-disabled-opacity: var(--format-bar-disabled-opacity);
+  /* Anneau de focus clavier commun (fiche 0164) : à la couleur d'accent (lisible sur les fonds des deux thèmes),
+     montré seulement au clavier (`:focus-visible`, style.css) ; il remplace l'anneau de WebKit. Dans un conteneur qui
+     coupe ce qui dépasse (liste, menu, calendrier), l'anneau se dessine en dedans (`--focus-ring-inset`). */
+  --focus-ring-color: var(--accent);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring-inset: calc(-1 * var(--focus-ring-width));
   /* Pilules de la barre : fond, coins, marge, taille des boutons et de leurs icônes */
   --format-pill-background: color-mix(in srgb, var(--selected) 45%, var(--bg));
   --format-pill-radius: var(--radius-pill);

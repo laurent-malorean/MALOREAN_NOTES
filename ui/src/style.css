@@ -18,6 +18,12 @@ button {
   color: inherit;
   cursor: pointer;
 }
+/* Anneau de focus clavier commun (fiche 0164) : un seul, pour tout élément atteint au clavier, à la place de celui de
+   WebKit ; un composant qui veut son contour en dedans ne change que le décalage (`--focus-ring-inset`). */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
 
 /* La bande du haut est unique (fiche 0098) : elle remplace la barre de titre du Mac (fenêtre à barre de titre
    superposée) et porte, de gauche à droite, la réserve des boutons de fenêtre du Mac avec le bouton des panneaux,
@@ -407,9 +413,6 @@ button {
   font: inherit;
   font-size: var(--ui-small-size);
 }
-.search-field:focus {
-  outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
-}
 .download-progress {
   display: flex;
   flex-wrap: wrap;
@@ -497,7 +500,6 @@ button {
 }
 .context-menu button:focus-visible {
   background: var(--selected);
-  outline: none;
 }
 .context-menu-check {
   display: inline-block;
@@ -547,8 +549,8 @@ button {
   font-size: var(--context-menu-note-text-size);
 }
 .context-menu button:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
-  outline-offset: -2px;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-inset);
 }
 .context-menu-note {
   max-width: 16rem;
@@ -1023,8 +1025,8 @@ button {
   border-color: var(--accent);
 }
 .editor .entry-number:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 /* Entrée montrée par un lien vers une entrée (fiche 0107) : toutes ses lignes prennent un fond qui
    s'estompe ; l'éditeur retire la marque à la fin de l'animation. Le fond ne touche pas la barre,
