@@ -101,8 +101,8 @@
   --target-size: 32px;
   --ui-line-height: 1.5;
 
-  /* Échelles du design system (fiche 0164, validées le 03/12) : toute nouvelle valeur en prend une ;
-     les valeurs écrites en dur des feuilles de style y sont ramenées au fil des écrans touchés. */
+  /* Échelles du design system (fiche 0164, validées le 03/12) : superpositions, rayons, tailles de texte et
+     graisses des feuilles de style en prennent toujours une (scripts/controle-echelles-du-theme.sh). */
   /* Rayons des coins */
   --radius-small: 4px;
   --radius-medium: 8px;
@@ -152,10 +152,10 @@
   --block-drop-mark-thickness: 3px;
   --table-text-size: 0.9em;
   --code-block-text-size: 0.85em;
-  --status-bar-text-size: 12px;
+  --status-bar-text-size: var(--ui-small-size);
   --outline-width: 220px;
-  --outline-text-size: 13px;
-  --backlinks-text-size: 13px;
+  --outline-text-size: var(--ui-label-size);
+  --backlinks-text-size: var(--ui-label-size);
   --backlinks-max-height: 30%;
   --picker-max-height: 50vh;
   --search-field-width: 20rem;
@@ -163,25 +163,25 @@
   --search-window-top: 3.4rem;
   --search-window-width: 60rem;
   --confirmation-width: 26rem;
-  --confirmation-text-size: 15px;
+  --confirmation-text-size: var(--ui-text-size);
   --about-width: 20rem;
   --about-icon-size: 64px;
-  --about-name-size: 17px;
+  --about-name-size: var(--ui-title-size);
   --history-width: 56rem;
   --history-height: 70vh;
   --history-versions-width: 15rem;
-  --history-text-size: 13px;
+  --history-text-size: var(--ui-label-size);
   --proposal-width: 60rem;
   --proposal-height: 50vh;
-  --proposal-text-size: 14px;
-  --context-menu-note-text-size: 12px;
+  --proposal-text-size: var(--ui-label-size);
+  --context-menu-note-text-size: var(--ui-small-size);
   --new-content-chevron-size: 12px;
   --new-content-chevron-stroke: 2;
   --new-content-gap: 0.3rem;
   --new-content-padding-x: 0.6rem;
   --new-content-padding-y: 0.2rem;
-  --new-content-radius: 6px;
-  --new-content-text-size: 13px;
+  --new-content-radius: var(--radius-medium);
+  --new-content-text-size: var(--ui-label-size);
   --context-menu-icon-size: 15px;
   --context-menu-icon-stroke: 1.6;
   --context-menu-icon-gap: 0.5rem;
@@ -190,8 +190,8 @@
   /* Largeur de la colonne Claude Code réglée à la souris : les colonnes d'édition prennent le reste */
   --claude-column-min-width: 16rem;
   --claude-column-max-width: min(40rem, 35vw);
-  --claude-text-size: 13px;
-  --claude-detail-text-size: 11px;
+  --claude-text-size: var(--ui-label-size);
+  --claude-detail-text-size: var(--ui-detail-size);
   --claude-input-max-height: 12rem;
   --claude-agent-map-max-height: 14rem;
   --claude-account-disabled-opacity: 0.5;
@@ -218,13 +218,13 @@
   --folder-icon-stroke: 1.8;
   --folder-icon-gap: 0.3rem;
   --folder-toggle-size: 12px;
-  --tag-text-size: 11px;
+  --tag-text-size: var(--ui-detail-size);
   --tag-radius: var(--radius-pill);
-  --tags-list-text-size: 13px;
+  --tags-list-text-size: var(--ui-label-size);
   --tags-list-max-height: 35%;
-  --tag-filter-text-size: 13px;
-  --workspace-switcher-text-size: 14px;
-  --note-order-text-size: 12px;
+  --tag-filter-text-size: var(--ui-label-size);
+  --workspace-switcher-text-size: var(--ui-label-size);
+  --note-order-text-size: var(--ui-small-size);
   /* Icône de type de la liste des notes (fiche 0137) : son dessin et sa couleur (une couleur de la palette) viennent des tables de `state/type-colors.ts` ; puces d'étiquette, pastille de l'espace de travail et entrées de la barre latérale */
   --note-icon-size: 16px;
   --note-icon-stroke: 1.6;
@@ -233,14 +233,14 @@
   --tag-dot-gap: 0.3rem;
   --side-entry-icon-size: 15px;
   --side-entry-icon-gap: 0.1rem;
-  --side-heading-text-size: 11px;
-  --side-row-text-size: 14px;
+  --side-heading-text-size: var(--ui-detail-size);
+  --side-row-text-size: var(--ui-label-size);
   --workspace-badge-size: 1.5rem;
-  --workspace-badge-radius: 6px;
-  --workspace-badge-text-size: 0.8rem;
+  --workspace-badge-radius: var(--radius-medium);
+  --workspace-badge-text-size: var(--ui-label-size);
   --workspace-badge-gap: 0.5rem;
   /* Type de contenu montré sur chaque résultat de recherche, discret */
-  --content-type-text-size: 11px;
+  --content-type-text-size: var(--ui-detail-size);
   --notes-panel-width: 280px;
   /* Largeur d'un panneau latéral réglée à la souris : bornes, et bord qu'on tire */
   --side-panel-min-width: 9rem;
@@ -261,7 +261,7 @@
   --panel-edge-width: 6px;
   --divider-width: 5px;
   --tab-max-width: 14rem;
-  --tab-text-size: 12px;
+  --tab-text-size: var(--ui-small-size);
   /* Onglets de conversation : largeur fixe, flèches de défilement, icône « Nouvelle conversation » */
   --claude-tab-width: 10rem;
   --claude-tabs-arrow-size: 0.9rem;
@@ -294,7 +294,7 @@
   --tooltip-shortcut: color-mix(in srgb, var(--bg) 70%, var(--text));
   --tooltip-gap: var(--space-4);
   --tooltip-padding: var(--space-1) var(--space-3);
-  --tooltip-radius: 6px;
+  --tooltip-radius: var(--radius-medium);
   --tooltip-max-width: 22rem;
   --tooltip-arrow-size: 8px;
   /* Lecteur de PDF (fiche 0145) : la page d'un PDF reste blanche dans les deux thèmes (hors palette) ; le reste suit le thème */

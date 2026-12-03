@@ -1,7 +1,7 @@
 /* Bulle d'aide (fiche 0136) : nom à gauche, raccourci à droite, flèche vers le contrôle. Couleurs et tailles du thème. */
 .help-tooltip {
   position: fixed;
-  z-index: 2000;
+  z-index: var(--layer-tooltip);
   display: flex;
   align-items: baseline;
   gap: var(--tooltip-gap);

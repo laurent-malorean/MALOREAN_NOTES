@@ -1,10 +1,10 @@
 /* La fenêtre d'une action (fiche 0062, décision 0084) : un panneau à droite de la fenêtre, sur toute sa hauteur.
    Couleurs et polices viennent du thème ; les espacements, de la grille de 4 points du thème (--space-*).
-   Au-dessus des colonnes, sous les messages (z-index 1000). */
+   Couche des fenêtres : au-dessus des colonnes et de la bande du haut, sous les menus et les messages. */
 .crm-aw {
   position: fixed;
   inset: 0;
-  z-index: 500;
+  z-index: var(--layer-windows);
   display: flex;
   justify-content: flex-end;
   font-family: var(--sans);
@@ -50,7 +50,7 @@
 }
 .crm-aw-heading {
   margin: 0;
-  font-size: calc(var(--ui-text-size) * 1.2);
+  font-size: var(--ui-title-size);
 }
 .crm-aw-body {
   flex: 1 1 0;
@@ -67,15 +67,15 @@
 }
 .crm-aw-section-title {
   margin: 0 0 var(--space-3);
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--ui-text-size);
+  font-weight: var(--weight-strong);
   color: var(--text);
 }
 .crm-aw-label {
   display: block;
   margin: 0 0 var(--space-2);
   font-size: var(--ui-label-size);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   color: var(--muted);
 }
 .crm-aw-field {
@@ -116,8 +116,8 @@
   resize: vertical;
 }
 .crm-aw-title {
-  font-size: calc(var(--ui-text-size) * 1.2);
-  font-weight: 600;
+  font-size: var(--ui-title-size);
+  font-weight: var(--weight-strong);
 }
 
 /* Personnes, notes liées, éléments : une ligne chacune, avec « × » */
@@ -141,7 +141,7 @@
   min-height: 40px;
 }
 .crm-aw-person-name {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 .crm-aw-company {
   color: var(--muted);
@@ -155,7 +155,7 @@
   border: 0;
   border-radius: var(--control-radius);
   color: var(--muted);
-  font-size: 1.25rem;
+  font-size: var(--ui-heading-size);
   line-height: 1;
   padding: 0;
 }
@@ -225,7 +225,7 @@
   box-shadow: 0 0 0 3px var(--bg) inset;
 }
 .crm-aw-no-color[aria-pressed="true"] {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   text-decoration: underline;
 }
 
@@ -240,7 +240,7 @@
   margin-bottom: var(--space-2);
 }
 .crm-aw-list-name {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 /* Le nom d'une checklist et le texte d'un élément se lisent comme du texte ; la bordure vient au survol et à la saisie. */
 .crm-aw-list-name,
@@ -263,7 +263,7 @@
 .crm-aw-bar {
   height: var(--space-2);
   margin-bottom: var(--space-2);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   overflow: hidden;
   background: color-mix(in srgb, var(--muted) 30%, var(--bg));
 }
@@ -319,7 +319,7 @@
   border: 0;
   border-radius: var(--control-radius);
   padding: 0 var(--space-4);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 .crm-aw-delete {
   min-height: var(--control-height);

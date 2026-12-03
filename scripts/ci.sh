@@ -238,6 +238,9 @@ check_theme() {
   } )
   [ -z "$hard_coded" ] || fail "valeurs d'apparence écrites en dur, à déplacer dans ${THEME_FILE} :
 $hard_coded"
+
+  step "Interface : superpositions, rayons, tailles de texte et graisses pris dans les échelles du thème (fiche 0164)"
+  scripts/controle-echelles-du-theme.sh
 }
 
 check_rust() {
@@ -445,6 +448,10 @@ run_barrier() {
     step "Écritures de notes : appel direct refusé, tests exceptés, exceptions motivées (fiche 0150)"
     scripts/test-controle-ecritures-de-notes.sh
   fi
+  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-echelles-du-theme|echelles-du-theme-exceptions|test-controle-echelles-du-theme)'; then
+    step "Échelles du thème : valeurs en dur refusées, commentaires et thème exceptés, exceptions motivées (fiche 0164)"
+    scripts/test-controle-echelles-du-theme.sh
+  fi
   if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-journal-technique|test-controle-journal-technique)'; then
     step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
     scripts/test-controle-journal-technique.sh
@@ -607,6 +614,8 @@ if [ -f Cargo.toml ]; then
   scripts/test-controle-graphe-crates.sh
   step "Écritures de notes : appel direct refusé, tests exceptés, exceptions motivées (fiche 0150)"
   scripts/test-controle-ecritures-de-notes.sh
+  step "Échelles du thème : valeurs en dur refusées, commentaires et thème exceptés, exceptions motivées (fiche 0164)"
+  scripts/test-controle-echelles-du-theme.sh
   step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
   scripts/test-controle-journal-technique.sh
   step "Numéro de version : cohérence et fabrication sur GitHub (fiche 0083)"

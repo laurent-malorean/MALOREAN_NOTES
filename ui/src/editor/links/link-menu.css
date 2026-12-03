@@ -1,20 +1,20 @@
 /* Le menu des liens sous le curseur (`[[`, `/`) : posé sur la page, sous le texte tapé. */
 .link-menu {
   position: fixed;
-  z-index: 50;
+  z-index: var(--layer-menus);
   width: min(24rem, 90vw);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-medium);
   background: var(--bg);
   color: var(--text);
   box-shadow: 0 6px 20px var(--shadow);
   font-family: var(--sans);
-  font-size: 0.9rem;
+  font-size: var(--ui-text-size);
 }
 .link-menu-title {
   padding: 0.4rem 0.7rem 0.2rem;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--ui-label-size);
 }
 .link-menu-list {
   list-style: none;
@@ -28,7 +28,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.3rem 0.5rem;
-  border-radius: 6px;
+  border-radius: var(--radius-medium);
   cursor: pointer;
 }
 .link-menu-option[aria-selected="true"] {
@@ -47,5 +47,5 @@
 }
 .link-menu-detail {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--ui-label-size);
 }

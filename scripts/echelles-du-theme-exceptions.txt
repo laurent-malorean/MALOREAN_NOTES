@@ -1,0 +1,7 @@
+# Exceptions au contrôle des échelles du thème (scripts/controle-echelles-du-theme.sh, fiche 0164) : superpositions,
+# rayons, tailles de texte et graisses viennent des variables de ui/src/theme.css, sauf ici.
+# Une ligne par déclaration : fichier | déclaration telle qu'écrite | raison.
+# Une ligne qui ne correspond plus à rien est refusée : retirer l'exception avec la valeur qui la justifiait.
+ui/src/screens/agenda-12.css | font-size: 1.5rem | titre d'un agenda 12 (24 points), au-dessus de l'échelle de l'interface (20 au plus) : taille d'un titre de document, à décider avec l'utilisateur
+ui/src/screens/agenda-12.css | font-size: 1.75rem | champ du titre d'un agenda 12 (28 points), au-dessus de l'échelle de l'interface (20 au plus) : taille d'un titre de document, à décider avec l'utilisateur
+ui/src/screens/crm-lists.css | font-size: 1.5rem | titre d'une fiche du CRM (24 points), au-dessus de l'échelle de l'interface (20 au plus) : taille d'un titre de document, à décider avec l'utilisateur

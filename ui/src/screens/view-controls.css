@@ -3,13 +3,13 @@
   position: absolute;
   right: 12px;
   bottom: 12px;
-  z-index: 2;
+  z-index: var(--layer-floating);
   display: flex;
   align-items: center;
   gap: 2px;
   padding: 2px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-medium);
   background: var(--side-panel);
 }
 .view-controls-button {
@@ -20,7 +20,7 @@
   height: 34px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-medium);
   background: transparent;
   color: var(--text);
   cursor: pointer;
@@ -35,7 +35,7 @@
 .view-controls-zoom {
   min-width: 3.2em;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--ui-label-size);
   font-variant-numeric: tabular-nums;
   text-align: center;
   user-select: none;

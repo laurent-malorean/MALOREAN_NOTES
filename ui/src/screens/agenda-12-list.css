@@ -31,7 +31,7 @@
 .agenda-month-group[data-empty="true"] .agenda-month {
   color: var(--muted);
   font-size: 1em;
-  font-weight: 500;
+  font-weight: var(--weight-strong);
 }
 .agenda-month-events {
   margin: 0;

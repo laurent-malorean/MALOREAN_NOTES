@@ -130,7 +130,7 @@ Une grille de 4 points, à employer pour toute nouvelle marge, tout nouvel écar
 
 ### 2.3 bis Échelles de l'interface (validées le 03/12)
 
-Toute nouvelle valeur prend une valeur de ces échelles ; une valeur écrite en dur y est ramenée quand on touche son écran (ramener 6px à 8px ou 700 à 600 change légèrement l'apparence : accepté).
+Toute valeur de ces familles prend une valeur de ces échelles : les feuilles de style y ont été ramenées le 03/12 (6px à 8px, 700 à 600… : léger changement d'apparence accepté), et la barrière refuse désormais un nombre écrit en dur (§ 3). Une valeur à égale distance de deux crans va au plus petit (14px à 13px, 16px à 15px).
 
 - **Rayons des coins** : `--radius-small` 4px, `--radius-medium` 8px (celui des contrôles, `--control-radius`), `--radius-large` 12px, `--radius-pill` 999px (forme de pilule). Les 6px actuels passent à 8px, les 10px à 12px, les 2px et 1px à 4px.
 - **Tailles de texte de l'interface** : `--ui-detail-size` 11px (détail), `--ui-small-size` 12px (petit), `--ui-label-size` 13px (libellé), `--ui-text-size` 15px (texte de l'interface), `--ui-title-size` 17px (titre de fenêtre), `--ui-heading-size` 20px (grand titre). Chaque valeur actuelle va à la taille la plus proche. Le texte des notes n'en dépend pas (§ 2.4).
@@ -139,7 +139,7 @@ Toute nouvelle valeur prend une valeur de ces échelles ; une valeur écrite en 
   1. `--layer-content` 1 : ce qui dépasse à peine du contenu (outils et marque de dépôt des blocs de l'éditeur, bords des panneaux, titre collant d'un groupe des serveurs MCP) ;
   2. `--layer-floating` 2 : ce qui flotte sur une vue (barre de contrôles de la vue) ;
   3. `--layer-bars` 10 : les barres (bande du haut) ;
-  4. `--layer-windows` 500 : les fenêtres de l'application qui ne sont pas natives (fenêtre de recherche et son fond assombri, fenêtre d'une action du CRM) ;
+  4. `--layer-windows` 500 : les fenêtres de l'application qui ne sont pas natives (fenêtre de recherche, fenêtre d'une action du CRM). Le fond assombri de la recherche reste juste sous la bande du haut (`calc(var(--layer-bars) - 1)`) : le champ de recherche de la bande reste net et utilisable pendant que la fenêtre est ouverte (spécification de la recherche en fenêtre) ;
   5. `--layer-menus` 600 : tout ce qui s'ouvre sur un clic et se ferme ensuite (menu contextuel, menu des liens, menu du compte Claude, menu des réglages de Claude, liste des pays de l'agenda 12, calendrier du sélecteur de date, choix de la période, propositions du champ d'étiquettes) ; au-dessus des fenêtres, puisqu'un menu s'ouvre aussi dans une fenêtre ;
   6. `--layer-messages` 1000 : les messages en haut à droite et l'image d'une fiche glissée du CRM ;
   7. `--layer-tooltip` 2000 : la bulle d'aide, toujours au-dessus.
@@ -156,31 +156,29 @@ Toute nouvelle valeur prend une valeur de ces échelles ; une valeur écrite en 
 
 Les 136 autres variables communes portent le nom de ce qu'il règle : `--claude-*` (14, colonne Claude Code), `--format-*` (9, barre de mise en forme), `--tooltip-*` (8, bulle d'aide), `--new-content-*` (7, menu de création), `--voice-*` (7, saisie vocale), `--pdf-*` (7, lecteur de PDF), `--folders-*` et `--folder-*` (11, arbre des dossiers), `--side-*` (6, panneaux latéraux), `--context-menu-*` (5), `--tag-*` et `--tags-*` (7), `--workspace-*` (5), `--window-*` (5, bande du haut), `--search-*` (4), `--history-*` (4), `--mind-map-*` (4), et quelques autres (fenêtre « À propos », proposition, plan, liens entrants, onglets). S'y ajoutent, dans le bloc des couleurs, 8 variables `--entry-*` de mesure de l'entrée de cahier de recherche.
 
-Règle : une variable propre se construit, quand c'est possible, à partir de l'échelle (`var(--space-3)`) ou d'une couleur du thème, plutôt que d'une nouvelle valeur. Beaucoup des variables existantes sont encore écrites en valeurs propres (`0.3rem`, `6px`) : à ramener sur l'échelle quand on touche le composant.
+Règle : une variable propre se construit, quand c'est possible, à partir de l'échelle (`var(--space-3)`, `var(--radius-medium)`, `var(--ui-label-size)`) ou d'une couleur du thème, plutôt que d'une nouvelle valeur. Les rayons et les tailles de texte des variables propres sont pris dans les échelles depuis le 03/12 (24 variables ramenées, par exemple `--tooltip-radius` ou `--side-row-text-size`) ; restent en valeurs propres les tailles des titres de la carte mentale (`--mind-map-title-size-*`, 19,2 à 10,24 points, fixées par sa spécification), les tailles d'icônes et de boutons, et les espacements (`0.3rem`), à ramener sur l'échelle quand on touche le composant.
 
-## 3. Valeurs encore écrites en dur (relevé du 03/12)
+## 3. Valeurs encore écrites en dur (relevé du 03/12, après la migration des échelles)
 
-Mesuré sur les 24 feuilles de style de `ui/src/` autres que le thème (7 100 lignes), commentaires exclus. Une déclaration compte une fois même si elle porte plusieurs valeurs. Ce relevé sert de point de départ au contrôle automatique « aucune valeur en dur » (fiche 0164), qui ne pourra que faire baisser ces nombres.
+Mesuré sur les 24 feuilles de style de `ui/src/` autres que le thème (7 100 lignes), commentaires exclus. Une déclaration compte une fois même si elle porte plusieurs valeurs. Les superpositions, rayons, tailles de texte et graisses ont été ramenés aux échelles du § 2.3 bis le 03/12 ; le contrôle `scripts/controle-echelles-du-theme.sh` de la barrière refuse depuis tout nombre écrit en dur dans ces quatre familles (fiche 0164).
 
-- **Couleurs : aucune.** La règle « couleurs dans le thème » est déjà tenue, dans les feuilles de style comme dans le code TypeScript (aucune couleur hexadécimale hors du thème et des tests).
-- **Espacements** (marges, retraits, écarts, positions) : 287 déclarations en dur (248 emploient déjà une variable), 43 valeurs différentes ; les plus fréquentes : `0.5rem` (56), `0.4rem` (36), `0.3rem` (32), `0.6rem` (31), `0.8rem` (30), `1rem` (22), `0.2rem` (18), `0.7rem` (18), `0.25rem` (15), `0.35rem` (13). La plupart ne tombent pas sur la grille de 4 points (`0.3rem` = 4,8px, `0.6rem` = 9,6px).
+- **Couleurs : aucune.** La règle « couleurs dans le thème » est tenue, dans les feuilles de style comme dans le code TypeScript (aucune couleur hexadécimale hors du thème et des tests).
+- **Superpositions (`z-index`)** : 22 déclarations, toutes sur une couche `--layer-*` (avant : 22 en dur, 9 valeurs de `1` à `2000`, aucun ordre écrit).
+- **Rayons** : aucune longueur en dur ; 155 déclarations sur une variable (avant : 97 en dur, 9 valeurs, et 58 sur une variable). Restent sans variable, comme permis : 13 cercles (`50%`) et 2 rayons nuls (`0`).
+- **Tailles de texte** : 154 déclarations sur une variable (avant : 87). Plus aucune taille en `px` ou `rem` (avant : 70), sauf 3 exceptions motivées dans `scripts/echelles-du-theme-exceptions.txt` : les titres d'un agenda 12 (`1.5rem`, son champ `1.75rem`) et d'une fiche du CRM (`1.5rem`), plus grands que le haut de l'échelle (20 points) ; leur taille est à décider. Restent permises 18 tailles relatives au texte qui les entoure (`em`, `%`, `inherit`).
+- **Graisses** : 79 déclarations, toutes sur `--weight-normal` ou `--weight-strong` (avant : aucune variable ; `600` (64), `400` (8), `700` (5), `500` (2)).
+- **Espacements** (marges, retraits, écarts, positions) : 287 déclarations en dur (248 emploient déjà une variable), 43 valeurs différentes ; les plus fréquentes : `0.5rem` (56), `0.4rem` (36), `0.3rem` (32), `0.6rem` (31), `0.8rem` (30), `1rem` (22), `0.2rem` (18), `0.7rem` (18), `0.25rem` (15), `0.35rem` (13). La plupart ne tombent pas sur la grille de 4 points (`0.3rem` = 4,8px, `0.6rem` = 9,6px). Échelle des espacements non décidée : pas de contrôle.
 - **Largeurs et hauteurs** : 124 déclarations en dur (151 avec une variable).
-- **Rayons** : 97 déclarations en dur (58 avec une variable), 9 valeurs : `6px` (35), `4px` (16), `999px` (15, forme de pilule), `8px` (14), `10px` (10), `12px` (5), `2px` (2), `0.3rem` (1), `1px` (1).
-- **Tailles de texte** : 87 déclarations en dur (87 avec une variable), 29 valeurs ; les plus fréquentes : `0.85rem` (17), `0.8rem` (17), `0.75rem` (7), `1.25rem` (5), `1rem` (4).
-- **Graisses** : 79 déclarations, aucune variable ; `600` (64), `400` (8), `700` (5), `500` (2).
 - **Ombres** : 33 déclarations avec une taille en dur (39 avec une variable) ; la couleur vient toujours du thème.
-- **Superpositions (`z-index`)** : 22 déclarations, aucune variable, 9 valeurs : `1` (6), `10` (6), `600` (3), `1000` (2), `2`, `9`, `50`, `500`, `2000` (1 chacune). Aucun ordre écrit ne dit quelle couche passe au-dessus de laquelle.
 - **Interlignes** : 21 déclarations en dur (12 avec une variable).
 - **Opacités** : 14 déclarations en dur (6 avec une variable), 10 valeurs de `0` à `0.85`.
 - **Durées d'animation** : 2 en dur (`0.12s`, `0.15s`), 4 avec une variable.
 
-Fichiers les plus concernés : `ui/src/style.css` (3 120 lignes, la grande majorité des cas), puis les feuilles du CRM, du canvas, de la carte mentale et de la fenêtre de recherche.
+Écarts de superposition corrigés par la migration (prouvés par `ui/src/screens/layers.browser.test.ts`) :
 
-Échelles décidées le 03/12 (§ 2.3 bis). Écarts relevés entre les superpositions actuelles et leur couche, à corriger en migrant :
-
-- Le menu contextuel, le menu du compte Claude, le menu des réglages de Claude et la liste des pays de l'agenda 12 sont à 10, au niveau de la bande du haut et de la fenêtre de recherche, et sous la fenêtre d'une action du CRM (500) ; le menu des liens est à 50. Tous vont à la couche des menus (600).
-- La fenêtre de recherche (10) et son fond (9) vont à la couche des fenêtres (500).
-- Les outils des blocs, les bords des panneaux et la réserve gauche de la bande du haut sont à 1, la barre de contrôles de la vue à 2 : déjà à leur couche.
+- Le menu contextuel, le menu du compte Claude, le menu des réglages de Claude et la liste des pays de l'agenda 12 étaient à 10, au niveau de la bande du haut, et sous la fenêtre d'une action du CRM (500) ; le menu des liens était à 50. Tous sont à la couche des menus : ils passent au-dessus de la fenêtre d'une action du CRM et de la bande du haut.
+- La fenêtre de recherche (10) est à la couche des fenêtres ; son fond assombri reste juste sous la bande du haut (§ 2.3 bis).
+- Les outils des blocs, les bords des panneaux, la réserve gauche de la bande du haut et le titre collant d'un groupe des serveurs MCP sont à la couche du contenu, la barre de contrôles de la vue à la couche flottante, les messages et l'image d'une fiche glissée à celle des messages, la bulle d'aide au-dessus de tout.
 
 ## 4. Composants existants (inventaire du 03/12)
 

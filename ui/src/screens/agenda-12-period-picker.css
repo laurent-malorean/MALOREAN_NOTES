@@ -47,7 +47,7 @@
   background: none;
   border: 0;
   border-radius: var(--control-radius);
-  font-size: 1.1rem;
+  font-size: var(--ui-title-size);
   line-height: 1;
 }
 .agenda-period-clear[hidden] {
@@ -60,7 +60,7 @@
 }
 .agenda-period-popup {
   position: fixed;
-  z-index: 600;
+  z-index: var(--layer-menus);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -74,7 +74,7 @@
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-large);
   box-shadow: 0 10px 30px var(--shadow);
 }
 .agenda-period-calendar {
@@ -140,12 +140,12 @@
 }
 .agenda-period-step {
   width: var(--control-height);
-  font-size: 1.25rem;
+  font-size: var(--ui-heading-size);
   line-height: 1;
 }
 .agenda-period-year {
   flex: 1 1 auto;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 .agenda-period-step:hover:not(:disabled),
 .agenda-period-year:hover {
@@ -158,7 +158,7 @@
 .agenda-period-view {
   flex: 1 1 auto;
   text-align: center;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   text-transform: capitalize;
 }
 .agenda-period-months,
@@ -175,7 +175,7 @@
 .agenda-period-weekday {
   text-align: center;
   font-size: var(--ui-label-size);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   color: var(--muted);
 }
 .agenda-period-month,
@@ -202,7 +202,7 @@
 .agenda-period-day[data-mark="end"] {
   color: var(--on-accent);
   background: var(--accent);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 .agenda-period-day[data-mark="between"] {
   background: color-mix(in srgb, var(--accent) 18%, var(--bg));

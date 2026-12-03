@@ -60,7 +60,7 @@
 }
 .crm-name {
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   background: none;
   border: 0;
   padding: 0;
@@ -79,12 +79,12 @@ button.crm-name:hover {
 .crm-open-count,
 .crm-people-count {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--ui-label-size);
 }
 .crm-badge {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 0 0.5rem;
-  font-size: 0.8rem;
+  font-size: var(--ui-label-size);
   color: var(--on-danger);
 }
 .crm-badge.late {
@@ -101,9 +101,9 @@ button.crm-name:hover {
 }
 .crm-table th {
   text-align: left;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--ui-label-size);
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--border);
 }
@@ -151,7 +151,7 @@ button.crm-name:hover {
   border-bottom: 1px solid var(--border);
 }
 .crm-project-name {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 .crm-swatch {
   --label-color: var(--accent);
@@ -170,7 +170,7 @@ button.crm-name:hover {
   background: none;
   border: 0;
   padding: 0.1rem 0.4rem;
-  border-radius: 6px;
+  border-radius: var(--radius-medium);
 }
 .crm-project-show:hover {
   background: var(--side-panel);
@@ -178,7 +178,7 @@ button.crm-name:hover {
 .crm-project-rename-button,
 .crm-project-remove {
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--ui-label-size);
   background: none;
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
@@ -239,9 +239,9 @@ button.crm-name:hover {
 .crm-line-project {
   --label-color: var(--accent);
   border: 1px solid var(--label-color);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 0 0.5rem;
-  font-size: 0.85rem;
+  font-size: var(--ui-label-size);
   background: color-mix(in srgb, var(--label-color) 22%, var(--bg));
   color: var(--text);
 }
@@ -278,15 +278,15 @@ button.crm-name:hover {
 .crm-fiche-title {
   align-self: flex-start;
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 .crm-fiche-heading {
   margin: var(--space-3) 0 var(--space-1);
-  font-size: 1.1rem;
+  font-size: var(--ui-title-size);
 }
 .crm-fiche-subheading {
   margin: 8px 0 2px;
-  font-size: 0.95rem;
+  font-size: var(--ui-text-size);
   color: var(--muted);
 }
 .crm-fiche-section-head {

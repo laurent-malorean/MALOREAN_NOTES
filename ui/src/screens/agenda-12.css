@@ -45,7 +45,7 @@
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   white-space: nowrap;
 }
 .agenda-action:hover {
@@ -58,7 +58,7 @@
   color: var(--on-warning);
   background: var(--warning);
   border-color: var(--warning);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 .agenda-action.agenda-close:hover,
 .confirmation-buttons .agenda-closing-choice:hover {
@@ -111,7 +111,7 @@
   margin: 0;
   overflow: hidden;
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -155,7 +155,7 @@
 .agenda-layout-choice[aria-pressed="true"] {
   color: var(--accent);
   background: var(--selected);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 .agenda-filter,
 .agenda-archives-link {
@@ -240,7 +240,7 @@
 .agenda-month {
   margin: 0;
   font-size: 1.05em;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 .agenda-add {
   display: inline-flex;
@@ -426,7 +426,7 @@
   width: calc(100% + 2 * var(--space-2));
   font: inherit;
   font-size: 1.75rem;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   line-height: 1.25;
   color: var(--text);
   background: none;
@@ -451,7 +451,7 @@
 .agenda-group-label {
   color: var(--muted);
   font-size: var(--ui-label-size);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 .agenda-group-fields {
   min-width: 0;
@@ -523,7 +523,7 @@
   top: 100%;
   left: 0;
   right: 0;
-  z-index: 10;
+  z-index: var(--layer-menus);
   max-height: 14rem;
   margin: var(--space-1) 0 0;
   padding: var(--space-1) 0;

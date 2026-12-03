@@ -5,7 +5,7 @@
   align-items: center;
   gap: var(--space-2);
   font-family: var(--sans);
-  font-size: 0.85rem;
+  font-size: var(--ui-label-size);
 }
 .tag-chip {
   --label-color: var(--accent);
@@ -15,7 +15,7 @@
   box-sizing: content-box;
   height: 28px;
   border: 1px solid var(--label-color);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 0 0 0 var(--space-3);
   background: color-mix(in srgb, var(--label-color) 22%, var(--bg));
   color: var(--text);
@@ -26,7 +26,7 @@
   border: 0;
   color: var(--muted);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--ui-text-size);
   line-height: 1;
   padding: 0 var(--space-2);
   cursor: pointer;
@@ -68,7 +68,7 @@
 .tag-field-compact .tag-chip {
   height: 22px;
   padding-left: var(--space-2);
-  font-size: 0.8rem;
+  font-size: var(--ui-label-size);
 }
 .tag-field-compact .tag-remove {
   min-width: 22px;
@@ -79,13 +79,13 @@
   height: 24px;
   padding: 0 var(--space-3);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--ui-label-size);
   line-height: 1;
   white-space: nowrap;
   color: var(--muted);
   background: none;
   border: 1px dashed var(--muted);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 .tag-new:hover {
@@ -96,14 +96,14 @@
   width: 9rem;
   height: 24px;
   min-height: 24px;
-  font-size: 0.8rem;
-  border-radius: 999px;
+  font-size: var(--ui-label-size);
+  border-radius: var(--radius-pill);
 }
 
 /* La liste des étiquettes qui existent : sous le champ, des lignes de 36 points, le nombre de notes à droite. */
 .tag-suggestions {
   position: fixed;
-  z-index: 600;
+  z-index: var(--layer-menus);
   box-sizing: border-box;
   max-height: 296px;
   margin: 0;
@@ -116,7 +116,7 @@
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-large);
   box-shadow: 0 10px 30px var(--shadow);
 }
 .tag-suggestion {
