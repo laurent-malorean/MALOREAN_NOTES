@@ -104,15 +104,11 @@ impl StoredReporting {
 /// La version du format du fichier, écrite à chaque enregistrement (fiche 0147).
 const VERSION: u32 = 1;
 
-/// Le fichier d'avant la version est de la première.
-fn first_version() -> u32 {
-    VERSION
-}
-
 #[derive(Default, Serialize, Deserialize)]
 struct Stored {
-    /// La version du format du fichier ; absente (fichier d'avant) : la première.
-    #[serde(default = "first_version")]
+    /// La version du format du fichier. Elle est écrite à chaque enregistrement ; tant qu'il n'y a
+    /// qu'un format, la valeur lue (absente pour un fichier d'avant : zéro) ne sert à rien.
+    #[serde(default)]
     version: u32,
     /// Le seul dossier gardé avant les espaces de travail (`last_library` avant encore) : il
     /// devient le premier espace de travail, nommé d'après lui. Lu, jamais réécrit.

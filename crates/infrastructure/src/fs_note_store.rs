@@ -465,10 +465,9 @@ impl NoteStore for FsNoteStore {
         if !Self::is_attachment_file(&file) {
             return Err(StoreError::AttachmentNotFound(name.to_name()));
         }
-        fs::read(file).map_err(|error| match error.kind() {
-            io::ErrorKind::NotFound => StoreError::AttachmentNotFound(name.to_name()),
-            _ => unavailable(error),
-        })
+        // Le contrôle ci-dessus a déjà rendu « introuvable » : un fichier parti depuis (course) est
+        // un stockage indisponible, sans branche à part.
+        fs::read(file).map_err(unavailable)
     }
 
     fn read_file(&self, folder: &Folder, name: &AttachmentName) -> Result<Vec<u8>, StoreError> {

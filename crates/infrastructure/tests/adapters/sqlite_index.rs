@@ -17,6 +17,8 @@ use domain::{ContentType, Folder, Modified, NotePath};
 use infrastructure::{FORMAT_VERSION, SqliteIndex, SqliteIndexes};
 use tempfile::TempDir;
 
+use crate::logged::logged;
+
 const READ_ONLY_FOLDER: u32 = 0o555;
 const WRITABLE_FOLDER: u32 = 0o755;
 
@@ -104,6 +106,24 @@ fn a_damaged_index_is_replaced_by_an_empty_one() {
     assert!(index.stamps().unwrap().is_empty());
     index.put(&[note("a.md", "# A")]).unwrap();
     assert_eq!(titles(&index), ["A"]);
+}
+
+#[test]
+fn an_index_that_is_replaced_says_so_in_the_technical_log_without_a_file_name() {
+    let dir = TempDir::new().unwrap();
+    let file = dir.path().join("index-secret.sqlite");
+    fs::write(&file, "ceci n'est pas une base SQLite").unwrap();
+    let written = logged(&dir, || drop(SqliteIndex::open(&file).unwrap()));
+    assert!(written.contains("open-index"), "{written}");
+    assert!(written.contains("recreated"), "{written}");
+    assert!(
+        written.contains("damaged or of another format"),
+        "{written}"
+    );
+    assert!(!written.contains("index-secret"), "{written}");
+    let quiet = TempDir::new().unwrap();
+    let again = logged(&quiet, || drop(SqliteIndex::open(&file).unwrap()));
+    assert!(again.is_empty(), "un index lisible ne dit rien : {again}");
 }
 
 #[test]

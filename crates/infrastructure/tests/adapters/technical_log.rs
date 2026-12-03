@@ -23,14 +23,14 @@ use tracing_subscriber::layer::SubscriberExt;
 
 /// Une heure que le test fait avancer.
 #[derive(Debug)]
-struct Moving(Mutex<Timestamp>);
+pub(crate) struct Moving(Mutex<Timestamp>);
 
 impl Moving {
-    fn at(text: &str) -> Arc<Self> {
+    pub(crate) fn at(text: &str) -> Arc<Self> {
         Arc::new(Self(Mutex::new(text.parse().unwrap())))
     }
 
-    fn set(&self, text: &str) {
+    pub(crate) fn set(&self, text: &str) {
         *self.0.lock().unwrap() = text.parse().unwrap();
     }
 }
@@ -41,21 +41,21 @@ impl LogTime for Moving {
     }
 }
 
-const NOON: &str = "2026-12-02T12:30:45.123456Z";
+pub(crate) const NOON: &str = "2026-12-02T12:30:45.123456Z";
 
-fn journal(dir: &TempDir, time: &Arc<Moving>, limits: LogLimits) -> TechnicalLog {
+pub(crate) fn journal(dir: &TempDir, time: &Arc<Moving>, limits: LogLimits) -> TechnicalLog {
     let log = TechnicalLog::with_time(Arc::clone(time) as Arc<dyn LogTime>);
     log.attach(dir.path().join("logs"), limits).unwrap();
     log
 }
 
 /// Joue `events` sous une couche qui écrit dans `log`.
-fn recording(log: &TechnicalLog, events: impl FnOnce()) {
+pub(crate) fn recording(log: &TechnicalLog, events: impl FnOnce()) {
     let subscriber = tracing_subscriber::registry().with(log.layer());
     application::testing::with_subscriber(subscriber, events);
 }
 
-fn names(dir: &TempDir) -> Vec<String> {
+pub(crate) fn names(dir: &TempDir) -> Vec<String> {
     let mut names: Vec<String> = fs::read_dir(dir.path().join("logs"))
         .unwrap()
         .map(|entry| entry.unwrap().file_name().into_string().unwrap())
@@ -64,7 +64,7 @@ fn names(dir: &TempDir) -> Vec<String> {
     names
 }
 
-fn lines_of(dir: &TempDir, name: &str) -> Vec<Value> {
+pub(crate) fn lines_of(dir: &TempDir, name: &str) -> Vec<Value> {
     fs::read_to_string(dir.path().join("logs").join(name))
         .unwrap()
         .lines()
@@ -72,14 +72,14 @@ fn lines_of(dir: &TempDir, name: &str) -> Vec<Value> {
         .collect()
 }
 
-fn everything(dir: &TempDir) -> String {
+pub(crate) fn everything(dir: &TempDir) -> String {
     names(dir)
         .iter()
         .map(|name| fs::read_to_string(dir.path().join("logs").join(name)).unwrap())
         .collect()
 }
 
-fn put(dir: &TempDir, name: &str, size: usize) {
+pub(crate) fn put(dir: &TempDir, name: &str, size: usize) {
     fs::write(dir.path().join("logs").join(name), vec![b'x'; size]).unwrap();
 }
 

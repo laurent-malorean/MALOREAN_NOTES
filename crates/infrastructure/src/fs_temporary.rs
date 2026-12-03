@@ -53,9 +53,19 @@ pub(crate) fn write_temporary(
 }
 
 fn create_unique(folder: &Path) -> io::Result<(fs::File, PathBuf)> {
+    create_named(folder, random_name)
+}
+
+/// Crée un fichier neuf dans `folder` sous le premier nom libre que `next_name` propose (au plus
+/// `NAME_ATTEMPTS` essais). Un nom pris est un essai de plus ; toute autre erreur arrête tout de
+/// suite.
+fn create_named(
+    folder: &Path,
+    mut next_name: impl FnMut() -> String,
+) -> io::Result<(fs::File, PathBuf)> {
     let mut last = io::Error::from(io::ErrorKind::AlreadyExists);
     for _ in 0..NAME_ATTEMPTS {
-        let path = folder.join(random_name());
+        let path = folder.join(next_name());
         match fs::File::options().write(true).create_new(true).open(&path) {
             Ok(file) => return Ok((file, path)),
             Err(error) if error.kind() == io::ErrorKind::AlreadyExists => last = error,
@@ -107,6 +117,8 @@ fn is_older(path: &Path, age: Duration) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::Cell;
+
     use tempfile::TempDir;
 
     use super::*;
@@ -121,6 +133,47 @@ mod tests {
         assert!(is_temporary(name), "{name}");
         assert_eq!(fs::read(&first).unwrap(), b"un");
         assert_eq!(fs::read(&second).unwrap(), b"deux");
+    }
+
+    /// Propose les noms `given` un à un (le dernier ensuite, sans fin) et compte dans `asked` les
+    /// noms demandés.
+    fn names<'a>(given: &[&str], asked: &'a Cell<usize>) -> impl FnMut() -> String + 'a {
+        let given: Vec<String> = given.iter().map(|name| (*name).to_owned()).collect();
+        move || {
+            let turn = asked.get();
+            asked.set(turn + 1);
+            given[turn.min(given.len() - 1)].clone()
+        }
+    }
+
+    #[test]
+    fn a_name_already_taken_is_skipped_for_the_next_one() {
+        let dir = TempDir::new().unwrap();
+        fs::write(dir.path().join(".pris"), "autre").unwrap();
+        let asked = Cell::new(0);
+        let (_file, path) = create_named(dir.path(), names(&[".pris", ".libre"], &asked)).unwrap();
+        assert_eq!(path, dir.path().join(".libre"));
+        assert_eq!(asked.get(), 2);
+        assert_eq!(fs::read(dir.path().join(".pris")).unwrap(), b"autre");
+    }
+
+    #[test]
+    fn names_always_taken_stop_after_the_attempts_with_the_name_taken_error() {
+        let dir = TempDir::new().unwrap();
+        fs::write(dir.path().join(".pris"), "autre").unwrap();
+        let asked = Cell::new(0);
+        let error = create_named(dir.path(), names(&[".pris"], &asked)).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(asked.get(), NAME_ATTEMPTS);
+    }
+
+    #[test]
+    fn any_other_error_stops_at_the_first_attempt_with_that_error() {
+        let dir = TempDir::new().unwrap();
+        let asked = Cell::new(0);
+        let error = create_named(&dir.path().join("absent"), names(&[".nom"], &asked)).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::NotFound);
+        assert_eq!(asked.get(), 1);
     }
 
     #[test]

@@ -240,7 +240,9 @@ fn usable(file: &Path) -> Option<Connection> {
     connection.execute_batch(SETTINGS).ok()?;
     match version {
         FORMAT_VERSION if has_links => {}
-        MIGRATED_FROM if !has_links => links::migrate(&mut connection).ok()?,
+        // Un index du format précédent a déjà une table des liens : la migration, qui la crée, échoue
+        // alors et l'index est refait ; il n'est jamais fait confiance à un tel index.
+        MIGRATED_FROM => links::migrate(&mut connection).ok()?,
         _ => return None,
     }
     Some(connection)

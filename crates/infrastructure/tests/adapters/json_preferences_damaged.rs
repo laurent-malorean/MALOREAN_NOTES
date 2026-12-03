@@ -17,6 +17,8 @@ use domain::voice_shortcut::VoiceShortcut;
 use infrastructure::JsonPreferences;
 use tempfile::TempDir;
 
+use crate::logged::logged;
+
 const DAMAGED: &str = "{ pas du json";
 
 fn one() -> Workspaces {
@@ -238,23 +240,6 @@ fn settings_saved_at_the_same_time_are_all_kept() {
     );
 }
 
-/// Joue `work` avec un journal technique qui écrit dans `dir/logs`, et rend tout ce qu'il a écrit.
-fn logged(dir: &TempDir, work: impl FnOnce()) -> String {
-    let log = infrastructure::TechnicalLog::default();
-    log.attach(
-        dir.path().join("logs"),
-        infrastructure::LogLimits::default(),
-    )
-    .unwrap();
-    let subscriber =
-        tracing_subscriber::layer::SubscriberExt::with(tracing_subscriber::registry(), log.layer());
-    application::testing::with_subscriber(subscriber, work);
-    fs::read_dir(dir.path().join("logs"))
-        .unwrap()
-        .map(|entry| fs::read_to_string(entry.unwrap().path()).unwrap())
-        .collect()
-}
-
 #[test]
 fn a_file_set_aside_is_remembered_for_the_launch_and_logged_without_its_content() {
     let dir = TempDir::new().unwrap();
@@ -270,6 +255,25 @@ fn a_file_set_aside_is_remembered_for_the_launch_and_logged_without_its_content(
     assert!(written.contains("set-aside"), "{written}");
     assert!(!written.contains("CONTENU-SECRET"), "{written}");
     assert!(!written.contains("preferences.json"), "{written}");
+    // La cause dit la sorte d'erreur et sa place, rien de plus.
+    assert!(
+        written.contains("JSON Data, ligne 1 colonne 39"),
+        "{written}"
+    );
+}
+
+#[test]
+fn the_cause_of_a_file_that_is_not_json_names_its_kind_and_place() {
+    let dir = TempDir::new().unwrap();
+    let (file, preferences) = preferences_in(&dir);
+    fs::write(&file, DAMAGED).unwrap();
+    let written = logged(&dir, || {
+        preferences.workspaces().unwrap();
+    });
+    assert!(
+        written.contains("JSON Syntax, ligne 1 colonne 3"),
+        "{written}"
+    );
 }
 
 #[test]
