@@ -84,6 +84,19 @@ mod tests {
     }
 
     #[test]
+    fn a_path_under_a_file_is_an_error_not_an_absence() {
+        let root = TempDir::new().unwrap();
+        fs::write(root.path().join("note.md"), "# N").unwrap();
+
+        let error = is_inside(root.path(), &root.path().join("note.md/x")).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::NotADirectory);
+        assert!(matches!(
+            confined(root.path(), &root.path().join("note.md/x")),
+            Err(StoreError::Unavailable(_))
+        ));
+    }
+
+    #[test]
     fn a_link_that_stays_inside_the_root_is_inside() {
         let root = TempDir::new().unwrap();
         fs::create_dir(root.path().join("vrai")).unwrap();

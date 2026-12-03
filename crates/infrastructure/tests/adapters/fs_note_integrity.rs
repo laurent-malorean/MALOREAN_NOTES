@@ -19,6 +19,8 @@ use domain::{FileName, Fingerprint, Folder, NotePath};
 use infrastructure::{FsNoteStore, FsWorkspaceOpener};
 use tempfile::TempDir;
 
+use crate::logged::logged;
+
 fn name(text: &str) -> NotePath {
     NotePath::parse(text).unwrap()
 }
@@ -165,6 +167,23 @@ fn opening_a_workspace_removes_the_temporary_files_of_an_interrupted_write() {
     for file in kept {
         assert!(dir.path().join(file).exists(), "{file}");
     }
+}
+
+#[test]
+fn opening_a_workspace_logs_the_removal_only_when_something_was_removed() {
+    let dir = TempDir::new().unwrap();
+    let journal = TempDir::new().unwrap();
+    assert!(
+        !logged(&journal, || open(&dir)).contains("remove-orphan-writes"),
+        "rien à retirer : rien à dire"
+    );
+    let orphan = dir.path().join(".0123456789abcdef.enregistrement");
+    fs::write(&orphan, "à moitié").unwrap();
+    aged(&orphan, 61);
+    let written = logged(&journal, || open(&dir));
+    assert!(written.contains("remove-orphan-writes"), "{written}");
+    assert!(written.contains("removed"), "{written}");
+    assert!(!orphan.exists());
 }
 
 /// Un espace de travail avec un dossier `Raccourci` qui est un lien vers un dossier extérieur
