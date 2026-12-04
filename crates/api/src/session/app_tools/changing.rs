@@ -14,7 +14,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 
 use super::mind_map::edits_a_mind_map;
-use super::{optional, required, written};
+use super::{given, optional, required, written};
 use crate::ApiError;
 use crate::session::Session;
 
@@ -75,11 +75,7 @@ impl Session {
                 written(&json!({ "trashed": trashed.map_err(|e| e.message)? }))
             }
             AppTool::RenameNote => self.tool_rename_note(arguments),
-            AppTool::MoveNote => {
-                let path = required(arguments, "path")?;
-                let into = arguments["folder"].as_str().unwrap_or_default();
-                written(&self.move_note(path, into).map_err(|e| e.message)?)
-            }
+            AppTool::MoveNote => self.tool_move_note(arguments),
             AppTool::RestoreVersion => self.tool_restore_version(arguments),
             AppTool::ReplaceInNote => self.tool_replace_in_note(arguments),
             AppTool::AddCanvasCard
@@ -116,6 +112,16 @@ impl Session {
             }
             _ => unreachable!("un outil qui ne change rien est joué à part"),
         }
+    }
+
+    /// Range une note dans le dossier `folder`, qui est exigé : jamais la racine par défaut, un
+    /// déplacement involontaire vers la racine se défait mal. La racine est le texte vide.
+    fn tool_move_note(&self, arguments: &Value) -> Result<String, String> {
+        let path = required(arguments, "path")?;
+        let into = given(arguments, "folder").map_err(|missing| {
+            format!("{missing}: give the destination folder, or an empty text for the root")
+        })?;
+        written(&self.move_note(path, into).map_err(|e| e.message)?)
     }
 
     /// Remet dans la note le texte d'une de ses versions.

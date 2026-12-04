@@ -185,12 +185,12 @@ Range une note dans un autre dossier, avec ses pièces jointes et son historique
 | Nom | Type | Obligatoire | Description |
 |---|---|---|---|
 | `path` | texte | oui | Le chemin de la note : `dossier/nom.md`. |
-| `folder` | texte | oui (schéma) | Le dossier d'arrivée depuis l'espace de travail ; `""` pour la racine. Le schéma l'exige, mais un `folder` absent vaut aussi la racine. |
+| `folder` | texte | oui | Le dossier d'arrivée depuis l'espace de travail ; `""` (texte vide) pour la racine. Un `folder` absent n'est plus la racine : il est refusé, pour qu'une note ne soit jamais rangée à la racine par oubli. |
 | `workspace` | texte | non | L'espace de travail visé. |
 
 **Rend** : `path`, le nouveau chemin.
 
-**Erreurs** : « `path` is missing » ; note introuvable ; dossier d'arrivée invalide ou introuvable (« le dossier « … » n'existe pas ») ; fiche d'un CRM (ou événement d'un agenda 12) qu'on sortirait du dossier de son CRM (« … est une fiche d'un CRM … : elle reste dans le dossier de son CRM », fiche 0156 ; la ranger dans ce même dossier, ou dans l'un de ses sous-dossiers, reste permis) ; dossier d'arrivée qui est celui des fiches d'un CRM (ou des événements d'un agenda 12) pour une note qui n'en est pas une fiche (« le dossier « … » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre », fiche 0158) ; note illisible ; stockage indisponible.
+**Erreurs** : « `path` is missing » ; « `folder` is missing: give the destination folder, or an empty text for the root » (absent ou `null`) ; « `folder` must be a text » (un nombre, un booléen, une liste…) ; note introuvable ; dossier d'arrivée invalide ou introuvable (« le dossier « … » n'existe pas ») ; fiche d'un CRM (ou événement d'un agenda 12) qu'on sortirait du dossier de son CRM (« … est une fiche d'un CRM … : elle reste dans le dossier de son CRM », fiche 0156 ; la ranger dans ce même dossier, ou dans l'un de ses sous-dossiers, reste permis) ; dossier d'arrivée qui est celui des fiches d'un CRM (ou des événements d'un agenda 12) pour une note qui n'en est pas une fiche (« le dossier « … » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre », fiche 0158) ; note illisible ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 

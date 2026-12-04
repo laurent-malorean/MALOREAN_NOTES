@@ -337,7 +337,7 @@ fn move_note() -> Described {
          suffix as it); an ordinary note stored in the records folder stays in place. Returns \
          its new path.",
         input(
-            json!({ "path": note_path(), "folder": text("The destination folder from the workspace; `` for the root.") }),
+            json!({ "path": note_path(), "folder": text("The destination folder from the workspace; an empty text for the root. Required: an absent `folder` is refused, never the root.") }),
             &["path", "folder"],
         ),
     )

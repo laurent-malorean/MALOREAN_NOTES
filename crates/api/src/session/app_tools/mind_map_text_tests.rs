@@ -78,7 +78,8 @@ fn a_text_change_with_nothing_given_an_empty_title_or_several_lines_is_refused()
         "the title of a node cannot be empty; nothing was changed"
     );
     assert!(edit(json!({ "title": "a\nb" })).contains("fits on a single line"));
-    assert!(edit(json!({ "title": 3 })).starts_with("nothing to change"));
+    assert_eq!(edit(json!({ "title": 3 })), "`title` must be a text");
+    assert_eq!(edit(json!({ "detail": true })), "`detail` must be a text");
     assert_eq!(text(&session, "p.md"), MAP);
     assert!(session.list_versions("p.md").unwrap().is_empty());
 }
