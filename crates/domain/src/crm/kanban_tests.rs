@@ -164,69 +164,6 @@ fn a_column_counts_its_cards_and_the_late_ones() {
     );
 }
 
-fn finished(count: usize) -> Vec<Action> {
-    (0..count)
-        .map(|n| {
-            action(
-                &format!("a{n:02}"),
-                &format!("statut: Done\ndate: '2026-01-{:02}'\n", n + 1),
-            )
-        })
-        .collect()
-}
-
-#[test]
-fn an_open_column_shows_all_its_cards() {
-    let actions: Vec<Action> = (0..25).map(|n| action(&format!("a{n:02}"), "")).collect();
-    let columns = columns(&Stages::default(), &actions);
-    let shown = column(&columns, "TODO").shown(0);
-    assert_eq!((shown.cards.len(), shown.remaining), (25, 0));
-    assert_eq!(column(&columns, "TODO").shown(3).cards.len(), 25);
-}
-
-#[test]
-fn a_finished_column_shows_the_ten_most_recent_cards_and_what_remains() {
-    let actions = finished(25);
-    let columns = columns(&Stages::default(), &actions);
-    let done = column(&columns, "Done");
-    let shown = done.shown(0);
-    assert_eq!(shown.remaining, 15);
-    assert_eq!(names(shown.cards).first().map(String::as_str), Some("a24"));
-    assert_eq!(names(shown.cards).last().map(String::as_str), Some("a15"));
-    assert_eq!(shown.cards.len(), 10);
-    assert_eq!(done.count(), 25);
-}
-
-#[test]
-fn showing_ten_more_reveals_the_next_ten() {
-    let actions = finished(25);
-    let columns = columns(&Stages::default(), &actions);
-    let done = column(&columns, "Done");
-    assert_eq!(
-        (done.shown(1).cards.len(), done.shown(1).remaining),
-        (20, 5)
-    );
-    assert_eq!(
-        (done.shown(2).cards.len(), done.shown(2).remaining),
-        (25, 0)
-    );
-    assert_eq!(
-        (done.shown(9).cards.len(), done.shown(9).remaining),
-        (25, 0)
-    );
-    assert_eq!(done.shown(usize::MAX).remaining, 0);
-}
-
-#[test]
-fn a_finished_column_of_exactly_ten_cards_has_no_footer() {
-    let actions = finished(10);
-    let columns = columns(&Stages::default(), &actions);
-    let shown = column(&columns, "Done").shown(0);
-    assert_eq!((shown.cards.len(), shown.remaining), (10, 0));
-    let empty = column(&columns, "Cancel").shown(0);
-    assert_eq!((empty.cards.len(), empty.remaining), (0, 0));
-}
-
 fn column_of(count: usize) -> Vec<Action> {
     (1..=count)
         .map(|n| action(&format!("c{n}"), &format!("rang: {n}\n")))

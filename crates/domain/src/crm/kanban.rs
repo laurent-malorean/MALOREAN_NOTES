@@ -24,15 +24,6 @@ pub struct KanbanColumn<'a> {
     pub cards: Vec<&'a Action>,
 }
 
-/// Ce qu'une colonne montre : ses premières cartes et ce qui reste à afficher.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Shown<'a, 'b> {
-    /// Les cartes montrées.
-    pub cards: &'b [&'a Action],
-    /// Le nombre de cartes cachées, dit par « Afficher 10 de plus (N restantes) » ; 0 sans ce pied.
-    pub remaining: usize,
-}
-
 impl<'a> KanbanColumn<'a> {
     /// Le nombre de cartes de la colonne, montré dans son en-tête.
     #[must_use]
@@ -48,25 +39,6 @@ impl<'a> KanbanColumn<'a> {
             .iter()
             .filter(|card| matches!(card.urgency(today), Some(Urgency::Late(_))))
             .count()
-    }
-
-    /// Ce que la colonne montre quand on a cliqué `more` fois sur « Afficher 10 de plus » : une
-    /// colonne ouverte montre toutes ses cartes ; une colonne terminée montre les 10 plus récentes,
-    /// puis 10 de plus à chaque clic.
-    #[must_use]
-    pub fn shown(&self, more: usize) -> Shown<'a, '_> {
-        if self.status.is_open() {
-            return Shown {
-                cards: &self.cards,
-                remaining: 0,
-            };
-        }
-        let limit = CLOSED_PAGE.saturating_mul(more.saturating_add(1));
-        let count = self.cards.len().min(limit);
-        Shown {
-            cards: &self.cards[..count],
-            remaining: self.cards.len() - count,
-        }
     }
 }
 
