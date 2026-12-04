@@ -3,7 +3,10 @@
 # fiche 0148). Deux contrôles, sans rien compiler :
 #   1. Liaisons : `cargo metadata` donne les dépendances de chaque crate du projet (normales, de test, de
 #      construction) ; seules celles du graphe ci-dessous sont permises. `domain` ne dépend de rien d'autre que
-#      de `unicode-normalization` (hors dépendances de test).
+#      de `unicode-normalization` (hors dépendances de test). Une crate peut se prendre elle-même en dépendance de
+#      test (`api = { workspace = true, features = ["testing"] }` dans ses `[dev-dependencies]`) : c'est la façon de
+#      donner à ses tests d'intégration les appuis réservés aux tests (fonctionnalité `testing`) ; ce n'est pas une
+#      liaison vers une autre crate.
 #   2. Effets : `std::fs`, `std::process` et `std::net` (y compris `std::os::<système>::…` et les `use std::{…}`
 #      groupés) n'apparaissent que dans la crate `infrastructure`. Les exceptions sont écrites une à une, avec leur
 #      raison, dans scripts/graphe-des-crates-exceptions.txt (un fichier, un effet, une raison) ; une exception qui
@@ -47,7 +50,9 @@ check_links() {
   # Une dépendance par ligne : crate, dépendance, genre (normal, dev, build).
   jq -r '.packages[] | .name as $crate | .dependencies[] | [$crate, .name, (.kind // "normal")] | @tsv' "$metadata" \
     | while IFS=$'\t' read -r crate name kind; do
-      if printf '%s\n' "$project" | grep -qx "$name"; then
+      if [ "$name" = "$crate" ] && [ "$kind" = dev ]; then
+        continue
+      elif printf '%s\n' "$project" | grep -qx "$name"; then
         allowed=$(printf '%s\n' "$ALLOWED_LINKS" | sed -n "s/^${crate}://p")
         case " $allowed " in
           *" $name "*) ;;

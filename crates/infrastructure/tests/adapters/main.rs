@@ -36,6 +36,7 @@ mod fs_watcher;
 mod json_preferences;
 mod json_preferences_damaged;
 mod local_socket;
+mod locales_catalogs;
 mod logged;
 mod sqlite_index;
 mod sqlite_index_migration;

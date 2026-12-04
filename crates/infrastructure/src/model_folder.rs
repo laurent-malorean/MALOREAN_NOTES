@@ -57,7 +57,9 @@ impl ModelFolder {
 
     /// Comme [`Self::new`], mais les fichiers se téléchargent à `base` (au lieu de
     /// `https://huggingface.co`) et sont ceux de `files` : pour jouer le téléchargement contre
-    /// un serveur local, sans jamais joindre le vrai réseau.
+    /// un serveur local, sans jamais joindre le vrai réseau. Réservé aux tests (fonctionnalité
+    /// `testing`).
+    #[cfg(any(test, feature = "testing"))]
     #[must_use]
     pub fn with_source(
         support_dir: impl AsRef<Path>,

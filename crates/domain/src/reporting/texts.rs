@@ -94,9 +94,10 @@ impl WeekTexts {
         &self.weekdays[day.index()]
     }
 
-    /// Les sept noms de jours, du lundi au dimanche.
+    /// Les sept noms de jours, du lundi au dimanche. (Pour les tests.)
+    #[cfg(test)]
     #[must_use]
-    pub fn weekdays(&self) -> &[String; 7] {
+    pub(crate) fn weekdays(&self) -> &[String; 7] {
         &self.weekdays
     }
 
@@ -334,21 +335,5 @@ fichiers-reporting-section = <jour-semaine> <date>
             WeekTexts::from_catalog(&catalog),
             Err(TextsError::Missing(DATE_KEY))
         );
-    }
-
-    #[test]
-    fn every_embedded_language_has_all_its_reporting_texts() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../locales");
-        for language in crate::default_names::language_codes() {
-            let catalog =
-                std::fs::read_to_string(root.join(language).join("fichiers.ftl")).unwrap();
-            let texts = WeekTexts::from_catalog(&catalog)
-                .unwrap_or_else(|error| panic!("{language} : {error:?}"));
-            // Le titre d'une semaine ordinaire remplit tous ses morceaux.
-            let title = texts.title(49, day("2026-11-30"), day("2026-12-06"));
-            assert!(!title.contains('<'), "{language} : {title}");
-            let section = texts.section(day("2026-12-01"));
-            assert!(!section.contains('<'), "{language} : {section}");
-        }
     }
 }

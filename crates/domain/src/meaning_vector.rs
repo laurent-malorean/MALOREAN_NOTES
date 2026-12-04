@@ -68,6 +68,9 @@ impl MeaningVector {
 
     /// La ressemblance avec `other` : le produit scalaire, de -1 à 1 (1 pour le même sens).
     /// 0 si les dimensions diffèrent : deux vecteurs de modèles différents ne se comparent pas.
+    /// Réservée aux tests et aux contrats de test (fonctionnalité `testing`) : la recherche
+    /// calcule ses scores avec `dot_product`.
+    #[cfg(any(test, feature = "testing"))]
     #[must_use]
     pub fn similarity(&self, other: &Self) -> f32 {
         if self.0.len() != other.0.len() {

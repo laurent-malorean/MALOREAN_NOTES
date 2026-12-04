@@ -10,6 +10,3 @@ crates/app/tests/attaque_mcp/disque.rs | fs | test seulement (fiche 0156) : pré
 crates/app/tests/diagnostic_privacy.rs | fs | test seulement (fiche 0169) : prépare un espace de travail, des préférences et un journal piégés dans un dossier temporaire, puis prouve qu'aucun titre, chemin ni jeton n'atteint le diagnostic local
 crates/app/tests/technical_log_correlation.rs | fs | test seulement (fiche 0167) : prépare un espace de travail temporaire et relit les fichiers du vrai journal technique pour prouver que les événements d'une même action y portent le même numéro de corrélation
 crates/app/tests/technical_log_privacy.rs | fs | test seulement (fiche 0153) : prépare un espace de travail et des préférences abîmées, puis relit les fichiers du journal technique pour prouver qu'aucun contenu ni secret n'y est
-crates/domain/src/default_names.rs | fs | test seulement : liste les fichiers du catalogue `locales/` pour vérifier les noms par défaut
-crates/domain/src/reporting/mod.rs | fs | test seulement : lit `locales/<langue>/fichiers.ftl` pour vérifier le texte du reporting
-crates/domain/src/reporting/texts.rs | fs | test seulement : lit `locales/<langue>/fichiers.ftl` pour vérifier les textes du reporting

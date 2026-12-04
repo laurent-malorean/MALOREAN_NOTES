@@ -140,7 +140,8 @@ impl MeaningWorker {
         );
     }
 
-    /// Attend qu'aucun calcul ne tourne ni ne soit demandé.
+    /// Attend qu'aucun calcul ne tourne ni ne soit demandé. Réservée aux tests.
+    #[cfg(any(test, feature = "testing"))]
     pub(super) fn wait_idle(&self) {
         let state = self.state();
         drop(

@@ -9,6 +9,10 @@ publish.workspace = true
 # Retirer les accents d'un titre pour former un nom de fichier (décomposition Unicode).
 unicode-normalization.workspace = true
 
+[features]
+# Les appuis des tests des autres crates (contrats, tests d'infrastructure) ; absent de l'application livrée.
+testing = []
+
 [dev-dependencies]
 proptest.workspace = true
 

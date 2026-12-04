@@ -2,7 +2,8 @@
 # Preuves de scripts/controle-graphe-crates.sh (fiche 0148), jouées sur un faux dépôt Rust rangé dans un dossier
 # temporaire (GRAPHE_RACINE) :
 #   le graphe permis passe ; une liaison interdite échoue, normale ou de test (api -> infrastructure,
-#   application -> infrastructure, domain -> application) ; `domain` n'accepte qu'`unicode-normalization` hors tests ;
+#   application -> infrastructure, domain -> application) ; une crate qui se prend elle-même en dépendance de test
+#   passe (fonctionnalité `testing`), pas en dépendance normale ; `domain` n'accepte qu'`unicode-normalization` hors tests ;
 #   std::fs, std::process, std::net, std::os::<système>::net et les `use std::{…}` groupés (sur une ou plusieurs
 #   lignes) échouent hors d'infrastructure, passent dans infrastructure ; un commentaire n'en est pas une citation ;
 #   une exception motivée passe ; une exception périmée, sans raison ou d'un effet inconnu échoue ;
@@ -57,6 +58,12 @@ valid_workspace; crate infrastructure '[dependencies]' 'api = { path = "../api" 
 expect_ko "infrastructure -> api" "infrastructure dépend de api"
 valid_workspace; crate domain '[dependencies]' 'application = { path = "../application" }'
 expect_ko "domain -> application" "domain dépend de application"
+valid_workspace; crate api '[dependencies]' 'domain = { path = "../domain" }' 'application = { path = "../application" }' \
+  '[features]' 'testing = []' '[dev-dependencies]' 'api = { path = ".", features = ["testing"] }'
+expect_ok "une crate se prend elle-même en dépendance de test"
+valid_workspace; crate api '[dependencies]' 'domain = { path = "../domain" }' 'application = { path = "../application" }' \
+  '[dev-dependencies]' 'api = { path = "." }' 'infrastructure = { path = "../infrastructure" }'
+expect_ko "la dépendance de test sur soi n'ouvre pas les autres crates" "api dépend de infrastructure (dev)"
 valid_workspace; crate domain '[dependencies]' 'unicode-normalization = "0.1"' 'serde = "1"'
 expect_ko "domain -> serde" "domain dépend de serde"
 valid_workspace; crate domain '[dependencies]' 'unicode-normalization = "0.1"' '[build-dependencies]' 'cc = "1"'
