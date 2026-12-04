@@ -41,6 +41,7 @@ erreurs-piece-jointe-incomplete = Die anzuhängende Datei wurde nicht vollständ
 erreurs-image-incomplete = Das zu sichernde Bild wurde nicht vollständig empfangen
 erreurs-version-disparue = Die Version vom { $version } existiert nicht mehr
 erreurs-stockage-indisponible = Speicher nicht verfügbar: { $raison }
+erreurs-index-non-ouvert = Der Suchindex dieses Arbeitsbereichs konnte nicht geöffnet werden (Datenbank belegt, Zugriff verweigert oder Datenträgerfehler). Es wurde nichts gelöscht und deine Notizen sind unverändert; der Arbeitsbereich ist nicht geöffnet. Versuche es in einem Moment erneut, indem du ihn noch einmal öffnest.
 
 ## Espaces de travail
 erreurs-espace-nom-vide = Der Name des Arbeitsbereichs ist leer

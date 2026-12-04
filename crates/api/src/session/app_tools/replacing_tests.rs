@@ -120,10 +120,18 @@ fn a_repeated_text_is_refused_with_its_lines_unless_all_the_occurrences_are_aske
 fn a_replace_all_that_is_not_true_does_not_replace_every_occurrence() {
     let session = opened(&[("a.md", "# A\nun\nun")]);
 
-    for value in [json!(false), json!("true"), json!(null), json!(1)] {
+    for value in [json!(false), json!(null)] {
         let arguments = json!({ "path": "a.md", "old_text": "un", "new_text": "1",
                                 "replace_all": value });
         assert!(failed(&session, arguments).contains("appears 2 times"));
+    }
+    for value in [json!("true"), json!(1)] {
+        let arguments = json!({ "path": "a.md", "old_text": "un", "new_text": "1",
+                                "replace_all": value });
+        assert_eq!(
+            failed(&session, arguments),
+            "`replace_all` is true or false"
+        );
     }
 
     assert_eq!(text(&session, "a.md"), "# A\nun\nun");

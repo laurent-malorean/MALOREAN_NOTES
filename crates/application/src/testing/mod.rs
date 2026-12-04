@@ -16,6 +16,7 @@ mod fake_health;
 mod fake_meaning;
 mod fake_opener;
 mod fake_preferences;
+mod fake_tree;
 mod fake_voice;
 mod fake_watcher;
 mod fake_writing;

@@ -19,8 +19,22 @@ export interface SavingDeps {
   readonly recent: Pick<RecentNotes, "moved">;
 }
 
+/** Le renommage manqué déjà annoncé pour chaque note : l'enregistrement automatique le retente à chaque pause. */
+type Announced = Map<string, string>;
+
+/** Dit une fois, par note et par nom demandé, que le fichier n'a pas pu suivre le titre. */
+function announceMissedRenaming(deps: SavingDeps, announced: Announced, saved: SaveResult) {
+  if (saved.renamingFailed === null) {
+    announced.delete(saved.path);
+    return;
+  }
+  if (announced.get(saved.path) === saved.renamingFailed) return;
+  announced.set(saved.path, saved.renamingFailed);
+  deps.messages.show(t("notifications-renommage-manque", { nom: saved.renamingFailed }), "warning");
+}
+
 /** Ce qui est tapé dans une colonne est enregistré : la note a peut-être changé de nom. */
-function noteSaved(deps: SavingDeps, from: string, saved: SaveResult) {
+function noteSaved(deps: SavingDeps, announced: Announced, from: string, saved: SaveResult) {
   const { run } = deps.messages;
   if (saved.path !== from) deps.recent.moved((path) => (path === from ? saved.path : path));
   run(
@@ -32,6 +46,7 @@ function noteSaved(deps: SavingDeps, from: string, saved: SaveResult) {
       ),
     ),
   );
+  announceMissedRenaming(deps, announced, saved);
   if (saved.conflictCopy !== null) {
     deps.messages.show(t("notifications-conflit", { copie: saved.conflictCopy }), "warning");
     run(deps.workspace.refreshFolders());
@@ -43,8 +58,9 @@ function noteSaved(deps: SavingDeps, from: string, saved: SaveResult) {
 
 /** Les colonnes, la liste et les messages suivent ce que font les notes partagées. */
 export function savingEvents(deps: SavingDeps): SharedNotesEvents {
+  const announced: Announced = new Map();
   return {
-    saved: (from, saved) => noteSaved(deps, from, saved),
+    saved: (from, saved) => noteSaved(deps, announced, from, saved),
     titled: (path, title) =>
       deps.messages.run(deps.columns.update((now) => noteTitled(now, path, title))),
     deleted: () => deps.messages.show(t("notifications-supprimee"), "warning"),

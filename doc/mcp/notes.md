@@ -91,6 +91,7 @@ Remplace un texte par un autre dans une note simple, avec les règles de la sais
 - `old_text` se recopie à l'identique (majuscules, accents, espaces, retours à la ligne) : jamais un motif. Il est cherché dans tout le fichier, en-tête compris : lire d'abord la note avec `read_note`.
 - Pour insérer, remplacer une ligne par elle-même suivie du nouveau texte ; pour supprimer, donner un `new_text` vide.
 - Si le remplacement change le titre `# …`, le fichier est renommé d'après le nouveau titre : utiliser ensuite le `path` rendu, et penser aux notes qui la lient (voir `rename_note`).
+- Si le texte est remplacé mais que le fichier **ne peut pas être renommé** (stockage occupé, nom pris entre-temps), ce n'est pas une erreur : le texte est écrit, la note garde son ancien `path`, toujours valable, et le résultat porte un champ `warning` qui le dit (« renommage manqué » dans `doc/ontology.md`). Ce que l'IA fait : utiliser le `path` rendu, réessayer `rename_note` plus tard.
 
 **Paramètres** :
 
@@ -102,7 +103,7 @@ Remplace un texte par un autre dans une note simple, avec les règles de la sais
 | `replace_all` | booléen | non | `true` pour remplacer toutes les occurrences ; `false` par défaut, qui refuse un texte présent plusieurs fois. |
 | `workspace` | texte | non | L'espace de travail visé. |
 
-**Rend** : `path` (changé si le titre l'est), `title` (le titre après le remplacement) et `replacements` (le nombre de remplacements).
+**Rend** : `path` (changé si le titre l'est), `title` (le titre après le remplacement) et `replacements` (le nombre de remplacements) ; `warning` (une phrase en anglais) seulement si le fichier n'a pas pu être renommé.
 
 **Erreurs** (rien n'est changé) :
 
@@ -184,12 +185,12 @@ Range une note dans un autre dossier, avec ses pièces jointes et son historique
 | Nom | Type | Obligatoire | Description |
 |---|---|---|---|
 | `path` | texte | oui | Le chemin de la note : `dossier/nom.md`. |
-| `folder` | texte | oui (schéma) | Le dossier d'arrivée depuis l'espace de travail ; `""` pour la racine. Le schéma l'exige, mais un `folder` absent vaut aussi la racine. |
+| `folder` | texte | oui | Le dossier d'arrivée depuis l'espace de travail ; `""` (texte vide) pour la racine. Un `folder` absent n'est plus la racine : il est refusé, pour qu'une note ne soit jamais rangée à la racine par oubli. |
 | `workspace` | texte | non | L'espace de travail visé. |
 
 **Rend** : `path`, le nouveau chemin.
 
-**Erreurs** : « `path` is missing » ; note introuvable ; dossier d'arrivée invalide ou introuvable (« le dossier « … » n'existe pas ») ; fiche d'un CRM (ou événement d'un agenda 12) qu'on sortirait du dossier de son CRM (« … est une fiche d'un CRM … : elle reste dans le dossier de son CRM », fiche 0156 ; la ranger dans ce même dossier, ou dans l'un de ses sous-dossiers, reste permis) ; dossier d'arrivée qui est celui des fiches d'un CRM (ou des événements d'un agenda 12) pour une note qui n'en est pas une fiche (« le dossier « … » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre », fiche 0158) ; note illisible ; stockage indisponible.
+**Erreurs** : « `path` is missing » ; « `folder` is missing: give the destination folder, or an empty text for the root » (absent ou `null`) ; « `folder` must be a text » (un nombre, un booléen, une liste…) ; note introuvable ; dossier d'arrivée invalide ou introuvable (« le dossier « … » n'existe pas ») ; fiche d'un CRM (ou événement d'un agenda 12) qu'on sortirait du dossier de son CRM (« … est une fiche d'un CRM … : elle reste dans le dossier de son CRM », fiche 0156 ; la ranger dans ce même dossier, ou dans l'un de ses sous-dossiers, reste permis) ; dossier d'arrivée qui est celui des fiches d'un CRM (ou des événements d'un agenda 12) pour une note qui n'en est pas une fiche (« le dossier « … » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre », fiche 0158) ; note illisible ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 

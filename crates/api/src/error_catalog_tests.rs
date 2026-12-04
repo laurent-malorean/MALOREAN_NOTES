@@ -105,6 +105,7 @@ fn app_errors() -> Vec<AppError> {
         AppError::OpenWorkspaceKept("Notes".into()),
         AppError::VersionNotFound(Version::parse("2026-11-18 14h30").unwrap()),
         AppError::StorageUnavailable("disque plein".into()),
+        AppError::IndexNotOpened,
         AppError::SelectionTooLong { limit: 5000 },
         AppError::AssistantRefused,
         AppError::AssistantFailed("trop long".into()),
@@ -132,7 +133,12 @@ fn app_errors() -> Vec<AppError> {
         AppError::EventAlreadyClosed,
         AppError::EventNotClosed,
         AppError::EmptyQuestion,
-        // Réservés aux outils des IA : dits tels quels.
+    ]
+}
+
+/// Les refus réservés aux outils des IA : dits tels quels.
+fn tool_only_errors() -> Vec<AppError> {
+    vec![
         AppError::WorkspaceNotAllowed {
             name: "Perso".into(),
             allowed: vec!["Notes".into(), "Travail".into()],
@@ -305,6 +311,7 @@ fn state_texts() -> Vec<ApiError> {
 
 fn api_errors() -> Vec<ApiError> {
     let mut errors: Vec<ApiError> = app_errors().into_iter().map(ApiError::from).collect();
+    errors.extend(tool_only_errors().into_iter().map(ApiError::from));
     errors.extend(state_texts());
     errors.extend(voice_and_crm_errors().into_iter().map(ApiError::from));
     errors.extend(filled_folder_errors().into_iter().map(ApiError::from));

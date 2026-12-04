@@ -18,10 +18,16 @@ pub(super) struct ReplacedText {
     pub title: String,
     /// Le nombre d'occurrences remplacées.
     pub replacements: usize,
+    /// Dit à l'IA que le texte est remplacé mais que le fichier n'a pas pu être renommé d'après
+    /// le nouveau titre : la note garde son chemin, toujours valable. Absent sinon.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub warning: Option<String>,
 }
 
 impl Session {
-    /// Enregistre une note ; rend son chemin, dont le nom a peut-être changé avec le titre.
+    /// Enregistre une note ; rend son chemin, dont le nom a peut-être changé avec le titre (si le
+    /// renommage échoue après l'écriture, la note garde son chemin et `renaming_failed` dit le nom
+    /// demandé : le texte est enregistré, ce n'est pas un échec).
     /// `fingerprint` est l'empreinte de la note telle que l'interface l'a lue ou enregistrée :
     /// si le fichier a changé ailleurs depuis, sa version est gardée dans une copie de conflit.
     ///
@@ -51,6 +57,10 @@ impl Session {
                 fingerprint: saved.fingerprint.as_str().to_owned(),
                 conflict_copy: saved.conflict_copy.as_ref().map(NotePath::to_path),
                 tags_changed: saved.tags_changed,
+                renaming_failed: saved
+                    .renaming_failed
+                    .as_ref()
+                    .map(|wanted| wanted.as_str().to_owned()),
             })
         })
     }
@@ -77,6 +87,7 @@ impl Session {
             path: renamed.path.to_path(),
             conflict_copy: None,
             tags_changed: false,
+            renaming_failed: None,
         })
     }
 
@@ -111,6 +122,13 @@ impl Session {
             title: displayed_title_of_note(&done.content, done.path.name()),
             path: done.path.to_path(),
             replacements: done.count,
+            warning: done.renaming_failed.map(|wanted| {
+                format!(
+                    "The text is replaced and saved, but the file could not be renamed after the new title (`{}`): the note keeps its path `{}`, which stays valid. The notes that link to it are unchanged.",
+                    wanted.as_str(),
+                    done.path.to_path()
+                )
+            }),
         })
     }
 }
@@ -230,5 +248,94 @@ mod tests {
             error.message,
             "empreinte de note invalide : « pas-une-empreinte »"
         );
+    }
+
+    fn opened_with(store: &Arc<InMemoryNoteStore>) -> Session {
+        let session = Session::new(
+            Arc::new(FakeOpener::new(Arc::clone(store))),
+            Arc::new(FakePreferences::default()),
+            Arc::new(FixedClock::default()),
+        );
+        session.add_workspace("Notes", "/Users/moi/Notes").unwrap();
+        session
+    }
+
+    fn refusing_to_rename(note: &str) -> Arc<InMemoryNoteStore> {
+        let store = Arc::new(InMemoryNoteStore::with_notes(&[(note, "# Alpha")]));
+        store.fail_moves_of(
+            &NotePath::parse(note).unwrap(),
+            application::StoreError::Unavailable("disque occupé".into()),
+        );
+        store
+    }
+
+    #[test]
+    fn a_save_whose_rename_fails_succeeds_under_the_old_path_and_names_the_wanted_file() {
+        let store = refusing_to_rename("a.md");
+        let session = opened_with(&store);
+        let read = session.read_note("a.md").unwrap();
+        let saved = session
+            .save_note("a.md", "# Bêta\ntexte", &read.fingerprint)
+            .unwrap();
+        assert_eq!(saved.path, "a.md");
+        assert_eq!(saved.title, "Bêta");
+        assert_eq!(saved.renaming_failed.as_deref(), Some("beta.md"));
+        let reread = session.read_note("a.md").unwrap();
+        assert_eq!(reread.content, "# Bêta\ntexte");
+        assert_eq!(saved.fingerprint, reread.fingerprint);
+        let found = session
+            .search_notes("texte", crate::NoteOrderItem::Modified)
+            .unwrap();
+        assert_eq!(
+            found
+                .iter()
+                .map(|item| item.path.as_str())
+                .collect::<Vec<_>>(),
+            ["a.md"]
+        );
+    }
+
+    #[test]
+    fn a_save_that_renames_names_no_failure() {
+        let session = opened(&[("a.md", "# Alpha")]);
+        let read = session.read_note("a.md").unwrap();
+        let saved = session
+            .save_note("a.md", "# Bêta", &read.fingerprint)
+            .unwrap();
+        assert_eq!(saved.renaming_failed, None);
+    }
+
+    #[test]
+    fn a_menu_rename_whose_file_cannot_follow_is_still_an_error() {
+        let session = opened_with(&refusing_to_rename("a.md"));
+        assert!(session.rename_note("a.md", "Bêta").is_err());
+    }
+
+    #[test]
+    fn a_text_replacement_whose_rename_fails_warns_the_ai_in_english() {
+        let session = opened_with(&refusing_to_rename("a.md"));
+        let replaced = session
+            .replace_in_note("a.md", "# Alpha", "# Bêta", false)
+            .unwrap();
+        assert_eq!(replaced.path, "a.md");
+        assert_eq!(
+            replaced.warning.as_deref(),
+            Some(
+                "The text is replaced and saved, but the file could not be renamed after the new title (`beta.md`): the note keeps its path `a.md`, which stays valid. The notes that link to it are unchanged."
+            )
+        );
+        let json = serde_json::to_value(&replaced).unwrap();
+        assert!(json["warning"].is_string());
+    }
+
+    #[test]
+    fn a_text_replacement_that_renames_has_no_warning_field() {
+        let session = opened(&[("a.md", "# Alpha")]);
+        let replaced = session
+            .replace_in_note("a.md", "# Alpha", "# Bêta", false)
+            .unwrap();
+        assert_eq!(replaced.warning, None);
+        let json = serde_json::to_value(&replaced).unwrap();
+        assert!(json.get("warning").is_none());
     }
 }

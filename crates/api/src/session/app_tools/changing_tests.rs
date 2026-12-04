@@ -157,7 +157,11 @@ fn a_moved_note_keeps_its_name_in_its_new_folder() {
         json!({ "path": "a.md", "folder": "Travail" }),
     );
     assert_eq!(moved, json!({ "path": "Travail/a.md" }));
-    let back = done(&session, "move_note", json!({ "path": "Travail/b.md" }));
+    let back = done(
+        &session,
+        "move_note",
+        json!({ "path": "Travail/b.md", "folder": "" }),
+    );
     assert_eq!(back, json!({ "path": "b.md" }));
 }
 
@@ -247,7 +251,7 @@ fn tags_must_be_a_list_of_writable_tags() {
     );
     assert_eq!(
         failed(&session, "add_tags", json!({ "path": "a.md", "tags": "x" })),
-        missing
+        "`tags` is a list of texts"
     );
     assert_eq!(
         failed(
@@ -259,7 +263,7 @@ fn tags_must_be_a_list_of_writable_tags() {
     );
     assert_eq!(
         failed(&session, "add_tags", json!({ "path": "a.md", "tags": [3] })),
-        "invalid tag: ``"
+        "`tags` is a list of texts"
     );
     assert_eq!(text(&session, "a.md"), "# A");
 }

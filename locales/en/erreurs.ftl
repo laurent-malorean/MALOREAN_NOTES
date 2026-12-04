@@ -41,6 +41,7 @@ erreurs-piece-jointe-incomplete = The file to attach wasn’t received in full
 erreurs-image-incomplete = The image to save wasn’t received in full
 erreurs-version-disparue = The version from { $version } no longer exists
 erreurs-stockage-indisponible = Storage unavailable: { $raison }
+erreurs-index-non-ouvert = The search index of this workspace could not be opened (database busy, permission denied or disk error). Nothing was deleted and your notes are untouched; the workspace is not open. Try again in a moment by opening it again.
 
 ## Espaces de travail
 erreurs-espace-nom-vide = The workspace name is empty

@@ -5,6 +5,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use domain::{AttachmentName, FileName, Folder, Modified, Moment, NotePath};
 
+use super::fake_tree::{add_with_parents, same_file_taken, transfer};
 use crate::{
     AttachmentLocation, Clock, IndexedNote, NoteGuard, NoteLocks, NoteStamp, NoteStore, StoreError,
     StoredNote, TrashContents,
@@ -39,6 +40,8 @@ struct State {
     failing_folder_targets: BTreeSet<Folder>,
     /// Les notes dont la lecture échoue (elles existent, mais le stockage ne les rend pas).
     unreadable_notes: BTreeSet<NotePath>,
+    /// Les notes dont le déplacement ou le renommage échoue, avec l'erreur rendue.
+    failing_moves: BTreeMap<NotePath, StoreError>,
     tick: u64,
     /// Écrire dans un dossier qui n'existe pas échoue, comme sur le disque.
     requiring_folders: bool,
@@ -76,54 +79,6 @@ impl State {
             }
             self.trashed_folders.remove(&current);
             current = parent;
-        }
-    }
-}
-
-fn add_with_parents(folders: &mut BTreeSet<Folder>, folder: &Folder) {
-    let mut current = folder.clone();
-    while let Some(parent) = current.parent() {
-        folders.insert(current);
-        current = parent;
-    }
-}
-
-type Notes = BTreeMap<NotePath, (String, Modified)>;
-
-/// Une autre note que `except` porte ce nom, casse et forme Unicode ignorées : sur le disque du
-/// Mac, c'est le même fichier.
-fn same_file_taken(notes: &Notes, path: &NotePath, except: &NotePath) -> bool {
-    notes.keys().any(|other| {
-        other != except && other.folder() == path.folder() && other.name().same_file_as(path.name())
-    })
-}
-
-/// Déplace d'un ensemble à l'autre les dossiers et les notes qui sont dans `from`, vers `to`.
-fn transfer(
-    (from_folders, from_notes): (&mut BTreeSet<Folder>, &mut Notes),
-    (to_folders, to_notes): (&mut BTreeSet<Folder>, &mut Notes),
-    from: &Folder,
-    to: &Folder,
-) {
-    add_with_parents(to_folders, to);
-    let moved: Vec<Folder> = from_folders
-        .iter()
-        .filter(|f| f.is_within(from))
-        .cloned()
-        .collect();
-    for folder in moved {
-        from_folders.remove(&folder);
-        to_folders.insert(folder.moved(from, to));
-    }
-    let notes: Vec<NotePath> = from_notes
-        .keys()
-        .filter(|n| n.folder().is_within(from))
-        .cloned()
-        .collect();
-    for note in notes {
-        if let Some(value) = from_notes.remove(&note) {
-            let path = NotePath::new(note.folder().moved(from, to), note.name().clone());
-            to_notes.insert(path, value);
         }
     }
 }
@@ -178,6 +133,12 @@ impl InMemoryNoteStore {
         self.state().unreadable_notes.insert(name.clone());
     }
 
+    /// Fait échouer tout déplacement ou renommage de la note `name` avec `error`, jusqu'à
+    /// [`Self::stop_failing`] ; la note reste alors à sa place.
+    pub fn fail_moves_of(&self, name: &NotePath, error: StoreError) {
+        self.state().failing_moves.insert(name.clone(), error);
+    }
+
     /// Le dossier de l'espace de travail ne se lit plus : la liste des noms d'un dossier échoue
     /// ([`StoreError::Unavailable`]), jusqu'à [`Self::stop_failing`].
     pub fn become_unreadable(&self) {
@@ -190,6 +151,7 @@ impl InMemoryNoteStore {
         state.failing.clear();
         state.failing_folder_targets.clear();
         state.unreadable_notes.clear();
+        state.failing_moves.clear();
         state.unreadable = false;
     }
 
@@ -285,6 +247,9 @@ impl NoteStore for InMemoryNoteStore {
 
     fn move_note(&self, from: &NotePath, to: &NotePath) -> Result<(), StoreError> {
         let mut state = self.state();
+        if let Some(error) = state.failing_moves.get(from) {
+            return Err(error.clone());
+        }
         if !state.notes.contains_key(from) {
             return Err(StoreError::NotFound(from.clone()));
         }

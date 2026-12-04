@@ -25,6 +25,7 @@ const result = (path: string, fingerprint = "f-enregistree"): SaveResult => ({
   fingerprint,
   conflictCopy: null,
   tagsChanged: false,
+  renamingFailed: null,
 });
 
 describe("enregistrement automatique", () => {
@@ -288,6 +289,7 @@ describe("enregistrement automatique : empreinte de la note", () => {
         fingerprint: "f",
         conflictCopy: "a (conflit).md",
         tagsChanged: false,
+        renamingFailed: null,
       }),
       onSaved: (done) => copies.push(done.conflictCopy),
     });

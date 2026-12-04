@@ -34,7 +34,7 @@ Pistes regardées :
   - chaque écriture, déplacement, renommage, mise à la corbeille et restauration faits par l'application passe par `IndexedStore`, qui met l'index à jour aussitôt ; un dossier déplacé, mis à la corbeille ou restauré relance la mise à jour par relevés ;
   - un changement fait hors de l'application (surveillance) met l'index à jour avant d'être annoncé à la page ;
   - la commande « Reconstruire l'index » de la palette repart d'une base neuve et relit chaque note ;
-  - une base qui ne s'ouvre pas, n'a pas ses tables ou porte un autre numéro de format (`user_version`, constante `FORMAT_VERSION`) est remplacée par une base vide, aussitôt remplie ; une base qui se révèle abîmée en cours d'usage perd son fichier, et la reconstruction (demandée, ou au prochain lancement) repart de zéro.
+  - une base que le moteur dit abîmée (ou qui n'est pas une base), qui n'a pas ses tables ou qui porte un autre numéro de format (`user_version`, constante `FORMAT_VERSION`) est remplacée par une base vide, aussitôt remplie ; une base qui ne s'ouvre pas pour une autre cause (occupée, droits, entrée-sortie) n'est jamais effacée : l'espace de travail n'est pas ouvert et l'erreur est dite (fiche 0170) ; une base qui se révèle abîmée en cours d'usage perd son fichier, et la reconstruction (demandée, ou au prochain lancement) repart de zéro.
 - **Contrôle à l'ouverture volontairement léger** (en-tête, format, tables) : `PRAGMA quick_check` relisait toute la base et coûtait 100 ms à chaque ouverture, plus que l'ouverture elle-même.
 - **Dépendance** : `rusqlite` avec SQLite compilé dans l'application (`bundled`), FTS5 compris. Licences MIT (SQLite lui-même est dans le domaine public) : déjà acceptées par `deny.toml`, qui n'a pas changé.
 

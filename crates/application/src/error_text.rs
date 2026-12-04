@@ -89,6 +89,7 @@ impl HasErrorText for AppError {
             Self::VersionNotFound(version) => {
                 ErrorText::new("erreurs-version-disparue").with("version", version.id())
             }
+            Self::IndexNotOpened => ErrorText::new("erreurs-index-non-ouvert"),
             Self::StorageUnavailable(reason) => {
                 ErrorText::new("erreurs-stockage-indisponible").with("raison", reason)
             }

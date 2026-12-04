@@ -129,7 +129,7 @@ impl<'a> RenameNote<'a> {
         }
         let saved = self
             .saving
-            .execute(note, &content, &Fingerprint::of(&current));
+            .execute_renaming(note, &content, &Fingerprint::of(&current));
         match saved {
             Ok(saved) => Ok(RenamedNote {
                 content: self.store.read(&saved.path)?.content,
@@ -333,6 +333,19 @@ mod tests {
         let renamed = w.rename("alpha.md", "Alpha").unwrap();
         assert_eq!(renamed.path, path("alpha.md"));
         assert_eq!(w.text("alpha.md"), "# Alpha");
+    }
+
+    #[test]
+    fn a_rename_the_file_cannot_follow_is_a_failure_for_the_menu_that_asked_for_it() {
+        let w = workspace(&[("alpha.md", "# Alpha")]);
+        w.store.fail_moves_of(
+            &path("alpha.md"),
+            crate::StoreError::Unavailable("disque occupé".into()),
+        );
+        assert!(matches!(
+            w.rename("alpha.md", "Beta").unwrap_err(),
+            AppError::StorageUnavailable(_)
+        ));
     }
 
     #[test]

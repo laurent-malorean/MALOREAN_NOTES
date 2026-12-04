@@ -3,7 +3,7 @@
 //! liens suivis), le stockage met l'index à jour.
 
 use domain::replacing::replaced;
-use domain::{ContentType, Fingerprint, NotePath, Title};
+use domain::{ContentType, FileName, Fingerprint, NotePath, Title};
 
 use crate::use_cases::{KeepVersion, SaveNote};
 use crate::{AppError, Clock, History, NoteEdit, NoteStore};
@@ -19,6 +19,9 @@ pub struct ReplacedNote {
     pub fingerprint: Fingerprint,
     /// Le nombre d'occurrences remplacées.
     pub count: usize,
+    /// Le nom de fichier que le nouveau titre demandait, si le renommage a échoué : le texte est
+    /// remplacé, la note garde son ancien chemin.
+    pub renaming_failed: Option<FileName>,
 }
 
 /// Remplace un texte par un autre dans une note simple.
@@ -49,9 +52,9 @@ impl<'a> ReplaceInNote<'a> {
     /// [`AppError::ReplacementRefused`] si la note n'est pas une note simple (cahier de
     /// recherche, carte mentale, canvas, CRM), si le texte à remplacer est vide, absent, égal au
     /// nouveau ou répété sans `replace_all` ; [`AppError::NoteNotFound`] si la note n'existe pas ;
-    /// [`AppError::NoteUnreadable`] si elle n'est pas du texte UTF-8 ; [`AppError::NameTaken`] si
-    /// le nom tiré du nouveau titre est pris entre-temps ; [`AppError::StorageUnavailable`] si
-    /// le stockage ou l'historique ne répond pas.
+    /// [`AppError::NoteUnreadable`] si elle n'est pas du texte UTF-8 ; [`AppError::StorageUnavailable`]
+    /// si le stockage ou l'historique ne répond pas. Un renommage qui échoue après le
+    /// remplacement n'est pas une erreur : la note garde son chemin (`renaming_failed`).
     pub fn execute(
         &self,
         note: &NotePath,
@@ -67,20 +70,22 @@ impl<'a> ReplaceInNote<'a> {
         self.keeping.keep(note, current)?;
         // Le fichier ne change de nom que si le remplacement change le titre : un chemin que l'IA
         // vient d'utiliser reste valable tant qu'elle ne touche pas au titre.
-        let (path, fingerprint) = if Title::of(current) == Title::of(&done.content) {
+        let (path, fingerprint, renaming_failed) = if Title::of(current) == Title::of(&done.content)
+        {
             edit.overwrite(&open, &done.content)?;
-            (note.clone(), Fingerprint::of(&done.content))
+            (note.clone(), Fingerprint::of(&done.content), None)
         } else {
             let saved = self
                 .saving
                 .execute(note, &done.content, &Fingerprint::of(current))?;
-            (saved.path, saved.fingerprint)
+            (saved.path, saved.fingerprint, saved.renaming_failed)
         };
         Ok(ReplacedNote {
             content: self.store.read(&path)?.content,
             path,
             fingerprint,
             count: done.count,
+            renaming_failed,
         })
     }
 }
@@ -217,6 +222,36 @@ mod tests {
         );
         assert_eq!(replaced.content, workspace.text("lisbonne.md"));
         assert!(workspace.store.read(&path("voyage.md")).is_err());
+    }
+
+    #[test]
+    fn a_new_title_whose_rename_fails_keeps_the_old_path_and_says_so() {
+        let workspace = workspace(&[("voyage.md", "# Voyage\n![vue](voyage.assets/vue.png)")]);
+        workspace.store.fail_moves_of(
+            &path("voyage.md"),
+            crate::StoreError::Unavailable("disque occupé".into()),
+        );
+        let replaced = workspace
+            .replace("voyage.md", "# Voyage", "# Lisbonne", false)
+            .unwrap();
+        let written = "# Lisbonne\n![vue](voyage.assets/vue.png)";
+        assert_eq!(replaced.path, path("voyage.md"));
+        assert_eq!(replaced.content, written);
+        assert_eq!(replaced.fingerprint, Fingerprint::of(written));
+        assert_eq!(workspace.text("voyage.md"), written);
+        assert_eq!(
+            replaced.renaming_failed,
+            Some(domain::FileName::parse("lisbonne.md").unwrap())
+        );
+    }
+
+    #[test]
+    fn a_replacement_that_keeps_the_title_reports_no_failed_rename() {
+        let workspace = workspace(&[("a.md", "# Pain\nfarine")]);
+        let replaced = workspace
+            .replace("a.md", "farine", "levain", false)
+            .unwrap();
+        assert_eq!(replaced.renaming_failed, None);
     }
 
     #[test]
