@@ -27,12 +27,12 @@ function statusPanel(view: { state: EditorState }): Panel {
   return {
     dom,
     update(update) {
-      // Stryker disable ConditionalExpression,EqualityOperator: optimisation — recompter à chaque mise à jour donnerait le même bandeau.
+      // Stryker disable ConditionalExpression: optimisation — recompter à chaque mise à jour donnerait le même bandeau.
       const pageChanged =
         update.startState.facet(charactersPerPage) !== update.state.facet(charactersPerPage);
       if (update.docChanged || update.selectionSet || pageChanged)
         dom.textContent = statusText(update.state);
-      // Stryker restore ConditionalExpression,EqualityOperator
+      // Stryker restore ConditionalExpression
     },
   };
 }

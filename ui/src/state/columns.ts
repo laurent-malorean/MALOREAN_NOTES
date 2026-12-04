@@ -55,7 +55,6 @@ export const columnsStarted: Columns = {
 
 /** La colonne active. */
 export function activeColumn(columns: Columns): Column {
-  // Stryker disable next-line all: l'état garantit que la colonne active existe ; la seconde branche n'est là que pour TypeScript.
   return columns.list.find((column) => column.id === columns.active) ?? (columns.list[0] as Column);
 }
 

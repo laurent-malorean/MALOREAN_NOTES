@@ -1,5 +1,3 @@
-# motif : les dépendances ne sont pas notre code
-node_modules/
 # motif : types fabriqués par ts-rs à chaque `cargo test` : on ne les met pas en forme à la main
 src/bridge/generated/
 # motif : code d'essai de l'application réelle, joué tel quel dans sa fenêtre

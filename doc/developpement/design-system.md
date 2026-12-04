@@ -13,7 +13,7 @@ Ce qui fixe l'apparence et le comportement communs de l'interface. Décision : f
 
 Sens des dépendances : un écran emploie des composants assemblés et de base ; un composant assemblé emploie des composants de base ; un composant de base n'emploie que les variables du thème et d'autres composants de base.
 
-Ce qu'un composant peut importer (fiche 0164), tests exceptés (un test peut monter un écran pour vérifier l'emploi du composant) :
+Ce qu'un composant peut importer (fiche 0164), tests des composants assemblés exceptés (un test peut monter un écran pour vérifier l'emploi du composant ; aucun test de composant de base n'a eu besoin de cette exception, elle n'y est donc pas écrite) :
 
 - **Permis** : les composants de son niveau et ceux du niveau au-dessous (un composant assemblé emploie un composant de base), `ui/src/i18n/` (textes du catalogue, dates, nombres), `ui/src/state/` (logique sans DOM : listes de boutons, calculs), `ui/src/editor/` pour une constante ou un outil sans écran (la marque qui écarte un champ de la saisie vocale), les feuilles de style de son dossier, et `import type` depuis `ui/src/bridge/` (un type généré depuis Rust).
 - **Refusé** : un écran (`ui/src/screens/`), un module de l'application (`ui/src/app/`), le code d'essai (`ui/src/essai/`), l'assemblage (`main.ts`, `entry.ts`), un appel à Rust (un import qui n'est pas `import type` depuis `ui/src/bridge/`) ; pour un composant de base, en plus, un composant assemblé. Un composant reçoit ce qu'il lui faut en paramètre : c'est l'écran qui appelle Rust et lui passe les données.

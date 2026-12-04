@@ -5,10 +5,6 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   // Un commentaire `eslint-disable` qui ne désactive plus rien est une exception périmée : ESLint la refuse (par défaut il avertit seulement).
   { linterOptions: { reportUnusedDisableDirectives: "error" } },
-  {
-    // motif : dépendances et types fabriqués par ts-rs, qu'aucun humain n'écrit
-    ignores: ["node_modules/", "src/bridge/generated/"],
-  },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {
@@ -75,18 +71,18 @@ export default tseslint.config(
     rules: { "max-lines-per-function": "off" },
   },
   // Sens des dépendances entre niveaux du design system (fiche 0164) : un composant de base n'emploie ni composant
-  // assemblé ni écran, un composant assemblé n'emploie aucun écran. Les tests en sont exceptés : ils peuvent monter un
-  // écran pour vérifier l'emploi du composant. Preuves : scripts/test-controle-composants.sh.
+  // assemblé ni écran, un composant assemblé n'emploie aucun écran. Les tests des composants assemblés en sont exceptés :
+  // ils peuvent monter un écran pour vérifier l'emploi du composant. Aucun test de composant de base n'en a besoin
+  // (retirer l'exception ne change aucun résultat, vérifié le 04/12/2026) : celui qui en aurait besoin l'ajoute, motivée.
+  // Preuves : scripts/test-controle-composants.sh.
   {
     files: ["src/components/assembled/**/*.ts"],
-    // motif : un test monte un écran pour vérifier l'emploi du composant (voir le commentaire plus haut)
+    // motif : un test d'un composant assemblé monte un écran pour vérifier l'emploi du composant (voir le commentaire plus haut)
     ignores: ["**/*.test.ts"],
     rules: { "@typescript-eslint/no-restricted-imports": ["error", componentImports([])] },
   },
   {
     files: ["src/components/base/**/*.ts"],
-    // motif : un test monte un écran pour vérifier l'emploi du composant (voir le commentaire plus haut)
-    ignores: ["**/*.test.ts"],
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",

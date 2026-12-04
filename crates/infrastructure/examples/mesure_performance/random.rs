@@ -75,10 +75,6 @@ impl Random {
     pub(crate) fn signed_unit(&mut self) -> f32 {
         // 24 bits : un `f32` les représente tous exactement.
         let bits = u32::try_from(self.next_u64() >> 40).unwrap_or_default();
-        #[expect(
-            clippy::cast_precision_loss,
-            reason = "24 bits tiennent exactement dans un f32"
-        )]
         let unit = bits as f32 / 8_388_608.0;
         unit - 1.0
     }

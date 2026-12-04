@@ -109,7 +109,7 @@ const linkStyle = ViewPlugin.fromClass(
       this.decorations = decorations(view);
     }
     update(update: ViewUpdate) {
-      // Stryker disable next-line ConditionalExpression,LogicalOperator: optimisation — tout redécorer à chaque mise à jour donnerait le même affichage.
+      // Stryker disable next-line ConditionalExpression: optimisation — tout redécorer à chaque mise à jour donnerait le même affichage.
       if (update.docChanged || update.viewportChanged || update.selectionSet || update.focusChanged)
         this.decorations = decorations(update.view);
     }

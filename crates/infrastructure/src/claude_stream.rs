@@ -276,11 +276,8 @@ fn usage_limits(value: &Value) -> Option<ClaudeEvent> {
 }
 
 /// Une part (de 0 à 1) en pourcentage arrondi.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "la conversion d'un flottant en entier sature : une part négative donne 0"
-)]
+///
+/// Un flottant converti en entier sature : une part négative donne 0.
 fn percent(share: f64) -> u32 {
     (share * 100.0).round() as u32
 }

@@ -57,13 +57,14 @@ export default defineConfig({
       provider: "istanbul",
       reportsDirectory: "../build/coverage",
       include: ["src/**/*.ts"],
-      // motif : l'essai de l'application réelle (index.ts, scenarios/) ne se joue que dans la vraie fenêtre :
-      // sa logique (runner, png, conduct, wait) est testée, ses scénarios sont le test.
+      // motif : les types générés (bridge/generated/) n'ont aucun code ; aucun test unitaire ne charge les autres fichiers, qui se jouent dans la vraie fenêtre ou dans les parcours complets
+      // (e2e/) : l'assemblage (main.ts, 150 lignes au plus par scripts/ci.sh), l'entrée de la page (entry.ts), et l'essai de
+      // l'application réelle (essai/index.ts, essai/scenarios/ : sa logique (runner, png, conduct, wait) est testée,
+      // ses scénarios sont le test).
       exclude: [
         ...["src/**/*.test.ts", "src/bridge/generated/**", "src/main.ts", "src/entry.ts"],
         ...["src/essai/index.ts", "src/essai/scenarios/**"],
       ],
-      // main.ts (assemblage) est couvert par les parcours complets (e2e/).
       // Seuils qui ne baissent jamais : on les relève quand la couverture monte.
       thresholds: { lines: 98, statements: 98, branches: 94, functions: 98 },
     },
