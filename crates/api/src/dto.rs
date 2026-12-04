@@ -379,6 +379,18 @@ pub struct TrashedNoteItem {
     pub title: String,
 }
 
+/// Ce que la mise à la corbeille d'une note a réellement déplacé.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct NoteTrashed {
+    /// Le chemin de la note dans la corbeille.
+    pub path: String,
+    /// Les chemins d'origine des fichiers partis : la note et, pour un CRM ou un agenda 12, ses
+    /// fiches ou ses événements ; jamais une note ordinaire restée dans leur dossier.
+    pub moved: Vec<String>,
+}
+
 /// Ce que contient la corbeille.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]

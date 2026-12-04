@@ -9,7 +9,8 @@ use tauri::{Runtime, State};
 
 use crate::{
     ApiError, AttachedFile, IndexOverviewItem, LinkingNoteItem, NoteContent, NoteListItem,
-    NoteOrderItem, SaveResult, SavedNote, SearchResultItem, Session, TrashInfo, WorkspaceNoteItem,
+    NoteOrderItem, NoteTrashed, SaveResult, SavedNote, SearchResultItem, Session, TrashInfo,
+    WorkspaceNoteItem,
 };
 
 /// Événement envoyé à l'interface quand l'espace de travail change hors de l'application ;
@@ -321,13 +322,14 @@ pub async fn unpin_note(session: SharedSession<'_>, path: String) -> Result<Note
     in_background(move || session.unpin_note(&path)).await
 }
 
-/// Place une note dans la corbeille ; rend son chemin dans la corbeille.
+/// Place une note dans la corbeille ; rend son chemin dans la corbeille et les chemins d'origine
+/// des fichiers effectivement partis.
 ///
 /// # Errors
 ///
 /// Le message de l'erreur, prêt à afficher : voir la méthode correspondante de [`Session`].
 #[tauri::command]
-pub async fn trash_note(session: SharedSession<'_>, path: String) -> Result<String, ApiError> {
+pub async fn trash_note(session: SharedSession<'_>, path: String) -> Result<NoteTrashed, ApiError> {
     let session = Arc::clone(&session);
     in_background(move || session.trash_note(&path)).await
 }

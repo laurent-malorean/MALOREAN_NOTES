@@ -57,6 +57,28 @@ fn trashing_a_crm_by_the_tool_takes_its_fiches_out_of_the_index_and_the_folder_l
 }
 
 #[test]
+fn the_crm_reports_the_files_that_left_and_not_an_ordinary_note_of_its_folder() {
+    let session = opened(&[
+        ("toto/crm1.md", CRM),
+        ("toto/crm1/actions/a.md", ACTION),
+        ("toto/crm1/personnes/p.md", PERSON),
+        ("toto/crm1/idée.md", "# Idée"),
+    ]);
+    let trashed = session.trash_note("toto/crm1.md").unwrap();
+    assert_eq!(trashed.path, "toto/crm1.md");
+    let mut moved = trashed.moved;
+    moved.sort();
+    assert_eq!(
+        moved,
+        [
+            "toto/crm1.md",
+            "toto/crm1/actions/a.md",
+            "toto/crm1/personnes/p.md"
+        ]
+    );
+}
+
+#[test]
 fn restoring_the_crm_brings_back_the_fiches_the_index_and_the_kanban() {
     let session = session();
     session.trash_note("toto/crm1.md").unwrap();

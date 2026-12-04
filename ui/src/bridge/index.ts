@@ -79,6 +79,7 @@ import type { SearchResultItem } from "./generated/SearchResultItem";
 import type { TagItem } from "./generated/TagItem";
 import type { FolderCountItem } from "./generated/FolderCountItem";
 import type { TemplatesFolderItem } from "./generated/TemplatesFolderItem";
+import type { NoteTrashed } from "./generated/NoteTrashed";
 import type { TrashedNoteItem } from "./generated/TrashedNoteItem";
 import type { TrashInfo } from "./generated/TrashInfo";
 import type { VersionItem } from "./generated/VersionItem";
@@ -171,6 +172,7 @@ export type {
   TagItem,
   FolderCountItem,
   TemplatesFolderItem,
+  NoteTrashed,
   TrashedNoteItem,
   TrashInfo,
   VersionItem,
@@ -330,7 +332,7 @@ export const pinNote = (path: string) => invoke<NoteContent>("pin_note", { path 
 export const unpinNote = (path: string) => invoke<NoteContent>("unpin_note", { path });
 
 /** Place une note dans la corbeille ; rend son chemin dans la corbeille. */
-export const trashNote = (path: string) => invoke<string>("trash_note", { path });
+export const trashNote = (path: string) => invoke<NoteTrashed>("trash_note", { path });
 /** Le nombre de fiches qui partent avec la note à la corbeille (celles de son CRM ; 0 pour une note ordinaire). */
 export const crmFichesInTrash = (path: string) => invoke<number>("crm_fiches_in_trash", { path });
 /** Place un dossier, avec tout ce qu'il contient, dans la corbeille. */

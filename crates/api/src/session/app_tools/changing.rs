@@ -74,7 +74,7 @@ impl Session {
             AppTool::CreateNoteFromTemplate => self.tool_create_from_template(arguments),
             AppTool::TrashNote => {
                 let trashed = self.trash_note(required(arguments, "path")?);
-                written(&json!({ "trashed": trashed.map_err(|e| e.message)? }))
+                written(&json!({ "trashed": trashed.map_err(|e| e.message)?.path }))
             }
             AppTool::RenameNote => self.tool_rename_note(arguments),
             AppTool::MoveNote => self.tool_move_note(arguments),

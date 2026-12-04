@@ -1,0 +1,15 @@
+{
+  "comment": "Le contrat de la commande trash_note pour un CRM : l'espace de travail, la demande et la réponse de Rust. Rust (crates/api/tests/ipc_commands/crm_trash.rs) rejoue la demande sur cet espace et compare sa vraie réponse ; l'écran (ui/src/app/trash.test.ts) reçoit cette même réponse et ne ferme que les onglets des chemins rendus. Une note ordinaire restée dans le dossier du CRM (Clients/idée.md) n'y figure pas.",
+  "notes": {
+    "Clients.md": "---\ntype: crm\n---\n# Clients\n",
+    "Clients/actions/a.md": "---\ntype: crm-action\n---\n# A\n",
+    "Clients/personnes/Éloïse.md": "---\ntype: crm-personne\n---\n# Éloïse\n",
+    "Clients/idée.md": "# Idée\n",
+    "Autres/x.md": "# X\n"
+  },
+  "request": { "path": "Clients.md" },
+  "answer": {
+    "path": "Clients.md",
+    "moved": ["Clients.md", "Clients/actions/a.md", "Clients/personnes/Éloïse.md"]
+  }
+}

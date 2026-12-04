@@ -1,5 +1,6 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { afterEach, describe, expect, it } from "vitest";
+import contract from "../../test-support/trash-crm-contract.json";
 import * as bridge from "./index";
 
 interface Call {
@@ -115,5 +116,11 @@ describe("pont vers Rust : la corbeille d'un CRM (fiche 0091)", () => {
     const calls = recordCalls(2);
     expect(await bridge.crmFichesInTrash("c.md")).toBe(2);
     expect(calls).toEqual([{ command: "crm_fiches_in_trash", args: { path: "c.md" } }]);
+  });
+
+  it("rend tel quel ce que Rust répond pour un CRM (contrat partagé avec Rust)", async () => {
+    const calls = recordCalls(contract.answer);
+    expect(await bridge.trashNote(contract.request.path)).toEqual(contract.answer);
+    expect(calls).toEqual([{ command: "trash_note", args: contract.request }]);
   });
 });

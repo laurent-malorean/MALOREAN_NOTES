@@ -11,8 +11,8 @@ use std::sync::Arc;
 use api::commands::{WORKSPACE_CHANGED_EVENT, invoke_handler};
 use api::{
     AttachedFile, LinkResolutionItem, LinkableItem, LinkingNoteItem, NoteContent, NoteListItem,
-    SaveResult, SavedNote, SearchResultItem, Session, TrashInfo, WorkspaceChanged, WorkspaceInfo,
-    WorkspaceItem, WorkspaceNoteItem,
+    NoteTrashed, SaveResult, SavedNote, SearchResultItem, Session, TrashInfo, WorkspaceChanged,
+    WorkspaceInfo, WorkspaceItem, WorkspaceNoteItem,
 };
 use application::testing::{
     FakeOpener, FakePreferences, FakeWatcher, FixedClock, InMemoryNoteStore,
@@ -480,12 +480,13 @@ fn the_interface_pins_and_unpins_a_note_by_its_path() {
 fn a_note_goes_to_the_trash_and_comes_back_with_the_argument_names_used_by_the_interface() {
     let window = window(&[("Travail/lundi.md", "# Lundi")]);
     call(&window, "reopen_last_workspace", json!({})).unwrap();
-    let at: String = ok(call(
+    let trashed: NoteTrashed = ok(call(
         &window,
         "trash_note",
         json!({ "path": "Travail/lundi.md" }),
     ));
-    assert_eq!(at, "Travail/lundi.md");
+    assert_eq!(trashed.path, "Travail/lundi.md");
+    assert_eq!(trashed.moved, ["Travail/lundi.md"]);
     let trash: TrashInfo = ok(call(&window, "list_trash", json!({})));
     assert_eq!(trash.notes[0].title, "Lundi");
     let restored: SavedNote = ok(call(

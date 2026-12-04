@@ -389,7 +389,7 @@ const trashCommands: Record<string, (args: Record<string, string>) => unknown> =
     Reflect.deleteProperty(backend.notes, path);
     backend.trash.notes[path] = note;
     addFolders(backend.trash.folders, folderOf(path));
-    return path;
+    return { path, moved: [path] };
   },
   // Les fiches d'un CRM sont comptées côté Rust : la doublure n'en connaît pas.
   crm_fiches_in_trash: () => 0,

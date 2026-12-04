@@ -108,3 +108,48 @@ fn a_crm_whose_folder_holds_an_ordinary_note_does_not_come_back_and_the_screen_s
     let trash = call(&window, "list_trash", json!({})).unwrap();
     assert_eq!(trash["notes"].as_array().unwrap().len(), 2);
 }
+
+/// Le contrat que l'écran rejoue (`ui/src/app/trash.test.ts`, `bridge.browser.test.ts`).
+const CONTRACT: &str = include_str!("../../../../ui/test-support/trash-crm-contract.json");
+
+#[test]
+fn the_real_answer_for_a_crm_is_the_one_the_screen_plays_in_its_own_tests() {
+    let contract: Value = serde_json::from_str(CONTRACT).unwrap();
+    let notes: Vec<(&str, &str)> = contract["notes"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .map(|(path, content)| (path.as_str(), content.as_str().unwrap()))
+        .collect();
+    let window = window_with(&notes);
+    let answer = call(&window, "trash_note", contract["request"].clone()).unwrap();
+    assert_eq!(answer, contract["answer"]);
+    // Ce qui n'est pas dans la réponse n'a pas bougé : la note ordinaire reste à sa place.
+    let in_trash = call(&window, "list_trash", json!({})).unwrap();
+    assert_eq!(
+        in_trash["notes"].as_array().unwrap().len(),
+        contract["answer"]["moved"].as_array().unwrap().len()
+    );
+    let staying = call(&window, "read_note", json!({ "path": "Clients/idée.md" })).unwrap();
+    assert_eq!(staying["content"], "# Idée\n");
+}
+
+#[test]
+fn an_ordinary_note_and_a_crm_without_fiche_report_only_themselves() {
+    let window = window_with(&[
+        ("c.md", "---\ntype: crm\n---\n# C\n"),
+        ("note.md", "# Note"),
+    ]);
+    let crm = call(&window, "trash_note", json!({ "path": "c.md" })).unwrap();
+    assert_eq!(crm, json!({ "path": "c.md", "moved": ["c.md"] }));
+    let note = call(&window, "trash_note", json!({ "path": "note.md" })).unwrap();
+    assert_eq!(note, json!({ "path": "note.md", "moved": ["note.md"] }));
+}
+
+#[test]
+fn a_refused_trashing_answers_with_an_error_and_moves_nothing() {
+    let window = window();
+    assert!(call(&window, "trash_note", json!({ "path": "absente.md" })).is_err());
+    let trash = call(&window, "list_trash", json!({})).unwrap();
+    assert!(trash["notes"].as_array().unwrap().is_empty());
+}

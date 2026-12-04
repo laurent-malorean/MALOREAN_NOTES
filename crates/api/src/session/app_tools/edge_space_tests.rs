@@ -106,7 +106,8 @@ fn the_screen_trashes_and_restores_a_note_of_a_deep_edge_space_folder() {
     assert_eq!(session.read_note(&note).unwrap().content, "# Ma note");
 
     let trashed = session.trash_note(&note).unwrap();
-    assert_eq!(trashed, note);
+    assert_eq!(trashed.path, note);
+    assert_eq!(trashed.moved, std::slice::from_ref(&note));
     assert_eq!(session.restore_note(&note).unwrap().path, note);
 }
 

@@ -9,6 +9,7 @@ import {
 import type { NoteListItem } from "../bridge";
 import { activeNote, type Columns, columnsStarted, noteOpened } from "../state/columns";
 import { currentFolder, type Screen, welcome } from "../state/screen";
+import contract from "../../test-support/trash-crm-contract.json";
 import { createTrash } from "./trash";
 
 const EMPTY_TRASH = { notes: [], folders: ["vieux"] };
@@ -16,7 +17,12 @@ const EMPTY_TRASH = { notes: [], folders: ["vieux"] };
 function setup(
   start: Screen = workspaceScreen(),
   columnsStart: Columns = columnsStarted,
-  options: { accept?: boolean; listed?: NoteListItem[]; fiches?: number } = {},
+  options: {
+    accept?: boolean;
+    listed?: NoteListItem[];
+    fiches?: number;
+    moved?: string[];
+  } = {},
 ) {
   const { screen } = recordedScreen(start);
   const columns = fakeColumns(columnsStart);
@@ -25,7 +31,10 @@ function setup(
   const askedFiches: number[] = [];
   const trash = createTrash({
     backend: {
-      trashNote: async (path) => (log.push(`corbeille ${path}`), path),
+      trashNote: async (path) => (
+        log.push(`corbeille ${path}`),
+        { path, moved: options.moved ?? [path] }
+      ),
       deleteAgenda12Event: async (path) => (log.push(`corbeille événement ${path}`), path),
       crmFichesInTrash: async () => options.fiches ?? 0,
       trashFolder: async (path) => (log.push(`corbeille ${path}/`), path),
@@ -112,12 +121,40 @@ describe("corbeille : une note", () => {
       {
         listed: crm.slice(1),
         fiches: 2,
+        moved: ["c.md", "c/actions/x.md", "c/personnes/p.md"],
       },
     );
     await t.trash.trashNote("c.md");
     expect(t.asked).toEqual(["CRM1"]);
     expect(t.askedFiches).toEqual([2]);
     expect(t.tabs()).toEqual(["cc/y.md"]);
+  });
+
+  it("ne ferme que les onglets des fichiers que Rust dit partis : la note ordinaire du dossier du CRM reste", async () => {
+    const crm = [listed("Clients.md", "Clients"), listed("b.md", "Bêta")];
+    const t = setup(workspaceScreen(crm), open(...Object.keys(contract.notes), "Clients/Idée.md"), {
+      listed: crm.slice(1),
+      fiches: 2,
+      moved: contract.answer.moved,
+    });
+    await t.trash.trashNote(contract.request.path);
+    expect(t.tabs()).toEqual(["Clients/idée.md", "Autres/x.md", "Clients/Idée.md"]);
+  });
+
+  it("un CRM sans fiche ne ferme que son onglet ; une fiche non ouverte ne change rien", async () => {
+    const t = setup(workspaceScreen(notes), open("a.md", "a/x.md"), {
+      listed: notes.slice(1),
+      fiches: 0,
+      moved: ["a.md", "a/y.md"],
+    });
+    await t.trash.trashNote("a.md");
+    expect(t.tabs()).toEqual(["a/x.md"]);
+  });
+
+  it("une réponse sans fichier parti ne ferme aucun onglet", async () => {
+    const t = setup(workspaceScreen(notes), open("a.md"), { listed: notes, moved: [] });
+    await t.trash.trashNote("a.md");
+    expect(t.tabs()).toEqual(["a.md"]);
   });
 
   it("sans fiche, les onglets d'un dossier du même nom restent ouverts", async () => {

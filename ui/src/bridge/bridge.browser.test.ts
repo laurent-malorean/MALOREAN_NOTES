@@ -292,8 +292,8 @@ describe("pont vers Rust : changements hors de l'application", () => {
 
 describe("pont vers Rust : corbeille", () => {
   it("place une note dans la corbeille", async () => {
-    const calls = recordCalls("a/b.md");
-    expect(await bridge.trashNote("a/b.md")).toBe("a/b.md");
+    const calls = recordCalls({ path: "a/b.md", moved: ["a/b.md"] });
+    expect(await bridge.trashNote("a/b.md")).toEqual({ path: "a/b.md", moved: ["a/b.md"] });
     expect(calls).toEqual([{ command: "trash_note", args: { path: "a/b.md" } }]);
   });
 

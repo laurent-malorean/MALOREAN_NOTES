@@ -32,7 +32,7 @@ export interface TrashDeps {
   >;
   readonly screen: CurrentScreen;
   readonly columns: Pick<OpenColumns, "current" | "change" | "flushAll" | "flushedPath" | "forget">;
-  /** Demande s'il faut placer l'élément ainsi nommé dans la corbeille, avec les `fiches` d'un CRM qui partent avec lui. */
+  /** Demande s'il faut placer l'élément ainsi nommé dans la corbeille, avec les `fiches` d'un CRM qui partent avec lui (nombre annoncé à l'avance, jamais utilisé pour fermer des onglets). */
   ask(name: string, fiches: number): Promise<boolean>;
   /** Relit la liste des notes du dossier affiché (ou du filtre par étiquette). */
   refreshList(): Promise<void>;
@@ -60,23 +60,25 @@ const noteTitle = (screen: Screen, path: string) =>
  * Place une note dans la corbeille, une fois ce qui est tapé enregistré ; si la colonne active la
  * montrait, la suivante de la liste s'y ouvre (ou aucune).
  */
-async function trashNote(deps: TrashDeps, path: string, fiches: number, event?: TrashedEvent) {
+async function trashNote(deps: TrashDeps, path: string, event?: TrashedEvent) {
   const source = await deps.columns.flushedPath(path);
-  // Un CRM emporte ses fiches, rangées dans le dossier qui porte son nom : leurs onglets se ferment aussi.
-  const fichesFolder = `${source.replace(/\.md$/, "")}/`;
-  const gone = (note: string) => note === source || (fiches > 0 && note.startsWith(fichesFolder));
   const screen = deps.screen.get();
   // Un événement n'est pas dans la liste : c'est son agenda 12 qui s'ouvre à sa place.
   const listed = screen.kind === "workspace" ? nextSelection(screen.notes, source) : null;
   const next = event === undefined ? listed : event.agenda;
-  await (event === undefined
-    ? deps.backend.trashNote(source)
-    : deps.backend.deleteAgenda12Event(source));
+  // Rust dit quels fichiers sont réellement partis (un CRM et ses fiches, jamais la note ordinaire
+  // restée dans leur dossier) : seuls leurs onglets se ferment.
+  let moved = [source];
+  if (event === undefined) moved = (await deps.backend.trashNote(source)).moved;
+  else await deps.backend.deleteAgenda12Event(source);
+  const left = new Set(moved);
+  const gone = (note: string) => left.has(note);
   deps.columns.forget(gone);
   await deps.refreshList();
   await deps.refreshTags();
   const columns = deps.columns.current();
-  const replaced = activeNote(columns) === source ? noteShown(columns, next) : columns;
+  const replaced =
+    activeNote(columns) === source && gone(source) ? noteShown(columns, next) : columns;
   await deps.columns.change(notesRemoved(replaced, gone));
 }
 
@@ -126,12 +128,10 @@ export function createTrash(deps: TrashDeps): Trash {
     if (await deps.ask(name, fiches)) await trash();
   };
   return {
-    trashEvent: (event) => confirm(event.title, 0, () => trashNote(deps, event.path, 0, event)),
+    trashEvent: (event) => confirm(event.title, 0, () => trashNote(deps, event.path, event)),
     trashNote: async (path) => {
       const fiches = await deps.backend.crmFichesInTrash(path);
-      await confirm(noteTitle(deps.screen.get(), path), fiches, () =>
-        trashNote(deps, path, fiches),
-      );
+      await confirm(noteTitle(deps.screen.get(), path), fiches, () => trashNote(deps, path));
     },
     trashFolder: (path) => confirm(nameOf(path), 0, () => trashFolder(deps, path)),
     show,
