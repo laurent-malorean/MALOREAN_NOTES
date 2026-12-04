@@ -181,6 +181,34 @@ impl Uptime for FakeUptime {
     }
 }
 
+/// Minuteur qui avance de `step` à chaque lecture : toute opération mesurée par deux lectures
+/// (début, fin) dure exactement `step`, sans attendre.
+#[derive(Debug)]
+pub struct SteppingUptime {
+    elapsed: Mutex<Duration>,
+    step: Duration,
+}
+
+impl SteppingUptime {
+    /// Un minuteur à zéro, qui avance de `step` à chaque lecture.
+    #[must_use]
+    pub const fn new(step: Duration) -> Self {
+        Self {
+            elapsed: Mutex::new(Duration::ZERO),
+            step,
+        }
+    }
+}
+
+impl Uptime for SteppingUptime {
+    fn elapsed(&self) -> Duration {
+        let mut elapsed = self.elapsed.lock().unwrap_or_else(PoisonError::into_inner);
+        let seen = *elapsed;
+        *elapsed += self.step;
+        seen
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

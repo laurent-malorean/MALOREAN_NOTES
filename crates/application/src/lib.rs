@@ -2,6 +2,7 @@
 
 mod claude;
 mod connection_ports;
+mod correlation;
 pub mod error;
 mod error_text;
 mod favorites_store;
@@ -22,6 +23,7 @@ mod note_locks;
 pub mod ports;
 mod preferences;
 mod segmenting_index;
+mod slow_operations;
 mod store_cause;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
@@ -33,6 +35,7 @@ mod writing;
 
 pub use claude::{ClaudeAccount, ClaudeCode, ClaudeError, ClaudeStatus, ClaudeTurn};
 pub use connection_ports::{ConnectionKeys, ConnectionSocket, SecretMaker};
+pub use correlation::with_correlation;
 pub use error::AppError;
 pub use favorites_store::FavoritesStore;
 pub use gestures::{Gesture, GestureId, GestureStep, PendingGestures, PendingGesturesOpener};
@@ -61,6 +64,10 @@ pub use ports::{
     WorkspaceLocation, WorkspaceOpener, WorkspaceWatcher,
 };
 pub use segmenting_index::{SegmentingIndex, note_segments};
+pub use slow_operations::{
+    OPEN_WORKSPACE_LIMIT, OperationTimer, REBUILD_INDEX_LIMIT, SAVE_NOTE_LIMIT, SEARCH_NOTES_LIMIT,
+    SlowOperation, slow_enough,
+};
 pub use versioned_store::VersionedStore;
 pub use voice::{
     Listening, Transcriber, VoiceAccess, VoiceCatalog, VoiceEvents, VoiceLanguage, VoiceSink,

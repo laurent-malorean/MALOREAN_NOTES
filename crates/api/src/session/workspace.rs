@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use application::use_cases::{ManageWorkspaces, OpenedWorkspace};
-use application::{WorkspaceLocation, WorkspaceName};
+use application::{SlowOperation, WorkspaceLocation, WorkspaceName};
 
 use super::Session;
 use crate::{AiWorkspaceItem, ApiError, ChosenFolder, WorkspaceInfo, WorkspaceItem};
@@ -21,8 +21,10 @@ impl Session {
     /// Un [`ApiError`] dont le message dit ce qui a échoué ; préférences illisibles,
     /// dossier introuvable.
     pub fn reopen_last_workspace(&self) -> Result<Option<WorkspaceInfo>, ApiError> {
-        let reopened = self.manage().reopen_last()?;
-        reopened.map(|opened| self.keep(opened)).transpose()
+        self.timer.measure(SlowOperation::OpenWorkspace, || {
+            let reopened = self.manage().reopen_last()?;
+            reopened.map(|opened| self.keep(opened)).transpose()
+        })
     }
 
     /// Les espaces de travail, dans l'ordre où on les a ajoutés ; l'ouvert est marqué.
@@ -103,10 +105,12 @@ impl Session {
     /// Un [`ApiError`] dont le message dit ce qui a échoué ; nom vide ou pris, dossier vide,
     /// déjà pris ou introuvable, préférences impossibles à écrire.
     pub fn add_workspace(&self, name: &str, folder: &str) -> Result<WorkspaceInfo, ApiError> {
-        let opened = self
-            .manage()
-            .add(WorkspaceName::new(name)?, WorkspaceLocation::new(folder)?)?;
-        self.keep(opened)
+        self.timer.measure(SlowOperation::OpenWorkspace, || {
+            let opened = self
+                .manage()
+                .add(WorkspaceName::new(name)?, WorkspaceLocation::new(folder)?)?;
+            self.keep(opened)
+        })
     }
 
     /// Ouvre l'espace de travail `name` à la place de celui qui l'était.
@@ -116,8 +120,10 @@ impl Session {
     /// Un [`ApiError`] dont le message dit ce qui a échoué ; nom inconnu, dossier introuvable,
     /// préférences impossibles à écrire.
     pub fn open_workspace(&self, name: &str) -> Result<WorkspaceInfo, ApiError> {
-        let opened = self.manage().open(&WorkspaceName::new(name)?)?;
-        self.keep(opened)
+        self.timer.measure(SlowOperation::OpenWorkspace, || {
+            let opened = self.manage().open(&WorkspaceName::new(name)?)?;
+            self.keep(opened)
+        })
     }
 
     /// Renomme l'espace de travail `name` ; son dossier ne change pas. Rend le nom gardé.

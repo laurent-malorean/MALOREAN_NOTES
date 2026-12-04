@@ -12,7 +12,19 @@ use tracing::{Event, Level};
 /// résultat (`result`) sont de courts mots fixes, le code (`code`) est la clé du catalogue des
 /// erreurs, la cause (`cause`) est la phrase technique du système, la version (`version`) est celle
 /// de l'application, écrite au démarrage.
-pub const ALLOWED_FIELDS: [&str; 5] = ["operation", "result", "code", "cause", "version"];
+pub const ALLOWED_FIELDS: [&str; 6] = [
+    "operation",
+    "result",
+    "code",
+    "cause",
+    "version",
+    "duration_ms",
+];
+
+/// Les champs d'un span que le journal garde, et eux seuls : le numéro de corrélation (`correlation`), que
+/// l'application pose une fois à l'entrée de chaque commande et de chaque appel d'outil (fiche
+/// 0167). Un nombre, jamais un texte : rien de ce que l'utilisateur écrit ne peut y passer.
+pub const ALLOWED_SPAN_FIELDS: [&str; 1] = ["correlation"];
 
 /// La longueur au-delà de laquelle une valeur est coupée, en caractères.
 const VALUE_LIMIT: usize = 300;
@@ -28,6 +40,8 @@ pub(super) struct Line {
     level: &'static str,
     component: String,
     #[serde(skip_serializing_if = "Option::is_none")]
+    correlation: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     operation: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     result: Option<String>,
@@ -37,6 +51,8 @@ pub(super) struct Line {
     cause: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     version: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    duration_ms: Option<u64>,
     message: String,
 }
 
@@ -49,6 +65,7 @@ struct Fields {
     code: Option<String>,
     cause: Option<String>,
     version: Option<String>,
+    duration_ms: Option<u64>,
 }
 
 impl Fields {
@@ -71,9 +88,43 @@ impl Visit for Fields {
         self.keep(field, value.to_owned());
     }
 
+    /// Un nombre : seule la durée d'une opération lente en est un.
+    fn record_u64(&mut self, field: &Field, value: u64) {
+        if field.name() == "duration_ms" {
+            self.duration_ms = Some(value);
+        }
+    }
+
+    fn record_i64(&mut self, field: &Field, value: i64) {
+        if let Ok(value) = u64::try_from(value) {
+            self.record_u64(field, value);
+        }
+    }
+
     fn record_debug(&mut self, field: &Field, value: &dyn Debug) {
         self.keep(field, format!("{value:?}"));
     }
+}
+
+/// Le numéro de corrélation d'un span, lu à sa création : un nombre positif dans le champ `correlation`,
+/// rien d'autre (un texte donné à ce champ est ignoré).
+#[derive(Debug, Default)]
+pub(super) struct CorrelationNumber(pub(super) Option<u64>);
+
+impl Visit for CorrelationNumber {
+    fn record_u64(&mut self, field: &Field, value: u64) {
+        if field.name() == ALLOWED_SPAN_FIELDS[0] {
+            self.0 = Some(value);
+        }
+    }
+
+    fn record_i64(&mut self, field: &Field, value: i64) {
+        if let Ok(value) = u64::try_from(value) {
+            self.record_u64(field, value);
+        }
+    }
+
+    fn record_debug(&mut self, _: &Field, _: &dyn Debug) {}
 }
 
 /// Le texte sur une seule ligne, sans mot qui ressemble à un chemin, coupé à [`VALUE_LIMIT`].
@@ -108,8 +159,8 @@ fn level_name(level: Level) -> &'static str {
 }
 
 impl Line {
-    /// La ligne de `event`, écrite à l'instant `now`.
-    pub(super) fn of(event: &Event<'_>, now: Timestamp) -> Self {
+    /// La ligne de `event`, écrite à l'instant `now`, avec le numéro de corrélation `correlation` s'il est dans une action.
+    pub(super) fn of(event: &Event<'_>, now: Timestamp, correlation: Option<u64>) -> Self {
         let mut fields = Fields::default();
         event.record(&mut fields);
         let metadata = event.metadata();
@@ -117,11 +168,13 @@ impl Line {
             ts: now.strftime("%Y-%m-%dT%H:%M:%S%.3fZ").to_string(),
             level: level_name(*metadata.level()),
             component: metadata.target().to_owned(),
+            correlation,
             operation: fields.operation,
             result: fields.result,
             code: fields.code,
             cause: fields.cause,
             version: fields.version,
+            duration_ms: fields.duration_ms,
             message: fields.message,
         }
     }

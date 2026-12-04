@@ -1,5 +1,6 @@
 //! Enregistrer une note de l'espace de travail ouvert, sans jamais écraser une version écrite ailleurs.
 
+use application::SlowOperation;
 use application::use_cases::{RenameNote, ReplaceInNote, SaveNote};
 use domain::title::displayed_title_of_note;
 use domain::{Fingerprint, NotePath};
@@ -34,21 +35,23 @@ impl Session {
         content: &str,
         fingerprint: &str,
     ) -> Result<SaveResult, ApiError> {
-        let store = self.store()?;
-        let note = NotePath::parse(path)?;
-        let saved = SaveNote::new(&*store, &*self.clock).execute(
-            &note,
-            content,
-            &Fingerprint::parse(fingerprint)?,
-        )?;
-        self.saved_since_version(&note, &saved.path)?;
-        self.worker.request();
-        Ok(SaveResult {
-            path: saved.path.to_path(),
-            title: displayed_title_of_note(content, saved.path.name()),
-            fingerprint: saved.fingerprint.as_str().to_owned(),
-            conflict_copy: saved.conflict_copy.as_ref().map(NotePath::to_path),
-            tags_changed: saved.tags_changed,
+        self.timer.measure(SlowOperation::SaveNote, || {
+            let store = self.store()?;
+            let note = NotePath::parse(path)?;
+            let saved = SaveNote::new(&*store, &*self.clock).execute(
+                &note,
+                content,
+                &Fingerprint::parse(fingerprint)?,
+            )?;
+            self.saved_since_version(&note, &saved.path)?;
+            self.worker.request();
+            Ok(SaveResult {
+                path: saved.path.to_path(),
+                title: displayed_title_of_note(content, saved.path.name()),
+                fingerprint: saved.fingerprint.as_str().to_owned(),
+                conflict_copy: saved.conflict_copy.as_ref().map(NotePath::to_path),
+                tags_changed: saved.tags_changed,
+            })
         })
     }
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Preuves de scripts/controle-journal-technique.sh (fiche 0153), jouées sur un faux dépôt rangé dans un dossier temporaire
-# (JOURNAL_RACINE) : un événement avec un champ permis (`operation`, `result`, `code`, `cause`, `version`) passe, sur une ou
+# (JOURNAL_RACINE) : un événement avec un champ permis (`operation`, `result`, `code`, `cause`, `version`, `duration_ms`) passe, sur une ou
 # plusieurs lignes ; une erreur entière (`%error`), un champ inconnu (`path`, `title`), une valeur dans le message (`{}`) ou un
 # message qui n'est pas une chaîne échouent, avec leur numéro de ligne ; les commentaires, un module de tests, `*_tests.rs`,
-# `tests.rs`, `testing/` et `tests/` passent ; un abonné `tracing` installé à la main (`subscriber::with_default`, `set_default`) échoue, partout sauf dans `testing/events.rs` ; le vrai dépôt est conforme ; la barrière joue ce contrôle.
+# `tests.rs`, `testing/` et `tests/` passent ; un span (`…_span!`) ne porte que le champ `correlation` (fiche 0167), `#[instrument]` et `span!` sont refusés ; un abonné `tracing` installé à la main (`subscriber::with_default`, `set_default`) échoue, partout sauf dans `testing/events.rs` ; le vrai dépôt est conforme ; la barrière joue ce contrôle.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -59,6 +59,39 @@ clean; source_file api src/a.rs 'fn f() {
     );
 }'
 expect_ko "champ inconnu sur plusieurs lignes" "crates/api/src/a.rs:2: champ non permis « note »"
+
+# 2 bis. La durée d une opération lente est un champ permis (fiche 0167).
+clean; source_file api src/a.rs 'fn f() { tracing::warn!(operation = "save-note", result = "slow", duration_ms = 600_u64, "opération lente"); }'
+expect_ok "durée en millisecondes"
+
+# 2 ter. Les spans : seul le numéro de corrélation (fiche 0167).
+clean; source_file api src/a.rs 'fn f() { tracing::error_span!("correlation", correlation = number).in_scope(work); }'
+expect_ok "span de corrélation"
+clean; source_file api src/a.rs 'fn f() {
+    tracing::error_span!(
+        "correlation",
+        correlation = number
+    )
+    .in_scope(work);
+}'
+expect_ok "span sur plusieurs lignes"
+clean; source_file api src/a.rs 'fn f() { tracing::info_span!("save", title = %title).in_scope(work); }'
+expect_ko "span avec un titre" "crates/api/src/a.rs:1: champ de span non permis « title »"
+clean; source_file api src/a.rs 'fn f() { tracing::warn_span!("save", correlation = n, path = %p); }'
+expect_ko "span avec un chemin" "champ de span non permis « path »"
+clean; source_file api src/a.rs 'fn f() { tracing::debug_span!(name, correlation = n); }'
+expect_ko "span au nom qui n est pas une chaîne" "le nom du span doit être une phrase fixe"
+clean; source_file api src/a.rs 'fn f() { tracing::span!(tracing::Level::INFO, "x"); }'
+expect_ko "macro span!" "span! non permis"
+clean; source_file api src/a.rs '#[tracing::instrument]
+fn f(title: &str) {}'
+expect_ko "instrument" "instrument non permis"
+clean; source_file api src/a.rs 'fn f() {}
+#[cfg(test)]
+mod tests {
+    fn g() { tracing::info_span!("x", title = "t"); }
+}'
+expect_ok "span dans un module de tests"
 
 # 3. Ce qui n est pas du code de production.
 clean; source_file api src/a.rs '// tracing::warn!(%error, "x") dans un commentaire

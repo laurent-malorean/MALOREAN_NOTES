@@ -203,6 +203,7 @@ fn base_session(
         Arc::new(preferences),
         Arc::new(SystemClock),
     )
+    .with_uptime(Arc::new(SystemUptime::default()))
     .with_indexes(Arc::new(MeaningIndexes(SqliteIndexes::new(
         support.clone(),
     ))))

@@ -144,7 +144,14 @@ fn an_event_without_optional_fields_writes_only_what_it_has() {
 fn only_the_allowed_fields_are_written() {
     assert_eq!(
         ALLOWED_FIELDS,
-        ["operation", "result", "code", "cause", "version"]
+        [
+            "operation",
+            "result",
+            "code",
+            "cause",
+            "version",
+            "duration_ms"
+        ]
     );
 }
 

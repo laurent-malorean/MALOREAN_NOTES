@@ -42,3 +42,4 @@ mod sqlite_meaning_index;
 mod swift_feed;
 mod technical_log;
 mod technical_log_bounds;
+mod technical_log_correlation;

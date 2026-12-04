@@ -13,15 +13,17 @@ use std::sync::{Arc, PoisonError, RwLock};
 
 use jiff::Timestamp;
 use tracing::level_filters::LevelFilter;
-use tracing::{Event, Subscriber};
+use tracing::span::Attributes;
+use tracing::{Event, Id, Subscriber};
 use tracing_subscriber::filter::Targets;
 use tracing_subscriber::layer::{Context, Layer};
+use tracing_subscriber::registry::LookupSpan;
 
 pub use files::{FILE_BYTES, FOLDER_BYTES, KEPT_DAYS, LogLimits};
-pub use line::ALLOWED_FIELDS;
+pub use line::{ALLOWED_FIELDS, ALLOWED_SPAN_FIELDS};
 
 use files::LogFiles;
-use line::Line;
+use line::{CorrelationNumber, Line};
 
 /// Le niveau gardé par défaut : les informations rares (démarrage), les avertissements et les
 /// erreurs ; jamais le détail d'un cas normal.
@@ -153,8 +155,22 @@ pub struct TechnicalLogLayer {
     sink: Arc<Sink>,
 }
 
-impl<S: Subscriber> Layer<S> for TechnicalLogLayer {
-    fn on_event(&self, event: &Event<'_>, _context: Context<'_, S>) {
+/// Le numéro de corrélation gardé dans un span, à sa création.
+struct Correlation(u64);
+
+impl<S> Layer<S> for TechnicalLogLayer
+where
+    S: Subscriber + for<'span> LookupSpan<'span>,
+{
+    fn on_new_span(&self, attributes: &Attributes<'_>, id: &Id, context: Context<'_, S>) {
+        let mut number = CorrelationNumber::default();
+        attributes.record(&mut number);
+        if let (Some(number), Some(span)) = (number.0, context.span(id)) {
+            span.extensions_mut().insert(Correlation(number));
+        }
+    }
+
+    fn on_event(&self, event: &Event<'_>, context: Context<'_, S>) {
         let files = self
             .sink
             .files
@@ -164,8 +180,18 @@ impl<S: Subscriber> Layer<S> for TechnicalLogLayer {
             return;
         };
         let now = self.sink.time.now();
+        // Le span de corrélation le plus proche de l'événement, s'il est dans une action de l'utilisateur.
+        let correlation = context.event_scope(event).and_then(|scope| {
+            scope.into_iter().find_map(|span| {
+                span.extensions()
+                    .get::<Correlation>()
+                    .map(|correlation| correlation.0)
+            })
+        });
         // Le journal ne peut pas se plaindre de lui-même : une ligne perdue (disque plein) ne
         // doit jamais arrêter l'application.
-        files.append(&Line::of(event, now).json(), now).ok();
+        files
+            .append(&Line::of(event, now, correlation).json(), now)
+            .ok();
     }
 }
