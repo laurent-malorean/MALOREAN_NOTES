@@ -63,7 +63,9 @@ impl Session {
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
 
+    use application::AppError;
     use application::testing::{FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore};
     use application::{
         IndexedNote, MemoryIndex, NoteIndex, NoteStore, StoreError, WorkspaceLocation,
@@ -200,17 +202,55 @@ mod tests {
         assert_eq!(session.index_overview().unwrap().rebuilt, None);
     }
 
+    /// Ne peut ouvrir l'index que lorsque le test le permet : une base occupée qui se libère.
+    #[derive(Debug, Default)]
+    struct BusyThenFree {
+        busy: AtomicBool,
+        index: Arc<MemoryIndex>,
+    }
+
+    impl IndexOpener for BusyThenFree {
+        fn open(&self, _location: &WorkspaceLocation) -> Result<Arc<dyn NoteIndex>, StoreError> {
+            if self.busy.load(Ordering::SeqCst) {
+                return Err(StoreError::Unavailable("database is locked".into()));
+            }
+            Ok(self.index.clone())
+        }
+    }
+
     #[test]
-    fn a_workspace_whose_index_cannot_open_is_not_opened() {
+    fn a_workspace_whose_index_cannot_open_is_not_opened_and_says_why_without_the_cause() {
         let store = Arc::new(InMemoryNoteStore::default());
         let session = session(&store, Arc::new(NoIndex));
+        let error = session
+            .add_workspace("Notes", "/Users/moi/Notes")
+            .unwrap_err();
+        assert_eq!(error.key, "erreurs-index-non-ouvert");
+        assert_eq!(error.message, AppError::IndexNotOpened.to_string());
+        assert!(
+            error
+                .message
+                .starts_with("l'index de recherche de cet espace de travail")
+        );
+        assert!(!error.message.contains("disque plein"));
+        assert!(session.list_notes("", NoteOrderItem::Title).is_err());
+    }
+
+    #[test]
+    fn a_workspace_whose_index_was_busy_opens_when_it_is_opened_again_later() {
+        let store = Arc::new(InMemoryNoteStore::with_notes(&[("a.md", "# A")]));
+        let indexes = Arc::new(BusyThenFree::default());
+        indexes.busy.store(true, Ordering::SeqCst);
+        let session = session(&store, indexes.clone());
         assert_eq!(
             session
                 .add_workspace("Notes", "/Users/moi/Notes")
                 .unwrap_err()
-                .message,
-            "stockage indisponible : disque plein"
+                .key,
+            "erreurs-index-non-ouvert"
         );
-        assert!(session.list_notes("", NoteOrderItem::Title).is_err());
+        indexes.busy.store(false, Ordering::SeqCst);
+        session.open_workspace("Notes").unwrap();
+        assert_eq!(titles(&session), ["A"]);
     }
 }

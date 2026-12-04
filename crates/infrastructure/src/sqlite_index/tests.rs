@@ -1,6 +1,7 @@
 use rusqlite::ffi;
 use tempfile::TempDir;
 
+use super::examining::{Examined, classified};
 use super::*;
 
 fn failure(code: i32) -> rusqlite::Error {
@@ -78,4 +79,28 @@ fn another_failure_keeps_the_base() {
     let failed = index.run(|_| Err::<(), _>(failure(ffi::SQLITE_BUSY)));
     assert!(matches!(failed, Err(StoreError::Unavailable(_))));
     assert!(file.exists());
+}
+
+/// Seul le moteur de base qui dit « abîmé » ou « pas une base » prouve un dommage ; une base
+/// occupée, un droit refusé ou une erreur d'entrée-sortie ne prouvent rien.
+#[test]
+fn only_a_corrupt_or_not_a_database_error_proves_damage() {
+    for code in [ffi::SQLITE_CORRUPT, ffi::SQLITE_NOTADB] {
+        assert!(matches!(classified(failure(code)), Examined::Damaged));
+    }
+    for code in [
+        ffi::SQLITE_BUSY,
+        ffi::SQLITE_LOCKED,
+        ffi::SQLITE_CANTOPEN,
+        ffi::SQLITE_PERM,
+        ffi::SQLITE_READONLY,
+        ffi::SQLITE_IOERR,
+        ffi::SQLITE_FULL,
+        ffi::SQLITE_NOMEM,
+    ] {
+        assert!(
+            matches!(classified(failure(code)), Examined::Unreadable(_)),
+            "le code {code} ne prouve aucun dommage"
+        );
+    }
 }

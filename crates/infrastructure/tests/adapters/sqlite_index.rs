@@ -21,6 +21,8 @@ use crate::logged::logged;
 
 const READ_ONLY_FOLDER: u32 = 0o555;
 const WRITABLE_FOLDER: u32 = 0o755;
+const NO_ACCESS: u32 = 0o000;
+const READABLE_FILE: u32 = 0o644;
 
 fn location(text: &str) -> WorkspaceLocation {
     WorkspaceLocation::new(text).unwrap()
@@ -116,14 +118,51 @@ fn an_index_that_is_replaced_says_so_in_the_technical_log_without_a_file_name() 
     let written = logged(&dir, || drop(SqliteIndex::open(&file).unwrap()));
     assert!(written.contains("open-index"), "{written}");
     assert!(written.contains("recreated"), "{written}");
-    assert!(
-        written.contains("damaged or of another format"),
-        "{written}"
-    );
+    assert!(written.contains("damaged"), "{written}");
+    assert!(!written.contains("another format"), "{written}");
     assert!(!written.contains("index-secret"), "{written}");
     let quiet = TempDir::new().unwrap();
     let again = logged(&quiet, || drop(SqliteIndex::open(&file).unwrap()));
     assert!(again.is_empty(), "un index lisible ne dit rien : {again}");
+}
+
+#[test]
+fn an_index_of_another_format_says_so_in_the_technical_log_and_not_that_it_is_damaged() {
+    let dir = TempDir::new().unwrap();
+    let file = dir.path().join("index.sqlite");
+    drop(SqliteIndex::open(&file).unwrap());
+    let connection = rusqlite::Connection::open(&file).unwrap();
+    connection
+        .pragma_update(None, "user_version", FORMAT_VERSION + 1)
+        .unwrap();
+    drop(connection);
+    let written = logged(&dir, || drop(SqliteIndex::open(&file).unwrap()));
+    assert!(written.contains("open-index"), "{written}");
+    assert!(written.contains("recreated"), "{written}");
+    assert!(written.contains("another format"), "{written}");
+    assert!(!written.contains("damaged"), "{written}");
+}
+
+#[test]
+fn an_index_that_cannot_be_opened_for_another_cause_is_never_erased_and_the_open_fails() {
+    let dir = TempDir::new().unwrap();
+    let file = dir.path().join("index-secret.sqlite");
+    let index = SqliteIndex::open(&file).unwrap();
+    index.put(&[note("a.md", "# A")]).unwrap();
+    drop(index);
+    let before = fs::read(&file).unwrap();
+    fs::set_permissions(&file, fs::Permissions::from_mode(NO_ACCESS)).unwrap();
+    let mut refused = None;
+    let written = logged(&dir, || refused = Some(SqliteIndex::open(&file)));
+    fs::set_permissions(&file, fs::Permissions::from_mode(READABLE_FILE)).unwrap();
+    assert!(matches!(refused, Some(Err(StoreError::Unavailable(_)))));
+    assert_eq!(fs::read(&file).unwrap(), before, "le fichier est intact");
+    assert_eq!(titles(&SqliteIndex::open(&file).unwrap()), ["A"]);
+    assert!(written.contains("open-index"), "{written}");
+    assert!(written.contains("failed"), "{written}");
+    assert!(!written.contains("recreated"), "{written}");
+    assert!(!written.contains("damaged"), "{written}");
+    assert!(!written.contains("index-secret"), "{written}");
 }
 
 #[test]

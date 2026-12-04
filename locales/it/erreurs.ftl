@@ -41,6 +41,7 @@ erreurs-piece-jointe-incomplete = Il file da allegare non è stato ricevuto per 
 erreurs-image-incomplete = L’immagine da salvare non è stata ricevuta per intero
 erreurs-version-disparue = La versione del { $version } non esiste più
 erreurs-stockage-indisponible = Archiviazione non disponibile: { $raison }
+erreurs-index-non-ouvert = Non è stato possibile aprire l’indice di ricerca di questo spazio di lavoro (database occupato, permesso negato o errore del disco). Non è stato eliminato nulla e le tue note sono intatte; lo spazio di lavoro non è aperto. Riprova tra poco aprendolo di nuovo.
 
 ## Espaces de travail
 erreurs-espace-nom-vide = Il nome dello spazio di lavoro è vuoto
