@@ -110,7 +110,7 @@ pub use research_notebook::{AddEntry, CreateResearchNotebook, ListEntries};
 pub use save_note::{SaveNote, SaveOutcome};
 pub use search_notes::{MAX_RESULTS, SearchNotes, SearchResult};
 pub use tags::{ChangeTags, ListTaggedNotes, ListTags, ReadTags};
-pub use trash::{Trash, TrashView};
+pub use trash::{Trash, TrashView, TrashedNote};
 pub use voice_input::{VoiceInput, VoiceSettings, VoiceStatus};
 pub use workspace::{ManageWorkspaces, OpenedWorkspace};
 pub use writing::{Proposal, ProposeRewriting};

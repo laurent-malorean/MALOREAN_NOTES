@@ -52,7 +52,7 @@ const WHOLE: [&str; 7] = [
 fn an_agenda_goes_to_the_trash_with_its_events_open_or_closed() {
     let store = workspace();
     // La note ordinaire du dossier ne part pas : le dossier n'est pas fait que d'événements.
-    let at = Trash::new(&store).put_note(&agenda()).unwrap();
+    let at = Trash::new(&store).put_note(&agenda()).unwrap().at;
     assert_eq!(at, agenda());
     let mut gone: Vec<&str> = WHOLE.to_vec();
     gone.retain(|p| *p != "pro/salons/notes.md");
@@ -87,7 +87,7 @@ fn a_restored_agenda_brings_back_its_events_in_the_grid_and_in_the_archives() {
         .move_note(&path("pro/salons/notes.md"), &path("pro/notes.md"))
         .unwrap();
     let trash = Trash::new(&store);
-    let at = trash.put_note(&agenda()).unwrap();
+    let at = trash.put_note(&agenda()).unwrap().at;
     let back = trash.restore_note(&at).unwrap();
     assert_eq!(back, agenda());
     assert_eq!(

@@ -4,20 +4,23 @@ use application::use_cases::{Trash, TrashFolder};
 use domain::{Folder, NotePath};
 
 use super::Session;
-use crate::{ApiError, SavedNote, TrashInfo, TrashedNoteItem};
+use crate::{ApiError, NoteTrashed, SavedNote, TrashInfo, TrashedNoteItem};
 
 impl Session {
-    /// Place une note dans la corbeille ; rend son chemin dans la corbeille.
+    /// Place une note dans la corbeille ; rend son chemin dans la corbeille et les chemins d'origine
+    /// des fichiers effectivement partis (la note, et les fiches de son CRM).
     ///
     /// # Errors
     ///
     /// Un [`ApiError`] dont le message dit ce qui a échoué ; chemin invalide, note absente,
     /// stockage indisponible, aucun espace de travail ouvert.
-    pub fn trash_note(&self, path: &str) -> Result<String, ApiError> {
+    pub fn trash_note(&self, path: &str) -> Result<NoteTrashed, ApiError> {
         let store = self.store()?;
-        Ok(Trash::new(&*store)
-            .put_note(&NotePath::parse(path)?)?
-            .to_path())
+        let trashed = Trash::new(&*store).put_note(&NotePath::parse(path)?)?;
+        Ok(NoteTrashed {
+            path: trashed.at.to_path(),
+            moved: trashed.moved.iter().map(NotePath::to_path).collect(),
+        })
     }
 
     /// Le nombre de fiches qui partent avec cette note à la corbeille : celles de son CRM, zéro
@@ -132,7 +135,10 @@ mod tests {
         let session = opened(&[("Travail/lundi.md", "# Lundi")]);
         assert_eq!(
             session.trash_note("Travail/lundi.md").unwrap(),
-            "Travail/lundi.md"
+            NoteTrashed {
+                path: "Travail/lundi.md".to_owned(),
+                moved: vec!["Travail/lundi.md".to_owned()],
+            }
         );
         let trash = session.list_trash().unwrap();
         assert_eq!(trash.folders, ["Travail"]);

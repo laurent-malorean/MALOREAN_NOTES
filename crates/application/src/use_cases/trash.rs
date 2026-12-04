@@ -22,6 +22,16 @@ pub struct TrashView {
     pub notes: Vec<NoteSummary>,
 }
 
+/// Ce que la mise à la corbeille d'une note a réellement déplacé.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TrashedNote {
+    /// Le chemin de la note dans la corbeille.
+    pub at: NotePath,
+    /// Les chemins d'origine des fichiers partis : la note, et les fiches de son CRM (ou les
+    /// événements de son agenda 12) ; jamais une note ordinaire restée dans leur dossier.
+    pub moved: Vec<NotePath>,
+}
+
 /// La corbeille de l'espace de travail ouvert. Rien n'y est supprimé tant qu'on ne la vide pas.
 /// Un CRM y va avec ses fiches et en revient avec elles (fiche 0091) ; un agenda 12 de même avec ses
 /// événements (fiche 0104).
@@ -41,14 +51,15 @@ impl<'a> Trash<'a> {
     /// note supprimée avant elle y est déjà, elle reçoit le premier suffixe libre, et ses liens
     /// vers ses pièces jointes suivent. Un CRM emporte ses fiches : le dossier qui porte son nom
     /// s'il ne contient que des fiches, sinon les fiches seules (une note ordinaire y reste) ; le
-    /// dossier des fiches prend le même suffixe que lui. Rend son chemin dans la corbeille.
+    /// dossier des fiches prend le même suffixe que lui. Rend son chemin dans la corbeille et les
+    /// chemins d'origine des fichiers effectivement déplacés, relevés après chaque déplacement réussi.
     ///
     /// # Errors
     ///
     /// [`AppError::NoteNotFound`] si elle n'existe pas, [`AppError::NoteUnreadable`] si elle
     /// doit être renommée mais n'est pas du texte UTF-8, [`AppError::StorageUnavailable`] si le
     /// stockage ne répond pas.
-    pub fn put_note(&self, note: &NotePath) -> Result<NotePath, AppError> {
+    pub fn put_note(&self, note: &NotePath) -> Result<TrashedNote, AppError> {
         let edit = NoteEdit::new(self.store);
         edit.hold(&[note]);
         let trashed = self.store.trash()?;
@@ -63,11 +74,13 @@ impl<'a> Trash<'a> {
             let relinked = relink(&open.content, note.name(), at.name());
             edit.overwrite_keeping_date(&open, &relinked)?;
         }
-        if let Some(fiches) = fiches {
-            trash_with(self.store, &fiches, &at)?;
-        }
+        let mut moved = match fiches {
+            Some(fiches) => trash_with(self.store, &fiches, &at)?,
+            None => Vec::new(),
+        };
         self.store.trash_note(note, &at)?;
-        Ok(at)
+        moved.insert(0, note.clone());
+        Ok(TrashedNote { at, moved })
     }
 
     /// Le nombre de fiches qui partent avec la note à la corbeille : celles de son CRM, zéro pour
@@ -285,7 +298,7 @@ mod tests {
     fn a_trashed_note_keeps_its_original_path() {
         let store = workspace();
         let trash = Trash::new(&store);
-        let at = trash.put_note(&note("Travail/lundi.md")).unwrap();
+        let at = trash.put_note(&note("Travail/lundi.md")).unwrap().at;
         assert_eq!(at, note("Travail/lundi.md"));
         assert_eq!(trashed_paths(&trash), ["Travail/lundi.md"]);
         assert!(store.read(&note("Travail/lundi.md")).is_err());
@@ -302,7 +315,7 @@ mod tests {
                 "# Lundi\n![plan](lundi.assets/plan.png)",
             )
             .unwrap();
-        let at = trash.put_note(&note("Travail/lundi.md")).unwrap();
+        let at = trash.put_note(&note("Travail/lundi.md")).unwrap().at;
         assert_eq!(at, note("Travail/lundi-2.md"));
         assert_eq!(
             trashed_paths(&trash),

@@ -259,7 +259,9 @@ impl<'a> DeleteAgenda12Event<'a> {
     /// note n'en est pas un ; [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, event: &NotePath) -> Result<NotePath, AppError> {
         match read_event(self.store, event) {
-            Ok(_) | Err(AppError::EventUnreadable(_)) => Trash::new(self.store).put_note(event),
+            Ok(_) | Err(AppError::EventUnreadable(_)) => Trash::new(self.store)
+                .put_note(event)
+                .map(|trashed| trashed.at),
             Err(error) => Err(error),
         }
     }

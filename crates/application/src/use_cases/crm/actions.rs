@@ -385,7 +385,9 @@ impl<'a> DeleteAction<'a> {
     pub fn execute(&self, crm: &NotePath, action: &Reference) -> Result<NotePath, AppError> {
         let files = CrmFiles::open_for_change(self.store, crm)?;
         let fiche = files.read(CrmKind::Action, action)?;
-        Trash::new(self.store).put_note(&fiche.path)
+        Trash::new(self.store)
+            .put_note(&fiche.path)
+            .map(|trashed| trashed.at)
     }
 }
 

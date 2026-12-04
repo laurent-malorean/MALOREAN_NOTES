@@ -62,7 +62,10 @@ fn kept(store: &InMemoryNoteStore, folder_path: &str) -> Vec<String> {
 #[test]
 fn a_crm_goes_to_the_trash_with_all_its_fiches_and_its_folder() {
     let store = workspace();
-    let at = Trash::new(&store).put_note(&note("toto/crm1.md")).unwrap();
+    let at = Trash::new(&store)
+        .put_note(&note("toto/crm1.md"))
+        .unwrap()
+        .at;
     assert_eq!(at, note("toto/crm1.md"));
     assert_eq!(
         trashed(&store),
@@ -162,7 +165,7 @@ fn the_nested_crm_alone_takes_its_whole_folder() {
 fn a_crm_restored_brings_back_its_fiches_and_the_trash_is_empty() {
     let store = workspace();
     let trash = Trash::new(&store);
-    let at = trash.put_note(&note("toto/crm1.md")).unwrap();
+    let at = trash.put_note(&note("toto/crm1.md")).unwrap().at;
     let back = trash.restore_note(&at).unwrap();
     assert_eq!(back, note("toto/crm1.md"));
     assert_eq!(
@@ -226,7 +229,7 @@ fn a_crm_trashed_twice_takes_the_same_suffix_as_its_folder() {
     store
         .write(&note("toto/crm1/actions/neuve.md"), ACTION)
         .unwrap();
-    let at = trash.put_note(&note("toto/crm1.md")).unwrap();
+    let at = trash.put_note(&note("toto/crm1.md")).unwrap().at;
     assert_eq!(at, note("toto/crm1-2.md"));
     assert!(trashed(&store).contains(&"toto/crm1-2/actions/neuve.md".to_owned()));
     assert!(trashed(&store).contains(&"toto/crm1/actions/a.md".to_owned()));
@@ -241,7 +244,7 @@ fn restoring_the_second_crm_brings_back_its_own_fiches_only() {
     store
         .write(&note("toto/crm1/actions/neuve.md"), ACTION)
         .unwrap();
-    let at = trash.put_note(&note("toto/crm1.md")).unwrap();
+    let at = trash.put_note(&note("toto/crm1.md")).unwrap().at;
     let back = trash.restore_note(&at).unwrap();
     assert_eq!(back, note("toto/crm1-2.md"));
     assert_eq!(
@@ -303,4 +306,81 @@ fn counting_the_fiches_of_a_missing_note_is_reported() {
         Trash::new(&store).fiches_with(&note("absente.md")),
         Err(AppError::NoteNotFound(note("absente.md")))
     );
+}
+
+fn moved_paths(trashed: &TrashedNote) -> Vec<String> {
+    let mut paths: Vec<String> = trashed.moved.iter().map(NotePath::to_path).collect();
+    paths.sort();
+    paths
+}
+
+#[test]
+fn the_paths_reported_are_the_crm_and_its_fiches_that_really_left() {
+    let store = workspace();
+    let trashed = Trash::new(&store).put_note(&note("toto/crm1.md")).unwrap();
+    assert_eq!(
+        moved_paths(&trashed),
+        [
+            "toto/crm1.md",
+            "toto/crm1/actions/a.md",
+            "toto/crm1/entreprises/e.md",
+            "toto/crm1/personnes/p.md",
+            "toto/crm1/projets/j.md",
+        ]
+    );
+}
+
+#[test]
+fn an_ordinary_note_left_in_the_folder_is_not_reported() {
+    let store = workspace();
+    store
+        .write(&note("toto/crm1/ma-note.md"), "# Ma note")
+        .unwrap();
+    let trashed = Trash::new(&store).put_note(&note("toto/crm1.md")).unwrap();
+    assert!(!moved_paths(&trashed).contains(&"toto/crm1/ma-note.md".to_owned()));
+    assert_eq!(moved_paths(&trashed).len(), 5);
+    assert_eq!(kept(&store, "toto/crm1"), ["toto/crm1/ma-note.md"]);
+}
+
+#[test]
+fn a_crm_without_fiche_reports_only_itself_and_an_ordinary_note_too() {
+    let store = InMemoryNoteStore::with_notes(&[("c.md", CRM), ("x.md", "# X")]);
+    let trash = Trash::new(&store);
+    assert_eq!(
+        moved_paths(&trash.put_note(&note("c.md")).unwrap()),
+        ["c.md"]
+    );
+    assert_eq!(
+        moved_paths(&trash.put_note(&note("x.md")).unwrap()),
+        ["x.md"]
+    );
+}
+
+#[test]
+fn the_reported_paths_keep_accents_and_the_case_of_the_files() {
+    let store = InMemoryNoteStore::with_notes(&[
+        ("Clients/Société.md", CRM),
+        ("Clients/Société/personnes/Éloïse.md", PERSON),
+        ("Clients/Société/idée.md", "# Idée"),
+    ]);
+    let trashed = Trash::new(&store)
+        .put_note(&note("Clients/Société.md"))
+        .unwrap();
+    assert_eq!(
+        moved_paths(&trashed),
+        ["Clients/Société.md", "Clients/Société/personnes/Éloïse.md"]
+    );
+    assert_eq!(trashed.at, note("Clients/Société.md"));
+}
+
+#[test]
+fn a_refused_trashing_reports_nothing_and_moves_nothing() {
+    let store = workspace();
+    assert!(
+        Trash::new(&store)
+            .put_note(&note("toto/absente.md"))
+            .is_err()
+    );
+    assert_eq!(trashed(&store), Vec::<String>::new());
+    assert_eq!(kept(&store, "toto").len(), 8);
 }

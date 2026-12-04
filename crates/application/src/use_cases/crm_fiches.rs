@@ -237,20 +237,24 @@ pub(super) fn move_with(
 }
 
 /// Met les fiches à la corbeille avec le CRM, qui y arrive à `at` : le dossier entier s'il ne
-/// contient que des fiches, sinon les fiches seules.
+/// contient que des fiches, sinon les fiches seules. Rend les chemins d'origine des fiches
+/// effectivement parties (toutes, ou aucune si le dossier entier est refusé).
 pub(super) fn trash_with(
     store: &dyn NoteStore,
     fiches: &CrmFiches,
     at: &NotePath,
-) -> Result<(), AppError> {
+) -> Result<Vec<NotePath>, AppError> {
     let target = base_of(at)?;
     if fiches.holds_only_fiches() {
-        return Ok(store.trash_folder(fiches.folder(), &target)?);
+        store.trash_folder(fiches.folder(), &target)?;
+        return Ok(fiches.paths().to_vec());
     }
+    let mut moved = Vec::new();
     for fiche in fiches.paths() {
         store.trash_note(fiche, &retargeted(fiche, fiches.folder(), &target))?;
+        moved.push(fiche.clone());
     }
-    Ok(())
+    Ok(moved)
 }
 
 /// Remet les fiches du CRM `at` de la corbeille avec lui, qui revient à `to` : chacune dans le

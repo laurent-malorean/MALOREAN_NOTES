@@ -331,11 +331,11 @@ fn a_folder_with_an_ordinary_note_is_not_restored_into_the_folder_of_the_fiches(
 fn the_fiches_of_a_trashed_crm_come_back_with_it_and_alone() {
     let store = workspace();
     let trash = Trash::new(&store);
-    let at = trash.put_note(&path("toto/crm1.md")).unwrap();
+    let at = trash.put_note(&path("toto/crm1.md")).unwrap().at;
     trash.restore_note(&at).unwrap();
     assert!(store.read(&path("toto/crm1/actions/a.md")).is_ok());
     // Une fiche remise seule dans le dossier de son CRM revient.
-    let fiche = trash.put_note(&path("toto/crm1/actions/a.md")).unwrap();
+    let fiche = trash.put_note(&path("toto/crm1/actions/a.md")).unwrap().at;
     assert_eq!(trash.restore_note(&fiche).unwrap(), fiche);
 }
 
