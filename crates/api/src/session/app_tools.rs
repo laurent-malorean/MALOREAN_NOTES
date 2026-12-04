@@ -282,6 +282,8 @@ mod canvas_tags_tests;
 mod canvas_unknown_tests;
 
 #[cfg(test)]
+mod attachment_case_tests;
+#[cfg(test)]
 mod changing_tests;
 
 #[cfg(test)]

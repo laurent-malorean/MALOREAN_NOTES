@@ -21,6 +21,7 @@ mod connection_keys;
 mod connection_socket;
 mod daily_note;
 mod fs_agenda_12;
+mod fs_attachment_case;
 mod fs_attachments;
 mod fs_crm_fiches;
 mod fs_edge_space_names;

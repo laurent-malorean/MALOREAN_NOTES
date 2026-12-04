@@ -4,7 +4,7 @@ Un outil : joindre à une note un fichier déjà rangé dans l'espace de travail
 
 ## `add_attachment`
 
-Ajoute à une note, comme pièce jointe, une image ou un PDF déjà rangé dans l'espace de travail : le fichier est copié dans le dossier des pièces jointes de la note (le fichier d'origine reste où il est) et son lien est ajouté à la fin de la note.
+Ajoute à une note, comme pièce jointe, une image ou un PDF déjà rangé dans l'espace de travail : le fichier est copié dans le dossier des pièces jointes de la note (le fichier d'origine reste où il est) et son lien est ajouté à la fin de la note. Un nom que le Mac confond avec une pièce jointe déjà présente (casse ou forme Unicode : `ÉTÉ.png` et `été.png`) reçoit le premier suffixe libre (`ÉTÉ-2.png`) ; aucune pièce jointe n'est écrasée (fiche 0173).
 
 **Paramètres** :
 

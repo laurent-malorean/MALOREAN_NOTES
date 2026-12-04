@@ -75,6 +75,30 @@ mod tests {
     }
 
     #[test]
+    fn a_dropped_name_the_mac_confuses_with_an_attached_one_gets_a_suffix() {
+        let session = opened(&[("voyage.md", "# Voyage")]);
+        let drop = |name| {
+            let source = AttachmentSource::Dropped { file_name: name };
+            session
+                .attach_file("voyage.md", source, b"x")
+                .unwrap()
+                .markdown
+        };
+        assert_eq!(
+            drop("\u{e9}t\u{e9}.png"),
+            "![](voyage.assets/\u{e9}t\u{e9}.png)"
+        );
+        assert_eq!(
+            drop("\u{c9}T\u{c9}.PNG"),
+            "![](voyage.assets/\u{c9}T\u{c9}-2.png)"
+        );
+        assert_eq!(
+            drop("e\u{301}te\u{301}.png"),
+            "![](voyage.assets/e\u{301}te\u{301}-3.png)"
+        );
+    }
+
+    #[test]
     fn an_attached_pdf_can_be_located_from_its_link() {
         let session = opened(&[("voyage.md", "# Voyage")]);
         let dropped = AttachmentSource::Dropped {

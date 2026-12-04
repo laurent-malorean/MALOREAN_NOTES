@@ -35,6 +35,7 @@ pub fn attachment_contract<S: NoteStore>(empty_store: impl Fn() -> S) {
     a_written_attachment_is_read_back(&empty_store());
     an_attachment_needs_an_existing_note(&empty_store());
     an_attachment_never_overwrites_another(&empty_store());
+    an_equivalent_name_never_overwrites_another(&empty_store());
     a_missing_attachment_cannot_be_located(&empty_store());
     attachments_follow_a_renamed_or_moved_note(&empty_store());
     attachments_follow_a_moved_folder(&empty_store());
@@ -126,6 +127,27 @@ fn an_attachment_never_overwrites_another(store: &impl NoteStore) {
         Err(StoreError::AttachmentAlreadyExists("a.png".into()))
     );
     assert_eq!(names(store, "a.md"), ["a.png"]);
+}
+
+/// Deux noms que le Mac confond (casse, forme Unicode) sont le même : le second n'écrase jamais
+/// le premier, sur le faux comme sur tout disque, qu'il distingue la casse ou non (fiche 0173).
+fn an_equivalent_name_never_overwrites_another(store: &impl NoteStore) {
+    store.write(&note("a.md"), "# A").unwrap();
+    store
+        .write_attachment(&note("a.md"), &attachment("\u{e9}t\u{e9}.png"), b"first")
+        .unwrap();
+    for other in ["\u{c9}T\u{c9}.PNG", "e\u{301}te\u{301}.png"] {
+        assert_eq!(
+            store.write_attachment(&note("a.md"), &attachment(other), b"second"),
+            Err(StoreError::AttachmentAlreadyExists(other.into())),
+            "{other}"
+        );
+    }
+    assert_eq!(names(store, "a.md"), ["\u{e9}t\u{e9}.png"]);
+    assert_eq!(
+        store.read_attachment(&note("a.md"), &attachment("\u{e9}t\u{e9}.png")),
+        Ok(b"first".to_vec())
+    );
 }
 
 fn a_missing_attachment_cannot_be_located(store: &impl NoteStore) {
