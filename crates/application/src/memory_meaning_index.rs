@@ -3,7 +3,7 @@
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashMap};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use domain::ranking::has_own_content;
 use domain::segments::{Segment, SegmentKey, reuse};
@@ -11,9 +11,8 @@ use domain::{MeaningModel, MeaningVector, NotePath, dot_product};
 
 use crate::meaning_index::check_dimensions;
 use crate::{
-    FoundSegment, IndexOpener, MeaningIndex, MeaningIndexError, MeaningSearch, MeaningStatus,
-    MemoryIndex, NoteIndex, OpenedIndex, PendingSegment, RelatedNote, SegmentId, SegmentingIndex,
-    StoreError, WorkspaceLocation,
+    FoundSegment, MeaningIndex, MeaningIndexError, MeaningSearch, MeaningStatus, PendingSegment,
+    RelatedNote, SegmentId,
 };
 
 #[derive(Debug)]
@@ -46,6 +45,7 @@ impl MemoryMeaningIndex {
 impl MemoryMeaningIndex {
     /// Les segments gardés pour `note`, dans l'ordre de la note ; aucun si elle est inconnue.
     /// Pour les tests : l'index ne rend pas ses segments autrement que par la recherche.
+    #[cfg(any(test, feature = "testing"))]
     #[must_use]
     pub fn segments_of(&self, note: &NotePath) -> Vec<Segment> {
         let state = self.state();
@@ -276,22 +276,30 @@ impl MeaningSearch for MemoryMeaningIndex {
 
 /// Ouvre, pour chaque espace de travail, un index de mots et un index de sens en mémoire, vides,
 /// le premier tenant le second à jour (`SegmentingIndex`) : l'index d'une session sans fichier de
-/// l'index, avec la recherche par le sens.
+/// l'index, avec la recherche par le sens. Réservé aux tests (fonctionnalité `testing`).
+#[cfg(any(test, feature = "testing"))]
 #[derive(Debug, Default)]
 pub struct MemoryMeaningIndexes;
 
-impl IndexOpener for MemoryMeaningIndexes {
-    fn open(&self, location: &WorkspaceLocation) -> Result<Arc<dyn NoteIndex>, StoreError> {
+#[cfg(any(test, feature = "testing"))]
+impl crate::IndexOpener for MemoryMeaningIndexes {
+    fn open(
+        &self,
+        location: &crate::WorkspaceLocation,
+    ) -> Result<std::sync::Arc<dyn crate::NoteIndex>, crate::StoreError> {
         Ok(self.open_with_meaning(location)?.words)
     }
 
-    fn open_with_meaning(&self, _location: &WorkspaceLocation) -> Result<OpenedIndex, StoreError> {
-        let meaning = Arc::new(MemoryMeaningIndex::default());
-        let words = Arc::new(SegmentingIndex::new(
-            Arc::new(MemoryIndex::default()),
+    fn open_with_meaning(
+        &self,
+        _location: &crate::WorkspaceLocation,
+    ) -> Result<crate::OpenedIndex, crate::StoreError> {
+        let meaning = std::sync::Arc::new(MemoryMeaningIndex::default());
+        let words = std::sync::Arc::new(crate::SegmentingIndex::new(
+            std::sync::Arc::new(crate::MemoryIndex::default()),
             meaning.clone(),
         ));
-        Ok(OpenedIndex { words, meaning })
+        Ok(crate::OpenedIndex { words, meaning })
     }
 }
 

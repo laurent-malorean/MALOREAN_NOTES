@@ -2,6 +2,8 @@
 
 Spécification fonctionnelle rédigée le 28/11, **validée par l'utilisateur le 28/11**. Ce document se lit seul.
 
+> **Note du 04/12/2026** : la fabrication des `.dmg` et les Releases GitHub ont été supprimées (fiche 0083). Les passages sur les deux téléchargements et sur la Release ne sont plus en vigueur ; le macOS 13 minimum et le contrôle de la construction restent.
+
 ## 1. Idée
 
 Aujourd'hui, l'application ne se télécharge que pour les Mac à puce Apple. Un Mac Intel plus ancien, comme le MacBook de 12 pouces sorti entre 2015 et 2017 (ni Air ni Pro), s'arrête à macOS 13 et ne peut pas l'installer. L'objectif : une version de l'application qui s'installe et fonctionne sur ce Mac, avec toutes les parties que ce Mac sait offrir, et des parties clairement indisponibles pour les autres.

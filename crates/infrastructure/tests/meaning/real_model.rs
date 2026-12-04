@@ -1,7 +1,9 @@
-//! Le contrat sur le VRAI petit modèle, joué seulement s'il est sur ce Mac : dans le dossier des
-//! modèles de l'application, sinon dans le cache de Hugging Face. Sinon le test dit pourquoi et
-//! s'arrête. Les vecteurs de référence ont été calculés avec Python (`sentence-transformers`)
-//! sur des textes neutres.
+//! Le contrat sur le VRAI petit modèle, joué à la main seulement (`#[ignore]`) : il faut que le
+//! modèle soit sur ce Mac, dans le dossier des modèles de l'application ou dans le cache de
+//! Hugging Face ; sinon le test échoue en le disant (il ne réussit jamais sans rien vérifier).
+//! `cargo test -p infrastructure --test meaning real_ -- --ignored --nocapture`.
+//! Les vecteurs de référence ont été calculés avec Python (`sentence-transformers`) sur des
+//! textes neutres.
 
 #![expect(
     clippy::unwrap_used,
@@ -28,7 +30,7 @@ fn is_whole(folder: &Path) -> bool {
 
 /// Le vrai modèle sur ce Mac, s'il y est : celui de l'application, sinon celui du cache de
 /// Hugging Face (la révision choisie, ou n'importe quelle autre).
-pub(crate) fn real_model_folder() -> Option<PathBuf> {
+fn real_model_folder() -> Option<PathBuf> {
     let home = PathBuf::from(std::env::var_os("HOME")?);
     let application = home.join("Library/Application Support/com.malorean.notes/models/e5-small");
     let cache =
@@ -42,26 +44,26 @@ pub(crate) fn real_model_folder() -> Option<PathBuf> {
         .find(|folder| is_whole(folder))
 }
 
+/// Le vrai modèle, que le test demande : il échoue, en disant où le mettre, s'il n'est pas là.
+pub(crate) fn required_model_folder() -> PathBuf {
+    let folder = real_model_folder();
+    assert!(
+        folder.is_some(),
+        "le modèle E5 petit n'est ni dans le dossier des modèles de l'application ni dans le \
+         cache de Hugging Face de ce Mac : le télécharger d'abord (réglages, onglet Index)"
+    );
+    folder.unwrap()
+}
+
 fn reference(values: &Value) -> MeaningVector {
     let numbers = values.as_array().unwrap().iter();
     MeaningVector::new(numbers.map(|n| n.as_f64().unwrap() as f32).collect()).unwrap()
 }
 
 #[test]
+#[ignore = "demande le modèle E5 petit sur ce Mac (dossier des modèles de l'application ou cache de Hugging Face) ; à lancer à la main : cargo test -p infrastructure --test meaning real_ -- --ignored --nocapture"]
 fn the_real_small_model_keeps_the_contracts_and_matches_the_python_vectors() {
-    let Some(folder) = real_model_folder() else {
-        #[expect(
-            clippy::print_stderr,
-            reason = "un test qui dépend du Mac le dit : le lanceur capture eprintln!"
-        )]
-        {
-            eprintln!(
-                "test ignoré : le modèle E5 petit n'est ni dans le dossier des modèles de l'application \
-                 ni dans le cache de Hugging Face de ce Mac"
-            );
-        }
-        return;
-    };
+    let folder = required_model_folder();
     let embedder = CandleEmbedder::load(MODEL, &folder).unwrap();
     embedder_shape_contract(&embedder);
     embedder_meaning_contract(&embedder);
@@ -100,10 +102,9 @@ fn the_real_small_model_keeps_the_contracts_and_matches_the_python_vectors() {
 /// question sans rapport reste sous le seuil face à des segments qui ont du texte ; la même
 /// question et le titre seul d'une fiche du CRM le dépassent, ce que le sens ne doit pas proposer.
 #[test]
+#[ignore = "demande le modèle E5 petit sur ce Mac (dossier des modèles de l'application ou cache de Hugging Face) ; à lancer à la main : cargo test -p infrastructure --test meaning real_ -- --ignored --nocapture"]
 fn the_real_small_model_keeps_unrelated_questions_under_the_similarity_threshold() {
-    let Some(folder) = real_model_folder() else {
-        return;
-    };
+    let folder = required_model_folder();
     let embedder = CandleEmbedder::load(MODEL, &folder).unwrap();
     let segments: Vec<String> = [
         "Recette de la tarte aux pommes\n\nÉplucher les pommes, étaler la pâte, ajouter le sucre et le beurre, cuire quarante minutes.",

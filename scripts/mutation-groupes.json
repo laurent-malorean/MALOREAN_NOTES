@@ -17,6 +17,10 @@
       "delai": 90,
       "machine": "macos-latest",
       "erreurs_max_par_partie": 20
+    },
+    "app": {
+      "delai": 300,
+      "machine": "macos-latest"
     }
   },
   "groupes": [
@@ -380,6 +384,12 @@
       "titre": "API : tout fichier qu'aucun autre groupe ne nomme",
       "crate": "api",
       "parties": 40,
+      "autres": true
+    },
+    {
+      "nom": "app-autres",
+      "titre": "Programme de lancement (crate app) : essai de l'application réelle ; main.rs est exclu (assemblage, voir .cargo/mutants.toml)",
+      "crate": "app",
       "autres": true
     }
   ]

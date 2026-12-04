@@ -41,9 +41,9 @@ while IFS= read -r line; do
   [ -z "$line" ] || replay+=(--re "^$(printf '%s' "$line" | sed 's/[][\\.*^$(){}+?|/]/\\&/g')\$")
 done < "$first/timeout.txt"
 status=0
-# motif : `MUTANTS_BIN` peut valoir « cargo mutants » (deux mots) : il doit se découper en mots à l'appel.
-# shellcheck disable=SC2086
-env -u CARGO_TARGET_DIR ${MUTANTS_BIN:-cargo mutants} "${replay[@]}" --timeout "$new" --iterate -o "$dir" || status=$?
+# `MUTANTS_BIN` peut valoir « cargo mutants » (deux mots) : lu dans un tableau, il s'appelle mot par mot.
+read -r -a mutants <<< "${MUTANTS_BIN:-cargo mutants}"
+env -u CARGO_TARGET_DIR "${mutants[@]}" "${replay[@]}" --timeout "$new" --iterate -o "$dir" || status=$?
 case "$status" in 0 | 2 | 3) ;; *) echo "✗ rejeu : cargo-mutants a rendu le code $status" >&2; exit 1 ;; esac
 [ -f "$bilan/outcomes.json" ] || { echo "✗ rejeu : aucun bilan après le rejeu" >&2; exit 1; }
 after=$(jq '.timeout' "$bilan/outcomes.json")

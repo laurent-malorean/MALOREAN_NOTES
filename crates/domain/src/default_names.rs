@@ -557,20 +557,4 @@ mod tests {
         assert!(catalog.contains("fichiers-sans-titre"));
         assert!(catalog.contains("fichiers-reporting-jours"));
     }
-
-    #[test]
-    fn every_catalog_on_disk_is_embedded_and_readable() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../locales");
-        let mut found: Vec<String> = std::fs::read_dir(root)
-            .unwrap()
-            .map(|entry| entry.unwrap())
-            .filter(|entry| entry.path().join("fichiers.ftl").is_file())
-            .map(|entry| entry.file_name().into_string().unwrap())
-            .collect();
-        found.sort();
-        let mut embedded: Vec<&str> = CATALOGS.iter().map(|(code, _)| *code).collect();
-        embedded.sort_unstable();
-        assert_eq!(found, embedded);
-        assert!(Selection::read(&CATALOGS).is_ok());
-    }
 }

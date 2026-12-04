@@ -3,7 +3,7 @@
 # l'architecture (`lipo -archs`) du programme de l'application et de ses deux assistants Swift, et échoue si l'un
 # demande un macOS plus récent que 13.0 ou n'est pas construit pour la bonne architecture (une seule : un
 # programme universel est refusé). Il attrape une API ou une dépendance qui relèverait le minimum sans qu'on le
-# voie. Joué après la construction par .github/workflows/application.yml et par scripts/essai-application.sh.
+# voie. Joué après la construction par scripts/essai-application.sh.
 #
 #   scripts/controle-macos-minimum.sh <aarch64|x86_64> <MALOREAN Notes.app | dossier Contents/MacOS>
 #

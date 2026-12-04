@@ -79,6 +79,9 @@ readonly MUTANTS_MISSED=2
 readonly MUTANTS_TIMEOUT=3
 readonly MUTANTS_OUTCOMES=mutants.out/outcomes.json
 readonly MUTANTS_BIN=${MUTANTS_BIN:-cargo mutants}
+# `MUTANTS_BIN` peut valoir « cargo mutants » (deux mots) : lu dans un tableau, il s'appelle mot par mot.
+read -r -a MUTANTS_CMD <<< "$MUTANTS_BIN"
+readonly MUTANTS_CMD
 readonly SUIVI="$MUTATION_DIR/suivi.txt"
 # Plafonds de délai des erreurs qui bouclent (doc/decisions/0049) : le domaine a des tests en millisecondes ;
 # ailleurs un test normal dure jusqu'à 45 s (infrastructure), le plafond reste au-dessus.
@@ -92,9 +95,7 @@ run_mutants() {
   # Les copies mutées se construisent lints coupés (.cargo/mutants.toml, `cap_lints`).
   # Sans dossier de compilation commun : les copies mutées en parallèle le partageraient et leurs résultats
   # se mélangeraient (faux survivants).
-  # motif : `MUTANTS_BIN` peut valoir « cargo mutants » (deux mots) : il doit se découper en mots à l'appel.
-  # shellcheck disable=SC2086
-  env -u CARGO_TARGET_DIR $MUTANTS_BIN --all-features --jobs 4 "$@" || status=$?
+  env -u CARGO_TARGET_DIR "${MUTANTS_CMD[@]}" --all-features --jobs 4 "$@" || status=$?
   case "$status" in
     0 | "$MUTANTS_MISSED" | "$MUTANTS_TIMEOUT") ;;
     *) fail "le test de mutation n'a pas pu tourner (code $status)" ;;
@@ -498,15 +499,12 @@ run_barrier() {
     scripts/test-controle-journal-technique.sh
   fi
   if printf '%s\n' "$changed" | grep -q -E '^(scripts/|\.github/workflows/|Cargo\.toml$|ui/package\.json$)'; then
-    step "Numéro de version : Cargo.toml et ui/package.json identiques, fabrication sur GitHub (fiche 0083)"
+    step "Numéro de version : Cargo.toml et ui/package.json identiques (fiche 0083)"
     scripts/test-version-coherente.sh
   fi
   if printf '%s\n' "$changed" | grep -q -E '^(scripts/|\.cargo/|\.github/workflows/|crates/app/(tauri\.conf\.json|build\.rs)$)'; then
-    step "macOS minimum : 13.0 déclaré, contrôle de la construction ; dmg fabriqué à la main (fiche 0115)"
+    step "macOS minimum : 13.0 déclaré, contrôle de la construction (fiche 0115)"
     scripts/test-macos-minimum.sh
-    scripts/test-fabriquer-dmg.sh
-    step "Sommes de contrôle des dmg livrés (fiche 0165)"
-    scripts/test-sommes-de-controle.sh
   fi
   if printf '%s\n' "$changed" | grep -q -E '^(scripts/|\.github/workflows/)'; then
     step "Mutation par groupes : matrice, exhaustivité, travail GitHub (fiche 0059)"
@@ -668,13 +666,10 @@ if [ -f Cargo.toml ]; then
   scripts/test-controle-journal-technique.sh
   step "Exceptions aux règles : exception sans motif refusée, motif accepté, citations ignorées"
   scripts/test-controle-exceptions.sh
-  step "Numéro de version : cohérence et fabrication sur GitHub (fiche 0083)"
+  step "Numéro de version : cohérence de Cargo.toml et ui/package.json (fiche 0083)"
   scripts/test-version-coherente.sh
-  step "macOS minimum : 13.0 déclaré, contrôle de la construction ; dmg fabriqué à la main (fiche 0115)"
+  step "macOS minimum : 13.0 déclaré, contrôle de la construction (fiche 0115)"
   scripts/test-macos-minimum.sh
-  scripts/test-fabriquer-dmg.sh
-  step "Sommes de contrôle des dmg livrés (fiche 0165)"
-  scripts/test-sommes-de-controle.sh
   step "Dérive du projet : chiffres, seuil de 15 %, référence (fiche 0168)"
   scripts/test-mesure-derive.sh
 fi

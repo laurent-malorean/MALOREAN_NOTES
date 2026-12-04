@@ -28,7 +28,7 @@ Hors inventaire (listes propres à des gardiens, toutes avec motif par ligne et 
 - **Architecturale permanente** : les tableaux à une ligne par variante (`commands.rs`, `error_text.rs`, `too_many_lines`) ; l'horloge réelle (`disallowed_methods`, 5 sites, seul endroit qui lit l'heure) ; le banc de mesure en ligne de commande (`print_stdout`, `print_stderr`) ; `unsafe_code` de `crates/api/src/pdf.rs` (chaque bloc a son `// SAFETY:`) ; les effets système hors d'`infrastructure` des gardiens (`build.rs`, `essai.rs`, `main.rs`, essais de l'application) ; les enveloppeurs du port `NoteStore` ; `expect_used` du catalogue embarqué (2 sites du domaine).
 - **Outillage de test** : les 85 `#![expect(clippy::unwrap_used, …)]` et les trois lignes `allow-*-in-tests` de `clippy.toml` ; les doubles de test exclus de la mutation ; les deux tests ignorés qui demandent un micro ou 470 Mo ; la capture du guide (`test.skip` sur `MAQUETTES`) ; `@vite-ignore` du chargement d'un scénario d'essai ; `ts-expect-error` des deux tests de typage.
 - **Imposée par la plateforme** : `choose_export_file`, `choose_workspace_folder`, `open_voice_privacy_settings` (le simulateur de Tauri n'a ni fenêtre de choix ni ouverture) ; `unsafe_code` d'AppKit et de WebKit.
-- **Imposée par une dépendance** : l'avis `RUSTSEC-2024-0436` (`paste`, via `gemm`, via `candle`) ; `import.meta.glob` du catalogue (Stryker) ; les `SC2086` de ShellCheck (`MUTANTS_BIN` et `flags` valent plusieurs mots).
+- **Imposée par une dépendance** : l'avis `RUSTSEC-2024-0436` (`paste`, via `gemm`, via `candle`) ; `import.meta.glob` du catalogue (Stryker) ; (les `SC2086` de ShellCheck, `MUTANTS_BIN` et `flags` valant plusieurs mots, ont été retirés le 04/12 : tableaux).
 - **Équivalente par construction** (mutation de l'interface) : 43 directives `Stryker disable` restantes. Chacune écarte une erreur introduite qui ne change aucun comportement (garde que TypeScript exige pour un accès indexé, optimisation qui donne le même affichage plus lentement, position au bord d'une boîte). 41 ont au moins un survivant au test de nécessité (voir plus bas) ; 2 (`screen-view.ts` et `tables.ts`, ligne 39) n'ont que des mutants jamais exécutés par un test, parce que la branche est impossible.
 - **Temporaire** : l'avis `paste` (condition de retrait écrite : `candle` ou `gemm` s'en passe).
 - **Héritée, devenue inutile** (retirées) : voir la section suivante.
@@ -53,7 +53,7 @@ Hors inventaire (listes propres à des gardiens, toutes avec motif par ligne et 
 - **Avis de dépendance** : sans l'`ignore`, `cargo deny check advisories` échoue (`paste` est toujours dans l'arbre de `candle-core`).
 - **ESLint** : sans `ignores: ["src/i18n/**", "**/*.test.ts"]` de `no-restricted-syntax`, 15 erreurs (9 sans la seule partie `src/i18n/**`, 1 sans la seule partie des tests) ; sans `max-lines-per-function: off` des tests, 266 erreurs ; sans `ignores` des tests pour les composants assemblés, 7 erreurs ; sans `.prettierignore` de `src/bridge/generated/` ou de `test-support/essai/`, un fichier de chacun échoue.
 
-Non rejoués : `coverage.exclude` de Vitest (la couverture complète passe par `scripts/ci.sh`), `COVERAGE_IGNORED` de `scripts/ci.sh` (idem), l'exception d'`istanbul ignore` d'un `default: never` (une branche impossible), les 5 `shellcheck disable`.
+Non rejoués : `coverage.exclude` de Vitest (la couverture complète passe par `scripts/ci.sh`), `COVERAGE_IGNORED` de `scripts/ci.sh` (idem), l'exception d'`istanbul ignore` d'un `default: never` (une branche impossible), les 5 `shellcheck disable` (retirés depuis, le 04/12).
 
 ## Motifs réécrits
 
@@ -78,28 +78,33 @@ Non rejoués : `coverage.exclude` de Vitest (la couverture complète passe par `
 
 ## À décider
 
-Aucune de ces décisions n'a été prise ici : la mutation complète tourne sur GitHub, hors de portée de ce travail.
+Décisions prises par l'utilisateur, appliquées le 04/12/2026 (option recommandée pour chacune). La mutation complète tourne sur GitHub : celle qui rejouera ces changements est la prochaine nuit, rien n'a été muté ici.
 
-- **`choose_export_file` n'est pas que l'appel à la fenêtre** (`crates/api/src/commands/export.rs`, exclue de la mutation par nom). La commande choisit aussi le dossier de départ (dossier de la note si `near`, sinon dernier dossier d'export, sinon Documents) et le nom de fichier proposé. Cette part est de la logique qu'un test pourrait vérifier si elle sortait dans une méthode de `Session` (comme `chosen_export`). Recommandation : l'extraire et la tester, garder l'exclusion pour l'appel de la fenêtre seule. Les deux autres commandes exclues ne contiennent que l'appel au système.
-- **La crate `app` n'est jamais mutée** (fiche 0059). `crates/app/src/essai.rs` (273 lignes, 18 erreurs introduites listées, dont la commande de fenêtre d'enregistrement de l'essai qui décide si un export est accepté) et `main.rs` (350 lignes, en plus exclu de la couverture) portent un peu de logique de choix (`claude_code`, `with_connection`, `MeaningIndexes`). Recommandation : ajouter `app` au groupe « autres » de la mutation de nuit, au moins pour `essai.rs`, ou déplacer `MeaningIndexes` dans `infrastructure` où il serait testé.
-- **Deux tests du modèle de sens réussissent sans rien tester quand le modèle manque** (`crates/infrastructure/tests/meaning/real_model.rs` et `real_kept.rs`). Ils écrivent « test ignoré » sur la sortie d'erreur puis rendent `return` : verts sur GitHub et sur tout Mac sans le modèle, sans `#[ignore]`, donc invisibles dans l'inventaire. Recommandation : un `#[ignore = "…"]` honnête avec lancement à la main, ou un échec si une variable d'environnement dit que le modèle doit être là (la CI de nuit). Non modifié : cela change ce que les Mac équipés jouent aujourd'hui.
-- **Trois tests du domaine lisent le disque** (`default_names.rs`, `reporting/mod.rs`, `reporting/texts.rs`, exceptions `fs` du graphe des crates) alors que le domaine n'a aucun effet système. Recommandation : les déplacer dans les tests d'`infrastructure` (ils lisent `locales/`).
-- **Optimisations non testées** : sept directives `Stryker disable` disent « optimisation : même affichage en plus lent » (`plugin.ts`, `tables.ts`, `note-links.ts`, `outline-panel.ts`, `status-bar.ts`, `focus-mode.ts`). Elles sont exactes, mais personne ne vérifie que l'optimisation optimise. Recommandation facultative : un test qui compte les reconstructions quand rien n'a changé.
-- **Cinq `shellcheck disable=SC2086`** (`ci.sh`, `mutation-groupe.sh` ×2, `mutation-rejeu.sh`, `test-macos-minimum.sh`) : ils disparaîtraient en lisant `MUTANTS_BIN` et `flags` dans un tableau. Sans danger aujourd'hui ; à faire seulement si l'on retouche ces scripts.
-- **`main.ts` de l'interface est à 150 lignes sur 150** (`MAX_UI_ASSEMBLY_LINES`) : plus aucune marge pour l'assemblage. Rien à faire, mais la prochaine fonction devra créer un module de plus.
-- **Rien sur la palette, les seuils ni les secrets** : aucun seuil n'a été touché (couverture Rust 95 %, interface 98/98/94/98, Stryker 100) ; la palette n'est pas concernée.
+- **`choose_export_file` n'est pas que l'appel à la fenêtre** : **fait le 04/12.** Le dossier de départ (dossier de la note si `near`, sinon dernier dossier d'export, sinon Documents) et le nom proposé sont dans `Session::export_proposal`, testée (priorité des trois dossiers, aucun dossier, nom tiré du titre et du format, note invalide refusée). La commande ne garde que l'appel de la fenêtre. L'exclusion de mutation ne vise plus que cette commande de l'`api` (désignée avec son type de retour `ApiError`) : la commande de même nom de l'essai de l'application (`essai.rs`, retour `String`) n'en est plus écartée par collision de nom.
+- **La crate `app` n'est jamais mutée** : **fait le 04/12.** Nouveau groupe `app-autres` dans `scripts/mutation-groupes.json` (machine macOS, coupure 300 s, les tests de la crate comptant des essais d'attaque longs), le test de concordance des groupes traite `app` comme les quatre autres crates. `crates/app/src/main.rs` est exclu de la mutation (motif écrit dans `.cargo/mutants.toml`) : sans test automatique et hors couverture, toutes ses erreurs survivraient et feraient échouer le groupe chaque nuit. La seule logique qu'il portait, `MeaningIndexes`, est déplacée dans `infrastructure` (`crates/infrastructure/src/sqlite_meaning_index.rs`) avec ses tests, donc mutée avec le groupe d'index. `cargo mutants --list` (sans rien exécuter) : 20 erreurs pour `app`, toutes dans `essai.rs`. **Non vérifié : le premier passage du groupe `app-autres` sur GitHub (durée, survivants éventuels de `essai.rs`).**
+- **Deux tests du modèle de sens réussissent sans rien tester quand le modèle manque** : **fait le 04/12, avec un test de plus que le rapport.** `real_model.rs` en contient deux qui rendaient `return` sans modèle (l'un le disait sur la sortie d'erreur, l'autre se taisait) et `real_kept.rs` un : les trois sont `#[ignore = "…"]` avec la commande à lancer à la main, et échouent en le disant si le modèle manque (ils ne réussissent plus sans rien vérifier). L'inventaire les compte avec leur motif (« test ignoré » : 3 puis 6). Contrepartie : ce Mac les jouait pour de vrai (le modèle y est) ; ils ne sont plus joués par la barrière ni par `--fonction`.
+- **Trois tests du domaine lisent le disque** : **fait le 04/12.** Déplacés dans `crates/infrastructure/tests/adapters/locales_catalogs.rs` (catalogues du disque et catalogues embarqués concordent ; chaque langue écrit son titre, sa première section et son nom de fichier ; chaque langue a tous ses textes du reporting). Les trois exceptions `fs` du domaine sont retirées de `scripts/graphe-des-crates-exceptions.txt` (le domaine n'a plus aucune exception d'effet système). Le dernier test (« tous les textes ») est rejoué sur le contenu entier d'une semaine plutôt que sur son seul titre et sa première section.
+- **Optimisations non testées** : sept directives `Stryker disable` « optimisation » : laissées, recommandation facultative non retenue.
+- **Cinq `shellcheck disable=SC2086`** : **fait le 04/12.** `MUTANTS_BIN` est lu dans un tableau (`ci.sh`, `mutation-groupe.sh`, `mutation-rejeu.sh`) et les options de compilation de `test-macos-minimum.sh` dans un tableau : plus aucun `shellcheck disable`. Les scripts se comportent à l'identique (leurs essais passent : `test-ci-rejeu.sh`, `test-ci-mutation-groupes.sh`, `test-macos-minimum.sh`).
+- **`main.ts` de l'interface est à 150 lignes sur 150** : rien à faire.
+- **Rien sur la palette, les seuils ni les secrets** : aucun seuil n'a été touché.
+
+### Chiffres après les décisions du 04/12
+
+- Inventaire : 174 puis 172 (`node scripts/controle-exceptions.mjs --inventaire`) : « autre contrôle assoupli » 9 puis 4 (les cinq `shellcheck disable` retirés) ; « test ignoré » 3 puis 6 (les trois tests du modèle de sens) ; le reste inchangé (lint levé 102, interface 5, couverture exclue 3, mutation exclue 52).
+- Exceptions du graphe des crates : 11 puis 8 (les trois du domaine).
 
 ## Exceptions que l'inventaire ne voit pas
 
 Ni retirées ni ajoutées ; elles sont écrites ici pour être visibles.
 
-- Les deux tests qui réussissent sans modèle (voir « À décider »).
+- Les tests qui réussissaient sans modèle : devenus `#[ignore]` le 04/12 (voir « À décider »), donc comptés par l'inventaire.
 - `multiple-versions = "allow"` de `deny.toml` (plusieurs versions d'une même dépendance acceptées).
 - `cap_lints = true` de `.cargo/mutants.toml` (les copies mutées se construisent avec les lints coupés ; documenté dans le fichier).
 - `skipLibCheck: true` de `ui/tsconfig.json` (usage courant, aucun motif écrit).
 - La liste de mots qui ne sont pas des textes (`NOT_TEXT_WORDS`, une cinquantaine, `scripts/lib/textes-interface.mjs`) : elle a son motif en commentaire de tête, pas ligne par ligne.
 - Les seuils de couverture inférieurs à 100 % (95 % de lignes pour Rust ; 98/98/94/98 pour l'interface) : une tolérance, pas une exception ; elle ne baisse jamais.
-- La crate `app` hors de la mutation et `crates/app/src/main.rs` hors de la couverture (voir « À décider »).
+- `crates/app/src/main.rs` hors de la couverture et de la mutation (la crate `app` est mutée depuis le 04/12, sauf ce fichier : voir « À décider »).
 
 ## Faux positifs
 

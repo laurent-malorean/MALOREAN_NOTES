@@ -2,7 +2,6 @@
 //! la fenêtre d'impression du Mac, sur le même rendu ; la copie mise en forme dans le presse-papiers.
 
 use std::ffi::c_void;
-use std::path::PathBuf;
 use std::sync::Arc;
 
 use base64::Engine;
@@ -33,19 +32,21 @@ pub async fn choose_export_file<R: Runtime>(
     let session = Arc::clone(&session);
     in_background(move || {
         let extension = ExportFormat::from(format).extension();
-        let folder = match near {
-            Some(note) => Some(session.note_folder_location(&note)?),
-            None => folder,
-        };
-        let folder = folder
-            .map(PathBuf::from)
-            .or_else(|| app.path().document_dir().ok());
+        // Où s'ouvre la fenêtre et le nom proposé : la règle est dans la session, testée ; ici
+        // seulement l'appel de la fenêtre du Mac, que le simulateur de Tauri n'a pas.
+        let proposal = session.export_proposal(
+            &title,
+            format,
+            folder,
+            near.as_deref(),
+            app.path().document_dir().ok(),
+        )?;
         let dialog = app
             .dialog()
             .file()
-            .set_file_name(session.export_file_name(&title, format))
+            .set_file_name(proposal.file_name)
             .add_filter(extension, &[extension]);
-        let dialog = match folder {
+        let dialog = match proposal.folder {
             Some(folder) => dialog.set_directory(folder),
             None => dialog,
         };

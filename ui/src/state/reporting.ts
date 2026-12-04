@@ -17,15 +17,6 @@ export const WEEKDAYS = [
 
 export type Weekday = (typeof WEEKDAYS)[number];
 
-/** Les réglages par défaut, comme ceux de Rust : `agenda52`, lundi, du lundi au vendredi. */
-export function defaultReporting(): ReportingSettingsItem {
-  return {
-    folder: "agenda52",
-    weekStart: "monday",
-    activeDays: WEEKDAYS.slice(0, 5),
-  };
-}
-
 /** Les noms des jours, du lundi au dimanche, dans la langue de l'interface (le catalogue que Rust lit aussi). */
 export function weekdayNames(): readonly string[] {
   return t("fichiers-reporting-jours").split(" ");

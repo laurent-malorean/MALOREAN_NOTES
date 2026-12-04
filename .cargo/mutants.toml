@@ -14,14 +14,20 @@ cap_lints = true
 # `SlowFirstWrite`) et l'abonné aux événements. Les muter reviendrait à tester les tests : un faux
 # dont une méthode est remplacée par `Ok(())` ne dit rien sur l'application (38 survivants de ce
 # genre la nuit du 02/12). Ce qui fait foi du comportement d'un faux, c'est le contrat joué dessus.
-exclude_globs = ["crates/application/src/testing/**"]
+# `crates/app/src/main.rs` : l'assemblage du programme (fenêtre Tauri, journal, prises, session), sans test
+# automatique propre et hors de la couverture (`COVERAGE_IGNORED` de `scripts/ci.sh`, fiche 0059) : ses erreurs
+# introduites survivraient toutes et feraient échouer le groupe `app-autres` chaque nuit ; seul l'essai de
+# l'application réelle le joue. La seule logique qu'il portait (`MeaningIndexes`) est dans `infrastructure`.
+# Condition de retrait : un test automatique de l'assemblage. Le reste de la crate `app` (`essai.rs`) est muté.
+exclude_globs = ["crates/application/src/testing/**", "crates/app/src/main.rs"]
 
 # motif : commandes qui ouvrent une fenêtre de choix du Mac (enregistrement, dossier) : le simulateur de
-# Tauri n'a pas ces fenêtres, aucun test automatique ne peut les ouvrir. Ce qu'elles font du
-# choix est testé à part (`Session::chosen_export`, `Session::chosen_folder`). Et la commande qui
+# Tauri n'a pas ces fenêtres, aucun test automatique ne peut les ouvrir ; seul l'appel de la fenêtre est
+# exclu. Ce qu'elles font avant et après est testé à part (`Session::export_proposal` : dossier de
+# départ et nom proposé ; `Session::chosen_export`, `Session::chosen_folder`). Et la commande qui
 # ouvre les réglages de confidentialité de macOS (le simulateur n'a pas le module d'ouverture, et
-# un test ouvrirait vraiment les réglages de la personne qui le joue). Périmètre mesuré le 04/12/2026 par
-# `cargo mutants --list` : 7 erreurs écartées, dont 2 par collision de nom avec la commande de l'essai de
-# l'application réelle (`crates/app/src/essai.rs`, crate non mutée, fiche 0059). Condition de retrait : un
-# simulateur de fenêtres de choix dans Tauri.
-exclude_re = ["choose_export_file", "choose_workspace_folder", "open_voice_privacy_settings"]
+# un test ouvrirait vraiment les réglages de la personne qui le joue). La commande d'export est
+# désignée avec son type de retour (`ApiError`) : celle de l'essai de l'application réelle
+# (`crates/app/src/essai.rs`, retour `String`) porte le même nom et reste mutée (crate `app`, fiche 0059).
+# Condition de retrait : un simulateur de fenêtres de choix dans Tauri.
+exclude_re = ["choose_export_file -> Result<Option<ExportFile>, ApiError>", "choose_workspace_folder", "open_voice_privacy_settings"]

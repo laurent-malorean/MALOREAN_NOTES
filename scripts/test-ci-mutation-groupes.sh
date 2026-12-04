@@ -3,7 +3,7 @@
 #   1. la matrice est produite du fichier de groupes (tous, ou un seul ; groupe inconnu refusé) ; un groupe à parties
 #      donne une entrée par partie (<nom>-<k>sur<N>), chaque partie un --shard distinct (de 0 à N-1) ;
 #   2. le fichier est sain (noms uniques, un groupe « autres » par crate, motifs en chemins complets) ;
-#   3. EXHAUSTIVITÉ : chaque fichier .rs de production des quatre crates tombe dans exactement un groupe
+#   3. EXHAUSTIVITÉ : chaque fichier .rs de production des cinq crates tombe dans exactement un groupe
 #      (calcul des motifs, puis, si cargo-mutants est là, contre sa propre liste de fichiers) ;
 #   4. un groupe joué avec un faux cargo-mutants : arguments, coupure, bilan chiffré, survivant = échec,
 #      dépassement persistant = avertissement, groupe vide = succès ;
@@ -18,7 +18,7 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 fail() { printf '✗ %s\n' "$1" >&2; exit 1; }
 G=scripts/mutation-groupes.sh
-CRATES="domain application infrastructure api"
+CRATES="domain application infrastructure api app"
 
 # 1. matrice
 all=$($G matrice)
@@ -63,7 +63,7 @@ done
   || fail "les motifs sont des chemins complets depuis la racine du dépôt (crates/…)"
 for d in crates/*/; do
   c=$(basename "$d")
-  [ "$c" = app ] || [ "$(jq --arg c "$c" '.crates | has($c)' scripts/mutation-groupes.json)" = true ] || fail "la crate $c n'a ni groupe ni exception"
+  [ "$(jq --arg c "$c" '.crates | has($c)' scripts/mutation-groupes.json)" = true ] || fail "la crate $c n'a pas de groupe"
 done
 
 # 3. exhaustivité : chaque fichier de production dans exactement un groupe

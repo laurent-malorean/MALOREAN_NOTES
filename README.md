@@ -87,7 +87,7 @@ L'application n'est pas signée par Apple : au premier lancement, faites un clic
 
 ### Ce qu'il faut
 
-- Un Mac sous **macOS 13 (Ventura) ou plus récent**, avec une puce Apple (fichier `MALOREAN-Notes-<numéro>-aarch64.dmg`) ou un processeur Intel (fichier `MALOREAN-Notes-<numéro>-x86_64.dmg`). Pour choisir : menu Pomme, « À propos de ce Mac » : « Puce Apple M… » donne `aarch64`, « Processeur Intel » donne `x86_64`.
+- Un Mac sous **macOS 13 (Ventura) ou plus récent**, avec une puce Apple (`aarch64`) ou un processeur Intel (`x86_64`). Pour savoir lequel : menu Pomme, « À propos de ce Mac » : « Puce Apple M… » donne `aarch64`, « Processeur Intel » donne `x86_64`.
 - **Sans macOS 26** (Mac Intel, ou macOS 13 à 25) : l'aide à l'écriture et la saisie vocale restent visibles, grisées, avec leur raison.
 - **Pour l'aide à l'écriture** : macOS 26 ou plus récent, avec Apple Intelligence activée.
 - **Pour la colonne Claude Code** : [Claude Code](https://claude.com/claude-code) installé et connecté à votre abonnement Claude.

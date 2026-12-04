@@ -35,4 +35,4 @@ Après (test `real_kept`, vrai modèle E5 petit, binaire de test optimisé, Mac 
 - deuxième question, modèle déjà chargé : 7,9 ms, avec le même objet (aucun rechargement) ;
 - empreinte du processus (`footprint`) : 2,2 Mo avant, 1 241 Mo modèle chargé, 87 Mo après libération (3 s sans usage, plus 2 s), soit le niveau de repos ; plus aucune référence au modèle ne subsiste (vérifié par une référence faible).
 
-Rejouer : `cargo test --release -p infrastructure --test meaning real_kept -- --nocapture` (ignoré, avec un message, si le modèle n'est pas sur le Mac).
+Rejouer : `cargo test --release -p infrastructure --test meaning real_kept -- --ignored --nocapture` (le test est marqué `#[ignore]` depuis le 04/12/2026 ; lancé à la main, il échoue en le disant si le modèle n'est pas sur le Mac, au lieu de réussir sans rien vérifier).

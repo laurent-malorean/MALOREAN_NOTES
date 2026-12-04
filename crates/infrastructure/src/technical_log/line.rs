@@ -4,10 +4,12 @@ use std::fmt::Debug;
 
 use jiff::Timestamp;
 use serde::Serialize;
+use serde::ser::{SerializeMap, Serializer};
 use tracing::field::{Field, Visit};
 use tracing::{Event, Level};
 
-/// Les champs d'un événement que le journal garde, et eux seuls : tout autre champ est ignoré,
+/// Les champs d'un événement que le journal garde, et eux seuls (c'est la seule liste : la couche
+/// la lit pour filtrer, la ligne la lit pour s'écrire) : tout autre champ est ignoré,
 /// quoi qu'il porte (contenu d'une note, secret, terme cherché). L'opération (`operation`) et son
 /// résultat (`result`) sont de courts mots fixes, le code (`code`) est la clé du catalogue des
 /// erreurs, la cause (`cause`) est la phrase technique du système, la version (`version`) est celle
@@ -18,7 +20,7 @@ pub const ALLOWED_FIELDS: [&str; 6] = [
     "code",
     "cause",
     "version",
-    "duration_ms",
+    NUMBER_FIELD,
 ];
 
 /// Les champs d'un span que le journal garde, et eux seuls : le numéro de corrélation (`correlation`), que
@@ -33,52 +35,77 @@ const VALUE_LIMIT: usize = 300;
 /// de l'utilisateur.
 const PATH_MARK: &str = "<chemin>";
 
-/// Une ligne, dans l'ordre où elle s'écrit.
+/// Le champ qui est un nombre (une durée en millisecondes) ; tous les autres champs permis sont
+/// des textes.
+const NUMBER_FIELD: &str = "duration_ms";
+
+/// Le champ de l'événement qui porte son message fixe : écrit toujours, il n'est pas un champ
+/// permis (le message ne porte aucune valeur).
+const MESSAGE_FIELD: &str = "message";
+
+/// La valeur gardée d'un champ permis : un texte, sauf la durée, qui est un nombre.
 #[derive(Debug, Serialize)]
+#[serde(untagged)]
+enum Kept {
+    Text(String),
+    Number(u64),
+}
+
+/// Une ligne, dans l'ordre où elle s'écrit : la date, le niveau, le module, le numéro de
+/// corrélation, puis les champs de [`ALLOWED_FIELDS`] qu'elle porte, dans l'ordre de la liste, enfin
+/// le message.
+#[derive(Debug)]
 pub(super) struct Line {
     ts: String,
     level: &'static str,
     component: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
     correlation: Option<u64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    operation: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    result: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    code: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    cause: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    version: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    duration_ms: Option<u64>,
+    kept: [Option<Kept>; ALLOWED_FIELDS.len()],
     message: String,
 }
 
-/// Les champs permis d'un événement, au fil de sa lecture.
+impl Serialize for Line {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut line = serializer.serialize_map(None)?;
+        line.serialize_entry("ts", &self.ts)?;
+        line.serialize_entry("level", self.level)?;
+        line.serialize_entry("component", &self.component)?;
+        if let Some(correlation) = self.correlation {
+            line.serialize_entry("correlation", &correlation)?;
+        }
+        for (name, value) in ALLOWED_FIELDS.iter().zip(&self.kept) {
+            if let Some(value) = value {
+                line.serialize_entry(name, value)?;
+            }
+        }
+        line.serialize_entry(MESSAGE_FIELD, &self.message)?;
+        line.end()
+    }
+}
+
+/// Les champs permis d'un événement, au fil de sa lecture : la valeur de chaque champ de
+/// [`ALLOWED_FIELDS`], à la place du champ dans la liste. Un champ qui n'y est pas est ignoré.
 #[derive(Debug, Default)]
 struct Fields {
     message: String,
-    operation: Option<String>,
-    result: Option<String>,
-    code: Option<String>,
-    cause: Option<String>,
-    version: Option<String>,
-    duration_ms: Option<u64>,
+    kept: [Option<Kept>; ALLOWED_FIELDS.len()],
 }
 
 impl Fields {
+    /// La place du champ `name` dans la liste des champs permis ; aucune s'il n'est pas permis.
+    fn slot(name: &str) -> Option<usize> {
+        ALLOWED_FIELDS.iter().position(|allowed| *allowed == name)
+    }
+
     fn keep(&mut self, field: &Field, value: String) {
         let value = scrubbed(&value);
-        match field.name() {
-            "message" => self.message = value,
-            "operation" => self.operation = Some(value),
-            "result" => self.result = Some(value),
-            "code" => self.code = Some(value),
-            "cause" => self.cause = Some(value),
-            "version" => self.version = Some(value),
-            _ => {}
+        let name = field.name();
+        if name == MESSAGE_FIELD {
+            self.message = value;
+        } else if name != NUMBER_FIELD
+            && let Some(slot) = Self::slot(name)
+        {
+            self.kept[slot] = Some(Kept::Text(value));
         }
     }
 }
@@ -90,8 +117,11 @@ impl Visit for Fields {
 
     /// Un nombre : seule la durée d'une opération lente en est un.
     fn record_u64(&mut self, field: &Field, value: u64) {
-        if field.name() == "duration_ms" {
-            self.duration_ms = Some(value);
+        let name = field.name();
+        if name == NUMBER_FIELD
+            && let Some(slot) = Self::slot(name)
+        {
+            self.kept[slot] = Some(Kept::Number(value));
         }
     }
 
@@ -169,12 +199,7 @@ impl Line {
             level: level_name(*metadata.level()),
             component: metadata.target().to_owned(),
             correlation,
-            operation: fields.operation,
-            result: fields.result,
-            code: fields.code,
-            cause: fields.cause,
-            version: fields.version,
-            duration_ms: fields.duration_ms,
+            kept: fields.kept,
             message: fields.message,
         }
     }

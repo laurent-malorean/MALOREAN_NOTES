@@ -96,7 +96,8 @@ impl Session {
     }
 
     /// Attend la fin du calcul des vecteurs de sens en cours et de ceux qu'on a demandés pendant
-    /// qu'il tournait.
+    /// qu'il tournait. Réservée aux tests (fonctionnalité `testing`).
+    #[cfg(any(test, feature = "testing"))]
     pub fn wait_for_meaning(&self) {
         self.worker.wait_idle();
     }

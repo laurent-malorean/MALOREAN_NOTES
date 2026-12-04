@@ -30,9 +30,10 @@ impl ActiveDays {
         self.0[day.index()]
     }
 
-    /// Les sept cases, du lundi au dimanche.
+    /// Les sept cases, du lundi au dimanche. (Pour les tests.)
+    #[cfg(test)]
     #[must_use]
-    pub fn flags(&self) -> [bool; 7] {
+    pub(crate) fn flags(&self) -> [bool; 7] {
         self.0
     }
 

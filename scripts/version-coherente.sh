@@ -2,7 +2,7 @@
 # Le numéro de version de l'application (Majeur.mineur.correctif) a deux sources : `version` de
 # `[workspace.package]` dans Cargo.toml, `version` de ui/package.json (lue par crates/app/tauri.conf.json).
 # Ce script vérifie qu'elles portent le même numéro et, si un tag est donné, que le tag (`vX.Y.Z`, sans le `v`)
-# porte lui aussi ce numéro. Il est joué par .github/workflows/application.yml avant toute compilation.
+# porte lui aussi ce numéro. Il est joué par la barrière de commit (scripts/test-version-coherente.sh).
 #
 #   scripts/version-coherente.sh [vX.Y.Z]
 #

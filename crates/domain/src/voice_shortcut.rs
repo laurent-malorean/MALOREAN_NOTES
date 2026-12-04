@@ -15,8 +15,10 @@ use std::collections::BTreeSet;
 use std::fmt;
 use std::str::FromStr;
 
-/// Le raccourci de départ, tant que l'utilisateur n'en a pas choisi un autre.
-pub const DEFAULT_SHORTCUT: &str = "Ctrl+Maj+D";
+/// Le raccourci de départ, tant que l'utilisateur n'en a pas choisi un autre (écrit par `Default` ;
+/// cette constante n'existe que pour qu'un test le prouve).
+#[cfg(test)]
+const DEFAULT_SHORTCUT: &str = "Ctrl+Maj+D";
 
 /// La plus grande touche de fonction acceptée (F12).
 const LAST_FUNCTION_KEY: u8 = 12;
@@ -211,9 +213,10 @@ impl VoiceShortcut {
         *self == Self::default()
     }
 
-    /// Est-ce une touche seule, à déclencher au tapotement ?
+    /// Est-ce une touche seule, à déclencher au tapotement ? (Pour les tests.)
+    #[cfg(test)]
     #[must_use]
-    pub fn is_tap(&self) -> bool {
+    pub(crate) fn is_tap(&self) -> bool {
         matches!(self.form, Form::Tap { .. })
     }
 }

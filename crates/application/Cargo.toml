@@ -7,7 +7,7 @@ publish.workspace = true
 
 [features]
 # Faux en mémoire et tests de contrat, partagés avec infrastructure.
-testing = ["dep:tracing-subscriber"]
+testing = ["dep:tracing-subscriber", "domain/testing"]
 
 [dependencies]
 domain.workspace = true
@@ -17,6 +17,8 @@ tracing.workspace = true
 tracing-subscriber = { workspace = true, optional = true }
 
 [dev-dependencies]
+# Les tests de contrat du sens comparent des vecteurs avec `MeaningVector::similarity`.
+domain = { workspace = true, features = ["testing"] }
 tracing-subscriber.workspace = true
 
 [lints]

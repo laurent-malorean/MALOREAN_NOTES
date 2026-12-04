@@ -1,5 +1,7 @@
 # 0115 — Version pour Mac Intel : un second `.dmg`, macOS 13 minimum, compilation croisée sur GitHub
 
+> **Fabrication supprimée le 04/12/2026** : la matrice GitHub, les deux `.dmg` et `scripts/fabriquer-dmg.sh` ont été retirés du dépôt (voir la fiche 0083). Restent : macOS 13.0 minimum, le contrôle de la construction (`scripts/controle-macos-minimum.sh`, joué par `scripts/essai-application.sh`) et la compilation possible pour Intel.
+
 Date : 28/11/2026. Statut : acceptée, validée par l'utilisateur le 28/11. Complète la fiche 0083 (application sur GitHub). Spécification : `doc/specs/mac-intel-et-macos-13.md`.
 
 ## Contexte

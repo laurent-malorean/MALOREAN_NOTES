@@ -1,5 +1,7 @@
 # 0083 — Application fabriquée sur GitHub : un tag `vX.Y.Z` donne un `.dmg` dans les Releases
 
+> **Supprimée le 04/12/2026** : le travail `.github/workflows/application.yml`, la fabrication du `.dmg` et les Releases ont été retirés du dépôt (fonction écartée par l'utilisateur depuis le 23/11). Ce que cette fiche décrit n'existe plus ; elle reste comme histoire de la décision. Le numéro de version à deux sources identiques (`scripts/version-coherente.sh`) reste contrôlé par la barrière.
+
 - **Date** : 2026-11-26
 - **Statut** : acceptée, demande de l'utilisateur (réactivée le 25/11, après le MCP)
 - **Complète** les fiches 0054 (construction de l'application d'essai) et 0059 (travaux GitHub).

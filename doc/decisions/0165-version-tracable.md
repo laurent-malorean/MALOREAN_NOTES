@@ -1,5 +1,7 @@
 # 0165 — Version traçable : le commit dans l'application, une somme de contrôle par `.dmg`
 
+> **Partie sommes de contrôle supprimée le 04/12/2026** : `scripts/sommes-de-controle.sh` et la Release qui joignait `SHA256.txt` ont été retirés avec la fabrication du `.dmg` (voir la fiche 0083). Reste : le commit fixé à la compilation par `crates/app/build.rs` et affiché dans les Réglages.
+
 - **Date** : 2026-12-03
 - **Statut** : acceptée
 - **Complète** les fiches 0083 (application fabriquée sur GitHub), 0115 (version pour Mac Intel) et 0153 (journal technique).

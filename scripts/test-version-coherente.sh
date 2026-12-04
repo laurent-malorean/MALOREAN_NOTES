@@ -3,10 +3,7 @@
 # un dossier temporaire (VERSION_RACINE) :
 #   numéros identiques -> 0 et le numéro écrit ; Cargo.toml et package.json différents -> 1 ; tag identique -> 0 ;
 #   tag différent, sans `v`, avec un suffixe ou incomplet -> 1 ; numéro incomplet ou absent -> 1 ; la version d'une
-#   dépendance n'est jamais prise pour celle du paquet ; le vrai dépôt est cohérent ; le workflow de fabrication
-#   joue ce script avant toute compilation, ne publie que sur un tag, ne donne `contents: write` qu'à la publication,
-#   fabrique deux cibles (Apple Silicon, Intel) par une matrice, contrôle le macOS minimum avant de composer chaque dmg
-#   `MALOREAN-Notes-<numéro>-<architecture>.dmg`, et joint les deux à la Release qui dit comment choisir (fiche 0115).
+#   dépendance n'est jamais prise pour celle du paquet ; le vrai dépôt est cohérent.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -51,63 +48,4 @@ expect_ko "pas de version à la racine de package.json" "pas de version"
 # Le vrai dépôt : les deux sources portent le même numéro.
 scripts/version-coherente.sh >/dev/null || fail "Cargo.toml et ui/package.json du dépôt portent des numéros différents"
 
-# Le workflow de fabrication (.github/workflows/application.yml).
-wf=.github/workflows/application.yml
-[ -f "$wf" ] || fail "$wf manque"
-grep -q "scripts/version-coherente.sh" "$wf" || fail "le workflow ne joue pas scripts/version-coherente.sh"
-python3 - "$wf" <<'PY' || fail "forme du workflow application.yml"
-import sys
-try:
-    import yaml
-except ImportError:
-    print("(PyYAML absent : forme du workflow non vérifiée)")
-    sys.exit(0)
-doc = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
-on = doc.get("on", doc.get(True))
-assert on["push"]["tags"] == ["v[0-9]+.[0-9]+.[0-9]+"], "déclenché par un tag vX.Y.Z"
-assert "workflow_dispatch" in on, "déclenchement à la demande"
-assert doc["permissions"] == {"contents": "read"}, "permissions de base : lecture seule"
-jobs = doc["jobs"]
-writers = [name for name, job in jobs.items() if job.get("permissions", {}).get("contents") == "write"]
-assert writers == ["publier"], f"contents: write seulement pour la publication, trouvé {writers}"
-assert jobs["publier"]["if"] == "startsWith(github.ref, 'refs/tags/v')", "publication sur un tag seulement"
-assert "fabriquer" in jobs["publier"]["needs"], "la publication attend la fabrication"
-assert "verifier" in jobs["fabriquer"]["needs"], "la fabrication attend la vérification du numéro"
-fab = jobs["fabriquer"]
-assert fab["runs-on"] == "macos-latest", "fabrication sur macOS"
-# Une matrice de deux cibles : Apple Silicon et Intel (compilation croisée sur le même Mac de GitHub, fiche 0115).
-matrix = fab["strategy"]["matrix"]["include"]
-assert sorted((m["cible"], m["architecture"]) for m in matrix) == [("aarch64-apple-darwin", "aarch64"), ("x86_64-apple-darwin", "x86_64")], f"matrice des deux cibles, trouvé {matrix}"
-assert fab["strategy"].get("fail-fast") is False, "une cible qui échoue n'arrête pas l'autre"
-build = "\n".join(step.get("run", "") for step in fab["steps"])
-assert "--target ${{ matrix.cible }}" in build, "tauri build pour la cible de la matrice"
-assert "target add" not in build or "${{ matrix.cible }}" in build, "la cible Rust vient de la matrice"
-assert "--bundles app" in build and "dmg" not in build.split("tauri build")[1].split("\n")[0], "tauri fabrique l'application ; le dmg vient de scripts/fabriquer-dmg.sh"
-assert "essai" not in build, "aucune option d'essai dans la fabrication livrée"
-assert build.index("scripts/controle-macos-minimum.sh") < build.index("scripts/fabriquer-dmg.sh"), "le contrôle du macOS minimum précède la composition du dmg"
-assert "scripts/controle-macos-minimum.sh ${{ matrix.architecture }}" in build, "contrôle de l'architecture de la matrice"
-assert "MALOREAN-Notes-${NUMERO}-${{ matrix.architecture }}.dmg" in build, "nom du dmg : MALOREAN-Notes-<numéro>-<architecture>.dmg"
-names = [step.get("with", {}).get("name", "") for step in fab["steps"] if "upload-artifact" in step.get("uses", "")]
-assert names == ["MALOREAN-Notes-dmg-${{ matrix.architecture }}"], f"un artefact par architecture, trouvé {names}"
-# La Release porte les deux dmg et dit comment choisir.
-publish = jobs["publier"]["steps"]
-download = [step["with"] for step in publish if "download-artifact" in step.get("uses", "")]
-assert download and download[0]["pattern"] == "MALOREAN-Notes-dmg-*" and download[0]["merge-multiple"] is True, "la publication reprend les deux artefacts"
-release = "\n".join(step.get("run", "") for step in publish)
-assert "livraison/*.dmg" in release, "tous les dmg de livraison/ sont joints"
-assert "-aarch64.dmg" in release and "-x86_64.dmg" in release, "la Release nomme les deux fichiers"
-assert "Puce Apple" in release and "Processeur Intel" in release, "la Release dit comment choisir"
-assert "À propos de ce Mac" in release, "la Release dit où lire le processeur"
-# Version traçable (fiche 0165) : les sommes SHA-256 des dmg sont calculées par le script testé, jointes à la Release, et le
-# commit et les sommes sont dans son texte.
-assert any("actions/checkout" in step.get("uses", "") for step in publish), "la publication a le dépôt (le script des sommes)"
-assert publish.index(next(s for s in publish if "actions/checkout" in s.get("uses", ""))) < publish.index(next(s for s in publish if "download-artifact" in s.get("uses", ""))), "le dépôt est récupéré avant les dmg (il nettoie le dossier)"
-assert "scripts/sommes-de-controle.sh livraison" in release, "les sommes sont calculées par scripts/sommes-de-controle.sh"
-assert release.index("scripts/sommes-de-controle.sh") < release.index("gh release create"), "les sommes précèdent la création de la Release"
-create = release[release.index("gh release create"):]
-assert 'livraison/MALOREAN-Notes-${NUMERO}-SHA256.txt' in create.split("--repo")[0], "le fichier de sommes est joint à la Release"
-assert [step["env"]["COMMIT"] for step in publish if "COMMIT" in step.get("env", {})] == ["${{ github.sha }}"], "le commit de l'exécution est donné au texte de la Release"
-assert "${COMMIT}" in release and "shasum -a 256 -c" in release, "le texte de la Release donne le commit et dit comment vérifier"
-assert "-SHA256.txt\" >> notes.md" in release, "les sommes sont recopiées dans le texte de la Release"
-PY
 printf '✓ version-coherente : tous les cas passent\n'

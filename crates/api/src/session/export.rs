@@ -1,6 +1,6 @@
 //! Les exports d'une note de l'espace de travail ouvert, vus depuis l'interface.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, PoisonError};
 
 use application::use_cases::ExportMarkdown;
@@ -41,6 +41,15 @@ impl ChosenExports {
     }
 }
 
+/// Ce que la fenêtre d'enregistrement d'un export propose : où elle s'ouvre, et le nom du fichier.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct ExportProposal {
+    /// Le dossier où la fenêtre s'ouvre ; aucun si le Mac n'en donne pas (la fenêtre choisit seule).
+    pub(crate) folder: Option<PathBuf>,
+    /// Le nom du fichier proposé.
+    pub(crate) file_name: String,
+}
+
 impl Session {
     /// La même session, qui peut écrire les exports.
     #[must_use]
@@ -69,6 +78,32 @@ impl Session {
             root.as_str().to_owned()
         } else {
             format!("{}/{folder}", root.as_str().trim_end_matches('/'))
+        })
+    }
+
+    /// Ce que propose la fenêtre d'enregistrement pour exporter la note titrée `title` : le dossier
+    /// de la note `near` si elle est donnée (l'image d'une carte mentale va à côté de la carte), sinon
+    /// `last_folder` (le dossier du dernier export), sinon `documents` (le dossier Documents du Mac) ;
+    /// le nom tiré du titre et du format.
+    ///
+    /// # Errors
+    ///
+    /// Un [`ApiError`] si `near` n'est pas un chemin valide ou si aucun espace de travail n'est ouvert.
+    pub(crate) fn export_proposal(
+        &self,
+        title: &str,
+        format: ExportFormatItem,
+        last_folder: Option<String>,
+        near: Option<&str>,
+        documents: Option<PathBuf>,
+    ) -> Result<ExportProposal, ApiError> {
+        let folder = match near {
+            Some(note) => Some(self.note_folder_location(note)?),
+            None => last_folder,
+        };
+        Ok(ExportProposal {
+            folder: folder.map(PathBuf::from).or(documents),
+            file_name: self.export_file_name(title, format),
         })
     }
 
@@ -238,6 +273,60 @@ mod tests {
             )
             .note_folder_location("carte.md")
             .is_err()
+        );
+    }
+
+    fn proposal(session: &Session, last: Option<&str>, near: Option<&str>) -> ExportProposal {
+        session
+            .export_proposal(
+                "Lundi : bilan",
+                ExportFormatItem::Pdf,
+                last.map(str::to_owned),
+                near,
+                Some(PathBuf::from("/Users/moi/Documents")),
+            )
+            .unwrap()
+    }
+
+    #[test]
+    fn the_dialog_starts_in_the_folder_of_the_note_then_the_last_export_then_documents() {
+        let session = opened(&[]);
+        let near = proposal(
+            &session,
+            Some("/Users/moi/Dernier"),
+            Some("projets/carte.md"),
+        );
+        assert_eq!(near.folder, Some(PathBuf::from("/Users/moi/Notes/projets")));
+        let last = proposal(&session, Some("/Users/moi/Dernier"), None);
+        assert_eq!(last.folder, Some(PathBuf::from("/Users/moi/Dernier")));
+        let documents = proposal(&session, None, None);
+        assert_eq!(
+            documents.folder,
+            Some(PathBuf::from("/Users/moi/Documents"))
+        );
+        let nowhere = session
+            .export_proposal("A", ExportFormatItem::Pdf, None, None, None)
+            .unwrap();
+        assert_eq!(nowhere.folder, None);
+    }
+
+    #[test]
+    fn the_dialog_proposes_the_name_of_the_title_and_the_format_and_refuses_a_bad_note() {
+        let session = opened(&[]);
+        assert_eq!(
+            proposal(&session, None, None).file_name,
+            "Lundi - bilan.pdf"
+        );
+        assert!(
+            session
+                .export_proposal(
+                    "A",
+                    ExportFormatItem::Pdf,
+                    Some("/Users/moi/Dernier".to_owned()),
+                    Some("../x.md"),
+                    None,
+                )
+                .is_err()
         );
     }
 

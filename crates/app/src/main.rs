@@ -7,15 +7,12 @@ use std::sync::Arc;
 
 use api::commands::app_status::{FinderOpening, TechnicalLogFolder};
 use api::{AppBuildItem, Session, commands};
-use application::{
-    ConnectionSocket, HealthProbes, IndexOpener, NoteIndex, OpenedIndex, SegmentingIndex,
-    StoreError, WorkspaceLocation,
-};
+use application::{ConnectionSocket, HealthProbes};
 use infrastructure::{
     AppToolsRelay, AppleTranscriber, AppleWritingAssistant, CONNECT_OPTION, ClaudeCodeCli,
     FsConnectionKeys, FsExportStore, FsHistories, FsPendingGesturesOpener, FsWorkspaceOpener,
-    FsWorkspaceWatcher, JsonPreferences, KeptModels, LogLimits, MacClipboard, ModelFolder,
-    PermanentSocket, RELAY_OPTION, SocketPlace, SqliteIndexes, SystemClock, SystemProbes,
+    FsWorkspaceWatcher, JsonPreferences, KeptModels, LogLimits, MacClipboard, MeaningIndexes,
+    ModelFolder, PermanentSocket, RELAY_OPTION, SocketPlace, SystemClock, SystemProbes,
     SystemSecretMaker, SystemUptime, TechnicalLog, claude_folders, connect, level_named,
     log_filter, relay,
 };
@@ -115,26 +112,6 @@ fn claude_code(home: Option<&Path>, place: Option<&SocketPlace>) -> ClaudeCodeCl
     }
 }
 
-/// Les index des espaces de travail : l'index de mots et l'index de sens partagent le même fichier,
-/// et chaque changement de l'index de mots range aussi les segments des notes dans l'index de sens
-/// (fiches 0044 et 0046).
-#[derive(Debug)]
-struct MeaningIndexes(SqliteIndexes);
-
-impl IndexOpener for MeaningIndexes {
-    fn open(&self, location: &WorkspaceLocation) -> Result<Arc<dyn NoteIndex>, StoreError> {
-        Ok(self.open_with_meaning(location)?.words)
-    }
-
-    fn open_with_meaning(&self, location: &WorkspaceLocation) -> Result<OpenedIndex, StoreError> {
-        let (words, meaning) = self.0.open_with_meaning(location)?;
-        Ok(OpenedIndex {
-            words: Arc::new(SegmentingIndex::new(words, meaning.clone())),
-            meaning,
-        })
-    }
-}
-
 /// Ouvre la prise locale des outils de l'application, qui répond par `session`, et la garde
 /// ouverte tant que l'application tourne.
 fn serve_app_tools(
@@ -212,9 +189,7 @@ fn base_session(
         Arc::new(SystemClock),
     )
     .with_uptime(Arc::new(SystemUptime::default()))
-    .with_indexes(Arc::new(MeaningIndexes(SqliteIndexes::new(
-        support.clone(),
-    ))))
+    .with_indexes(Arc::new(MeaningIndexes::new(support.clone())))
     .with_meaning_models(Arc::new(KeptModels::new(
         Arc::new(ModelFolder::new(&support)),
         Arc::new(SystemUptime::default()),

@@ -18,7 +18,7 @@ Cloner le dépôt, installer les outils, compiler, jouer les contrôles. Cette p
 - **`VITEST_MAX_WORKERS=3`** : borne les travailleurs des tests d'écran quand la machine est chargée (voir « Machine chargée »).
 - **`scripts/install-hooks.sh`** : branche le crochet `post-commit` (mutation du diff du domaine en arrière-plan, non bloquant). Un clone neuf ne l'a pas ; le crochet demande `cargo-mutants`.
 - **`cargo install cargo-mutants --locked`** (version 27.1.0 sur GitHub) : seulement pour `--branche`, `--livraison`, `--echantillon`, `--tout-le-code` et le crochet.
-- **PyYAML** (Python 3) et **Ruby** : `scripts/test-version-coherente.sh` et `scripts/test-ci-mutation-groupes.sh` ne contrôlent la forme des deux travaux GitHub que s'ils sont là ; absents, ils le disent et passent.
+- **PyYAML** (Python 3) et **Ruby** : `scripts/test-ci-mutation-groupes.sh` ne contrôle la forme du travail GitHub de mutation que s'ils sont là ; absents, ils le disent et passent.
 - `cargo-nextest` : essayé, non branché (`code.md`, « Temps de la CI »). `shellcheck` : n'est appelé par aucun script.
 - Le **modèle de sens** (« E5 petit ») se télécharge depuis les Réglages de l'application, une fois ; ni la compilation, ni les tests, ni la barrière n'en ont besoin. `scripts/essai-application.sh` en recopie une copie depuis l'application de l'utilisateur si elle existe (`~/Library/Application Support/com.malorean.notes/models/e5-small`), sinon l'essai se joue sans modèle (non essayé ici : l'effet sur les scénarios de la colonne « idées » n'est pas mesuré).
 
@@ -53,10 +53,9 @@ Le résultat est `target/release/bundle/macos/MALOREAN Notes.app` (dans `$CARGO_
 
 ## Ce que les exécutions GitHub prouvent déjà, et ce qu'elles ne prouvent pas
 
-Deux travaux, tous deux sur un clone neuf (`actions/checkout`), sans fichier privé ni cache de compilation du Mac :
+Un seul travail, sur un clone neuf (`actions/checkout`), sans fichier privé ni cache de compilation du Mac (la fabrication de l'application sur GitHub, `application.yml`, a été supprimée le 04/12/2026) :
 
-- **`mutation.yml`** (chaque nuit à 02:17 UTC sur `main`, et à la demande) : installe Rust stable (profil minimal) et `cargo-mutants`, puis, par groupe, compile et teste une crate. `domain` et `application` sur Ubuntu ; `infrastructure` et `api` sur macOS. Prouve donc que ces quatre crates se compilent depuis un clone neuf et que leurs tests passent (la mutation commence par un passage des tests sans erreur introduite), avec la seule chaîne `rustup` + réseau.
-- **`application.yml`** (tag `vX.Y.Z` ou à la demande) : sur macOS, Rust stable avec la cible, Node 22, `npm ci`, `npm run build`, `tauri build` (donc la crate `app`, les assistants Swift et l'interface), contrôle du macOS minimum et de l'architecture, dmg. Prouve la compilation et l'emballage de l'application pour Apple Silicon et Intel, sans y jouer un seul test.
+- **`mutation.yml`** (chaque nuit à 02:17 UTC sur `main`, et à la demande) : installe Rust stable (profil minimal) et `cargo-mutants`, puis, par groupe, compile et teste une crate. `domain` et `application` sur Ubuntu ; `infrastructure`, `api` et `app` (son `essai.rs`) sur macOS. Prouve donc que ces cinq crates se compilent depuis un clone neuf et que leurs tests passent (la mutation commence par un passage des tests sans erreur introduite), avec la seule chaîne `rustup` + réseau.
 
 Ne se joue jamais sur GitHub : la barrière de commit et `--fonction` (format, Clippy, couverture à 95 %, `cargo deny`, types partagés à jour, tous les contrôles de scripts), les tests de l'interface (Vitest en WebKit, 4 661 tests) et les parcours Playwright, les tests de la crate `app`, `npm ci` suivi de `playwright install webkit`, `cargo-llvm-cov` et `cargo-deny`, l'essai de l'application réelle, la mesure de performance. Aucun travail ne se déclenche sur un envoi de code (`push`) ou une demande de fusion : ces contrôles ne se jouent que sur le Mac du développeur.
 
@@ -73,7 +72,7 @@ Machine partagée et très chargée pendant l'essai (charge moyenne de 30 à 57,
 - Dossier de compilation neuf après la barrière : 8,8 Go. Le dossier d'un poste qui a aussi joué `--fonction`, les parcours et la mutation monte à 16 Go.
 - Installation de WebKit pour Playwright dans un dossier vide : 6 s, 322 Mo.
 
-Non joués dans cet essai : `--fonction` (parcours Playwright, lecture ralentie), `tauri build` (le `.app`), `scripts/essai-application.sh` (il construit un `.app` d'essai et ouvre la vraie fenêtre : beaucoup de processeur). Le `.app` est couvert par `application.yml` sur GitHub ; l'ouverture de la vraie fenêtre et ses scénarios ne le sont que par `scripts/essai-application.sh`, à jouer avant une livraison.
+Non joués dans cet essai : `--fonction` (parcours Playwright, lecture ralentie), `tauri build` (le `.app`), `scripts/essai-application.sh` (il construit un `.app` d'essai et ouvre la vraie fenêtre : beaucoup de processeur). Rien sur GitHub ne construit le `.app` : sa construction et l'ouverture de la vraie fenêtre avec ses scénarios ne sont jouées que par `scripts/essai-application.sh`, à jouer avant une livraison.
 
 ## Machine chargée
 
