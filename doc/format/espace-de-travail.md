@@ -114,6 +114,14 @@ Aucune longueur maximale n'est imposée par la règle.
 - `sans-titre` est le nom par défaut en français, celui de la langue de travail au moment de la création (fiche 0119) ; les noms par défaut de toutes les langues du catalogue (`locales/<langue>/fichiers.ftl`) sont reconnus comme celui d'une note neuve, avec ou sans numéro.
 - Une note **qui n'a pas de titre `#`** garde son nom de fichier tel quel à l'enregistrement : une note importée (`Compte rendu Q3.md`) n'est jamais renommée tant qu'on ne lui écrit pas de titre. Dès qu'elle a un titre `#`, son nom le suit.
 
+### Extension d'un fichier Markdown (décision 0174)
+
+- Une note est un fichier dont le nom finit par `.md` ; l'extension se reconnaît sans tenir compte de la casse (`Clients.MD`, `Ma note.Md`, `.mD`). Un canvas (`.canvas`) n'est pas un fichier Markdown.
+- L'application n'écrit que `.md` en minuscules. Quand elle trouve un fichier Markdown de l'espace de travail dont l'extension est écrite autrement (à l'ouverture de l'espace, à la reconstruction de l'index, ou quand un fichier arrive ou est renommé depuis le Finder, la surveillance du dossier l'ayant annoncé), elle le renomme : `Clients.MD` devient `Clients.md`, `Ma note.Md` devient `Ma note.md`. Seule l'extension change : le nom principal, le contenu et le dossier de pièces jointes (`Ma note.assets`, qui porte le nom sans extension) ne bougent pas. Un fichier déjà en `.md` n'est jamais réécrit.
+- Ne sont pas touchés : les pièces jointes (même un fichier `.MD` rangé dans un dossier `.assets`), les fichiers cachés et techniques, les fichiers qui ne sont pas des notes, les canvas.
+- Un renommage refusé (volume en lecture seule, fichier pris par une autre action) laisse le fichier tel quel et s'écrit au journal technique ; l'ouverture de l'espace n'en est pas arrêtée, et un dossier de fiches reste protégé.
+- Si `Clients.MD` et `Clients.md` existent comme deux fichiers distincts (volume qui distingue la casse), aucun n'est renommé, rien n'est fusionné ni supprimé ; le conflit s'écrit au journal technique, et le dossier `Clients/` reste protégé s'il est celui de l'un d'eux qui est un CRM.
+
 ### Nom déjà pris : suffixes `-2`, `-3`…
 
 - Si le nom voulu est déjà pris par une autre note **du même dossier**, il reçoit le premier suffixe libre : `idee.md`, puis `idee-2.md`, `idee-3.md`… (le suffixe se place avant l'extension). La note elle-même ne compte pas comme une autre.

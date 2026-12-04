@@ -37,6 +37,7 @@ pub mod history;
 pub mod journal;
 pub mod json;
 pub mod links;
+mod markdown_name;
 pub mod meaning;
 pub mod meaning_vector;
 pub mod mind_map;

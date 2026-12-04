@@ -43,13 +43,13 @@ La sorte d'un fichier est donnée par la propriété `type:` de son en-tête.
 
 ### 3.1 Le fichier du CRM
 
-- Où l'on veut dans l'espace de travail, avec l'extension `.md`.
+- Où l'on veut dans l'espace de travail, avec l'extension `.md`. Un fichier posé à la main sous `.MD`, `.Md` ou `.mD` est reconnu comme CRM, et son dossier des fiches est protégé tel quel ; l'application le renomme en `.md` quand elle le trouve (décision 0174, `doc/format/espace-de-travail.md`).
 - Son nom de fichier suit les règles de toute note (`doc/format/note.md`). L'application le tire du titre à la création, puis à chaque renommage du CRM.
 - Le dossier `x/` posé à côté d'un fichier `x.md` de type `crm` est son dossier des fiches. À la mise à la corbeille et au déplacement, l'application donne au CRM un suffixe (`x-2.md`, dossier `x-2/`) quand un dossier de ce nom existe déjà à l'arrivée ; un renommage vers un nom dont le dossier existe reçoit de même le suffixe. La création d'un CRM fait le même contrôle : un CRM neuf dont le nom de fichier est celui d'un dossier voisin prend le premier suffixe libre (`x-2.md`, puis `x-3.md`), pour ne pas prendre ce dossier pour son dossier des fiches. Un CRM posé à la main (Finder, Obsidian) à côté d'un dossier du même nom le prend, lui, pour dossier des fiches. À la restauration depuis la corbeille, le CRM revient sous son nom dans le dossier de ce nom, qui reçoit ses fiches ; l'application refuse si ce dossier contient une note qui n'est pas une de ses fiches (décision 0163).
 
 ### 3.2 Le dossier des fiches
 
-- C'est le dossier qui porte le nom du fichier du CRM sans `.md`, dans le même dossier parent : `ventes/clients/` pour `ventes/clients.md`.
+- C'est le dossier qui porte le nom du fichier du CRM sans `.md` (quelle que soit la casse de l'extension), dans le même dossier parent : `ventes/clients/` pour `ventes/clients.md` ou `ventes/clients.MD`. Si deux fichiers distincts peuvent le posséder (`clients.md` et `clients.MD` sur un volume qui distingue la casse), un seul qui est un CRM suffit : le dossier reste protégé.
 - Il contient au plus quatre sous-dossiers, nommés exactement `entreprises`, `personnes`, `actions` et `projets`.
 - Le dossier des fiches et chaque sous-dossier naissent avec leur première fiche. Un CRM sans fiche n'a pas de dossier.
 - **Une fiche est un fichier `.md` posé directement dans le sous-dossier de sa sorte**, avec le `type:` de cette sorte. Pour cette raison :

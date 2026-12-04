@@ -29,6 +29,7 @@ mod fs_exports;
 mod fs_folder_case;
 mod fs_gestures;
 mod fs_history;
+mod fs_markdown_extension;
 mod fs_note_edits;
 mod fs_note_integrity;
 mod fs_note_store;

@@ -159,18 +159,25 @@ fn owner_of(
         Err(StoreError::FolderNotFound(_)) => return Ok(None),
         Err(error) => return Err(error.into()),
     };
-    let Some(name) = names
+    // Deux fichiers peuvent porter ce nom à la casse près (`Clients.md` et `Clients.MD` sur un volume
+    // qui distingue la casse) : celui qui possède un dossier l'emporte, le dossier reste protégé
+    // (fiche 0174) ; sinon le premier.
+    let mut first = None;
+    for name in names
         .into_iter()
-        .find(|name| name.same_file_as(wanted.name()))
-    else {
-        return Ok(None);
-    };
-    let owner = NotePath::new(beside, name);
-    match store.read_indexed(&owner) {
-        Ok(read) => Ok(Some((owner, read.content))),
-        Err(StoreError::NotFound(_)) => Ok(None),
-        Err(error) => Err(error.into()),
+        .filter(|name| name.same_file_as(wanted.name()))
+    {
+        let owner = NotePath::new(beside.clone(), name);
+        match store.read_indexed(&owner) {
+            Ok(read) if owns_a_folder(&read.content) => return Ok(Some((owner, read.content))),
+            Ok(read) => {
+                first.get_or_insert((owner, read.content));
+            }
+            Err(StoreError::NotFound(_)) => {}
+            Err(error) => return Err(error.into()),
+        }
     }
+    Ok(first)
 }
 
 /// Refuse qu'un contenu de type `entering` arrive dans `folder` quand `folder` est le dossier des

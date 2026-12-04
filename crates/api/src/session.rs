@@ -327,13 +327,15 @@ impl Session {
             .open(&location)
             .map_err(AppError::from)?;
         RecoverGestures::new(&*opened.store, &*gestures).execute()?;
-        RefreshIndex::new(&*opened.store, &*index).execute()?;
         let versioned = Arc::new(VersionedStore::new(opened.store, Arc::clone(&history)));
         let following = Arc::new(FavoritesStore::new(
             versioned,
             Arc::clone(&self.preferences),
             location.clone(),
         ));
+        // Par les magasins qui suivent : un fichier remis en `.md` à l'ouverture (fiche 0174) garde
+        // son historique et ses favoris.
+        RefreshIndex::new(&*following, &*index).execute()?;
         let indexed = IndexedStore::new(following, Arc::clone(&index));
         Ok(OpenWorkspaceState {
             name: opened.workspace.name,

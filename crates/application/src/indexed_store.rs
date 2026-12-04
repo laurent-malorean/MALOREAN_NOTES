@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use domain::{AttachmentName, Folder, NotePath};
 
+use crate::markdown_extensions::normalize;
 use crate::{
     AttachmentLocation, IndexedNote, NoteGuard, NoteIndex, NoteStamp, NoteStore, StoreError,
     StoredNote, TrashContents,
@@ -22,7 +23,12 @@ const REFRESH_BATCH: usize = 50;
 ///
 /// L'erreur de l'espace de travail ou de l'index qui a arrêté la mise à jour.
 pub(crate) fn refresh(store: &dyn NoteStore, index: &dyn NoteIndex) -> Result<(), StoreError> {
-    let on_disk = notes_on_disk(store)?;
+    let mut on_disk = notes_on_disk(store)?;
+    // Un fichier trouvé en `.MD` prend `.md` avant que l'index le connaisse (fiche 0174) : un seul
+    // point de réconciliation, l'ouverture, la reconstruction et la surveillance y passent tous.
+    if normalize(store, &on_disk) {
+        on_disk = notes_on_disk(store)?;
+    }
     let known: HashMap<NotePath, NoteStamp> = index
         .stamps()?
         .into_iter()

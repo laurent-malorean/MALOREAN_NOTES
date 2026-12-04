@@ -11,6 +11,7 @@ mod health_ports;
 mod history;
 mod indexed_store;
 mod keeping_store;
+mod markdown_extensions;
 mod meaning_index;
 mod meaning_ports;
 mod memory_gestures;

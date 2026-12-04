@@ -275,7 +275,7 @@ impl Session {
             .iter()
             .find(|template| {
                 same_title(template.title(), name)
-                    || template.path().name().as_str().strip_suffix(".md") == Some(name)
+                    || template.path().name().markdown_stem() == Some(name)
             })
             .ok_or_else(|| format!("no template `{name}`: see list_templates"))?;
         let store = self.store().map_err(|error| error.message)?;

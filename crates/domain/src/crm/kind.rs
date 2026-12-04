@@ -3,10 +3,10 @@
 
 use std::fmt;
 
+use crate::NotePath;
 use crate::file_name::comparison_key_of;
 use crate::front_matter::declared_type;
 use crate::title::Title;
-use crate::{FileName, NotePath};
 
 /// La sorte de note du CRM qu'un en-tête déclare.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -86,9 +86,7 @@ impl CrmKind {
             return None;
         }
         let crm_folder = kind_folder.parent()?;
-        let stem = crm_folder.name()?.as_str();
-        let name = FileName::parse(&format!("{stem}.md")).ok()?;
-        Some(NotePath::new(crm_folder.parent()?, name))
+        super::owner_of_fiche_folder(&crm_folder)
     }
 }
 

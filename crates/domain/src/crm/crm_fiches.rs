@@ -3,6 +3,8 @@
 
 use crate::{FileName, Folder, FolderName, NotePath, NoteSummary};
 
+use super::owner_name_of_folder_named;
+
 /// Le dossier des fiches du CRM `crm` : `clients/` pour `clients.md`, à côté de lui.
 #[must_use]
 pub fn fiches_folder(crm: &NotePath) -> Option<Folder> {
@@ -23,7 +25,7 @@ pub fn names_of_folders_in(folders: &[Folder], parent: &Folder) -> Vec<FileName>
     folders
         .iter()
         .filter(|folder| folder.parent().is_some_and(|p| p.same_folder_as(parent)))
-        .filter_map(|folder| FileName::parse(&format!("{}.md", folder.name()?.as_str())).ok())
+        .filter_map(|folder| owner_name_of_folder_named(folder.name()?))
         .collect()
 }
 

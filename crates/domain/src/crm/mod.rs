@@ -38,7 +38,8 @@ pub use crm_fiches::{CrmFiches, fiches_folder, names_of_folders_in, retargeted};
 pub use crm_note::{Crm, read_stages, with_stages};
 pub use day::{Day, DayTime, InvalidDay};
 pub use fiche_folders::{
-    fiche_folder_accepts, is_in_fiche_folder, owner_of_fiche_folder, without_fiche_folders,
+    fiche_folder_accepts, is_in_fiche_folder, owner_name_of_folder_named, owner_of_fiche_folder,
+    without_fiche_folders,
 };
 pub use filters::{CompanyChoice, Filters, crm_tags};
 pub use kind::{CrmKind, Unreadable};
