@@ -5,11 +5,12 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use tauri::{AppHandle, Runtime, State};
+use tauri::{AppHandle, Manager, Runtime, State};
+use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
 use super::{SharedSession, in_background};
-use crate::{ApiError, AppBuildItem, AppWarningsItem};
+use crate::{ApiError, AppBuildItem, AppWarningsItem, ComponentHealthItem};
 
 /// Le dossier du journal technique, tel que l'assemblage l'a préparé ; rien si le dossier des
 /// données de l'application n'a pas pu recevoir le journal (le journal est alors muet).
@@ -97,4 +98,67 @@ pub fn open_technical_log_folder(
     opening: State<'_, FinderOpening>,
 ) -> Result<(), ApiError> {
     (opening.0)(&folder.path()?.to_string_lossy()).map_err(|reason| ApiError::internal(&reason))
+}
+
+/// L'état de chaque composant de l'application, vérifié maintenant (fiche 0169) : à la demande de
+/// l'utilisateur seulement, rien ne tourne en arrière-plan, rien n'est écrit.
+///
+/// # Errors
+///
+/// Seulement une erreur interne, si le fil d'arrière-plan s'arrête.
+#[tauri::command]
+pub async fn components_health(
+    session: SharedSession<'_>,
+) -> Result<Vec<ComponentHealthItem>, ApiError> {
+    let session = Arc::clone(&session);
+    in_background(move || Ok(session.components_health())).await
+}
+
+/// Le texte du diagnostic local (fiche 0169), que l'interface montre avant tout enregistrement :
+/// version, commit, état des composants, réglages non sensibles, extraits expurgés du journal.
+///
+/// # Errors
+///
+/// Seulement une erreur interne, si le fil d'arrière-plan s'arrête.
+#[tauri::command]
+pub async fn build_diagnostic(
+    session: SharedSession<'_>,
+    build: State<'_, AppBuildItem>,
+) -> Result<String, ApiError> {
+    let session = Arc::clone(&session);
+    let build = build.inner().clone();
+    in_background(move || Ok(session.diagnostic(&build))).await
+}
+
+/// Ouvre la fenêtre d'enregistrement du Mac (dans le dossier Documents, sous le nom proposé), puis
+/// y écrit `text`, le diagnostic que l'utilisateur vient de lire ; rien n'est écrit s'il annule.
+/// Rend l'emplacement écrit. Rien n'est envoyé par le réseau.
+///
+/// # Errors
+///
+/// Le message de l'erreur, prêt à afficher : voir [`crate::Session::save_diagnostic`].
+#[tauri::command]
+pub async fn save_diagnostic<R: Runtime>(
+    app: AppHandle<R>,
+    session: SharedSession<'_>,
+    text: String,
+) -> Result<Option<String>, ApiError> {
+    let session = Arc::clone(&session);
+    in_background(move || {
+        let dialog = app
+            .dialog()
+            .file()
+            .set_file_name(session.diagnostic_file_name())
+            .add_filter("txt", &["txt"]);
+        let dialog = match app.path().document_dir() {
+            Ok(folder) => dialog.set_directory(folder),
+            Err(_) => dialog,
+        };
+        let chosen = dialog
+            .blocking_save_file()
+            .map(|file| file.into_path().map_err(|e| ApiError::internal(&e)))
+            .transpose()?;
+        session.save_diagnostic(chosen.as_deref(), &text)
+    })
+    .await
 }

@@ -1,5 +1,5 @@
 // Ce que l'application dit d'elle-même, simulé pour les parcours (fiche 0153) : les avertissements du moment, le
-// dossier du journal technique, et la version avec son commit (fiche 0165). Paramètres d'adresse : `warnings` = `index` (l'index est à reconstruire), `preferences`
+// dossier du journal technique, la version avec son commit (fiche 0165), l'état des composants et le diagnostic local (fiche 0169). Paramètres d'adresse : `warnings` = `index` (l'index est à reconstruire), `preferences`
 // (des préférences illisibles ont été mises de côté) ou `both` ; `technicalLog` = `silent` (le journal est muet : aucun
 // dossier) ; `build` = `unknown` (commit inconnu) ou `modified` (modifications non commitées). Reconstruire l'index retire l'avertissement sur l'index, comme le moteur.
 import type { AppBuildItem, AppWarningsItem } from "../src/bridge";
@@ -56,5 +56,22 @@ export function fakeAppStatus(state: FakeAppStatus): Record<string, Handler> {
       appStatus.technicalLogOpened += 1;
       return null;
     },
+    components_health: () => [
+      { component: "workspace", status: "operational", reason: "workspace-readable" },
+      {
+        component: "notes-index",
+        ...(appStatus.warnings.indexToRebuild
+          ? { status: "degraded", reason: "index-to-rebuild" }
+          : { status: "operational", reason: "index-answers" }),
+      },
+      { component: "meaning-search", status: "unavailable", reason: "meaning-model-missing" },
+      { component: "app-tools", status: "operational", reason: "tools-listening" },
+      appStatus.technicalLog
+        ? { component: "technical-log", status: "operational", reason: "log-writable" }
+        : { component: "technical-log", status: "degraded", reason: "log-mute" },
+      { component: "preferences", status: "operational", reason: "preferences-readable" },
+    ],
+    build_diagnostic: () => "MALOREAN Notes diagnostic\nversion: 1.2.3\n",
+    save_diagnostic: () => "/Users/essai/Documents/malorean-diagnostic.txt",
   };
 }

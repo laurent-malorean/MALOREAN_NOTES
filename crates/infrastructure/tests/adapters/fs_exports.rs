@@ -31,6 +31,10 @@ impl ExportStore for DiskFolder {
     fn write_image(&self, destination: &ExportDestination, bytes: &[u8]) -> Result<(), StoreError> {
         FsExportStore.write_image(destination, bytes)
     }
+
+    fn write_text(&self, destination: &ExportDestination, text: &str) -> Result<(), StoreError> {
+        FsExportStore.write_text(destination, text)
+    }
 }
 
 impl ExportFolder for DiskFolder {
@@ -87,4 +91,48 @@ fn an_image_into_a_missing_folder_says_why_it_failed() {
         matches!(written, Err(StoreError::Unavailable(_))),
         "{written:?}"
     );
+}
+
+#[test]
+fn a_text_export_into_a_missing_folder_says_why_it_failed_and_leaves_nothing() {
+    let dir = TempDir::new().unwrap();
+    let location = format!("{}/absent/diagnostic.txt", dir.path().to_str().unwrap());
+    let written = FsExportStore.write_text(&ExportDestination::parse(&location).unwrap(), "texte");
+    assert!(
+        matches!(written, Err(StoreError::Unavailable(_))),
+        "{written:?}"
+    );
+    assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0);
+}
+
+#[test]
+fn a_text_export_leaves_no_temporary_file_next_to_it() {
+    let dir = TempDir::new().unwrap();
+    let location = format!("{}/diagnostic.txt", dir.path().to_str().unwrap());
+    FsExportStore
+        .write_text(&ExportDestination::parse(&location).unwrap(), "texte")
+        .unwrap();
+    let names: Vec<_> = fs::read_dir(dir.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    assert_eq!(names, ["diagnostic.txt"]);
+}
+
+#[test]
+fn a_text_export_to_a_target_that_cannot_be_replaced_discards_its_temporary_file() {
+    let dir = TempDir::new().unwrap();
+    let location = format!("{}/diagnostic.txt", dir.path().to_str().unwrap());
+    fs::create_dir(&location).unwrap();
+    fs::write(format!("{location}/dedans"), "x").unwrap();
+    let written = FsExportStore.write_text(&ExportDestination::parse(&location).unwrap(), "texte");
+    assert!(
+        matches!(written, Err(StoreError::Unavailable(_))),
+        "{written:?}"
+    );
+    let names: Vec<_> = fs::read_dir(dir.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    assert_eq!(names, ["diagnostic.txt"]);
 }

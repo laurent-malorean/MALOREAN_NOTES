@@ -3,7 +3,7 @@
 # (JOURNAL_RACINE) : un événement avec un champ permis (`operation`, `result`, `code`, `cause`, `version`, `duration_ms`) passe, sur une ou
 # plusieurs lignes ; une erreur entière (`%error`), un champ inconnu (`path`, `title`), une valeur dans le message (`{}`) ou un
 # message qui n'est pas une chaîne échouent, avec leur numéro de ligne ; les commentaires, un module de tests, `*_tests.rs`,
-# `tests.rs`, `testing/` et `tests/` passent ; un span (`…_span!`) ne porte que le champ `correlation` (fiche 0167), `#[instrument]` et `span!` sont refusés ; un abonné `tracing` installé à la main (`subscriber::with_default`, `set_default`) échoue, partout sauf dans `testing/events.rs` ; le vrai dépôt est conforme ; la barrière joue ce contrôle.
+# `tests.rs`, `testing/` et `tests/` passent ; un span (`…_span!`) ne porte que le champ `correlation` (fiche 0167), `#[instrument]` et `span!` sont refusés ; un abonné `tracing` installé à la main (`subscriber::with_default`, `set_default`) échoue, partout sauf dans `testing/events.rs` ; le diagnostic local (fiche 0169) exige sa preuve de confidentialité ; le vrai dépôt est conforme ; la barrière joue ce contrôle.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -124,6 +124,16 @@ fn g() {}'
 expect_ok "commentaire"
 clean; source_file application src/testing/events.rs 'fn g() { tracing::subscriber::with_default(s, work) }'
 expect_ok "le fichier de l'abonné commun"
+
+# 4 bis. Le diagnostic local ne se livre pas sans sa preuve de confidentialité (fiche 0169).
+clean; source_file domain src/diagnostic.rs 'pub fn render_diagnostic() {}'
+expect_ko "diagnostic sans preuve" "la preuve de confidentialité crates/app/tests/diagnostic_privacy.rs"
+clean; source_file domain src/diagnostic.rs 'pub fn render_diagnostic() {}'
+source_file app tests/diagnostic_privacy.rs '#[test] fn autre_chose() {}'
+expect_ko "diagnostic avec une autre preuve" "nothing_personal_reaches_the_diagnostic"
+clean; source_file domain src/diagnostic.rs 'pub fn render_diagnostic() {}'
+source_file app tests/diagnostic_privacy.rs '#[test] fn nothing_personal_reaches_the_diagnostic() {}'
+expect_ok "diagnostic avec sa preuve"
 
 # 5. Le vrai dépôt, et la barrière.
 "$ROOT/scripts/controle-journal-technique.sh" || fail "le dépôt n'est pas conforme"

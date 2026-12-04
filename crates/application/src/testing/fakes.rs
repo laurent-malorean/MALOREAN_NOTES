@@ -38,6 +38,8 @@ struct State {
     tick: u64,
     /// Écrire dans un dossier qui n'existe pas échoue, comme sur le disque.
     requiring_folders: bool,
+    /// Lire la liste des noms d'un dossier échoue : le dossier de l'espace de travail ne se lit plus.
+    unreadable: bool,
 }
 
 impl State {
@@ -160,9 +162,17 @@ impl InMemoryNoteStore {
         self.state().failing.insert(name.clone());
     }
 
+    /// Le dossier de l'espace de travail ne se lit plus : la liste des noms d'un dossier échoue
+    /// ([`StoreError::Unavailable`]), jusqu'à [`Self::stop_failing`].
+    pub fn become_unreadable(&self) {
+        self.state().unreadable = true;
+    }
+
     /// Plus aucune écriture ne rate.
     pub fn stop_failing(&self) {
-        self.state().failing.clear();
+        let mut state = self.state();
+        state.failing.clear();
+        state.unreadable = false;
     }
 
     fn state(&self) -> MutexGuard<'_, State> {
@@ -274,6 +284,9 @@ impl NoteStore for InMemoryNoteStore {
 
     fn names(&self, folder: &Folder) -> Result<Vec<FileName>, StoreError> {
         let state = self.state();
+        if state.unreadable {
+            return Err(StoreError::Unavailable("dossier illisible".to_owned()));
+        }
         if !state.has_folder(folder) {
             return Err(StoreError::FolderNotFound(folder.clone()));
         }

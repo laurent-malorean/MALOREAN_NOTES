@@ -40,6 +40,7 @@ mod sqlite_index;
 mod sqlite_index_migration;
 mod sqlite_meaning_index;
 mod swift_feed;
+mod system_probes;
 mod technical_log;
 mod technical_log_bounds;
 mod technical_log_correlation;

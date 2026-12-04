@@ -99,6 +99,55 @@ for (const theme of ["light", "dark"]) {
   }
 }
 
+test.describe("l'état des composants et le diagnostic local dans les réglages (fiche 0169)", () => {
+  test("la catégorie vérifie les composants à son ouverture et dit chaque état en toutes lettres", async ({
+    page,
+  }) => {
+    const settings = await open(page, { warnings: "index" });
+    const rows = settings.locator(".component-health-row");
+    await expect(rows).toHaveCount(6);
+    await expect(rows.nth(0)).toContainText("Espace de travail ouvert");
+    await expect(rows.nth(0)).toContainText("Opérationnel");
+    await expect(rows.nth(1)).toContainText("Dégradé");
+    await expect(rows.nth(2)).toContainText("Indisponible");
+  });
+
+  test("« Vérifier » refait la vérification, atteint par Tab et activé par Entrée", async ({
+    page,
+  }) => {
+    const settings = await open(page);
+    await expect(settings.locator(".component-health-row")).toHaveCount(6);
+    await setWarnings(page, { indexToRebuild: true, preferencesSetAside: false });
+    const verify = settings.getByRole("button", { name: "Vérifier", exact: true });
+    await verify.focus();
+    await expect(verify).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(settings.locator(".component-health-row").nth(1)).toContainText("Dégradé");
+  });
+
+  test("le diagnostic se prépare et se lit en entier avant tout enregistrement ; rien n'est enregistré avant « Enregistrer sous… »", async ({
+    page,
+  }) => {
+    const settings = await open(page);
+    const save = settings.getByRole("button", { name: "Enregistrer sous…" });
+    await expect(save).toBeDisabled();
+    await settings.getByRole("button", { name: "Préparer le diagnostic" }).click();
+    const preview = settings.getByRole("textbox", { name: "Contenu du diagnostic" });
+    await expect(preview).toHaveValue(/MALOREAN Notes diagnostic/);
+    await expect(preview).toHaveJSProperty("readOnly", true);
+    await expect(save).toBeEnabled();
+    await save.click();
+    await expect(
+      page.locator(".toast", { hasText: "/Users/essai/Documents/malorean-diagnostic.txt" }),
+    ).toBeVisible();
+  });
+
+  test("dit où macOS range ses rapports de plantage", async ({ page }) => {
+    const settings = await open(page);
+    await expect(settings).toContainText("~/Library/Logs/DiagnosticReports");
+  });
+});
+
 for (const language of LANGUAGES) {
   test.describe(`avertissements en ${language.code}`, () => {
     test.use({ locale: language.macs[0] });
@@ -195,6 +244,9 @@ for (const language of LANGUAGES) {
         const settings = page.getByRole("dialog", { name: language.settings });
         await settings.getByRole("tab", { name: language.tabs[4] as string }).click();
         await expect(settings.locator(".technical-log-commit")).toContainText("0aa67dc2e1ab");
+        await expect(settings.locator(".component-health-row")).toHaveCount(6);
+        await settings.locator(".diagnostic-buttons button").first().click();
+        await expect(settings.locator(".diagnostic-preview")).toBeVisible();
         await expectNoOverflow(page, `journal technique (${language.code}, ${theme})`);
       });
     });

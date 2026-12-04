@@ -135,6 +135,21 @@ impl TechnicalLog {
         Ok(())
     }
 
+    /// Les `count` dernières lignes du journal, des plus anciennes aux plus récentes, telles
+    /// qu'écrites ; aucune si le journal est muet (fiche 0169). Rien n'est écrit.
+    #[must_use]
+    pub fn recent_lines(&self, count: usize) -> Vec<String> {
+        let files = self
+            .sink
+            .files
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        files
+            .as_ref()
+            .map(|files| files.recent_lines(count))
+            .unwrap_or_default()
+    }
+
     /// Le dossier du journal, une fois branché.
     #[must_use]
     pub fn folder(&self) -> Option<PathBuf> {

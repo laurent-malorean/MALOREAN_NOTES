@@ -20,6 +20,7 @@ pub struct FakePreferences {
     voice_beeps: Mutex<bool>,
     allowed_servers: Mutex<Vec<ServerName>>,
     set_aside: AtomicBool,
+    unreadable: AtomicBool,
 }
 
 impl Default for FakePreferences {
@@ -33,6 +34,7 @@ impl Default for FakePreferences {
             voice_beeps: Mutex::new(false),
             allowed_servers: Mutex::default(),
             set_aside: AtomicBool::new(false),
+            unreadable: AtomicBool::new(false),
         }
     }
 }
@@ -46,8 +48,26 @@ impl FakePreferences {
     }
 }
 
+impl FakePreferences {
+    /// Ces préférences, dont la liste des espaces et le modèle de sens ne se lisent plus.
+    #[must_use]
+    pub fn with_unreadable(self) -> Self {
+        self.unreadable.store(true, Ordering::SeqCst);
+        self
+    }
+
+    fn readable(&self) -> Result<(), StoreError> {
+        if self.unreadable.load(Ordering::SeqCst) {
+            Err(StoreError::Unavailable("préférences illisibles".to_owned()))
+        } else {
+            Ok(())
+        }
+    }
+}
+
 impl Preferences for FakePreferences {
     fn workspaces(&self) -> Result<Workspaces, StoreError> {
+        self.readable()?;
         Ok(self
             .workspaces
             .lock()
@@ -64,6 +84,7 @@ impl Preferences for FakePreferences {
     }
 
     fn meaning_model(&self) -> Result<MeaningModel, StoreError> {
+        self.readable()?;
         Ok(*self
             .meaning_model
             .lock()

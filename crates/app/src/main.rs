@@ -8,15 +8,16 @@ use std::sync::Arc;
 use api::commands::app_status::{FinderOpening, TechnicalLogFolder};
 use api::{AppBuildItem, Session, commands};
 use application::{
-    ConnectionSocket, IndexOpener, NoteIndex, OpenedIndex, SegmentingIndex, StoreError,
-    WorkspaceLocation,
+    ConnectionSocket, HealthProbes, IndexOpener, NoteIndex, OpenedIndex, SegmentingIndex,
+    StoreError, WorkspaceLocation,
 };
 use infrastructure::{
     AppToolsRelay, AppleTranscriber, AppleWritingAssistant, CONNECT_OPTION, ClaudeCodeCli,
     FsConnectionKeys, FsExportStore, FsHistories, FsPendingGesturesOpener, FsWorkspaceOpener,
     FsWorkspaceWatcher, JsonPreferences, KeptModels, LogLimits, MacClipboard, ModelFolder,
-    PermanentSocket, RELAY_OPTION, SocketPlace, SqliteIndexes, SystemClock, SystemSecretMaker,
-    SystemUptime, TechnicalLog, claude_folders, connect, level_named, log_filter, relay,
+    PermanentSocket, RELAY_OPTION, SocketPlace, SqliteIndexes, SystemClock, SystemProbes,
+    SystemSecretMaker, SystemUptime, TechnicalLog, claude_folders, connect, level_named,
+    log_filter, relay,
 };
 use tauri::{Manager, RunEvent};
 use tracing_subscriber::Layer;
@@ -136,11 +137,18 @@ impl IndexOpener for MeaningIndexes {
 
 /// Ouvre la prise locale des outils de l'application, qui répond par `session`, et la garde
 /// ouverte tant que l'application tourne.
-fn serve_app_tools(app: &tauri::App, place: SocketPlace, session: &Arc<Session>) {
+fn serve_app_tools(
+    app: &tauri::App,
+    place: SocketPlace,
+    session: &Arc<Session>,
+    probes: &SystemProbes,
+) {
     let answering = Arc::clone(session);
     let answer = move |key: &str, line: &str| answering.answer_app_tools(key, line);
     match place.serve(Arc::new(answer)) {
         Ok(socket) => {
+            // La vérification de l'état des composants (fiche 0169) sait où la prise répond.
+            probes.tools_socket_opened(socket.path());
             app.manage(socket);
         }
         Err(error) => tracing::warn!(
@@ -250,7 +258,10 @@ fn setup(app: &mut tauri::App, log: &TechnicalLog) -> Result<(), Box<dyn std::er
         .home_dir()
         .ok()
         .map(|home| Arc::new(PermanentSocket::new(&home)));
-    let session = with_connection(base_session(app, preferences)?, app, connection.as_ref())?;
+    // Ce que la vérification de l'état des composants demande au Mac, à la demande (fiche 0169).
+    let probes = Arc::new(SystemProbes::new(log.clone()));
+    let session = with_connection(base_session(app, preferences)?, app, connection.as_ref())?
+        .with_health_probes(Arc::clone(&probes) as Arc<dyn HealthProbes>);
     // La prise locale des outils de l'application : réservée au compte de l'utilisateur,
     // aucun port réseau (fiche 0040). Sans elle, Claude n'a que ses propres outils.
     let place = SocketPlace::new()
@@ -272,7 +283,7 @@ fn setup(app: &mut tauri::App, log: &TechnicalLog) -> Result<(), Box<dyn std::er
             .with_screen(Arc::new(screen)),
     );
     if let Some(place) = place {
-        serve_app_tools(app, place, &session);
+        serve_app_tools(app, place, &session, &probes);
     }
     if let Some(socket) = connection {
         open_connection(&session, &socket);

@@ -11,6 +11,7 @@ use crate::{IndexedNote, MemoryIndex, NoteIndex, NoteStamp, StoreError};
 pub struct FlakyIndex {
     index: MemoryIndex,
     broken: AtomicBool,
+    unreadable: AtomicBool,
 }
 
 impl FlakyIndex {
@@ -18,6 +19,11 @@ impl FlakyIndex {
     /// oublier une note ni se vider.
     pub fn break_down(&self, broken: bool) {
         self.broken.store(broken, Ordering::SeqCst);
+    }
+
+    /// Met l'index en panne de lecture (`true`) ou le remet en marche : en panne, son relevé échoue.
+    pub fn fail_reads(&self, failing: bool) {
+        self.unreadable.store(failing, Ordering::SeqCst);
     }
 
     fn writable(&self) -> Result<(), StoreError> {
@@ -31,6 +37,9 @@ impl FlakyIndex {
 
 impl NoteIndex for FlakyIndex {
     fn stamps(&self) -> Result<Vec<NoteStamp>, StoreError> {
+        if self.unreadable.load(Ordering::SeqCst) {
+            return Err(StoreError::Unavailable("base illisible".to_owned()));
+        }
         self.index.stamps()
     }
     fn put(&self, notes: &[IndexedNote]) -> Result<(), StoreError> {

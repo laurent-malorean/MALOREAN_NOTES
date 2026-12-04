@@ -1,6 +1,6 @@
 //! Les commandes de ce que l'application dit d'elle-même, appelées comme le fait l'interface (nom,
 //! réponse JSON en camelCase) : les avertissements du moment et le dossier du journal technique
-//! (fiche 0153), et la version de l'application avec son commit (fiche 0165). L'ouverture du dossier
+//! (fiche 0153), la version de l'application avec son commit (fiche 0165), l'état des composants et le diagnostic local (fiche 0169). L'ouverture du dossier
 //! dans le Finder passe par un ouvreur que l'assemblage fournit (le plugin d'ouverture du Mac) : ici,
 //! un double note le chemin demandé, rien ne s'ouvre vraiment.
 
@@ -214,8 +214,60 @@ fn a_build_without_a_known_commit_has_none_rather_than_a_text() {
 }
 
 #[test]
-fn the_bridge_names_the_four_commands() {
+fn the_components_health_names_every_component_with_a_status_and_a_reason() {
+    let window = window(FakePreferences::default(), None);
+    let answer = call(&window, "components_health").unwrap();
+    let items = answer.as_array().unwrap();
+    let components: Vec<&str> = items
+        .iter()
+        .map(|item| item["component"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        components,
+        [
+            "workspace",
+            "notes-index",
+            "meaning-search",
+            "app-tools",
+            "technical-log",
+            "preferences"
+        ]
+    );
+    for item in items {
+        assert!(item["status"].is_string() && item["reason"].is_string());
+    }
+}
+
+#[test]
+fn without_probes_the_tools_and_the_log_are_unknown_never_operational() {
+    let window = window(FakePreferences::default(), None);
+    let answer = call(&window, "components_health").unwrap();
+    for item in answer.as_array().unwrap() {
+        if item["component"] == "app-tools" || item["component"] == "technical-log" {
+            assert_eq!(item["status"], "unknown");
+            assert_eq!(item["reason"], "not-checkable");
+        }
+    }
+}
+
+#[test]
+fn the_diagnostic_carries_the_build_and_nothing_of_the_workspace() {
+    let window = window(FakePreferences::default(), None);
+    let text = call(&window, "build_diagnostic").unwrap();
+    let text = text.as_str().unwrap();
+    assert!(text.contains("1.2.3"));
+    assert!(text.contains("0aa67dc2e1ab"));
+    assert!(!text.contains("/Users/moi"));
+    assert!(text.starts_with("MALOREAN Notes diagnostic\n"));
+    assert!(text.contains("workspaces: 1"));
+}
+
+#[test]
+fn the_bridge_names_the_seven_commands() {
     for name in [
+        "\"components_health\"",
+        "\"build_diagnostic\"",
+        "\"save_diagnostic\"",
         "\"app_build_info\"",
         "\"app_warnings\"",
         "\"technical_log_folder\"",

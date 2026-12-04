@@ -44,4 +44,16 @@ describe("pont vers Rust : ce que l'application dit d'elle-même (fiche 0153)", 
       { command: "open_technical_log_folder", args: {} },
     ]);
   });
+
+  it("lit l'état des composants, prépare le diagnostic et l'enregistre (fiche 0169)", async () => {
+    const calls = recordCalls("/Users/moi/Documents/diagnostic.txt");
+    await bridge.componentsHealth();
+    await bridge.buildDiagnostic();
+    expect(await bridge.saveDiagnostic("le texte lu")).toBe("/Users/moi/Documents/diagnostic.txt");
+    expect(calls).toEqual([
+      { command: "components_health", args: {} },
+      { command: "build_diagnostic", args: {} },
+      { command: "save_diagnostic", args: { text: "le texte lu" } },
+    ]);
+  });
 });

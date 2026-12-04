@@ -381,6 +381,14 @@ pub trait ExportStore: Send + Sync + Debug {
     /// # Errors
     /// [`StoreError::Unavailable`] si le fichier ne peut pas être écrit.
     fn write_image(&self, to: &ExportDestination, bytes: &[u8]) -> Result<(), StoreError>;
+
+    /// Écrit un texte au fichier exporté, à la place d'un fichier existant : jamais de fichier à
+    /// moitié écrit (le diagnostic local, fiche 0169).
+    ///
+    /// # Errors
+    ///
+    /// [`StoreError::Unavailable`] si le fichier ne peut pas être écrit ; l'ancien reste intact.
+    fn write_text(&self, to: &ExportDestination, text: &str) -> Result<(), StoreError>;
 }
 
 /// Le presse-papiers du système, où une note copiée est posée pour être collée ailleurs.

@@ -63,7 +63,7 @@ describe("catégories des réglages", () => {
       ["Écriture", "Modèles", "Journal", "Reporting"],
       ["Favoris"],
       ["Saisie vocale"],
-      ["Journal technique"],
+      ["Journal technique", "État des composants", "Diagnostic local"],
       ["Claude", "Serveurs MCP"],
       ["Index", "Recherche par le sens"],
       ["Brancher une IA", "Ce que les IA peuvent faire"],
