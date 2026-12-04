@@ -2,11 +2,11 @@
 //! (spécification `doc/specs/reporting-hebdomadaire.md`). Une seule implémentation, pour la commande de l'interface et
 //! pour l'outil des IA.
 
+use domain::NotePath;
 use domain::crm::Day;
 use domain::reporting::{
     ReportingSettings, ReportingWeek, WeekTexts, file_name, is_file_of, new_reporting, year_folder,
 };
-use domain::NotePath;
 
 use super::folders::EnsureFolder;
 use crate::{AppError, Clock, NoteEdit, NoteStore};
