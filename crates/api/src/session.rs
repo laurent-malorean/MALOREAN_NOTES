@@ -309,7 +309,9 @@ impl Session {
 
     /// Ce qu'il faut pour travailler dans un espace de travail : son index (de mots et de sens)
     /// mis à jour sur ses fichiers, son historique, ses gestes en attente repris, ses notes qui
-    /// les suivent. Ne change rien à l'espace ouvert de la session.
+    /// les suivent. Ne change rien à l'espace ouvert de la session. Un index qui ne s'ouvre pas
+    /// (la cause est déjà au journal technique) laisse l'espace fermé : jamais ouvert avec un index
+    /// vide, et l'ouvrir de nouveau plus tard réessaie ([`AppError::IndexNotOpened`]).
     fn open_state(&self, opened: OpenedWorkspace) -> Result<OpenWorkspaceState, ApiError> {
         let location = opened.workspace.location;
         let OpenedIndex {
@@ -318,7 +320,7 @@ impl Session {
         } = self
             .indexes
             .open_with_meaning(&location)
-            .map_err(AppError::from)?;
+            .map_err(|_| AppError::IndexNotOpened)?;
         let history = self.histories.open(&location).map_err(AppError::from)?;
         let gestures = self
             .pending_gestures

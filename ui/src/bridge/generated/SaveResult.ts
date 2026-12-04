@@ -24,4 +24,9 @@ conflictCopy: string | null,
 /**
  * Les étiquettes de la note ont changé : la liste des étiquettes est à relire.
  */
-tagsChanged: boolean, };
+tagsChanged: boolean, 
+/**
+ * Le nom de fichier que le titre demandait, si le renommage a échoué après l'écriture : le
+ * texte est enregistré et la note garde son ancien chemin. `None` sinon.
+ */
+renamingFailed: string | null, };

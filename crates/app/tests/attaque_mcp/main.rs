@@ -21,5 +21,6 @@ mod fiches;
 mod fidelite;
 mod liens;
 mod noms;
+mod types;
 mod verdict;
 mod verrou;

@@ -8,6 +8,7 @@ use domain::app_tools::{APP_TOOLS_SERVER, AppTool};
 use serde_json::{Value, json};
 
 use super::catalog::tool_description;
+use super::typed_arguments;
 
 /// La version du protocole donnée quand Claude Code n'en demande pas.
 const PROTOCOL_VERSION: &str = "2025-06-18";
@@ -142,7 +143,7 @@ fn called(params: &Value, call: impl FnOnce(AppTool, &Value) -> ToolOutcome) -> 
     let outcome = match params["name"].as_str().and_then(AppTool::named) {
         Some(tool) => {
             let arguments = params.get("arguments").unwrap_or(&Value::Null);
-            call(tool, arguments)
+            typed_arguments::check(tool, arguments).and_then(|()| call(tool, arguments))
         }
         None => Err("unknown tool of MALOREAN Notes".to_owned()),
     };

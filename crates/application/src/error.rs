@@ -147,6 +147,13 @@ pub enum AppError {
     /// Le stockage ne répond pas ; la cause est lisible.
     #[error("stockage indisponible : {0}")]
     StorageUnavailable(String),
+    /// L'index de recherche de l'espace de travail n'a pas pu être ouvert pour une autre cause qu'un
+    /// dommage prouvé (base occupée, droits, erreur d'entrée-sortie) : rien n'a été effacé,
+    /// l'espace n'est pas ouvert, et l'ouvrir de nouveau plus tard réessaie (fiche 0170).
+    #[error(
+        "l'index de recherche de cet espace de travail n'a pas pu être ouvert (base occupée, droits refusés ou erreur du disque). Rien n'a été effacé et vos notes sont intactes ; l'espace n'est pas ouvert. Réessayez dans un moment en l'ouvrant de nouveau."
+    )]
+    IndexNotOpened,
     /// L'assistant d'écriture ne peut pas répondre sur ce Mac ; la raison est lisible.
     #[error("{0}")]
     AssistantUnavailable(Unavailability),

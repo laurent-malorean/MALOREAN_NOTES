@@ -41,6 +41,7 @@ erreurs-piece-jointe-incomplete = le fichier à joindre n'a pas été reçu en e
 erreurs-image-incomplete = l'image à enregistrer n'a pas été reçue en entier
 erreurs-version-disparue = la version du { $version } n'existe plus
 erreurs-stockage-indisponible = stockage indisponible : { $raison }
+erreurs-index-non-ouvert = l'index de recherche de cet espace de travail n'a pas pu être ouvert (base occupée, droits refusés ou erreur du disque). Rien n'a été effacé et vos notes sont intactes ; l'espace n'est pas ouvert. Réessayez dans un moment en l'ouvrant de nouveau.
 
 ## Espaces de travail
 erreurs-espace-nom-vide = le nom de l'espace de travail est vide

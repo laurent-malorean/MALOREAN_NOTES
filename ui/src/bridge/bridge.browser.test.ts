@@ -114,14 +114,17 @@ describe("pont vers Rust : chaque fonction appelle sa commande", () => {
     expect(calls).toEqual([{ command: "read_note", args: { path: "a.md" } }]);
   });
 
+  const savedAnswer = {
+    path: "b.md",
+    title: "B",
+    fingerprint: "f2",
+    conflictCopy: null,
+    tagsChanged: false,
+    renamingFailed: null,
+  };
+
   it("enregistre une note avec son nom, son contenu et l'empreinte connue", async () => {
-    const answer = {
-      path: "b.md",
-      title: "B",
-      fingerprint: "f2",
-      conflictCopy: null,
-      tagsChanged: false,
-    };
+    const answer = savedAnswer;
     const calls = recordCalls(answer);
     expect(await bridge.saveNote("a.md", "# B", "f1")).toEqual(answer);
     expect(calls).toEqual([
@@ -130,13 +133,7 @@ describe("pont vers Rust : chaque fonction appelle sa commande", () => {
   });
 
   it("renomme un contenu par son nouveau titre", async () => {
-    const answer = {
-      path: "b.md",
-      title: "B",
-      fingerprint: "f2",
-      conflictCopy: null,
-      tagsChanged: false,
-    };
+    const answer = savedAnswer;
     const calls = recordCalls(answer);
     expect(await bridge.renameNote("a.md", "B")).toEqual(answer);
     expect(calls).toEqual([{ command: "rename_note", args: { path: "a.md", title: "B" } }]);

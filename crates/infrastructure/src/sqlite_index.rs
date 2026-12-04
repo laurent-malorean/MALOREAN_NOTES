@@ -1,6 +1,9 @@
 //! L'index de chaque espace de travail dans une base SQLite (fiche 0028), rangée dans le dossier
-//! de support de l'application, jamais dans l'espace de travail. Un fichier abîmé ou d'un ancien
-//! format est remplacé par un index vide, que la mise à jour remplit à partir des fichiers.
+//! de support de l'application, jamais dans l'espace de travail. Un fichier que le moteur de base
+//! dit abîmé (ou qui n'est pas une base), ou qui est d'un autre format, est remplacé par un index
+//! vide, que la mise à jour remplit à partir des fichiers. Un fichier qui ne s'ouvre pas pour une
+//! autre cause (base occupée, droits, erreur d'entrée-sortie) n'est jamais effacé : l'ouverture
+//! échoue (fiche 0170).
 
 use std::borrow::Cow;
 use std::fs;
@@ -13,8 +16,11 @@ use domain::{ContentType, Folder, Modified, NotePath, NoteSummary};
 use rusqlite::{Connection, ErrorCode, OptionalExtension, Row, ToSql, params, params_from_iter};
 
 mod entries;
+mod examining;
 mod links;
 mod nodes;
+
+use examining::Examined;
 
 /// Le format de la base : à changer à chaque changement du schéma ; un index d'un autre format
 /// est reconstruit. 2 : le type de contenu et le conteneur de chaque note (fiche 0034). 3 : le
@@ -150,21 +156,34 @@ pub struct SqliteIndex {
 }
 
 impl SqliteIndex {
-    /// L'index gardé dans `file` ; s'il n'existe pas, s'il est abîmé ou d'un autre format, un
-    /// index vide le remplace.
+    /// L'index gardé dans `file` ; s'il n'existe pas, s'il est abîmé (le moteur de base le dit) ou
+    /// d'un autre format, un index vide le remplace. Un fichier qui ne peut pas être examiné pour une
+    /// autre cause (base occupée, droits, erreur d'entrée-sortie) n'est ni effacé ni remplacé.
     ///
     /// # Errors
     ///
-    /// [`StoreError::Unavailable`] si aucun index ne peut être créé dans `file`.
+    /// [`StoreError::Unavailable`] si aucun index ne peut être créé dans `file`, ou si le fichier
+    /// existant n'a pas pu être examiné (il est alors laissé tel quel).
     pub fn open(file: &Path) -> Result<Self, StoreError> {
-        let connection = match usable(file) {
-            Some(connection) => connection,
-            None => {
-                // Un fichier abîmé ou d'un autre format est remplacé ; la mise à jour le remplit.
-                if file.exists() {
-                    log_damage("open-index", "recreated", "damaged or of another format");
-                }
+        let connection = match examining::examine(file) {
+            Examined::Usable(connection) => connection,
+            Examined::Absent => fresh(file).map_err(|e| unavailable(&e))?,
+            Examined::Damaged => {
+                log_damage("open-index", "recreated", "damaged");
                 fresh(file).map_err(|e| unavailable(&e))?
+            }
+            Examined::OtherFormat => {
+                log_damage("open-index", "recreated", "another format");
+                fresh(file).map_err(|e| unavailable(&e))?
+            }
+            Examined::Unreadable(error) => {
+                tracing::warn!(
+                    operation = "open-index",
+                    result = "failed",
+                    cause = %error,
+                    "l'index n'a pas pu être ouvert : son fichier est laissé tel quel"
+                );
+                return Err(unavailable(&error));
             }
         };
         Ok(Self {
@@ -212,40 +231,6 @@ fn is_damage(error: &rusqlite::Error) -> bool {
         error.sqlite_error_code(),
         Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase)
     )
-}
-
-/// La base de `file` si elle s'ouvre, se lit et est au bon format ; celle du format précédent est
-/// migrée sur place. Le contrôle reste léger (en-tête et schéma) : un contrôle complet relirait
-/// toute la base à chaque ouverture.
-fn usable(file: &Path) -> Option<Connection> {
-    if !file.exists() {
-        return None;
-    }
-    let mut connection = Connection::open(file).ok()?;
-    let version: i32 = connection
-        .query_row("PRAGMA user_version", [], |row| row.get(0))
-        .ok()?;
-    let tables: i64 = connection
-        .query_row(
-            "SELECT count(*) FROM sqlite_master WHERE name IN ('notes', 'note_tags', 'notes_text', \
-             'entries', 'entries_text', 'nodes', 'nodes_text', 'segments', 'segment_vectors')",
-            [],
-            |row| row.get(0),
-        )
-        .ok()?;
-    if tables != EXPECTED_TABLES {
-        return None;
-    }
-    let has_links = links::exists(&connection).ok()?;
-    connection.execute_batch(SETTINGS).ok()?;
-    match version {
-        FORMAT_VERSION if has_links => {}
-        // Un index du format précédent a déjà une table des liens : la migration, qui la crée, échoue
-        // alors et l'index est refait ; il n'est jamais fait confiance à un tel index.
-        MIGRATED_FROM => links::migrate(&mut connection).ok()?,
-        _ => return None,
-    }
-    Some(connection)
 }
 
 /// Efface la base. Les fichiers que SQLite pose à côté d'elle (`-wal`, `-shm`) peuvent rester :

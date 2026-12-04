@@ -32,6 +32,7 @@ function setup() {
     fingerprint: "f",
     conflictCopy: null,
     tagsChanged: false,
+    renamingFailed: null,
   };
   const renaming = createNoteRenaming({
     backend: {

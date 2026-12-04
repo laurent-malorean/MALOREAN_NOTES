@@ -88,14 +88,14 @@ export function fakeBackend(notes: Record<string, string>) {
       const renamed = content.startsWith("# Nouveau") ? "nouveau.md" : path;
       Reflect.deleteProperty(notes, path);
       notes[renamed] = content;
-      const result: SaveResult = {
+      return Promise.resolve<SaveResult>({
         path: renamed,
         title: content,
         fingerprint: content,
         conflictCopy: null,
         tagsChanged: false,
-      };
-      return Promise.resolve(result);
+        renamingFailed: null,
+      });
     },
     keepVersion: (path) => {
       calls.push(`version ${path}`);

@@ -1,9 +1,9 @@
 //! Enregistrer une note ; son nom de fichier suit son titre, et rien n'est écrasé sans être gardé.
 
 use domain::conflict::conflict_copy_name;
-use domain::saving::plan_save;
+use domain::saving::{SavePlan, plan_save};
 use domain::tag::tags;
-use domain::{Fingerprint, NotePath};
+use domain::{FileName, Fingerprint, NotePath};
 
 use crate::{AppError, Clock, NoteEdit, NoteStore, OpenNote, StoreError};
 
@@ -20,9 +20,17 @@ pub struct SaveOutcome {
     /// Les étiquettes écrites ne sont plus celles de la note sur le disque (ou d'une note
     /// absente) : la liste des étiquettes est à relire.
     pub tags_changed: bool,
+    /// Le nom de fichier que le titre demandait, quand le renommage a échoué après l'écriture :
+    /// le texte est enregistré, la note garde son ancien chemin (nom de fichier gardé).
+    pub renaming_failed: Option<FileName>,
 }
 
 /// Enregistre une note ; si son titre a changé, le fichier (et ses pièces jointes) est renommé.
+///
+/// Si le renommage échoue après l'écriture, l'enregistrement réussit quand même : le texte est
+/// écrit, la note garde son ancien chemin (valide, ses pièces jointes aussi) et le résultat le dit
+/// (`renaming_failed`) ; rien n'est perdu et le titre et le nom divergent jusqu'au prochain
+/// enregistrement qui réussit à renommer.
 ///
 /// Si le fichier a changé hors de l'application depuis que l'interface l'a lu (son empreinte
 /// n'est plus celle que l'interface connaît), cette version est d'abord gardée dans une copie
@@ -46,7 +54,7 @@ impl<'a> SaveNote<'a> {
     ///
     /// # Errors
     ///
-    /// [`AppError::NameTaken`] si le nouveau nom est pris entre-temps,
+    /// [`AppError::NoteNotFound`] si la note disparaît entre l'écriture et le renommage,
     /// [`AppError::NoteUnreadable`] si le fichier n'est plus du texte UTF-8,
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(
@@ -55,6 +63,36 @@ impl<'a> SaveNote<'a> {
         content: &str,
         known: &Fingerprint,
     ) -> Result<SaveOutcome, AppError> {
+        self.save(current, content, known)
+            .map(|(outcome, _)| outcome)
+    }
+
+    /// Comme [`Self::execute`], mais un renommage raté est une erreur : pour qui n'enregistre que
+    /// pour renommer (le menu « Renommer… »), où garder l'ancien nom serait un échec.
+    ///
+    /// # Errors
+    ///
+    /// Celles de [`Self::execute`], et celle du stockage si le renommage échoue
+    /// ([`AppError::NameTaken`] si le nouveau nom est pris entre-temps).
+    pub fn execute_renaming(
+        &self,
+        current: &NotePath,
+        content: &str,
+        known: &Fingerprint,
+    ) -> Result<SaveOutcome, AppError> {
+        match self.save(current, content, known)? {
+            (outcome, None) => Ok(outcome),
+            (_, Some(error)) => Err(error.into()),
+        }
+    }
+
+    /// L'enregistrement, avec l'erreur du renommage s'il a échoué.
+    fn save(
+        &self,
+        current: &NotePath,
+        content: &str,
+        known: &Fingerprint,
+    ) -> Result<(SaveOutcome, Option<StoreError>), AppError> {
         let (on_disk, conflict_copy, plan) = {
             // Lire, comparer et écrire se font sans qu'une autre écriture de la note s'intercale
             // (écran et outil MCP en même temps) : l'une des deux garde l'autre en copie de conflit.
@@ -71,15 +109,64 @@ impl<'a> SaveNote<'a> {
             let on_disk = on_disk.map(|note| note.content.clone());
             (on_disk, conflict_copy, plan)
         };
-        if plan.file_name() != current.name() {
-            self.store.rename(current, plan.file_name())?;
-        }
-        Ok(SaveOutcome {
-            path: current.renamed(plan.file_name().clone()),
-            fingerprint: Fingerprint::of(plan.content()),
+        let tags_changed = tags(on_disk.as_deref().unwrap_or_default()) != tags(content);
+        let failure = self.rename_to_title(current, &plan, content)?;
+        let (path, fingerprint, renaming_failed) = if failure.is_some() {
+            (
+                current.clone(),
+                Fingerprint::of(content),
+                Some(plan.file_name().clone()),
+            )
+        } else {
+            (
+                current.renamed(plan.file_name().clone()),
+                Fingerprint::of(plan.content()),
+                None,
+            )
+        };
+        let outcome = SaveOutcome {
+            path,
+            fingerprint,
             conflict_copy,
-            tags_changed: tags(on_disk.as_deref().unwrap_or_default()) != tags(content),
-        })
+            tags_changed,
+            renaming_failed,
+        };
+        Ok((outcome, failure))
+    }
+
+    /// Renomme le fichier d'après le titre s'il le faut. Une note qui n'existe plus est une
+    /// erreur ; tout autre échec rend son erreur, après avoir remis dans le texte les liens vers
+    /// les pièces jointes de l'ancien nom (qui n'ont pas bougé). Si cette remise échoue aussi,
+    /// l'erreur du renommage est rendue comme avant.
+    fn rename_to_title(
+        &self,
+        current: &NotePath,
+        plan: &SavePlan,
+        content: &str,
+    ) -> Result<Option<StoreError>, AppError> {
+        if plan.file_name() == current.name() {
+            return Ok(None);
+        }
+        match self.store.rename(current, plan.file_name()) {
+            Ok(()) => Ok(None),
+            Err(error @ StoreError::NotFound(_)) => Err(error.into()),
+            Err(error) => {
+                if plan.content() != content && !self.relink_back(current, plan, content) {
+                    return Err(error.into());
+                }
+                Ok(Some(error))
+            }
+        }
+    }
+
+    /// Réécrit `content` (liens de l'ancien nom) à la place du texte que l'enregistrement vient
+    /// d'écrire, si personne ne l'a changé depuis ; rend vrai si le texte est celui-là.
+    fn relink_back(&self, current: &NotePath, plan: &SavePlan, content: &str) -> bool {
+        let edit = NoteEdit::new(self.store);
+        match edit.open(current) {
+            Ok(note) if note.content == plan.content() => edit.overwrite(&note, content).is_ok(),
+            Ok(_) | Err(_) => false,
+        }
     }
 
     /// La note sur le disque, gardée par `edit`, ou rien si elle n'existe plus (elle reste gardée).
@@ -129,6 +216,10 @@ mod tests {
 
     fn name(text: &str) -> NotePath {
         NotePath::parse(text).unwrap()
+    }
+
+    fn name_of(text: &str) -> domain::FileName {
+        domain::FileName::parse(text).unwrap()
     }
 
     /// Enregistre `content` dans `path`, comme l'interface quand elle a lu la note telle qu'elle est.
@@ -330,5 +421,105 @@ mod tests {
             store.read(&name("courses.md")).unwrap().content,
             "# Courses"
         );
+    }
+
+    /// Un espace de travail où la note `from` ne peut pas être renommée.
+    fn store_refusing_to_rename(notes: &[(&str, &str)], from: &str) -> InMemoryNoteStore {
+        let store = InMemoryNoteStore::with_notes(notes);
+        store.fail_moves_of(&name(from), StoreError::Unavailable("disque occupé".into()));
+        store
+    }
+
+    #[test]
+    fn a_rename_that_fails_after_the_write_keeps_the_old_path_and_the_text() {
+        let store = store_refusing_to_rename(&[("ancien-nom.md", "# Ancien")], "ancien-nom.md");
+        let outcome = save_knowing(
+            &store,
+            "ancien-nom.md",
+            "# Nouveau\ntexte",
+            &Fingerprint::of("# Ancien"),
+        );
+        assert_eq!(outcome.path, name("ancien-nom.md"));
+        assert_eq!(outcome.renaming_failed, Some(name_of("nouveau.md")));
+        assert_eq!(
+            store.read(&name("ancien-nom.md")).unwrap().content,
+            "# Nouveau\ntexte"
+        );
+        assert_eq!(outcome.fingerprint, Fingerprint::of("# Nouveau\ntexte"));
+        assert_eq!(store.names(&domain::Folder::root()).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_rename_that_works_reports_no_failure() {
+        let store = InMemoryNoteStore::with_notes(&[("ancien-nom.md", "# Ancien")]);
+        let outcome = save_knowing(
+            &store,
+            "ancien-nom.md",
+            "# Nouveau",
+            &Fingerprint::of("# Ancien"),
+        );
+        assert_eq!(outcome.renaming_failed, None);
+        let unchanged = save_knowing(
+            &store,
+            "nouveau.md",
+            "# Nouveau\nsuite",
+            &outcome.fingerprint,
+        );
+        assert_eq!(unchanged.renaming_failed, None);
+    }
+
+    #[test]
+    fn a_name_taken_in_the_meantime_is_a_failed_rename_too() {
+        let store = InMemoryNoteStore::with_notes(&[("ancien-nom.md", "# Ancien")]);
+        store.fail_moves_of(
+            &name("ancien-nom.md"),
+            StoreError::AlreadyExists(name("nouveau.md")),
+        );
+        let outcome = save_knowing(
+            &store,
+            "ancien-nom.md",
+            "# Nouveau",
+            &Fingerprint::of("# Ancien"),
+        );
+        assert_eq!(outcome.path, name("ancien-nom.md"));
+        assert_eq!(outcome.renaming_failed, Some(name_of("nouveau.md")));
+    }
+
+    #[test]
+    fn attachment_links_stay_on_the_old_name_when_the_rename_fails() {
+        let store = store_refusing_to_rename(&[("voyage.md", "# Voyage")], "voyage.md");
+        let content = "# Lisbonne\n![vue](voyage.assets/vue.png)";
+        let outcome = save_knowing(&store, "voyage.md", content, &Fingerprint::of("# Voyage"));
+        assert_eq!(outcome.path, name("voyage.md"));
+        assert_eq!(store.read(&outcome.path).unwrap().content, content);
+        assert_eq!(outcome.fingerprint, Fingerprint::of(content));
+    }
+
+    #[test]
+    fn a_note_that_vanished_before_the_rename_is_still_an_error() {
+        let store = InMemoryNoteStore::with_notes(&[("ancien-nom.md", "# Ancien")]);
+        store.fail_moves_of(
+            &name("ancien-nom.md"),
+            StoreError::NotFound(name("ancien-nom.md")),
+        );
+        let result = SaveNote::new(&store, &FixedClock::default()).execute(
+            &name("ancien-nom.md"),
+            "# Nouveau",
+            &Fingerprint::of("# Ancien"),
+        );
+        assert!(matches!(result, Err(AppError::NoteNotFound(_))));
+    }
+
+    #[test]
+    fn a_saved_note_whose_title_still_matches_has_no_rename_to_fail() {
+        let store = store_refusing_to_rename(&[("courses.md", "# Courses")], "courses.md");
+        let outcome = save_knowing(
+            &store,
+            "courses.md",
+            "# Courses\n- pain",
+            &Fingerprint::of("# Courses"),
+        );
+        assert_eq!(outcome.renaming_failed, None);
+        assert_eq!(outcome.path, name("courses.md"));
     }
 }

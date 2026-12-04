@@ -21,6 +21,7 @@ mod mind_map;
 mod reading;
 mod reporting;
 mod screen;
+mod typed_arguments;
 mod workspaces;
 
 pub(super) use connection::Connection;
@@ -362,6 +363,9 @@ mod mind_map_tests;
 
 #[cfg(test)]
 mod mind_map_text_tests;
+
+#[cfg(test)]
+mod typed_arguments_tests;
 
 #[cfg(test)]
 mod workspaces_tests;
