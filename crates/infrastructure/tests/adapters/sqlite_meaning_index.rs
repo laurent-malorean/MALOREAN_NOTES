@@ -10,12 +10,14 @@ use std::sync::Arc;
 
 use application::testing::meaning_index_contract::meaning_index_contract;
 use application::{
-    IndexedNote, MeaningIndex, MeaningIndexError, MeaningSearch, NoteIndex, NoteStamp, StoreError,
-    WorkspaceLocation,
+    IndexOpener, IndexedNote, MeaningIndex, MeaningIndexError, MeaningSearch, NoteIndex, NoteStamp,
+    StoreError, WorkspaceLocation,
 };
 use domain::segments::segments;
 use domain::{MeaningModel, MeaningVector, Modified, NotePath};
-use infrastructure::{FORMAT_VERSION, SqliteIndex, SqliteIndexes, SqliteMeaningIndex};
+use infrastructure::{
+    FORMAT_VERSION, MeaningIndexes, SqliteIndex, SqliteIndexes, SqliteMeaningIndex,
+};
 use rusqlite::Connection;
 use tempfile::TempDir;
 
@@ -313,4 +315,45 @@ fn an_index_that_cannot_be_created_is_unavailable_for_both() {
     let indexes = SqliteIndexes::new(blocked.join("support"));
     let opened = indexes.open_with_meaning(&WorkspaceLocation::new("/x").unwrap());
     assert!(matches!(opened, Err(StoreError::Unavailable(_))));
+}
+
+#[test]
+fn the_indexes_of_the_application_keep_the_segments_of_every_note_put_in_the_word_index() {
+    let dir = TempDir::new().unwrap();
+    let indexes = MeaningIndexes::new(dir.path().join("support"));
+    let place = WorkspaceLocation::new("/Users/moi/Notes").unwrap();
+    let opened = indexes.open_with_meaning(&place).unwrap();
+    opened
+        .words
+        .put(&[note("a.md", "# Titre\n\n## Un\n\nun\n\n## Deux\n\ndeux")])
+        .unwrap();
+    let kept = opened.meaning.status(MODEL).unwrap().segments;
+    assert!(kept >= 2, "{kept} segments gardés");
+    drop(opened);
+    // Le même fichier sert les deux index : rouvert par l'index de mots seul, il porte les mêmes segments.
+    let words = indexes.open(&place).unwrap();
+    assert_eq!(words.stamps().unwrap().len(), 1);
+    words.put(&[note("b.md", "texte b")]).unwrap();
+    drop(words);
+    let (_, meaning) = SqliteIndexes::new(dir.path().join("support"))
+        .open_with_meaning(&place)
+        .unwrap();
+    assert!(meaning.status(MODEL).unwrap().segments > kept);
+}
+
+#[test]
+fn the_indexes_of_the_application_say_when_no_index_can_be_created() {
+    let dir = TempDir::new().unwrap();
+    let blocked = dir.path().join("fichier");
+    std::fs::write(&blocked, "pas un dossier").unwrap();
+    let indexes = MeaningIndexes::new(blocked.join("support"));
+    let place = WorkspaceLocation::new("/x").unwrap();
+    assert!(matches!(
+        indexes.open_with_meaning(&place),
+        Err(StoreError::Unavailable(_))
+    ));
+    assert!(matches!(
+        indexes.open(&place),
+        Err(StoreError::Unavailable(_))
+    ));
 }

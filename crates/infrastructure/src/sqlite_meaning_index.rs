@@ -8,8 +8,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use application::{
-    FoundSegment, MeaningIndex, MeaningIndexError, MeaningSearch, MeaningStatus, PendingSegment,
-    RelatedNote, SegmentId, StoreError, check_dimensions,
+    FoundSegment, IndexOpener, MeaningIndex, MeaningIndexError, MeaningSearch, MeaningStatus,
+    OpenedIndex, PendingSegment, RelatedNote, SegmentId, SegmentingIndex, StoreError,
+    check_dimensions,
 };
 use domain::segments::{Segment, SegmentKey, reuse};
 use domain::{MeaningModel, MeaningVector, NotePath, dot_product};
@@ -36,6 +37,34 @@ impl SqliteIndexes {
         let index = Arc::new(SqliteIndex::open(&self.file_for(location))?);
         let meaning = Arc::new(SqliteMeaningIndex::new(Arc::clone(&index)));
         Ok((index, meaning))
+    }
+}
+
+/// Les index des espaces de travail tels que l'application les ouvre : l'index de mots et l'index de
+/// sens partagent le même fichier, et chaque changement de l'index de mots range aussi les segments
+/// des notes dans l'index de sens (fiches 0044 et 0046).
+#[derive(Debug)]
+pub struct MeaningIndexes(SqliteIndexes);
+
+impl MeaningIndexes {
+    /// Les index rangés dans `folder` (le dossier de support de l'application).
+    #[must_use]
+    pub fn new(folder: std::path::PathBuf) -> Self {
+        Self(SqliteIndexes::new(folder))
+    }
+}
+
+impl IndexOpener for MeaningIndexes {
+    fn open(&self, location: &WorkspaceLocation) -> Result<Arc<dyn NoteIndex>, StoreError> {
+        Ok(self.open_with_meaning(location)?.words)
+    }
+
+    fn open_with_meaning(&self, location: &WorkspaceLocation) -> Result<OpenedIndex, StoreError> {
+        let (words, meaning) = self.0.open_with_meaning(location)?;
+        Ok(OpenedIndex {
+            words: Arc::new(SegmentingIndex::new(words, meaning.clone())),
+            meaning,
+        })
     }
 }
 
