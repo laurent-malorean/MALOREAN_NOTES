@@ -1,5 +1,6 @@
 // Essai de l'application réelle (fiche 0054) : joue les scénarios l'un après l'autre. Une vérification
 // ratée n'arrête pas le scénario (le rapport montre tout ce qui ne va pas) ; une erreur l'arrête.
+import type { WindowState } from "./window-state";
 import {
   type CheckReport,
   type Report,
@@ -31,6 +32,19 @@ export interface Clock {
 /** La taille de la fenêtre, relevée au début et à la fin de chaque scénario : elle peut changer en route. */
 type Viewport = () => { readonly width: number; readonly height: number };
 
+/** L'état de la fenêtre (visibilité, focus, images) : relevé au début et à la fin de chaque scénario. */
+type StateProbe = () => Promise<WindowState>;
+
+/** Ce que l'écran montre à l'instant : relevé quand un scénario échoue, pour dire où en était la fenêtre. */
+type Snapshot = () => string;
+
+/** Ce que le déroulement relève autour de chaque scénario. */
+export interface Probes {
+  readonly viewport?: Viewport;
+  readonly state?: StateProbe;
+  readonly snapshot?: Snapshot;
+}
+
 /** Le message d'une erreur : celle de Rust arrive en objet `{ message }`, une autre peut n'être qu'un texte. */
 export function messageOf(error: unknown): string {
   if (error instanceof Error) return error.message;
@@ -54,6 +68,8 @@ export async function playScenario(
   clock: Clock,
   timeoutMs = SCENARIO_TIMEOUT_MS,
   viewport: Viewport = () => ({ width: 0, height: 0 }),
+  state?: StateProbe,
+  snapshot?: Snapshot,
 ): Promise<ScenarioReport> {
   const checks: CheckReport[] = [];
   const measures: Record<string, unknown> = {};
@@ -65,6 +81,7 @@ export async function playScenario(
   };
   const started = clock.now();
   const viewportStart = viewport();
+  const stateStart = await state?.();
   const limit = deadline(timeoutMs);
   let error: string | null = null;
   try {
@@ -74,7 +91,13 @@ export async function playScenario(
   } finally {
     limit.cancel();
   }
+  if (state !== undefined) {
+    measures["état de la fenêtre au début"] = stateStart;
+    measures["état de la fenêtre à la fin"] = await state();
+  }
   const status = statusOf(checks, error);
+  // Relevé à l'instant de la fin : si le scénario a échoué, l'écran est encore dans l'état où il l'a laissé.
+  if (status === "échoué" && snapshot !== undefined) notes.push(`écran à l'échec : ${snapshot()}`);
   return {
     name: scenario.name,
     status,
@@ -93,11 +116,20 @@ export async function playAll(
   window: Report["window"],
   clock: Clock,
   timeoutMs = SCENARIO_TIMEOUT_MS,
-  viewport?: Viewport,
+  probes: Probes = {},
 ): Promise<Report> {
   const started = clock.now();
   const played: ScenarioReport[] = [];
   for (const scenario of scenarios)
-    played.push(await playScenario(scenario, clock, timeoutMs, viewport));
+    played.push(
+      await playScenario(
+        scenario,
+        clock,
+        timeoutMs,
+        probes.viewport,
+        probes.state,
+        probes.snapshot,
+      ),
+    );
   return buildReport(played, window, clock.now() - started);
 }

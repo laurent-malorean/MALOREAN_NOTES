@@ -10,6 +10,8 @@
 # Code de sortie : 0 tout réussi ; 1 un scénario au moins a échoué ; 2 pas de rapport (délai, plantage).
 # Réglages : ESSAI_DELAI (secondes d'attente du rapport, 300 par défaut), CARGO_TARGET_DIR (dossier de
 # compilation), ESSAI_SORTIE (où garder le rapport et le journal, tmp/essai-application par défaut).
+# ESSAI_SCENARIOS="partie|autre partie" ne joue que les scénarios dont le nom contient l'une de ces parties (rejouer un
+# scénario instable sans les 38 autres ; un filtre qui ne retient rien est une erreur).
 # ESSAI_APPLICATION=<programme> saute la construction et lance ce programme (preuves du script).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -107,7 +109,7 @@ main() {
   mkdir -p "$KEEP"
   step "Lancement : une fenêtre de l'application s'ouvre quelques secondes sur l'écran (délai maximal ${DELAY} s)"
   local started=$SECONDS pid code=0
-  MALOREAN_ESSAI="$report" MALOREAN_ESSAI_ESPACE="$work/espace" "$APPLICATION" >"$KEEP/application.log" 2>&1 &
+  MALOREAN_ESSAI="$report" MALOREAN_ESSAI_ESPACE="$work/espace" MALOREAN_ESSAI_SCENARIOS="${ESSAI_SCENARIOS:-}" "$APPLICATION" >"$KEEP/application.log" 2>&1 &
   pid=$!
   wait_for_report "$pid" "$report" || code=$?
   printf "Durée de l'essai : %d s\n" $((SECONDS - started))

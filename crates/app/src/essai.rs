@@ -22,12 +22,14 @@ use tauri::{AppHandle, Runtime, State};
 const REPORT_VARIABLE: &str = "MALOREAN_ESSAI";
 /// Le dossier de l'espace de travail temporaire de l'essai.
 const WORKSPACE_VARIABLE: &str = "MALOREAN_ESSAI_ESPACE";
+/// Facultative : les scénarios à jouer seuls (parties de nom séparées par `|`), pour rejouer un scénario instable.
+const SCENARIOS_VARIABLE: &str = "MALOREAN_ESSAI_SCENARIOS";
 /// La commande de la fenêtre d'enregistrement du Mac, que l'essai remplace.
 const EXPORT_DIALOG: &str = "choose_export_file";
 /// Le début du nom de chaque commande propre à l'essai.
 const OWN_PREFIX: &str = "essai_";
 
-/// Les deux emplacements de l'essai, tels que l'interface les reçoit.
+/// Les emplacements de l'essai (et le choix facultatif des scénarios), tels que l'interface les reçoit.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Settings {
@@ -35,6 +37,8 @@ pub(crate) struct Settings {
     report: String,
     /// Le dossier qui contient les espaces de travail de l'essai.
     workspace: String,
+    /// Les parties de nom (séparées par `|`) des scénarios à jouer seuls ; rien : tous.
+    scenarios: Option<String>,
 }
 
 impl Settings {
@@ -45,6 +49,7 @@ impl Settings {
         Some(Self {
             report: given(REPORT_VARIABLE)?,
             workspace: given(WORKSPACE_VARIABLE)?,
+            scenarios: given(SCENARIOS_VARIABLE),
         })
     }
 }
@@ -195,7 +200,8 @@ mod tests {
             settings,
             Some(Settings {
                 report: "/r.json".into(),
-                workspace: "/e".into()
+                workspace: "/e".into(),
+                scenarios: None
             })
         );
     }
@@ -214,7 +220,29 @@ mod tests {
         let settings = Settings::from_environment(environment("/r.json", "/e"))
             .unwrap_or_else(|| unreachable!("les deux variables sont données"));
         let json = serde_json::to_string(&settings).unwrap_or_default();
-        assert_eq!(json, r#"{"report":"/r.json","workspace":"/e"}"#);
+        assert_eq!(
+            json,
+            r#"{"report":"/r.json","workspace":"/e","scenarios":null}"#
+        );
+    }
+
+    #[test]
+    fn the_scenarios_to_play_come_from_an_optional_variable() {
+        let with = |value: &'static str| {
+            move |name: &str| match name {
+                REPORT_VARIABLE => Some("/r.json".to_owned()),
+                WORKSPACE_VARIABLE => Some("/e".to_owned()),
+                SCENARIOS_VARIABLE => Some(value.to_owned()),
+                _ => None,
+            }
+        };
+        let chosen = Settings::from_environment(with("PDF|CRM : fenêtre"));
+        assert_eq!(
+            chosen.and_then(|settings| settings.scenarios),
+            Some("PDF|CRM : fenêtre".to_owned())
+        );
+        let empty = Settings::from_environment(with(""));
+        assert_eq!(empty.map(|settings| settings.scenarios), Some(None));
     }
 
     #[test]

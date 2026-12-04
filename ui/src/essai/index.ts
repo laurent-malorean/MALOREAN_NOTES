@@ -7,9 +7,10 @@ import type { OpenColumns } from "../app/columns";
 import type { Workspace } from "../app/workspace";
 import type { ScreenActions } from "../screens/screen-view";
 import { connectCatalogShortcut } from "./catalog";
-import { type Host, type Settings, conduct } from "./conduct";
+import { type Host, type Settings, conduct, selectScenarios } from "./conduct";
 import { scenariosFor } from "./scenarios";
-import type { Env } from "./scenarios/env";
+import { windowState } from "./window-state";
+import { type Env, screenSnapshot } from "./scenarios/env";
 
 /** Ce que `main.ts` donne à l'essai : les morceaux de l'application qu'un utilisateur atteint par l'écran. */
 export interface AppHandles {
@@ -37,7 +38,7 @@ async function prepare(app: AppHandles, settings: Settings) {
   const info = await app.bridge.addWorkspace("essai", `${settings.workspace}/notes`);
   const env = envOf(app, settings.workspace);
   await env.showWorkspace(info);
-  return scenariosFor(env);
+  return selectScenarios(scenariosFor(env), settings.scenarios);
 }
 
 export function start(app: AppHandles): void {
@@ -48,6 +49,8 @@ export function start(app: AppHandles): void {
     writeReport: (report) => invoke<null>("essai_write_report", { report }),
     quit: () => invoke<null>("essai_quit"),
     window: () => ({ width: innerWidth, height: innerHeight, engine: navigator.userAgent }),
+    windowState: () => windowState(),
+    screenSnapshot,
     prepare: (settings) => prepare(app, settings),
   };
   void conduct(host, { now: () => performance.now() });
