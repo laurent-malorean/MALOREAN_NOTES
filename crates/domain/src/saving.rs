@@ -1,6 +1,7 @@
 //! Décider ce que devient une note qu'on enregistre ou qu'on crée : son nom et son contenu.
 
 use crate::attachments::relink;
+use crate::crm::CrmKind;
 use crate::journal::keeps_date_name;
 use crate::{ContentType, FileName, Folder, NotePath, Title};
 
@@ -29,9 +30,9 @@ impl SavePlan {
 /// Le nom et le contenu d'une note enregistrée sous `current`.
 ///
 /// Le nom suit le titre, sauf pour une note du jour dont le titre est encore sa date, qui garde
-/// son nom daté (voir [`crate::journal`]), et pour un événement d'un agenda 12 ou un reporting de la
-/// semaine, dont le nom de fichier ne change jamais après la création (fiche 0104,
-/// `doc/format/reporting.md`). S'il est pris par une autre note de `existing`, il reçoit
+/// son nom daté (voir [`crate::journal`]), et pour une fiche de CRM, un événement d'un agenda 12 ou un
+/// reporting de la semaine, dont le nom de fichier ne change jamais après la création (fiche 0104,
+/// `doc/format/reporting.md`, `doc/format/crm.md`). S'il est pris par une autre note de `existing`, il reçoit
 /// le premier suffixe `-2`, `-3`… libre. La note elle-même ne compte pas comme une autre.
 #[must_use]
 pub fn plan_save(current: &FileName, content: &str, existing: &[FileName]) -> SavePlan {
@@ -55,13 +56,14 @@ pub fn plan_save(current: &FileName, content: &str, existing: &[FileName]) -> Sa
     SavePlan { file_name, content }
 }
 
-/// La note est un événement d'un agenda 12 ou un reporting de la semaine : son nom de fichier est celui de sa
-/// création (le numéro d'un reporting dit sa semaine : un titre changé ne le renomme pas).
+/// La note est une fiche de CRM, un événement d'un agenda 12 ou un reporting de la semaine : son nom
+/// de fichier est celui de sa création, un titre changé ne le renomme pas (les autres fiches désignent
+/// une fiche par son nom de fichier ; le numéro d'un reporting dit sa semaine). Le CRM lui-même suit
+/// son titre : seul son renommage emmène le dossier de ses fiches.
 fn keeps_created_name(content: &str) -> bool {
-    matches!(
-        ContentType::of(content),
-        ContentType::Agenda12Event | ContentType::Reporting
-    )
+    let kind = ContentType::of(content);
+    matches!(kind, ContentType::Agenda12Event | ContentType::Reporting)
+        || kind.crm_kind().is_some_and(|crm| crm != CrmKind::Crm)
 }
 
 /// Le chemin d'une note déplacée dans `into`, où se trouvent déjà les notes `existing` :
@@ -151,6 +153,21 @@ mod tests {
         let plan = plan_save(&name("salon.md"), content, &[name("salon.md")]);
         assert_eq!(plan.file_name(), &name("salon.md"));
         assert_eq!(plan.content(), content);
+    }
+
+    #[test]
+    fn a_fiche_of_a_crm_keeps_its_name_whatever_its_title() {
+        // Les autres fiches la désignent par son nom de fichier : le titre change, jamais le nom.
+        for kind in ["crm-entreprise", "crm-personne", "crm-action", "crm-projet"] {
+            let content = format!("---\ntype: {kind}\n---\n# Autre titre\n");
+            let current = name("20261116-ancien.md");
+            let plan = plan_save(&current, &content, std::slice::from_ref(&current));
+            assert_eq!(plan.file_name(), &current, "{kind}");
+            assert_eq!(plan.content(), content, "{kind}");
+        }
+        // Le CRM lui-même suit son titre (le renommage de l'écran déplace d'abord ses fiches).
+        let crm = plan_save(&name("clients.md"), "---\ntype: crm\n---\n# Ventes\n", &[]);
+        assert_eq!(crm.file_name(), &name("ventes.md"));
     }
 
     #[test]
