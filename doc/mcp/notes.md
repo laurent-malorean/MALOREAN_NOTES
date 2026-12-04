@@ -143,7 +143,7 @@ Selon le contenu :
 - une fiche de CRM (entreprise, personne, action, projet) : refusée, son nom se change dans son écran ;
 - un événement d'un agenda 12 ou un reporting de la semaine : seule sa ligne de titre change, le nom de son fichier ne change jamais.
 
-Un titre vide est refusé et rien ne change ; un titre pris reçoit un numéro (« Plan 2 »). Un CRM ou un agenda 12 dont le nom de dossier de fiches serait pris reçoit aussi un numéro.
+Un titre vide (ou fait d'espaces) est refusé et rien ne change : l'IA reçoit « `title` is missing » ; un titre pris reçoit un numéro (« Plan 2 »). Un CRM ou un agenda 12 dont le nom de dossier de fiches serait pris reçoit aussi un numéro.
 
 **Paramètres** :
 
@@ -159,7 +159,7 @@ Un titre vide est refusé et rien ne change ; un titre pris reçoit un numéro (
 - `title` : son titre après le renommage (le titre demandé, ou son numéro s'il était pris) ;
 - `linking_notes_to_update` : les notes dont un lien visait l'ancien titre, chacune avec `path`, `title`, `folder` et, pour une fiche de CRM, `contentType` et `crm`.
 
-**Erreurs** (rien n'est changé) : « `path` is missing » ou « `title` is missing » ; titre vide ; fiche de CRM (« le nom d'une fiche de CRM se change dans son écran ») ; contenu introuvable ; contenu qui n'est pas un texte UTF-8 ; stockage indisponible.
+**Erreurs** (rien n'est changé) : « `path` is missing » ou « `title` is missing » (champ absent, vide ou fait d'espaces : le « titre est vide » du cas d'usage n'apparaît que sur l'écran) ; fiche de CRM (« le nom d'une fiche de CRM se change dans son écran ») ; contenu introuvable ; contenu qui n'est pas un texte UTF-8 ; stockage indisponible.
 
 **Garde-fou du web** : retenu.
 
@@ -172,7 +172,7 @@ Un titre vide est refusé et rien ne change ; un titre pris reçoit un numéro (
 Réponse :
 
 ```json
-{"path": "Projets/budget-2027-valide.md",
+{"path": "Projets/budget-2027-valide.md", "title": "Budget 2027 validé",
  "linking_notes_to_update": [{"path": "Réunions/2026-11-20.md", "title": "Réunion du 20 novembre", "folder": "Réunions"}]}
 ```
 

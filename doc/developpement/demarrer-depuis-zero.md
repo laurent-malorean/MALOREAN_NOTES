@@ -29,7 +29,7 @@ Cloner le dépôt, installer les outils, compiler, jouer les contrôles. Cette p
 - `tmp/` : sorties des scripts à la demande (essai, mesure), créé par eux.
 - `CLAUDE.local.md` : réglages personnels d'un poste (identité Git, jetons, règles d'heures), jamais commité ; `CLAUDE.md` l'inclut mais fonctionne sans.
 - `_SECRET/` : secrets d'un poste ; rien dans le code, les scripts ni les contrôles ne le lit. La barrière vérifie seulement qu'il est dans `.gitignore`.
-- `todo.md`, `done.md`, `stats.md` : suivi personnel, ignoré.
+- `todo.md`, `done.md`, `stats.md` : suivi personnel, ignoré (`CLAUDE.md` et `code.md` les citent : sans eux, le travail suit la consigne reçue).
 - `worktrees/` : dossiers de travail des branches (`doc/developpement/travail-en-branches.md`).
 - `data_fake/` : les 61 fichiers d'exemple sont versionnés ; les essais faits à la main dedans ne se commitent pas.
 - Le tag Git local `ci-verte` (jamais poussé) : un clone neuf ne l'a pas ; seuls `--livraison` et `--echantillon` le lisent, et s'arrêtent avec un message qui dit de le poser (`scripts/ci-verte.sh poser <commit>`).
@@ -77,3 +77,5 @@ Non joués dans cet essai : `--fonction` (parcours Playwright, lecture ralentie)
 ## Machine chargée
 
 Les tests d'écran ont des délais d'attente courts. Sur une machine saturée (une autre compilation en même temps, plusieurs sessions), un test peut échouer par lenteur. Le relancer seul confirme : un échec qui passe seul trois fois n'est pas un défaut du code. Lancer une seule CI à la fois, avec `nice` et `VITEST_MAX_WORKERS=3`.
+
+Pour jouer une seule vérification (un test, un contrôle) sans toute la barrière : l'aide-mémoire de [`code.md`](code.md) (« Jouer une vérification seule »).

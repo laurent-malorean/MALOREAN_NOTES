@@ -9,6 +9,7 @@ Application Mac de notes, toutes en Markdown. Rust + Tauri 2 + CodeMirror 6.
 - `doc/produit.md` : vision, principes, périmètre.
 - `doc/developpement/architecture.md` (+ `architecture.svg`) : couches, organisation du projet, parcours d'une action.
 - `doc/developpement/code.md` : règles de qualité et leurs contrôles.
+- `doc/developpement/ajouter-une-action.md` : ajouter une action de bout en bout (chaîne d'une action réelle, « Renommer… », jusqu'à l'outil MCP), nombres écrits en dur, fichiers au plafond, où mettre les tests.
 - `doc/developpement/design-system.md` : le design system de l'interface (variables du thème, composants, dispositions d'écran) ; une nouvelle fonction réutilise ses composants (fiche 0164).
 - `doc/ontology.md` : vocabulaire, à employer partout.
 - `doc/developpement/travail-en-branches.md` : une branche et un dossier de travail (`worktrees/<fonction>`) par fonction ; nommage, création, fusion, nettoyage.
@@ -32,6 +33,7 @@ Application Mac de notes, toutes en Markdown. Rust + Tauri 2 + CodeMirror 6.
 
 - `todo.md` ne liste que ce qui est à produire (fonctions, bugs, code de qualité) ; les règles de développement vont dans `CLAUDE.md` et `doc/developpement/code.md` ; l'ordre des prochaines tâches est dans `CLAUDE.local.md`.
 - **Bugs d'abord** : la section « Bugs » de `todo.md` passe avant toute nouvelle fonction.
+- **Sans `todo.md` ni `CLAUDE.local.md`** (suivi et réglages personnels, ignorés par Git : absents d'un clone neuf) : travailler d'après la consigne reçue ; il n'y a ni case à cocher, ni section « Bugs », ni ordre des prochaines tâches à consulter.
 - **Une fonction = une branche et un dossier de travail** (`worktrees/<fonction>`, voir `doc/developpement/travail-en-branches.md`) : plusieurs agents peuvent avancer en même temps, chacun dans son dossier ; seul l'agent principal fusionne dans `main`.
 - **Un agent par tâche**, avec une consigne qui se suffit à elle-même ; les agents travaillent l'un après l'autre, jamais deux en même temps sur la même branche.
 - Chaque tâche : TDD, mini CI, commit, case cochée dans `todo.md` aussitôt.

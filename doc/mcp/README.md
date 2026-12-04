@@ -203,6 +203,16 @@ Dans les pages de ce dossier, les exemples donnent la partie `params` d'un appel
 - [`find_or_create_reporting`](reporting.md#find_or_create_reporting) : retrouve le reporting d'une semaine (celle d'aujourd'hui ou d'une date), ou le crée s'il n'existe pas.
 - [`add_reporting_entry`](reporting.md#add_reporting_entry) : ajoute une ligne à la fin de la section d'un jour du reporting de la semaine (retrouvé ou créé), sans rien réécrire d'autre.
 
+## Ajouter un outil
+
+La chaîne complète d'une action et de son outil, avec les fichiers de l'exemple `rename_note`, est dans [`doc/developpement/ajouter-une-action.md`](../developpement/ajouter-une-action.md). Côté documentation, un outil ajouté ou changé touche, dans le même commit :
+
+- la liste ci-dessus (une ligne `- [`outil`](page.md#outil) : …`, l'ancre est le nom de l'outil) et **le nombre** annoncé en tête de cette page, que vérifie `documentation_tests.rs` (`crates/api/src/session/app_tools/`) avec un titre `## `outil`` dans la page de la partie ; une nouvelle page s'ajoute à `PAGES` de ce test et se lie depuis la liste ;
+- les autres phrases qui disent le nombre d'outils, qu'aucun test ne contrôle : `doc/specs/multilingue.md`, `doc/specs/brancher-une-ia.md`, `README.md` à la racine ;
+- la page de la partie : paramètres, ce que l'outil rend (tous ses champs : l'exemple de réponse les montre), erreurs.
+
+Un argument exigé refuse le texte vide ou fait d'espaces par « `champ` is missing » (c'est `required` de `crates/api/src/session/app_tools.rs`) : la phrase de l'erreur du cas d'usage (par exemple « le titre est vide ») n'apparaît que sur l'écran. Une page ne promet « vide refusé » que pour dire ce que l'IA voit : « `champ` is missing ».
+
 ## Références
 
 - [`doc/specs/brancher-une-ia.md`](../specs/brancher-une-ia.md) : la spécification de la catégorie « Brancher une IA » et du comportement des outils.
