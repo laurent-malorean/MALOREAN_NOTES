@@ -1,6 +1,7 @@
 //! Où sont les événements d'un agenda 12 (format `doc/format/agenda-12.md` § 3) : le dossier qui porte
 //! le nom de son fichier, et son sous-dossier `archives/` pour les événements clos.
 
+use crate::file_name::comparison_key_of;
 use crate::{FileName, Folder, FolderName, NotePath};
 
 /// Le nom du sous-dossier des événements clos.
@@ -37,7 +38,7 @@ pub struct EventPlace {
 pub fn event_place(path: &NotePath) -> Option<EventPlace> {
     let folder = path.folder();
     let name = folder.name()?;
-    if name.as_str() == ARCHIVES && folder.parent()?.name().is_some() {
+    if name.comparison_key() == comparison_key_of(ARCHIVES) && folder.parent()?.name().is_some() {
         return Some(EventPlace {
             agenda: agenda_of(&folder.parent()?)?,
             closed: true,
@@ -127,5 +128,13 @@ mod tests {
         let place = event_place(&path("pro/salons/archives/2026/x.md")).unwrap();
         assert_eq!(place.agenda, path("pro/salons/archives/2026.md"));
         assert!(!place.closed);
+    }
+
+    #[test]
+    fn the_archives_folder_is_recognised_whatever_its_case() {
+        let place = event_place(&path("pro/salons/Archives/x.md")).unwrap();
+        assert_eq!(place.agenda, path("pro/salons.md"));
+        assert!(place.closed);
+        assert!(event_place(&path("salons/ARCHIVES/x.md")).unwrap().closed);
     }
 }

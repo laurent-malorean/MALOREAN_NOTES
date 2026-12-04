@@ -123,12 +123,15 @@ impl<'a> CreateDailyNote<'a> {
         template: Option<&NotePath>,
     ) -> Result<NotePath, AppError> {
         let now = self.clock.now();
-        let note = NotePath::new(journal.clone(), daily_note_name(&now));
+        let name = daily_note_name(&now);
         // Deux demandes de la note du jour en même temps n'en écrivent pas deux : la seconde la trouve.
         let edit = NoteEdit::new(self.store);
-        edit.hold(&[&note]);
-        EnsureFolder::new(self.store).execute(journal)?;
-        if self.store.names(journal)?.contains(note.name()) {
+        edit.hold(&[&NotePath::new(journal.clone(), name.clone())]);
+        // Le journal réglé `Journal` quand `journal` existe est ce dossier-là (fiche 0172) : la note
+        // se range sous la graphie réelle du dossier.
+        let journal = EnsureFolder::new(self.store).execute(journal)?;
+        let note = NotePath::new(journal.clone(), name);
+        if self.store.names(&journal)?.contains(note.name()) {
             return Ok(note);
         }
         let template = template.map(|path| self.store.read(path)).transpose()?;

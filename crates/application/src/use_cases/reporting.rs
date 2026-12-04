@@ -80,14 +80,17 @@ impl<'a> OpenWeeklyReporting<'a> {
         let edit = NoteEdit::new(self.store);
         edit.hold(&[&note]);
         let folders = self.store.folders()?;
-        if folders.contains(&folder) {
+        // Le dossier des reportings réglé `Suivi` quand `suivi` existe est ce dossier-là (fiche 0172).
+        let folder = folder.spelled_like(&folders);
+        if folder.is_among(&folders) {
             let mut names = self.store.names(&folder)?;
             names.sort_by(|a, b| a.as_str().cmp(b.as_str()));
             if let Some(existing) = names.into_iter().find(|name| is_file_of(name, &week)) {
                 return Ok(describe(NotePath::new(folder, existing), false));
             }
         }
-        EnsureFolder::new(self.store).execute(&folder)?;
+        let folder = EnsureFolder::new(self.store).execute(&folder)?;
+        let note = NotePath::new(folder, file_name(&week, texts));
         edit.create(&note, &new_reporting(&week, settings, texts))?;
         Ok(describe(note, true))
     }

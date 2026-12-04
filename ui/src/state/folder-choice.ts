@@ -1,7 +1,7 @@
 // Choix de dossier : la liste des dossiers de l'espace de travail en arborescence, et le nom d'un
 // nouveau dossier. Les règles de nom sont celles de Rust (`FolderName`), redites ici pour refuser
 // un nom avant de l'enregistrer.
-import { folderTree } from "./folders";
+import { folderTree, sameFolder } from "./folders";
 
 /** Une entrée du choix : le chemin du dossier, et ce qu'on en lit (indenté selon sa profondeur). */
 export interface FolderChoiceEntry {
@@ -30,8 +30,18 @@ export function folderChoices(
   current: string | null,
 ): FolderChoiceEntry[] {
   const entries = folders.map((path) => ({ value: path, label: folderLabel(path) }));
-  const missing = current !== null && current !== "" && !folders.includes(current);
+  const missing =
+    current !== null && current !== "" && !folders.some((path) => sameFolder(path, current));
   return missing ? [...entries, { value: current, label: current }] : entries;
+}
+
+/**
+ * Le choix en cours tel que la liste le montre : le dossier de la liste qui est le même (`journal`
+ * pour un réglage `Journal`, comme sur le Mac), sinon le choix lui-même.
+ */
+export function chosenFolder(folders: readonly string[], current: string | null): string | null {
+  if (current === null) return null;
+  return folders.find((path) => sameFolder(path, current)) ?? current;
 }
 
 /** Le nom d'un seul dossier est-il accepté ? (déjà sans espaces autour) */

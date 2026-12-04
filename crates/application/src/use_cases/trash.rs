@@ -64,11 +64,14 @@ impl<'a> Trash<'a> {
         edit.hold(&[note]);
         let trashed = self.store.trash()?;
         let fiches = fiches_of(self.store, note)?;
-        let mut taken = names_in(&trashed, note.folder());
+        // Un dossier de la corbeille qui porte déjà ce nom à la casse près est le même dossier : la
+        // note y va sous sa graphie (fiche 0172).
+        let folder = note.folder().spelled_like(&trashed.folders);
+        let mut taken = names_in(&trashed, &folder);
         if fiches.is_some() {
-            taken = taken_with_folders(taken, &trashed.folders, note.folder());
+            taken = taken_with_folders(taken, &trashed.folders, &folder);
         }
-        let at = moved_note(note, note.folder(), &taken);
+        let at = moved_note(note, &folder, &taken);
         if at.name() != note.name() {
             let open = edit.open(note)?;
             let relinked = relink(&open.content, note.name(), at.name());
@@ -108,9 +111,14 @@ impl<'a> Trash<'a> {
             return Err(AppError::RootCannotBeTrashed);
         }
         let trashed = self.store.trash()?;
+        // `travail` jeté quand la corbeille a déjà `Travail` devient `travail 2` : la collision se
+        // voit à la casse près, comme sur le disque (fiche 0172).
         let at = folder
-            .clone()
-            .deduplicated(|candidate| trashed.folders.contains(candidate));
+            .parent()
+            .zip(folder.name())
+            .map(|(parent, name)| parent.spelled_like(&trashed.folders).join(name.clone()))
+            .unwrap_or_else(|| folder.clone())
+            .deduplicated(|candidate| candidate.is_among(&trashed.folders));
         self.store.trash_folder(folder, &at)?;
         Ok(at)
     }
@@ -163,15 +171,16 @@ impl<'a> Trash<'a> {
         )?;
         // Un dossier recréé n'a rien de pris. Un CRM restauré fusionne ses fiches dans le dossier
         // de son nom : ce dossier n'est pas un nom pris.
+        let folder_in_workspace = at.folder().spelled_like(&self.store.folders()?);
         let arrived = if self.has_folder(at.folder())? {
-            arrive(self.store, at.folder(), &content, at.name(), false)?
+            arrive(self.store, &folder_in_workspace, &content, at.name(), false)?
         } else {
             Arrival {
                 content: content.clone(),
                 name: at.name().clone(),
             }
         };
-        let to = NotePath::new(at.folder().clone(), arrived.name);
+        let to = NotePath::new(folder_in_workspace.clone(), arrived.name);
         if owns_a_folder(&content) {
             ensure_fiche_folder_is_free(self.store, &to, ContentType::of(&content))?;
         }
@@ -213,28 +222,34 @@ impl<'a> Trash<'a> {
             }
         }
         let is_root = at.parent().is_none();
-        if !is_root && !trashed.folders.contains(at) {
+        if !is_root && !at.is_among(&trashed.folders) {
             return Err(AppError::FolderNotFound(at.clone()));
         }
         if !self.has_folder(at)? {
             self.store.restore_folder(at, at)?;
-            return Ok(at.clone());
+            return self.in_workspace(at);
         }
+        // `Travail` de la corbeille et `travail` de l'espace de travail sont le même dossier : le
+        // contenu y est remis élément par élément (fiche 0172).
         for child in trashed
             .folders
             .iter()
-            .filter(|f| f.parent().as_ref() == Some(at))
+            .filter(|f| f.parent().is_some_and(|parent| parent.same_folder_as(at)))
         {
             self.restore_folder(child)?;
         }
-        for note in trashed.notes.iter().filter(|n| n.path.folder() == at) {
+        for note in trashed
+            .notes
+            .iter()
+            .filter(|n| n.path.folder().same_folder_as(at))
+        {
             self.restore_note(&note.path)?;
         }
         // Vidé de son contenu, le dossier de la corbeille n'a plus de raison d'y rester.
-        if !is_root && self.store.trash()?.folders.contains(at) {
+        if !is_root && at.is_among(&self.store.trash()?.folders) {
             self.store.restore_folder(at, at)?;
         }
-        Ok(at.clone())
+        self.in_workspace(at)
     }
 
     /// Supprime définitivement tout ce que contient la corbeille.
@@ -247,7 +262,12 @@ impl<'a> Trash<'a> {
     }
 
     fn has_folder(&self, folder: &Folder) -> Result<bool, AppError> {
-        Ok(folder.parent().is_none() || self.store.folders()?.contains(folder))
+        Ok(folder.parent().is_none() || folder.is_among(&self.store.folders()?))
+    }
+
+    /// Le dossier sous la graphie qu'il a dans l'espace de travail.
+    fn in_workspace(&self, folder: &Folder) -> Result<Folder, AppError> {
+        Ok(folder.spelled_like(&self.store.folders()?))
     }
 }
 
@@ -256,7 +276,7 @@ fn names_in(trashed: &TrashContents, folder: &Folder) -> Vec<FileName> {
     trashed
         .notes
         .iter()
-        .filter(|n| n.path.folder() == folder)
+        .filter(|n| n.path.folder().same_folder_as(folder))
         .map(|n| n.path.name().clone())
         .collect()
 }

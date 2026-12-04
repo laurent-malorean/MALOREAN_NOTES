@@ -36,6 +36,7 @@ pub fn note_store_contract<S: NoteStore>(empty_store: impl Fn() -> S) {
     a_note_is_renamed_inside_its_folder(&empty_store());
     creating_an_existing_folder_is_refused(&empty_store());
     creating_a_folder_in_a_missing_parent_is_refused(&empty_store());
+    creating_a_folder_beside_one_of_another_case_is_refused(&empty_store());
     a_moved_folder_takes_its_notes_and_sub_folders(&empty_store());
     a_folder_is_renamed_by_moving_it_beside_itself(&empty_store());
     moving_onto_an_existing_folder_is_refused(&empty_store());
@@ -216,6 +217,23 @@ fn creating_an_existing_folder_is_refused(store: &impl NoteStore) {
         store.create_folder(&folder("a")),
         Err(StoreError::FolderAlreadyExists(folder("a")))
     );
+}
+
+/// `Journal` et `journal` sont le même dossier (fiche 0172) : sur le disque qui ignore la casse
+/// comme sur celui qui la distingue, le second n'est pas créé.
+fn creating_a_folder_beside_one_of_another_case_is_refused(store: &impl NoteStore) {
+    store.create_folder(&folder("Journal")).unwrap();
+    assert_eq!(
+        store.create_folder(&folder("journal")),
+        Err(StoreError::FolderAlreadyExists(folder("journal")))
+    );
+    assert_eq!(sorted_folders(store), ["Journal"]);
+    store.create_folder(&folder("Journal/Sous")).unwrap();
+    assert_eq!(
+        store.create_folder(&folder("JOURNAL/sous")),
+        Err(StoreError::FolderAlreadyExists(folder("JOURNAL/sous")))
+    );
+    assert_eq!(sorted_folders(store), ["Journal", "Journal/Sous"]);
 }
 
 fn creating_a_folder_in_a_missing_parent_is_refused(store: &impl NoteStore) {

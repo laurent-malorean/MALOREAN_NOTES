@@ -32,6 +32,12 @@ describe("la fiche d'un CRM que la recherche fait ouvrir dans son CRM", () => {
     });
   });
 
+  it("le dossier de la sorte de fiche se reconnaît à la casse près, comme dans Rust", () => {
+    expect(cardToReveal("crmPerson", "Clients/Personnes/jean.md")?.kind).toBe("person");
+    expect(cardToReveal("crmAction", "clients/ACTIONS/a.md")?.kind).toBe("action");
+    expect(isCardPath("clients/Projets/a.md")).toBe(true);
+  });
+
   it("le CRM et une note s'ouvrent comme une note : rien à montrer", () => {
     expect(cardToReveal("crm", "clients.md")).toBeNull();
     expect(cardToReveal("note", "clients/actions/a.md")).toBeNull();

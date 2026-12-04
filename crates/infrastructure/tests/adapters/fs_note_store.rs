@@ -308,16 +308,19 @@ fn a_folder_whose_name_is_not_text_is_skipped() {
 }
 
 #[test]
-fn a_folder_is_only_found_under_its_exact_name() {
+fn a_folder_is_found_whatever_the_case_of_its_name() {
     let (dir, store) = workspace();
     fs::create_dir(dir.path().join("Travail")).unwrap();
-    assert_eq!(
-        store.create_folder(&folder("travail/Réunions")),
-        Err(StoreError::FolderNotFound(folder("travail")))
-    );
+    store.create_folder(&folder("travail/Réunions")).unwrap();
+    assert!(dir.path().join("Travail/Réunions").is_dir());
     assert_eq!(
         store.move_folder(&folder("travail"), &folder("Perso")),
-        Err(StoreError::FolderNotFound(folder("travail")))
+        Ok(())
+    );
+    assert!(dir.path().join("Perso/Réunions").is_dir());
+    assert_eq!(
+        store.move_folder(&folder("absent"), &folder("Autre")),
+        Err(StoreError::FolderNotFound(folder("absent")))
     );
 }
 

@@ -15,7 +15,7 @@ use crate::NoteGuard;
 pub fn lock_key(note: &NotePath) -> String {
     format!(
         "{}/{}",
-        note.folder().to_path().to_lowercase(),
+        note.folder().comparison_key(),
         note.name().comparison_key()
     )
 }
@@ -132,6 +132,11 @@ mod tests {
         assert_eq!(
             lock_key(&note("Dossier/NOTE.md")),
             lock_key(&note("dossier/note.md"))
+        );
+        // Aussi la forme Unicode du dossier : la même règle que pour le nom (fiche 0172).
+        assert_eq!(
+            lock_key(&note("Été/a.md")),
+            lock_key(&note("e\u{301}te\u{301}/a.md"))
         );
         assert_ne!(lock_key(&note("a.md")), lock_key(&note("b.md")));
         assert_ne!(lock_key(&note("T/a.md")), lock_key(&note("U/a.md")));

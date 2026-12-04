@@ -52,7 +52,7 @@ fn is_fiche_folder(folder: &Folder, notes: &[NoteSummary]) -> bool {
     };
     let Some(kind) = notes
         .iter()
-        .find(|note| note.path() == &owner)
+        .find(|note| note.path().same_note_as(&owner))
         .map(NoteSummary::content_type)
     else {
         return false;
@@ -380,5 +380,34 @@ mod tests {
             Some(NotePath::parse("crm1.md").unwrap())
         );
         assert_eq!(owner_of_fiche_folder(&Folder::root()), None);
+    }
+
+    #[test]
+    fn the_protection_of_a_fiches_folder_holds_whatever_the_spelling_of_its_path() {
+        let notes = [
+            note("clients.md", "crm"),
+            note("clients/personnes/p.md", "crm-personne"),
+        ];
+        for path in ["Clients", "clients/Personnes", "CLIENTS/PERSONNES"] {
+            assert!(inside(path, &notes), "{path}");
+        }
+        let shown = without_fiche_folders(
+            ["Clients", "Clients/Personnes"]
+                .map(|f| Folder::parse(f).unwrap())
+                .to_vec(),
+            &notes,
+        );
+        assert!(shown.is_empty());
+    }
+
+    #[test]
+    fn a_crm_file_under_another_spelling_still_owns_the_folder() {
+        let notes = [
+            note("Clients.md", "crm"),
+            note("clients/actions/a.md", "crm-action"),
+        ];
+        assert!(inside("clients", &notes));
+        assert!(inside("CLIENTS/actions", &notes));
+        assert!(!inside("autre", &notes));
     }
 }

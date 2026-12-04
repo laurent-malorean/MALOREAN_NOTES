@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import shared from "../../test-support/folder-names.json";
-import { folderChoices, folderLabel, newFolderPath } from "./folder-choice";
+import { chosenFolder, folderChoices, folderLabel, newFolderPath } from "./folder-choice";
 
 describe("étiquette d'un dossier dans l'arborescence du choix", () => {
   it("écrit le nom seul à la racine, puis « ⎿ » et un retrait de deux espaces insécables par niveau de plus", () => {
@@ -29,6 +29,15 @@ describe("dossiers proposés par le choix", () => {
       label: "Perso/Carnet",
     });
     expect(folderChoices(folders, "Perso/Carnet")).toHaveLength(5);
+  });
+
+  it("n'ajoute rien si le choix en cours est un dossier de la liste sous une autre casse", () => {
+    expect(folderChoices(["journal", "Notes"], "Journal")).toHaveLength(2);
+    expect(folderChoices(["Notes/travail"], "notes/Travail")).toHaveLength(1);
+    expect(chosenFolder(["journal", "Notes"], "Journal")).toBe("journal");
+    expect(chosenFolder(["Notes/travail"], "NOTES/Travail")).toBe("Notes/travail");
+    expect(chosenFolder(["Notes"], "Perso/Carnet")).toBe("Perso/Carnet");
+    expect(chosenFolder(["Notes"], null)).toBeNull();
   });
 
   it("n'ajoute rien si le choix en cours est dans la liste, absent, ou vide", () => {

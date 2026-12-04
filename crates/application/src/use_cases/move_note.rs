@@ -39,7 +39,10 @@ impl<'a> MoveNote<'a> {
     /// n'est pas du texte UTF-8, [`AppError::NameTaken`] si son nom est pris entre-temps,
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, note: &NotePath, into: &Folder) -> Result<NotePath, AppError> {
-        if note.folder() == into {
+        // Le dossier d'arrivée sous la graphie qu'il a (fiche 0172) ; le même dossier sous une autre
+        // casse n'est pas un déplacement.
+        let into = &into.spelled_like(&self.store.folders()?);
+        if note.folder().same_folder_as(into) {
             return Ok(note.clone());
         }
         // Une fiche reste dans le dossier de son CRM : ce rangement-là est celui du CRM, pas le sien.

@@ -140,7 +140,7 @@ impl Session {
     /// déjà est laissé tel quel.
     pub(super) fn tool_create_folder(&self, arguments: &Value) -> Result<String, String> {
         let wanted = self.typed_folder(required(arguments, "path")?)?;
-        let path = self.ensure_folder(&wanted)?;
+        let path = self.ensure_folder(&wanted)?.to_path();
         written(&Placed { path })
     }
 
@@ -168,10 +168,13 @@ impl Session {
             .map_err(|error| error.message)?;
         let mut wanted = Folder::root();
         for part in path.split('/').filter(|name| !name.is_empty()) {
+            // Un nom qui existe l'est à la casse près (`journal` pour `Journal`, fiche 0172) : le
+            // dossier prend la graphie qu'il a.
             let same = FolderName::existing(part)
                 .map(|name| wanted.join(name))
                 .ok()
-                .filter(|folder| existing.contains(&folder.to_path()));
+                .filter(|folder| folder.is_among(&existing))
+                .map(|folder| folder.spelled_like(&existing));
             wanted = match same {
                 Some(folder) => folder,
                 None => wanted.join(FolderName::parse(part).map_err(said)?),
@@ -182,18 +185,17 @@ impl Session {
     }
 
     /// Le dossier `wanted` existe, avec chaque dossier qui manquait sur son chemin, par le cas
-    /// d'usage de l'écran et du journal ; rend son chemin.
-    fn ensure_folder(&self, wanted: &Folder) -> Result<String, String> {
+    /// d'usage de l'écran et du journal ; rend le dossier sous sa graphie réelle.
+    fn ensure_folder(&self, wanted: &Folder) -> Result<Folder, String> {
         let store = self.store().map_err(|error| error.message)?;
-        EnsureFolder::new(&*store).execute(wanted).map_err(said)?;
-        Ok(wanted.to_path())
+        EnsureFolder::new(&*store).execute(wanted).map_err(said)
     }
 
     /// Une carte mentale neuve, titrée `title`, dans `folder` : sa liste de départ `content`.
     fn tool_create_mind_map(&self, arguments: &Value) -> Result<String, String> {
         let title = required(arguments, "title")?;
         let folder = self.folder_argument(arguments)?;
-        self.ensure_folder(&folder)?;
+        let folder = self.ensure_folder(&folder)?;
         let content = with_list(title, optional(arguments, "content").unwrap_or_default());
         let store = self.store().map_err(|error| error.message)?;
         let created = CreateNote::new(&*store)
@@ -210,7 +212,7 @@ impl Session {
         let title = required(arguments, "title")?;
         Name::parse(title).map_err(|error| error.to_string())?;
         let folder = self.folder_argument(arguments)?;
-        self.ensure_folder(&folder)?;
+        let folder = self.ensure_folder(&folder)?;
         let created = self.create_crm(&folder.to_path(), title).map_err(said)?;
         written(&created)
     }
@@ -220,7 +222,7 @@ impl Session {
     fn tool_create_research_notebook(&self, arguments: &Value) -> Result<String, String> {
         let title = required(arguments, "title")?;
         let folder = self.folder_argument(arguments)?;
-        self.ensure_folder(&folder)?;
+        let folder = self.ensure_folder(&folder)?;
         let created = self
             .create_research_notebook(&folder.to_path(), title)
             .map_err(said)?;
@@ -232,7 +234,7 @@ impl Session {
     fn tool_create_canvas(&self, arguments: &Value) -> Result<String, String> {
         let title = required(arguments, "title")?;
         let folder = self.folder_argument(arguments)?;
-        self.ensure_folder(&folder)?;
+        let folder = self.ensure_folder(&folder)?;
         let created = self.create_canvas(&folder.to_path(), title).map_err(said)?;
         written(&created)
     }
@@ -242,7 +244,7 @@ impl Session {
         let title = required(arguments, "title")?;
         let folder = self.folder_argument(arguments)?;
         // Un dossier neuf se crée avec la note : Claude n'a pas à l'appeler avant.
-        self.ensure_folder(&folder)?;
+        let folder = self.ensure_folder(&folder)?;
         let content = retitled(
             optional(arguments, "text").unwrap_or_default(),
             title.trim(),

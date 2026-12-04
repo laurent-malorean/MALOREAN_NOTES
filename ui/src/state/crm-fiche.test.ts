@@ -39,6 +39,8 @@ describe("reconnaître une fiche", () => {
   });
 
   it("n'en reconnaît pas une note d'un autre type, ni une fiche hors de son dossier", () => {
+    expect(ficheTarget("Clients/Personnes/jean.md", PERSON)?.kind).toBe("person");
+    expect(ficheTarget("clients/ENTREPRISES/acme.md", COMPANY)?.kind).toBe("company");
     expect(ficheTarget("clients/personnes/jean.md", "# Jean\n")).toBeNull();
     expect(ficheTarget("clients/actions/jean.md", "---\ntype: crm-action\n---\n# A\n")).toBeNull();
     expect(ficheTarget("clients/entreprises/jean.md", PERSON)).toBeNull();
