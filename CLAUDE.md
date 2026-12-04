@@ -12,6 +12,7 @@ Application Mac de notes, toutes en Markdown. Rust + Tauri 2 + CodeMirror 6.
 - `doc/developpement/design-system.md` : le design system de l'interface (variables du thème, composants, dispositions d'écran) ; une nouvelle fonction réutilise ses composants (fiche 0164).
 - `doc/ontology.md` : vocabulaire, à employer partout.
 - `doc/developpement/travail-en-branches.md` : une branche et un dossier de travail (`worktrees/<fonction>`) par fonction ; nommage, création, fusion, nettoyage.
+- `doc/developpement/derive.md` : la dérive du projet (fiche 0168) : `scripts/mesure-derive.sh` mesure lignes, fichiers, outils MCP, commandes et exceptions ; avertissement (jamais un refus) au-delà de +15 % de `derive-reference.json`, en fin de fonction et dans le résumé de la mutation de nuit ; la référence ne change que sur demande.
 - `doc/developpement/demarrer-depuis-zero.md` : cloner, installer les outils, compiler et contrôler depuis un clone neuf ; prérequis nécessaires et facultatifs.
 - `doc/decisions/` : fiches des décisions d'architecture.
 - `doc/specs/` : spécifications fonctionnelles validées, une par fonction.

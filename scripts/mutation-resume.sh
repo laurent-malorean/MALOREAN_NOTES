@@ -8,6 +8,7 @@
 #   - aucun statut : l'artefact manque (le groupe n'a pas démarré, ou son artefact n'a pas été joint).
 # Un groupe sans bilan n'est jamais compté réussi ni attrapé : il est listé à part et rend le résumé « incomplet ».
 # Le taux d'attrapées est calculé sur les seuls groupes avec bilan : attrapées / (erreurs - non compilables).
+# Termine par la dérive du projet (scripts/mesure-derive.sh --avertir, fiche 0168), avertissement seulement.
 # Rend toujours 0 : le verdict est celui des travaux de groupe, ce script ne fait que rapporter.
 set -uo pipefail
 dir=${1:?dossier des artefacts}
@@ -59,3 +60,6 @@ if [ "${#sans_resultat[@]}" -gt 0 ]; then
   printf -- '- sans résultat, ni réussis ni attrapés : %s\n' "$(IFS=,; echo "${sans_resultat[*]}" | sed 's/,/, /g')"
   printf '\n**Incomplet** : %s groupe(s) sans résultat ; les nombres ci-dessus ne couvrent que les groupes avec bilan.\n' "${#sans_resultat[@]}"
 fi
+# Dérive du projet (fiche 0168) : un avertissement par indicateur en hausse de plus de 15 % par rapport à la référence, jamais un échec.
+printf '\n## Dérive du projet\n\n'
+"$(dirname "$0")/mesure-derive.sh" --avertir | sed 's/^/- /' || true
