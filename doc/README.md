@@ -31,6 +31,7 @@
   - [`performance.md`](developpement/performance.md) : le banc de mesure de performance (comment le lancer, ce qu'il mesure) et les chiffres mesurés de référence, avec leur contexte ;
   - [`audit-erreurs-ignorees.md`](developpement/audit-erreurs-ignorees.md) : l'audit des erreurs ignorées (inventaire, classement, échecs partiels des opérations qui modifient des données, corrections, points à décider) ;
   - [`audit-exceptions.md`](developpement/audit-exceptions.md) : l'audit des exceptions aux règles (inventaire, preuves de nécessité, exceptions retirées, motifs réécrits, points à décider) ;
+  - [`audit-code-mort.md`](developpement/audit-code-mort.md) : l'audit du code mort (méthode, ce qui a été supprimé avec la preuve, ce qui est conservé, points à décider) ;
   - [`derive.md`](developpement/derive.md) : la dérive du projet (fiche 0168) : mesure reproductible (lignes, fichiers, outils MCP, commandes, exceptions), référence versionnée, avertissement au-delà de 15 % sans jamais refuser ;
   - [`travail-en-branches.md`](developpement/travail-en-branches.md) : une branche et un dossier de travail par fonction ;
   - [`demarrer-depuis-zero.md`](developpement/demarrer-depuis-zero.md) : cloner, installer les outils, compiler et jouer les contrôles depuis un clone neuf ; prérequis nécessaires et facultatifs, ce que GitHub prouve déjà, temps mesurés ;
