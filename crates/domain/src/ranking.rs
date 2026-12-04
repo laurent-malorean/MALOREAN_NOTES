@@ -40,10 +40,7 @@ pub fn fuse(lists: &[Vec<NotePath>]) -> Vec<NotePath> {
                 continue;
             }
             seen.push(note);
-            #[expect(
-                clippy::cast_precision_loss,
-                reason = "un rang de liste tient dans f32"
-            )]
+            // Un rang de liste tient dans f32.
             let points = 1.0 / (RECIPROCAL_RANK_CONSTANT + seen.len() as f32);
             *scores.entry(note).or_insert_with(|| {
                 order.push(note);

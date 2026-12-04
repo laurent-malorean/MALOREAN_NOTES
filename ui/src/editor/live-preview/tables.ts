@@ -61,14 +61,14 @@ function build(state: EditorState): DecorationSet {
   return Decoration.set(ranges);
 }
 
-// Stryker disable all: optimisation — tout recalculer à chaque transaction donnerait le même affichage, en plus lent.
+// Stryker disable ConditionalExpression: optimisation — tout recalculer à chaque transaction donnerait le même affichage, en plus lent.
 /** L'affichage ne change que si le texte, le curseur ou l'analyse changent. */
 function rebuildIfNeeded(decorations: DecorationSet, transaction: Transaction): DecorationSet {
   const edited = transaction.docChanged || transaction.selection !== undefined;
   const parsed = syntaxTree(transaction.startState) !== syntaxTree(transaction.state);
   return edited || parsed ? build(transaction.state) : decorations;
 }
-// Stryker restore all
+// Stryker restore ConditionalExpression
 
 export const liveTables = StateField.define<DecorationSet>({
   create: build,

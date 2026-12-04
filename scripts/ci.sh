@@ -67,7 +67,7 @@ MUTATION_DIR=${MUTATION_DIR:-$(git rev-parse --path-format=absolute --git-common
 readonly MUTATION_DIR
 readonly SNAPSHOT_DIR=${CI_SNAPSHOT_DIR:-${HOME}/Library/Caches/malorean-notes-ci}
 readonly THEME_FILE=ui/src/theme.css
-# motif : assemblage, couvert par les tests des commandes et les parcours complets, pas par des tests unitaires.
+# motif : assemblage de Tauri (branchement des adaptateurs, ouverture des prises, code de sortie), sans test automatique propre ; ses éléments sont testés à part et il se joue dans l'essai de l'application réelle (fiche 0054) ; exclu aussi de la mutation (fiche 0059).
 readonly COVERAGE_IGNORED='crates/app/src/main\.rs'
 
 step() { printf '\n▶ %s\n' "$1"; }

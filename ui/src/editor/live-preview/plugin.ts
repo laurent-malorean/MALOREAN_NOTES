@@ -73,7 +73,7 @@ function build(view: EditorView): DecorationSet {
   return Decoration.set(ranges, true);
 }
 
-// Stryker disable all: optimisation — tout recalculer à chaque mise à jour donnerait le même affichage, en plus lent.
+// Stryker disable ConditionalExpression: optimisation — tout recalculer à chaque mise à jour donnerait le même affichage, en plus lent.
 /** L'affichage ne change que si le texte, le curseur, la partie visible, le focus ou l'analyse changent. */
 function needsRebuild(update: ViewUpdate): boolean {
   return (
@@ -84,7 +84,7 @@ function needsRebuild(update: ViewUpdate): boolean {
     syntaxTree(update.startState) !== syntaxTree(update.state)
   );
 }
-// Stryker restore all
+// Stryker restore ConditionalExpression
 
 export const livePreview = ViewPlugin.fromClass(
   class {

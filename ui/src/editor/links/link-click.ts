@@ -67,7 +67,6 @@ function follow(view: EditorView, down: MouseEvent, link: ClickedLink) {
     if (!dragging) link.open();
   };
   document.addEventListener("mousemove", move);
-  // Stryker disable next-line ObjectLiteral,BooleanLiteral: un relâchement de plus ne rouvre rien, le glissement étant fini.
   document.addEventListener("mouseup", up, { once: true });
 }
 

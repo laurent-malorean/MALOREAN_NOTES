@@ -330,7 +330,6 @@ function linkChooser({ links }: EditorOptions): ((view: EditorView) => void) | u
 /** Signale à `onChange` ce qui est tapé ici ; une transaction venue d'ailleurs (autre colonne, disque) ne l'est pas. */
 function typingListener(onChange: (content: string, changes: ChangeSet) => void): Extension {
   return EditorView.updateListener.of((update) => {
-    // Stryker disable next-line MethodExpression: l'éditeur applique ses transactions une à une ; « une » ou « toutes » revient au même.
     const typed = update.transactions.some((t) => t.docChanged && !t.annotation(fromElsewhere));
     if (typed) onChange(update.state.doc.toString(), update.changes);
   });

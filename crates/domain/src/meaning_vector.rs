@@ -52,10 +52,7 @@ impl MeaningVector {
         if norm == 0.0 {
             return Err(InvalidMeaningVector::ZeroNorm);
         }
-        #[expect(
-            clippy::cast_possible_truncation,
-            reason = "valeur entre -1 et 1 : f32 suffit"
-        )]
+        // Valeur entre -1 et 1 : f32 suffit.
         let normalized = values
             .iter()
             .map(|value| (f64::from(*value) / norm) as f32)
