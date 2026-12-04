@@ -42,9 +42,9 @@ fin() { # écrit le bilan chiffré du groupe
   cat "$bilan/bilan.json"
 }
 
-# motif : `MUTANTS_BIN` peut valoir « cargo mutants » (deux mots) : il doit se découper en mots à l'appel.
-# shellcheck disable=SC2086
-listed=$(env -u CARGO_TARGET_DIR ${MUTANTS_BIN:-cargo mutants} --list "${common[@]}" "${args[@]}" | wc -l | tr -d ' ')
+# `MUTANTS_BIN` peut valoir « cargo mutants » (deux mots) : lu dans un tableau, il s'appelle mot par mot.
+read -r -a mutants <<< "${MUTANTS_BIN:-cargo mutants}"
+listed=$(env -u CARGO_TARGET_DIR "${mutants[@]}" --list "${common[@]}" "${args[@]}" | wc -l | tr -d ' ')
 if [ "$listed" -eq 0 ]; then
   echo "(groupe $nom : aucune erreur à tester)"
   printf '{"total_mutants":0,"caught":0,"missed":0,"timeout":0,"unviable":0}' > "$json"
@@ -54,9 +54,7 @@ fi
 
 code=0
 echo en-cours > "$bilan/statut.txt"
-# motif : `MUTANTS_BIN` peut valoir « cargo mutants » (deux mots) : il doit se découper en mots à l'appel.
-# shellcheck disable=SC2086
-env -u CARGO_TARGET_DIR ${MUTANTS_BIN:-cargo mutants} "${args[@]}" "${common[@]}" --timeout "$delai" -o "$out" || code=$?
+env -u CARGO_TARGET_DIR "${mutants[@]}" "${args[@]}" "${common[@]}" --timeout "$delai" -o "$out" || code=$?
 # Codes de cargo-mutants : 0 tout attrapé, 2 survivant, 3 délais (avec ou sans survivant), 4 tests de base en échec.
 # Le verdict se lit dans le bilan : seuls un survivant ou une erreur de l'outil font échouer.
 [ -f "$json" ] || echec "::error::aucun bilan (code $code)"

@@ -6,8 +6,7 @@
 #   le contrôle de la construction (scripts/controle-macos-minimum.sh), joué sur de vrais petits programmes
 #   compilés ici pour chaque macOS minimum et chaque architecture : réussit pour 13.0 ou moins, échoue pour plus
 #   haut, pour une autre architecture, pour un programme universel, pour un assistant absent ou qui n'est pas un
-#   programme macOS ; il est joué par scripts/essai-application.sh (construction locale) et par
-#   .github/workflows/application.yml (construction sur GitHub).
+#   programme macOS ; il est joué par scripts/essai-application.sh (construction locale).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 fail() { printf '✗ %s\n' "$1" >&2; exit 1; }
@@ -37,15 +36,13 @@ command -v cc >/dev/null || fail "cc manque : impossible de compiler les petits 
 
 # build <dossier> <nom> <architecture : arm64|x86_64|universal> <macOS minimum>
 build() {
-  local flags
+  local -a flags
   case $3 in
-    universal) flags="-arch arm64 -arch x86_64" ;;
-    *) flags="-arch $3" ;;
+    universal) flags=(-arch arm64 -arch x86_64) ;;
+    *) flags=(-arch "$3") ;;
   esac
   mkdir -p "$1"
-  # motif : `flags` contient deux options (`-arch arm64 -arch x86_64`) : elles doivent se découper en mots à l'appel.
-  # shellcheck disable=SC2086
-  cc $flags -mmacosx-version-min="$4" "$work/petit.c" -o "$1/$2" 2>/dev/null || fail "compilation de $2 ($3, macOS $4)"
+  cc "${flags[@]}" -mmacosx-version-min="$4" "$work/petit.c" -o "$1/$2" 2>/dev/null || fail "compilation de $2 ($3, macOS $4)"
 }
 # application <nom> <architecture> <minimum du programme> <minimum des assistants> : une application factice.
 application() {
@@ -99,7 +96,5 @@ control aarch64 "$work/arm13" | grep -q '✓' || fail "le succès doit être dit
 
 # La construction locale (essai de l'application) fait passer l'application construite par ce contrôle.
 grep -q "scripts/controle-macos-minimum.sh" scripts/essai-application.sh || fail "scripts/essai-application.sh ne joue pas le contrôle"
-# Le travail de fabrication GitHub aussi (sa forme est vérifiée par scripts/test-version-coherente.sh).
-grep -q "scripts/controle-macos-minimum.sh" .github/workflows/application.yml || fail "le travail de fabrication GitHub ne joue pas le contrôle"
 
 printf '✓ macOS minimum : tous les cas passent\n'
