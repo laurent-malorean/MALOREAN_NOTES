@@ -1,7 +1,7 @@
 // Le premier passage d'une note que trouve une recherche : où aller quand on ouvre un résultat.
 
 /** Un passage du texte : de `from` (compris) à `to` (exclu), en positions du texte d'origine. */
-export interface Span {
+interface Span {
   readonly from: number;
   readonly to: number;
 }

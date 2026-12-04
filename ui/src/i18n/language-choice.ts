@@ -8,7 +8,7 @@ import type { PreferenceStorage } from "../state/focus-preference";
 export const AUTOMATIC = "auto";
 
 /** La langue de l'interface quand aucune des langues préférées du Mac n'est connue de l'application. */
-export const FALLBACK_LANGUAGE = "en";
+const FALLBACK_LANGUAGE = "en";
 
 const KEY = "malorean.language";
 

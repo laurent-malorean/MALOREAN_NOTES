@@ -139,7 +139,7 @@ const crmToolLabels = (): Record<string, string> => ({
 });
 
 /** Ce que fait chaque outil de l'application (fiche 0040), comme la colonne l'écrit. */
-export const appToolLabels = (): Readonly<Record<string, string>> => ({
+const appToolLabels = (): Readonly<Record<string, string>> => ({
   ...noteToolLabels(),
   ...canvasToolLabels(),
   ...contentToolLabels(),

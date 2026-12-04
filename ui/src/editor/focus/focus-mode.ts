@@ -3,7 +3,7 @@ import type { EditorState, Extension } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
 import { type FocusUnit, focusRange } from "./focus-range";
 
-export const DIMMED_CLASS = "cm-focus-dimmed";
+const DIMMED_CLASS = "cm-focus-dimmed";
 const dimmed = Decoration.mark({ class: DIMMED_CLASS });
 
 function dimAround(state: EditorState, unit: FocusUnit): DecorationSet {

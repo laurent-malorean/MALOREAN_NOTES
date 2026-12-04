@@ -60,7 +60,7 @@ export function noteLinkAt(text: string, pos: number): string | null {
 export type OpenNoteLink = (title: string, inNewTab: boolean) => void;
 
 /** Les liens entre notes de la ligne de la position `pos` : le texte montré de chacun l'ouvre par `open`. */
-export function noteLinkFinder(open: OpenNoteLink): LinkFinder {
+function noteLinkFinder(open: OpenNoteLink): LinkFinder {
   return (state, pos) => {
     const line = state.doc.lineAt(pos);
     return noteLinksIn(line.text).map((link) => ({

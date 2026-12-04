@@ -22,14 +22,14 @@ export interface Scenario {
 }
 
 /** Au-delà, un scénario est tenu pour bloqué. */
-export const SCENARIO_TIMEOUT_MS = 90_000;
+const SCENARIO_TIMEOUT_MS = 90_000;
 
 export interface Clock {
   now(): number;
 }
 
 /** La taille de la fenêtre, relevée au début et à la fin de chaque scénario : elle peut changer en route. */
-export type Viewport = () => { readonly width: number; readonly height: number };
+type Viewport = () => { readonly width: number; readonly height: number };
 
 /** Le message d'une erreur : celle de Rust arrive en objet `{ message }`, une autre peut n'être qu'un texte. */
 export function messageOf(error: unknown): string {

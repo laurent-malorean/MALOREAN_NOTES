@@ -4,7 +4,7 @@ import type { EditorView } from "@codemirror/view";
 import type { TextBlock } from "./read-blocks";
 
 /** Un trait vertical dans la zone défilante, de `top` à `bottom`. */
-export interface Span {
+interface Span {
   readonly top: number;
   readonly bottom: number;
 }

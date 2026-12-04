@@ -25,7 +25,7 @@ export interface SearchDeps extends Pick<MeaningDeps, "show" | "run" | "columns"
   readonly layout: Pick<Layout, "ideasCompute" | "confirmation">;
 }
 
-export interface Search {
+interface Search {
   /** Chaque frappe montre la recherche ; elle part vers Rust après une courte pause, dès le seuil atteint. */
   type(query: string): void;
   /** Cherche tout de suite, par les mots et par le sens, et montre les deux réponses. */

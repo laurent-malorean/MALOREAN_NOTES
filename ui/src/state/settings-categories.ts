@@ -23,7 +23,7 @@ export interface SettingsCategory {
 export const DISPLAY_CATEGORY = { id: "Affichage" } as const;
 export const FAVORITES_CATEGORY = { id: "Favoris" } as const;
 export const INDEX_CATEGORY = { id: "Index" } as const;
-export const TECHNICAL_LOG_CATEGORY = { id: "Journal technique" } as const;
+const TECHNICAL_LOG_CATEGORY = { id: "Journal technique" } as const;
 
 /** Les catégories, dans l'ordre de la colonne : Affichage, Écriture, Favoris, Saisie vocale, Journal technique, puis le groupe « Intelligence ». */
 export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [

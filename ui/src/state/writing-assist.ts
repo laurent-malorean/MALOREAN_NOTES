@@ -55,7 +55,7 @@ export function noSelection(action: WritingActionDef): string {
 export const selectionChanged = (): string => t("ecriture-selection-changee");
 
 /** Une insertion dans le texte : à la position `at`, le texte `insert`. */
-export interface Insertion {
+interface Insertion {
   readonly at: number;
   readonly insert: string;
 }

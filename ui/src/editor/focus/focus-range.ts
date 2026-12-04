@@ -3,7 +3,7 @@ import type { Text } from "@codemirror/state";
 
 export type FocusUnit = "sentence" | "paragraph";
 
-export interface Range {
+interface Range {
   readonly from: number;
   readonly to: number;
 }

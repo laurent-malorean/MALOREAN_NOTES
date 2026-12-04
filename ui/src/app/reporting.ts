@@ -18,7 +18,7 @@ export interface ReportingDeps {
   run(action: Promise<unknown>): void;
 }
 
-export interface Reporting {
+interface Reporting {
   /** Ouvre le reporting de la semaine d'aujourd'hui dans la colonne active, créé au besoin. */
   open(): Promise<void>;
   /** La partie des réglages du reporting ; rien sans espace de travail ouvert. */

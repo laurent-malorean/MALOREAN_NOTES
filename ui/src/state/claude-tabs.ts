@@ -65,10 +65,6 @@ export const tabTitle = (tab: ConversationTab) => tab.title ?? newConversationTi
 export const activeConversationTab = (tabs: ConversationTabs) =>
   tabs.tabs.find(({ id }) => id === tabs.active) as ConversationTab;
 
-/** L'onglet dont le tour court, s'il y en a un. */
-export const runningConversationTab = (tabs: ConversationTabs) =>
-  tabs.tabs.find((tab) => tab.conversation.turn !== "idle");
-
 /** « Nouvelle conversation » : un onglet vide à la fin, montré. */
 export const tabOpened = ({ tabs, next }: ConversationTabs): ConversationTabs => ({
   tabs: [...tabs, emptyTab(next)],

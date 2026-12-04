@@ -11,7 +11,6 @@ import {
   type Translator,
 } from "./translator";
 
-export type { CatalogSources, TextParams } from "./translator";
 export { REFERENCE_LANGUAGE } from "./translator";
 
 let sources: CatalogSources = CATALOG_FILES;

@@ -7,7 +7,7 @@ export const SHORTCUT_ONCE_MS = 100;
 /** Les commandes qui sont des bascules : le même geste les fait aller et venir, une livraison de trop les défait. */
 const TOGGLES: ReadonlySet<string> = new Set(["voice-input"]);
 
-export interface Landing {
+interface Landing {
   /**
    * Cette livraison du raccourci de `id` compte-t-elle ? Une commande qui n'est pas une bascule compte toujours. Une bascule ne
    * compte pas si elle est la répétition d'une touche maintenue (`repeat`), ni si elle suit de moins de `SHORTCUT_ONCE_MS` une

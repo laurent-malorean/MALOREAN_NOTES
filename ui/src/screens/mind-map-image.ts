@@ -79,7 +79,7 @@ function svgOf(
   return svg;
 }
 
-export function loaded(source: string): Promise<HTMLImageElement> {
+function loaded(source: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);

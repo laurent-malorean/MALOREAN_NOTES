@@ -49,7 +49,7 @@ function clickable(state: EditorState, node: SyntaxNode) {
  * ou l'adresse elle-même si elle est écrite telle quelle, ouvre sa cible par `open`. Une image
  * ne s'ouvre pas ainsi.
  */
-export function markdownLinkFinder(open: (target: string) => void): LinkFinder {
+function markdownLinkFinder(open: (target: string) => void): LinkFinder {
   return (state, pos) => {
     for (const side of [1, -1] as const) {
       for (let node: SyntaxNode | null = syntaxTree(state).resolveInner(pos, side); node;) {

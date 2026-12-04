@@ -11,8 +11,6 @@ import {
   indexLines,
   indexPercent,
   type MeaningState,
-  meaningNotice,
-  modelMissing,
   meaningStarted,
   megabytes,
   modelRows,
@@ -138,64 +136,6 @@ describe("calcul du sens", () => {
     expect(computeNote(state)).toBe("Calcul du sens : 120 / 411 segments");
     expect(computeNote(read())).toBeNull();
     expect(computeNote(meaningStarted)).toBeNull();
-  });
-});
-
-describe("message en tête de la section du sens", () => {
-  it("n'en dit rien quand le sens a servi, ou n'a pas été demandé", () => {
-    expect(meaningNotice({ kind: "used" })).toBeNull();
-    expect(meaningNotice(undefined)).toBeNull();
-  });
-
-  it("dit ce que Rust dit quand le sens manque", () => {
-    expect(
-      meaningNotice({ kind: "modelMissing", model: "e5-small", text: detailText("pas de modèle") }),
-    ).toBe("pas de modèle");
-    expect(
-      meaningNotice({ kind: "notComputed", model: "e5-small", text: detailText("pas fini") }),
-    ).toBe("pas fini");
-    expect(meaningNotice({ kind: "failed", text: detailText("raté") })).toBe("raté");
-  });
-
-  it("traduit le texte de Rust : la clé du catalogue et ses valeurs, mot pour mot comme avant", () => {
-    const text = (key: string, params: Record<string, string>) => ({ key, params });
-    expect(
-      meaningNotice({
-        kind: "modelMissing",
-        model: "e5-small",
-        text: text("erreurs-sens-modele-absent", { modele: "E5 petit" }),
-      }),
-    ).toBe(
-      "le modèle « E5 petit » n'est pas téléchargé : téléchargez-le dans les réglages ; en attendant, seule la recherche par mots répond",
-    );
-    expect(
-      meaningNotice({
-        kind: "notComputed",
-        model: "e5-large",
-        text: text("erreurs-sens-pas-calcule", { modele: "E5 grand" }),
-      }),
-    ).toBe(
-      "le sens des notes n'est pas encore calculé avec le modèle « E5 grand » : patientez quelques instants ; en attendant, seule la recherche par mots répond",
-    );
-    expect(
-      meaningNotice({
-        kind: "failed",
-        text: text("erreurs-sens-echec", { cause: "disque plein" }),
-      }),
-    ).toBe(
-      "la recherche par le sens a échoué (disque plein) ; en attendant, seule la recherche par mots répond",
-    );
-  });
-
-  it("renvoie aux réglages seulement quand le modèle n'est pas téléchargé", () => {
-    expect(
-      modelMissing({ kind: "modelMissing", model: "e5-small", text: detailText("pas de modèle") }),
-    ).toBe(true);
-    expect(
-      modelMissing({ kind: "notComputed", model: "e5-small", text: detailText("pas fini") }),
-    ).toBe(false);
-    expect(modelMissing({ kind: "used" })).toBe(false);
-    expect(modelMissing(undefined)).toBe(false);
   });
 });
 

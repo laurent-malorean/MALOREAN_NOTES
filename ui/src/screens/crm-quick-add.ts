@@ -57,7 +57,7 @@ function personSelect(crm: CrmItem, chosen: string, change: (value: string) => v
 export const nobody = () => t("crm-saisie-sans-personne");
 
 /** Le texte du bouton qui ouvre la fenêtre de l'action. */
-export const detailsText = () => t("crm-saisie-plus-de-details");
+const detailsText = () => t("crm-saisie-plus-de-details");
 
 /** La ligne ouverte : un champ « Titre de l'action », la liste « Personne », « Plus de détails ». Entrée crée, Échap ferme. */
 export function quickAddForm(crm: CrmItem, state: QuickAdd, act: QuickAddActions): HTMLFormElement {

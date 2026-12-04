@@ -20,11 +20,7 @@ export interface StageActions {
 }
 
 /** Le champ de nom : Entrée valide, Échap annule, quitter le champ annule aussi. */
-export function stageInput(
-  edit: StageEdit,
-  act: StageActions,
-  blurred: () => boolean,
-): HTMLInputElement {
+function stageInput(edit: StageEdit, act: StageActions, blurred: () => boolean): HTMLInputElement {
   const input = h("input", "crm-stage-input");
   input.setAttribute("aria-label", t("crm-etape-nom-champ"));
   input.dataset.keep = "stage";

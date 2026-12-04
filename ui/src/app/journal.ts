@@ -18,7 +18,7 @@ export interface JournalDeps {
   readonly workspace: Pick<Workspace, "path" | "refreshFolders" | "refreshList">;
 }
 
-export interface Journal {
+interface Journal {
   /** Ouvre la note du jour, créée au besoin, dans un nouvel onglet de la colonne active ou dans son onglet. */
   open(): Promise<void>;
   /** Fait de même au lancement, si les réglages le demandent. */

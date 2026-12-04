@@ -36,7 +36,7 @@ const sameDay = (a: Day | null, b: Day | null): boolean =>
  * Le jour en toutes lettres, comme l'intertitre le dit : « Vendredi 20 novembre », avec l'année quand ce n'est pas
  * celle de `today`. Le jour de la semaine et le mois suivent la langue de l'interface.
  */
-export function dayHeadingText(day: Day, today: Date): string {
+function dayHeadingText(day: Day, today: Date): string {
   const date = new Date(day.year, day.month - 1, day.day);
   const options: Intl.DateTimeFormatOptions = {
     weekday: "long",

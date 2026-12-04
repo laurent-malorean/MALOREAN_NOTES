@@ -5,7 +5,6 @@ import {
   conversationTitle,
   newConversationTitle,
   NO_CONVERSATION_TABS,
-  runningConversationTab,
   tabClosed,
   tabEventReceived,
   tabMessageSent,
@@ -158,13 +157,5 @@ describe("conversation d'un onglet", () => {
     expect(ended.conversation.entries.at(-1)).toEqual({ kind: "stopped" });
     expect(ended.agents.agents.map(({ state }) => state)).toEqual(["stopped"]);
     expect(tabTurnEnded(running, null).agents.agents.map(({ state }) => state)).toEqual(["done"]);
-  });
-
-  it("l'onglet dont le tour court est trouvé, quel qu'il soit", () => {
-    expect(runningConversationTab(three)).toBeUndefined();
-    const running = tabUpdated(three, 2, (tab) => tabMessageSent(tab, "Deux", []));
-    expect(runningConversationTab(running)?.id).toBe(2);
-    const stopping = tabUpdated(running, 2, tabStopAsked);
-    expect(runningConversationTab(stopping)?.id).toBe(2);
   });
 });

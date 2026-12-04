@@ -7,7 +7,7 @@ export const MAX_QUICK_OPEN_RESULTS = 50;
 
 /** Sans majuscule ni accent, pour comparer ce qui est tapé et les titres. */
 // Stryker disable MethodExpression: tout en majuscules ou tout en minuscules, la comparaison donne le même résultat.
-export const folded = (text: string) =>
+const folded = (text: string) =>
   text
     .normalize("NFD")
     .replace(/\p{Mn}/gu, "")

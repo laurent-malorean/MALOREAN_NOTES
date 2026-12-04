@@ -25,7 +25,7 @@ function partsOf(line: ActionLine): { className: string; text: string; color?: s
 }
 
 /** Le bouton de la ligne : `data-action` porte la référence de l'action. */
-export function lineButton(line: ActionLine, open: (reference: string) => void): HTMLButtonElement {
+function lineButton(line: ActionLine, open: (reference: string) => void): HTMLButtonElement {
   const button = actionButton("crm-line", "");
   button.dataset.action = line.name;
   partsOf(line).forEach((part, index) => {

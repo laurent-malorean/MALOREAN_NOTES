@@ -36,7 +36,7 @@ export interface Pixels {
 }
 
 /** Au-dessous de cet écart (sur 255) un point est tenu pour de la couleur du fond. */
-export const GROUND_TOLERANCE = 6;
+const GROUND_TOLERANCE = 6;
 /** Une zone qui compte moins de points différents du fond est tenue pour non dessinée. */
 export const DRAWN_MINIMUM = 20;
 

@@ -75,20 +75,6 @@ pub fn moved_note(note: &NotePath, into: &Folder, existing: &[FileName]) -> Note
     NotePath::new(into.clone(), name)
 }
 
-/// Le nom d'une nouvelle note vide : `sans-titre.md`, ou le premier suffixe libre.
-#[must_use]
-pub fn new_note_name(existing: &[FileName]) -> FileName {
-    FileName::from_title(None).deduplicated(|candidate| candidate.is_among(existing))
-}
-
-/// Le nom d'une note créée avec le texte `content` : tiré de son titre, ou le premier
-/// suffixe `-2`, `-3`… libre parmi `existing`.
-#[must_use]
-pub fn created_note_name(content: &str, existing: &[FileName]) -> FileName {
-    FileName::from_title(Title::of(content).as_ref())
-        .deduplicated(|candidate| candidate.is_among(existing))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -217,31 +203,6 @@ mod tests {
             &[name("Courses.md")],
         );
         assert_eq!(moved, path("courses-2.md"));
-    }
-
-    #[test]
-    fn a_created_note_never_takes_a_name_differing_only_by_case() {
-        assert_eq!(
-            created_note_name("# Idée", &[name("IDEE.md")]),
-            name("idee-2.md")
-        );
-        assert_eq!(
-            new_note_name(&[name("Sans-Titre.md")]),
-            name("sans-titre-2.md")
-        );
-    }
-
-    #[test]
-    fn a_new_note_is_untitled() {
-        assert_eq!(new_note_name(&[]), name("sans-titre.md"));
-    }
-
-    #[test]
-    fn a_new_note_never_takes_the_name_of_another_untitled_note() {
-        assert_eq!(
-            new_note_name(&[name("sans-titre.md")]),
-            name("sans-titre-2.md")
-        );
     }
 
     #[test]

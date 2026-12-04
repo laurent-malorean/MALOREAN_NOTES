@@ -33,7 +33,7 @@ export interface AgentBranch {
 export const NO_AGENTS: AgentMap = { agents: [] };
 
 /** Comment l'état d'un sous-agent s'écrit. */
-export const agentStates = (): Readonly<Record<AgentStateItem, string>> => ({
+const agentStates = (): Readonly<Record<AgentStateItem, string>> => ({
   running: t("claude-agent-etat-en-cours"),
   done: t("claude-agent-etat-termine"),
   failed: t("claude-agent-etat-en-erreur"),

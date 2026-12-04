@@ -10,7 +10,7 @@ import { tagField } from "../components/assembled/tag-field";
 const TAG_KEY = "tag";
 
 /** Un bouton secondaire discret : le « + » du jeu d'icônes, puis le texte. */
-export function plusButton(className: string, text: string): HTMLButtonElement {
+function plusButton(className: string, text: string): HTMLButtonElement {
   const button = actionButton(`crm-aw-plus ${className}`, "");
   button.append(appIcon("add"), h("span", "", text));
   return button;
