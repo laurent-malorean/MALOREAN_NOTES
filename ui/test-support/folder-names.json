@@ -1,0 +1,28 @@
+{
+  "comment": "Les noms d'un seul dossier que l'écran (newFolderPath) et Rust (FolderName::parse) acceptent ou refusent pareil ; l'écran ne contrôle pas la longueur (255 octets), Rust la refuse seul.",
+  "accepted": [
+    "Carnet",
+    "  Projets perso ",
+    "a.b",
+    "assets",
+    "Matériel ",
+    "voyage.assetsx",
+    "node_modules2"
+  ],
+  "refused": [
+    "",
+    "   ",
+    ".git",
+    ".cache",
+    " .caché",
+    "voyage.assets",
+    "V.ASSETS",
+    "voyage.Assets",
+    "node_modules",
+    "Node_Modules",
+    "NODE_MODULES",
+    "a\\b",
+    "x\u0000",
+    "\u0000"
+  ]
+}

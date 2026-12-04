@@ -2,12 +2,13 @@
 //! (spécification `doc/specs/reporting-hebdomadaire.md`). Une seule implémentation, pour la commande de l'interface et
 //! pour l'outil des IA.
 
+use domain::NotePath;
 use domain::crm::Day;
 use domain::reporting::{
     ReportingSettings, ReportingWeek, WeekTexts, file_name, is_file_of, new_reporting, year_folder,
 };
-use domain::{Folder, NotePath};
 
+use super::folders::EnsureFolder;
 use crate::{AppError, Clock, NoteEdit, NoteStore};
 
 /// Le reporting d'une semaine, tel que le cas d'usage le rend.
@@ -86,26 +87,15 @@ impl<'a> OpenWeeklyReporting<'a> {
                 return Ok(describe(NotePath::new(folder, existing), false));
             }
         }
-        self.create_folders(&folder, &folders)?;
+        EnsureFolder::new(self.store).execute(&folder)?;
         edit.create(&note, &new_reporting(&week, settings, texts))?;
         Ok(describe(note, true))
-    }
-
-    /// Crée `folder` et ceux qui le contiennent, s'ils n'existent pas encore.
-    fn create_folders(&self, folder: &Folder, existing: &[Folder]) -> Result<(), AppError> {
-        let mut current = Folder::root();
-        for name in folder.names() {
-            current = current.join(name.clone());
-            if !existing.contains(&current) {
-                self.store.create_folder(&current)?;
-            }
-        }
-        Ok(())
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use domain::Folder;
     use domain::reporting::{ActiveDays, TYPE, Weekday};
 
     use super::*;
@@ -164,6 +154,36 @@ mod tests {
         assert!(store.read(&reporting.path).is_ok());
         let folders = store.folders().unwrap();
         assert!(folders.contains(&Folder::parse("Perso/Suivi/2026").unwrap()));
+    }
+
+    #[test]
+    fn a_reporting_folder_inside_the_folder_of_fiches_of_a_crm_creates_no_folder() {
+        // Un dossier créé dans le dossier des fiches serait caché et protégé : impossible à retirer
+        // (fiche 0158). Le reporting passe par la règle de la création d'un dossier, comme l'écran.
+        let store = InMemoryNoteStore::with_notes(&[
+            ("toto/crm1.md", "---\ntype: crm\n---\n# CRM1\n"),
+            (
+                "toto/crm1/personnes/jean.md",
+                "---\ntype: crm-personne\n---\n# Jean\n",
+            ),
+        ]);
+        let settings = ReportingSettings {
+            folder: Folder::parse("toto/crm1/personnes/Suivi").unwrap(),
+            ..ReportingSettings::default()
+        };
+        let folders = store.folders().unwrap();
+        let result = OpenWeeklyReporting::new(&store, &FixedClock::default()).execute(
+            &settings,
+            &texts(),
+            None,
+        );
+        assert_eq!(
+            result,
+            Err(AppError::OnlyFichesInTheirFolder(
+                Folder::parse("toto/crm1/personnes").unwrap()
+            ))
+        );
+        assert_eq!(store.folders().unwrap(), folders);
     }
 
     #[test]
