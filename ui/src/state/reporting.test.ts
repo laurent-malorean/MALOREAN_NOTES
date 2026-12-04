@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { defaultReporting } from "../../test-support/reporting-fixture";
 import {
   daysFrom,
-  defaultReporting,
   isOnlyActiveDay,
   weekdayName,
   weekdayNames,
