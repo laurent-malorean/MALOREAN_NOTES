@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import shared from "../../test-support/folder-names.json";
 import { folderChoices, folderLabel, newFolderPath } from "./folder-choice";
 
 describe("étiquette d'un dossier dans l'arborescence du choix", () => {
@@ -81,5 +82,18 @@ describe("chemin d'un nouveau dossier", () => {
   it("refuse l'antislash et le caractère nul, dans un nom comme dans un chemin", () => {
     for (const bad of ["a\\b", "a/b\\c", "x\0", "a/x\0"])
       expect(newFolderPath(bad), JSON.stringify(bad)).toBeNull();
+  });
+});
+
+describe("les noms de dossier que Rust joue aussi", () => {
+  // Les mêmes noms sont joués par `FolderName::parse` (`crates/api/tests/ui_rules.rs`) : une règle de
+  // Rust redite ici ne s'en écarte pas sans que l'un des deux tests le dise.
+  it("accepte ceux que Rust accepte, sans espaces autour", () => {
+    for (const name of shared.accepted)
+      expect(newFolderPath(name), JSON.stringify(name)).toBe(name.trim());
+  });
+
+  it("refuse ceux que Rust refuse", () => {
+    for (const name of shared.refused) expect(newFolderPath(name), JSON.stringify(name)).toBeNull();
   });
 });

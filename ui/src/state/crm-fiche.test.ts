@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { action, company, crm, person } from "../../test-support/crm-fixture";
+import layout from "../../test-support/fiche-layout.json";
 import { lookupsOf } from "./crm-card";
 import {
   careerLines,
@@ -44,6 +45,26 @@ describe("reconnaître une fiche", () => {
     expect(ficheTarget("clients/personnes/acme.md", COMPANY)).toBeNull();
     expect(ficheTarget("personnes/jean.md", PERSON)).toBeNull();
     expect(ficheTarget("jean.md", PERSON)).toBeNull();
+  });
+});
+
+describe("le rangement des fiches que Rust joue aussi", () => {
+  // Les mêmes sorties sont jouées par `CrmKind::folder` et `CrmKind::name` (`crates/api/tests/ui_rules.rs`).
+  it("range une personne et une entreprise dans le sous-dossier que Rust donne à leur sorte", () => {
+    const folders = Object.fromEntries(layout.kinds.map((kind) => [kind.type, kind.folder]));
+    expect(crmFichePath("clients.md", "person", "a")).toBe(
+      `clients/${folders["crm-personne"]}/a.md`,
+    );
+    expect(crmFichePath("clients.md", "company", "a")).toBe(
+      `clients/${folders["crm-entreprise"]}/a.md`,
+    );
+    for (const [type, kind] of [
+      ["crm-personne", "person"],
+      ["crm-entreprise", "company"],
+    ] as const) {
+      const content = `---\ntype: ${type}\n---\n# Titre\n`;
+      expect(ficheTarget(`clients/${folders[type]}/a.md`, content)?.kind).toBe(kind);
+    }
   });
 });
 
