@@ -3,6 +3,7 @@
 use domain::crm::{Action, Company, Crm, CrmKind, Person, Project, Reference, Stages};
 use domain::{FileName, Folder, FolderName, NotePath};
 
+use crate::use_cases::crm_fiches::ensure_folder;
 use crate::{AppError, NoteEdit, NoteStore, StoreError};
 
 /// Le CRM ouvert : sa note, lue, et les dossiers de ses fiches.
@@ -199,22 +200,9 @@ impl<'a> CrmFiles<'a> {
         let reference = Reference::to(file.stem())
             .ok_or_else(|| AppError::InvalidReference(file.stem().to_owned()))?;
         let folder = self.folder(kind);
-        self.ensure(&folder)?;
+        ensure_folder(self.store, &folder)?;
         self.edit
             .create(&NotePath::new(folder, file.clone()), content)?;
         Ok(reference)
-    }
-
-    /// Crée le dossier et ceux qui le contiennent, s'ils n'existent pas encore.
-    fn ensure(&self, folder: &Folder) -> Result<(), AppError> {
-        let existing = self.store.folders()?;
-        let mut current = Folder::root();
-        for name in folder.names() {
-            current = current.join(name.clone());
-            if !existing.contains(&current) {
-                self.store.create_folder(&current)?;
-            }
-        }
-        Ok(())
     }
 }

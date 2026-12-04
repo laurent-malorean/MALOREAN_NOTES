@@ -4,6 +4,7 @@ use domain::journal::{daily_note, daily_note_name};
 use domain::template::{note_from_template, titled_note_from_template};
 use domain::{FileName, Folder, NotePath, Title};
 
+use super::folders::EnsureFolder;
 use super::unique_titles::arrive;
 use crate::{AppError, Clock, NoteEdit, NoteStore};
 
@@ -126,7 +127,7 @@ impl<'a> CreateDailyNote<'a> {
         // Deux demandes de la note du jour en même temps n'en écrivent pas deux : la seconde la trouve.
         let edit = NoteEdit::new(self.store);
         edit.hold(&[&note]);
-        self.create_folders(journal)?;
+        EnsureFolder::new(self.store).execute(journal)?;
         if self.store.names(journal)?.contains(note.name()) {
             return Ok(note);
         }
@@ -134,19 +135,6 @@ impl<'a> CreateDailyNote<'a> {
         let content = daily_note(template.as_ref().map(|t| t.content.as_str()), &now);
         edit.create(&note, &content)?;
         Ok(note)
-    }
-
-    /// Crée `folder` et ceux qui le contiennent, s'ils n'existent pas encore.
-    fn create_folders(&self, folder: &Folder) -> Result<(), AppError> {
-        let existing = self.store.folders()?;
-        let mut current = Folder::root();
-        for name in folder.names() {
-            current = current.join(name.clone());
-            if !existing.contains(&current) {
-                self.store.create_folder(&current)?;
-            }
-        }
-        Ok(())
     }
 }
 
@@ -369,6 +357,29 @@ mod tests {
         assert_eq!(created.to_path(), "Journal/2026-11-16.md");
         assert_eq!(store.read(&created).unwrap().content, "écrit ce matin");
         assert_eq!(store.names(created.folder()).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_journal_inside_the_folder_of_fiches_of_a_crm_creates_no_folder() {
+        // Un dossier créé dans le dossier des fiches serait caché et protégé : impossible à retirer
+        // (fiche 0158). Le journal passe par la règle de la création d'un dossier, comme l'écran.
+        let store = InMemoryNoteStore::with_notes(&[
+            ("toto/crm1.md", "---\ntype: crm\n---\n# CRM1\n"),
+            (
+                "toto/crm1/personnes/jean.md",
+                "---\ntype: crm-personne\n---\n# Jean\n",
+            ),
+        ]);
+        let folders = store.folders().unwrap();
+        let result = CreateDailyNote::new(&store, &FixedClock::default())
+            .execute(&Folder::parse("toto/crm1/personnes/Journal").unwrap(), None);
+        assert_eq!(
+            result,
+            Err(AppError::OnlyFichesInTheirFolder(
+                Folder::parse("toto/crm1/personnes").unwrap()
+            ))
+        );
+        assert_eq!(store.folders().unwrap(), folders);
     }
 
     #[test]
