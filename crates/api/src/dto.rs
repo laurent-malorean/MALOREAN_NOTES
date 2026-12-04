@@ -305,6 +305,9 @@ pub struct SaveResult {
     pub conflict_copy: Option<String>,
     /// Les étiquettes de la note ont changé : la liste des étiquettes est à relire.
     pub tags_changed: bool,
+    /// Le nom de fichier que le titre demandait, si le renommage a échoué après l'écriture : le
+    /// texte est enregistré et la note garde son ancien chemin. `None` sinon.
+    pub renaming_failed: Option<String>,
 }
 
 /// Changement fait dans l'espace de travail hors de l'application, annoncé à l'interface.

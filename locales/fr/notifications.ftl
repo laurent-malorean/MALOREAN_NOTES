@@ -1,5 +1,6 @@
 # Notifications : les messages de l'application et les confirmations qui posent une question. Clés : `notifications-…`.
 notifications-conflit = Cette note a aussi changé hors de l'application : l'autre version est gardée dans « { $copie } ».
+notifications-renommage-manque = Cette note est enregistrée, mais son fichier n'a pas pu être renommé « { $nom } » d'après son titre : il garde son nom actuel.
 notifications-supprimee = Cette note a été supprimée hors de l'application : son texte reste ici, et elle sera recréée à la prochaine modification.
 notifications-confirmation = Confirmation
 notifications-clore-suivant = Clore et préparer le suivant

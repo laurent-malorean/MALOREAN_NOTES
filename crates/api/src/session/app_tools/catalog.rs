@@ -371,8 +371,10 @@ fn replace_in_note() -> Described {
          map tools), a canvas (use `read_canvas` and the canvas tools; `create_canvas` creates \
          one) or a CRM or a CRM record (use `read_crm` and the CRM tools). If the replacement \
          changes the `# …` title, the file is renamed after the new title: then use the `path` \
-         returned, and think of the notes that link to it (see `rename_note`). Returns `path`, \
-         `title` and `replacements` (the number of replacements).",
+         returned, and think of the notes that link to it (see `rename_note`). If the file cannot \
+         be renamed, the text is still replaced and the note keeps its `path`: the result then \
+         has a `warning`. Returns `path`, `title` and `replacements` (the number of \
+         replacements).",
         input(
             json!({
                 "path": note_path(),

@@ -91,6 +91,7 @@ Remplace un texte par un autre dans une note simple, avec les règles de la sais
 - `old_text` se recopie à l'identique (majuscules, accents, espaces, retours à la ligne) : jamais un motif. Il est cherché dans tout le fichier, en-tête compris : lire d'abord la note avec `read_note`.
 - Pour insérer, remplacer une ligne par elle-même suivie du nouveau texte ; pour supprimer, donner un `new_text` vide.
 - Si le remplacement change le titre `# …`, le fichier est renommé d'après le nouveau titre : utiliser ensuite le `path` rendu, et penser aux notes qui la lient (voir `rename_note`).
+- Si le texte est remplacé mais que le fichier **ne peut pas être renommé** (stockage occupé, nom pris entre-temps), ce n'est pas une erreur : le texte est écrit, la note garde son ancien `path`, toujours valable, et le résultat porte un champ `warning` qui le dit (« renommage manqué » dans `doc/ontology.md`). Ce que l'IA fait : utiliser le `path` rendu, réessayer `rename_note` plus tard.
 
 **Paramètres** :
 
@@ -102,7 +103,7 @@ Remplace un texte par un autre dans une note simple, avec les règles de la sais
 | `replace_all` | booléen | non | `true` pour remplacer toutes les occurrences ; `false` par défaut, qui refuse un texte présent plusieurs fois. |
 | `workspace` | texte | non | L'espace de travail visé. |
 
-**Rend** : `path` (changé si le titre l'est), `title` (le titre après le remplacement) et `replacements` (le nombre de remplacements).
+**Rend** : `path` (changé si le titre l'est), `title` (le titre après le remplacement) et `replacements` (le nombre de remplacements) ; `warning` (une phrase en anglais) seulement si le fichier n'a pas pu être renommé.
 
 **Erreurs** (rien n'est changé) :
 

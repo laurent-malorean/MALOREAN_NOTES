@@ -273,6 +273,7 @@ function save(path: string, content: string, fingerprint: string) {
     fingerprint: fingerprintOf(content),
     conflictCopy,
     tagsChanged,
+    renamingFailed: null,
   };
 }
 

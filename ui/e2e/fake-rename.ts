@@ -71,6 +71,7 @@ export function fakeRenaming(backend: FakeNotes, rules: Rules): Record<string, H
     fingerprint: rules.fingerprint(content),
     conflictCopy: null,
     tagsChanged: false,
+    renamingFailed: null,
   });
   return {
     rename_note: (args) => {

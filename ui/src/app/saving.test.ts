@@ -33,6 +33,7 @@ describe("enregistrement : ce que les notes partagées annoncent", () => {
       fingerprint: "1",
       conflictCopy: null,
       tagsChanged: false,
+      renamingFailed: null,
     });
     expect(tabs()).toEqual(["neuf.md Neuf", "b.md null"]);
     expect(log).toEqual(["récentes neuf.md b.md", "liste"]);
@@ -46,12 +47,63 @@ describe("enregistrement : ce que les notes partagées annoncent", () => {
       fingerprint: "1",
       conflictCopy: "b (conflit).md",
       tagsChanged: false,
+      renamingFailed: null,
     });
     expect(log).toEqual([
       "message [warning] Cette note a aussi changé hors de l'application : l'autre version est gardée dans « b (conflit).md ».",
       "dossiers",
       "liste",
     ]);
+  });
+
+  it("un renommage manqué après l'écriture est annoncé : la note garde son nom, la liste est relue", () => {
+    const { events, log, tabs } = setup();
+    events.saved("a.md", {
+      path: "a.md",
+      title: "Bêta",
+      fingerprint: "1",
+      conflictCopy: null,
+      tagsChanged: false,
+      renamingFailed: "beta.md",
+    });
+    expect(tabs()).toEqual(["a.md Bêta", "b.md null"]);
+    expect(log).toEqual([
+      "message [warning] Cette note est enregistrée, mais son fichier n'a pas pu être renommé « beta.md » d'après son titre : il garde son nom actuel.",
+      "liste",
+    ]);
+  });
+
+  it("le même renommage manqué n'est pas annoncé à chaque enregistrement automatique", () => {
+    const { events, log } = setup();
+    const missed = (wanted: string) => ({
+      path: "a.md",
+      title: "Bêta",
+      fingerprint: "1",
+      conflictCopy: null,
+      tagsChanged: false,
+      renamingFailed: wanted,
+    });
+    events.saved("a.md", missed("beta.md"));
+    events.saved("a.md", missed("beta.md"));
+    expect(log.filter((line) => line.startsWith("message"))).toHaveLength(1);
+    events.saved("a.md", missed("gamma.md"));
+    expect(log.filter((line) => line.startsWith("message"))).toHaveLength(2);
+  });
+
+  it("un renommage manqué, puis réussi, puis manqué de nouveau est annoncé de nouveau", () => {
+    const { events, log } = setup();
+    const result = (renamingFailed: string | null) => ({
+      path: "a.md",
+      title: "Bêta",
+      fingerprint: "1",
+      conflictCopy: null,
+      tagsChanged: false,
+      renamingFailed,
+    });
+    events.saved("a.md", result("beta.md"));
+    events.saved("a.md", result(null));
+    events.saved("a.md", result("beta.md"));
+    expect(log.filter((line) => line.startsWith("message"))).toHaveLength(2);
   });
 
   it("une note dont les étiquettes ont changé fait relire la liste des étiquettes", () => {
@@ -62,6 +114,7 @@ describe("enregistrement : ce que les notes partagées annoncent", () => {
       fingerprint: "1",
       conflictCopy: null,
       tagsChanged: true,
+      renamingFailed: null,
     });
     expect(log).toEqual(["étiquettes", "liste"]);
   });
@@ -74,6 +127,7 @@ describe("enregistrement : ce que les notes partagées annoncent", () => {
       fingerprint: "1",
       conflictCopy: "b (conflit).md",
       tagsChanged: true,
+      renamingFailed: null,
     });
     expect(log.slice(1)).toEqual(["dossiers", "liste"]);
   });
