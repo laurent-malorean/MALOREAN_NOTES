@@ -23,7 +23,7 @@
   - [`agenda-12.md`](format/agenda-12.md) : l'agenda 12, ses événements et leurs archives ;
   - [`reporting.md`](format/reporting.md) : le reporting de la semaine, son dossier par année et le nom de son fichier.
 - [`mcp/`](mcp/) : les outils du serveur MCP offerts aux IA (la liste complète, puis une page par partie : paramètres, réponses, erreurs, exemples).
-- [`decisions/`](decisions/) : les fiches des décisions d'architecture, numérotées ; la dernière, [`0170`](decisions/0170-index-efface-sur-dommage-prouve.md) : un index qui ne s'ouvre pas n'est effacé que sur dommage prouvé.
+- [`decisions/`](decisions/) : les fiches des décisions d'architecture, numérotées ; la dernière, [`0171`](decisions/0171-creer-les-dossiers-d-un-chemin-par-une-seule-regle.md) : les dossiers qui manquent sur un chemin se créent par une seule règle (précédente : [`0170`](decisions/0170-index-efface-sur-dommage-prouve.md), un index qui ne s'ouvre pas n'est effacé que sur dommage prouvé).
 - [`developpement/`](developpement/) : pour travailler sur le code :
   - [`architecture.md`](developpement/architecture.md) et son schéma [`architecture.svg`](developpement/architecture.svg) : couches, organisation du projet, parcours d'une action, liste des fiches de décision ;
   - [`code.md`](developpement/code.md) : les règles de qualité et leurs contrôles (TDD, couverture, mutation, temps de la CI) ;
@@ -32,6 +32,7 @@
   - [`audit-erreurs-ignorees.md`](developpement/audit-erreurs-ignorees.md) : l'audit des erreurs ignorées (inventaire, classement, échecs partiels des opérations qui modifient des données, corrections, points à décider) ;
   - [`audit-exceptions.md`](developpement/audit-exceptions.md) : l'audit des exceptions aux règles (inventaire, preuves de nécessité, exceptions retirées, motifs réécrits, points à décider) ;
   - [`audit-code-mort.md`](developpement/audit-code-mort.md) : l'audit du code mort (méthode, ce qui a été supprimé avec la preuve, ce qui est conservé, points à décider) ;
+  - [`audit-regles-metier.md`](developpement/audit-regles-metier.md) : l'audit des règles métier à plusieurs autorités (noms de notes et de dossiers, corbeille et restauration, dossiers des fiches d'un CRM et d'un agenda 12, pièces jointes : qui décide, qui contourne, ce qui est corrigé, points à décider) ;
   - [`derive.md`](developpement/derive.md) : la dérive du projet (fiche 0168) : mesure reproductible (lignes, fichiers, outils MCP, commandes, exceptions), référence versionnée, avertissement au-delà de 15 % sans jamais refuser ;
   - [`travail-en-branches.md`](developpement/travail-en-branches.md) : une branche et un dossier de travail par fonction ;
   - [`demarrer-depuis-zero.md`](developpement/demarrer-depuis-zero.md) : cloner, installer les outils, compiler et jouer les contrôles depuis un clone neuf ; prérequis nécessaires et facultatifs, ce que GitHub prouve déjà, temps mesurés ;
