@@ -10,6 +10,7 @@
 #                            Autorise le commit et le push.
 #   scripts/ci.sh --fonction FIN DE FONCTION (moins de 10 minutes) : la barrière en entier (Rust et interface,
 #                            couverture globale) plus tous les parcours (normaux et lecture ralentie). Sans mutation.
+#                            Termine par la dérive du projet (scripts/mesure-derive.sh --avertir, fiche 0168) : avertissements, jamais un refus.
 #   scripts/ci.sh --livraison  la fin de fonction, puis la mutation du domaine (crates/domain) et un échantillon
 #                            (un dixième, une erreur par fonction) du reste du code Rust, sur le diff depuis le tag
 #                            local `ci-verte` ; à son succès, `ci-verte` avance à HEAD. Moins de 25 minutes.
@@ -485,6 +486,10 @@ run_barrier() {
     step "Contrôle des exceptions changé : ses preuves"
     scripts/test-controle-exceptions.sh
   fi
+  if printf '%s\n' "$changed" | grep -q -E '^(scripts/(mesure-derive|test-mesure-derive|lib/mesure-derive)|doc/developpement/derive-reference\.json$)'; then
+    step "Dérive du projet : chiffres, seuil de 15 %, référence (fiche 0168)"
+    scripts/test-mesure-derive.sh
+  fi
   if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-journal-technique|test-controle-journal-technique)'; then
     step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
     scripts/test-controle-journal-technique.sh
@@ -667,7 +672,14 @@ if [ -f Cargo.toml ]; then
   scripts/test-fabriquer-dmg.sh
   step "Sommes de contrôle des dmg livrés (fiche 0165)"
   scripts/test-sommes-de-controle.sh
+  step "Dérive du projet : chiffres, seuil de 15 %, référence (fiche 0168)"
+  scripts/test-mesure-derive.sh
 fi
+
+# Dérive du projet (fiche 0168) : un avertissement par indicateur en hausse de plus de 15 % par rapport à la référence ;
+# ne refuse jamais rien (le script rend 0 quel que soit l'écart), absent de la barrière de commit.
+step "Dérive du projet : avertissements (jamais un refus)"
+scripts/mesure-derive.sh --avertir || true
 
 if [ -n "$STARTED_TREE" ]; then
   [ "$(tree_hash)" = "$STARTED_TREE" ] \

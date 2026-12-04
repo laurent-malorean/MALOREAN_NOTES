@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "crates": {
+    "api": {
+      "production": 18059,
+      "test": 25547
+    },
+    "app": {
+      "production": 708,
+      "test": 3302
+    },
+    "application": {
+      "production": 12824,
+      "test": 21270
+    },
+    "domain": {
+      "production": 16803,
+      "test": 17922
+    },
+    "infrastructure": {
+      "production": 10170,
+      "test": 12734
+    }
+  },
+  "interface": {
+    "production": 45691,
+    "test": 85798
+  },
+  "fichiers": {
+    "nombre": 1545,
+    "mediane": 136,
+    "plus_gros": [
+      {
+        "fichier": "crates/api/src/session/meaning/tests.rs",
+        "lignes": 600
+      },
+      {
+        "fichier": "crates/domain/src/attachment_name.rs",
+        "lignes": 600
+      },
+      {
+        "fichier": "crates/domain/src/segments.rs",
+        "lignes": 600
+      },
+      {
+        "fichier": "ui/src/app/claude-column.browser.test.ts",
+        "lignes": 600
+      },
+      {
+        "fichier": "ui/src/app/commands.browser.test.ts",
+        "lignes": 600
+      },
+      {
+        "fichier": "ui/src/bridge/bridge.browser.test.ts",
+        "lignes": 600
+      },
+      {
+        "fichier": "crates/api/tests/ipc.rs",
+        "lignes": 599
+      },
+      {
+        "fichier": "ui/e2e/fake-backend.ts",
+        "lignes": 599
+      },
+      {
+        "fichier": "crates/application/src/use_cases/crm/actions_tests.rs",
+        "lignes": 598
+      },
+      {
+        "fichier": "ui/src/bridge/index.ts",
+        "lignes": 598
+      }
+    ]
+  },
+  "mcp_outils": 75,
+  "commandes": 152,
+  "exceptions": 183
+}
