@@ -3,11 +3,14 @@
 // (application lancée normalement), il ne se passe rien.
 import { type Clock, type Scenario, playAll } from "./runner";
 import type { Report } from "./report";
+import type { WindowState } from "./window-state";
 
 /** Les emplacements donnés par Rust, d'après l'environnement du lancement. */
 export interface Settings {
   readonly report: string;
   readonly workspace: string;
+  /** Les parties de nom (séparées par `|`) des scénarios à jouer seuls ; `null` : tous. */
+  readonly scenarios: string | null;
 }
 
 /** Ce que le déroulement demande à l'application : les commandes de l'essai et la fenêtre. */
@@ -16,8 +19,30 @@ export interface Host {
   writeReport(report: string): Promise<unknown>;
   quit(): Promise<unknown>;
   window(): Report["window"];
+  /** L'état de la fenêtre, relevé autour de chaque scénario. */
+  windowState?(): Promise<WindowState>;
+  /** Ce que l'écran montre à l'instant, relevé quand un scénario échoue. */
+  screenSnapshot?(): string;
   /** La mise en place des scénarios : prépare l'espace de travail, rend les scénarios à jouer. */
   prepare(settings: Settings): Promise<readonly Scenario[]>;
+}
+
+/**
+ * Les scénarios dont le nom contient l'une des parties de `filter` (séparées par `|`, sans tenir compte des
+ * majuscules) ; tous si `filter` est vide. Un filtre qui ne retient rien est une erreur : un essai vide ne prouve rien.
+ */
+export function selectScenarios(
+  all: readonly Scenario[],
+  filter: string | null,
+): readonly Scenario[] {
+  const parts = (filter ?? "")
+    .split("|")
+    .map((part) => part.trim().toLowerCase())
+    .filter((part) => part !== "");
+  if (parts.length === 0) return all;
+  const chosen = all.filter((s) => parts.some((part) => s.name.toLowerCase().includes(part)));
+  if (chosen.length === 0) throw new Error(`aucun scénario ne correspond à « ${filter} »`);
+  return chosen;
 }
 
 /** Une mise en place ratée devient un scénario échoué, pour que le rapport le dise. */
@@ -36,7 +61,11 @@ export async function conduct(host: Host, clock: Clock): Promise<boolean> {
   try {
     const scenarios = await host.prepare(settings).catch((error: unknown) => [failedSetup(error)]);
     const viewport = () => host.window();
-    const report = await playAll(scenarios, host.window(), clock, undefined, viewport);
+    const report = await playAll(scenarios, host.window(), clock, undefined, {
+      viewport,
+      state: host.windowState,
+      snapshot: host.screenSnapshot,
+    });
     await host.writeReport(JSON.stringify(report, null, 2));
   } finally {
     await host.quit();

@@ -99,15 +99,17 @@ async function dragScenario(env: Env, trial: Trial): Promise<void> {
     moved !== null,
     String(await statusOf(env, path, "Appeler Marie")),
   );
+  // La colonne Progress avait déjà une carte : attendre « une carte » serait vrai avant le redessin ; l'état attendu est deux cartes.
+  const cardsInProgress = () => column("Progress")?.querySelectorAll(".crm-card").length ?? 0;
   const shown = await until(
-    "la carte dans la colonne Progress",
-    () => (column("Progress")?.querySelector(".crm-card") ? true : null),
+    "les deux cartes dans la colonne Progress",
+    () => (cardsInProgress() === 2 ? true : null),
     WAIT,
   ).catch(() => null);
   trial.check(
     "la colonne Progress montre la carte déplacée",
-    shown !== null && (column("Progress")?.querySelectorAll(".crm-card").length ?? 0) === 2,
-    "",
+    shown !== null,
+    `${cardsInProgress()} carte(s) dans la colonne`,
   );
   const name = (await env.bridge.readCrm(path, NO_FILTERS, null)).actions.find(
     (a) => a.title === "Appeler Marie",

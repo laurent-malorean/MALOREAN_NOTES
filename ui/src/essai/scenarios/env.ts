@@ -136,3 +136,29 @@ export function dropFromBar(button: HTMLButtonElement, at: { x: number; y: numbe
   // Sur le corps de la page : l'événement monte jusqu'à la fenêtre, où la barre l'attend.
   pointer(document.body, "pointerup", at);
 }
+
+/**
+ * Ce que l'écran montre au moment d'un échec : onglets, éditeur, cartes mentales (cachées ou non, avec leurs nœuds), CRM,
+ * lecteurs de PDF, messages. Le rapport le garde : un scénario qui attend en vain un état dit ainsi où en était la fenêtre.
+ */
+export function screenSnapshot(): string {
+  const tabs = findAll<HTMLElement>('[role="tab"]').map(
+    (tab) =>
+      `${tab.getAttribute("aria-selected") === "true" ? "*" : ""}${(tab.textContent ?? "").trim().slice(0, 24)}`,
+  );
+  const maps = findAll<HTMLElement>(".mind-map").map(
+    (map) =>
+      `${map.hidden ? "caché" : "montré"} ${map.clientWidth}x${map.clientHeight}, ${findAll(".mind-map-node:not(.mind-map-probe)", map).length} nœud(s)`,
+  );
+  const editor = find<HTMLElement>(".cm-content");
+  const parts = [
+    `visibilité ${document.visibilityState}, focus ${document.hasFocus()}`,
+    `onglets [${tabs.join(" | ")}]`,
+    `éditeur ${editor === null ? "absent" : `${(editor.textContent ?? "").slice(0, 60).replace(/\s+/g, " ")}`}`,
+    `cartes mentales [${maps.join(" ; ")}]`,
+    `kanbans ${findAll(".crm-board").length}, cartes ${findAll(".crm-card").length}, vides ${findAll(".crm-empty").length}`,
+    `lecteurs PDF ${findAll(".pdf-reader").length}, images ${findAll(".cm-lp-image").length}`,
+    `messages : ${shownMessages() || "aucun"}`,
+  ];
+  return parts.join(" ; ");
+}

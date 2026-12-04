@@ -111,4 +111,39 @@ describe("essai : le jeu des scénarios", () => {
     const report = await playAll([], WINDOW, steady());
     expect([report.passed, report.failed, report.scenarios]).toEqual([0, 0, []]);
   });
+
+  it("avec une sonde de l'état de la fenêtre, le rapport garde l'état du début et celui de la fin", async () => {
+    const states = [
+      { visibility: "visible", focused: true, frameMs: 16 },
+      { visibility: "hidden", focused: false, frameMs: null },
+    ];
+    const probe = async () => states.shift() ?? { visibility: "?", focused: false, frameMs: 0 };
+    const report = await playScenario(
+      { name: "s", run: async () => {} },
+      steady(),
+      1000,
+      undefined,
+      probe,
+    );
+    expect(report.measures).toEqual({
+      "état de la fenêtre au début": { visibility: "visible", focused: true, frameMs: 16 },
+      "état de la fenêtre à la fin": { visibility: "hidden", focused: false, frameMs: null },
+    });
+  });
+
+  it("sans sonde, aucune mesure de l'état de la fenêtre", async () => {
+    const report = await playScenario({ name: "s", run: async () => {} }, steady());
+    expect(report.measures).toEqual({});
+  });
+
+  it("un scénario échoué garde ce que l'écran montrait ; un scénario réussi n'en garde rien", async () => {
+    const failing: Scenario = { name: "f", run: async (t) => t.check("a", false) };
+    const passing: Scenario = { name: "p", run: async (t) => t.check("a", true) };
+    const snapshot = () => "onglet A";
+    const failed = await playScenario(failing, steady(), 1000, undefined, undefined, snapshot);
+    expect(failed.notes).toEqual(["écran à l'échec : onglet A"]);
+    const passed = await playScenario(passing, steady(), 1000, undefined, undefined, snapshot);
+    expect(passed.notes).toEqual([]);
+    expect((await playScenario(failing, steady())).notes).toEqual([]);
+  });
 });
