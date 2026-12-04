@@ -141,18 +141,70 @@ fn an_event_without_optional_fields_writes_only_what_it_has() {
 }
 
 #[test]
-fn only_the_allowed_fields_are_written() {
-    assert_eq!(
-        ALLOWED_FIELDS,
-        [
-            "operation",
-            "result",
-            "code",
-            "cause",
-            "version",
-            "duration_ms"
-        ]
-    );
+fn every_allowed_field_passes_and_a_field_that_is_not_allowed_is_dropped() {
+    let dir = TempDir::new().unwrap();
+    let log = journal(&dir, &Moving::at(NOON), LogLimits::default());
+    recording(&log, || {
+        tracing::warn!(
+            operation = "save-note",
+            result = "refused",
+            code = "erreurs-stockage-indisponible",
+            cause = "Permission denied (os error 13)",
+            version = "0.1.0",
+            duration_ms = 1500_u64,
+            note = "autre champ",
+            count = 3_u64,
+            "enregistrement refusé"
+        );
+    });
+    let raw = everything(&dir);
+    let line = &lines_of(&dir, "malorean-2026-12-02.jsonl")[0];
+    let mut written: Vec<&str> = line
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .filter(|key| !["ts", "level", "component", "message"].contains(key))
+        .collect();
+    let mut allowed = ALLOWED_FIELDS.to_vec();
+    written.sort_unstable();
+    allowed.sort_unstable();
+    assert_eq!(written, allowed);
+    assert_eq!(line["duration_ms"], 1500);
+    assert_eq!(line["operation"], "save-note");
+    // Les champs permis s'écrivent dans l'ordre de la liste, entre le module et le message.
+    let positions: Vec<usize> = [
+        "\"component\"",
+        "\"operation\"",
+        "\"result\"",
+        "\"code\"",
+        "\"cause\"",
+        "\"version\"",
+        "\"duration_ms\"",
+        "\"message\"",
+    ]
+    .iter()
+    .map(|key| raw.find(key).unwrap())
+    .collect();
+    assert!(positions.is_sorted(), "{raw}");
+    assert!(!raw.contains("autre champ"));
+}
+
+#[test]
+fn a_number_given_to_a_text_field_or_a_text_given_to_the_duration_is_ignored() {
+    let dir = TempDir::new().unwrap();
+    let log = journal(&dir, &Moving::at(NOON), LogLimits::default());
+    recording(&log, || {
+        tracing::warn!(
+            operation = 7_u64,
+            duration_ms = "TEXTE-LIBRE",
+            "valeurs de mauvais type"
+        );
+    });
+    let line = &lines_of(&dir, "malorean-2026-12-02.jsonl")[0];
+    assert!(line.get("operation").is_none());
+    assert!(line.get("duration_ms").is_none());
+    assert!(!everything(&dir).contains("TEXTE-LIBRE"));
 }
 
 #[test]
