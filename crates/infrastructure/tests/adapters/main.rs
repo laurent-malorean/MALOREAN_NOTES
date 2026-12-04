@@ -30,6 +30,7 @@ mod fs_history;
 mod fs_note_edits;
 mod fs_note_integrity;
 mod fs_note_store;
+mod fs_partial_moves;
 mod fs_trash;
 mod fs_watcher;
 mod json_preferences;

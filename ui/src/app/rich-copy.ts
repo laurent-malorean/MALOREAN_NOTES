@@ -28,6 +28,7 @@ async function imageData(src: string): Promise<string | null> {
   try {
     blob = await (await fetch(src)).blob();
   } catch {
+    // Une image qui ne se lit pas est laissée de côté (voir `withEmbeddedImages`) : le reste de la copie se fait.
     return null;
   }
   if (!blob.type.startsWith("image/")) return null;

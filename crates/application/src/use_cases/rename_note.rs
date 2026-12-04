@@ -6,7 +6,7 @@ use domain::crm::CrmKind;
 use domain::saving::plan_save;
 use domain::title::retitled;
 use domain::unique_title::arrival;
-use domain::{ContentType, FileName, Fingerprint, NotePath};
+use domain::{ContentType, FileName, Fingerprint, HasErrorText, NotePath};
 
 use super::crm_fiches::{fiches_of, move_with};
 use super::unique_titles::taken_in;
@@ -137,8 +137,17 @@ impl<'a> RenameNote<'a> {
             }),
             Err(error) => {
                 if let Some(back) = fiches.and_then(|f| f.relocated(note, &renamed)) {
-                    // Les fiches ne restent pas orphelines : le CRM n'a pas changé de nom.
-                    move_with(self.store, &back, note).ok();
+                    // Les fiches ne restent pas orphelines : le CRM n'a pas changé de nom. Si elles
+                    // ne reviennent pas, c'est l'erreur du renommage qui est rendue, mais le
+                    // journal technique garde ce qui est resté sous le nouveau nom.
+                    if let Err(undo) = move_with(self.store, &back, note) {
+                        tracing::warn!(
+                            operation = "rename-content",
+                            result = "rollback-failed",
+                            code = undo.error_text().key(),
+                            "le renommage a échoué et les fiches du CRM n'ont pas pu revenir sous son nom"
+                        );
+                    }
                 }
                 Err(error)
             }
@@ -472,6 +481,43 @@ mod tests {
         let renamed = w.rename("toto/clients.md", "Prospects").unwrap();
         assert_eq!(renamed.path, path("toto/prospects-2.md"));
         assert!(w.exists("toto/prospects-2/entreprises/acme.md"));
+    }
+
+    #[test]
+    fn a_crm_whose_rename_fails_gets_its_fiches_back() {
+        let w = crm_workspace();
+        w.store.fail_writes_to(&path("toto/clients.md"));
+        assert!(w.rename("toto/clients.md", "Prospects").is_err());
+        assert!(w.exists("toto/clients/entreprises/acme.md"));
+        assert!(!w.exists("toto/prospects/entreprises/acme.md"));
+    }
+
+    #[test]
+    fn a_rename_whose_fiches_cannot_come_back_says_so_in_the_technical_log() {
+        let w = crm_workspace();
+        w.store.fail_writes_to(&path("toto/clients.md"));
+        w.store.fail_folder_moves_to(&folder("toto/clients"));
+        let events = crate::testing::recorded_events(|| {
+            assert!(w.rename("toto/clients.md", "Prospects").is_err());
+        });
+        let lost: Vec<_> = events
+            .iter()
+            .filter(|event| {
+                event.fields.get("result").map(String::as_str) == Some("rollback-failed")
+            })
+            .collect();
+        assert_eq!(lost.len(), 1, "{events:?}");
+        assert_eq!(lost[0].level, tracing::Level::WARN);
+        assert_eq!(
+            lost[0].fields.get("operation").map(String::as_str),
+            Some("rename-content")
+        );
+        assert_eq!(
+            lost[0].fields.get("code").map(String::as_str),
+            Some("erreurs-stockage-indisponible")
+        );
+        // Les fiches sont restées sous le nouveau nom : le journal est la seule trace.
+        assert!(w.exists("toto/prospects/entreprises/acme.md"));
     }
 
     #[test]

@@ -46,6 +46,7 @@ async function available(deps: RenamingDeps, path: string): Promise<boolean> {
     const type = declaredType((await deps.backend.readNote(path)).content);
     return type === null || !CRM_FICHE.test(type);
   } catch {
+    // Une note qui ne se lit pas ne se renomme pas : le choix « Renommer » n'est pas offert (il le serait mal).
     return false;
   }
 }
