@@ -501,6 +501,11 @@ impl NoteStore for FsNoteStore {
             fs::create_dir(&folder).map_err(unavailable)?;
         }
         let file_name = name.to_name();
+        // Le disque ne voit pas toujours le même nom sous une autre casse ou forme Unicode (volume
+        // qui distingue la casse) : la règle du domaine le voit, quel que soit le disque.
+        if Self::entry_with_equivalent_name(&folder, name)? {
+            return Err(StoreError::AttachmentAlreadyExists(file_name));
+        }
         let temporary = write_temporary(&folder, bytes, None).map_err(unavailable)?;
         let linked = fs::hard_link(&temporary, folder.join(&file_name));
         // Le fichier temporaire part dans tous les cas : seul le lien sous le vrai nom reste.

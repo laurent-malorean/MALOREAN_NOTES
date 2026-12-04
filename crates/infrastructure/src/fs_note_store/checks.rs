@@ -4,7 +4,7 @@
 use std::fs;
 
 use application::StoreError;
-use domain::{Folder, NotePath};
+use domain::{AttachmentName, Folder, NotePath};
 
 use crate::fs_confinement::confined;
 
@@ -55,6 +55,30 @@ impl FsNoteStore {
             return Err(StoreError::AlreadyExists(note.clone()));
         }
         Ok(())
+    }
+
+    /// Vrai si une entrée du dossier `folder` porte déjà ce nom de pièce jointe, casse et forme
+    /// Unicode ignorées (même règle que les notes, fiche 0173) ; un dossier absent n'en a aucune.
+    pub(super) fn entry_with_equivalent_name(
+        folder: &std::path::Path,
+        name: &AttachmentName,
+    ) -> Result<bool, StoreError> {
+        let entries = match fs::read_dir(folder) {
+            Ok(entries) => entries,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+            Err(error) => return Err(unavailable(error)),
+        };
+        for entry in entries {
+            let entry = entry.map_err(unavailable)?;
+            let present = entry
+                .file_name()
+                .to_str()
+                .and_then(AttachmentName::existing);
+            if present.is_some_and(|present| present.same_file_as(name)) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     /// Vrai si un fichier du dossier de `to` porte son nom, casse et forme Unicode ignorées.

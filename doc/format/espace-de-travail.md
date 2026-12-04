@@ -152,7 +152,7 @@ L'application lit toute note dont le nom respecte « Notes et autres fichiers »
   - les espaces autour et les `.` de tête sont retirés ;
   - un nom vide devient `piece-jointe` ;
   - l'extension est écrite en minuscules.
-- **Nom déjà pris** : premier suffixe libre `-2`, `-3`… avant l'extension, **sans tenir compte de la casse** (`Photo.png` prend `photo.png`). Un fichier existant n'est jamais écrasé.
+- **Nom déjà pris** : premier suffixe libre `-2`, `-3`… avant l'extension, **sans tenir compte de la casse ni de la forme Unicode**, comme pour les noms de notes (fiche 0173) : `Photo.png` prend `photo.png`, `ÉTÉ.png` prend `été.png`, `é` écrit en un caractère ou en deux (le Finder donne souvent deux) est la même lettre. Le nom ajouté garde sa graphie et reçoit le suffixe (`ÉTÉ-2.png`) ; le premier suffixe libre est cherché par la même comparaison (`été.png` et `ÉTÉ-2.PNG` présents : le suivant est `-3`). Un fichier existant n'est jamais écrasé, et garde son nom (aucun renommage ni migration). Le stockage refuse aussi, sur un volume qui distingue la casse, d'écrire sous un nom équivalent à un fichier présent. Aucune déduplication par contenu : deux fichiers identiques reçoivent chacun leur nom.
 - Un fichier déposé à la main dans le dossier `.assets` est reconnu comme pièce jointe s'il a une extension acceptée, un nom non vide qui ne commence pas par `.`, et aucun séparateur.
 
 ## Corbeille : `.trash/`
