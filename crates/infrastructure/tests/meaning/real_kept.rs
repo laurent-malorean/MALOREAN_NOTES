@@ -1,6 +1,7 @@
-//! Le vrai petit modèle gardé en mémoire (fiche 0088), joué seulement s'il est sur ce Mac : la
-//! deuxième recherche réutilise le modèle chargé, et le modèle est libéré tout seul après le
-//! délai. Le test écrit l'empreinte mémoire du processus (`footprint`) et les durées mesurées.
+//! Le vrai petit modèle gardé en mémoire (fiche 0088), joué à la main seulement (`#[ignore]`, il
+//! faut le modèle sur ce Mac) : la deuxième recherche réutilise le modèle chargé, et le modèle est
+//! libéré tout seul après le délai. Le test écrit l'empreinte mémoire du processus (`footprint`)
+//! et les durées mesurées. `cargo test -p infrastructure --test meaning real_kept -- --ignored --nocapture`.
 
 use std::os::unix::fs::symlink;
 use std::process::Command;
@@ -12,7 +13,7 @@ use application::{MeaningModels, Uptime};
 use infrastructure::{KeptModels, ModelFolder, SystemUptime};
 use tempfile::TempDir;
 
-use crate::real_model::{MODEL, real_model_folder};
+use crate::real_model::{MODEL, required_model_folder};
 
 /// L'empreinte mémoire du processus, en Mo, lue par `footprint` (outil du Mac).
 fn footprint_mb() -> Option<f64> {
@@ -40,11 +41,9 @@ fn say(text: &str) {
 }
 
 #[test]
+#[ignore = "demande le modèle E5 petit sur ce Mac (dossier des modèles de l'application ou cache de Hugging Face) ; à lancer à la main : cargo test -p infrastructure --test meaning real_kept -- --ignored --nocapture"]
 fn the_real_model_is_loaded_once_and_freed_by_itself_after_the_delay() {
-    let Some(folder) = real_model_folder() else {
-        say("test ignoré : le modèle E5 petit n'est pas sur ce Mac");
-        return;
-    };
+    let folder = required_model_folder();
     let support = TempDir::new().unwrap();
     std::fs::create_dir_all(support.path().join("models")).unwrap();
     symlink(folder, support.path().join("models").join(MODEL.name())).unwrap();
