@@ -79,7 +79,7 @@ const settingsMemory = {
   },
 };
 
-export const isCanvasPath = (path: string | null): path is string =>
+const isCanvasPath = (path: string | null): path is string =>
   path !== null && /\.canvas$/i.test(path);
 
 class ColumnCanvas implements CanvasPane {

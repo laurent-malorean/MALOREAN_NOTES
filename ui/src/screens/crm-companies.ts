@@ -20,7 +20,7 @@ import {
 } from "./crm-lists-ui";
 
 /** La clé de NODATA dans ce qui est déplié. */
-export const NODATA_KEY = "nodata";
+const NODATA_KEY = "nodata";
 
 /** Une ligne de l'arbre : le « ▸ », le nom, ce qu'elle dit d'elle-même, ses compteurs. */
 function nodeRow(

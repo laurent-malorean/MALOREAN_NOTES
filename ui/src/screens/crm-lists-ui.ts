@@ -67,7 +67,7 @@ export interface ListsContext {
 }
 
 /** Plie ou déplie l'élément `key`, et le garde. */
-export function toggleUnfolded(ctx: ListsContext, key: string): void {
+function toggleUnfolded(ctx: ListsContext, key: string): void {
   if (!ctx.state.unfolded.delete(key)) ctx.state.unfolded.add(key);
   ctx.act.remember();
   ctx.act.redraw();

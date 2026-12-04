@@ -37,7 +37,7 @@ export interface Agenda12Pane {
 }
 
 /** La classe de la colonne qui cache l'éditeur de texte. */
-export const SHOWN_CLASS = "agenda-shown";
+const SHOWN_CLASS = "agenda-shown";
 
 class ColumnAgenda implements Agenda12Pane {
   private view: Agenda12View | null = null;

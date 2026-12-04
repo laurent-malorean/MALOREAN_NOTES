@@ -1,6 +1,6 @@
 // Essai de l'application réelle (fiche 0054) : attendre qu'un état de la fenêtre soit atteint.
 
-export const POLL_MS = 50;
+const POLL_MS = 50;
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 

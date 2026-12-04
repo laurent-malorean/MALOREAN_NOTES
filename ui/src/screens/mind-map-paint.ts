@@ -9,7 +9,7 @@ import { textButton } from "../components/base/button";
 
 const SVG = "http://www.w3.org/2000/svg";
 
-export function button(label: string, text: string, onClick: () => void): HTMLButtonElement {
+function button(label: string, text: string, onClick: () => void): HTMLButtonElement {
   const element = textButton(text, { className: "mind-map-button", label });
   element.addEventListener("click", onClick);
   return element;

@@ -28,7 +28,7 @@ export const peopleColumns = () =>
 const unfoldKey = (person: CrmPersonItem) => `people:${person.name}`;
 
 /** L'entreprise d'une personne : son titre, NODATA sans entreprise (ou si sa fiche n'existe plus, § 4.1). */
-export function companyTitle(ctx: ListsContext, person: CrmPersonItem): string {
+function companyTitle(ctx: ListsContext, person: CrmPersonItem): string {
   const title = person.company === null ? undefined : ctx.lookups.companies.get(person.company);
   return title ?? NODATA;
 }

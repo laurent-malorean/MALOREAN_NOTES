@@ -90,7 +90,7 @@ const surrounds = (card: CanvasCardItem, at: { x: number; y: number }) =>
  * s'ouvre devant elle (à 45° de part et d'autre), sinon dans le demi-plan devant elle ; la plus proche à vol d'oiseau.
  * Un groupe qui entoure `from` n'est dans aucune direction : on en sort par ses bords, pas vers son centre.
  */
-export function nearestCard(
+function nearestCard(
   cards: readonly CanvasCardItem[],
   from: CanvasCardItem,
   direction: Direction,

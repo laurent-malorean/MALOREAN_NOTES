@@ -32,7 +32,7 @@ export const efforts = (): readonly SettingChoice<EffortItem>[] => [
   { value: "max", label: t("claude-effort-max") },
 ];
 
-export const defaultModel = () => t("claude-modele-defaut");
+const defaultModel = () => t("claude-modele-defaut");
 
 const labelOf = <T>(choices: readonly SettingChoice<T>[], value: T | null) =>
   choices.find((choice) => choice.value === value)?.label;

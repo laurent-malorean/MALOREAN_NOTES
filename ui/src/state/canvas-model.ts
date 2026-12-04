@@ -8,16 +8,16 @@ export type Side = "top" | "right" | "bottom" | "left";
 export type Selectable = { readonly kind: "card" | "arrow"; readonly id: string };
 
 /** La taille d'une carte texte neuve : celle d'Obsidian (spécification canvas.md § 4.1). */
-export const TEXT_SIZE = { width: 250, height: 60 };
+const TEXT_SIZE = { width: 250, height: 60 };
 /** La taille d'une carte de note, de média ou de page web neuve : celle des exemples de canvas.md. */
-export const FILE_SIZE = { width: 400, height: 300 };
+const FILE_SIZE = { width: 400, height: 300 };
 /** La largeur d'une carte image neuve, et la hauteur au-delà de laquelle on la réduit. */
-export const IMAGE_WIDTH = 400;
-export const IMAGE_MAX_HEIGHT = 600;
+const IMAGE_WIDTH = 400;
+const IMAGE_MAX_HEIGHT = 600;
 /** La taille d'un groupe neuf. */
-export const GROUP_SIZE = { width: 400, height: 300 };
+const GROUP_SIZE = { width: 400, height: 300 };
 /** Le côté du carré qui entoure les cartes d'un groupe créé à partir d'une sélection. */
-export const GROUP_MARGIN = 20;
+const GROUP_MARGIN = 20;
 
 /** Un identifiant au format d'Obsidian : 16 caractères hexadécimaux minuscules. */
 export function newId(): string {

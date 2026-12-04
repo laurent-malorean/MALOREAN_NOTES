@@ -11,7 +11,7 @@ export const MAX_YEAR = 9999;
 export const YEAR_SPAN = 10;
 
 /** Le début d'un événement tel que l'écran le compare à sa fin. */
-export interface Start {
+interface Start {
   readonly day: number | null;
   readonly month: number;
   readonly year: number | null;

@@ -30,10 +30,10 @@ export interface PreviewInput {
   readonly to?: number;
 }
 
-export const FRONT_MATTER_CLASS = "cm-lp-front-matter";
-export const QUOTE_CLASS = "cm-lp-quote";
-export const CODE_BLOCK_CLASS = "cm-lp-code-block";
-export const CODE_FENCE_CLASS = "cm-lp-code-fence";
+const FRONT_MATTER_CLASS = "cm-lp-front-matter";
+const QUOTE_CLASS = "cm-lp-quote";
+const CODE_BLOCK_CLASS = "cm-lp-code-block";
+const CODE_FENCE_CLASS = "cm-lp-code-fence";
 
 // Seul un bloc de code délimité a des marques à cacher (ses ```), et rien d'autre en lui :
 // les blocs indentés, HTML et commentaires ne contiennent aucune marque Markdown.

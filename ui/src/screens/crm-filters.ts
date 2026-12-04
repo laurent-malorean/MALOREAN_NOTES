@@ -9,7 +9,7 @@ import { actionButton } from "../components/base/button";
 import { h } from "../components/base/element";
 
 /** Le nom montré de l'entreprise des personnes qui n'en ont pas. */
-export const NODATA = "NODATA";
+const NODATA = "NODATA";
 
 /** Ce que changent les filtres, dit par l'écran. */
 export interface FilterActions {

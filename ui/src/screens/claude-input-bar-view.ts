@@ -47,8 +47,8 @@ export interface InputBarView {
   showAttachments(notes: readonly AttachedNote[]): void;
 }
 
-export const settingsTitle = () => t("claude-reglages-aide");
-export const defaultChoice = () => t("claude-reglages-defaut");
+const settingsTitle = () => t("claude-reglages-aide");
+const defaultChoice = () => t("claude-reglages-defaut");
 
 function button(className: string, text: string, title: string): HTMLButtonElement {
   return textButton(text, { className, help: title });

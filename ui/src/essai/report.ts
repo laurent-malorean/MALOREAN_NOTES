@@ -1,7 +1,7 @@
 // Essai de l'application réelle (fiche 0054) : le rapport que l'application écrit, lu ensuite par
 // scripts/essai-application.sh. Le format est le contrat entre les deux : `version` change avec lui.
 
-export const REPORT_VERSION = 1;
+const REPORT_VERSION = 1;
 
 /** Une vérification d'un scénario : ce qu'on attendait, si c'est arrivé, et ce qu'on a mesuré. */
 export interface CheckReport {
@@ -42,7 +42,7 @@ export interface Report {
 }
 
 /** Ce que l'essai ne couvre pas (le rapport le répète pour qui le lit sans le reste). */
-export const NOT_COVERED: readonly string[] = [
+const NOT_COVERED: readonly string[] = [
   "Les boîtes de dialogue natives de macOS (choix de fichier, fenêtre d'enregistrement) ne sont pas pilotables : chaque scénario donne le chemin directement à la fonction qui suit la boîte.",
   "Les gestes du clavier et de la souris sont simulés par des événements, pas par le système.",
 ];

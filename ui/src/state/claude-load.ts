@@ -58,7 +58,7 @@ export function loadEventReceived(load: ClaudeLoad, event: ClaudeEventItem): Cla
 export type LoadLevel = "normal" | "close" | "reached";
 
 /** À partir de cette part utilisée, la pastille prend la couleur d'alerte. */
-export const CLOSE_PERCENT = 80;
+const CLOSE_PERCENT = 80;
 
 /** Ce qu'une pastille de la charge montre : son texte, sa bulle d'aide et son niveau. */
 export interface LoadChip {
