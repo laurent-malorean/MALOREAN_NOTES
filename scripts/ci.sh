@@ -43,6 +43,9 @@
 # introduite qui laisse du code inutilisé ne compile pas et n'est jamais testée.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Les tests de clic de WebKit échouent quand la session du Mac est inactive (écran verrouillé ou en veille) :
+# la session est déclarée active pendant tout le passage (caffeinate s'arrête avec ce script).
+if command -v caffeinate >/dev/null 2>&1; then caffeinate -u -d -t 7200 -w $$ >/dev/null 2>&1 & fi
 
 readonly MAX_FILE_LINES=600
 # Assemblage de l'interface : il relie les modules sans logique, il reste court (doc/developpement/code.md).

@@ -277,6 +277,8 @@ Les tests d'interface tournent dans WebKit de Playwright avec un faux Rust : ils
 
 ### Temps de la CI : constats et façon de travailler
 
+- **Session du Mac inactive** (constaté le 04/12) : écran verrouillé ou en veille, les clics WebKit n'atteignent plus la page (19 tests de clic ou de survol en échec, les parcours qui ouvrent les Réglages échouent : « html intercepts pointer events ») ; `scripts/ci.sh` et `scripts/essai-application.sh` déclarent donc la session active (`caffeinate -u -d`) pendant leur passage. Un lancement direct de `vitest` ou de Playwright hors de ces scripts se fait sous `caffeinate -u -d -t 3000`.
+
 Constats (session du 22/11/2026, Mac Apple Silicon ; durées approximatives) :
 
 - **Le test de mutation de l'interface (Stryker) est l'essentiel du temps** : environ 30 minutes au premier passage (Stryker prévient que 22 % des mutants « statiques » en prennent 90 %), puis environ 12 minutes pour toute la CI quand il est incrémental. Les autres contrôles prennent 6 à 8 minutes ; les parcours WebKit sont joués deux fois (normal, puis lecture des notes ralentie).

@@ -19,6 +19,10 @@ log=$(mktemp)
 stub_log=$(mktemp)
 trap 'rm -rf -- "$work" "$log" "$stub_log"' EXIT
 cp -R scripts "$work/scripts"
+# 7. la session du Mac est déclarée active pendant la CI et l'essai (sinon les clics WebKit échouent écran verrouillé)
+for script in ci.sh essai-application.sh; do
+  grep -q 'caffeinate -u -d .* -w \$\$' "$work/scripts/$script" || { echo "✗ $script ne garde pas la session active (caffeinate)"; exit 1; }
+done
 # Le dépôt jetable n'a pas ui/ : les exclusions de Stryker du vrai dépôt y seraient des exceptions périmées.
 rm -f "$work/scripts/exceptions-de-configuration.txt"
 printf '_SECRET\nCLAUDE.local.md\ntmp/\n' > "$work/.gitignore"

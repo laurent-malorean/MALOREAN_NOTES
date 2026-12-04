@@ -13,6 +13,9 @@
 # ESSAI_APPLICATION=<programme> saute la construction et lance ce programme (preuves du script).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Les tests de clic de WebKit échouent quand la session du Mac est inactive (écran verrouillé ou en veille) :
+# la session est déclarée active pendant tout le passage (caffeinate s'arrête avec ce script).
+if command -v caffeinate >/dev/null 2>&1; then caffeinate -u -d -t 7200 -w $$ >/dev/null 2>&1 & fi
 ROOT=$PWD
 
 readonly IDENTIFIER=com.malorean.notes.essai
