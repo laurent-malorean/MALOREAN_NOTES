@@ -118,6 +118,46 @@ impl<'a> CreateFolder<'a> {
     }
 }
 
+/// Crée un dossier et ceux qui lui manquent au-dessus : le dossier du journal, celui des reportings,
+/// le dossier d'un contenu que crée un outil des IA. Chaque dossier neuf passe par [`CreateFolder`] :
+/// la règle du dossier des fiches (fiche 0158) est la même quel que soit le geste, et un refus ne
+/// laisse aucun dossier derrière lui (le premier dossier neuf est contrôlé avant d'être créé, ses
+/// sous-dossiers naissent dans un dossier qui n'est pas celui des fiches).
+#[derive(Debug)]
+pub struct EnsureFolder<'a> {
+    store: &'a dyn NoteStore,
+}
+
+impl<'a> EnsureFolder<'a> {
+    /// Le cas d'usage, branché sur l'espace de travail ouvert.
+    #[must_use]
+    pub fn new(store: &'a dyn NoteStore) -> Self {
+        Self { store }
+    }
+
+    /// Le dossier `folder` existe, avec chaque dossier qui manquait sur son chemin ; un dossier qui
+    /// existe déjà est laissé tel quel.
+    ///
+    /// # Errors
+    ///
+    /// Celles de [`CreateFolder::execute`] : [`AppError::OnlyFichesInTheirFolder`] si le premier
+    /// dossier à créer irait dans le dossier des fiches d'un CRM (ou des événements d'un agenda 12),
+    /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
+    pub fn execute(&self, folder: &Folder) -> Result<(), AppError> {
+        let existing = self.store.folders()?;
+        let creating = CreateFolder::new(self.store);
+        let mut parent = Folder::root();
+        for name in folder.names() {
+            let level = parent.join(name.clone());
+            if !existing.contains(&level) {
+                creating.execute(&parent, name.clone())?;
+            }
+            parent = level;
+        }
+        Ok(())
+    }
+}
+
 /// Renomme un dossier ; il reste à sa place, avec tout ce qu'il contient.
 #[derive(Debug)]
 pub struct RenameFolder<'a> {
@@ -289,6 +329,38 @@ mod tests {
             .execute()
             .unwrap();
         assert_eq!(paths(&shown), ["toto", "toto/crm1"]);
+    }
+
+    #[test]
+    fn a_path_is_created_level_by_level_and_an_existing_folder_is_left_alone() {
+        let store = store();
+        let wanted = folder("Travail/Projets/2026");
+        EnsureFolder::new(&store).execute(&wanted).unwrap();
+        let folders = ListFolders::new(&store).execute().unwrap();
+        assert!(folders.contains(&folder("Travail/Projets")));
+        assert!(folders.contains(&wanted));
+        EnsureFolder::new(&store).execute(&wanted).unwrap();
+        assert_eq!(ListFolders::new(&store).execute().unwrap(), folders);
+        EnsureFolder::new(&store).execute(&Folder::root()).unwrap();
+    }
+
+    #[test]
+    fn a_path_into_the_folder_of_fiches_is_refused_before_any_folder_is_created() {
+        let store = InMemoryNoteStore::with_notes(&[
+            ("toto/crm1.md", "---\ntype: crm\n---\n# CRM1\n"),
+            (
+                "toto/crm1/actions/a.md",
+                "---\ntype: crm-action\n---\n# A\n",
+            ),
+        ]);
+        let before = ListFolders::new(&store).execute().unwrap();
+        assert_eq!(
+            EnsureFolder::new(&store).execute(&folder("toto/crm1/actions/x/y")),
+            Err(AppError::OnlyFichesInTheirFolder(folder(
+                "toto/crm1/actions"
+            )))
+        );
+        assert_eq!(ListFolders::new(&store).execute().unwrap(), before);
     }
 
     #[test]

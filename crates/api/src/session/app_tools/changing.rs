@@ -2,7 +2,9 @@
 //! de l'application : nom du fichier tiré du titre, en-tête, dossier des pièces jointes, corbeille
 //! au lieu d'effacer (fiche 0040). Le garde-fou du web les retient après une lecture du web.
 
-use application::use_cases::{AttachWorkspaceFile, CreateNote, CreateNoteFromTemplate, ListNotes};
+use application::use_cases::{
+    AttachWorkspaceFile, CreateNote, CreateNoteFromTemplate, EnsureFolder, ListNotes,
+};
 use domain::app_tools::AppTool;
 use domain::crm::{CrmKind, Name};
 use domain::links::same_title;
@@ -179,22 +181,12 @@ impl Session {
         Folder::parse(&wanted.to_path()).map_err(said)
     }
 
-    /// Le dossier `wanted` existe, avec chaque dossier qui manquait sur son chemin ; rend son
-    /// chemin.
+    /// Le dossier `wanted` existe, avec chaque dossier qui manquait sur son chemin, par le cas
+    /// d'usage de l'écran et du journal ; rend son chemin.
     fn ensure_folder(&self, wanted: &Folder) -> Result<String, String> {
-        let existing = self
-            .list_existing_folders()
-            .map_err(|error| error.message)?;
-        let mut parent = Folder::root();
-        for name in wanted.names() {
-            let folder = parent.join(name.clone());
-            if !existing.contains(&folder.to_path()) {
-                self.create_named_folder(&parent, name.clone())
-                    .map_err(said)?;
-            }
-            parent = folder;
-        }
-        Ok(parent.to_path())
+        let store = self.store().map_err(|error| error.message)?;
+        EnsureFolder::new(&*store).execute(wanted).map_err(said)?;
+        Ok(wanted.to_path())
     }
 
     /// Une carte mentale neuve, titrée `title`, dans `folder` : sa liste de départ `content`.
@@ -339,9 +331,9 @@ impl Session {
         let given = tags_given(arguments)?;
         // Un canvas n'a pas d'en-tête : ses étiquettes sont la propriété `tags` de la racine du
         // fichier, que lisent et écrivent les cas d'usage du champ d'étiquettes (fiche 0079). Une
-        // fiche de CRM passe aussi par eux : enregistrer une note renomme son fichier d'après son
-        // titre, ce qu'une fiche ne doit jamais subir, les autres fiches la désignent par son nom
-        // (fiche 0081).
+        // fiche de CRM passe aussi par eux : ses étiquettes sont celles du CRM, écrites avec la
+        // garde de ses fiches (fiche 0081) ; son nom de fichier ne change de toute façon jamais
+        // (`plan_save`).
         let is_canvas = NotePath::parse(path).is_ok_and(|note| note.name().is_canvas());
         let read = self.read_note(path);
         let is_crm = read

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import layout from "../../test-support/fiche-layout.json";
 import { cardOfNote, cardToReveal, isCardPath } from "./crm-reveal";
 
 describe("la fiche d'un CRM que la recherche fait ouvrir dans son CRM", () => {
@@ -93,5 +94,20 @@ describe("la fiche de CRM ouverte comme une note (liens entrants, récentes, lie
     expect(cardOfNote("clients/actions/jean.md", typed("crm-personne"))).toBeNull();
     expect(cardOfNote("jean.md", typed("crm-personne"))).toBeNull();
     expect(cardOfNote("actions/a.md", typed("crm-action"))).toBeNull();
+  });
+});
+
+describe("le rangement des fiches que Rust joue aussi", () => {
+  // Les mêmes sorties sont jouées par `CrmKind::folder` et `CrmKind::name` (`crates/api/tests/ui_rules.rs`).
+  it("reconnaît chaque sorte de fiche dans son sous-dossier, et nulle part ailleurs", () => {
+    for (const { type, folder } of layout.kinds) {
+      const content = `---\ntype: ${type}\n---\n# Titre\n`;
+      expect(cardOfNote(`clients/${folder}/a.md`, content), type)?.toMatchObject({
+        crm: "clients.md",
+        name: "a",
+      });
+      expect(isCardPath(`clients/${folder}/a.md`), type).toBe(true);
+      expect(cardOfNote(`clients/ailleurs/a.md`, content), type).toBeNull();
+    }
   });
 });

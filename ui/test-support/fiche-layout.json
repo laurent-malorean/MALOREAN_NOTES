@@ -1,0 +1,9 @@
+{
+  "comment": "Où un CRM range chaque sorte de fiche : le sous-dossier de la sorte, dans le dossier qui porte le nom du fichier du CRM, et le type que déclare l'en-tête. Rust (CrmKind::folder, CrmKind::name) et l'écran (state/crm-reveal.ts, state/crm-fiche.ts) la jouent tous deux.",
+  "kinds": [
+    { "type": "crm-action", "folder": "actions" },
+    { "type": "crm-projet", "folder": "projets" },
+    { "type": "crm-personne", "folder": "personnes" },
+    { "type": "crm-entreprise", "folder": "entreprises" }
+  ]
+}

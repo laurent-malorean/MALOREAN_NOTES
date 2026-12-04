@@ -77,7 +77,8 @@ pub use export::ExportMarkdown;
 pub use favorites::{FavoriteContent, Favorites, FavoritesList};
 pub use favorites_note::{FavoritesNote, ManageFavoritesNote};
 pub use folders::{
-    CreateFolder, ListFolders, ListShownFolders, MoveFolder, RenameFolder, TrashFolder,
+    CreateFolder, EnsureFolder, ListFolders, ListShownFolders, MoveFolder, RenameFolder,
+    TrashFolder,
 };
 pub use health::{BuildDiagnostic, BuildFacts, CheckComponents, OpenSources};
 pub use history::{
