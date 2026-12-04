@@ -8,13 +8,14 @@
     reason = "code de test : un échec doit arrêter le test"
 )]
 
-use domain::crm::CrmKind;
+use domain::crm::{CrmKind, fiches_folder, owner_of_fiche_folder};
 use domain::{Folder, FolderName, NotePath};
 use serde_json::Value;
 
 const FOLDER_NAMES: &str = include_str!("../../../ui/test-support/folder-names.json");
 const FOLDER_COMPARISON: &str = include_str!("../../../ui/test-support/folder-comparison.json");
 const FICHE_LAYOUT: &str = include_str!("../../../ui/test-support/fiche-layout.json");
+const MARKDOWN_EXTENSION: &str = include_str!("../../../ui/test-support/markdown-extension.json");
 
 fn texts(shared: &Value, key: &str) -> Vec<String> {
     shared[key]
@@ -99,5 +100,18 @@ fn the_screen_lays_out_the_fiches_of_a_crm_the_way_rust_does() {
             Some(NotePath::parse("clients.md").unwrap()),
             "{name}"
         );
+    }
+}
+
+#[test]
+fn the_folder_the_screen_finds_for_a_markdown_file_is_the_one_rust_does() {
+    let shared: Value = serde_json::from_str(MARKDOWN_EXTENSION).unwrap();
+    for pair in shared["pairs"].as_array().unwrap() {
+        let (file, folder) = (pair[0].as_str().unwrap(), pair[1].as_str().unwrap());
+        let crm = NotePath::parse(file).unwrap();
+        assert_eq!(fiches_folder(&crm).unwrap().to_path(), folder, "{file}");
+        // Et le chemin inverse : le fichier que Rust attend pour ce dossier est le même fichier.
+        let owner = owner_of_fiche_folder(&Folder::parse(folder).unwrap()).unwrap();
+        assert!(owner.same_note_as(&crm), "{file}");
     }
 }

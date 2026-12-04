@@ -7,6 +7,8 @@ mod change_canvas;
 mod connection;
 mod create_note;
 mod crm;
+#[cfg(test)]
+mod crm_extension_tests;
 mod crm_fiches;
 #[cfg(test)]
 mod edge_space_names_tests;

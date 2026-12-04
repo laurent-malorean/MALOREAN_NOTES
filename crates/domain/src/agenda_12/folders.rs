@@ -2,7 +2,7 @@
 //! le nom de son fichier, et son sous-dossier `archives/` pour les événements clos.
 
 use crate::file_name::comparison_key_of;
-use crate::{FileName, Folder, FolderName, NotePath};
+use crate::{Folder, FolderName, NotePath};
 
 /// Le nom du sous-dossier des événements clos.
 pub const ARCHIVES: &str = "archives";
@@ -51,11 +51,9 @@ pub fn event_place(path: &NotePath) -> Option<EventPlace> {
 }
 
 /// Le fichier de l'agenda 12 dont `folder` est le dossier des événements : `salons.md` à côté de
-/// `salons/`.
+/// `salons/`, par la correspondance unique des dossiers de fiches.
 fn agenda_of(folder: &Folder) -> Option<NotePath> {
-    let stem = folder.name()?.as_str();
-    let name = FileName::parse(&format!("{stem}.md")).ok()?;
-    Some(NotePath::new(folder.parent()?, name))
+    crate::crm::owner_of_fiche_folder(folder)
 }
 
 #[cfg(test)]

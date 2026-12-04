@@ -1,0 +1,14 @@
+{
+  "comment": "Un fichier Markdown et le dossier qui porte son nom (fiches d'un CRM, événements d'un agenda 12) : l'extension se reconnaît sans tenir compte de la casse. L'écran (agenda12Folder, crmFolder) et Rust (fiches_folder, owner_of_fiche_folder) tiennent les mêmes paires pour les mêmes (fiche 0174).",
+  "pairs": [
+    ["Clients.md", "Clients"],
+    ["Clients.MD", "Clients"],
+    ["Clients.Md", "Clients"],
+    ["Clients.mD", "Clients"],
+    ["pro/Salons.MD", "pro/Salons"],
+    ["Ma.note v1.2.MD", "Ma.note v1.2"],
+    ["Clients prospects.md", "Clients prospects"],
+    ["été.MD", "été"],
+    ["Été.Md", "Été"]
+  ]
+}

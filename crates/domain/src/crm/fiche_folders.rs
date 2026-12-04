@@ -3,7 +3,7 @@
 //! disque ; seule la liste les laisse de côté. Il en va de même du dossier des événements d'un
 //! agenda 12 (fiche 0104).
 
-use crate::{ContentType, FileName, Folder, NotePath, NoteSummary};
+use crate::{ContentType, FileName, Folder, FolderName, NotePath, NoteSummary};
 
 use super::CrmKind;
 
@@ -50,20 +50,19 @@ fn is_fiche_folder(folder: &Folder, notes: &[NoteSummary]) -> bool {
     let Some(owner) = owner_of_fiche_folder(folder) else {
         return false;
     };
-    let Some(kind) = notes
-        .iter()
-        .find(|note| note.path().same_note_as(&owner))
-        .map(NoteSummary::content_type)
-    else {
-        return false;
-    };
-    if !matches!(kind, ContentType::Crm | ContentType::Agenda12) {
-        return false;
-    }
+    // Deux fichiers peuvent porter ce nom (`Clients.md` et `Clients.MD` sur un volume qui distingue
+    // la casse) : un seul qui possède un dossier suffit, le dossier reste protégé (fiche 0174).
     notes
         .iter()
-        .filter(|note| note.path().folder().is_within(folder))
-        .all(|note| fiche_folder_accepts(kind, note.content_type()))
+        .filter(|note| note.path().same_note_as(&owner))
+        .map(NoteSummary::content_type)
+        .filter(|kind| matches!(kind, ContentType::Crm | ContentType::Agenda12))
+        .any(|kind| {
+            notes
+                .iter()
+                .filter(|note| note.path().folder().is_within(folder))
+                .all(|note| fiche_folder_accepts(kind, note.content_type()))
+        })
 }
 
 /// Vrai si le dossier des fiches d'un contenu de type `owner` (un CRM ou un agenda 12) peut
@@ -79,12 +78,21 @@ pub fn fiche_folder_accepts(owner: ContentType, entering: ContentType) -> bool {
     }
 }
 
+/// Le nom du fichier Markdown du CRM (ou de l'agenda 12) dont un dossier de ce nom serait le dossier
+/// des fiches : `clients.md` pour `clients`. La seule correspondance entre un dossier et son
+/// fichier : le dossier des fiches, l'agenda 12 et le conteneur d'une fiche l'emploient, jamais
+/// recopiée (fiche 0174). Le nom est écrit avec `.md` ; un fichier posé à la main sous `.MD` ou
+/// `.Md` est le même fichier par [`FileName::same_file_as`], c'est ce que comparent tous les appelants.
+#[must_use]
+pub fn owner_name_of_folder_named(name: &FolderName) -> Option<FileName> {
+    FileName::markdown_named(name.as_str()).ok()
+}
+
 /// Le chemin du fichier du CRM (ou de l'agenda 12) dont `folder` serait le dossier des fiches :
 /// `clients.md` à côté de `clients/`. Aucun pour la racine.
 #[must_use]
 pub fn owner_of_fiche_folder(folder: &Folder) -> Option<NotePath> {
-    let stem = folder.name()?.as_str();
-    let name = FileName::parse(&format!("{stem}.md")).ok()?;
+    let name = owner_name_of_folder_named(folder.name()?)?;
     Some(NotePath::new(folder.parent()?, name))
 }
 
@@ -409,5 +417,59 @@ mod tests {
         assert!(inside("clients", &notes));
         assert!(inside("CLIENTS/actions", &notes));
         assert!(!inside("autre", &notes));
+    }
+
+    #[test]
+    fn a_crm_file_with_any_case_of_the_extension_owns_the_folder() {
+        for file in ["Clients.md", "Clients.MD", "Clients.Md", "Clients.mD"] {
+            let notes = [
+                note(file, "crm"),
+                note("Clients/personnes/p.md", "crm-personne"),
+            ];
+            assert!(inside("Clients", &notes), "{file}");
+            assert!(inside("Clients/personnes", &notes), "{file}");
+            let shown = without_fiche_folders(
+                ["Clients", "Clients/personnes"]
+                    .map(|f| Folder::parse(f).unwrap())
+                    .to_vec(),
+                &notes,
+            );
+            assert!(shown.is_empty(), "{file}");
+        }
+    }
+
+    #[test]
+    fn an_agenda_12_file_with_capitals_in_its_extension_owns_the_folder() {
+        let notes = [
+            note("Salons.MD", "agenda-12"),
+            note("Salons/x.md", EVENT),
+            note("Salons/archives/y.md", EVENT),
+        ];
+        assert!(inside("Salons", &notes));
+        assert!(inside("Salons/archives", &notes));
+    }
+
+    #[test]
+    fn two_files_that_could_own_the_folder_protect_it_whatever_their_order() {
+        // Deux fichiers distincts (volume qui distingue la casse), l'un CRM, l'autre note ordinaire.
+        let crm = note("Clients.MD", "crm");
+        let plain_one = plain("Clients.md");
+        let fiche = note("Clients/actions/a.md", "crm-action");
+        for notes in [
+            [crm.clone(), plain_one.clone(), fiche.clone()],
+            [plain_one, crm, fiche],
+        ] {
+            assert!(inside("Clients", &notes));
+            assert!(inside("Clients/actions", &notes));
+        }
+    }
+
+    #[test]
+    fn a_folder_beside_a_plain_note_of_the_same_name_is_not_protected() {
+        let notes = [
+            plain("Clients.MD"),
+            note("Clients/actions/a.md", "crm-action"),
+        ];
+        assert!(!inside("Clients", &notes));
     }
 }
