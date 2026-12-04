@@ -27,6 +27,8 @@
 - [`developpement/`](developpement/) : pour travailler sur le code :
   - [`architecture.md`](developpement/architecture.md) et son schéma [`architecture.svg`](developpement/architecture.svg) : couches, organisation du projet, parcours d'une action, liste des fiches de décision ;
   - [`code.md`](developpement/code.md) : les règles de qualité et leurs contrôles (TDD, couverture, mutation, temps de la CI) ;
+  - [`ajouter-une-action.md`](developpement/ajouter-une-action.md) : ajouter une action de bout en bout (chaîne d'une action réelle jusqu'à son outil MCP), nombres écrits en dur, fichiers au plafond, où mettre les tests, ce que le code apprend ;
+  - [`reprise-a-froid-2026-12-04.md`](developpement/reprise-a-froid-2026-12-04.md) : le journal des manques de la documentation trouvés par un développeur qui découvrait le projet, et l'endroit où chacun est traité ;
   - [`design-system.md`](developpement/design-system.md) : le design system de l'interface (fiche 0164) : variables du thème, composants, relevé des valeurs encore en dur ;
   - [`performance.md`](developpement/performance.md) : le banc de mesure de performance (comment le lancer, ce qu'il mesure) et les chiffres mesurés de référence, avec leur contexte ;
   - [`audit-erreurs-ignorees.md`](developpement/audit-erreurs-ignorees.md) : l'audit des erreurs ignorées (inventaire, classement, échecs partiels des opérations qui modifient des données, corrections, points à décider) ;
