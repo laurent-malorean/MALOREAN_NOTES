@@ -17,6 +17,8 @@ mod favorites_note;
 mod fiche_folder_filled_tests;
 #[cfg(test)]
 mod fiche_folder_reserved_tests;
+#[cfg(test)]
+mod folder_case_tests;
 mod folders;
 mod health;
 #[cfg(test)]

@@ -9,7 +9,7 @@ use application::{
     AttachmentLocation, IndexedNote, NoteGuard, NoteLocks, NoteStamp, NoteStore, StoreError,
     StoredNote, TrashContents,
 };
-use domain::{AttachmentName, FileName, Folder, FolderName, Modified, NotePath};
+use domain::{AttachmentName, FileName, Folder, Modified, NotePath};
 
 use crate::fs_temporary::{discard, remove_orphans, write_temporary};
 
@@ -22,6 +22,7 @@ pub(crate) const TRASH_FOLDER: &str = ".trash";
 const HIDDEN_PREFIX: char = '.';
 
 mod checks;
+mod folders;
 mod moving;
 mod opener;
 
@@ -44,12 +45,6 @@ impl FsNoteStore {
             root,
             locks: NoteLocks::default(),
         }
-    }
-
-    fn folder_path(&self, folder: &Folder) -> PathBuf {
-        let mut path = self.root.clone();
-        path.extend(folder.names().iter().map(FolderName::as_str));
-        path
     }
 
     /// Retire les fichiers temporaires qu'une écriture interrompue par un arrêt a laissés dans
@@ -101,32 +96,6 @@ impl FsNoteStore {
             }
         }
         Ok(names)
-    }
-
-    /// Les noms exacts des sous-dossiers de `folder`, espaces au début et à la fin comprises (fiche
-    /// 0161) : ni cachés, ni pièces jointes, ni liens.
-    fn sub_folders(&self, folder: &Folder) -> Result<Vec<Folder>, StoreError> {
-        let mut folders = Vec::new();
-        for entry in fs::read_dir(self.folder_path(folder)).map_err(unavailable)? {
-            let entry = entry.map_err(unavailable)?;
-            let is_dir = entry.file_type().map_err(unavailable)?.is_dir();
-            let name = entry.file_name();
-            let parsed = name.to_str().map(FolderName::existing);
-            if let (true, Some(Ok(name))) = (is_dir, parsed) {
-                folders.push(folder.join(name));
-            }
-        }
-        Ok(folders)
-    }
-
-    /// Vrai si le dossier existe sous ce nom exact (la casse compte).
-    fn has_folder(&self, folder: &Folder) -> Result<bool, StoreError> {
-        match folder.parent() {
-            None => Ok(true),
-            Some(parent) => {
-                Ok(self.has_folder(&parent)? && self.sub_folders(&parent)?.contains(folder))
-            }
-        }
     }
 
     fn exists(&self) -> bool {
@@ -341,7 +310,10 @@ impl NoteStore for FsNoteStore {
         if !self.has_folder(&parent)? {
             return Err(StoreError::FolderNotFound(parent));
         }
-        fs::create_dir(self.folder_path(folder)).map_err(|error| {
+        if self.has_folder(folder)? {
+            return Err(StoreError::FolderAlreadyExists(folder.clone()));
+        }
+        fs::create_dir(self.new_folder_path(folder)).map_err(|error| {
             if error.kind() == io::ErrorKind::AlreadyExists {
                 StoreError::FolderAlreadyExists(folder.clone())
             } else {
@@ -361,10 +333,14 @@ impl NoteStore for FsNoteStore {
         if !self.has_folder(&parent)? {
             return Err(StoreError::FolderNotFound(parent));
         }
-        let target = self.folder_path(to);
+        let target = self.new_folder_path(to);
         let same_entry =
             fs::canonicalize(&target).ok() == fs::canonicalize(self.folder_path(from)).ok();
-        if target.exists() && !same_entry {
+        let taken_by_another = self
+            .sub_folders(&parent)?
+            .iter()
+            .any(|other| other.same_folder_as(to) && !other.same_folder_as(from));
+        if taken_by_another || (target.exists() && !same_entry) {
             return Err(StoreError::FolderAlreadyExists(to.clone()));
         }
         fs::rename(self.folder_path(from), target).map_err(unavailable)
@@ -402,8 +378,9 @@ impl NoteStore for FsNoteStore {
         if !self.has_folder(folder)? {
             return Err(StoreError::FolderNotFound(folder.clone()));
         }
-        let target = self.trash_store()?.folder_path(at);
-        if target.exists() {
+        let trash = self.trash_store()?;
+        let target = trash.new_folder_path(at);
+        if target.exists() || (trash.exists() && trash.has_folder(at)?) {
             return Err(StoreError::FolderAlreadyExists(at.clone()));
         }
         move_into_place(&self.folder_path(folder), &target).map_err(unavailable)
@@ -441,7 +418,7 @@ impl NoteStore for FsNoteStore {
             }
             return trash.prune(at);
         }
-        move_into_place(&trash.folder_path(at), &self.folder_path(to)).map_err(unavailable)?;
+        move_into_place(&trash.folder_path(at), &self.new_folder_path(to)).map_err(unavailable)?;
         trash.prune_after_restore(&at.parent().unwrap_or_else(Folder::root));
         Ok(())
     }

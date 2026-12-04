@@ -4,7 +4,7 @@
 // nom, ou le chemin (« Perso/Carnet »), d'un dossier qui n'existe pas encore.
 import { NO_DICTATION } from "../editor/voice/text-field";
 import { t } from "../i18n";
-import { folderChoices, newFolderPath } from "../state/folder-choice";
+import { chosenFolder, folderChoices, newFolderPath } from "../state/folder-choice";
 import { textButton } from "../components/base/button";
 
 export interface FolderChoiceOptions {
@@ -92,7 +92,7 @@ export function folderChoiceLine(options: FolderChoiceOptions): HTMLElement {
     if (none !== undefined) select.add(new Option(none, NO_FOLDER));
     for (const entry of entries) select.add(new Option(entry.label, entry.value));
     if (creation) select.add(new Option(t("espaces-dossier-nouveau"), NEW_VALUE));
-    select.value = current ?? NO_FOLDER;
+    select.value = chosenFolder(options.folders, current) ?? NO_FOLDER;
   };
   // Le champ du nom n'existe que pour les réglages qui proposent « Nouveau dossier… ».
   const field = creation

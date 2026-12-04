@@ -102,17 +102,22 @@ impl<'a> CreateFolder<'a> {
         Self { store }
     }
 
-    /// Le dossier `name` créé dans `parent`.
+    /// Le dossier `name` créé dans `parent`, sous la graphie réelle de `parent`.
     ///
     /// # Errors
     ///
     /// [`AppError::OnlyFichesInTheirFolder`] si `parent` est le dossier des fiches d'un CRM (ou des
-    /// événements d'un agenda 12) ou l'un de ses sous-dossiers, [`AppError::FolderNameTaken`] si ce
-    /// dossier existe déjà, [`AppError::FolderNotFound`] si `parent` n'existe pas,
+    /// événements d'un agenda 12) ou l'un de ses sous-dossiers, [`AppError::FolderNameTaken`] si un
+    /// dossier de ce nom existe déjà, à la casse près (`journal` quand `Journal` existe, fiche 0172),
+    /// [`AppError::FolderNotFound`] si `parent` n'existe pas,
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(&self, parent: &Folder, name: FolderName) -> Result<Folder, AppError> {
         ensure_fiche_folder_accepts(self.store, parent, ContentType::Note)?;
-        let folder = parent.join(name);
+        let existing = self.store.folders()?;
+        let folder = parent.spelled_like(&existing).join(name);
+        if folder.is_among(&existing) {
+            return Err(AppError::FolderNameTaken(folder));
+        }
         self.store.create_folder(&folder)?;
         Ok(folder)
     }
@@ -136,25 +141,29 @@ impl<'a> EnsureFolder<'a> {
     }
 
     /// Le dossier `folder` existe, avec chaque dossier qui manquait sur son chemin ; un dossier qui
-    /// existe déjà est laissé tel quel.
+    /// existe déjà est laissé tel quel, même sous une autre casse (`journal` pour `Journal`, fiche
+    /// 0172). Rend le dossier sous sa graphie réelle : chaque niveau qui existait garde le nom qu'il
+    /// a, les niveaux neufs celui qui a été demandé. C'est ce chemin qui sert ensuite à ranger une
+    /// note.
     ///
     /// # Errors
     ///
     /// Celles de [`CreateFolder::execute`] : [`AppError::OnlyFichesInTheirFolder`] si le premier
     /// dossier à créer irait dans le dossier des fiches d'un CRM (ou des événements d'un agenda 12),
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
-    pub fn execute(&self, folder: &Folder) -> Result<(), AppError> {
+    pub fn execute(&self, folder: &Folder) -> Result<Folder, AppError> {
         let existing = self.store.folders()?;
         let creating = CreateFolder::new(self.store);
         let mut parent = Folder::root();
         for name in folder.names() {
             let level = parent.join(name.clone());
-            if !existing.contains(&level) {
-                creating.execute(&parent, name.clone())?;
-            }
-            parent = level;
+            parent = if level.is_among(&existing) {
+                level.spelled_like(&existing)
+            } else {
+                creating.execute(&parent, name.clone())?
+            };
         }
-        Ok(())
+        Ok(parent)
     }
 }
 
@@ -185,7 +194,7 @@ impl<'a> RenameFolder<'a> {
     pub fn execute(&self, folder: &Folder, name: FolderName) -> Result<Folder, AppError> {
         let parent = folder.parent().ok_or(AppError::RootIsFixed)?;
         ensure_not_a_fiche_folder(self.index, folder)?;
-        let renamed = parent.join(name);
+        let renamed = parent.spelled_like(&self.store.folders()?).join(name);
         if &renamed != folder {
             ensure_content_fits(self.store, self.index, (folder, &renamed))?;
             self.store.move_folder(folder, &renamed)?;
@@ -226,9 +235,10 @@ impl<'a> MoveFolder<'a> {
         if into.is_within(folder) {
             return Err(AppError::FolderInsideItself(folder.clone()));
         }
+        let into = into.spelled_like(&self.store.folders()?);
         let moved = into.join(name.clone());
         if &moved != folder {
-            ensure_fiche_folder_accepts(self.store, into, ContentType::Note)?;
+            ensure_fiche_folder_accepts(self.store, &into, ContentType::Note)?;
             ensure_content_fits(self.store, self.index, (folder, &moved))?;
             self.store.move_folder(folder, &moved)?;
         }

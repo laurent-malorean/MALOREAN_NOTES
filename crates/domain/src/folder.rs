@@ -155,21 +155,6 @@ impl Folder {
         &self.0
     }
 
-    /// Vrai si ce dossier est `other` ou se trouve quelque part dedans.
-    #[must_use]
-    pub fn is_within(&self, other: &Self) -> bool {
-        self.0.starts_with(&other.0)
-    }
-
-    /// Ce dossier, une fois `from` déplacé en `to` : inchangé s'il n'est pas dans `from`.
-    #[must_use]
-    pub fn moved(&self, from: &Self, to: &Self) -> Self {
-        match self.0.strip_prefix(from.0.as_slice()) {
-            Some(rest) => Self([to.0.as_slice(), rest].concat()),
-            None => self.clone(),
-        }
-    }
-
     /// Ce dossier, ou le premier `Nom 2`, `Nom 3`… qui n'est pas pris (comme le Finder).
     /// La racine reste la racine.
     #[must_use]

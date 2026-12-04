@@ -1,0 +1,25 @@
+{
+  "comment": "Des chemins de dossier que l'écran (sameFolder, state/folders.ts) et Rust (Folder::same_folder_as) tiennent pareil pour le même dossier, ou pour deux dossiers : la casse et la forme Unicode ne comptent pas, ni les accents ni les espaces autour.",
+  "same": [
+    ["Journal", "Journal"],
+    ["Journal", "journal"],
+    ["journal", "JOURNAL"],
+    ["Clients/personnes", "clients/Personnes"],
+    ["Été", "Été"],
+    ["ÉTÉ", "été"],
+    ["ΟΔΟΣ", "οδος"],
+    ["", ""]
+  ],
+  "different": [
+    ["Journal", "Journaux"],
+    ["Journal", "Journal 2"],
+    ["a/Journal", "b/Journal"],
+    ["a/b", "ab"],
+    ["a b", "a/b"],
+    ["a", "a/b"],
+    ["Ete", "Été"],
+    ["Matériel ", "Matériel"],
+    [" Matériel", "matériel"],
+    ["", "a"]
+  ]
+}

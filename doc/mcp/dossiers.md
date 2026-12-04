@@ -46,7 +46,7 @@ Réponse :
 
 ## `create_folder`
 
-Crée un dossier, avec chacun des dossiers qui manquent sur son chemin ; un dossier qui existe déjà est laissé tel quel. `create_note` et les autres outils de création créent déjà le dossier qui manque : l'appeler avant n'est pas nécessaire.
+Crée un dossier, avec chacun des dossiers qui manquent sur son chemin ; un dossier qui existe déjà est laissé tel quel, **à la casse près** (`journal` quand `Journal` existe : rien n'est créé, décision 0172). `create_note` et les autres outils de création créent déjà le dossier qui manque : l'appeler avant n'est pas nécessaire.
 
 **Paramètres** :
 
@@ -55,7 +55,7 @@ Crée un dossier, avec chacun des dossiers qui manquent sur son chemin ; un doss
 | `path` | texte | oui | Le chemin du dossier depuis la racine, séparé par `/` : `Animaux/Chiens`. Non vide, sans `/` de tête, au plus 512 octets (255 par nom). |
 | `workspace` | texte | non | L'espace de travail visé. |
 
-**Rend** : `path`, le chemin du dossier.
+**Rend** : `path`, le chemin du dossier, sous la graphie réelle de chaque niveau qui existait déjà (`create_folder` avec `travail/Neuf` quand `Travail` existe rend `Travail/Neuf`).
 
 **Erreurs** : « `path` is missing » (absent ou vide) ; nom refusé (« nom de dossier invalide : « … » ») : un niveau caché, un `..`, un chemin qui commence par `/` ou trop long est refusé avant qu'aucun niveau ne soit créé (fiche 0156) ; un dossier à créer dans le dossier des fiches d'un CRM (ou des événements d'un agenda 12), ou dans l'un de ses sous-dossiers : « le dossier « … » est réservé aux fiches de son CRM (ou aux événements de son agenda 12) : aucune autre note ni aucun dossier n'y entre » (fiche 0158) ; stockage indisponible.
 

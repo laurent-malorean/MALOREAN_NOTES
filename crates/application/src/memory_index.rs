@@ -91,7 +91,7 @@ impl NoteIndex for MemoryIndex {
     }
 
     fn notes_in(&self, folder: &Folder) -> Result<Vec<NoteSummary>, StoreError> {
-        Ok(self.summaries(|known| known.stamp.path.folder() == folder))
+        Ok(self.summaries(|known| known.stamp.path.folder().same_folder_as(folder)))
     }
 
     fn all_notes(&self) -> Result<Vec<NoteSummary>, StoreError> {

@@ -30,6 +30,7 @@ pub mod favorites;
 pub mod favorites_note;
 pub mod file_name;
 pub mod folder;
+mod folder_comparison;
 pub mod front_matter;
 pub mod health;
 pub mod history;

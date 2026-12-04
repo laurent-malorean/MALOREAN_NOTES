@@ -35,7 +35,10 @@ pub(super) fn taken_in(
         let folders: Vec<Folder> = store
             .folders()?
             .into_iter()
-            .filter(|candidate| Some(candidate) != own.as_ref())
+            .filter(|candidate| {
+                !own.as_ref()
+                    .is_some_and(|own| candidate.same_folder_as(own))
+            })
             .collect();
         for name in names_of_folders_in(&folders, folder) {
             taken.add_name(&name);

@@ -49,7 +49,7 @@ fn notes_under(
     folder: &Folder,
 ) -> Result<Option<Vec<NoteSummary>>, AppError> {
     let folders = store.folders()?;
-    if !folders.contains(folder) {
+    if !folder.is_among(&folders) {
         return Ok(None);
     }
     let mut notes: Vec<NoteSummary> = Vec::new();
@@ -141,17 +141,31 @@ fn fiche_folder_around(
     Ok(None)
 }
 
-/// La note qui porte le nom du dossier `folder` et son texte, si elle existe : un dossier sans
-/// cette note n'est le dossier d'aucun CRM. Un stockage qui ne la rend pas (disque illisible) est
-/// une erreur, jamais une absence : sinon la règle du dossier des fiches cesserait de s'appliquer
-/// le temps de la panne.
+/// La note qui porte le nom du dossier `folder` (à la casse près : `Clients.md` pour `clients/`,
+/// fiche 0172) et son texte, si elle existe : un dossier sans cette note n'est le dossier d'aucun
+/// CRM. Le chemin rendu est celui qu'elle a sur le disque. Un stockage qui ne la rend pas (disque
+/// illisible) est une erreur, jamais une absence : sinon la règle du dossier des fiches cesserait de
+/// s'appliquer le temps de la panne.
 fn owner_of(
     store: &dyn NoteStore,
     folder: &Folder,
 ) -> Result<Option<(NotePath, String)>, AppError> {
-    let Some(owner) = owner_of_fiche_folder(folder) else {
+    let Some(wanted) = owner_of_fiche_folder(folder) else {
         return Ok(None);
     };
+    let beside = wanted.folder().spelled_like(&store.folders()?);
+    let names = match store.names(&beside) {
+        Ok(names) => names,
+        Err(StoreError::FolderNotFound(_)) => return Ok(None),
+        Err(error) => return Err(error.into()),
+    };
+    let Some(name) = names
+        .into_iter()
+        .find(|name| name.same_file_as(wanted.name()))
+    else {
+        return Ok(None);
+    };
+    let owner = NotePath::new(beside, name);
     match store.read_indexed(&owner) {
         Ok(read) => Ok(Some((owner, read.content))),
         Err(StoreError::NotFound(_)) => Ok(None),
@@ -205,9 +219,10 @@ fn base_of(crm: &NotePath) -> Result<Folder, AppError> {
 /// Crée le dossier `folder` et ceux qui manquent au-dessus.
 pub(super) fn ensure_folder(store: &dyn NoteStore, folder: &Folder) -> Result<(), AppError> {
     let existing = store.folders()?;
+    let folder = folder.spelled_like(&existing);
     let mut missing = Vec::new();
-    let mut current = Some(folder.clone());
-    while let Some(next) = current.filter(|f| f.parent().is_some() && !existing.contains(f)) {
+    let mut current = Some(folder);
+    while let Some(next) = current.filter(|f| f.parent().is_some() && !f.is_among(&existing)) {
         current = next.parent();
         missing.push(next);
     }
@@ -304,7 +319,7 @@ fn restore_empty_folders(
         .collect();
     empty.sort_by_key(|f| std::cmp::Reverse(f.names().len()));
     for folder in empty {
-        if store.trash()?.folders.contains(&folder) {
+        if folder.is_among(&store.trash()?.folders) {
             store.restore_folder(&folder, &folder.moved(from_base, to_base))?;
         }
     }

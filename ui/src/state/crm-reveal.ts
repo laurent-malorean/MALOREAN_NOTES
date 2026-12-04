@@ -3,6 +3,7 @@
 // Le CRM se déduit du seul chemin de la fiche, comme l'application le fait partout.
 import type { ContentTypeItem } from "../bridge";
 import { declaredType } from "./declared-type";
+import { sameFolder } from "./folders";
 
 /** Ce qu'un CRM montre en s'ouvrant : la fenêtre d'une action, un projet déplié, la fiche d'une personne ou d'une entreprise. */
 export interface CardToReveal {
@@ -25,7 +26,8 @@ const FOLDERS: Partial<Record<ContentTypeItem, { kind: CardToReveal["kind"]; fol
 export function cardToReveal(contentType: ContentTypeItem, path: string): CardToReveal | null {
   const sort = FOLDERS[contentType];
   const parts = path.split("/");
-  if (sort === undefined || parts.length < 3 || parts.at(-2) !== sort.folder) return null;
+  if (sort === undefined || parts.length < 3 || !sameFolder(parts.at(-2) ?? "", sort.folder))
+    return null;
   return {
     ...{ crm: `${parts.slice(0, -2).join("/")}.md`, kind: sort.kind },
     name: (parts.at(-1) as string).replace(/\.md$/i, ""),
@@ -43,7 +45,10 @@ const DECLARED = new Map<string, ContentTypeItem>([
 /** Le chemin est rangé comme une fiche : dans le dossier d'une sorte de fiche, lui-même dans le dossier d'un CRM. Sans lire le fichier, rien de plus n'est sûr. */
 export function isCardPath(path: string): boolean {
   const parts = path.split("/");
-  return parts.length >= 3 && Object.values(FOLDERS).some((sort) => sort.folder === parts.at(-2));
+  return (
+    parts.length >= 3 &&
+    Object.values(FOLDERS).some((sort) => sameFolder(sort.folder, parts.at(-2) ?? ""))
+  );
 }
 
 /** La note `path`, de texte `content`, si elle déclare être une fiche de CRM rangée dans le dossier de son CRM : sa place dans son CRM ; sinon `null`. */

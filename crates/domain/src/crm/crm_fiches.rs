@@ -22,7 +22,7 @@ pub fn retargeted(path: &NotePath, from: &Folder, to: &Folder) -> NotePath {
 pub fn names_of_folders_in(folders: &[Folder], parent: &Folder) -> Vec<FileName> {
     folders
         .iter()
-        .filter(|folder| folder.parent().as_ref() == Some(parent))
+        .filter(|folder| folder.parent().is_some_and(|p| p.same_folder_as(parent)))
         .filter_map(|folder| FileName::parse(&format!("{}.md", folder.name()?.as_str())).ok())
         .collect()
 }
@@ -49,7 +49,7 @@ impl CrmFiches {
             .collect();
         let fiches: Vec<NotePath> = inside
             .iter()
-            .filter(|note| note.container() == Some(crm))
+            .filter(|note| note.container().is_some_and(|c| c.same_note_as(crm)))
             .map(|note| note.path().clone())
             .collect();
         Some(Self {
@@ -226,5 +226,29 @@ mod tests {
         );
         let at_root = names_of_folders_in(&folders, &Folder::root());
         assert_eq!(at_root.len(), 1);
+    }
+
+    #[test]
+    fn a_fiche_of_a_crm_is_found_whatever_the_spelling_of_the_folder() {
+        let notes = [
+            note("Clients/personnes/p.md", "crm-personne"),
+            note("clients/Actions/a.md", "crm-action"),
+        ];
+        let fiches = CrmFiches::of(&crm("clients.md"), &notes).unwrap();
+        assert_eq!(
+            paths(&fiches),
+            ["Clients/personnes/p.md", "clients/Actions/a.md"]
+        );
+        assert!(fiches.holds_only_fiches());
+    }
+
+    #[test]
+    fn the_names_taken_by_the_folders_of_a_folder_ignore_the_case_of_the_folder() {
+        let folders = ["a", "a/c"].map(|f| Folder::parse(f).unwrap());
+        let names = names_of_folders_in(&folders, &Folder::parse("A").unwrap());
+        assert_eq!(
+            names.iter().map(FileName::as_str).collect::<Vec<_>>(),
+            ["c.md"]
+        );
     }
 }

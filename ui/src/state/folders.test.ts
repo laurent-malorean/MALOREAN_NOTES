@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { canMoveInto, folderOf, folderTree, movedPath, nameOf, parentOf } from "./folders";
+import comparison from "../../test-support/folder-comparison.json";
+import {
+  canMoveInto,
+  folderOf,
+  folderTree,
+  movedPath,
+  nameOf,
+  parentOf,
+  sameFolder,
+} from "./folders";
 
 describe("arbre des dossiers", () => {
   it("donne à chaque dossier son nom et sa profondeur, dans l'ordre reçu", () => {
@@ -48,5 +57,28 @@ describe("déplacer un dossier", () => {
   it("ni là où il est déjà", () => {
     expect(canMoveInto("Travail/Réunions", "Travail")).toBe(false);
     expect(canMoveInto("Perso", "")).toBe(false);
+  });
+});
+
+describe("même dossier", () => {
+  it("tient pour le même dossier les chemins que Rust tient pour le même (corpus partagé)", () => {
+    for (const [a, b] of comparison.same) {
+      expect(sameFolder(a as string, b as string), `${a} / ${b}`).toBe(true);
+      expect(sameFolder(b as string, a as string), `${b} / ${a}`).toBe(true);
+    }
+  });
+
+  it("tient pour deux dossiers les chemins que Rust tient pour deux (corpus partagé)", () => {
+    for (const [a, b] of comparison.different) {
+      expect(sameFolder(a as string, b as string), `${a} / ${b}`).toBe(false);
+      expect(sameFolder(b as string, a as string), `${b} / ${a}`).toBe(false);
+    }
+  });
+
+  it("ne laisse pas déposer un dossier dans lui-même ni là où il est, quelle que soit la casse", () => {
+    expect(canMoveInto("Travail", "travail")).toBe(false);
+    expect(canMoveInto("Travail", "TRAVAIL/Réunions")).toBe(false);
+    expect(canMoveInto("Travail/Réunions", "travail")).toBe(false);
+    expect(canMoveInto("Travail", "Travail2")).toBe(true);
   });
 });

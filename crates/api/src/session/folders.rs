@@ -40,10 +40,9 @@ impl Session {
 
     /// Les chemins de tous les dossiers qui existent sur le disque, ceux des fiches d'un CRM
     /// compris : pour savoir ce qu'il reste à créer.
-    pub(super) fn list_existing_folders(&self) -> Result<Vec<String>, ApiError> {
+    pub(super) fn list_existing_folders(&self) -> Result<Vec<Folder>, ApiError> {
         let store = self.store()?;
-        let folders = ListFolders::new(&*store).execute()?;
-        Ok(folders.iter().map(Folder::to_path).collect())
+        Ok(ListFolders::new(&*store).execute()?)
     }
 
     /// Crée le dossier `name` dans `parent` ; rend son chemin.

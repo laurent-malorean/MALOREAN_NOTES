@@ -4,6 +4,7 @@
 import type { CrmActionItem, CrmCompanyItem, CrmItem, CrmPersonItem } from "../bridge";
 import type { Lookups } from "./crm-card";
 import { declaredType } from "./declared-type";
+import { sameFolder } from "./folders";
 
 type PassageItem = CrmPersonItem["career"][number];
 
@@ -32,7 +33,13 @@ export function ficheTarget(path: string, content: string): FicheTarget | null {
   const kind = TYPES[declaredType(content) ?? ""];
   const parts = path.split("/");
   const folder = parts.at(-2);
-  if (kind === undefined || parts.length < 3 || folder !== FOLDERS[kind]) return null;
+  if (
+    kind === undefined ||
+    parts.length < 3 ||
+    folder === undefined ||
+    !sameFolder(folder, FOLDERS[kind])
+  )
+    return null;
   return {
     ...{ kind, crm: `${parts.slice(0, -2).join("/")}.md` },
     name: (parts.at(-1) as string).replace(/\.md$/i, ""),

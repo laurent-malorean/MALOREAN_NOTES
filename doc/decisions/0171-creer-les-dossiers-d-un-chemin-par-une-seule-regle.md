@@ -20,4 +20,4 @@
 
 ## Écarté
 
-- Une comparaison des dossiers sans tenir compte de la casse dans `EnsureFolder` : elle change un comportement visible (un dossier du journal `Journal` quand `journal` existe est aujourd'hui refusé) ; elle est laissée à la décision de l'utilisateur (audit, « à décider »).
+- Une comparaison des dossiers sans tenir compte de la casse dans `EnsureFolder` : elle change un comportement visible (un dossier du journal `Journal` quand `journal` existe est aujourd'hui refusé) ; elle était laissée à la décision de l'utilisateur ; faite le 04/12/2026 (fiche 0172).

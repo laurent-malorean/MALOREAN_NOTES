@@ -9,10 +9,11 @@
 )]
 
 use domain::crm::CrmKind;
-use domain::{FolderName, NotePath};
+use domain::{Folder, FolderName, NotePath};
 use serde_json::Value;
 
 const FOLDER_NAMES: &str = include_str!("../../../ui/test-support/folder-names.json");
+const FOLDER_COMPARISON: &str = include_str!("../../../ui/test-support/folder-comparison.json");
 const FICHE_LAYOUT: &str = include_str!("../../../ui/test-support/fiche-layout.json");
 
 fn texts(shared: &Value, key: &str) -> Vec<String> {
@@ -37,6 +38,30 @@ fn the_folder_names_the_screen_accepts_or_refuses_are_the_ones_rust_does() {
     }
     for name in texts(&shared, "refused") {
         assert!(FolderName::parse(&name).is_err(), "{name:?}");
+    }
+}
+
+/// Les paires de chemins du corpus partagé sous la clé `key`.
+fn pairs(shared: &Value, key: &str) -> Vec<(Folder, Folder)> {
+    let folder = |value: &Value| Folder::parse(value.as_str().unwrap()).unwrap();
+    shared[key]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|pair| (folder(&pair[0]), folder(&pair[1])))
+        .collect()
+}
+
+#[test]
+fn the_folders_the_screen_takes_for_the_same_one_are_the_ones_rust_does() {
+    let shared: Value = serde_json::from_str(FOLDER_COMPARISON).unwrap();
+    for (a, b) in pairs(&shared, "same") {
+        assert!(a.same_folder_as(&b), "{:?} {:?}", a.to_path(), b.to_path());
+        assert!(b.same_folder_as(&a), "{:?} {:?}", b.to_path(), a.to_path());
+    }
+    for (a, b) in pairs(&shared, "different") {
+        assert!(!a.same_folder_as(&b), "{:?} {:?}", a.to_path(), b.to_path());
+        assert!(!b.same_folder_as(&a), "{:?} {:?}", b.to_path(), a.to_path());
     }
 }
 

@@ -54,6 +54,19 @@ impl State {
         folder.parent().is_none() || self.folders.contains(folder)
     }
 
+    /// Le dossier existe, à la casse près : sur le disque du Mac, `Journal` et `journal` sont le même
+    /// dossier (fiche 0172).
+    fn has_folder_like(&self, folder: &Folder) -> bool {
+        folder.parent().is_none() || self.folders.iter().any(|f| f.same_folder_as(folder))
+    }
+
+    /// Le dossier de la corbeille existe, à la casse près.
+    fn trashed_like(&self, folder: &Folder) -> bool {
+        self.trashed_folders
+            .iter()
+            .any(|f| f.same_folder_as(folder))
+    }
+
     /// Le dossier et tous ses parents existent désormais.
     fn add_folder(&mut self, folder: &Folder) {
         add_with_parents(&mut self.folders, folder);
@@ -291,11 +304,11 @@ impl NoteStore for InMemoryNoteStore {
     fn create_folder(&self, folder: &Folder) -> Result<(), StoreError> {
         let mut state = self.state();
         let parent = folder.parent().unwrap_or_else(Folder::root);
-        if state.has_folder(folder) {
-            return Err(StoreError::FolderAlreadyExists(folder.clone()));
-        }
-        if !state.has_folder(&parent) {
+        if !state.has_folder_like(&parent) {
             return Err(StoreError::FolderNotFound(parent));
+        }
+        if state.has_folder_like(folder) {
+            return Err(StoreError::FolderAlreadyExists(folder.clone()));
         }
         state.folders.insert(folder.clone());
         Ok(())
@@ -351,7 +364,7 @@ impl NoteStore for InMemoryNoteStore {
         if !state.has_folder(folder) {
             return Err(StoreError::FolderNotFound(folder.clone()));
         }
-        if state.trashed_folders.contains(at) {
+        if state.trashed_like(at) {
             return Err(StoreError::FolderAlreadyExists(at.clone()));
         }
         let State {
@@ -391,7 +404,9 @@ impl NoteStore for InMemoryNoteStore {
         if !state.trashed_folders.contains(at) {
             return Err(StoreError::FolderNotFound(at.clone()));
         }
-        if state.has_folder(to) {
+        // Sur le disque, le dossier qui existe sous une autre casse est celui qui reçoit.
+        let to = &to.spelled_like(&state.folders.iter().cloned().collect::<Vec<_>>());
+        if state.has_folder_like(to) {
             if state.trash_has_content_in(at) {
                 return Err(StoreError::FolderAlreadyExists(to.clone()));
             }

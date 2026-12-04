@@ -65,6 +65,7 @@ pub(super) fn trash_contract<S: NoteStore>(empty_store: impl Fn() -> S) {
     a_restored_folder_goes_back_whole(&empty_store());
     restoring_onto_an_existing_folder_only_drops_an_empty_trashed_folder(&empty_store());
     restoring_a_missing_folder_is_refused(&empty_store());
+    a_trashed_folder_is_the_same_whatever_its_case(&empty_store());
     emptying_the_trash_deletes_everything_in_it(&empty_store());
 }
 
@@ -211,6 +212,28 @@ fn restoring_onto_an_existing_folder_only_drops_an_empty_trashed_folder(store: &
         Err(StoreError::FolderAlreadyExists(folder("Travail")))
     );
     assert_eq!(trashed_folders(store), ["Travail", "Travail/Réunions"]);
+}
+
+/// `travail` jeté quand la corbeille a `Travail` : la place est prise ; `travail` remis sur un
+/// `Travail` qui existe : il existe (fiche 0172).
+fn a_trashed_folder_is_the_same_whatever_its_case(store: &impl NoteStore) {
+    store.create_folder(&folder("Travail")).unwrap();
+    store
+        .trash_folder(&folder("Travail"), &folder("Travail"))
+        .unwrap();
+    store.create_folder(&folder("travail")).unwrap();
+    assert_eq!(
+        store.trash_folder(&folder("travail"), &folder("travail")),
+        Err(StoreError::FolderAlreadyExists(folder("travail")))
+    );
+    assert_eq!(store.folders().unwrap(), [folder("travail")]);
+    assert_eq!(trashed_folders(store), ["Travail"]);
+    // Un dossier de la corbeille vide qui rejoint un dossier du même nom, à la casse près, en disparaît.
+    store
+        .restore_folder(&folder("Travail"), &folder("Travail"))
+        .unwrap();
+    assert!(trashed_folders(store).is_empty());
+    assert_eq!(store.folders().unwrap(), [folder("travail")]);
 }
 
 fn restoring_a_missing_folder_is_refused(store: &impl NoteStore) {

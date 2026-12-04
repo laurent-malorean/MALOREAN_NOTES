@@ -3,6 +3,7 @@
 
 use std::fmt;
 
+use crate::file_name::comparison_key_of;
 use crate::front_matter::declared_type;
 use crate::title::Title;
 use crate::{FileName, NotePath};
@@ -81,7 +82,7 @@ impl CrmKind {
     pub fn container_of(self, path: &NotePath) -> Option<NotePath> {
         let folder = self.folder()?;
         let kind_folder = path.folder();
-        if kind_folder.name()?.as_str() != folder {
+        if kind_folder.name()?.comparison_key() != comparison_key_of(folder) {
             return None;
         }
         let crm_folder = kind_folder.parent()?;
@@ -249,5 +250,18 @@ mod tests {
         );
         assert_eq!(CrmKind::Project.folder(), Some("projets"));
         assert_eq!(CrmKind::Crm.folder(), None);
+    }
+
+    #[test]
+    fn the_folder_of_a_kind_is_recognised_whatever_its_case() {
+        let path = |text: &str| NotePath::parse(text).unwrap();
+        assert_eq!(
+            CrmKind::Person.container_of(&path("Clients/Personnes/jean.md")),
+            Some(path("Clients.md"))
+        );
+        assert_eq!(
+            CrmKind::Person.container_of(&path("clients/PERSONNES/jean.md")),
+            Some(path("clients.md"))
+        );
     }
 }
