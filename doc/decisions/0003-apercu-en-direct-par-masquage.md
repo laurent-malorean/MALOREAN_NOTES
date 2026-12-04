@@ -3,6 +3,7 @@
 - **Date** : 2026-11-16
 - **Statut** : acceptée
 - **Note (20/11/2026)** : les marques d'un lien entre notes sont cachées tant que le curseur ne touche pas le lien : voir la révision du 20/11 de la fiche 0016.
+- **Note (04/12/2026)** : les éléments de liste ont un retrait suspendu (les rangées suivantes d'un texte long s'alignent sous le début du texte, à tout niveau d'imbrication) : l'éditeur mesure la largeur de la marque sur la page et la pose sur la ligne (`--list-hang`), sans rien ajouter au document ; voir « Retrait suspendu » dans `doc/ontology.md`.
 
 ## Contexte
 

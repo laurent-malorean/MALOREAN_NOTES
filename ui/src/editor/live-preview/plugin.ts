@@ -8,6 +8,7 @@ import {
   ViewPlugin,
   type ViewUpdate,
 } from "@codemirror/view";
+import { listHang } from "./list-hang";
 import { type Conceal, computePreview, type LineStyle } from "./preview";
 import { BulletWidget, CheckboxWidget, ImageWidget, RuleWidget } from "./widgets";
 
@@ -86,7 +87,7 @@ function needsRebuild(update: ViewUpdate): boolean {
 }
 // Stryker restore ConditionalExpression
 
-export const livePreview = ViewPlugin.fromClass(
+const marks = ViewPlugin.fromClass(
   class {
     decorations: DecorationSet;
     constructor(view: EditorView) {
@@ -99,3 +100,6 @@ export const livePreview = ViewPlugin.fromClass(
   },
   { decorations: (plugin) => plugin.decorations },
 );
+
+/** L'aperçu en direct : la syntaxe masquée ou dessinée, et le retrait suspendu des éléments de liste. */
+export const livePreview = [marks, listHang];

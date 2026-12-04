@@ -901,15 +901,26 @@ button {
   padding: 0 var(--space-2xl);
   caret-color: var(--accent);
 }
+/* Retrait suspendu d'un élément de liste (--list-hang, en em, posé par l'éditeur d'après la largeur mesurée de la
+   marque) : la ligne est décalée de ce retrait et sa première rangée y revient, si bien que les rangées suivantes
+   commencent sous le début du texte. Sans élément de liste, le retrait est nul. */
 .editor .cm-line {
-  padding: 0;
+  --list-hang-width: calc(var(--list-hang, 0) * 1em);
+  padding: 0 0 0 var(--list-hang-width);
+  text-indent: calc(-1 * var(--list-hang-width));
+}
+/* Les éléments dessinés dans la ligne (puce, séparateur, texte d'image manquante) ne reprennent pas son retrait. */
+.editor .cm-line .cm-lp-bullet,
+.editor .cm-line .cm-lp-rule,
+.editor .cm-line .cm-lp-image-missing {
+  text-indent: 0;
 }
 /* Cahier de recherche : une barre à gauche de chaque entrée, sur toute sa hauteur ; l'espace
    avant l'entrée est en haut de sa première ligne, sans barre. Elle se dessine en image de fond
    (jamais par le raccourci `background`, qui effacerait le fond d'un bloc de code) et au même
    endroit sur toutes les lignes, quel que soit leur contenu (fiche 0097). */
 .editor .cm-line.entry-bar {
-  padding-left: var(--entry-text-indent);
+  padding-left: calc(var(--entry-text-indent) + var(--list-hang-width));
   background-image: linear-gradient(var(--entry-bar), var(--entry-bar));
   background-position: left bottom;
   background-size: var(--entry-bar-width) 100%;
@@ -925,7 +936,7 @@ button {
    la barre ; le trait de la citation est une seconde image de fond, à droite de la barre. */
 .editor .cm-line.entry-bar.cm-lp-quote {
   border-left: 0;
-  padding-left: calc(var(--entry-text-indent) + 1em) !important;
+  padding-left: calc(var(--entry-text-indent) + 1em + var(--list-hang-width)) !important;
   background-image:
     linear-gradient(var(--entry-bar), var(--entry-bar)),
     linear-gradient(var(--border), var(--border));
@@ -1200,7 +1211,7 @@ button {
 }
 .editor .cm-lp-quote {
   border-left: 3px solid var(--border);
-  padding-left: 1em !important;
+  padding-left: calc(1em + var(--list-hang-width)) !important;
   color: var(--muted);
 }
 .editor .cm-lp-front-matter {
