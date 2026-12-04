@@ -36,6 +36,9 @@ function setup(
     })),
     technicalLogFolder: vi.fn(async () => "/Users/moi/Library/Application Support/notes/logs"),
     openTechnicalLogFolder: vi.fn(async () => null),
+    componentsHealth: vi.fn(async () => []),
+    buildDiagnostic: vi.fn(async () => ""),
+    saveDiagnostic: vi.fn(async (): Promise<string | null> => null),
   };
   const reload = vi.fn();
   const shown: string[] = [];

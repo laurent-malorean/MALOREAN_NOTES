@@ -119,7 +119,11 @@ test("dans une grande fenêtre, aucune catégorie ne défile pour rien", async (
     const overflow = await panel.evaluate((p) => p.scrollHeight - p.clientHeight);
     // « Brancher une IA » avec une clé montre la clé, ses deux blocs de configuration, la liste des espaces et celle
     // des outils : elle dépasse vraiment et défile dans sa zone, ce qui n'est pas « pour rien ».
-    if (name !== "Brancher une IA") expect(overflow).toBeLessThanOrEqual(1);
+    // « Journal technique » montre, avec sa version et son dossier, les six composants vérifiés et le diagnostic local
+    // (fiche 0169) : son contenu dépasse vraiment une fenêtre d'essai de 1000 px et défile dans sa zone.
+    if (name !== "Brancher une IA" && name !== "Journal technique") {
+      expect(overflow).toBeLessThanOrEqual(1);
+    }
   }
 });
 

@@ -80,7 +80,11 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
       return t("reglages-categorie-journal-technique");
     },
     get groups() {
-      return [t("reglages-categorie-journal-technique")];
+      return [
+        t("reglages-categorie-journal-technique"),
+        t("reglages-composants-titre"),
+        t("reglages-diagnostic-titre"),
+      ];
     },
   },
   {

@@ -16,6 +16,7 @@ mod content_type;
 mod crm;
 mod crm_change;
 mod favorites;
+mod health;
 mod links;
 mod mcp_servers;
 mod meaning;
@@ -51,6 +52,7 @@ pub use crm_change::{
     StageChangeItem,
 };
 pub use favorites::{FavoritesNoteItem, RemovedLineItem};
+pub use health::{ComponentHealthItem, ComponentItem, HealthReasonItem, HealthStatusItem};
 pub use links::{LinkResolutionItem, LinkableItem};
 pub use mcp_servers::{McpServerItem, McpServersItem, ServerStateItem};
 pub use meaning::{

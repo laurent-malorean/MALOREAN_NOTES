@@ -2,8 +2,19 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { AppBuildItem } from "./generated/AppBuildItem";
 import type { AppWarningsItem } from "./generated/AppWarningsItem";
+import type { ComponentHealthItem } from "./generated/ComponentHealthItem";
+import type { ComponentItem } from "./generated/ComponentItem";
+import type { HealthReasonItem } from "./generated/HealthReasonItem";
+import type { HealthStatusItem } from "./generated/HealthStatusItem";
 
-export type { AppBuildItem, AppWarningsItem };
+export type {
+  AppBuildItem,
+  AppWarningsItem,
+  ComponentHealthItem,
+  ComponentItem,
+  HealthReasonItem,
+  HealthStatusItem,
+};
 
 /** Les avertissements du moment : l'index de l'espace de travail ouvert est à reconstruire, des préférences illisibles ont été mises de côté. */
 export const appWarnings = () => invoke<AppWarningsItem>("app_warnings");
@@ -13,3 +24,9 @@ export const technicalLogFolder = () => invoke<string>("technical_log_folder");
 export const openTechnicalLogFolder = () => invoke<null>("open_technical_log_folder");
 /** Le numéro de version et le commit Git exact dont l'application est construite, fixés à la compilation. */
 export const appBuildInfo = () => invoke<AppBuildItem>("app_build_info");
+/** L'état de chaque composant, vérifié maintenant (fiche 0169) : à la demande seulement. */
+export const componentsHealth = () => invoke<ComponentHealthItem[]>("components_health");
+/** Le texte du diagnostic local, à montrer avant tout enregistrement. */
+export const buildDiagnostic = () => invoke<string>("build_diagnostic");
+/** Fait choisir un fichier dans la fenêtre d'enregistrement du Mac et y écrit ce texte ; rien (`null`) si l'utilisateur annule, sinon l'emplacement écrit. */
+export const saveDiagnostic = (text: string) => invoke<string | null>("save_diagnostic", { text });

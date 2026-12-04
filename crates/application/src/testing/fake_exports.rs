@@ -45,6 +45,10 @@ impl ExportStore for InMemoryExportStore {
         Ok(())
     }
 
+    fn write_text(&self, destination: &ExportDestination, text: &str) -> Result<(), StoreError> {
+        self.write_image(destination, text.as_bytes())
+    }
+
     fn write_image(&self, destination: &ExportDestination, bytes: &[u8]) -> Result<(), StoreError> {
         self.files
             .lock()

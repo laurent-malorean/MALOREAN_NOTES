@@ -29,6 +29,7 @@ mod permanent_socket;
 mod sqlite_index;
 mod sqlite_meaning_index;
 mod system_clock;
+mod system_probes;
 mod technical_log;
 mod web_guard;
 
@@ -53,6 +54,7 @@ pub use permanent_socket::{PermanentSocket, connection_folder, connection_socket
 pub use sqlite_index::{FORMAT_VERSION, SqliteIndex, SqliteIndexes};
 pub use sqlite_meaning_index::SqliteMeaningIndex;
 pub use system_clock::{SystemClock, SystemUptime};
+pub use system_probes::SystemProbes;
 pub use technical_log::{
     ALLOWED_FIELDS, ALLOWED_SPAN_FIELDS, DEFAULT_LEVEL, FILE_BYTES, FOLDER_BYTES, KEPT_DAYS,
     LogLimits, LogTime, TechnicalLog, TechnicalLogLayer, level_named, log_filter,

@@ -182,6 +182,31 @@ impl LogFiles {
         entries
     }
 
+    /// Les `count` dernières lignes des fichiers du journal, des plus anciennes aux plus récentes :
+    /// les fichiers sont lus du plus récent au plus ancien, jusqu'à en avoir assez. Un fichier
+    /// illisible est passé.
+    pub(super) fn recent_lines(&self, count: usize) -> Vec<String> {
+        let mut newest_first: Vec<String> = Vec::new();
+        for entry in self.entries().into_iter().rev() {
+            if newest_first.len() >= count {
+                break;
+            }
+            let Ok(bytes) = fs::read(&entry.path) else {
+                continue;
+            };
+            let text = String::from_utf8_lossy(&bytes);
+            newest_first.extend(
+                text.lines()
+                    .rev()
+                    .filter(|line| !line.is_empty())
+                    .take(count - newest_first.len())
+                    .map(str::to_owned),
+            );
+        }
+        newest_first.reverse();
+        newest_first
+    }
+
     /// Supprime les fichiers de plus de `days` jours, puis les plus anciens tant que le dossier
     /// dépasse sa taille ; le plus récent reste toujours.
     fn prune(&self, today: Date) {

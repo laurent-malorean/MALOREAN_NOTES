@@ -18,6 +18,9 @@ mod fiche_folder_filled_tests;
 #[cfg(test)]
 mod fiche_folder_reserved_tests;
 mod folders;
+mod health;
+#[cfg(test)]
+mod health_tests;
 mod history;
 mod index;
 mod link_choices;
@@ -76,6 +79,7 @@ pub use favorites_note::{FavoritesNote, ManageFavoritesNote};
 pub use folders::{
     CreateFolder, ListFolders, ListShownFolders, MoveFolder, RenameFolder, TrashFolder,
 };
+pub use health::{BuildDiagnostic, BuildFacts, CheckComponents, OpenSources};
 pub use history::{
     CompareVersion, KeepVersion, KeepVersionsBeforeChange, ListVersions, ReadVersion,
     RestoreVersion,

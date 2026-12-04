@@ -18,9 +18,13 @@ function setup() {
       () => new Promise<string>((resolve, reject) => reads.push({ resolve, reject })),
     ),
     openTechnicalLogFolder: vi.fn(async (): Promise<null> => null),
+    componentsHealth: vi.fn(async () => []),
+    buildDiagnostic: vi.fn(async () => ""),
+    saveDiagnostic: vi.fn(async (): Promise<string | null> => null),
   };
   const settings = createTechnicalLogSettings({
     backend,
+    show: () => undefined,
     run: (action) => void action.catch((error) => errors.push(error)),
   });
   const open = () => {
@@ -28,7 +32,15 @@ function setup() {
     document.body.replaceChildren(group);
     return group;
   };
-  return { reads, builds, errors, backend, open };
+  return { reads, builds, errors, backend, open, settings };
+}
+
+/** Les trois parties de la catégorie, telles que les réglages les montrent. */
+function setupGroups(): HTMLElement[] {
+  const t = setup();
+  const parts = [...(t.settings.settingsGroups() as HTMLElement[])];
+  document.body.replaceChildren(...parts);
+  return parts;
 }
 
 const button = (group: HTMLElement) => group.querySelector("button") as HTMLButtonElement;
@@ -44,7 +56,7 @@ const buildError = (group: HTMLElement) =>
 afterEach(() => document.body.replaceChildren());
 
 describe("réglages : le journal technique (fiche 0153)", () => {
-  it("dit à quoi il sert et ce qu'il ne contient jamais, sans écran de diagnostic", () => {
+  it("dit à quoi il sert et ce qu'il ne contient jamais, sans jamais montrer le journal lui-même", () => {
     const t = setup();
     const group = t.open();
     expect(group.querySelector("legend")?.textContent).toBe("Journal technique");
@@ -52,6 +64,15 @@ describe("réglages : le journal technique (fiche 0153)", () => {
     expect(purpose).toMatch(/Jamais le contenu de vos notes/);
     expect(purpose).toMatch(/Rien n'est envoyé hors de ce Mac/);
     expect(group.querySelectorAll("button")).toHaveLength(1);
+  });
+
+  it("ajoute, après le dossier, les parties « État des composants » et « Diagnostic local »", () => {
+    const all = setupGroups();
+    expect(all.map((part) => part.querySelector("legend")?.textContent)).toEqual([
+      "Journal technique",
+      "État des composants",
+      "Diagnostic local",
+    ]);
   });
 
   it("montre la lecture en cours : bouton grisé, pas d'erreur", () => {

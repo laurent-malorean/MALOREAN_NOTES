@@ -1,0 +1,82 @@
+/* Réglages, « État des composants » : une liste de lignes (composant, état, raison). L'état se dit par un mot ; la pastille ne fait que le doubler. */
+.component-health {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+.component-health .tool {
+  align-self: flex-start;
+}
+.component-health-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+.component-health-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(6rem, 8rem) 1fr;
+  gap: var(--space-xs) var(--space-s);
+  align-items: baseline;
+  padding: var(--space-xs) var(--space-s);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+}
+.component-health-name {
+  font-weight: var(--weight-strong);
+  overflow-wrap: anywhere;
+}
+.component-health-status {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+.component-health-status::before {
+  content: "";
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.component-health-status[data-status="operational"]::before {
+  background: var(--success);
+}
+.component-health-status[data-status="degraded"]::before {
+  background: var(--warning);
+}
+.component-health-status[data-status="unavailable"]::before {
+  background: var(--danger);
+}
+.component-health-reason {
+  overflow-wrap: anywhere;
+}
+/* Fenêtre étroite : le nom, l'état et la raison passent l'un sous l'autre. */
+@media (max-width: 60rem) {
+  .component-health-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Réglages, « Diagnostic local » : le texte montré en entier, en lecture seule, ses lignes non coupées (on le fait défiler). */
+.diagnostic-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+.diagnostic-preview {
+  box-sizing: border-box;
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.85em;
+  padding: var(--space-xs) var(--space-s);
+  color: var(--text);
+  background: var(--code-block-background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  white-space: pre;
+  overflow: auto;
+  resize: vertical;
+}

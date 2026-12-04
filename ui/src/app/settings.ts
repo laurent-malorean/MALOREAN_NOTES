@@ -84,7 +84,11 @@ export function connectSettings(parts: SettingsParts, deps: SettingsDeps): AppSe
         .find((source) => source.languageRefusal?.())
         ?.languageRefusal?.() ?? null,
   });
-  const technicalLog = createTechnicalLogSettings({ backend: deps.backend, run: deps.run });
+  const technicalLog = createTechnicalLogSettings({
+    backend: deps.backend,
+    run: deps.run,
+    show: deps.show,
+  });
   const open = () => {
     const extra = [language, technicalLog, ...deps.groups()].flatMap((source) =>
       source.settingsGroups(),

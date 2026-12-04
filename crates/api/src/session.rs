@@ -13,6 +13,7 @@ mod export;
 mod favorites;
 mod folders;
 mod gestures;
+mod health;
 mod history;
 mod index;
 mod interface_language;
@@ -118,6 +119,8 @@ pub struct Session {
     rebuilt: Mutex<HashMap<String, Moment>>,
     /// La mesure des opérations lentes, écrites au journal technique (fiche 0167).
     timer: OperationTimer,
+    /// Ce que la vérification des composants demande au Mac (fiche 0169) ; sans lui, elle ne sait rien en dire.
+    probes: Option<Arc<dyn application::HealthProbes>>,
 }
 
 /// L'espace de travail ouvert : où il est, ses notes, leur index (de mots et de sens) et leur
@@ -180,6 +183,7 @@ impl Session {
             download: Mutex::new(None),
             rebuilt: Mutex::default(),
             timer: OperationTimer::default(),
+            probes: None,
         }
     }
 

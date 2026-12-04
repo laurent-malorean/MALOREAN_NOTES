@@ -19,6 +19,10 @@
 # `tracing::subscriber::with_default` ni `set_default` : seul, un tel abonné fait ignorer en silence, selon l'ordre des
 # tests, un événement que l'abonné d'un autre test a vu en premier (doc/developpement/code.md). Ce fichier est le seul permis.
 #
+# Un troisième contrôle, sur le diagnostic local (fiche 0169) : dès que `crates/domain/src/diagnostic.rs` existe, sa preuve de
+# confidentialité `crates/app/tests/diagnostic_privacy.rs` (le test `nothing_personal_reaches_the_diagnostic`, jeu de données piégé,
+# joué avec les tests de la barrière) doit exister : le diagnostic ne se livre pas sans elle.
+#
 # Sortie : 0 tout est conforme ; 1 sinon, avec chaque écart lisible (fichier:ligne, ce qui est refusé).
 # JOURNAL_RACINE : racine du dépôt à lire (celle du dépôt par défaut ; preuves : scripts/test-controle-journal-technique.sh).
 set -euo pipefail
@@ -128,5 +132,13 @@ while IFS= read -r file; do
     errors=$((errors + 1))
   }
 done < <(find "$ROOT/crates" -name '*.rs' | sort)
+
+if [ -f "$ROOT/crates/domain/src/diagnostic.rs" ]; then
+  proof=$ROOT/crates/app/tests/diagnostic_privacy.rs
+  if ! grep -q 'fn nothing_personal_reaches_the_diagnostic' "$proof" 2>/dev/null; then
+    printf '✗ crates/domain/src/diagnostic.rs : la preuve de confidentialité crates/app/tests/diagnostic_privacy.rs (nothing_personal_reaches_the_diagnostic) manque\n' >&2
+    errors=$((errors + 1))
+  fi
+fi
 
 [ "$errors" -eq 0 ] || exit 1

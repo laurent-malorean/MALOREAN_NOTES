@@ -6,6 +6,8 @@ use std::path::Path;
 use application::{ExportStore, ExportedAttachment, StoreError};
 use domain::export::ExportDestination;
 
+use crate::fs_temporary::{discard, write_temporary};
+
 /// Écrit les fichiers exportés à l'emplacement choisi dans la fenêtre d'enregistrement.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct FsExportStore;
@@ -32,6 +34,17 @@ impl ExportStore for FsExportStore {
                 .map_err(|e| unavailable(&e))?;
         }
         Ok(())
+    }
+
+    fn write_text(&self, destination: &ExportDestination, text: &str) -> Result<(), StoreError> {
+        let target = Path::new(destination.location());
+        let folder = Path::new(destination.folder());
+        let temporary =
+            write_temporary(folder, text.as_bytes(), None).map_err(|e| unavailable(&e))?;
+        fs::rename(&temporary, target).map_err(|error| {
+            discard(&temporary);
+            unavailable(&error)
+        })
     }
 
     fn write_image(&self, destination: &ExportDestination, bytes: &[u8]) -> Result<(), StoreError> {

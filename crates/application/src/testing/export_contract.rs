@@ -31,6 +31,15 @@ pub fn export_contract<F: ExportFolder>(fresh: impl Fn() -> F) {
     an_existing_file_is_replaced(&fresh());
     attachments_go_in_the_attachment_folder_of_the_export(&fresh());
     an_image_is_written_as_is_and_replaces_an_existing_one(&fresh());
+    a_text_is_written_as_is_and_replaces_an_existing_one(&fresh());
+}
+
+fn a_text_is_written_as_is_and_replaces_an_existing_one(folder: &impl ExportFolder) {
+    let location = format!("{}/diagnostic.txt", folder.location());
+    let destination = ExportDestination::parse(&location).unwrap();
+    folder.write_text(&destination, "ancien\n").unwrap();
+    folder.write_text(&destination, "nouveau\nbis\n").unwrap();
+    assert_eq!(folder.read(&location), Some(b"nouveau\nbis\n".to_vec()));
 }
 
 fn an_image_is_written_as_is_and_replaces_an_existing_one(folder: &impl ExportFolder) {
