@@ -63,6 +63,7 @@ class TagBar implements NoteTags {
       const tags = await this.deps.read(path);
       if (generation === this.generation) this.render(tags, this.suggestions);
     } catch {
+      // Comme à l'ouverture : des étiquettes qu'on ne lit pas ne se montrent pas.
       if (generation === this.generation) this.hide();
     }
   }

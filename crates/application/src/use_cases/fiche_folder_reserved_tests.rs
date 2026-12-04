@@ -264,6 +264,18 @@ fn a_crm_is_not_moved_into_the_folder_of_the_fiches_of_another() {
 }
 
 #[test]
+fn a_crm_that_cannot_be_read_does_not_open_its_folder_of_fiches_to_an_ordinary_note() {
+    let store = workspace();
+    store.fail_reads_of(&path("toto/crm1.md"));
+    let result = MoveNote::new(&store).execute(&path("racine.md"), &folder("toto/crm1/actions"));
+    assert!(
+        matches!(result, Err(AppError::StorageUnavailable(_))),
+        "{result:?}"
+    );
+    assert!(store.read(&path("racine.md")).is_ok());
+}
+
+#[test]
 fn a_fiche_still_moves_inside_the_folder_of_its_crm() {
     let store = workspace();
     store.create_folder(&folder("toto/crm1/autres")).unwrap();

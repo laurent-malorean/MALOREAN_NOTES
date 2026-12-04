@@ -22,8 +22,10 @@ pub(crate) const TRASH_FOLDER: &str = ".trash";
 const HIDDEN_PREFIX: char = '.';
 
 mod checks;
+mod moving;
 mod opener;
 
+use moving::{move_into_place, move_with_attachments, rename_attachments};
 pub use opener::FsWorkspaceOpener;
 
 /// Les notes d'un dossier de l'espace de travail.
@@ -162,6 +164,21 @@ impl FsNoteStore {
         Ok(())
     }
 
+    /// Retire de la corbeille `folder` et ses parents vides une fois la restauration faite : la note
+    /// ou le dossier est déjà revenu, un nettoyage qui échoue ne peut pas défaire la restauration
+    /// (ni la faire annoncer comme un échec, l'historique et l'index ne la suivraient plus). Le
+    /// dossier vide qui reste n'est que du bruit ; le journal technique le dit.
+    fn prune_after_restore(&self, folder: &Folder) {
+        if let Err(error) = self.prune(folder) {
+            tracing::warn!(
+                operation = "restore-from-trash",
+                result = "cleanup-failed",
+                cause = %error.technical_cause(),
+                "restauré, mais un dossier vide de la corbeille n'a pas pu être retiré"
+            );
+        }
+    }
+
     /// Toutes les notes, à toute profondeur.
     fn all_notes(&self, folders: &[Folder]) -> Result<Vec<StoredNote>, StoreError> {
         let mut notes = self.list(&Folder::root())?;
@@ -292,7 +309,11 @@ impl NoteStore for FsNoteStore {
         fs::rename(self.path(from), self.path(to)).map_err(|e| not_found_or(from, e))?;
         let old_assets = self.attachment_path(from);
         if old_assets.is_dir() {
-            fs::rename(old_assets, new_assets).map_err(unavailable)?;
+            rename_attachments(
+                (&old_assets, &new_assets),
+                (&self.path(to), &self.path(from)),
+            )
+            .map_err(unavailable)?;
         }
         Ok(())
     }
@@ -404,7 +425,8 @@ impl NoteStore for FsNoteStore {
             (self.path(to), self.attachment_path(to)),
         )
         .map_err(|e| not_found_or(at, e))?;
-        trash.prune(at.folder())
+        trash.prune_after_restore(at.folder());
+        Ok(())
     }
 
     fn restore_folder(&self, at: &Folder, to: &Folder) -> Result<(), StoreError> {
@@ -420,7 +442,8 @@ impl NoteStore for FsNoteStore {
             return trash.prune(at);
         }
         move_into_place(&trash.folder_path(at), &self.folder_path(to)).map_err(unavailable)?;
-        trash.prune(&at.parent().unwrap_or_else(Folder::root))
+        trash.prune_after_restore(&at.parent().unwrap_or_else(Folder::root));
+        Ok(())
     }
 
     fn empty_trash(&self) -> Result<(), StoreError> {
@@ -528,26 +551,6 @@ impl NoteStore for FsNoteStore {
                 StoreError::Unavailable(format!("chemin illisible : {}", path.display()))
             })
     }
-}
-
-/// Déplace un fichier de note et, s'il existe, son dossier de pièces jointes.
-fn move_with_attachments(
-    (note, attachments): (PathBuf, PathBuf),
-    (to_note, to_attachments): (PathBuf, PathBuf),
-) -> io::Result<()> {
-    fs::rename(note, to_note)?;
-    if attachments.is_dir() {
-        fs::rename(attachments, to_attachments)?;
-    }
-    Ok(())
-}
-
-/// Déplace un dossier à `target`, en créant les dossiers qui manquent au-dessus.
-fn move_into_place(folder: &Path, target: &Path) -> io::Result<()> {
-    if let Some(parent) = target.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    fs::rename(folder, target)
 }
 
 fn modified(path: &Path) -> io::Result<Modified> {

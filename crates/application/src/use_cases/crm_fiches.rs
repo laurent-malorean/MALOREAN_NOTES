@@ -118,13 +118,12 @@ fn fiche_folder_around(
 ) -> Result<Option<(Folder, ContentType)>, AppError> {
     let mut current = Some(folder.clone());
     while let Some(candidate) = current {
-        if let Some(owner) = owner_of_fiche_folder(&candidate)
-            && let Ok(read) = store.read_indexed(&owner)
-            && owns_a_folder(&read.content)
-            && wanted(ContentType::of(&read.content))
+        if let Some((owner, content)) = owner_of(store, &candidate)?
+            && owns_a_folder(&content)
+            && wanted(ContentType::of(&content))
         {
-            let kind = ContentType::of(&read.content);
-            let mut notes = vec![NoteSummary::new(owner, &read.content, Modified(0))];
+            let kind = ContentType::of(&content);
+            let mut notes = vec![NoteSummary::new(owner, &content, Modified(0))];
             for inside in store.folders()?.iter().filter(|f| f.is_within(&candidate)) {
                 notes.extend(
                     store
@@ -140,6 +139,24 @@ fn fiche_folder_around(
         current = candidate.parent();
     }
     Ok(None)
+}
+
+/// La note qui porte le nom du dossier `folder` et son texte, si elle existe : un dossier sans
+/// cette note n'est le dossier d'aucun CRM. Un stockage qui ne la rend pas (disque illisible) est
+/// une erreur, jamais une absence : sinon la règle du dossier des fiches cesserait de s'appliquer
+/// le temps de la panne.
+fn owner_of(
+    store: &dyn NoteStore,
+    folder: &Folder,
+) -> Result<Option<(NotePath, String)>, AppError> {
+    let Some(owner) = owner_of_fiche_folder(folder) else {
+        return Ok(None);
+    };
+    match store.read_indexed(&owner) {
+        Ok(read) => Ok(Some((owner, read.content))),
+        Err(StoreError::NotFound(_)) => Ok(None),
+        Err(error) => Err(error.into()),
+    }
 }
 
 /// Refuse qu'un contenu de type `entering` arrive dans `folder` quand `folder` est le dossier des

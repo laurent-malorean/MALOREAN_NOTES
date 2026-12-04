@@ -35,6 +35,10 @@ struct State {
     files: BTreeMap<(Folder, String), Vec<u8>>,
     /// Les notes dont l'écriture échoue, pour essayer une écriture ratée.
     failing: BTreeSet<NotePath>,
+    /// Les dossiers où un déplacement de dossier échoue, pour essayer un retour en arrière raté.
+    failing_folder_targets: BTreeSet<Folder>,
+    /// Les notes dont la lecture échoue (elles existent, mais le stockage ne les rend pas).
+    unreadable_notes: BTreeSet<NotePath>,
     tick: u64,
     /// Écrire dans un dossier qui n'existe pas échoue, comme sur le disque.
     requiring_folders: bool,
@@ -162,6 +166,18 @@ impl InMemoryNoteStore {
         self.state().failing.insert(name.clone());
     }
 
+    /// Fait échouer tout déplacement de dossier vers `folder` ([`StoreError::Unavailable`]), jusqu'à
+    /// [`Self::stop_failing`] ; le dossier reste alors où il est.
+    pub fn fail_folder_moves_to(&self, folder: &Folder) {
+        self.state().failing_folder_targets.insert(folder.clone());
+    }
+
+    /// Fait échouer toute lecture de la note `name` ([`StoreError::Unavailable`]) alors qu'elle
+    /// existe, jusqu'à [`Self::stop_failing`].
+    pub fn fail_reads_of(&self, name: &NotePath) {
+        self.state().unreadable_notes.insert(name.clone());
+    }
+
     /// Le dossier de l'espace de travail ne se lit plus : la liste des noms d'un dossier échoue
     /// ([`StoreError::Unavailable`]), jusqu'à [`Self::stop_failing`].
     pub fn become_unreadable(&self) {
@@ -172,6 +188,8 @@ impl InMemoryNoteStore {
     pub fn stop_failing(&self) {
         let mut state = self.state();
         state.failing.clear();
+        state.failing_folder_targets.clear();
+        state.unreadable_notes.clear();
         state.unreadable = false;
     }
 
@@ -213,6 +231,9 @@ impl NoteStore for InMemoryNoteStore {
 
     fn read_indexed(&self, note: &NotePath) -> Result<IndexedNote, StoreError> {
         let state = self.state();
+        if state.unreadable_notes.contains(note) {
+            return Err(StoreError::Unavailable("disque illisible".to_owned()));
+        }
         let (content, modified) = state
             .notes
             .get(note)
@@ -318,6 +339,9 @@ impl NoteStore for InMemoryNoteStore {
     fn move_folder(&self, from: &Folder, to: &Folder) -> Result<(), StoreError> {
         let mut state = self.state();
         let parent = to.parent().unwrap_or_else(Folder::root);
+        if state.failing_folder_targets.contains(to) {
+            return Err(StoreError::Unavailable("disque plein".to_owned()));
+        }
         if !state.has_folder(from) {
             return Err(StoreError::FolderNotFound(from.clone()));
         }

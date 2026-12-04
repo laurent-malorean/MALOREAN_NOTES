@@ -29,6 +29,7 @@
   - [`code.md`](developpement/code.md) : les règles de qualité et leurs contrôles (TDD, couverture, mutation, temps de la CI) ;
   - [`design-system.md`](developpement/design-system.md) : le design system de l'interface (fiche 0164) : variables du thème, composants, relevé des valeurs encore en dur ;
   - [`performance.md`](developpement/performance.md) : le banc de mesure de performance (comment le lancer, ce qu'il mesure) et les chiffres mesurés de référence, avec leur contexte ;
+  - [`audit-erreurs-ignorees.md`](developpement/audit-erreurs-ignorees.md) : l'audit des erreurs ignorées (inventaire, classement, échecs partiels des opérations qui modifient des données, corrections, points à décider) ;
   - [`derive.md`](developpement/derive.md) : la dérive du projet (fiche 0168) : mesure reproductible (lignes, fichiers, outils MCP, commandes, exceptions), référence versionnée, avertissement au-delà de 15 % sans jamais refuser ;
   - [`travail-en-branches.md`](developpement/travail-en-branches.md) : une branche et un dossier de travail par fonction ;
   - [`demarrer-depuis-zero.md`](developpement/demarrer-depuis-zero.md) : cloner, installer les outils, compiler et jouer les contrôles depuis un clone neuf ; prérequis nécessaires et facultatifs, ce que GitHub prouve déjà, temps mesurés ;

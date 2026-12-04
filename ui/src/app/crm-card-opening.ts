@@ -51,6 +51,7 @@ export function createCardOpening({ backend, columns }: CardOpeningDeps): CardOp
         ? card
         : null;
     } catch {
+      // Une note ou un CRM illisible n'est pas une fiche à montrer : la note s'ouvre comme une note ordinaire, qui montrera elle-même l'erreur de lecture.
       return null;
     }
   };
