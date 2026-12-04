@@ -84,13 +84,30 @@ L'application refuse de créer ou de renommer un dossier avec un nom refusé ; e
 - Un fichier caché (`.DS_Store`, `.mon-brouillon.md`) n'est jamais une note.
 - Les notes d'un dossier sont les fichiers qui sont directement dedans ; celles des sous-dossiers appartiennent aux sous-dossiers.
 
+## Gestes par type de contenu
+
+Ce qu'un geste de l'utilisateur (ou d'un outil MCP) accepte ou refuse selon le type du contenu se retrouve ici, au lieu d'être recomposé à la main dans l'ontologie, les formats et les pages MCP. Chaque nouveau geste ajoute sa colonne ; une case non relevée dit « à relever » : elle se remplit d'après le code (le cas d'usage du geste), jamais d'après une supposition. Relevé du 04/12/2026, colonne « Renommer » d'après `rename_note` et l'ontologie (« Renommage d'un contenu », fiche 0090).
+
+| Type de contenu | Renommer | Déplacer | Corbeille | Exporter | Dupliquer |
+|---|---|---|---|---|---|
+| Note | oui, le titre `#` change | à relever | à relever | à relever | non existant |
+| Carte mentale | oui, le titre `#` change | à relever | à relever | à relever | non existant |
+| Cahier de recherche | oui, le titre `#` change | à relever | à relever | à relever | non existant |
+| Canvas | oui, le fichier prend le nom du titre | à relever | à relever | à relever | non existant |
+| CRM | oui, le dossier de ses fiches le suit | à relever | à relever | à relever | non existant |
+| Fiche de CRM | refusé (son écran a son champ de nom ; Rust refuse aussi) | à relever | à relever | à relever | non existant |
+| Agenda 12 | oui par l'outil `rename_note`, le dossier de ses événements le suit | à relever | à relever | à relever | non existant |
+| Événement d'un agenda 12, reporting | par l'outil : seule la ligne de titre change, le nom du fichier ne change jamais | à relever | à relever | à relever | non existant |
+
+**À décider** (`Dupliquer` est l'exemple de l'essai à froid du 04/12/2026, sans code livré) : quels types se dupliquent. L'essai avait choisi seul : note, carte mentale, cahier de recherche et reporting acceptés ; canvas, CRM, fiche, agenda 12 et événement refusés ; la décision revient à l'utilisateur.
+
 ## Nom de fichier d'une note
 
 Le **nom de fichier** d'une note suit son **titre** (le premier titre `#`, voir `doc/format/note.md`).
 
 ### Règle titre → nom de fichier (kebab-case)
 
-Le nom est le titre en kebab-case, suivi de `.md` :
+Le nom est le titre en kebab-case, suivi de `.md` (la règle est appliquée par le domaine : `FileName::from_title` dans `crates/domain/src/file_name.rs`, puis `arrive` de `crates/application/src/use_cases/unique_titles.rs` pour le numéro d'un titre pris, jamais par l'adaptateur de stockage) :
 
 1. les lettres accentuées perdent leurs accents (décomposition Unicode, marques diacritiques retirées) : `é` → `e`, `ç` → `c` ;
 2. les lettres A à Z passent en minuscules ;
@@ -146,7 +163,7 @@ L'application lit toute note dont le nom respecte « Notes et autres fichiers »
 - Il contient les fichiers joints à cette seule note, directement (pas de sous-dossier). Il n'apparaît jamais comme un dossier de notes.
 - Il est créé au premier fichier joint ; une note sans pièce jointe n'en a pas.
 - Il suit la note :
-  - renommer ou déplacer la note renomme ou déplace son dossier de pièces jointes, et les liens de la note vers ses pièces jointes sont réécrits (voir `doc/format/note.md`, section « Pièces jointes ») ;
+  - renommer ou déplacer la note renomme ou déplace son dossier de pièces jointes, et les liens de la note vers ses pièces jointes sont réécrits (voir `doc/format/note.md`, section « Pièces jointes ») ; la réécriture de ces liens est `domain::attachments::relink` (`crates/domain/src/attachments.rs`) ;
   - un renommage ou un déplacement est refusé si le dossier de pièces jointes du nom d'arrivée existe déjà ;
   - mettre la note à la corbeille y emporte son dossier de pièces jointes ; la restaurer le ramène.
 

@@ -103,7 +103,7 @@ L'application n'est pas signée par Apple : au premier lancement, faites un clic
 Construire l'application, depuis la racine du projet :
 
 ```sh
-(cd ui && npm install && npm run build)
+(cd ui && npm ci && npm run build)
 ui/node_modules/.bin/tauri build --bundles app --config '{"build":{"beforeBuildCommand":""}}'
 ```
 
