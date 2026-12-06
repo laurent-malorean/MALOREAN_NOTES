@@ -27,6 +27,7 @@ mod fs_crm_fiches;
 mod fs_edge_space_names;
 mod fs_exports;
 mod fs_folder_case;
+mod fs_folder_collisions;
 mod fs_gestures;
 mod fs_history;
 mod fs_markdown_extension;
