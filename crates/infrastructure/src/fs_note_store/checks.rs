@@ -115,3 +115,17 @@ impl FsNoteStore {
         Ok(Self::new(path))
     }
 }
+
+/// L'erreur du lien qui pose une pièce jointe sous son vrai nom : un nom déjà pris (une autre
+/// écriture l'a posé entre le contrôle et le lien) est « pièce jointe déjà présente », tout autre
+/// échec est un stockage indisponible.
+pub(super) fn link_failure(error: std::io::Error, file_name: String) -> StoreError {
+    match error.kind() {
+        std::io::ErrorKind::AlreadyExists => StoreError::AttachmentAlreadyExists(file_name),
+        _ => unavailable(error),
+    }
+}
+
+#[cfg(test)]
+#[path = "checks_tests.rs"]
+mod tests;
