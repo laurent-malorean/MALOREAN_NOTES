@@ -26,6 +26,7 @@ mod folders;
 mod moving;
 mod opener;
 
+use checks::link_failure;
 use moving::{move_into_place, move_with_attachments, rename_attachments};
 pub use opener::FsWorkspaceOpener;
 
@@ -510,10 +511,7 @@ impl NoteStore for FsNoteStore {
         let linked = fs::hard_link(&temporary, folder.join(&file_name));
         // Le fichier temporaire part dans tous les cas : seul le lien sous le vrai nom reste.
         discard(&temporary);
-        linked.map_err(|error| match error.kind() {
-            io::ErrorKind::AlreadyExists => StoreError::AttachmentAlreadyExists(file_name),
-            _ => unavailable(error),
-        })
+        linked.map_err(|error| link_failure(error, file_name))
     }
 
     fn attachment_location(

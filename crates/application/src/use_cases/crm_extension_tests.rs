@@ -166,3 +166,26 @@ fn the_crm_keeps_its_fiches_when_it_is_listed_under_the_capital_extension() {
             .is_some_and(|crm| crm.same_note_as(&path("Clients.MD")))
     );
 }
+
+#[test]
+fn among_two_files_named_alike_the_one_that_owns_a_folder_protects_it() {
+    // Volume qui distingue la casse : `Clients.md` et `Clients.MD` côte à côte, l'un est le CRM,
+    // l'autre une note ordinaire ; le dossier reste protégé par celui qui le possède, quel que soit
+    // l'ordre des noms.
+    for (owner, other) in [("Clients.md", "Clients.MD"), ("Clients.MD", "Clients.md")] {
+        let store = InMemoryNoteStore::with_notes(&[
+            (owner, CRM),
+            ("Clients/personnes/jean.md", PERSON),
+            ("Autre/x.md", "# X"),
+        ])
+        .with_case_twin(other, "# Ordinaire\n");
+        let intruder = CreateNote::new(&store).with_content(&folder("Clients"), "# Intrus\n");
+
+        assert_eq!(
+            intruder.unwrap_err(),
+            AppError::OnlyFichesInTheirFolder(folder("Clients")),
+            "le CRM est {owner}"
+        );
+        assert!(!files(&store).contains(&"Clients/intrus.md".to_owned()));
+    }
+}

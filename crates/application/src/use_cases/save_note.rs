@@ -496,6 +496,23 @@ mod tests {
     }
 
     #[test]
+    fn a_text_written_by_someone_else_is_never_overwritten_by_the_links_put_back() {
+        let store = store_refusing_to_rename(&[("voyage.md", "# Voyage")], "voyage.md");
+        store.edit_when_move_fails(&name("voyage.md"), "# Voyage\nécrit ailleurs");
+        let content = "# Lisbonne\n![vue](voyage.assets/vue.png)";
+        let result = SaveNote::new(&store, &FixedClock::default()).execute(
+            &name("voyage.md"),
+            content,
+            &Fingerprint::of("# Voyage"),
+        );
+        assert!(matches!(result, Err(AppError::StorageUnavailable(_))));
+        assert_eq!(
+            store.read(&name("voyage.md")).unwrap().content,
+            "# Voyage\nécrit ailleurs"
+        );
+    }
+
+    #[test]
     fn a_note_that_vanished_before_the_rename_is_still_an_error() {
         let store = InMemoryNoteStore::with_notes(&[("ancien-nom.md", "# Ancien")]);
         store.fail_moves_of(

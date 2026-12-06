@@ -91,3 +91,7 @@ fn same_folder_in(dir: &Path, name: &FolderName) -> Option<PathBuf> {
         })
         .map(|entry| entry.path())
 }
+
+#[cfg(test)]
+#[path = "folders_tests.rs"]
+mod tests;

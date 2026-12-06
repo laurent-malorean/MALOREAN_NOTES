@@ -174,15 +174,26 @@ pub(crate) fn handler<R: Runtime>(
     let own = own_handler::<R>();
     let active = Settings::from_environment(|name| env::var(name).ok()).is_some();
     move |invoke: Invoke<R>| {
-        let command = invoke.message.command();
-        let ours = command.starts_with(OWN_PREFIX) || (active && command == EXPORT_DIALOG);
-        if ours { own(invoke) } else { main(invoke) }
+        if is_ours(invoke.message.command(), active) {
+            own(invoke)
+        } else {
+            main(invoke)
+        }
     }
+}
+
+/// Vrai si la commande `command` est jouée par l'essai : les siennes (`essai_…`), et la fenêtre
+/// d'enregistrement seulement quand l'environnement demande un essai (`active`).
+fn is_ours(command: &str, active: bool) -> bool {
+    command.starts_with(OWN_PREFIX) || (active && command == EXPORT_DIALOG)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use application::testing::{FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore};
+    use tauri::Manager as _;
+    use tauri::test::{MockRuntime, mock_builder, mock_context, noop_assets};
 
     fn environment(report: &str, workspace: &str) -> impl Fn(&str) -> Option<String> {
         let (report, workspace) = (report.to_owned(), workspace.to_owned());
@@ -297,5 +308,126 @@ mod tests {
         let essai = Essai::from_environment();
         assert_eq!(essai.settings, None);
         assert!(essai.destination.lock().is_ok_and(|d| d.is_none()));
+    }
+
+    /// Une application simulée qui garde `essai` et une session sur un espace de travail en mémoire.
+    fn app_with(essai: Essai) -> tauri::App<MockRuntime> {
+        let session = Session::new(
+            Arc::new(FakeOpener::new(Arc::new(
+                InMemoryNoteStore::with_notes(&[]),
+            ))),
+            Arc::new(FakePreferences::default()),
+            Arc::new(FixedClock::default()),
+        );
+        mock_builder()
+            .manage(essai)
+            .manage(Arc::new(session))
+            .build(mock_context(noop_assets()))
+            .unwrap_or_else(|error| unreachable!("{error}"))
+    }
+
+    fn essai_with(settings: Option<Settings>) -> Essai {
+        Essai {
+            settings,
+            destination: Mutex::new(None),
+        }
+    }
+
+    fn settings_for(report: &Path) -> Settings {
+        Settings {
+            report: report.to_string_lossy().into_owned(),
+            workspace: "/e".into(),
+            scenarios: Some("PDF".into()),
+        }
+    }
+
+    #[test]
+    fn the_settings_command_gives_what_the_launch_asked_for() {
+        let settings = settings_for(Path::new("/r.json"));
+        let app = app_with(essai_with(Some(settings.clone())));
+        assert_eq!(essai_settings(app.state()), Some(settings));
+        let none = app_with(essai_with(None));
+        assert_eq!(essai_settings(none.state()), None);
+    }
+
+    #[test]
+    fn the_destination_command_keeps_the_file_and_creates_its_folder() -> io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        let path = folder.path().join("Exports/carte.png");
+        let path = path.to_string_lossy().into_owned();
+        let app = app_with(essai_with(None));
+        assert_eq!(essai_set_destination(app.state(), path.clone()), Ok(()));
+        assert!(folder.path().join("Exports").is_dir());
+        let essai = app.state::<Essai>();
+        assert_eq!(
+            essai.destination.lock().map(|d| d.clone()).ok(),
+            Some(Some(path))
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn a_destination_whose_folder_cannot_be_made_is_refused_and_not_kept() -> io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        let blocker = folder.path().join("fichier");
+        fs::write(&blocker, "x")?;
+        let path = blocker.join("carte.png").to_string_lossy().into_owned();
+        let app = app_with(essai_with(None));
+        let result = essai_set_destination(app.state(), path.clone());
+        assert!(result.is_err_and(|message| message.starts_with(&format!("{path} : "))));
+        let essai = app.state::<Essai>();
+        assert_eq!(essai.destination.lock().map(|d| d.clone()).ok(), Some(None));
+        Ok(())
+    }
+
+    #[test]
+    fn the_report_command_writes_the_report_where_the_launch_said() -> io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        let report = folder.path().join("rapport.json");
+        let app = app_with(essai_with(Some(settings_for(&report))));
+        assert_eq!(
+            essai_write_report(app.state(), "{\"ok\":true}".into()),
+            Ok(())
+        );
+        assert_eq!(fs::read_to_string(&report)?, "{\"ok\":true}");
+        Ok(())
+    }
+
+    #[test]
+    fn the_report_command_without_an_essai_is_an_error_and_writes_nothing() {
+        let app = app_with(essai_with(None));
+        let result = essai_write_report(app.state(), "{}".into());
+        assert!(result.is_err_and(|message| message.contains("aucun essai demandé")));
+    }
+
+    #[test]
+    fn the_save_window_of_the_essai_gives_the_chosen_file_once_and_remembers_it() {
+        let app = app_with(essai_with(None));
+        let path = "/Users/moi/Exports/carte.png";
+        if let Ok(mut destination) = app.state::<Essai>().destination.lock() {
+            *destination = Some(path.to_owned());
+        }
+        let chosen = choose_export_file(app.state(), app.state());
+        assert_eq!(
+            chosen,
+            Ok(Some(ExportFile {
+                path: path.to_owned(),
+                folder: "/Users/moi/Exports".to_owned()
+            }))
+        );
+        let session = app.state::<Arc<Session>>();
+        assert!(session.chosen_destination(path).is_ok());
+        let again = choose_export_file(app.state(), app.state());
+        assert!(again.is_err_and(|message| message.contains("aucun fichier d'export donné")));
+    }
+
+    #[test]
+    fn the_export_dialog_is_replaced_only_when_the_launch_asks_for_an_essai() {
+        assert!(is_ours("choose_export_file", true));
+        assert!(!is_ours("choose_export_file", false));
+        assert!(is_ours("essai_quit", false));
+        assert!(is_ours("essai_write_report", true));
+        assert!(!is_ours("open_note", true));
+        assert!(!is_ours("open_note", false));
     }
 }

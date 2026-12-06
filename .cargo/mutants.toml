@@ -30,4 +30,14 @@ exclude_globs = ["crates/application/src/testing/**", "crates/app/src/main.rs"]
 # désignée avec son type de retour (`ApiError`) : celle de l'essai de l'application réelle
 # (`crates/app/src/essai.rs`, retour `String`) porte le même nom et reste mutée (crate `app`, fiche 0059).
 # Condition de retrait : un simulateur de fenêtres de choix dans Tauri.
-exclude_re = ["choose_export_file -> Result<Option<ExportFile>, ApiError>", "choose_workspace_folder", "open_voice_privacy_settings"]
+#
+# motif : trois erreurs que aucun test ne peut observer (nuit du 05/12). (1) `save_diagnostic` de l'api
+# ouvre la fenêtre d'enregistrement du Mac, que le simulateur de Tauri n'a pas (comme
+# `choose_export_file`) ; ce qu'elle fait avant et après est testé par `Session::save_diagnostic`.
+# (2) `essai_quit` (crate `app`) quitte le programme : la demande de sortie du simulateur de Tauri
+# lève `unimplemented!()` ; seul l'essai de l'application réelle la joue. (3) `||` en `&&` dans
+# `FsNoteStore::folder_path` : si le dossier donné existe, chaque niveau de la boucle existe aussi
+# et la boucle recompose le même chemin, aucun comportement observable ne change (erreur équivalente).
+# Condition de retrait : (1) et (2) un simulateur de fenêtres et de sortie dans Tauri ; (3) la
+# suppression du raccourci `given.exists()`.
+exclude_re = ["choose_export_file -> Result<Option<ExportFile>, ApiError>", "choose_workspace_folder", "open_voice_privacy_settings", "save_diagnostic -> Result<Option<String>, ApiError>", "essai_quit", "replace \\|\\| with && in FsNoteStore::folder_path"]

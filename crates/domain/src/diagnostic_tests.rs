@@ -352,6 +352,25 @@ fn a_line_that_is_not_a_journal_line_is_counted_and_never_copied() {
 }
 
 #[test]
+fn a_date_must_start_with_a_digit_and_hold_only_date_characters() {
+    let with = |ts: &str| {
+        let raw = format!(r#"{{"ts":"{ts}","level":"WARN","component":"api"}}"#);
+        render_diagnostic(&input(&[], None, &[raw]))
+    };
+    // Valide : commence par un chiffre, rien que des caractères de date.
+    assert!(with("2026-12-04T10:00:00.123Z").contains("(most recent lines, 1 kept)"));
+    // Commence par un chiffre mais porte un autre caractère : refusée, jamais copiée.
+    let mixed = with("2026-12-04 /Users/laurent");
+    assert!(mixed.contains("lines-not-recognised: 1\n"));
+    assert!(!mixed.contains("laurent"));
+    // Ne commence pas par un chiffre bien que tous ses caractères soient permis.
+    assert!(with("T10:00:00Z").contains("lines-not-recognised: 1\n"));
+    // Les caractères permis mais plus de 30 : refusée ; 30 exactement : gardée.
+    assert!(with(&format!("1{}", "0".repeat(30))).contains("lines-not-recognised: 1\n"));
+    assert!(with(&format!("1{}", "0".repeat(29))).contains("(most recent lines, 1 kept)"));
+}
+
+#[test]
 fn every_reason_is_written_with_its_status() {
     let all: Vec<ComponentHealth> = [HealthReason::NotCheckable]
         .into_iter()
