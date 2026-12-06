@@ -42,6 +42,8 @@ struct State {
     unreadable_notes: BTreeSet<NotePath>,
     /// Les notes dont le déplacement ou le renommage échoue, avec l'erreur rendue.
     failing_moves: BTreeMap<NotePath, StoreError>,
+    /// Le texte qu'une autre personne écrit dans la note au moment où son déplacement échoue.
+    edits_on_failed_move: BTreeMap<NotePath, String>,
     tick: u64,
     /// Écrire dans un dossier qui n'existe pas échoue, comme sur le disque.
     requiring_folders: bool,
@@ -165,6 +167,7 @@ impl InMemoryNoteStore {
         state.failing_folder_targets.clear();
         state.unreadable_notes.clear();
         state.failing_moves.clear();
+        state.edits_on_failed_move.clear();
         state.unreadable = false;
     }
 
@@ -172,6 +175,8 @@ impl InMemoryNoteStore {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
+
+mod unusual;
 
 impl NoteStore for InMemoryNoteStore {
     fn lock_note(&self, note: &NotePath) -> NoteGuard<'_> {
@@ -260,8 +265,13 @@ impl NoteStore for InMemoryNoteStore {
 
     fn move_note(&self, from: &NotePath, to: &NotePath) -> Result<(), StoreError> {
         let mut state = self.state();
-        if let Some(error) = state.failing_moves.get(from) {
-            return Err(error.clone());
+        if let Some(error) = state.failing_moves.get(from).cloned() {
+            if let Some(text) = state.edits_on_failed_move.get(from).cloned()
+                && let Some((content, _)) = state.notes.get_mut(from)
+            {
+                content.clone_from(&text);
+            }
+            return Err(error);
         }
         if !state.notes.contains_key(from) {
             return Err(StoreError::NotFound(from.clone()));
