@@ -172,7 +172,7 @@ Réponses de l'utilisateur aux questions soulevées par le plan de test (recomma
 - **Deux définitions de même identifiant** : la première est lue, la seconde est ignorée et laissée telle quelle.
 - **Deux passages de même identifiant** : le premier est l'annotation, le second reste du texte ordinaire.
 - **Passages écrits à la main qui se chevauchent ou s'imbriquent** : le premier valide dans le texte est lu ; les autres sont ignorés ; le texte reste intact.
-- **Un passage tient sur une seule ligne** du texte (décision de l'architecte, plus sûre pour la première version) : un passage qui contient un retour à la ligne n'est pas lu, et une sélection sur deux lignes est refusée comme une sélection sur deux blocs.
+- **Un passage tient dans un seul bloc** (paragraphe, puce, titre…), comme décidé : un retour à la ligne simple à l'intérieur d'un même paragraphe est permis. Un passage qui traverse deux blocs n'est pas lu, et une sélection qui sort du bloc est refusée.
 - **Où est lue une définition** : n'importe où dans la note, si elle commence en colonne 1, hors bloc de code et hors citation. Les nouvelles définitions sont écrites en fin de note.
 - **Définition sur plusieurs lignes écrite à la main** : ses lignes de suite indentées font partie de l'annotation (comme GitHub). La carte montre le texte sur une ligne, les lignes jointes par des espaces ; une modification la réécrit sur une seule ligne ; une suppression retire toutes ses lignes.
 - **Définition vide écrite à la main** (`[^a-xxxx]:` sans texte) : lue comme une annotation vide.
