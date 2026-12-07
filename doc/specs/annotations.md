@@ -1,6 +1,6 @@
 # Annoter le texte d'une note
 
-Spécification fonctionnelle (07/12/2026), demandée par l'utilisateur : annoter des passages d'une note, comme les commentaires de Notion ou de Google Docs, mais sans discussion. **À valider par l'utilisateur** : les points marqués « proposé » n'ont pas encore été tranchés. Ce document se lit seul. Le format écrit dans le fichier est décrit dans `doc/format/note.md` (« Annotations »), seule référence sur ce point.
+Spécification fonctionnelle (07/12/2026), demandée par l'utilisateur : annoter des passages d'une note, comme les commentaires de Notion ou de Google Docs, mais sans discussion. **Validée par l'utilisateur le 07/12/2026** (y compris les points marqués « proposé »). Ce document se lit seul. Le format écrit dans le fichier est décrit dans `doc/format/note.md` (« Annotations »), seule référence sur ce point.
 
 ## 1. Besoin
 
