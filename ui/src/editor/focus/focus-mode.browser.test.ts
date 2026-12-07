@@ -48,7 +48,7 @@ function isFaded(element: HTMLElement | null, line: HTMLElement): boolean {
 
 /** Ouvre `marked` en mode focus `unit`, curseur sur le `|` ; ce qu'on voit, transition d'opacité finie. */
 async function focusedAt(marked: string, unit: "sentence" | "paragraph") {
-  const { parent, view, editor } = mount(marked.replace("|", ""));
+  const { parent, view, editor } = mount(marked.replace(/\|/g, ""));
   editor.setFocusMode(unit);
   view.dispatch({ selection: { anchor: marked.indexOf("|") } });
   await new Promise((resolve) => setTimeout(resolve, TRANSITION_MS));

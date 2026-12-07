@@ -227,8 +227,11 @@ fn a_note_content_or_a_secret_given_to_an_operation_never_reaches_the_file() {
     });
     let written = everything(&dir);
     assert!(written.contains("save-note"));
-    for secret in [content, token, search] {
-        assert!(!written.contains(secret), "{secret} est dans le journal");
+    for forbidden in [content, token, search] {
+        assert!(
+            !written.contains(forbidden),
+            "{forbidden} est dans le journal"
+        );
     }
 }
 

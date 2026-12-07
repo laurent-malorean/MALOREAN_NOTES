@@ -116,10 +116,10 @@ fn nothing_the_user_writes_and_no_secret_reaches_the_log() {
     ] {
         assert!(log.contains(told), "{told} manque :\n{log}");
     }
-    for secret in [CONTENT, TITLE, SEARCH, TOKEN, "notes/", "preferences.json"] {
+    for forbidden in [CONTENT, TITLE, SEARCH, TOKEN, "notes/", "preferences.json"] {
         assert!(
-            !log.contains(secret),
-            "{secret} est dans le journal :\n{log}"
+            !log.contains(forbidden),
+            "{forbidden} est dans le journal :\n{log}"
         );
     }
     for line in log.lines() {

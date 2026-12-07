@@ -5,7 +5,7 @@ import { ABBREVIATIONS, focusRange } from "./focus-range";
 /** Le passage mis en avant quand le curseur est sur le `|` de `marked`. */
 function focused(marked: string, unit: "sentence" | "paragraph"): string {
   const pos = marked.indexOf("|");
-  const doc = Text.of(marked.replace("|", "").split("\n"));
+  const doc = Text.of(marked.replace(/\|/g, "").split("\n"));
   const { from, to } = focusRange(doc, pos, unit);
   return doc.sliceString(from, to);
 }

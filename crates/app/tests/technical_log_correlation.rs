@@ -138,8 +138,8 @@ fn every_event_of_one_action_carries_the_same_number_across_layers() {
         .unwrap();
     assert!(outside.get("correlation").is_none(), "{outside}");
     let text = serde_json::to_string(&lines).unwrap();
-    for secret in [CONTENT, TITLE] {
-        assert!(!text.contains(secret), "{secret} est dans le journal");
+    for forbidden in [CONTENT, TITLE] {
+        assert!(!text.contains(forbidden), "{forbidden} est dans le journal");
     }
 }
 
