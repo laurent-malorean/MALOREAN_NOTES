@@ -62,6 +62,106 @@ Marquer des parties d'une note et y attacher une remarque courte, pour soi : « 
 └────────────────────────────────────────────┴──────────────────────────┘
 ```
 
+### 2.7 Cas limites
+
+Chaque critère donne une entrée et le résultat attendu. Les exemples utilisent `a-1111`, `a-2222`… comme identifiants ; « intact » veut dire identique à l'octet près. Ce qui n'est pas encore tranché est écrit dans le plan de test (`doc/changes/annotations/plan-de-test.md`), pas ici.
+
+#### Lecture du format
+
+- **Passage sans définition.** Une note contient `Texte ==abc==[^a-1111] fin` et aucune ligne `[^a-1111]:` → le panneau est vide, le texte est intact, aucune définition n'est créée.
+- **Passage vide.** `Texte ====[^a-1111] fin` avec sa définition → ce n'est pas une annotation : aucune carte, aucun surlignage.
+- **Surlignage sans renvoi.** `Texte ==abc== fin` → texte ordinaire, aucune carte, intact ; la note n'est pas réécrite.
+- **Définition orpheline.** Une note qui ne contient que du texte et la ligne `[^a-9zzz]: reste` → le panneau est vide ; la définition n'est pas une annotation.
+- **Vraie note de bas de page.** `Texte[^1]` et `[^1]: source` → aucune carte ; annoter, modifier ou supprimer une autre annotation de la même note laisse ces deux lignes intactes. Un renvoi `[^a]` ou `[^abcd]` (sans le préfixe `a-` et ses 4 caractères) est lui aussi une vraie note de bas de page.
+- **Identifiant mal formé.** `==abc==[^a-12]` (2 caractères), `==abc==[^a-12345]` (5), `==abc==[^a-AB12]` (majuscules), `==abc==[^b-1111]` (autre préfixe), chacun avec sa définition → aucune carte, aucun surlignage.
+- **Bloc de code.** `==abc==[^a-1111]` dans un bloc de code (entouré de ```` ``` ```` ou indenté de 4 espaces) ou dans du code en ligne (`` `==abc==[^a-1111]` ``) → aucune carte, aucun surlignage ; le contenu du bloc de code n'est pas modifié.
+- **Code en ligne entouré en entier.** ``==`x`==[^a-1111]`` avec sa définition → une annotation valide ; le passage est `` `x` ``.
+- **Passages côte à côte.** `==a==[^a-1111]==b==[^a-2222]` avec leurs deux définitions → deux annotations, deux cartes, dans cet ordre.
+- **Passage sur deux blocs.** Un `==` ouvert dans un paragraphe et fermé dans le suivant (`==a` / ligne vide / `b==[^a-1111]`) → aucune carte, texte intact.
+- **Ordre des cartes.** Deux annotations dont les définitions sont écrites dans l'ordre inverse des passages → les cartes suivent l'ordre des passages dans le texte.
+- **Même texte deux fois.** « le devis » écrit deux fois, seul le second est annoté → un seul surlignage, sur le second ; la carte cite « le devis » ; un clic sur elle défile jusqu'au second.
+- **Passage dans un titre, une puce, une citation.** Annoter un mot dans chacun → la carte existe, le Markdown du bloc (`#`, `-`, `>`) reste intact.
+- **Note sans en-tête, note avec en-tête.** Même passage, même définition → même carte. Dans une note à en-tête, les lignes de l'en-tête restent intactes ; un `==abc==[^a-1111]` écrit dans l'en-tête n'est pas lu.
+- **En-tête non fermé.** Une première ligne `---` sans fermeture → tout le fichier est du contenu, un passage annoté dans le fichier est lu.
+- **Fins de ligne CRLF.** Une note à fins de ligne `CRLF` avec une annotation → la carte montre le texte de l'annotation sans `\r` ; le passage ne contient pas de `\r`.
+- **Définition sur la dernière ligne sans retour à la ligne.** La note se termine par `[^a-1111]: texte` sans fin de ligne → l'annotation est lue ; son texte est `texte`.
+- **Définitions déjà présentes en fin de note.** Une note qui se termine déjà par `[^1]: source` puis `[^a-1111]: texte` → la carte est lue ; les deux définitions restent intactes quand on annote ailleurs.
+- **Unicode.** Un passage `café ☕ 日本語 👩‍💻` (accents composés et décomposés, emoji, idéogrammes) précédé d'un emoji sur la même ligne, et une annotation faite de caractères du même genre → la carte cite le passage entier et le texte entier ; le surlignage couvre exactement le passage.
+- **Caractères de Markdown dans l'annotation.** `[^a-1111]: voir [[Autre note]], **gras**, #étiquette | a [b]` → la carte montre ce texte tel quel ; il est écrit et relu sans changement.
+- **Annotation très longue.** Une annotation de 500, puis de 5 000 caractères → écrite sur une seule ligne, relue à l'identique ; aucun caractère n'est coupé dans le fichier.
+- **Cent annotations.** Une note de 100 annotations → 100 cartes, dans l'ordre des passages, tous les identifiants différents.
+
+#### Écriture
+
+- **Annoter.** Note `# Courses`, ligne vide, `Le client a refusé le devis de mars pour des raisons de budget.` ; sélection de « le devis de mars » et texte « Vérifier » → le fichier devient `…refusé ==le devis de mars==[^a-xxxx] pour…` et la définition `[^a-xxxx]: Vérifier` est écrite en fin de note, après une ligne vide ; tout le reste est intact.
+- **Modifier.** Changer le texte d'une annotation → seule la ligne de sa définition change ; le passage, son renvoi et toutes les autres lignes sont intacts.
+- **Supprimer.** Supprimer une annotation → `==` et le renvoi disparaissent, le texte du passage reste à sa place, la définition disparaît ; tout le reste est intact.
+- **Annoter puis supprimer.** Pour une note qui se termine par une fin de ligne, annoter puis aussitôt supprimer → la note est intacte, comme avant le premier geste.
+- **Retour à la ligne dans l'annotation.** Un texte de deux lignes collé dans une carte → écrit sur une seule ligne, avec une espace à la place du retour à la ligne.
+- **Identifiant.** Chaque identifiant écrit est `a-` suivi de 4 caractères parmi `a-z` et `0-9` ; deux annotations ajoutées dans la même note n'ont jamais le même ; un identifiant tiré qui est déjà un renvoi de la note (annotation, orpheline ou renvoi sans `==`) est tiré à nouveau.
+- **Identifiants nombreux.** Cent annotations ajoutées l'une après l'autre dans une note → cent identifiants différents, aucun ne reprend un renvoi déjà écrit.
+- **Note sans annotation.** Ouvrir, lire, défiler, sélectionner, essayer « Annoter » sur une sélection refusée, ouvrir et fermer le panneau → le fichier n'est pas réécrit (même contenu, même date de modification) et aucune version n'est gardée.
+- **Frappe ailleurs dans une note annotée.** Taper dans un autre paragraphe → les lignes `[^a-…]:` et les `==`/renvois des passages ne changent pas.
+- **Plusieurs annotations.** Annoter, modifier et supprimer l'une de trois annotations → les deux autres (passage, renvoi, définition) sont intactes.
+
+#### Contenus qui ne s'annotent pas
+
+- **Quatre types.** Dans un cahier de recherche, une carte mentale, un canvas et un CRM : pas de choix « Annoter » dans le menu d'une sélection, Cmd+Maj+M ne fait rien, pas de panneau des annotations.
+- **Texte du même motif.** Un `==abc==[^a-1111]` et sa définition dans l'un de ces contenus → rien n'est surligné, rien n'est lu, le fichier est intact.
+- **Type inconnu.** Une note dont l'en-tête dit `type: kanban` reste une note ordinaire : elle s'annote.
+- **Changement de type.** Passer `type: note` à `type: carte-mentale` dans l'en-tête → le panneau disparaît, le texte du fichier est intact ; revenir à `note` → le panneau et ses cartes reviennent.
+
+#### Frappe autour et dans un passage
+
+- **Taper dedans.** Une lettre tapée au milieu d'un passage → elle fait partie du passage, la carte cite le passage mis à jour, la définition ne change pas.
+- **Taper avant.** Une lettre tapée juste avant le passage → elle est dans le texte, hors du passage.
+- **Taper après.** Une lettre tapée juste après le passage → elle est dans le texte, hors du passage, après le renvoi.
+- **Effacer une partie.** Effacer tout le passage sauf 1 caractère → l'annotation reste, avec ce caractère pour passage.
+- **Effacer tout le passage.** Effacer le dernier caractère du passage, ou sélectionner tout le passage et taper un autre texte → l'annotation est retirée aussitôt avec sa définition ; le texte tapé reste, sans surlignage.
+- **Effacer un paragraphe.** Supprimer le paragraphe entier qui contient deux passages → les deux annotations sont retirées.
+- **Tout sélectionner, tout effacer.** Toutes les annotations sont retirées ; la note est vide, sans définition.
+- **Déplacer un bloc.** Déplacer vers le bas un bloc qui contient un passage annoté → l'annotation le suit, la définition ne change pas, l'ordre des cartes suit le nouvel ordre des passages.
+- **Annoter pendant l'écriture ailleurs.** Annoter, puis taper dans un autre paragraphe sans fermer la carte → la carte et le texte tapé sont tous deux conservés.
+- **Deux colonnes.** La même note ouverte dans deux colonnes : annoter, modifier ou supprimer dans l'une → l'autre colonne montre aussitôt le surlignage et la carte à jour.
+
+#### Sélection refusée
+
+- **Deux blocs.** Une sélection qui va de la fin d'un paragraphe au début du suivant, ou d'une puce à la puce suivante → « Annoter » est grisé, avec la raison en bulle d'aide ; Cmd+Maj+M ne fait rien.
+- **Bloc de code.** Une sélection dans un bloc de code ou dans du code en ligne → « Annoter » est grisé, avec la raison.
+- **Chevauchement.** Une sélection qui recouvre une partie d'un passage annoté, ou qui contient un passage annoté en entier, ou qui est entièrement à l'intérieur d'un passage (sans en être exactement le texte) → « Annoter » est grisé, avec la raison.
+- **Exactement un passage.** La sélection d'un passage annoté, exactement (même début, même fin) → « Annoter » ouvre la carte de cette annotation ; aucun nouveau surlignage n'est créé.
+- **Pas de sélection.** Un curseur seul → « Annoter » est grisé.
+
+#### Recherche
+
+- **Mots, annotation seule.** La requête « délai » trouve une note dont seule une annotation contient « délai » → un résultat, marqué « Dans une annotation », avec un extrait de l'annotation, mot trouvé en évidence.
+- **Mots, passage.** La requête « devis de mars » trouve la note par son texte → un résultat sans « Dans une annotation » ; l'extrait ne contient ni `==`, ni renvoi, ni définition.
+- **Marques invisibles.** Les requêtes `7k2q`, `a-7k2q` et `==` ne trouvent pas la note à cause de ses marques.
+- **À cheval sur la fin du passage.** La requête « mars pour des » trouve la note (le texte propre est continu, sans `==` ni renvoi entre « mars » et « pour »).
+- **Accents et casse.** La requête « verifier » trouve une annotation « Vérifier », comme elle trouverait le même mot dans le contenu.
+- **Sens.** Une question proche du sens d'une annotation (sans en partager les mots) trouve la note, résultat « Dans une annotation ».
+- **Modifier ou supprimer.** Après modification d'une annotation, l'ancien texte ne trouve plus la note par la recherche par mots et le nouveau la trouve ; après suppression, aucun des deux (recherche par le sens comprise, une fois l'index à jour).
+- **Un résultat par note.** Une note de 100 annotations qui contient le mot cherché dans 10 d'entre elles → un seul résultat pour la note.
+- **Texte propre.** L'extrait, l'aperçu de la fenêtre de recherche et l'aperçu de la liste des notes d'une note annotée montrent le passage comme du texte ordinaire : ni `==`, ni `[^a-…]`, ni ligne de définition.
+
+#### Réponses tardives
+
+- **Autre note.** Le panneau demande les annotations de la note A, l'utilisateur ouvre la note B avant la réponse → quand la réponse de A arrive, le panneau montre B et ignore la réponse.
+- **Réponses inversées.** A demandée, puis B demandée ; B répond, puis A → le panneau montre B.
+- **Autre onglet.** L'utilisateur passe, avant la réponse, à un onglet qui n'est pas une note annotable (canvas, CRM, cahier de recherche, carte mentale) → le panneau n'apparaît pas et la réponse est ignorée sans erreur.
+- **Colonne fermée.** La colonne est fermée avant la réponse → aucune erreur, aucun message.
+- **Enregistrement d'une carte.** Une modification de carte est envoyée, l'utilisateur change de note avant la réponse → la réponse ne modifie pas la nouvelle note ; aucun message d'erreur.
+
+#### Enregistrement et historique
+
+- **Enregistrement automatique.** Annoter, modifier et supprimer s'enregistrent par l'enregistrement automatique de la note, sans geste de plus ; l'écriture est atomique (fichier temporaire à nom unique, puis renommage).
+- **Version.** Une version gardée après des annotations est une copie exacte du texte de la note, définitions comprises ; elle suit les règles ordinaires (5 minutes après la première frappe, ou en quittant la note).
+- **Rien de changé.** Valider une carte sans avoir changé son texte → aucune écriture, aucune version.
+- **Restaurer.** Restaurer une version qui contient des annotations → le panneau montre ces annotations ; restaurer une version qui n'en contient pas → le panneau est vide ; le texte d'avant la restauration est gardé comme version.
+- **Annotation abandonnée.** Annoter, ne rien écrire, Échap → le texte de la note est identique à celui d'avant « Annoter » et aucune version n'est gardée à cause de ce geste.
+- **Changement venu de l'extérieur.** Un éditeur externe ajoute à la main `==abc==[^a-1111]` et sa définition → le panneau montre la carte sans fermer la note ; une version du texte précédent est gardée comme pour tout changement extérieur.
+- **Renommer, copier, mettre à la corbeille, restaurer.** L'annotation suit la note : passage, renvoi et définition sont intacts dans la note renommée, dans sa copie et dans la note restaurée.
+
 ## 3. Hors périmètre de la première version
 
 - **Claude et le serveur MCP** : aucun outil pour lire, ajouter, modifier ou supprimer une annotation (à reprendre si le coût s'avère faible). Les outils existants voient le texte brut de la note, marques comprises.
