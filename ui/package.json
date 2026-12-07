@@ -45,5 +45,9 @@
     "vite": "^8.3.8",
     "vitest": "^5.1.0"
   },
-  "license": "AGPL-3.0-or-later"
+  "license": "AGPL-3.0-or-later",
+  "overrides": {
+    "qs": "6.16.1",
+    "minimatch": "11.0.10"
+  }
 }
