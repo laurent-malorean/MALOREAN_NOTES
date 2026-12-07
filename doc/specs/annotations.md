@@ -180,7 +180,7 @@ Réponses de l'utilisateur aux questions soulevées par le plan de test (recomma
 #### Écriture
 
 - **Disposition** : les définitions d'annotation sont collées (un simple retour à la ligne entre elles). Une ligne vide les sépare du reste de la note, y compris d'une vraie note de bas de page placée en fin de note. Elles sont ajoutées après la dernière ligne non vide, et la note se termine par une fin de ligne.
-- **Annoter puis supprimer** sur une note sans fin de ligne finale : la note retrouve exactement son état d'avant (séparateur et fin de ligne ajoutés compris).
+- **Annoter puis supprimer** sur une note sans fin de ligne finale : la règle « retour exact » est impossible à tenir (`texte` et `texte` suivi d'une fin de ligne donnent le même résultat après « Annoter »). La note garde la fin de ligne finale ajoutée par l'annotation. Pour une note qui avait déjà une fin de ligne finale, le retour est exact.
 - **Fins de ligne `CRLF`** : le fichier est écrit en `LF`, comme pour toute frappe. « À l'octet près » vaut pour le texte hors fins de ligne.
 - **Annotation orpheline** : elle est retirée **au moment de la frappe qui efface le passage**. Elle n'est jamais retirée à l'ouverture ni à l'enregistrement : une orpheline déjà présente dans le fichier est laissée telle quelle, sans réécriture de la note.
 
@@ -221,6 +221,41 @@ Dans un contenu non annotable, la commande « Annoter la sélection » de la pal
 
 - **Réponse de Rust en retard** : ignorée si elle est plus ancienne que le texte tapé depuis. Une carte en modification se ferme si son annotation est supprimée (dans l'autre colonne, par exemple).
 - **Note modifiée sur le disque** pendant qu'un texte non enregistré est à l'écran : les règles ordinaires des changements venus de l'extérieur s'appliquent.
+
+### 2.9 Recommandations de l'architecte et du designer, retenues par défaut (07/12/2026)
+
+Points soulevés après le § 2.8. Les recommandations ci-dessous sont **retenues par défaut** ; l'utilisateur peut en infirmer une à tout moment.
+
+#### Écriture et édition
+
+- **Passage devenu invalide** (par exemple coupé par Entrée) : l'annotation est retirée juste après la réponse de lecture de Rust ; Cmd+Z peut demander un ou deux pas selon le délai de regroupement de l'historique, les deux cas sont acceptés.
+- **Passage écrit à la main dans le titre `#`** : ignoré à la lecture.
+- **Sélection qui coupe un balisage** : « Annoter » n'est refusé que si la sélection coupe un gras, un code, un lien ou une image. Un passage dans un italique est permis.
+- **Cas de blocs ambigus** (puce dont la suite n'est pas indentée, citation dont une ligne perd son `>`) : dans le doute, le passage n'est pas lu et le texte reste intact. Un bloc indenté de 4 espaces dans une liste est la suite de l'élément, pas du code : un passage y est lu.
+- **Annotation en attente** (carte ouverte, rien d'écrit) : fermer la colonne valide si le texte n'est pas vide ; quitter l'application abandonne.
+- **Geste en retard** (réponse plus ancienne que le texte) : ignorée, puis relancée une fois sur le texte courant ; abandonné sans message si la sélection a disparu.
+- **Collage d'une syntaxe d'annotation venue d'ailleurs** : lue comme un fichier écrit à la main, non neutralisée.
+
+#### Commande « Annoter la sélection »
+
+- **Palette** : la commande est grisée avec sa raison quand le contenu n'est pas annotable ou qu'il n'y a aucune sélection ; les autres refus (plusieurs blocs, code, balisage coupé, emplacement) se disent par un message d'information à l'exécution.
+- **Cmd+Maj+M refusé** : un message d'information dit pourquoi (seul retour possible sans souris).
+- **Raison d'un « Annoter » grisé** : en bulle d'aide et au pied du menu.
+- **Menu natif « Édition »** : « Annoter la sélection » y figure, comme Corriger, Reformuler et Résumer la sélection.
+- **Clic droit sans sélection** : il garde le menu du Mac.
+
+#### Panneau
+
+- **Clic sur une carte d'annotation** : sur la citation ou le bord, le texte défile jusqu'au passage ; sur le texte de l'annotation, il défile **et** passe en modification. Entrée sur une carte fait la modification et le défilement.
+- **Au clavier** : Tab indente dans le texte, donc pour atteindre le panneau on fait Échap puis Tab ; les flèches haut et bas se déplacent d'une carte à l'autre.
+- **Mise en évidence** : la carte reste en évidence tant que le curseur est dans son passage ou qu'elle est en modification ; le passage l'est 2,4 s après un clic sur la carte. Avec « réduire les animations », sans fondu.
+- **Avant la première lecture**, le panneau ne montre ni invite ni liste ; l'invite « Aucune annotation » n'apparaît qu'après la réponse de lecture.
+- **Largeurs** (à partir du plan d'interface) : panneau de 220 à 340 pt à droite du texte dans une colonne d'au moins 36 rem ; en dessous, bande sous le texte de 40 % de la hauteur au plus. Jetons de surlignage et icône « annoter » comme proposés dans le plan d'interface.
+
+#### Recherche
+
+- **Plusieurs mots** : « Dans une annotation » n'apparaît que si tous les mots cherchés ne sont pas dans le texte propre ; l'extrait vient alors de l'annotation.
+- **Aperçu de la fenêtre de recherche** : pour un résultat « Dans une annotation », l'aperçu montre l'annotation trouvée en tête.
 
 ## 3. Hors périmètre de la première version
 

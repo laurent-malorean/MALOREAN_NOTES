@@ -546,3 +546,7 @@ Les mots du projet. Un seul mot par notion, partout (écrans, documents, code, t
 | Annotation orpheline | `OrphanAnnotation` | Une annotation dont le passage n'existe plus (son texte a été supprimé). Elle est retirée de la note. |
 | Panneau des annotations | `annotations-panel` | Le panneau, à droite du texte d'une note, toujours montré, qui liste les annotations de la note dans l'ordre de leurs passages. |
 | Carte d'annotation | `annotation-card` | Dans le panneau des annotations, le bloc qui montre une annotation : le passage cité (coupé avec « … » s'il est long), le texte de l'annotation et le bouton « Supprimer l'annotation ». Un clic sur son texte la rend modifiable. |
+| Renvoi d'annotation | `AnnotationMark` | Le `[^a-xxxx]` collé après `==passage==`, qui relie le passage annoté à sa définition d'annotation. |
+| Définition d'annotation | `AnnotationDefinition` | La ligne `[^a-xxxx]: texte`, avec ses lignes de suite indentées écrites à la main, qui porte le texte de l'annotation. Le texte d'une annotation se dit toujours « texte de l'annotation », jamais « remarque » ni « commentaire » (le commentaire du CRM est daté). |
+| Changement d'annotation | `AnnotationChange` | Ce qu'un geste d'annotation (annoter, modifier, supprimer) demande à l'éditeur d'appliquer au texte de la note, calculé par le domaine. |
+| Dans une annotation | `in_annotation` | L'étiquette d'un résultat de recherche dont le mot n'est que dans une annotation de la note. |
