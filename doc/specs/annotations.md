@@ -162,6 +162,66 @@ Chaque critère donne une entrée et le résultat attendu. Les exemples utilisen
 - **Changement venu de l'extérieur.** Un éditeur externe ajoute à la main `==abc==[^a-1111]` et sa définition → le panneau montre la carte sans fermer la note ; une version du texte précédent est gardée comme pour tout changement extérieur.
 - **Renommer, copier, mettre à la corbeille, restaurer.** L'annotation suit la note : passage, renvoi et définition sont intacts dans la note renommée, dans sa copie et dans la note restaurée.
 
+### 2.8 Règles tranchées sur les cas limites (07/12/2026)
+
+Réponses de l'utilisateur aux questions soulevées par le plan de test (recommandations acceptées). Elles complètent la section 2.7 ; en cas de désaccord, cette section l'emporte.
+
+#### Lecture du format
+
+- **Définition sans passage** (orpheline), y compris quand un renvoi `[^a-xxxx]` existe dans le texte sans `==` : ce n'est pas une annotation. Le renvoi reste du texte ordinaire.
+- **Deux définitions de même identifiant** : la première est lue, la seconde est ignorée et laissée telle quelle.
+- **Deux passages de même identifiant** : le premier est l'annotation, le second reste du texte ordinaire.
+- **Passages écrits à la main qui se chevauchent ou s'imbriquent** : le premier valide dans le texte est lu ; les autres sont ignorés ; le texte reste intact.
+- **Un passage tient sur une seule ligne** du texte (décision de l'architecte, plus sûre pour la première version) : un passage qui contient un retour à la ligne n'est pas lu, et une sélection sur deux lignes est refusée comme une sélection sur deux blocs.
+- **Où est lue une définition** : n'importe où dans la note, si elle commence en colonne 1, hors bloc de code et hors citation. Les nouvelles définitions sont écrites en fin de note.
+- **Définition sur plusieurs lignes écrite à la main** : ses lignes de suite indentées font partie de l'annotation (comme GitHub). La carte montre le texte sur une ligne, les lignes jointes par des espaces ; une modification la réécrit sur une seule ligne ; une suppression retire toutes ses lignes.
+- **Définition vide écrite à la main** (`[^a-xxxx]:` sans texte) : lue comme une annotation vide.
+
+#### Écriture
+
+- **Disposition** : les définitions d'annotation sont collées (un simple retour à la ligne entre elles). Une ligne vide les sépare du reste de la note, y compris d'une vraie note de bas de page placée en fin de note. Elles sont ajoutées après la dernière ligne non vide, et la note se termine par une fin de ligne.
+- **Annoter puis supprimer** sur une note sans fin de ligne finale : la note retrouve exactement son état d'avant (séparateur et fin de ligne ajoutés compris).
+- **Fins de ligne `CRLF`** : le fichier est écrit en `LF`, comme pour toute frappe. « À l'octet près » vaut pour le texte hors fins de ligne.
+- **Annotation orpheline** : elle est retirée **au moment de la frappe qui efface le passage**. Elle n'est jamais retirée à l'ouverture ni à l'enregistrement : une orpheline déjà présente dans le fichier est laissée telle quelle, sans réécriture de la note.
+
+#### Écrire l'annotation
+
+- **Annotation vide** : Entrée sur une carte vide abandonne, comme Échap. Un texte fait seulement d'espaces est vide. Les espaces de bord sont retirés.
+- **Avant la validation**, rien n'est écrit dans le fichier : l'annotation en attente n'est qu'un surlignage provisoire. Cliquer ailleurs ou changer d'onglet valide si le texte n'est pas vide, abandonne sinon.
+- **Pas de retour à la ligne** dans une carte : Entrée enregistre et Maj+Entrée ne fait rien de plus ; un texte collé voit ses retours à la ligne remplacés par des espaces.
+- **Pas de limite de longueur** : la carte montre tout le texte (le panneau défile).
+- **Texte brut** : le texte d'une carte est du texte brut. Un lien `[[…]]` ou une étiquette `#…` écrits dans une annotation ne comptent ni dans « Liens vers cette note », ni dans les étiquettes, ni dans le graphe.
+
+#### Ce qui se refuse
+
+« Annoter » est grisé, avec sa raison en bulle d'aide, dans ces cas :
+- la sélection contient `==`, finit par `\`, ou coupe un gras, un code, un lien ou une image ;
+- la sélection est dans l'en-tête, une cellule de tableau, un lien `[[…]]`, une adresse web ou un commentaire HTML ;
+- la sélection est dans le titre `#` de la note (il sert de nom à la note) ; les titres de niveau 2 et plus, les puces, les citations, le gras et l'italique sont permis ;
+- les espaces au début et à la fin d'une sélection sont exclus du passage, sans refus.
+
+Dans un contenu non annotable, la commande « Annoter la sélection » de la palette est grisée, avec la raison.
+
+**Annotable** : une note ordinaire seulement (`Note`). Ni l'agenda 12 et ses événements, ni le reporting, ni les quatre contenus déjà cités.
+
+#### Frappe et édition
+
+- **Entrée, collage ou découpe dans un passage** : si le passage est coupé en deux blocs ou devient invalide, l'annotation est retirée, comme pour un passage supprimé. Même chose pour un collage qui contient `==` dans un passage.
+- **Curseur et marques** : les marques `==` et le renvoi sont toujours masqués. Un caractère tapé juste avant ou juste après un passage est hors du passage. Retour arrière juste après le passage efface sa dernière lettre (le renvoi est sauté).
+- **Annuler (Cmd+Z)** : un seul pas. Annuler « Annoter » retire le passage ; annuler la suppression d'un passage rend l'annotation avec son texte et son identifiant.
+- **Copier, couper, coller** : on colle toujours du texte simple, jamais d'annotation. Couper un passage annoté retire son annotation, comme une suppression. La copie en texte mis en forme, l'impression et le PDF sortent le passage sans marques ni définitions.
+- **Historique des versions** : les différences montrent le fichier tel qu'il est écrit, marques comprises.
+
+#### Recherche et texte propre
+
+- **Texte propre** : il retire seulement les marques et les définitions des annotations. Les vraies notes de bas de page `[^1]` restent comme aujourd'hui, et un `==abc==` sans renvoi garde ses `==`.
+- **Résultat de recherche** : « Dans une annotation » n'apparaît que si le mot cherché n'est que dans une annotation ; sinon l'extrait vient du contenu. Au classement, un mot d'annotation compte comme un mot du contenu.
+
+#### Réponses tardives et conflits
+
+- **Réponse de Rust en retard** : ignorée si elle est plus ancienne que le texte tapé depuis. Une carte en modification se ferme si son annotation est supprimée (dans l'autre colonne, par exemple).
+- **Note modifiée sur le disque** pendant qu'un texte non enregistré est à l'écran : les règles ordinaires des changements venus de l'extérieur s'appliquent.
+
 ## 3. Hors périmètre de la première version
 
 - **Claude et le serveur MCP** : aucun outil pour lire, ajouter, modifier ou supprimer une annotation (à reprendre si le coût s'avère faible). Les outils existants voient le texte brut de la note, marques comprises.

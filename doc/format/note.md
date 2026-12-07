@@ -292,10 +292,10 @@ Le client a refusé ==le devis de mars==[^a-7k2q] pour des raisons de budget.
 [^a-7k2q]: Vérifier si c'est le prix ou le délai.
 ```
 
-- **Le passage annoté** s'écrit `==texte==` suivi, sans espace, du renvoi `[^a-xxxx]`. Il tient dans un seul bloc (paragraphe, puce, titre…), ne contient pas de retour à la ligne de bloc, n'est jamais dans un bloc de code, et ne chevauche ni n'imbrique aucun autre passage annoté. Un code court en ligne peut être entouré en entier (`==` `` `x` `` `==`).
+- **Le passage annoté** s'écrit `==texte==` suivi, sans espace, du renvoi `[^a-xxxx]`. Il tient dans un seul bloc (paragraphe, puce, titre…) et sur une seule ligne, n'est jamais dans un bloc de code, ni dans l'en-tête, ni dans le titre `#` de la note, et ne chevauche ni n'imbrique aucun autre passage annoté. Un code court en ligne peut être entouré en entier (`==` `` `x` `` `==`).
 - **L'identifiant** est `a-` suivi de 4 caractères (lettres minuscules et chiffres) tirés au hasard ; il est unique dans la note et ne reprend aucun renvoi existant. Le préfixe `a-` distingue les annotations des vraies notes de bas de page de l'utilisateur, qui ne sont jamais lues comme des annotations ni modifiées.
-- **La définition** est une ligne `[^a-xxxx]: texte`, **sur une seule ligne** (un retour à la ligne tapé dans l'annotation est écrit comme une espace). Elle se place à la fin de la note, après le contenu, séparée du texte par une ligne vide ; l'ordre des définitions ne compte pas (le panneau suit l'ordre des passages).
-- **Une annotation n'existe que si le passage et la définition portent le même identifiant.** Un passage dont la définition manque, ou un renvoi `[^a-xxxx]` sans `==`, n'est pas une annotation : le texte reste tel quel. Une définition sans passage est une **annotation orpheline** : l'application la retire de la note.
+- **La définition** est une ligne `[^a-xxxx]: texte` qui commence en colonne 1, hors bloc de code et hors citation. L'application l'écrit **sur une seule ligne** (un retour à la ligne tapé dans l'annotation est écrit comme une espace), collée aux autres définitions d'annotation, après la dernière ligne non vide de la note et séparée du reste par une ligne vide ; elle lit une définition placée ailleurs dans la note, et ses lignes de suite indentées (écrites à la main) font partie de l'annotation. L'ordre des définitions ne compte pas (le panneau suit l'ordre des passages). Si deux définitions portent le même identifiant, la première est lue.
+- **Une annotation n'existe que si le passage et la définition portent le même identifiant.** Un passage dont la définition manque, ou un renvoi `[^a-xxxx]` sans `==`, n'est pas une annotation : le texte reste tel quel. Si deux passages portent le même identifiant, le premier est l'annotation. Une définition sans passage est une **annotation orpheline** : l'application la retire au moment de la frappe qui efface le passage, jamais à l'ouverture de la note.
 - **Seules les notes ordinaires** (`type: note` ou sans type) s'annotent. Dans les autres contenus, `==` et `[^a-xxxx]` ne sont pas lus.
 - **Dans un autre outil**, le passage s'affiche `==le devis de mars==¹` (GitHub n'interprète pas `==`) et l'annotation en bas de page : rien n'est perdu.
 
@@ -304,7 +304,8 @@ Le client a refusé ==le devis de mars==[^a-7k2q] pour des raisons de budget.
 - **Annoter** : le passage est entouré de `==` et du renvoi ; la définition est ajoutée à la fin de la note.
 - **Modifier** : seul le texte de la définition change.
 - **Supprimer** : les `==` et le renvoi sont retirés, le texte du passage reste ; la définition est retirée.
-- **Texte du passage supprimé** : l'annotation orpheline est retirée.
+- **Texte du passage supprimé** : l'annotation orpheline est retirée dans la même frappe.
+- **Fins de ligne** : une note modifiée est écrite en `LF`, comme pour toute frappe.
 - Tout le reste du texte est conservé à l'octet près.
 
 ## Étiquettes

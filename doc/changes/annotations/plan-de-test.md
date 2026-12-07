@@ -171,38 +171,20 @@ Un critère peut demander deux niveaux : la règle au domaine, son effet à l'é
 - **Changement venu de l'extérieur** : niveau cas d'usage et parcours. Entrée : le faux stockage reçoit un texte avec une annotation ajoutée à la main. Attendu : carte affichée sans fermer la note ; version du texte d'avant gardée.
 - **Renommer, copier, mettre à la corbeille, restaurer** : niveau cas d'usage. Entrée : note à trois annotations passée par chaque action. Attendu : passages, renvois et définitions intacts dans la note résultante.
 
-## 8. Points à clarifier
+## 8. Points tranchés
 
-Ces questions viennent de la lecture de la spécification et du format. Aucune règle n'a été inventée : tant qu'elles ne sont pas tranchées, les critères concernés ne sont écrits que pour la partie claire.
+Les 28 points soulevés ici ont été tranchés par l'utilisateur le 07/12/2026 : les réponses sont dans `doc/specs/annotations.md`, § 2.8. **À faire par le QA avant le développement** : écrire pour chaque règle du § 2.8 le critère (entrée, résultat attendu) dans le § 2.7, et en tirer les cas de ce plan.
 
-- ⚠ À clarifier : un renvoi `[^a-xxxx]` sans `==` (texte `abc[^a-1111]`) qui a sa définition `[^a-1111]: x` est-il une annotation orpheline à retirer, alors qu'il y a un renvoi dans le texte ?
-- ⚠ À clarifier : quand une annotation orpheline est-elle retirée : à l'ouverture de la note, au premier enregistrement de la note, ou seulement quand le passage est effacé en tapant ? Retirer à l'ouverture réécrit une note que l'utilisateur n'a pas touchée (conflit avec « une note sans annotation n'est jamais réécrite » et avec le principe « l'application n'écrit que ce que l'utilisateur tape »).
-- ⚠ À clarifier : deux définitions `[^a-1111]:` différentes dans la même note : laquelle est lue, et que devient l'autre en cas de modification ou de suppression ?
-- ⚠ À clarifier : deux passages `==x==[^a-1111]` et `==y==[^a-1111]` portent le même identifiant : une seule annotation (laquelle ?), deux cartes ou aucune ?
-- ⚠ À clarifier : lecture de deux passages écrits à la main qui se chevauchent ou s'imbriquent (`==a ==b==[^a-1111] c==[^a-2222]`) : lesquels sont lus, ou aucun ?
-- ⚠ À clarifier : un passage écrit sur deux lignes d'un même paragraphe (retour à la ligne simple, hors bloc) est-il valide, à la lecture et à la sélection ? Le format dit « ne contient pas de retour à la ligne de bloc », ce qui ne tranche pas la ligne simple, ni la citation (`> ` en tête de la 2e ligne) ni la puce à suite.
-- ⚠ À clarifier : une définition `[^a-1111]:` placée au milieu de la note (pas en fin), dans un bloc de code, indentée ou dans une citation, est-elle lue ?
-- ⚠ À clarifier : une définition écrite à la main sur plusieurs lignes (lignes de suite indentées, comme GitHub l'autorise) : seule la première ligne est-elle l'annotation ? Que deviennent les lignes de suite à la suppression et à la modification ?
-- ⚠ À clarifier : disposition exacte des définitions écrites : ligne vide ou simple retour à la ligne entre deux définitions d'annotation ; ligne vide entre une vraie note de bas de page placée en fin de note et la première définition ajoutée ; endroit si la note finit par plusieurs lignes vides ; la dernière définition porte-t-elle une fin de ligne finale ?
-- ⚠ À clarifier : annoter puis supprimer sur une note qui ne se termine pas par une fin de ligne : la note retrouve-t-elle exactement son absence de fin de ligne ? Et quand la dernière définition est retirée, la ligne vide de séparation l'est-elle aussi ?
-- ⚠ À clarifier : fins de ligne CRLF : le format dit qu'une note modifiée par la frappe est enregistrée en `LF`, la spécification dit que tout le reste reste identique à l'octet près. Annoter une note CRLF écrit-il la définition en `CRLF` et conserve-t-il les `CRLF` existantes, ou convertit-il toute la note en `LF` ?
-- ⚠ À clarifier : une annotation vide : Entrée sur une carte vide enregistre-t-elle une annotation vide, abandonne-t-elle (comme Échap), ou est-elle refusée ? Une annotation faite uniquement d'espaces compte-t-elle comme vide ? Les espaces de bord du texte de l'annotation sont-ils conservés ? Et une définition vide écrite à la main (`[^a-1111]:`) est-elle une annotation ?
-- ⚠ À clarifier : entre « Annoter » et la validation de la carte, que contient le fichier : le passage et une définition vide sont-ils déjà écrits (donc enregistrables automatiquement, versions comprises) ou rien n'est écrit avant Entrée ? Que devient une carte vide quand on ferme la note, change d'onglet, quitte l'application ou clique ailleurs ?
-- ⚠ À clarifier : comment taper un retour à la ligne dans une carte, puisque Entrée enregistre ? (Maj+Entrée ? aucun, seul le collage en contient ?)
-- ⚠ À clarifier : limite de longueur d'une annotation, et affichage de son texte dans la carte quand il est long (la spécification ne coupe que le passage cité) : la carte montre-t-elle tout, ou coupe-t-elle ?
-- ⚠ À clarifier : caractères du passage qui cassent la syntaxe Markdown : un passage qui contient `==` (`a==b`) ou qui finit par `\`, ou qui commence ou finit par une espace, est-il refusé, ajusté (espaces de bord exclus du passage), ou échappé ? Ce que fait « Annoter » quand la sélection coupe un balisage en ligne (`**gras**`, `` `code` ``, un lien `[[…]]`, `[texte](url)`, une image) est également à dire : refus, ou extension de la sélection ?
-- ⚠ À clarifier : « Annoter » dans l'en-tête, dans une cellule de tableau, dans un lien `[[…]]` ou son texte, dans une URL, dans un commentaire `<!-- -->` : permis ou grisé ? La spécification ne cite que le bloc de code.
-- ⚠ À clarifier : passage dans le titre `# …` : le titre de la note (liste, onglet, nom de fichier, liens `[[titre]]`) contient-il les `==` et le renvoi, ou le texte propre ?
-- ⚠ À clarifier : la palette de commandes montre-t-elle « Annoter la sélection » grisée ou n'a-t-elle pas la commande dans un cahier de recherche, une carte mentale, un canvas ou un CRM ? (La spécification ne parle que de « ni raccourci ni choix de menu ».)
-- ⚠ À clarifier : touche Entrée, collage multi-lignes ou découpe de bloc à l'intérieur d'un passage (Entrée au milieu du passage coupe le paragraphe en deux, donc le passage en deux blocs) : que devient l'annotation ? De même pour un collage qui contient `==`.
-- ⚠ À clarifier : position exacte du curseur « juste avant » et « juste après » quand `==` et le renvoi sont masqués dans l'éditeur : caractère tapé au début du passage, à la fin du passage, entre le dernier caractère et le renvoi, juste après le renvoi ; effet de Retour arrière et de Suppr. juste après le passage (efface-t-il le renvoi d'un bloc, le dernier caractère du passage ?). Les `==` et le renvoi sont-ils visibles quand le curseur est dans le passage ?
-- ⚠ À clarifier : annuler (Cmd+Z) : annuler « Annoter » retire-t-il le passage et la définition en un seul pas ? Annuler la suppression d'un passage entier rend-il l'annotation et son texte ? Annuler et rétablir changent-ils l'ordre ou l'identifiant ?
-- ⚠ À clarifier : copier-coller d'un passage annoté (`==x==[^a-1111]` avec ou sans sa définition) dans la même note (identifiant en double), dans une autre note (définition absente) ou dans un contenu non annotable ; et couper-coller d'un passage annoté dans la même note.
-- ⚠ À clarifier : le texte propre ne contient « ni renvois, ni définitions » : cela vise-t-il seulement les annotations (`a-xxxx`) ou aussi les vraies notes de bas de page `[^1]` et `[^1]: …` ? Un surlignage `==abc==` sans renvoi garde-t-il ses `==` dans le texte propre ?
-- ⚠ À clarifier : une note qui contient le mot cherché dans son contenu ET dans une annotation : le résultat dit-il « Dans une annotation », et quel extrait montre-t-il ? Le mot dans une annotation est-il compté pour le classement comme un mot du contenu ?
-- ⚠ À clarifier : un lien `[[Autre note]]` ou une étiquette `#étiquette` écrits dans une annotation comptent-ils dans « Liens vers cette note », dans la liste des étiquettes et dans le graphe des liens ? Le texte d'une carte est-il du Markdown rendu ou du texte brut ?
-- ⚠ À clarifier : la note est modifiée à la frappe pendant que la carte est ouverte et que la liste des annotations est en cours de demande à Rust : la réponse, devenue plus ancienne que le texte, est-elle ignorée ou réappliquée ? Et la note ouverte dans deux colonnes : une carte en cours de modification dans l'une est-elle fermée quand l'autre supprime l'annotation ?
-- ⚠ À clarifier : annoter dans une note modifiée sur le disque pendant que l'écran garde un texte non enregistré : le conflit suit-il les règles ordinaires des changements venus de l'extérieur ?
+Points relevés ensuite par l'architecte et déjà tranchés au § 2.8, à couvrir aussi par des cas :
+- seule une note ordinaire est annotable (ni l'agenda 12 et ses événements, ni le reporting) ;
+- impression, PDF et copie en texte mis en forme : le passage sort sans marques ni définitions ;
+- historique des versions : les différences montrent les marques telles qu'écrites ;
+- menu de sélection unique, avec la bulle d'aide d'un choix grisé.
+
+Points relevés par l'architecte et **encore à trancher** (recommandation entre parenthèses) :
+- un bloc indenté de 4 espaces dans une liste est une suite d'élément, pas du code : un passage y est-il lu ? (oui, comme dans le reste de la liste) ;
+- renommer une note dont le titre de niveau 2 ou plus porte un passage annoté ne change ni passage ni annotation (oui) ;
+- montée de version de l'index de recherche : les notes déjà indexées sont relues sans recalcul des vecteurs (oui).
 
 ## 9. Vérifications manuelles
 
