@@ -545,3 +545,4 @@ Les mots du projet. Un seul mot par notion, partout (écrans, documents, code, t
 | Identifiant d'annotation | `AnnotationId` | Ce qui relie un passage annoté à son annotation : `a-` suivi de 4 caractères (lettres minuscules et chiffres) tirés au hasard, unique dans la note. |
 | Annotation orpheline | `OrphanAnnotation` | Une annotation dont le passage n'existe plus (son texte a été supprimé). Elle est retirée de la note. |
 | Panneau des annotations | `annotations-panel` | Le panneau, à droite du texte d'une note, toujours montré, qui liste les annotations de la note dans l'ordre de leurs passages. |
+| Carte d'annotation | `annotation-card` | Dans le panneau des annotations, le bloc qui montre une annotation : le passage cité (coupé avec « … » s'il est long), le texte de l'annotation et le bouton « Supprimer l'annotation ». Un clic sur son texte la rend modifiable. |
