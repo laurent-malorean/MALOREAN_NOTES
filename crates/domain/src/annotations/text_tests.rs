@@ -26,7 +26,6 @@ fn a_note_without_annotation_is_returned_as_it_is() {
         "texte",
         "# T\r\n\r\ntexte ==abc== fin\r\n",
         "---\ntype: note\n---\nTexte[^1]\n\n[^1]: source\n",
-        "Texte ==abc==[^a-1111] sans définition\n",
     ] {
         assert_eq!(text_without_annotations(content), content);
         assert_eq!(indexed_text(content), content);
@@ -39,7 +38,89 @@ fn what_is_not_an_annotation_keeps_its_syntax_except_its_definitions() {
     let content = "Texte[^1] ==abc== et ==b==[^a-1111] et ==c==[^a-1111] et x[^a-3333].\n\n[^1]: source\n[^a-1111]: un\n[^a-1111]: second\n[^a-3333]: orpheline\n[^a-4444]: autre\n";
     assert_eq!(
         text_without_annotations(content),
-        "Texte[^1] ==abc== et b et ==c==[^a-1111] et x[^a-3333].\n\n[^1]: source\n"
+        "Texte[^1] ==abc== et b et ==c== et x.\n\n[^1]: source\n"
+    );
+}
+
+#[test]
+fn a_passage_without_definition_loses_its_marks_and_its_reference() {
+    let content = "Texte ==abc==[^a-1111] sans définition\n";
+    assert_eq!(
+        text_without_annotations(content),
+        "Texte abc sans définition\n"
+    );
+    assert_eq!(indexed_text(content), "Texte abc sans définition\n");
+}
+
+#[test]
+fn a_lone_well_formed_reference_never_stays_whatever_its_definition() {
+    assert_eq!(text_without_annotations("a[^a-2222]b"), "ab");
+    assert_eq!(
+        text_without_annotations("a[^a-2222]b\n\n[^a-2222]: t\n"),
+        "ab\n\n"
+    );
+    let indexed = indexed_text("Voir[^a-9zzz] et[^a-7k2q]\n");
+    for hidden in ["a-9zzz", "9zzz", "a-7k2q"] {
+        assert!(!indexed.contains(hidden), "{hidden}");
+    }
+    assert_eq!(indexed_text("Voir[^a-9zzz] fin"), "Voir fin");
+}
+
+#[test]
+fn the_second_passage_of_an_identifier_keeps_its_highlight_but_not_its_reference() {
+    let content = "==a==[^a-1111] ==b==[^a-1111]\n\n[^a-1111]: t\n";
+    assert_eq!(text_without_annotations(content), "a ==b==\n\n");
+}
+
+#[test]
+fn a_reference_that_is_not_well_formed_stays() {
+    for content in [
+        "x[^a-111]y",
+        "x[^a-11111]y",
+        "x[^a-AAAA]y",
+        "x[^b-1111]y",
+        "x[^a-1111 y",
+        "x[^note]y[^1]",
+        "x[^a-é111]y",
+        "x[^a-1111",
+        "[^a-é",
+    ] {
+        assert_eq!(text_without_annotations(content), content);
+    }
+}
+
+#[test]
+fn a_reference_in_an_unread_zone_stays() {
+    for content in [
+        "```\nx[^a-1111]\n```\n",
+        "`x[^a-1111]`\n",
+        "<!-- x[^a-1111] -->\n",
+        "---\ntitle: x[^a-1111]\n---\nT\n",
+        "# Titre[^a-1111]\n",
+        "| a[^a-1111] | b |\n",
+        "    x[^a-1111]\n",
+    ] {
+        assert_eq!(text_without_annotations(content), content, "{content}");
+    }
+}
+
+#[test]
+fn a_reference_in_the_text_of_a_passage_goes_and_the_passage_is_read() {
+    let content = "==voir[^a-2222] ici==[^a-1111]\n\n[^a-1111]: t\n";
+    assert_eq!(text_without_annotations(content), "voir ici\n\n");
+}
+
+#[test]
+fn the_reference_in_a_second_definition_and_in_an_orphan_goes_once() {
+    let content = "x\n\n[^a-1111]: un\n[^a-1111]: voir [^a-2222]\n[^a-3333]: voir [^a-2222]\n";
+    assert_eq!(text_without_annotations(content), "x\n\n");
+}
+
+#[test]
+fn a_reference_next_to_a_footnote_goes_and_the_footnote_stays() {
+    assert_eq!(
+        text_without_annotations("T[^1][^a-1111][^note]\n\n[^1]: s\n"),
+        "T[^1][^note]\n\n[^1]: s\n"
     );
 }
 
@@ -121,7 +202,10 @@ fn crlf_line_ends_of_other_lines_are_kept_and_the_definition_takes_its_own() {
 #[test]
 fn a_definition_in_code_stays_and_its_passage_is_not_an_annotation() {
     let content = "==a==[^a-1111]\n\n```\n[^a-1111]: x\n```\n";
-    assert_eq!(text_without_annotations(content), content);
+    assert_eq!(
+        text_without_annotations(content),
+        "a\n\n```\n[^a-1111]: x\n```\n"
+    );
 }
 
 #[test]

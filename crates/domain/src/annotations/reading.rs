@@ -71,6 +71,20 @@ pub struct AnnotationsRead {
 /// d'une définition n'est jamais lu comme un passage.
 #[must_use]
 pub fn read_annotations(content: &str) -> AnnotationsRead {
+    reading_of(content).read
+}
+
+/// La lecture de `content` avec ce dont le texte sans annotations a besoin en plus : les passages
+/// lus sans définition et les zones non lues (définitions lues comprises).
+pub(super) struct Reading {
+    pub read: AnnotationsRead,
+    /// Les passages lus dont l'identifiant n'a aucune définition lue.
+    pub loose: Vec<AnnotatedPassage>,
+    pub blocks: PassageBlocks,
+}
+
+/// Comme [`read_annotations`], avec les passages sans définition et les zones non lues.
+pub(super) fn reading_of(content: &str) -> Reading {
     let blocks = PassageBlocks::of(content);
     let DefinitionsRead {
         read: mut definitions,
@@ -83,6 +97,7 @@ pub fn read_annotations(content: &str) -> AnnotationsRead {
     );
     let passages = passages_in(content, &blocks);
     let mut annotations = Vec::new();
+    let mut loose = Vec::new();
     for (id, passage) in passages {
         if let Some(at) = definitions
             .iter()
@@ -95,6 +110,8 @@ pub fn read_annotations(content: &str) -> AnnotationsRead {
                 text: definition.text,
                 definition: definition.lines,
             });
+        } else {
+            loose.push(passage);
         }
     }
     let orphans = definitions
@@ -104,10 +121,14 @@ pub fn read_annotations(content: &str) -> AnnotationsRead {
             definition: definition.lines,
         })
         .collect();
-    AnnotationsRead {
-        annotations,
-        orphans,
-        seconds,
+    Reading {
+        read: AnnotationsRead {
+            annotations,
+            orphans,
+            seconds,
+        },
+        loose,
+        blocks,
     }
 }
 

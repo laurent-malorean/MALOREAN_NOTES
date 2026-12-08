@@ -19,6 +19,9 @@ const PREFIX: &str = "a-";
 /// Le nombre de caractères après le préfixe.
 const LENGTH: usize = 4;
 
+/// La longueur d'un identifiant écrit, préfixe compris (`a-7k2q`).
+pub(super) const WRITTEN_LENGTH: usize = PREFIX.len() + LENGTH;
+
 /// Les caractères permis après le préfixe : les chiffres puis les lettres minuscules.
 const ALPHABET: &[u8; 36] = b"0123456789abcdefghijklmnopqrstuvwxyz";
 
