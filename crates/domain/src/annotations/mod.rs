@@ -6,8 +6,10 @@
 
 mod blocks;
 mod id;
+mod reading;
 mod units;
 
 pub use blocks::PassageBlocks;
 pub use id::{AnnotationId, InvalidAnnotationId};
+pub use reading::{AnnotatedPassage, read_passages};
 pub use units::{RefusedPosition, TextUnits};
