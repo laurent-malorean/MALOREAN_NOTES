@@ -22,7 +22,7 @@ Marquer des parties d'une note et y attacher une remarque courte, pour soi : « 
 - **Une carte par annotation**, dans l'ordre où les passages apparaissent dans le texte. Chaque carte montre le passage cité (une ligne, coupé avec « … » s'il est long) et le texte de l'annotation.
 - **Panneau vide** : une note sans annotation montre un court texte d'invite (« Aucune annotation. Sélectionnez un passage, puis Annoter. »).
 - **Clic sur une carte** : voir § 2.9 (citation ou bord : le texte défile jusqu'au passage, mis en évidence 2,4 s ; texte de l'annotation : il défile et passe en modification). **Clic dans un passage surligné** : la carte correspondante est mise en évidence dans le panneau, et le panneau défile jusqu'à elle.
-- **Au clavier** : Échap puis Tab depuis le texte (Tab y indente), flèches haut et bas entre les cartes ; Entrée sur une carte la modifie ; Cmd+Maj+M dans un passage annoté ouvre son annotation (§ 2.9).
+- **Au clavier** : Échap puis Tab (Tab indente dans le texte), flèches haut et bas entre les cartes ; Entrée sur une carte la modifie ; Cmd+Maj+M dans un passage annoté ouvre son annotation (§ 2.9).
 - Le panneau suit l'onglet actif de la colonne, comme le plan.
 
 ### 2.3 Modifier, supprimer
@@ -324,6 +324,21 @@ Points soulevés après le § 2.8. Les recommandations ci-dessous sont **retenue
 - **Sélection entièrement à l'intérieur d'un gras ou du texte d'un lien `[texte](adresse)`** : permise tant qu'aucune marque n'est franchie.
 - **Geste en retard relancé une fois** : si la relance est elle-même plus ancienne que le texte, l'annotation est abandonnée sans message.
 - **Validation d'une annotation en attente non vide** : par un clic hors de la carte (texte de la note, autre carte, panneau), par un Tab qui sort de la carte, par le changement d'onglet et par la fermeture de la colonne. Le surlignage provisoire suit les frappes : taper à l'intérieur l'étend, taper juste avant ou après ne l'étend pas.
+
+### 2.11 Décisions du 08/12/2026 (recommandations retenues)
+
+Ces points étaient ouverts dans le plan technique ; l'utilisateur retient, pour chacun, la recommandation écrite. Les détails sont dans les §§ 2.8 à 2.10.
+
+- **Fin de ligne finale** : une note sans fin de ligne finale garde celle ajoutée par « Annoter » après « Supprimer » (§ 2.8).
+- **Passage devenu invalide** : un ou deux pas de Cmd+Z, selon le délai de regroupement de l'historique (§ 2.9).
+- **Passage écrit à la main dans le titre `#`** : ignoré à la lecture (§ 2.9).
+- **Sélection dans un balisage** : permise si elle est entièrement dans une construction ou la contient en entier ; un italique coupé n'est pas refusé ; une sélection dans le texte d'un lien `[texte](adresse)` est permise (§§ 2.9, 2.10).
+- **Fermer la colonne** : valide l'annotation en attente si son texte n'est pas vide ; quitter l'application l'abandonne (§ 2.9).
+- **Palette** : « Annoter la sélection » est grisée avec sa raison seulement dans un contenu non annotable et sans sélection ; les autres refus se disent par un message. Cmd+Maj+M refusé affiche un message d'information (§ 2.9, § 2.10).
+- **Réponse tardive** : ignorée, puis demande refaite une fois sur le texte courant (§ 2.9).
+- **Collage de syntaxe d'annotation venue d'ailleurs** : lu comme une note écrite à la main, non neutralisé (§ 2.9).
+- **Recherche à plusieurs mots** : « Dans une annotation » apparaît quand les mots cherchés ne sont pas tous dans le texte propre (§ 2.9).
+- **Cas des blocs** (puce dont la suite n'est pas indentée, citation dont une ligne perd son `>`, bloc indenté dans une liste) : pas encore tranchés ; à écrire avec l'utilisateur.
 
 ## 3. Hors périmètre de la première version
 

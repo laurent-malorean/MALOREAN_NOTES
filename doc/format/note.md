@@ -297,6 +297,9 @@ Le client a refusé ==le devis de mars==[^a-7k2q] pour des raisons de budget.
 - **La définition** est une ligne `[^a-xxxx]: texte` qui commence en colonne 1, hors bloc de code et hors citation. L'application l'écrit **sur une seule ligne** (un retour à la ligne tapé dans l'annotation est écrit comme une espace), collée aux autres définitions d'annotation, après la dernière ligne non vide de la note et séparée du reste par une ligne vide ; elle lit une définition placée ailleurs dans la note, et ses lignes de suite indentées (écrites à la main) font partie de l'annotation. L'ordre des définitions ne compte pas (le panneau suit l'ordre des passages). Si deux définitions portent le même identifiant, la première est lue.
 - **Une annotation n'existe que si le passage et la définition portent le même identifiant.** Un passage dont la définition manque, ou un renvoi `[^a-xxxx]` sans `==`, n'est pas une annotation : le texte reste tel quel. Si deux passages portent le même identifiant, le premier est l'annotation. Une définition sans passage est une **annotation orpheline** : l'application la retire au moment de la frappe qui efface le passage, jamais à l'ouverture de la note.
 - **Seules les notes ordinaires** (`type: note` ou sans type) s'annotent. Dans les autres contenus, `==` et `[^a-xxxx]` ne sont pas lus.
+- **Passages enchevêtrés écrits à la main** (`==a ==b==[^a-1111] c==[^a-2222]`) : la lecture va de gauche à droite ; un `==` ouvre un passage, le `==` suivant le ferme, et le passage n'est valide que si un renvoi bien formé le suit. Sinon l'ouverture avance au `==` suivant. Le texte reste intact.
+- **Passage écrit à la main dans le titre `#`** : ignoré à la lecture, comme le reste du titre de la note.
+- **Collage d'une syntaxe d'annotation venue d'ailleurs** : le texte collé est lu comme une note écrite à la main (premier passage valide gagnant), sans neutralisation.
 - **Dans un autre outil**, le passage s'affiche `==le devis de mars==¹` (GitHub n'interprète pas `==`) et l'annotation en bas de page : rien n'est perdu.
 
 ### Ce que l'application réécrit
@@ -305,6 +308,7 @@ Le client a refusé ==le devis de mars==[^a-7k2q] pour des raisons de budget.
 - **Modifier** : seul le texte de la définition change.
 - **Supprimer** : les `==` et le renvoi sont retirés, le texte du passage reste ; la définition est retirée.
 - **Texte du passage supprimé** : l'annotation orpheline est retirée dans la même frappe.
+- **Fin de ligne finale** : une note qui n'en avait pas en reçoit une par « Annoter », et la garde après « Supprimer » (c'est la seule exception au retour exact du texte). Une note qui en avait déjà une retrouve exactement son texte.
 - **Fins de ligne** : une note modifiée est écrite en `LF`, comme pour toute frappe.
 - Tout le reste du texte est conservé à l'octet près.
 

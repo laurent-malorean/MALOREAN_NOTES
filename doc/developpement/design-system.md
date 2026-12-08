@@ -179,6 +179,24 @@ Les autres variables communes portent le nom de ce qu'il règle : `--claude-*` (
 
 Règle : une variable propre se construit, quand c'est possible, à partir de l'échelle (`var(--space-m)`, `var(--radius-medium)`, `var(--ui-label-size)`) ou d'une couleur du thème, plutôt que d'une nouvelle valeur. Les rayons et les tailles de texte des variables propres sont pris dans les échelles depuis le 03/12 (24 variables ramenées, par exemple `--tooltip-radius` ou `--side-row-text-size`) ; restent en valeurs propres les tailles des titres de la carte mentale (`--mind-map-title-size-*`, 19,2 à 10,24 points, fixées par sa spécification), les tailles d'icônes et de boutons, et les espacements des variables propres du thème (`0.3rem`), à ramener sur l'échelle quand on touche le composant (le contrôle ne lit que les feuilles de style hors du thème).
 
+### 2.6 Variables de la fonction annotations (proposées, à valider)
+
+Proposées par le plan d'interface (`doc/changes/annotations/ui-plan.md`, §§ 3.1, 8.2) ; aucune valeur de la palette des 10 couleurs n'est ajoutée ni changée. Les couleurs sont des `color-mix` de variables existantes, donc elles suivent le thème clair et le thème sombre sans redéfinition. Les valeurs ci-dessous sont **à valider par l'utilisateur**.
+
+- `--annotation-passage-background` : `color-mix(in srgb, var(--highlight) 35%, transparent)` (fond d'un passage annoté au repos).
+- `--annotation-passage-hover-background` : 45 % de `--highlight` (survol du passage).
+- `--annotation-passage-current-background` : `color-mix(in srgb, var(--highlight-current) 40%, transparent)` (mise en évidence après un clic sur une carte).
+- `--annotation-passage-mark` : `var(--warning)`, trait sous le passage.
+- `--annotation-mark-thickness` : 2px (épaisseur du trait).
+- `--annotation-card-hover-background` : `color-mix(in srgb, var(--selected) 45%, var(--bg))` (survol d'une carte).
+- `--annotation-card-active-background` : `color-mix(in srgb, var(--accent) 8%, var(--bg))` (carte en modification ou au passage du curseur).
+- `--annotation-flash-duration` : alias de `--entry-flash-duration` (2,4 s).
+- `--annotation-icon-size` : 16px (icône de suppression, cible de 32 × 32 px).
+- `--annotations-panel-min-width` : 220px ; `--annotations-panel-share` : 30 % ; `--annotations-panel-max-width` : 340px (largeur du panneau à côté du texte).
+- `--annotations-band-max-height` : 40 % (hauteur maximale du panneau sous le texte).
+
+Le seuil de 36 rem de la disposition à deux zones s'écrit dans la règle `@container`, pas dans une variable (§ 5.6).
+
 ## 3. Valeurs encore écrites en dur (relevé du 03/12, après la migration des échelles)
 
 Mesuré sur les 24 feuilles de style de `ui/src/` autres que le thème (7 100 lignes), commentaires exclus. Une déclaration compte une fois même si elle porte plusieurs valeurs. Les superpositions, rayons, tailles de texte et graisses ont été ramenés aux échelles du § 2.3 bis le 03/12, puis les espacements à celle du § 2.3 ; le contrôle `scripts/controle-echelles-du-theme.sh` de la barrière refuse depuis tout nombre écrit en dur dans ces cinq familles (fiche 0164).
@@ -280,6 +298,16 @@ Défauts trouvés par les contrats et corrigés le 03/12 (même cause : WebKit n
 
 Aucun composant assemblé n'attend aujourd'hui de réponse de Rust ni de promesse de l'écran (l'écran leur passe des données déjà lues) : le contrat « réponse tardive ignorée » ne s'applique à aucun ; il entrera dans le contrat du premier qui en attendra une.
 
+### 4.3 Fonction annotations (proposés, à valider)
+
+Proposés par `doc/changes/annotations/technical-plan.md` (§ 5.3) et `ui-plan.md` (§ 8.2). À valider avant le code, avec leur contrat.
+
+- **Icône `annotate`** : dans la famille des menus de `components/base/icon.ts`, une bulle de dialogue (contour carré, petite queue en bas à gauche) avec une ligne de texte, trait fin de `currentColor`, grille 24 sur 24. Son test de rendu et de dessin différent des autres icônes est dans `icon.browser.test.ts`. Le dessin attend la validation de l'utilisateur.
+- **Classe « lu seulement par les lecteurs d'écran »** : la technique existe déjà en copie dans `.context-menu-state` (`ui/src/style.css`). Recommandation : la factoriser en une classe commune, utilisée par la région d'annonce du panneau et par le menu, plutôt que de garder une seconde copie. Le test de non-régression du menu contextuel suit le changement.
+- **Champ `help` de `MenuEntry`** (`components/assembled/context-menu.ts`) : bulle d'aide facultative d'un choix grisé, posée par `setHelp`. Une entrée grisée n'est pas atteinte par les flèches et sa bulle n'est pas lue par un lecteur d'écran : la raison est donc aussi écrite au pied du menu. Les quinze modules qui emploient le menu n'ont rien à changer.
+- **État grisé et raison de `PickerEntry`** (`components/assembled/picker.ts`) : un choix peut être grisé avec sa raison (utilisé par « Annoter la sélection » dans un contenu non annotable). Les douze modules qui emploient le sélecteur n'ont rien à changer.
+- **Panneau des annotations** (`components/assembled/annotations-panel.ts`, sa feuille de style et son catalogue) : composant assemblé qui reçoit des données déjà lues (liste ordonnée, état « pas encore lu », carte en modification) et des rappels ; il n'appelle ni Rust ni l'éditeur. Contrat : panneau nommé, chaque carte nommée et atteinte par Tab, chaque bouton nommé avec sa bulle d'aide, Entrée modifie, Échap annule et rend le focus, pas de carte recréée à la relecture si elle est identique. Pas d'état grisé.
+
 ## 5. Dispositions d'écran
 
 Une nouvelle surface de l'interface prend l'une de ces dispositions ; une disposition nouvelle s'ajoute ici avant d'être codée. Chaque largeur vient d'une variable du thème et reste bornée par la fenêtre, pour tenir aux trois tailles de référence (900×600, 1100×700, 1500×900) : aucune surface ne dépasse la fenêtre, aucun texte n'est tronqué ni recouvert (vérifié par l'essai de l'application réelle, `scripts/essai-application.sh`, après tout changement transversal).
@@ -313,6 +341,15 @@ Sous la bande du haut (`--search-window-top` 3.4rem), large de min(`--search-win
 
 Carte mentale, canvas et vues graphiques à venir : la vue occupe tout le contenu de la colonne ; la barre de contrôles de la vue (fiche 0133) flotte en bas à droite (couche des éléments flottants) ; les menus de la vue sont des menus contextuels.
 
+### 5.6 Colonne à deux zones (proposée, à valider)
+
+Le texte et le panneau des annotations partagent la colonne (`ui/src/screens/columns-view.ts`, zone du panneau dans `ColumnParts`) :
+
+- **Côte à côte** à partir de 36 rem de largeur de colonne (576 pt) : panneau à droite, pleine hauteur, trait `--border` de 1 pt, fond `--side-panel`, largeur de 30 % bornée entre 220 et 340 pt.
+- **En bande** en dessous : panneau sous le texte, sur toute la largeur, hauteur de son contenu au plus 40 % de l'enveloppe, puis défilement dans le panneau.
+
+La bascule se fait par une règle `@container` de la feuille de style, sans code TypeScript. Les largeurs (220, 340, 36 rem, 40 %) attendent la validation de l'utilisateur.
+
 ## 6. Catalogue vivant (fiche 0164)
 
 Un écran caché de l'application d'essai (`ui/src/essai/catalog.ts`, ses exemples dans `ui/src/essai/catalog-sections.ts`) montre chaque composant de base et assemblé du § 4 dans ses états : repos, survol, focus clavier, grisé, erreur, vide, et coché pour les contrôles de choix. Il sert à regarder un composant sans chercher l'écran qui l'emploie, et à voir d'un coup ce que change une variable du thème.
@@ -327,3 +364,5 @@ Un écran caché de l'application d'essai (`ui/src/essai/catalog.ts`, ses exempl
 ![Catalogue vivant, thème clair](captures/design-system/catalogue-clair.png)
 
 ![Catalogue vivant, thème sombre](captures/design-system/catalogue-sombre.png)
+
+Fonction annotations (proposé, à valider) : le catalogue montrera le panneau des annotations dans ses états (repos, survol, focus clavier, mise en évidence, en modification, vide, citation longue, texte de 500 caractères, erreur), côte à côte et en bande, et le passage annoté dans ses états (repos, survol, mise en évidence, en attente) sur texte, lien, gras, titre, citation et puce.
