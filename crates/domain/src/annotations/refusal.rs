@@ -40,6 +40,9 @@ pub enum RefusedAnnotation {
     WebAddress,
     /// La sélection touche un commentaire HTML sans le contenir en entier.
     Comment,
+    /// La note finit dans une zone non lue (bloc de code ou commentaire non fermé) : la définition
+    /// écrite en fin de note n'y serait pas lue.
+    UnreadEnd,
     /// Le texte de l'annotation est vide (ou fait seulement d'espaces).
     EmptyText,
 }

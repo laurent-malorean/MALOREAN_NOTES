@@ -175,3 +175,19 @@ fn the_first_zone_met_gives_the_refusal() {
 fn a_selection_over_two_blocks_is_refused_before_its_marks() {
     refused("a ==\n\nb", "a ==\n\nb", RefusedAnnotation::NotInOneBlock);
 }
+
+#[test]
+fn a_selection_that_touches_an_equal_sign_is_refused_when_it_would_not_be_read_back() {
+    refused("x=a y", "a", RefusedAnnotation::Marks);
+    refused("x a= y", "a=", RefusedAnnotation::Marks);
+    allowed("x =a y", "=a");
+    allowed("x a =y", "a");
+}
+
+#[test]
+fn a_note_that_ends_in_unclosed_code_or_comment_is_refused() {
+    refused("Texte\n\n```\ncode", "Texte", RefusedAnnotation::UnreadEnd);
+    refused("Texte <!-- c\nfin", "Texte", RefusedAnnotation::UnreadEnd);
+    allowed("Texte\n\n```\ncode\n```", "Texte");
+    allowed("Texte <!-- c -->", "Texte");
+}

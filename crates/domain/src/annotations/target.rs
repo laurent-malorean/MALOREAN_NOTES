@@ -6,9 +6,10 @@ use std::ops::Range;
 use super::blocks::{PassageBlocks, UnreadKind, UnreadZone};
 use super::id::AnnotationId;
 use super::inline::{constructions, contains};
-use super::reading::{AnnotatedPassage, AnnotationsRead, read_annotations};
+use super::reading::{AnnotatedPassage, AnnotationsRead, read_annotations, read_passages};
 use super::refusal::RefusedAnnotation;
 use super::units::RefusedPosition;
+use super::writing::{applied, changes};
 use crate::ContentType;
 
 /// Les caractères de bord d'une sélection exclus du passage : espaces et fins de ligne.
@@ -17,6 +18,8 @@ const EDGES: [char; 4] = [' ', '\t', '\r', '\n'];
 const HIGHLIGHT: &str = "==";
 /// Le caractère par lequel une sélection ne finit pas : il échapperait le `==` de fermeture.
 const ESCAPE: char = '\\';
+/// Le texte de l'annotation de l'écriture d'essai : il ne change rien à ce qui se relit.
+const TRIAL_TEXT: &str = "x";
 
 /// Ce que donnerait « Annoter » sur une sélection permise.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -37,13 +40,16 @@ pub enum AnnotationTarget {
 /// si elle ne touche aucune zone refusée (en-tête, titre `#` de la note, ligne de tableau, code,
 /// définition) et ne coupe ni ne tient dans du code en ligne, un lien entre notes, une adresse
 /// web ou un commentaire, si elle tient dans un seul bloc d'un passage, ne chevauche aucun passage
-/// annoté, ne contient pas `==`, ne finit pas par `\` et ne coupe ni gras, ni lien, ni image.
+/// annoté, ne contient pas `==`, ne finit pas par `\` et ne coupe ni gras, ni lien, ni image ;
+/// enfin, une écriture d'essai doit relire le passage tel quel et sa définition.
 ///
 /// # Errors
 ///
 /// [`RefusedAnnotation`] : la raison du refus, dans cet ordre : contenu non annotable, bord hors
 /// du texte ou au milieu d'un caractère, aucune sélection, zone refusée (celle qui vient la
-/// première parmi les zones touchées), plusieurs blocs, chevauchement, marques, balisage coupé.
+/// première parmi les zones touchées), plusieurs blocs, chevauchement, marques, balisage coupé,
+/// passage qui ne se relirait pas tel quel (une marque `=` collée à la sélection), définition qui
+/// ne se relirait pas (fin de note dans une zone non lue).
 pub fn annotation_target(
     content: &str,
     kind: ContentType,
@@ -89,6 +95,28 @@ pub fn annotation_target(
     {
         return Err(RefusedAnnotation::CutMarkup);
     }
+    read_back(content, passage)
+}
+
+/// Le passage neuf si l'écriture d'essai de `passage` relit le passage tel quel et sa
+/// définition.
+fn read_back(content: &str, passage: Range<usize>) -> Result<AnnotationTarget, RefusedAnnotation> {
+    let id = AnnotationId::fresh(content);
+    let written = applied(content, &changes(content, &passage, &id, TRIAL_TEXT));
+    let text = passage.start + HIGHLIGHT.len()..passage.end + HIGHLIGHT.len();
+    if !read_passages(&written)
+        .iter()
+        .any(|(found, read)| *found == id && read.text == text)
+    {
+        return Err(RefusedAnnotation::Marks);
+    }
+    if !read_annotations(&written)
+        .annotations
+        .iter()
+        .any(|annotation| annotation.id == id)
+    {
+        return Err(RefusedAnnotation::UnreadEnd);
+    }
     Ok(AnnotationTarget::New(passage))
 }
 
@@ -125,7 +153,7 @@ fn is_exactly(passage: &AnnotatedPassage, range: &Range<usize>) -> bool {
 }
 
 /// Les lignes des définitions lues : celles des annotations et celles des orphelines.
-fn definitions(read: &AnnotationsRead) -> Vec<Range<usize>> {
+pub(super) fn definitions(read: &AnnotationsRead) -> Vec<Range<usize>> {
     let annotations = read.annotations.iter().map(|a| a.definition.clone());
     let orphans = read.orphans.iter().map(|orphan| orphan.definition.clone());
     annotations.chain(orphans).collect()

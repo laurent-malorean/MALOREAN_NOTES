@@ -14,6 +14,7 @@ mod refusal;
 mod target;
 mod text;
 mod units;
+mod writing;
 
 pub use annotation_text::AnnotationText;
 pub use blocks::{PassageBlocks, UnreadKind, UnreadZone};
@@ -26,6 +27,7 @@ pub use refusal::RefusedAnnotation;
 pub use target::{AnnotationTarget, annotation_target};
 pub use text::{annotation_texts, indexed_text, text_without_annotations};
 pub use units::{RefusedPosition, TextUnits};
+pub use writing::{Annotating, AnnotationChange, TextChange, annotate};
 
 #[cfg(test)]
 mod shared_cases_tests;
