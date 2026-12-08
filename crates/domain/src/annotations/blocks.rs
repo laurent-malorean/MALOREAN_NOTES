@@ -94,6 +94,14 @@ impl PassageBlocks {
             .iter()
             .any(|zone| zone.start < range.end && range.start < zone.end)
     }
+
+    /// Vrai si le caractère placé à `at` est dans une zone non lue.
+    #[must_use]
+    pub fn is_unread_at(&self, at: usize) -> bool {
+        self.unread
+            .iter()
+            .any(|zone| zone.start <= at && at < zone.end)
+    }
 }
 
 /// Le bloc en cours de lecture, selon ce qui l'a ouvert.

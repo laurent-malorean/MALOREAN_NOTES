@@ -192,3 +192,12 @@ fn more_unread_zones_can_be_added() {
     assert!(!blocks.is_unread(0..4));
     assert!(!blocks.is_unread(7..11));
 }
+
+#[test]
+fn a_position_is_unread_from_the_start_of_a_zone_to_before_its_end() {
+    let found = PassageBlocks::of("a `x` b");
+    assert!(!found.is_unread_at(1));
+    assert!(found.is_unread_at(2));
+    assert!(found.is_unread_at(4));
+    assert!(!found.is_unread_at(5));
+}

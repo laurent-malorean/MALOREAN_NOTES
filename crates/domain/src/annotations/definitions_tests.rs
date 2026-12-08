@@ -116,6 +116,13 @@ fn a_definition_after_code_a_comment_or_the_header_is_read() {
 }
 
 #[test]
+fn a_definition_before_code_or_a_comment_is_read() {
+    assert_eq!(texts("x\n[^a-1111]: t\n\n```\ncode\n```"), ["t"]);
+    assert_eq!(texts("x\n[^a-1111]: t\n\n<!-- c -->"), ["t"]);
+    assert_eq!(texts("x\n[^a-1111]: t <!-- c -->"), ["t <!-- c -->"]);
+}
+
+#[test]
 fn an_unclosed_header_makes_the_whole_file_content() {
     assert_eq!(texts("---\ntype: note\n[^a-1111]: x"), ["x"]);
 }

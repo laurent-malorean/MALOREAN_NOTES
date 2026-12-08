@@ -40,10 +40,10 @@ pub(super) fn read_definitions(content: &str, blocks: &PassageBlocks) -> Vec<Ann
     while k < lines.len() {
         let (start, line) = lines[k];
         k += 1;
-        let Some((id, marker, first)) = definition_start(line) else {
+        let Some((id, first)) = definition_start(line) else {
             continue;
         };
-        if blocks.is_unread(start..start + marker) {
+        if blocks.is_unread_at(start) {
             continue;
         }
         let mut parts = vec![first.trim()];
@@ -78,13 +78,12 @@ fn lines_of(content: &str) -> Vec<(usize, &str)> {
         .collect()
 }
 
-/// Si `line` commence par `[^a-xxxx]:` : l'identifiant, la longueur de cette marque et le reste de
-/// la ligne.
-fn definition_start(line: &str) -> Option<(AnnotationId, usize, &str)> {
+/// Si `line` commence par `[^a-xxxx]:` : l'identifiant et le reste de la ligne.
+fn definition_start(line: &str) -> Option<(AnnotationId, &str)> {
     let inside = line.strip_prefix(MARK_OPEN)?;
     let (name, rest) = inside.split_once(MARK_CLOSE)?;
     let id = AnnotationId::parse(name).ok()?;
-    Some((id, MARK_OPEN.len() + name.len() + MARK_CLOSE.len(), rest))
+    Some((id, rest))
 }
 
 /// Vrai pour une ligne de suite : indentée, non vide, qui n'ouvre pas un bloc de code.
