@@ -40,3 +40,38 @@ fn an_empty_text_is_refused() {
         );
     }
 }
+
+#[test]
+fn a_text_that_opens_an_html_comment_is_refused() {
+    for text in [
+        "<!--",
+        "a <!-- b",
+        "<!-- b -->",
+        "fin <!--",
+        "<!--<!--",
+        "x\n<!--\ny",
+    ] {
+        assert_eq!(
+            AnnotationText::new(text),
+            Err(RefusedAnnotation::CommentOpening),
+            "{text:?}"
+        );
+    }
+}
+
+#[test]
+fn what_looks_like_a_comment_without_opening_one_is_kept() {
+    for text in [
+        "<!-", "<! --", "<!- -", "!-- >", "a --> b", "<!-\n-", "<!\n--", "<-- !",
+    ] {
+        assert_eq!(written(text), text.replace('\n', " "), "{text:?}");
+    }
+}
+
+#[test]
+fn an_empty_text_is_refused_as_empty_before_anything_else() {
+    assert_eq!(
+        AnnotationText::new(" \n "),
+        Err(RefusedAnnotation::EmptyText)
+    );
+}

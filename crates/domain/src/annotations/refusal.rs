@@ -45,6 +45,10 @@ pub enum RefusedAnnotation {
     UnreadEnd,
     /// Le texte de l'annotation est vide (ou fait seulement d'espaces).
     EmptyText,
+    /// Le texte de l'annotation contient `<!--` : écrit dans une définition, il ouvrirait un
+    /// commentaire HTML jusqu'à la fin de la note, et les annotations suivantes ne seraient plus
+    /// lues.
+    CommentOpening,
     /// Aucune annotation de la note n'a cet identifiant (modifier, supprimer, retirer une
     /// orpheline).
     UnknownAnnotation,

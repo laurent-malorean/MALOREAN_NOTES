@@ -250,6 +250,21 @@ fn a_refused_selection_writes_nothing() {
 }
 
 #[test]
+fn a_text_that_would_open_a_comment_is_refused_and_the_next_annotations_stay_readable() {
+    assert_eq!(
+        AnnotationText::new("à voir <!-- plus tard"),
+        Err(RefusedAnnotation::CommentOpening)
+    );
+    let once = annotated(NOTE, "client", "voir <!- plus tard -->", "1111");
+    let twice = annotated(&once, "devis", "Combien ?", "2222");
+    let thrice = annotated(&twice, "budget", "Source ?", "3333");
+    let read = read_annotations(&thrice);
+    let texts: Vec<&str> = read.annotations.iter().map(|a| a.text.as_str()).collect();
+    assert_eq!(texts, ["voir <!- plus tard -->", "Combien ?", "Source ?"]);
+    assert!(read.orphans.is_empty());
+}
+
+#[test]
 fn a_hundred_annotations_have_a_hundred_identifiers() {
     let mut content = (0..100)
         .map(|k| format!("mot{k:03}"))
