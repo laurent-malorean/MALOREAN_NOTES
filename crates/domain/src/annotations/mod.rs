@@ -5,11 +5,15 @@
 //! le disque ne sont jamais touchés ici.
 
 mod blocks;
+mod definitions;
 mod id;
 mod reading;
 mod units;
 
 pub use blocks::PassageBlocks;
 pub use id::{AnnotationId, InvalidAnnotationId};
-pub use reading::{AnnotatedPassage, read_passages};
+pub use reading::{
+    AnnotatedPassage, Annotation, AnnotationsRead, OrphanAnnotation, read_annotations,
+    read_passages,
+};
 pub use units::{RefusedPosition, TextUnits};

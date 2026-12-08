@@ -228,3 +228,301 @@ fn a_unicode_passage_is_read_whole() {
     let content = format!("😀 =={passage}==[^a-1111] fin");
     assert_eq!(owned(read(&content)), one("a-1111", passage));
 }
+
+/// Ce que `read_annotations` trouve : l'identifiant, le texte du passage et le texte de
+/// l'annotation de chacune, puis les identifiants des orphelines.
+fn assembled(content: &str) -> (Vec<(String, String, String)>, Vec<String>) {
+    let read = read_annotations(content);
+    let annotations = read
+        .annotations
+        .iter()
+        .map(|annotation| {
+            (
+                annotation.id.as_str().to_owned(),
+                content[annotation.passage.text.clone()].to_owned(),
+                annotation.text.clone(),
+            )
+        })
+        .collect();
+    let orphans = read
+        .orphans
+        .iter()
+        .map(|orphan| orphan.id.as_str().to_owned())
+        .collect();
+    (annotations, orphans)
+}
+
+fn annotation(id: &str, passage: &str, text: &str) -> (String, String, String) {
+    (id.to_owned(), passage.to_owned(), text.to_owned())
+}
+
+fn nothing(content: &str) {
+    assert_eq!(assembled(content), (vec![], vec![]), "{content:?}");
+}
+
+#[test]
+fn a_passage_and_its_definition_make_an_annotation() {
+    let content = "Refusé ==le devis==[^a-7k2q] net.\n\n[^a-7k2q]: Vérifier le délai\n";
+    let read = read_annotations(content);
+    assert_eq!(read.annotations.len(), 1);
+    let found = &read.annotations[0];
+    assert_eq!(found.id.as_str(), "a-7k2q");
+    assert_eq!(&content[found.passage.text.clone()], "le devis");
+    assert_eq!(found.text, "Vérifier le délai");
+    assert_eq!(
+        &content[found.definition.clone()],
+        "[^a-7k2q]: Vérifier le délai"
+    );
+    assert!(read.orphans.is_empty());
+}
+
+#[test]
+fn a_passage_without_a_definition_is_not_an_annotation() {
+    nothing("Texte ==abc==[^a-1111] fin");
+}
+
+#[test]
+fn a_definition_without_a_passage_is_an_orphan() {
+    let content = "Texte\n\n[^a-9zzz]: reste\n";
+    let read = read_annotations(content);
+    assert!(read.annotations.is_empty());
+    assert_eq!(read.orphans.len(), 1);
+    assert_eq!(read.orphans[0].id.as_str(), "a-9zzz");
+    assert_eq!(
+        &content[read.orphans[0].definition.clone()],
+        "[^a-9zzz]: reste"
+    );
+}
+
+#[test]
+fn a_mark_without_highlight_leaves_its_definition_an_orphan() {
+    let (annotations, orphans) = assembled("Texte[^a-1111] fin\n\n[^a-1111]: reste");
+    assert!(annotations.is_empty());
+    assert_eq!(orphans, ["a-1111"]);
+    let (annotations, orphans) = assembled("==abc== [^a-1111]\n\n[^a-1111]: reste");
+    assert!(annotations.is_empty());
+    assert_eq!(orphans, ["a-1111"]);
+}
+
+#[test]
+fn an_empty_passage_does_not_link_its_definition() {
+    let (annotations, orphans) = assembled("Texte ====[^a-1111] fin\n\n[^a-1111]: x");
+    assert!(annotations.is_empty());
+    assert_eq!(orphans, ["a-1111"]);
+}
+
+#[test]
+fn a_real_footnote_is_neither_an_annotation_nor_an_orphan() {
+    nothing("Texte[^1] et ==abc==[^a]\n\n[^1]: source\n[^a]: autre");
+    nothing("==abc==[^abcd]\n\n[^abcd]: x");
+    let (annotations, orphans) =
+        assembled("T[^1] ==a==[^a-1111]\n\n[^1]: source\n[^a-1111]: texte");
+    assert_eq!(annotations, [annotation("a-1111", "a", "texte")]);
+    assert!(orphans.is_empty());
+}
+
+#[test]
+fn a_malformed_identifier_makes_no_annotation() {
+    for mark in ["a-12", "a-12345", "a-AB12", "b-1111"] {
+        nothing(&format!("==abc==[^{mark}]\n\n[^{mark}]: x"));
+    }
+}
+
+#[test]
+fn the_annotations_follow_the_order_of_the_passages() {
+    let content = "==a==[^a-2222] puis ==b==[^a-1111]\n\n[^a-1111]: un\n[^a-2222]: deux";
+    assert_eq!(
+        assembled(content).0,
+        [
+            annotation("a-2222", "a", "deux"),
+            annotation("a-1111", "b", "un")
+        ]
+    );
+}
+
+#[test]
+fn orphans_follow_the_order_of_the_definitions() {
+    let content = "[^a-2222]: deux\n\n==a==[^a-3333]\n\n[^a-3333]: trois\n[^a-1111]: un";
+    let (annotations, orphans) = assembled(content);
+    assert_eq!(annotations, [annotation("a-3333", "a", "trois")]);
+    assert_eq!(orphans, ["a-2222", "a-1111"]);
+}
+
+#[test]
+fn the_first_definition_of_an_identifier_is_the_one_read() {
+    let content = "==a==[^a-1111]\n\n[^a-1111]: premier\n[^a-1111]: second";
+    assert_eq!(assembled(content).0, [annotation("a-1111", "a", "premier")]);
+    assert!(assembled(content).1.is_empty());
+    let read = read_annotations(content);
+    assert_eq!(
+        &content[read.annotations[0].definition.clone()],
+        "[^a-1111]: premier"
+    );
+}
+
+#[test]
+fn the_first_passage_of_an_identifier_is_the_annotation() {
+    let content = "==a==[^a-1111] et ==b==[^a-1111]\n\n[^a-1111]: x";
+    assert_eq!(assembled(content).0, [annotation("a-1111", "a", "x")]);
+}
+
+#[test]
+fn tangled_passages_give_one_annotation_and_one_orphan() {
+    let content = "==a ==b==[^a-1111] c==[^a-2222]\n\n[^a-1111]: un\n[^a-2222]: deux";
+    let (annotations, orphans) = assembled(content);
+    assert_eq!(annotations, [annotation("a-1111", "b", "un")]);
+    assert_eq!(orphans, ["a-2222"]);
+}
+
+#[test]
+fn passages_side_by_side_give_two_annotations() {
+    let content = "==a==[^a-1111]==b==[^a-2222]\n\n[^a-1111]: un\n[^a-2222]: deux\n";
+    assert_eq!(
+        assembled(content).0,
+        [
+            annotation("a-1111", "a", "un"),
+            annotation("a-2222", "b", "deux")
+        ]
+    );
+}
+
+#[test]
+fn an_empty_definition_written_by_hand_is_an_empty_annotation() {
+    assert_eq!(
+        assembled("==a==[^a-1111]\n\n[^a-1111]:").0,
+        [annotation("a-1111", "a", "")]
+    );
+}
+
+#[test]
+fn indented_lines_make_one_text_and_their_range_goes_with_the_definition() {
+    let content = "==a==[^a-1111]\n\n[^a-1111]: début\n    suite\n\nfin";
+    let read = read_annotations(content);
+    assert_eq!(read.annotations[0].text, "début suite");
+    assert_eq!(
+        &content[read.annotations[0].definition.clone()],
+        "[^a-1111]: début\n    suite"
+    );
+}
+
+#[test]
+fn a_definition_in_the_middle_of_the_note_is_linked() {
+    let content = "[^a-1111]: milieu\n\nTexte ==a==[^a-1111]\n\nfin";
+    assert_eq!(assembled(content).0, [annotation("a-1111", "a", "milieu")]);
+}
+
+#[test]
+fn a_definition_in_code_a_quote_or_the_header_makes_no_annotation() {
+    for definition in [
+        "```\n[^a-1111]: x\n```",
+        "> [^a-1111]: x",
+        "  [^a-1111]: x",
+        "<!--\n[^a-1111]: x\n-->",
+    ] {
+        nothing(&format!("==a==[^a-1111]\n\n{definition}\n"));
+    }
+    let content = "---\n[^a-1111]: x\n---\n==a==[^a-1111]";
+    nothing(content);
+}
+
+#[test]
+fn a_passage_in_the_header_the_title_or_code_makes_no_annotation() {
+    for content in [
+        "---\ntags: ==a==[^a-1111]\n---\n\n[^a-1111]: x",
+        "# Titre ==a==[^a-1111]\n\n[^a-1111]: x",
+        "```\n==a==[^a-1111]\n```\n\n[^a-1111]: x",
+    ] {
+        let (annotations, orphans) = assembled(content);
+        assert!(annotations.is_empty(), "{content:?}");
+        assert_eq!(orphans, ["a-1111"], "{content:?}");
+    }
+}
+
+#[test]
+fn the_text_of_a_definition_is_never_read_as_a_passage() {
+    let content = "==a==[^a-1111]\n\n[^a-1111]: voir ==x==[^a-2222]\n\n[^a-2222]: y";
+    let (annotations, orphans) = assembled(content);
+    assert_eq!(
+        annotations,
+        [annotation("a-1111", "a", "voir ==x==[^a-2222]")]
+    );
+    assert_eq!(orphans, ["a-2222"]);
+    let lone = "==a==[^a-1111]\n[^a-1111]: a == b ==\n\n==c==[^a-2222]\n[^a-2222]: z";
+    assert_eq!(
+        assembled(lone).0,
+        [
+            annotation("a-1111", "a", "a == b =="),
+            annotation("a-2222", "c", "z")
+        ]
+    );
+}
+
+#[test]
+fn crlf_never_leaks_into_a_passage_or_a_text() {
+    let content = "Texte ==le devis==[^a-1111] fin\r\n\r\n[^a-1111]: Vérifier\r\n    le prix\r\n";
+    let read = read_annotations(content);
+    assert_eq!(read.annotations[0].text, "Vérifier le prix");
+    assert_eq!(
+        &content[read.annotations[0].passage.text.clone()],
+        "le devis"
+    );
+    assert_eq!(
+        &content[read.annotations[0].definition.clone()],
+        "[^a-1111]: Vérifier\r\n    le prix"
+    );
+    assert!(!read.annotations[0].text.contains('\r'));
+}
+
+#[test]
+fn a_last_line_without_a_line_end_is_read() {
+    assert_eq!(
+        assembled("==a==[^a-1111]\n\n[^a-1111]: texte").0,
+        [annotation("a-1111", "a", "texte")]
+    );
+}
+
+#[test]
+fn unicode_passages_and_texts_are_read_whole() {
+    let passage = "café cafe\u{301} ☕ 日本語 👩‍💻";
+    let text = "à vérifier ☕ 日本語 👩‍💻";
+    let content = format!("😀 =={passage}==[^a-1111] fin\n\n[^a-1111]: {text}\n");
+    assert_eq!(assembled(&content).0, [annotation("a-1111", passage, text)]);
+}
+
+#[test]
+fn a_very_long_annotation_is_read_whole() {
+    for length in [500, 5000] {
+        let text = "é".repeat(length);
+        let content = format!("==a==[^a-1111]\n\n[^a-1111]: {text}\n");
+        assert_eq!(assembled(&content).0, [annotation("a-1111", "a", &text)]);
+    }
+}
+
+#[test]
+fn a_hundred_annotations_are_read_in_order_with_distinct_identifiers() {
+    let ids: Vec<String> = (0..100).map(|n| format!("a-{n:04}")).collect();
+    let body: String = ids
+        .iter()
+        .map(|id| format!("==p{id}==[^{id}]\n\n"))
+        .collect();
+    let definitions: String = ids
+        .iter()
+        .rev()
+        .map(|id| format!("[^{id}]: t{id}\n"))
+        .collect();
+    let (annotations, orphans) = assembled(&format!("{body}{definitions}"));
+    assert!(orphans.is_empty());
+    assert_eq!(annotations.len(), 100);
+    for (n, found) in annotations.iter().enumerate() {
+        assert_eq!(
+            found,
+            &annotation(&ids[n], &format!("p{}", ids[n]), &format!("t{}", ids[n]))
+        );
+    }
+}
+
+#[test]
+fn a_note_without_annotation_reads_nothing() {
+    nothing("");
+    nothing("# Titre\n\nTexte sans rien.\n");
+}

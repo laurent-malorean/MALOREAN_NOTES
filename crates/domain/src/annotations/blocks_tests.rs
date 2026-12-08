@@ -180,3 +180,15 @@ fn a_range_is_unread_when_it_meets_a_zone() {
     assert!(!found.is_unread(5..6));
     assert!(found.is_unread(2..5));
 }
+
+#[test]
+fn more_unread_zones_can_be_added() {
+    let content = "abc def ghi";
+    let blocks = PassageBlocks::of(content);
+    assert!(!blocks.is_unread(4..7));
+    let blocks = blocks.with_unread(std::iter::once(4..7));
+    assert!(blocks.is_unread(4..7));
+    assert!(blocks.is_unread(6..9));
+    assert!(!blocks.is_unread(0..4));
+    assert!(!blocks.is_unread(7..11));
+}

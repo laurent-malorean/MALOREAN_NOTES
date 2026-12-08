@@ -1,10 +1,12 @@
-//! La lecture des annotations écrites dans une note (`doc/specs/annotations.md`, §§ 2.7 à 2.10).
-//! Première moitié : les passages `==texte==[^a-xxxx]`.
+//! La lecture des annotations écrites dans une note (`doc/specs/annotations.md`, §§ 2.7 à 2.10) :
+//! les passages `==texte==[^a-xxxx]`, puis leur assemblage avec les définitions
+//! (`definitions.rs`).
 
 use std::collections::HashSet;
 use std::ops::Range;
 
 use super::blocks::PassageBlocks;
+use super::definitions::read_definitions;
 use super::id::AnnotationId;
 
 /// La marque qui ouvre et ferme un passage.
@@ -27,6 +29,81 @@ pub struct AnnotatedPassage {
     pub block: Range<usize>,
 }
 
+/// Une annotation lue dans la note : un passage et la définition de même identifiant.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Annotation {
+    /// Ce qui relie le passage à sa définition.
+    pub id: AnnotationId,
+    /// Le passage annoté.
+    pub passage: AnnotatedPassage,
+    /// Le texte de l'annotation, sur une seule ligne ; vide pour une définition écrite à la main
+    /// sans texte.
+    pub text: String,
+    /// La première ligne de la définition et ses lignes de suite, sans la fin de la dernière ligne
+    /// (en octets UTF-8).
+    pub definition: Range<usize>,
+}
+
+/// Une définition qui n'a plus de passage : une annotation orpheline.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OrphanAnnotation {
+    /// L'identifiant de la définition.
+    pub id: AnnotationId,
+    /// La première ligne de la définition et ses lignes de suite, sans la fin de la dernière ligne.
+    pub definition: Range<usize>,
+}
+
+/// Les annotations d'une note et ses orphelines.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct AnnotationsRead {
+    /// Dans l'ordre des passages.
+    pub annotations: Vec<Annotation>,
+    /// Dans l'ordre des définitions.
+    pub orphans: Vec<OrphanAnnotation>,
+}
+
+/// Les annotations de `content` : chaque passage lu ([`read_passages`]) relié à la première
+/// définition de même identifiant, dans l'ordre des passages ; les définitions lues sans passage
+/// sont les orphelines. Un passage sans définition n'est rien : son texte reste ordinaire. Le texte
+/// d'une définition n'est jamais lu comme un passage.
+#[must_use]
+pub fn read_annotations(content: &str) -> AnnotationsRead {
+    let blocks = PassageBlocks::of(content);
+    let mut definitions = read_definitions(content, &blocks);
+    let blocks = blocks.with_unread(
+        definitions
+            .iter()
+            .map(|definition| definition.lines.clone()),
+    );
+    let passages = passages_in(content, &blocks);
+    let mut annotations = Vec::new();
+    for (id, passage) in passages {
+        if let Some(at) = definitions
+            .iter()
+            .position(|definition| definition.id == id)
+        {
+            let definition = definitions.remove(at);
+            annotations.push(Annotation {
+                id,
+                passage,
+                text: definition.text,
+                definition: definition.lines,
+            });
+        }
+    }
+    let orphans = definitions
+        .into_iter()
+        .map(|definition| OrphanAnnotation {
+            id: definition.id,
+            definition: definition.lines,
+        })
+        .collect();
+    AnnotationsRead {
+        annotations,
+        orphans,
+    }
+}
+
 /// Les passages de `content`, dans l'ordre du texte, chacun avec son identifiant.
 ///
 /// Lecture de gauche à droite, hors des zones non lues : un `==` ouvre, le `==` suivant ferme ; le
@@ -36,13 +113,16 @@ pub struct AnnotatedPassage {
 /// les suivants restent du texte ordinaire.
 #[must_use]
 pub fn read_passages(content: &str) -> Vec<(AnnotationId, AnnotatedPassage)> {
-    let blocks = PassageBlocks::of(content);
-    let marks = highlight_marks(content, &blocks);
+    passages_in(content, &PassageBlocks::of(content))
+}
+
+fn passages_in(content: &str, blocks: &PassageBlocks) -> Vec<(AnnotationId, AnnotatedPassage)> {
+    let marks = highlight_marks(content, blocks);
     let mut seen = HashSet::new();
     let mut passages = Vec::new();
     let mut k = 0;
     while k + 1 < marks.len() {
-        match passage_at(content, &blocks, marks[k], marks[k + 1]) {
+        match passage_at(content, blocks, marks[k], marks[k + 1]) {
             Some((id, passage)) => {
                 k = marks.partition_point(|mark| *mark < passage.closing.end);
                 if seen.insert(id.clone()) {

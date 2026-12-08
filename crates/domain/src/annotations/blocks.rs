@@ -79,6 +79,14 @@ impl PassageBlocks {
             .cloned()
     }
 
+    /// Les mêmes blocs avec d'autres zones non lues : ce que la lecture a déjà reconnu comme n'étant
+    /// pas du texte à annoter (les définitions d'annotation).
+    #[must_use]
+    pub(super) fn with_unread(mut self, zones: impl IntoIterator<Item = Range<usize>>) -> Self {
+        self.unread.extend(zones);
+        self
+    }
+
     /// Vrai si `range` touche une zone non lue.
     #[must_use]
     pub fn is_unread(&self, range: Range<usize>) -> bool {
