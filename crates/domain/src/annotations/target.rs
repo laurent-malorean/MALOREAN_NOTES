@@ -5,6 +5,7 @@ use std::ops::Range;
 
 use super::blocks::{PassageBlocks, UnreadKind, UnreadZone};
 use super::id::AnnotationId;
+use super::inline::{constructions, contains};
 use super::reading::{AnnotatedPassage, AnnotationsRead, read_annotations};
 use super::refusal::RefusedAnnotation;
 use super::units::RefusedPosition;
@@ -12,6 +13,10 @@ use crate::ContentType;
 
 /// Les caractères de bord d'une sélection exclus du passage : espaces et fins de ligne.
 const EDGES: [char; 4] = [' ', '\t', '\r', '\n'];
+/// La marque qui ouvre et ferme un passage : une sélection ne la contient pas.
+const HIGHLIGHT: &str = "==";
+/// Le caractère par lequel une sélection ne finit pas : il échapperait le `==` de fermeture.
+const ESCAPE: char = '\\';
 
 /// Ce que donnerait « Annoter » sur une sélection permise.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -29,13 +34,16 @@ pub enum AnnotationTarget {
 ///
 /// La sélection, sans ses espaces ni ses fins de ligne de bord, est exactement un passage annoté
 /// (ses `==` et son renvoi pris ou non) : c'est cette annotation. Sinon elle est un passage neuf
-/// si elle tient dans un seul bloc d'un passage, hors du code et sans chevaucher aucune
-/// annotation (ni passage ni définition).
+/// si elle ne touche aucune zone refusée (en-tête, titre `#` de la note, ligne de tableau, code,
+/// définition) et ne coupe ni ne tient dans du code en ligne, un lien entre notes, une adresse
+/// web ou un commentaire, si elle tient dans un seul bloc d'un passage, ne chevauche aucun passage
+/// annoté, ne contient pas `==`, ne finit pas par `\` et ne coupe ni gras, ni lien, ni image.
 ///
 /// # Errors
 ///
 /// [`RefusedAnnotation`] : la raison du refus, dans cet ordre : contenu non annotable, bord hors
-/// du texte ou au milieu d'un caractère, aucune sélection, code, plusieurs blocs, chevauchement.
+/// du texte ou au milieu d'un caractère, aucune sélection, zone refusée (celle qui vient la
+/// première parmi les zones touchées), plusieurs blocs, chevauchement, marques, balisage coupé.
 pub fn annotation_target(
     content: &str,
     kind: ContentType,
@@ -56,17 +64,30 @@ pub fn annotation_target(
         return Ok(AnnotationTarget::Annotated(annotation.id.clone()));
     }
     let blocks = PassageBlocks::of(content).with_definitions(definitions(&read));
-    let zones: Vec<&UnreadZone> = blocks.zones_meeting(passage.clone()).collect();
-    if zones.iter().any(|zone| is_code(zone, &passage)) {
-        return Err(RefusedAnnotation::Code);
+    if let Some(refused) = blocks
+        .zones_meeting(passage.clone())
+        .find_map(|zone| zone_refusal(zone, &passage))
+    {
+        return Err(refused);
     }
     let block = blocks.block_of(passage.start);
-    if block.is_none() || blocks.block_of(passage.end - 1) != block {
+    let Some(block) =
+        block.filter(|block| blocks.block_of(passage.end - 1).as_ref() == Some(block))
+    else {
         return Err(RefusedAnnotation::NotInOneBlock);
-    }
-    let in_definition = zones.iter().any(|zone| zone.kind == UnreadKind::Definition);
-    if in_definition || overlaps_a_passage(&read, &passage) {
+    };
+    if overlaps_a_passage(&read, &passage) {
         return Err(RefusedAnnotation::Overlap);
+    }
+    let text = &content[passage.clone()];
+    if text.contains(HIGHLIGHT) || text.ends_with(ESCAPE) {
+        return Err(RefusedAnnotation::Marks);
+    }
+    if constructions(content, block)
+        .iter()
+        .any(|construction| construction.is_cut_by(&passage))
+    {
+        return Err(RefusedAnnotation::CutMarkup);
     }
     Ok(AnnotationTarget::New(passage))
 }
@@ -110,19 +131,25 @@ fn definitions(read: &AnnotationsRead) -> Vec<Range<usize>> {
     annotations.chain(orphans).collect()
 }
 
-/// Vrai si la zone `zone`, touchée par `passage`, le met dans du code : un bloc de code touché, ou
-/// du code en ligne qui contient le passage sans en être tout entier le texte.
-fn is_code(zone: &UnreadZone, passage: &Range<usize>) -> bool {
+/// Le refus que donne la zone non lue `zone`, touchée par `passage` ; rien si le passage la
+/// contient en entière et qu'elle peut tenir dans un passage (code en ligne, lien entre notes,
+/// adresse web, commentaire).
+fn zone_refusal(zone: &UnreadZone, passage: &Range<usize>) -> Option<RefusedAnnotation> {
+    let inside = contains(&zone.span, passage);
+    let held = contains(passage, &zone.span);
     match zone.kind {
-        UnreadKind::CodeBlock => true,
-        UnreadKind::InlineCode => contains(&zone.span, passage) && !contains(passage, &zone.span),
-        _ => false,
+        UnreadKind::Header => Some(RefusedAnnotation::Header),
+        UnreadKind::Title => Some(RefusedAnnotation::NoteTitle),
+        UnreadKind::Table => Some(RefusedAnnotation::Table),
+        UnreadKind::CodeBlock => Some(RefusedAnnotation::Code),
+        UnreadKind::Definition => Some(RefusedAnnotation::Overlap),
+        _ if held => None,
+        UnreadKind::InlineCode if inside => Some(RefusedAnnotation::Code),
+        UnreadKind::NoteLink if inside => Some(RefusedAnnotation::NoteLink),
+        UnreadKind::InlineCode | UnreadKind::NoteLink => Some(RefusedAnnotation::CutMarkup),
+        UnreadKind::WebAddress => Some(RefusedAnnotation::WebAddress),
+        UnreadKind::Comment => Some(RefusedAnnotation::Comment),
     }
-}
-
-/// Vrai si `outer` contient `inner` en entier.
-fn contains(outer: &Range<usize>, inner: &Range<usize>) -> bool {
-    outer.start <= inner.start && inner.end <= outer.end
 }
 
 /// Vrai si `range` recouvre une partie d'un passage annoté, marques comprises.
@@ -136,3 +163,7 @@ fn overlaps_a_passage(read: &AnnotationsRead, range: &Range<usize>) -> bool {
 #[cfg(test)]
 #[path = "target_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "target_refusal_tests.rs"]
+mod refusal_tests;

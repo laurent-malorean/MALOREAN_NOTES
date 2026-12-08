@@ -23,6 +23,23 @@ pub enum RefusedAnnotation {
     /// La sélection chevauche une annotation : une partie de son passage, son passage entier sans
     /// en être exactement le texte, ou sa définition.
     Overlap,
+    /// La sélection contient des marques de passage (`==`) ou finit par `\`.
+    Marks,
+    /// La sélection coupe un gras, du code en ligne, un lien ou une image : elle en franchit une
+    /// marque sans la contenir en entière ni tenir dans son texte.
+    CutMarkup,
+    /// La sélection touche l'en-tête.
+    Header,
+    /// La sélection touche la ligne du titre `#` de la note.
+    NoteTitle,
+    /// La sélection touche une ligne de tableau.
+    Table,
+    /// La sélection est dans un lien entre notes `[[…]]`.
+    NoteLink,
+    /// La sélection touche une adresse web sans la contenir en entière.
+    WebAddress,
+    /// La sélection touche un commentaire HTML sans le contenir en entier.
+    Comment,
     /// Le texte de l'annotation est vide (ou fait seulement d'espaces).
     EmptyText,
 }

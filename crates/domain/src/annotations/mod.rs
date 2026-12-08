@@ -8,6 +8,7 @@ mod annotation_text;
 mod blocks;
 mod definitions;
 mod id;
+mod inline;
 mod reading;
 mod refusal;
 mod target;
