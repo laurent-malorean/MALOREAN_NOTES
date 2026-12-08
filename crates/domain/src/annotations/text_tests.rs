@@ -35,12 +35,48 @@ fn a_note_without_annotation_is_returned_as_it_is() {
 }
 
 #[test]
-fn what_is_not_an_annotation_keeps_its_syntax() {
+fn what_is_not_an_annotation_keeps_its_syntax_except_its_definitions() {
     let content = "Texte[^1] ==abc== et ==b==[^a-1111] et ==c==[^a-1111] et x[^a-3333].\n\n[^1]: source\n[^a-1111]: un\n[^a-1111]: second\n[^a-3333]: orpheline\n[^a-4444]: autre\n";
     assert_eq!(
         text_without_annotations(content),
-        "Texte[^1] ==abc== et b et ==c==[^a-1111] et x[^a-3333].\n\n[^1]: source\n[^a-1111]: second\n[^a-3333]: orpheline\n[^a-4444]: autre\n"
+        "Texte[^1] ==abc== et b et ==c==[^a-1111] et x[^a-3333].\n\n[^1]: source\n"
     );
+}
+
+#[test]
+fn the_text_of_an_orphan_definition_is_removed_and_no_search_on_its_identifier_finds_it() {
+    let content = "# T\n\nTexte\n\n[^a-9zzz]: reste secret\n    suite\n";
+    assert_eq!(text_without_annotations(content), "# T\n\nTexte\n\n");
+    let indexed = indexed_text(content);
+    assert_eq!(indexed, "# T\n\nTexte\n\n");
+    for hidden in ["a-9zzz", "9zzz", "secret", "suite"] {
+        assert!(!indexed.contains(hidden), "{hidden}");
+    }
+}
+
+#[test]
+fn the_text_of_a_second_definition_is_removed_whatever_its_place() {
+    let content =
+        "==a==[^a-1111]\n\n[^a-1111]: un\n[^a-1111]: bis\n    suite\n\nfin\n[^a-1111]: ter";
+    assert_eq!(text_without_annotations(content), "a\n\n\nfin\n");
+    let indexed = indexed_text(content);
+    assert!(indexed.ends_with("\nun"), "{indexed:?}");
+    for hidden in ["bis", "suite", "ter", "a-1111"] {
+        assert!(!indexed.contains(hidden), "{hidden}");
+    }
+}
+
+#[test]
+fn an_orphan_and_a_second_definition_in_code_stay_as_written() {
+    let content = "```\n[^a-9zzz]: x\n```\n";
+    assert_eq!(text_without_annotations(content), content);
+}
+
+#[test]
+fn the_text_of_an_orphan_is_in_no_annotation_text_and_not_in_the_indexed_text() {
+    let content = "==a==[^a-1111]\n\n[^a-1111]: vrai\n[^a-9zzz]: orphelin\n";
+    assert_eq!(annotation_texts(content), ["vrai"]);
+    assert_eq!(indexed_text(content), "a\n\n\nvrai");
 }
 
 #[test]

@@ -3,6 +3,7 @@ use super::*;
 /// L'identifiant, le texte et le texte écrit de chaque définition lue dans `content`.
 fn read(content: &str) -> Vec<(String, String, &str)> {
     read_definitions(content, &PassageBlocks::of(content))
+        .read
         .into_iter()
         .map(|definition| {
             (
@@ -35,7 +36,7 @@ fn a_definition_gives_its_identifier_its_text_and_its_line() {
 #[test]
 fn the_range_of_a_definition_is_exact_in_bytes() {
     let content = "é\n[^a-1111]: texte\nx";
-    let found = read_definitions(content, &PassageBlocks::of(content));
+    let found = read_definitions(content, &PassageBlocks::of(content)).read;
     assert_eq!(found[0].lines, 3..19);
 }
 
@@ -177,6 +178,34 @@ fn only_the_first_definition_of_an_identifier_is_read() {
     let found = read(content);
     assert_eq!(found.len(), 1);
     assert_eq!(found[0].1, "premier");
+}
+
+#[test]
+fn the_following_definitions_of_an_identifier_are_listed_apart_with_their_continuation_lines() {
+    let content = "[^a-1111]: premier\n[^a-1111]: second\n    suite\n\n[^a-1111]: troisième\n[^a-2222]: autre\n";
+    let found = read_definitions(content, &PassageBlocks::of(content));
+    assert_eq!(found.read.len(), 2);
+    let seconds: Vec<&str> = found
+        .seconds
+        .iter()
+        .map(|lines| &content[lines.clone()])
+        .collect();
+    assert_eq!(
+        seconds,
+        ["[^a-1111]: second\n    suite", "[^a-1111]: troisième"]
+    );
+    let alone = read_definitions("[^a-1111]: un\n[^a-2222]: deux\n", &PassageBlocks::of("x"));
+    assert!(alone.seconds.is_empty());
+}
+
+#[test]
+fn a_definition_in_code_is_neither_read_nor_a_second_one() {
+    let content = "[^a-1111]: un\n\n```\n[^a-1111]: code\n```\n";
+    assert!(
+        read_definitions(content, &PassageBlocks::of(content))
+            .seconds
+            .is_empty()
+    );
 }
 
 #[test]

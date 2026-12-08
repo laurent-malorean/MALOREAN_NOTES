@@ -282,6 +282,22 @@ fn a_passage_without_a_definition_is_not_an_annotation() {
 }
 
 #[test]
+fn the_second_definitions_are_rendered_apart_and_are_neither_annotations_nor_orphans() {
+    let content =
+        "==a==[^a-1111] x[^a-2222]\n\n[^a-1111]: un\n[^a-1111]: bis\n[^a-2222]: o\n[^a-2222]: o2\n";
+    let read = read_annotations(content);
+    assert_eq!(read.annotations.len(), 1);
+    assert_eq!(read.orphans.len(), 1);
+    let seconds: Vec<&str> = read
+        .seconds
+        .iter()
+        .map(|lines| &content[lines.clone()])
+        .collect();
+    assert_eq!(seconds, ["[^a-1111]: bis", "[^a-2222]: o2"]);
+    assert!(read_annotations("Texte\n").seconds.is_empty());
+}
+
+#[test]
 fn a_definition_without_a_passage_is_an_orphan() {
     let content = "Texte\n\n[^a-9zzz]: reste\n";
     let read = read_annotations(content);

@@ -179,7 +179,7 @@ Chaque critère donne une entrée et le résultat attendu. Les exemples utilisen
 - **Un résultat par note.** Une note de 100 annotations qui contient le mot cherché dans 10 d'entre elles → un seul résultat pour la note.
 - **Aperçu de la fenêtre de recherche.** Pour un résultat « Dans une annotation », l'aperçu montre l'annotation trouvée en tête, puis le texte propre de la note ; pour un résultat du contenu, l'aperçu est le texte propre.
 - **Texte propre.** L'extrait, l'aperçu de la fenêtre de recherche et l'aperçu de la liste des notes d'une note annotée montrent le passage comme du texte ordinaire : ni `==`, ni `[^a-…]`, ni ligne de définition d'annotation.
-- **Texte propre, ce qui reste.** Une vraie note de bas de page (`Texte[^1]` et `[^1]: source`) et un `==abc==` sans renvoi gardent leur syntaxe dans le texte propre ; le second passage d'un identifiant en double garde ses `==` et son renvoi.
+- **Texte propre, ce qui reste.** Une vraie note de bas de page (`Texte[^1]` et `[^1]: source`) et un `==abc==` sans renvoi gardent leur syntaxe dans le texte propre ; le second passage d'un identifiant en double garde ses `==` et son renvoi. Les lignes d'une orpheline et d'une seconde définition n'y sont plus (§ 2.11) : la requête `a-9zzz` ne trouve pas la note.
 
 #### Réponses tardives
 
@@ -268,7 +268,7 @@ Dans un contenu non annotable, la commande « Annoter la sélection » de la pal
 
 #### Recherche et texte propre
 
-- **Texte propre** : il retire seulement les marques et les définitions des annotations. Les vraies notes de bas de page `[^1]` restent comme aujourd'hui, et un `==abc==` sans renvoi garde ses `==`.
+- **Texte propre** : il retire les marques des passages lus et toutes les définitions d'annotation (annotations, orphelines, secondes définitions : § 2.11). Les vraies notes de bas de page `[^1]` restent comme aujourd'hui, et un `==abc==` sans renvoi garde ses `==`.
 - **Résultat de recherche** : « Dans une annotation » n'apparaît que si le mot cherché n'est que dans une annotation ; sinon l'extrait vient du contenu. Au classement, un mot d'annotation compte comme un mot du contenu.
 
 #### Réponses tardives et conflits
@@ -338,6 +338,8 @@ Ces points étaient ouverts dans le plan technique ; l'utilisateur retient, pour
 - **Réponse tardive** : ignorée, puis demande refaite une fois sur le texte courant (§ 2.9).
 - **Collage de syntaxe d'annotation venue d'ailleurs** : lu comme une note écrite à la main, non neutralisé (§ 2.9).
 - **Recherche à plusieurs mots** : « Dans une annotation » apparaît quand les mots cherchés ne sont pas tous dans le texte propre (§ 2.9).
+- **Texte des définitions orphelines et des secondes définitions** : il est **aussi retiré** du texte sans annotations (recherche, extrait, aperçu, sens), comme celui des annotations ; il n'est jamais indexé comme texte d'annotation. Aucune recherche sur un identifiant (`a-9zzz`, `9zzz`) ne trouve donc la note à cause d'une définition. Dans le fichier, rien ne change : une orpheline ou une seconde définition reste telle quelle (§ 2.8). Un renvoi `[^a-xxxx]` resté dans le texte sans définition garde sa syntaxe (§ 2.8).
+- **Trois refus, validés par l'utilisateur le 08/12/2026** : une sélection faite seulement d'espaces et de fins de ligne, ou renversée, est refusée comme « aucune sélection » ; une sélection dans une définition d'annotation, orpheline comprise, est refusée comme « chevauchement » ; une sélection collée à un `=` (par exemple `a` dans `x=a`, ou une sélection qui finit par `=`) est refusée comme « marques ».
 - **Cas des blocs** (puce dont la suite n'est pas indentée, citation dont une ligne perd son `>`, bloc indenté dans une liste) : pas encore tranchés ; à écrire avec l'utilisateur.
 - Cas des blocs, choix provisoire du 08/12/2026, à confirmer par l'utilisateur : dans chacun des trois cas, la lecture la plus sûre est retenue, ce sont deux blocs différents et un passage qui va de l'un à l'autre n'est pas lu (texte intact). Une ligne non indentée après une puce commence un nouveau paragraphe ; une ligne sans `>` après une citation commence un nouveau paragraphe ; une ligne indentée de 4 espaces ou plus sous une puce (avec ou sans ligne vide avant) est un bloc à part, qui n'est pas du code : un passage écrit en entier dans cette ligne est lu (§ 2.7, « Bloc indenté dans une liste »), un passage qui commence dans la puce et finit dans cette ligne ne l'est pas. Une ligne indentée de 1 à 3 espaces sous une puce en est la suite (même bloc).
 

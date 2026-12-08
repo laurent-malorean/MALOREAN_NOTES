@@ -25,17 +25,27 @@ pub(super) struct AnnotationDefinition {
     pub lines: Range<usize>,
 }
 
-/// Les définitions d'annotation de `content`, dans l'ordre du texte.
+/// Les définitions d'annotation de `content`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(super) struct DefinitionsRead {
+    /// La première définition de chaque identifiant, dans l'ordre du texte.
+    pub read: Vec<AnnotationDefinition>,
+    /// Les lignes des définitions suivantes d'un identifiant déjà défini (sans la fin de la
+    /// dernière ligne), dans l'ordre du texte : elles ne sont pas lues.
+    pub seconds: Vec<Range<usize>>,
+}
+
+/// Les définitions d'annotation de `content`.
 ///
 /// Une définition commence en colonne 1 par `[^a-xxxx]:`, hors des zones non lues (code,
 /// commentaire, en-tête) ; les lignes indentées qui la suivent, sans ligne vide entre elles, font
-/// partie de l'annotation. La première définition d'un identifiant est lue, les suivantes restent
-/// du texte ordinaire.
+/// partie de l'annotation. La première définition d'un identifiant est lue ; les suivantes ne le sont
+/// pas (leurs lignes sont rendues à part, `seconds`).
 #[must_use]
-pub(super) fn read_definitions(content: &str, blocks: &PassageBlocks) -> Vec<AnnotationDefinition> {
+pub(super) fn read_definitions(content: &str, blocks: &PassageBlocks) -> DefinitionsRead {
     let lines = lines_of(content);
     let mut seen = HashSet::new();
-    let mut definitions = Vec::new();
+    let mut found = DefinitionsRead::default();
     let mut k = 0;
     while k < lines.len() {
         let (start, line) = lines[k];
@@ -55,14 +65,16 @@ pub(super) fn read_definitions(content: &str, blocks: &PassageBlocks) -> Vec<Ann
         }
         if seen.insert(id.clone()) {
             parts.retain(|part| !part.is_empty());
-            definitions.push(AnnotationDefinition {
+            found.read.push(AnnotationDefinition {
                 id,
                 text: parts.join(" "),
                 lines: start..end,
             });
+        } else {
+            found.seconds.push(start..end);
         }
     }
-    definitions
+    found
 }
 
 /// Les lignes de `content` sans leur fin (`LF` ou `CRLF`), chacune avec son début en octets.

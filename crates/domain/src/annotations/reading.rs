@@ -6,7 +6,7 @@ use std::collections::HashSet;
 use std::ops::Range;
 
 use super::blocks::PassageBlocks;
-use super::definitions::read_definitions;
+use super::definitions::{DefinitionsRead, read_definitions};
 use super::id::AnnotationId;
 
 /// La marque qui ouvre et ferme un passage.
@@ -60,6 +60,9 @@ pub struct AnnotationsRead {
     pub annotations: Vec<Annotation>,
     /// Dans l'ordre des définitions.
     pub orphans: Vec<OrphanAnnotation>,
+    /// Les lignes (sans la fin de la dernière) des secondes définitions d'un identifiant, dans
+    /// l'ordre du texte : elles ne sont pas lues et les gestes les laissent telles quelles.
+    pub seconds: Vec<Range<usize>>,
 }
 
 /// Les annotations de `content` : chaque passage lu ([`read_passages`]) relié à la première
@@ -69,7 +72,10 @@ pub struct AnnotationsRead {
 #[must_use]
 pub fn read_annotations(content: &str) -> AnnotationsRead {
     let blocks = PassageBlocks::of(content);
-    let mut definitions = read_definitions(content, &blocks);
+    let DefinitionsRead {
+        read: mut definitions,
+        seconds,
+    } = read_definitions(content, &blocks);
     let blocks = blocks.with_definitions(
         definitions
             .iter()
@@ -101,6 +107,7 @@ pub fn read_annotations(content: &str) -> AnnotationsRead {
     AnnotationsRead {
         annotations,
         orphans,
+        seconds,
     }
 }
 
