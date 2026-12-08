@@ -5,5 +5,7 @@
 //! le disque ne sont jamais touchés ici.
 
 mod id;
+mod units;
 
 pub use id::{AnnotationId, InvalidAnnotationId};
+pub use units::{RefusedPosition, TextUnits};
