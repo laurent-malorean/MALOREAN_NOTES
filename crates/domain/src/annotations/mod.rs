@@ -1,0 +1,9 @@
+//! Les annotations d'une note : un texte court attaché à un passage, écrit dans la note en Markdown
+//! portable (`doc/format/note.md`, « Annotations » ; spécification `doc/specs/annotations.md`).
+//!
+//! Tout est pur : le domaine reçoit le texte et rend des positions et des changements ; l'écran et
+//! le disque ne sont jamais touchés ici.
+
+mod id;
+
+pub use id::{AnnotationId, InvalidAnnotationId};

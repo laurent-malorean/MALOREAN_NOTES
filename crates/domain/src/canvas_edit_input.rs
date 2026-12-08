@@ -3,8 +3,6 @@
 //! communs. Les gestes eux-mêmes sont dans `canvas_edit.rs`.
 
 use std::fmt;
-use std::hash::{BuildHasher, Hasher, RandomState};
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::canvas::{ArrowEnd, CanvasArrow, CardKind, Side};
 use crate::canvas_color::file_color;
@@ -258,19 +256,6 @@ pub struct NewGroup {
     pub color: Option<ColorChoice>,
 }
 
-pub(super) fn counter() -> u64 {
-    static DRAWN: AtomicU64 = AtomicU64::new(0);
-    DRAWN.fetch_add(1, Ordering::Relaxed)
-}
-
-/// Un nombre que personne ne peut deviner, tiré des clés de hachage choisies au hasard par le
-/// système.
-pub(super) fn random() -> u64 {
-    let mut hasher = RandomState::new().build_hasher();
-    hasher.write_u64(counter());
-    hasher.finish()
-}
-
 fn in_limits(what: &str, value: i64, lowest: i64) -> Result<i64, CanvasEditError> {
     if (lowest..=LIMIT).contains(&value) {
         Ok(value)
@@ -334,7 +319,7 @@ pub(super) fn listed(ids: impl Iterator<Item = String>) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{counter, listed};
+    use super::listed;
 
     fn ids(count: usize) -> impl Iterator<Item = String> {
         (1..=count).map(|n| format!("c{n}"))
@@ -351,13 +336,5 @@ mod tests {
             listed(ids(11)),
             "c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, … (11 in total)"
         );
-    }
-
-    #[test]
-    fn the_counter_never_gives_the_same_number_twice() {
-        let first = counter();
-        let second = counter();
-        let third = counter();
-        assert!(first < second && second < third);
     }
 }
