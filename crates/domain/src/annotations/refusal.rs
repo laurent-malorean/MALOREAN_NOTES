@@ -45,4 +45,7 @@ pub enum RefusedAnnotation {
     UnreadEnd,
     /// Le texte de l'annotation est vide (ou fait seulement d'espaces).
     EmptyText,
+    /// Aucune annotation de la note n'a cet identifiant (modifier, supprimer, retirer une
+    /// orpheline).
+    UnknownAnnotation,
 }

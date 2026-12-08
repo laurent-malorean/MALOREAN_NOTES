@@ -66,7 +66,7 @@ fn without(content: &str, read: &AnnotationsRead) -> String {
 }
 
 /// `lines` suivie de la fin de sa dernière ligne (`LF` ou `CRLF`), s'il y en a une.
-fn with_line_end(content: &str, lines: Range<usize>) -> Range<usize> {
+pub(super) fn with_line_end(content: &str, lines: Range<usize>) -> Range<usize> {
     let after = &content[lines.end..];
     let returns = after.len() - after.trim_start_matches('\r').len();
     let feed = usize::from(after[returns..].starts_with('\n'));

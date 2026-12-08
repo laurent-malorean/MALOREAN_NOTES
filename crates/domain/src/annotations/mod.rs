@@ -7,6 +7,7 @@
 mod annotation_text;
 mod blocks;
 mod definitions;
+mod editing;
 mod id;
 mod inline;
 mod reading;
@@ -18,6 +19,7 @@ mod writing;
 
 pub use annotation_text::AnnotationText;
 pub use blocks::{PassageBlocks, UnreadKind, UnreadZone};
+pub use editing::{change_text, remove, remove_orphan};
 pub use id::{AnnotationId, InvalidAnnotationId};
 pub use reading::{
     AnnotatedPassage, Annotation, AnnotationsRead, OrphanAnnotation, read_annotations,

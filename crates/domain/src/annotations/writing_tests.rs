@@ -370,7 +370,15 @@ proptest! {
             prop_assert_eq!(passage, original);
             prop_assert!(!written.contains('\r') || content.contains('\r'));
             prop_assert!(written.ends_with('\n'));
-            prop_assert_eq!(removed(&written, &change.id), content);
+            prop_assert_eq!(removed(&written, &change.id), content.clone());
+            let removal = crate::annotations::remove(&written, &change.id).expect("connue");
+            prop_assert_eq!(applied(&written, &removal.changes), content);
+            let rewrite = crate::annotations::change_text(&written, &change.id, &text("autre")).expect("connue");
+            let rewritten = applied(&written, &rewrite.changes);
+            let reread = read_annotations(&rewritten);
+            prop_assert_eq!(reread.annotations.len(), after.annotations.len());
+            prop_assert_eq!(reread.annotations.iter().find(|a| a.id == change.id).map(|a| a.text.as_str()), Some("autre"));
+            prop_assert_eq!(applied(&rewritten, &crate::annotations::change_text(&rewritten, &change.id, &text("note")).expect("connue").changes), written.clone());
             prop_assert!(read_passages(&written).iter().any(|(id, _)| *id == change.id));
         }
     }
