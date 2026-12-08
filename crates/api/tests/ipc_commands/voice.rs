@@ -28,7 +28,7 @@ use tauri::test::{
 use tauri::webview::InvokeRequest;
 use tauri::{Listener, Manager, WebviewWindow, WebviewWindowBuilder};
 
-const BRIDGE_SOURCE: &str = include_str!("../../../../ui/src/bridge/index.ts");
+const BRIDGE_SOURCE: &str = include_str!("../../../../ui/src/bridge/voice.ts");
 
 /// Une fenêtre simulée, avec ce transcripteur (ou aucun) ; rend aussi les préférences.
 fn window(

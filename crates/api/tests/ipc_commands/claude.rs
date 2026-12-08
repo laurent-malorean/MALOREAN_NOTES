@@ -29,7 +29,7 @@ use tauri::test::{
 use tauri::webview::InvokeRequest;
 use tauri::{Listener, Manager, WebviewWindow, WebviewWindowBuilder};
 
-const BRIDGE_SOURCE: &str = include_str!("../../../../ui/src/bridge/index.ts");
+const BRIDGE_SOURCE: &str = include_str!("../../../../ui/src/bridge/claude.ts");
 
 /// Une fenêtre simulée, sans espace de travail ouvert : la vérification de la connexion n'en a
 /// pas besoin.

@@ -9,6 +9,7 @@ mod common;
 
 mod agenda_12;
 mod app_status;
+mod bridge_subjects;
 mod canvas;
 mod claude;
 mod claude_account;

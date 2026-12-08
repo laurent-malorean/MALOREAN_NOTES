@@ -338,17 +338,22 @@
         "crates/api/src/commands.rs",
         "crates/api/src/commands/canvas.rs",
         "crates/api/src/commands/export.rs",
+        "crates/api/src/commands/folders.rs",
         "crates/api/src/commands/history.rs",
         "crates/api/src/commands/meaning.rs",
         "crates/api/src/commands/mind_map.rs",
         "crates/api/src/commands/research_notebook.rs",
+        "crates/api/src/commands/trash.rs",
         "crates/api/src/commands/writing.rs",
         "crates/api/src/error.rs",
         "crates/api/src/pdf.rs",
         "crates/api/src/dto.rs",
         "crates/api/src/dto/canvas.rs",
+        "crates/api/src/dto/history.rs",
         "crates/api/src/dto/meaning.rs",
-        "crates/api/src/dto/mind_map.rs"
+        "crates/api/src/dto/menu.rs",
+        "crates/api/src/dto/mind_map.rs",
+        "crates/api/src/dto/writing.rs"
       ]
     },
     {
