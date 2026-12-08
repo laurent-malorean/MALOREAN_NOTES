@@ -8,6 +8,7 @@ mod blocks;
 mod definitions;
 mod id;
 mod reading;
+mod text;
 mod units;
 
 pub use blocks::PassageBlocks;
@@ -16,6 +17,7 @@ pub use reading::{
     AnnotatedPassage, Annotation, AnnotationsRead, OrphanAnnotation, read_annotations,
     read_passages,
 };
+pub use text::{annotation_texts, indexed_text, text_without_annotations};
 pub use units::{RefusedPosition, TextUnits};
 
 #[cfg(test)]

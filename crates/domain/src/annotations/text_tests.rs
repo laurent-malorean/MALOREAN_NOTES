@@ -1,0 +1,161 @@
+use super::*;
+use crate::plain_text::plain_text;
+
+const ANNOTATED: &str = "# Courses\n\nLe client a refusé ==le devis de mars==[^a-7k2q] pour des raisons de budget.\n\n[^a-7k2q]: Vérifier si c'est le prix ou le délai.\n";
+
+#[test]
+fn the_marks_and_the_definition_of_an_annotation_go_and_the_passage_stays() {
+    assert_eq!(
+        text_without_annotations(ANNOTATED),
+        "# Courses\n\nLe client a refusé le devis de mars pour des raisons de budget.\n\n"
+    );
+}
+
+#[test]
+fn the_plain_text_of_an_annotated_note_has_no_mark_and_no_definition() {
+    assert_eq!(
+        plain_text(&text_without_annotations(ANNOTATED)),
+        "Courses\nLe client a refusé le devis de mars pour des raisons de budget."
+    );
+}
+
+#[test]
+fn a_note_without_annotation_is_returned_as_it_is() {
+    for content in [
+        "",
+        "texte",
+        "# T\r\n\r\ntexte ==abc== fin\r\n",
+        "---\ntype: note\n---\nTexte[^1]\n\n[^1]: source\n",
+        "Texte ==abc==[^a-1111] sans définition\n",
+    ] {
+        assert_eq!(text_without_annotations(content), content);
+        assert_eq!(indexed_text(content), content);
+        assert!(annotation_texts(content).is_empty());
+    }
+}
+
+#[test]
+fn what_is_not_an_annotation_keeps_its_syntax() {
+    let content = "Texte[^1] ==abc== et ==b==[^a-1111] et ==c==[^a-1111] et x[^a-3333].\n\n[^1]: source\n[^a-1111]: un\n[^a-1111]: second\n[^a-3333]: orpheline\n[^a-4444]: autre\n";
+    assert_eq!(
+        text_without_annotations(content),
+        "Texte[^1] ==abc== et b et ==c==[^a-1111] et x[^a-3333].\n\n[^1]: source\n[^a-1111]: second\n[^a-3333]: orpheline\n[^a-4444]: autre\n"
+    );
+}
+
+#[test]
+fn a_real_footnote_next_to_an_annotation_is_kept() {
+    let content = "T[^1] ==a==[^a-1111]\n\n[^1]: source\n[^a-1111]: texte";
+    assert_eq!(
+        text_without_annotations(content),
+        "T[^1] a\n\n[^1]: source\n"
+    );
+}
+
+#[test]
+fn passages_side_by_side_lose_each_their_marks() {
+    let content = "==a==[^a-1111]==b==[^a-2222]\n\n[^a-1111]: un\n[^a-2222]: deux\n";
+    assert_eq!(text_without_annotations(content), "ab\n\n");
+}
+
+#[test]
+fn the_continuation_lines_of_a_definition_go_with_it() {
+    let content = "==a==[^a-1111]\n\n[^a-1111]: début\n    suite\n\nfin\n";
+    assert_eq!(text_without_annotations(content), "a\n\n\nfin\n");
+}
+
+#[test]
+fn a_definition_in_the_middle_or_on_the_last_line_without_a_line_end_goes() {
+    assert_eq!(
+        text_without_annotations("[^a-1111]: milieu\n\nTexte ==a==[^a-1111]\n"),
+        "\nTexte a\n"
+    );
+    assert_eq!(
+        text_without_annotations("==a==[^a-1111]\n\n[^a-1111]: dernier"),
+        "a\n\n"
+    );
+}
+
+#[test]
+fn crlf_line_ends_of_other_lines_are_kept_and_the_definition_takes_its_own() {
+    let content = "Texte ==a==[^a-1111]\r\n\r\n[^a-1111]: x\r\n    y\r\nfin\r\n";
+    assert_eq!(text_without_annotations(content), "Texte a\r\n\r\nfin\r\n");
+}
+
+#[test]
+fn a_definition_in_code_stays_and_its_passage_is_not_an_annotation() {
+    let content = "==a==[^a-1111]\n\n```\n[^a-1111]: x\n```\n";
+    assert_eq!(text_without_annotations(content), content);
+}
+
+#[test]
+fn the_header_stays_as_written() {
+    let content = "---\ntags: [x]\n---\n==a==[^a-1111]\n\n[^a-1111]: x\n";
+    assert_eq!(
+        text_without_annotations(content),
+        "---\ntags: [x]\n---\na\n\n"
+    );
+}
+
+#[test]
+fn unicode_passages_are_kept_whole() {
+    let content = "😀 ==café ☕ 日本語 👩‍💻==[^a-1111] é\n\n[^a-1111]: 日本語 ☕\n";
+    assert_eq!(
+        text_without_annotations(content),
+        "😀 café ☕ 日本語 👩‍💻 é\n\n"
+    );
+}
+
+#[test]
+fn the_text_runs_on_across_the_end_of_a_passage() {
+    let clean = text_without_annotations(ANNOTATED);
+    assert!(clean.contains("mars pour des"));
+    assert!(!clean.contains("=="));
+    assert!(!clean.contains("a-7k2q"));
+}
+
+#[test]
+fn annotation_texts_follow_the_order_of_the_passages() {
+    let content =
+        "==a==[^a-2222] ==b==[^a-1111]\n\n[^a-1111]: un\n[^a-2222]: deux\n[^a-3333]: orpheline";
+    assert_eq!(annotation_texts(content), ["deux", "un"]);
+}
+
+#[test]
+fn an_empty_annotation_gives_no_text_and_a_continued_one_gives_one_line() {
+    let content = "==a==[^a-1111] ==b==[^a-2222]\n\n[^a-1111]:\n[^a-2222]: début\n  suite\n";
+    assert_eq!(annotation_texts(content), ["début suite"]);
+}
+
+#[test]
+fn the_indexed_text_is_the_clean_text_then_one_annotation_per_line() {
+    let content = "==a==[^a-1111] ==b==[^a-2222]\n\n[^a-1111]: délai\n[^a-2222]: prix\n";
+    assert_eq!(indexed_text(content), "a b\n\n\ndélai\nprix");
+}
+
+#[test]
+fn the_indexed_text_finds_an_annotation_word_but_never_a_mark() {
+    let indexed = indexed_text(ANNOTATED);
+    assert!(indexed.contains("Vérifier si c'est le prix ou le délai."));
+    assert!(indexed.contains("devis de mars pour des raisons"));
+    for hidden in ["7k2q", "a-7k2q", "==", "[^"] {
+        assert!(!indexed.contains(hidden), "{hidden}");
+    }
+}
+
+#[test]
+fn an_annotation_without_text_adds_nothing_to_the_indexed_text() {
+    let content = "==a==[^a-1111]\n\n[^a-1111]:\n";
+    assert_eq!(indexed_text(content), "a\n\n");
+}
+
+#[test]
+fn a_hundred_annotations_are_removed_and_listed() {
+    let ids: Vec<String> = (0..100).map(|n| format!("a-{n:04}")).collect();
+    let body: String = ids.iter().map(|id| format!("==p{id}==[^{id}]\n")).collect();
+    let definitions: String = ids.iter().map(|id| format!("[^{id}]: t{id}\n")).collect();
+    let content = format!("{body}\n{definitions}");
+    let clean: String = ids.iter().map(|id| format!("p{id}\n")).collect();
+    assert_eq!(text_without_annotations(&content), format!("{clean}\n"));
+    assert_eq!(annotation_texts(&content).len(), 100);
+}
