@@ -179,9 +179,9 @@ Les autres variables communes portent le nom de ce qu'il règle : `--claude-*` (
 
 Règle : une variable propre se construit, quand c'est possible, à partir de l'échelle (`var(--space-m)`, `var(--radius-medium)`, `var(--ui-label-size)`) ou d'une couleur du thème, plutôt que d'une nouvelle valeur. Les rayons et les tailles de texte des variables propres sont pris dans les échelles depuis le 03/12 (24 variables ramenées, par exemple `--tooltip-radius` ou `--side-row-text-size`) ; restent en valeurs propres les tailles des titres de la carte mentale (`--mind-map-title-size-*`, 19,2 à 10,24 points, fixées par sa spécification), les tailles d'icônes et de boutons, et les espacements des variables propres du thème (`0.3rem`), à ramener sur l'échelle quand on touche le composant (le contrôle ne lit que les feuilles de style hors du thème).
 
-### 2.6 Variables de la fonction annotations (proposées, à valider)
+### 2.6 Variables de la fonction annotations
 
-Proposées par le plan d'interface (`doc/changes/annotations/ui-plan.md`, §§ 3.1, 8.2) ; aucune valeur de la palette des 10 couleurs n'est ajoutée ni changée. Les couleurs sont des `color-mix` de variables existantes, donc elles suivent le thème clair et le thème sombre sans redéfinition. Les valeurs ci-dessous sont **à valider par l'utilisateur**.
+Proposées par le plan d'interface (`doc/changes/annotations/ui-plan.md`, §§ 3.1, 8.2) ; aucune valeur de la palette des 10 couleurs n'est ajoutée ni changée. Les couleurs sont des `color-mix` de variables existantes, donc elles suivent le thème clair et le thème sombre sans redéfinition. Valeurs validé par l'utilisateur le 08/12/2026 sur la maquette `doc/changes/annotations/maquette.html`.
 
 - `--annotation-passage-background` : `color-mix(in srgb, var(--highlight) 35%, transparent)` (fond d'un passage annoté au repos).
 - `--annotation-passage-hover-background` : 45 % de `--highlight` (survol du passage).
@@ -298,11 +298,11 @@ Défauts trouvés par les contrats et corrigés le 03/12 (même cause : WebKit n
 
 Aucun composant assemblé n'attend aujourd'hui de réponse de Rust ni de promesse de l'écran (l'écran leur passe des données déjà lues) : le contrat « réponse tardive ignorée » ne s'applique à aucun ; il entrera dans le contrat du premier qui en attendra une.
 
-### 4.3 Fonction annotations (proposés, à valider)
+### 4.3 Fonction annotations
 
-Proposés par `doc/changes/annotations/technical-plan.md` (§ 5.3) et `ui-plan.md` (§ 8.2). À valider avant le code, avec leur contrat.
+Proposés par `doc/changes/annotations/technical-plan.md` (§ 5.3) et `ui-plan.md` (§ 8.2). Jetons, icône et largeurs validé par l'utilisateur le 08/12/2026 sur la maquette `doc/changes/annotations/maquette.html` ; chaque composant arrive avec son contrat.
 
-- **Icône `annotate`** : dans la famille des menus de `components/base/icon.ts`, une bulle de dialogue (contour carré, petite queue en bas à gauche) avec une ligne de texte, trait fin de `currentColor`, grille 24 sur 24. Son test de rendu et de dessin différent des autres icônes est dans `icon.browser.test.ts`. Le dessin attend la validation de l'utilisateur.
+- **Icône `annotate`** : dans la famille des menus de `components/base/icon.ts`, une bulle de dialogue (contour carré, petite queue en bas à gauche) avec une ligne de texte, trait fin de `currentColor`, grille 24 sur 24. Son test de rendu et de dessin différent des autres icônes est dans `icon.browser.test.ts`. Dessin validé par l'utilisateur le 08/12/2026 sur la maquette `doc/changes/annotations/maquette.html` (proposition A) : tracés `M4 5h16v11H9l-5 4z` et `M8 10.5h8`.
 - **Classe « lu seulement par les lecteurs d'écran »** : la technique existe déjà en copie dans `.context-menu-state` (`ui/src/style.css`). Recommandation : la factoriser en une classe commune, utilisée par la région d'annonce du panneau et par le menu, plutôt que de garder une seconde copie. Le test de non-régression du menu contextuel suit le changement.
 - **Champ `help` de `MenuEntry`** (`components/assembled/context-menu.ts`) : bulle d'aide facultative d'un choix grisé, posée par `setHelp`. Une entrée grisée n'est pas atteinte par les flèches et sa bulle n'est pas lue par un lecteur d'écran : la raison est donc aussi écrite au pied du menu. Les quinze modules qui emploient le menu n'ont rien à changer.
 - **État grisé et raison de `PickerEntry`** (`components/assembled/picker.ts`) : un choix peut être grisé avec sa raison (utilisé par « Annoter la sélection » dans un contenu non annotable). Les douze modules qui emploient le sélecteur n'ont rien à changer.
@@ -341,7 +341,7 @@ Sous la bande du haut (`--search-window-top` 3.4rem), large de min(`--search-win
 
 Carte mentale, canvas et vues graphiques à venir : la vue occupe tout le contenu de la colonne ; la barre de contrôles de la vue (fiche 0133) flotte en bas à droite (couche des éléments flottants) ; les menus de la vue sont des menus contextuels.
 
-### 5.6 Colonne à deux zones (proposée, à valider)
+### 5.6 Colonne à deux zones
 
 Le texte et le panneau des annotations partagent la colonne (`ui/src/screens/columns-view.ts`, zone du panneau dans `ColumnParts`) :
 
@@ -365,4 +365,4 @@ Un écran caché de l'application d'essai (`ui/src/essai/catalog.ts`, ses exempl
 
 ![Catalogue vivant, thème sombre](captures/design-system/catalogue-sombre.png)
 
-Fonction annotations (proposé, à valider) : le catalogue montrera le panneau des annotations dans ses états (repos, survol, focus clavier, mise en évidence, en modification, vide, citation longue, texte de 500 caractères, erreur), côte à côte et en bande, et le passage annoté dans ses états (repos, survol, mise en évidence, en attente) sur texte, lien, gras, titre, citation et puce.
+Fonction annotations : le catalogue montrera le panneau des annotations dans ses états (repos, survol, focus clavier, mise en évidence, en modification, vide, citation longue, texte de 500 caractères, erreur), côte à côte et en bande, et le passage annoté dans ses états (repos, survol, mise en évidence, en attente) sur texte, lien, gras, titre, citation et puce.

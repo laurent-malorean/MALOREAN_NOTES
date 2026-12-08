@@ -521,7 +521,7 @@ Ils bloquent des choix d'interface ; je ne les ai pas tranchés :
 - **Passage sur plusieurs lignes d'écran d'un même paragraphe** : la maquette et les mesures supposent que le passage reste sur un seul paragraphe, pas forcément sur une seule ligne d'écran (le trait suit chaque ligne). Le plan technique restreint à une seule ligne de texte du fichier : une ligne de fichier peut faire plusieurs lignes d'écran ; ce n'est pas la même chose, et la formule du plan technique laisse un doute (`doc/changes/annotations/technical-plan.md`, 7.2).
 - **Raison d'« Annoter » grisé** : bulle seule (spécification) ou bulle et pied du menu (recommandation).
 - **Message à Cmd+Maj+M refusé**, **mise en évidence de la carte d'annotation**, **clic dans le texte d'une carte d'annotation**, **flèches dans le panneau**, **aperçu de la recherche**, **menu natif « Édition »** : recommandations en 10.
-- **Jetons de surlignage** (3.1) et **icône `annotate`** (4.2) : à valider.
-- **Largeur** : minimum 220, maximum 340, seuil de 36 rem, bande de 40 % : à valider ; aucune ne change la structure.
+- **Jetons de surlignage** (3.1) et **icône `annotate`** (4.2) : validés le 08/12/2026 (maquette `maquette.html`, icône A).
+- **Largeur** : minimum 220, maximum 340, seuil de 36 rem, bande de 40 % : validés le 08/12/2026 (maquette `maquette.html`).
 
 Rien d'autre ne bloque la conception de l'interface.
