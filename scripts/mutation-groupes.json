@@ -382,6 +382,7 @@
         "crates/api/src/session/recent_notes.rs",
         "crates/api/src/session/research_notebook.rs",
         "crates/api/src/session/saving.rs",
+        "crates/api/src/session/searching.rs",
         "crates/api/src/session/tags.rs",
         "crates/api/src/session/templates.rs",
         "crates/api/src/session/trash.rs",
