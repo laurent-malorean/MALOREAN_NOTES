@@ -27,7 +27,9 @@ pub use reading::{
 };
 pub use refusal::RefusedAnnotation;
 pub use target::{AnnotationTarget, annotation_target};
-pub use text::{annotation_texts, indexed_text, text_without_annotations};
+pub use text::{
+    annotation_texts, indexed_text, text_and_annotation_texts, text_without_annotations,
+};
 pub use units::{RefusedPosition, TextUnits};
 pub use writing::{Annotating, AnnotationChange, TextChange, annotate};
 

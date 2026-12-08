@@ -19,9 +19,12 @@ struct Known {
     stamp: NoteStamp,
     summary: NoteSummary,
     content: String,
-    /// Ce que la recherche par les mots lit de la note : son texte, sauf pour une carte mentale,
-    /// dont seuls le titre et les étiquettes comptent.
+    /// Ce que la recherche par les mots lit de la note (voir [`NoteSummary::indexed_text`]) :
+    /// son texte sans annotations puis le texte de ses annotations ; pour une carte mentale, son
+    /// titre et ses étiquettes seulement.
     searchable: String,
+    /// Le texte que la recherche rend avec la note (voir [`NoteSummary::searched_text`]).
+    shown: String,
     entries: Vec<(NoteSummary, String)>,
     /// Ses liens entre notes : chaque cible écrite avec chacune de ses clés.
     links: Vec<(String, String)>,
@@ -59,12 +62,14 @@ impl NoteIndex for MemoryIndex {
             let summary = NoteSummary::new(stamp.path.clone(), &note.content, stamp.modified);
             let mut entries = indexed_entries(&summary, &note.content);
             entries.extend(indexed_node_entries(&summary, &note.content));
-            let searchable = summary.searched_text(&note.content).into_owned();
+            let searchable = summary.indexed_text(&note.content).into_owned();
+            let shown = summary.searched_text(&note.content).into_owned();
             let kept = Known {
                 stamp,
                 summary,
                 content: note.content.clone(),
                 searchable,
+                shown,
                 entries,
                 links: indexed_links(&note.content),
             };
@@ -123,13 +128,17 @@ impl NoteIndex for MemoryIndex {
     ) -> Result<Vec<(NoteSummary, String)>, StoreError> {
         let notes = self.notes();
         let items = notes.values().flat_map(|known| {
-            std::iter::once((&known.summary, &known.searchable))
-                .chain(known.entries.iter().map(|(summary, text)| (summary, text)))
+            std::iter::once((&known.summary, &known.searchable, &known.shown)).chain(
+                known
+                    .entries
+                    .iter()
+                    .map(|(summary, text)| (summary, text, text)),
+            )
         });
         Ok(items
-            .filter(|(summary, _)| types.contains(&summary.content_type()))
-            .filter(|(_, text)| search(query, text).is_some())
-            .map(|(summary, text)| (summary.clone(), text.clone()))
+            .filter(|(summary, _, _)| types.contains(&summary.content_type()))
+            .filter(|(_, searchable, _)| search(query, searchable).is_some())
+            .map(|(summary, _, shown)| (summary.clone(), shown.clone()))
             .collect())
     }
 }
@@ -147,6 +156,7 @@ impl IndexOpener for MemoryIndexes {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::testing::index_annotations_contract::index_annotations_contract;
     use crate::testing::index_contract::note_index_contract;
     use crate::testing::index_links_contract::index_links_contract;
 
@@ -154,6 +164,7 @@ mod tests {
     fn the_memory_index_honours_the_contract() {
         note_index_contract(MemoryIndex::default);
         index_links_contract(MemoryIndex::default);
+        index_annotations_contract(MemoryIndex::default);
     }
 
     #[test]

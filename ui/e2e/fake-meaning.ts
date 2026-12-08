@@ -129,6 +129,7 @@ function resultOf(
     ...{ containerTitle: null, node: null, modified: note.modified },
     excerpt: [{ text: segment, matched: false }],
     preview: "",
+    inAnnotation: null,
   };
   return result;
 }

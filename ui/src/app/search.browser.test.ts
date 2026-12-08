@@ -25,6 +25,7 @@ const found = (path: string): SearchResultItem => ({
   modified: 0,
   excerpt: [],
   preview: "",
+  inAnnotation: null,
 });
 
 function setup(start = workspaceScreen(), overview = overviewOf()) {

@@ -6,6 +6,10 @@ use unicode_normalization::char::is_combining_mark;
 
 use crate::plain_text::plain_text;
 
+mod note;
+
+pub use note::{NoteFound, search_note};
+
 /// Caractères montrés avant le premier mot trouvé.
 pub const EXCERPT_BEFORE: usize = 30;
 /// Longueur d'un extrait, en caractères, sans les « … ».
@@ -135,9 +139,13 @@ pub fn search(query: &SearchQuery, content: &str) -> Option<Excerpt> {
     {
         return None;
     }
-    let body = plain_text(content);
+    Some(excerpt_in(query, &plain_text(content)))
+}
+
+/// L'extrait de `body`, un texte déjà propre, autour du premier mot de `query` qui s'y trouve.
+fn excerpt_in(query: &SearchQuery, body: &str) -> Excerpt {
     let chars: Vec<char> = body.chars().collect();
-    let folded = Folded::of(&body);
+    let folded = Folded::of(body);
     let first = query
         .words
         .iter()
@@ -156,7 +164,7 @@ pub fn search(query: &SearchQuery, content: &str) -> Option<Excerpt> {
     if end < chars.len() {
         parts.push(ExcerptPart::Text(ELLIPSIS.to_owned()));
     }
-    Some(Excerpt(merged(parts)))
+    Excerpt(merged(parts))
 }
 
 /// Le nombre de fois que les mots de `query` sont trouvés dans `content` entier (en-tête compris),

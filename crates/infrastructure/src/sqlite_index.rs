@@ -442,7 +442,7 @@ fn keep(connection: &Connection, note: &IndexedNote) -> rusqlite::Result<()> {
     let id = connection.last_insert_rowid();
     connection.execute(
         "INSERT INTO notes_text (rowid, folded) VALUES (?1, ?2)",
-        params![id, folded(&summary.searched_text(&note.content))],
+        params![id, folded(&summary.indexed_text(&note.content))],
     )?;
     for tag in summary.tags() {
         connection.execute(

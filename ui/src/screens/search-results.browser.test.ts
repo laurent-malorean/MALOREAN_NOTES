@@ -12,7 +12,7 @@ const context: ResultContext = { workspaceName: "Notes", query: "pain" };
 function item(fields: Partial<SearchResultItem>): SearchResultItem {
   return {
     ...{ path: "a.md", title: "Courses", folder: "", contentType: "note", container: null },
-    ...{ containerTitle: null, node: null, modified: Date.now(), preview: "" },
+    ...{ containerTitle: null, node: null, modified: Date.now(), preview: "", inAnnotation: null },
     excerpt: [{ text: "rien", matched: false }],
     ...fields,
   };

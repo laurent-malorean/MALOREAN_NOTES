@@ -216,6 +216,7 @@ describe("affichage de l'écran", () => {
       modified: 0,
       excerpt: [],
       preview: "",
+      inAnnotation: null,
     };
     const calls: string[] = [];
     const searching = searchAnswered(searchTyped(opened, "pain"), "pain", [result]);

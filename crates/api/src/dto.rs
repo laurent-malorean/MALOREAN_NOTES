@@ -273,6 +273,10 @@ pub struct SearchResultItem {
     pub excerpt: Vec<ExcerptPartItem>,
     /// Le début du contenu en texte propre, pour l'aperçu du résultat choisi.
     pub preview: String,
+    /// Le texte de l'annotation trouvée quand le résultat vient d'une annotation (« Dans une
+    /// annotation ») : des mots cherchés ne sont que dans les annotations de la note ; `null`
+    /// sinon.
+    pub in_annotation: Option<String>,
 }
 
 /// Un morceau d'extrait.

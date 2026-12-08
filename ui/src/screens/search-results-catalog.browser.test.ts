@@ -28,7 +28,7 @@ afterEach(() => {
 function found(contentType: SearchResultItem["contentType"], title: string): SearchResultItem {
   return {
     ...{ path: `${title}.md`, title, folder: "", contentType, container: null },
-    ...{ containerTitle: null, node: null, modified: 1, preview: "" },
+    ...{ containerTitle: null, node: null, modified: 1, preview: "", inAnnotation: null },
     excerpt: [{ text: "extrait", matched: false }],
   };
 }

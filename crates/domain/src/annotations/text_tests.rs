@@ -279,3 +279,15 @@ fn a_hundred_annotations_are_removed_and_listed() {
     assert_eq!(text_without_annotations(&content), format!("{clean}\n"));
     assert_eq!(annotation_texts(&content).len(), 100);
 }
+
+#[test]
+fn the_text_and_the_annotation_texts_come_from_one_reading() {
+    let (text, annotations) = text_and_annotation_texts(ANNOTATED);
+    assert_eq!(text, text_without_annotations(ANNOTATED));
+    assert_eq!(annotations, annotation_texts(ANNOTATED));
+    assert_eq!(annotations, ["Vérifier si c'est le prix ou le délai."]);
+    assert_eq!(
+        text_and_annotation_texts("texte"),
+        ("texte".to_owned(), Vec::new())
+    );
+}

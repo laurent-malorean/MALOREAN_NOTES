@@ -37,7 +37,8 @@
         "crates/domain/src/links.rs",
         "crates/domain/src/links_spans.rs",
         "crates/domain/src/links_target.rs",
-        "crates/domain/src/search.rs"
+        "crates/domain/src/search.rs",
+        "crates/domain/src/search/note.rs"
       ]
     },
     {

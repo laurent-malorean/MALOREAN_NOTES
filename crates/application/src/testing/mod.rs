@@ -24,6 +24,7 @@ mod fakes;
 mod flaky_index;
 pub mod gestures_contract;
 pub mod history_contract;
+pub mod index_annotations_contract;
 pub mod index_contract;
 pub mod index_links_contract;
 pub mod meaning_contract;

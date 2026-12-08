@@ -87,6 +87,7 @@ mod tests {
                     },
                 ],
                 preview: "du pain".into(),
+                in_annotation: None,
             }]
         );
         assert_eq!(
@@ -105,5 +106,34 @@ mod tests {
     fn searching_needs_an_open_workspace() {
         let session = session_with(&[]);
         assert!(session.search_notes("pain", RECENT).is_err());
+    }
+
+    #[test]
+    fn a_note_found_by_an_annotation_says_so_and_the_text_is_clean() {
+        let note = "# Courses\n\nLe ==devis==[^a-7k2q] de mars.\n\n[^a-7k2q]: Vérifier le délai\n";
+        let session = opened(&[("a.md", note)]);
+        let results = session.search_notes("délai", RECENT).unwrap();
+        assert_eq!(results.len(), 1);
+        assert_eq!(
+            results[0].in_annotation.as_deref(),
+            Some("Vérifier le délai")
+        );
+        assert_eq!(
+            results[0].excerpt,
+            [
+                ExcerptPartItem {
+                    text: "Vérifier le ".into(),
+                    matched: false
+                },
+                ExcerptPartItem {
+                    text: "délai".into(),
+                    matched: true
+                },
+            ]
+        );
+        assert_eq!(results[0].preview, "Le devis de mars.");
+        let in_text = session.search_notes("devis", RECENT).unwrap();
+        assert_eq!(in_text[0].in_annotation, None);
+        assert!(session.search_notes("7k2q", RECENT).unwrap().is_empty());
     }
 }

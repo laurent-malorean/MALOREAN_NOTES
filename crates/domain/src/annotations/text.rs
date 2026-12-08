@@ -38,13 +38,19 @@ pub fn annotation_texts(content: &str) -> Vec<String> {
     texts(&reading_of(content).read)
 }
 
+/// Le texte sans annotations de `content` et les textes de ses annotations, d'une seule lecture.
+#[must_use]
+pub fn text_and_annotation_texts(content: &str) -> (String, Vec<String>) {
+    let reading = reading_of(content);
+    (without(content, &reading), texts(&reading.read))
+}
+
 /// Le texte que lit l'index des mots : le texte sans annotations, puis le texte de chaque
 /// annotation, un par ligne. Une note sans texte d'annotation est rendue telle quelle.
 #[must_use]
 pub fn indexed_text(content: &str) -> String {
-    let reading = reading_of(content);
-    let mut indexed = without(content, &reading);
-    for text in texts(&reading.read) {
+    let (mut indexed, annotations) = text_and_annotation_texts(content);
+    for text in annotations {
         indexed.push('\n');
         indexed.push_str(&text);
     }

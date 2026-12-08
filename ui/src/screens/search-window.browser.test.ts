@@ -12,7 +12,7 @@ function found(
 ): SearchResultItem {
   return {
     ...{ path, title, folder: "", contentType, container: null },
-    ...{ containerTitle: null, node: null, modified: 1, preview },
+    ...{ containerTitle: null, node: null, modified: 1, preview, inAnnotation: null },
     excerpt: [{ text: title, matched: false }],
   };
 }

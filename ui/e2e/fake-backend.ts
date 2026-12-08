@@ -313,7 +313,7 @@ function searchNotes(query: string, order?: string) {
       .split(new RegExp(`(${words.join("|")})`, "i"))
       .filter(Boolean)
       .map((part) => ({ text: part, matched: words.includes(folded(part)) }));
-  const shown = (text: string) => ({ excerpt: excerpt(text), preview: text });
+  const shown = (text: string) => ({ excerpt: excerpt(text), preview: text, inAnnotation: null });
   const sort = listOrder(order);
   return Object.entries(backend.notes)
     .filter(([, note]) => has(note.content))
