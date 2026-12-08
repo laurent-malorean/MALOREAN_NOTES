@@ -27,7 +27,7 @@ all=$($G matrice)
   || fail "chaque entrée de la matrice a nom, titre, crate, machine et délai"
 [ "$(jq -r '.include[] | select(.nom == "domaine-canvas-1sur2") | "\(.crate) \(.machine) \(.delai)"' <<< "$all")" = "domain ubuntu-latest 30" ] || fail "le domaine : machine Linux, coupure 30 s"
 [ "$(jq -r '.include[] | select(.nom == "application-cas-d-usage-1sur3") | .delai' <<< "$all")" = 90 ] || fail "ailleurs que le domaine : coupure 90 s"
-[ "$(jq -r '.include[] | select(.nom == "api-session-1sur9") | .machine' <<< "$all")" = macos-latest ] || fail "api : machine macOS (Tauri, Accelerate)"
+[ "$(jq -r '.include[] | select(.nom == "api-session-1sur10") | .machine' <<< "$all")" = macos-latest ] || fail "api : machine macOS (Tauri, Accelerate)"
 [ "$(jq '[.include[] | select(.nom == "domaine-canvas")] | length' <<< "$all")" -eq 0 ] || fail "un groupe à parties n'est plus joué entier"
 one=$($G matrice domaine-sens)
 [ "$(jq '.include | length' <<< "$one")" -eq 1 ] || fail "un groupe nommé sans parties : une seule entrée"

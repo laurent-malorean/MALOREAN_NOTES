@@ -17,6 +17,7 @@ use crate::{
 pub const WORKSPACE_CHANGED_EVENT: &str = "workspace-changed";
 
 pub mod agenda_12;
+pub mod annotations;
 pub mod app_status;
 pub mod canvas;
 pub mod claude;
@@ -415,6 +416,11 @@ pub fn invoke_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         reporting::reporting_settings,
         reporting::set_reporting_settings,
         reporting::open_weekly_reporting,
+        annotations::read_annotations,
+        annotations::annotation_target,
+        annotations::annotate_selection,
+        annotations::change_annotation,
+        annotations::remove_annotation,
         templates::templates_folder,
         templates::set_templates_folder,
         templates::import_templates_folders,

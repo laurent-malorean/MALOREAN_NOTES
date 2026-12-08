@@ -8,6 +8,7 @@
 mod common;
 
 mod agenda_12;
+mod annotations;
 mod app_status;
 mod attachments;
 mod bridge_subjects;

@@ -5,6 +5,7 @@ use ts_rs::TS;
 
 mod agenda_12;
 mod agenda_12_change;
+mod annotations;
 mod build;
 mod canvas;
 mod claude;
@@ -35,6 +36,14 @@ pub use agenda_12::{
 pub use agenda_12_change::{Agenda12ClosingItem, Agenda12EventChangeItem, Agenda12LayoutItem};
 pub(crate) use agenda_12_change::{
     columns as agenda_12_columns, country as agenda_12_country, month as agenda_12_month,
+};
+pub use annotations::{
+    AnnotatedPassageItem, AnnotationItem, AnnotationOutcomeItem, AnnotationRefusalItem,
+    AnnotationTargetItem, AnnotationTextChangeItem, AnnotationsItem, TextSpanItem,
+};
+pub(crate) use annotations::{
+    annotating_outcome, annotations_item, bytes_of, change_outcome, not_annotable_item,
+    refused_outcome, target_item,
 };
 pub use build::AppBuildItem;
 pub use canvas::{CanvasArrowItem, CanvasCardItem, CanvasExtraItem, CanvasFileItem, CanvasItem};
