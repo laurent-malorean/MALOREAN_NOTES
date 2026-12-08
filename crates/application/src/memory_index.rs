@@ -4,7 +4,6 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use domain::links::indexed_links;
 use domain::mind_map::indexed_node_entries;
 use domain::research_notebook::indexed_entries;
 use domain::search::{SearchQuery, search};
@@ -64,6 +63,7 @@ impl NoteIndex for MemoryIndex {
             entries.extend(indexed_node_entries(&summary, &note.content));
             let searchable = summary.indexed_text(&note.content).into_owned();
             let shown = summary.searched_text(&note.content).into_owned();
+            let links = summary.indexed_links(&note.content);
             let kept = Known {
                 stamp,
                 summary,
@@ -71,7 +71,7 @@ impl NoteIndex for MemoryIndex {
                 searchable,
                 shown,
                 entries,
-                links: indexed_links(&note.content),
+                links,
             };
             known.insert(note.stamp.path.clone(), kept);
         }

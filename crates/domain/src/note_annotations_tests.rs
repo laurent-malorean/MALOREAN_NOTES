@@ -41,6 +41,7 @@ fn a_note_that_is_not_ordinary_is_never_read_for_annotations() {
         notebook.searched_text(content)
     );
     assert_eq!(notebook.text_without_annotations(content), content);
+    assert_eq!(notebook.indexed_links(content), indexed_links(content));
     let found = notebook.found_in(&query("texte"), content).unwrap();
     assert_eq!(found.annotation, None);
     assert_eq!(found.matches, 1);
@@ -66,4 +67,24 @@ fn an_ordinary_note_is_found_in_its_text_or_in_an_annotation() {
     );
     let in_text = summary.found_in(&query("devis"), ANNOTATED).unwrap();
     assert_eq!(in_text.annotation, None);
+}
+
+#[test]
+fn the_links_of_an_ordinary_note_are_read_without_the_text_of_its_annotations() {
+    let content =
+        "# A\n\nVoir ==[[Plan]] ici==[^a-1111] et [[Courses]].\n\n[^a-1111]: voir [[Autre note]]\n";
+    let summary = note("a.md", content);
+    let targets: Vec<String> = summary
+        .indexed_links(content)
+        .into_iter()
+        .map(|(target, _)| target)
+        .collect();
+    assert_eq!(targets, ["Courses", "Plan"]);
+}
+
+#[test]
+fn a_link_written_in_a_passage_stays_a_link() {
+    let content = "# A\n\n==[[Plan]]==[^a-1111]\n\n[^a-1111]: texte\n";
+    let links = note("a.md", content).indexed_links(content);
+    assert_eq!(links, [("Plan".to_owned(), "plan".to_owned())]);
 }

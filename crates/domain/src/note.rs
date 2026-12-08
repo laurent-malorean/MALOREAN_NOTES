@@ -4,6 +4,7 @@ use std::borrow::Cow;
 use std::cmp::Ordering;
 
 use crate::front_matter::is_pinned;
+use crate::links::indexed_links;
 use crate::mind_map::searchable_text;
 use crate::search::{NoteFound, SearchQuery, count, search, search_note};
 use crate::tag::{file_tags, sort_key};
@@ -191,6 +192,14 @@ impl NoteSummary {
             annotation: None,
             matches: count(query, content),
         })
+    }
+
+    /// Ce que l'index garde des liens de cette note : ceux de son texte sans annotations (un lien
+    /// écrit dans le texte d'une annotation n'est pas un lien de la note ; un lien écrit dans un
+    /// passage reste un lien).
+    #[must_use]
+    pub fn indexed_links(&self, content: &str) -> Vec<(String, String)> {
+        indexed_links(&self.text_without_annotations(content))
     }
 
     /// Son type de contenu.

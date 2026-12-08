@@ -4,8 +4,7 @@
 //! dépend des titres des autres notes.
 
 use application::StoreError;
-use domain::NotePath;
-use domain::links::indexed_links;
+use domain::{Modified, NotePath, NoteSummary};
 use rusqlite::{Connection, params};
 
 use super::{FORMAT_VERSION, SqliteIndex, note_path};
@@ -31,11 +30,16 @@ pub(super) fn exists(connection: &Connection) -> rusqlite::Result<bool> {
     Ok(tables == 1)
 }
 
-/// Range les liens de la note `id`, de texte `content`.
-pub(super) fn keep_links(connection: &Connection, id: i64, content: &str) -> rusqlite::Result<()> {
+/// Range les liens de la note `id`, de résumé `summary` et de texte `content`.
+pub(super) fn keep_links(
+    connection: &Connection,
+    id: i64,
+    summary: &NoteSummary,
+    content: &str,
+) -> rusqlite::Result<()> {
     let mut insert =
         connection.prepare_cached("INSERT INTO links (note, target, key) VALUES (?1, ?2, ?3)")?;
-    for (target, key) in indexed_links(content) {
+    for (target, key) in summary.indexed_links(content) {
         insert.execute(params![id, target, key])?;
     }
     Ok(())
@@ -49,13 +53,18 @@ pub(super) fn migrate(connection: &mut Connection) -> rusqlite::Result<()> {
     let transaction = connection.transaction()?;
     transaction.execute_batch(SCHEMA)?;
     {
-        let mut notes = transaction.prepare("SELECT id, content FROM notes")?;
+        let mut notes = transaction.prepare("SELECT id, path, content FROM notes")?;
         let rows = notes.query_map([], |row| {
-            Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
+            Ok((
+                row.get::<_, i64>(0)?,
+                note_path(row, 1)?,
+                row.get::<_, String>(2)?,
+            ))
         })?;
         for row in rows {
-            let (id, content) = row?;
-            keep_links(&transaction, id, &content)?;
+            let (id, path, content) = row?;
+            let summary = NoteSummary::new(path, &content, Modified(0));
+            keep_links(&transaction, id, &summary, &content)?;
         }
     }
     transaction.pragma_update(None, "user_version", FORMAT_VERSION)?;

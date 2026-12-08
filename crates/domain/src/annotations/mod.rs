@@ -35,3 +35,6 @@ pub use writing::{Annotating, AnnotationChange, TextChange, annotate};
 
 #[cfg(test)]
 mod shared_cases_tests;
+
+#[cfg(test)]
+mod title_tests;

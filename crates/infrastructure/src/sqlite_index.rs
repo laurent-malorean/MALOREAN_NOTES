@@ -452,7 +452,7 @@ fn keep(connection: &Connection, note: &IndexedNote) -> rusqlite::Result<()> {
     }
     entries::keep_entries(connection, id, &summary, &note.content)?;
     nodes::keep_nodes(connection, id, &summary, &note.content)?;
-    links::keep_links(connection, id, &note.content)?;
+    links::keep_links(connection, id, &summary, &note.content)?;
     Ok(())
 }
 
