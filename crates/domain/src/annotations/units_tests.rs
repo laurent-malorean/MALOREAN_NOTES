@@ -148,6 +148,35 @@ fn each_line_break_counts_for_one_unit_and_one_byte() {
 }
 
 #[test]
+fn a_position_in_the_middle_of_a_character_falls_back_to_the_start_of_that_character() {
+    // « a😀é » : a = octet 0, 😀 = octets 1 à 4 (unités 1 et 2), é = octets 5 et 6 (unité 3).
+    let units = TextUnits::new("a😀é");
+    let expected = [
+        (0, 0),
+        (1, 1),
+        (2, 1),
+        (3, 1),
+        (4, 1),
+        (5, 3),
+        (6, 3),
+        (7, 4),
+    ];
+    for (byte, unit) in expected {
+        assert_eq!(units.utf16_at_or_before(byte), unit, "octet {byte}");
+    }
+}
+
+#[test]
+fn a_position_after_the_end_falls_back_to_the_end_in_units() {
+    let units = TextUnits::new("a😀");
+    assert_eq!(units.utf16_at_or_before(5), 3);
+    assert_eq!(units.utf16_at_or_before(6), 3);
+    assert_eq!(units.utf16_at_or_before(usize::MAX), 3);
+    assert_eq!(TextUnits::new("").utf16_at_or_before(0), 0);
+    assert_eq!(TextUnits::new("").utf16_at_or_before(9), 0);
+}
+
+#[test]
 fn the_refusals_say_where_the_position_falls() {
     assert_eq!(
         RefusedPosition::OutOfText.to_string(),

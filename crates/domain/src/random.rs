@@ -14,7 +14,7 @@ fn counter() -> u64 {
 
 /// Un nombre que personne ne peut deviner, tiré des clés de hachage choisies au hasard par le
 /// système.
-pub(crate) fn random() -> u64 {
+pub fn random() -> u64 {
     let mut hasher = RandomState::new().build_hasher();
     hasher.write_u64(counter());
     hasher.finish()

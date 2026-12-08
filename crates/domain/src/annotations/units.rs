@@ -76,6 +76,16 @@ impl TextUnits {
         }
     }
 
+    /// La position en unités UTF-16 du dernier endroit de coupe à `byte` ou avant : `byte` lui-même
+    /// quand c'est un endroit de coupe, le début du caractère quand il tombe au milieu d'un
+    /// caractère, la fin du texte après la fin. Une conversion qui ne refuse jamais, pour les
+    /// positions que le domaine a lui-même calculées.
+    #[must_use]
+    pub fn utf16_at_or_before(&self, byte: usize) -> usize {
+        let after = self.stops.partition_point(|stop| stop.0 <= byte);
+        self.stops[after - 1].1
+    }
+
     /// La position en octets UTF-8 de la position `unit` en unités UTF-16.
     ///
     /// # Errors
