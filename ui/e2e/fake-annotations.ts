@@ -1,0 +1,325 @@
+// La lecture des annotations d'une note, simulée pour les parcours : une version simplifiée de la règle de Rust
+// (domaine, `annotations`), jouée sur les mêmes cas que Rust (`ui/test-support/annotations-cases.json`, test
+// `ui/src/state/annotations-cases.test.ts`) pour ne jamais s'en écarter. Les passages `==texte==[^a-xxxx]` tiennent dans
+// un seul bloc, hors des zones non lues ; les définitions `[^a-xxxx]: texte` sont lues en colonne 1, avec leurs lignes de
+// suite indentées. Simplifié : les liens `[text](adresse)` et les lignes de suite d'un élément de liste indentées d'une à
+// trois espaces ne sont pas distingués, et un bloc n'est jamais plus fin que Rust ne le coupe.
+//
+// Les positions sont en unités UTF-16, comme celles de l'éditeur.
+
+/** Une annotation lue : son passage (texte et place) et le texte de l'annotation. */
+export interface FakeAnnotation {
+  id: string;
+  /** Le texte du passage, sans les `==` ni le renvoi. */
+  passage: string;
+  from: number;
+  to: number;
+  text: string;
+}
+
+/** Ce qu'une note contient : ses annotations dans l'ordre des passages, et les identifiants de ses orphelines. */
+export interface FakeAnnotationsRead {
+  annotations: FakeAnnotation[];
+  orphans: string[];
+}
+
+type Span = readonly [number, number];
+interface Line {
+  start: number;
+  end: number;
+  text: string;
+}
+interface Layout {
+  blocks: Span[];
+  unread: Span[];
+}
+interface Definition {
+  id: string;
+  text: string;
+  lines: Span;
+}
+interface Passage {
+  id: string;
+  open: number;
+  from: number;
+  to: number;
+  end: number;
+}
+
+const HIGHLIGHT = "==";
+const FENCE = /^\s*(```|~~~)/;
+const ITEM = /^(?:[-*+] |\d+[.)] )/;
+const HEADING = /^#{1,6}(?: |$)/;
+const RULE = /^(?:-\s*){3,}$|^(?:\*\s*){3,}$|^(?:_\s*){3,}$/;
+const ID = /^a-[a-z0-9]{4}$/;
+const DEFINITION = /^\[\^(a-[a-z0-9]{4})\]:([\s\S]*)$/;
+/** La longueur de `[^a-xxxx]:`. */
+const MARKER = 10;
+const CODE_INDENT = 4;
+
+const touches = (zones: readonly Span[], from: number, to: number) =>
+  zones.some(([start, end]) => start < to && from < end);
+
+function linesOf(content: string): Line[] {
+  const lines: Line[] = [];
+  let start = 0;
+  for (const piece of content.split(/(?<=\n)/)) {
+    const text = piece.replace(/[\r\n]+$/, "");
+    lines.push({ start, end: start + text.length, text });
+    start += piece.length;
+  }
+  return lines;
+}
+
+/** Le nombre de lignes de l'en-tête, délimiteurs compris ; zéro sans en-tête ou s'il n'est pas fermé. */
+function headerLines(lines: Line[]): number {
+  if (lines[0]?.text !== "---") return 0;
+  const close = lines.findIndex((line, index) => index > 0 && line.text === "---");
+  return close < 0 ? 0 : close + 1;
+}
+
+function indentation(text: string): number {
+  const rest = text.replace(/^[ \t]+/, "");
+  return [...text.slice(0, text.length - rest.length)].reduce(
+    (width, c) => width + (c === "\t" ? CODE_INDENT : 1),
+    0,
+  );
+}
+
+type Kind = "paragraph" | "item" | "quote" | "indented" | "code";
+
+/** Le découpage en blocs et les zones non lues, ligne à ligne (comme `PassageBlocks` de Rust). */
+class Scanner {
+  readonly layout: Layout = { blocks: [], unread: [] };
+  private current: { kind: Kind; span: [number, number] } | null = null;
+  private inList = false;
+
+  close(): void {
+    if (this.current === null) return;
+    const { kind, span } = this.current;
+    this.layout.blocks.push(span);
+    if (kind === "code") this.layout.unread.push(span);
+    this.current = null;
+  }
+
+  alone(line: Line, unread: boolean): void {
+    this.close();
+    this.layout.blocks.push([line.start, line.end]);
+    if (unread) this.layout.unread.push([line.start, line.end]);
+  }
+
+  private open(kind: Kind, line: Line): void {
+    this.close();
+    this.current = { kind, span: [line.start, line.end] };
+  }
+
+  private extendOrOpen(kind: Kind, line: Line): void {
+    if (this.current?.kind === kind) this.current.span[1] = line.end;
+    else this.open(kind, line);
+  }
+
+  line(line: Line): void {
+    if (line.text.trim() === "") return this.close();
+    const indent = indentation(line.text);
+    if (indent >= CODE_INDENT) return this.indented(line);
+    const rest = line.text.trimStart();
+    if (RULE.test(rest)) this.leaveList(true);
+    else if (rest.startsWith("|")) this.leaveList(false, () => this.alone(line, true));
+    else if (HEADING.test(rest)) this.leaveList(false, () => this.alone(line, false));
+    else if (rest.startsWith(">")) this.quote(rest, line);
+    else if (ITEM.test(rest)) {
+      this.open("item", line);
+      this.inList = true;
+    } else this.plain(indent, line);
+  }
+
+  private leaveList(closeFirst: boolean, then?: () => void): void {
+    if (closeFirst) this.close();
+    this.inList = false;
+    then?.();
+  }
+
+  private quote(rest: string, line: Line): void {
+    this.inList = false;
+    if (rest.slice(1).trim() === "") this.close();
+    else this.extendOrOpen("quote", line);
+  }
+
+  private plain(indent: number, line: Line): void {
+    this.inList = this.inList && indent > 0;
+    if (this.current?.kind === "item" && indent > 0) this.extendOrOpen("item", line);
+    else this.extendOrOpen("paragraph", line);
+  }
+
+  private indented(line: Line): void {
+    const kind = this.current?.kind;
+    if (kind === "indented" || kind === "code") this.extendOrOpen(kind, line);
+    else if (kind === "paragraph" && !this.inList) this.extendOrOpen("paragraph", line);
+    else this.open(this.inList ? "indented" : "code", line);
+  }
+
+  fence(start: number, end: number): void {
+    this.close();
+    this.inList = false;
+    this.layout.blocks.push([start, end]);
+    this.layout.unread.push([start, end]);
+  }
+}
+
+/** Les blocs (sans l'en-tête) et les zones non lues de plus bas niveau : en-tête, code délimité, indenté, tableau. */
+function scan(lines: Line[], headEnd: number): Layout {
+  const scanner = new Scanner();
+  let fenceStart: number | null = null;
+  for (const line of lines.slice(headerLines(lines))) {
+    if (fenceStart !== null) {
+      if (FENCE.test(line.text)) {
+        scanner.fence(fenceStart, line.end);
+        fenceStart = null;
+      }
+    } else if (FENCE.test(line.text)) {
+      scanner.close();
+      fenceStart = line.start;
+    } else scanner.line(line);
+  }
+  scanner.close();
+  const last = lines.at(-1)?.end ?? 0;
+  if (fenceStart !== null) scanner.fence(fenceStart, last);
+  if (headEnd > 0) scanner.layout.unread.push([0, headEnd]);
+  return scanner.layout;
+}
+
+function matches(text: string, pattern: RegExp): Span[] {
+  return [...text.matchAll(pattern)].map((found) => [found.index, found.index + found[0].length]);
+}
+
+/** Le code en ligne d'un bloc : d'une suite de N accents graves à la suivante de même longueur. */
+function inlineCode(content: string, [start, end]: Span): Span[] {
+  const runs = matches(content.slice(start, end), /`+/g);
+  const spans: Span[] = [];
+  for (let k = 0; k < runs.length; k++) {
+    const open = runs[k] as Span;
+    const length = open[1] - open[0];
+    const close = runs.slice(k + 1).findIndex(([a, b]) => b - a === length);
+    if (close < 0) continue;
+    const closing = runs[k + 1 + close] as Span;
+    spans.push([start + open[0], start + closing[1]]);
+    k += 1 + close;
+  }
+  return spans;
+}
+
+/** Le titre `#` de la note : la première ligne `# ` hors de l'en-tête et du code délimité. */
+function titleLine(lines: Line[], layout: Layout): Span[] {
+  const line = lines.find(
+    (l) => /^#(?: |$)/.test(l.text) && !touches(layout.unread, l.start, l.end),
+  );
+  return line ? [[line.start, line.end]] : [];
+}
+
+function layoutOf(content: string, lines: Line[]): Layout {
+  const head = headerLines(lines);
+  const layout = scan(lines, head > 0 ? (lines[head - 1] as Line).end : 0);
+  const extra = [
+    ...titleLine(lines, layout),
+    ...matches(content, /<!--[\s\S]*?(?:-->|$)/g),
+    ...matches(content, /\[\[[^\]]*\]\]/g),
+    ...matches(content, /https?:\/\/[^\s)]+/g),
+    ...layout.blocks.flatMap((block) => inlineCode(content, block)),
+  ];
+  layout.unread.push(...extra);
+  return layout;
+}
+
+function followsDefinition(line: Line | undefined): line is Line {
+  return (
+    line !== undefined &&
+    /^[ \t]/.test(line.text) &&
+    line.text.trim() !== "" &&
+    !FENCE.test(line.text)
+  );
+}
+
+/** Les définitions, la première de chaque identifiant. */
+function readDefinitions(lines: Line[], layout: Layout): Definition[] {
+  const definitions: Definition[] = [];
+  for (let k = 0; k < lines.length; k++) {
+    const line = lines[k] as Line;
+    const found = DEFINITION.exec(line.text);
+    if (found === null || touches(layout.unread, line.start, line.start + MARKER)) continue;
+    const parts = [(found[2] ?? "").trim()];
+    let end = line.end;
+    while (followsDefinition(lines[k + 1])) {
+      k++;
+      parts.push((lines[k] as Line).text.trim());
+      end = (lines[k] as Line).end;
+    }
+    const id = found[1] as string;
+    if (!definitions.some((d) => d.id === id)) {
+      definitions.push({ id, text: parts.filter(Boolean).join(" "), lines: [line.start, end] });
+    }
+  }
+  return definitions;
+}
+
+function blockOf(layout: Layout, at: number): Span | undefined {
+  return layout.blocks.find(([start, end]) => start <= at && at < end);
+}
+
+function passageAt(content: string, layout: Layout, open: number, close: number): Passage | null {
+  const from = open + HIGHLIGHT.length;
+  const afterMark = close + HIGHLIGHT.length;
+  if (from === close || !content.startsWith("[^", afterMark)) return null;
+  const length = content.slice(afterMark + 2).indexOf("]");
+  const id = length < 0 ? "" : content.slice(afterMark + 2, afterMark + 2 + length);
+  const block = blockOf(layout, open);
+  if (!ID.test(id) || block === undefined || block !== blockOf(layout, close)) return null;
+  return { id, open, from, to: close, end: afterMark + 2 + length + 1 };
+}
+
+/** Les passages, de gauche à droite : un `==` ouvre, le suivant ferme ; le premier d'un identifiant est gardé. */
+function readPassages(content: string, layout: Layout): Passage[] {
+  const marks = matches(content, /==/g)
+    .map(([start]) => start)
+    .filter((start) => !touches(layout.unread, start, start + HIGHLIGHT.length));
+  const seen = new Set<string>();
+  const passages: Passage[] = [];
+  let k = 0;
+  while (k + 1 < marks.length) {
+    const passage = passageAt(content, layout, marks[k] as number, marks[k + 1] as number);
+    if (passage === null) {
+      k++;
+      continue;
+    }
+    k = marks.findIndex((mark) => mark >= passage.end);
+    if (k < 0) k = marks.length;
+    if (!seen.has(passage.id)) passages.push(passage);
+    seen.add(passage.id);
+  }
+  return passages;
+}
+
+/** Les annotations de `content` et ses orphelines, comme `read_annotations` de Rust. */
+export function fakeAnnotations(content: string): FakeAnnotationsRead {
+  const lines = linesOf(content);
+  const layout = layoutOf(content, lines);
+  const definitions = readDefinitions(lines, layout);
+  layout.unread.push(...definitions.map((definition) => definition.lines));
+  const annotations: FakeAnnotation[] = [];
+  const linked = new Set<string>();
+  for (const passage of readPassages(content, layout)) {
+    const definition = definitions.find((d) => d.id === passage.id);
+    if (definition === undefined) continue;
+    linked.add(passage.id);
+    annotations.push({
+      id: passage.id,
+      passage: content.slice(passage.from, passage.to),
+      from: passage.from,
+      to: passage.to,
+      text: definition.text,
+    });
+  }
+  return {
+    annotations,
+    orphans: definitions.filter((d) => !linked.has(d.id)).map((d) => d.id),
+  };
+}

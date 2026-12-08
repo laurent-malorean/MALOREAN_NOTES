@@ -1,0 +1,416 @@
+{
+  "cases": [
+    {
+      "name": "simple annotation",
+      "content": "Le client a refusé ==le devis de mars==[^a-7k2q] pour des raisons de budget.\n\n[^a-7k2q]: Vérifier si c'est le prix ou le délai.\n",
+      "annotations": [
+        {
+          "id": "a-7k2q",
+          "passage": "le devis de mars",
+          "text": "Vérifier si c'est le prix ou le délai."
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "passages side by side",
+      "content": "==a==[^a-1111]==b==[^a-2222]\n\n[^a-1111]: un\n[^a-2222]: deux\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "a",
+          "text": "un"
+        },
+        {
+          "id": "a-2222",
+          "passage": "b",
+          "text": "deux"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "annotations follow the order of the passages",
+      "content": "==a==[^a-2222] puis ==b==[^a-1111]\n\n[^a-1111]: un\n[^a-2222]: deux\n",
+      "annotations": [
+        {
+          "id": "a-2222",
+          "passage": "a",
+          "text": "deux"
+        },
+        {
+          "id": "a-1111",
+          "passage": "b",
+          "text": "un"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "a passage over two paragraphs is refused",
+      "content": "==a\n\nb==[^a-1111]\n\n[^a-1111]: x\n",
+      "annotations": [],
+      "orphans": ["a-1111"]
+    },
+    {
+      "name": "a passage over two bullets is refused",
+      "content": "- ==a\n- b==[^a-1111]\n\n[^a-1111]: x\n",
+      "annotations": [],
+      "orphans": ["a-1111"]
+    },
+    {
+      "name": "a bullet then a line that is not indented is refused",
+      "content": "- a ==b\nc==[^a-1111]\n\n[^a-1111]: x\n",
+      "annotations": [],
+      "orphans": ["a-1111"]
+    },
+    {
+      "name": "a quote that lost its mark is refused",
+      "content": "> a ==b\nc==[^a-1111]\n\n[^a-1111]: x\n",
+      "annotations": [],
+      "orphans": ["a-1111"]
+    },
+    {
+      "name": "a quote whose lines all carry the mark is read",
+      "content": "> a ==b\n> c==[^a-1111]\n\n[^a-1111]: x\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "b\n> c",
+          "text": "x"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "a single line break in a paragraph is allowed",
+      "content": "Texte ==a\nb==[^a-1111] fin\n\n[^a-1111]: x\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "a\nb",
+          "text": "x"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "a passage in a code block is not read",
+      "content": "```\n==a==[^a-1111]\n```\n\n[^a-1111]: x\n",
+      "annotations": [],
+      "orphans": ["a-1111"]
+    },
+    {
+      "name": "a passage in inline code is not read",
+      "content": "`==a==[^a-1111]` texte\n\n[^a-1111]: x\n",
+      "annotations": [],
+      "orphans": ["a-1111"]
+    },
+    {
+      "name": "inline code wholly in a passage is read",
+      "content": "==`x`==[^a-1111]\n\n[^a-1111]: x\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "`x`",
+          "text": "x"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "an indented block in a list is read",
+      "content": "- élément\n    suite ==abc==[^a-1111] fin\n\n[^a-1111]: x\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "abc",
+          "text": "x"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "a malformed identifier a-12 is not an annotation",
+      "content": "==abc==[^a-12]\n\n[^a-12]: x\n",
+      "annotations": [],
+      "orphans": []
+    },
+    {
+      "name": "a malformed identifier a-12345 is not an annotation",
+      "content": "==abc==[^a-12345]\n\n[^a-12345]: x\n",
+      "annotations": [],
+      "orphans": []
+    },
+    {
+      "name": "a malformed identifier a-AB12 is not an annotation",
+      "content": "==abc==[^a-AB12]\n\n[^a-AB12]: x\n",
+      "annotations": [],
+      "orphans": []
+    },
+    {
+      "name": "a malformed identifier b-1111 is not an annotation",
+      "content": "==abc==[^b-1111]\n\n[^b-1111]: x\n",
+      "annotations": [],
+      "orphans": []
+    },
+    {
+      "name": "a real footnote stays a footnote",
+      "content": "Texte[^1] et ==a==[^a-1111]\n\n[^1]: source\n[^a-1111]: texte\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "a",
+          "text": "texte"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "a passage without a definition is nothing",
+      "content": "Texte ==abc==[^a-1111] fin\n",
+      "annotations": [],
+      "orphans": []
+    },
+    {
+      "name": "a definition without a passage is an orphan",
+      "content": "Texte\n\n[^a-9zzz]: reste\n",
+      "annotations": [],
+      "orphans": ["a-9zzz"]
+    },
+    {
+      "name": "a mark without highlight leaves an orphan",
+      "content": "Texte[^a-1111] fin\n\n[^a-1111]: reste\n",
+      "annotations": [],
+      "orphans": ["a-1111"]
+    },
+    {
+      "name": "an empty passage is not an annotation",
+      "content": "Texte ====[^a-1111] fin\n\n[^a-1111]: x\n",
+      "annotations": [],
+      "orphans": ["a-1111"]
+    },
+    {
+      "name": "a highlight without a mark is plain text",
+      "content": "Texte ==abc== fin\n",
+      "annotations": [],
+      "orphans": []
+    },
+    {
+      "name": "two definitions of one identifier read the first",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: premier\n[^a-1111]: second\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "a",
+          "text": "premier"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "two passages of one identifier read the first",
+      "content": "==a==[^a-1111] et ==b==[^a-1111]\n\n[^a-1111]: x\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "a",
+          "text": "x"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "tangled passages read the first valid one",
+      "content": "==a ==b==[^a-1111] c==[^a-2222]\n\n[^a-1111]: un\n[^a-2222]: deux\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "b",
+          "text": "un"
+        }
+      ],
+      "orphans": ["a-2222"]
+    },
+    {
+      "name": "an empty definition is an empty annotation",
+      "content": "==a==[^a-1111]\n\n[^a-1111]:\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "a",
+          "text": ""
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "continuation lines are joined by spaces",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: début\n    suite\n  fin\n\nautre\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "a",
+          "text": "début suite fin"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "a blank line ends a definition",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: début\n\n    pas la suite\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "a",
+          "text": "début"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "a definition in the middle of the note is read",
+      "content": "[^a-1111]: milieu\n\nTexte ==a==[^a-1111]\n\nfin\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "a",
+          "text": "milieu"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "a definition in a quote is not read",
+      "content": "==a==[^a-1111]\n\n> [^a-1111]: x\n",
+      "annotations": [],
+      "orphans": []
+    },
+    {
+      "name": "an indented definition is not read",
+      "content": "==a==[^a-1111]\n\n  [^a-1111]: x\n",
+      "annotations": [],
+      "orphans": []
+    },
+    {
+      "name": "a definition in a code block is not read",
+      "content": "==a==[^a-1111]\n\n```\n[^a-1111]: x\n```\n",
+      "annotations": [],
+      "orphans": []
+    },
+    {
+      "name": "a definition in a comment is not read",
+      "content": "==a==[^a-1111]\n\n<!--\n[^a-1111]: x\n-->\n",
+      "annotations": [],
+      "orphans": []
+    },
+    {
+      "name": "the text of a definition is not a passage",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: voir ==x==[^a-2222]\n\n[^a-2222]: y\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "a",
+          "text": "voir ==x==[^a-2222]"
+        }
+      ],
+      "orphans": ["a-2222"]
+    },
+    {
+      "name": "a passage in the title line is not read",
+      "content": "# Titre ==mot==[^a-1111]\n\n[^a-1111]: x\n",
+      "annotations": [],
+      "orphans": ["a-1111"]
+    },
+    {
+      "name": "a passage in a level two heading is read",
+      "content": "# Titre\n\n## Sous ==mot==[^a-1111]\n\n[^a-1111]: x\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "mot",
+          "text": "x"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "the header is not read",
+      "content": "---\ntags: ==a==[^a-1111]\n---\ntexte ==b==[^a-2222]\n\n[^a-1111]: x\n[^a-2222]: y\n",
+      "annotations": [
+        {
+          "id": "a-2222",
+          "passage": "b",
+          "text": "y"
+        }
+      ],
+      "orphans": ["a-1111"]
+    },
+    {
+      "name": "an unclosed header is content",
+      "content": "---\ntexte ==b==[^a-2222]\n\n[^a-2222]: y\n",
+      "annotations": [
+        {
+          "id": "a-2222",
+          "passage": "b",
+          "text": "y"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "CRLF line ends never reach the texts",
+      "content": "Texte ==le devis==[^a-1111] fin\r\n\r\n[^a-1111]: Vérifier\r\n    le prix\r\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "le devis",
+          "text": "Vérifier le prix"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "a last line without a line end is read",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: texte",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "a",
+          "text": "texte"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "unicode is read whole",
+      "content": "😀 ==café café ☕ 日本語 👩‍💻==[^a-1111] fin\n\n[^a-1111]: à vérifier ☕ 日本語 👩‍💻\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "café café ☕ 日本語 👩‍💻",
+          "text": "à vérifier ☕ 日本語 👩‍💻"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "markdown characters in the text are kept",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: voir [[Autre note]], **gras**, #étiquette | a [b]\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "a",
+          "text": "voir [[Autre note]], **gras**, #étiquette | a [b]"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "a note without annotation",
+      "content": "# Titre\n\nTexte sans rien.\n",
+      "annotations": [],
+      "orphans": []
+    }
+  ]
+}

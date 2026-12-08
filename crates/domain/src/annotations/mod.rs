@@ -17,3 +17,6 @@ pub use reading::{
     read_passages,
 };
 pub use units::{RefusedPosition, TextUnits};
+
+#[cfg(test)]
+mod shared_cases_tests;
