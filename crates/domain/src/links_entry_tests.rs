@@ -171,3 +171,13 @@ fn the_written_link_of_a_notebook_is_still_its_title_alone() {
         Some("Dièse #3")
     );
 }
+
+#[test]
+fn a_link_span_covers_its_brackets_and_its_target_without_edge_spaces() {
+    let text = "a [[ Plan |texte]] b [[]] [[x\ny]] [[[[Fin]]";
+    let spans: Vec<(&str, &str)> = link_spans(text)
+        .into_iter()
+        .map(|(whole, target)| (&text[whole], &text[target]))
+        .collect();
+    assert_eq!(spans, [("[[ Plan |texte]]", "Plan"), ("[[Fin]]", "Fin")]);
+}

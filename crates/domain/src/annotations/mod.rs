@@ -4,8 +4,10 @@
 //! Tout est pur : le domaine reçoit le texte et rend des positions et des changements ; l'écran et
 //! le disque ne sont jamais touchés ici.
 
+mod blocks;
 mod id;
 mod units;
 
+pub use blocks::PassageBlocks;
 pub use id::{AnnotationId, InvalidAnnotationId};
 pub use units::{RefusedPosition, TextUnits};

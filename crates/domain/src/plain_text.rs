@@ -1,5 +1,9 @@
 //! Le texte propre d'un contenu : celui qu'on lit, sans en-tête YAML ni syntaxe Markdown. Une seule
-//! règle sert l'extrait et l'aperçu d'un résultat de recherche (fiche 0132).
+//! règle sert l'extrait et l'aperçu d'un résultat de recherche (fiche 0132). Les marques de bloc
+//! (clôture de code, filet, titre, puce, numéro) et les commentaires y sont reconnus une seule fois,
+//! pour le texte propre et pour la lecture des annotations (`annotations::blocks`).
+
+use std::ops::Range;
 
 use crate::front_matter::split;
 
@@ -9,7 +13,7 @@ const ELLIPSIS: &str = "…";
 const COMMENT_OPEN: &str = "<!--";
 const COMMENT_CLOSE: &str = "-->";
 const FENCES: [&str; 2] = ["```", "~~~"];
-const BULLETS: [&str; 3] = ["- ", "* ", "+ "];
+pub(crate) const BULLETS: [&str; 3] = ["- ", "* ", "+ "];
 const TASKS: [&str; 3] = ["[ ] ", "[x] ", "[X] "];
 const RULE_MARKS: [char; 3] = ['-', '*', '_'];
 const DOUBLE_MARKS: [&str; 3] = ["**", "__", "~~"];
@@ -24,7 +28,7 @@ pub fn plain_text(content: &str) -> String {
     let mut lines: Vec<String> = Vec::new();
     for line in without_comments(body).lines() {
         let trimmed = line.trim();
-        if FENCES.iter().any(|fence| trimmed.starts_with(fence)) {
+        if is_code_fence(trimmed) {
             in_code = !in_code;
         } else if in_code {
             lines.push(trimmed.to_owned());
@@ -53,19 +57,38 @@ pub fn preview(title: &str, content: &str) -> String {
     start
 }
 
-/// Le texte sans ses commentaires HTML ; un commentaire jamais fermé court jusqu'à la fin.
+/// Vrai pour une ligne qui ouvre ou ferme un bloc de code délimité (` ``` ` ou `~~~`, espaces de
+/// tête permises).
+pub(crate) fn is_code_fence(line: &str) -> bool {
+    let line = line.trim_start();
+    FENCES.iter().any(|fence| line.starts_with(fence))
+}
+
+/// Les commentaires HTML du texte, marques comprises, dans l'ordre ; un commentaire jamais fermé
+/// court jusqu'à la fin.
+pub(crate) fn comment_spans(text: &str) -> Vec<Range<usize>> {
+    let mut spans = Vec::new();
+    let mut from = 0;
+    while let Some(open) = text[from..].find(COMMENT_OPEN).map(|at| from + at) {
+        let after = open + COMMENT_OPEN.len();
+        let end = text[after..]
+            .find(COMMENT_CLOSE)
+            .map_or(text.len(), |close| after + close + COMMENT_CLOSE.len());
+        spans.push(open..end);
+        from = end;
+    }
+    spans
+}
+
+/// Le texte sans ses commentaires HTML.
 fn without_comments(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some(open) = rest.find(COMMENT_OPEN) {
-        out.push_str(&rest[..open]);
-        let after = &rest[open + COMMENT_OPEN.len()..];
-        match after.find(COMMENT_CLOSE) {
-            Some(close) => rest = &after[close + COMMENT_CLOSE.len()..],
-            None => return out,
-        }
+    let mut kept = 0;
+    for span in comment_spans(text) {
+        out.push_str(&text[kept..span.start]);
+        kept = span.end;
     }
-    out.push_str(rest);
+    out.push_str(&text[kept..]);
     out
 }
 
@@ -86,7 +109,7 @@ fn plain_line(line: &str) -> Option<String> {
 }
 
 /// Un filet : au moins trois `-`, `*` ou `_` identiques, et rien d'autre que des espaces.
-fn is_rule(line: &str) -> bool {
+pub(crate) fn is_rule(line: &str) -> bool {
     let marks: Vec<char> = line.chars().filter(|c| !c.is_whitespace()).collect();
     marks.len() >= 3 && RULE_MARKS.contains(&marks[0]) && marks.iter().all(|c| *c == marks[0])
 }
@@ -112,14 +135,8 @@ fn block_content(line: &str) -> &str {
 
 fn strip_block_mark(line: &str) -> &str {
     let line = line.trim_start();
-    let hashes = line.chars().take_while(|c| *c == '#').count();
-    if (1..=6).contains(&hashes) {
-        if let Some(rest) = line[hashes..].strip_prefix(' ') {
-            return rest;
-        }
-        if line.len() == hashes {
-            return "";
-        }
+    if let Some(rest) = heading_text(line) {
+        return rest;
     }
     if let Some(rest) = line.strip_prefix('>') {
         return rest;
@@ -133,8 +150,21 @@ fn strip_block_mark(line: &str) -> &str {
     numbered(line).unwrap_or(line)
 }
 
+/// Le texte d'une ligne de titre (`#` à `######`, puis une espace ou la fin de la ligne).
+pub(crate) fn heading_text(line: &str) -> Option<&str> {
+    let hashes = line.chars().take_while(|c| *c == '#').count();
+    if !(1..=6).contains(&hashes) {
+        return None;
+    }
+    let rest = &line[hashes..];
+    if rest.is_empty() {
+        return Some(rest);
+    }
+    rest.strip_prefix(' ')
+}
+
 /// La suite d'une ligne de liste numérotée (`3. `, `3) `).
-fn numbered(line: &str) -> Option<&str> {
+pub(crate) fn numbered(line: &str) -> Option<&str> {
     let digits = line.chars().take_while(char::is_ascii_digit).count();
     if digits == 0 {
         return None;
@@ -239,6 +269,20 @@ mod tests {
         assert_eq!(plain_text("a <!-- x\ny --> b"), "a  b");
         assert_eq!(plain_text("a\n<!-- jamais fermé\nb"), "a");
         assert_eq!(plain_text("<!-- a --> <!-- b -->c"), " c".trim());
+    }
+
+    #[test]
+    fn comment_spans_cover_their_marks_and_an_unclosed_one_runs_to_the_end() {
+        let spans = |text: &str| -> Vec<String> {
+            comment_spans(text)
+                .into_iter()
+                .map(|span| text[span].to_owned())
+                .collect()
+        };
+        assert_eq!(spans("a <!-- x --> b <!--y-->"), ["<!-- x -->", "<!--y-->"]);
+        assert_eq!(spans("é <!-- x\ny"), ["<!-- x\ny"]);
+        assert_eq!(spans("<!---->-->"), ["<!---->"]);
+        assert!(spans("a --> b").is_empty());
     }
 
     #[test]

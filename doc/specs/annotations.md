@@ -339,6 +339,7 @@ Ces points étaient ouverts dans le plan technique ; l'utilisateur retient, pour
 - **Collage de syntaxe d'annotation venue d'ailleurs** : lu comme une note écrite à la main, non neutralisé (§ 2.9).
 - **Recherche à plusieurs mots** : « Dans une annotation » apparaît quand les mots cherchés ne sont pas tous dans le texte propre (§ 2.9).
 - **Cas des blocs** (puce dont la suite n'est pas indentée, citation dont une ligne perd son `>`, bloc indenté dans une liste) : pas encore tranchés ; à écrire avec l'utilisateur.
+- Cas des blocs, choix provisoire du 08/12/2026, à confirmer par l'utilisateur : dans chacun des trois cas, la lecture la plus sûre est retenue, ce sont deux blocs différents et un passage qui va de l'un à l'autre n'est pas lu (texte intact). Une ligne non indentée après une puce commence un nouveau paragraphe ; une ligne sans `>` après une citation commence un nouveau paragraphe ; une ligne indentée de 4 espaces ou plus sous une puce (avec ou sans ligne vide avant) est un bloc à part, qui n'est pas du code : un passage écrit en entier dans cette ligne est lu (§ 2.7, « Bloc indenté dans une liste »), un passage qui commence dans la puce et finit dans cette ligne ne l'est pas. Une ligne indentée de 1 à 3 espaces sous une puce en est la suite (même bloc).
 
 ## 3. Hors périmètre de la première version
 

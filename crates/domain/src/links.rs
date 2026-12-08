@@ -11,6 +11,7 @@
 //!   une ancre ([`Resolution::Entry`]) ; le texte entier est d'abord pris pour un titre.
 
 use std::collections::HashMap;
+use std::ops::Range;
 
 use crate::NotePath;
 use unicode_normalization::UnicodeNormalization;
@@ -33,20 +34,29 @@ const ENTRY_MARK: char = '#';
 /// `[[titre|texte]]` vise `titre`. Un lien vide ou coupé par un retour à la ligne n'en est pas un.
 #[must_use]
 pub fn linked_targets(content: &str) -> Vec<&str> {
-    let mut titles = Vec::new();
-    let mut rest = content;
-    while let Some(end) = rest.find(CLOSING) {
-        let before = &rest[..end];
-        if let Some(start) = before.rfind(OPENING) {
-            let inside = &before[start + OPENING.len()..];
-            let target = inside.split(SHOWN_TEXT).next().unwrap_or_default().trim();
+    link_spans(content)
+        .into_iter()
+        .map(|(_, target)| &content[target])
+        .collect()
+}
+
+/// Les liens du texte, crochets compris, chacun avec sa cible ; une seule lecture des liens.
+pub(crate) fn link_spans(content: &str) -> Vec<(Range<usize>, Range<usize>)> {
+    let mut spans = Vec::new();
+    let mut from = 0;
+    while let Some(end) = content[from..].find(CLOSING).map(|at| from + at) {
+        if let Some(start) = content[from..end].rfind(OPENING).map(|at| from + at) {
+            let inside = &content[start + OPENING.len()..end];
+            let shown = inside.split(SHOWN_TEXT).next().unwrap_or_default();
+            let target = shown.trim();
             if !target.is_empty() && !inside.contains('\n') {
-                titles.push(target);
+                let at = start + OPENING.len() + (shown.len() - shown.trim_start().len());
+                spans.push((start..end + CLOSING.len(), at..at + target.len()));
             }
         }
-        rest = &rest[end + CLOSING.len()..];
+        from = end + CLOSING.len();
     }
-    titles
+    spans
 }
 
 /// Vrai si les deux titres désignent la même note : mêmes mots, majuscules et accents ignorés.

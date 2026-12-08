@@ -3,6 +3,12 @@
 /// Débuts d'une adresse web, en minuscules ; les majuscules de la cible sont ignorées.
 const SCHEMES: [&str; 3] = ["http://", "https://", "mailto:"];
 
+/// Les caractères qui terminent une adresse web écrite dans le texte (hors espaces et caractères
+/// de contrôle) : ceux qui l'entourent dans un lien, des guillemets ou du code.
+const ADDRESS_ENDS: [char; 9] = ['<', '>', '(', ')', '[', ']', '"', '\'', '`'];
+/// Une marque de surlignage termine aussi l'adresse : `==voir https://a.b==[^a-1111]`.
+const HIGHLIGHT_MARK: &str = "==";
+
 /// Une adresse `http://`, `https://` ou `mailto:`, sans espace ni caractère de contrôle.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WebAddress(String);
@@ -31,6 +37,36 @@ impl WebAddress {
     }
 }
 
+/// Les adresses web écrites dans le texte, en octets : de leur protocole au premier espace,
+/// caractère de contrôle, caractère de [`ADDRESS_ENDS`] ou marque `==`. Un protocole seul n'en est
+/// pas une.
+pub(crate) fn web_address_spans(text: &str) -> Vec<std::ops::Range<usize>> {
+    let lower = text.to_ascii_lowercase();
+    let mut spans = Vec::new();
+    let mut from = 0;
+    while let Some((start, scheme)) = SCHEMES
+        .iter()
+        .filter_map(|scheme| lower[from..].find(scheme).map(|at| (from + at, scheme)))
+        .min()
+    {
+        let rest = start + scheme.len();
+        let end = text[rest..]
+            .char_indices()
+            .find(|(at, c)| {
+                c.is_whitespace()
+                    || c.is_control()
+                    || ADDRESS_ENDS.contains(c)
+                    || text[rest + at..].starts_with(HIGHLIGHT_MARK)
+            })
+            .map_or(text.len(), |(at, _)| rest + at);
+        if end > rest {
+            spans.push(start..end);
+        }
+        from = end;
+    }
+    spans
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -49,6 +85,42 @@ mod tests {
         ] {
             assert_eq!(address(target).as_deref(), Some(target), "{target}");
         }
+    }
+
+    fn spans(text: &str) -> Vec<&str> {
+        web_address_spans(text)
+            .into_iter()
+            .map(|span| &text[span])
+            .collect()
+    }
+
+    #[test]
+    fn web_addresses_written_in_the_text_are_found_with_their_case() {
+        assert_eq!(
+            spans("voir HTTPS://A.b/c?d=1 et mailto:moi@a.b, http://x.y"),
+            ["HTTPS://A.b/c?d=1", "mailto:moi@a.b,", "http://x.y"]
+        );
+        assert_eq!(spans("é https://é.fr"), ["https://é.fr"]);
+        assert_eq!(spans("sans adresse"), Vec::<&str>::new());
+    }
+
+    #[test]
+    fn a_web_address_in_the_text_ends_at_a_space_a_bracket_or_a_highlight_mark() {
+        for end in [
+            '<', '>', '(', ')', '[', ']', '"', '\'', '`', ' ', '\n', '\t', '\u{7}',
+        ] {
+            let text = format!("https://a.b{end}c");
+            assert_eq!(spans(&text), ["https://a.b"], "{end:?}");
+        }
+        assert_eq!(spans("==voir https://a.b==[^a-1111]"), ["https://a.b"]);
+        assert_eq!(spans("https://a.b=c"), ["https://a.b=c"]);
+    }
+
+    #[test]
+    fn a_scheme_alone_is_not_a_web_address() {
+        assert_eq!(spans("https:// http://a"), ["http://a"]);
+        assert_eq!(spans("fin https://"), Vec::<&str>::new());
+        assert_eq!(spans("mailto:==x"), Vec::<&str>::new());
     }
 
     #[test]
