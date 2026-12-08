@@ -70,7 +70,7 @@ pub struct AnnotationsRead {
 pub fn read_annotations(content: &str) -> AnnotationsRead {
     let blocks = PassageBlocks::of(content);
     let mut definitions = read_definitions(content, &blocks);
-    let blocks = blocks.with_unread(
+    let blocks = blocks.with_definitions(
         definitions
             .iter()
             .map(|definition| definition.lines.clone()),

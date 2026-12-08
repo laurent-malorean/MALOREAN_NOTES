@@ -4,19 +4,25 @@
 //! Tout est pur : le domaine reçoit le texte et rend des positions et des changements ; l'écran et
 //! le disque ne sont jamais touchés ici.
 
+mod annotation_text;
 mod blocks;
 mod definitions;
 mod id;
 mod reading;
+mod refusal;
+mod target;
 mod text;
 mod units;
 
-pub use blocks::PassageBlocks;
+pub use annotation_text::AnnotationText;
+pub use blocks::{PassageBlocks, UnreadKind, UnreadZone};
 pub use id::{AnnotationId, InvalidAnnotationId};
 pub use reading::{
     AnnotatedPassage, Annotation, AnnotationsRead, OrphanAnnotation, read_annotations,
     read_passages,
 };
+pub use refusal::RefusedAnnotation;
+pub use target::{AnnotationTarget, annotation_target};
 pub use text::{annotation_texts, indexed_text, text_without_annotations};
 pub use units::{RefusedPosition, TextUnits};
 

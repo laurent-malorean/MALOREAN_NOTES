@@ -12,8 +12,11 @@ fn blocks(content: &str) -> Vec<&str> {
 /// Le texte de chaque zone non lue de `content`, dans l'ordre du texte.
 fn unread(content: &str) -> Vec<&str> {
     let mut zones = PassageBlocks::of(content).unread;
-    zones.sort_by_key(|zone| (zone.start, zone.end));
-    zones.iter().map(|zone| &content[zone.clone()]).collect()
+    zones.sort_by_key(|zone| (zone.span.start, zone.span.end));
+    zones
+        .iter()
+        .map(|zone| &content[zone.span.clone()])
+        .collect()
 }
 
 const NONE: [&str; 0] = [];
@@ -186,7 +189,7 @@ fn more_unread_zones_can_be_added() {
     let content = "abc def ghi";
     let blocks = PassageBlocks::of(content);
     assert!(!blocks.is_unread(4..7));
-    let blocks = blocks.with_unread(std::iter::once(4..7));
+    let blocks = blocks.with_definitions(std::iter::once(4..7));
     assert!(blocks.is_unread(4..7));
     assert!(blocks.is_unread(6..9));
     assert!(!blocks.is_unread(0..4));
@@ -200,4 +203,33 @@ fn a_position_is_unread_from_the_start_of_a_zone_to_before_its_end() {
     assert!(found.is_unread_at(2));
     assert!(found.is_unread_at(4));
     assert!(!found.is_unread_at(5));
+}
+
+#[test]
+fn each_unread_zone_says_what_it_is() {
+    let content = "---\na: 1\n---\n# T\n\n```\nc\n```\n\n| x |\n\na `y` <!-- z --> [[L]] https://e.fr\n\n    code";
+    let mut zones = PassageBlocks::of(content).unread;
+    zones.sort_by_key(|zone| zone.span.start);
+    let found: Vec<(&str, UnreadKind)> = zones
+        .iter()
+        .map(|zone| (&content[zone.span.clone()], zone.kind))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            ("---\na: 1\n---\n", UnreadKind::Header),
+            ("# T", UnreadKind::Title),
+            ("```\nc\n```", UnreadKind::CodeBlock),
+            ("| x |", UnreadKind::Table),
+            ("`y`", UnreadKind::InlineCode),
+            ("<!-- z -->", UnreadKind::Comment),
+            ("[[L]]", UnreadKind::NoteLink),
+            ("https://e.fr", UnreadKind::WebAddress),
+            ("    code", UnreadKind::CodeBlock),
+        ]
+    );
+    let blocks = PassageBlocks::of("abc").with_definitions(std::iter::once(0..2));
+    let kinds: Vec<UnreadKind> = blocks.zones_meeting(1..2).map(|zone| zone.kind).collect();
+    assert_eq!(kinds, [UnreadKind::Definition]);
+    assert_eq!(blocks.zones_meeting(2..3).count(), 0);
 }
