@@ -1,4 +1,4 @@
-//! Les commandes que les fichiers du pont par sujet (Claude, favoris, sens, saisie vocale) appellent
+//! Les commandes que les fichiers du pont par sujet (annotations, Claude, favoris, sens, saisie vocale) appellent
 //! existent, comme `ipc.rs` le vérifie pour `index.ts`.
 
 #![expect(
@@ -22,6 +22,7 @@ use tauri::{WebviewWindow, WebviewWindowBuilder};
 
 /// Les fichiers du pont par sujet, que `index.ts` réexporte (`ipc.rs` lit `index.ts` seul).
 const SUBJECT_FILES: &str = concat!(
+    include_str!("../../../../ui/src/bridge/annotations.ts"),
     include_str!("../../../../ui/src/bridge/claude.ts"),
     include_str!("../../../../ui/src/bridge/favorites.ts"),
     include_str!("../../../../ui/src/bridge/meaning.ts"),

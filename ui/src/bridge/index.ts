@@ -62,6 +62,7 @@ import type { WritingActionItem } from "./generated/WritingActionItem";
 
 // L'agenda 12 a son propre fichier : ses commandes et ses types sont ceux du pont.
 export * from "./agenda-12";
+export * from "./annotations";
 export * from "./app-status";
 export * from "./claude";
 export * from "./favorites";

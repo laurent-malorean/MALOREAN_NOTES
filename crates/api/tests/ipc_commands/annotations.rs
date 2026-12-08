@@ -10,6 +10,9 @@ use crate::workspace_window::{call, window};
 
 use serde_json::{Value, json};
 
+/// Le pont de l'interface : les noms des commandes et des arguments qu'il envoie.
+const BRIDGE_SOURCE: &str = include_str!("../../../../ui/src/bridge/annotations.ts");
+
 /// Un emoji avant le passage : 2 unités UTF-16 pour 4 octets, donc les positions des deux comptes
 /// diffèrent dès la première annotation.
 const NOTE: &str = "# Note\n\n😀 un mot ici\n\n==deux mots==[^a-1111] fin\n\n[^a-1111]: à voir\n";
@@ -201,4 +204,17 @@ fn the_refusals_come_in_the_answer_as_codes() {
         ),
         json!({ "kind": "refused", "reason": "notAnnotable" })
     );
+}
+
+#[test]
+fn the_bridge_sends_the_command_and_argument_names_these_tests_use() {
+    for call in [
+        "\"read_annotations\", { text }",
+        "\"annotation_target\", { text, from, to }",
+        "\"annotate_selection\", { text, from, to, remark }",
+        "\"change_annotation\", { text, id, remark }",
+        "\"remove_annotation\", { text, id }",
+    ] {
+        assert!(BRIDGE_SOURCE.contains(call), "{call}");
+    }
 }
