@@ -65,6 +65,26 @@ test("annoter par le menu de la sélection : la carte en attente, puis le passag
   await expect(page.locator(".cm-annotation-passage")).toHaveText("le devis");
 });
 
+test("Ctrl+clic sur la sélection (le clic du menu contextuel du Mac), puis « Annoter » : la carte neuve s'ouvre", async ({
+  page,
+}) => {
+  const journal = "# Jour\n\n\n\nretrtrte\n";
+  await launch(page, { "jour.md": { content: journal, modified: 1 } }, "Jour");
+  const word = page.locator(".cm-line", { hasText: "retrtrte" });
+  await word.dblclick({ position: { x: 20, y: 8 } });
+  const box = await word.boundingBox();
+  if (box === null) throw new Error("la ligne du mot n'est pas à l'écran");
+  // Au relâchement de Ctrl+clic, l'éditeur posait le curseur dans le mot : « Annoter » ne trouvait plus la sélection.
+  await page.keyboard.down("Control");
+  await page.mouse.click(box.x + 20, box.y + box.height / 2);
+  await page.keyboard.up("Control");
+  await page.getByRole("menuitem", { name: "Annoter" }).click();
+  await write(page, "Une faute de frappe");
+  await expect
+    .poll(() => content(page, "jour.md"))
+    .toBe("# Jour\n\n\n\n==retrtrte==[^a-0001]\n\n[^a-0001]: Une faute de frappe\n");
+});
+
 test("annoter par la palette : « Annoter la sélection »", async ({ page }) => {
   await launch(page, { "devis.md": { content: DEVIS, modified: 1 } }, "Devis");
   await selectText(page, "de mars");

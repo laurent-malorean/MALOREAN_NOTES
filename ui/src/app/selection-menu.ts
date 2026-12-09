@@ -2,8 +2,8 @@
 // à l'écriture (Corriger, Reformuler, Résumer) puis « Annoter ». Il ne s'ouvre qu'avec une sélection : sans sélection, avec
 // Alt ou hors de l'éditeur, le menu du Mac s'ouvre (orthographe, outils d'écriture d'Apple). La raison d'un choix grisé se dit
 // en bulle d'aide et au pied du menu, que les flèches et les lecteurs d'écran atteignent. « Annoter » attend la cible que Rust
-// donne : le menu ne s'ouvre pas si la note, le texte ou la sélection a changé entre-temps (fiche de l'aide à l'écriture 0031 ;
-// `doc/changes/annotations/ui-plan.md`, § 4.2).
+// donne : le menu ne s'ouvre pas si la note, le texte ou la sélection a changé entre-temps, et un message le dit (fiche de
+// l'aide à l'écriture 0031 ; `doc/changes/annotations/ui-plan.md`, § 4.2).
 import { showContextMenu } from "../components/assembled/context-menu";
 import { t } from "../i18n";
 import type { Layout } from "../screens/layout";
@@ -41,7 +41,9 @@ export function selectionMenu(deps: SelectionMenuDeps): SelectionMenu {
     const same = sameContext(pane);
     const { clientX, clientY } = event;
     void annotating.entry(pane).then((annotate) => {
-      if (ticket !== latest || !same()) return;
+      if (ticket !== latest) return;
+      // Le menu du Mac a été retenu : ne rien ouvrir sans le dire perdrait le geste en silence.
+      if (!same()) return annotating.changed();
       const { entries, reason } = assistant.menu(pane);
       // Sous les choix : pourquoi certains sont grisés, puis comment retrouver le menu du Mac.
       const notes = [reason, annotate?.disabled === true ? annotate.help : null];

@@ -220,7 +220,7 @@ describe("menu de la sélection : Annoter", () => {
     expect(t.asked()).toBe(0);
   });
 
-  it("le menu ne s'ouvre pas si la sélection a changé avant la réponse de Rust", async () => {
+  it("le menu ne s'ouvre pas si la sélection a changé avant la réponse de Rust : un message le dit", async () => {
     const t = setup();
     await t.assistant.status;
     t.select(7, 20);
@@ -229,6 +229,9 @@ describe("menu de la sélection : Annoter", () => {
     t.answer();
     await settle();
     expect(menuEntries()).toEqual([]);
+    expect(t.heard).toEqual([
+      "message [info] La sélection a changé : sélectionnez de nouveau le passage",
+    ]);
   });
 
   it("un second clic droit avant la réponse : seul le menu de la dernière demande s'ouvre", async () => {
@@ -240,6 +243,8 @@ describe("menu de la sélection : Annoter", () => {
     t.answer({ kind: "new", from: 1, to: 2 }, 0);
     await settle();
     expect(menuEntries()).toEqual([]);
+    // La première demande est remplacée par la seconde, qui ouvre son menu : rien à dire.
+    expect(t.heard).toEqual([]);
     t.answer(undefined, 1);
     await settle();
     expect(document.querySelectorAll(".context-menu")).toHaveLength(1);

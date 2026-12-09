@@ -188,6 +188,7 @@ Chaque critère donne une entrée et le résultat attendu. Les exemples utilisen
 - **Réponses inversées.** A demandée, puis B demandée ; B répond, puis A → le panneau montre B.
 - **Plus ancienne que la frappe.** Une lecture est demandée, l'utilisateur tape, la réponse arrive après la frappe → elle est ignorée ; la frappe a déjà demandé la lecture suivante, dont la réponse est montrée.
 - **Geste en retard.** « Annoter » validé, l'utilisateur tape avant la réponse → la réponse est ignorée, la demande est refaite une fois sur le texte courant, l'annotation est écrite au bon endroit ; si la sélection a disparu entre-temps, le geste est abandonné sans message.
+- **Sélection changée avant que « Annoter » aboutisse** (précisé le 09/12/2026). Le menu de la sélection est ouvert, ou « Annoter » est demandé par le raccourci ou la palette, puis la note, son texte ou sa sélection change avant le choix ou la réponse → rien ne s'ouvre, et un message d'information le dit : « La sélection a changé : sélectionnez de nouveau le passage ». Le geste n'est jamais perdu en silence. Seule une demande remplacée par une plus récente (deux clics droits de suite) ne dit rien : la plus récente répond.
 - **Avant la première lecture.** Note ouverte, réponse de lecture pas encore arrivée → le panneau ne montre ni l'invite « Aucune annotation » ni liste ; l'invite n'apparaît qu'après une réponse qui dit « aucune annotation ».
 - **Autre onglet.** L'utilisateur passe, avant la réponse, à un onglet qui n'est pas une note annotable (canvas, CRM, cahier de recherche, carte mentale) → le panneau n'apparaît pas et la réponse est ignorée sans erreur.
 - **Colonne fermée.** La colonne est fermée avant la réponse → aucune erreur, aucun message.
@@ -299,6 +300,7 @@ Points soulevés après le § 2.8. Les recommandations ci-dessous sont **retenue
 - **Raison d'un « Annoter » grisé** : en bulle d'aide et au pied du menu.
 - **Menu natif « Édition »** : « Annoter la sélection » y figure, comme Corriger, Reformuler et Résumer la sélection.
 - **Clic droit sans sélection** : il garde le menu du Mac.
+- **Ctrl+clic** (le clic du menu contextuel du Mac) vaut un clic droit : il ouvre le menu de la sélection sans déplacer le curseur ; la sélection reste celle du menu jusqu'au choix. Le clic droit de la souris et le clic à deux doigts du trackpad ne la déplacent pas non plus.
 
 #### Panneau
 
