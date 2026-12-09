@@ -355,8 +355,26 @@ function definitionZone(content: string, [from, to]: Span): Span {
   return [blank ? (lineEndBefore(content, previousStart) ?? previousStart) : previousEnd, to];
 }
 
+/**
+ * Les types d'en-tête qui ne s'annotent pas, comme `ContentType::is_annotable` de Rust, en plus simple : seuls ces noms
+ * (les cas de `annotable` dans `annotations-cases.json`) ; un autre type, inconnu ou `note`, reste une note ordinaire.
+ */
+const NOT_ANNOTABLE = /^(?:carte-mentale|cahier-de-recherche|agenda-12)$/;
+
+/** Le contenu s'annote : sauf une carte mentale, un cahier de recherche ou un agenda 12 déclarés dans l'en-tête. */
+export function fakeAnnotable(content: string): boolean {
+  const lines = linesOf(content);
+  const head = headerLines(lines);
+  const declared = lines
+    .slice(1, Math.max(head - 1, 1))
+    .map((line) => /^type:\s*["']?([^"'\s]+)["']?\s*$/.exec(line.text)?.[1])
+    .find((name) => name !== undefined);
+  return !NOT_ANNOTABLE.test(declared ?? "");
+}
+
 /** La même lecture, dans la forme que rend `read_annotations` (`AnnotationsItem`) : pour les tests d'écran de l'éditeur. */
 export function fakeAnnotationsItem(content: string): AnnotationsItem {
+  if (!fakeAnnotable(content)) return { annotable: false, annotations: [] };
   const annotations = fakeAnnotations(content).annotations.map((found) => ({
     id: found.id,
     text: found.text,
@@ -387,8 +405,9 @@ function trimmed(content: string, from: number, to: number): Span {
 /**
  * Ce que donnerait « Annoter » sur la sélection de `from` à `to`, comme `annotation_target` de Rust, en plus simple : le
  * passage neuf est la sélection sans ses espaces de bord ; une annotation existante quand c'est exactement son passage ;
- * refus pour aucune sélection, un chevauchement, une ligne vide au milieu (plusieurs blocs) ou un `==`. Le reste des refus
- * (code, tableau, lien, balisage coupé…) n'est pas rejoué ici : Rust les décide, et ses cas sont dans `annotations-cases.json`.
+ * refus pour un contenu qui ne s'annote pas, aucune sélection, un chevauchement, une ligne vide au milieu (plusieurs
+ * blocs) ou un `==`. Le reste des refus (code, tableau, lien, balisage coupé…) n'est pas rejoué ici : Rust les décide, et
+ * ses cas sont dans `annotations-cases.json`.
  */
 export function fakeAnnotationTarget(
   content: string,
@@ -396,8 +415,10 @@ export function fakeAnnotationTarget(
   to: number,
 ): AnnotationTargetItem {
   const [start, end] = trimmed(content, from, to);
-  const refused = (reason: "noSelection" | "overlap" | "notInOneBlock" | "marks") =>
-    ({ kind: "refused", reason }) as const;
+  const refused = (
+    reason: "notAnnotable" | "noSelection" | "overlap" | "notInOneBlock" | "marks",
+  ) => ({ kind: "refused", reason }) as const;
+  if (!fakeAnnotable(content)) return refused("notAnnotable");
   if (start === end) return refused("noSelection");
   const { annotations } = fakeAnnotations(content);
   const same = annotations.find((found) => found.from === start && found.to === end);
@@ -441,8 +462,8 @@ export function fakeAnnotatedSearch(
   return { excerpt: excerpt(inAnnotation ?? text), preview: text, inAnnotation };
 }
 
-/** Les commandes des annotations du faux Rust : la lecture du texte montré et la cible d'« Annoter ». */
-export function fakeAnnotationCommands() {
+/** Les commandes de lecture des annotations du faux Rust : la lecture du texte montré et la cible d'« Annoter ». */
+export function fakeAnnotationReadCommands() {
   return {
     read_annotations: ({ text = "" }) => fakeAnnotationsItem(text),
     annotation_target: ({ text = "", from = 0, to = 0 }) =>

@@ -412,5 +412,263 @@
       "annotations": [],
       "orphans": []
     }
+  ],
+  "writes": [
+    {
+      "name": "annotate a passage: a blank line, then the definition",
+      "content": "Le client a refusé le devis de mars.\n",
+      "gesture": "annotate",
+      "from": 19,
+      "to": 27,
+      "remark": "Pourquoi ?",
+      "id": "a-0001",
+      "result": "Le client a refusé ==le devis==[^a-0001] de mars.\n\n[^a-0001]: Pourquoi ?\n"
+    },
+    {
+      "name": "annotate a note without a final line end: the note ends with one",
+      "content": "Le devis",
+      "gesture": "annotate",
+      "from": 3,
+      "to": 8,
+      "remark": "x",
+      "id": "a-0002",
+      "result": "Le ==devis==[^a-0002]\n\n[^a-0002]: x\n"
+    },
+    {
+      "name": "annotate after a definition: glued to it",
+      "content": "==a==[^a-1111] et b\n\n[^a-1111]: un\n",
+      "gesture": "annotate",
+      "from": 18,
+      "to": 19,
+      "remark": "deux",
+      "id": "a-0003",
+      "result": "==a==[^a-1111] et ==b==[^a-0003]\n\n[^a-1111]: un\n[^a-0003]: deux\n"
+    },
+    {
+      "name": "annotate: the definition goes after the last line that is not blank",
+      "content": "Texte\n\n\n",
+      "gesture": "annotate",
+      "from": 0,
+      "to": 5,
+      "remark": "x",
+      "id": "a-0004",
+      "result": "==Texte==[^a-0004]\n\n[^a-0004]: x\n\n\n"
+    },
+    {
+      "name": "annotate: edge spaces and line ends stay out of the passage",
+      "content": "Un mot ici\n",
+      "gesture": "annotate",
+      "from": 2,
+      "to": 7,
+      "remark": "x",
+      "id": "a-0005",
+      "result": "Un ==mot==[^a-0005] ici\n\n[^a-0005]: x\n"
+    },
+    {
+      "name": "annotate: the remark is written on one line, without edge spaces",
+      "content": "Un mot\n",
+      "gesture": "annotate",
+      "from": 3,
+      "to": 6,
+      "remark": "  deux\nlignes\r\nici  ",
+      "id": "a-0006",
+      "result": "Un ==mot==[^a-0006]\n\n[^a-0006]: deux lignes ici\n"
+    },
+    {
+      "name": "annotate: positions in UTF-16 units",
+      "content": "😀 é mot\n",
+      "gesture": "annotate",
+      "from": 5,
+      "to": 8,
+      "remark": "x",
+      "id": "a-0007",
+      "result": "😀 é ==mot==[^a-0007]\n\n[^a-0007]: x\n"
+    },
+    {
+      "name": "annotate exactly an annotated passage: its annotation, nothing written",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: un\n",
+      "gesture": "annotate",
+      "from": 2,
+      "to": 3,
+      "remark": "x",
+      "id": "a-0008",
+      "existing": "a-1111"
+    },
+    {
+      "name": "annotate an empty remark is refused",
+      "content": "Un mot\n",
+      "gesture": "annotate",
+      "from": 3,
+      "to": 6,
+      "remark": " \n ",
+      "id": "a-0009",
+      "refused": "emptyText"
+    },
+    {
+      "name": "annotate a remark that opens a comment is refused",
+      "content": "Un mot\n",
+      "gesture": "annotate",
+      "from": 3,
+      "to": 6,
+      "remark": "voir <!-- ici",
+      "id": "a-0010",
+      "refused": "commentOpening"
+    },
+    {
+      "name": "annotate over an annotated passage is refused",
+      "content": "Un ==mot==[^a-1111] ici\n\n[^a-1111]: un\n",
+      "gesture": "annotate",
+      "from": 5,
+      "to": 23,
+      "remark": "x",
+      "id": "a-0011",
+      "refused": "overlap"
+    },
+    {
+      "name": "annotate over two paragraphs is refused",
+      "content": "Un\n\nDeux\n",
+      "gesture": "annotate",
+      "from": 0,
+      "to": 8,
+      "remark": "x",
+      "id": "a-0012",
+      "refused": "notInOneBlock"
+    },
+    {
+      "name": "annotate a selection holding == is refused",
+      "content": "a == b\n",
+      "gesture": "annotate",
+      "from": 0,
+      "to": 6,
+      "remark": "x",
+      "id": "a-0013",
+      "refused": "marks"
+    },
+    {
+      "name": "annotate an empty selection is refused",
+      "content": "Un mot\n",
+      "gesture": "annotate",
+      "from": 0,
+      "to": 0,
+      "remark": "x",
+      "id": "a-0014",
+      "refused": "noSelection"
+    },
+    {
+      "name": "change: the definition is rewritten on one line",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: un\n  suite\nFin\n",
+      "gesture": "change",
+      "id": "a-1111",
+      "remark": "deux",
+      "result": "==a==[^a-1111]\n\n[^a-1111]: deux\nFin\n"
+    },
+    {
+      "name": "change an unknown annotation is refused",
+      "content": "Texte\n",
+      "gesture": "change",
+      "id": "a-1111",
+      "remark": "x",
+      "refused": "unknownAnnotation"
+    },
+    {
+      "name": "change with an empty remark is refused",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: un\n",
+      "gesture": "change",
+      "id": "a-1111",
+      "remark": "  ",
+      "refused": "emptyText"
+    },
+    {
+      "name": "remove: annotate then remove gives back the note",
+      "content": "Le client a refusé ==le devis==[^a-0001] de mars.\n\n[^a-0001]: Pourquoi ?\n",
+      "gesture": "remove",
+      "id": "a-0001",
+      "result": "Le client a refusé le devis de mars.\n"
+    },
+    {
+      "name": "remove one of three glued definitions: the two others stay glued",
+      "content": "==a==[^a-1111] ==b==[^a-2222] ==c==[^a-3333]\n\n[^a-1111]: un\n[^a-2222]: deux\n[^a-3333]: trois\n",
+      "gesture": "remove",
+      "id": "a-2222",
+      "result": "==a==[^a-1111] b ==c==[^a-3333]\n\n[^a-1111]: un\n[^a-3333]: trois\n"
+    },
+    {
+      "name": "remove the last of glued definitions",
+      "content": "==a==[^a-1111] ==b==[^a-2222]\n\n[^a-1111]: un\n[^a-2222]: deux\n",
+      "gesture": "remove",
+      "id": "a-2222",
+      "result": "==a==[^a-1111] b\n\n[^a-1111]: un\n"
+    },
+    {
+      "name": "remove a definition with continuation lines, followed by a paragraph",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: un\n    suite\nFin\n",
+      "gesture": "remove",
+      "id": "a-1111",
+      "result": "a\n\nFin\n"
+    },
+    {
+      "name": "remove an unknown annotation is refused",
+      "content": "Texte\n",
+      "gesture": "remove",
+      "id": "a-1111",
+      "refused": "unknownAnnotation"
+    },
+    {
+      "name": "annotate in a content that is not annotable is refused",
+      "content": "---\ntype: carte-mentale\n---\n# Carte\n\n- Un mot\n",
+      "gesture": "annotate",
+      "from": 42,
+      "to": 45,
+      "remark": "x",
+      "id": "a-0015",
+      "refused": "notAnnotable"
+    }
+  ],
+  "annotable": [
+    {
+      "name": "a note without a header",
+      "content": "# Note\n\nTexte\n",
+      "annotable": true
+    },
+    {
+      "name": "type note",
+      "content": "---\ntype: note\n---\n# Note\n",
+      "annotable": true
+    },
+    {
+      "name": "an unknown type stays a note",
+      "content": "---\ntype: kanban\n---\n# Note\n",
+      "annotable": true
+    },
+    {
+      "name": "a quoted type",
+      "content": "---\ntype: \"carte-mentale\"\n---\n# Carte\n",
+      "annotable": false
+    },
+    {
+      "name": "a mind map",
+      "content": "---\ntype: carte-mentale\n---\n# Carte\n",
+      "annotable": false
+    },
+    {
+      "name": "a research notebook",
+      "content": "---\ntags: [a]\ntype: cahier-de-recherche\n---\n# Cahier\n",
+      "annotable": false
+    },
+    {
+      "name": "an agenda 12",
+      "content": "---\ntype: agenda-12\n---\n# Agenda\n",
+      "annotable": false
+    },
+    {
+      "name": "a type outside the header is text",
+      "content": "# Note\n\ntype: carte-mentale\n",
+      "annotable": true
+    },
+    {
+      "name": "a header that is not closed",
+      "content": "---\ntype: carte-mentale\n# Note\n",
+      "annotable": true
+    }
   ]
 }

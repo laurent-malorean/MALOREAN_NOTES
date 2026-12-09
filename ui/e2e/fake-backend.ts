@@ -11,7 +11,8 @@ import {
   fakeConnectionState,
 } from "./fake-connection";
 import { type FakeExports, fakeExport } from "./fake-export";
-import { fakeAnnotatedSearch, fakeAnnotationCommands } from "./fake-annotations";
+import { fakeAnnotatedSearch } from "./fake-annotations";
+import { fakeAnnotationCommands } from "./fake-annotation-gestures";
 import { type FakeHistory, fakeHistory, keepFakeVersion, moveFakeVersions } from "./fake-history";
 import { type FakeMenu, fakeMenu, fakeMenuState } from "./fake-menu";
 import { type FakeMeaning, fakeMeaning, fakeMeaningState } from "./fake-meaning";
@@ -478,8 +479,7 @@ const commands: Record<string, (args: Record<string, string>) => unknown> = {
       })),
   ...fakeWorkspaces(params, backend, backend.rememberedWorkspace),
   ...fakeExport(backend),
-  // Les annotations du texte montré et la cible d'« Annoter » (`fake-annotations.ts`).
-  ...fakeAnnotationCommands(),
+  ...fakeAnnotationCommands(), // lire, cible d'« Annoter », annoter, modifier, supprimer
   ...fakeHistory(backend, noteContent),
   list_notes: ({ folder = "", order }) =>
     Object.entries(backend.notes)
