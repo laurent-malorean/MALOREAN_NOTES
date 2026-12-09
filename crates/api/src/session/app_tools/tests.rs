@@ -98,9 +98,14 @@ fn the_key_of_a_turn_reaches_claude_code_and_opens_the_tools_until_the_end_of_th
     let (key, during, other, busy, keys, after_busy, after) = thread::scope(|scope| {
         let running = scope.spawn(|| {
             session.send_to_claude("Bonjour", None, TurnSettings::default(), |item| {
+                #[expect(clippy::unused_result_ok, reason = "code de test : le test a pu cesser d'écouter ; il vérifie ce qu'il a reçu")]
                 sender.send(item).ok();
             })
         });
+        #[expect(
+            clippy::unused_result_ok,
+            reason = "code de test : attendre le premier élément du tour ; un tour fini sans rien est vu par les vérifications qui suivent"
+        )]
         received.recv().ok();
         let key = claude.tools_keys().first().cloned().flatten();
         let key_text = key.as_ref().map_or("", AppToolsKey::as_str).to_owned();

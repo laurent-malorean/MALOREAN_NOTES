@@ -159,6 +159,10 @@ impl Listening for FakeListening {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .stops += 1;
+        #[expect(
+            clippy::unused_result_ok,
+            reason = "le faux a pu finir de lui-même : l'arrêt demandé n'a alors plus personne à prévenir"
+        )]
         self.stop.send(()).ok();
     }
 }
@@ -203,6 +207,10 @@ impl Transcriber for FakeTranscriber {
             script.into_iter().for_each(&mut sink);
             if !ends_by_itself {
                 // Un arrêt demandé, ou une écoute abandonnée : dans les deux cas, on finit.
+                #[expect(
+                    clippy::unused_result_ok,
+                    reason = "un arrêt demandé ou une écoute abandonnée (canal fermé) : dans les deux cas, l'écoute finit"
+                )]
                 stopped.recv().ok();
                 at_stop.into_iter().for_each(&mut sink);
             }
