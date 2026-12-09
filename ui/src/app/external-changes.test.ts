@@ -11,7 +11,10 @@ import { columnsStarted, noteOpened } from "../state/columns";
 import { type Screen, welcome } from "../state/screen";
 import { connectExternalChanges } from "./external-changes";
 
-function setup(start: Screen = workspaceScreen(), options: { failListen?: boolean } = {}) {
+function setup(
+  start: Screen = workspaceScreen(),
+  options: { failListen?: boolean; listing?: Promise<void> } = {},
+) {
   const { screen } = recordedScreen(start);
   const columns = fakeColumns(noteOpened(noteOpened(columnsStarted, "a.md"), "b.md"));
   const log: string[] = [];
@@ -23,10 +26,11 @@ function setup(start: Screen = workspaceScreen(), options: { failListen?: boolea
         announce = handler;
         return () => {};
       },
-      listAllNotes: async () => (
-        log.push("toutes les notes"),
-        [{ path: "c.md", title: "Cé", folder: "" }]
-      ),
+      listAllNotes: async () => {
+        log.push("toutes les notes");
+        await options.listing;
+        return [{ path: "c.md", title: "Cé", folder: "" }];
+      },
     },
     screen,
     columns: columns.open,
@@ -65,6 +69,17 @@ describe("modifications faites hors de l'application", () => {
       "fini",
     ]);
     expect(t.tabs()).toEqual(["a.md null", "c.md Cé"]);
+  });
+
+  it("une note ouverte pendant la lecture de l'espace de travail reste ouverte (réponse tardive)", async () => {
+    let answer = () => {};
+    const t = setup(workspaceScreen(), { listing: new Promise<void>((r) => (answer = r)) });
+    t.announce(["c.md"]);
+    await settle();
+    await t.columns.open.openNote("d.md");
+    answer();
+    await settle();
+    expect(t.tabs()).toEqual(["a.md null", "b.md null", "d.md null"]);
   });
 
   it("rien sur l'accueil", async () => {

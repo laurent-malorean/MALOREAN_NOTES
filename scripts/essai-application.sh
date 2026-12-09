@@ -7,7 +7,7 @@
 #   scripts/essai-application.sh
 #
 # Une fenêtre de l'application s'ouvre quelques secondes sur l'écran, puis se ferme seule.
-# Code de sortie : 0 tout réussi ; 1 un scénario au moins a échoué ; 2 pas de rapport (délai, plantage).
+# Code de sortie : 0 tout réussi ; 1 un scénario au moins a échoué ; 2 pas de rapport (délai, plantage, écran verrouillé).
 # Réglages : ESSAI_DELAI (secondes d'attente du rapport, 300 par défaut), CARGO_TARGET_DIR (dossier de
 # compilation), ESSAI_SORTIE (où garder le rapport et le journal, tmp/essai-application par défaut).
 # ESSAI_SCENARIOS="partie|autre partie" ne joue que les scénarios dont le nom contient l'une de ces parties (rejouer un
@@ -82,10 +82,17 @@ prepare_data() {
   fi
 }
 
-# Attend le rapport, la fin du programme ou le délai ; tue le programme s'il tourne encore.
+# Écran verrouillé : la fenêtre n'est plus vue, WebKit ralentit sa page (minuteries, images), les scénarios attendent
+# sans fin et l'application n'écrit pas de rapport dans le délai (constaté le 09/12 : arrêtée muette au bout de 300 s).
+# L'essai ne se joue donc que sur une session déverrouillée ; caffeinate ne déverrouille pas l'écran.
+screen_locked() { ioreg -n Root -d1 -a 2>/dev/null | grep -A1 CGSSessionScreenIsLocked | grep -q '<true/>'; }
+readonly LOCKED="écran verrouillé : la fenêtre cachée est ralentie par WebKit, l'essai ne peut pas aboutir ; le rejouer écran déverrouillé"
+
+# Attend le rapport, la fin du programme, le délai ou le verrouillage de l'écran ; tue le programme s'il tourne encore.
 wait_for_report() {
-  local pid=$1 report=$2 waited=0
+  local pid=$1 report=$2 waited=0 locked=0
   while [ ! -s "$report" ] && kill -0 "$pid" 2>/dev/null && [ "$waited" -lt "$DELAY" ]; do
+    if screen_locked; then locked=1; break; fi
     sleep 1; waited=$((waited + 1))
   done
   [ -s "$report" ] || sleep 1
@@ -94,7 +101,7 @@ wait_for_report() {
     sleep 2
     kill -9 "$pid" 2>/dev/null || true
   fi
-  [ -s "$report" ] || { [ "$waited" -ge "$DELAY" ] && return 3 || return 4; }
+  [ -s "$report" ] || { [ "$locked" -eq 1 ] && return 5; [ "$waited" -ge "$DELAY" ] && return 3 || return 4; }
 }
 
 work=""
@@ -107,6 +114,7 @@ main() {
   prepare_workspaces "$work/espace"
   prepare_data
   mkdir -p "$KEEP"
+  ! screen_locked || fail "$LOCKED"
   step "Lancement : une fenêtre de l'application s'ouvre quelques secondes sur l'écran (délai maximal ${DELAY} s)"
   local started=$SECONDS pid code=0
   MALOREAN_ESSAI="$report" MALOREAN_ESSAI_ESPACE="$work/espace" MALOREAN_ESSAI_SCENARIOS="${ESSAI_SCENARIOS:-}" "$APPLICATION" >"$KEEP/application.log" 2>&1 &
@@ -114,6 +122,7 @@ main() {
   wait_for_report "$pid" "$report" || code=$?
   printf "Durée de l'essai : %d s\n" $((SECONDS - started))
   if [ "$code" -eq 3 ]; then fail "délai de ${DELAY} s dépassé : l'application a été arrêtée sans rapport (journal : $KEEP/application.log)"; fi
+  if [ "$code" -eq 5 ]; then fail "$LOCKED (journal : $KEEP/application.log)"; fi
   if [ "$code" -eq 4 ]; then fail "l'application s'est arrêtée sans écrire de rapport (journal : $KEEP/application.log)"; fi
   cp "$report" "$KEEP/rapport.json"
   step "Rapport ($KEEP/rapport.json)"

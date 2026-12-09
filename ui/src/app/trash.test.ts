@@ -22,6 +22,7 @@ function setup(
     listed?: NoteListItem[];
     fiches?: number;
     moved?: string[];
+    listing?: Promise<void>;
   } = {},
 ) {
   const { screen } = recordedScreen(start);
@@ -57,6 +58,7 @@ function setup(
     ),
     refreshList: async () => {
       log.push("liste");
+      await options.listing;
       if (options.listed) screen.show(workspaceScreen(options.listed));
     },
     refreshTags: async () => void log.push("étiquettes"),
@@ -221,6 +223,21 @@ describe("corbeille : un dossier", () => {
     await t.trash.trashFolder("projets");
     expect(t.log).toEqual(["corbeille projets/", "dossiers", "étiquettes", "liste"]);
     expect(t.tabs()).toEqual(["b.md", "r.md"]);
+  });
+
+  it("une note ouverte pendant la relecture de la liste reste ouverte (réponse tardive)", async () => {
+    let answer = () => {};
+    const listing = new Promise<void>((resolve) => (answer = resolve));
+    const t = setup(workspaceScreen(), open("b.md", "projets/a.md"), {
+      listed: [listed("r.md")],
+      listing,
+    });
+    const trashing = t.trash.trashFolder("projets");
+    await expect.poll(() => t.log).toContain("liste");
+    await t.columns.open.openNote("z.md");
+    answer();
+    await trashing;
+    expect(t.tabs()).toEqual(["b.md", "z.md"]);
   });
 
   it("un dossier au nom voisin, ou une note active ailleurs, ne bougent pas", async () => {
