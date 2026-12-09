@@ -4,7 +4,7 @@
 import type { AnnotationType, Extension } from "@codemirror/state";
 import { type EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import type { AnnotationsItem } from "../../bridge/annotations";
-import { annotationChange } from "./annotation-change";
+import { annotationChange, readAfterTyping } from "./annotation-change";
 import { setAnnotations } from "./annotation-field";
 import { isTyping } from "./annotation-filters";
 import { invalidRemovals } from "./annotation-invalid";
@@ -57,7 +57,10 @@ class AnnotationLoader {
       const { read, removal } = typingOnly
         ? invalidRemovals(view.state, answer)
         : { read: answer, removal: null };
-      view.dispatch({ effects: setAnnotations.of(read) });
+      view.dispatch({
+        effects: setAnnotations.of(read),
+        annotations: readAfterTyping.of(typingOnly),
+      });
       if (removal) view.dispatch(removal);
     });
   }

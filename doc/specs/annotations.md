@@ -325,7 +325,7 @@ Points soulevés après le § 2.8. Les recommandations ci-dessous sont **retenue
 - **Suppr juste avant le début d'un passage** : efface sa première lettre, par symétrie avec Retour arrière après le passage.
 - **Sélection entièrement à l'intérieur d'un gras ou du texte d'un lien `[texte](adresse)`** : permise tant qu'aucune marque n'est franchie.
 - **Geste en retard relancé une fois** : si la relance est elle-même plus ancienne que le texte, l'annotation est abandonnée sans message.
-- **Validation d'une annotation en attente non vide** : par un clic hors de la carte (texte de la note, autre carte, panneau), par un Tab qui sort de la carte, par le changement d'onglet et par la fermeture de la colonne. Le surlignage provisoire suit les frappes : taper à l'intérieur l'étend, taper juste avant ou après ne l'étend pas.
+- **Validation d'une annotation en attente non vide** : par un clic hors de la carte (texte de la note, autre carte, panneau), par un Tab qui sort de la carte, par le changement d'onglet et par la fermeture de la colonne. Le changement d'onglet n'attend jamais la validation plus d'une seconde : au-delà, l'annotation en attente est abandonnée et l'onglet change. Le surlignage provisoire suit les frappes : taper à l'intérieur l'étend, taper juste avant ou après ne l'étend pas.
 
 ### 2.11 Décisions du 08/12/2026 (recommandations retenues)
 

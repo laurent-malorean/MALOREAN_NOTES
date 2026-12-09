@@ -13,7 +13,12 @@ import {
 } from "@codemirror/state";
 import { EditorView, keymap, placeholder } from "@codemirror/view";
 import { type AttachmentActions, attachments, linkTargetAt } from "./attachments";
-import { type AnnotationsOf, annotations, type EditorAnnotations } from "./annotations";
+import {
+  type AnnotationCommands,
+  type AnnotationsOf,
+  annotations,
+  type EditorAnnotations,
+} from "./annotations";
 import { blockHandles } from "./blocks/block-handles";
 import { focusMode } from "./focus/focus-mode";
 import type { FocusUnit } from "./focus/focus-range";
@@ -113,7 +118,7 @@ export interface Editor {
   revealEntry(number: number): Promise<boolean>;
   /** Dessine le plan de la note dans `container` ; `null` arrête de le dessiner. */
   setOutline(container: HTMLElement | null): void;
-  /** Les annotations lues par Rust pour le texte montré (rien sans `readAnnotations`). */
+  /** Les annotations lues par Rust pour le texte montré (rien sans `readAnnotations`) et leurs gestes. */
   readonly annotations: EditorAnnotations;
   /** Retire l'éditeur de l'écran, quand sa colonne disparaît. */
   destroy(): void;
@@ -141,6 +146,8 @@ export interface EditorOptions {
   readonly entriesOf?: EntriesOf;
   /** Ce que Rust lit des annotations du texte montré : passages surlignés, marques masquées ; sans lui, rien de cela. */
   readonly readAnnotations?: AnnotationsOf;
+  /** Ce que Rust fait pour les gestes d'annotation (Annoter, Modifier, Supprimer) ; sans lui, aucun geste. */
+  readonly annotationCommands?: AnnotationCommands;
 }
 
 /**
@@ -360,7 +367,7 @@ export function createEditor(
   const { focus, typewriter, outlineArea, page } = adjustableParts(outline ?? null);
   const voice = createDictation(fromElsewhere);
   const entryDictation = createEntryDictation();
-  const annotated = annotations(fromElsewhere, options.readAnnotations);
+  const annotated = annotations(fromElsewhere, options.readAnnotations, options.annotationCommands);
   const extensions = () => [
     focus.extension(),
     typewriter.extension(),

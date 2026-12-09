@@ -87,6 +87,8 @@
   );
   --annotation-passage-mark: var(--warning);
   --annotation-mark-thickness: 2px;
+  /* Passage montré par un clic sur sa carte : sa mise en évidence s'estompe sur la durée de l'entrée de cahier montrée */
+  --annotation-flash-duration: var(--entry-flash-duration);
 
   /* Survol des boutons d'outil, principal et danger (fiche 0164) : le fond se mêle de cette teinte, noire en clair
      (il s'assombrit), blanche en sombre (il s'éclaircit), dans cette proportion ; jamais une couleur de la palette.
