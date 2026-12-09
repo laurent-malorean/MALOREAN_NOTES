@@ -22,11 +22,12 @@ import { emit } from "@tauri-apps/api/event";
 import { detailText } from "./detail-text";
 import type { ClaudeEventItem, ClaudeStatusItem, TurnSettingsItem } from "../src/bridge";
 import { FIRST } from "./fake-workspaces";
+import { type FakeCodex, fakeCodex, fakeCodexState } from "./fake-codex";
 
 type Handler = (args: Record<string, unknown>) => unknown;
 
-/** La partie de la doublure qui tient Claude Code. */
-export interface FakeClaude {
+/** La partie de la doublure qui tient Claude Code, et Codex à côté (fiche 0176). */
+export interface FakeClaude extends FakeCodex {
   /** Ce que la vérification de la connexion répond. */
   claude: ClaudeStatusItem;
   /** Comment se passe chaque tour : rejoué jusqu'au bout, arrêté à la demande, ou refusé. */
@@ -274,6 +275,7 @@ export function fakeClaudeState(params: URLSearchParams): FakeClaude {
     claudeLimit: Number(params.get("claudeLimit") ?? 16),
     claudeTools: params.get("claudeTools") === "1",
     claudeViews: [],
+    ...fakeCodexState(params),
   };
 }
 
@@ -385,6 +387,7 @@ export function fakeClaude(
     return null;
   };
   return {
+    ...fakeCodex(state, write),
     answer_view: tools.answerView,
     claude_status: () => state.claude,
     send_to_claude: ({ message, conversation, settings, changesAllowed }) => (

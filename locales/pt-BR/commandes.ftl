@@ -26,6 +26,7 @@ commandes-annoter-la-selection = Anotar a seleção
 commandes-mode-focus = Modo foco
 commandes-mode-machine-a-ecrire = Modo máquina de escrever
 commandes-colonne-claude-code = Coluna Claude Code
+commandes-colonne-codex = Coluna Codex
 commandes-panneaux-lateraux = Painéis laterais
 commandes-nouvel-onglet = Nova aba
 commandes-onglet-suivant = Próxima aba

@@ -144,6 +144,16 @@ erreurs-claude-pas-installe = Claude Code non è installato su questo Mac: insta
 erreurs-claude-pas-connecte = Claude Code non è collegato al tuo abbonamento Claude: fai clic su “Accedi”, oppure digita “claude auth login” nel Terminale, poi riapri la colonna Claude Code
 erreurs-claude-incompatible = Claude Code non conosce { $option }: aggiornalo (digita “claude update” nel Terminale), poi riapri la colonna Claude Code
 erreurs-claude-statut-inconnu = Claude Code non ha potuto dire se ha effettuato l’accesso: digita “claude auth status” nel Terminale per vedere cosa non va
+erreurs-codex-introuvable = Codex non si trova: installalo, poi riapri la colonna Codex
+erreurs-codex-occupe = Codex sta già rispondendo: attendi la fine della risposta o interrompila
+erreurs-codex-arrete = la risposta di Codex è stata interrotta
+erreurs-codex-sans-reponse = Codex si è fermato senza rispondere: { $raison }
+erreurs-codex-deconnexion-echouee = la disconnessione non è riuscita: riprova, o digita “codex logout” nel Terminale
+erreurs-codex-connexion-echouee = l’accesso non è riuscito: riprova, o digita “codex login” nel Terminale
+erreurs-codex-pret = Codex è pronto, collegato al tuo account ChatGPT
+erreurs-codex-pas-installe = Codex non è installato su questo Mac: installa l’app ChatGPT o Codex, digita “codex login” nel Terminale, poi riapri la colonna Codex
+erreurs-codex-pas-connecte = Codex non è collegato al tuo account ChatGPT: fai clic su “Accedi”, o digita “codex login” nel Terminale, poi riapri la colonna Codex
+erreurs-codex-statut-inconnu = Codex non ha potuto dire se ha effettuato l’accesso: aggiornalo, o digita “codex login status” nel Terminale per vedere cosa non va
 
 ## Serveurs MCP extérieurs
 erreurs-serveurs-mcp-claude-absent = Claude Code non è installato su questo Mac: vedi la colonna Claude Code, poi fai clic su “Aggiorna”.
@@ -151,6 +161,7 @@ erreurs-serveurs-mcp-claude-deconnecte = Claude Code non è collegato al tuo abb
 erreurs-serveurs-mcp-claude-muet = Claude Code non risponde come previsto: vedi la colonna Claude Code, poi fai clic su “Aggiorna”.
 erreurs-serveurs-mcp-liste-echec = Claude Code non ha fornito l’elenco dei suoi server MCP: { $raison }. Fai clic su “Aggiorna”.
 erreurs-conversation-inconnue = La conversazione da continuare è sconosciuta: iniziane una nuova
+erreurs-modele-codex-inconnu = Questo modello di Codex è sconosciuto: scegline un altro
 erreurs-nom-de-serveur-invalide = “{ $nom }” non è un nome di server MCP
 erreurs-branchement-indisponible = Collegare un’IA non è disponibile
 

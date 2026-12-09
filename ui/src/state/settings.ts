@@ -18,6 +18,8 @@ export interface Settings {
   readonly textWidth: TextWidth;
   readonly appearance: Appearance;
   readonly claudeChangesAfterWeb: ClaudeChanges;
+  /** La même chose pour Codex, dans la colonne Codex (fiche 0176). */
+  readonly codexChangesAfterWeb: ClaudeChanges;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -27,6 +29,7 @@ export const DEFAULT_SETTINGS: Settings = {
   textWidth: "medium",
   appearance: "dark",
   claudeChangesAfterWeb: "ask",
+  codexChangesAfterWeb: "ask",
 };
 
 /** Ce que tout réglage montre sur l'écran de réglages (lu dans le catalogue à chaque lecture : la langue peut changer). */
@@ -57,7 +60,13 @@ export type ChoiceControl = "list" | "segmented" | "slider";
 export interface ChoiceField extends FieldText {
   readonly kind: "choice";
   readonly control: ChoiceControl;
-  readonly key: "font" | "textSize" | "textWidth" | "appearance" | "claudeChangesAfterWeb";
+  readonly key:
+    | "font"
+    | "textSize"
+    | "textWidth"
+    | "appearance"
+    | "claudeChangesAfterWeb"
+    | "codexChangesAfterWeb";
   readonly choices: readonly Choice[];
 }
 
@@ -252,6 +261,34 @@ export const SETTING_FIELDS: readonly SettingField[] = [
         value: "ask",
         get label() {
           return t("reglages-claude-modifications-demander");
+        },
+      },
+    ],
+  },
+  {
+    kind: "choice",
+    key: "codexChangesAfterWeb",
+    control: "list",
+    get group() {
+      return t("commun-codex");
+    },
+    get label() {
+      return t("reglages-codex-modifications-etiquette");
+    },
+    get help() {
+      return t("reglages-codex-modifications-aide");
+    },
+    choices: [
+      {
+        value: "allow",
+        get label() {
+          return t("reglages-codex-modifications-autoriser");
+        },
+      },
+      {
+        value: "ask",
+        get label() {
+          return t("reglages-codex-modifications-demander");
         },
       },
     ],

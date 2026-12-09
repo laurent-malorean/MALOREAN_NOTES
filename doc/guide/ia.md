@@ -1,6 +1,6 @@
 # Les IA dans MALOREAN Notes
 
-L'application offre trois manières de travailler avec une intelligence artificielle : corriger, reformuler ou résumer un texte avec Apple Intelligence ; discuter avec Claude dans une colonne à côté de vos notes ; ou laisser un agent IA extérieur (Claude Code, l'extension Claude de VS Code, Codex) travailler dans vos notes. Aucune n'est obligatoire : sans elles, l'application reste un éditeur de notes complet.
+L'application offre trois manières de travailler avec une intelligence artificielle : corriger, reformuler ou résumer un texte avec Apple Intelligence ; discuter avec Claude ou avec Codex dans une colonne à côté de vos notes ; ou laisser un agent IA extérieur (Claude Code, l'extension Claude de VS Code, Codex) travailler dans vos notes. Aucune n'est obligatoire : sans elles, l'application reste un éditeur de notes complet.
 
 ## Apple Intelligence : corriger, reformuler, résumer
 
@@ -118,6 +118,20 @@ Dans **Réglages > Claude**, la rubrique **« Serveurs MCP »** liste les servic
 - « Résume les décisions de la réunion de lundi et ajoute au plan de lancement les tâches qui manquent. »
 - « Quelles notes parlent d'un gâteau sans farine ? »
 - « Range mes notes de lecture dans un dossier « Lectures » et ajoute l'étiquette « livre » à chacune. »
+
+## Codex dans la colonne
+
+La colonne Codex est la même conversation, avec Codex, l'agent d'OpenAI, au lieu de Claude. Elle s'ouvre par le bouton **« Codex »** de la bande du haut, à côté de « Claude », par **Présentation > Colonne Codex** ou par **Ctrl+Cmd+X**. Les deux colonnes peuvent être ouvertes en même temps, la colonne Codex à droite ; chacune a sa largeur, réglée en tirant son bord gauche. Claude et Codex peuvent répondre en même temps, chacun dans sa colonne.
+
+**Codex** doit être installé sur votre Mac (il vient avec l'application ChatGPT) et connecté à votre compte ChatGPT. S'il ne l'est pas, la colonne le dit et dit quoi faire. L'application ne change aucun réglage de Codex.
+
+Tout le reste se passe comme dans la colonne Claude Code : les onglets de conversation, les notes jointes, la dictée vocale dans la zone du message, la durée de la réponse, la limite d'utilisation de votre compte ChatGPT, le remplissage du contexte, la carte des sous-agents, l'arrêt d'une réponse, les notes modifiées qu'un clic ouvre. Codex utilise les mêmes outils sur les notes que Claude, avec les mêmes règles ; il ne peut ni lancer de commande ni écrire hors de l'espace de travail.
+
+- **Le modèle et l'effort** : la pastille propose les modèles que Codex offre à votre compte, lus à chaque ouverture de la colonne, et les niveaux d'effort Low, Medium, High, Extra high et Max. « Par défaut » laisse Codex choisir.
+- **Le compte** : un clic sur **« Codex »**, le nom de la colonne, ouvre le menu du compte ChatGPT (adresse, abonnement, « Changer de compte », « Se déconnecter » ou « Se connecter »). Le compte vaut pour tout le Mac : le changer ici le change aussi pour Codex dans le Terminal.
+- **Après la lecture du web** : le réglage est à part, dans **Réglages > Codex** : « Après avoir lu une page web, Codex doit-il demander avant de modifier mes notes ? », « Oui, il demande mon accord » au départ.
+- **Ce que la colonne Codex n'a pas** : les services extérieurs (serveurs MCP) cochés dans Réglages > Claude ne sont ouverts qu'à Claude ; Codex n'a que les outils de l'application.
+- Les conversations de la colonne Codex apparaissent aussi dans l'historique de Codex de l'application ChatGPT.
 
 ## Brancher une IA extérieure
 

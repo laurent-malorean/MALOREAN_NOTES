@@ -43,9 +43,16 @@ const PANELS: readonly {
   },
   {
     panel: "claude",
-    selector: ".claude-column",
+    selector: ".claude-column:not(.codex-column)",
     variable: "--claude-column-width",
     label: () => t("fenetre-largeur-claude"),
+    side: -1,
+  },
+  {
+    panel: "codex",
+    selector: ".codex-column",
+    variable: "--codex-column-width",
+    label: () => t("fenetre-largeur-codex"),
     side: -1,
   },
 ];

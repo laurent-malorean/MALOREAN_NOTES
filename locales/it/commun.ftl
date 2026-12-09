@@ -102,6 +102,7 @@ commun-saisie-vocale = Input vocale
 commun-aucune-note-ne-correspond = Nessuna nota corrisponde
 commun-titre-de-la-note = Titolo della nota
 commun-claude-code = Claude Code
+commun-codex = Codex
 commun-serveurs-mcp = Server MCP
 commun-racine = Radice
 commun-exportee-dans = “{ $titre }” esportata in { $chemin }

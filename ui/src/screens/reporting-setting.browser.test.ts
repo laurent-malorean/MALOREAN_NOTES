@@ -63,7 +63,7 @@ describe("réglages du reporting", () => {
   it("ont leur partie « Reporting » dans l'onglet Écriture, avec le dossier, le premier jour et les jours actifs", () => {
     const { dialog, folder, week } = open();
     const legends = [...dialog.querySelectorAll("legend")].map((l) => l.textContent);
-    expect(legends).toEqual(["Affichage", "Écriture", "Reporting", "Claude"]);
+    expect(legends).toEqual(["Affichage", "Écriture", "Reporting", "Claude", "Codex"]);
     const label = (text: string) =>
       [...dialog.querySelectorAll("label")].find((l) => l.textContent === text);
     expect(label("Dossier des reportings")?.control).toBe(folder);

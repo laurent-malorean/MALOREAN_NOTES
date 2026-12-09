@@ -28,12 +28,15 @@ pub(super) use connection::Connection;
 pub use screen::AppScreen;
 pub(super) use screen::View;
 
+use std::collections::HashMap;
 use std::hash::{BuildHasher, Hasher, RandomState};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{MutexGuard, PoisonError};
 
 use application::{WorkspaceName, with_correlation};
 use domain::app_tools::{AppTool, AppToolsKey};
+use domain::assistant::{Assistant, HELD_BACK, WebWatch};
+use domain::claude::ClaudeEvent;
 use serde_json::Value;
 
 use workspaces::Aim;
@@ -56,16 +59,20 @@ pub(super) struct ToolsScope {
     fallback: Fallback,
 }
 
-/// Ce que les outils savent du tour en cours : sa clé, et ce qu'il vise.
+/// Ce que les outils savent du tour en cours d'un assistant : sa clé, ce qu'il vise, et le
+/// garde-fou du web que l'application tient elle-même pour lui (Codex : fiche 0176 ; Claude Code
+/// a ses crochets, fiche 0032).
 #[derive(Debug, Clone)]
 pub(super) struct ToolsTurn {
     key: AppToolsKey,
     scope: ToolsScope,
+    watch: Option<WebWatch>,
 }
 
-/// Les outils ouverts pour un tour ; lâchés à la fin du tour, ils se referment.
+/// Les outils ouverts pour un tour d'un assistant ; lâchés à la fin du tour, ils se referment.
 pub(super) struct OpenTools<'a> {
     session: &'a Session,
+    assistant: Assistant,
     key: AppToolsKey,
 }
 
@@ -78,13 +85,13 @@ impl OpenTools<'_> {
 
 impl Drop for OpenTools<'_> {
     fn drop(&mut self) {
-        *self.session.tools_turn() = None;
+        self.session.tools_turns().remove(&self.assistant);
     }
 }
 
 /// Ce que l'application répond à une demande sans la clé du tour en cours.
 const TURN_KEY_REFUSED: &str = "key refused: the tools of MALOREAN Notes only serve during a \
-     turn of the Claude Code column";
+     turn of the Claude Code or Codex column";
 
 /// Les clés déjà tirées : chacune hache un nombre différent.
 static KEYS_DRAWN: AtomicU64 = AtomicU64::new(0);
@@ -127,27 +134,58 @@ fn written(value: &impl serde::Serialize) -> Result<String, String> {
 }
 
 impl Session {
-    fn tools_turn(&self) -> MutexGuard<'_, Option<ToolsTurn>> {
-        self.tools_turn
+    fn tools_turns(&self) -> MutexGuard<'_, HashMap<Assistant, ToolsTurn>> {
+        self.tools_turns
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Ouvre les outils de l'application pour un tour dans l'espace de travail `workspace` ; rien
-    /// si un tour les tient déjà (le tour sera refusé).
+    /// Ouvre les outils de l'application pour un tour de Claude Code dans l'espace de travail
+    /// `workspace` ; rien si un tour de Claude Code les tient déjà (le tour sera refusé).
     pub(super) fn open_tools(&self, workspace: WorkspaceName) -> Option<OpenTools<'_>> {
-        let mut turn = self.tools_turn();
-        if turn.is_some() {
+        self.open_tools_for(Assistant::ClaudeCode, workspace, None)
+    }
+
+    /// Ouvre les outils de l'application pour un tour de `assistant` dans l'espace de travail
+    /// `workspace`, gardés par `watch` si l'application tient le garde-fou du web de ce tour ; rien
+    /// si un tour du même assistant les tient déjà. Chaque assistant a son tour et sa clé.
+    pub(super) fn open_tools_for(
+        &self,
+        assistant: Assistant,
+        workspace: WorkspaceName,
+        watch: Option<WebWatch>,
+    ) -> Option<OpenTools<'_>> {
+        let mut turns = self.tools_turns();
+        if turns.contains_key(&assistant) {
             return None;
         }
         let key = new_key();
-        *turn = Some(ToolsTurn {
-            key: key.clone(),
-            scope: ToolsScope {
-                fallback: Fallback::Turn(workspace),
+        turns.insert(
+            assistant,
+            ToolsTurn {
+                key: key.clone(),
+                scope: ToolsScope {
+                    fallback: Fallback::Turn(workspace),
+                },
+                watch,
             },
-        });
-        Some(OpenTools { session: self, key })
+        );
+        Some(OpenTools {
+            session: self,
+            assistant,
+            key,
+        })
+    }
+
+    /// Le garde-fou du web du tour de `assistant` suit un événement de ce tour.
+    pub(super) fn follow_tools_turn(&self, assistant: Assistant, event: &ClaudeEvent) {
+        if let Some(watch) = self
+            .tools_turns()
+            .get_mut(&assistant)
+            .and_then(|turn| turn.watch.as_mut())
+        {
+            watch.follow(event);
+        }
     }
 
     /// La réponse à une ligne du protocole MCP reçue avec la clé `key`, s'il en faut une : les
@@ -160,12 +198,21 @@ impl Session {
 
     fn answer_in_action(&self, key: &str, line: &str) -> Option<String> {
         let turn = self
-            .tools_turn()
-            .clone()
-            .filter(|turn| turn.key.as_str() == key);
+            .tools_turns()
+            .values()
+            .find(|turn| turn.key.as_str() == key)
+            .cloned();
         match turn {
             Some(turn) => mcp::answer(line, None, |tool, arguments| {
-                let outcome = self.call_tool(&turn.scope, tool, arguments);
+                // Le garde-fou du web que l'application tient pour ce tour retient ce qui change
+                // une note, avec le même texte que les crochets de Claude Code.
+                let held =
+                    tool.changes_notes() && turn.watch.as_ref().is_some_and(WebWatch::holds_back);
+                let outcome = if held {
+                    Err(HELD_BACK.to_owned())
+                } else {
+                    self.call_tool(&turn.scope, tool, arguments)
+                };
                 if outcome.is_err() {
                     // Le refus dit à l'IA ce qui a manqué ; le journal ne garde que l'outil.
                     tracing::info!(operation = tool.name(), result = "refused", "outil refusé");

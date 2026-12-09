@@ -5,6 +5,7 @@ fenetre-auteur = Criado por Laurent Deséchalliers
 fenetre-largeur-dossiers = Largura da lista de pastas
 fenetre-largeur-notes = Largura da lista de notas
 fenetre-largeur-claude = Largura da coluna Claude Code
+fenetre-largeur-codex = Largura da coluna Codex
 fenetre-largeur-valeur = { $pixels } pixels
 fenetre-bord-aide = Arraste para alterar a largura; clique duplo: largura padrão
 fenetre-accueil-texte = Suas notas são simples arquivos Markdown, na pasta de sua escolha.

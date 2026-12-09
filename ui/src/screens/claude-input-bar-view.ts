@@ -4,26 +4,30 @@
 // durée de la réponse, limite d'utilisation et remplissage du contexte (bulle d'aide au survol),
 // notes jointes (« Note jointe : titre », une croix pour retirer, « + Joindre une note » pour en
 // joindre) (fiches 0032 et 0135).
-import type { TurnSettingsItem } from "../bridge";
 import { t } from "../i18n";
+import {
+  type AssistantSettings,
+  type AssistantTexts,
+  CLAUDE_TEXTS,
+  type ModelCatalog,
+} from "../state/assistant";
 import type { AgentMap } from "../state/agent-map";
 import { type ClaudeLoad, contextChip, type LoadChip, limitChip } from "../state/claude-load";
 import {
   type AttachedNote,
+  CLAUDE_MODELS,
   efforts,
   elapsedText,
-  modelsText,
   NO_SETTINGS,
   runningAgents,
   runningAgentsText,
   type SettingChoice,
-  settingsText,
 } from "../state/claude-input-bar";
 import { textButton } from "../components/base/button";
 
 export interface InputBarHandlers {
   /** Le modèle ou le niveau d'effort choisi : les réglages deviennent `settings`. */
-  chooseSettings(settings: TurnSettingsItem): void;
+  chooseSettings(settings: AssistantSettings): void;
   /** Déplie la carte des agents. */
   showAgentMap(): void;
   /** Fait choisir une note à joindre. */
@@ -33,7 +37,7 @@ export interface InputBarHandlers {
 }
 
 export interface InputBarView {
-  showSettings(settings: TurnSettingsItem): void;
+  showSettings(settings: AssistantSettings): void;
   /** Le nombre de sous-agents en cours ; la pastille se cache à zéro. */
   showAgents(map: AgentMap): void;
   /**
@@ -47,7 +51,6 @@ export interface InputBarView {
   showAttachments(notes: readonly AttachedNote[]): void;
 }
 
-const settingsTitle = () => t("claude-reglages-aide");
 const defaultChoice = () => t("claude-reglages-defaut");
 
 function button(className: string, text: string, title: string): HTMLButtonElement {
@@ -86,20 +89,21 @@ function group<T>(
 function settingsPicker(
   chips: HTMLElement,
   choose: InputBarHandlers["chooseSettings"],
-): (settings: TurnSettingsItem, model: string | null) => void {
-  let settings: TurnSettingsItem = NO_SETTINGS;
-  const chip = button("claude-chip claude-settings-chip", "", settingsTitle());
+  { catalog, texts }: AssistantOfBar,
+): (settings: AssistantSettings, model: string | null) => void {
+  let settings: AssistantSettings = NO_SETTINGS;
+  const chip = button("claude-chip claude-settings-chip", "", texts.settingsHelp());
   chip.setAttribute("aria-haspopup", "menu");
   chip.setAttribute("aria-expanded", "false");
   const menu = document.createElement("div");
   menu.className = "claude-settings-menu";
   menu.setAttribute("role", "menu");
-  menu.setAttribute("aria-label", settingsTitle());
+  menu.setAttribute("aria-label", texts.settingsHelp());
   menu.hidden = true;
   chips.append(chip, menu);
   const fillMenu = () =>
     menu.replaceChildren(
-      group(t("claude-reglages-modele"), modelsText(), settings.model, (model) =>
+      group(t("claude-reglages-modele"), catalog.models(), settings.model, (model) =>
         choose({ ...settings, model }),
       ),
       group(t("claude-reglages-effort"), efforts(), settings.effort, (effort) =>
@@ -123,7 +127,7 @@ function settingsPicker(
   fillMenu();
   return (next, model) => {
     settings = next;
-    chip.textContent = settingsText(next, model);
+    chip.textContent = catalog.text(next, model);
     fillMenu();
   };
 }
@@ -163,10 +167,26 @@ function showLoadChip(chip: HTMLElement, shown: LoadChip | null) {
   chip.dataset["level"] = shown?.level ?? "normal";
 }
 
+/** L'assistant de la barre : ses modèles, et les textes qui le nomment. */
+export interface AssistantOfBar {
+  readonly catalog: ModelCatalog;
+  readonly texts: AssistantTexts;
+}
+
+const CLAUDE_BAR: AssistantOfBar = { catalog: CLAUDE_MODELS, texts: CLAUDE_TEXTS };
+
 /** Remplit `chips` (la rangée de pastilles de la barre de saisie) et branche ses clics. */
-export function createInputBarView(chips: HTMLElement, handlers: InputBarHandlers): InputBarView {
-  const showSettingsAndModel = settingsPicker(chips, (chosen) => handlers.chooseSettings(chosen));
-  let settings: TurnSettingsItem = NO_SETTINGS;
+export function createInputBarView(
+  chips: HTMLElement,
+  handlers: InputBarHandlers,
+  assistant: AssistantOfBar = CLAUDE_BAR,
+): InputBarView {
+  const showSettingsAndModel = settingsPicker(
+    chips,
+    (chosen) => handlers.chooseSettings(chosen),
+    assistant,
+  );
+  let settings: AssistantSettings = NO_SETTINGS;
   let model: string | null = null;
   const agentsChip = button("claude-chip claude-agents-chip", "", t("claude-agents-carte-montrer"));
   agentsChip.hidden = true;
@@ -200,7 +220,7 @@ export function createInputBarView(chips: HTMLElement, handlers: InputBarHandler
     showLoad: (load, nowMs) => {
       model = load.model;
       showSettingsAndModel(settings, model);
-      showLoadChip(limit, limitChip(load.limits, nowMs));
+      showLoadChip(limit, limitChip(load.limits, nowMs, assistant.texts));
       showLoadChip(context, contextChip(load.context));
     },
     showElapsed: (elapsedMs) => {

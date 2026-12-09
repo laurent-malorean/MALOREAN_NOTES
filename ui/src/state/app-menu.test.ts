@@ -141,6 +141,7 @@ describe("barre des menus", () => {
           "Plan de la note Cmd+Shift+O",
           "Notes proches",
           "Colonne Claude Code Ctrl+Cmd+L",
+          "Colonne Codex Ctrl+Cmd+X",
           "—",
           "Diviser la colonne Ctrl+Cmd+T",
           "Onglet suivant Ctrl+Tab",

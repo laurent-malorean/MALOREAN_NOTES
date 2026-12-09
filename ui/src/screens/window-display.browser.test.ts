@@ -37,7 +37,7 @@ function fakeWindow(options: { failSet?: boolean; failAsk?: boolean; failListen?
 
 function setup(window = fakeWindow(), storage = memoryStorage()) {
   const mainArea = document.createElement("section");
-  mainArea.innerHTML = `<aside class="folders"><nav class="folders-list"></nav><button></button><nav class="tags-list"></nav><footer></footer></aside><aside class="notes-panel"></aside><section class="claude-column"></section>`;
+  mainArea.innerHTML = `<aside class="folders"><nav class="folders-list"></nav><button></button><nav class="tags-list"></nav><footer></footer></aside><aside class="notes-panel"></aside><section class="claude-column"></section><section class="claude-column codex-column"></section>`;
   const part = (selector: string) => mainArea.querySelector(selector) as HTMLElement;
   const fullScreenButton = document.createElement("button");
   const sidePanelsButton = document.createElement("button");
@@ -172,7 +172,7 @@ describe("largeur des panneaux latéraux", () => {
       fakeWindow(),
       memoryStorage({ "malorean.panel-width.notes": "250" }),
     );
-    expect(mainArea.querySelectorAll(".panel-edge")).toHaveLength(3);
+    expect(mainArea.querySelectorAll(".panel-edge")).toHaveLength(4);
     expect(mainArea.style.getPropertyValue("--notes-panel-width")).toBe("250px");
   });
 });

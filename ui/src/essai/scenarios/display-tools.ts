@@ -1,20 +1,21 @@
 // Essai de l'application réelle (fiche 0054, fiches 0064 et 0138) : la bande du haut dans la vraie fenêtre. Elle ne
-// porte plus que le champ de recherche et les trois boutons d'affichage (Focus, Plein écran, Claude), sur une seule
+// porte plus que le champ de recherche et les quatre boutons d'affichage (Focus, Plein écran, Claude, Codex), sur une seule
 // ligne, rangés à droite sans se chevaucher ; chaque icône reçoit le pointeur ; la colonne Claude Code ouverte ou la
 // bande resserrée, la recherche rétrécit sans passer à la ligne ni déborder ; la bande est unique, aucun bouton ne
 // passe sous la réserve gauche. Les boutons de mise en forme ne sont plus dans la bande : ils sont sous les onglets.
+import { CODEX_TEXTS } from "../../state/assistant";
 import type { Scenario, Trial } from "../runner";
 import { type Rect, centreOf, find, findAll, rectOf } from "./env";
 
-const NAMES = ["Focus", "Plein écran", "Claude"];
+const NAMES = ["Focus", "Plein écran", "Claude", "Codex"];
 /** Le minimum du champ de recherche : 6 rem. */
 const SEARCH_MINIMUM = 96;
 /** Le temps que la fenêtre se remette en page après avoir caché les panneaux ou ouvert la colonne Claude Code. */
 const SETTLE_MS = 300;
 /** Écart toléré entre les milieux de deux éléments d'une même ligne. */
 const SAME_ROW = 2;
-/** La bande resserrée à cette largeur utile : 6 rem de recherche, un écart et les trois boutons d'affichage. */
-const SQUEEZED_WIDTH = 260;
+/** La bande resserrée à cette largeur utile : 6 rem de recherche, un écart et les quatre boutons d'affichage. */
+const SQUEEZED_WIDTH = 300;
 
 const strip = () => find<HTMLElement>(".editor-tools");
 const named = (name: string) =>
@@ -44,7 +45,7 @@ function pointable(element: HTMLElement | null): boolean {
 
 function checkNames(trial: Trial): void {
   const missing = NAMES.filter((name) => named(name) === null);
-  trial.check("les trois boutons d'affichage ont leur nom", missing.length === 0, missing.join());
+  trial.check("les quatre boutons d'affichage ont leur nom", missing.length === 0, missing.join());
   const withText = findAll<HTMLElement>(".display-tools button").filter(
     (button) => (button.textContent ?? "").trim() !== "" || button.querySelector("svg") === null,
   );
@@ -107,7 +108,7 @@ function squeezed<T>(width: number, measure: () => T): T {
 /** Ouvre la colonne Claude Code, mesure la bande dans la vraie fenêtre, la ferme. */
 async function checkWithClaudeColumn(trial: Trial): Promise<void> {
   const claude = named("Claude");
-  const column = find<HTMLElement>(".claude-column");
+  const column = find<HTMLElement>(".claude-column:not(.codex-column)");
   if (claude === null || column === null)
     return trial.check("la colonne Claude Code existe", false);
   const open = !column.hidden;
@@ -124,10 +125,61 @@ async function checkWithClaudeColumn(trial: Trial): Promise<void> {
   }
 }
 
+/** Le temps laissé au vrai Codex pour dire s'il est là et connecté (lancement de `codex app-server`). */
+const CODEX_CHECK_MS = 15_000;
+
+/** Ce que la colonne Codex dit sous son nom : rien quand Codex est prêt. */
+const codexSays = (column: HTMLElement) => {
+  const said = column.querySelector<HTMLElement>(".claude-unavailable");
+  return said === null || said.hidden ? null : (said.textContent ?? "");
+};
+
+/** Attend que le vrai Codex ait dit s'il est là ; vrai s'il l'a dit à temps. */
+async function codexChecked(column: HTMLElement): Promise<boolean> {
+  const checking = () => codexSays(column) === CODEX_TEXTS.checking();
+  const started = Date.now();
+  while (checking() && Date.now() - started < CODEX_CHECK_MS)
+    await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+  return !checking();
+}
+
+/** La colonne `right` est-elle à droite de la colonne `left` ? */
+function onTheRight(right: HTMLElement, left: HTMLElement | null): boolean {
+  return left !== null && rectOf(right).x >= rectOf(left).x + rectOf(left).width - 0.5;
+}
+
+/**
+ * Ouvre la colonne Codex à côté de la colonne Claude Code (fiche 0176) : elle est à droite, la bande reste sur une
+ * ligne, et le vrai Codex finit de dire s'il est là (la zone du message s'active, ou la colonne dit pourquoi).
+ */
+async function checkWithCodexColumn(trial: Trial): Promise<void> {
+  const [claude, codex] = [named("Claude"), named("Codex")];
+  const column = find<HTMLElement>(".codex-column");
+  if (claude === null || codex === null || column === null)
+    return trial.check("la colonne Codex et son bouton existent", false);
+  claude.click();
+  codex.click();
+  try {
+    const checked = await codexChecked(column);
+    const filled = column.querySelector(".claude-input") !== null;
+    trial.check("la colonne Codex est ouverte et remplie", !column.hidden && filled);
+    trial.check("le vrai Codex a dit s'il est là", checked, codexSays(column) ?? "");
+    trial.measure("Codex", codexSays(column) ?? "prêt");
+    trial.check(
+      "la colonne Codex est à droite de la colonne Claude Code",
+      onTheRight(column, find<HTMLElement>(".claude-column:not(.codex-column)")),
+    );
+    checkOneRow(trial, "colonnes Claude Code et Codex ouvertes");
+  } finally {
+    named("Codex")?.click();
+    named("Claude")?.click();
+  }
+}
+
 export function displayToolsScenarios(): Scenario[] {
   return [
     {
-      name: "Bande du haut : la recherche et les trois boutons d'affichage",
+      name: "Bande du haut : la recherche et les quatre boutons d'affichage",
       async run(trial) {
         checkNames(trial);
         // Panneaux cachés, le temps de la mesure : la bande a alors toute la largeur de la fenêtre.
@@ -146,6 +198,10 @@ export function displayToolsScenarios(): Scenario[] {
     {
       name: "Bande du haut : colonne Claude Code ouverte",
       run: checkWithClaudeColumn,
+    },
+    {
+      name: "Colonne Codex : à droite de la colonne Claude Code, le vrai Codex vérifié",
+      run: checkWithCodexColumn,
     },
   ];
 }

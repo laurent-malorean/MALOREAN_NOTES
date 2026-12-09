@@ -5,6 +5,7 @@ fenetre-auteur = Réalisée par Laurent Deséchalliers
 fenetre-largeur-dossiers = Largeur des dossiers
 fenetre-largeur-notes = Largeur de la liste des notes
 fenetre-largeur-claude = Largeur de la colonne Claude Code
+fenetre-largeur-codex = Largeur de la colonne Codex
 fenetre-largeur-valeur = { $pixels } pixels
 fenetre-bord-aide = Tirer pour changer la largeur ; double-clic : largeur par défaut
 fenetre-accueil-texte = Vos notes sont de simples fichiers Markdown, dans le dossier de votre choix.

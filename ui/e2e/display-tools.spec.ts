@@ -1,10 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 import { sidePanelsButton, waitForNote } from "./journey";
 
-// Le bloc d'icônes d'affichage (Focus, Plein écran, Claude) : le bloc de la bande du haut, à droite de la recherche,
+// Le bloc d'icônes d'affichage (Focus, Plein écran, Claude, Codex) : le bloc de la bande du haut, à droite de la recherche,
 // sur la même ligne (fiche 0138 : Plan et Machine à écrire n'ont plus de bouton, la mise en forme est sous les onglets).
 
-const NAMES = ["Focus", "Plein écran", "Claude"];
+const NAMES = ["Focus", "Plein écran", "Claude", "Codex"];
 
 async function launch(page: Page) {
   const params = new URLSearchParams({
@@ -43,12 +43,12 @@ const strip = (page: Page) =>
 
 const centre = (box: Box) => box.y + box.height / 2;
 
-test("les trois boutons sont des icônes seules, trouvées par leur nom, avec raccourci en bulle d'aide", async ({
+test("les quatre boutons sont des icônes seules, trouvées par leur nom, avec raccourci en bulle d'aide", async ({
   page,
 }) => {
   await launch(page);
   const buttons = page.locator(".display-tools").getByRole("button");
-  await expect(buttons).toHaveCount(3);
+  await expect(buttons).toHaveCount(4);
   for (const name of NAMES) {
     await expect(tool(page, name)).toBeVisible();
     await expect(tool(page, name)).toHaveText("");
@@ -58,6 +58,8 @@ test("les trois boutons sont des icônes seules, trouvées par leur nom, avec ra
   await expect(tool(page, "Focus")).toHaveAttribute("data-shortcut", "⇧⌘F");
   await expect(tool(page, "Claude")).toHaveAttribute("title", "Claude");
   await expect(tool(page, "Claude")).toHaveAttribute("data-shortcut", "⌃⌘L");
+  await expect(tool(page, "Codex")).toHaveAttribute("title", "Codex");
+  await expect(tool(page, "Codex")).toHaveAttribute("data-shortcut", "⌃⌘X");
 });
 
 test("sur une fenêtre large, la recherche puis l'affichage sont sur une seule ligne, dans l'ordre", async ({

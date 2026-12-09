@@ -18,6 +18,7 @@ describe("ce qui suit un changement des colonnes", () => {
       menu: saying("menu"),
       columnBars: saying("barre"),
       claude: saying("claude"),
+      codex: saying("codex"),
       voice: saying("saisie vocale"),
     });
     expect(log).toEqual([
@@ -27,6 +28,7 @@ describe("ce qui suit un changement des colonnes", () => {
       "menu true",
       "barre true",
       "claude false",
+      "codex false",
       "saisie vocale true",
     ]);
   });

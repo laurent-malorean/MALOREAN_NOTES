@@ -11,12 +11,10 @@ import {
   type Attachments,
   attachedNotes,
   attachmentsSent,
-  loadTurnSettings,
   NO_ATTACHMENTS,
   noteAttached,
   noteDetached,
   openNoteFollowed,
-  saveTurnSettings,
   titleFromPath,
 } from "../state/claude-input-bar";
 import {
@@ -25,6 +23,7 @@ import {
   NO_LOAD,
   type UsageLimits,
 } from "../state/claude-load";
+import type { AssistantSettings, ModelCatalog } from "../state/assistant";
 import { activeColumn, type Columns } from "../state/columns";
 import type { PreferenceStorage } from "../state/focus-preference";
 import { matchingNotes } from "../state/quick-open";
@@ -36,6 +35,8 @@ export interface InputBarDeps {
   readonly columns: { current(): Columns };
   /** Là où les réglages du tour sont gardés d'un lancement à l'autre. */
   readonly storage: PreferenceStorage;
+  /** Les modèles de l'assistant, et comment ses réglages du tour sont gardés. */
+  readonly catalog: ModelCatalog;
   /** Quand a commencé le tour de l'onglet de conversation montré ; rien s'il ne répond pas. */
   replyingSince(): number | null;
   error(error: unknown): void;
@@ -46,8 +47,8 @@ export type InputBarShown = Omit<InputBarView, "showAgents"> & { focus(): void }
 
 export interface InputBar {
   /** Le modèle et le niveau d'effort à passer au tour. */
-  settings(): Bridge.TurnSettingsItem;
-  chooseSettings(settings: Bridge.TurnSettingsItem): void;
+  settings(): AssistantSettings;
+  chooseSettings(settings: AssistantSettings): void;
   /** Fait choisir une note à joindre, comme à l'ouverture rapide. */
   attach(): void;
   detach(path: string): void;
@@ -87,7 +88,7 @@ const elapsedShower = (view: () => InputBarShown, since: () => number | null) =>
 
 /** La barre de saisie, montrée par `view` (créée après elle, d'où la fonction). */
 export function createInputBar(deps: InputBarDeps, view: () => InputBarShown): InputBar {
-  let settings = loadTurnSettings(deps.storage);
+  let settings = deps.catalog.load(deps.storage);
   let attachments: Attachments = NO_ATTACHMENTS;
   let limits: UsageLimits | null = null;
   let shown: ClaudeLoad = NO_LOAD;
@@ -117,7 +118,7 @@ export function createInputBar(deps: InputBarDeps, view: () => InputBarShown): I
     settings: () => settings,
     chooseSettings: (next) => {
       settings = next;
-      saveTurnSettings(deps.storage, next);
+      deps.catalog.save(deps.storage, next);
       view().showSettings(next);
     },
     attach: () => void chooseNote().catch(deps.error),

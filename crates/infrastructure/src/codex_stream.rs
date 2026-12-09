@@ -230,13 +230,12 @@ impl CodexReader {
                 .into_iter()
                 .collect(),
             Some("mcpToolCall") => {
-                let held =
-                    text(&item["error"]["message"]).is_some_and(|said| said.contains(HELD_BACK));
+                let held = said_by_tool(item).any(|said| said.contains(HELD_BACK));
                 let mut events = Vec::new();
                 if held {
                     events.push(ClaudeEvent::ChangeHeldBack { id: id.clone() });
                 }
-                events.push(finished(id, completed));
+                events.push(finished(id, completed && !held));
                 events
             }
             Some("fileChange") => self
@@ -335,6 +334,17 @@ fn tool_kind(item: &Value) -> ActionKind {
         let server = text(&item["server"]).unwrap_or_default();
         ActionKind::Other(format!("{server} · {tool}"))
     }
+}
+
+/// Ce que dit un outil à la fin de son appel : son erreur, et les textes de son résultat.
+fn said_by_tool(item: &Value) -> impl Iterator<Item = &str> {
+    let error = text(&item["error"]["message"]);
+    let results = item["result"]["content"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|part| text(&part["text"]));
+    error.into_iter().chain(results)
 }
 
 /// Ce que vise un outil de l'application, comme pour Claude.

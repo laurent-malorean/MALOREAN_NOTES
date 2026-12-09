@@ -8,8 +8,8 @@ use domain::{ContentType, ErrorText, HasErrorText, RefusedAttachment};
 use crate::error::folder_name;
 use crate::use_cases::ServersUnavailable;
 use crate::{
-    AppError, ClaudeError, ClaudeStatus, EmptyLocation, MeaningError, MeaningIndexError,
-    Unavailability,
+    AppError, ClaudeError, ClaudeStatus, CodexError, CodexStatus, EmptyLocation, MeaningError,
+    MeaningIndexError, Unavailability,
 };
 
 impl HasErrorText for AppError {
@@ -186,6 +186,32 @@ impl HasErrorText for ClaudeError {
             }
             Self::LogoutFailed => ErrorText::new("erreurs-claude-deconnexion-echouee"),
             Self::LoginFailed => ErrorText::new("erreurs-claude-connexion-echouee"),
+        }
+    }
+}
+
+impl HasErrorText for CodexError {
+    fn error_text(&self) -> ErrorText {
+        match self {
+            Self::Missing => ErrorText::new("erreurs-codex-introuvable"),
+            Self::Busy => ErrorText::new("erreurs-codex-occupe"),
+            Self::Stopped => ErrorText::new("erreurs-codex-arrete"),
+            Self::Failed(reason) => {
+                ErrorText::new("erreurs-codex-sans-reponse").with("raison", reason)
+            }
+            Self::LogoutFailed => ErrorText::new("erreurs-codex-deconnexion-echouee"),
+            Self::LoginFailed => ErrorText::new("erreurs-codex-connexion-echouee"),
+        }
+    }
+}
+
+impl HasErrorText for CodexStatus {
+    fn error_text(&self) -> ErrorText {
+        match self {
+            Self::Ready(_) => ErrorText::new("erreurs-codex-pret"),
+            Self::Missing => ErrorText::new("erreurs-codex-pas-installe"),
+            Self::LoggedOut => ErrorText::new("erreurs-codex-pas-connecte"),
+            Self::Failed => ErrorText::new("erreurs-codex-statut-inconnu"),
         }
     }
 }

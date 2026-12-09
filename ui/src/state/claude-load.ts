@@ -1,6 +1,7 @@
 // Charge annoncée par Claude Code à chaque réponse, montrée dans la barre de saisie : la version
 // du modèle qui a répondu, la limite d'utilisation de l'abonnement (session et semaine, avec leur
 // remise à zéro) et le remplissage du contexte de la conversation (fiche 0032).
+import { type AssistantTexts, CLAUDE_TEXTS } from "./assistant";
 import type { ClaudeEventItem, LimitPeriodItem, UsageWindowItem } from "../bridge";
 import { t } from "../i18n";
 
@@ -127,9 +128,9 @@ const periodLine = ({ period, percent, remaining }: Period) => {
   return t(session ? "claude-limite-session-utilisee" : "claude-limite-semaine-utilisee", params);
 };
 
-export const limitExplained = () => t("claude-limite-expliquee");
-export const limitClose = () => t("claude-limite-proche");
-export const limitReached = () => t("claude-limite-atteinte-aide");
+export const limitExplained = () => CLAUDE_TEXTS.limitExplained();
+export const limitClose = () => CLAUDE_TEXTS.limitClose();
+export const limitReached = () => CLAUDE_TEXTS.limitReached();
 
 /** Le texte de la pastille : la période la plus utilisée, ou la limite atteinte ; le délai (`null` : aucun) suit. */
 function chipText(named: Period | null, delay: string | null): string {
@@ -153,7 +154,11 @@ function chipText(named: Period | null, delay: string | null): string {
  * La pastille de la limite d'utilisation à l'instant `nowMs`, sur la période la plus utilisée :
  * « Session 16 % · 59 min » ; « Limite atteinte · 59 min » ; rien avant la première réponse.
  */
-export function limitChip(limits: UsageLimits | null, nowMs: number): LoadChip | null {
+export function limitChip(
+  limits: UsageLimits | null,
+  nowMs: number,
+  texts: AssistantTexts = CLAUDE_TEXTS,
+): LoadChip | null {
   if (limits === null || (limits.windows.length === 0 && !limits.reached)) return null;
   const periods = limits.windows.map((window) => periodAt(window, nowMs));
   const most = periods.reduce<Period | null>(
@@ -164,10 +169,12 @@ export function limitChip(limits: UsageLimits | null, nowMs: number): LoadChip |
   // Atteinte, la limite se dit en toutes lettres ; sinon, la période la plus utilisée.
   const named = limits.reached ? null : most;
   const level: LoadLevel = named === null ? "reached" : levelOf(named.percent);
-  const warning = { normal: [], close: [limitClose()], reached: [limitReached()] }[level];
+  const warning = { normal: [], close: [texts.limitClose()], reached: [texts.limitReached()] }[
+    level
+  ];
   return {
     text: chipText(named, delay),
-    title: [...warning, limitExplained(), ...periods.map(periodLine)].join("\n"),
+    title: [...warning, texts.limitExplained(), ...periods.map(periodLine)].join("\n"),
     level,
   };
 }

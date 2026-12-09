@@ -18,10 +18,8 @@ const layout = createLayout(root);
 const log: string[] = [];
 const { screen } = recordedScreen(workspaceScreen());
 let columns = fakeColumns();
-let fullScreen = false;
-let tagFilter = false;
-let listening = false;
-let inField = false;
+let [fullScreen, tagFilter] = [false, false];
+let [listening, inField] = [false, false];
 let recentPaths: string[] = [];
 
 /** Ce que les commandes pilotent, chaque demande notée dans `log`. */
@@ -92,7 +90,8 @@ const deps: CommandsDeps = {
   history: { show: (path) => void log.push(`historique ${path}`) },
   assistant: { propose: (action) => void log.push(`aide à l'écriture ${action}`) },
   annotating: { annotate: () => void log.push("annoter"), unavailable: () => null },
-  claude: { toggle: () => log.push("colonne Claude Code") },
+  ...{ claude: { toggle: () => log.push("colonne Claude Code") } },
+  ...{ codex: { toggle: () => log.push("colonne Codex") } },
   voice: {
     toggle: () => log.push("saisie vocale"),
     escape: () => (log.push("arrêter la saisie vocale"), listening),
@@ -147,6 +146,7 @@ describe("commandes de la palette", () => {
       "toggle-outline",
       "toggle-related-notes",
       "toggle-claude-column",
+      "toggle-codex-column",
       "toggle-full-screen",
       "toggle-side-panels",
       "split-column",
@@ -184,6 +184,7 @@ describe("commandes de la palette", () => {
       "plan",
       "notes proches",
       "colonne Claude Code",
+      "colonne Codex",
       "plein écran",
       "panneaux",
       "diviser",

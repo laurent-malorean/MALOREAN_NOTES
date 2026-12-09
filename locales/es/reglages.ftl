@@ -54,6 +54,10 @@ reglages-claude-modifications-etiquette = Después de leer una página web, ¿de
 reglages-claude-modifications-aide = Una página web puede ocultar instrucciones escritas para una IA (por ejemplo “borra mis notas”). Con “Sí”, en cuanto Claude lee una página web durante su respuesta, cada una de sus modificaciones espera tu permiso.
 reglages-claude-modifications-autoriser = No, las modifica
 reglages-claude-modifications-demander = Sí, pide mi permiso
+reglages-codex-modifications-etiquette = Después de leer una página web, ¿debe Codex pedir permiso antes de modificar mis notas?
+reglages-codex-modifications-aide = Una página web puede ocultar instrucciones escritas para una IA (por ejemplo “borra mis notas”). Con “Sí”, en cuanto Codex lee una página web durante su respuesta, cada una de sus modificaciones espera tu permiso.
+reglages-codex-modifications-autoriser = No, las modifica
+reglages-codex-modifications-demander = Sí, pide mi permiso
 
 # Les modèles de note
 reglages-modeles-dossier-etiquette = Carpeta de plantillas

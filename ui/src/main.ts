@@ -44,7 +44,7 @@ const screen = createCurrentScreen((s) => (renderScreen(layout, s, actions), fol
 const columns = createOpenColumns({
   ...{ container: layout.columns, outline: layout.outline, screen, newPane: (p) => newPane(p) },
   changed: (now) =>
-    followColumns(now, { writing, layoutMemory, recent, menu, columnBars, claude, voice }),
+    followColumns(now, { writing, layoutMemory, recent, menu, columnBars, claude, codex, voice }),
   ...{ printNote: (path) => exporting.printNote(path), copyNote: (p) => exporting.copyNote(p) },
   ...{ copyMarkdown: (p) => exporting.copyMarkdown(p), showHistory: (p) => history.show(p) },
   renaming: { available: (p) => renaming.available(p), start: (p) => renaming.start(p) },
@@ -89,7 +89,7 @@ const { exporting, history, renaming } = createNoteActions({
   ...{ ...messages, backend: bridge, columns, recent, workspace, layout, storage: localStorage },
 });
 const { assistant, annotating } = selectionMenu({ ...messages, backend: bridge, columns, layout });
-const { claude, mcp, ai } = createClaudeParts({
+const { claude, codex, mcp, ai } = createClaudeParts({
   ...{ ...messages, backend: bridge, layout, workspace, columns, storage: localStorage },
   ...{ openNote: (path) => actions.open(path), dialog: layout.confirmation },
 });
@@ -125,7 +125,7 @@ const commands = connectCommands({
   ...{ backend: bridge, screen, columns, writing, window: win, run },
   ...{ picker: layout.picker, searchField: layout.searchField, exporting, assistant, annotating },
   ...{ workspace, workspaces, templates, journal, folders, trash, settings, tags, recent, history },
-  ...{ claude, notebooks, reporting, meaning, voice },
+  ...{ claude, codex, notebooks, reporting, meaning, voice },
 });
 const columnBars = connectColumnBars(layout, { columns, run });
 const menu = connectAppMenu({ backend: bridge, actions: commands, assistant, ...messages });

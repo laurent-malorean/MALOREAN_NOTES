@@ -80,6 +80,7 @@ export interface CommandsDeps {
   readonly voice: Pick<VoiceInput, "toggle" | "escape" | "inField">;
   /** La colonne Claude Code, affichée ou masquée. */
   readonly claude: { toggle(): void };
+  readonly codex: { toggle(): void };
   /** La recherche par le sens : son mode, et les notes proches sous le texte. */
   readonly meaning: Pick<Meaning, "toggleRelated">;
   run(action: Promise<unknown>): void;
@@ -197,6 +198,7 @@ export function commandActions(deps: CommandsDeps): Readonly<Record<CommandId, (
     "toggle-outline": () => writing.toggleOutline(),
     "toggle-related-notes": () => deps.meaning.toggleRelated(),
     "toggle-claude-column": () => deps.claude.toggle(),
+    "toggle-codex-column": () => deps.codex.toggle(),
     "toggle-full-screen": () => run(deps.window.toggleFullScreen()),
     "toggle-side-panels": () => deps.window.toggleSidePanels(),
     "new-tab": () =>

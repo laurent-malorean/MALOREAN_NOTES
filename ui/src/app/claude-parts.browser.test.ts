@@ -32,6 +32,17 @@ function setup() {
       listMcpServers: async () => (log.push("serveurs MCP"), { servers: [] }) as never,
       allowMcpServer: async () => null,
       disallowMcpServer: async () => null,
+      codexStatus: async () => (
+        log.push("état de Codex"),
+        { kind: "ready", email: null, plan: null }
+      ),
+      codexModels: async () => [],
+      sendToCodex: async () => null,
+      stopCodex: async () => null,
+      onCodexEvent: async () => () => undefined,
+      logOutOfCodex: async () => null,
+      logInToCodex: async () => null,
+      onCodexSignIn: async () => () => undefined,
     },
     layout,
     columns: columns.open,
@@ -42,7 +53,7 @@ function setup() {
     dialog: layout.confirmation,
     run: (action) => void action,
   });
-  return { parts, log };
+  return { parts, log, layout };
 }
 
 describe("ce qui touche Claude et les IA", () => {
@@ -51,5 +62,21 @@ describe("ce qui touche Claude et les IA", () => {
     expect(typeof parts.claude.toggle).toBe("function");
     expect(parts.mcp.settingsGroups()).toHaveLength(1);
     expect(parts.ai.settingsGroups().length).toBeGreaterThan(0);
+  });
+});
+
+describe("la colonne Codex (fiche 0176)", () => {
+  it("n'est remplie, et Codex interrogé, qu'à sa première ouverture", async () => {
+    const { parts, log, layout } = setup();
+    parts.codex.follow();
+    expect(layout.codexColumn.childElementCount).toBe(0);
+    expect(log).not.toContain("état de Codex");
+    layout.codexButton.click();
+    expect(layout.codexColumn.hidden).toBe(false);
+    expect(layout.codexColumn.querySelector(".claude-input")).not.toBeNull();
+    await expect.poll(() => log).toContain("état de Codex");
+    parts.codex.toggle();
+    expect(layout.codexColumn.hidden).toBe(true);
+    expect(layout.claudeColumn.hidden).toBe(true);
   });
 });

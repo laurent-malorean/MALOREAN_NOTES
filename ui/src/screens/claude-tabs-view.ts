@@ -1,6 +1,7 @@
 // La barre des onglets de conversation, en haut de la colonne Claude Code, comme dans le module de
 // VS Code : un onglet par conversation, avec son titre et sa croix ; celui qui répond porte un
 // témoin (fiche 0032). Tout à la souris.
+import { type AssistantTexts, CLAUDE_TEXTS } from "../state/assistant";
 import { t } from "../i18n";
 import { iconButton } from "../components/base/button";
 
@@ -22,19 +23,23 @@ export interface ConversationTabsHandlers {
 }
 
 /** Ce que dit le témoin de l'onglet qui répond. */
-export const replyingText = () => t("claude-onglet-repond");
+export const replyingText = (texts: AssistantTexts = CLAUDE_TEXTS) => texts.tabReplying();
 
-function tabElement(tab: ShownConversationTab, handlers: ConversationTabsHandlers) {
+function tabElement(
+  tab: ShownConversationTab,
+  handlers: ConversationTabsHandlers,
+  texts: AssistantTexts,
+) {
   const element = document.createElement("div");
   element.className = "claude-tab";
   element.setAttribute("role", "tab");
   element.setAttribute("aria-selected", String(tab.active));
   element.dataset.tab = String(tab.id);
-  element.title = tab.running ? t("claude-onglet-titre-repond", { titre: tab.title }) : tab.title;
+  element.title = tab.running ? texts.tabTitleReplying(tab.title) : tab.title;
   if (tab.running) {
     const running = document.createElement("span");
     running.className = "claude-tab-running";
-    running.setAttribute("aria-label", replyingText());
+    running.setAttribute("aria-label", replyingText(texts));
     element.append(running);
   }
   const label = document.createElement("span");
@@ -108,6 +113,7 @@ function reveal(list: HTMLElement, tab: HTMLElement) {
 export function createConversationTabsView(
   bar: HTMLElement,
   handlers: ConversationTabsHandlers,
+  texts: AssistantTexts = CLAUDE_TEXTS,
 ): (tabs: readonly ShownConversationTab[]) => void {
   const list = document.createElement("div");
   list.className = "claude-tabs";
@@ -136,7 +142,7 @@ export function createConversationTabsView(
     if (key === drawn) return;
     drawn = key;
     const scrolled = list.scrollLeft;
-    list.replaceChildren(...tabs.map((tab) => tabElement(tab, handlers)));
+    list.replaceChildren(...tabs.map((tab) => tabElement(tab, handlers, texts)));
     list.scrollLeft = scrolled;
     const active = tabs.find((tab) => tab.active);
     const shownNow = `${active?.id}/${tabs.length}`;

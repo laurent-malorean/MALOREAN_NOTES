@@ -144,6 +144,16 @@ erreurs-claude-pas-installe = Claude Code n'est pas installé sur ce Mac : insta
 erreurs-claude-pas-connecte = Claude Code n'est pas connecté à votre abonnement Claude : cliquez sur « Se connecter », ou tapez « claude auth login » dans le Terminal puis rouvrez la colonne Claude Code
 erreurs-claude-incompatible = Claude Code ne connaît pas { $option } : mettez-le à jour (tapez « claude update » dans le Terminal), puis rouvrez la colonne Claude Code
 erreurs-claude-statut-inconnu = Claude Code n'a pas pu dire s'il est connecté : tapez « claude auth status » dans le Terminal pour voir ce qui ne va pas
+erreurs-codex-introuvable = Codex est introuvable : installez-le, puis rouvrez la colonne Codex
+erreurs-codex-occupe = Codex répond déjà : attendez la fin de sa réponse ou arrêtez-la
+erreurs-codex-arrete = la réponse de Codex a été arrêtée
+erreurs-codex-sans-reponse = Codex s'est arrêté sans répondre : { $raison }
+erreurs-codex-deconnexion-echouee = la déconnexion n'a pas abouti : réessayez, ou tapez « codex logout » dans le Terminal
+erreurs-codex-connexion-echouee = la connexion n'a pas abouti : réessayez, ou tapez « codex login » dans le Terminal
+erreurs-codex-pret = Codex est prêt, connecté à votre compte ChatGPT
+erreurs-codex-pas-installe = Codex n'est pas installé sur ce Mac : installez l'application ChatGPT ou Codex, tapez « codex login » dans le Terminal, puis rouvrez la colonne Codex
+erreurs-codex-pas-connecte = Codex n'est pas connecté à votre compte ChatGPT : cliquez sur « Se connecter », ou tapez « codex login » dans le Terminal puis rouvrez la colonne Codex
+erreurs-codex-statut-inconnu = Codex n'a pas pu dire s'il est connecté : mettez-le à jour, ou tapez « codex login status » dans le Terminal pour voir ce qui ne va pas
 
 ## Serveurs MCP extérieurs
 erreurs-serveurs-mcp-claude-absent = Claude Code n'est pas installé sur ce Mac : voyez la colonne Claude Code, puis cliquez sur « Actualiser ».
@@ -151,6 +161,7 @@ erreurs-serveurs-mcp-claude-deconnecte = Claude Code n'est pas connecté à votr
 erreurs-serveurs-mcp-claude-muet = Claude Code ne répond pas comme prévu : voyez la colonne Claude Code, puis cliquez sur « Actualiser ».
 erreurs-serveurs-mcp-liste-echec = Claude Code n'a pas donné la liste de ses serveurs MCP : { $raison }. Cliquez sur « Actualiser ».
 erreurs-conversation-inconnue = la conversation à continuer est inconnue : commencez-en une nouvelle
+erreurs-modele-codex-inconnu = ce modèle de Codex est inconnu : choisissez-en un autre
 erreurs-nom-de-serveur-invalide = « { $nom } » n'est pas un nom de serveur MCP
 erreurs-branchement-indisponible = brancher une IA n'est pas disponible
 

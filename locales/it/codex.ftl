@@ -1,0 +1,32 @@
+# Colonne Codex (fiche 0176) : les textes qui nomment Codex ou son compte ; les autres textes de la
+# colonne sont ceux de la colonne Claude Code (claude.ftl).
+codex-colonne-masquer = Nascondi la colonna Codex
+codex-message-placeholder = Il tuo messaggio per Codex
+codex-message-etiquette = Messaggio per Codex
+codex-verification = Verifica di Codex…
+codex-travaille = Codex sta lavorando…
+codex-autre-onglet-repond = Codex sta rispondendo in un’altra scheda di conversazione: attendi la fine della sua risposta, oppure interrompila da questa scheda, per inviare un messaggio qui.
+codex-vide = Chiedi a Codex di leggere, creare o modificare le note di questo spazio di lavoro.
+codex-echec = Codex non ha potuto rispondere: { $raison }
+codex-garde-fou-web = Codex ha letto il web durante questa risposta: le sue modifiche alle note sono state trattenute, nel caso in cui una pagina web gli abbia passato di nascosto delle istruzioni. Autorizzare le sue modifiche?
+codex-garde-fou-autoriser-aide = Codex rifà le modifiche trattenute, solo per questa risposta
+codex-onglet-repond = Codex risponde
+codex-onglet-titre-repond = { $titre } · Codex risponde
+codex-compte-titre-verification = Account ChatGPT · verifica…
+codex-compte-titre-non-connecte = Account ChatGPT · accesso non effettuato
+codex-compte-titre-connecte = Account ChatGPT · accesso effettuato
+codex-compte-titre-nom = Account ChatGPT · { $nom }
+codex-compte-partout = L’account vale per tutto il Mac: cambiarlo qui lo cambia anche per Codex nel Terminale.
+codex-compte-connecte = Accesso effettuato: Codex usa questo account, anche nel Terminale.
+codex-compte-deconnecte = Uscita effettuata: Codex non ha più un account, nemmeno nel Terminale.
+codex-compte-deconnexion-en-cours = Uscita da Codex in corso…
+codex-compte-changement-en-cours = Cambio dell’account ChatGPT in corso…
+codex-compte-pendant-tour = Impossibile mentre Codex risponde
+codex-compte-changer-aide = Esci, poi accedi a un altro account ChatGPT
+codex-compte-deconnecter-aide = Esci da questo account ChatGPT in Codex
+codex-compte-connecter-aide = Accedi a un account ChatGPT in Codex, nel browser
+codex-compte-menu-aide = Account ChatGPT: cambia account, esci o accedi
+codex-reglages-aide = Scegli il modello di Codex e il livello di impegno
+codex-limite-expliquee = Limite di utilizzo del tuo account ChatGPT, comunicato da Codex a ogni risposta.
+codex-limite-proche = Limite vicino: oltre, Codex non risponde più fino all’azzeramento.
+codex-limite-atteinte-aide = Limite raggiunto: Codex non risponde più fino all’azzeramento.

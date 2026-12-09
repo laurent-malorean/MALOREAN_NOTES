@@ -21,6 +21,7 @@ pub mod annotations;
 pub mod app_status;
 pub mod canvas;
 pub mod claude;
+pub mod codex;
 pub mod connection;
 pub mod crm;
 pub mod crm_fiches;
@@ -446,6 +447,12 @@ pub fn invoke_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         claude::stop_claude,
         claude::log_out_of_claude,
         claude::log_in_to_claude,
+        codex::codex_status,
+        codex::codex_models,
+        codex::send_to_codex,
+        codex::stop_codex,
+        codex::log_out_of_codex,
+        codex::log_in_to_codex,
         meaning::meaning_overview,
         meaning::choose_meaning_model,
         meaning::download_meaning_model,

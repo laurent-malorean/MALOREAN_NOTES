@@ -267,6 +267,22 @@ fn a_deleted_file_is_an_edit_and_an_added_one_a_write() {
 }
 
 #[test]
+fn an_app_tool_that_refuses_for_the_web_guard_in_its_result_is_held_back_and_failed() {
+    let refused = serde_json::json!({"method": "item/completed", "params": {"threadId": MAIN, "item": {"type": "mcpToolCall", "id": "m", "server": "malorean_notes", "tool": "create_note", "status": "completed", "result": {"content": [{"type": "text", "text": HELD_BACK}], "isError": true}}}});
+    let (mut reader, _) = reader();
+    assert_eq!(
+        reader.events_of(&refused),
+        [
+            ClaudeEvent::ChangeHeldBack { id: id("m") },
+            ClaudeEvent::ActionFinished {
+                id: id("m"),
+                outcome: ActionOutcome::Failed
+            }
+        ]
+    );
+}
+
+#[test]
 fn an_app_tool_held_back_by_the_web_guard_is_said_held_back() {
     let error = serde_json::json!({"method": "item/completed", "params": {"threadId": MAIN, "item": {"type": "mcpToolCall", "id": "m", "server": "malorean_notes", "tool": "create_note", "status": "failed", "error": {"message": HELD_BACK}}}});
     let (mut reader, _) = reader();

@@ -10,6 +10,9 @@ import {
   summaryText,
 } from "../state/claude-column";
 import { t } from "../i18n";
+import { type AssistantTexts, CLAUDE_TEXTS } from "../state/assistant";
+import { CLAUDE_MODELS } from "../state/claude-input-bar";
+import type { CommandId } from "../state/commands";
 import type { AgentMap } from "../state/agent-map";
 import { commandShortcut } from "../state/format-bar";
 import { createAgentMapView } from "./agent-map-view";
@@ -21,6 +24,7 @@ import {
   type ShownConversationTab,
 } from "./claude-tabs-view";
 import {
+  type AssistantOfBar,
   createInputBarView,
   type InputBarHandlers,
   type InputBarView,
@@ -59,15 +63,15 @@ export interface ClaudeColumnView extends Omit<InputBarView, "showAgents"> {
   showAgents(map: AgentMap): void;
 }
 
-export const checkingClaude = () => t("claude-verification");
-export const workingText = () => t("claude-travaille");
+export const checkingClaude = () => CLAUDE_TEXTS.checking();
+export const workingText = () => CLAUDE_TEXTS.working();
 export const stoppedText = () => t("claude-reponse-arretee");
 /** Pourquoi on ne peut pas envoyer : un seul tour à la fois (fiche 0032). */
-export const otherTabRunningText = () => t("claude-autre-onglet-repond");
-export const emptyText = () => t("claude-vide");
+export const otherTabRunningText = () => CLAUDE_TEXTS.otherTabRunning();
+export const emptyText = () => CLAUDE_TEXTS.empty();
 
 /** Ce que dit la colonne quand le garde-fou du web a retenu des modifications (fiche 0032). */
-export const webHeldBack = () => t("claude-garde-fou-web");
+export const webHeldBack = () => CLAUDE_TEXTS.webHeldBack();
 
 /** Un rayon de l'icône de Claude. */
 function rayLine(index: number) {
@@ -81,13 +85,32 @@ function rayLine(index: number) {
 /** L'icône de Claude : douze rayons autour d'un centre vide, en `currentColor`. */
 const CLAUDE_ICON = `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">${Array.from({ length: CLAUDE_RAY_COUNT }, (_, ray) => rayLine(ray)).join("")}</svg>`;
 
+/** La colonne Claude Code. */
+export const CLAUDE_COLUMN: ColumnAssistant = {
+  id: "claude",
+  icon: CLAUDE_ICON,
+  command: "toggle-claude-column",
+  catalog: CLAUDE_MODELS,
+  texts: CLAUDE_TEXTS,
+};
+
 /** Un petit chevron « v » vers le bas, en `currentColor`, après le nom de la colonne. */
 const CHEVRON = `<svg class="claude-title-chevron" viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true"><path d="M3 6 L8 11 L13 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-const template = () => `
+/** L'assistant de la colonne : ses textes, ses modèles, son icône et sa commande (fiche 0176). */
+export interface ColumnAssistant extends AssistantOfBar {
+  /** Son nom court, qui distingue ses éléments (`claude`, `codex`). */
+  readonly id: "claude" | "codex";
+  /** Son icône, en SVG, sur le bouton « Nouvelle conversation ». */
+  readonly icon: string;
+  /** La commande qui affiche ou masque sa colonne. */
+  readonly command: CommandId;
+}
+
+const template = ({ id, texts }: ColumnAssistant) => `
   <header class="claude-header">
     ${buttonSlot("account")}
-    <div class="claude-account" id="claude-account-menu" hidden></div>
+    <div class="claude-account" id="${id}-account-menu" hidden></div>
     ${buttonSlot("fresh")}
     ${buttonSlot("close")}
   </header>
@@ -97,7 +120,7 @@ const template = () => `
   <div class="claude-conversation" role="log" aria-live="polite"></div>
   <form class="claude-form">
     <div class="claude-composer">
-      <textarea class="claude-input" rows="3" placeholder="${escapeHtml(t("claude-message-placeholder"))}" aria-label="${escapeHtml(t("claude-message-etiquette"))}" spellcheck="true"></textarea>
+      <textarea class="claude-input" rows="3" placeholder="${escapeHtml(texts.placeholder())}" aria-label="${escapeHtml(texts.inputLabel())}" spellcheck="true"></textarea>
       <div class="claude-input-bar">
         <div class="claude-chips"></div>
         ${buttonSlot("stop")}
@@ -121,13 +144,13 @@ function marked(button: HTMLButtonElement, key: string): HTMLButtonElement {
 }
 
 /** Les boutons du gabarit, faits par le composant bouton, chacun posé à son emplacement (fiche 0164). */
-function columnButtons(): Record<string, HTMLButtonElement> {
-  const account = textButton([t("commun-claude-code"), drawing(CHEVRON)], {
+function columnButtons({ id, texts, icon, command }: ColumnAssistant) {
+  const account = textButton([texts.name(), drawing(CHEVRON)], {
     className: "claude-title claude-account-toggle",
-    help: t("claude-compte-menu-aide"),
+    help: texts.accountMenuHelp(),
   });
   account.setAttribute("aria-expanded", "false");
-  account.setAttribute("aria-controls", "claude-account-menu");
+  account.setAttribute("aria-controls", `${id}-account-menu`);
   const square = document.createElement("span");
   square.className = "claude-stop-square";
   const stop = iconButton(square, t("claude-arreter"), {
@@ -138,7 +161,7 @@ function columnButtons(): Record<string, HTMLButtonElement> {
   return {
     account,
     fresh: marked(
-      iconButton(drawing(CLAUDE_ICON), t("claude-nouvelle-conversation"), {
+      iconButton(drawing(icon), t("claude-nouvelle-conversation"), {
         look: "icon",
         className: "claude-new-conversation",
         help: t("claude-nouvelle-conversation-aide"),
@@ -146,9 +169,9 @@ function columnButtons(): Record<string, HTMLButtonElement> {
       "newConversation",
     ),
     close: marked(
-      iconButton("×", t("claude-colonne-masquer"), {
+      iconButton("×", texts.hide(), {
         look: "icon",
-        shortcut: commandShortcut("toggle-claude-column"),
+        shortcut: commandShortcut(command),
       }),
       "close",
     ),
@@ -178,6 +201,7 @@ const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(
 type RenderedMessages = Map<string, string>;
 
 interface Context {
+  readonly texts: AssistantTexts;
   readonly workspacePath: string;
   readonly handlers: ClaudeColumnHandlers;
   readonly rendered: RenderedMessages;
@@ -247,7 +271,7 @@ function entryView(entry: ChatEntry, context: Context) {
     case "summary":
       return entry.failure === null
         ? element("div", "claude-summary", summaryText(entry.durationMs, entry.tokens))
-        : element("div", "claude-error", t("claude-echec", { raison: entry.failure }));
+        : element("div", "claude-error", context.texts.failed(entry.failure));
     case "error":
       return element("div", "claude-error", capitalized(entry.message));
     case "stopped":
@@ -256,7 +280,7 @@ function entryView(entry: ChatEntry, context: Context) {
 }
 
 /** L'explication des modifications retenues, et le bouton qui les autorise, sauf `blocked`. */
-function heldBack(handlers: ClaudeColumnHandlers, blocked: boolean) {
+function heldBack(handlers: ClaudeColumnHandlers, blocked: boolean, texts: AssistantTexts) {
   const shown = element("div", "claude-held-back");
   shown.setAttribute("role", "alert");
   const allow = element(
@@ -264,10 +288,10 @@ function heldBack(handlers: ClaudeColumnHandlers, blocked: boolean) {
     "tool claude-allow-changes",
     t("claude-garde-fou-autoriser"),
   ) as HTMLButtonElement;
-  allow.title = t("claude-garde-fou-autoriser-aide");
+  allow.title = texts.allowHelp();
   allow.disabled = blocked;
   allow.addEventListener("click", () => handlers.allowChanges());
-  shown.append(element("p", "claude-held-back-text", webHeldBack()), allow);
+  shown.append(element("p", "claude-held-back-text", texts.webHeldBack()), allow);
   return shown;
 }
 
@@ -293,16 +317,24 @@ function connectForm(
 }
 
 /** La carte des agents et la barre de saisie, dont la pastille des sous-agents déplie la carte. */
-function agentsAndBar(find: (selector: string) => HTMLElement, handlers: ClaudeColumnHandlers) {
+function agentsAndBar(
+  find: (selector: string) => HTMLElement,
+  handlers: ClaudeColumnHandlers,
+  assistant: ColumnAssistant,
+) {
   const agentMap = find(".claude-agents") as HTMLDetailsElement;
   const showMap = createAgentMapView(agentMap);
-  const bar = createInputBarView(find(".claude-chips"), {
-    ...handlers,
-    showAgentMap: () => {
-      agentMap.hidden = false;
-      agentMap.open = true;
+  const bar = createInputBarView(
+    find(".claude-chips"),
+    {
+      ...handlers,
+      showAgentMap: () => {
+        agentMap.hidden = false;
+        agentMap.open = true;
+      },
     },
-  });
+    assistant,
+  );
   return { ...bar, showAgents: (map: AgentMap) => (showMap(map), bar.showAgents(map)) };
 }
 
@@ -310,9 +342,11 @@ function agentsAndBar(find: (selector: string) => HTMLElement, handlers: ClaudeC
 export function createClaudeColumnView(
   container: HTMLElement,
   handlers: ClaudeColumnHandlers,
+  assistant: ColumnAssistant = CLAUDE_COLUMN,
 ): ClaudeColumnView {
-  container.innerHTML = template();
-  placeButtons(container, columnButtons());
+  const { texts } = assistant;
+  container.innerHTML = template(assistant);
+  placeButtons(container, columnButtons(assistant));
   const find = <T extends HTMLElement>(selector: string) => container.querySelector(selector) as T;
   const unavailable = find<HTMLElement>(".claude-unavailable");
   const log = find<HTMLElement>(".claude-conversation");
@@ -320,7 +354,6 @@ export function createClaudeColumnView(
   const input = find<HTMLTextAreaElement>(".claude-input");
   const send = find<HTMLButtonElement>("[data-send]");
   const stop = find<HTMLButtonElement>("[data-stop]");
-  const fresh = find<HTMLButtonElement>("[data-new-conversation]");
   let running = false;
   let otherRunning = false;
   let unavailableShown = false;
@@ -335,20 +368,20 @@ export function createClaudeColumnView(
     () => running || otherRunning,
   );
   stop.addEventListener("click", () => handlers.stop());
-  fresh.addEventListener("click", () => handlers.newConversation());
-  find<HTMLButtonElement>("[data-close]").addEventListener("click", () => handlers.close());
+  find("[data-new-conversation]").addEventListener("click", () => handlers.newConversation());
+  find("[data-close]").addEventListener("click", () => handlers.close());
   return {
-    ...agentsAndBar(find, handlers),
-    showTabs: createConversationTabsView(find(".claude-tabs-bar"), handlers),
+    ...agentsAndBar(find, handlers, assistant),
+    showTabs: createConversationTabsView(find(".claude-tabs-bar"), handlers, texts),
     render: (conversation, workspacePath, otherTabRunning = false) => {
       running = conversation.turn !== "idle";
       otherRunning = otherTabRunning;
-      const context = { workspacePath, handlers, rendered };
+      const context = { texts, workspacePath, handlers, rendered };
       const entries = conversation.entries.map((entry) => entryView(entry, context));
-      if (entries.length === 0) entries.push(element("p", "claude-empty", emptyText()));
-      if (running) entries.push(element("div", "claude-working", workingText()));
-      if (changesHeldBack(conversation)) entries.push(heldBack(handlers, otherRunning));
-      if (otherRunning) entries.push(element("p", "claude-other-tab", otherTabRunningText()));
+      if (entries.length === 0) entries.push(element("p", "claude-empty", texts.empty()));
+      if (running) entries.push(element("div", "claude-working", texts.working()));
+      if (changesHeldBack(conversation)) entries.push(heldBack(handlers, otherRunning, texts));
+      if (otherRunning) entries.push(element("p", "claude-other-tab", texts.otherTabRunning()));
       log.replaceChildren(...entries);
       log.scrollTop = log.scrollHeight;
       stop.hidden = !running;

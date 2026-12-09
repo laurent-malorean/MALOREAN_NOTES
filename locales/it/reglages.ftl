@@ -54,6 +54,10 @@ reglages-claude-modifications-etiquette = Dopo aver letto una pagina web, Claude
 reglages-claude-modifications-aide = Una pagina web può nascondere istruzioni scritte per un’IA (per esempio “cancella le mie note”). Con “Sì”, non appena Claude ha letto una pagina web durante la sua risposta, ognuna delle sue modifiche attende il tuo consenso.
 reglages-claude-modifications-autoriser = No, modifica
 reglages-claude-modifications-demander = Sì, chiede il mio consenso
+reglages-codex-modifications-etiquette = Dopo aver letto una pagina web, Codex deve chiedere prima di modificare le mie note?
+reglages-codex-modifications-aide = Una pagina web può nascondere istruzioni scritte per un’IA (per esempio “cancella le mie note”). Con “Sì”, non appena Codex ha letto una pagina web durante la sua risposta, ognuna delle sue modifiche attende il tuo consenso.
+reglages-codex-modifications-autoriser = No, modifica
+reglages-codex-modifications-demander = Sì, chiede il mio consenso
 
 # Les modèles de note
 reglages-modeles-dossier-etiquette = Cartella dei modelli

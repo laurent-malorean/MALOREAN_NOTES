@@ -33,6 +33,7 @@ export type CommandId =
   | "toggle-outline"
   | "toggle-related-notes"
   | "toggle-claude-column"
+  | "toggle-codex-column"
   | "toggle-full-screen"
   | "toggle-side-panels"
   | "new-tab"
@@ -127,6 +128,7 @@ export const COMMANDS: readonly Command[] = [
   defineCommand("toggle-outline", () => t("commun-plan-de-la-note"), "Cmd+Maj+O"),
   defineCommand("toggle-related-notes", () => t("commun-notes-proches")),
   defineCommand("toggle-claude-column", () => t("commandes-colonne-claude-code"), "Ctrl+Cmd+L"),
+  defineCommand("toggle-codex-column", () => t("commandes-colonne-codex"), "Ctrl+Cmd+X"),
   defineCommand("toggle-full-screen", () => t("commun-plein-ecran"), "Ctrl+Cmd+F"),
   defineCommand("toggle-side-panels", () => t("commandes-panneaux-lateraux"), "Cmd+0"),
   defineCommand("new-tab", () => t("commandes-nouvel-onglet"), "Cmd+T"),

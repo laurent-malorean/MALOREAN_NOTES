@@ -17,7 +17,7 @@ describe("bloc d'outils d'affichage", () => {
     return group;
   }
 
-  it("est un groupe nommé de cinq boutons-icônes, dans l'ordre d'avant", () => {
+  it("est un groupe nommé de quatre boutons-icônes, dans l'ordre d'avant", () => {
     const group = build();
     expect(group.getAttribute("role")).toBe("group");
     expect(group.getAttribute("aria-label")).toBe("Affichage");
@@ -25,6 +25,7 @@ describe("bloc d'outils d'affichage", () => {
       "Focus",
       "Plein écran",
       "Claude",
+      "Codex",
     ]);
   });
 
@@ -44,13 +45,14 @@ describe("bloc d'outils d'affichage", () => {
     expect(named(buttons[0] as HTMLElement)).toEqual(["Focus", "Focus ⇧⌘F", ""]);
     expect(named(buttons[1] as HTMLElement)[1]).toBe("Plein écran ⌃⌘F");
     expect(named(buttons[2] as HTMLElement)[1]).toBe("Claude ⌃⌘L");
+    expect(named(buttons[3] as HTMLElement)[1]).toBe("Codex ⌃⌘X");
   });
 
   it("tous les boutons commencent non actifs, le temps que la fenêtre dise leur état", () => {
     const states = [...build().querySelectorAll("button")].map((b) =>
       b.getAttribute("aria-pressed"),
     );
-    expect(states).toEqual(Array(3).fill("false"));
+    expect(states).toEqual(Array(4).fill("false"));
   });
 
   it("le bouton « Claude » reprend les douze rayons de l'icône de la colonne Claude Code", () => {

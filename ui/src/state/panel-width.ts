@@ -3,8 +3,8 @@
 // de travail. Le minimum et le maximum viennent du thème : ici, seulement ce qui est gardé.
 import type { PreferenceStorage } from "./focus-preference";
 
-/** Les panneaux dont la largeur se règle : les deux panneaux latéraux et la colonne Claude Code. */
-export type Panel = "folders" | "notes" | "claude";
+/** Les panneaux dont la largeur se règle : les deux panneaux latéraux, les colonnes Claude Code et Codex. */
+export type Panel = "folders" | "notes" | "claude" | "codex";
 
 const key = (panel: Panel) => `malorean.panel-width.${panel}`;
 

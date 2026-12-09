@@ -144,6 +144,16 @@ erreurs-claude-pas-installe = Claude Code isn’t installed on this Mac: install
 erreurs-claude-pas-connecte = Claude Code isn’t connected to your Claude subscription: click “Sign In”, or type “claude auth login” in Terminal then reopen the Claude Code column
 erreurs-claude-incompatible = Claude Code doesn’t know { $option }: update it (type “claude update” in Terminal), then reopen the Claude Code column
 erreurs-claude-statut-inconnu = Claude Code couldn’t say whether it’s signed in: type “claude auth status” in Terminal to see what’s wrong
+erreurs-codex-introuvable = Codex can’t be found: install it, then reopen the Codex column
+erreurs-codex-occupe = Codex is already replying: wait for its reply to end or stop it
+erreurs-codex-arrete = Codex’s reply was stopped
+erreurs-codex-sans-reponse = Codex stopped without replying: { $raison }
+erreurs-codex-deconnexion-echouee = signing out didn’t work: try again, or type “codex logout” in Terminal
+erreurs-codex-connexion-echouee = signing in didn’t work: try again, or type “codex login” in Terminal
+erreurs-codex-pret = Codex is ready, signed in to your ChatGPT account
+erreurs-codex-pas-installe = Codex isn’t installed on this Mac: install the ChatGPT or Codex app, type “codex login” in Terminal, then reopen the Codex column
+erreurs-codex-pas-connecte = Codex isn’t signed in to your ChatGPT account: click “Sign in”, or type “codex login” in Terminal, then reopen the Codex column
+erreurs-codex-statut-inconnu = Codex couldn’t say whether it’s signed in: update it, or type “codex login status” in Terminal to see what’s wrong
 
 ## Serveurs MCP extérieurs
 erreurs-serveurs-mcp-claude-absent = Claude Code isn’t installed on this Mac: see the Claude Code column, then click “Refresh”.
@@ -151,6 +161,7 @@ erreurs-serveurs-mcp-claude-deconnecte = Claude Code isn’t connected to your C
 erreurs-serveurs-mcp-claude-muet = Claude Code isn’t responding as expected: see the Claude Code column, then click “Refresh”.
 erreurs-serveurs-mcp-liste-echec = Claude Code didn’t return the list of its MCP servers: { $raison }. Click “Refresh”.
 erreurs-conversation-inconnue = The conversation to continue is unknown: start a new one
+erreurs-modele-codex-inconnu = This Codex model is unknown: choose another one
 erreurs-nom-de-serveur-invalide = “{ $nom }” isn’t an MCP server name
 erreurs-branchement-indisponible = Connecting an AI isn’t available
 

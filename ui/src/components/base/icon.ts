@@ -34,6 +34,13 @@ export function claudeRay(ray: number): ClaudeRay {
   return { from: onRay(ray, RAY_INNER), to: onRay(ray, RAY_OUTER) };
 }
 
+/** L'icône de Codex : une invite de commande (« > » et un trait) dans un cadre arrondi. */
+const CODEX_PROMPT = [
+  "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+  "M7 9l3 3-3 3",
+  "M12 15h5",
+];
+
 /** Les rayons de l'icône de Claude : un tracé par rayon. */
 const CLAUDE_RAYS = Array.from({ length: CLAUDE_RAY_COUNT }, (_, ray) => {
   const { from, to } = claudeRay(ray);
@@ -174,6 +181,8 @@ export const FORMAT_ICON_PATHS: Record<FormatIcon, readonly string[]> = {
   "full-screen-exit": ["M9 4v5H4", "M15 4v5h5", "M9 20v-5H4", "M15 20v-5h5"],
   // Les douze rayons de l'icône de la colonne Claude Code, un tracé par rayon.
   claude: CLAUDE_RAYS,
+  // La colonne Codex : une invite de commande dans un cadre.
+  codex: CODEX_PROMPT,
 };
 
 // Menus du clic droit, menu de création, listes et bande du haut.
@@ -212,6 +221,7 @@ export type MenuIcon =
   | "calendar"
   | "star"
   | "claude"
+  | "codex"
   | "search"
   | "plug"
   | "settings"
@@ -314,6 +324,7 @@ const APP_ICON_PATHS: Record<AppIcon, readonly string[]> = {
   calendar: ["M4 6h16v14H4z", "M4 10h16", "M8 3v4", "M16 3v4"],
   star: ["M12 3l2.6 5.9 6.4.7-4.8 4.3 1.4 6.3L12 17l-5.6 3.2 1.4-6.3L3 9.6l6.4-.7z"],
   claude: CLAUDE_RAYS,
+  codex: CODEX_PROMPT,
   search: ["M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z", "M16 16l4.5 4.5"],
   // Engrenage : huit dents autour d'un cercle.
   settings: [

@@ -91,7 +91,7 @@ test("le bouton est à droite de la réserve des boutons de fenêtre du Mac, cen
   expect(Math.abs(trafficLightY() - (pill.y + pill.height / 2))).toBeLessThan(1);
   // Un seul contrôle pour cette action : le bloc d'affichage ne l'a plus.
   await expect(page.getByRole("button", { name: /Panneaux/ })).toHaveCount(1);
-  await expect(page.locator(".display-tools").getByRole("button")).toHaveCount(3);
+  await expect(page.locator(".display-tools").getByRole("button")).toHaveCount(4);
   // Les flèches du parcours suivent le bouton, sur la même ligne.
   const back = await box(page.getByRole("button", { name: "Revenir à la note précédente" }));
   const forward = await box(page.getByRole("button", { name: "Aller à la note suivante" }));
@@ -119,7 +119,7 @@ test("la réserve gauche reste libre : aucun outil ne passe dessous, panneaux mo
           return { x: rect.x, right: rect.right };
         }),
       );
-    expect(tools.length).toBe(4);
+    expect(tools.length).toBe(5);
     for (const tool of tools) expect(tool.x).toBeGreaterThanOrEqual(RESERVE - 0.5);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(900);
   }

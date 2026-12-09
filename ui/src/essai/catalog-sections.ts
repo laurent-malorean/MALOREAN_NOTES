@@ -316,11 +316,11 @@ function refusedNumber(): HTMLElement {
   return row;
 }
 
-/** Les bords des panneaux, sur une fenêtre réduite à trois panneaux. */
+/** Les bords des panneaux, sur une fenêtre réduite à quatre panneaux. */
 function panelEdges(): HTMLElement {
   const area = box();
   area.classList.add("catalog-panels");
-  for (const name of ["folders", "notes-panel", "claude-column"]) {
+  for (const name of ["folders", "notes-panel", "claude-column", "claude-column codex-column"]) {
     const panel = document.createElement("div");
     panel.className = name;
     area.append(panel);
