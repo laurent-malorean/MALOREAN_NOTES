@@ -11,7 +11,7 @@ use domain::links::same_title;
 use domain::mind_map::with_list;
 use domain::tag::{retagged, same_tag, tags, writable_tag};
 use domain::title::retitled;
-use domain::{Folder, FolderName, InvalidFolderName, NoteOrder, NotePath};
+use domain::{Folder, NoteOrder, NotePath};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -152,36 +152,14 @@ impl Session {
         self.typed_folder(path)
     }
 
-    /// Le dossier que désigne le chemin envoyé par l'IA pour créer des dossiers : un nom qui existe
-    /// déjà à cette place est lu tel quel, espaces autour comprises (`Matériel ` n'est pas
-    /// `Matériel`, fiche 0161) ; un nom neuf est un nom saisi, dont les espaces autour sont retirées.
-    /// Le chemin entier est lu avant qu'un dossier soit créé : un chemin refusé (absolu, `..`,
-    /// caché) ne laisse rien derrière lui (fiche 0156).
+    /// Le dossier que désigne le chemin envoyé par l'IA pour créer des dossiers, par la règle du
+    /// domaine ([`Folder::typed_among`]) : un nom qui existe est lu tel quel, un nom neuf est
+    /// retaillé ; le chemin entier est lu avant qu'un dossier soit créé.
     fn typed_folder(&self, path: &str) -> Result<Folder, String> {
-        // Un chemin qui commence par `/` est un chemin du disque, pas un chemin de l'espace de
-        // travail : refusé, pas relu depuis la racine.
-        if path.starts_with('/') {
-            return Err(said(InvalidFolderName(path.to_owned())));
-        }
         let existing = self
             .list_existing_folders()
             .map_err(|error| error.message)?;
-        let mut wanted = Folder::root();
-        for part in path.split('/').filter(|name| !name.is_empty()) {
-            // Un nom qui existe l'est à la casse près (`journal` pour `Journal`, fiche 0172) : le
-            // dossier prend la graphie qu'il a.
-            let same = FolderName::existing(part)
-                .map(|name| wanted.join(name))
-                .ok()
-                .filter(|folder| folder.is_among(&existing))
-                .map(|folder| folder.spelled_like(&existing));
-            wanted = match same {
-                Some(folder) => folder,
-                None => wanted.join(FolderName::parse(part).map_err(said)?),
-            };
-        }
-        // Le chemin entier, avec ses bornes de longueur, est lu avant de créer le premier dossier.
-        Folder::parse(&wanted.to_path()).map_err(said)
+        Folder::typed_among(path, &existing).map_err(said)
     }
 
     /// Le dossier `wanted` existe, avec chaque dossier qui manquait sur son chemin, par le cas
