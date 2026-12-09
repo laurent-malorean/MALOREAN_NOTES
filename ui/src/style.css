@@ -2215,9 +2215,19 @@ input.dictating {
   color: var(--muted);
 }
 .picker-detail,
+.picker-reason,
 .picker-empty {
   color: var(--muted);
   font-size: var(--ui-label-size);
+}
+/* Un choix grisé : pas de survol ni de clic, sa raison passe sous son nom, sur toute la largeur. */
+.picker-option-disabled {
+  flex-wrap: wrap;
+  color: var(--muted);
+  cursor: default;
+}
+.picker-reason {
+  flex-basis: 100%;
 }
 .picker-empty {
   display: block;

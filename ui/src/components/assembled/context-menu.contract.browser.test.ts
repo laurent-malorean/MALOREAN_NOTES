@@ -1,6 +1,6 @@
 // Contrat du menu contextuel (fiche 0164 ; fiche 0139 : « flèches, Entrée, Échap qui rend le focus au bouton : le même
 // menu contextuel que les autres menus ») : ce qu'il garantit partout où il est employé.
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import "../../theme.css";
 import "../../style.css";
@@ -11,6 +11,7 @@ import {
   spokenName,
   windowLayer,
 } from "../../../test-support/contract";
+import { HELP_DELAY_MS, connectTooltips } from "../base/tooltip";
 import { closeContextMenu, type MenuEntry, showContextMenu } from "./context-menu";
 
 const menu = () => document.querySelector<HTMLElement>(".context-menu");
@@ -122,5 +123,23 @@ describe("contrat du menu contextuel", () => {
     closeContextMenu();
     open([], true, "");
     expect(spokenName(menu() as HTMLElement)).toBe("Actions");
+  });
+
+  it("un choix grisé montre sa raison en bulle, sans la mêler à son nom", () => {
+    vi.useFakeTimers();
+    const disconnect = connectTooltips(document);
+    try {
+      showContextMenu(10, 10, [
+        { label: "Annoter", disabled: true, help: "Le code ne s'annote pas", run: () => {} },
+      ]);
+      const choice = items()[0] as HTMLButtonElement;
+      choice.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+      vi.advanceTimersByTime(HELP_DELAY_MS);
+      expect(document.querySelector("[role=tooltip]")?.textContent).toBe("Le code ne s'annote pas");
+      expect(spokenName(choice)).toBe("Annoter");
+    } finally {
+      disconnect();
+      vi.useRealTimers();
+    }
   });
 });

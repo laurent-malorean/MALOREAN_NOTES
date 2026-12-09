@@ -78,4 +78,31 @@ describe("contrat du sélecteur", () => {
     const { dialog } = open([]);
     expectOnTop(dialog);
   });
+
+  it("un choix grisé ne se choisit pas, montre sa raison et est sauté par les flèches", async () => {
+    const chosen: string[] = [];
+    const dialog = document.createElement("dialog");
+    document.body.append(dialog);
+    openPicker(dialog, {
+      label: "Commandes",
+      placeholder: "Commande",
+      empty: "Aucune commande",
+      entries: () => ["Annoter", "Corriger", "Résumer"],
+      describe: (name) =>
+        name === "Corriger"
+          ? { label: name, disabled: true, reason: "Aucune sélection" }
+          : { label: name },
+      choose: (name) => chosen.push(name),
+    });
+    const [, grayed, last] = [...dialog.querySelectorAll<HTMLElement>("[role=option]")];
+    expect(grayed?.getAttribute("aria-disabled")).toBe("true");
+    expect(spokenName(grayed as Element)).toBe("CorrigerAucune sélection");
+    grayed?.click();
+    expect(chosen).toEqual([]);
+    await userEvent.keyboard("{ArrowDown}");
+    const input = dialog.querySelector("input") as HTMLInputElement;
+    expect(input.getAttribute("aria-activedescendant")).toBe(last?.id);
+    await userEvent.keyboard("{Enter}");
+    expect(chosen).toEqual(["Résumer"]);
+  });
 });
