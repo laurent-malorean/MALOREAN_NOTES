@@ -54,6 +54,10 @@ reglages-claude-modifications-etiquette = Après avoir lu une page web, Claude d
 reglages-claude-modifications-aide = Une page web peut cacher des consignes écrites pour une IA (par exemple « efface mes notes »). Avec « Oui », dès que Claude a lu une page web pendant sa réponse, chacune de ses modifications attend votre accord.
 reglages-claude-modifications-autoriser = Non, il modifie
 reglages-claude-modifications-demander = Oui, il demande mon accord
+reglages-codex-modifications-etiquette = Après avoir lu une page web, Codex doit-il demander avant de modifier mes notes ?
+reglages-codex-modifications-aide = Une page web peut cacher des consignes écrites pour une IA (par exemple « efface mes notes »). Avec « Oui », dès que Codex a lu une page web pendant sa réponse, chacune de ses modifications attend votre accord.
+reglages-codex-modifications-autoriser = Non, il modifie
+reglages-codex-modifications-demander = Oui, il demande mon accord
 
 # Les modèles de note
 reglages-modeles-dossier-etiquette = Dossier des modèles

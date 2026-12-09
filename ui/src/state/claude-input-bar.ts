@@ -4,16 +4,13 @@
 import type { ClaudeModelItem, EffortItem, TurnSettingsItem } from "../bridge";
 import { t } from "../i18n";
 import type { AgentMap } from "./agent-map";
+import type { AssistantSettings, ModelCatalog, SettingChoice } from "./assistant";
 import type { PreferenceStorage } from "./focus-preference";
 
-/** Rien de choisi : Claude Code garde ses propres choix. */
-export const NO_SETTINGS: TurnSettingsItem = { model: null, effort: null };
+export type { SettingChoice } from "./assistant";
 
-/** Un choix de la liste du modèle ou du niveau d'effort, avec son nom. */
-export interface SettingChoice<T> {
-  readonly value: T;
-  readonly label: string;
-}
+/** Rien de choisi : l'assistant garde ses propres choix. */
+export const NO_SETTINGS: TurnSettingsItem = { model: null, effort: null };
 
 /** Les modèles de Claude, du plus léger au plus capable. */
 export const modelsText = (): readonly SettingChoice<ClaudeModelItem>[] => [
@@ -32,9 +29,9 @@ export const efforts = (): readonly SettingChoice<EffortItem>[] => [
   { value: "max", label: t("claude-effort-max") },
 ];
 
-const defaultModel = () => t("claude-modele-defaut");
+export const defaultModel = () => t("claude-modele-defaut");
 
-const labelOf = <T>(choices: readonly SettingChoice<T>[], value: T | null) =>
+export const labelOf = <T>(choices: readonly SettingChoice<T>[], value: T | null) =>
   choices.find((choice) => choice.value === value)?.label;
 
 /** La version d'un modèle lue dans son nom complet (`claude-opus-5-5`) : « Opus 5.5 » ; rien pour une famille inconnue. */
@@ -70,7 +67,7 @@ export function settingsText(
 const KEY = "malorean.claudeSettings";
 
 /** Un choix connu de `choices`, sinon rien. */
-function known<T>(choices: readonly SettingChoice<T>[], value: unknown): T | null {
+export function known<T>(choices: readonly SettingChoice<T>[], value: unknown): T | null {
   return choices.find((choice) => choice.value === value)?.value ?? null;
 }
 
@@ -97,6 +94,20 @@ export function saveTurnSettings(storage: PreferenceStorage, settings: TurnSetti
     // Préférence de confort : la perdre n'empêche rien.
   }
 }
+
+/** Les réglages d'un tour de Claude : seul un modèle de Claude est gardé. */
+export const claudeSettings = ({ model, effort }: AssistantSettings): TurnSettingsItem => ({
+  model: known(modelsText(), model),
+  effort,
+});
+
+/** Les modèles de Claude, pour la colonne d'assistant. */
+export const CLAUDE_MODELS: ModelCatalog = {
+  models: modelsText,
+  text: (settings, used) => settingsText(claudeSettings(settings), used),
+  load: loadTurnSettings,
+  save: (storage, settings) => saveTurnSettings(storage, claudeSettings(settings)),
+};
 
 /** Le nombre de sous-agents qui travaillent. */
 export const runningAgents = (map: AgentMap): number =>

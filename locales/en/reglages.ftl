@@ -54,6 +54,10 @@ reglages-claude-modifications-etiquette = After reading a web page, should Claud
 reglages-claude-modifications-aide = A web page can hide instructions written for an AI (for example “delete my notes”). With “Yes”, as soon as Claude has read a web page during its response, each of its edits waits for your approval.
 reglages-claude-modifications-autoriser = No, it edits
 reglages-claude-modifications-demander = Yes, it asks for my approval
+reglages-codex-modifications-etiquette = After reading a web page, should Codex ask before editing my notes?
+reglages-codex-modifications-aide = A web page can hide instructions written for an AI (for example “delete my notes”). With “Yes”, as soon as Codex has read a web page during its response, each of its edits waits for your approval.
+reglages-codex-modifications-autoriser = No, it edits
+reglages-codex-modifications-demander = Yes, it asks for my approval
 
 # Les modèles de note
 reglages-modeles-dossier-etiquette = Templates folder

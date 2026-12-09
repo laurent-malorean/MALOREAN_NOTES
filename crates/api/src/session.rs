@@ -8,7 +8,9 @@ pub use app_tools::AppScreen;
 pub use meaning::MeaningEvents;
 mod attachments;
 mod canvas;
+mod changed_notes;
 mod claude;
+mod codex;
 mod crm;
 mod export;
 mod favorites;
@@ -94,8 +96,11 @@ pub struct Session {
     /// La saisie vocale (fiche 0103) ; sans elle, elle se dit indisponible.
     voice: Option<application::use_cases::VoiceInput>,
     claude: Option<Arc<dyn ClaudeCode>>,
-    /// Les outils de l'application, ouverts pendant un tour de la colonne Claude Code.
-    tools_turn: Mutex<Option<app_tools::ToolsTurn>>,
+    /// Codex, pour la colonne Codex (fiche 0176).
+    codex: Option<Arc<dyn application::Codex>>,
+    /// Les outils de l'application, ouverts pendant un tour de la colonne Claude Code ou de la
+    /// colonne Codex : un tour par assistant.
+    tools_turns: Mutex<HashMap<domain::assistant::Assistant, app_tools::ToolsTurn>>,
     /// Ce qui branche une IA extérieure aux outils de l'application (fiche 0056).
     connection: Option<app_tools::Connection>,
     /// L'interface, pour les outils de l'application qui lui montrent une note ou lui demandent
@@ -171,7 +176,8 @@ impl Session {
             assistant: None,
             voice: None,
             claude: None,
-            tools_turn: Mutex::new(None),
+            codex: None,
+            tools_turns: Mutex::default(),
             connection: None,
             screen: None,
             views: Mutex::default(),

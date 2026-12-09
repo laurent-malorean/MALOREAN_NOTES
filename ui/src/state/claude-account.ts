@@ -1,8 +1,12 @@
 // Compte Claude de la colonne Claude Code : avec quel compte Claude Code est connecté, et où en est
 // une connexion ou une déconnexion lancée depuis la colonne (fiche 0032). Le compte n'est gardé
 // qu'à l'écran : jamais écrit dans le stockage de l'interface.
-import type { ClaudeStatusItem } from "../bridge";
+import type { ClaudeStatusItem, CodexStatusItem } from "../bridge";
 import { t } from "../i18n";
+import { type AssistantTexts, CLAUDE_TEXTS } from "./assistant";
+
+/** Ce que dit la vérification de la connexion d'un assistant : prêt (avec son compte), ou pourquoi pas. */
+export type AssistantStatus = ClaudeStatusItem | CodexStatusItem;
 
 /** Ce que fait le compte Claude : rien (avec le message de la dernière fin), se déconnecter, se connecter. */
 export type AccountActivity =
@@ -20,25 +24,26 @@ export type AccountActivity =
 export const ACCOUNT_IDLE: AccountActivity = { kind: "idle", outcome: null };
 
 /** Ce que le compte vaut aussi hors de l'application, rappelé sous ses boutons. */
-export const everywhere = () => t("claude-compte-partout");
+export const everywhere = (texts: AssistantTexts = CLAUDE_TEXTS) => texts.accountEverywhere();
 
-const signedIn = () => t("claude-compte-connecte");
-const signedOut = () => t("claude-compte-deconnecte");
 const cancelledText = () => t("claude-compte-connexion-annulee");
 
 /** Le titre du compte : avec quel compte Claude Code est connecté (`null` : en cours de vérification). */
-export function accountHeadline(status: ClaudeStatusItem | null): string {
-  if (status === null) return t("claude-compte-titre-verification");
-  if (status.kind === "unavailable") return t("claude-compte-titre-non-connecte");
-  const parts = [status.email, status.organization].filter((part) => part !== null);
-  return parts.length === 0
-    ? t("claude-compte-titre-connecte")
-    : t("claude-compte-titre-nom", { nom: parts.join(" · ") });
+export function accountHeadline(
+  status: AssistantStatus | null,
+  texts: AssistantTexts = CLAUDE_TEXTS,
+): string {
+  if (status === null) return texts.accountChecking();
+  if (status.kind === "unavailable") return texts.accountSignedOut();
+  // Claude Code donne l'organisation du compte ; Codex, son abonnement.
+  const second = "organization" in status ? status.organization : status.plan;
+  const parts = [status.email, second].filter((part) => part !== null);
+  return parts.length === 0 ? texts.accountSignedIn() : texts.accountNamed(parts.join(" · "));
 }
 
 /** Les actions proposées, et si elles sont possibles : ni pendant un tour, ni pendant une autre. */
 export function accountActions(
-  status: ClaudeStatusItem | null,
+  status: AssistantStatus | null,
   activity: AccountActivity,
   turnRunning: boolean,
 ) {
@@ -71,19 +76,25 @@ export function accountFinished(
   activity: AccountActivity,
   error: string | null,
   cancelled: boolean,
+  texts: AssistantTexts = CLAUDE_TEXTS,
 ): AccountActivity {
   if (cancelled) return { kind: "idle", outcome: cancelledText() };
   if (error !== null) {
     return { kind: "idle", outcome: error.charAt(0).toUpperCase() + error.slice(1) };
   }
-  return { kind: "idle", outcome: activity.kind === "loggingOut" ? signedOut() : signedIn() };
+  const outcome =
+    activity.kind === "loggingOut" ? texts.accountDisconnected() : texts.accountConnected();
+  return { kind: "idle", outcome };
 }
 
 /** Où en est la connexion ou la déconnexion, ou comment s'est finie la dernière ; rien sinon. */
-export function accountProgress(activity: AccountActivity): string | null {
+export function accountProgress(
+  activity: AccountActivity,
+  texts: AssistantTexts = CLAUDE_TEXTS,
+): string | null {
   switch (activity.kind) {
     case "loggingOut":
-      return t("claude-compte-deconnexion-en-cours");
+      return texts.accountLoggingOut();
     case "loggingIn":
       return activity.changing
         ? t("claude-compte-changement-navigateur")

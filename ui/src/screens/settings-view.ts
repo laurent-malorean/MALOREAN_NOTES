@@ -26,6 +26,7 @@ const CATEGORY_ICONS: Readonly<Record<string, AppIcon>> = {
   "Saisie vocale": "microphone",
   "Journal technique": "lines",
   Claude: "claude",
+  Codex: "codex",
   Index: "search",
   "Brancher une IA": "plug",
 };

@@ -40,6 +40,7 @@ describe("réglages", () => {
       textWidth: "medium",
       appearance: "dark",
       claudeChangesAfterWeb: "ask",
+      codexChangesAfterWeb: "ask",
     });
     expect(loadSettings(memoryStorage())).toEqual(DEFAULT_SETTINGS);
   });
@@ -53,6 +54,7 @@ describe("réglages", () => {
       textWidth: "wide",
       appearance: "dark",
       claudeChangesAfterWeb: "ask",
+      codexChangesAfterWeb: "allow",
     } as const;
     saveSettings(storage, chosen);
     expect([...storage.items.keys()]).toEqual(["malorean.settings"]);
@@ -111,10 +113,11 @@ describe("écran de réglages, tel que décrit", () => {
       ["textSize", "slider"],
       ["textWidth", "segmented"],
       ["claudeChangesAfterWeb", "list"],
+      ["codexChangesAfterWeb", "list"],
     ]);
   });
 
-  it("range l'écriture, l'affichage puis Claude, avec les choix de chaque réglage", () => {
+  it("range l'écriture, l'affichage, puis Claude et Codex, avec les choix de chaque réglage", () => {
     expect(SETTING_FIELDS.map((f) => [f.group, f.label])).toEqual([
       ["Écriture", "Caractères par page"],
       ["Affichage", "Apparence"],
@@ -124,6 +127,10 @@ describe("écran de réglages, tel que décrit", () => {
       [
         "Claude",
         "Après avoir lu une page web, Claude doit-il demander avant de modifier mes notes ?",
+      ],
+      [
+        "Codex",
+        "Après avoir lu une page web, Codex doit-il demander avant de modifier mes notes ?",
       ],
     ]);
     const choices = (key: string) => {
@@ -152,6 +159,7 @@ describe("écran de réglages, tel que décrit", () => {
       "allow Non, il modifie",
       "ask Oui, il demande mon accord",
     ]);
+    expect(choices("codexChangesAfterWeb")).toEqual(choices("claudeChangesAfterWeb"));
   });
 
   it("explique chaque réglage", () => {
@@ -162,6 +170,7 @@ describe("écran de réglages, tel que décrit", () => {
       "Pour le texte des notes.",
       "Largeur de la colonne de texte dans la fenêtre.",
       "Une page web peut cacher des consignes écrites pour une IA (par exemple « efface mes notes »). Avec « Oui », dès que Claude a lu une page web pendant sa réponse, chacune de ses modifications attend votre accord.",
+      "Une page web peut cacher des consignes écrites pour une IA (par exemple « efface mes notes »). Avec « Oui », dès que Codex a lu une page web pendant sa réponse, chacune de ses modifications attend votre accord.",
     ]);
   });
 

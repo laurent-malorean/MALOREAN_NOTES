@@ -1,0 +1,32 @@
+# Colonne Codex (fiche 0176) : les textes qui nomment Codex ou son compte ; les autres textes de la
+# colonne sont ceux de la colonne Claude Code (claude.ftl).
+codex-colonne-masquer = Codex-Spalte ausblenden
+codex-message-placeholder = Deine Nachricht an Codex
+codex-message-etiquette = Nachricht an Codex
+codex-verification = Codex wird geprüft…
+codex-travaille = Codex arbeitet…
+codex-autre-onglet-repond = Codex antwortet in einem anderen Unterhaltungs-Tab: Warte, bis die Antwort fertig ist, oder stoppe sie in diesem Tab, um hier eine Nachricht zu senden.
+codex-vide = Bitte Codex, die Notizen dieses Arbeitsbereichs zu lesen, zu erstellen oder zu ändern.
+codex-echec = Codex konnte nicht antworten: { $raison }
+codex-garde-fou-web = Codex hat während dieser Antwort das Web gelesen: Seine Notizänderungen wurden zurückgehalten, falls ihm eine Webseite Anweisungen untergeschoben hat. Seine Änderungen zulassen?
+codex-garde-fou-autoriser-aide = Codex führt die zurückgehaltenen Änderungen erneut aus, nur für diese Antwort
+codex-onglet-repond = Codex antwortet
+codex-onglet-titre-repond = { $titre } · Codex antwortet
+codex-compte-titre-verification = ChatGPT-Konto · wird geprüft…
+codex-compte-titre-non-connecte = ChatGPT-Konto · nicht angemeldet
+codex-compte-titre-connecte = ChatGPT-Konto · angemeldet
+codex-compte-titre-nom = ChatGPT-Konto · { $nom }
+codex-compte-partout = Das Konto gilt für den ganzen Mac: Ein Wechsel hier ändert es auch für Codex im Terminal.
+codex-compte-connecte = Angemeldet: Codex nutzt dieses Konto, auch im Terminal.
+codex-compte-deconnecte = Abgemeldet: Codex hat kein Konto mehr, auch im Terminal.
+codex-compte-deconnexion-en-cours = Codex wird abgemeldet…
+codex-compte-changement-en-cours = ChatGPT-Konto wird gewechselt…
+codex-compte-pendant-tour = Nicht möglich, während Codex antwortet
+codex-compte-changer-aide = Abmelden und dann bei einem anderen ChatGPT-Konto anmelden
+codex-compte-deconnecter-aide = Codex von diesem ChatGPT-Konto abmelden
+codex-compte-connecter-aide = Codex im Browser bei einem ChatGPT-Konto anmelden
+codex-compte-menu-aide = ChatGPT-Konto: Konto wechseln, abmelden oder anmelden
+codex-reglages-aide = Modell von Codex und Aufwandsstufe wählen
+codex-limite-expliquee = Nutzungslimit deines ChatGPT-Kontos, von Codex bei jeder Antwort gemeldet.
+codex-limite-proche = Bald am Limit: Danach antwortet Codex erst nach der Zurücksetzung wieder.
+codex-limite-atteinte-aide = Limit erreicht: Codex antwortet erst nach der Zurücksetzung wieder.

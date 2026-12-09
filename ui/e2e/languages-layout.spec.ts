@@ -6,7 +6,7 @@ import { expectNoOverflow } from "./layout-overflow";
 
 // Les langues plus longues que le français et l'anglais (spécification multilingue, étapes 3 et 4 : le portugais, puis
 // l'allemand, la plus longue) : aucun texte coupé ni débordant dans les réglages, la barre du haut, les menus, les fenêtres
-// et la colonne Claude, à la plus petite fenêtre (900 de large) comme à une grande.
+// et les colonnes Claude et Codex, à la plus petite fenêtre (900 de large) comme à une grande.
 
 const SIZES = [
   { width: 900, height: 600 },
@@ -110,6 +110,24 @@ function claudeColumn(language: Language, size: Size) {
   }
 }
 
+/** La colonne Codex (fiche 0176), à la place de la colonne Claude Code. */
+function codexColumn(language: Language, size: Size) {
+  test("la colonne Codex : vide, avec son compte, après une réponse", async ({ page }) => {
+    await launch(page, language, size);
+    await page.getByRole("button", { name: "Codex", exact: true }).click();
+    const codex = page.locator(".codex-column");
+    await codex.locator(".claude-input:enabled").waitFor();
+    await expectNoOverflow(page, "colonne Codex, vide");
+    await codex.locator(".claude-account-toggle").click();
+    await expectNoOverflow(page, "colonne Codex, compte ouvert");
+    await page.keyboard.press("Escape");
+    await codex.locator(".claude-input").fill(language.question);
+    await codex.locator(".claude-input").press("Enter");
+    await codex.locator(".claude-summary").waitFor();
+    await expectNoOverflow(page, "colonne Codex, après une réponse");
+  });
+}
+
 /** Le texte de l'annotation la plus longue : cinq lignes dans un panneau étroit. */
 const LONG_REMARK =
   "Vérifier avec le client le délai de livraison, le prix de l'option et la date de la prochaine réunion de suivi avec toute l'équipe commerciale avant d'envoyer le devis final pour signature.";
@@ -206,6 +224,7 @@ for (const language of LANGUAGES) {
       test.describe(`fenêtre de ${size.width} sur ${size.height}`, () => {
         barAndSettings(language, size);
         claudeColumn(language, size);
+        codexColumn(language, size);
         annotationPanel(language, size);
         annotationMenus(language, size);
       });

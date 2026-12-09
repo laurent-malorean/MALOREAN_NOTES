@@ -99,6 +99,7 @@ commun-saisie-vocale = Spracheingabe
 commun-aucune-note-ne-correspond = Keine Notiz passt
 commun-titre-de-la-note = Titel der Notiz
 commun-claude-code = Claude Code
+commun-codex = Codex
 commun-serveurs-mcp = MCP-Server
 commun-racine = Stamm
 commun-exportee-dans = „{ $titre }“ exportiert nach { $chemin }

@@ -10,7 +10,7 @@ import { connectPanelEdges } from "./panel-edges";
 
 function mount() {
   const mainArea = document.createElement("div");
-  for (const name of ["folders", "notes-panel", "claude-column"]) {
+  for (const name of ["folders", "notes-panel", "claude-column", "claude-column codex-column"]) {
     const panel = document.createElement("div");
     panel.className = name;
     mainArea.append(panel);
@@ -57,8 +57,10 @@ describe("contrat des bords des panneaux", () => {
       "separator",
       "separator",
       "separator",
+      "separator",
     ]);
     expect(edges.map((edge) => edge.getAttribute("aria-orientation"))).toEqual([
+      "vertical",
       "vertical",
       "vertical",
       "vertical",
@@ -67,12 +69,14 @@ describe("contrat des bords des panneaux", () => {
       "Largeur des dossiers",
       "Largeur de la liste des notes",
       "Largeur de la colonne Claude Code",
+      "Largeur de la colonne Codex",
     ]);
   });
 
   it("chaque bord a sa bulle d'aide, qui dit le geste", () => {
     const edges = mount();
     expect(edges.map((edge) => edge.title)).toEqual([
+      "Tirer pour changer la largeur ; double-clic : largeur par défaut",
       "Tirer pour changer la largeur ; double-clic : largeur par défaut",
       "Tirer pour changer la largeur ; double-clic : largeur par défaut",
       "Tirer pour changer la largeur ; double-clic : largeur par défaut",
@@ -122,5 +126,25 @@ describe("contrat des bords des panneaux", () => {
     const before = Math.round(column.getBoundingClientRect().width);
     await userEvent.keyboard("{ArrowLeft}");
     expect(Math.round(column.getBoundingClientRect().width)).toBe(before + 16);
+  });
+
+  it("la colonne Codex a son propre bord et sa propre largeur, gardée à part de celle de Claude Code", async () => {
+    const { layout, items } = mountWindow();
+    const claude = layout.claudeColumn;
+    const codex = layout.codexColumn;
+    claude.hidden = false;
+    codex.hidden = false;
+    const claudeBefore = Math.round(claude.getBoundingClientRect().width);
+    const codexBefore = Math.round(codex.getBoundingClientRect().width);
+    (codex.querySelector(".panel-edge") as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(Math.round(codex.getBoundingClientRect().width)).toBe(codexBefore + 16);
+    expect(Math.round(claude.getBoundingClientRect().width)).toBe(claudeBefore);
+    expect(items.get("malorean.panel-width.codex")).toBe(String(codexBefore + 16));
+    expect(items.has("malorean.panel-width.claude")).toBe(false);
+    // La colonne Codex est à droite de la colonne Claude Code.
+    expect(codex.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      claude.getBoundingClientRect().right,
+    );
   });
 });

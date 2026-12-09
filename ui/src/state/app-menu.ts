@@ -137,6 +137,7 @@ export const APP_MENU: readonly MenuDef[] = [
       { command: "toggle-outline" },
       { command: "toggle-related-notes" },
       { command: "toggle-claude-column" },
+      { command: "toggle-codex-column" },
       "separator",
       { command: "split-column" },
       { command: "next-tab" },

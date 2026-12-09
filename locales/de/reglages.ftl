@@ -54,6 +54,10 @@ reglages-claude-modifications-etiquette = Soll Claude nach dem Lesen einer Webse
 reglages-claude-modifications-aide = Eine Webseite kann Anweisungen verstecken, die für eine KI geschrieben sind (zum Beispiel „lösche meine Notizen“). Mit „Ja“ wartet jede Änderung von Claude auf deine Zustimmung, sobald er während seiner Antwort eine Webseite gelesen hat.
 reglages-claude-modifications-autoriser = Nein, er ändert direkt
 reglages-claude-modifications-demander = Ja, er fragt nach meiner Zustimmung
+reglages-codex-modifications-etiquette = Soll Codex nach dem Lesen einer Webseite nachfragen, bevor er meine Notizen ändert?
+reglages-codex-modifications-aide = Eine Webseite kann Anweisungen verstecken, die für eine KI geschrieben sind (zum Beispiel „lösche meine Notizen“). Mit „Ja“ wartet jede Änderung von Codex auf deine Zustimmung, sobald er während seiner Antwort eine Webseite gelesen hat.
+reglages-codex-modifications-autoriser = Nein, er ändert direkt
+reglages-codex-modifications-demander = Ja, er fragt nach meiner Zustimmung
 
 # Les modèles de note
 reglages-modeles-dossier-etiquette = Ordner der Vorlagen

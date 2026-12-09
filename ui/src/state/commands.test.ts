@@ -52,6 +52,7 @@ describe("palette de commandes", () => {
       ["toggle-outline", "Plan de la note", "Cmd+Maj+O"],
       ["toggle-related-notes", "Notes proches", null],
       ["toggle-claude-column", "Colonne Claude Code", "Ctrl+Cmd+L"],
+      ["toggle-codex-column", "Colonne Codex", "Ctrl+Cmd+X"],
       ["toggle-full-screen", "Plein écran", "Ctrl+Cmd+F"],
       ["toggle-side-panels", "Panneaux latéraux", "Cmd+0"],
       ["new-tab", "Nouvel onglet", "Cmd+T"],

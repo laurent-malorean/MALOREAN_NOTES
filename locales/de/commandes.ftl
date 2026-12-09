@@ -26,6 +26,7 @@ commandes-annoter-la-selection = Auswahl anmerken
 commandes-mode-focus = Fokusmodus
 commandes-mode-machine-a-ecrire = Schreibmaschinenmodus
 commandes-colonne-claude-code = Claude-Code-Spalte
+commandes-colonne-codex = Codex-Spalte
 commandes-panneaux-lateraux = Seitenleisten
 commandes-nouvel-onglet = Neuer Tab
 commandes-onglet-suivant = Nächster Tab

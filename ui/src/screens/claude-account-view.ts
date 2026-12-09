@@ -3,10 +3,11 @@
 // déconnecter », ou « Se connecter », la progression d'une connexion (adresse de connexion,
 // « Annuler ») et le rappel que le compte vaut aussi pour le Terminal et VS Code. Un clic ailleurs ou
 // Échap le ferme ; une connexion ou une déconnexion l'ouvre. Tout se fait à la souris (fiche 0135).
-import type { ClaudeStatusItem } from "../bridge";
 import { t } from "../i18n";
+import { type AssistantTexts, CLAUDE_TEXTS } from "../state/assistant";
 import {
   type AccountActivity,
+  type AssistantStatus,
   accountActions,
   accountHeadline,
   accountProgress,
@@ -26,14 +27,14 @@ export interface AccountHandlers {
 
 /** Montre le compte, ce qu'on peut en faire et où en est la connexion ; `turnRunning` : Claude répond. */
 export type ShowAccount = (
-  status: ClaudeStatusItem | null,
+  status: AssistantStatus | null,
   activity: AccountActivity,
   turnRunning: boolean,
 ) => void;
 
-export const duringTurn = () => t("claude-compte-pendant-tour");
+export const duringTurn = (texts: AssistantTexts = CLAUDE_TEXTS) => texts.accountDuringTurn();
 
-const template = () => `
+const template = (texts: AssistantTexts) => `
   <p class="claude-account-summary"></p>
   <div class="claude-account-actions">
     ${buttonSlot("change")}
@@ -47,7 +48,7 @@ const template = () => `
     ${buttonSlot("copyAddress")}
   </p>
   ${buttonSlot("cancel")}
-  <p class="claude-account-note">${escapeHtml(everywhere())}</p>`;
+  <p class="claude-account-note">${escapeHtml(everywhere(texts))}</p>`;
 
 /** Un bouton encadré du menu du compte, marqué de `data-<key>`, avec sa bulle d'aide s'il en a une. */
 function accountButton(key: string, text: string, help?: string): HTMLButtonElement {
@@ -57,21 +58,13 @@ function accountButton(key: string, text: string, help?: string): HTMLButtonElem
 }
 
 /** Les boutons du gabarit, faits par le composant bouton, chacun posé à son emplacement (fiche 0164). */
-function accountButtons(): Record<string, HTMLButtonElement> {
+function accountButtons(texts: AssistantTexts): Record<string, HTMLButtonElement> {
   const cancel = accountButton("cancelLogin", t("claude-compte-annuler"));
   cancel.hidden = true;
   return {
-    change: accountButton(
-      "changeAccount",
-      t("claude-compte-changer"),
-      t("claude-compte-changer-aide"),
-    ),
-    logOut: accountButton(
-      "logOut",
-      t("claude-compte-deconnecter"),
-      t("claude-compte-deconnecter-aide"),
-    ),
-    logIn: accountButton("logIn", t("claude-compte-connecter"), t("claude-compte-connecter-aide")),
+    change: accountButton("changeAccount", t("claude-compte-changer"), texts.accountChangeHelp()),
+    logOut: accountButton("logOut", t("claude-compte-deconnecter"), texts.accountLogOutHelp()),
+    logIn: accountButton("logIn", t("claude-compte-connecter"), texts.accountLogInHelp()),
     copyAddress: accountButton("copyAddress", t("claude-compte-copier-lien")),
     cancel,
   };
@@ -104,9 +97,10 @@ export function createAccountView(
   container: HTMLElement,
   toggle: HTMLButtonElement,
   handlers: AccountHandlers,
+  texts: AssistantTexts = CLAUDE_TEXTS,
 ): ShowAccount {
-  container.innerHTML = template();
-  placeButtons(container, accountButtons());
+  container.innerHTML = template(texts);
+  placeButtons(container, accountButtons(texts));
   const reveal = connectMenu(toggle, container);
   const find = <T extends HTMLElement>(selector: string) => container.querySelector(selector) as T;
   const summary = find<HTMLElement>(".claude-account-summary");
@@ -127,14 +121,14 @@ export function createAccountView(
   let shownAddress: string;
   find("[data-copy-address]").addEventListener("click", () => handlers.copyAddress(shownAddress));
   return (status, activity, turnRunning) => {
-    summary.textContent = accountHeadline(status);
+    summary.textContent = accountHeadline(status, texts);
     const actions = accountActions(status, activity, turnRunning);
     for (const [name, button] of Object.entries(buttons)) {
       button.hidden = !actions[name as keyof typeof buttons];
       button.disabled = !actions.enabled;
     }
-    container.title = turnRunning ? duringTurn() : "";
-    const text = accountProgress(activity);
+    container.title = turnRunning ? duringTurn(texts) : "";
+    const text = accountProgress(activity, texts);
     progress.hidden = text === null;
     progress.textContent = text ?? "";
     const address = activity.kind === "loggingIn" ? activity.address : null;

@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use application::use_cases::{MeaningUse, ServersUnavailable};
 use application::{
-    AppError, AssistError, ClaudeAccount, ClaudeError, ClaudeStatus, EmptyLocation, MeaningError,
-    MeaningIndexError, StoreError, Unavailability,
+    AppError, AssistError, ClaudeAccount, ClaudeError, ClaudeStatus, CodexAccount, CodexError,
+    CodexStatus, EmptyLocation, MeaningError, MeaningIndexError, StoreError, Unavailability,
 };
 use domain::agenda_12::{DateError, EventUnreadable, TitleError};
 use domain::crm::{BodyError, InvalidDay, NameError, StageError};
@@ -293,6 +293,10 @@ fn state_texts() -> Vec<ApiError> {
         ApiError::from(ClaudeStatus::LoggedOut),
         ApiError::from(ClaudeStatus::Incompatible("--mcp-config".into())),
         ApiError::from(ClaudeStatus::Failed),
+        ApiError::from(CodexStatus::Ready(CodexAccount::default())),
+        ApiError::from(CodexStatus::Missing),
+        ApiError::from(CodexStatus::LoggedOut),
+        ApiError::from(CodexStatus::Failed),
         ApiError::from(ServersUnavailable::NotInstalled),
         ApiError::from(ServersUnavailable::LoggedOut),
         ApiError::from(ServersUnavailable::NotAnswering),
@@ -324,6 +328,13 @@ fn api_errors() -> Vec<ApiError> {
         ApiError::from(ClaudeError::Failed("coupé".into())),
         ApiError::from(ClaudeError::LogoutFailed),
         ApiError::from(ClaudeError::LoginFailed),
+        ApiError::from(CodexError::Missing),
+        ApiError::from(CodexError::Busy),
+        ApiError::from(CodexError::Stopped),
+        ApiError::from(CodexError::Failed("coupé".into())),
+        ApiError::from(CodexError::LogoutFailed),
+        ApiError::from(CodexError::LoginFailed),
+        ApiError::unknown_codex_model(),
         ApiError::from(EmptyLocation),
         ApiError::from(InvalidFingerprint("zz".into())),
         ApiError::from(InvalidFileName("a/b".into())),

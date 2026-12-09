@@ -47,7 +47,7 @@ const fn model_alias(model: ClaudeModel) -> &'static str {
 }
 
 /// Le nom que Claude Code donne à chaque niveau d'effort (`--effort`).
-const fn effort_level(effort: Effort) -> &'static str {
+pub(crate) const fn effort_level(effort: Effort) -> &'static str {
     match effort {
         Effort::Low => "low",
         Effort::Medium => "medium",

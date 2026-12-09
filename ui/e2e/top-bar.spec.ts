@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { waitForNote } from "./journey";
 
 // La bande du haut réduite (fiche 0138) : le bouton des panneaux, « Note précédente » et « Note suivante », puis, rangés
-// à droite, la recherche et les trois boutons d'affichage (Focus, Plein écran, Claude), sur une seule ligne, à toute
+// à droite, la recherche et les quatre boutons d'affichage (Focus, Plein écran, Claude, Codex), sur une seule ligne, à toute
 // largeur de fenêtre, colonne Claude Code ouverte ou non.
 
 /** Le minimum du champ de recherche : 6 rem. */
@@ -70,7 +70,7 @@ async function expectOneRow(page: Page) {
   expect(m.bar.height).toBeLessThanOrEqual(56);
 }
 
-test("six contrôles seulement : les panneaux, précédent et suivant, la recherche, Focus, Plein écran, Claude", async ({
+test("sept contrôles seulement : les panneaux, précédent et suivant, la recherche, Focus, Plein écran, Claude, Codex", async ({
   page,
 }) => {
   await launch(page, 1400);
@@ -82,6 +82,7 @@ test("six contrôles seulement : les panneaux, précédent et suivant, la recher
     "Focus",
     "Plein écran",
     "Claude",
+    "Codex",
   ]);
   await expect(bar.getByRole("searchbox")).toHaveCount(1);
   await expect(bar.getByRole("searchbox")).toHaveAttribute("placeholder", /Rechercher/);

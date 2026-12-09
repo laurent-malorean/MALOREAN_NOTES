@@ -10,6 +10,7 @@ mod build;
 mod canvas;
 mod claude;
 mod claude_load;
+mod codex;
 mod connection;
 mod content_type;
 mod crm;
@@ -48,6 +49,8 @@ pub(crate) use annotations::{
 pub use build::AppBuildItem;
 pub use canvas::{CanvasArrowItem, CanvasCardItem, CanvasExtraItem, CanvasFileItem, CanvasItem};
 pub use claude::{ActionKindItem, AgentStateItem, ClaudeEventItem, ClaudeStatusItem};
+pub(crate) use codex::codex_turn_settings;
+pub use codex::{CodexModelItem, CodexStatusItem, CodexTurnSettingsItem};
 pub use connection::{AiWorkspaceItem, AppToolItem, ConnectionInfo, ConnectionKeyItem};
 pub use content_type::ContentTypeItem;
 pub use crm::{

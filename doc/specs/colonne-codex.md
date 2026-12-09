@@ -1,0 +1,55 @@
+# Colonne Codex
+
+Spécification fonctionnelle du 09/12/2026, d'après la demande de l'utilisateur : « un vrai clone de la colonne que tu as pour Claude Code dans l'application, mais pour Codex : les mêmes fonctions, pouvoir choisir le modèle, avoir la dictée vocale, le pourcentage de contexte utilisé, vraiment un copier-coller mais pour Codex ». Ce document se lit seul. Décision d'architecture : fiche 0176. Vocabulaire : `doc/ontology.md` (« Assistant », « Codex », « Colonne Codex », « Compte Codex », « Modèle de Codex »).
+
+## 1. Idée
+
+À côté de la colonne Claude Code, une **colonne Codex** : on y discute avec Codex, l'agent d'OpenAI, pour qu'il lise, crée et modifie les notes de l'espace de travail ouvert. L'application pilote Codex comme elle pilote Claude Code : elle lance le programme Codex déjà installé sur le Mac (celui de l'application ChatGPT), qui répond avec le compte ChatGPT de l'utilisateur. Aucune clé, aucun compte à créer, aucun réglage de Codex modifié.
+
+Codex reçoit **les mêmes outils sur les notes** que Claude (chercher avec l'index, chercher par le sens, lire une note, créer une note, une carte mentale, un CRM…), par le même serveur de l'application et avec les mêmes règles. Jusqu'ici, Codex ne travaillait dans les notes que de l'extérieur (« Brancher une IA » dans les Réglages) ; cela ne change pas.
+
+## 2. Ce que l'utilisateur voit et fait
+
+La colonne Codex est la colonne Claude Code, à l'identique, avec « Codex » partout où l'autre dit « Claude » :
+
+- **Afficher et masquer** : le bouton « Codex » de la bande du haut (à côté de « Claude »), la commande « Colonne Codex » (Ctrl+Cmd+X), la palette et le menu Présentation. **Une seule colonne d'assistant à la fois** (décidé pendant le développement, le 09/12) : afficher la colonne Codex masque la colonne Claude Code, et inversement ; la réponse en cours de la colonne masquée continue et se retrouve en la rouvrant. Mesuré : les deux colonnes ensemble ne laissent pas la place à la note dans une fenêtre de 900 ou 1100 de large (textes coupés dans les quatre langues longues). Sa largeur se règle en tirant son bord gauche (au clavier aussi), gardée d'un lancement à l'autre, à part de celle de la colonne Claude Code.
+- **À l'ouverture**, l'application vérifie que Codex est là et connecté (sans appeler le modèle) et le dit sinon : « Codex n'est pas installé sur ce Mac… », « Codex n'est pas connecté à votre compte ChatGPT… », chaque fois avec quoi faire.
+- **Le compte** : le nom de la colonne, « Codex », ouvre le menu du compte : « Compte ChatGPT · adresse » puis l'abonnement (Team, Plus, Pro…), « Changer de compte », « Se déconnecter » ou « Se connecter » (le navigateur s'ouvre sur la page de connexion de ChatGPT ; l'adresse se montre avec « Copier le lien » s'il ne s'ouvre pas), « Annuler la connexion ». Le compte vaut pour tout le Mac : le changer ici le change aussi pour Codex dans le Terminal (et dans l'application ChatGPT), ce que le menu rappelle. L'adresse n'est gardée qu'à l'écran.
+- **Les onglets de conversation** : plusieurs conversations ouvertes à la fois, une par onglet, « Nouvelle conversation » en ouvre une ; chaque espace de travail a les siens ; pas gardés au relancement.
+- **La conversation** : les messages de Codex mis en forme (Markdown), ses actions avec leur cible (« Recherche dans l’index · pain », « Modification · courses.md », « Recherche sur le web · … »), refusées ou retenues le cas échéant, chaque note qu'il a modifiée (un clic l'ouvre), le bilan de la réponse (durée, jetons).
+- **La barre de saisie**, dans le même cadre que le message :
+  - **Modèle et niveau d'effort** dans une pastille : la liste des modèles est celle que Codex propose au compte (aujourd'hui GPT-6.1 Terra, GPT-6.1-Sol, GPT-6-Astra, GPT-6-Sol, GPT-6-Luna, GPT-5.6-Luna), lue à chaque ouverture de la colonne ; « Modèle par défaut » laisse Codex choisir. Niveaux d'effort : Low, Medium, High, Extra high, Max (« Par défaut » en tête). Après une réponse, la pastille dit le modèle qui a répondu (« GPT-6.1-Sol · Medium »). Le choix est gardé d'un lancement à l'autre ; un modèle qui a disparu de la liste redevient « Modèle par défaut ».
+  - **Sous-agents en cours** (« ● 1 agent »), seulement quand Codex en fait travailler un ; un clic déplie la **carte des agents** en tête de colonne.
+  - **Durée de la réponse**, chaque seconde, pendant la réponse.
+  - **Limite d'utilisation** (« Session 16 % · 59 min », « Semaine 43 % · 5 j 3 h », « Limite atteinte · 30 min ») : celle du compte ChatGPT pour Codex, sur 5 heures et sur 7 jours, annoncée par Codex à chaque réponse.
+  - **Remplissage du contexte** (« Contexte 42 % ») : la part du contexte du modèle occupée à la fin de la dernière requête, annoncée par Codex ; bulle d'aide avec les jetons.
+  - **Notes jointes** (« Note jointe : Levures », croix pour la retirer) et « + Joindre une note ».
+  - **Envoyer**, qui devient un carré d'arrêt pendant la réponse. Entrée envoie, Maj+Entrée va à la ligne.
+- **La dictée vocale** : comme dans la colonne Claude Code et dans tout champ de texte, le raccourci de la saisie vocale écrit dans la zone du message.
+- **Un seul tour à la fois dans la colonne Codex**, tous onglets confondus (les autres onglets refusent d'envoyer en disant pourquoi). Claude et Codex peuvent répondre en même temps, chacun dans sa colonne (l'une des deux masquée).
+- **Le garde-fou du web**, comme pour Claude : après une recherche sur le web dans une réponse, Codex ne crée ni ne modifie de note sans l'accord de l'utilisateur ; l'encadré « Codex a lu le web pendant cette réponse… » et le bouton « Autoriser ses modifications » continuent la conversation pour ce seul tour. Réglage dans les Réglages, catégorie « Codex » : « Après avoir lu une page web, Codex doit-il demander avant de modifier mes notes ? », « Oui, il demande mon accord » au départ.
+- **Tout au clavier** : chaque bouton, pastille, onglet et lien est atteint par Tab, dans le même ordre que la colonne Claude Code ; tout bouton-icône a son nom et sa bulle d'aide. Thèmes clair et sombre, six langues, fenêtres de 900×600 à 1500×900.
+
+## 3. Ce que Codex peut faire, et rien d'autre
+
+- **Lire et chercher les notes** : seulement par les outils de l'application (Codex n'a aucun outil pour lire un fichier ni lancer une commande).
+- **Créer et modifier des fichiers** : par son outil de modification de fichiers, chaque modification étant soumise à l'application avant d'être écrite : elle n'est acceptée que si tous ses fichiers sont dans l'espace de travail (liens symboliques suivis, `..` compris) ; sinon refusée, rien n'est écrit. Et par les outils de l'application qui changent les notes.
+- **Chercher sur le web et lire des pages** : oui, sous le garde-fou du web.
+- **Sous-agents** : oui, avec les mêmes limites.
+- **Rien d'autre** : aucune commande, aucun autre serveur MCP (ni ceux de l'utilisateur, ni les connecteurs de ChatGPT, ni les extensions), aucun contrôle de l'ordinateur ni du navigateur, aucune génération d'image, aucune mémoire, aucun crochet, aucune consigne `AGENTS.md` posée parmi les notes. Ces réglages passent par les options de lancement : la configuration de Codex de l'utilisateur n'est jamais modifiée.
+
+## 4. Ce que la colonne Codex n'a pas, faute d'équivalent chez Codex ou par choix
+
+- **Serveurs MCP extérieurs cochés** (fiche 0105) : la colonne Claude Code peut ouvrir à Claude des serveurs choisis par l'utilisateur ; la colonne Codex n'en ouvre aucun. À ajouter si l'utilisateur le demande.
+- **Niveau d'effort « Ultra »** que proposent certains modèles de Codex (« délégation automatique ») : non proposé, pour garder les cinq niveaux communs à tous les modèles.
+- **Le modèle choisi par défaut** : la pastille dit « Modèle par défaut » tant que Codex n'a pas répondu, comme pour Claude.
+
+## 5. Parcours
+
+1. Ouvrir la colonne Codex par le bouton « Codex » : elle vérifie Codex, met le curseur dans la zone du message.
+2. Écrire « Ajoute du lait à ma liste de courses », Entrée : la conversation montre les actions (« Recherche dans l’index », « Modification · courses.md »), puis « Note modifiée : courses.md », le bilan ; la pastille du contexte et celle de la limite apparaissent.
+3. Choisir « GPT-6-Luna · Low » dans la pastille du modèle, renvoyer un message : la conversation continue avec ce modèle.
+4. Pendant une réponse, cliquer le carré d'arrêt : « Réponse arrêtée ».
+5. Ouvrir un second onglet, écrire pendant que le premier répond : Envoyer est grisé, la conversation dit pourquoi.
+6. Fermer la colonne pendant une réponse, ou passer à un autre espace de travail : la réponse continue dans son onglet ; rien n'arrive dans un autre.
+7. Codex absent ou non connecté : la colonne le dit et la zone du message est grisée.

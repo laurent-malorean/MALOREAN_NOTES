@@ -38,6 +38,7 @@ const NAMES = [
   "Saisie vocale",
   "Journal technique",
   "Claude",
+  "Codex",
   "Index",
   "Brancher une IA",
 ];
@@ -71,10 +72,10 @@ describe("écran de réglages", () => {
       .split(" ")
       .map((id) => document.getElementById(id)?.className);
     expect(described).toEqual(["setting-help", "setting-error"]);
-    expect(dialog.querySelectorAll(".setting")).toHaveLength(6);
+    expect(dialog.querySelectorAll(".setting")).toHaveLength(7);
   });
 
-  it("range les réglages par partie : affichage, écriture, puis Claude", () => {
+  it("range les réglages par partie : affichage, écriture, puis Claude et Codex", () => {
     const { dialog } = open();
     const parts = [...dialog.querySelectorAll("fieldset")].map((f) => [
       f.querySelector("legend")?.textContent,
@@ -89,6 +90,10 @@ describe("écran de réglages", () => {
         "Claude",
         ["Après avoir lu une page web, Claude doit-il demander avant de modifier mes notes ?"],
       ],
+      [
+        "Codex",
+        ["Après avoir lu une page web, Codex doit-il demander avant de modifier mes notes ?"],
+      ],
     ]);
   });
 
@@ -98,19 +103,19 @@ describe("écran de réglages", () => {
     expect(tabs.map((t) => t.textContent)).toEqual(NAMES);
     expect(tabs.map((t) => t.getAttribute("aria-selected"))).toEqual([
       "true",
-      ...Array(7).fill("false"),
+      ...Array(8).fill("false"),
     ]);
     const list = dialog.querySelector("[role=tablist]");
     expect(list?.getAttribute("aria-label")).toBe("Catégories des réglages");
     expect(list?.getAttribute("aria-orientation")).toBe("vertical");
     const panels = [...dialog.querySelectorAll<HTMLElement>("[role=tabpanel]")];
-    expect(panels.map((p) => p.hidden)).toEqual([false, ...Array(7).fill(true)]);
+    expect(panels.map((p) => p.hidden)).toEqual([false, ...Array(8).fill(true)]);
     expect(panels[1]?.getAttribute("aria-labelledby")).toBe(tabs[1]?.id);
     expect(tabs[1]?.getAttribute("aria-controls")).toBe(panels[1]?.id);
-    expect(tabs.map((t) => t.tabIndex)).toEqual([0, ...Array(7).fill(-1)]);
+    expect(tabs.map((t) => t.tabIndex)).toEqual([0, ...Array(8).fill(-1)]);
   });
 
-  it("montre chaque catégorie avec son icône, et le titre « Intelligence » devant les trois dernières", () => {
+  it("montre chaque catégorie avec son icône, et le titre « Intelligence » devant les quatre dernières", () => {
     const { dialog } = open();
     const list = dialog.querySelector("[role=tablist]") as HTMLElement;
     for (const tab of list.querySelectorAll("[role=tab]")) {
@@ -136,11 +141,11 @@ describe("écran de réglages", () => {
   it("donne leurs classes à la colonne, aux pages et aux boutons", () => {
     const { dialog } = open();
     expect(dialog.querySelector("[role=tablist]")?.className).toBe("settings-categories");
-    expect(dialog.querySelectorAll(".settings-panels > section")).toHaveLength(8);
+    expect(dialog.querySelectorAll(".settings-panels > section")).toHaveLength(9);
     const panels = dialog.querySelectorAll("[role=tabpanel]");
-    expect([...panels].map((p) => p.className)).toEqual(Array(8).fill("settings-panel"));
+    expect([...panels].map((p) => p.className)).toEqual(Array(9).fill("settings-panel"));
     const types = [...dialog.querySelectorAll<HTMLButtonElement>("[role=tab]")].map((t) => t.type);
-    expect(types).toEqual(Array(8).fill("button"));
+    expect(types).toEqual(Array(9).fill("button"));
   });
 
   it("ne prend pas le focus à l'ouverture ni au clic sur une catégorie", () => {
@@ -181,11 +186,11 @@ describe("écran de réglages", () => {
   it("change de page au clic sur une catégorie, et se souvient de la dernière catégorie ouverte", () => {
     const storage = memoryStorage();
     const first = open(DEFAULT_SETTINGS, storage);
-    first.dialog.querySelectorAll<HTMLElement>("[role=tab]")[6]?.click();
+    first.dialog.querySelectorAll<HTMLElement>("[role=tab]")[7]?.click();
     const shown = [...first.dialog.querySelectorAll<HTMLElement>("[role=tabpanel]")].map(
       (p) => !p.hidden,
     );
-    expect(shown).toEqual([false, false, false, false, false, false, true, false]);
+    expect(shown).toEqual([false, false, false, false, false, false, false, true, false]);
     const second = open(DEFAULT_SETTINGS, storage);
     const selected = second.dialog.querySelector("[role=tab][aria-selected=true]");
     expect(selected?.textContent).toBe("Index");
@@ -200,12 +205,12 @@ describe("écran de réglages", () => {
     expect(tabs[1]?.getAttribute("aria-selected")).toBe("true");
     expect(document.activeElement).toBe(tabs[1]);
     press(tabs[1], "End");
-    expect(tabs[7]?.getAttribute("aria-selected")).toBe("true");
-    press(tabs[7], "ArrowDown");
+    expect(tabs[8]?.getAttribute("aria-selected")).toBe("true");
+    press(tabs[8], "ArrowDown");
     expect(tabs[0]?.getAttribute("aria-selected")).toBe("true");
     press(tabs[0], "ArrowUp");
-    expect(tabs[7]?.getAttribute("aria-selected")).toBe("true");
-    press(tabs[7], "Home");
+    expect(tabs[8]?.getAttribute("aria-selected")).toBe("true");
+    press(tabs[8], "Home");
     expect(tabs[0]?.getAttribute("aria-selected")).toBe("true");
     for (const key of ["a", "ArrowRight", "ArrowLeft"]) {
       const other = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
@@ -239,6 +244,7 @@ describe("écran de réglages", () => {
       ["Saisie vocale"],
       [],
       ["Claude"],
+      ["Codex"],
       ["Index", "Recherche par le sens"],
       ["Brancher une IA"],
     ]);
@@ -349,7 +355,7 @@ describe("écran de réglages", () => {
       const dialog = openTall();
       tab(dialog, 0);
       const first = boxes(dialog);
-      for (let index = 1; index < 8; index++) {
+      for (let index = 1; index < 9; index++) {
         tab(dialog, index);
         expect(boxes(dialog)).toEqual(first);
       }
@@ -360,7 +366,7 @@ describe("écran de réglages", () => {
 
     it("fait défiler dans la page une catégorie plus haute que la fenêtre", () => {
       const dialog = openTall();
-      tab(dialog, 7);
+      tab(dialog, 8);
       const panel = dialog.querySelector<HTMLElement>(".settings-panel:not([hidden])");
       if (!panel) throw new Error("panneau introuvable");
       expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight);
@@ -397,6 +403,7 @@ describe("focus à l'ouverture des réglages", () => {
     expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual([
       ...Array(5).fill("false"),
       "true",
+      "false",
       "false",
       "false",
     ]);

@@ -69,6 +69,10 @@ export interface Layout {
   readonly claudeButton: HTMLButtonElement;
   /** La colonne Claude Code, à droite des colonnes d'édition. */
   readonly claudeColumn: HTMLElement;
+  /** Le bouton qui affiche ou masque la colonne Codex (fiche 0176). */
+  readonly codexButton: HTMLButtonElement;
+  /** La colonne Codex, à droite de la colonne Claude Code. */
+  readonly codexColumn: HTMLElement;
   readonly status: HTMLElement;
   /** Sur l'accueil : ajouter un premier espace de travail. */
   readonly addButton: HTMLButtonElement;
@@ -149,6 +153,7 @@ const editorHtml = (): string => `
         <nav class="outline" aria-label="${h(t("commun-plan-de-la-note"))}" hidden></nav>
       </main>
       <section class="claude-column" aria-label="${h(t("commun-claude-code"))}" hidden></section>
+      <section class="claude-column codex-column" aria-label="${h(t("commun-codex"))}" hidden></section>
     </section>`;
 
 /** La fenêtre des résultats de la recherche (fiche 0132) et le fond assombri derrière elle. */
@@ -301,7 +306,8 @@ export function createLayout(root: HTMLElement): Layout {
     trailBack: find("[data-trail-back]"),
     trailForward: find("[data-trail-forward]"),
     claudeButton: find("[data-claude]"),
-    claudeColumn: find(".claude-column"),
+    claudeColumn: find(".claude-column:not(.codex-column)"),
+    ...{ codexButton: find("[data-codex]"), codexColumn: find(".codex-column") },
     status: find(".status"),
     addButton: find("[data-add]"),
     newContentButton: find("[data-new-menu]"),

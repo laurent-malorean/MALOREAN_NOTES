@@ -72,6 +72,7 @@ describe("l'écriture lit ses textes dans le catalogue", () => {
       "Focus",
       "Plein écran",
       "Claude",
+      "Codex",
       "Mise en forme",
       "Quitter le plein écran",
     ]);
@@ -80,7 +81,7 @@ describe("l'écriture lit ses textes dans le catalogue", () => {
       "Sélectionnez d'abord le texte à reformuler",
       "Sélectionnez d'abord le texte à résumer",
     ]);
-    expect(DISPLAY_TOOLS).toHaveLength(3);
+    expect(DISPLAY_TOOLS).toHaveLength(4);
   });
 
   it("suit la langue de l'interface, et garde le français pour ce qui n'est pas traduit", () => {

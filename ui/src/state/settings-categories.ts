@@ -98,6 +98,16 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
     },
   },
   {
+    id: "Codex",
+    section: "intelligence",
+    get name() {
+      return t("commun-codex");
+    },
+    get groups() {
+      return [t("commun-codex")];
+    },
+  },
+  {
     id: INDEX_CATEGORY.id,
     section: "intelligence",
     get name() {

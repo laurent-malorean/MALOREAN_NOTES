@@ -84,6 +84,7 @@ describe("la fenêtre lit ses textes dans le catalogue", () => {
       `Largeur des dossiers | ${help}`,
       `Largeur de la liste des notes | ${help}`,
       `Largeur de la colonne Claude Code | ${help}`,
+      `Largeur de la colonne Codex | ${help}`,
     ]);
   });
 

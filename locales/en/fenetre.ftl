@@ -5,6 +5,7 @@ fenetre-auteur = Made by Laurent Deséchalliers
 fenetre-largeur-dossiers = Folder list width
 fenetre-largeur-notes = Note list width
 fenetre-largeur-claude = Claude Code column width
+fenetre-largeur-codex = Codex column width
 fenetre-largeur-valeur = { $pixels } pixels
 fenetre-bord-aide = Drag to change the width; double-click: default width
 fenetre-accueil-texte = Your notes are plain Markdown files, in the folder of your choice.

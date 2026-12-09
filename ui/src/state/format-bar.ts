@@ -22,7 +22,8 @@ export type FormatIcon =
   | "focus"
   | "full-screen"
   | "full-screen-exit"
-  | "claude";
+  | "claude"
+  | "codex";
 
 /** Un bouton de la barre : la commande qu'il lance, et l'icône qu'il montre (jamais de texte). */
 export interface FormatButton {
@@ -95,4 +96,12 @@ export const DISPLAY_TOOLS: readonly DisplayTool[] = [
     icon: "full-screen",
   },
   { key: "claude", label: "Claude", command: "toggle-claude-column", icon: "claude" },
+  {
+    key: "codex",
+    get label() {
+      return t("commun-codex");
+    },
+    command: "toggle-codex-column",
+    icon: "codex",
+  },
 ];

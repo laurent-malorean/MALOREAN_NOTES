@@ -7,7 +7,9 @@ use std::collections::BTreeMap;
 use std::fmt::Display;
 
 use application::use_cases::ServersUnavailable;
-use application::{AppError, ClaudeError, ClaudeStatus, EmptyLocation, Unavailability};
+use application::{
+    AppError, ClaudeError, ClaudeStatus, CodexError, CodexStatus, EmptyLocation, Unavailability,
+};
 use domain::export::InvalidExportDestination;
 use domain::history::InvalidVersion;
 use domain::voice_input::VoiceFailure;
@@ -78,6 +80,14 @@ impl ApiError {
         Self::said(
             &ErrorText::new("erreurs-conversation-inconnue"),
             "la conversation à continuer est inconnue : commencez-en une nouvelle".to_owned(),
+        )
+    }
+
+    /// L'interface demande à Codex un modèle dont le nom ne ressemble pas à ceux de Codex.
+    pub(crate) fn unknown_codex_model() -> Self {
+        Self::said(
+            &ErrorText::new("erreurs-modele-codex-inconnu"),
+            "ce modèle de Codex est inconnu : choisissez-en un autre".to_owned(),
         )
     }
 
@@ -262,6 +272,8 @@ said_by_its_text!(
     InvalidVersion,
     InvalidExportDestination,
     ClaudeStatus,
+    CodexError,
+    CodexStatus,
     ServersUnavailable,
     Unavailability,
     VoiceFailure,

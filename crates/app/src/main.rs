@@ -10,11 +10,11 @@ use api::{AppBuildItem, Session, commands};
 use application::{ConnectionSocket, HealthProbes};
 use infrastructure::{
     AppToolsRelay, AppleTranscriber, AppleWritingAssistant, CONNECT_OPTION, ClaudeCodeCli,
-    FsConnectionKeys, FsExportStore, FsHistories, FsPendingGesturesOpener, FsWorkspaceOpener,
-    FsWorkspaceWatcher, JsonPreferences, KeptModels, LogLimits, MacClipboard, MeaningIndexes,
-    ModelFolder, PermanentSocket, RELAY_OPTION, SocketPlace, SystemClock, SystemProbes,
-    SystemSecretMaker, SystemUptime, TechnicalLog, claude_folders, connect, level_named,
-    log_filter, relay,
+    CodexAppServer, FsConnectionKeys, FsExportStore, FsHistories, FsPendingGesturesOpener,
+    FsWorkspaceOpener, FsWorkspaceWatcher, JsonPreferences, KeptModels, LogLimits, MacClipboard,
+    MeaningIndexes, ModelFolder, PermanentSocket, RELAY_OPTION, SocketPlace, SystemClock,
+    SystemProbes, SystemSecretMaker, SystemUptime, TechnicalLog, claude_folders, codex_folders,
+    connect, level_named, log_filter, relay,
 };
 use tauri::{Manager, RunEvent};
 use tracing_subscriber::Layer;
@@ -109,6 +109,19 @@ fn claude_code(home: Option<&Path>, place: Option<&SocketPlace>) -> ClaudeCodeCl
             socket: place.socket(),
         }),
         _ => claude,
+    }
+}
+
+/// Codex, qui offre les outils de l'application par le même relais et la même prise que Claude
+/// Code (fiche 0176), s'ils ont pu être préparés.
+fn codex(home: Option<&Path>, place: Option<&SocketPlace>) -> CodexAppServer {
+    let codex = CodexAppServer::searching(codex_folders(home, env::var_os("PATH").as_deref()));
+    match (place, env::current_exe()) {
+        (Some(place), Ok(program)) => codex.with_app_tools(AppToolsRelay {
+            program,
+            socket: place.socket(),
+        }),
+        _ => codex,
     }
 }
 
@@ -251,10 +264,12 @@ fn setup(app: &mut tauri::App, log: &TechnicalLog) -> Result<(), Box<dyn std::er
         .ok();
     let home = app.path().home_dir().ok();
     let claude = claude_code(home.as_deref(), place.as_ref());
+    let codex = codex(home.as_deref(), place.as_ref());
     let screen = commands::claude::TauriScreen(app.handle().clone());
     let session = Arc::new(
         session
             .with_claude(Arc::new(claude))
+            .with_codex(Arc::new(codex))
             .with_screen(Arc::new(screen)),
     );
     if let Some(place) = place {

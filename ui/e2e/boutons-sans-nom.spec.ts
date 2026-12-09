@@ -89,15 +89,8 @@ async function hoverAnnotationCard(page: Page) {
   await expect(remove).toHaveAttribute("title", "Supprimer l'annotation");
 }
 
-test("tout bouton-icône d'un écran principal a un nom d'aide", async ({ page }) => {
-  await launch(page);
-  const found: Record<string, string[]> = {};
-  const check = async (screen: string) => {
-    found[screen] = await unnamedButtons(page);
-  };
-  await check("note");
-  await hoverAnnotationCard(page);
-  await check("note annotée, carte d'annotation survolée");
+/** Les colonnes Claude Code (vide, puis avec une conversation) et Codex, l'une après l'autre. */
+async function checkAssistantColumns(page: Page, check: (screen: string) => Promise<void>) {
   await page.evaluate(() => window.backend.chooseMenu("toggle-claude-column"));
   await expect(page.getByRole("region", { name: "Claude Code" })).toBeVisible();
   await check("colonne Claude");
@@ -108,6 +101,23 @@ test("tout bouton-icône d'un écran principal a un nom d'aide", async ({ page }
   await column.locator("[data-new-conversation]").click();
   await check("colonne Claude, avec une conversation");
   await page.evaluate(() => window.backend.chooseMenu("toggle-claude-column"));
+  await page.evaluate(() => window.backend.chooseMenu("toggle-codex-column"));
+  await expect(page.getByRole("region", { name: "Codex" })).toBeVisible();
+  await page.waitForTimeout(300);
+  await check("colonne Codex");
+  await page.evaluate(() => window.backend.chooseMenu("toggle-codex-column"));
+}
+
+test("tout bouton-icône d'un écran principal a un nom d'aide", async ({ page }) => {
+  await launch(page);
+  const found: Record<string, string[]> = {};
+  const check = async (screen: string) => {
+    found[screen] = await unnamedButtons(page);
+  };
+  await check("note");
+  await hoverAnnotationCard(page);
+  await check("note annotée, carte d'annotation survolée");
+  await checkAssistantColumns(page, check);
   for (const [title, screen, select] of [
     ["Plan", "canvas", ".canvas-card"],
     ["Lancement", "carte mentale", ".mind-map-node:not(.mind-map-probe)"],
