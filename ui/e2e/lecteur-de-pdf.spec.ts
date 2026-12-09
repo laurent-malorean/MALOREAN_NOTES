@@ -6,7 +6,9 @@ const NOTE = "# Voyage\n\n[Billet.pdf](voyage.assets/Billet.pdf)\n\nFin du bille
 const WORKSPACE = { "voyage.md": { content: NOTE, modified: 10 } };
 
 async function launch(page: Page) {
-  await page.setViewportSize({ width: 1300, height: 900 });
+  // 1 500 : à côté du panneau des annotations, toujours montré, le lecteur garde la largeur d'un zoom « Automatique » de
+  // 1,25 (son plafond), dont ⌘+ passe à 1,5 ; à 1 300, la page tient seulement à un peu moins de 1,25.
+  await page.setViewportSize({ width: 1500, height: 900 });
   const params = new URLSearchParams({
     notes: JSON.stringify(WORKSPACE),
     folders: "[]",
