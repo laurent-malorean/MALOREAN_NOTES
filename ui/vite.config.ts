@@ -59,7 +59,7 @@ export default defineConfig({
       include: ["src/**/*.ts"],
       // motif : les types générés (bridge/generated/) n'ont aucun code ; aucun test unitaire ne charge les autres fichiers, qui se jouent dans la vraie fenêtre ou dans les parcours complets
       // (e2e/) : l'assemblage (main.ts, 150 lignes au plus par scripts/ci.sh), l'entrée de la page (entry.ts), et l'essai de
-      // l'application réelle (essai/index.ts, essai/scenarios/ : sa logique (runner, png, conduct, wait) est testée,
+      // l'application réelle (essai/index.ts, essai/scenarios/ : sa logique (runner, png, conduct, wait, window-state, catalog) est testée,
       // ses scénarios sont le test).
       exclude: [
         ...["src/**/*.test.ts", "src/bridge/generated/**", "src/main.ts", "src/entry.ts"],

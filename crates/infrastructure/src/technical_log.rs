@@ -205,6 +205,10 @@ where
         });
         // Le journal ne peut pas se plaindre de lui-même : une ligne perdue (disque plein) ne
         // doit jamais arrêter l'application.
+        #[expect(
+            clippy::unused_result_ok,
+            reason = "le journal ne peut pas se plaindre de lui-même : une ligne perdue (disque plein) n'arrête jamais l'application"
+        )]
         files
             .append(&Line::of(event, now, correlation).json(), now)
             .ok();

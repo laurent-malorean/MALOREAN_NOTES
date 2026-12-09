@@ -132,7 +132,12 @@ describe("ce que le canvas demande à l'application", () => {
   it("copier écrit dans le presse-papiers", () => {
     const write = vi.fn(async () => undefined);
     vi.spyOn(navigator.clipboard, "writeText").mockImplementation(write);
-    host().copy("https://x.fr");
+    void host().copy("https://x.fr");
     expect(write).toHaveBeenCalledWith("https://x.fr");
+  });
+
+  it("copier rend l'échec du presse-papiers, pour que le canvas le dise", async () => {
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("refusé"));
+    await expect(host().copy("https://x.fr")).rejects.toThrow("refusé");
   });
 });

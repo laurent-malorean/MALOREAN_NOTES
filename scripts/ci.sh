@@ -276,6 +276,9 @@ check_rust() {
   step "Rust : toute réécriture de note passe par NoteEdit (fiche 0150)"
   scripts/controle-ecritures-de-notes.sh
 
+  step "Rust : toute création de dossier passe par CreateFolder ou EnsureFolder (fiche 0171)"
+  scripts/controle-creations-de-dossiers.sh
+
   step "Rust : le journal technique ne reçoit que des champs permis, sans valeur dans le message (fiche 0153)"
   scripts/controle-journal-technique.sh
 
@@ -475,6 +478,10 @@ run_barrier() {
     step "Écritures de notes : appel direct refusé, tests exceptés, exceptions motivées (fiche 0150)"
     scripts/test-controle-ecritures-de-notes.sh
   fi
+  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-creations-de-dossiers|creations-de-dossiers-exceptions|test-controle-creations-de-dossiers)'; then
+    step "Créations de dossiers : appel direct refusé, tests exceptés, exceptions motivées (fiche 0171)"
+    scripts/test-controle-creations-de-dossiers.sh
+  fi
   if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-echelles-du-theme|echelles-du-theme-exceptions|test-controle-echelles-du-theme)'; then
     step "Échelles du thème : valeurs en dur refusées, commentaires et thème exceptés, exceptions motivées (fiche 0164)"
     scripts/test-controle-echelles-du-theme.sh
@@ -659,6 +666,8 @@ if [ -f Cargo.toml ]; then
   scripts/test-controle-graphe-crates.sh
   step "Écritures de notes : appel direct refusé, tests exceptés, exceptions motivées (fiche 0150)"
   scripts/test-controle-ecritures-de-notes.sh
+  step "Créations de dossiers : appel direct refusé, tests exceptés, exceptions motivées (fiche 0171)"
+  scripts/test-controle-creations-de-dossiers.sh
   step "Échelles du thème : valeurs en dur refusées, commentaires et thème exceptés, exceptions motivées (fiche 0164)"
   scripts/test-controle-echelles-du-theme.sh
   step "Composants : présence dans la page du design system, sens des dépendances refusé par ESLint (fiche 0164)"

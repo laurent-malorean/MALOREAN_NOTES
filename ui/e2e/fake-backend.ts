@@ -514,7 +514,7 @@ const commands: Record<string, (args: Record<string, string>) => unknown> = {
   unpin_note: ({ path = "" }) => rewritePin(path, (c) => c.replace(PIN_HEADER, "")),
   read_note: ({ path = "" }) => {
     const note = backend.notes[path];
-    if (!note) throw { message: `la note « ${path} » n'existe pas` };
+    if (!note) throw { key: "erreurs-note-introuvable", params: { chemin: path } }; // comme Rust
     const read = noteContent(path, note.content);
     return backend.readDelay > 0
       ? new Promise((resolve) => setTimeout(() => resolve(read), backend.readDelay))

@@ -220,12 +220,20 @@ impl LogFiles {
             .partition(|entry| entry.day < oldest);
         for entry in expired {
             // Un fichier déjà parti (autre processus) n'est pas une erreur : le but est atteint.
+            #[expect(
+                clippy::unused_result_ok,
+                reason = "un fichier déjà parti (autre processus) n'est pas une erreur : le but est atteint"
+            )]
             fs::remove_file(&entry.path).ok();
         }
         let mut total: u64 = entries.iter().map(|entry| entry.size).sum();
         while total > self.limits.folder_bytes && entries.len() > 1 {
             let oldest = entries.remove(0);
             // Un fichier qui ne peut pas partir reste compté en moins : on n'insiste pas.
+            #[expect(
+                clippy::unused_result_ok,
+                reason = "un fichier qui ne peut pas partir reste compté en moins : le ménage n'insiste pas"
+            )]
             fs::remove_file(&oldest.path).ok();
             total -= oldest.size;
         }

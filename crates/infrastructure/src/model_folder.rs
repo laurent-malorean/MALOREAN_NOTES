@@ -222,6 +222,10 @@ impl MeaningModels for ModelFolder {
                 .and_then(|()| fs::rename(&part, folder.join(name)).map_err(|e| failed(model, e)));
             if let Err(error) = kept {
                 // Ignoré exprès : si le fichier temporaire a déjà disparu, il n'y a rien à effacer.
+                #[expect(
+                    clippy::unused_result_ok,
+                    reason = "un fichier temporaire déjà disparu n'a rien à effacer ; l'erreur du téléchargement est rendue"
+                )]
                 fs::remove_file(&part).ok();
                 return Err(error);
             }

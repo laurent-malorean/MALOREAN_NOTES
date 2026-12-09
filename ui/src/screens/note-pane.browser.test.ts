@@ -290,6 +290,16 @@ describe("colonne : la note a changé sur le disque", () => {
     expect(m.events).toEqual(["supprimée"]);
     expect(text(m)).toBe("# A");
   });
+
+  it("illisible sans avoir disparu : montre l'erreur de lecture, ne la dit pas supprimée", async () => {
+    const m = mount();
+    await m.pane.load("a.md");
+    m.backend.failRead = true;
+    await m.pane.followDisk();
+    expect(m.events).toEqual([]);
+    expect(m.errors).toEqual(["disque illisible"]);
+    expect(text(m)).toBe("# A");
+  });
 });
 
 /** Un collage d'image dans l'éditeur. */

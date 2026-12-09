@@ -76,6 +76,18 @@ Non rejoués : `coverage.exclude` de Vitest (la couverture complète passe par `
 - `clippy.toml` : « l'exception ne couvre que le code d'un `#[test]` ou d'un module de test » est le comportement documenté de Clippy ; mesuré par les trois essais ci-dessus.
 - Entrée `catalog-files.ts` : la cause (l'instrumentation de Stryker réécrit les arguments d'`import.meta.glob`) est déduite du symptôme mesuré (échec de chargement de tous les tests quand le fichier est muté) ; je n'ai pas lu le code de l'instrumenteur.
 
+### Relecture des motifs déduits (09/12/2026)
+
+Chaque motif ci-dessus a été vérifié contre le code et l'historique ; aucune exception n'est devenue inutile (aucun test unitaire ne charge `main.ts`, `entry.ts` ni `essai/index.ts` ; `catalog-files.ts` reste nécessaire).
+
+- `src/entry.ts` : **corrigé**. `ui/e2e/language.spec.ts` ne joue que la langue ; l'enchaînement se joue dans chaque parcours complet, puisque `ui/e2e/app.html` charge ce fichier, et l'apparence gardée est relue après un rechargement dans `ui/e2e/settings-appearance.spec.ts`. Le compte de 23 lignes est exact.
+- `src/main.ts` : **précisé**. Il est chargé par `entry.ts` (`import("./main")`), donc par chaque parcours complet ; 133 lignes aujourd'hui, sous le plafond de 150.
+- `src/essai/index.ts` : **précisé**. Les fichiers qu'il appelle et qui portent une logique ont tous leurs tests (`runner`, `png`, `conduct`, `wait`, et aussi `window-state` et `catalog`, ajoutés au motif) ; il n'est chargé que par la construction de l'essai.
+- `src/i18n/catalog-files.ts` : **confirmé et précisé**. Lu dans `@stryker-mutator/instrumenter` 10.1.1 : le mutateur des chaînes n'écarte que les arguments d'`import(…)`, `require(…)` et des déclarations d'import ; ceux d'`import.meta.glob` sont mutés, donc remplacés par des expressions que Vite refuse.
+- `COVERAGE_IGNORED` (`scripts/ci.sh`) : **confirmé**. Aucun test de la crate `app` ne lance son programme (ni `CARGO_BIN_EXE`, ni module de test dans `main.rs`) ; `scripts/essai-application.sh` construit et lance le vrai `.app`, dont `main.rs` est le point d'entrée. Motif inchangé.
+- `clippy.toml` (trois réglages) : **confirmé**. C'est le comportement documenté de Clippy (`allow-*-in-tests` : fonctions `#[test]` et modules `#[cfg(test)]`), mesuré par les trois essais ci-dessus. Motif inchangé.
+- Reste incertain : rien.
+
 ## À décider
 
 Décisions prises par l'utilisateur, appliquées le 04/12/2026 (option recommandée pour chacune). La mutation complète tourne sur GitHub : celle qui rejouera ces changements est la prochaine nuit, rien n'a été muté ici.
