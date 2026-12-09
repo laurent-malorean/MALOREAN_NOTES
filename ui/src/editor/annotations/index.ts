@@ -1,6 +1,7 @@
 // Les annotations dans l'éditeur (`doc/specs/annotations.md`) : un champ d'état qui garde la lecture de Rust, un chargeur
 // qui la redemande après chaque changement du texte, l'affichage (passage surligné, marques masquées) et la frappe autour
-// des marques (insertions déplacées hors des marques, Retour arrière et Suppr. contre elles). Aucun geste encore.
+// des marques (insertions déplacées hors des marques, Retour arrière et Suppr. contre elles), le retrait d'une annotation dont le passage est vidé ou devenu invalide.
+// Aucun geste encore.
 import type { AnnotationType, Extension } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import type { AnnotationsItem } from "../../bridge/annotations";
@@ -11,6 +12,7 @@ import { annotationLoader, type AnnotationsOf } from "./annotation-loader";
 
 export type { AnnotationsOf } from "./annotation-loader";
 export { annotationsIn } from "./annotation-field";
+export { annotationChange } from "./annotation-change";
 
 /** Ce que l'éditeur dit de ses annotations. */
 export interface EditorAnnotations {

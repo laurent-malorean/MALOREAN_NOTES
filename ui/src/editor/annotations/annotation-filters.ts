@@ -16,6 +16,7 @@ import {
 } from "@codemirror/state";
 import type { AnnotationItem, TextSpanItem } from "../../bridge/annotations";
 import { definitionHidden } from "./annotation-decorations";
+import { annotationChange } from "./annotation-change";
 import { emptied, followedAnnotation, readAnnotationsIn } from "./annotation-field";
 
 /** Une zone où rien ne s'écrit : une insertion de `from` à `to` (bords compris) va à `target`, l'un de ses bords. */
@@ -53,17 +54,15 @@ function allowedPosition(zones: readonly ForbiddenZone[], position: number): num
   return at;
 }
 
-/** Une frappe de l'utilisateur dans cet éditeur : ni texte venu d'ailleurs (autre colonne, disque), ni annuler, ni rétablir. */
+/**
+ * Une frappe de l'utilisateur dans cet éditeur : ni texte venu d'ailleurs (autre colonne, disque), ni annuler, ni
+ * rétablir, ni changement d'annotation écrit par l'éditeur.
+ */
 export function isTyping(
   transaction: Transaction,
   fromElsewhere: AnnotationType<boolean>,
 ): boolean {
-  return (
-    transaction.docChanged &&
-    transaction.annotation(fromElsewhere) !== true &&
-    !transaction.isUserEvent("undo") &&
-    !transaction.isUserEvent("redo")
-  );
+  return transaction.docChanged && ownTyping(transaction, fromElsewhere);
 }
 
 /** Un texte tapé que le filtre des suppressions a dû écarter (il commençait contre une marque gardée) : à replacer. */
@@ -148,7 +147,7 @@ function keptMarks(transaction: Transaction, annotations: readonly AnnotationIte
  * définition. Une zone qui contiendrait autre chose que la définition et des lignes vides (texte tapé à côté depuis la
  * dernière lecture) est réduite à la définition seule : rien de tapé ne part avec elle.
  */
-function removedZones(doc: Text, annotation: AnnotationItem): TextSpanItem[] {
+export function removedZones(doc: Text, annotation: AnnotationItem): TextSpanItem[] {
   const { passage, definition, definitionZone: zone } = annotation;
   const around =
     doc.sliceString(zone.from, definition.from) + doc.sliceString(definition.to, zone.to);
@@ -168,10 +167,14 @@ function removals(transaction: Transaction): TransactionSpec | null {
   return changes.length === 0 ? null : { changes, sequential: true };
 }
 
-/** Une transaction à corriger : une frappe de l'utilisateur, ni venue d'ailleurs, ni annuler, ni rétablir. */
+/**
+ * Une transaction à corriger : une frappe de l'utilisateur, ni venue d'ailleurs, ni annuler, ni rétablir, ni changement
+ * d'annotation écrit par l'éditeur.
+ */
 function ownTyping(transaction: Transaction, fromElsewhere: AnnotationType<boolean>): boolean {
   return (
     transaction.annotation(fromElsewhere) !== true &&
+    transaction.annotation(annotationChange) !== true &&
     !transaction.isUserEvent("undo") &&
     !transaction.isUserEvent("redo")
   );
