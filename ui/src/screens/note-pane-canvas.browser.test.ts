@@ -40,7 +40,7 @@ function mount(empty = false) {
     chooseNote: async () => null,
     chooseMedia: async () => null,
     askText: async () => null,
-    copy: () => undefined,
+    copy: async () => undefined,
     chooseGroup: async () => chosenGroup,
   };
   const ignore = () => {};

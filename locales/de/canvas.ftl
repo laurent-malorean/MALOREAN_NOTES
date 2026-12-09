@@ -7,6 +7,7 @@ canvas-aller-groupe = Zu einer Gruppe gehen
 canvas-changer-fichier = Datei ändern
 canvas-ouvrir-lien = Externen Link öffnen
 canvas-copier-adresse = Adresse kopieren
+canvas-copie-impossible = Die Adresse konnte nicht in die Zwischenablage kopiert werden.
 canvas-changer-adresse = Adresse ändern…
 canvas-zoomer-selection = Auf die Auswahl zoomen
 canvas-suivre-connexion = Der Verbindung folgen

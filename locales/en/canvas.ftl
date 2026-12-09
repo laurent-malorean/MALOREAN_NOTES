@@ -7,6 +7,7 @@ canvas-aller-groupe = Go to Group
 canvas-changer-fichier = Change File
 canvas-ouvrir-lien = Open External Link
 canvas-copier-adresse = Copy Address
+canvas-copie-impossible = The address could not be copied to the clipboard.
 canvas-changer-adresse = Change Address…
 canvas-zoomer-selection = Zoom to Selection
 canvas-suivre-connexion = Follow Connection

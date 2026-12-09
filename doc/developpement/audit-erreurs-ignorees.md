@@ -83,7 +83,7 @@ Pour chaque ligne : ce qui est déjà fait quand l'étape suivante échoue, ce q
 ## Effets système non observables (sans injection)
 
 - Déjà corrigé : l'ouverture du Finder (`FinderOpening`).
-- Non corrigé : la copie dans le presse-papiers du canvas (`navigator.clipboard.writeText` dans `canvas-host.ts`) est lancée par `void` sans capture d'échec et sans injection possible ; une correction demande de changer la signature de l'hôte du canvas (à décider avec le reste). L'ouverture d'une adresse web et la copie de texte par le pont Tauri sont, elles, testées avec un faux du pont.
+- Corrigé le 09/12 : la copie dans le presse-papiers du canvas (`navigator.clipboard.writeText` dans `canvas-host.ts`) était lancée par `void` sans capture d'échec. L'hôte du canvas rend maintenant la promesse de la copie ; un refus du presse-papiers est dit à l'écran (« L'adresse n'a pas pu être copiée dans le presse-papiers. », clé `canvas-copie-impossible`, six langues). Tests : `canvas-menus.browser.test.ts`, `canvas-host.browser.test.ts`. L'ouverture d'une adresse web et la copie de texte par le pont Tauri sont, elles, testées avec un faux du pont.
 - Les programmes extérieurs (assistant d'écriture, saisie vocale, Claude Code) sont déjà remplacés par de faux exécutables dans les tests de l'infrastructure.
 
 ## Décisions prises après l'audit (04/12/2026)
