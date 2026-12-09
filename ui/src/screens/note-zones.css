@@ -1,0 +1,63 @@
+/* La colonne à deux zones (`doc/developpement/design-system.md` § 5.6) : le texte de la note et le panneau des
+   annotations. L'enveloppe (`.note-body`) est le conteneur de la règle `@container` ; la zone du texte (`.note-zones`)
+   tient l'éditeur et la zone du panneau. En dessous de 36 rem de colonne, le panneau est en bande sous le texte ; à
+   partir de 36 rem, à droite du texte. La bascule ne déplace aucun élément : rien ne perd son focus ni son défilement. */
+.note-body {
+  container: note-body / inline-size;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.note-zones {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* L'éditeur prend la place que le panneau laisse (CodeMirror pose `display: flex` sur son élément). */
+.editor .note-zones > .cm-editor {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  min-width: 0;
+}
+/* En bande : sous le texte, sur toute la largeur, hauteur de son contenu au plus 40 % de la zone, puis défile. */
+.annotations-zone {
+  order: 1;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: var(--annotations-band-max-height);
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+.annotations-zone[hidden] {
+  display: none;
+}
+.annotations-zone > .annotations-panel {
+  flex: 1 1 auto;
+}
+/* Le titre n'est pas dessiné en bande : il reste le nom du panneau (`aria-labelledby`) pour les lecteurs d'écran. */
+.annotations-zone .annotations-title {
+  display: none;
+}
+@container note-body (min-width: 36rem) {
+  .note-zones {
+    flex-direction: row;
+  }
+  .annotations-zone {
+    flex: none;
+    width: clamp(
+      var(--annotations-panel-min-width),
+      var(--annotations-panel-share),
+      var(--annotations-panel-max-width)
+    );
+    max-height: none;
+    border-top: none;
+    border-left: 1px solid var(--border);
+  }
+  .annotations-zone .annotations-title {
+    display: block;
+  }
+}

@@ -8,6 +8,7 @@ import { favoriteStarButton } from "./favorite-star";
 import type { NoteRenaming } from "./note-menu";
 import { renderTabs } from "./tabs-view";
 import { iconButton } from "../components/base/button";
+import "./note-zones.css";
 
 /** Ce qu'une colonne offre à l'éditeur qui s'y pose : son élément, la place des étiquettes, des liens entrants et des notes proches. */
 export interface ColumnParts {
@@ -20,6 +21,10 @@ export interface ColumnParts {
   readonly star?: HTMLButtonElement;
   readonly backlinks: HTMLElement;
   readonly related: HTMLElement;
+  /** La zone du texte de la colonne à deux zones : l'éditeur s'y pose ; sans elle, il se pose dans la colonne. */
+  readonly text?: HTMLElement;
+  /** La zone du panneau des annotations, à côté du texte ou en bande dessous ; cachée tant qu'on ne la montre pas. */
+  readonly annotations?: HTMLElement;
 }
 
 /** Ce que les colonnes annoncent ou demandent. */
@@ -183,13 +188,31 @@ function columnElement(
   related.className = "backlinks related-notes";
   related.setAttribute("aria-label", t("commun-notes-proches"));
   related.hidden = true;
-  element.append(header, format, tags, backlinks, related);
+  const { body, text, annotations } = noteZones();
+  element.append(header, format, tags, body, backlinks, related);
   return {
-    parts: { element, format, tags, star, backlinks, related },
+    parts: { element, format, tags, star, backlinks, related, text, annotations },
     tabs,
     split,
     divider: dividerElement(container, handlers),
   };
+}
+
+/**
+ * La colonne à deux zones (`doc/developpement/design-system.md` § 5.6) : l'enveloppe, conteneur de la règle `@container`
+ * qui met le panneau à côté du texte ou en bande dessous, la zone du texte et, dedans, celle du panneau, cachée.
+ */
+function noteZones() {
+  const body = document.createElement("div");
+  body.className = "note-body";
+  const text = document.createElement("div");
+  text.className = "note-zones";
+  const annotations = document.createElement("div");
+  annotations.className = "annotations-zone";
+  annotations.hidden = true;
+  text.append(annotations);
+  body.append(text);
+  return { body, text, annotations };
 }
 
 /**

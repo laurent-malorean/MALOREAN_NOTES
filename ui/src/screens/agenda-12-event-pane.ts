@@ -67,8 +67,9 @@ class ColumnEvent implements EventPane {
       ...{ askClosing: deps.askClosing, trashEvent: deps.trashEvent },
       open: (target) => deps.open(target, false),
     });
-    // Au-dessus du texte : devant l'éditeur, derrière la barre d'étiquettes.
-    this.column.insertBefore(this.band.element, this.column.querySelector(":scope > .cm-editor"));
+    // Au-dessus du texte : devant l'éditeur (ou la colonne à deux zones qui le tient), derrière la barre d'étiquettes.
+    const text = this.column.querySelector(":scope > .note-body, :scope > .cm-editor");
+    this.column.insertBefore(this.band.element, text);
   }
 
   private close(): void {

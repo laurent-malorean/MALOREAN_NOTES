@@ -11,6 +11,7 @@ import {
   fakeConnectionState,
 } from "./fake-connection";
 import { type FakeExports, fakeExport } from "./fake-export";
+import { fakeAnnotationsItem } from "./fake-annotations";
 import { type FakeHistory, fakeHistory, keepFakeVersion, moveFakeVersions } from "./fake-history";
 import { type FakeMenu, fakeMenu, fakeMenuState } from "./fake-menu";
 import { type FakeMeaning, fakeMeaning, fakeMeaningState } from "./fake-meaning";
@@ -454,10 +455,7 @@ const commands: Record<string, (args: Record<string, string>) => unknown> = {
   ...fakeRenaming(backend, {
     ...{ titleOf, slug, fingerprint: fingerprintOf, tick: () => (clock += 1) },
   }),
-  ...fakeMeaning(backend, {
-    ...{ notes: () => backend.notes, listItem, folded },
-    folderOf,
-  }),
+  ...fakeMeaning(backend, { notes: () => backend.notes, listItem, folded, folderOf }),
   search_notes: ({ query = "", order }) =>
     new Promise((resolve) =>
       setTimeout(() => resolve(searchNotes(query, order).slice(0, 100)), backend.searchDuration),
@@ -480,6 +478,8 @@ const commands: Record<string, (args: Record<string, string>) => unknown> = {
       })),
   ...fakeWorkspaces(params, backend, backend.rememberedWorkspace),
   ...fakeExport(backend),
+  // La lecture des annotations du texte montré, par les mêmes cas que Rust (`fake-annotations.ts`).
+  read_annotations: ({ text = "" }) => fakeAnnotationsItem(text),
   ...fakeHistory(backend, noteContent),
   list_notes: ({ folder = "", order }) =>
     Object.entries(backend.notes)

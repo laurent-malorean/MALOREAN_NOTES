@@ -20,6 +20,7 @@ import {
 } from "../screens/note-pane";
 import type { Layout } from "../screens/layout";
 import type { SharedNotes } from "../screens/shared-notes";
+import type { AnnotationsBackend } from "../screens/note-annotations";
 import { folderOf } from "../state/folders";
 import type * as Bridge from "../bridge";
 import type { OpenColumns } from "./columns";
@@ -39,7 +40,8 @@ export interface PanesDeps {
     Partial<Agenda12HostBackend> &
     Partial<LinkPickerBackend> &
     Partial<LinkStatusBackend> &
-    Partial<TagsBackend> & { readonly fileAddress: (path: string) => string };
+    Partial<TagsBackend> &
+    Partial<AnnotationsBackend> & { readonly fileAddress: (path: string) => string };
   readonly shared: SharedNotes;
   readonly events: PaneEvents;
   /** Ce que fait une colonne d'un cahier de recherche : son « + », ses liens vers une entrée. */
@@ -124,6 +126,15 @@ function tagsOf(deps: PanesDeps): { tags?: PaneTags } {
   };
 }
 
+/** Ce que les annotations d'une colonne demandent à Rust ; rien si le pont ne les a pas (pont partiel des tests). */
+function annotationsOf({ backend }: PanesDeps): { annotations?: AnnotationsBackend } {
+  const { readAnnotations, annotateSelection, changeAnnotation, removeAnnotation } = backend;
+  if (!(readAnnotations && annotateSelection && changeAnnotation && removeAnnotation)) return {};
+  return {
+    annotations: { readAnnotations, annotateSelection, changeAnnotation, removeAnnotation },
+  };
+}
+
 /** Ce qui pose l'éditeur d'une colonne qui vient d'apparaître. */
 export function paneMaker(deps: PanesDeps): (parts: ColumnParts) => Pane {
   return (parts) => {
@@ -139,6 +150,7 @@ export function paneMaker(deps: PanesDeps): (parts: ColumnParts) => Pane {
       ...agenda12Of(deps),
       ...linksOf(deps),
       ...tagsOf(deps),
+      ...annotationsOf(deps),
       resolveImage: (src, note) =>
         imageIn(deps.workspace.path(), note, src, deps.backend.fileAddress),
     });

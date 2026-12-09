@@ -124,7 +124,7 @@ describe("colonnes à l'écran", () => {
     expect(sections(container)[0]).toBe(created[0]?.parts.element);
   });
 
-  it("chaque colonne offre, sous ses onglets et au-dessus de ses liens entrants, une barre d'étiquettes cachée au départ", () => {
+  it("chaque colonne offre, sous ses onglets et au-dessus de son texte, une barre d'étiquettes cachée au départ", () => {
     const { container, view, created } = mount();
     view.render(state([1]));
     const column = sections(container)[0] as HTMLElement;
@@ -133,7 +133,7 @@ describe("colonnes à l'écran", () => {
     expect(tags.hidden).toBe(true);
     expect(getComputedStyle(tags).display).toBe("none");
     expect(tags.previousElementSibling).toBe(column.querySelector(".format-bar"));
-    expect(tags.nextElementSibling).toBe(column.querySelector(".backlinks"));
+    expect(tags.nextElementSibling).toBe(column.querySelector(".note-body"));
     tags.hidden = false;
     expect(getComputedStyle(tags).display).toBe("block");
   });
