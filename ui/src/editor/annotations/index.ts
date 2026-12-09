@@ -1,10 +1,12 @@
 // Les annotations dans l'éditeur (`doc/specs/annotations.md`) : un champ d'état qui garde la lecture de Rust, un chargeur
-// qui la redemande après chaque changement du texte, et l'affichage (passage surligné, marques masquées). Cette étape
-// n'ajoute aucun filtre de frappe ni aucun geste.
+// qui la redemande après chaque changement du texte, l'affichage (passage surligné, marques masquées) et la frappe autour
+// des marques (insertions déplacées hors des marques, Retour arrière et Suppr. contre elles). Aucun geste encore.
 import type { AnnotationType, Extension } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import type { AnnotationsItem } from "../../bridge/annotations";
 import { annotationField, readAnnotationsIn } from "./annotation-field";
+import { typingPositions } from "./annotation-filters";
+import { annotationKeys } from "./annotation-keys";
 import { annotationLoader, type AnnotationsOf } from "./annotation-loader";
 
 export type { AnnotationsOf } from "./annotation-loader";
@@ -18,13 +20,18 @@ export interface EditorAnnotations {
   typedSinceRead(): boolean;
 }
 
-/** Les annotations d'un éditeur : l'extension (champ et chargeur), et ce qu'on en demande à sa vue. */
+/**
+ * Les annotations d'un éditeur : l'extension (champ, chargeur, filtre de frappe et touches, ces dernières avant celles de
+ * l'éditeur), et ce qu'on en demande à sa vue.
+ */
 export function annotations(
   fromElsewhere: AnnotationType<boolean>,
   read: AnnotationsOf | undefined,
 ) {
   const loader = read && annotationLoader(fromElsewhere, read);
-  const extension: Extension = loader ? [annotationField, loader.extension] : [];
+  const extension: Extension = loader
+    ? [annotationField, loader.extension, typingPositions(fromElsewhere), annotationKeys]
+    : [];
   return {
     extension,
     parts: (view: EditorView): EditorAnnotations => ({

@@ -132,13 +132,15 @@ describe("le curseur saute les marques masquées", () => {
     expect(view.state.selection.main.head).toBe(text + "le devis".length);
   });
 
-  it("saute aussi la définition masquée, du bout du dernier texte visible jusqu'à la dernière ligne", async () => {
+  it("saute aussi la définition masquée, de la dernière ligne (la ligne vide qui la précède) jusqu'à la fin de la note", async () => {
     const { view } = mount(NOTE);
     await annotationsShown();
     const end = NOTE.indexOf("Une autre ligne.") + "Une autre ligne.".length;
     view.dispatch({ selection: { anchor: end } });
     cursorCharRight(view);
-    expect(view.state.selection.main.head).toBe(NOTE.length - 1);
+    expect(view.state.selection.main.head).toBe(end + 1);
+    cursorCharRight(view);
+    expect(view.state.selection.main.head).toBe(NOTE.length);
   });
 });
 

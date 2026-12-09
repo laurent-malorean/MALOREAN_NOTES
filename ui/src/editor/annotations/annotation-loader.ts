@@ -5,20 +5,10 @@ import type { AnnotationType, Extension } from "@codemirror/state";
 import { type EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import type { AnnotationsItem } from "../../bridge/annotations";
 import { setAnnotations } from "./annotation-field";
+import { isTyping } from "./annotation-filters";
 
 /** Ce que Rust lit des annotations du texte donné ; les positions rendues sont en unités UTF-16, celles de l'éditeur. */
 export type AnnotationsOf = (text: string) => Promise<AnnotationsItem>;
-
-/** Une frappe de l'utilisateur : ni texte venu d'ailleurs (autre colonne, disque), ni annuler, ni rétablir. */
-function isTyping(update: ViewUpdate, fromElsewhere: AnnotationType<boolean>): boolean {
-  return update.transactions.some(
-    (transaction) =>
-      transaction.docChanged &&
-      transaction.annotation(fromElsewhere) !== true &&
-      !transaction.isUserEvent("undo") &&
-      !transaction.isUserEvent("redo"),
-  );
-}
 
 class AnnotationLoader {
   /** Faux dès que l'éditeur est détruit (colonne fermée, autre note montrée) : plus aucune réponse n'est prise. */
@@ -36,7 +26,9 @@ class AnnotationLoader {
 
   update(update: ViewUpdate) {
     if (!update.docChanged) return;
-    this.typed ||= isTyping(update, this.fromElsewhere);
+    this.typed ||= update.transactions.some((transaction) =>
+      isTyping(transaction, this.fromElsewhere),
+    );
     this.load(update.view);
   }
 

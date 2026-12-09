@@ -10,11 +10,12 @@ const hidden = (content: string) =>
   );
 
 describe("les zones masquées d'une note annotée", () => {
-  it("masque le `==` d'ouverture, le `==` de fermeture avec son renvoi, et la définition avec la ligne vide qui la précède", () => {
+  it("masque le `==` d'ouverture, le `==` de fermeture avec son renvoi, et la ligne de la définition avec ses deux fins de ligne", () => {
+    // La ligne vide qui sépare la définition du texte reste : elle devient la dernière ligne de l'écran, où l'on écrit.
     expect(hidden("Un ==mot==[^a-1111] ici.\n\n[^a-1111]: texte\n")).toEqual([
       "==",
       "==[^a-1111]",
-      "\n\n[^a-1111]: texte",
+      "\n[^a-1111]: texte\n",
     ]);
   });
 
@@ -22,36 +23,48 @@ describe("les zones masquées d'une note annotée", () => {
     expect(hidden("Un ==mot==[^a-1111] ici.\n\n[^a-1111]: texte\n  suite\n")).toEqual([
       "==",
       "==[^a-1111]",
-      "\n\n[^a-1111]: texte\n  suite",
+      "\n[^a-1111]: texte\n  suite\n",
+    ]);
+  });
+
+  it("masque une définition qui finit la note sans fin de ligne", () => {
+    expect(hidden("Un ==mot==[^a-1111] ici.\n\n[^a-1111]: texte")).toEqual([
+      "==",
+      "==[^a-1111]",
+      "\n[^a-1111]: texte",
     ]);
   });
 
   it("réunit les définitions qui se suivent, et celle qui touche la fermeture de la ligne d'avant", () => {
-    expect(hidden("==a==[^a-1111]\n[^a-1111]: un\n")).toEqual(["==", "==[^a-1111]\n[^a-1111]: un"]);
+    expect(hidden("==a==[^a-1111]\n[^a-1111]: un\n")).toEqual([
+      "==",
+      "==[^a-1111]\n[^a-1111]: un\n",
+    ]);
     expect(hidden("==a==[^a-1111] ==b==[^a-2222]\n\n[^a-1111]: un\n[^a-2222]: deux\n")).toEqual([
       "==",
       "==[^a-1111]",
       "==",
-      "==[^a-2222]\n\n[^a-1111]: un\n[^a-2222]: deux",
+      "==[^a-2222]",
+      "\n[^a-1111]: un\n[^a-2222]: deux\n",
     ]);
   });
 
-  it("garde la ligne qui suit une définition au milieu de la note", () => {
+  it("masque une définition au milieu de la note avec ses deux fins de ligne", () => {
     expect(hidden("Un ==mot==[^a-1111] ici.\n\n[^a-1111]: texte\n\nSuite.\n")).toEqual([
       "==",
       "==[^a-1111]",
-      "\n\n[^a-1111]: texte",
+      "\n[^a-1111]: texte\n",
     ]);
   });
 
-  it("masque depuis le début du texte une définition que rien de visible ne précède", () => {
-    expect(hidden("\n\n[^a-1111]: texte\n==a==[^a-1111]\n")).toEqual([
-      "\n\n[^a-1111]: texte",
+  it("masque, au début du texte, une définition avec la fin de sa ligne seulement", () => {
+    expect(hidden("\n\n[^a-1111]: texte\n\n==a==[^a-1111]\n")).toEqual([
+      "\n[^a-1111]: texte\n",
       "==",
       "==[^a-1111]",
     ]);
     expect(hidden("[^a-1111]: texte\n\n==a==[^a-1111]\n")).toEqual([
-      "[^a-1111]: texte",
+      "[^a-1111]: texte\n",
       "==",
       "==[^a-1111]",
     ]);
@@ -70,7 +83,10 @@ describe("les zones masquées d'une note annotée", () => {
       ...annotation,
       passage: { ...annotation.passage, opening: empty, text: empty },
     };
-    expect(hiddenSpans(doc(content), [collapsed])).toEqual([{ from: 3, to: 28 }]);
+    expect(hiddenSpans(doc(content), [collapsed])).toEqual([
+      { from: 3, to: 14 },
+      { from: 15, to: 29 },
+    ]);
     expect(passageSpans([collapsed])).toEqual([]);
   });
 });

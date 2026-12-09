@@ -22,13 +22,14 @@ function merged(spans: readonly TextSpanItem[]): TextSpanItem[] {
 }
 
 /**
- * La définition et ce qui la sépare du texte visible : de la fin de la dernière ligne non vide qui la précède (les lignes
- * vides avant elle partent avec elle) jusqu'à sa fin, pour qu'il ne reste ni ligne vide ni ligne de définition.
+ * La définition masquée : sa ligne (lignes de suite comprises) avec la fin de ligne qui la précède et celle qui la suit.
+ * Les lignes qu'elle sépare se réunissent à l'écran en une seule : la ligne vide qui sépare la définition du texte devient
+ * la dernière ligne de la note, où l'on écrit comme dans une note sans annotation. Une définition au tout début du texte
+ * n'a pas de fin de ligne avant elle.
  */
-function definitionHidden(doc: Text, { from, to }: TextSpanItem): TextSpanItem {
-  let line = doc.lineAt(from).number - 1;
-  while (line >= 1 && doc.line(line).text.trim() === "") line--;
-  return { from: line >= 1 ? doc.line(line).to : 0, to };
+export function definitionHidden(doc: Text, { from, to }: TextSpanItem): TextSpanItem {
+  const after = doc.sliceString(to, to + 1) === "\n" ? 1 : 0;
+  return { from: Math.max(from - 1, 0), to: to + after };
 }
 
 /** Les zones masquées de ces annotations, dans l'ordre du texte, sans zone vide ni zones qui se touchent. */
