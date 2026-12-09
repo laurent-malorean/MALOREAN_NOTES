@@ -15,7 +15,18 @@ const EVENT = "pro/salons/embedded.md";
 
 afterEach(() => document.body.replaceChildren());
 
-function mount(withAgenda = true) {
+/** La colonne à deux zones, comme la pose `columns-view.ts` : l'enveloppe, la zone du texte, celle du panneau. */
+function zonesIn(element: HTMLElement) {
+  const body = document.createElement("div");
+  body.className = "note-body";
+  const text = document.createElement("div");
+  const annotations = document.createElement("div");
+  body.append(text, annotations);
+  element.append(body);
+  return { text, annotations };
+}
+
+function mount(withAgenda = true, zones = false) {
   const element = document.createElement("section");
   element.className = "column";
   element.style.cssText = "width:1400px;height:700px;display:flex;flex-direction:column";
@@ -26,6 +37,7 @@ function mount(withAgenda = true) {
   format.hidden = true;
   const tags = document.createElement("div");
   element.append(tags, star, backlinks, related);
+  const twoZones = zones ? zonesIn(element) : {};
   document.body.replaceChildren(element);
   const fake = fakeBackend({
     "pro/salons.md": AGENDA_NOTE,
@@ -70,7 +82,7 @@ function mount(withAgenda = true) {
     },
   };
   const pane = createPane(
-    { element, format, star, tags, backlinks, related },
+    { element, format, star, tags, backlinks, related, ...twoZones },
     {
       backend: fake.backend,
       favorites: { state: async () => "empty", toggle: async () => {} },
@@ -177,6 +189,13 @@ describe("colonne : un événement d'un agenda 12", () => {
     expect(EditorView.findFromDOM(editor)?.state.doc.toString()).toBe(EVENT_NOTE);
     await m.pane.load("autre.md");
     expect(band(m.element)).toBeNull();
+  });
+
+  it("met sa bande devant la colonne à deux zones (texte et panneau des annotations)", async () => {
+    const m = mount(true, true);
+    await m.pane.load(EVENT);
+    await vi.waitFor(() => expect(band(m.element)).not.toBeNull());
+    expect(band(m.element)?.nextElementSibling?.className).toBe("note-body");
   });
 
   it("n'a pas d'étoile : seul l'agenda 12 entier se met en favori", async () => {

@@ -4,10 +4,12 @@ use std::borrow::Cow;
 use std::cmp::Ordering;
 
 use crate::front_matter::is_pinned;
+use crate::links::indexed_links;
 use crate::mind_map::searchable_text;
+use crate::search::{NoteFound, SearchQuery, count, search, search_note};
 use crate::tag::{file_tags, sort_key};
 use crate::title::displayed_title_of_note;
-use crate::{ContentType, NotePath, agenda_12, canvas, crm};
+use crate::{ContentType, NotePath, agenda_12, annotations, canvas, crm};
 
 /// Date de dernière modification, en millisecondes depuis le 1er janvier 1970.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -153,6 +155,53 @@ impl NoteSummary {
         }
     }
 
+    /// Ce que l'index des mots garde de cette note, de texte `content` : pour une note ordinaire,
+    /// son texte sans annotations suivi du texte de chaque annotation, un par ligne (ni
+    /// identifiant, ni marque, ni définition d'annotation : `doc/specs/annotations.md`, § 2.4) ;
+    /// pour les autres, [`Self::searched_text`].
+    #[must_use]
+    pub fn indexed_text<'a>(&self, content: &'a str) -> Cow<'a, str> {
+        if self.content_type.is_annotable() {
+            Cow::Owned(annotations::indexed_text(content))
+        } else {
+            self.searched_text(content)
+        }
+    }
+
+    /// Le texte de `content` tel que le lisent l'aperçu et les liens : sans les marques ni les
+    /// définitions d'annotation pour une note ordinaire, tel quel pour les autres.
+    #[must_use]
+    pub fn text_without_annotations<'a>(&self, content: &'a str) -> Cow<'a, str> {
+        if self.content_type.is_annotable() {
+            Cow::Owned(annotations::text_without_annotations(content))
+        } else {
+            Cow::Borrowed(content)
+        }
+    }
+
+    /// Ce que la recherche `query` trouve dans `content`, le texte que l'index rend de cette note
+    /// ([`Self::searched_text`]) : le texte et les annotations d'une note ordinaire (voir
+    /// [`search_note`]), le texte entier pour les autres.
+    #[must_use]
+    pub fn found_in(&self, query: &SearchQuery, content: &str) -> Option<NoteFound> {
+        if self.content_type.is_annotable() {
+            return search_note(query, content);
+        }
+        Some(NoteFound {
+            excerpt: search(query, content)?,
+            annotation: None,
+            matches: count(query, content),
+        })
+    }
+
+    /// Ce que l'index garde des liens de cette note : ceux de son texte sans annotations (un lien
+    /// écrit dans le texte d'une annotation n'est pas un lien de la note ; un lien écrit dans un
+    /// passage reste un lien).
+    #[must_use]
+    pub fn indexed_links(&self, content: &str) -> Vec<(String, String)> {
+        indexed_links(&self.text_without_annotations(content))
+    }
+
     /// Son type de contenu.
     #[must_use]
     pub fn content_type(&self) -> ContentType {
@@ -207,6 +256,10 @@ pub fn sort_by_recent(mut notes: Vec<NoteSummary>) -> Vec<NoteSummary> {
     });
     notes
 }
+
+#[cfg(test)]
+#[path = "note_annotations_tests.rs"]
+mod annotation_tests;
 
 #[cfg(test)]
 mod tests {

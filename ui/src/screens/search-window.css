@@ -107,6 +107,18 @@
   line-height: 1.5;
   white-space: pre-line;
 }
+/* L'annotation trouvée, en tête de l'aperçu : sa ligne discrète, puis son texte, un trait d'accent à gauche (le trait du panneau). */
+.search-preview-annotation {
+  margin: 0 0 var(--space-m);
+  padding-left: var(--space-m);
+  border-left: 2px solid var(--annotation-passage-mark);
+}
+.search-preview-remark {
+  margin: 0;
+  font-size: var(--ui-label-size);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
 .search-help {
   display: flex;
   flex-wrap: wrap;
@@ -221,7 +233,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.search-type {
+.search-type,
+.search-in-annotation {
   font-size: var(--content-type-text-size);
   color: var(--muted);
 }

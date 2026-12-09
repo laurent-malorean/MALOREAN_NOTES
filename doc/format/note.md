@@ -282,6 +282,36 @@ Des tableaux au format GitHub : une ligne d'en-tête, une ligne d'alignement, pu
 - Une ligne qui a moins de cellules que l'en-tête est complétée par des cellules vides ; les cellules en trop sont ignorées à l'affichage.
 - L'application dessine le tableau sans réécrire son texte.
 
+## Annotations
+
+Une **annotation** attache un texte court à un passage de la note, sans auteur ni date. Elle s'écrit en Markdown portable : un passage surligné suivi d'un renvoi, et la définition du renvoi en fin de note (notes de bas de page de GitHub).
+
+```markdown
+Le client a refusé ==le devis de mars==[^a-7k2q] pour des raisons de budget.
+
+[^a-7k2q]: Vérifier si c'est le prix ou le délai.
+```
+
+- **Le passage annoté** s'écrit `==texte==` suivi, sans espace, du renvoi `[^a-xxxx]`. Il tient dans un seul bloc (paragraphe, puce, titre…), retour à la ligne simple dans un paragraphe compris, n'est jamais dans un bloc de code, ni dans l'en-tête, ni dans le titre `#` de la note, et ne chevauche ni n'imbrique aucun autre passage annoté. Un code court en ligne peut être entouré en entier (`==` `` `x` `` `==`).
+- **L'identifiant** est `a-` suivi de 4 caractères (lettres minuscules et chiffres) tirés au hasard ; il est unique dans la note et ne reprend aucun renvoi existant. Le préfixe `a-` distingue les annotations des vraies notes de bas de page de l'utilisateur, qui ne sont jamais lues comme des annotations ni modifiées.
+- **La définition** est une ligne `[^a-xxxx]: texte` qui commence en colonne 1, hors bloc de code et hors citation. L'application l'écrit **sur une seule ligne** (un retour à la ligne tapé dans l'annotation est écrit comme une espace), collée aux autres définitions d'annotation, après la dernière ligne non vide de la note et séparée du reste par une ligne vide ; elle lit une définition placée ailleurs dans la note, et ses lignes de suite indentées (écrites à la main) font partie de l'annotation. L'ordre des définitions ne compte pas (le panneau suit l'ordre des passages). Si deux définitions portent le même identifiant, la première est lue. Le texte d'une annotation écrit par l'application ne contient jamais `<!--` (il est refusé : la définition ouvrirait un commentaire HTML jusqu'à la fin de la note, et les annotations suivantes ne seraient plus lues) ; une définition écrite à la main avec `<!--` ouvre un commentaire comme n'importe où ailleurs dans la note.
+- **Une annotation n'existe que si le passage et la définition portent le même identifiant.** Un passage dont la définition manque, ou un renvoi `[^a-xxxx]` sans `==`, n'est pas une annotation : le texte reste tel quel. Si deux passages portent le même identifiant, le premier est l'annotation. Une définition sans passage est une **annotation orpheline** : l'application la retire au moment de la frappe qui efface le passage, jamais à l'ouverture de la note. Dans le texte que lisent la recherche et l'aperçu, les lignes de toute définition d'annotation (lue, orpheline ou seconde définition d'un identifiant) sont absentes : seul le texte des annotations lues y est ajouté à part.
+- **Seules les notes ordinaires** (`type: note` ou sans type) s'annotent. Dans les autres contenus, `==` et `[^a-xxxx]` ne sont pas lus.
+- **Passages enchevêtrés écrits à la main** (`==a ==b==[^a-1111] c==[^a-2222]`) : la lecture va de gauche à droite ; un `==` ouvre un passage, le `==` suivant le ferme, et le passage n'est valide que si un renvoi bien formé le suit. Sinon l'ouverture avance au `==` suivant. Le texte reste intact.
+- **Passage écrit à la main dans le titre `#`** : ignoré à la lecture, comme le reste du titre de la note.
+- **Collage d'une syntaxe d'annotation venue d'ailleurs** : le texte collé est lu comme une note écrite à la main (premier passage valide gagnant), sans neutralisation.
+- **Dans un autre outil**, le passage s'affiche `==le devis de mars==¹` (GitHub n'interprète pas `==`) et l'annotation en bas de page : rien n'est perdu.
+
+### Ce que l'application réécrit
+
+- **Annoter** : le passage est entouré de `==` et du renvoi ; la définition est ajoutée à la fin de la note.
+- **Modifier** : seul le texte de la définition change.
+- **Supprimer** : les `==` et le renvoi sont retirés, le texte du passage reste ; la définition est retirée.
+- **Texte du passage supprimé** : l'annotation orpheline est retirée dans la même frappe.
+- **Fin de ligne finale** : une note qui n'en avait pas en reçoit une par « Annoter », et la garde après « Supprimer » (c'est la seule exception au retour exact du texte). Une note qui en avait déjà une retrouve exactement son texte.
+- **Fins de ligne** : une note modifiée est écrite en `LF`, comme pour toute frappe.
+- Tout le reste du texte est conservé à l'octet près.
+
 ## Étiquettes
 
 Les étiquettes s'écrivent uniquement dans la clé `tags` de l'en-tête (voir « En-tête »). L'application les montre sous chaque note, les compte dans la liste des étiquettes (par ordre alphabétique, majuscules et accents ignorés) et filtre la liste sur l'une d'elles dans tout l'espace de travail.

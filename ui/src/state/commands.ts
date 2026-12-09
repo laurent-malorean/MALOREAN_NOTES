@@ -26,6 +26,7 @@ export type CommandId =
   | "correct-selection"
   | "rephrase-selection"
   | "summarize-selection"
+  | "annotate-selection"
   | "voice-input"
   | "toggle-focus"
   | "toggle-typewriter"
@@ -119,6 +120,7 @@ export const COMMANDS: readonly Command[] = [
   defineCommand("correct-selection", () => t("commandes-corriger-la-selection"), "Ctrl+Cmd+K"),
   defineCommand("rephrase-selection", () => t("commandes-reformuler-la-selection"), "Ctrl+Cmd+R"),
   defineCommand("summarize-selection", () => t("commandes-resumer-la-selection"), "Ctrl+Cmd+U"),
+  defineCommand("annotate-selection", () => t("commandes-annoter-la-selection"), "Cmd+Maj+M"),
   defineCommand("voice-input", () => t("commun-saisie-vocale"), "Ctrl+Maj+D"),
   defineCommand("toggle-focus", () => t("commandes-mode-focus"), "Cmd+Maj+F"),
   defineCommand("toggle-typewriter", () => t("commandes-mode-machine-a-ecrire"), "Cmd+Maj+T"),
@@ -180,12 +182,17 @@ export function shortcutOf(command: { readonly id: MenuCommandId; readonly short
   return chosenShortcuts.get(command.id) ?? command.shortcut;
 }
 
+/** Le raccourci de la commande `id`, tel que `shortcutOf` le rend ; rien si elle n'en a pas. */
+export function commandShortcut(id: MenuCommandId): string | undefined {
+  return shortcutOf(BY_ID.get(id) ?? { id });
+}
+
 /** Choisit le raccourci d'une commande (`null` : celui de la liste) et prévient ceux qui le montrent. */
 export function chooseShortcut(id: MenuCommandId, shortcut: string | null): void {
-  const before = shortcutOf(BY_ID.get(id) ?? { id });
+  const before = commandShortcut(id);
   if (shortcut === null) chosenShortcuts.delete(id);
   else chosenShortcuts.set(id, shortcut);
-  if (shortcutOf(BY_ID.get(id) ?? { id }) === before) return;
+  if (commandShortcut(id) === before) return;
   shortcutsRevision += 1;
   shortcutListeners.forEach((listener) => listener());
 }

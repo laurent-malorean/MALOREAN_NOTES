@@ -8,6 +8,7 @@
 
 use std::sync::Arc;
 
+use application::testing::meaning_index_annotations_contract::meaning_index_annotations_contract;
 use application::testing::meaning_index_contract::meaning_index_contract;
 use application::{
     IndexOpener, IndexedNote, MeaningIndex, MeaningIndexError, MeaningSearch, NoteIndex, NoteStamp,
@@ -79,6 +80,17 @@ fn count(file: &std::path::Path, table: &str) -> i64 {
 fn the_sqlite_meaning_index_honours_the_contract() {
     let dirs = std::cell::RefCell::new(Vec::new());
     meaning_index_contract(|| {
+        let dir = TempDir::new().unwrap();
+        let (_, meaning) = open(&dir.path().join("index.sqlite"));
+        dirs.borrow_mut().push(dir);
+        meaning
+    });
+}
+
+#[test]
+fn the_sqlite_meaning_index_keeps_the_kind_of_each_segment() {
+    let dirs = std::cell::RefCell::new(Vec::new());
+    meaning_index_annotations_contract(|| {
         let dir = TempDir::new().unwrap();
         let (_, meaning) = open(&dir.path().join("index.sqlite"));
         dirs.borrow_mut().push(dir);
@@ -195,7 +207,7 @@ fn a_base_of_another_format_loses_its_segments() {
     drop((index, meaning));
     Connection::open(&file)
         .unwrap()
-        .pragma_update(None, "user_version", FORMAT_VERSION - 2)
+        .pragma_update(None, "user_version", FORMAT_VERSION - 3)
         .unwrap();
     let (index, meaning) = open(&file);
     assert!(index.all_notes().unwrap().is_empty());
@@ -206,7 +218,7 @@ fn a_base_of_another_format_loses_its_segments() {
         .query_row("PRAGMA user_version", [], |row| row.get(0))
         .unwrap();
     assert_eq!(version, FORMAT_VERSION);
-    assert_eq!(FORMAT_VERSION, 10);
+    assert_eq!(FORMAT_VERSION, 11);
 }
 
 #[test]
@@ -259,6 +271,49 @@ fn a_row_with_an_unreadable_note_path_makes_the_index_unavailable() {
     Connection::open(&file)
         .unwrap()
         .execute("UPDATE segments SET note = '../hors.md'", [])
+        .unwrap();
+    assert!(matches!(
+        meaning.nearest(MODEL, &axis(0), 5),
+        Err(MeaningIndexError::Unavailable(_))
+    ));
+    drop(index);
+}
+
+#[test]
+fn a_row_with_an_unknown_segment_kind_makes_the_index_unavailable() {
+    let dir = TempDir::new().unwrap();
+    let file = dir.path().join("index.sqlite");
+    let (index, meaning) = open(&file);
+    index.put(&[note("a.md", "texte a")]).unwrap();
+    meaning
+        .replace_segments(&path("a.md"), &segments("a.md", "texte a"))
+        .unwrap();
+    Connection::open(&file)
+        .unwrap()
+        .execute("UPDATE segments SET annotation = 2", [])
+        .unwrap();
+    assert!(matches!(
+        meaning.without_vector(MODEL, 5),
+        Err(MeaningIndexError::Unavailable(_))
+    ));
+    let pending = Connection::open(&file)
+        .unwrap()
+        .query_row("SELECT id FROM segments", [], |row| row.get::<_, i64>(0))
+        .unwrap();
+    Connection::open(&file)
+        .unwrap()
+        .execute(
+            "INSERT INTO segment_vectors (segment, model, vector) VALUES (?1, ?2, ?3)",
+            rusqlite::params![pending, MODEL.name(), vec![0_u8; MODEL.dimensions() * 4]],
+        )
+        .unwrap();
+    assert!(matches!(
+        meaning.nearest(MODEL, &axis(0), 5),
+        Err(MeaningIndexError::Unavailable(_))
+    ));
+    Connection::open(&file)
+        .unwrap()
+        .execute("UPDATE segments SET annotation = -1", [])
         .unwrap();
     assert!(matches!(
         meaning.nearest(MODEL, &axis(0), 5),

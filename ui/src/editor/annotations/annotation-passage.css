@@ -1,0 +1,44 @@
+/* Le passage annoté (fonction annotations, design-system.md § 2.6) : un fond pâle et un trait dessous, qui suivent
+   chaque ligne d'écran du passage (`box-decoration-break: clone`) sans changer l'interligne ; les coins ne sont pas
+   arrondis. Un résultat de recherche posé dessus garde son fond plein : le trait reste visible. */
+.editor .cm-annotation-passage {
+  background: var(--annotation-passage-background);
+  box-shadow: inset 0 calc(-1 * var(--annotation-mark-thickness)) 0 var(--annotation-passage-mark);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.editor .cm-annotation-passage:hover {
+  background: var(--annotation-passage-hover-background);
+}
+
+/* L'annotation en attente (juste après « Annoter », rien d'écrit) : le fond de la mise en évidence, sans le trait ; le
+   trait n'apparaît qu'à la validation, signe que l'annotation est écrite. */
+.editor .cm-annotation-pending {
+  background: var(--annotation-passage-current-background);
+}
+
+/* Le passage montré par un clic sur sa carte : son fond part de la mise en évidence et revient au fond du passage ;
+   l'éditeur retire la marque à la fin de l'animation. Avec « réduire les animations », pas de fondu : le fond reste
+   la durée entière, puis disparaît. */
+.editor .cm-annotation-flash {
+  animation: annotation-flash var(--annotation-flash-duration) ease-out;
+}
+@keyframes annotation-flash {
+  from {
+    background-color: var(--annotation-passage-current-background);
+  }
+  to {
+    background-color: var(--annotation-passage-background);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editor .cm-annotation-flash {
+    animation-timing-function: steps(1, end);
+  }
+}
+
+/* Le passage de la carte d'annotation qui a le focus : le fond de la mise en évidence, tant que la carte le garde ; le
+   texte ne défile pas. */
+.editor .cm-annotation-focused {
+  background: var(--annotation-passage-current-background);
+}

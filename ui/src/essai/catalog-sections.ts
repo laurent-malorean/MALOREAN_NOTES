@@ -22,6 +22,7 @@ import { choiceField, numberField } from "../components/assembled/settings-contr
 import { tagField } from "../components/assembled/tag-field";
 import { createViewControls } from "../components/assembled/view-controls";
 import { buildWindowBar } from "../components/assembled/window-bar";
+import { annotationsSection } from "./catalog-annotations";
 import {
   type ChoiceField,
   DEFAULT_SETTINGS,
@@ -389,4 +390,5 @@ export const SECTIONS: readonly Section[] = [
   surfaces(),
   fields(),
   bars(),
+  annotationsSection(),
 ];

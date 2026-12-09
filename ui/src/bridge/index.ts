@@ -6,25 +6,7 @@ import type { AppMenu } from "./generated/AppMenu";
 import type { AssistantStatus } from "./generated/AssistantStatus";
 import type { AttachedFile } from "./generated/AttachedFile";
 import type { ChosenFolder } from "./generated/ChosenFolder";
-import type { ActionKindItem } from "./generated/ActionKindItem";
-import type { AgentStateItem } from "./generated/AgentStateItem";
-import type { ClaudeEventItem } from "./generated/ClaudeEventItem";
-import type { LimitPeriodItem } from "./generated/LimitPeriodItem";
-import type { UsageWindowItem } from "./generated/UsageWindowItem";
-import type { ClaudeStatusItem } from "./generated/ClaudeStatusItem";
-import type { AiWorkspaceItem } from "./generated/AiWorkspaceItem";
-import type { AppToolItem } from "./generated/AppToolItem";
-import type { ConnectionInfo } from "./generated/ConnectionInfo";
-import type { ConnectionKeyItem } from "./generated/ConnectionKeyItem";
-import type { ClaudeModelItem } from "./generated/ClaudeModelItem";
-import type { EffortItem } from "./generated/EffortItem";
 import type { EntryItem } from "./generated/EntryItem";
-import type { FavoritesNoteItem } from "./generated/FavoritesNoteItem";
-import type { RemovedLineItem } from "./generated/RemovedLineItem";
-import type { VoiceEventItem } from "./generated/VoiceEventItem";
-import type { VoiceInputStatusItem } from "./generated/VoiceInputStatusItem";
-import type { VoiceLanguageItem } from "./generated/VoiceLanguageItem";
-import type { VoiceSettingsItem } from "./generated/VoiceSettingsItem";
 import type { CanvasArrowItem } from "./generated/CanvasArrowItem";
 import type { CanvasCardItem } from "./generated/CanvasCardItem";
 import type { CanvasFileItem } from "./generated/CanvasFileItem";
@@ -49,17 +31,10 @@ import type { WeekItem } from "./generated/WeekItem";
 import type { MindMapItem } from "./generated/MindMapItem";
 import type { MindNodeItem } from "./generated/MindNodeItem";
 import type { PlaceItem } from "./generated/PlaceItem";
-import type { TurnSettingsItem } from "./generated/TurnSettingsItem";
 import type { DifferenceItem } from "./generated/DifferenceItem";
 import type { ExportFile } from "./generated/ExportFile";
 import type { ExportFormatItem } from "./generated/ExportFormatItem";
-import type { MeaningOverviewItem } from "./generated/MeaningOverviewItem";
-import type { MeaningProgressItem } from "./generated/MeaningProgressItem";
-import type { MeaningSearchItem } from "./generated/MeaningSearchItem";
-import type { MeaningUseItem } from "./generated/MeaningUseItem";
 import type { MenuEntryItem } from "./generated/MenuEntryItem";
-import type { ModelDownloadItem } from "./generated/ModelDownloadItem";
-import type { ModelOverviewItem } from "./generated/ModelOverviewItem";
 import type { StandardItem } from "./generated/StandardItem";
 import type { WorkspaceChanged } from "./generated/WorkspaceChanged";
 import type { WorkspaceInfo } from "./generated/WorkspaceInfo";
@@ -87,34 +62,23 @@ import type { WritingActionItem } from "./generated/WritingActionItem";
 
 // L'agenda 12 a son propre fichier : ses commandes et ses types sont ceux du pont.
 export * from "./agenda-12";
+export * from "./annotations";
 export * from "./app-status";
+export * from "./claude";
+export * from "./favorites";
 export * from "./index-status";
 export * from "./language";
 export * from "./mcp-servers";
+export * from "./meaning";
 export * from "./mind-map";
 export * from "./reporting";
+export * from "./voice";
 
 export type {
-  VoiceEventItem,
-  VoiceInputStatusItem,
-  VoiceLanguageItem,
-  VoiceSettingsItem,
-  ActionKindItem,
-  AgentStateItem,
-  AiWorkspaceItem,
   AppMenu,
-  AppToolItem,
   AssistantStatus,
   AttachedFile,
   ChosenFolder,
-  ClaudeEventItem,
-  ClaudeStatusItem,
-  ConnectionInfo,
-  ConnectionKeyItem,
-  LimitPeriodItem,
-  UsageWindowItem,
-  ClaudeModelItem,
-  EffortItem,
   EntryItem,
   CanvasArrowItem,
   CanvasCardItem,
@@ -140,19 +104,10 @@ export type {
   MindMapItem,
   MindNodeItem,
   PlaceItem,
-  TurnSettingsItem,
   DifferenceItem,
   ExportFile,
   ExportFormatItem,
-  FavoritesNoteItem,
-  RemovedLineItem,
-  MeaningOverviewItem,
-  MeaningProgressItem,
-  MeaningSearchItem,
-  MeaningUseItem,
   MenuEntryItem,
-  ModelDownloadItem,
-  ModelOverviewItem,
   StandardItem,
   WorkspaceChanged,
   WorkspaceInfo,
@@ -447,23 +402,6 @@ export const assistantStatus = () => invoke<AssistantStatus>("assistant_status")
 /** Ce que l'assistant d'écriture propose pour la sélection ; rien n'est écrit dans la note. */
 export const proposeRewriting = (action: WritingActionItem, selection: string) =>
   invoke<ProposalItem>("propose_rewriting", { action, selection });
-/** Si Claude Code est installé et connecté, sinon pourquoi et quoi faire ; le modèle n'est pas appelé. */
-export const claudeStatus = () => invoke<ClaudeStatusItem>("claude_status");
-/**
- * Envoie un message à Claude dans l'espace de travail ouvert, en continuant `conversation` (celle
- * de l'onglet de conversation, annoncée par `conversationStarted` ; `null` en commence une neuve),
- * avec le modèle et le niveau d'effort choisis ; se termine avec le tour. Après une lecture du web,
- * ses créations et modifications de notes sont retenues, sauf si `changesAllowed` (l'utilisateur
- * les autorise pour ce tour). Claude a aussi les outils de l'application, dont les modèles de note
- * (le dossier des modèles est celui que garde le moteur, fiche 0077). Les événements du tour
- * arrivent par `onClaudeEvent`.
- */
-export const sendToClaude = (
-  message: string,
-  conversation: string | null,
-  settings: TurnSettingsItem,
-  changesAllowed: boolean,
-) => invoke<null>("send_to_claude", { message, conversation, settings, changesAllowed });
 /** Le dossier des modèles de l'espace de travail ouvert, depuis sa racine ; `null` s'il n'en a pas choisi. */
 export const templatesFolder = () => invoke<string | null>("templates_folder");
 /** Choisit le dossier des modèles de l'espace de travail ouvert ; `null` pour aucun. */
@@ -472,129 +410,8 @@ export const setTemplatesFolder = (folder: string | null) =>
 /** Reprend les dossiers des modèles que l'interface gardait avant la fiche 0077 ; rend combien d'espaces ont été repris. */
 export const importTemplatesFolders = (chosen: TemplatesFolderItem[]) =>
   invoke<number>("import_templates_folders", { chosen });
-/** La note des favoris de l'espace de travail ouvert ; `null` s'il n'en a pas. */
-export const favoritesNote = () => invoke<FavoritesNoteItem | null>("favorites_note");
-/** Choisit la note `path` comme note des favoris ; seule une note simple convient. */
-export const chooseFavoritesNote = (path: string) =>
-  invoke<FavoritesNoteItem>("choose_favorites_note", { path });
-/** Crée la note des favoris titrée `title` dans `folder` (`""` : la racine), la choisit et la rend. */
-export const createFavoritesNote = (title: string, folder: string) =>
-  invoke<FavoritesNoteItem>("create_favorites_note", { title, folder });
-/** L'espace de travail ouvert n'a plus de note des favoris ; la note n'est pas supprimée. */
-export const stopUsingFavoritesNote = () => invoke<null>("stop_using_favorites_note");
-/** Le contenu `path` est-il en favori (étoile pleine) ? */
-export const isFavorite = (path: string) => invoke<boolean>("is_favorite", { path });
-/** Met le contenu `path` en favori : une ligne de lien à la fin de la note des favoris. */
-export const addFavorite = (path: string) => invoke<null>("add_favorite", { path });
-/** Retire le contenu `path` des favoris, sans confirmation ; rend les lignes retirées, pour annuler. */
-export const removeFavorite = (path: string) =>
-  invoke<RemovedLineItem[]>("remove_favorite", { path });
-/** Remet à leur place les lignes d'un retrait, telles que `removeFavorite` les a rendues. */
-export const restoreFavorites = (removed: readonly RemovedLineItem[]) =>
-  invoke<null>("restore_favorites", { removed });
-/** Arrête le tour en cours (ce que Claude a déjà écrit reste écrit), ou annule la connexion en cours. */
-export const stopClaude = () => invoke<null>("stop_claude");
-/** Déconnecte Claude Code de son compte Claude, pour tout le Mac (Terminal et VS Code compris). */
-export const connectionInfo = () => invoke<ConnectionInfo>("connection_info");
-export const createConnectionKey = () => invoke<ConnectionInfo>("create_connection_key");
-export const revokeConnectionKey = () => invoke<null>("revoke_connection_key");
-/** Les outils offerts aux IA, par partie : nom, partie et clé du résumé du catalogue (fiche 0110). */
-export const listAppTools = () => invoke<AppToolItem[]>("list_app_tools");
-/** Les espaces de travail et leur case « autorisé pour les IA » (fiche 0074). */
-export const listAiWorkspaces = () => invoke<AiWorkspaceItem[]>("list_ai_workspaces");
-/** Coche ou décoche un espace de travail pour les IA ; rend la liste à jour. */
-export const setWorkspaceAllowed = (name: string, allowed: boolean) =>
-  invoke<AiWorkspaceItem[]>("set_workspace_allowed", { name, allowed });
-export const logOutOfClaude = () => invoke<null>("log_out_of_claude");
-/**
- * Connecte Claude Code à un compte Claude, pour tout le Mac : le navigateur s'ouvre sur la page de
- * connexion, dont l'adresse arrive par `onClaudeSignIn` ; se termine avec la connexion.
- */
-export const logInToClaude = () => invoke<null>("log_in_to_claude");
-/** Même nom côté Rust (`CLAUDE_SIGN_IN`). */
-const CLAUDE_SIGN_IN = "claude-sign-in";
-/** Prévient de l'adresse de la page de connexion pendant une connexion de Claude Code. */
-export const onClaudeSignIn = (handler: (address: string) => void) =>
-  listen<string>(CLAUDE_SIGN_IN, (event) => handler(event.payload));
-/** Même nom côté Rust (`CLAUDE_SHOWS_NOTE`). */
-const CLAUDE_SHOWS_NOTE = "claude-shows-note";
-/** Claude montre une note à l'utilisateur (outil de l'application) : son chemin, à ouvrir. */
-export const onClaudeShowsNote = (handler: (path: string) => void) =>
-  listen<string>(CLAUDE_SHOWS_NOTE, (event) => handler(event.payload));
-/** Même nom côté Rust (`CLAUDE_ASKS_VIEW`). */
-const CLAUDE_ASKS_VIEW = "claude-asks-view";
-/** Claude demande ce que l'utilisateur regarde : le numéro de la demande, à rendre à `answerView`. */
-export const onClaudeAsksView = (handler: (request: number) => void) =>
-  listen<number>(CLAUDE_ASKS_VIEW, (event) => handler(event.payload));
-/** Ce que l'utilisateur regarde, en réponse à la demande `request` : la note de la colonne active et le texte sélectionné. */
-export const answerView = (request: number, note: string | null, selection: string) =>
-  invoke<null>("answer_view", { request, note, selection });
-/** Même nom côté Rust (`CLAUDE_EVENT`). */
-const CLAUDE_EVENT = "claude-event";
-/** Prévient de chaque événement de Claude du tour en cours, dès qu'il arrive. */
-export const onClaudeEvent = (handler: (event: ClaudeEventItem) => void) =>
-  listen<ClaudeEventItem>(CLAUDE_EVENT, (event) => handler(event.payload));
 /** Ouvre l'adresse web `address` dans le navigateur du Mac ; rien d'autre ne s'ouvre ainsi. */
 export const openWebAddress = (address: string) => invoke<null>("open_web_address", { address });
 /** Ouvre ce que vise la cible d'un lien Markdown de la note : adresse web dans le navigateur, pièce jointe avec l'application du Mac. */
 export const openLinkTarget = (path: string, target: string) =>
   invoke<null>("open_link_target", { path, target });
-
-/** L'état de la recherche par le sens : modèle choisi, chaque modèle, index de sens, calcul. */
-export const meaningOverview = () => invoke<MeaningOverviewItem>("meaning_overview");
-/** Choisit le modèle de sens, désigné par son nom (`e5-small`, `e5-large`). */
-export const chooseMeaningModel = (model: string) =>
-  invoke<null>("choose_meaning_model", { model });
-/** Télécharge un modèle de sens ; se termine avec le téléchargement, dont l'avancement arrive par `onModelDownload`. */
-export const downloadMeaningModel = (model: string) =>
-  invoke<null>("download_meaning_model", { model });
-/** Annule le téléchargement du modèle en cours, s'il y en a un. */
-export const cancelModelDownload = () => invoke<null>("cancel_model_download");
-/** Supprime un modèle de sens du Mac. */
-export const removeMeaningModel = (model: string) =>
-  invoke<null>("remove_meaning_model", { model });
-/** Reconstruit l'index de sens de l'espace de travail ouvert ; les vecteurs se recalculent ensuite. */
-export const rebuildMeaning = () => invoke<null>("rebuild_meaning");
-/** Les notes de tout l'espace de travail dont le sens est le plus proche de `query` (sans les mots), et ce qu'il est advenu du sens. */
-export const searchNotesByMeaning = (query: string) =>
-  invoke<MeaningSearchItem>("search_notes_by_meaning", { query });
-/** Les notes dont le sens est le plus proche de la note `path` : dix au plus. */
-export const relatedNotes = (path: string) => invoke<NoteListItem[]>("related_notes", { path });
-/** Même nom côté Rust (`MEANING_PROGRESS_EVENT`). */
-const MEANING_PROGRESS_EVENT = "meaning-progress";
-/** Prévient de l'avancement du calcul des vecteurs de sens, en arrière-plan. */
-export const onMeaningProgress = (handler: (progress: MeaningProgressItem) => void) =>
-  listen<MeaningProgressItem>(MEANING_PROGRESS_EVENT, (event) => handler(event.payload));
-/** Même nom côté Rust (`MODEL_DOWNLOAD_EVENT`). */
-const MODEL_DOWNLOAD_EVENT = "model-download";
-/** Prévient de l'avancement du téléchargement d'un modèle de sens. */
-export const onModelDownload = (handler: (progress: ModelDownloadItem) => void) =>
-  listen<ModelDownloadItem>(MODEL_DOWNLOAD_EVENT, (event) => handler(event.payload));
-
-/** L'état de la saisie vocale : le micro peut-il servir, l'accès, la langue utilisée, les langues du Mac. */
-export const voiceInputStatus = () => invoke<VoiceInputStatusItem>("voice_input_status");
-/** Le raccourci et les bips de la saisie vocale. */
-export const voiceInputSettings = () => invoke<VoiceSettingsItem>("voice_input_settings");
-/** Choisit le raccourci de la saisie vocale (`null` : Ctrl+Maj+D) ; rend les réglages, le raccourci écrit comme dans les menus. */
-export const chooseVoiceShortcut = (shortcut: string | null) =>
-  invoke<VoiceSettingsItem>("choose_voice_shortcut", { shortcut });
-/** Choisit si la saisie vocale bippe au début et à la fin. */
-export const chooseVoiceBeeps = (beeps: boolean) =>
-  invoke<VoiceSettingsItem>("choose_voice_beeps", { beeps });
-/** Choisit la langue de la saisie vocale (`id` comme `fr-FR`) ; `null` : la langue du Mac. Refusé pendant l'écoute. */
-export const chooseVoiceLanguage = (language: string | null) =>
-  invoke<null>("choose_voice_language", { language });
-/** Prépare le modèle d'une langue (le télécharge s'il manque) ; rend la main quand il est prêt. */
-export const prepareVoiceLanguage = (language: string) =>
-  invoke<null>("prepare_voice_language", { language });
-/** Démarre la saisie vocale et rend la main aussitôt ; la suite arrive par `onVoiceInputEvent`. */
-export const startVoiceInput = () => invoke<null>("start_voice_input");
-/** Arrête la saisie vocale en cours (sans effet s'il n'y en a pas) : le texte provisoire est fixé, puis vient la fin. */
-export const stopVoiceInput = () => invoke<null>("stop_voice_input");
-/** Ouvre la page Confidentialité des réglages de macOS, où l'on rend l'accès au micro. */
-export const openVoicePrivacySettings = () => invoke<null>("open_voice_privacy_settings");
-/** Même nom côté Rust (`VOICE_INPUT_EVENT`). */
-const VOICE_INPUT_EVENT = "voice-input-event";
-/** Les événements de la saisie vocale, dans l'ordre, jusqu'à `ended`. */
-export const onVoiceInputEvent = (handler: (event: VoiceEventItem) => void) =>
-  listen<VoiceEventItem>(VOICE_INPUT_EVENT, (event) => handler(event.payload));

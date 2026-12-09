@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use domain::crm::{CrmKind, fiche_segments};
 use domain::mind_map::{is_mind_map, segments as node_segments};
-use domain::segments::{Segment, segments};
+use domain::segments::{Segment, annotated_segments, segments};
 use domain::title::displayed_title_of_note;
 use domain::{ContentType, Folder, Modified, NotePath, NoteSummary};
 
@@ -15,7 +15,9 @@ use crate::{IndexedNote, MeaningIndex, MeaningIndexError, NoteIndex, NoteStamp, 
 use domain::search::SearchQuery;
 
 /// Les segments de la note `note` de contenu `content` : son titre affiché sert de titre de
-/// note. Un cahier de recherche est segmenté comme une note (ses entrées n'ont pas de segments) ;
+/// note. Une note ordinaire est segmentée sur son texte sans annotations, puis un segment par texte
+/// d'annotation (`doc/specs/annotations.md`). Un cahier de recherche est segmenté comme une note
+/// écrite telle quelle (ses entrées n'ont pas de segments) ;
 /// une carte mentale donne un segment par nœud (fiche 0050) ; un canvas est segmenté sur les
 /// textes qu'il montre (fiche 0052) ; une fiche du CRM donne un segment, sous le titre de son CRM
 /// que `words` connaît (fiche 0058).
@@ -46,6 +48,9 @@ pub fn note_segments(
         if let Some(found) = fiche_segments(&summary, crm_title.as_deref(), content) {
             return Ok(found);
         }
+    }
+    if ContentType::of(content).is_annotable() {
+        return Ok(annotated_segments(&title, content));
     }
     Ok(segments(&title, content))
 }
@@ -136,6 +141,7 @@ mod tests {
     use crate::testing::InMemoryNoteStore;
     use crate::use_cases::{RebuildIndex, RefreshIndex};
     use crate::{IndexedStore, MemoryIndex, MemoryMeaningIndex, NoteStore};
+    use domain::segments::{SegmentKind, annotated_segments};
     use domain::{FileName, MeaningModel, MeaningVector};
 
     use crate::{PendingSegment, SegmentId};
@@ -179,7 +185,7 @@ mod tests {
             let mut known = Vec::new();
             for summary in self.words.all_notes().unwrap() {
                 let content = self.words.content(summary.path()).unwrap().unwrap();
-                let expected = segments(summary.title(), &content);
+                let expected = note_segments(&*self.words, summary.path(), &content).unwrap();
                 assert_eq!(
                     self.meaning.segments_of(summary.path()),
                     expected,
@@ -204,6 +210,62 @@ mod tests {
         assert_eq!(untitled[0].heading(), "tarte-aux-pommes");
         let new = note_segments(&words, &path("sans-titre.md"), "texte").unwrap();
         assert_eq!(new[0].heading(), "Sans titre");
+    }
+
+    const ANNOTATED: &str = "# A\n\nle ==devis==[^a-7k2q] refusé\n\n[^a-7k2q]: Vérifier le délai\n";
+
+    fn kinds(found: &[Segment]) -> Vec<(String, SegmentKind)> {
+        found
+            .iter()
+            .map(|s| (s.text().to_owned(), s.kind()))
+            .collect()
+    }
+
+    #[test]
+    fn an_ordinary_note_is_segmented_without_its_annotations_then_by_their_texts() {
+        let words = MemoryIndex::default();
+        let found = note_segments(&words, &path("a.md"), ANNOTATED).unwrap();
+        assert_eq!(found, annotated_segments("A", ANNOTATED));
+        assert_eq!(
+            kinds(&found),
+            [
+                ("le devis refusé".to_owned(), SegmentKind::Text),
+                ("Vérifier le délai".to_owned(), SegmentKind::Annotation),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_content_that_is_not_annotable_is_segmented_as_written() {
+        let words = MemoryIndex::default();
+        let notebook = format!("---\ntype: cahier-de-recherche\n---\n{ANNOTATED}");
+        let found = note_segments(&words, &path("c.md"), &notebook).unwrap();
+        assert_eq!(found, segments("A", &notebook));
+        assert!(found.iter().all(|s| s.kind() == SegmentKind::Text));
+    }
+
+    #[test]
+    fn changing_or_removing_an_annotation_changes_its_segment() {
+        let workspace = workspace(&[("a.md", ANNOTATED)]);
+        let annotations = |workspace: &Workspace| -> Vec<String> {
+            workspace
+                .meaning
+                .segments_of(&path("a.md"))
+                .iter()
+                .filter(|s| s.kind() == SegmentKind::Annotation)
+                .map(|s| s.text().to_owned())
+                .collect()
+        };
+        assert_eq!(annotations(&workspace), ["Vérifier le délai"]);
+        let changed = ANNOTATED.replace("délai", "budget");
+        workspace.store.write(&path("a.md"), &changed).unwrap();
+        assert_eq!(annotations(&workspace), ["Vérifier le budget"]);
+        workspace
+            .store
+            .write(&path("a.md"), "# A\n\nle devis refusé\n")
+            .unwrap();
+        assert!(annotations(&workspace).is_empty());
+        workspace.assert_in_step();
     }
 
     #[test]

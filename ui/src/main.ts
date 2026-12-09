@@ -1,28 +1,24 @@
 // Assemblage (chargé par entry.ts, après le choix de la langue) : crée chaque partie de l'interface et les relie, sans logique (le fonctionnement vit sous app/, doc/developpement/code.md).
 import * as bridge from "./bridge";
-import { createClaudeColumn } from "./app/claude-column";
-import { createConnectAi } from "./app/connect-ai";
+import { createClaudeParts } from "./app/claude-parts";
 import { createOpenColumns } from "./app/columns";
 import { connectAppMenu } from "./app/app-menu";
 import { connectButtons } from "./app/buttons";
 import { connectCommands } from "./app/commands";
 import { connectColumnBars } from "./app/column-bars";
 import { createCurrentScreen } from "./app/current-screen";
-import { createExport } from "./app/export";
+import { createDialogs } from "./app/dialogs";
 import { createFoldMemory } from "./app/fold-memory";
 import { createFavorites } from "./app/favorites";
-import { createMcpServers } from "./app/mcp-servers";
 import { createFolders } from "./app/folders";
 import { followColumns } from "./app/follow-columns";
-import { createHistory } from "./app/history";
-import { createNoteRenaming } from "./app/renaming";
-import { createJournal } from "./app/journal";
-import { createReporting } from "./app/reporting";
 import { createLayoutMemory } from "./app/layout-memory";
 import { createWorkspace } from "./app/workspace";
+import { createWorkspaceContents } from "./app/workspace-contents";
 import { createWorkspaces } from "./app/workspaces";
 import { createMessages } from "./app/messages";
 import { createNewContents } from "./app/new-contents";
+import { createNoteActions } from "./app/note-actions";
 import { paneMaker } from "./app/panes";
 import { createRecentNotes } from "./app/recent-notes";
 import { savingEvents } from "./app/saving";
@@ -31,19 +27,17 @@ import { screenActions } from "./app/screen-actions";
 import { createSearch } from "./app/search";
 import { connectSettings } from "./app/settings";
 import { createTags } from "./app/tags";
-import { createTemplates } from "./app/templates";
 import { createTrash } from "./app/trash";
 import { createVoiceInput } from "./app/voice-input";
-import { createWritingAssistant } from "./app/writing-assistant";
+import { selectionMenu } from "./app/selection-menu";
 import { connectWritingModes } from "./app/writing-modes";
-import { askTrash, askWorkspaceRemoval } from "./components/assembled/confirmation";
 import { createLayout } from "./screens/layout";
-import { askName } from "./screens/name-prompt";
 import { renderScreen, type ScreenActions } from "./screens/screen-view";
 import { createSharedNotes } from "./screens/shared-notes";
 import { connectWindowDisplay } from "./screens/window-display";
 const layout = createLayout(document.querySelector<HTMLElement>("#app") as HTMLElement);
 const messages = createMessages(layout.status, bridge.errorMessage);
+const dialogs = createDialogs(layout.confirmation);
 const { run } = messages;
 const foldMemory = createFoldMemory(localStorage);
 const screen = createCurrentScreen((s) => (renderScreen(layout, s, actions), foldMemory.save(s)));
@@ -69,7 +63,7 @@ const folders = createFolders({
   ...{ refreshList: workspace.refreshList, recent, list: layout.foldersList, run },
 });
 const trash = createTrash({
-  ...{ backend: bridge, screen, columns, ask: askTrash.bind(null, layout.confirmation) },
+  ...{ backend: bridge, screen, columns, ask: dialogs.trash },
   ...{ refreshList: workspace.refreshList, refreshTags: workspace.refreshTags },
 });
 const tags = createTags({ backend: bridge, screen, columns, run });
@@ -86,33 +80,23 @@ const settings = connectSettings(
     groups: () => [templates, journal, reporting, workspace, meaning, voice, favorites, mcp, ai],
   },
 );
-const mcp = createMcpServers({ backend: bridge, error: messages.error });
-const ai = createConnectAi({ ...messages, backend: bridge, dialog: layout.confirmation });
-const templates = createTemplates({
-  ...{ backend: bridge, storage: localStorage, screen, columns, workspace },
-  ...{ picker: layout.picker, show: messages.show, run },
-});
 const base = { backend: bridge, screen, columns, workspace };
-const journal = createJournal({ ...base, storage: localStorage });
-const reporting = createReporting({ ...base, run });
+const { templates, journal, reporting } = createWorkspaceContents({
+  ...{ ...base, storage: localStorage, picker: layout.picker, show: messages.show, run },
+});
 const notebooks = createNewContents({ ...messages, ...base, dialog: layout.confirmation });
-const exporting = createExport({
-  ...{ backend: bridge, columns, workspacePath: workspace.path, picker: layout.picker },
-  ...{ sheet: layout.printSheet, storage: localStorage, show: messages.show, run },
+const { exporting, history, renaming } = createNoteActions({
+  ...{ ...messages, backend: bridge, columns, recent, workspace, layout, storage: localStorage },
 });
-const history = createHistory({ ...messages, backend: bridge, columns, layout });
-const renaming = createNoteRenaming({
-  ...{ ...messages, backend: bridge, columns, recent, workspace, dialog: layout.confirmation },
-});
-const assistant = createWritingAssistant({ ...messages, backend: bridge, columns, layout });
-const claude = createClaudeColumn({
-  ...{ backend: bridge, layout, workspace, openNote: (path) => actions.open(path) },
-  ...{ error: messages.error, columns, storage: localStorage },
+const { assistant, annotating } = selectionMenu({ ...messages, backend: bridge, columns, layout });
+const { claude, mcp, ai } = createClaudeParts({
+  ...{ ...messages, backend: bridge, layout, workspace, columns, storage: localStorage },
+  ...{ openNote: (path) => actions.open(path), dialog: layout.confirmation },
 });
 const workspaces = createWorkspaces({
   ...{ backend: bridge, screen, columns, workspace, picker: layout.picker, run },
-  askName: (options) => askName(layout.confirmation, options),
-  askRemoval: (name) => askWorkspaceRemoval(layout.confirmation, name),
+  askName: dialogs.name,
+  askRemoval: dialogs.removal,
 });
 const favorites = createFavorites({
   ...{ backend: bridge, screen, columns, workspace, settings, picker: layout.picker, run },
@@ -134,13 +118,12 @@ const actions: ScreenActions = screenActions({
   ...{ exporting, history, renaming, notebooks, settings, run },
 });
 connectButtons(layout, {
-  ...{ ...messages, workspaces, search, trash, folders, actions, templates, screen },
-  favorites,
+  ...{ ...messages, workspaces, search, trash, folders, actions, templates, screen, favorites },
 });
 const win = connectWindowDisplay(layout, { ...messages, window: bridge, storage: localStorage });
 const commands = connectCommands({
   ...{ backend: bridge, screen, columns, writing, window: win, run },
-  ...{ picker: layout.picker, searchField: layout.searchField, exporting, assistant },
+  ...{ picker: layout.picker, searchField: layout.searchField, exporting, assistant, annotating },
   ...{ workspace, workspaces, templates, journal, folders, trash, settings, tags, recent, history },
   ...{ claude, notebooks, reporting, meaning, voice },
 });

@@ -8,10 +8,14 @@ import { plainText } from "../rendering/note-text";
 import { noteStyles, styledHtml, withEmbeddedImages } from "../rendering/rich-text";
 import type { OpenColumns } from "./columns";
 import { copyText } from "./note-copy";
+import { type Whole, withoutAnnotationMarks } from "./annotated-text";
 import { imageIn } from "./panes";
 
 export interface RichCopyDeps {
-  readonly backend: Pick<typeof Bridge, "readNote" | "copyRichText" | "fileAddress">;
+  readonly backend: Pick<
+    typeof Bridge,
+    "readNote" | "readAnnotations" | "copyRichText" | "fileAddress"
+  >;
   readonly columns: Pick<OpenColumns, "current" | "flushedPath" | "activePane">;
   /** Le dossier de l'espace de travail ouvert, où sont les images des notes. */
   workspacePath(): string;
@@ -39,8 +43,15 @@ async function imageData(src: string): Promise<string | null> {
   });
 }
 
-/** Pose `markdown`, écrit dans la note `path`, dans le presse-papiers, puis le dit. */
-async function copy(deps: RichCopyDeps, path: string, markdown: string, done: string) {
+/** Pose `markdown`, écrit dans la note `path`, dans le presse-papiers, puis le dit ; les annotations y sont du texte ordinaire. */
+async function copy(
+  deps: RichCopyDeps,
+  path: string,
+  written: string,
+  done: string,
+  whole?: Whole,
+) {
+  const markdown = await withoutAnnotationMarks(deps.backend, written, whole);
   const html = await noteHtml(markdown, {
     resolveImage: (src) => imageIn(deps.workspacePath(), path, src, deps.backend.fileAddress),
   });
@@ -62,6 +73,13 @@ export function copyNote(deps: RichCopyDeps, path?: string): void {
       text.path,
       text.markdown,
       text.selection ? t("export-selection-copiee") : t("export-note-copiee"),
+      text.selection ? selectionIn(deps) : undefined,
     ),
   );
+}
+
+/** La note de la colonne active, entière, et la place de sa sélection : de là se lisent les annotations de la sélection. */
+function selectionIn({ columns }: RichCopyDeps): Whole {
+  const { editor } = columns.activePane();
+  return { text: editor.content(), from: editor.selectedRange().from };
 }

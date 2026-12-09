@@ -14,6 +14,7 @@ const deps = {
   recent: { paths: () => [] },
   voice: { toggle: () => undefined, escape: () => false, inField: () => false },
   tags: { clear: () => false },
+  annotating: { annotate: () => undefined, unavailable: () => null },
   run: () => undefined,
 } as unknown as CommandsDeps;
 const actions = connectCommands(deps);

@@ -45,6 +45,7 @@ describe("palette de commandes", () => {
       ["correct-selection", "Corriger la sélection", "Ctrl+Cmd+K"],
       ["rephrase-selection", "Reformuler la sélection", "Ctrl+Cmd+R"],
       ["summarize-selection", "Résumer la sélection", "Ctrl+Cmd+U"],
+      ["annotate-selection", "Annoter la sélection", "Cmd+Maj+M"],
       ["voice-input", "Saisie vocale", "Ctrl+Maj+D"],
       ["toggle-focus", "Mode focus", "Cmd+Maj+F"],
       ["toggle-typewriter", "Mode machine à écrire", "Cmd+Maj+T"],
@@ -95,6 +96,7 @@ describe("palette de commandes", () => {
       "Nouvelle note depuis un modèle",
       "Rechercher dans toutes les notes",
       "Rechercher dans la note",
+      "Annoter la sélection",
       "Plan de la note",
       "À propos de MALOREAN Notes",
     ]);

@@ -506,8 +506,9 @@ button {
   width: 1.2em;
   color: var(--muted);
 }
-/* Dit aux lecteurs d'écran ce que la coche montre (« ouvert »), sans rien montrer à l'écran. */
-.context-menu-state {
+/* Lu seulement par les lecteurs d'écran, sans rien montrer à l'écran : le nom d'état d'un choix coché du menu
+   (« ouvert »), l'annonce du panneau des annotations (design-system.md, § 4.1). */
+.screen-reader-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -2214,9 +2215,19 @@ input.dictating {
   color: var(--muted);
 }
 .picker-detail,
+.picker-reason,
 .picker-empty {
   color: var(--muted);
   font-size: var(--ui-label-size);
+}
+/* Un choix grisé : pas de survol ni de clic, sa raison passe sous son nom, sur toute la largeur. */
+.picker-option-disabled {
+  flex-wrap: wrap;
+  color: var(--muted);
+  cursor: default;
+}
+.picker-reason {
+  flex-basis: 100%;
 }
 .picker-empty {
   display: block;

@@ -37,7 +37,7 @@ describe("jeu d'icônes de l'application", () => {
   it("contient les sept contenus du menu de création, le chevron et les dessins des menus", () => {
     for (const { icon } of NEW_CONTENT_MENU) expect(APP_ICONS).toContain(icon);
     expect(APP_ICONS).toContain("chevron");
-    expect(APP_ICONS.length).toBe(61);
+    expect(APP_ICONS.length).toBe(62);
   });
 
   it("a les six dessins des catégories des réglages, dont les rayons de Claude et ceux repris de la barre et du canvas", () => {
@@ -46,6 +46,11 @@ describe("jeu d'icônes de l'application", () => {
     expect(shape(appIcon("palette"))).toBe(CANVAS_ICON_PATHS.palette.join("|"));
     expect(shape(appIcon("microphone"))).toBe(FORMAT_ICON_PATHS.microphone.join("|"));
     expect(appIcon("claude").querySelectorAll("path")).toHaveLength(12);
+  });
+
+  it("a le dessin d'« Annoter » : une bulle de dialogue (queue en bas à gauche) et une ligne de texte", () => {
+    expect(APP_ICONS).toContain("annotate");
+    expect(shape(appIcon("annotate"))).toBe("M4 5h16v11H9l-5 4z|M8 10.5h8");
   });
 
   it("a deux dessins pour le bouton des panneaux latéraux : panneau plein (montrés), panneau vide (cachés)", () => {

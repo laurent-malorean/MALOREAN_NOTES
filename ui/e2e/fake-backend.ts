@@ -11,6 +11,8 @@ import {
   fakeConnectionState,
 } from "./fake-connection";
 import { type FakeExports, fakeExport } from "./fake-export";
+import { fakeAnnotatedSearch } from "./fake-annotations";
+import { fakeAnnotationCommands } from "./fake-annotation-gestures";
 import { type FakeHistory, fakeHistory, keepFakeVersion, moveFakeVersions } from "./fake-history";
 import { type FakeMenu, fakeMenu, fakeMenuState } from "./fake-menu";
 import { type FakeMeaning, fakeMeaning, fakeMeaningState } from "./fake-meaning";
@@ -313,7 +315,7 @@ function searchNotes(query: string, order?: string) {
       .split(new RegExp(`(${words.join("|")})`, "i"))
       .filter(Boolean)
       .map((part) => ({ text: part, matched: words.includes(folded(part)) }));
-  const shown = (text: string) => ({ excerpt: excerpt(text), preview: text });
+  const shown = (content: string) => fakeAnnotatedSearch(content, words, folded, excerpt);
   const sort = listOrder(order);
   return Object.entries(backend.notes)
     .filter(([, note]) => has(note.content))
@@ -454,10 +456,7 @@ const commands: Record<string, (args: Record<string, string>) => unknown> = {
   ...fakeRenaming(backend, {
     ...{ titleOf, slug, fingerprint: fingerprintOf, tick: () => (clock += 1) },
   }),
-  ...fakeMeaning(backend, {
-    ...{ notes: () => backend.notes, listItem, folded },
-    folderOf,
-  }),
+  ...fakeMeaning(backend, { notes: () => backend.notes, listItem, folded, folderOf }),
   search_notes: ({ query = "", order }) =>
     new Promise((resolve) =>
       setTimeout(() => resolve(searchNotes(query, order).slice(0, 100)), backend.searchDuration),
@@ -480,6 +479,7 @@ const commands: Record<string, (args: Record<string, string>) => unknown> = {
       })),
   ...fakeWorkspaces(params, backend, backend.rememberedWorkspace),
   ...fakeExport(backend),
+  ...fakeAnnotationCommands(), // lire, cible d'« Annoter », annoter, modifier, supprimer
   ...fakeHistory(backend, noteContent),
   list_notes: ({ folder = "", order }) =>
     Object.entries(backend.notes)

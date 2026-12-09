@@ -231,6 +231,7 @@ describe("icônes de tous les menus du clic droit", () => {
       modified: 0,
       excerpt: [],
       preview: "",
+      inAnnotation: null,
     };
     const row = { key: resultKey(result), result, alsoMeaning: false };
     container.append(

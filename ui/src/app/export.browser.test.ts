@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeColumns, settle } from "../../test-support/app-fixture";
+import { annotationsOf } from "../../test-support/annotations-read";
 import type { ExportFile } from "../bridge";
 import { createLayout } from "../screens/layout";
 import { columnsStarted, noteOpened } from "../state/columns";
@@ -8,6 +9,7 @@ import { createExport } from "./export";
 const root = document.createElement("div");
 const layout = createLayout(root);
 /** Une image de 1 × 1 point, lisible par le navigateur. */
+const ANNOTATED = "# Voyage\n\nUn ==mot==[^a-1111] ici.\n\n[^a-1111]: à vérifier\n";
 const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 function setup({
@@ -22,6 +24,8 @@ function setup({
     removeItem: (key: string) => void items.delete(key),
   };
   const log: string[] = [];
+  /** Les textes dont l'annotation est lue par Rust. */
+  const reads: string[] = [];
   const shown: string[] = [];
   const columns = fakeColumns(noteOpened(columnsStarted, "Travail/voyage.md"));
   const exporting = createExport({
@@ -29,6 +33,10 @@ function setup({
       readNote: async (path) => {
         log.push(`lire ${path}`);
         return { path, content, title: "Voyage", fingerprint: "f" };
+      },
+      readAnnotations: async (text) => {
+        reads.push(text);
+        return annotationsOf(text);
       },
       chooseExportFile: async (title, format, folder) => {
         log.push(`choisir ${title} ${format} ${folder}`);
@@ -64,7 +72,7 @@ function setup({
     show: (message) => shown.push(message),
     run: (action) => void action.catch((error: unknown) => log.push(`erreur ${String(error)}`)),
   });
-  return { exporting, items, log, columns, shown };
+  return { exporting, items, log, columns, shown, reads };
 }
 
 const options = () =>
@@ -128,6 +136,32 @@ describe("export d'une note", () => {
           '<img src="asset:///Notes/Travail/voyage.assets/vue.png" alt=""> ' +
           `<img src="${PIXEL}" alt=""></p>`,
       );
+  });
+
+  it("en PDF, la feuille montre le passage comme du texte ordinaire : ni marques, ni définition, ni surlignage, ni panneau", async () => {
+    const t = setup({ content: ANNOTATED });
+    t.exporting.exportNote();
+    choose("pdf");
+    await expect.poll(() => t.log.at(-1)).toContain("pdf /Docs/Voyage.pdf");
+    expect(layout.printSheet.innerHTML).toBe("<h1>Voyage</h1><p>Un mot ici.</p>");
+    expect(layout.printSheet.querySelector("[class*='annotation']")).toBeNull();
+    expect(t.reads).toEqual([ANNOTATED]);
+  });
+
+  it("en Markdown, le fichier voyage avec ses annotations : rien n'est lu ni retiré", async () => {
+    const t = setup({ content: ANNOTATED, chosen: { path: "/Docs/Voyage.md", folder: "/Docs" } });
+    t.exporting.exportNote();
+    choose("mark");
+    await settle();
+    expect(t.reads).toEqual([]);
+    expect(t.log.at(-1)).toBe("markdown Travail/voyage.md /Docs/Voyage.md");
+  });
+
+  it("à l'impression, la feuille montre le passage comme du texte ordinaire, sans marques ni définition", async () => {
+    const t = setup({ content: ANNOTATED });
+    t.exporting.printNote();
+    await expect.poll(() => t.log.at(-1)).toBe("imprimer <h1>Voyage</h1><p>Un mot ici.</p>");
+    expect(layout.printSheet.querySelector("[class*='annotation']")).toBeNull();
   });
 
   it("en PDF, WebKit attend que les images de la feuille soient chargées, ou en échec", async () => {

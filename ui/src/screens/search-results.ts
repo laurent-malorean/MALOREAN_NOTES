@@ -1,5 +1,6 @@
 // Un résultat de la liste de la fenêtre de recherche (fiche 0132) : icône de type, titre, mention « aussi proche par
-// le sens », dossier et date relative, type pour ce qui n'est pas une note, deux lignes d'extrait propre.
+// le sens », dossier et date relative, type pour ce qui n'est pas une note, « Dans une annotation » pour ce qu'une annotation
+// a fait trouver, deux lignes d'extrait propre.
 import type { SearchResultItem } from "../bridge";
 import { t } from "../i18n";
 import { relativeDateText } from "../i18n/dates";
@@ -105,6 +106,11 @@ function iconElement(result: SearchResultItem): HTMLElement {
   return element;
 }
 
+/** La ligne discrète qui dit qu'un résultat est trouvé par une annotation : au-dessus de l'extrait, et en tête de l'aperçu. */
+export function inAnnotationLine(): HTMLElement {
+  return line("span", "search-in-annotation", t("annotations-dans-une-annotation"));
+}
+
 /** Le haut d'un résultat : titre, mention « aussi proche par le sens », dossier et date. */
 function head(row: Row, context: ResultContext, meaning: boolean): HTMLElement {
   const element = document.createElement("span");
@@ -132,6 +138,7 @@ export function resultElement(
   body.append(head(row, context, meaning));
   if (result.contentType !== "note")
     body.append(line("span", "search-type", placeLabel(result.contentType, result.containerTitle)));
+  if (result.inAnnotation !== null) body.append(inAnnotationLine());
   const excerpt = excerptElement(result, meaning);
   if (excerpt !== null) body.append(excerpt);
   item.append(iconElement(result), body);

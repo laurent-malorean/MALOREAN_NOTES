@@ -42,7 +42,7 @@ test("un clic sur un lien ambigu n'ouvre aucun contenu : un message dit de préc
 }) => {
   await launch(page);
   await link(page, "Courses").first().click();
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.locator(".status")).toContainText(
     "Plusieurs contenus portent le nom « Courses »",
   );
   await expect(page.locator(".cm-line").first()).toHaveText("Lundi");

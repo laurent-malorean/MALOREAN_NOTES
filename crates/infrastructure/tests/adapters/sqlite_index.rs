@@ -9,6 +9,7 @@
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 
+use application::testing::index_annotations_contract::index_annotations_contract;
 use application::testing::index_contract::note_index_contract;
 use application::testing::index_links_contract::index_links_contract;
 use application::{IndexOpener, IndexedNote, NoteIndex, NoteStamp, StoreError, WorkspaceLocation};
@@ -55,6 +56,12 @@ fn the_sqlite_index_honours_the_contract() {
         index
     });
     index_links_contract(|| {
+        let dir = TempDir::new().unwrap();
+        let index = SqliteIndex::open(&dir.path().join("index.sqlite")).unwrap();
+        dirs.borrow_mut().push(dir);
+        index
+    });
+    index_annotations_contract(|| {
         let dir = TempDir::new().unwrap();
         let index = SqliteIndex::open(&dir.path().join("index.sqlite")).unwrap();
         dirs.borrow_mut().push(dir);

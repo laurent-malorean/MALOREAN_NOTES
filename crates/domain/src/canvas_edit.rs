@@ -8,7 +8,8 @@ use std::collections::HashSet;
 
 use crate::canvas::{Canvas, CanvasArrow, CanvasCard, CardKind, Rect};
 pub use crate::canvas_edit_input::*;
-use crate::canvas_edit_input::{address, file_path, listed, position, random, refuse, size_of};
+use crate::canvas_edit_input::{address, file_path, listed, position, refuse, size_of};
+use crate::random::random;
 
 impl Canvas {
     /// Un identifiant neuf : 16 chiffres hexadécimaux minuscules, différent de tous ceux du canvas.

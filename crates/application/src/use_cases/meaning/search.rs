@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use domain::plain_text::preview;
 use domain::ranking::best_note_scores;
 use domain::search::Excerpt;
+use domain::segments::SegmentKind;
 use domain::{ContentType, MeaningModel, NotePath, NoteSummary};
 
 use crate::use_cases::SearchResult;
@@ -15,7 +16,8 @@ use crate::{AppError, FoundSegment, MeaningModels, MeaningSearch, NoteIndex};
 pub const SEGMENTS_PER_NOTE: usize = 10;
 
 /// Les notes dont un segment ressemble le plus à la question, une note comptant par son meilleur
-/// segment, montré en extrait (titre de sa section et début de son texte).
+/// segment, montré en extrait (titre de sa section et début de son texte). Une note trouvée par un
+/// segment d'annotation est « Dans une annotation » et porte le texte de ce segment.
 #[derive(Debug)]
 pub struct SearchByMeaning<'a> {
     index: &'a dyn NoteIndex,
@@ -103,6 +105,9 @@ impl<'a> SearchByMeaning<'a> {
                 // Une carte mentale est trouvée par un de ses nœuds : c'est lui qu'on ouvrira.
                 result.node = segment.node().map(str::to_owned);
                 result.preview = preview(note.title(), segment.text());
+                // Trouvée par une annotation : « Dans une annotation », comme la recherche par mots.
+                result.in_annotation =
+                    (segment.kind() == SegmentKind::Annotation).then(|| segment.text().to_owned());
                 Some(result)
             })
             .take(limit)
@@ -172,6 +177,32 @@ mod tests {
         let fixture = Fixture::computed(&NOTES);
         let found = search(&fixture).execute("farine", 10).unwrap();
         assert_eq!(found[0].preview, "farine levain eau");
+    }
+
+    #[test]
+    fn a_note_found_by_an_annotation_carries_its_text_and_shows_it() {
+        let fixture = Fixture::computed(&[
+            (
+                "a.md",
+                "# A\n\nle ==devis==[^a-7k2q] refusé\n\n[^a-7k2q]: reprendre avant lundi\n",
+            ),
+            ("b.md", "# B\n\nfarine levain"),
+        ]);
+        let found = search(&fixture).execute("lundi", 10).unwrap();
+        assert_eq!(found[0].title, "A");
+        assert_eq!(
+            found[0].in_annotation.as_deref(),
+            Some("reprendre avant lundi")
+        );
+        assert_eq!(
+            found[0].excerpt.parts(),
+            [ExcerptPart::Text("reprendre avant lundi".to_owned())]
+        );
+        assert_eq!(found[0].preview, "reprendre avant lundi");
+        let by_text = search(&fixture).execute("devis refusé", 10).unwrap();
+        assert_eq!(by_text[0].title, "A");
+        assert_eq!(by_text[0].in_annotation, None);
+        assert_eq!(by_text[0].preview, "le devis refusé");
     }
 
     #[test]

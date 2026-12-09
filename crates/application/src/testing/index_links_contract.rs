@@ -41,6 +41,7 @@ pub fn index_links_contract<I: NoteIndex>(empty_index: impl Fn() -> I) {
     an_action_only_gives_the_links_of_its_notes_description_and_comments(&empty_index());
     a_link_written_twice_is_given_once_and_two_notes_give_one_each(&empty_index());
     an_entry_link_a_folder_and_a_canvas_are_found_by_their_keys(&empty_index());
+    the_text_of_an_annotation_gives_no_link_but_a_passage_does(&empty_index());
 }
 
 fn a_note_gives_its_links_under_the_key_of_each_target(index: &impl NoteIndex) {
@@ -113,4 +114,16 @@ fn an_entry_link_a_folder_and_a_canvas_are_found_by_their_keys(index: &impl Note
         ["a.md -> Plan du projet.canvas"]
     );
     assert!(linked(index, "plan du projet").is_empty());
+}
+
+fn the_text_of_an_annotation_gives_no_link_but_a_passage_does(index: &impl NoteIndex) {
+    let annotated =
+        "# A\n\nVoir ==[[Plan]] ici==[^a-1111] et [[Courses]].\n\n[^a-1111]: voir [[Autre note]]\n";
+    index.put(&[note("a.md", annotated)]).unwrap();
+    assert_eq!(linked(index, "plan"), ["a.md -> Plan"]);
+    assert_eq!(linked(index, "courses"), ["a.md -> Courses"]);
+    assert!(linked(index, "autre note").is_empty());
+    let notebook = "---\ntype: cahier-de-recherche\n---\n# Labo\n\n==x==[^a-1111]\n\n[^a-1111]: voir [[Autre note]]\n";
+    index.put(&[note("labo.md", notebook)]).unwrap();
+    assert_eq!(linked(index, "autre note"), ["labo.md -> Autre note"]);
 }

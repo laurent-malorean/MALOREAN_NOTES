@@ -3,6 +3,7 @@ import { syntaxTree } from "@codemirror/language";
 import type { Extension } from "@codemirror/state";
 import { EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import { t } from "../../i18n";
+import { readAnnotationsIn } from "../annotations/annotation-field";
 import { type Heading, outlineOf } from "./outline";
 import { textButton } from "../../components/base/button";
 
@@ -42,7 +43,8 @@ export function outlinePanel(container: HTMLElement): Extension {
         // Stryker disable next-line EqualityOperator,ConditionalExpression: redessiner aussi quand rien n'a changé donnerait le même plan.
         const parsed = syntaxTree(update.startState) !== syntaxTree(update.state);
         // Stryker disable next-line ConditionalExpression: optimisation — redessiner à chaque mise à jour donnerait le même plan.
-        if (update.docChanged || parsed) render(update.view, container);
+        const annotated = readAnnotationsIn(update.startState) !== readAnnotationsIn(update.state);
+        if (update.docChanged || parsed || annotated) render(update.view, container);
       },
     };
   });

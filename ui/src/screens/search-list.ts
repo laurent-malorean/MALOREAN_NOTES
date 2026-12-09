@@ -10,6 +10,7 @@ import {
   type SearchRows,
 } from "../state/search-rows";
 import {
+  inAnnotationLine,
   message,
   type ResultContext,
   resultElement,
@@ -165,7 +166,21 @@ export function renderList(
   );
 }
 
-/** L'aperçu du résultat choisi : son titre et le début de son contenu en texte propre ; vide sans résultat. */
+/** L'annotation trouvée, en tête de l'aperçu d'un résultat « Dans une annotation » : sa ligne, puis son texte. */
+function foundAnnotation(remark: string): HTMLElement {
+  const text = document.createElement("p");
+  text.className = "search-preview-remark";
+  text.textContent = remark;
+  const block = document.createElement("div");
+  block.className = "search-preview-annotation";
+  block.append(inAnnotationLine(), text);
+  return block;
+}
+
+/**
+ * L'aperçu du résultat choisi : son titre, l'annotation trouvée s'il y en a une, puis le début de son contenu en texte
+ * propre ; vide sans résultat.
+ */
 export function renderPreview(container: HTMLElement, chosen: Row | null): void {
   const label = document.createElement("h2");
   label.className = "search-preview-label";
@@ -177,5 +192,8 @@ export function renderPreview(container: HTMLElement, chosen: Row | null): void 
   const text = document.createElement("p");
   text.className = "search-preview-text";
   text.textContent = chosen.result.preview;
-  container.replaceChildren(label, title, text);
+  const { inAnnotation } = chosen.result;
+  container.replaceChildren(
+    ...[label, title, ...(inAnnotation === null ? [] : [foundAnnotation(inAnnotation)]), text],
+  );
 }

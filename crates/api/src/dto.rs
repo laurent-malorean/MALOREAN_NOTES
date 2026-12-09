@@ -3,10 +3,9 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::ApiError;
-
 mod agenda_12;
 mod agenda_12_change;
+mod annotations;
 mod build;
 mod canvas;
 mod claude;
@@ -17,15 +16,18 @@ mod crm;
 mod crm_change;
 mod favorites;
 mod health;
+mod history;
 mod links;
 mod mcp_servers;
 mod meaning;
+mod menu;
 mod mind_map;
 mod reporting;
 mod templates;
 mod turn_settings;
 mod voice;
 mod warnings;
+mod writing;
 
 pub use agenda_12::{
     Agenda12CellItem, Agenda12ClosedItem, Agenda12EndItem, Agenda12EventDetailItem,
@@ -34,6 +36,14 @@ pub use agenda_12::{
 pub use agenda_12_change::{Agenda12ClosingItem, Agenda12EventChangeItem, Agenda12LayoutItem};
 pub(crate) use agenda_12_change::{
     columns as agenda_12_columns, country as agenda_12_country, month as agenda_12_month,
+};
+pub use annotations::{
+    AnnotatedPassageItem, AnnotationItem, AnnotationOutcomeItem, AnnotationRefusalItem,
+    AnnotationTargetItem, AnnotationTextChangeItem, AnnotationsItem, TextSpanItem,
+};
+pub(crate) use annotations::{
+    annotating_outcome, annotations_item, bytes_of, change_outcome, not_annotable_item,
+    refused_outcome, target_item,
 };
 pub use build::AppBuildItem;
 pub use canvas::{CanvasArrowItem, CanvasCardItem, CanvasExtraItem, CanvasFileItem, CanvasItem};
@@ -53,12 +63,14 @@ pub use crm_change::{
 };
 pub use favorites::{FavoritesNoteItem, RemovedLineItem};
 pub use health::{ComponentHealthItem, ComponentItem, HealthReasonItem, HealthStatusItem};
+pub use history::{DifferenceItem, DifferenceKind, VersionItem};
 pub use links::{LinkResolutionItem, LinkableItem};
 pub use mcp_servers::{McpServerItem, McpServersItem, ServerStateItem};
 pub use meaning::{
     MeaningOverviewItem, MeaningProgressItem, MeaningSearchItem, MeaningUseItem, ModelDownloadItem,
     ModelOverviewItem,
 };
+pub use menu::{AppMenu, MenuEntryItem, MenuRoleItem, StandardItem};
 pub use mind_map::{
     MindMapDropItem, MindMapEditItem, MindMapGestureItem, MindMapItem, MindNodeItem, PlaceItem,
 };
@@ -70,6 +82,7 @@ pub use voice::{
     VoiceAccessItem, VoiceEventItem, VoiceInputStatusItem, VoiceLanguageItem, VoiceSettingsItem,
 };
 pub use warnings::AppWarningsItem;
+pub use writing::{AssistantStatus, ProposalItem, WritingActionItem};
 
 /// L'espace de travail ouvert.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -260,6 +273,10 @@ pub struct SearchResultItem {
     pub excerpt: Vec<ExcerptPartItem>,
     /// Le début du contenu en texte propre, pour l'aperçu du résultat choisi.
     pub preview: String,
+    /// Le texte de l'annotation trouvée quand le résultat vient d'une annotation (« Dans une
+    /// annotation ») : des mots cherchés ne sont que dans les annotations de la note ; `null`
+    /// sinon.
+    pub in_annotation: Option<String>,
 }
 
 /// Un morceau d'extrait.
@@ -409,177 +426,6 @@ pub struct TrashInfo {
 pub struct AttachedFile {
     /// Le lien Markdown à insérer dans la note, là où le fichier a été collé ou glissé.
     pub markdown: String,
-}
-
-/// Un menu de la barre des menus du Mac : son titre et ses éléments, dans l'ordre.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
-pub struct AppMenu {
-    /// Le titre montré dans la barre ; celui du premier menu est remplacé par le nom de l'application.
-    pub title: String,
-    /// Le rôle que le Mac donne au menu, s'il en a un.
-    pub role: Option<MenuRoleItem>,
-    /// Les éléments du menu, de haut en bas.
-    pub entries: Vec<MenuEntryItem>,
-}
-
-/// Le rôle d'un menu pour le Mac : il y ajoute la liste des fenêtres, ou le champ d'aide.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
-pub enum MenuRoleItem {
-    /// Le menu Fenêtre.
-    Window,
-    /// Le menu Aide.
-    Help,
-}
-
-/// Un élément de menu : une commande de l'interface, un élément standard du Mac, ou un séparateur.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(tag = "kind", rename_all = "camelCase")]
-#[ts(export)]
-pub enum MenuEntryItem {
-    /// Une commande de l'interface, renvoyée à l'interface quand on la choisit.
-    Command {
-        /// L'identifiant de la commande, le même que dans la palette.
-        id: String,
-        /// Le nom montré.
-        label: String,
-        /// Le raccourci, écrit pour le Mac (`Cmd+Shift+N`), ou rien.
-        accelerator: Option<String>,
-        /// Faux pour un élément grisé.
-        enabled: bool,
-    },
-    /// Un élément que le Mac fait lui-même.
-    Standard {
-        /// Lequel.
-        item: StandardItem,
-        /// Le nom montré.
-        label: String,
-    },
-    /// Un trait entre deux groupes d'éléments.
-    Separator,
-}
-
-/// Les éléments standard du Mac, chacun avec son raccourci habituel.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
-pub enum StandardItem {
-    /// Services.
-    Services,
-    /// Masquer l'application (Cmd+H).
-    Hide,
-    /// Masquer les autres (Alt+Cmd+H).
-    HideOthers,
-    /// Tout afficher.
-    ShowAll,
-    /// Quitter (Cmd+Q).
-    Quit,
-    /// Annuler (Cmd+Z).
-    Undo,
-    /// Rétablir (Cmd+Maj+Z).
-    Redo,
-    /// Couper (Cmd+X).
-    Cut,
-    /// Copier (Cmd+C).
-    Copy,
-    /// Coller (Cmd+V).
-    Paste,
-    /// Tout sélectionner (Cmd+A).
-    SelectAll,
-    /// Placer dans le Dock (Cmd+M).
-    Minimize,
-    /// Réduire/agrandir.
-    Zoom,
-    /// Tout ramener au premier plan.
-    BringAllToFront,
-}
-
-/// Une version d'une note, dans l'historique.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
-pub struct VersionItem {
-    /// Son identifiant, à renvoyer pour la comparer ou la restaurer : `2026-11-18 14h30`. C'est
-    /// aussi sa date : l'interface l'écrit dans la langue de l'interface (fiche 0120).
-    pub id: String,
-}
-
-/// D'où vient un morceau de la comparaison de deux textes : une ligne entre la note actuelle et
-/// une version, ou des mots entre une sélection et sa proposition.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
-pub enum DifferenceKind {
-    /// Le morceau est dans les deux textes.
-    Same,
-    /// Le morceau n'est que dans le premier (la note actuelle, la sélection) : restaurer la
-    /// version ou accepter la proposition le retire.
-    Removed,
-    /// Le morceau n'est que dans le second (la version, la proposition) : restaurer la version ou
-    /// accepter la proposition le met.
-    Added,
-}
-
-/// Un morceau de la comparaison de deux textes : une ligne, ou des mots.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
-pub struct DifferenceItem {
-    /// D'où vient le morceau.
-    pub kind: DifferenceKind,
-    /// Son texte.
-    pub text: String,
-}
-
-/// Une action d'aide à l'écriture.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
-pub enum WritingActionItem {
-    /// Corriger l'orthographe, la grammaire et la ponctuation.
-    Correct,
-    /// Reformuler.
-    Rephrase,
-    /// Résumer.
-    Summarize,
-}
-
-impl From<WritingActionItem> for domain::writing::WritingAction {
-    fn from(action: WritingActionItem) -> Self {
-        match action {
-            WritingActionItem::Correct => Self::Correct,
-            WritingActionItem::Rephrase => Self::Rephrase,
-            WritingActionItem::Summarize => Self::Summarize,
-        }
-    }
-}
-
-/// Si l'assistant d'écriture peut répondre, sinon pourquoi.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(tag = "kind", rename_all = "camelCase")]
-#[ts(export)]
-pub enum AssistantStatus {
-    /// Les actions d'aide à l'écriture sont possibles.
-    Available,
-    /// Elles ne le sont pas, pour cette raison.
-    Unavailable {
-        /// Ce qui manque, et ce qu'on peut faire : le texte que l'interface traduit.
-        text: ApiError,
-    },
-}
-
-/// Ce que l'assistant d'écriture propose pour une sélection.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
-pub struct ProposalItem {
-    /// Le texte proposé à la place de la sélection.
-    pub text: String,
-    /// La sélection et la proposition comparées mot à mot.
-    pub differences: Vec<DifferenceItem>,
 }
 
 /// L'état de l'index de mots de l'espace de travail ouvert, tel que l'écran des réglages le montre.

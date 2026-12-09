@@ -3,8 +3,10 @@
   flex: 1 1 0;
   min-height: 0;
 }
-/* CodeMirror impose `display: flex !important` à son éditeur. */
-.column.crm-shown > .cm-editor {
+/* CodeMirror impose `display: flex !important` à son éditeur ; la colonne à deux zones (texte et panneau des
+   annotations) se cache avec lui. */
+.column.crm-shown > .cm-editor,
+.column.crm-shown > .note-body {
   display: none !important;
 }
 .crm {

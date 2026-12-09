@@ -4,6 +4,7 @@ import { t } from "../../i18n";
 import { shortcutText } from "../../state/shortcut-text";
 import { type AppIcon, appIcon } from "../base/icon";
 import { textButton } from "../base/button";
+import { setHelp } from "../base/tooltip";
 
 /** Un choix du menu. */
 export interface MenuEntry {
@@ -26,6 +27,11 @@ export interface MenuEntry {
   readonly icon?: AppIcon;
   /** Le raccourci du choix, écrit après son nom (décoratif : le nom du choix reste seul lu). */
   readonly shortcut?: string;
+  /**
+   * La bulle d'aide du choix, posée par `setHelp` : pour un choix grisé, la raison. Une entrée grisée n'est pas atteinte
+   * par les flèches et sa bulle n'est pas lue par un lecteur d'écran : le pied du menu (`note`) dit aussi la raison.
+   */
+  readonly help?: string;
 }
 
 /** Comment s'ouvre le menu. */
@@ -71,7 +77,7 @@ function checkColumn(mark: string): HTMLSpanElement {
 /** Le nom d'état, lu par les lecteurs d'écran et invisible à l'écran. */
 function stateSpan(name: string): HTMLSpanElement {
   const span = document.createElement("span");
-  span.className = "context-menu-state";
+  span.className = "screen-reader-only";
   span.textContent = ` ${name}`;
   return span;
 }
@@ -125,6 +131,7 @@ function entryButton(entry: MenuEntry, columns: Columns): HTMLButtonElement {
     else button.append(stateSpan(entry.stateName));
   }
   if (entry.separatorBefore === true) button.classList.add("separated");
+  if (entry.help !== undefined) setHelp(button, entry.help);
   button.disabled = entry.disabled === true;
   return button;
 }

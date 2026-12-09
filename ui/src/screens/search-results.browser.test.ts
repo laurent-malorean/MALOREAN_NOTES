@@ -12,7 +12,7 @@ const context: ResultContext = { workspaceName: "Notes", query: "pain" };
 function item(fields: Partial<SearchResultItem>): SearchResultItem {
   return {
     ...{ path: "a.md", title: "Courses", folder: "", contentType: "note", container: null },
-    ...{ containerTitle: null, node: null, modified: Date.now(), preview: "" },
+    ...{ containerTitle: null, node: null, modified: Date.now(), preview: "", inAnnotation: null },
     excerpt: [{ text: "rien", matched: false }],
     ...fields,
   };
@@ -152,6 +152,59 @@ describe("un résultat de la liste", () => {
     const element = show(item({}), { meaning: true, also: true });
     expect(text(element, ".search-excerpt")).toBe("[rien]");
     expect(text(element, ".search-also")).toBe("aussi");
+  });
+});
+
+describe("un résultat trouvé dans une annotation", () => {
+  const remark = { inAnnotation: "Délai de livraison ?" };
+
+  it("le dit sur une ligne discrète au-dessus de l'extrait, qui est celui de l'annotation", () => {
+    const element = show(
+      item({
+        ...remark,
+        excerpt: [
+          { text: "Délai", matched: true },
+          { text: " de livraison ?", matched: false },
+        ],
+      }),
+    );
+    expect(text(element, ".search-in-annotation")).toBe("Dans une annotation");
+    expect(text(element, ".search-excerpt")).toBe("Délai de livraison ?");
+    const lines = [...(element.querySelector(".search-text") as Element).children];
+    expect(lines.map((one) => one.className)).toEqual([
+      "search-head",
+      "search-in-annotation",
+      "search-excerpt",
+    ]);
+  });
+
+  it("ne le dit pas pour un résultat du contenu", () => {
+    expect(show(item({ inAnnotation: null })).querySelector(".search-in-annotation")).toBeNull();
+  });
+
+  it("le dit aussi pour un résultat du sens, sans guillemets de trop sur la ligne", () => {
+    const element = show(item(remark), { meaning: true });
+    expect(text(element, ".search-in-annotation")).toBe("Dans une annotation");
+    expect(text(element, ".search-excerpt")).toBe("« rien »");
+  });
+
+  it("garde la pastille « aussi proche par le sens » dans l'en-tête et ajoute la ligne", () => {
+    const element = show(item(remark), { also: true });
+    expect(text(element.querySelector(".search-head") as Element, ".search-also")).not.toBeNull();
+    expect(text(element, ".search-in-annotation")).toBe("Dans une annotation");
+  });
+
+  it("dit la ligne même sans extrait", () => {
+    const element = show(item({ ...remark, excerpt: [] }));
+    expect(text(element, ".search-in-annotation")).toBe("Dans une annotation");
+    expect(element.querySelector(".search-excerpt")).toBeNull();
+  });
+
+  it("suit la langue de l'interface", () => {
+    useCatalog({
+      "/locales/fr/annotations.ftl": "annotations-dans-une-annotation = In an annotation",
+    });
+    expect(text(show(item(remark)), ".search-in-annotation")).toBe("In an annotation");
   });
 });
 

@@ -19,8 +19,11 @@ const SLACK = 1.5;
 const ONE_LINE =
   'button, [role="tab"], [role="menuitem"], [role="option"], summary, .context-menu-label, .claude-tab-title';
 
-/** Du texte que l'utilisateur écrit ou dont le défilement est voulu (l'éditeur) : pas un libellé. */
-const NOT_LABELS = ".cm-editor, .terminal, [data-scrolls]";
+/**
+ * Du texte que l'utilisateur écrit ou dont le défilement est voulu (l'éditeur), ou que seuls les lecteurs d'écran lisent
+ * (rogné à un point par construction) : pas un libellé.
+ */
+const NOT_LABELS = ".cm-editor, .terminal, [data-scrolls], .screen-reader-only";
 
 function isShown(element: Element): boolean {
   const style = getComputedStyle(element);
@@ -155,7 +158,19 @@ export function overflowsOf(page: Page): Promise<Overflow[]> {
   return page.evaluate(script) as Promise<Overflow[]>;
 }
 
+/**
+ * Attend que l'écran soit peint : une disposition qui suit une largeur par un `ResizeObserver` (la colonne à deux zones,
+ * `ui/src/screens/note-zones.ts`) se range après la mise en page qui suit un changement de largeur, avant que l'image
+ * soit peinte ; lue juste après une touche, la page montrerait encore un état que l'utilisateur ne voit jamais.
+ */
+function paintedFrame(page: Page): Promise<unknown> {
+  return page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+}
+
 /** Échoue si l'écran montre un texte coupé ou qui déborde ; `where` dit de quel écran il s'agit. */
 export async function expectNoOverflow(page: Page, where: string): Promise<void> {
+  await paintedFrame(page);
   expect(await overflowsOf(page), `texte coupé ou débordant : ${where}`).toEqual([]);
 }

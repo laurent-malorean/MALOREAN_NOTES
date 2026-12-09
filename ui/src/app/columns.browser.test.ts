@@ -87,6 +87,7 @@ describe("colonnes et onglets de l'application", () => {
       node: null,
       excerpt: [],
       preview: "",
+      inAnnotation: null,
     };
     const start = workspaceScreen([listed("a.md", "Note A")], (screen) => ({
       ...screen,

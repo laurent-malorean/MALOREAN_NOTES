@@ -16,7 +16,11 @@ const NOTEBOOK = "---\ntype: cahier-de-recherche\n---\n# Levures\n";
 const CRM = "---\ntype: crm\n---\n# Clients\n";
 const AGENDA = "---\ntype: agenda-12\n---\n# Salons\n";
 const NOTES = {
-  "courses.md": { content: "# Courses\n- lait\n\nVoir [[Plan]].", modified: 90 },
+  "courses.md": {
+    content:
+      "# Courses\n- ==lait==[^a-1111]\n\nVoir [[Plan]].\n\n[^a-1111]: Entier ou demi-écrémé ?\n",
+    modified: 90,
+  },
   "Tout/billet.md": {
     content: "# Billet\n\n[Billet.pdf](billet.assets/Billet.pdf)\n",
     modified: 85,
@@ -77,6 +81,14 @@ const openIn = async (page: Page, title: string) => {
   await page.locator(".note-item", { hasText: title }).click();
 };
 
+/** Le panneau des annotations : la carte survolée montre son bouton de suppression, nommé, avec sa bulle d'aide. */
+async function hoverAnnotationCard(page: Page) {
+  await page.locator(".annotation-card").hover();
+  const remove = page.getByRole("button", { name: "Supprimer l'annotation" });
+  await expect(remove).toBeVisible();
+  await expect(remove).toHaveAttribute("title", "Supprimer l'annotation");
+}
+
 test("tout bouton-icône d'un écran principal a un nom d'aide", async ({ page }) => {
   await launch(page);
   const found: Record<string, string[]> = {};
@@ -84,6 +96,8 @@ test("tout bouton-icône d'un écran principal a un nom d'aide", async ({ page }
     found[screen] = await unnamedButtons(page);
   };
   await check("note");
+  await hoverAnnotationCard(page);
+  await check("note annotée, carte d'annotation survolée");
   await page.evaluate(() => window.backend.chooseMenu("toggle-claude-column"));
   await expect(page.getByRole("region", { name: "Claude Code" })).toBeVisible();
   await check("colonne Claude");

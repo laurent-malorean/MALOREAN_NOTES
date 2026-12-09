@@ -254,7 +254,8 @@ button.crm-name:hover {
   flex: 1 1 0;
   min-height: 0;
 }
-.column.fiche-shown > .cm-editor {
+.column.fiche-shown > .cm-editor,
+.column.fiche-shown > .note-body {
   display: none !important;
 }
 .crm-fiche {

@@ -5,6 +5,7 @@ import { crm } from "../../test-support/crm-fixture";
 import { fakeBackend } from "../../test-support/pane-fixture";
 import type { LinkResolutionItem } from "../bridge";
 import { createSharedNotes } from "../screens/shared-notes";
+import { fakeAnnotationsItem } from "../../e2e/fake-annotations";
 import { paneMaker } from "./panes";
 
 describe("éditeur d'une colonne", () => {
@@ -43,6 +44,49 @@ describe("éditeur d'une colonne", () => {
     await pane.load("voyages/rome.md");
     await expect.poll(() => addresses).toContain("/lib/voyages/vue.png");
     pane.destroy();
+  });
+
+  it("donne à la colonne les annotations de Rust quand le pont les a, et aucune sinon", async () => {
+    const fake = fakeBackend({
+      "a.md": "# A\n\nLe ==client==[^a-1111] hier.\n\n[^a-1111]: Prix ?\n",
+    });
+    const shared = createSharedNotes({
+      backend: fake.backend,
+      events: { saved: vi.fn(), titled: vi.fn(), deleted: vi.fn(), error: vi.fn() },
+    });
+    const notebook = { add: vi.fn(), entries: vi.fn(), entriesIn: vi.fn(), copyReference: vi.fn() };
+    const read = vi.fn(async (text: string) => fakeAnnotationsItem(text));
+    const deps = (annotated: boolean) => ({
+      backend: {
+        ...fake.backend,
+        fileAddress: (path: string) => path,
+        ...(annotated
+          ? {
+              readAnnotations: read,
+              annotateSelection: vi.fn(),
+              changeAnnotation: vi.fn(),
+              removeAnnotation: vi.fn(),
+            }
+          : {}),
+      },
+      shared,
+      events: { openNote: vi.fn(), openLink: vi.fn(), error: vi.fn() },
+      notebook,
+      workspace: { path: () => "/lib", refreshTags: vi.fn(), refreshList: vi.fn() },
+      configure: vi.fn(),
+    });
+    const parts = () => {
+      const element = document.createElement("section");
+      const annotations = document.createElement("div");
+      element.append(annotations);
+      document.body.append(element);
+      return { element, annotations, backlinks: element, related: element };
+    };
+    const pane = paneMaker(deps(true))(parts());
+    expect(pane.annotations).not.toBeNull();
+    await pane.load("a.md");
+    await expect.poll(() => read.mock.calls.length).toBeGreaterThan(0);
+    expect(paneMaker(deps(false))(parts()).annotations).toBeNull();
   });
 
   it("reçoit ce qu'une colonne fait d'un cahier de recherche : sa zone de saisie vise le cahier montré", async () => {

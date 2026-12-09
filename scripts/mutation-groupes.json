@@ -35,7 +35,10 @@
         "crates/domain/src/front_matter.rs",
         "crates/domain/src/tag.rs",
         "crates/domain/src/links.rs",
-        "crates/domain/src/search.rs"
+        "crates/domain/src/links_spans.rs",
+        "crates/domain/src/links_target.rs",
+        "crates/domain/src/search.rs",
+        "crates/domain/src/search/note.rs"
       ]
     },
     {
@@ -333,30 +336,38 @@
       "nom": "api-commandes",
       "titre": "API : commandes, erreurs et données échangées",
       "crate": "api",
-      "parties": 8,
+      "parties": 9,
       "fichiers": [
         "crates/api/src/commands.rs",
+        "crates/api/src/commands/annotations.rs",
         "crates/api/src/commands/canvas.rs",
         "crates/api/src/commands/export.rs",
+        "crates/api/src/commands/folders.rs",
         "crates/api/src/commands/history.rs",
         "crates/api/src/commands/meaning.rs",
         "crates/api/src/commands/mind_map.rs",
         "crates/api/src/commands/research_notebook.rs",
+        "crates/api/src/commands/trash.rs",
         "crates/api/src/commands/writing.rs",
         "crates/api/src/error.rs",
         "crates/api/src/pdf.rs",
         "crates/api/src/dto.rs",
+        "crates/api/src/dto/annotations.rs",
         "crates/api/src/dto/canvas.rs",
+        "crates/api/src/dto/history.rs",
         "crates/api/src/dto/meaning.rs",
-        "crates/api/src/dto/mind_map.rs"
+        "crates/api/src/dto/menu.rs",
+        "crates/api/src/dto/mind_map.rs",
+        "crates/api/src/dto/writing.rs"
       ]
     },
     {
       "nom": "api-session",
       "titre": "API : session des notes, du sens et de l'historique",
       "crate": "api",
-      "parties": 9,
+      "parties": 10,
       "fichiers": [
+        "crates/api/src/session/annotations.rs",
         "crates/api/src/session/attachments.rs",
         "crates/api/src/session/canvas.rs",
         "crates/api/src/session/export.rs",
@@ -372,6 +383,7 @@
         "crates/api/src/session/recent_notes.rs",
         "crates/api/src/session/research_notebook.rs",
         "crates/api/src/session/saving.rs",
+        "crates/api/src/session/searching.rs",
         "crates/api/src/session/tags.rs",
         "crates/api/src/session/templates.rs",
         "crates/api/src/session/trash.rs",

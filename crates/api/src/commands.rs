@@ -9,8 +9,7 @@ use tauri::{Runtime, State};
 
 use crate::{
     ApiError, AttachedFile, IndexOverviewItem, LinkingNoteItem, NoteContent, NoteListItem,
-    NoteOrderItem, NoteTrashed, SaveResult, SavedNote, SearchResultItem, Session, TrashInfo,
-    WorkspaceNoteItem,
+    NoteOrderItem, SaveResult, SavedNote, SearchResultItem, Session, WorkspaceNoteItem,
 };
 
 /// Événement envoyé à l'interface quand l'espace de travail change hors de l'application ;
@@ -18,6 +17,7 @@ use crate::{
 pub const WORKSPACE_CHANGED_EVENT: &str = "workspace-changed";
 
 pub mod agenda_12;
+pub mod annotations;
 pub mod app_status;
 pub mod canvas;
 pub mod claude;
@@ -39,6 +39,7 @@ pub mod reporting;
 pub mod research_notebook;
 pub mod tags;
 pub mod templates;
+pub mod trash;
 pub mod voice;
 pub mod workspaces;
 pub mod writing;
@@ -229,77 +230,6 @@ pub async fn create_daily_note(
     in_background(move || session.create_daily_note(&journal, template.as_deref())).await
 }
 
-/// Les chemins de tous les dossiers, dans l'ordre de l'arbre.
-///
-/// # Errors
-///
-/// Le message de l'erreur, prêt à afficher : voir la méthode correspondante de [`Session`].
-#[tauri::command]
-pub async fn list_folders(session: SharedSession<'_>) -> Result<Vec<String>, ApiError> {
-    let session = Arc::clone(&session);
-    in_background(move || session.list_folders()).await
-}
-
-/// Crée un dossier dans un autre (`""` pour la racine) ; rend son chemin.
-///
-/// # Errors
-///
-/// Le message de l'erreur, prêt à afficher : voir la méthode correspondante de [`Session`].
-#[tauri::command]
-pub async fn create_folder(
-    session: SharedSession<'_>,
-    parent: String,
-    name: String,
-) -> Result<String, ApiError> {
-    let session = Arc::clone(&session);
-    in_background(move || session.create_folder(&parent, &name)).await
-}
-
-/// Renomme un dossier ; rend son nouveau chemin.
-///
-/// # Errors
-///
-/// Le message de l'erreur, prêt à afficher : voir la méthode correspondante de [`Session`].
-#[tauri::command]
-pub async fn rename_folder(
-    session: SharedSession<'_>,
-    path: String,
-    name: String,
-) -> Result<String, ApiError> {
-    let session = Arc::clone(&session);
-    in_background(move || session.rename_folder(&path, &name)).await
-}
-
-/// Déplace un dossier dans un autre (`""` pour la racine) ; rend son nouveau chemin.
-///
-/// # Errors
-///
-/// Le message de l'erreur, prêt à afficher : voir la méthode correspondante de [`Session`].
-#[tauri::command]
-pub async fn move_folder(
-    session: SharedSession<'_>,
-    path: String,
-    into: String,
-) -> Result<String, ApiError> {
-    let session = Arc::clone(&session);
-    in_background(move || session.move_folder(&path, &into)).await
-}
-
-/// Déplace une note dans un dossier (`""` pour la racine) ; rend son nouveau chemin.
-///
-/// # Errors
-///
-/// Le message de l'erreur, prêt à afficher : voir la méthode correspondante de [`Session`].
-#[tauri::command]
-pub async fn move_note(
-    session: SharedSession<'_>,
-    path: String,
-    into: String,
-) -> Result<SavedNote, ApiError> {
-    let session = Arc::clone(&session);
-    in_background(move || session.move_note(&path, &into)).await
-}
-
 /// Épingle une note en tête de liste, sans changer sa date ; rend son nouveau contenu.
 ///
 /// # Errors
@@ -320,73 +250,6 @@ pub async fn pin_note(session: SharedSession<'_>, path: String) -> Result<NoteCo
 pub async fn unpin_note(session: SharedSession<'_>, path: String) -> Result<NoteContent, ApiError> {
     let session = Arc::clone(&session);
     in_background(move || session.unpin_note(&path)).await
-}
-
-/// Place une note dans la corbeille ; rend son chemin dans la corbeille et les chemins d'origine
-/// des fichiers effectivement partis.
-///
-/// # Errors
-///
-/// Le message de l'erreur, prêt à afficher : voir la méthode correspondante de [`Session`].
-#[tauri::command]
-pub async fn trash_note(session: SharedSession<'_>, path: String) -> Result<NoteTrashed, ApiError> {
-    let session = Arc::clone(&session);
-    in_background(move || session.trash_note(&path)).await
-}
-
-/// Place un dossier, avec tout ce qu'il contient, dans la corbeille.
-///
-/// # Errors
-///
-/// Le message de l'erreur, prêt à afficher : voir la méthode correspondante de [`Session`].
-#[tauri::command]
-pub async fn trash_folder(session: SharedSession<'_>, path: String) -> Result<String, ApiError> {
-    let session = Arc::clone(&session);
-    in_background(move || session.trash_folder(&path)).await
-}
-
-/// Ce que contient la corbeille.
-///
-/// # Errors
-///
-/// Le message de l'erreur, prêt à afficher : voir la méthode correspondante de [`Session`].
-#[tauri::command]
-pub async fn list_trash(session: SharedSession<'_>) -> Result<TrashInfo, ApiError> {
-    let session = Arc::clone(&session);
-    in_background(move || session.list_trash()).await
-}
-
-/// Remet une note de la corbeille à sa place ; rend son chemin.
-///
-/// # Errors
-///
-/// Le message de l'erreur, prêt à afficher : voir la méthode correspondante de [`Session`].
-#[tauri::command]
-pub async fn restore_note(session: SharedSession<'_>, path: String) -> Result<SavedNote, ApiError> {
-    let session = Arc::clone(&session);
-    in_background(move || session.restore_note(&path)).await
-}
-
-/// Remet un dossier de la corbeille à sa place ; rend son chemin.
-///
-/// # Errors
-///
-/// Le message de l'erreur, prêt à afficher : voir la méthode correspondante de [`Session`].
-#[tauri::command]
-pub async fn restore_folder(session: SharedSession<'_>, path: String) -> Result<String, ApiError> {
-    let session = Arc::clone(&session);
-    in_background(move || session.restore_folder(&path)).await
-}
-
-/// Supprime définitivement tout ce que contient la corbeille.
-///
-/// # Errors
-///
-/// Le message de l'erreur, prêt à afficher : voir la méthode correspondante de [`Session`].
-#[tauri::command]
-pub async fn empty_trash(session: SharedSession<'_>) -> Result<(), ApiError> {
-    let session = Arc::clone(&session);
-    in_background(move || session.empty_trash()).await
 }
 
 /// Joint à une note un fichier collé ou glissé ; rend le lien Markdown à insérer. Le contenu
@@ -465,20 +328,20 @@ pub fn invoke_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         create_note,
         create_note_from_template,
         create_daily_note,
-        list_folders,
-        create_folder,
-        rename_folder,
-        move_folder,
-        move_note,
+        folders::list_folders,
+        folders::create_folder,
+        folders::rename_folder,
+        folders::move_folder,
+        folders::move_note,
         pin_note,
         unpin_note,
-        trash_note,
+        trash::trash_note,
         crm_fiches::crm_fiches_in_trash,
-        trash_folder,
-        list_trash,
-        restore_note,
-        restore_folder,
-        empty_trash,
+        trash::trash_folder,
+        trash::list_trash,
+        trash::restore_note,
+        trash::restore_folder,
+        trash::empty_trash,
         attach_file,
         links::open_link_target,
         links::open_web_address,
@@ -553,6 +416,11 @@ pub fn invoke_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         reporting::reporting_settings,
         reporting::set_reporting_settings,
         reporting::open_weekly_reporting,
+        annotations::read_annotations,
+        annotations::annotation_target,
+        annotations::annotate_selection,
+        annotations::change_annotation,
+        annotations::remove_annotation,
         templates::templates_folder,
         templates::set_templates_folder,
         templates::import_templates_folders,

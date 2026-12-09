@@ -14,7 +14,7 @@ import {
 function found(path: string, contentType: ContentTypeItem = "note", node: string | null = null) {
   const item: SearchResultItem = {
     ...{ path, title: path, folder: "", contentType, container: null },
-    ...{ containerTitle: null, node, modified: 1, preview: "" },
+    ...{ containerTitle: null, node, modified: 1, preview: "", inAnnotation: null },
     excerpt: [{ text: path, matched: false }],
   };
   return item;

@@ -19,6 +19,12 @@ import { createFichePane, type FichePane } from "./crm-fiche-pane";
 import { type CrmDeps, type CrmPane, createCrmPane } from "./crm-pane";
 import { createMindMapPane, type MindMapBackend, type MindMapPane } from "./mind-map-pane";
 import type { ColumnParts } from "./columns-view";
+import {
+  type AnnotationsBackend,
+  annotationOptions,
+  createNoteAnnotations,
+  type NoteAnnotations,
+} from "./note-annotations";
 import { createNoteTags, type NoteTags } from "./note-tags";
 import { renderRelatedNotes } from "./related-view";
 import type { SharedNotes, Viewer } from "./shared-notes";
@@ -121,10 +127,14 @@ export interface PaneOptions {
   readonly tags?: PaneTags;
   /** Sans lui, l'étoile des favoris reste cachée. */
   readonly favorites?: PaneFavorites;
+  /** Sans lui (ou sans zone du panneau dans la colonne), aucune annotation n'est lue ni montrée. */
+  readonly annotations?: AnnotationsBackend;
 }
 
 export interface Pane {
   readonly editor: Editor;
+  /** Le panneau des annotations de la colonne, relié à son éditeur ; rien sans lui. */
+  readonly annotations: NoteAnnotations | null;
   /** La note montrée, sous son chemin le plus récent ; `null` si aucune. */
   note(): string | null;
   /**
@@ -218,6 +228,7 @@ class NotePane implements Pane, Viewer {
   private readonly event: EventPane | null;
   private readonly tags: NoteTags | null;
   private readonly star: FavoriteStar | null;
+  readonly annotations: NoteAnnotations | null;
   /** Un lien `[[titre]]` s'ouvre en disant dans quelle note il est écrit. */
   private readonly openLink: OpenNoteLink = (title, inNewTab) =>
     this.options.events.openLink(title, inNewTab, this.shown);
@@ -245,7 +256,7 @@ class NotePane implements Pane, Viewer {
     this.tags = this.tagBar(parts);
     this.star = this.starButton(parts);
     this.editor = createEditor(
-      parts.element,
+      parts.text ?? parts.element,
       (content, changes) => shared.typed(this, changes, content),
       {
         // Une image relative est cherchée à côté de la note, dans son dossier.
@@ -267,8 +278,13 @@ class NotePane implements Pane, Viewer {
         addEntry: notebook && ((text) => notebook.add(this.shown as string, text)),
         copyReference: notebook && ((number) => this.copyReference(notebook, number)),
         entriesOf: notebook && ((text) => this.entriesIn(notebook, text)),
+        ...annotationOptions(options.annotations, events.error),
       },
     );
+    this.annotations =
+      parts.annotations && options.annotations
+        ? createNoteAnnotations(parts.annotations, this.editor, () => this.editsNote())
+        : null;
   }
 
   /** La grille d'agenda 12 de la colonne ; rien si l'application ne donne pas de quoi la lire. */
@@ -336,6 +352,9 @@ class NotePane implements Pane, Viewer {
     this.shown = path;
     // Pas d'étoile vieillie : un clic, pendant la lecture, viserait la note qu'on quitte.
     this.setStar("hidden");
+    // L'annotation en attente est validée dans la note qu'on quitte, avant que son texte soit enregistré.
+    const settling = this.annotations?.settle();
+    if (settling) await settling;
     await this.options.shared.leave(this);
     void this.showBacklinks().catch(this.options.events.error);
     void this.showRelated().catch(this.options.events.error);
@@ -403,6 +422,7 @@ class NotePane implements Pane, Viewer {
   /** La barre de mise en forme n'est là que pour une note qu'on écrit ; refaite après chaque dessin de ce que la colonne montre. */
   private showFormatBar(): void {
     if (this.parts.format) this.parts.format.hidden = !this.editsNote();
+    this.annotations?.refresh();
   }
 
   /** La colonne montre une note dans son éditeur (ni carte mentale, ni canvas, ni CRM, ni fiche). */
@@ -483,6 +503,14 @@ class NotePane implements Pane, Viewer {
   }
 
   destroy(): void {
+    // Une annotation en attente est validée avant que la note soit quittée et l'éditeur détruit.
+    const settling = this.annotations?.settle();
+    if (settling) void settling.then(() => this.close());
+    else this.close();
+  }
+
+  private close(): void {
+    this.annotations?.destroy();
     // Le texte provisoire d'une saisie vocale en cours est fixé avant que la note soit quittée.
     this.editor.dictation.end();
     this.editor.entryDictation.end();

@@ -230,7 +230,8 @@ export type MenuIcon =
   | "align-left"
   | "zoom-selection"
   | "palette"
-  | "microphone";
+  | "microphone"
+  | "annotate";
 
 /** Les deux dessins du bouton des panneaux latéraux, dans la bande du haut : panneau plein (montrés), vide (cachés). */
 export type WindowIcon = "side-panels-shown" | "side-panels-hidden";
@@ -335,6 +336,8 @@ const APP_ICON_PATHS: Record<AppIcon, readonly string[]> = {
   "double-arrow": CANVAS_ICON_PATHS["double-arrow"],
   "align-left": CANVAS_ICON_PATHS.align,
   "zoom-selection": CANVAS_ICON_PATHS.focus,
+  // Une bulle de dialogue (petite queue en bas à gauche) et une ligne de texte dedans (maquette validée le 08/12/2026).
+  annotate: ["M4 5h16v11H9l-5 4z", "M8 10.5h8"],
 };
 
 /** Tous les noms du jeu. */

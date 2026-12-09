@@ -12,7 +12,7 @@ function found(
 ): SearchResultItem {
   return {
     ...{ path, title, folder: "", contentType, container: null },
-    ...{ containerTitle: null, node: null, modified: 1, preview },
+    ...{ containerTitle: null, node: null, modified: 1, preview, inAnnotation: null },
     excerpt: [{ text: title, matched: false }],
   };
 }
@@ -238,6 +238,49 @@ describe("fenêtre de recherche : résultat choisi et aperçu", () => {
       "Premier",
     );
     expect(layout.searchPreview.querySelector(".search-preview-text")?.textContent).toBe("Texte A");
+  });
+
+  it("montre l'annotation trouvée en tête de l'aperçu, sous le titre, puis le texte propre", () => {
+    draw({
+      query: "délai",
+      results: [{ ...found("a.md", "Devis", "note", "Texte A"), inAnnotation: "Délai ?" }],
+      ideas: used(),
+    });
+    const preview = layout.searchPreview;
+    expect([...preview.children].map((child) => child.className)).toEqual([
+      "search-preview-label",
+      "search-preview-title",
+      "search-preview-annotation",
+      "search-preview-text",
+    ]);
+    const annotation = preview.querySelector(".search-preview-annotation") as Element;
+    expect(annotation.querySelector(".search-in-annotation")?.textContent).toBe(
+      "Dans une annotation",
+    );
+    expect(annotation.querySelector(".search-preview-remark")?.textContent).toBe("Délai ?");
+    expect(preview.querySelector(".search-preview-text")?.textContent).toBe("Texte A");
+  });
+
+  it("l'aperçu d'un résultat du contenu est le texte propre seul", () => {
+    draw(search);
+    expect(layout.searchPreview.querySelector(".search-preview-annotation")).toBeNull();
+  });
+
+  it("l'annotation disparaît de l'aperçu quand on passe à un résultat du contenu", () => {
+    connectSearchWindow(layout, () => {});
+    draw({
+      query: "délai",
+      results: [
+        { ...found("a.md", "Devis", "note", "Texte A"), inAnnotation: "Délai ?" },
+        found("b.md", "Autre", "note", "Texte B"),
+      ],
+      ideas: used(),
+    });
+    layout.searchField.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }),
+    );
+    expect(layout.searchPreview.querySelector(".search-preview-annotation")).toBeNull();
+    expect(layout.searchPreview.querySelector(".search-preview-text")?.textContent).toBe("Texte B");
   });
 
   it("a un aperçu vide sans résultat", () => {

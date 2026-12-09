@@ -46,4 +46,10 @@ excerpt: Array<ExcerptPartItem>,
 /**
  * Le début du contenu en texte propre, pour l'aperçu du résultat choisi.
  */
-preview: string, };
+preview: string, 
+/**
+ * Le texte de l'annotation trouvée quand le résultat vient d'une annotation (« Dans une
+ * annotation ») : des mots cherchés ne sont que dans les annotations de la note ; `null`
+ * sinon.
+ */
+inAnnotation: string | null, };

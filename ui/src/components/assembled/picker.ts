@@ -8,6 +8,10 @@ export interface PickerEntry {
   readonly detail?: string | undefined;
   /** Un dessin décoratif devant le nom (l'icône du type de contenu). */
   readonly icon?: Element | undefined;
+  /** Montré grisé : on ne peut pas le choisir, les flèches le sautent. */
+  readonly disabled?: boolean | undefined;
+  /** Pourquoi le choix est grisé, écrit sous son nom et lu avec lui. */
+  readonly reason?: string | undefined;
 }
 
 export interface PickerOptions<T> {
@@ -50,7 +54,7 @@ function searchField({
 }
 
 function optionElement(
-  { label, detail, icon }: PickerEntry,
+  { label, detail, icon, disabled, reason }: PickerEntry,
   index: number,
   selected: boolean,
   onClick: () => void,
@@ -64,7 +68,11 @@ function optionElement(
   if (icon) name.prepend(icon);
   element.append(name);
   if (detail) element.append(span("picker-detail", detail));
-  element.addEventListener("click", onClick);
+  if (disabled === true) {
+    element.classList.add("picker-option-disabled");
+    element.setAttribute("aria-disabled", "true");
+    if (reason) element.append(span("picker-reason", reason));
+  } else element.addEventListener("click", onClick);
   return element;
 }
 
@@ -76,7 +84,16 @@ export function openPicker<T>(dialog: HTMLDialogElement, options: PickerOptions<
   list.className = "picker-list";
   list.setAttribute("role", "listbox");
   let items = options.entries("");
-  let active = 0;
+  const usable = (index: number) => options.describe(items[index] as T).disabled !== true;
+  // Le choix en avant : jamais un choix grisé ; -1 quand il n'y a rien à choisir.
+  const firstUsable = () => items.findIndex((_, index) => usable(index));
+  // Le prochain choix non grisé dans le sens donné ; sans lui, le choix en avant ne bouge pas.
+  const nextUsable = (step: number) => {
+    for (let index = active + step; index >= 0 && index < items.length; index += step)
+      if (usable(index)) return index;
+    return active;
+  };
+  let active = firstUsable();
 
   const choose = (item: T) => {
     dialog.close();
@@ -89,13 +106,14 @@ export function openPicker<T>(dialog: HTMLDialogElement, options: PickerOptions<
       input.removeAttribute("aria-activedescendant");
       return list.replaceChildren(span("picker-empty", options.empty));
     }
-    input.setAttribute("aria-activedescendant", optionId(active));
     list.replaceChildren(...items.map(option));
+    if (active === -1) return input.removeAttribute("aria-activedescendant");
+    input.setAttribute("aria-activedescendant", optionId(active));
     (list.children[active] as HTMLElement).scrollIntoView({ block: "nearest" });
   };
   const filter = () => {
     items = options.entries(input.value);
-    active = 0;
+    active = firstUsable();
     render();
   };
   const MOVES: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
@@ -103,7 +121,7 @@ export function openPicker<T>(dialog: HTMLDialogElement, options: PickerOptions<
   input.addEventListener("keydown", (event) => {
     const move = MOVES[event.key];
     if (move !== undefined) {
-      active = Math.min(Math.max(active + move, 0), items.length - 1);
+      active = nextUsable(move);
       render();
     } else if (event.key === "Enter") {
       const item = items[active];

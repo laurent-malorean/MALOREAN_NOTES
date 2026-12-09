@@ -159,6 +159,25 @@ L'image est rangée dans un dossier du même nom que la note, posé juste à cô
 - Un PDF protégé par un mot de passe, abîmé ou introuvable ne peut pas s'afficher : le lecteur le dit, et le bouton d'ouverture reste là.
 - Pour modifier ou retirer le PDF de la note, mettez le curseur sur sa ligne : le texte du lien réapparaît à la place du lecteur. Un lien vers un PDF au milieu d'une phrase reste un simple lien : cliquez sur son texte en tenant ⌘ pour l'ouvrir.
 
+## Annoter un passage
+
+Une annotation est une remarque posée sur un passage de la note, sans toucher à son texte : le passage est surligné dans la note et la remarque s'affiche dans le panneau « Annotations », à droite du texte (ou en bande sous le texte quand la colonne est étroite).
+
+1. Sélectionnez le passage, dans un seul paragraphe, une puce, une citation ou un titre de niveau 2 ou plus.
+2. Choisissez « Annoter » dans le menu du clic droit, « Annoter la sélection » dans la palette de commandes (⇧⌘P) ou le menu Édition, ou tapez ⇧⌘M.
+3. Une carte vide s'ouvre dans le panneau, le curseur dedans : écrivez la remarque, puis Entrée. Échap abandonne : rien n'est écrit dans la note.
+
+Une carte en attente dont la remarque est écrite est aussi gardée si vous cliquez ailleurs ou changez d'onglet.
+
+- **Modifier** : cliquez sur le texte d'une carte, changez-le, puis Entrée (Échap rend l'ancien texte).
+- **Supprimer** : survolez la carte et cliquez sur la corbeille « Supprimer l'annotation ». Le surlignage disparaît, le texte du passage reste. Pour revenir en arrière : ⌘Z ou l'historique de la note.
+- **Aller au passage** : cliquez sur le passage cité en haut d'une carte ; le texte défile jusqu'à lui et le met brièvement en évidence. À l'inverse, un clic dans un passage surligné met sa carte en évidence.
+- **Au clavier** : Échap puis Tab passe du texte au panneau ; les flèches vont d'une carte à l'autre ; Entrée modifie la carte choisie.
+
+« Annoter » est grisé, avec sa raison en bulle d'aide, quand la sélection va sur deux paragraphes, touche un bloc de code, un tableau, un lien, le titre de la note, l'en-tête ou un passage déjà annoté. Seules les notes s'annotent : un cahier de recherche, une carte mentale, un canvas, un CRM ou un agenda 12 n'ont pas de panneau « Annotations ».
+
+La recherche trouve aussi le texte des annotations, par les mots comme par le sens : un résultat trouvé dans une annotation porte la mention « Dans une annotation ». Dans le fichier, le passage est écrit entre `==` suivi d'un renvoi (`==le devis==[^a-7k2q]`) et la remarque en fin de note (`[^a-7k2q]: Vérifier le prix.`) : n'importe quel autre éditeur Markdown les lit.
+
 ## Revenir à une version précédente
 
 L'application garde l'historique de chaque note. Vous pouvez relire une ancienne version et la remettre.
@@ -189,6 +208,7 @@ Si une partie du texte est sélectionnée, seule cette partie est copiée.
 - ⇧⌘O : plan de la note (la liste de ses titres).
 - ⇧⌘F : mode focus, qui met en avant la phrase ou le paragraphe où vous écrivez. ⇧⌘T : mode machine à écrire.
 - ⌘Y : historique. ⌘E : exporter. ⌘P : imprimer.
+- ⇧⌘M : annoter la sélection.
 - ⌘0 : montrer ou cacher la barre latérale et la liste des notes.
 
 Au survol d'un paragraphe, d'un titre ou d'un élément de liste, deux boutons apparaissent dans la marge de gauche : « + » ajoute une ligne vide dessous, et la poignée à six points se glisse vers le haut ou vers le bas pour déplacer le bloc.

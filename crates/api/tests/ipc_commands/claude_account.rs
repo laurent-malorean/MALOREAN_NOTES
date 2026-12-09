@@ -24,7 +24,7 @@ use tauri::test::{
 use tauri::webview::InvokeRequest;
 use tauri::{Listener, WebviewWindow, WebviewWindowBuilder};
 
-const BRIDGE_SOURCE: &str = include_str!("../../../../ui/src/bridge/index.ts");
+const BRIDGE_SOURCE: &str = include_str!("../../../../ui/src/bridge/claude.ts");
 
 /// Une fenêtre simulée sur un espace de travail ouvert, avec ce Claude Code, ou sans.
 fn window(claude: Option<&Arc<FakeClaudeCode>>) -> WebviewWindow<MockRuntime> {

@@ -3,6 +3,7 @@
 //! Aucun accès au disque, à l'horloge ni au réseau.
 
 pub mod agenda_12;
+pub mod annotations;
 pub mod app_tool_part;
 pub mod app_tools;
 pub mod attachment_name;
@@ -45,6 +46,7 @@ pub mod mind_map_editing;
 pub mod mind_map_reading;
 pub mod note;
 pub mod plain_text;
+mod random;
 pub mod ranking;
 pub mod reading;
 pub mod replacing;
@@ -73,5 +75,6 @@ pub use folder::{Folder, FolderName, InvalidFolderName, NotePath};
 pub use meaning::{Architecture, MeaningModel, ModelFile, ModelFileInfo};
 pub use meaning_vector::{InvalidMeaningVector, MeaningVector, dot_product};
 pub use note::{Modified, NoteOrder, NoteSummary};
+pub use random::random;
 pub use title::Title;
 pub use web_address::WebAddress;

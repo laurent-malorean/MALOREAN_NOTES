@@ -1,13 +1,13 @@
 // Aide à l'écriture : demande à l'assistant d'écriture (le modèle d'IA du Mac, par Rust) de
 // corriger, reformuler ou résumer la sélection, montre sa proposition, et ne change la note
-// qu'avec l'accord de l'utilisateur. Le clic droit sur une sélection ouvre le menu de la
-// sélection ; Alt+clic droit, ou sans sélection, laisse le menu du Mac (fiche 0031).
+// qu'avec l'accord de l'utilisateur. Ses choix du menu de la sélection se composent ici ; le menu
+// lui-même, qui leur ajoute « Annoter », est dans `selection-menu.ts` (fiche 0031).
 import type { MessageKind } from "./messages";
 import { detailText, errorMessage } from "../bridge/error-message";
 import type * as Bridge from "../bridge";
 import type { AssistantStatus, WritingActionItem } from "../bridge";
 import type { AppIcon } from "../components/base/icon";
-import { showContextMenu } from "../components/assembled/context-menu";
+import type { MenuEntry } from "../components/assembled/context-menu";
 import { t } from "../i18n";
 import type { Layout } from "../screens/layout";
 import type { Pane } from "../screens/note-pane";
@@ -31,9 +31,9 @@ const WRITING_ICONS: Readonly<Record<WritingActionItem, AppIcon>> = {
 
 export interface WritingAssistantDeps {
   readonly backend: Pick<typeof Bridge, "assistantStatus" | "proposeRewriting">;
-  readonly columns: Pick<OpenColumns, "activePane" | "panes">;
-  /** Les colonnes, où l'on fait un clic droit, et la fenêtre de la proposition. */
-  readonly layout: Pick<Layout, "columns" | "confirmation">;
+  readonly columns: Pick<OpenColumns, "activePane">;
+  /** La fenêtre de la proposition. */
+  readonly layout: Pick<Layout, "confirmation">;
   /** Montre un message quelques secondes. */
   show(message: string, kind?: MessageKind): void;
   error(error: unknown): void;
@@ -44,6 +44,11 @@ export interface WritingAssistance {
   readonly status: Promise<AssistantStatus>;
   /** Propose l'action pour la sélection de la colonne active. */
   propose(action: WritingActionItem): void;
+  /**
+   * Les choix du menu de la sélection de `pane`, et pourquoi ils sont grisés : l'assistant se cherche encore, ou dit
+   * pourquoi il ne peut pas répondre ; rien s'ils sont actifs.
+   */
+  menu(pane: Pane): { readonly entries: readonly MenuEntry[]; readonly reason: string | null };
 }
 
 /** Le texte de la note est-il encore celui qui a été envoyé ? */
@@ -91,29 +96,17 @@ export function createWritingAssistant(deps: WritingAssistantDeps): WritingAssis
     if (reason === null) proposeIn(deps, pane, action);
     else deps.show(reason, "error");
   };
-  deps.layout.columns.addEventListener("contextmenu", (event) => {
-    if (event.altKey) return;
-    const pane = [...deps.columns.panes().values()].find((p) => p.editor.owns(event.target));
-    if (pane === undefined || pane.editor.selectedText() === "") return;
-    event.preventDefault();
-    const ready = known?.kind === "available";
-    /** Sous les choix du menu de la sélection : comment retrouver le menu du Mac. */
-    const macMenuHint = t("ecriture-menu-mac");
-    const why = known === null ? t("ecriture-recherche-assistant") : refusal();
-    showContextMenu(
-      event.clientX,
-      event.clientY,
-      WRITING_ACTIONS.map((action) => ({
-        label: action.label,
-        icon: WRITING_ICONS[action.action],
-        disabled: !ready,
-        run: () => run(pane, action),
-      })),
-      why === null ? macMenuHint : `${why}\n${macMenuHint}`,
-    );
-  });
   return {
     status,
+    menu: (pane) => ({
+      entries: WRITING_ACTIONS.map((action) => ({
+        label: action.label,
+        icon: WRITING_ICONS[action.action],
+        disabled: known?.kind !== "available",
+        run: () => run(pane, action),
+      })),
+      reason: known === null ? t("ecriture-recherche-assistant") : refusal(),
+    }),
     propose: (action) => {
       const pane = deps.columns.activePane();
       if (pane.note() !== null) run(pane, WRITING_ACTION[action]);

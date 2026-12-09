@@ -123,7 +123,7 @@ test("un échec d'enregistrement est affiché, puis rattrapé", async ({ page })
   await editorLines(page).last().click();
   await page.keyboard.press("End");
   await page.keyboard.type(" bio");
-  await expect(page.getByRole("status")).toHaveText("stockage indisponible : disque plein");
+  await expect(page.locator(".status")).toHaveText("stockage indisponible : disque plein");
   await page.keyboard.type("!");
   await expect
     .poll(() => savedContent(page, "courses.md"))
@@ -134,7 +134,7 @@ test("un espace de travail vide s'ouvre sans erreur", async ({ page }) => {
   await launch(page, { notes: {} });
   await expect(page.locator(".list-heading")).toHaveText("Toutes les notes");
   await expect(titles(page)).toHaveCount(0);
-  await expect(page.getByRole("status")).toHaveText("");
+  await expect(page.locator(".status")).toHaveText("");
 });
 
 test("une image de la note s'affiche à la place de sa syntaxe", async ({ page }) => {

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use domain::note::compare;
 use domain::plain_text::preview;
-use domain::search::{Excerpt, SearchQuery, count, search};
+use domain::search::{Excerpt, SearchQuery};
 use domain::{ContentType, Modified, NoteOrder, NotePath, NoteSummary};
 
 use crate::{AppError, NoteIndex};
@@ -38,6 +38,9 @@ pub struct SearchResult {
     /// Le nombre d'occurrences des mots cherchés dans le texte entier (voir
     /// [`domain::search::count`]) ; aucun pour une note trouvée par le sens.
     pub matches: Option<usize>,
+    /// Le texte de l'annotation trouvée quand le résultat vient d'une annotation (« Dans une
+    /// annotation ») : des mots cherchés ne sont que dans les annotations de la note ; rien sinon.
+    pub in_annotation: Option<String>,
 }
 
 impl SearchResult {
@@ -51,6 +54,7 @@ impl SearchResult {
             excerpt,
             preview: String::new(),
             matches: None,
+            in_annotation: None,
             path: note.path().clone(),
             title: note.title().to_owned(),
             content_type: note.content_type(),
@@ -119,14 +123,20 @@ impl<'a> SearchNotes<'a> {
             .into_iter()
             .filter_map(|(note, content)| {
                 let container_title = note.container().and_then(|c| titles.get(c).cloned());
-                let mut result = SearchResult::of(&note, search(query, &content)?, container_title);
-                result.matches = Some(count(query, &content));
-                result.preview = preview(note.title(), &content);
+                let found = note.found_in(query, &content)?;
+                let mut result = SearchResult::of(&note, found.excerpt, container_title);
+                result.matches = Some(found.matches);
+                result.in_annotation = found.annotation;
+                result.preview = preview(note.title(), &note.text_without_annotations(&content));
                 Some(result)
             })
             .collect())
     }
 }
+
+#[cfg(test)]
+#[path = "search_notes_annotations_tests.rs"]
+mod annotation_tests;
 
 #[cfg(test)]
 mod tests {

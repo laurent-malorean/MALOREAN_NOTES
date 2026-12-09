@@ -1,6 +1,8 @@
 // Plan de la note : ses titres, dans l'ordre, pour s'y rendre d'un clic.
 import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
+import { withoutMarks } from "../../state/annotation-marks";
+import { annotationsIn } from "../annotations/annotation-field";
 import { frontMatterEnd } from "../front-matter";
 import { readableText } from "../writing/counts";
 
@@ -27,16 +29,18 @@ const CLOSING_HASHES = /\s#+\s*$/;
 
 /**
  * Les titres de la note, au premier niveau du texte : ni dans l'en-tête YAML, ni dans un bloc
- * de code, ni dans une citation ou une liste. Le texte est celui qu'on lit, sans syntaxe.
+ * de code, ni dans une citation ou une liste. Le texte est celui qu'on lit, sans syntaxe ni marques d'annotation.
  */
 export function outlineOf(state: EditorState): Heading[] {
   const headerEnd = frontMatterEnd(state.doc);
+  const annotations = annotationsIn(state);
   const headings: Heading[] = [];
   for (let node = syntaxTree(state).topNode.firstChild; node; node = node.nextSibling) {
     const level = HEADING_LEVEL[node.name];
     if (level === undefined || node.from < headerEnd) continue;
-    const line = state.doc.lineAt(node.from).text.replace(CLOSING_HASHES, "");
-    headings.push({ level, text: readableText(line).trim(), from: node.from });
+    const line = state.doc.lineAt(node.from);
+    const text = withoutMarks(line.text, annotations, line.from).replace(CLOSING_HASHES, "");
+    headings.push({ level, text: readableText(text).trim(), from: node.from });
   }
   return headings;
 }

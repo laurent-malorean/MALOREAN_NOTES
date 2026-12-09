@@ -1,11 +1,13 @@
 //! Titre d'une note : son premier titre `#`.
 
+use std::ops::Range;
+
 use crate::FileName;
 use crate::default_names::untitled;
 use crate::front_matter;
+use crate::plain_text::is_code_fence;
 
 const HEADING_PREFIX: &str = "# ";
-const CODE_FENCES: [&str; 2] = ["```", "~~~"];
 
 /// Premier titre `#` d'une note, hors en-tête et hors bloc de code.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,10 +41,7 @@ fn title_line(body: &str) -> Option<TitleLine> {
     let mut start = 0;
     for piece in body.split_inclusive(['\n', '\r']) {
         let line = piece.trim_end_matches(['\n', '\r']);
-        if CODE_FENCES
-            .iter()
-            .any(|fence| line.trim_start().starts_with(fence))
-        {
+        if is_code_fence(line) {
             in_code = !in_code;
         } else if !in_code && let Some(text) = heading_text(line) {
             return Some(TitleLine {
@@ -119,18 +118,24 @@ fn untitled_title(name: &FileName) -> String {
 /// Où commence ce qui suit la ligne du titre : juste après son retour à la ligne ; sans titre, au
 /// début du corps, après l'en-tête.
 pub(crate) fn text_start(content: &str) -> usize {
-    let (_, body) = front_matter::split(content);
-    let head = content.len() - body.len();
-    let Some(line) = title_line(body) else {
-        return head;
+    let Some(line) = title_span(content) else {
+        let (_, body) = front_matter::split(content);
+        return content.len() - body.len();
     };
-    let end = head + line.start + line.len;
+    let end = line.end;
     let rest = &content[end..];
     let line_break = ["\r\n", "\n", "\r"]
         .into_iter()
         .find(|b| rest.starts_with(b))
         .map_or(0, str::len);
     end + line_break
+}
+
+/// La ligne du titre `#` de la note dans `content`, sans sa fin de ligne ; rien sans titre.
+pub(crate) fn title_span(content: &str) -> Option<Range<usize>> {
+    let (_, body) = front_matter::split(content);
+    let head = content.len() - body.len();
+    title_line(body).map(|line| head + line.start..head + line.start + line.len)
 }
 
 #[cfg(test)]
@@ -148,6 +153,18 @@ mod tests {
         assert_eq!(after("# T"), "");
         assert_eq!(after("---\na: 1\n---\nsans titre\n"), "sans titre\n");
         assert_eq!(after("sans titre"), "sans titre");
+    }
+
+    #[test]
+    fn the_title_line_is_found_after_the_header_and_outside_code() {
+        let span = |content: &str| title_span(content).map(|r| content[r].to_owned());
+        assert_eq!(span("# T\ntexte"), Some("# T".into()));
+        assert_eq!(
+            span("---\na: 1\n---\navant\n# T  \r\n"),
+            Some("# T  ".into())
+        );
+        assert_eq!(span("```\n# code\n```\n# T"), Some("# T".into()));
+        assert_eq!(span("## Deux\ntexte"), None);
     }
 
     fn displayed(content: &str, name: &str) -> String {

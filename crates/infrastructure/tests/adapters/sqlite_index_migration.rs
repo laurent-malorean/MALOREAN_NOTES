@@ -1,6 +1,7 @@
-//! L'index du format précédent (9, sans la table des liens) est migré sur place vers le format du
-//! jour (fiche 0159) : les liens sont refaits d'après le texte que l'index garde, les notes, les
-//! segments et les vecteurs de sens restent ; un index d'un autre format ou incohérent est refait.
+//! L'index du format 9 (sans la table des liens ni la sorte des segments) est migré sur place vers
+//! le format du jour (fiche 0159, puis `doc/specs/annotations.md`) : les liens sont refaits d'après
+//! le texte que l'index garde, les notes, les segments et les vecteurs de sens restent, chaque
+//! segment gardé est un segment de texte ; un index d'un autre format ou incohérent est refait.
 
 #![expect(
     clippy::unwrap_used,
@@ -19,6 +20,8 @@ use tempfile::TempDir;
 
 const MODEL: MeaningModel = MeaningModel::Small;
 const PREVIOUS_FORMAT: i32 = 9;
+/// Le format suivant (10), qui avait les liens mais pas encore la sorte des segments.
+const FORMAT_WITH_LINKS: i32 = 10;
 
 fn path(text: &str) -> NotePath {
     NotePath::parse(text).unwrap()
@@ -52,7 +55,7 @@ fn count(file: &Path, table: &str) -> i64 {
 }
 
 /// Un index du format 9 : deux notes avec leurs segments et un vecteur par segment, sans table des
-/// liens.
+/// liens ni colonne de la sorte des segments.
 fn index_of_the_previous_format(file: &Path) {
     let index = Arc::new(SqliteIndex::open(file).unwrap());
     let meaning = SqliteMeaningIndex::new(Arc::clone(&index));
@@ -79,7 +82,9 @@ fn index_of_the_previous_format(file: &Path) {
     meaning.put_vectors(MODEL, &vectors).unwrap();
     drop((index, meaning));
     let connection = Connection::open(file).unwrap();
-    connection.execute_batch("DROP TABLE links").unwrap();
+    connection
+        .execute_batch("DROP TABLE links; ALTER TABLE segments DROP COLUMN annotation;")
+        .unwrap();
     connection
         .pragma_update(None, "user_version", PREVIOUS_FORMAT)
         .unwrap();
@@ -97,8 +102,21 @@ fn linked(index: &SqliteIndex, key: &str) -> Vec<String> {
 }
 
 #[test]
-fn the_current_format_is_the_tenth() {
-    assert_eq!(FORMAT_VERSION, PREVIOUS_FORMAT + 1);
+fn the_current_format_follows_the_one_with_links() {
+    assert_eq!(FORMAT_WITH_LINKS, PREVIOUS_FORMAT + 1);
+    assert_eq!(FORMAT_VERSION, FORMAT_WITH_LINKS + 1);
+}
+
+/// Le nombre de segments rangés comme segments d'annotation.
+fn annotation_segments(file: &Path) -> i64 {
+    Connection::open(file)
+        .unwrap()
+        .query_row(
+            "SELECT count(*) FROM segments WHERE annotation <> 0",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap()
 }
 
 #[test]
@@ -120,6 +138,7 @@ fn an_index_of_the_previous_format_is_migrated_and_keeps_its_notes_and_gets_thei
     assert!(linked(&index, "jean").is_empty());
     drop(index);
     assert_eq!(user_version(&file), FORMAT_VERSION);
+    assert_eq!(annotation_segments(&file), 0);
 }
 
 #[test]

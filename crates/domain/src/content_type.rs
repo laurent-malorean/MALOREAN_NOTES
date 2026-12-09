@@ -80,6 +80,14 @@ impl ContentType {
         Self::Reporting,
     ];
 
+    /// Vrai si les passages de ce type de contenu peuvent être annotés : une note ordinaire
+    /// seulement. Ni un cahier de recherche, une carte mentale, un canvas, un CRM, un agenda 12 ni
+    /// un reporting n'ont d'annotation ; `==` et `[^a-xxxx]` n'y sont pas lus.
+    #[must_use]
+    pub fn is_annotable(self) -> bool {
+        self == Self::Note
+    }
+
     /// Le nom du type, tel que l'écrit la propriété `type:` d'un en-tête et que l'index le
     /// garde.
     #[must_use]
@@ -219,6 +227,48 @@ mod tests {
                 "reporting"
             ]
         );
+    }
+
+    #[test]
+    fn only_an_ordinary_note_can_be_annotated() {
+        let annotable: Vec<ContentType> = ContentType::ALL
+            .into_iter()
+            .filter(|kind| kind.is_annotable())
+            .collect();
+        assert_eq!(annotable, [ContentType::Note]);
+    }
+
+    #[test]
+    fn each_content_that_is_not_an_ordinary_note_refuses_annotations() {
+        for kind in [
+            ContentType::ResearchNotebook,
+            ContentType::MindMap,
+            ContentType::Canvas,
+            ContentType::Entry,
+            ContentType::Node,
+            ContentType::Crm,
+            ContentType::CrmCompany,
+            ContentType::CrmPerson,
+            ContentType::CrmAction,
+            ContentType::CrmProject,
+            ContentType::Agenda12,
+            ContentType::Agenda12Event,
+            ContentType::Reporting,
+        ] {
+            assert!(
+                !kind.is_annotable(),
+                "{} refuse les annotations",
+                kind.name()
+            );
+        }
+        assert!(ContentType::Note.is_annotable());
+    }
+
+    #[test]
+    fn a_header_that_names_an_unknown_type_is_still_an_annotable_note() {
+        assert!(ContentType::of("---\ntype: kanban\n---\n# K").is_annotable());
+        assert!(ContentType::of("# Sans en-tête").is_annotable());
+        assert!(!ContentType::of("---\ntype: reporting\n---\n# R").is_annotable());
     }
 
     #[test]
