@@ -12,7 +12,7 @@ use application::{
     OpenedIndex, PendingSegment, RelatedNote, SegmentId, SegmentingIndex, StoreError,
     check_dimensions,
 };
-use domain::segments::{Segment, SegmentKey, reuse};
+use domain::segments::{Segment, SegmentKey, SegmentKind, reuse};
 use domain::{MeaningModel, MeaningVector, NotePath, dot_product};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
@@ -103,6 +103,27 @@ fn key_to_sql(key: SegmentKey) -> i64 {
 
 fn key_from_sql(value: i64) -> SegmentKey {
     SegmentKey::new(u64::from_ne_bytes(value.to_ne_bytes()))
+}
+
+/// La sorte gardée comme entier : 0 pour un segment de texte (valeur des segments d'avant la
+/// sorte), 1 pour un segment d'annotation.
+fn kind_to_sql(kind: SegmentKind) -> i64 {
+    match kind {
+        SegmentKind::Text => 0,
+        SegmentKind::Annotation => 1,
+    }
+}
+
+fn kind_from_sql(row: &Row<'_>, column: usize) -> rusqlite::Result<SegmentKind> {
+    match row.get::<_, i64>(column)? {
+        0 => Ok(SegmentKind::Text),
+        1 => Ok(SegmentKind::Annotation),
+        _ => Err(conversion(
+            column,
+            rusqlite::types::Type::Integer,
+            "sorte de segment inconnue",
+        )),
+    }
 }
 
 fn id_from_sql(row: &Row<'_>, column: usize) -> rusqlite::Result<SegmentId> {
@@ -202,15 +223,16 @@ impl MeaningIndex for SqliteMeaningIndex {
                 }
                 added += 1;
                 transaction.execute(
-                    "INSERT INTO segments (note, position, heading, text, key, node) \
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                    "INSERT INTO segments (note, position, heading, text, key, node, annotation) \
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
                     params![
                         path,
                         position,
                         segment.heading(),
                         segment.text(),
                         key_to_sql(segment.key()),
-                        segment.node()
+                        segment.node(),
+                        kind_to_sql(segment.kind())
                     ],
                 )?;
             }
@@ -250,7 +272,8 @@ impl MeaningIndex for SqliteMeaningIndex {
     ) -> Result<Vec<PendingSegment>, MeaningIndexError> {
         self.run(|connection| {
             let mut statement = connection.prepare(
-                "SELECT s.id, s.heading, s.text, s.node FROM segments AS s WHERE NOT EXISTS \
+                "SELECT s.id, s.heading, s.text, s.node, s.annotation FROM segments AS s \
+                 WHERE NOT EXISTS \
                  (SELECT 1 FROM segment_vectors AS v WHERE v.segment = s.id AND v.model = ?1) \
                  ORDER BY s.id LIMIT ?2",
             )?;
@@ -261,6 +284,7 @@ impl MeaningIndex for SqliteMeaningIndex {
                         &row.get::<_, String>(1)?,
                         &row.get::<_, String>(2)?,
                         row.get::<_, Option<String>>(3)?.as_deref(),
+                        kind_from_sql(row, 4)?,
                     ),
                 })
             })?;
@@ -432,17 +456,24 @@ fn vectors_of(
 
 /// Le segment du candidat, avec sa note, son titre complet et son texte.
 fn found(connection: &Connection, candidate: &Candidate) -> rusqlite::Result<FoundSegment> {
-    let (heading, text, node): (String, String, Option<String>) = connection
+    let (heading, text, node, kind): (String, String, Option<String>, SegmentKind) = connection
         .query_row(
-            "SELECT heading, text, node FROM segments WHERE id = ?1",
+            "SELECT heading, text, node, annotation FROM segments WHERE id = ?1",
             [candidate.id],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    kind_from_sql(row, 3)?,
+                ))
+            },
         )
         .optional()?
         .ok_or(rusqlite::Error::QueryReturnedNoRows)?;
     Ok(FoundSegment {
         note: parse_note(&candidate.note)?,
-        segment: Segment::from_stored(&heading, &text, node.as_deref()),
+        segment: Segment::from_stored(&heading, &text, node.as_deref(), kind),
         score: candidate.score,
     })
 }

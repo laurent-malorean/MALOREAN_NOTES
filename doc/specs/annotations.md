@@ -270,6 +270,7 @@ Dans un contenu non annotable, la commande « Annoter la sélection » de la pal
 
 - **Texte propre** : il retire les marques des passages lus et toutes les définitions d'annotation (annotations, orphelines, secondes définitions : § 2.11). Les vraies notes de bas de page `[^1]` restent comme aujourd'hui, et un `==abc==` sans renvoi garde ses `==`. Aucun renvoi d'annotation `[^a-xxxx]` n'y reste (§ 2.11).
 - **Résultat de recherche** : « Dans une annotation » n'apparaît que si le mot cherché n'est que dans une annotation ; sinon l'extrait vient du contenu. Au classement, un mot d'annotation compte comme un mot du contenu.
+- **Recherche par le sens** (réalisé le 09/12/2026) : une note se découpe en morceaux sur son texte propre, puis chaque annotation dont le texte n'est pas vide donne son morceau à part (une annotation de plus de 1 200 caractères est coupée entre ses mots). Quand le morceau le plus proche de la question est celui d'une annotation, le résultat est « Dans une annotation » et porte le texte de ce morceau (le texte de l'annotation), son extrait et son aperçu viennent de lui ; sinon rien ne change. L'index de recherche passe au format 11 : un index du format 10 (ou 9) est repris sur place à la première ouverture, sans perdre ce qu'il a déjà calculé ; une note annotée à la main avant la mise à jour a ses morceaux d'annotation à sa prochaine écriture ou par « Reconstruire l'index ».
 
 #### Réponses tardives et conflits
 

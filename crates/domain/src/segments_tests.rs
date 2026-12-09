@@ -216,7 +216,8 @@ fn the_embedding_text_is_the_full_heading_then_a_blank_line_then_the_text() {
         "Ma note > Dessert\n\nTarte aux pommes"
     );
     assert_eq!(
-        Segment::from_stored("Ma note > Dessert", "Tarte", None).embedding_text(),
+        Segment::from_stored("Ma note > Dessert", "Tarte", None, SegmentKind::Text)
+            .embedding_text(),
         "Ma note > Dessert\n\nTarte"
     );
 }
@@ -224,20 +225,26 @@ fn the_embedding_text_is_the_full_heading_then_a_blank_line_then_the_text() {
 #[test]
 fn the_separator_keeps_the_heading_and_the_text_apart() {
     assert_eq!(
-        Segment::from_stored("", "", None).key().value(),
+        Segment::from_stored("", "", None, SegmentKind::Text)
+            .key()
+            .value(),
         0xaf63_bd4c_8601_b7df
     );
     assert_eq!(
-        Segment::from_stored("a", "", None).key().value(),
+        Segment::from_stored("a", "", None, SegmentKind::Text)
+            .key()
+            .value(),
         0x089b_e207_b544_f1e4
     );
     assert_eq!(
-        Segment::from_stored("", "a", None).key().value(),
+        Segment::from_stored("", "a", None, SegmentKind::Text)
+            .key()
+            .value(),
         0x0832_6707_b4eb_37da
     );
     assert_ne!(
-        Segment::from_stored("a", "b", None).key(),
-        Segment::from_stored("", "ab", None).key()
+        Segment::from_stored("a", "b", None, SegmentKind::Text).key(),
+        Segment::from_stored("", "ab", None, SegmentKind::Text).key()
     );
 }
 
@@ -253,7 +260,12 @@ fn a_key_changes_with_the_heading_or_the_text_only() {
 #[test]
 fn a_stored_segment_behaves_like_the_original() {
     for segment in segments("Ma note", "intro\n\n## Suite > et fin\n\ntexte") {
-        let stored = Segment::from_stored(&segment.heading(), segment.text(), segment.node());
+        let stored = Segment::from_stored(
+            &segment.heading(),
+            segment.text(),
+            segment.node(),
+            segment.kind(),
+        );
         assert_eq!(stored.heading(), segment.heading());
         assert_eq!(stored.text(), segment.text());
         assert_eq!(stored.key(), segment.key());

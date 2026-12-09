@@ -1,10 +1,21 @@
 //! Les notes découpées en segments pour la recherche par le sens (todo « Recherche par le sens »).
 
+use crate::annotations::text_and_annotation_texts;
 use crate::front_matter;
 
 /// Au-delà de ce nombre de caractères, un segment est coupé : un petit modèle de sens lit un
 /// texte court, et un segment trop long noie son sujet.
 pub const MAX_SEGMENT_CHARS: usize = 1_200;
+
+/// Ce qu'un segment dit : du texte de sa note, ou le texte d'une annotation (segment d'annotation).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum SegmentKind {
+    /// Du texte de sa note (ou d'un autre contenu) : la sorte de tout segment d'avant les annotations.
+    #[default]
+    Text,
+    /// Le texte d'une annotation de sa note.
+    Annotation,
+}
 
 /// Un morceau d'une note, avec le titre de sa note et celui de sa section.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -14,6 +25,7 @@ pub struct Segment {
     text: String,
     /// Le chemin du nœud d'une carte mentale que ce segment dit (`1.0.2`) ; aucun pour une note.
     node: Option<String>,
+    kind: SegmentKind,
 }
 
 impl Segment {
@@ -36,6 +48,7 @@ impl Segment {
             section: Some(title.to_owned()),
             text: detail.trim().to_owned(),
             node: Some(node),
+            kind: SegmentKind::Text,
         }
     }
 
@@ -59,6 +72,7 @@ impl Segment {
                 section: section.map(str::to_owned),
                 text,
                 node: None,
+                kind: SegmentKind::Text,
             })
             .collect()
     }
@@ -67,6 +81,12 @@ impl Segment {
     #[must_use]
     pub fn node(&self) -> Option<&str> {
         self.node.as_deref()
+    }
+
+    /// Sa sorte : du texte, ou le texte d'une annotation.
+    #[must_use]
+    pub fn kind(&self) -> SegmentKind {
+        self.kind
     }
 
     /// Le texte du segment, sans espaces autour.
@@ -95,9 +115,32 @@ pub fn segments(note_title: &str, content: &str) -> Vec<Segment> {
                 section: section.clone(),
                 text,
                 node: None,
+                kind: SegmentKind::Text,
             })
         })
         .collect()
+}
+
+/// Les segments de la note ordinaire de titre `note_title` et de texte `content` : ceux de son texte
+/// sans annotations, puis un segment d'annotation par texte d'annotation non vide, dans l'ordre des
+/// passages, sous le titre de la note (sans section), coupé entre ses mots s'il est trop long.
+#[must_use]
+pub fn annotated_segments(note_title: &str, content: &str) -> Vec<Segment> {
+    let (text, annotations) = text_and_annotation_texts(content);
+    let mut found = segments(note_title, &text);
+    found.extend(
+        annotations
+            .iter()
+            .flat_map(|annotation| words_cut(annotation))
+            .map(|text| Segment {
+                note_title: note_title.to_owned(),
+                section: None,
+                text,
+                node: None,
+                kind: SegmentKind::Annotation,
+            }),
+    );
+    found
 }
 
 const FENCES: [&str; 2] = ["```", "~~~"];
@@ -232,12 +275,16 @@ impl SegmentKey {
 
 /// Sépare le titre complet du texte dans ce qu'on hache : « A » + « B » et « AB » + « » diffèrent.
 const KEY_SEPARATOR: u8 = 0;
+/// Ce qu'on hache, après un octet nul, pour un segment d'annotation (jamais un chemin de nœud, fait de
+/// chiffres et de points) ; un segment de texte n'ajoute rien, pour garder les clés d'avant.
+const ANNOTATION_KEY_MARK: &[u8] = b"annotation";
 const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
 const FNV_PRIME: u64 = 0x0100_0000_01b3;
 
 impl Segment {
     /// Sa clé : FNV-1a sur 64 bits de son titre complet, d'un octet nul, puis de son texte (même
-    /// hachage que l'empreinte de dossier de la fiche 0028).
+    /// hachage que l'empreinte de dossier de la fiche 0028) ; suivis, pour un nœud, d'un octet nul
+    /// et de son chemin, et pour un segment d'annotation, d'un octet nul et d'une marque.
     #[must_use]
     pub fn key(&self) -> SegmentKey {
         let heading = self.heading();
@@ -249,21 +296,28 @@ impl Segment {
                 self.node
                     .iter()
                     .flat_map(|node| std::iter::once(KEY_SEPARATOR).chain(node.bytes())),
+            )
+            .chain(
+                (self.kind == SegmentKind::Annotation)
+                    .then_some(ANNOTATION_KEY_MARK)
+                    .into_iter()
+                    .flat_map(|mark| std::iter::once(KEY_SEPARATOR).chain(mark.iter().copied())),
             );
         SegmentKey(bytes.fold(FNV_OFFSET, |hash, byte| {
             (hash ^ u64::from(byte)).wrapping_mul(FNV_PRIME)
         }))
     }
 
-    /// Le segment lu dans l'index : son titre complet, son texte et son nœud, tels qu'ils y ont été gardés.
-    /// Il se comporte comme l'original (même titre complet, même texte, même clé).
+    /// Le segment lu dans l'index : son titre complet, son texte, son nœud et sa sorte, tels qu'ils y
+    /// ont été gardés. Il se comporte comme l'original (même titre complet, même texte, même clé).
     #[must_use]
-    pub fn from_stored(heading: &str, text: &str, node: Option<&str>) -> Self {
+    pub fn from_stored(heading: &str, text: &str, node: Option<&str>, kind: SegmentKind) -> Self {
         Self {
             note_title: heading.to_owned(),
             section: None,
             text: text.to_owned(),
             node: node.map(str::to_owned),
+            kind,
         }
     }
 }
@@ -306,3 +360,7 @@ pub fn reuse<I: Copy>(old: &[(I, SegmentKey)], new: &[SegmentKey]) -> Reuse<I> {
 #[cfg(test)]
 #[path = "segments_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "segments_annotations_tests.rs"]
+mod annotations_tests;

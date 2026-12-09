@@ -19,6 +19,7 @@ mod entries;
 mod examining;
 mod links;
 mod nodes;
+mod segment_kinds;
 
 use examining::Examined;
 
@@ -29,11 +30,14 @@ use examining::Examined;
 /// (fiche 0044). 7 : les cartes mentales, nouveau type de contenu (fiche 0050). 8 : leurs nœuds,
 /// cherchés à part, et le nœud de chaque segment. 9 : le CRM et ses fiches, nouveaux types de
 /// contenu, avec leur CRM pour conteneur (fiche 0058). 10 : les liens entre notes de chaque note, avec
-/// la clé de chaque cible (fiche 0159) ; un index du format 9 est migré sur place, sans perdre ses
-/// segments ni ses vecteurs de sens.
-pub const FORMAT_VERSION: i32 = 10;
-/// Le format précédent, que l'on fait passer au format du jour sans rien perdre.
-const MIGRATED_FROM: i32 = 9;
+/// la clé de chaque cible (fiche 0159). 11 : la sorte de chaque segment, texte ou annotation
+/// (`doc/specs/annotations.md`). Un index du format 10, ou du format 9, est migré sur place, sans
+/// perdre ses segments ni ses vecteurs de sens.
+pub const FORMAT_VERSION: i32 = 11;
+/// Le format qui a reçu les liens, sans la sorte des segments : on lui ajoute la sorte.
+const FORMAT_WITH_LINKS: i32 = 10;
+/// Le format sans les liens : on lui ajoute les liens, puis la sorte des segments.
+const FORMAT_WITHOUT_LINKS: i32 = 9;
 const FILE_PREFIX: &str = "index-";
 const FILE_SUFFIX: &str = ".sqlite";
 /// Séparateur des étiquettes d'une note dans sa colonne : une étiquette tient sur une ligne.
@@ -96,7 +100,8 @@ CREATE TABLE segments (
     heading TEXT NOT NULL,
     text TEXT NOT NULL,
     key INTEGER NOT NULL,
-    node TEXT
+    node TEXT,
+    annotation INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX segments_by_note ON segments (note, position);
 CREATE TABLE segment_vectors (

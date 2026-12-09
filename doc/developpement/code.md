@@ -177,7 +177,7 @@ Une donnée gardée (mémoire, index, cache, fichier) sert un besoin et ne conti
 
 - Cibles : *à définir* (volume de données, temps d'ouverture, temps de réponse d'une action, mémoire). Elles se fixeront d'après les chiffres du banc de mesure (`scripts/mesure-performance.sh`, fiche 0155, chiffres de référence dans `doc/developpement/performance.md`), jamais avant de les avoir mesurés.
 - Rien ne parcourt toutes les données à chaque action : un index, un cache, ou une lecture d'un niveau à la fois. La liste, le tri, les étiquettes et la recherche lisent l'index de l'espace de travail (port `NoteIndex`, fiche 0028), jamais les fichiers ; une écriture de l'application passe par `IndexedStore`, qui le tient à jour.
-- L'index n'a pas de migration : changer son schéma, c'est augmenter `FORMAT_VERSION` (`infrastructure/src/sqlite_index.rs`) ; l'ancien index est alors remplacé et rempli à partir des fichiers.
+- Changer le schéma de l'index, c'est augmenter `FORMAT_VERSION` (`infrastructure/src/sqlite_index.rs`) ; l'ancien index est alors remplacé et rempli à partir des fichiers, sauf les formats migrés sur place quand refaire les vecteurs de sens coûterait trop (9 et 10, voir `doc/format/espace-de-travail.md`).
 - Une évolution qui touche une lecture de masse se mesure avant et après avec le banc de mesure (`scripts/mesure-performance.sh`, à la demande : jamais dans la barrière de commit ni dans `--fonction`, aucun seuil ne refuse quoi que ce soit, le bruit d'une machine partagée donnerait de faux rouges ; fiche 0155). On mesure, on n'estime pas ; une mesure faite sur une machine chargée se refait.
 - On mesure en profil `release`, jamais en `debug`.
 

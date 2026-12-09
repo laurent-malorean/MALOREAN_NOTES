@@ -7,7 +7,7 @@ use application::StoreError;
 use domain::{Modified, NotePath, NoteSummary};
 use rusqlite::{Connection, params};
 
-use super::{FORMAT_VERSION, SqliteIndex, note_path};
+use super::{FORMAT_WITH_LINKS, SqliteIndex, note_path};
 
 /// La table des liens : elle suit sa note (supprimée avec elle).
 pub(super) const SCHEMA: &str = "
@@ -45,7 +45,7 @@ pub(super) fn keep_links(
     Ok(())
 }
 
-/// Fait passer une base du format précédent au format du jour : la table des liens est créée et
+/// Fait passer une base du format 9 au format 10 : la table des liens est créée et
 /// remplie d'après le texte que l'index garde de chaque note (aucun fichier n'est relu), les
 /// segments et les vecteurs de sens restent. Tout se fait dans une transaction : une migration
 /// interrompue laisse la base au format précédent.
@@ -67,7 +67,7 @@ pub(super) fn migrate(connection: &mut Connection) -> rusqlite::Result<()> {
             keep_links(&transaction, id, &summary, &content)?;
         }
     }
-    transaction.pragma_update(None, "user_version", FORMAT_VERSION)?;
+    transaction.pragma_update(None, "user_version", FORMAT_WITH_LINKS)?;
     transaction.commit()
 }
 

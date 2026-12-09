@@ -7,11 +7,14 @@ use std::path::Path;
 
 use rusqlite::Connection;
 
-use super::{EXPECTED_TABLES, FORMAT_VERSION, MIGRATED_FROM, SETTINGS, is_damage, links};
+use super::{
+    EXPECTED_TABLES, FORMAT_VERSION, FORMAT_WITH_LINKS, FORMAT_WITHOUT_LINKS, SETTINGS, is_damage,
+    links, segment_kinds,
+};
 
 /// Ce que dit l'examen du fichier d'un index.
 pub(super) enum Examined {
-    /// La base s'ouvre, se lit et est au format du jour (ou a été migrée depuis le précédent).
+    /// La base s'ouvre, se lit et est au format du jour (ou a été migrée depuis le 10 ou le 9).
     Usable(Connection),
     /// Il n'y a pas de fichier : un index vide se crée.
     Absent,
@@ -34,8 +37,8 @@ pub(super) fn classified(error: rusqlite::Error) -> Examined {
     }
 }
 
-/// Examine `file` : la base s'il s'ouvre, se lit et est au bon format (celle du format précédent
-/// est migrée sur place), sinon ce qu'il faut en faire. Le contrôle reste léger (en-tête et
+/// Examine `file` : la base s'il s'ouvre, se lit et est au bon format (celle du format 10 ou 9 est
+/// migrée sur place), sinon ce qu'il faut en faire. Le contrôle reste léger (en-tête et
 /// schéma) : un contrôle complet relirait toute la base à chaque ouverture.
 pub(super) fn examine(file: &Path) -> Examined {
     if !file.exists() {
@@ -57,12 +60,17 @@ fn inspect(file: &Path) -> rusqlite::Result<Examined> {
         return Ok(Examined::OtherFormat);
     }
     let has_links = links::exists(&connection)?;
+    let has_kinds = segment_kinds::exists(&connection)?;
     connection.execute_batch(SETTINGS)?;
-    match version {
-        FORMAT_VERSION if has_links => {}
-        // Un index du format précédent a déjà une table des liens : il n'est jamais fait confiance
-        // à un tel index. Sans elle, il est migré sur place, sans rien perdre.
-        MIGRATED_FROM if !has_links => links::migrate(&mut connection)?,
+    // Un index d'un format précédent qui a déjà ce que la migration ajouterait n'est jamais cru ;
+    // sans cela, il est migré sur place, sans rien perdre.
+    match (version, has_links, has_kinds) {
+        (FORMAT_VERSION, true, true) => {}
+        (FORMAT_WITH_LINKS, true, false) => segment_kinds::migrate(&mut connection)?,
+        (FORMAT_WITHOUT_LINKS, false, false) => {
+            links::migrate(&mut connection)?;
+            segment_kinds::migrate(&mut connection)?;
+        }
         _ => return Ok(Examined::OtherFormat),
     }
     Ok(Examined::Usable(connection))

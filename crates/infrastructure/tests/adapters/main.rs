@@ -44,6 +44,7 @@ mod locales_catalogs;
 mod logged;
 mod sqlite_index;
 mod sqlite_index_migration;
+mod sqlite_index_segment_kind_migration;
 mod sqlite_meaning_index;
 mod swift_feed;
 mod system_probes;

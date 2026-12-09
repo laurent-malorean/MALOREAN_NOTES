@@ -377,4 +377,11 @@ mod tests {
     fn the_memory_meaning_index_honours_the_contract() {
         meaning_index_contract(MemoryMeaningIndex::default);
     }
+
+    #[test]
+    fn the_memory_meaning_index_keeps_the_kind_of_each_segment() {
+        crate::testing::meaning_index_annotations_contract::meaning_index_annotations_contract(
+            MemoryMeaningIndex::default,
+        );
+    }
 }
