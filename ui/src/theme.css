@@ -74,6 +74,19 @@
      (une teinte de l'accent) jusqu'à disparaître, sur cette durée */
   --entry-flash: color-mix(in srgb, var(--accent) 28%, transparent);
   --entry-flash-duration: 2.4s;
+  /* Passage annoté (fonction annotations, design-system.md § 2.6) : fond jaune pâle du surligneur (35 % de `--highlight`,
+     donc plus pâle qu'un résultat de recherche), plus appuyé au survol et quand une carte le désigne, et un trait de
+     `--warning` dessous : le fond seul est peu visible, le trait porte la marque. Des mélanges de variables du thème :
+     ils suivent le clair et le sombre sans redéfinition, la palette des 10 couleurs n'est pas touchée. */
+  --annotation-passage-background: color-mix(in srgb, var(--highlight) 35%, transparent);
+  --annotation-passage-hover-background: color-mix(in srgb, var(--highlight) 45%, transparent);
+  --annotation-passage-current-background: color-mix(
+    in srgb,
+    var(--highlight-current) 40%,
+    transparent
+  );
+  --annotation-passage-mark: var(--warning);
+  --annotation-mark-thickness: 2px;
 
   /* Survol des boutons d'outil, principal et danger (fiche 0164) : le fond se mêle de cette teinte, noire en clair
      (il s'assombrit), blanche en sombre (il s'éclaircit), dans cette proportion ; jamais une couleur de la palette.

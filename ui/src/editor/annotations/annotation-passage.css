@@ -1,0 +1,12 @@
+/* Le passage annoté (fonction annotations, design-system.md § 2.6) : un fond pâle et un trait dessous, qui suivent
+   chaque ligne d'écran du passage (`box-decoration-break: clone`) sans changer l'interligne ; les coins ne sont pas
+   arrondis. Un résultat de recherche posé dessus garde son fond plein : le trait reste visible. */
+.editor .cm-annotation-passage {
+  background: var(--annotation-passage-background);
+  box-shadow: inset 0 calc(-1 * var(--annotation-mark-thickness)) 0 var(--annotation-passage-mark);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.editor .cm-annotation-passage:hover {
+  background: var(--annotation-passage-hover-background);
+}

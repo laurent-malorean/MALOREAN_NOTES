@@ -13,6 +13,7 @@ import {
 } from "@codemirror/state";
 import { EditorView, keymap, placeholder } from "@codemirror/view";
 import { type AttachmentActions, attachments, linkTargetAt } from "./attachments";
+import { type AnnotationsOf, annotations, type EditorAnnotations } from "./annotations";
 import { blockHandles } from "./blocks/block-handles";
 import { focusMode } from "./focus/focus-mode";
 import type { FocusUnit } from "./focus/focus-range";
@@ -112,6 +113,8 @@ export interface Editor {
   revealEntry(number: number): Promise<boolean>;
   /** Dessine le plan de la note dans `container` ; `null` arrête de le dessiner. */
   setOutline(container: HTMLElement | null): void;
+  /** Les annotations lues par Rust pour le texte montré (rien sans `readAnnotations`). */
+  readonly annotations: EditorAnnotations;
   /** Retire l'éditeur de l'écran, quand sa colonne disparaît. */
   destroy(): void;
 }
@@ -136,6 +139,8 @@ export interface EditorOptions {
   readonly copyReference?: CopyReference;
   /** Les entrées que Rust reconnaît dans le texte d'un cahier : les barres, les numéros d'entrée et « montrer une entrée » en dépendent ; sans lui, rien de cela. */
   readonly entriesOf?: EntriesOf;
+  /** Ce que Rust lit des annotations du texte montré : passages surlignés, marques masquées ; sans lui, rien de cela. */
+  readonly readAnnotations?: AnnotationsOf;
 }
 
 /**
@@ -321,6 +326,17 @@ function revealIn(view: EditorView, query: string): boolean {
   return true;
 }
 
+/** Les images, les pièces jointes et les lecteurs de PDF : chacun suppose ce que l'application donne à l'éditeur. */
+function fileExtensions({ resolveImage, attachmentActions }: EditorOptions): Extension {
+  return [
+    resolveImage ? imageResolver.of(resolveImage) : [],
+    attachmentActions ? attachments(attachmentActions) : [],
+    resolveImage && attachmentActions
+      ? pdfReaders({ address: resolveImage, open: attachmentActions.open })
+      : [],
+  ];
+}
+
 /** Le bouton « Lien », quand l'application sait demander ce qu'on lie ; sans elle, « Lien » vise une page web. */
 function linkChooser({ links }: EditorOptions): ((view: EditorView) => void) | undefined {
   const choose = links?.choose;
@@ -340,22 +356,20 @@ export function createEditor(
   onChange: (content: string, changes: ChangeSet) => void,
   options: EditorOptions = {},
 ): Editor {
-  const { resolveImage, attachmentActions, today = () => new Date(), outline, openLink } = options;
+  const { today = () => new Date(), outline, openLink } = options;
   const { focus, typewriter, outlineArea, page } = adjustableParts(outline ?? null);
   const voice = createDictation(fromElsewhere);
   const entryDictation = createEntryDictation();
+  const annotated = annotations(fromElsewhere, options.readAnnotations);
   const extensions = () => [
     focus.extension(),
     typewriter.extension(),
-    resolveImage ? imageResolver.of(resolveImage) : [],
-    attachmentActions ? attachments(attachmentActions) : [],
-    resolveImage && attachmentActions
-      ? pdfReaders({ address: resolveImage, open: attachmentActions.open })
-      : [],
+    fileExtensions(options),
     openLink ? noteLinks(openLink) : [],
     options.links ? [linkMenu(options.links), linkStatus(options.links)] : [],
     researchNotebook(fromElsewhere, today, options, entryDictation),
     noteProperties(fromElsewhere),
+    annotated.extension,
     history(),
     [listContinuation, firstTitle, findReplace()],
     // Avant les raccourcis de CodeMirror : Cmd+I y sélectionne l'élément parent.
@@ -395,6 +409,7 @@ export function createEditor(
     entryDictation,
     ...positionParts(view, options.entriesOf),
     setOutline: (container) => view.dispatch({ effects: outlineArea.change(container) }),
+    annotations: annotated.parts(view),
     destroy: () => view.destroy(),
   };
 }

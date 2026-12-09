@@ -197,6 +197,8 @@ Proposées par le plan d'interface (`doc/changes/annotations/ui-plan.md`, §§ 3
 
 Le seuil de 36 rem de la disposition à deux zones s'écrit dans la règle `@container`, pas dans une variable (§ 5.6).
 
+Déjà dans `ui/src/theme.css` (09/12/2026, affichage du passage dans le texte) : `--annotation-passage-background`, `--annotation-passage-hover-background`, `--annotation-passage-current-background`, `--annotation-passage-mark` et `--annotation-mark-thickness`, des mélanges de `--highlight`, `--highlight-current` et `--warning` qui suivent le thème clair et le thème sombre sans redéfinition (testés dans les deux thèmes) ; le style du passage (classe `cm-annotation-passage`) est dans `ui/src/editor/annotations/annotation-passage.css`. Les autres variables arrivent avec le panneau.
+
 ## 3. Valeurs encore écrites en dur (relevé du 03/12, après la migration des échelles)
 
 Mesuré sur les 24 feuilles de style de `ui/src/` autres que le thème (7 100 lignes), commentaires exclus. Une déclaration compte une fois même si elle porte plusieurs valeurs. Les superpositions, rayons, tailles de texte et graisses ont été ramenés aux échelles du § 2.3 bis le 03/12, puis les espacements à celle du § 2.3 ; le contrôle `scripts/controle-echelles-du-theme.sh` de la barrière refuse depuis tout nombre écrit en dur dans ces cinq familles (fiche 0164).

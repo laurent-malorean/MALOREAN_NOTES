@@ -6,6 +6,7 @@
 // trois espaces ne sont pas distingués, et un bloc n'est jamais plus fin que Rust ne le coupe.
 //
 // Les positions sont en unités UTF-16, comme celles de l'éditeur.
+import type { AnnotationsItem } from "../src/bridge/annotations";
 
 /** Une annotation lue : son passage (texte et place) et le texte de l'annotation. */
 export interface FakeAnnotation {
@@ -15,6 +16,10 @@ export interface FakeAnnotation {
   from: number;
   to: number;
   text: string;
+  /** Le `==` de fermeture et le renvoi, la définition (lignes de suite comprises) et le bloc du passage. */
+  closing: readonly [number, number];
+  definition: readonly [number, number];
+  block: readonly [number, number];
 }
 
 /** Ce qu'une note contient : ses annotations dans l'ordre des passages, et les identifiants de ses orphelines. */
@@ -316,10 +321,31 @@ export function fakeAnnotations(content: string): FakeAnnotationsRead {
       from: passage.from,
       to: passage.to,
       text: definition.text,
+      closing: [passage.to, passage.end],
+      definition: definition.lines,
+      block: blockOf(layout, passage.open) as Span,
     });
   }
   return {
     annotations,
     orphans: definitions.filter((d) => !linked.has(d.id)).map((d) => d.id),
   };
+}
+
+const span = ([from, to]: readonly [number, number]) => ({ from, to });
+
+/** La même lecture, dans la forme que rend `read_annotations` (`AnnotationsItem`) : pour les tests d'écran de l'éditeur. */
+export function fakeAnnotationsItem(content: string): AnnotationsItem {
+  const annotations = fakeAnnotations(content).annotations.map((found) => ({
+    id: found.id,
+    text: found.text,
+    passage: {
+      opening: span([found.from - HIGHLIGHT.length, found.from]),
+      text: span([found.from, found.to]),
+      closing: span(found.closing),
+      block: span(found.block),
+    },
+    definition: span(found.definition),
+  }));
+  return { annotable: true, annotations };
 }
