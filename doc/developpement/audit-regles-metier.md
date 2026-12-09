@@ -63,9 +63,9 @@ Révision de départ : `b298ad27` (branche `regles-metier-autorites`, 04/12/2026
 
 ## À proposer (non fait)
 
-- Déplacer la règle des espaces en bordure du chemin reçu par l'outil MCP (`typed_folder`) dans l'application, pour qu'un deuxième appelant (un réglage, l'écran) l'utilise sans la réécrire.
-- Un contrôle de barrière « seul `EnsureFolder`, `CreateFolder` et la fonction des fiches appellent `create_folder` dans `application` et `api` » : le même modèle que `controle-ecritures-de-notes.sh`. Il n'a pas été ajouté : il demande son script de preuve et sa liste d'exceptions pour un seul appelant légitime de plus par an ; le cas d'usage unique et ses tests suffisent tant qu'un cinquième copiste n'apparaît pas.
-- Un gardien du même genre pour les constantes `.assets` de Rust (réunir les deux en une).
+- Déplacer la règle des espaces en bordure du chemin reçu par l'outil MCP (`typed_folder`) dans l'application, pour qu'un deuxième appelant (un réglage, l'écran) l'utilise sans la réécrire. **Fait le 09/12** : la règle est dans le domaine, à côté des autres règles de comparaison des dossiers (`Folder::typed_among`, `folder_comparison.rs`, fonction pure : elle ne lit que la liste des dossiers qui existent) ; l'api ne fait plus que l'appeler. Choisi plutôt que l'application : c'est une règle de nom, sans effet ni port.
+- Un contrôle de barrière « seul `EnsureFolder`, `CreateFolder` et la fonction des fiches appellent `create_folder` dans `application` et `api` » : le même modèle que `controle-ecritures-de-notes.sh`. Il n'a pas été ajouté : il demande son script de preuve et sa liste d'exceptions pour un seul appelant légitime de plus par an ; le cas d'usage unique et ses tests suffisent tant qu'un cinquième copiste n'apparaît pas. **Fait le 09/12** (décision de l'utilisateur) : `scripts/controle-creations-de-dossiers.sh` dans la barrière, ses preuves `scripts/test-controle-creations-de-dossiers.sh`, sept exceptions motivées dans `scripts/creations-de-dossiers-exceptions.txt` (`CreateFolder` lui-même, les dossiers d'un CRM, quatre enveloppeurs du port, la commande « Nouveau dossier » de l'écran).
+- Un gardien du même genre pour les constantes `.assets` de Rust (réunir les deux en une). **Fait le 09/12** : il y en avait trois (`file_name.rs`, `folder.rs`, `export.rs`) ; une seule reste, dans `file_name.rs`, reprise par les deux autres : aucun écart possible, donc pas de gardien de plus.
 
 ## Ce qui n'a pas été examiné
 

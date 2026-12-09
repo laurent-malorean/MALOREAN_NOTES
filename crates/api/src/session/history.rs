@@ -3,10 +3,10 @@
 
 use std::sync::{Arc, PoisonError};
 
-use application::HistoryOpener;
 use application::use_cases::{
     CompareVersion, KeepVersion, ListVersions, ReadVersion, RestoreVersion,
 };
+use application::{AppError, HistoryOpener};
 use domain::diff::Difference;
 use domain::history::Version;
 use domain::{HasErrorText, NotePath};
@@ -101,7 +101,8 @@ impl Session {
 
     /// Garde une version de chaque note enregistrée depuis sa dernière version, quand on quitte
     /// l'application ou l'espace de travail. Une note qui n'existe plus est passée ; un échec est
-    /// journalisé, sans arrêter les autres.
+    /// journalisé, sans arrêter les autres, et la note reste en attente : la prochaine garde la
+    /// retente.
     pub fn keep_pending_versions(&self) {
         let Ok(opened) = self.opened() else {
             return;
@@ -121,6 +122,13 @@ impl Session {
                     code = error.error_text().key(),
                     "une version n'a pas pu être gardée"
                 );
+                if !matches!(error, AppError::NoteNotFound(_)) {
+                    opened
+                        .pending
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner)
+                        .insert(note);
+                }
             }
         }
     }
@@ -314,6 +322,48 @@ mod tests {
         assert_eq!(ids(&session, "b.md"), ["2026-11-16 18h30"]);
         session.keep_pending_versions();
         assert_eq!(ids(&session, "beta.md"), ["2026-11-16 18h30"]);
+    }
+
+    #[test]
+    fn a_pending_version_that_cannot_be_kept_waits_for_the_next_time() {
+        let Opened { session, store, .. } = opened(&[("a.md", "# A")]);
+        let read = session.read_note("a.md").unwrap();
+        session
+            .save_note("a.md", "# A\nsuite", &read.fingerprint)
+            .unwrap();
+        store.fail_reads_of(&NotePath::parse("a.md").unwrap());
+        session.keep_pending_versions();
+        store.stop_failing();
+        assert!(ids(&session, "a.md").is_empty());
+        session.keep_pending_versions();
+        assert_eq!(ids(&session, "a.md"), ["2026-11-16 18h30"]);
+    }
+
+    #[test]
+    fn a_pending_note_that_no_longer_exists_is_not_tried_again() {
+        let Opened { session, store, .. } = opened(&[("a.md", "# A")]);
+        let read = session.read_note("a.md").unwrap();
+        session
+            .save_note("a.md", "# A\nsuite", &read.fingerprint)
+            .unwrap();
+        // Déplacée hors de l'application : la note en attente n'existe plus à son chemin.
+        store
+            .move_note(
+                &NotePath::parse("a.md").unwrap(),
+                &NotePath::parse("b.md").unwrap(),
+            )
+            .unwrap();
+        let events = application::testing::recorded_events(|| {
+            session.keep_pending_versions();
+            session.keep_pending_versions();
+        });
+        let failed = events
+            .iter()
+            .filter(|event| {
+                event.fields.get("operation").map(String::as_str) == Some("keep-version")
+            })
+            .count();
+        assert_eq!(failed, 1, "{events:?}");
     }
 
     #[test]

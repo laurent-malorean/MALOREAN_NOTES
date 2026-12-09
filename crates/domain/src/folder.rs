@@ -3,9 +3,9 @@
 use std::fmt;
 
 use crate::FileName;
+use crate::file_name::ATTACHMENT_SUFFIX;
 
 const SEPARATOR: char = '/';
-const ATTACHMENT_SUFFIX: &str = ".assets";
 /// Le dossier de dépendances : les paquets d'outils de programmation, pas des notes.
 const DEPENDENCY_FOLDER: &str = "node_modules";
 const FIRST_DUPLICATE_NUMBER: u32 = 2;

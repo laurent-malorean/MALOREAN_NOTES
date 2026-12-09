@@ -25,6 +25,8 @@ type FakePaneBackend = PaneBackend &
   SharedBackend & {
     fail: boolean;
     failVersion: boolean;
+    /** La lecture d'une note qui existe échoue (disque illisible). */
+    failRead: boolean;
     relatedNotes: (path: string) => Promise<NoteListItem[]>;
   };
 
@@ -77,6 +79,18 @@ function gateKeeper() {
   return { gates, hold };
 }
 
+/** La note `path` lue dans `notes` ; absente, l'erreur « introuvable » de Rust, avec sa clé du catalogue. */
+function readFrom(notes: Record<string, string>, path: string) {
+  const content = notes[path];
+  if (content === undefined) {
+    throw Object.assign(new Error(`${path} absente`), {
+      key: "erreurs-note-introuvable",
+      params: { chemin: path },
+    });
+  }
+  return { path, content, title: `titre de ${content}`, fingerprint: content };
+}
+
 /** Un espace de travail en mémoire : chaque note, son contenu ; l'empreinte est le contenu même. */
 export function fakeBackend(notes: Record<string, string>) {
   const calls: string[] = [];
@@ -91,11 +105,11 @@ export function fakeBackend(notes: Record<string, string>) {
   const backend: FakePaneBackend = {
     fail: false,
     failVersion: false,
+    failRead: false,
     readNote: async (path) => {
       await pass(`lire ${path}`);
-      const content = notes[path];
-      if (content === undefined) throw new Error(`${path} absente`);
-      return { path, content, title: `titre de ${content}`, fingerprint: content };
+      if (backend.failRead) throw new Error("disque illisible");
+      return readFrom(notes, path);
     },
     saveNote: async (path, content, fingerprint) => {
       await pass(`enregistrer ${path} ${fingerprint}`, `enregistrer ${path}`);

@@ -82,6 +82,10 @@ impl AppleWritingAssistant {
         if let Some(mut stdin) = child.stdin.take() {
             // L'assistant ne lit pas son entrée pour `availability` : qu'elle soit fermée avant
             // d'avoir tout reçu ne change rien à sa réponse.
+            #[expect(
+                clippy::unused_result_ok,
+                reason = "l'assistant ne lit pas son entrée pour `availability` : sa réponse n'en dépend pas"
+            )]
             stdin.write_all(input).ok();
         }
         let output = child.wait_with_output().map_err(missing)?;

@@ -51,6 +51,10 @@ impl Session {
     pub fn answer_view(&self, request: u64, note: Option<String>, selection: String) {
         if let Some(waiting) = self.views().remove(&request) {
             // Celui qui attendait a pu cesser d'attendre : la réponse ne sert alors plus.
+            #[expect(
+                clippy::unused_result_ok,
+                reason = "celui qui attendait a pu cesser d'attendre : la réponse ne sert plus"
+            )]
             waiting.send(View { note, selection }).ok();
         }
     }

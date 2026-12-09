@@ -61,7 +61,8 @@ export interface ActionHost {
   /** L'adresse chargeable d'une image du canvas (chemin depuis la racine de l'espace de travail). */
   readonly resolveImage: (file: string) => string;
   readonly askText: (question: string, initial: string, confirm: string) => Promise<string | null>;
-  readonly copy: (text: string) => void;
+  /** Copie le texte dans le presse-papiers ; la promesse échoue si le presse-papiers le refuse. */
+  readonly copy: (text: string) => Promise<unknown>;
   readonly goToGroup: () => void;
   readonly openExternal: (url: string) => void;
   readonly error: (error: unknown) => void;
@@ -207,7 +208,10 @@ export class Actions {
       edit: () => this.editSelection(),
       remove: () => host.removeSelection(),
       zoomToSelection: () => host.zoomToSelection(),
-      copyAddress: () => host.copy(this.onlyCard()?.url ?? ""),
+      copyAddress: () =>
+        void host
+          .copy(this.onlyCard()?.url ?? "")
+          .catch(() => host.error(new Error(t("canvas-copie-impossible")))),
       changeAddress: () => void this.changeAddress(this.onlyCard()?.id ?? ""),
       openExternal: () => host.openExternal(this.onlyCard()?.url ?? ""),
       changeFile: () => void this.changeFile(this.onlyCard()?.id ?? ""),

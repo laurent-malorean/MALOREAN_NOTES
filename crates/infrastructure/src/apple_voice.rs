@@ -178,6 +178,10 @@ impl Transcriber for AppleTranscriber {
             .spawn()
             .map_err(|_| VoiceFailure::EngineMissing)?;
         let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
+            #[expect(
+                clippy::unused_result_ok,
+                reason = "l'assistant sans ses tuyaux est arrêté au mieux : l'erreur rendue est son absence"
+            )]
             child.kill().ok();
             return Err(VoiceFailure::EngineMissing);
         };
@@ -185,6 +189,10 @@ impl Transcriber for AppleTranscriber {
         let reading = Arc::clone(&child);
         thread::spawn(move || {
             read_events(BufReader::new(stdout), sink);
+            #[expect(
+                clippy::unused_result_ok,
+                reason = "l'assistant a fini d'écrire : attendre sa fin ne sert qu'à ne pas laisser de processus zombie, son code ne dit rien de plus"
+            )]
             reading
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner)
@@ -237,6 +245,10 @@ impl Listening for AppleListening {
             .take();
         if let Some(mut stdin) = stdin {
             // L'entrée se ferme ensuite : même si l'assistant ne lit pas « stop », il s'arrête.
+            #[expect(
+                clippy::unused_result_ok,
+                reason = "l'entrée se ferme ensuite : même sans lire « stop », l'assistant s'arrête"
+            )]
             stdin.write_all(b"stop\n").ok();
         }
     }
@@ -245,6 +257,10 @@ impl Listening for AppleListening {
 impl Drop for AppleListening {
     /// Une écoute abandonnée ne laisse pas d'assistant derrière elle (le micro resterait pris).
     fn drop(&mut self) {
+        #[expect(
+            clippy::unused_result_ok,
+            reason = "un assistant déjà terminé ne peut plus être tué : le micro est déjà libre"
+        )]
         self.child
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
