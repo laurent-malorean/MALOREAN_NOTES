@@ -91,15 +91,14 @@ const deps: CommandsDeps = {
   },
   history: { show: (path) => void log.push(`historique ${path}`) },
   assistant: { propose: (action) => void log.push(`aide à l'écriture ${action}`) },
+  annotating: { annotate: () => void log.push("annoter"), unavailable: () => null },
   claude: { toggle: () => log.push("colonne Claude Code") },
   voice: {
     toggle: () => log.push("saisie vocale"),
     escape: () => (log.push("arrêter la saisie vocale"), listening),
     inField: () => inField,
   },
-  meaning: {
-    toggleRelated: () => void log.push("notes proches"),
-  },
+  meaning: { toggleRelated: () => void log.push("notes proches") },
   run: (action) => void action.catch((error: unknown) => log.push(`erreur ${String(error)}`)),
 };
 const connected = connectCommands(deps);

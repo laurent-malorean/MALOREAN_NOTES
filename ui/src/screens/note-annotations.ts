@@ -44,6 +44,12 @@ export function annotationOptions(
 export interface NoteAnnotations {
   /** Montre ou cache le panneau : seulement pour une note qu'on écrit (`shown`) et que Rust dit annotable. */
   refresh(): void;
+  /** La colonne annote : une note qu'on écrit, que Rust a dit annotable ; c'est aussi quand son panneau est montré. */
+  available(): boolean;
+  /** Ouvre la carte de l'annotation `id` en modification ; faux si l'annotation n'est pas lue. */
+  open(id: string): boolean;
+  /** Ouvre la carte de l'annotation du passage où est le curseur ; faux s'il n'est dans aucun passage. */
+  openAtCursor(): boolean;
   /** Commence l'annotation en attente du passage de `from` à `to` : sa carte neuve s'ouvre, le curseur dedans. */
   begin(from: number, to: number): boolean;
   /** Avant de quitter la note : valide l'annotation en attente (une seconde au plus) ; rien à attendre sans elle. */
@@ -122,6 +128,8 @@ export function createNoteAnnotations(
   });
   return {
     refresh,
+    available: () => !zone.hidden,
+    ...{ open: gestures.open, openAtCursor: gestures.openAtCursor },
     begin: (from, to) => gestures.begin(from, to, () => panel.pendingText()),
     settle: () => (gestures.pending() === null ? null : gestures.settle()),
     destroy() {

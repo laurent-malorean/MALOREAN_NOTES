@@ -100,6 +100,7 @@ export const APP_MENU: readonly MenuDef[] = [
       { command: "correct-selection", label: () => t("menus-corriger-la-selection") },
       { command: "rephrase-selection", label: () => t("menus-reformuler-la-selection") },
       { command: "summarize-selection", label: () => t("menus-resumer-la-selection") },
+      { command: "annotate-selection", label: () => t("menus-annoter-la-selection") },
       "separator",
       { command: "voice-input" },
     ],
@@ -190,6 +191,7 @@ export const NOTE_COMMANDS: ReadonlySet<MenuCommandId> = new Set<MenuCommandId>(
   "bullet-list",
   "numbered-list",
   "insert-date",
+  "annotate-selection",
   "voice-input",
 ]);
 

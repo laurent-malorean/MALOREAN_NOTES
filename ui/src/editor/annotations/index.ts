@@ -7,7 +7,7 @@ import type { AnnotationType, Extension } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import type { AnnotationsItem, TextSpanItem } from "../../bridge/annotations";
 import { clipboardWithoutMarks } from "./annotation-clipboard";
-import { annotationField, readAnnotationsIn } from "./annotation-field";
+import { annotationField, annotationsIn, readAnnotationsIn } from "./annotation-field";
 import { typingFilters } from "./annotation-filters";
 import {
   type AnnotationCommands,
@@ -60,6 +60,8 @@ export interface EditorAnnotations {
   highlight(id: string | null): void;
   /** Dit à qui écoute d'ouvrir l'annotation du passage où est le curseur ; faux s'il n'est dans aucun passage. */
   openAtCursor(): boolean;
+  /** Dit à qui écoute d'ouvrir l'annotation `id` (« Annoter » sur son passage entier) ; faux si elle n'est pas lue. */
+  open(id: string): boolean;
   /** Écoute la liste, l'annotation en attente et l'annotation à ouvrir ; rend de quoi cesser d'écouter. */
   watch(watcher: AnnotationsWatcher): () => void;
 }
@@ -104,6 +106,11 @@ export function annotations(
         if (id === null) return false;
         watching.open(id);
         return true;
+      },
+      open: (id) => {
+        const known = annotationsIn(view.state).some((annotation) => annotation.id === id);
+        if (known) watching.open(id);
+        return known;
       },
       watch: watching.watch,
     }),

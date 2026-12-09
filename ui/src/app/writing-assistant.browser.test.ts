@@ -1,32 +1,27 @@
 import { EditorView } from "@codemirror/view";
 import { detailText } from "../bridge/error-message";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { AssistantStatus, ProposalItem } from "../bridge";
 import { createEditor } from "../editor/editor";
-import { closeContextMenu } from "../components/assembled/context-menu";
 import type { Pane } from "../screens/note-pane";
 import { createWritingAssistant } from "./writing-assistant";
 
 const SELECTION_CHANGED =
   "Le texte sélectionné a changé pendant la demande : la note n'a pas été modifiée";
-const MAC_MENU_HINT = "Alt+clic droit : menu du Mac (outils d'écriture d'Apple)";
-const CHECKING = "Recherche de l'assistant d'écriture…";
 const NOT_ANSWERING = "l'assistant d'écriture ne répond pas";
 
 const TEXT = "# Note\nUne fote ici.\nFin.";
 
 interface Options {
-  /** La réponse de Rust sur l'assistant ; jamais si `null`. */
-  status?: AssistantStatus | Error | null;
+  /** La réponse de Rust sur l'assistant. */
+  status?: AssistantStatus | Error;
 }
 
 /** Une colonne et son vrai éditeur, l'aide à l'écriture branchée sur un Rust qu'on fait répondre. */
 function setup({ status = { kind: "available" } }: Options = {}) {
-  const columns = document.createElement("div");
   const dialog = document.createElement("dialog");
   const parent = document.createElement("div");
-  columns.append(parent);
-  document.body.replaceChildren(columns, dialog);
+  document.body.replaceChildren(parent, dialog);
   const changes: string[] = [];
   const editor = createEditor(parent, (content) => changes.push(content));
   editor.show(TEXT);
@@ -39,35 +34,26 @@ function setup({ status = { kind: "available" } }: Options = {}) {
   const assistant = createWritingAssistant({
     backend: {
       assistantStatus: () =>
-        status === null
-          ? new Promise(() => {})
-          : status instanceof Error
-            ? Promise.reject(status)
-            : Promise.resolve(status),
+        status instanceof Error ? Promise.reject(status) : Promise.resolve(status),
       proposeRewriting: (action, selection) => {
         heard.push(`demander ${action} « ${selection} »`);
         return new Promise((resolve, reject) => ((answer = resolve), (fail = reject)));
       },
     },
-    columns: { activePane: () => pane, panes: () => new Map([[0, pane]]) },
-    layout: { columns, confirmation: dialog },
+    columns: { activePane: () => pane },
+    layout: { confirmation: dialog },
     show: (message, kind) => heard.push(`message${kind ? ` [${kind}]` : ""} ${message}`),
     error: (error) => heard.push(`erreur ${(error as Error).message}`),
   });
   const select = (from: number, to: number) =>
     view?.dispatch({ selection: { anchor: from, head: to } });
+  const content = parent.querySelector(".cm-content") as HTMLElement;
   const button = (text: string) =>
     [...dialog.querySelectorAll<HTMLButtonElement>("button")].find(
       (b) => b.textContent === text,
     ) as HTMLButtonElement;
-  const rightClick = (target: Element, init: MouseEventInit = {}) => {
-    const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, ...init });
-    target.dispatchEvent(event);
-    return event;
-  };
-  const content = parent.querySelector(".cm-content") as HTMLElement;
   return {
-    ...{ assistant, editor, dialog, heard, changes, select, button, rightClick, content, columns },
+    ...{ assistant, editor, dialog, heard, changes, select, button, content },
     answer: (text = "Une faute ici.") => answer({ text, differences: [] }),
     fail: (message: string) => fail(new Error(message)),
     showOther: () => (note = "b.md"),
@@ -76,15 +62,6 @@ function setup({ status = { kind: "available" } }: Options = {}) {
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-const menuEntries = () =>
-  [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")].map((b) => [
-    b.textContent,
-    b.disabled,
-  ]);
-const menuNote = () => document.querySelector(".context-menu-note")?.textContent;
-
-afterEach(() => closeContextMenu());
-
 describe("aide à l'écriture", () => {
   it("demande à Rust de corriger la sélection et montre sa proposition sans toucher à la note", async () => {
     const t = setup();
@@ -214,70 +191,5 @@ describe("aide à l'écriture", () => {
     t.select(7, 20);
     t.assistant.propose("correct");
     expect(t.heard).toEqual(["erreur fil arrêté", `message [error] ${NOT_ANSWERING}`]);
-  });
-});
-
-describe("menu de la sélection", () => {
-  it("le clic droit sur une sélection propose les trois actions, et comment retrouver le menu du Mac", async () => {
-    const t = setup();
-    await t.assistant.status;
-    t.select(7, 20);
-    const event = t.rightClick(t.content, { clientX: 30, clientY: 40 });
-    expect(event.defaultPrevented).toBe(true);
-    expect(menuEntries()).toEqual([
-      ["Corriger", false],
-      ["Reformuler", false],
-      ["Résumer", false],
-    ]);
-    expect(menuNote()).toBe(MAC_MENU_HINT);
-    expect(document.querySelector<HTMLElement>(".context-menu")?.style.left).toBe("30px");
-  });
-
-  it("chaque choix du menu de la sélection a son icône, dans une colonne alignée", async () => {
-    const t = setup();
-    await t.assistant.status;
-    t.select(7, 20);
-    t.rightClick(t.content);
-    const columns = [...document.querySelectorAll(".context-menu button .context-menu-icon")];
-    expect(columns.map((column) => column.querySelectorAll("svg").length)).toEqual([1, 1, 1]);
-    const paths = columns.map((column) => column.querySelector("path")?.getAttribute("d"));
-    expect(new Set(paths).size).toBe(3);
-  });
-
-  it("le choix lance l'action sur la sélection", async () => {
-    const t = setup();
-    await t.assistant.status;
-    t.select(7, 20);
-    t.rightClick(t.content);
-    document.querySelectorAll<HTMLButtonElement>(".context-menu button")[1]?.click();
-    expect(t.heard).toEqual(["demander rephrase « Une fote ici. »"]);
-  });
-
-  it("sans sélection, Alt enfoncée, ou hors d'un éditeur, laisse le menu du Mac", async () => {
-    const t = setup();
-    await t.assistant.status;
-    t.select(3, 3);
-    expect(t.rightClick(t.content).defaultPrevented).toBe(false);
-    t.select(7, 20);
-    expect(t.rightClick(t.content, { altKey: true }).defaultPrevented).toBe(false);
-    expect(t.rightClick(t.columns).defaultPrevented).toBe(false);
-    expect(menuEntries()).toEqual([]);
-  });
-
-  it("grise les actions tant qu'on ne sait pas si l'assistant peut répondre", () => {
-    const t = setup({ status: null });
-    t.select(7, 20);
-    t.rightClick(t.content);
-    expect(menuEntries().map(([, disabled]) => disabled)).toEqual([true, true, true]);
-    expect(menuNote()).toBe(`${CHECKING}\n${MAC_MENU_HINT}`);
-  });
-
-  it("grise les actions et dit pourquoi sur un Mac où l'assistant ne peut pas répondre", async () => {
-    const t = setup({ status: { kind: "unavailable", text: detailText("Mac non compatible") } });
-    await t.assistant.status;
-    t.select(7, 20);
-    t.rightClick(t.content);
-    expect(menuEntries().map(([, disabled]) => disabled)).toEqual([true, true, true]);
-    expect(menuNote()).toBe(`Mac non compatible\n${MAC_MENU_HINT}`);
   });
 });

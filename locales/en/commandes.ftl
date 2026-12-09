@@ -22,6 +22,7 @@ commandes-inserer-la-date-du-jour = Insert Today’s Date
 commandes-corriger-la-selection = Proofread the Selection
 commandes-reformuler-la-selection = Rephrase the Selection
 commandes-resumer-la-selection = Summarize the Selection
+commandes-annoter-la-selection = Annotate the Selection
 commandes-mode-focus = Focus Mode
 commandes-mode-machine-a-ecrire = Typewriter Mode
 commandes-colonne-claude-code = Claude Code Column

@@ -1,4 +1,5 @@
 # Anotaciones: el panel de anotaciones, sus tarjetas, sus anuncios y los motivos de un rechazo. Claves: `annotations-…`.
+annotations-annoter = Anotar
 annotations-titre = Anotaciones
 annotations-vide = Sin anotaciones. Selecciona un pasaje y elige Anotar.
 annotations-supprimer = Eliminar anotación

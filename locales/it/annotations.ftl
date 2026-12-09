@@ -1,4 +1,5 @@
 # Annotazioni: il pannello delle annotazioni, le sue schede, i suoi annunci e i motivi di un rifiuto. Chiavi: `annotations-…`.
+annotations-annoter = Annota
 annotations-titre = Annotazioni
 annotations-vide = Nessuna annotazione. Seleziona un passaggio, poi scegli Annota.
 annotations-supprimer = Elimina annotazione

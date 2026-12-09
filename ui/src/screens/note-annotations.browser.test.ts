@@ -410,3 +410,43 @@ describe("les cartes", () => {
     expect(status()).toBe("Annotation ajoutée");
   });
 });
+
+describe("lancer « Annoter » depuis l'extérieur de la colonne", () => {
+  it("dit si la colonne annote : seulement une note qu'on écrit et que Rust dit annotable, une fois lue", async () => {
+    const { read, requests } = delayedAnnotations();
+    const { annotations, state } = await mount(NOTE, { read });
+    expect(annotations.available()).toBe(false);
+    requests.at(-1)?.respond();
+    await settled();
+    expect(annotations.available()).toBe(true);
+    state.shown = false;
+    annotations.refresh();
+    expect(annotations.available()).toBe(false);
+  });
+
+  it("une note que Rust ne dit pas annotable ne l'est pas", async () => {
+    const { annotations } = await mount(NOTE, {
+      read: async () => ({ annotable: false, annotations: [] }),
+    });
+    expect(annotations.available()).toBe(false);
+  });
+
+  it("ouvre la carte d'une annotation par son identifiant, en modification ; faux pour une inconnue", async () => {
+    const { annotations } = await mount();
+    expect(annotations.open("a-2222")).toBe(true);
+    await settled();
+    expect(document.activeElement).toBe(field());
+    expect(cards()[1]?.classList.contains("annotation-card-editing")).toBe(true);
+    expect(annotations.open("a-9999")).toBe(false);
+  });
+
+  it("dit si le curseur est dans un passage annoté, pour l'ouvrir au clavier sans sélection", async () => {
+    const { annotations, view } = await mount();
+    view.dispatch({ selection: { anchor: 0 } });
+    expect(annotations.openAtCursor()).toBe(false);
+    view.dispatch({ selection: { anchor: NOTE.indexOf("client") + 1 } });
+    expect(annotations.openAtCursor()).toBe(true);
+    await settled();
+    expect(document.activeElement).toBe(field());
+  });
+});

@@ -29,7 +29,7 @@ import { connectSettings } from "./app/settings";
 import { createTags } from "./app/tags";
 import { createTrash } from "./app/trash";
 import { createVoiceInput } from "./app/voice-input";
-import { createWritingAssistant } from "./app/writing-assistant";
+import { selectionMenu } from "./app/selection-menu";
 import { connectWritingModes } from "./app/writing-modes";
 import { createLayout } from "./screens/layout";
 import { renderScreen, type ScreenActions } from "./screens/screen-view";
@@ -88,7 +88,7 @@ const notebooks = createNewContents({ ...messages, ...base, dialog: layout.confi
 const { exporting, history, renaming } = createNoteActions({
   ...{ ...messages, backend: bridge, columns, recent, workspace, layout, storage: localStorage },
 });
-const assistant = createWritingAssistant({ ...messages, backend: bridge, columns, layout });
+const { assistant, annotating } = selectionMenu({ ...messages, backend: bridge, columns, layout });
 const { claude, mcp, ai } = createClaudeParts({
   ...{ ...messages, backend: bridge, layout, workspace, columns, storage: localStorage },
   ...{ openNote: (path) => actions.open(path), dialog: layout.confirmation },
@@ -123,7 +123,7 @@ connectButtons(layout, {
 const win = connectWindowDisplay(layout, { ...messages, window: bridge, storage: localStorage });
 const commands = connectCommands({
   ...{ backend: bridge, screen, columns, writing, window: win, run },
-  ...{ picker: layout.picker, searchField: layout.searchField, exporting, assistant },
+  ...{ picker: layout.picker, searchField: layout.searchField, exporting, assistant, annotating },
   ...{ workspace, workspaces, templates, journal, folders, trash, settings, tags, recent, history },
   ...{ claude, notebooks, reporting, meaning, voice },
 });

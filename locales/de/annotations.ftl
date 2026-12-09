@@ -1,4 +1,5 @@
 # Anmerkungen: das Anmerkungen-Panel, seine Karten, ihre Ansagen und die Gründe einer Ablehnung. Schlüssel: `annotations-…`.
+annotations-annoter = Anmerken
 annotations-titre = Anmerkungen
 annotations-vide = Keine Anmerkungen. Wähle eine Textstelle aus und wähle dann Anmerken.
 annotations-supprimer = Anmerkung löschen

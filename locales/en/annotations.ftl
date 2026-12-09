@@ -1,4 +1,5 @@
 # Annotations: the annotations panel, its cards, their announcements and the reasons for a refusal. Keys: `annotations-…`.
+annotations-annoter = Annotate
 annotations-titre = Annotations
 annotations-vide = No annotations. Select a passage, then choose Annotate.
 annotations-supprimer = Delete annotation

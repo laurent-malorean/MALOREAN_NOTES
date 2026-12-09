@@ -1,4 +1,5 @@
 # Annotations : le panneau des annotations, ses cartes, leurs annonces et les raisons d'un refus. Clés : `annotations-…`.
+annotations-annoter = Annoter
 annotations-titre = Annotations
 annotations-vide = Aucune annotation. Sélectionnez un passage, puis Annoter.
 annotations-supprimer = Supprimer l'annotation

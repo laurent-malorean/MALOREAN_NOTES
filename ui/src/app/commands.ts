@@ -24,6 +24,7 @@ import type { Editor } from "../editor/editor";
 import type { OpenColumns } from "./columns";
 import type { CurrentScreen } from "./current-screen";
 import type { Exporting } from "./export";
+import type { Annotating } from "./annotating";
 import type { NoteHistory } from "./history";
 import type { Meaning } from "./meaning";
 import { connectTapShortcut } from "./tap-shortcut";
@@ -73,6 +74,8 @@ export interface CommandsDeps {
   readonly history: NoteHistory;
   /** L'aide à l'écriture, sur la sélection de la colonne active. */
   readonly assistant: Pick<WritingAssistance, "propose">;
+  /** « Annoter » sur la sélection de la colonne active, et ce qui le grise dans la palette. */
+  readonly annotating: Pick<Annotating, "annotate" | "unavailable">;
   /** La saisie vocale : le micro, et Échap qui l'arrête. */
   readonly voice: Pick<VoiceInput, "toggle" | "escape" | "inField">;
   /** La colonne Claude Code, affichée ou masquée. */
@@ -140,6 +143,16 @@ function editingActions(columns: CommandsDeps["columns"]) {
   };
 }
 
+/** Les commandes qui visent la sélection de la colonne active : l'aide à l'écriture, puis « Annoter ». */
+function selectionActions({ assistant, annotating }: CommandsDeps) {
+  return {
+    "correct-selection": () => assistant.propose("correct"),
+    "rephrase-selection": () => assistant.propose("rephrase"),
+    "summarize-selection": () => assistant.propose("summarize"),
+    "annotate-selection": () => annotating.annotate(),
+  };
+}
+
 /**
  * La touche est tapée dans un champ de saisie autre que l'éditeur (message à Claude, recherche,
  * nom) : la mise en forme ne doit pas viser la note derrière lui.
@@ -158,6 +171,7 @@ export function commandActions(deps: CommandsDeps): Readonly<Record<CommandId, (
   const { run, columns, writing } = deps;
   return {
     ...editingActions(columns),
+    ...selectionActions(deps),
     "quick-open": () => run(quickOpen(deps)),
     "new-note": () => run(deps.workspace.createNote()),
     "new-note-from-template": () => run(deps.templates.newNote()),
@@ -178,9 +192,6 @@ export function commandActions(deps: CommandsDeps): Readonly<Record<CommandId, (
     "find-in-note": () => columns.activePane().editor.openFind(),
     "find-and-replace": () => columns.activePane().editor.openReplace(),
     "voice-input": () => deps.voice.toggle(),
-    "correct-selection": () => deps.assistant.propose("correct"),
-    "rephrase-selection": () => deps.assistant.propose("rephrase"),
-    "summarize-selection": () => deps.assistant.propose("summarize"),
     "toggle-focus": () => writing.toggleFocus(),
     "toggle-typewriter": () => writing.toggleTypewriter(),
     "toggle-outline": () => writing.toggleOutline(),
@@ -215,6 +226,11 @@ export function commandActions(deps: CommandsDeps): Readonly<Record<CommandId, (
   };
 }
 
+/** Pourquoi une commande est grisée dans la palette, d'après ce que l'écran sait sans demander à Rust ; rien si elle ne l'est pas. */
+function unavailableReason(deps: CommandsDeps, id: CommandId): string | null {
+  return id === "annotate-selection" ? deps.annotating.unavailable() : null;
+}
+
 /** La palette de commandes : une action de l'application, par quelques lettres de son nom. */
 function openPalette(deps: CommandsDeps, actions: Readonly<Record<CommandId, () => void>>) {
   if (deps.screen.get().kind !== "workspace") return;
@@ -223,10 +239,14 @@ function openPalette(deps: CommandsDeps, actions: Readonly<Record<CommandId, () 
     placeholder: t("commandes-palette-champ"),
     empty: t("commandes-palette-vide"),
     entries: matchingCommands,
-    describe: (command) => ({
-      label: command.label,
-      detail: shortcutText(shortcutOf(command) ?? ""),
-    }),
+    describe: (command) => {
+      const reason = unavailableReason(deps, command.id);
+      return {
+        label: command.label,
+        detail: shortcutText(shortcutOf(command) ?? ""),
+        ...(reason === null ? {} : { disabled: true, reason }),
+      };
+    },
     choose: (command) => actions[command.id](),
   });
 }
@@ -267,7 +287,11 @@ export function connectCommands(deps: CommandsDeps): Readonly<Record<MenuCommand
     ...commandActions(deps),
     "command-palette": () => openPalette(deps, actions),
   };
-  const editing: ReadonlySet<string> = new Set(Object.keys(editingActions(deps.columns)));
+  // Ces touches ne visent la note que depuis l'éditeur : dans un autre champ de saisie, elles sont prises sans rien faire.
+  const editing: ReadonlySet<string> = new Set([
+    ...Object.keys(editingActions(deps.columns)),
+    "annotate-selection",
+  ]);
   // Le raccourci de la saisie vocale peut être une touche de modificateur seule : elle se déclenche au tapotement.
   connectTapShortcut({ voice: deps.voice, blocked: () => windowKeeps(deps.voice, "voice-input") });
   document.addEventListener("keydown", (event) => {

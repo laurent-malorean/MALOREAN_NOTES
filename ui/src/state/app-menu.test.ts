@@ -108,6 +108,7 @@ describe("barre des menus", () => {
           "Corriger la sélection… Ctrl+Cmd+K",
           "Reformuler la sélection… Ctrl+Cmd+R",
           "Résumer la sélection… Ctrl+Cmd+U",
+          "Annoter la sélection Cmd+Shift+M",
           "—",
           "Saisie vocale Ctrl+Shift+D",
         ],
@@ -277,6 +278,7 @@ describe("barre des menus", () => {
       "bullet-list",
       "numbered-list",
       "insert-date",
+      "annotate-selection",
       "voice-input",
     ]);
   });

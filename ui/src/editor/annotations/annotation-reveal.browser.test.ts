@@ -123,3 +123,22 @@ describe("ouvrir l'annotation du passage où est le curseur", () => {
     expect(opened).toEqual([]);
   });
 });
+
+describe("ouvrir une annotation par son identifiant", () => {
+  it("dit à l'extérieur d'ouvrir l'annotation, quelle que soit la sélection, si elle est lue", async () => {
+    const { editor, view } = await mountGestures(SHORT);
+    const opened: string[] = [];
+    editor.annotations.watch({ open: (id) => opened.push(id) });
+    view.dispatch({ selection: { anchor: 0 } });
+    expect(editor.annotations.open("a-1111")).toBe(true);
+    expect(opened).toEqual(["a-1111"]);
+  });
+
+  it("ne dit rien pour une annotation qui n'est pas lue", async () => {
+    const { editor } = await mountGestures(SHORT);
+    const opened: string[] = [];
+    editor.annotations.watch({ open: (id) => opened.push(id) });
+    expect(editor.annotations.open("a-9999")).toBe(false);
+    expect(opened).toEqual([]);
+  });
+});

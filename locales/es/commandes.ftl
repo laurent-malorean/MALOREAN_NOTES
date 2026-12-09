@@ -22,6 +22,7 @@ commandes-inserer-la-date-du-jour = Insertar la fecha de hoy
 commandes-corriger-la-selection = Corregir la selección
 commandes-reformuler-la-selection = Reformular la selección
 commandes-resumer-la-selection = Resumir la selección
+commandes-annoter-la-selection = Anotar la selección
 commandes-mode-focus = Modo enfoque
 commandes-mode-machine-a-ecrire = Modo máquina de escribir
 commandes-colonne-claude-code = Columna de Claude Code

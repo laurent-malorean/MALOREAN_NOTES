@@ -1,4 +1,5 @@
 # Anotações: o painel de anotações, seus cartões, seus anúncios e os motivos de uma recusa. Chaves: `annotations-…`.
+annotations-annoter = Anotar
 annotations-titre = Anotações
 annotations-vide = Nenhuma anotação. Selecione um trecho e escolha Anotar.
 annotations-supprimer = Excluir anotação
