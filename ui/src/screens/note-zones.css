@@ -1,10 +1,14 @@
 /* La colonne à deux zones (`doc/developpement/design-system.md` § 5.6) : le texte de la note et le panneau des
-   annotations. L'enveloppe (`.note-body`) est le conteneur de la règle `@container` ; `.note-zones` tient la zone du
-   texte (`.note-text`, l'éditeur) puis celle du panneau. En dessous de 36 rem de colonne, le panneau est en bande sous
-   le texte ; à partir de 36 rem, à droite du texte. La bascule ne déplace aucun élément : rien ne perd son focus ni son
-   défilement. */
+   annotations. L'enveloppe (`.note-body`) tient `.note-zones`, qui tient la zone du texte (`.note-text`, l'éditeur) puis
+   celle du panneau. En dessous de 36 rem d'enveloppe, le panneau est en bande sous le texte ; à partir de 36 rem, à
+   droite du texte : `ui/src/screens/note-zones.ts` pose alors la classe `side-by-side` sur l'enveloppe. Jamais de
+   règle `@container` ici : un conteneur de requêtes autour de l'éditeur fait reprendre à WebKit une hauteur de
+   défilement périmée (un saut au bas d'une note longue s'arrêtait en chemin). La bascule ne déplace aucun élément :
+   rien ne perd son focus ni son défilement. */
+/* La largeur de l'enveloppe ne dépend pas de son contenu (comme quand elle était un conteneur de requêtes) : une longue
+   ligne sans espace ne l'élargit pas. */
 .note-body {
-  container: note-body / inline-size;
+  contain: inline-size layout style;
   flex: 1 1 0;
   min-height: 0;
   display: flex;
@@ -48,22 +52,20 @@
 .annotations-zone .annotations-title {
   display: none;
 }
-@container note-body (min-width: 36rem) {
-  .note-zones {
-    flex-direction: row;
-  }
-  .annotations-zone {
-    flex: none;
-    width: clamp(
-      var(--annotations-panel-min-width),
-      var(--annotations-panel-share),
-      var(--annotations-panel-max-width)
-    );
-    max-height: none;
-    border-top: none;
-    border-left: 1px solid var(--border);
-  }
-  .annotations-zone .annotations-title {
-    display: block;
-  }
+.note-body.side-by-side .note-zones {
+  flex-direction: row;
+}
+.note-body.side-by-side .annotations-zone {
+  flex: none;
+  width: clamp(
+    var(--annotations-panel-min-width),
+    var(--annotations-panel-share),
+    var(--annotations-panel-max-width)
+  );
+  max-height: none;
+  border-top: none;
+  border-left: 1px solid var(--border);
+}
+.note-body.side-by-side .annotations-zone .annotations-title {
+  display: block;
 }

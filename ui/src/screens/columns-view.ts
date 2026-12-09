@@ -8,7 +8,7 @@ import { favoriteStarButton } from "./favorite-star";
 import type { NoteRenaming } from "./note-menu";
 import { renderTabs } from "./tabs-view";
 import { iconButton } from "../components/base/button";
-import "./note-zones.css";
+import { noteZones } from "./note-zones";
 
 /** Ce qu'une colonne offre à l'éditeur qui s'y pose : son élément, la place des étiquettes, des liens entrants et des notes proches. */
 export interface ColumnParts {
@@ -196,26 +196,6 @@ function columnElement(
     split,
     divider: dividerElement(container, handlers),
   };
-}
-
-/**
- * La colonne à deux zones (`doc/developpement/design-system.md` § 5.6) : l'enveloppe, conteneur de la règle `@container`
- * qui met le panneau à côté du texte ou en bande dessous, puis la zone du texte et celle du panneau, cachée ; le panneau
- * vient après le texte, donc Tab y passe depuis le texte.
- */
-function noteZones() {
-  const body = document.createElement("div");
-  body.className = "note-body";
-  const zones = document.createElement("div");
-  zones.className = "note-zones";
-  const text = document.createElement("div");
-  text.className = "note-text";
-  const annotations = document.createElement("div");
-  annotations.className = "annotations-zone";
-  annotations.hidden = true;
-  zones.append(text, annotations);
-  body.append(zones);
-  return { body, text, annotations };
 }
 
 /**

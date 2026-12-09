@@ -64,6 +64,11 @@ const many = (count: number): PanelAnnotation[] =>
     from: index * 10,
   }));
 
+/** Laisse passer deux images : la bascule suit la largeur de l'enveloppe par un `ResizeObserver`, appelé après la
+    mise en page, donc après les rappels de l'image en cours. */
+const frame = () =>
+  new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
 const box = (element: Element) => element.getBoundingClientRect();
 /** La zone du texte et celle du panneau ensemble : toute la place sous les étiquettes. */
 const row = (parts: ColumnParts) => parts.text?.parentElement as HTMLElement;
@@ -117,6 +122,7 @@ describe("côte à côte à partir de 36 rem de colonne", () => {
       await page.viewport(window[0], window[1]);
       const { parts, editor, panel: shown } = mount(column, height);
       shown.show(many(2));
+      await frame();
       const zone = box(parts.annotations);
       expect(Math.round(zone.width)).toBe(panel);
       expect(zone.left).toBeGreaterThanOrEqual(box(editor).right - 0.5);
@@ -128,10 +134,12 @@ describe("côte à côte à partir de 36 rem de colonne", () => {
     });
   }
 
-  it("bascule à 576 points exactement (36 rem)", () => {
+  it("bascule à 576 points exactement (36 rem)", async () => {
     const side = mount(576, 500);
+    await frame();
     expect(box(side.parts.annotations).left).toBeGreaterThan(box(side.editor).left);
     const band = mount(575, 500);
+    await frame();
     expect(box(band.parts.annotations).top).toBeGreaterThanOrEqual(box(band.editor).bottom - 0.5);
   });
 });
@@ -176,6 +184,7 @@ describe("en bande sous 36 rem de colonne", () => {
     field.scrollIntoView({ block: "nearest" });
     expect(panel.element.scrollTop).toBeGreaterThan(0);
     main.style.width = "900px";
+    await frame();
     expect(box(panel.element).height).toBeGreaterThan(400);
     expect(document.querySelector(".annotation-input")).toBe(field);
     expect(document.activeElement).toBe(field);

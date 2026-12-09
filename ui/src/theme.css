@@ -96,7 +96,7 @@
   --annotation-card-active-background: color-mix(in srgb, var(--accent) 8%, var(--bg));
   --annotation-icon-size: 16px;
   /* Panneau des annotations : à côté du texte, 30 % de la colonne entre 220 et 340 px ; en bande sous le texte, 40 % de
-     la hauteur de l'enveloppe au plus (le seuil de 36 rem de la bascule s'écrit dans la règle `@container`). */
+     la hauteur de l'enveloppe au plus (le seuil de 36 rem de la bascule est `SIDE_BY_SIDE_FROM_REM`, `ui/src/screens/note-zones.ts`). */
   --annotations-panel-min-width: 220px;
   --annotations-panel-share: 30%;
   --annotations-panel-max-width: 340px;
