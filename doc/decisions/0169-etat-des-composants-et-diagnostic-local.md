@@ -27,4 +27,4 @@ Un mot isolé, en minuscules et sans espace, glissé dans un champ de texte d'un
 - **La prise des outils** : la vérification ouvre une connexion locale puis la referme sans rien envoyer. C'est un effet minimal (un client de passage dans le journal des outils, s'il en garde un). L'alternative serait de dire « inconnu » sans essai : plus sobre, mais le composant ne serait jamais vérifié.
 - **La recherche par le sens est « indisponible »** tant qu'aucun modèle n'est téléchargé (état par défaut d'une installation neuve). C'est exact (la recherche se fait par les mots seuls) mais peut surprendre : à confirmer, ou à dire « dégradé ».
 - **100 lignes** de journal dans le diagnostic, 300 caractères par valeur : bornes de Rust, sans réglage.
-- `FsExportStore::write_markdown` et `write_image` écrivent encore directement (`fs::write`) : antérieur à cette fiche, non touché ; seul `write_text` est atomique.
+- `FsExportStore::write_markdown` et `write_image` écrivaient directement (`fs::write`) à l'écriture de cette fiche ; depuis le 09/12 (audit des erreurs ignorées), ils passent par le même chemin atomique que `write_text`.
