@@ -26,6 +26,8 @@ Le texte entier d'une note simple, pour le lire ou en recopier un texte exact (l
 - `truncated` : `true` si le corps est coupé ;
 - `message` : seulement si le corps est coupé. Au-delà de 60 000 caractères, le corps est coupé à la fin de sa dernière ligne entière et le message dit combien de caractères sont donnés sur combien ; la suite ne se lit pas avec cet outil (`search_notes` en donne des extraits). Jamais de coupure silencieuse.
 
+**Annotations** (`doc/specs/annotations.md`, format dans [`doc/format/note.md`](../format/note.md), « Annotations ») : le corps est rendu tel qu'il est écrit, marques comprises. Un passage annoté se lit `==le devis==[^a-7k2q]` (le passage entre `==`, suivi de son renvoi) et la remarque est une ligne `[^a-7k2q]: texte` en fin de note. L'IA les recopie à l'identique dans l'`old_text` de `replace_in_note` ; changer ou retirer une marque à la main change ou retire l'annotation à l'écran. Le texte d'une annotation est trouvé par `search_notes` et `search_by_meaning`, comme le reste de la note.
+
 **Erreurs** :
 
 - « `path` is missing » ; chemin invalide ; note introuvable (« la note « … » n'existe pas ») ;

@@ -359,4 +359,14 @@ Les textes de l'interface (« Annoter », « Annoter la sélection », « Suppri
 
 ## 5. Vérifié
 
-À écrire avec le plan de test.
+Vérifié le 09/12/2026, sur la branche `annotations`.
+
+- **Règles du fichier** : les cas limites des § 2.7 et 2.8 sont joués à la fois par Rust et par l'écran sur les mêmes cas partagés (`ui/test-support/annotations-cases.json` : lecture, écriture, note annotable ou non) ; les parcours jouent le même faux Rust, lié à ces cas.
+- **Parcours (WebKit)** : annoter par le menu de la sélection, par la palette et par Cmd+Maj+M ; Échap sur une carte vide n'écrit rien ; modifier puis supprimer (le passage reste) ; deux colonnes, chacune avec ses annotations ; restaurer une version ; changer le type dans l'en-tête (le panneau disparaît pour une carte mentale et revient pour une note) ; annotation en attente validée par le changement d'onglet ; Entrée au milieu d'un passage de puce ; lecture ralentie (aucune carte d'une autre note). Bouton « Supprimer l'annotation » : nom et bulle d'aide. Six langues, trois tailles de fenêtre : aucun texte coupé dans le panneau, le menu de la sélection et la palette.
+- **Colonne à deux zones** : un saut d'un coup au bas d'une note longue va jusqu'au bout (trois tailles de fenêtre, panneau montré ou caché) ; une colonne qu'on divise garde la hauteur de ses lignes (le mode machine à écrire retrouve sa ligne).
+- **Application réelle** (`scripts/essai-application.sh`) : annoter, relire le fichier sur le disque, trouver la note par les mots (« Dans une annotation ») et par le sens (rang 1) ; une note de cent annotations. Mesures (Mac Apple Silicon, fenêtre 1 100 × 720) :
+  - ouvrir une note sans annotation : 52 à 53 ms ;
+  - annoter, jusqu'au fichier écrit : 620 à 630 ms ;
+  - annotation trouvée par le sens : 112 à 217 ms ;
+  - note de cent annotations : ouverte avec ses cent cartes en 52 à 53 ms (relevé toutes les 50 ms), cent identifiants distincts, cartes dans l'ordre du texte ; aller au 80e passage : 5 à 8 ms ; annoter une 101e fois : 624 à 628 ms jusqu'au fichier écrit.
+- **Fin de fonction** (`./scripts/ci.sh --fonction`, 14 min 15 s) : Rust réussi (couverture des lignes 97,95 %), 5 285 tests de l'interface réussis, 810 parcours réussis (1 sauté), normaux puis en lecture ralentie.
