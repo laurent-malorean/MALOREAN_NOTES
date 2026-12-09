@@ -37,6 +37,8 @@ export interface ClaudeColumnDeps {
   readonly storage: PreferenceStorage;
   /** Le dossier de l'espace de travail ouvert. */
   readonly workspace: { path(): string };
+  /** La colonne s'affiche : la colonne Codex se masque (une seule colonne d'assistant à la fois). */
+  showing?(): void;
   /** Ouvre une note modifiée par Claude dans la colonne active. */
   openNote(path: string): void;
   error(error: unknown): void;

@@ -29,6 +29,7 @@ test("change de catégorie à la souris et au clavier, et rouvre la dernière ca
     "Saisie vocale",
     "Journal technique",
     "Claude",
+    "Codex",
     "Index",
     "Brancher une IA",
   ]);
@@ -56,6 +57,13 @@ test("change de catégorie à la souris et au clavier, et rouvre la dernière ca
   await expect(
     settings.getByRole("combobox", {
       name: "Après avoir lu une page web, Claude doit-il demander avant de modifier mes notes ?",
+    }),
+  ).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await expect(tab("Codex")).toBeFocused();
+  await expect(
+    settings.getByRole("combobox", {
+      name: "Après avoir lu une page web, Codex doit-il demander avant de modifier mes notes ?",
     }),
   ).toBeVisible();
   await page.keyboard.press("End");

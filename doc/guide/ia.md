@@ -121,7 +121,7 @@ Dans **Réglages > Claude**, la rubrique **« Serveurs MCP »** liste les servic
 
 ## Codex dans la colonne
 
-La colonne Codex est la même conversation, avec Codex, l'agent d'OpenAI, au lieu de Claude. Elle s'ouvre par le bouton **« Codex »** de la bande du haut, à côté de « Claude », par **Présentation > Colonne Codex** ou par **Ctrl+Cmd+X**. Les deux colonnes peuvent être ouvertes en même temps, la colonne Codex à droite ; chacune a sa largeur, réglée en tirant son bord gauche. Claude et Codex peuvent répondre en même temps, chacun dans sa colonne.
+La colonne Codex est la même conversation, avec Codex, l'agent d'OpenAI, au lieu de Claude. Elle s'ouvre par le bouton **« Codex »** de la bande du haut, à côté de « Claude », par **Présentation > Colonne Codex** ou par **Ctrl+Cmd+X**. Une seule des deux colonnes s'affiche à la fois : ouvrir la colonne Codex masque la colonne Claude Code, et inversement. Une réponse en cours continue dans la colonne masquée : Claude et Codex peuvent répondre en même temps. Chaque colonne a sa largeur, réglée en tirant son bord gauche.
 
 **Codex** doit être installé sur votre Mac (il vient avec l'application ChatGPT) et connecté à votre compte ChatGPT. S'il ne l'est pas, la colonne le dit et dit quoi faire. L'application ne change aucun réglage de Codex.
 

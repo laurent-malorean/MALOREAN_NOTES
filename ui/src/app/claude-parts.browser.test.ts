@@ -79,4 +79,20 @@ describe("la colonne Codex (fiche 0176)", () => {
     expect(layout.codexColumn.hidden).toBe(true);
     expect(layout.claudeColumn.hidden).toBe(true);
   });
+
+  it("une seule colonne d'assistant à la fois : afficher l'une masque l'autre", () => {
+    const { parts, layout } = setup();
+    parts.codex.hide();
+    parts.claude.toggle();
+    expect(layout.claudeColumn.hidden).toBe(false);
+    layout.codexButton.click();
+    expect([layout.claudeColumn.hidden, layout.codexColumn.hidden]).toEqual([true, false]);
+    expect(layout.claudeButton.getAttribute("aria-pressed")).toBe("false");
+    layout.claudeButton.click();
+    expect([layout.claudeColumn.hidden, layout.codexColumn.hidden]).toEqual([false, true]);
+    expect(layout.codexButton.getAttribute("aria-pressed")).toBe("false");
+    parts.claude.hide();
+    parts.claude.hide();
+    expect(layout.claudeColumn.hidden).toBe(true);
+  });
 });

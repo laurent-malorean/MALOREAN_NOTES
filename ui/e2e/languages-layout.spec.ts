@@ -110,17 +110,14 @@ function claudeColumn(language: Language, size: Size) {
   }
 }
 
-/** La colonne Codex (fiche 0176), ouverte avec la colonne Claude Code : la plus serrée des dispositions. */
+/** La colonne Codex (fiche 0176), à la place de la colonne Claude Code. */
 function codexColumn(language: Language, size: Size) {
-  test("les colonnes Claude et Codex ouvertes ensemble : vide, avec son compte, après une réponse", async ({
-    page,
-  }) => {
+  test("la colonne Codex : vide, avec son compte, après une réponse", async ({ page }) => {
     await launch(page, language, size);
-    await claudeButton(page).click();
     await page.getByRole("button", { name: "Codex", exact: true }).click();
     const codex = page.locator(".codex-column");
     await codex.locator(".claude-input:enabled").waitFor();
-    await expectNoOverflow(page, "colonnes Claude et Codex, vides");
+    await expectNoOverflow(page, "colonne Codex, vide");
     await codex.locator(".claude-account-toggle").click();
     await expectNoOverflow(page, "colonne Codex, compte ouvert");
     await page.keyboard.press("Escape");

@@ -28,9 +28,11 @@ export interface ClaudePartsDeps
 /** Les colonnes Claude Code et Codex, et les rubriques des réglages des serveurs MCP et du branchement d'une IA. */
 export function createClaudeParts(deps: ClaudePartsDeps): ClaudeParts {
   const { backend, error, run, dialog } = deps;
+  let claude: ClaudeColumn, codex: ClaudeColumn;
   return {
-    claude: createClaudeColumn(deps),
-    codex: createCodexColumn(deps),
+    // Une seule colonne d'assistant à la fois : la fenêtre n'a pas la place pour deux (fiche 0176).
+    claude: (claude = createClaudeColumn({ ...deps, showing: () => codex.hide() })),
+    codex: (codex = createCodexColumn({ ...deps, showing: () => claude.hide() })),
     mcp: createMcpServers({ backend, error }),
     ai: createConnectAi({ backend, dialog, run }),
   };

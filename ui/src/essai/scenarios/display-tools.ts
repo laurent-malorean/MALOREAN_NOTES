@@ -143,14 +143,10 @@ async function codexChecked(column: HTMLElement): Promise<boolean> {
   return !checking();
 }
 
-/** La colonne `right` est-elle à droite de la colonne `left` ? */
-function onTheRight(right: HTMLElement, left: HTMLElement | null): boolean {
-  return left !== null && rectOf(right).x >= rectOf(left).x + rectOf(left).width - 0.5;
-}
-
 /**
- * Ouvre la colonne Codex à côté de la colonne Claude Code (fiche 0176) : elle est à droite, la bande reste sur une
- * ligne, et le vrai Codex finit de dire s'il est là (la zone du message s'active, ou la colonne dit pourquoi).
+ * Ouvre la colonne Codex, la colonne Claude Code ouverte (fiche 0176) : elle prend sa place (une seule colonne
+ * d'assistant à la fois), la bande reste sur une ligne, et le vrai Codex finit de dire s'il est là (la zone du message
+ * s'active, ou la colonne dit pourquoi).
  */
 async function checkWithCodexColumn(trial: Trial): Promise<void> {
   const [claude, codex] = [named("Claude"), named("Codex")];
@@ -166,13 +162,12 @@ async function checkWithCodexColumn(trial: Trial): Promise<void> {
     trial.check("le vrai Codex a dit s'il est là", checked, codexSays(column) ?? "");
     trial.measure("Codex", codexSays(column) ?? "prêt");
     trial.check(
-      "la colonne Codex est à droite de la colonne Claude Code",
-      onTheRight(column, find<HTMLElement>(".claude-column:not(.codex-column)")),
+      "la colonne Codex prend la place de la colonne Claude Code",
+      find<HTMLElement>(".claude-column:not(.codex-column)")?.hidden === true,
     );
-    checkOneRow(trial, "colonnes Claude Code et Codex ouvertes");
+    checkOneRow(trial, "colonne Codex ouverte");
   } finally {
     named("Codex")?.click();
-    named("Claude")?.click();
   }
 }
 
@@ -200,7 +195,7 @@ export function displayToolsScenarios(): Scenario[] {
       run: checkWithClaudeColumn,
     },
     {
-      name: "Colonne Codex : à droite de la colonne Claude Code, le vrai Codex vérifié",
+      name: "Colonne Codex : à la place de la colonne Claude Code, le vrai Codex vérifié",
       run: checkWithCodexColumn,
     },
   ];

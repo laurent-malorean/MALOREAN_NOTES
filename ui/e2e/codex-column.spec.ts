@@ -88,23 +88,24 @@ test("le modèle et l'effort se choisissent parmi ceux que Codex offre, et parte
   expect(await page.evaluate(() => window.backend.codexConversations)).toEqual([null, "fil-1"]);
 });
 
-test("les colonnes Claude Code et Codex s'ouvrent ensemble, Codex à droite, chacune avec sa conversation", async ({
+test("une seule colonne d'assistant à la fois : afficher Codex masque Claude, sa réponse continue", async ({
   page,
 }) => {
-  await launch(page);
-  await page.keyboard.press("Meta+Control+L");
+  await launch(page, { codexTurn: "hanging" });
   await page.keyboard.press("Meta+Control+X");
-  await expect(claude(page)).toBeVisible();
-  await expect(column(page)).toBeVisible();
-  const claudeBox = await claude(page).boundingBox();
-  const codexBox = await column(page).boundingBox();
-  expect(codexBox?.x ?? 0).toBeGreaterThanOrEqual((claudeBox?.x ?? 0) + (claudeBox?.width ?? 0));
   await send(page, "Écris une liste");
-  await expect(conversation(page).locator(".claude-summary")).toBeVisible();
-  await expect(claude(page).locator(".claude-user")).toHaveCount(0);
-  await page.evaluate(() => window.backend.chooseMenu("toggle-codex-column"));
-  await expect(column(page)).toBeHidden();
+  await expect(conversation(page).locator(".claude-action")).toHaveCount(2);
+  await page.keyboard.press("Meta+Control+L");
   await expect(claude(page)).toBeVisible();
+  await expect(column(page)).toBeHidden();
+  await expect(page.getByRole("button", { name: "Codex", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await page.getByRole("button", { name: "Codex", exact: true }).click();
+  await expect(claude(page)).toBeHidden();
+  await expect(column(page).getByRole("button", { name: "Arrêter" })).toBeVisible();
+  await expect(conversation(page).locator(".claude-user")).toContainText("Écris une liste");
 });
 
 test("Arrêter interrompt la réponse de Codex ; la conversation peut continuer", async ({
