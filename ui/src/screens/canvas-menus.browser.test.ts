@@ -77,6 +77,18 @@ describe("canvas : menus du clic droit", () => {
     expect(last(m)?.cards[0]?.kind).toBe("group");
   });
 
+  it("une adresse que le presse-papiers refuse : le dit, sans rien copier", async () => {
+    const m = await mount();
+    m.copyRefused = true;
+    rightClick(cardEl("l"));
+    choose("Copier l'adresse");
+    await vi.waitFor(() => expect(m.errors).toHaveLength(1));
+    expect((m.errors[0] as Error).message).toBe(
+      "L'adresse n'a pas pu être copiée dans le presse-papiers.",
+    );
+    expect(m.copied).toEqual([]);
+  });
+
   it("sur une page web : lien externe, copier, changer l'adresse", async () => {
     const m = await mount();
     rightClick(cardEl("l"));

@@ -226,6 +226,9 @@ impl NoteStore for InMemoryNoteStore {
 
     fn read(&self, name: &NotePath) -> Result<StoredNote, StoreError> {
         let state = self.state();
+        if state.unreadable_notes.contains(name) {
+            return Err(StoreError::Unavailable("disque illisible".to_owned()));
+        }
         let (content, modified) = state
             .notes
             .get(name)

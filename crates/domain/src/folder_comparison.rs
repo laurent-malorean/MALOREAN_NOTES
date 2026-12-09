@@ -4,7 +4,7 @@
 //! mise en minuscules : la clé ne sert qu'à comparer.
 
 use crate::file_name::comparison_key_of;
-use crate::{Folder, FolderName, NotePath};
+use crate::{Folder, FolderName, InvalidFolderName, NotePath};
 
 impl FolderName {
     /// Le nom sans casse ni forme Unicode : la même clé que celle d'un nom de note
@@ -63,6 +63,36 @@ impl Folder {
                 .unwrap_or(candidate);
         }
         spelled
+    }
+
+    /// Le dossier que désigne `path`, un chemin reçu en entier pour créer des dossiers (un outil des
+    /// IA), parmi les dossiers `existing` de l'espace de travail : un nom qui existe déjà à cette
+    /// place, à la casse près (fiche 0172), est lu tel quel, espaces autour comprises, et prend la
+    /// graphie qu'il a (`Matériel ` n'est pas `Matériel`, fiche 0161) ; un nom neuf est un nom
+    /// saisi, dont les espaces autour sont retirées. Les `/` en trop sont ignorés.
+    ///
+    /// # Errors
+    ///
+    /// [`InvalidFolderName`] si le chemin commence par `/` (un chemin du disque, pas de l'espace de
+    /// travail), si un nom neuf est refusé, ou si le chemin entier dépasse ses bornes de longueur :
+    /// le chemin est lu entier avant qu'un dossier soit créé (fiche 0156).
+    pub fn typed_among(path: &str, existing: &[Self]) -> Result<Self, InvalidFolderName> {
+        if path.starts_with('/') {
+            return Err(InvalidFolderName(path.to_owned()));
+        }
+        let mut wanted = Self::root();
+        for part in path.split('/').filter(|name| !name.is_empty()) {
+            let same = FolderName::existing(part)
+                .map(|name| wanted.join(name))
+                .ok()
+                .filter(|folder| folder.is_among(existing))
+                .map(|folder| folder.spelled_like(existing));
+            wanted = match same {
+                Some(folder) => folder,
+                None => wanted.join(FolderName::parse(part)?),
+            };
+        }
+        Self::parse(&wanted.to_path())
     }
 
     /// Vrai si ce dossier est `other` ou se trouve quelque part dedans, casse et forme Unicode
@@ -251,5 +281,49 @@ mod tests {
         assert!(!note("Travail/plan.md").same_note_as(&note("Travail/plan-2.md")));
         assert!(!note("Travail/plan.md").same_note_as(&note("Autre/plan.md")));
         assert!(!note("plan.md").same_note_as(&note("Travail/plan.md")));
+    }
+
+    #[test]
+    fn a_path_received_whole_reads_an_existing_name_as_it_is_and_trims_a_new_one() {
+        let existing = [folder("Matériel "), folder("Journal")];
+        assert_eq!(
+            Folder::typed_among("Matériel / Neuf ", &existing).unwrap(),
+            Folder::root()
+                .join(name("Matériel "))
+                .join(FolderName::parse("Neuf").unwrap())
+        );
+        assert_eq!(
+            Folder::typed_among(" Autre /x", &existing).unwrap(),
+            folder("Autre/x")
+        );
+        // Un nom qui existe l'est à la casse près : le dossier prend la graphie qu'il a.
+        assert_eq!(
+            Folder::typed_among("journal/2026", &existing).unwrap(),
+            folder("Journal/2026")
+        );
+        assert_eq!(
+            Folder::typed_among("Journal//", &existing).unwrap(),
+            folder("Journal")
+        );
+        assert_eq!(Folder::typed_among("", &existing).unwrap(), Folder::root());
+    }
+
+    #[test]
+    fn a_path_received_whole_is_refused_whole() {
+        let existing = [folder("Journal")];
+        for refused in ["Journal/../x", "Journal/.cache", "a/b.assets", "a/b\\c"] {
+            assert!(
+                Folder::typed_among(refused, &existing).is_err(),
+                "{refused}"
+            );
+        }
+        // Chaque nom tient en 255 octets, mais pas le chemin entier en 512.
+        let long = ["a".repeat(200), "b".repeat(200), "c".repeat(200)].join("/");
+        assert!(Folder::typed_among(&long, &existing).is_err());
+        assert!(Folder::typed_among(&long[..403], &existing).is_ok());
+        assert_eq!(
+            Folder::typed_among("/Journal", &existing),
+            Err(InvalidFolderName("/Journal".to_owned()))
+        );
     }
 }

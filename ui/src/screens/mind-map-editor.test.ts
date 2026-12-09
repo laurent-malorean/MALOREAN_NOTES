@@ -114,14 +114,17 @@ describe("l'éditeur de la carte mentale", () => {
     expect(reloaded).toEqual([map("fichier")]);
   });
 
-  it("annuler sans pouvoir relire le fichier le compare à ce qu'on en sait", async () => {
-    const { editor, saved } = setup({
+  it("annuler sans pouvoir relire le fichier montre l'erreur de lecture et n'enregistre rien", async () => {
+    const unreadable = new Error("illisible");
+    const { editor, saved, errors, reloaded } = setup({
       read: async () => {
-        throw new Error("illisible");
+        throw unreadable;
       },
     });
     await editor.replace(map("avant"));
-    expect(saved).toEqual([map("avant")]);
+    expect(saved).toEqual([]);
+    expect(errors).toEqual([unreadable]);
+    expect(reloaded).toEqual([]);
   });
 
   it("une erreur d'enregistrement en annulant est montrée", async () => {

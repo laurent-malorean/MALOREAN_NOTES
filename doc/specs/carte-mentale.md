@@ -270,6 +270,7 @@ Chaque action de la carte se lance aussi sans clavier, par le clic droit.
   - Déplacement : fait si le nœud et sa cible existent encore ; sinon, abandonné.
   - Quand un changement est abandonné, la carte est rechargée et le message « La carte est rechargée. » s'affiche.
   - Annuler ou rétablir après un changement venu d'ailleurs n'est pas refait : la carte est rechargée, avec le même message.
+  - Annuler ou rétablir quand le fichier ne se relit pas n'enregistre rien : l'erreur de lecture est dite, le fichier n'est pas écrasé.
 - **Erreur d'écriture** : un message le dit, le changement n'est pas fait et la carte montre le fichier tel qu'il est.
 - **Type retiré** : si le fichier n'a plus `type: carte-mentale`, l'onglet le montre comme une note ordinaire.
 

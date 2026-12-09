@@ -31,6 +31,10 @@ pub fn with_subscriber<R>(
 ) -> R {
     GLOBAL_SUBSCRIBER.call_once(|| {
         // Un abonné global déjà installé par le programme de test fait le même office.
+        #[expect(
+            clippy::unused_result_ok,
+            reason = "un abonné global déjà installé par le programme de test fait le même office"
+        )]
         tracing::subscriber::set_global_default(tracing_subscriber::registry()).ok();
     });
     tracing::subscriber::with_default(subscriber, work)

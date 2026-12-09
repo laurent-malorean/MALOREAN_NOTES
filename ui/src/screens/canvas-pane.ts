@@ -29,7 +29,8 @@ export interface CanvasDeps {
   /** Fait choisir un média, à ranger avec le canvas `canvas` ; rend son chemin depuis la racine. */
   readonly chooseMedia: (canvas: string) => Promise<string | null>;
   readonly askText: (question: string, initial: string, confirm: string) => Promise<string | null>;
-  readonly copy: (text: string) => void;
+  /** Copie le texte dans le presse-papiers ; la promesse échoue si le presse-papiers le refuse. */
+  readonly copy: (text: string) => Promise<unknown>;
   /** Fait choisir un groupe du canvas montré (« Aller à un groupe »). */
   readonly chooseGroup: (groups: { id: string; title: string }[]) => Promise<string | null>;
 }

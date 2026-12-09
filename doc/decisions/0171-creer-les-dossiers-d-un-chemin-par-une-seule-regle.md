@@ -13,6 +13,8 @@
 - Un seul cas d'usage, `EnsureFolder` (application, `use_cases/folders.rs`) : il crée, niveau par niveau, les dossiers qui manquent, chacun par `CreateFolder`. Le premier dossier neuf est contrôlé avant d'être créé : un refus ne laisse aucun dossier derrière lui. Le journal, les reportings et les outils MCP l'appellent.
 - Les dossiers que **le CRM ou l'agenda 12 crée pour lui-même** (sous-dossiers de ses fiches, dossier de ses événements, archives) ne passent pas par `EnsureFolder` : ils sont le dossier des fiches, que la règle protège. Ils partagent une seule fonction, `crm_fiches::ensure_folder` (la copie de `CrmFiles::ensure` est retirée).
 - Rien ne change pour l'utilisateur, sauf le seul cas fautif : un dossier du journal ou des reportings réglé dans un dossier de fiches est refusé sans rien créer (le refus est le même qu'avant ; il nomme le dossier à créer au lieu du dossier du journal).
+- **Contrôle de la barrière (09/12/2026)** : `scripts/controle-creations-de-dossiers.sh` refuse tout appel direct `.create_folder(…)` dans `application` et `api` (hors tests), sauf les exceptions motivées de `scripts/creations-de-dossiers-exceptions.txt` ; ses preuves : `scripts/test-controle-creations-de-dossiers.sh`. Un sixième copiste ne passe plus la barrière.
+- **Un chemin reçu en entier (09/12/2026)** : la règle « un nom qui existe est lu tel quel, un nom neuf est retaillé » des outils MCP est dans le domaine (`Folder::typed_among`), non plus dans l'api.
 
 ## Tests
 

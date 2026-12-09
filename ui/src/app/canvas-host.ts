@@ -131,6 +131,6 @@ export function createCanvasHost(deps: CanvasHostDeps): CanvasDeps {
         });
         deps.picker.addEventListener("close", () => chosen || resolve(null), { once: true });
       }),
-    copy: (text) => void navigator.clipboard.writeText(text),
+    copy: (text) => navigator.clipboard.writeText(text),
   };
 }

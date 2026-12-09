@@ -11,7 +11,9 @@ use crate::default_names::{UntitledStem, recognize_untitled, untitled_stem};
 
 const EXTENSION: &str = ".md";
 const CANVAS_EXTENSION: &str = ".canvas";
-const ATTACHMENT_SUFFIX: &str = ".assets";
+/// Ce qui suit le nom d'une note dans le nom du dossier de ses pièces jointes (`voyage.assets`) :
+/// la seule écriture de cette fin, reprise par le refus d'un tel nom de dossier et par l'export.
+pub(crate) const ATTACHMENT_SUFFIX: &str = ".assets";
 const FIRST_DUPLICATE_SUFFIX: u32 = 2;
 
 /// Nom d'un fichier de note : un seul élément de chemin, se terminant par `.md` ou, pour un canvas,

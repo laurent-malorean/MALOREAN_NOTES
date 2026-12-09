@@ -65,7 +65,7 @@ fn gestures_kept_by_an_earlier_launch_are_found_again() {
 }
 
 #[test]
-fn a_file_that_is_not_a_gesture_is_ignored_and_an_unreadable_gesture_is_removed() {
+fn a_file_that_is_not_a_gesture_is_ignored_and_an_unreadable_gesture_is_set_aside() {
     let dir = TempDir::new().unwrap();
     let folder = dir.path().join(".pending-gestures");
     fs::create_dir(&folder).unwrap();
@@ -81,6 +81,12 @@ fn a_file_that_is_not_a_gesture_is_ignored_and_an_unreadable_gesture_is_removed(
     assert!(pending.interrupted().unwrap().is_empty());
     assert!(!folder.join("4.json").exists());
     assert!(!folder.join("5.json").exists());
+    // Mis de côté, jamais effacé : il contient le texte des notes qu'il devait réécrire.
+    assert_eq!(
+        fs::read_to_string(folder.join("4.json.illisible")).unwrap(),
+        "pas du json"
+    );
+    assert!(folder.join("5.json.illisible").exists());
     assert!(folder.join("3.tmp").exists());
     // Le numéro suivant passe au-dessus de tout geste gardé ; un fichier temporaire est ignoré.
     assert_eq!(pending.begin(&rewrite("Y")).unwrap(), GestureId(1));
@@ -144,4 +150,24 @@ fn a_number_whose_temporary_file_is_there_is_not_taken() {
     let id = pending.begin(&rewrite("X")).unwrap();
     assert_eq!(id, GestureId(3));
     assert_eq!(pending.interrupted().unwrap(), [(id, rewrite("X"))]);
+}
+
+#[test]
+fn a_second_unreadable_gesture_under_the_same_number_never_overwrites_the_first_set_aside() {
+    let dir = TempDir::new().unwrap();
+    let folder = dir.path().join(".pending-gestures");
+    fs::create_dir(&folder).unwrap();
+    fs::write(folder.join("1.json.illisible"), "premier").unwrap();
+    fs::write(folder.join("1.json"), "second").unwrap();
+    let pending = FsPendingGestures::new(dir.path());
+    assert!(pending.interrupted().unwrap().is_empty());
+    assert_eq!(
+        fs::read_to_string(folder.join("1.json.illisible")).unwrap(),
+        "premier"
+    );
+    assert_eq!(
+        fs::read_to_string(folder.join("1.json.illisible-2")).unwrap(),
+        "second"
+    );
+    assert!(pending.interrupted().unwrap().is_empty());
 }

@@ -66,6 +66,10 @@ fn compile(helper: &Helper, path: &Path) -> bool {
         _ => "x86_64",
     };
     if let Some(folder) = path.parent() {
+        #[expect(
+            clippy::unused_result_ok,
+            reason = "un dossier qui ne se crée pas fait échouer la compilation qui suit, qui le dit"
+        )]
         fs::create_dir_all(folder).ok();
     }
     let mut command = Command::new("swiftc");
@@ -91,6 +95,10 @@ fn compile(helper: &Helper, path: &Path) -> bool {
 
 fn stand_in(helper: &Path) {
     if fs::write(helper, STAND_IN).is_ok() {
+        #[expect(
+            clippy::unused_result_ok,
+            reason = "le remplaçant ne sert qu'à faire compiler le paquet ; non exécutable, l'assistant manque comme sans remplaçant"
+        )]
         fs::set_permissions(helper, fs::Permissions::from_mode(0o755)).ok();
     }
 }
