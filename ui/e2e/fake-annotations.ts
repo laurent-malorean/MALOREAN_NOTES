@@ -334,6 +334,27 @@ export function fakeAnnotations(content: string): FakeAnnotationsRead {
 
 const span = ([from, to]: readonly [number, number]) => ({ from, to });
 
+/** La fin (sans sa fin de ligne) de la ligne qui précède `at`, début d'une ligne ; rien au début du texte. */
+function lineEndBefore(content: string, at: number): number | null {
+  if (content[at - 1] !== "\n") return null;
+  return content[at - 2] === "\r" ? at - 2 : at - 1;
+}
+
+/**
+ * Ce qui part avec une définition quand son annotation est retirée, comme `definition_zone` de Rust : ses lignes avec
+ * leur fin de ligne si une ligne non vide la suit ; sinon, la fin de ligne qui la précède, et la ligne vide d'avant.
+ */
+function definitionZone(content: string, [from, to]: Span): Span {
+  const returns = /^\r*/.exec(content.slice(to))?.[0].length ?? 0;
+  const end = to + returns + (content[to + returns] === "\n" ? 1 : 0);
+  const next = content.slice(end).split("\n")[0] ?? "";
+  const previousEnd = lineEndBefore(content, from);
+  if (next.trim() !== "" || previousEnd === null) return [from, end];
+  const previousStart = previousEnd === 0 ? 0 : content.lastIndexOf("\n", previousEnd - 1) + 1;
+  const blank = content.slice(previousStart, previousEnd).trim() === "";
+  return [blank ? (lineEndBefore(content, previousStart) ?? previousStart) : previousEnd, to];
+}
+
 /** La même lecture, dans la forme que rend `read_annotations` (`AnnotationsItem`) : pour les tests d'écran de l'éditeur. */
 export function fakeAnnotationsItem(content: string): AnnotationsItem {
   const annotations = fakeAnnotations(content).annotations.map((found) => ({
@@ -346,6 +367,7 @@ export function fakeAnnotationsItem(content: string): AnnotationsItem {
       block: span(found.block),
     },
     definition: span(found.definition),
+    definitionZone: span(definitionZone(content, found.definition)),
   }));
   return { annotable: true, annotations };
 }

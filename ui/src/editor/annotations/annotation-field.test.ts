@@ -4,6 +4,8 @@ import { fakeAnnotationsItem } from "../../../e2e/fake-annotations";
 import {
   annotationField,
   annotationsIn,
+  emptied,
+  followedAnnotation,
   readAnnotationsIn,
   setAnnotations,
 } from "./annotation-field";
@@ -92,16 +94,50 @@ describe("le champ des annotations de l'éditeur", () => {
     expect(readAnnotationsIn(typed)?.annotable).toBe(true);
   });
 
-  it("ne s'inverse jamais : un passage dont le texte est effacé devient vide", () => {
+  it("ne s'inverse jamais : une zone vide où l'on tape reste vide, après le texte tapé", () => {
+    const state = read();
+    const [found] = annotationsIn(state);
+    const annotation = found as NonNullable<typeof found>;
+    const at = annotation.passage.text.from;
+    const collapsed = {
+      ...annotation,
+      passage: { ...annotation.passage, text: { from: at, to: at } },
+    };
+    const changes = state.changes({ from: at, insert: "Z" });
+    expect(followedAnnotation(collapsed, changes).passage.text).toEqual({
+      from: at + 1,
+      to: at + 1,
+    });
+  });
+
+  it("dit le passage vidé quand chacune de ses lettres est effacée, même remplacée par un texte tapé", () => {
+    const state = read();
+    const [found] = annotationsIn(state);
+    const annotation = found as NonNullable<typeof found>;
+    const { from, to } = annotation.passage.text;
+    const vidé = (spec: Parameters<EditorState["changes"]>[0]) =>
+      emptied(annotation, state.changes(spec));
+    expect(vidé({ from, to })).toBe(true);
+    expect(vidé({ from: from - 2, to: to + 3, insert: "Z" })).toBe(true);
+    expect(vidé({ from, to, insert: "Z" })).toBe(true);
+    expect(vidé({ from, to: to - 1 })).toBe(false);
+    expect(vidé({ from: from + 1, to })).toBe(false);
+    expect(
+      vidé([
+        { from, to: from + 2 },
+        { from: from + 3, to },
+      ]),
+    ).toBe(false);
+    expect(vidé({ from: 0, to: 2 })).toBe(false);
+  });
+
+  it("ne lit plus une annotation dont le passage est vidé, avant même la lecture suivante", () => {
     const state = read();
     const [found] = annotationsIn(state);
     const { text } = (found as NonNullable<typeof found>).passage;
     const typed = state.update({ changes: { from: text.from, to: text.to } }).state;
-    const [kept] = annotationsIn(typed);
-    const span = (kept as NonNullable<typeof kept>).passage.text;
-    expect(span.to).toBeGreaterThanOrEqual(span.from);
-    expect(span.to - span.from).toBe(0);
-    expect(typed.sliceDoc(text.from - 2, text.from + 11)).toBe("====[^a-2222]");
+    expect(annotationsIn(typed)).toEqual([]);
+    expect(readAnnotationsIn(typed)?.annotable).toBe(true);
   });
 
   it("garde ses zones à jour avec une lecture qui arrive avec la frappe", () => {

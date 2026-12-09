@@ -31,7 +31,23 @@ function followed(span: TextSpanItem, changes: ChangeDesc): TextSpanItem {
   return { from, to: Math.max(from, changes.mapPos(span.to, -1)) };
 }
 
-function followedAnnotation(annotation: AnnotationItem, changes: ChangeDesc): AnnotationItem {
+/**
+ * Le passage est-il vidé par ces changements : chacune de ses lettres est-elle effacée ? Un texte tapé à la place (le
+ * passage sélectionné puis remplacé) n'y entre pas : il reste, hors du passage.
+ */
+export function emptied({ passage: { text } }: AnnotationItem, changes: ChangeDesc): boolean {
+  let deleted = text.from;
+  changes.iterChangedRanges((fromA, toA) => {
+    if (fromA <= deleted && toA > deleted) deleted = toA;
+  });
+  return deleted >= text.to;
+}
+
+/** Une annotation dont chaque zone suit les changements ; son passage peut devenir vide. */
+export function followedAnnotation(
+  annotation: AnnotationItem,
+  changes: ChangeDesc,
+): AnnotationItem {
   const { passage } = annotation;
   return {
     ...annotation,
@@ -42,6 +58,7 @@ function followedAnnotation(annotation: AnnotationItem, changes: ChangeDesc): An
       block: followed(passage.block, changes),
     },
     definition: followed(annotation.definition, changes),
+    definitionZone: followed(annotation.definitionZone, changes),
   };
 }
 
@@ -57,7 +74,10 @@ export const annotationField = StateField.define<Annotated>({
     }
     if (value.read === null || !transaction.docChanged) return value;
     const { changes } = transaction;
-    const annotations = value.read.annotations.map((a) => followedAnnotation(a, changes));
+    // Une annotation dont le passage est vidé n'est plus lue : la frappe qui l'a vidé la retire aussi du texte.
+    const annotations = value.read.annotations
+      .filter((a) => !emptied(a, changes))
+      .map((a) => followedAnnotation(a, changes));
     return annotated(transaction.state, { ...value.read, annotations });
   },
   provide: (field) => [

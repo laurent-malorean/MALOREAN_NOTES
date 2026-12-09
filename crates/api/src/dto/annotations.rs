@@ -55,6 +55,9 @@ pub struct AnnotationItem {
     pub passage: AnnotatedPassageItem,
     /// Sa définition `[^a-xxxx]: texte`, lignes de suite comprises, sans la fin de la dernière.
     pub definition: TextSpanItem,
+    /// Ce qui part avec la définition quand l'annotation est retirée : ses lignes, et la fin de
+    /// ligne ou la ligne vide qui la sépare du reste.
+    pub definition_zone: TextSpanItem,
 }
 
 /// Les annotations d'une note, dans l'ordre de leurs passages.
@@ -223,6 +226,7 @@ fn annotation_item(annotation: &Annotation, units: &TextUnits) -> AnnotationItem
         text: annotation.text.clone(),
         passage: passage_item(&annotation.passage, units),
         definition: span(&annotation.definition, units),
+        definition_zone: span(&annotation.definition_zone, units),
     }
 }
 

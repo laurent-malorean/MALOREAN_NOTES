@@ -277,6 +277,20 @@ fn a_passage_and_its_definition_make_an_annotation() {
 }
 
 #[test]
+fn the_zone_of_a_definition_is_what_leaves_with_it_when_its_annotation_is_removed() {
+    // La dernière définition de son groupe part avec la ligne vide qui la sépare du texte ; une
+    // définition suivie d'une autre part avec sa fin de ligne. Même règle que « Supprimer ».
+    let content = "Un ==a==[^a-1111] et ==b==[^a-2222].\n\n[^a-1111]: un\n[^a-2222]: deux\n";
+    let read = read_annotations(content);
+    let zones: Vec<&str> = read
+        .annotations
+        .iter()
+        .map(|found| &content[found.definition_zone.clone()])
+        .collect();
+    assert_eq!(zones, ["[^a-1111]: un\n", "\n[^a-2222]: deux"]);
+}
+
+#[test]
 fn a_passage_without_a_definition_is_not_an_annotation() {
     nothing("Texte ==abc==[^a-1111] fin");
 }

@@ -21,4 +21,9 @@ passage: AnnotatedPassageItem,
 /**
  * Sa définition `[^a-xxxx]: texte`, lignes de suite comprises, sans la fin de la dernière.
  */
-definition: TextSpanItem, };
+definition: TextSpanItem, 
+/**
+ * Ce qui part avec la définition quand l'annotation est retirée : ses lignes, et la fin de
+ * ligne ou la ligne vide qui la sépare du reste.
+ */
+definitionZone: TextSpanItem, };

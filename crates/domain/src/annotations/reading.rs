@@ -8,6 +8,7 @@ use std::ops::Range;
 use super::blocks::PassageBlocks;
 use super::definitions::{DefinitionsRead, read_definitions};
 use super::id::AnnotationId;
+use super::text::definition_zone;
 
 /// La marque qui ouvre et ferme un passage.
 const HIGHLIGHT: &str = "==";
@@ -42,6 +43,9 @@ pub struct Annotation {
     /// La première ligne de la définition et ses lignes de suite, sans la fin de la dernière ligne
     /// (en octets UTF-8).
     pub definition: Range<usize>,
+    /// Ce qui part avec la définition quand l'annotation est supprimée ou retirée : ses lignes, et
+    /// la fin de ligne ou la ligne vide qui la sépare du reste (en octets UTF-8).
+    pub definition_zone: Range<usize>,
 }
 
 /// Une définition qui n'a plus de passage : une annotation orpheline.
@@ -108,6 +112,7 @@ pub(super) fn reading_of(content: &str) -> Reading {
                 id,
                 passage,
                 text: definition.text,
+                definition_zone: definition_zone(content, &definition.lines),
                 definition: definition.lines,
             });
         } else {

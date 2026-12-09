@@ -46,6 +46,7 @@ fn the_zones_of_a_passage_over_two_lines_after_an_emoji_are_in_utf16_units() {
                 block: span(0, 52),
             },
             definition: span(54, 75),
+            definition_zone: span(54, 76),
         }]
     );
     // Le texte compte 79 unités pour 84 octets : les positions en octets n'auraient pas passé.

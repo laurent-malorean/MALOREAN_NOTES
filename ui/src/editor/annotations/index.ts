@@ -5,7 +5,7 @@ import type { AnnotationType, Extension } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import type { AnnotationsItem } from "../../bridge/annotations";
 import { annotationField, readAnnotationsIn } from "./annotation-field";
-import { typingPositions } from "./annotation-filters";
+import { typingFilters } from "./annotation-filters";
 import { annotationKeys } from "./annotation-keys";
 import { annotationLoader, type AnnotationsOf } from "./annotation-loader";
 
@@ -30,7 +30,7 @@ export function annotations(
 ) {
   const loader = read && annotationLoader(fromElsewhere, read);
   const extension: Extension = loader
-    ? [annotationField, loader.extension, typingPositions(fromElsewhere), annotationKeys]
+    ? [annotationField, loader.extension, typingFilters(fromElsewhere), annotationKeys]
     : [];
   return {
     extension,
