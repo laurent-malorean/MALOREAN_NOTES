@@ -83,10 +83,13 @@ export class MapEditor {
     }
   }
 
-  /** Annuler ou rétablir : la carte entière remplace le fichier, s'il n'a pas changé ailleurs depuis ; sinon il est rechargé. */
+  /**
+   * Annuler ou rétablir : la carte entière remplace le fichier, s'il n'a pas changé ailleurs depuis ; sinon il est
+   * rechargé. Un fichier qui ne se relit pas n'est pas écrasé : l'erreur de lecture est montrée.
+   */
   async replace(map: MindMapItem): Promise<void> {
     try {
-      const disk = await this.deps.read().catch(() => this.base);
+      const disk = await this.deps.read();
       if (JSON.stringify(disk) !== JSON.stringify(this.base)) return this.host.reloaded(disk);
       await this.deps.save(map);
       this.base = map;
