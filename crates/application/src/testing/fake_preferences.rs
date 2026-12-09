@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, PoisonError};
 
 use domain::MeaningModel;
+use domain::assistant::Assistant;
 use domain::external_servers::ServerName;
 use domain::voice_shortcut::VoiceShortcut;
 
@@ -19,6 +20,7 @@ pub struct FakePreferences {
     voice_shortcut: Mutex<VoiceShortcut>,
     voice_beeps: Mutex<bool>,
     allowed_servers: Mutex<Vec<ServerName>>,
+    codex_allowed_servers: Mutex<Vec<ServerName>>,
     set_aside: AtomicBool,
     unreadable: AtomicBool,
 }
@@ -33,6 +35,7 @@ impl Default for FakePreferences {
             voice_shortcut: Mutex::default(),
             voice_beeps: Mutex::new(false),
             allowed_servers: Mutex::default(),
+            codex_allowed_servers: Mutex::default(),
             set_aside: AtomicBool::new(false),
             unreadable: AtomicBool::new(false),
         }
@@ -40,6 +43,14 @@ impl Default for FakePreferences {
 }
 
 impl FakePreferences {
+    /// Les serveurs permis à `assistant`.
+    const fn servers_of(&self, assistant: Assistant) -> &Mutex<Vec<ServerName>> {
+        match assistant {
+            Assistant::ClaudeCode => &self.allowed_servers,
+            Assistant::Codex => &self.codex_allowed_servers,
+        }
+    }
+
     /// Ces préférences, dont un fichier illisible vient d'être mis de côté.
     #[must_use]
     pub fn with_set_aside(self) -> Self {
@@ -162,17 +173,21 @@ impl Preferences for FakePreferences {
         Ok(())
     }
 
-    fn allowed_servers(&self) -> Result<Vec<ServerName>, StoreError> {
+    fn allowed_servers(&self, assistant: Assistant) -> Result<Vec<ServerName>, StoreError> {
         Ok(self
-            .allowed_servers
+            .servers_of(assistant)
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clone())
     }
 
-    fn save_allowed_servers(&self, servers: &[ServerName]) -> Result<(), StoreError> {
+    fn save_allowed_servers(
+        &self,
+        assistant: Assistant,
+        servers: &[ServerName],
+    ) -> Result<(), StoreError> {
         *self
-            .allowed_servers
+            .servers_of(assistant)
             .lock()
             .unwrap_or_else(PoisonError::into_inner) = servers.to_vec();
         Ok(())

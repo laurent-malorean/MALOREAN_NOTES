@@ -2,7 +2,8 @@
 // « serveurs-mcp » § 8, sans Claude Code. Le moteur garde les serveurs cochés (jamais dans l'espace de travail) ; un serveur
 // coché que la liste ne contient plus revient « introuvable ». Paramètres d'adresse : `mcp` = `absent` (Claude Code
 // n'est pas là : une phrase, aucune liste), `empty` (aucun serveur connu), `failing` (la lecture échoue), `many` (huit connecteurs « À connecter » de plus) ; `mcpDelay` :
-// durée de la lecture, en millisecondes.
+// durée de la lecture, en millisecondes. La rubrique de Codex (fiche 0176) a sa propre liste et son propre choix ;
+// `codexMcp` = `absent` (Codex n'est pas là) ou `empty` (aucun serveur connu).
 import type { McpServerItem, McpServersItem } from "../src/bridge";
 import { detailText } from "./detail-text";
 
@@ -23,7 +24,13 @@ export interface FakeMcpServersState {
 
 export interface FakeMcpServers {
   mcpServers: FakeMcpServersState;
+  codexMcpServers: FakeMcpServersState;
 }
+
+const CODEX_ABSENT =
+  "Codex n'est pas installé sur ce Mac : voyez la colonne Codex, puis cliquez sur « Actualiser ».";
+
+const CHATGPT = "ChatGPT ";
 
 const ABSENT =
   "Claude Code n'est pas installé sur ce Mac : voyez la colonne Claude Code, puis cliquez sur « Actualiser ».";
@@ -56,6 +63,18 @@ export function fakeMcpServersState(params: URLSearchParams): FakeMcpServers {
       delay: Number(params.get("mcpDelay") ?? 0),
       reads: 0,
     },
+    codexMcpServers: {
+      known: [
+        { ...server("Google Drive", "connected"), name: `${CHATGPT}Google Drive` },
+        { ...server("Google Calendar", "toConnect"), name: `${CHATGPT}Google Calendar` },
+        server("node_repl", "connected", false),
+        server("linear", "toConnect", false),
+      ],
+      allowed: JSON.parse(params.get("codexMcpAllowed") ?? "[]") as string[],
+      mode: params.get("codexMcp"),
+      delay: Number(params.get("mcpDelay") ?? 0),
+      reads: 0,
+    },
   };
 }
 
@@ -64,8 +83,9 @@ function listing({ known, allowed }: FakeMcpServersState): McpServersItem {
   const lines = known.map((line) => ({ ...line, allowed: allowed.includes(line.name) }));
   for (const name of allowed) {
     if (known.some((line) => line.name === name)) continue;
-    const connector = name.startsWith("claude.ai ");
-    const display = connector ? name.slice("claude.ai ".length) : name;
+    const prefix = ["claude.ai ", CHATGPT].find((start) => name.startsWith(start));
+    const connector = prefix !== undefined;
+    const display = connector ? name.slice(prefix.length) : name;
     lines.push({ name, displayName: display, connector, state: "notFound", allowed: true });
   }
   lines.sort((a, b) => a.displayName.toLowerCase().localeCompare(b.displayName.toLowerCase()));
@@ -73,8 +93,25 @@ function listing({ known, allowed }: FakeMcpServersState): McpServersItem {
 }
 
 export function fakeMcpServers(state: FakeMcpServers): Record<string, Handler> {
-  const { mcpServers } = state;
+  const { mcpServers, codexMcpServers } = state;
   return {
+    list_codex_mcp_servers: async () => {
+      codexMcpServers.reads += 1;
+      await new Promise((resolve) => setTimeout(resolve, codexMcpServers.delay));
+      if (codexMcpServers.mode === "absent")
+        return { kind: "unavailable", text: detailText(CODEX_ABSENT) };
+      if (codexMcpServers.mode === "empty") return { kind: "listed", servers: [] };
+      return listing(codexMcpServers);
+    },
+    allow_codex_mcp_server: ({ name }) => {
+      if (!codexMcpServers.allowed.includes(name as string))
+        codexMcpServers.allowed.push(name as string);
+      return null;
+    },
+    disallow_codex_mcp_server: ({ name }) => {
+      codexMcpServers.allowed = codexMcpServers.allowed.filter((each) => each !== name);
+      return null;
+    },
     list_mcp_servers: async () => {
       mcpServers.reads += 1;
       await new Promise((resolve) => setTimeout(resolve, mcpServers.delay));

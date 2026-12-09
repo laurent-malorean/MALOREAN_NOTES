@@ -22,6 +22,7 @@ const failure = (reason: unknown) => ({ reason });
 function setup(
   listings: (McpServersItem | ReturnType<typeof failure>)[],
   failing: Record<string, unknown> = {},
+  codexListings: McpServersItem[] = [],
 ) {
   const calls: string[] = [];
   const errors: unknown[] = [];
@@ -47,11 +48,17 @@ function setup(
         if (failing.disallow) throw failing.disallow;
         return null;
       },
+      listCodexMcpServers: async () => {
+        calls.push("liste de Codex");
+        return codexListings.shift() as McpServersItem;
+      },
+      allowCodexMcpServer: async (name) => (calls.push(`cocher pour Codex ${name}`), null),
+      disallowCodexMcpServer: async (name) => (calls.push(`décocher pour Codex ${name}`), null),
     },
     error: (error) => errors.push(error),
   };
   const hold = { on: false };
-  const [element] = createMcpServers(deps).settingsGroups() as [HTMLElement];
+  const [element, codex] = createMcpServers(deps).settingsGroups() as [HTMLElement, HTMLElement];
   document.body.replaceChildren(element);
   const show = () => element.dispatchEvent(new Event(CATEGORY_SHOWN));
   const boxes = () => [...element.querySelectorAll<HTMLInputElement>("input")];
@@ -60,7 +67,7 @@ function setup(
     [...element.querySelectorAll("button")].find(
       (button) => button.textContent === "Actualiser",
     ) as HTMLButtonElement;
-  return { calls, errors, pending, hold, element, show, boxes, status, refresh };
+  return { calls, errors, pending, hold, element, codex, show, boxes, status, refresh };
 }
 
 let listed: McpServersItem;
@@ -184,5 +191,82 @@ describe("serveurs MCP : la rubrique des réglages", () => {
     await settle();
     expect(t.boxes()).toEqual([]);
     expect(t.calls).toEqual([]);
+  });
+});
+
+describe("serveurs MCP : la rubrique de Codex", () => {
+  const drive: McpServerItem = {
+    name: "ChatGPT Google Drive",
+    displayName: "Google Drive",
+    connector: true,
+    state: "connected",
+    allowed: false,
+  };
+  const linear: McpServerItem = {
+    name: "linear",
+    displayName: "linear",
+    connector: false,
+    state: "toConnect",
+    allowed: false,
+  };
+
+  it("va dans la catégorie « Codex », lit la liste de Codex à son ouverture et coche pour Codex seulement", async () => {
+    const t = setup([], {}, [{ kind: "listed", servers: [drive, linear] }]);
+    document.body.replaceChildren(t.codex);
+    expect(t.codex.dataset["settingsCategory"]).toBe("Codex");
+    expect(t.element.dataset["settingsCategory"]).toBe("Claude");
+    expect(t.codex.querySelector(".mcp-status")?.textContent).toBe(
+      "Lecture des serveurs de Codex…",
+    );
+    expect(t.codex.querySelector(".mcp-intro")?.textContent).toBe(
+      "Les services que Codex peut utiliser dans la colonne Codex, en plus des outils de l'application. Seuls les serveurs cochés lui sont ouverts.",
+    );
+    t.codex.dispatchEvent(new Event(CATEGORY_SHOWN));
+    await settle();
+    expect(t.calls).toEqual(["liste de Codex"]);
+    const boxes = [...t.codex.querySelectorAll<HTMLInputElement>("input")];
+    expect(boxes.map((box) => box.id.replace(/\d+$/, ""))).toEqual([
+      "codex-mcp-server-",
+      "codex-mcp-server-",
+    ]);
+    expect(t.element.querySelector("[id^='codex-']")).toBeNull();
+    expect(boxes[0]?.title).toContain("Codex pourra se servir");
+    const hints = [...t.codex.querySelectorAll(".mcp-hint")].map((hint) => hint.textContent);
+    expect(hints).toEqual([
+      "Connectez-les dans le Terminal : tapez codex mcp login suivi du nom du serveur, puis cliquez sur « Actualiser ».",
+    ]);
+    expect(t.codex.querySelector(".mcp-hint code")?.textContent).toBe("codex mcp login");
+    const first = () => t.codex.querySelector<HTMLInputElement>("input") as HTMLInputElement;
+    first().click();
+    await settle();
+    expect(first().checked).toBe(true);
+    first().click();
+    await settle();
+    expect(t.calls).toEqual([
+      "liste de Codex",
+      "cocher pour Codex ChatGPT Google Drive",
+      "décocher pour Codex ChatGPT Google Drive",
+    ]);
+  });
+
+  it("dit en une phrase quoi faire pour les connecteurs du compte ChatGPT « À connecter », et quand Codex n'a aucun serveur", async () => {
+    const t = setup([], {}, [
+      { kind: "listed", servers: [{ ...drive, state: "toConnect" }] },
+      { kind: "listed", servers: [] },
+    ]);
+    t.codex.dispatchEvent(new Event(CATEGORY_SHOWN));
+    await settle();
+    expect(t.codex.querySelector(".mcp-hint")?.textContent).toBe(
+      "Connectez-les dans les réglages des applications de ChatGPT, puis cliquez sur « Actualiser ».",
+    );
+    (
+      [...t.codex.querySelectorAll("button")].find(
+        (button) => button.textContent === "Actualiser",
+      ) as HTMLButtonElement
+    ).click();
+    await settle();
+    expect(t.codex.querySelector(".mcp-status")?.textContent).toBe(
+      "Codex ne connaît aucun serveur MCP extérieur.",
+    );
   });
 });

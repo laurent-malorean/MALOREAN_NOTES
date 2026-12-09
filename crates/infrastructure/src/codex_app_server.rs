@@ -4,7 +4,7 @@
 //! modification de fichiers, et le ferme au `turn/completed` de la conversation.
 
 use std::ffi::OsStr;
-use std::io::{BufRead, BufReader, Lines, Write};
+use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::{Mutex, MutexGuard, PoisonError, mpsc};
@@ -14,16 +14,20 @@ use application::{Codex, CodexAccount, CodexError, CodexModelInfo, CodexStatus, 
 use domain::assistant::{FileChangeDecision, WebWatch, file_change_decision};
 use domain::claude::ClaudeEvent;
 use domain::codex::CodexModel;
+use domain::external_servers::{ExternalServer, ServerName};
 use serde_json::{Value, json};
 
 use crate::assistant_program::{
     assistant_command, executable, forward_lines, read_reason, sign_in_address,
 };
 use crate::claude_code_cli::{AppToolsRelay, claude_folders};
+use crate::claude_server_access::neutral_folder;
+use crate::codex_channel::{Channel, STATUS_PAGES, answer, server_statuses};
 use crate::codex_launch::{
-    LAUNCH, ThreadLaunch, approval, initialize, initialized, request, thread, turn, unknown,
-    user_servers,
+    LAUNCH, ThreadLaunch, approval, codex_effort, initialize, initialized, request, thread, turn,
+    unknown, user_servers,
 };
+use crate::codex_servers::{allowed_apps, external_servers};
 use crate::codex_stream::CodexReader;
 use crate::fs_confinement::is_inside;
 
@@ -39,6 +43,10 @@ const CODEX_HOME: &str = "CODEX_HOME";
 /// Pourquoi un tour n'est pas allé jusqu'à son bilan quand `codex` s'est arrêté avant : ce qu'il a
 /// dit sur sa sortie d'erreur le remplace s'il a dit quelque chose.
 const ENDED: &str = "Codex s'est arrêté avant la fin du tour";
+
+/// Le numéro de la demande des connecteurs branchés, pendant un tour (après la configuration,
+/// avant la conversation).
+const APPS_REQUEST: u64 = 5;
 
 /// La demande de modification de fichiers, la seule à laquelle l'application répond.
 const FILE_CHANGE_APPROVAL: &str = "item/fileChange/requestApproval";
@@ -59,68 +67,6 @@ struct Running {
     stopped: bool,
     /// Ce que le programme dit sur sa sortie d'erreur, lu à part jusqu'à sa fin.
     reason: Option<JoinHandle<String>>,
-}
-
-/// Le protocole parlé avec un `codex app-server` lancé : son entrée et ses lignes de sortie.
-struct Channel {
-    input: ChildStdin,
-    output: Lines<BufReader<ChildStdout>>,
-}
-
-impl Channel {
-    fn new(input: ChildStdin, output: ChildStdout) -> Self {
-        Self {
-            input,
-            output: BufReader::new(output).lines(),
-        }
-    }
-
-    /// Écrit `value` sur une ligne ; un programme déjà fini ne lit plus rien, et sa fin le dira.
-    fn send(&mut self, value: &Value) {
-        #[expect(
-            clippy::unused_result_ok,
-            reason = "un programme déjà fini ne lit plus rien ; sa fin, lue sur sa sortie, le dit"
-        )]
-        writeln!(self.input, "{value}").ok();
-        #[expect(
-            clippy::unused_result_ok,
-            reason = "un programme déjà fini ne lit plus rien ; sa fin, lue sur sa sortie, le dit"
-        )]
-        self.input.flush().ok();
-    }
-
-    /// La ligne suivante lue comme du JSON (celles qui n'en sont pas sont sautées) ; rien à la fin.
-    fn next(&mut self) -> Option<Value> {
-        self.output
-            .by_ref()
-            .map_while(Result::ok)
-            .find_map(|line| serde_json::from_str(&line).ok())
-    }
-
-    /// Envoie la demande `id` et rend sa réponse, ou le texte de son erreur ; rien si le
-    /// programme finit avant. Les annonces lues entre-temps sont ignorées.
-    fn call(&mut self, id: u64, sent: &Value) -> Option<Result<Value, String>> {
-        self.send(sent);
-        loop {
-            let value = self.next()?;
-            if value["id"] == json!(id) && value.get("method").is_none() {
-                return Some(answer(&value));
-            }
-        }
-    }
-}
-
-/// La réponse d'une ligne, ou le texte de son erreur.
-fn answer(value: &Value) -> Result<Value, String> {
-    value.get("error").map_or_else(
-        || Ok(value["result"].clone()),
-        |error| {
-            Err(error["message"]
-                .as_str()
-                .unwrap_or("erreur de Codex")
-                .to_owned())
-        },
-    )
 }
 
 /// Codex, par le programme `codex` installé sur le Mac.
@@ -258,9 +204,25 @@ impl CodexAppServer {
     /// Une courte session du protocole, hors des tours : présentation, puis la demande
     /// `method` ; rend sa réponse, rien si `codex` n'a pas répondu comme attendu.
     fn ask(&self, method: &str, params: Value) -> Result<Option<Value>, CodexError> {
+        Ok(self
+            .ask_all(None, |channel| channel.call(2, &request(2, method, params)))?
+            .and_then(Result::ok))
+    }
+
+    /// Une courte session du protocole, hors des tours, lancée dans `folder` s'il y en a un :
+    /// présentation, puis les demandes de `asked` ; rend ce qu'il rend, rien si `codex` n'a pas
+    /// répondu à la présentation.
+    fn ask_all<T>(
+        &self,
+        folder: Option<&Path>,
+        asked: impl FnOnce(&mut Channel) -> Option<T>,
+    ) -> Result<Option<T>, CodexError> {
         let mut child = self
             .command(|command| {
                 command.arg(LAUNCH[LAUNCH.len() - 1]).stderr(Stdio::null());
+                if let Some(folder) = folder {
+                    command.current_dir(folder);
+                }
             })?
             .spawn()
             .map_err(|_| CodexError::Missing)?;
@@ -273,9 +235,8 @@ impl CodexAppServer {
             .and_then(Result::ok)
             .and_then(|_| {
                 channel.send(&initialized());
-                channel.call(2, &request(2, method, params))
-            })
-            .and_then(Result::ok);
+                asked(&mut channel)
+            });
         drop(channel);
         #[expect(
             clippy::unused_result_ok,
@@ -333,9 +294,41 @@ impl Codex for CodexAppServer {
                     .as_str()
                     .unwrap_or(id.as_str())
                     .to_owned();
-                Some(CodexModelInfo { model: id, label })
+                let efforts = model["supportedReasoningEfforts"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|effort| codex_effort(effort["reasoningEffort"].as_str()?))
+                    .collect();
+                Some(CodexModelInfo {
+                    model: id,
+                    label,
+                    efforts,
+                })
             })
             .collect())
+    }
+
+    fn external_servers(&self) -> Result<Vec<ExternalServer>, CodexError> {
+        let folder = neutral_folder();
+        let workspace = folder.to_string_lossy().into_owned();
+        let read = self.ask_all(Some(&folder), |channel| {
+            let config = channel
+                .call(2, &request(2, "config/read", json!({"cwd": workspace})))?
+                .ok()?;
+            let statuses = server_statuses(channel)?;
+            let installed = channel
+                .call(
+                    STATUS_PAGES + 3,
+                    &request(STATUS_PAGES + 3, "app/installed", json!({})),
+                )
+                .and_then(Result::ok)
+                .unwrap_or_default();
+            Some(external_servers(&config, &statuses, &installed))
+        })?;
+        read.ok_or_else(|| {
+            CodexError::Failed("Codex n'a pas donné la liste de ses serveurs MCP".to_owned())
+        })
     }
 
     fn log_out(&self) -> Result<(), CodexError> {
@@ -390,6 +383,7 @@ impl Codex for CodexAppServer {
             conversation,
             settings,
             tools,
+            servers,
         }: CodexTurn<'_>,
         message: &str,
         on_event: &mut dyn FnMut(ClaudeEvent),
@@ -421,6 +415,7 @@ impl Codex for CodexAppServer {
                 conversation,
                 settings,
                 tools,
+                servers,
             },
             message,
             on_event,
@@ -448,6 +443,8 @@ struct ThreadContext<'a> {
     conversation: Option<&'a domain::claude::ConversationId>,
     settings: &'a domain::codex::CodexTurnSettings,
     tools: Option<&'a domain::app_tools::AppToolsKey>,
+    /// Les serveurs MCP extérieurs permis.
+    servers: &'a [ServerName],
 }
 
 impl CodexAppServer {
@@ -464,11 +461,30 @@ impl CodexAppServer {
             .ok_or_else(|| ENDED.to_owned())?
             .map(|config| user_servers(&config))
             .unwrap_or_default();
+        // Les connecteurs du compte ChatGPT permis se retrouvent par leur nom parmi ceux branchés.
+        let apps = if context
+            .servers
+            .iter()
+            .any(|name| name.chatgpt_app().is_some())
+        {
+            let installed = channel
+                .call(
+                    APPS_REQUEST,
+                    &request(APPS_REQUEST, "app/installed", json!({})),
+                )
+                .ok_or_else(|| ENDED.to_owned())?
+                .unwrap_or_default();
+            allowed_apps(&installed, context.servers)
+        } else {
+            Vec::new()
+        };
         let launch = ThreadLaunch {
             workspace: &workspace,
             conversation: context.conversation,
             settings: context.settings,
             servers: &servers,
+            allowed: context.servers,
+            apps: &apps,
             tools: self.relay.as_ref().zip(context.tools),
         };
         let started = channel

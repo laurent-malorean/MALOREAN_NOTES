@@ -16,11 +16,13 @@ use std::time::Duration;
 use application::testing::codex_contract::{Codexes, codex_contract};
 use application::{Codex, CodexError, CodexModelInfo, CodexTurn, WorkspaceLocation};
 use domain::app_tools::AppToolsKey;
+use domain::claude::Effort;
 use domain::claude::{
     ActionId, ChangesAfterWeb, ClaudeEvent, ContextFill, ConversationId, LimitPeriod, TurnOutcome,
     TurnSummary, UsageLimits, UsageWindow,
 };
-use domain::codex::{CodexModel, CodexTurnSettings};
+use domain::codex::{CodexEffort, CodexModel, CodexTurnSettings};
+use domain::external_servers::{ExternalServer, ServerName, ServerState};
 use infrastructure::{AppToolsRelay, CodexAppServer};
 use serde_json::Value;
 use tempfile::TempDir;
@@ -29,7 +31,7 @@ use tempfile::TempDir;
 /// web, modification de deux fichiers (l'un hors de l'espace de travail), réponse.
 const TURN: &str = include_str!("../codex_streams/turn.jsonl");
 /// Un tour enregistré avec le vrai Codex : une conversation continuée, une réponse.
-const RESUMED: &str = include_str!("../codex_streams/resumed.jsonl");
+pub(crate) const RESUMED: &str = include_str!("../codex_streams/resumed.jsonl");
 /// L'espace de travail du tour enregistré.
 const RECORDED_WORKSPACE: &str = "/Users/moi/Notes";
 const MAIN: &str = "01a25bce-d364-73b1-891a-b75006506524";
@@ -55,6 +57,7 @@ impl FakeCodex {
         )
         .unwrap();
         fs::write(folder.path().join("models.json"), MODELS).unwrap();
+        fs::write(folder.path().join("servers.jsonl"), SERVERS).unwrap();
         let script = folder.path().join("codex");
         fs::write(
             &script,
@@ -68,6 +71,7 @@ impl FakeCodex {
                  case \"$third\" in\n\
                  *account/read*) exec cat '{dir}/account.json';;\n\
                  *model/list*) exec cat '{dir}/models.json';;\n\
+                 *config/read*) [ \"$(pwd -P)\" = \"$(cd \"$HOME\" && pwd -P)\" ] && exec cat '{dir}/servers.jsonl';;\n\
                  esac\n\
                  printf '%s\\n%s\\n%s\\n' \"$first\" \"$second\" \"$third\" > '{dir}/input'\n\
                  cat '{dir}/stream.jsonl'\n{ending}\ncat >> '{dir}/input'\n"
@@ -96,7 +100,7 @@ impl FakeCodex {
     }
 
     /// Les demandes et réponses que l'application a écrites, une par ligne.
-    fn sent(&self) -> Vec<Value> {
+    pub(crate) fn sent(&self) -> Vec<Value> {
         self.received("input")
             .lines()
             .map(|line| serde_json::from_str(line).unwrap())
@@ -104,7 +108,7 @@ impl FakeCodex {
     }
 
     /// La ligne écrite par l'application dont la méthode est `method`.
-    fn sent_request(&self, method: &str) -> Value {
+    pub(crate) fn sent_request(&self, method: &str) -> Value {
         self.sent()
             .into_iter()
             .find(|line| line["method"] == method)
@@ -119,6 +123,19 @@ impl FakeCodex {
         tools: Option<&AppToolsKey>,
         message: &str,
     ) -> (Result<(), CodexError>, Vec<ClaudeEvent>) {
+        self.turn_with(conversation, settings, tools, &[], message)
+    }
+
+    /// Le tour joué avec `message`, `settings`, la clé `tools` et les serveurs permis `servers`,
+    /// en continuant `conversation`.
+    pub(crate) fn turn_with(
+        &self,
+        conversation: Option<&ConversationId>,
+        settings: &CodexTurnSettings,
+        tools: Option<&AppToolsKey>,
+        servers: &[ServerName],
+        message: &str,
+    ) -> (Result<(), CodexError>, Vec<ClaudeEvent>) {
         let mut events = Vec::new();
         let end = self.codex.send(
             CodexTurn {
@@ -126,6 +143,7 @@ impl FakeCodex {
                 conversation,
                 settings,
                 tools,
+                servers,
             },
             message,
             &mut |event| events.push(event),
@@ -134,8 +152,22 @@ impl FakeCodex {
     }
 }
 
-/// La réponse à `model/list` : un modèle caché, deux visibles, l'un sans nom affiché.
-const MODELS: &str = r#"{"id":2,"result":{"data":[{"id":"gpt-6.1-terra","displayName":"GPT-6.1 Terra","hidden":false,"isDefault":true},{"id":"gpt-old","displayName":"Ancien","hidden":true},{"id":"gpt-6.1-sol","hidden":false}]}}"#;
+/// La réponse à `model/list` : un modèle caché, deux visibles, l'un sans nom affiché ; le premier
+/// déclare « Ultra » (et un niveau inconnu, ignoré), le second rien.
+const MODELS: &str = r#"{"id":2,"result":{"data":[{"id":"gpt-6.1-terra","displayName":"GPT-6.1 Terra","hidden":false,"isDefault":true,"supportedReasoningEfforts":[{"reasoningEffort":"low","description":"Fast"},{"reasoningEffort":"xhigh"},{"reasoningEffort":"ultra"},{"reasoningEffort":"minimal"}]},{"id":"gpt-old","displayName":"Ancien","hidden":true},{"id":"gpt-6.1-sol","hidden":false}]}}"#;
+
+/// Les réponses de la lecture des serveurs (forme mesurée le 09/12) : la configuration, l'état de
+/// chaque serveur (en deux pages), les connecteurs branchés.
+const SERVERS: &str = concat!(
+    r#"{"id":2,"result":{"config":{"mcp_servers":{"node_repl":{"command":"node_repl","enabled":true},"computer-use":{"command":"computer-use","enabled":false},"linear":{"url":"https://mcp.linear.app/mcp"}}}}}"#,
+    "\n",
+    r#"{"id":3,"result":{"data":[{"name":"node_repl","runtimeStatus":null,"pluginId":null,"authStatus":"unsupported","toolsError":null,"tools":{"js":{}}}],"nextCursor":"page-2"}}"#,
+    "\n",
+    r#"{"id":4,"result":{"data":[{"name":"linear","runtimeStatus":null,"pluginId":null,"authStatus":"notLoggedIn","toolsError":null,"tools":{}}],"nextCursor":null}}"#,
+    "\n",
+    r#"{"id":23,"result":{"apps":[{"id":"connector_5f3c","runtimeName":"Google Drive","enabled":true,"callable":true}]}}"#,
+    "\n",
+);
 
 /// Les modèles visibles de [`MODELS`].
 fn listed_models() -> Vec<CodexModelInfo> {
@@ -147,6 +179,30 @@ fn listed_models() -> Vec<CodexModelInfo> {
     .map(|(id, label)| CodexModelInfo {
         model: CodexModel::new(id).unwrap(),
         label: label.to_owned(),
+        efforts: if id == "gpt-6.1-terra" {
+            vec![
+                CodexEffort::Common(Effort::Low),
+                CodexEffort::Common(Effort::ExtraHigh),
+                CodexEffort::Ultra,
+            ]
+        } else {
+            Vec::new()
+        },
+    })
+    .collect()
+}
+
+/// Les serveurs de [`SERVERS`] : ceux de la configuration que Codex utilise, puis les connecteurs.
+pub(crate) fn listed_servers() -> Vec<ExternalServer> {
+    [
+        ("linear", ServerState::ToConnect),
+        ("node_repl", ServerState::Connected),
+        ("ChatGPT Google Drive", ServerState::Connected),
+    ]
+    .into_iter()
+    .map(|(name, state)| ExternalServer {
+        name: ServerName::new(name).unwrap(),
+        state,
     })
     .collect()
 }
@@ -205,6 +261,7 @@ fn the_codex_program_honours_the_codex_contract() {
         replaying: &replaying.codex,
         replayed: resumed_events(),
         models: listed_models(),
+        servers: listed_servers(),
         hanging: &hanging.codex,
     });
 }
@@ -295,7 +352,7 @@ fn a_continued_conversation_is_resumed_with_the_chosen_model_effort_and_app_tool
     let conversation = ConversationId::new(MAIN).unwrap();
     let settings = CodexTurnSettings {
         model: Some(CodexModel::new("gpt-6.1-sol").unwrap()),
-        effort: Some(domain::claude::Effort::High),
+        effort: Some(CodexEffort::Common(Effort::High)),
         changes_after_web: ChangesAfterWeb::Allowed,
     };
     let key = AppToolsKey::new("clé-1").unwrap();
@@ -527,6 +584,7 @@ fn a_missing_program_is_said() {
             conversation: None,
             settings: &CodexTurnSettings::default(),
             tools: None,
+            servers: &[],
         },
         "Bonjour",
         &mut |event| events.push(event),

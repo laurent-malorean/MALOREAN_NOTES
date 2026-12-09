@@ -301,6 +301,10 @@ fn state_texts() -> Vec<ApiError> {
         ApiError::from(ServersUnavailable::LoggedOut),
         ApiError::from(ServersUnavailable::NotAnswering),
         ApiError::from(ServersUnavailable::ListFailed("délai dépassé".into())),
+        ApiError::from(ServersUnavailable::CodexNotInstalled),
+        ApiError::from(ServersUnavailable::CodexLoggedOut),
+        ApiError::from(ServersUnavailable::CodexNotAnswering),
+        ApiError::from(ServersUnavailable::CodexListFailed("délai dépassé".into())),
     ];
     for meaning in [
         MeaningUse::ModelMissing(MeaningModel::Small),

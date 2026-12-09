@@ -32,6 +32,10 @@ function setup() {
       listMcpServers: async () => (log.push("serveurs MCP"), { servers: [] }) as never,
       allowMcpServer: async () => null,
       disallowMcpServer: async () => null,
+      listCodexMcpServers: async () =>
+        (log.push("serveurs MCP de Codex"), { servers: [] }) as never,
+      allowCodexMcpServer: async () => null,
+      disallowCodexMcpServer: async () => null,
       codexStatus: async () => (
         log.push("état de Codex"),
         { kind: "ready", email: null, plan: null }
@@ -57,10 +61,13 @@ function setup() {
 }
 
 describe("ce qui touche Claude et les IA", () => {
-  it("donne la colonne Claude Code et une rubrique des réglages pour les serveurs MCP et pour le branchement d'une IA", () => {
+  it("donne la colonne Claude Code, une rubrique des serveurs MCP pour Claude et une pour Codex, et le branchement d'une IA", () => {
     const { parts } = setup();
     expect(typeof parts.claude.toggle).toBe("function");
-    expect(parts.mcp.settingsGroups()).toHaveLength(1);
+    expect(parts.mcp.settingsGroups().map((group) => group.dataset["settingsCategory"])).toEqual([
+      "Claude",
+      "Codex",
+    ]);
     expect(parts.ai.settingsGroups().length).toBeGreaterThan(0);
   });
 });

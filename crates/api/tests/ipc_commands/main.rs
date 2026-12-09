@@ -15,6 +15,7 @@ mod bridge_subjects;
 mod canvas;
 mod claude;
 mod claude_account;
+mod codex_mcp_servers;
 mod connection;
 mod crm;
 mod crm_trash;

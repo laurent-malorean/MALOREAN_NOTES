@@ -5,6 +5,7 @@
     reason = "code de test : un échec doit arrêter le test"
 )]
 
+use domain::assistant::Assistant;
 use domain::external_servers::ServerName;
 use domain::reporting::{ActiveDays, ReportingSettings, Weekday};
 use domain::voice_shortcut::VoiceShortcut;
@@ -51,6 +52,7 @@ pub fn preferences_contract<P: Preferences>(fresh: impl Fn() -> P) {
     the_voice_shortcut_and_beeps_survive_the_other_preferences(&fresh());
     no_server_is_allowed_at_first_launch_and_the_allowed_ones_are_read_back(&fresh());
     the_allowed_servers_survive_the_other_preferences(&fresh());
+    each_assistant_has_its_own_allowed_servers(&fresh());
 }
 
 fn the_interface_language_is_automatic_at_first_launch_and_is_read_back(
@@ -150,19 +152,62 @@ fn server(name: &str) -> ServerName {
 fn no_server_is_allowed_at_first_launch_and_the_allowed_ones_are_read_back(
     preferences: &impl Preferences,
 ) {
-    assert_eq!(preferences.allowed_servers().unwrap(), []);
+    assert_eq!(
+        preferences.allowed_servers(Assistant::ClaudeCode).unwrap(),
+        []
+    );
     let both = [server("claude.ai Noota"), server("mon serveur")];
-    preferences.save_allowed_servers(&both).unwrap();
-    assert_eq!(preferences.allowed_servers().unwrap(), both);
     preferences
-        .save_allowed_servers(&[server("claude.ai Slack")])
+        .save_allowed_servers(Assistant::ClaudeCode, &both)
         .unwrap();
     assert_eq!(
-        preferences.allowed_servers().unwrap(),
+        preferences.allowed_servers(Assistant::ClaudeCode).unwrap(),
+        both
+    );
+    preferences
+        .save_allowed_servers(Assistant::ClaudeCode, &[server("claude.ai Slack")])
+        .unwrap();
+    assert_eq!(
+        preferences.allowed_servers(Assistant::ClaudeCode).unwrap(),
         [server("claude.ai Slack")]
     );
-    preferences.save_allowed_servers(&[]).unwrap();
-    assert_eq!(preferences.allowed_servers().unwrap(), []);
+    preferences
+        .save_allowed_servers(Assistant::ClaudeCode, &[])
+        .unwrap();
+    assert_eq!(
+        preferences.allowed_servers(Assistant::ClaudeCode).unwrap(),
+        []
+    );
+}
+
+fn each_assistant_has_its_own_allowed_servers(preferences: &impl Preferences) {
+    let claude = [server("claude.ai Noota")];
+    let codex = [server("ChatGPT Google Drive"), server("node_repl")];
+    preferences
+        .save_allowed_servers(Assistant::ClaudeCode, &claude)
+        .unwrap();
+    preferences
+        .save_allowed_servers(Assistant::Codex, &codex)
+        .unwrap();
+    assert_eq!(
+        preferences.allowed_servers(Assistant::ClaudeCode).unwrap(),
+        claude
+    );
+    assert_eq!(
+        preferences.allowed_servers(Assistant::Codex).unwrap(),
+        codex
+    );
+    preferences
+        .save_allowed_servers(Assistant::Codex, &[])
+        .unwrap();
+    assert_eq!(
+        preferences.allowed_servers(Assistant::ClaudeCode).unwrap(),
+        claude
+    );
+    assert_eq!(preferences.allowed_servers(Assistant::Codex).unwrap(), []);
+    preferences
+        .save_allowed_servers(Assistant::ClaudeCode, &[])
+        .unwrap();
 }
 
 fn the_allowed_servers_survive_the_other_preferences(preferences: &impl Preferences) {
@@ -170,18 +215,25 @@ fn the_allowed_servers_survive_the_other_preferences(preferences: &impl Preferen
         .added(workspace("Notes", "/Users/moi/Notes"))
         .unwrap();
     let allowed = [server("claude.ai Noota")];
-    preferences.save_allowed_servers(&allowed).unwrap();
+    preferences
+        .save_allowed_servers(Assistant::ClaudeCode, &allowed)
+        .unwrap();
     preferences.save_workspaces(&workspaces).unwrap();
     preferences.save_meaning_model(MeaningModel::Large).unwrap();
     preferences.save_voice_language(Some("de-DE")).unwrap();
-    assert_eq!(preferences.allowed_servers().unwrap(), allowed);
+    assert_eq!(
+        preferences.allowed_servers(Assistant::ClaudeCode).unwrap(),
+        allowed
+    );
     assert_eq!(preferences.workspaces().unwrap(), workspaces);
     assert_eq!(preferences.meaning_model().unwrap(), MeaningModel::Large);
     assert_eq!(
         preferences.voice_language().unwrap().as_deref(),
         Some("de-DE")
     );
-    preferences.save_allowed_servers(&[]).unwrap();
+    preferences
+        .save_allowed_servers(Assistant::ClaudeCode, &[])
+        .unwrap();
     assert_eq!(preferences.workspaces().unwrap(), workspaces);
     assert_eq!(preferences.meaning_model().unwrap(), MeaningModel::Large);
     assert_eq!(

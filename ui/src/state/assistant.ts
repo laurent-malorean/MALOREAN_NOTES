@@ -1,14 +1,17 @@
 // L'assistant d'une colonne (fiche 0176) : Claude Code ou Codex. Une seule colonne d'assistant,
 // créée deux fois ; ce qui change d'un assistant à l'autre est ici : les textes qui le nomment, lui
 // ou son compte, et le catalogue de ses modèles. Les autres textes de la colonne sont communs.
-import type { EffortItem } from "../bridge";
+import type { CodexEffortItem } from "../bridge";
 import { t } from "../i18n";
 import type { PreferenceStorage } from "./focus-preference";
 
-/** Les réglages d'un tour : le modèle (nom propre à l'assistant) et le niveau d'effort choisis. */
+/**
+ * Les réglages d'un tour : le modèle (nom propre à l'assistant) et le niveau d'effort choisis ; « ultra » n'existe que
+ * chez certains modèles de Codex.
+ */
 export interface AssistantSettings {
   readonly model: string | null;
-  readonly effort: EffortItem | null;
+  readonly effort: CodexEffortItem | null;
 }
 
 /** Un choix de la liste du modèle ou du niveau d'effort, avec son nom. */
@@ -20,6 +23,10 @@ export interface SettingChoice<T> {
 /** Les modèles d'un assistant : leur liste, ce que dit la pastille, et les réglages gardés. */
 export interface ModelCatalog {
   models(): readonly SettingChoice<string>[];
+  /** Les niveaux d'effort proposés avec le modèle `model` (`null` : le modèle par défaut), du plus bas au plus haut. */
+  efforts(model: string | null): readonly SettingChoice<CodexEffortItem>[];
+  /** Les réglages ramenés à un choix valide : un niveau que le modèle ne déclare pas devient le plus proche en dessous (« Ultra » devient « Max »). */
+  settled(settings: AssistantSettings): AssistantSettings;
   /** Ce que dit la pastille des réglages ; `used` : le modèle qui a répondu, s'il est connu. */
   text(settings: AssistantSettings, used: string | null): string;
   load(storage: PreferenceStorage): AssistantSettings;

@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { ClaudeEventItem, CodexStatusItem, CodexTurnSettingsItem } from "../bridge";
+import type {
+  ClaudeEventItem,
+  CodexModelItem,
+  CodexStatusItem,
+  CodexTurnSettingsItem,
+} from "../bridge";
 import { detailText } from "../bridge/error-message";
 import { createLayout, type Layout } from "../screens/layout";
 import { columnsStarted } from "../state/columns";
@@ -7,9 +12,10 @@ import { type AssistantColumn } from "./assistant-column";
 import { createCodexColumn } from "./codex-column";
 
 const READY: CodexStatusItem = { kind: "ready", email: "moi@example.com", plan: "plus" };
-const MODELS = [
-  { id: "gpt-6-sol", label: "GPT-6-Sol" },
-  { id: "gpt-6-luna", label: "GPT-6-Luna" },
+const COMMON = ["low", "medium", "high", "extraHigh", "max"] as const;
+const MODELS: CodexModelItem[] = [
+  { id: "gpt-6-sol", label: "GPT-6-Sol", efforts: [...COMMON, "ultra"] },
+  { id: "gpt-6-luna", label: "GPT-6-Luna", efforts: [...COMMON] },
 ];
 
 let layout: Layout;
@@ -114,6 +120,26 @@ describe("colonne Codex (fiche 0176)", () => {
     expect(sent).toEqual([
       { message: "Bonjour", settings: { model: "gpt-6-luna", effort: null }, allowed: false },
     ]);
+  });
+
+  it("propose « Ultra » seulement avec un modèle qui le déclare, et revient à « Max » avec un autre", async () => {
+    column.toggle();
+    await expect.poll(settingsChoices).toContain("GPT-6-Luna");
+    const choose = (label: string) =>
+      [...layout.codexColumn.querySelectorAll<HTMLElement>("[role=menuitemradio]")]
+        .find((item) => item.textContent === label)
+        ?.click();
+    expect(settingsChoices()).not.toContain("Ultra");
+    choose("GPT-6-Sol");
+    expect(settingsChoices().slice(-2)).toEqual(["Max", "Ultra"]);
+    choose("Ultra");
+    expect(find(".claude-settings-chip").textContent).toBe("GPT-6-Sol · Ultra");
+    send("Réfléchis fort");
+    expect(sent.at(-1)?.settings).toEqual({ model: "gpt-6-sol", effort: "ultra" });
+    choose("GPT-6-Luna");
+    expect(settingsChoices()).not.toContain("Ultra");
+    expect(find(".claude-settings-chip").textContent).toBe("GPT-6-Luna · Max");
+    expect(stored.get("malorean.codexSettings")).toBe('{"model":"gpt-6-luna","effort":"max"}');
   });
 
   it("garde des modifications permises après le web selon son propre réglage", async () => {

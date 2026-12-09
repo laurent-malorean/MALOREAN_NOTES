@@ -1,11 +1,15 @@
-//! Les serveurs MCP extérieurs de la colonne Claude Code (fiche 0105) : lire la liste que Claude
-//! Code connaît, avec les serveurs cochés, permettre ou ne plus permettre un serveur. Le choix est
-//! gardé dans les préférences de l'application (les noms seulement), jamais dans l'espace de
-//! travail ; il vaut pour tous les espaces. L'application ne connecte rien elle-même.
+//! Les serveurs MCP extérieurs des colonnes Claude Code et Codex (fiches 0105 et 0176) : lire la
+//! liste que l'assistant connaît, avec les serveurs cochés, permettre ou ne plus permettre un
+//! serveur. Une seule règle pour les deux assistants ; chacun a son choix, gardé dans les
+//! préférences de l'application (les noms seulement), jamais dans l'espace de travail ; il vaut
+//! pour tous les espaces. L'application ne connecte rien elle-même.
 
-use domain::external_servers::{ListedServer, ServerName, listed_servers};
+use domain::assistant::Assistant;
+use domain::external_servers::{ExternalServer, ListedServer, ServerName, listed_servers};
 
-use crate::{AppError, ClaudeCode, ClaudeError, ClaudeStatus, Preferences};
+use crate::{
+    AppError, ClaudeCode, ClaudeError, ClaudeStatus, Codex, CodexError, CodexStatus, Preferences,
+};
 
 /// Ce que la rubrique « Serveurs MCP » montre.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,10 +20,17 @@ pub enum ServersListing {
     Unavailable(ServersUnavailable),
 }
 
-/// Lit, permet et ne permet plus les serveurs MCP extérieurs.
+/// L'assistant dont on lit la liste, s'il est branché.
+#[derive(Debug, Clone, Copy)]
+enum Source<'a> {
+    Claude(Option<&'a dyn ClaudeCode>),
+    Codex(Option<&'a dyn Codex>),
+}
+
+/// Lit, permet et ne permet plus les serveurs MCP extérieurs d'un assistant.
 #[derive(Debug)]
 pub struct McpServers<'a> {
-    claude: Option<&'a dyn ClaudeCode>,
+    source: Source<'a>,
     preferences: &'a dyn Preferences,
 }
 
@@ -46,6 +57,24 @@ pub enum ServersUnavailable {
         "Claude Code n'a pas donné la liste de ses serveurs MCP : {0}. Cliquez sur « Actualiser »."
     )]
     ListFailed(String),
+    /// Codex n'est pas installé : la colonne Codex dit comment.
+    #[error(
+        "Codex n'est pas installé sur ce Mac : voyez la colonne Codex, puis cliquez sur « Actualiser »."
+    )]
+    CodexNotInstalled,
+    /// Codex n'est connecté à aucun compte ChatGPT.
+    #[error(
+        "Codex n'est pas connecté à votre compte ChatGPT : connectez-le dans la colonne Codex, puis cliquez sur « Actualiser »."
+    )]
+    CodexLoggedOut,
+    /// Codex ne répond pas comme prévu (trop ancien, muet).
+    #[error(
+        "Codex ne répond pas comme prévu : voyez la colonne Codex, puis cliquez sur « Actualiser »."
+    )]
+    CodexNotAnswering,
+    /// Codex n'a pas donné sa liste ; la cause est lisible.
+    #[error("Codex n'a pas donné la liste de ses serveurs MCP : {0}. Cliquez sur « Actualiser ».")]
+    CodexListFailed(String),
 }
 
 /// La raison quand Claude Code n'est pas là ou pas connecté : elle renvoie à la colonne Claude Code.
@@ -59,44 +88,89 @@ fn unavailable(status: &ClaudeStatus) -> ServersUnavailable {
     }
 }
 
+/// La raison quand Codex n'est pas là ou pas connecté : elle renvoie à la colonne Codex.
+const fn codex_unavailable(status: &CodexStatus) -> ServersUnavailable {
+    match status {
+        CodexStatus::Missing => ServersUnavailable::CodexNotInstalled,
+        CodexStatus::LoggedOut => ServersUnavailable::CodexLoggedOut,
+        CodexStatus::Ready(_) | CodexStatus::Failed => ServersUnavailable::CodexNotAnswering,
+    }
+}
+
+/// Les serveurs que Claude Code connaît, ou pourquoi on ne les a pas.
+fn claude_servers(
+    claude: Option<&dyn ClaudeCode>,
+) -> Result<Vec<ExternalServer>, ServersUnavailable> {
+    let claude = claude.ok_or_else(|| unavailable(&ClaudeStatus::Missing))?;
+    let status = claude.status();
+    if !matches!(status, ClaudeStatus::Ready(_)) {
+        return Err(unavailable(&status));
+    }
+    claude.external_servers().map_err(|error| match error {
+        ClaudeError::Missing => unavailable(&ClaudeStatus::Missing),
+        error => ServersUnavailable::ListFailed(error.to_string()),
+    })
+}
+
+/// Les serveurs que Codex connaît, ou pourquoi on ne les a pas.
+fn codex_servers(codex: Option<&dyn Codex>) -> Result<Vec<ExternalServer>, ServersUnavailable> {
+    let codex = codex.ok_or(ServersUnavailable::CodexNotInstalled)?;
+    let status = codex.status();
+    if !matches!(status, CodexStatus::Ready(_)) {
+        return Err(codex_unavailable(&status));
+    }
+    codex.external_servers().map_err(|error| match error {
+        CodexError::Missing => ServersUnavailable::CodexNotInstalled,
+        error => ServersUnavailable::CodexListFailed(error.to_string()),
+    })
+}
+
 impl<'a> McpServers<'a> {
-    /// Le cas d'usage, branché sur Claude Code (sans lui, Claude Code est dit introuvable) et sur
-    /// les préférences de l'application.
+    /// Le cas d'usage de la colonne Claude Code, branché sur Claude Code (sans lui, Claude Code
+    /// est dit introuvable) et sur les préférences de l'application.
     #[must_use]
     pub fn new(claude: Option<&'a dyn ClaudeCode>, preferences: &'a dyn Preferences) -> Self {
         Self {
-            claude,
+            source: Source::Claude(claude),
             preferences,
         }
     }
 
-    /// La liste des serveurs MCP extérieurs que Claude Code connaît, avec ceux que l'utilisateur
-    /// a cochés ; un serveur coché que Claude Code ne connaît plus y reste, « introuvable ». La
-    /// lecture peut durer plus de dix secondes : à ne jamais faire sur le fil principal. Claude
-    /// Code absent, pas connecté ou muet : une phrase qui le dit, aucune liste.
+    /// Le cas d'usage de la colonne Codex, branché sur Codex (sans lui, Codex est dit
+    /// introuvable) et sur les préférences de l'application.
+    #[must_use]
+    pub fn for_codex(codex: Option<&'a dyn Codex>, preferences: &'a dyn Preferences) -> Self {
+        Self {
+            source: Source::Codex(codex),
+            preferences,
+        }
+    }
+
+    /// L'assistant dont les serveurs sont réglés.
+    const fn assistant(&self) -> Assistant {
+        match self.source {
+            Source::Claude(_) => Assistant::ClaudeCode,
+            Source::Codex(_) => Assistant::Codex,
+        }
+    }
+
+    /// La liste des serveurs MCP extérieurs que l'assistant connaît, avec ceux que l'utilisateur
+    /// a cochés ; un serveur coché qu'il ne connaît plus y reste, « introuvable ». La lecture peut
+    /// durer plus de dix secondes : à ne jamais faire sur le fil principal. Assistant absent, pas
+    /// connecté ou muet : une phrase qui le dit, aucune liste.
     ///
     /// # Errors
     ///
     /// [`AppError::StorageUnavailable`] si les préférences ne se lisent pas.
     pub fn list(&self) -> Result<ServersListing, AppError> {
-        let allowed = self.preferences.allowed_servers()?;
-        let Some(claude) = self.claude else {
-            return Ok(ServersListing::Unavailable(unavailable(
-                &ClaudeStatus::Missing,
-            )));
+        let allowed = self.preferences.allowed_servers(self.assistant())?;
+        let known = match self.source {
+            Source::Claude(claude) => claude_servers(claude),
+            Source::Codex(codex) => codex_servers(codex),
         };
-        let status = claude.status();
-        if !matches!(status, ClaudeStatus::Ready(_)) {
-            return Ok(ServersListing::Unavailable(unavailable(&status)));
-        }
-        Ok(match claude.external_servers() {
+        Ok(match known {
             Ok(known) => ServersListing::Listed(listed_servers(known, &allowed)),
-            Err(ClaudeError::Missing) => {
-                ServersListing::Unavailable(unavailable(&ClaudeStatus::Missing))
-            }
-            Err(error) => {
-                ServersListing::Unavailable(ServersUnavailable::ListFailed(error.to_string()))
-            }
+            Err(reason) => ServersListing::Unavailable(reason),
         })
     }
 
@@ -106,10 +180,10 @@ impl<'a> McpServers<'a> {
     ///
     /// [`AppError::StorageUnavailable`] si les préférences ne se lisent pas.
     pub fn allowed(&self) -> Result<Vec<ServerName>, AppError> {
-        Ok(self.preferences.allowed_servers()?)
+        Ok(self.preferences.allowed_servers(self.assistant())?)
     }
 
-    /// Permet le serveur nommé `name` : Claude peut se servir de tous ses outils dès le message
+    /// Permet le serveur nommé `name` : l'assistant peut se servir de tous ses outils dès le message
     /// suivant. Sans effet s'il l'est déjà.
     ///
     /// # Errors
@@ -118,15 +192,17 @@ impl<'a> McpServers<'a> {
     /// [`AppError::StorageUnavailable`] si les préférences ne se lisent ou ne s'écrivent pas.
     pub fn allow(&self, name: &str) -> Result<(), AppError> {
         let name = parsed(name)?;
-        let mut allowed = self.preferences.allowed_servers()?;
+        let mut allowed = self.preferences.allowed_servers(self.assistant())?;
         if allowed.contains(&name) {
             return Ok(());
         }
         allowed.push(name);
-        Ok(self.preferences.save_allowed_servers(&allowed)?)
+        Ok(self
+            .preferences
+            .save_allowed_servers(self.assistant(), &allowed)?)
     }
 
-    /// Ne permet plus le serveur nommé `name` : Claude ne le voit plus dès le message suivant.
+    /// Ne permet plus le serveur nommé `name` : l'assistant ne le voit plus dès le message suivant.
     /// Sans effet s'il n'était pas permis.
     ///
     /// # Errors
@@ -135,12 +211,14 @@ impl<'a> McpServers<'a> {
     /// [`AppError::StorageUnavailable`] si les préférences ne se lisent ou ne s'écrivent pas.
     pub fn disallow(&self, name: &str) -> Result<(), AppError> {
         let name = parsed(name)?;
-        let allowed = self.preferences.allowed_servers()?;
+        let allowed = self.preferences.allowed_servers(self.assistant())?;
         if !allowed.contains(&name) {
             return Ok(());
         }
         let remaining: Vec<ServerName> = allowed.into_iter().filter(|kept| *kept != name).collect();
-        Ok(self.preferences.save_allowed_servers(&remaining)?)
+        Ok(self
+            .preferences
+            .save_allowed_servers(self.assistant(), &remaining)?)
     }
 }
 

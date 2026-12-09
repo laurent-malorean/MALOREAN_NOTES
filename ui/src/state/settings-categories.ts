@@ -23,6 +23,8 @@ export interface SettingsCategory {
 export const DISPLAY_CATEGORY = { id: "Affichage" } as const;
 export const FAVORITES_CATEGORY = { id: "Favoris" } as const;
 export const INDEX_CATEGORY = { id: "Index" } as const;
+export const CLAUDE_CATEGORY = { id: "Claude" } as const;
+export const CODEX_CATEGORY = { id: "Codex" } as const;
 const TECHNICAL_LOG_CATEGORY = { id: "Journal technique" } as const;
 
 /** Les catégories, dans l'ordre de la colonne : Affichage, Écriture, Favoris, Saisie vocale, Journal technique, puis le groupe « Intelligence ». */
@@ -88,7 +90,7 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
     },
   },
   {
-    id: "Claude",
+    id: CLAUDE_CATEGORY.id,
     section: "intelligence",
     get name() {
       return t("reglages-categorie-claude");
@@ -98,13 +100,13 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
     },
   },
   {
-    id: "Codex",
+    id: CODEX_CATEGORY.id,
     section: "intelligence",
     get name() {
       return t("commun-codex");
     },
     get groups() {
-      return [t("commun-codex")];
+      return [t("commun-codex"), t("commun-serveurs-mcp")];
     },
   },
   {
@@ -143,13 +145,21 @@ export const CATEGORY_SHOWN = "settings-category-shown";
 /** La clé garde son nom d'avant les catégories : les préférences déjà gardées se retrouvent. */
 const KEY = "malorean.settings-tab";
 
-/** Les parties de chaque catégorie, dans l'ordre reçu ; une partie inconnue va à la première catégorie. */
-export function placeInCategories<T extends { readonly name: string }>(
-  groups: readonly T[],
-): T[][] {
+/**
+ * Les parties de chaque catégorie, dans l'ordre reçu ; une partie inconnue va à la première catégorie. Une partie qui
+ * nomme sa catégorie (`category`, son identifiant) y va : deux parties de même titre (la rubrique « Serveurs MCP » de
+ * Claude et celle de Codex) vont chacune dans la sienne.
+ */
+export function placeInCategories<
+  T extends { readonly name: string; readonly category?: string | undefined },
+>(groups: readonly T[]): T[][] {
   const placed: T[][] = SETTINGS_CATEGORIES.map(() => []);
   for (const group of groups) {
-    const found = SETTINGS_CATEGORIES.findIndex((category) => category.groups.includes(group.name));
+    const named = SETTINGS_CATEGORIES.findIndex((category) => category.id === group.category);
+    const found =
+      named >= 0
+        ? named
+        : SETTINGS_CATEGORIES.findIndex((category) => category.groups.includes(group.name));
     (placed[Math.max(found, 0)] as T[]).push(group);
   }
   return placed;

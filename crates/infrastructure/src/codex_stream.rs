@@ -325,11 +325,16 @@ impl CodexReader {
     }
 }
 
-/// Un outil d'un serveur MCP : celui de l'application par son nom, un autre « serveur · outil ».
+/// Un outil d'un serveur MCP : celui de l'application par son nom, un autre « serveur · outil »,
+/// et celui d'un connecteur du compte ChatGPT « application · action » (« Google Drive ·
+/// search »).
 fn tool_kind(item: &Value) -> ActionKind {
     let tool = text(&item["tool"]).unwrap_or_default();
     if text(&item["server"]) == Some(APP_TOOLS_SERVER) {
         AppTool::named(tool).map_or_else(|| ActionKind::Other(tool.to_owned()), ActionKind::AppTool)
+    } else if let Some(app) = text(&item["appContext"]["appName"]) {
+        let action = text(&item["appContext"]["actionName"]).unwrap_or(tool);
+        ActionKind::Other(format!("{app} · {action}"))
     } else {
         let server = text(&item["server"]).unwrap_or_default();
         ActionKind::Other(format!("{server} · {tool}"))
