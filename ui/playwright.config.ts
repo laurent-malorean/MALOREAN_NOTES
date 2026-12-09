@@ -5,6 +5,8 @@ const PORT = 5174;
 // Parcours utilisateur complets, dans WebKit (le moteur de la fenêtre sur Mac).
 export default defineConfig({
   testDir: "e2e",
+  // La régression visuelle a sa propre configuration (playwright.visuel.config.ts, fiche 0175).
+  testIgnore: "visuel/**",
   outputDir: "../build/test-results",
   fullyParallel: true,
   reporter: "list",

@@ -9,7 +9,8 @@
 #                            (doc/**/*.md, README.md ; scripts/ci-doc-only.sh) ne joue que les contrôles du texte.
 #                            Autorise le commit et le push.
 #   scripts/ci.sh --fonction FIN DE FONCTION (moins de 10 minutes) : la barrière en entier (Rust et interface,
-#                            couverture globale) plus tous les parcours (normaux et lecture ralentie). Sans mutation.
+#                            couverture globale) plus tous les parcours (normaux et lecture ralentie) et la régression
+#                            visuelle (scripts/regression-visuelle.sh, fiche 0175). Sans mutation.
 #                            Termine par la dérive du projet (scripts/mesure-derive.sh --avertir, fiche 0168) : avertissements, jamais un refus.
 #   scripts/ci.sh --livraison  la fin de fonction, puis la mutation du domaine (crates/domain) et un échantillon
 #                            (un dixième, une erreur par fonction) du reste du code Rust, sur le diff depuis le tag
@@ -322,6 +323,10 @@ check_ui_parcours() {
   # montrée échoue à coup sûr au lieu d'échouer une fois sur cent (doc/developpement/code.md, « Parcours »).
   step "Interface : parcours utilisateur, lecture des notes ralentie à 100 ms"
   (cd ui && VITE_READ_DELAY=100 npx --no-install playwright test)
+
+  # Huit écrans, clair et sombre, comparés à leurs photos de référence, aucun pixel de différence (fiche 0175).
+  step "Interface : régression visuelle (16 photos de référence)"
+  scripts/regression-visuelle.sh
 }
 
 check_ui() { check_ui_core; check_ui_parcours; }
