@@ -13,6 +13,7 @@ annotations-annonce-ajoutee = Annotazione aggiunta
 annotations-annonce-enregistree = Annotazione salvata
 annotations-annonce-supprimee = Annotazione eliminata
 annotations-annonce-retiree = Annotazione rimossa con il suo passaggio
+annotations-dans-une-annotation = In un'annotazione
 annotations-refus-aucune-selection = Seleziona prima un passaggio da annotare
 annotations-refus-plusieurs-blocs = Seleziona un passaggio all'interno di un solo paragrafo
 annotations-refus-code = Il codice non si può annotare

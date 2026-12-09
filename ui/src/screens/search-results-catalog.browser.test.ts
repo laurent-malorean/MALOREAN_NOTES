@@ -62,6 +62,13 @@ describe("la recherche lit ses textes dans le catalogue", () => {
     expect(chips(layout)).toEqual(["Tout3", "Canvas1", "Notes2"]);
     expect(layout.searchPreview.querySelector("h2")?.textContent).toBe("Aperçu");
     expect(layout.searchWindow.querySelector(".search-quote")?.textContent).toBe("« extrait »");
+    const annotated = show([{ ...found("note", "d"), inAnnotation: "Délai ?" }], used());
+    expect(annotated.searchList.querySelector(".search-in-annotation")?.textContent).toBe(
+      "Dans une annotation",
+    );
+    expect(annotated.searchPreview.querySelector(".search-in-annotation")?.textContent).toBe(
+      "Dans une annotation",
+    );
   });
 
   it("suit la langue de l'interface, et garde le français pour ce qui n'est pas traduit", () => {
@@ -73,6 +80,7 @@ describe("la recherche lit ses textes dans le catalogue", () => {
         "recherche-contient = Contains “{ $mots }”",
         "recherche-de-plus = { $nombre } more",
       ].join("\n"),
+      "/locales/en/annotations.ftl": "annotations-dans-une-annotation = In an annotation",
     });
     setLanguage("en");
     expect(show(null).searchList.textContent).toContain("Searching…");
@@ -80,5 +88,9 @@ describe("la recherche lit ses textes dans le catalogue", () => {
     const layout = show([found("note", "b")], used(found("note", "c")));
     expect(sections(layout)).toEqual(["Contains “pain”1", "Proche par le sens1 more"]);
     expect(chips(layout)).toEqual(["All2", "Notes2"]);
+    const annotated = show([{ ...found("note", "d"), inAnnotation: "Délai ?" }], used());
+    expect(annotated.searchList.querySelector(".search-in-annotation")?.textContent).toBe(
+      "In an annotation",
+    );
   });
 });

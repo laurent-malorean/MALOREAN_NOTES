@@ -13,6 +13,7 @@ annotations-annonce-ajoutee = Annotation ajoutée
 annotations-annonce-enregistree = Annotation enregistrée
 annotations-annonce-supprimee = Annotation supprimée
 annotations-annonce-retiree = Annotation retirée avec son passage
+annotations-dans-une-annotation = Dans une annotation
 annotations-refus-aucune-selection = Sélectionnez d'abord un passage à annoter
 annotations-refus-plusieurs-blocs = Sélectionnez un passage dans un seul paragraphe
 annotations-refus-code = Le code ne s'annote pas

@@ -339,6 +339,8 @@ Un panneau pleine hauteur collé au bord droit, large de min(600px, largeur de l
 
 Sous la bande du haut (`--search-window-top` 3.4rem), large de min(`--search-window-width` 60rem, 94vw), haute jusqu'au bas de la fenêtre moins 1.5rem, dans la couche des fenêtres ; son fond assombri reste sous la bande du haut, dont le champ de recherche reste net et utilisable.
 
+Un résultat trouvé par une annotation le dit par une ligne discrète au-dessus de son extrait (`.search-in-annotation`, même style que `.search-type`, clé `annotations-dans-une-annotation`) ; son aperçu montre, sous le titre, l'annotation trouvée (`.search-preview-annotation` : la même ligne, le texte de l'annotation, un trait de `--annotation-passage-mark` à gauche) avant le texte propre.
+
 ### 5.5 Vue graphique
 
 Carte mentale, canvas et vues graphiques à venir : la vue occupe tout le contenu de la colonne ; la barre de contrôles de la vue (fiche 0133) flotte en bas à droite (couche des éléments flottants) ; les menus de la vue sont des menus contextuels.

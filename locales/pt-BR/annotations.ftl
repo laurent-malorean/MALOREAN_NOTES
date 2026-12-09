@@ -13,6 +13,7 @@ annotations-annonce-ajoutee = Anotação adicionada
 annotations-annonce-enregistree = Anotação salva
 annotations-annonce-supprimee = Anotação excluída
 annotations-annonce-retiree = Anotação removida com o trecho
+annotations-dans-une-annotation = Em uma anotação
 annotations-refus-aucune-selection = Selecione primeiro um trecho para anotar
 annotations-refus-plusieurs-blocs = Selecione um trecho dentro de um único parágrafo
 annotations-refus-code = Código não pode ser anotado

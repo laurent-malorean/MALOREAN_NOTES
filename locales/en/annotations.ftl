@@ -13,6 +13,7 @@ annotations-annonce-ajoutee = Annotation added
 annotations-annonce-enregistree = Annotation saved
 annotations-annonce-supprimee = Annotation deleted
 annotations-annonce-retiree = Annotation removed with its passage
+annotations-dans-une-annotation = In an annotation
 annotations-refus-aucune-selection = Select a passage to annotate first
 annotations-refus-plusieurs-blocs = Select a passage within a single paragraph
 annotations-refus-code = Code cannot be annotated

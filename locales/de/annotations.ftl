@@ -13,6 +13,7 @@ annotations-annonce-ajoutee = Anmerkung hinzugefügt
 annotations-annonce-enregistree = Anmerkung gespeichert
 annotations-annonce-supprimee = Anmerkung gelöscht
 annotations-annonce-retiree = Anmerkung mit ihrer Textstelle entfernt
+annotations-dans-une-annotation = In einer Anmerkung
 annotations-refus-aucune-selection = Wähle zuerst die Textstelle aus, die du anmerken möchtest
 annotations-refus-plusieurs-blocs = Wähle eine Textstelle innerhalb eines einzigen Absatzes aus
 annotations-refus-code = Code lässt sich nicht anmerken
