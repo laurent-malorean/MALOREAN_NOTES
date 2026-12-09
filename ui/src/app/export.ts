@@ -12,6 +12,7 @@ import type { PreferenceStorage } from "../state/focus-preference";
 import { matching } from "../state/quick-open";
 import { noteHtml } from "../rendering/note-html";
 import type { OpenColumns } from "./columns";
+import { withoutAnnotationMarks } from "./annotated-text";
 import { imageIn } from "./panes";
 import { copyMarkdown } from "./note-copy";
 import { copyNote } from "./rich-copy";
@@ -20,6 +21,7 @@ export interface ExportDeps {
   readonly backend: Pick<
     typeof Bridge,
     | "readNote"
+    | "readAnnotations"
     | "chooseExportFile"
     | "exportMarkdown"
     | "exportPdf"
@@ -59,9 +61,9 @@ export interface Exporting {
   copyMarkdown(path?: string): void;
 }
 
-/** Pose le rendu de la note sur la feuille d'impression, ses images chargées (ou en échec). */
+/** Pose le rendu de la note sur la feuille d'impression, ses images chargées (ou en échec) : sans marques d'annotation, sans surlignage ni panneau. */
 async function prepareSheet(deps: ExportDeps, note: Bridge.NoteContent) {
-  deps.sheet.innerHTML = await noteHtml(note.content, {
+  deps.sheet.innerHTML = await noteHtml(await withoutAnnotationMarks(deps.backend, note.content), {
     resolveImage: (src) => imageIn(deps.workspacePath(), note.path, src, deps.backend.fileAddress),
   });
   const images = [...deps.sheet.querySelectorAll("img")];

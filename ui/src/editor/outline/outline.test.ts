@@ -2,6 +2,8 @@ import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { ensureSyntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
+import { fakeAnnotationsItem } from "../../../e2e/fake-annotations";
+import { annotationField, setAnnotations } from "../annotations/annotation-field";
 import { outlineOf } from "./outline";
 
 function outline(doc: string) {
@@ -47,5 +49,34 @@ describe("plan de la note", () => {
 
   it("n'a rien pour une note sans titre", () => {
     expect(outline("du texte\nseulement")).toEqual([]);
+  });
+});
+
+describe("plan d'une note annotée", () => {
+  const NOTE =
+    "# Devis\n\n## Bilan ==du mois==[^a-1111] ##\n\n## ==Fin==[^a-2222]\n\n[^a-1111]: un\n[^a-2222]: deux\n";
+
+  function annotated(doc: string) {
+    const state = EditorState.create({
+      doc,
+      extensions: [markdown({ base: markdownLanguage }), annotationField],
+    }).update({ effects: setAnnotations.of(fakeAnnotationsItem(doc)) }).state;
+    ensureSyntaxTree(state, state.doc.length, 5000);
+    return outlineOf(state.update({}).state).map((h) => `${h.level}:${h.text}`);
+  }
+
+  it("montre les titres sans les marques d'annotation, leur passage restant", () => {
+    expect(annotated(NOTE)).toEqual(["1:Devis", "2:Bilan du mois", "2:Fin"]);
+  });
+
+  it("montre les marques tant que Rust n'a pas lu les annotations", () => {
+    const state = EditorState.create({
+      doc: NOTE,
+      extensions: [markdown({ base: markdownLanguage }), annotationField],
+    });
+    ensureSyntaxTree(state, state.doc.length, 5000);
+    expect(outlineOf(state.update({}).state).map((h) => h.text)[1]).toBe(
+      "Bilan ==du mois==[^a-1111]",
+    );
   });
 });

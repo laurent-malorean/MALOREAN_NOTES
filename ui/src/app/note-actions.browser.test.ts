@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { annotationsOf } from "../../test-support/annotations-read";
 import { fakeColumns, settle } from "../../test-support/app-fixture";
 import { createLayout } from "../screens/layout";
 import { columnsStarted, noteOpened } from "../state/columns";
@@ -13,6 +14,7 @@ function setup(content = "# Voyage") {
   const actions = createNoteActions({
     backend: {
       readNote: async (path) => ({ path, content, title: "Voyage", fingerprint: "f" }),
+      readAnnotations: async (text) => annotationsOf(text),
       chooseExportFile: async () => null,
       exportMarkdown: async () => null,
       exportPdf: async () => null,
