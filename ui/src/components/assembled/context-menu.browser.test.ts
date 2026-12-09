@@ -144,9 +144,25 @@ describe("menu contextuel", () => {
     const open = document.querySelector<HTMLElement>(".context-menu button");
     expect(open?.querySelector(".context-menu-check")?.textContent).toBe("✓");
     expect(open?.querySelector(".context-menu-check")?.getAttribute("aria-hidden")).toBe("true");
-    expect(open?.querySelector(".context-menu-state")?.textContent).toBe(" ouvert");
+    expect(open?.querySelector(".screen-reader-only")?.textContent).toBe(" ouvert");
     expect(open?.getAttribute("aria-checked")).toBe("true");
     expect(open?.classList.contains("checked")).toBe(false);
+  });
+
+  it("le nom d'état reste invisible : un pixel, hors du flux, sans changer la largeur du menu", () => {
+    const widthWith = (stateName: string): number => {
+      showContextMenu(0, 0, [{ label: "Notes", checked: true, stateName, run: () => {} }]);
+      const width = (menu() as HTMLElement).getBoundingClientRect().width;
+      closeContextMenu();
+      return width;
+    };
+    const short = widthWith("ouvert");
+    expect(widthWith("un nom d'état beaucoup, beaucoup plus long que le choix")).toBe(short);
+    showContextMenu(0, 0, [{ label: "Notes", checked: true, stateName: "ouvert", run: () => {} }]);
+    const state = document.querySelector<HTMLElement>(".context-menu .screen-reader-only");
+    expect(getComputedStyle(state as HTMLElement).position).toBe("absolute");
+    expect(state?.getBoundingClientRect().width).toBe(1);
+    expect(state?.getBoundingClientRect().height).toBe(1);
   });
 
   it("les autres choix du menu s'alignent sur le nom, sans coche ni nom d'état", () => {
@@ -157,7 +173,7 @@ describe("menu contextuel", () => {
     ]);
     const [, other, add] = [...document.querySelectorAll<HTMLElement>(".context-menu button")];
     expect(other?.querySelector(".context-menu-check")?.textContent).toBe("");
-    expect(other?.querySelector(".context-menu-state")).toBeNull();
+    expect(other?.querySelector(".screen-reader-only")).toBeNull();
     expect(add?.querySelector(".context-menu-check")?.textContent).toBe("");
     expect(add?.classList.contains("separated")).toBe(true);
   });

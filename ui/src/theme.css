@@ -89,6 +89,18 @@
   --annotation-mark-thickness: 2px;
   /* Passage montré par un clic sur sa carte : sa mise en évidence s'estompe sur la durée de l'entrée de cahier montrée */
   --annotation-flash-duration: var(--entry-flash-duration);
+  /* Carte d'annotation du panneau (design-system.md § 2.6) : au survol, le fond de la sélection à demi mêlé au fond de la
+     note ; en modification ou quand le curseur est dans son passage, une teinte de l'accent. Des mélanges : ils suivent le
+     clair et le sombre sans redéfinition. L'icône de suppression fait 16 px dans une cible de `--target-size`. */
+  --annotation-card-hover-background: color-mix(in srgb, var(--selected) 45%, var(--bg));
+  --annotation-card-active-background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  --annotation-icon-size: 16px;
+  /* Panneau des annotations : à côté du texte, 30 % de la colonne entre 220 et 340 px ; en bande sous le texte, 40 % de
+     la hauteur de l'enveloppe au plus (le seuil de 36 rem de la bascule s'écrit dans la règle `@container`). */
+  --annotations-panel-min-width: 220px;
+  --annotations-panel-share: 30%;
+  --annotations-panel-max-width: 340px;
+  --annotations-band-max-height: 40%;
 
   /* Survol des boutons d'outil, principal et danger (fiche 0164) : le fond se mêle de cette teinte, noire en clair
      (il s'assombrit), blanche en sombre (il s'éclaircit), dans cette proportion ; jamais une couleur de la palette.

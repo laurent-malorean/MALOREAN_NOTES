@@ -71,7 +71,7 @@ function checkColumn(mark: string): HTMLSpanElement {
 /** Le nom d'état, lu par les lecteurs d'écran et invisible à l'écran. */
 function stateSpan(name: string): HTMLSpanElement {
   const span = document.createElement("span");
-  span.className = "context-menu-state";
+  span.className = "screen-reader-only";
   span.textContent = ` ${name}`;
   return span;
 }
