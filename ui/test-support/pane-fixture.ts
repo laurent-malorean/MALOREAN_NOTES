@@ -66,24 +66,39 @@ function fakeColumnState() {
   };
 }
 
+/** Les portes des réponses du faux Rust : `hold` retient la réponse `call` (« lire a.md », « liens a.md », « enregistrer a.md ») jusqu'à ce que sa porte s'ouvre ; rend de quoi la laisser passer. */
+function gateKeeper() {
+  const gates: Record<string, Promise<void>> = {};
+  const hold = (call: string) => {
+    let open = () => {};
+    gates[call] = new Promise((resolve) => (open = resolve));
+    return open;
+  };
+  return { gates, hold };
+}
+
 /** Un espace de travail en mémoire : chaque note, son contenu ; l'empreinte est le contenu même. */
 export function fakeBackend(notes: Record<string, string>) {
   const calls: string[] = [];
   const backlinks: Record<string, LinkingNoteItem[]> = {};
   const related: Record<string, NoteListItem[]> = {};
-  const gates: Record<string, Promise<void>> = {};
+  const { gates, hold } = gateKeeper();
+  /** Note l'appel `call`, puis attend la porte `gate` (par défaut, celle du même nom). */
+  const pass = async (call: string, gate = call) => {
+    calls.push(call);
+    await gates[gate];
+  };
   const backend: FakePaneBackend = {
     fail: false,
     failVersion: false,
     readNote: async (path) => {
-      calls.push(`lire ${path}`);
-      await gates[`lire ${path}`];
+      await pass(`lire ${path}`);
       const content = notes[path];
       if (content === undefined) throw new Error(`${path} absente`);
       return { path, content, title: `titre de ${content}`, fingerprint: content };
     },
-    saveNote: (path, content, fingerprint) => {
-      calls.push(`enregistrer ${path} ${fingerprint}`);
+    saveNote: async (path, content, fingerprint) => {
+      await pass(`enregistrer ${path} ${fingerprint}`, `enregistrer ${path}`);
       if (backend.fail) return Promise.reject(new Error("disque plein"));
       const renamed = content.startsWith("# Nouveau") ? "nouveau.md" : path;
       Reflect.deleteProperty(notes, path);
@@ -117,15 +132,8 @@ export function fakeBackend(notes: Record<string, string>) {
   };
   /** Note l'appel, attend sa porte, rend la liste de `path`. */
   const answered = async <T>(call: string, path: string, lists: Record<string, T[]>) => {
-    calls.push(`${call} ${path}`);
-    await gates[`${call} ${path}`];
+    await pass(`${call} ${path}`);
     return lists[path] ?? [];
-  };
-  /** Retient la réponse `call` (« lire a.md », « liens a.md ») jusqu'à ce que sa porte s'ouvre ; rend de quoi la laisser passer. */
-  const hold = (call: string) => {
-    let open = () => {};
-    gates[call] = new Promise((resolve) => (open = resolve));
-    return open;
   };
   return { backend, calls, notes, backlinks, related, hold, ...fakeColumnState() };
 }

@@ -356,6 +356,8 @@ class NotePane implements Pane, Viewer {
     const settling = this.annotations?.settle();
     if (settling) await settling;
     await this.options.shared.leave(this);
+    // Une autre note a été demandée pendant l'enregistrement de celle qu'on quitte : c'est elle que la colonne montre.
+    if (this.shown !== path) return;
     void this.showBacklinks().catch(this.options.events.error);
     void this.showRelated().catch(this.options.events.error);
     void this.tags?.show(path);

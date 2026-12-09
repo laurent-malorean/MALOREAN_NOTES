@@ -31,7 +31,10 @@ export interface TrashDeps {
     | "emptyTrash"
   >;
   readonly screen: CurrentScreen;
-  readonly columns: Pick<OpenColumns, "current" | "change" | "flushAll" | "flushedPath" | "forget">;
+  readonly columns: Pick<
+    OpenColumns,
+    "current" | "change" | "update" | "flushAll" | "flushedPath" | "forget"
+  >;
   /** Demande s'il faut placer l'élément ainsi nommé dans la corbeille, avec les `fiches` d'un CRM qui partent avec lui (nombre annoncé à l'avance, jamais utilisé pour fermer des onglets). */
   ask(name: string, fiches: number): Promise<boolean>;
   /** Relit la liste des notes du dossier affiché (ou du filtre par étiquette). */
@@ -91,26 +94,28 @@ async function trashFolder(deps: TrashDeps, path: string) {
   const inside = (p: string) => p === path || p.startsWith(`${path}/`);
   const gone = (note: string) => inside(folderOf(note));
   const listInside = inside(currentFolder(deps.screen.get()));
-  const active = activeNote(deps.columns.current());
-  const activeGone = active !== null && gone(active);
   await deps.backend.trashFolder(path);
   deps.columns.forget(gone);
   await deps.screen.answer(deps.backend.listFolders(), foldersRefreshed);
   await deps.refreshTags();
-  let next = deps.columns.current();
+  let replacing: string | null;
   if (listInside) {
     await deps.screen.answer(
       deps.backend.listNotes("", noteOrder(deps.screen.get())),
       (now, answer) => folderSelected(now, "", answer),
     );
-    next = noteShown(next, selectedNote(deps.screen.get()));
+    replacing = selectedNote(deps.screen.get());
   } else {
     await deps.refreshList();
     const screen = deps.screen.get();
-    if (activeGone)
-      next = noteShown(next, screen.kind === "workspace" ? initialSelection(screen.notes) : null);
+    replacing = screen.kind === "workspace" ? initialSelection(screen.notes) : null;
   }
-  await deps.columns.change(notesRemoved(next, gone));
+  // Les colonnes sont prises une fois les listes relues, pas avant : une note ouverte pendant ce temps reste ouverte.
+  await deps.columns.update((now) => {
+    const active = activeNote(now);
+    const replaced = listInside || (active !== null && gone(active));
+    return notesRemoved(replaced ? noteShown(now, replacing) : now, gone);
+  });
 }
 
 export function createTrash(deps: TrashDeps): Trash {

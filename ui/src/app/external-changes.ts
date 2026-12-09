@@ -10,7 +10,7 @@ import type { Messages } from "./messages";
 export interface ExternalChangesDeps {
   readonly backend: Pick<typeof Bridge, "onWorkspaceChanged" | "listAllNotes">;
   readonly screen: CurrentScreen;
-  readonly columns: Pick<OpenColumns, "current" | "change" | "panes">;
+  readonly columns: Pick<OpenColumns, "update" | "panes">;
   readonly workspace: {
     refreshFolders(): Promise<void>;
     refreshList(): Promise<void>;
@@ -23,10 +23,10 @@ async function followWorkspaceChange(deps: ExternalChangesDeps, change: Workspac
   if (deps.screen.get().kind !== "workspace") return;
   await deps.workspace.refreshFolders();
   await deps.workspace.refreshList();
-  // Avant de relire les notes des colonnes : une note renommée ailleurs n'y passe pas pour supprimée.
-  const columns = deps.columns.current();
   const workspace = await deps.backend.listAllNotes();
-  await deps.columns.change(notesChangedOutside(columns, change.notes, workspace));
+  // Avant de relire les notes des colonnes : une note renommée ailleurs n'y passe pas pour supprimée. Les colonnes
+  // sont prises après la lecture, pas avant : une note ouverte pendant ce temps reste ouverte (réponse tardive).
+  await deps.columns.update((now) => notesChangedOutside(now, change.notes, workspace));
   for (const pane of deps.columns.panes().values()) {
     await pane.showBacklinks();
     await pane.showRelated();

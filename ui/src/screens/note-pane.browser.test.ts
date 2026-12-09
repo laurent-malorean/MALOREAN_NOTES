@@ -143,6 +143,25 @@ describe("colonne : la note qu'elle montre", () => {
     expect(m.notes["a.md"]).toBe("# A");
   });
 
+  it("une note demandée pendant l'enregistrement de la précédente gagne sur celle demandée avant (réponse tardive)", async () => {
+    const m = mount({ "a.md": "# A", "b.md": "# B", "c.md": "# C" });
+    await m.pane.load("a.md");
+    m.type("!");
+    const release = m.hold("enregistrer a.md");
+    const first = m.pane.load("b.md");
+    await settle();
+    await m.pane.load("c.md");
+    release();
+    await first;
+    await settle();
+    expect(m.pane.note()).toBe("c.md");
+    expect(text(m)).toBe("# C");
+    m.type("?");
+    await m.pane.flush();
+    expect(m.notes["c.md"]).toBe("# C?");
+    expect(m.notes["b.md"]).toBe("# B");
+  });
+
   it("ignore des liens entrants arrivés pour une note qu'elle ne montre plus", async () => {
     const m = mount();
     m.backlinks["a.md"] = [{ path: "x.md", title: "X", folder: "" }];
