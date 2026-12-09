@@ -79,3 +79,38 @@ export async function dragEdge(page: Page, handle: Locator, dx: number) {
   await page.mouse.move(x + dx, y, { steps: 5 });
   await page.mouse.up();
 }
+
+/**
+ * Sélectionne dans le texte de la note, par la sélection du navigateur que l'éditeur suit : de `start` à la fin de `end`
+ * (de `start` à sa propre fin sans `end`). `content` : le texte d'une colonne, celui de la première par défaut.
+ */
+export async function selectText(
+  page: Page,
+  start: string,
+  end = start,
+  content: Locator = page.locator(".cm-content").first(),
+) {
+  await content.focus();
+  await content.evaluate(
+    (root, [first, last]) => {
+      const nodes = (text: string) => {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode())
+          if ((node.textContent ?? "").includes(text)) return node;
+        throw new Error(`texte introuvable : ${text}`);
+      };
+      const begin = nodes(first as string);
+      const finish = nodes(last as string);
+      const range = document.createRange();
+      range.setStart(begin, (begin.textContent ?? "").indexOf(first as string));
+      range.setEnd(
+        finish,
+        (finish.textContent ?? "").indexOf(last as string) + (last as string).length,
+      );
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    },
+    [start, end],
+  );
+}

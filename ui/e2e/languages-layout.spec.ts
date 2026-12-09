@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { CLAUDE_UNAVAILABLE } from "./fake-claude";
-import { waitForNote } from "./journey";
+import { selectText, waitForNote } from "./journey";
 import { LANGUAGES, type Language } from "./languages";
 import { expectNoOverflow } from "./layout-overflow";
 
@@ -130,39 +130,6 @@ async function launchAnnotated(page: Page, language: Language, size: Size) {
   await expect(page.locator(".annotation-card")).toHaveCount(2);
 }
 
-/**
- * Sélectionne dans le texte de la note, par la sélection du navigateur que l'éditeur suit : de `start` à la fin de `end`
- * (de `start` à sa propre fin sans `end`).
- */
-async function select(page: Page, start: string, end = start) {
-  await page.locator(".cm-content").focus();
-  await page.evaluate(
-    ([first, last]) => {
-      const nodes = (text: string) => {
-        const walker = document.createTreeWalker(
-          document.querySelector(".cm-content") as Element,
-          NodeFilter.SHOW_TEXT,
-        );
-        for (let node = walker.nextNode(); node; node = walker.nextNode())
-          if ((node.textContent ?? "").includes(text)) return node;
-        throw new Error(`texte introuvable : ${text}`);
-      };
-      const begin = nodes(first as string);
-      const finish = nodes(last as string);
-      const range = document.createRange();
-      range.setStart(begin, (begin.textContent ?? "").indexOf(first as string));
-      range.setEnd(
-        finish,
-        (finish.textContent ?? "").indexOf(last as string) + (last as string).length,
-      );
-      const selection = window.getSelection();
-      selection?.removeAllRanges();
-      selection?.addRange(range);
-    },
-    [start, end],
-  );
-}
-
 function annotationPanel(language: Language, size: Size) {
   test("le panneau des annotations : au repos, une carte en modification, une annotation en attente", async ({
     page,
@@ -172,7 +139,7 @@ function annotationPanel(language: Language, size: Size) {
     await page.locator(".annotation-card .annotation-text").nth(1).click();
     await expectNoOverflow(page, "carte d'annotation en modification");
     await page.keyboard.press("Escape");
-    await select(page, "second paragraphe");
+    await selectText(page, "second paragraphe");
     await page.keyboard.press("Meta+Shift+M");
     await expect(page.locator(".annotation-card")).toHaveCount(3);
     await expectNoOverflow(page, "annotation en attente");
@@ -194,12 +161,12 @@ function annotationMenus(language: Language, size: Size) {
     page,
   }) => {
     await launchAnnotated(page, language, size);
-    await select(page, "second paragraphe");
+    await selectText(page, "second paragraphe");
     await page.locator(".cm-line", { hasText: "second paragraphe" }).click({ button: "right" });
     await expect(page.getByRole("menuitem")).toHaveCount(4);
     await expectNoOverflow(page, "menu de la sélection avec Annoter");
     await page.keyboard.press("Escape");
-    await select(page, "dans un paragraphe", "Un second paragraphe");
+    await selectText(page, "dans un paragraphe", "Un second paragraphe");
     await page.locator(".cm-line", { hasText: "second paragraphe" }).click({ button: "right" });
     const annotate = page.locator(".context-menu button[disabled]").last();
     await expect(annotate).toBeVisible();
