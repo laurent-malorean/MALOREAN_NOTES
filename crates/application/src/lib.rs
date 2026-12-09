@@ -1,6 +1,7 @@
 //! Cas d'usage de MALOREAN Notes. Ne parle au stockage que par les ports.
 
 mod claude;
+mod codex;
 mod connection_ports;
 mod correlation;
 pub mod error;
@@ -36,6 +37,7 @@ pub mod workspaces;
 mod writing;
 
 pub use claude::{ClaudeAccount, ClaudeCode, ClaudeError, ClaudeStatus, ClaudeTurn};
+pub use codex::{Codex, CodexAccount, CodexError, CodexModelInfo, CodexStatus, CodexTurn};
 pub use connection_ports::{ConnectionKeys, ConnectionSocket, SecretMaker};
 pub use correlation::with_correlation;
 pub use error::AppError;

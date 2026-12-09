@@ -4,12 +4,16 @@
 
 mod apple_voice;
 mod apple_writing;
+mod assistant_program;
 mod candle_embedder;
 mod claude_code_cli;
 mod claude_launch;
 mod claude_server_access;
 mod claude_servers;
 mod claude_stream;
+mod codex_app_server;
+mod codex_launch;
+mod codex_stream;
 mod fs_confinement;
 mod fs_connection_keys;
 mod fs_export_store;
@@ -37,6 +41,7 @@ pub use apple_voice::{AppleTranscriber, VOICE_HELPER};
 pub use apple_writing::{AppleWritingAssistant, WRITING_HELPER};
 pub use candle_embedder::CandleEmbedder;
 pub use claude_code_cli::{AppToolsRelay, ClaudeCodeCli, claude_folders};
+pub use codex_app_server::{CodexAppServer, codex_folders};
 pub use fs_connection_keys::{FsConnectionKeys, SystemSecretMaker};
 pub use fs_export_store::FsExportStore;
 pub use fs_gestures::{FsPendingGestures, FsPendingGesturesOpener};

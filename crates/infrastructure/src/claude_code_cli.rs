@@ -3,13 +3,12 @@
 //! (fiche 0032).
 
 use std::ffi::OsStr;
-use std::io::{BufRead, BufReader, Read, Write};
-use std::os::unix::fs::PermissionsExt;
+use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::mpsc;
 use std::sync::{Mutex, MutexGuard, PoisonError};
-use std::thread::{self, JoinHandle};
+use std::thread::JoinHandle;
 
 use application::{ClaudeAccount, ClaudeCode, ClaudeError, ClaudeStatus, ClaudeTurn};
 use domain::app_tools::{APP_TOOLS_SERVER, AppToolsKey};
@@ -18,6 +17,9 @@ use domain::claude::ClaudeEvent;
 use domain::external_servers::{ExternalServer, ServerName};
 use serde_json::Value;
 
+use crate::assistant_program::{
+    assistant_command, executable, forward_lines, read_reason, sign_in_address,
+};
 use crate::claude_launch::{FORWARD_SUBAGENT_TEXT, Launch, arguments};
 use crate::claude_server_access::{ServerAccess, list_servers, mcp_config};
 use crate::claude_stream::StreamReader;
@@ -65,31 +67,6 @@ pub(crate) fn missing_options(help: &str) -> Vec<&'static str> {
         .collect()
 }
 
-/// Les seules variables d'environnement transmises à `claude` : son dossier personnel, sa
-/// connexion, ses programmes, la langue, les fichiers temporaires et le proxy du réseau. Toute
-/// autre est retirée : ni clé d'API (c'est toujours l'abonnement de l'utilisateur qui sert), ni
-/// réglage de Claude Code qui élargirait ses droits, ni accès hérité du Terminal (fiche 0032).
-const KEPT_VARIABLES: [&str; 18] = [
-    "HOME",
-    "USER",
-    "LOGNAME",
-    "PATH",
-    "SHELL",
-    "TMPDIR",
-    "LANG",
-    "LC_ALL",
-    "LC_CTYPE",
-    "LC_MESSAGES",
-    "CLAUDE_CONFIG_DIR",
-    "HTTP_PROXY",
-    "HTTPS_PROXY",
-    "NO_PROXY",
-    "http_proxy",
-    "https_proxy",
-    "no_proxy",
-    "NODE_EXTRA_CA_CERTS",
-];
-
 /// Le nom du programme de Claude Code.
 const PROGRAM: &str = "claude";
 
@@ -130,12 +107,6 @@ struct AuthStatus {
     org_name: Option<String>,
 }
 
-/// L'adresse de la page de connexion dans une ligne de `claude auth login`, s'il y en a une.
-fn sign_in_address(line: &str) -> Option<&str> {
-    let start = line.find("https://")?;
-    line[start..].split_whitespace().next()
-}
-
 /// Le tour ou la connexion en cours : le programme lancé, et s'il a été arrêté. Un seul à la fois.
 #[derive(Debug, Default)]
 struct Turn {
@@ -145,29 +116,10 @@ struct Turn {
     reason: Option<JoinHandle<String>>,
 }
 
-/// Le nombre de dernières lignes de la sortie d'erreur gardées pour dire pourquoi un tour a échoué.
-const REASON_LINES: usize = 3;
-
-/// Lit `output` sur un fil à part ; rend ses dernières lignes, sur une seule ligne.
-fn read_reason(output: impl Read + Send + 'static) -> JoinHandle<String> {
-    thread::spawn(move || {
-        let lines: Vec<String> = BufReader::new(output)
-            .lines()
-            .map_while(Result::ok)
-            .map(|line| line.trim().to_owned())
-            .filter(|line| !line.is_empty())
-            .collect();
-        lines[lines.len().saturating_sub(REASON_LINES)..].join(" ")
-    })
-}
-
-/// `claude`, lancé avec les seules variables d'environnement gardées de l'application.
+/// `claude`, lancé avec les seules variables d'environnement gardées de l'application (fiche
+/// 0032), et le dossier de sa configuration.
 pub(crate) fn claude_command(program: &Path) -> Command {
-    let mut command = Command::new(program);
-    command.env_clear().envs(
-        std::env::vars_os().filter(|(name, _)| KEPT_VARIABLES.iter().any(|kept| name == kept)),
-    );
-    command
+    assistant_command(program, "CLAUDE_CONFIG_DIR")
 }
 
 /// Les dossiers où chercher `claude`, dans l'ordre : ceux où son installation le range, puis
@@ -232,14 +184,7 @@ impl ClaudeCodeCli {
 
     /// Le programme de Claude Code : le premier des possibles qui est un fichier exécutable.
     fn program(&self) -> Option<&Path> {
-        self.candidates
-            .iter()
-            .map(PathBuf::as_path)
-            .find(|candidate| {
-                candidate
-                    .metadata()
-                    .is_ok_and(|file| file.is_file() && file.permissions().mode() & 0o111 != 0)
-            })
+        executable(&self.candidates)
     }
 
     /// Les serveurs que dit `claude mcp list`, dont les noms sont gardés pour les tours.
@@ -420,17 +365,6 @@ impl ClaudeCodeCli {
     }
 }
 
-/// Envoie chaque ligne lue sur `output` à `lines`, sur un fil à part.
-fn forward_lines(output: impl Read + Send + 'static, lines: mpsc::Sender<String>) {
-    thread::spawn(move || {
-        for line in BufReader::new(output).lines().map_while(Result::ok) {
-            if lines.send(line).is_err() {
-                break;
-            }
-        }
-    });
-}
-
 impl ClaudeCode for ClaudeCodeCli {
     fn status(&self) -> ClaudeStatus {
         let Some(program) = self.program() else {
@@ -543,7 +477,3 @@ impl ClaudeCode for ClaudeCodeCli {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "claude_code_cli_tests.rs"]
-mod tests;
