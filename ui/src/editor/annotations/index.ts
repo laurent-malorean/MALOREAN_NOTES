@@ -1,10 +1,11 @@
 // Les annotations dans l'éditeur (`doc/specs/annotations.md`) : un champ d'état qui garde la lecture de Rust, un chargeur
 // qui la redemande après chaque changement du texte, l'affichage (passage surligné, marques masquées) et la frappe autour
-// des marques (insertions déplacées hors des marques, Retour arrière et Suppr. contre elles), le retrait d'une annotation dont le passage est vidé ou devenu invalide.
-// Aucun geste encore.
+// des marques (insertions déplacées hors des marques, Retour arrière et Suppr. contre elles), le retrait d'une annotation dont le passage est vidé ou devenu invalide,
+// et le presse-papiers sans marques. Aucun geste encore.
 import type { AnnotationType, Extension } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import type { AnnotationsItem } from "../../bridge/annotations";
+import { clipboardWithoutMarks } from "./annotation-clipboard";
 import { annotationField, readAnnotationsIn } from "./annotation-field";
 import { typingFilters } from "./annotation-filters";
 import { annotationKeys } from "./annotation-keys";
@@ -32,7 +33,13 @@ export function annotations(
 ) {
   const loader = read && annotationLoader(fromElsewhere, read);
   const extension: Extension = loader
-    ? [annotationField, loader.extension, typingFilters(fromElsewhere), annotationKeys]
+    ? [
+        annotationField,
+        loader.extension,
+        typingFilters(fromElsewhere),
+        annotationKeys,
+        clipboardWithoutMarks,
+      ]
     : [];
   return {
     extension,
