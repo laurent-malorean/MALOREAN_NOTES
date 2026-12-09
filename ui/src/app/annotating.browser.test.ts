@@ -9,6 +9,8 @@ import { createAnnotating } from "./annotating";
 
 const TEXT = "# Note\nLe client a refusé le devis.\nFin.";
 const NEW: AnnotationTargetItem = { kind: "new", from: 14, to: 20 };
+/** Ce que dit un geste dont la sélection a changé avant qu'il aboutisse : jamais rien en silence. */
+const CHANGED = "message [info] La sélection a changé : sélectionnez de nouveau le passage";
 
 interface Options {
   /** La colonne ne s'annote pas (cahier, carte mentale, canvas, CRM, rien de montré). */
@@ -151,17 +153,17 @@ describe("« Annoter » sur la sélection de la colonne active", () => {
 });
 
 describe("réponse tardive", () => {
-  it("la sélection a changé avant la réponse : rien ne s'ouvre, aucun message", async () => {
+  it("la sélection a changé avant la réponse : rien ne s'ouvre, un message dit de sélectionner de nouveau", async () => {
     const t = setup();
     t.select(12, 22);
     t.annotating.annotate();
     t.select(12, 26);
     t.requests[0]?.respond(NEW);
     await settle();
-    expect(t.heard).toEqual([]);
+    expect(t.heard).toEqual([CHANGED]);
   });
 
-  it("le texte a changé avant la réponse : rien ne s'ouvre", async () => {
+  it("le texte a changé avant la réponse : rien ne s'ouvre, un message le dit", async () => {
     const t = setup();
     t.select(12, 22);
     t.annotating.annotate();
@@ -169,17 +171,17 @@ describe("réponse tardive", () => {
     t.select(13, 23);
     t.requests[0]?.respond(NEW);
     await settle();
-    expect(t.heard).toEqual([]);
+    expect(t.heard).toEqual([CHANGED]);
   });
 
-  it("la colonne montre une autre note avant la réponse : rien ne s'ouvre", async () => {
+  it("la colonne montre une autre note avant la réponse : rien ne s'ouvre, un message le dit", async () => {
     const t = setup();
     t.select(12, 22);
     t.annotating.annotate();
     t.showOther();
     t.requests[0]?.respond(NEW);
     await settle();
-    expect(t.heard).toEqual([]);
+    expect(t.heard).toEqual([CHANGED]);
   });
 
   it("deux demandes de suite, réponses inversées : seule la dernière ouvre quelque chose", async () => {
@@ -193,14 +195,14 @@ describe("réponse tardive", () => {
     expect(t.heard).toEqual(["ouvrir a-2222"]);
   });
 
-  it("un refus arrivé après un changement de sélection ne dit rien", async () => {
+  it("un refus arrivé après un changement de sélection ne dit pas ce refus, mais que la sélection a changé", async () => {
     const t = setup();
     t.select(12, 22);
     t.annotating.annotate();
     t.select(3, 3);
     t.requests[0]?.respond({ kind: "refused", reason: "code" });
     await settle();
-    expect(t.heard).toEqual([]);
+    expect(t.heard).toEqual([CHANGED]);
   });
 });
 
@@ -280,7 +282,7 @@ describe("le choix « Annoter » du menu de la sélection", () => {
     await expect(asking).resolves.toBeNull();
   });
 
-  it("la sélection a changé entre l'ouverture du menu et le choix : rien ne s'ouvre", async () => {
+  it("la sélection a changé entre l'ouverture du menu et le choix : rien ne s'ouvre, un message le dit", async () => {
     const t = setup();
     t.select(12, 22);
     const asking = t.annotating.entry(t.pane);
@@ -288,7 +290,7 @@ describe("le choix « Annoter » du menu de la sélection", () => {
     const entry = await asking;
     t.select(3, 8);
     entry?.run();
-    expect(t.heard).toEqual([]);
+    expect(t.heard).toEqual([CHANGED]);
   });
 
   it("une erreur de Rust est dite, et le menu n'a pas ce choix", async () => {

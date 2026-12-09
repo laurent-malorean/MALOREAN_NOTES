@@ -20,6 +20,7 @@ import {
   type EditorAnnotations,
 } from "./annotations";
 import { blockHandles } from "./blocks/block-handles";
+import { contextClick } from "./context-click";
 import { focusMode } from "./focus/focus-mode";
 import type { FocusUnit } from "./focus/focus-range";
 import { liveFormatting } from "./live-formatting";
@@ -377,6 +378,7 @@ export function createEditor(
     researchNotebook(fromElsewhere, today, options, entryDictation),
     noteProperties(fromElsewhere),
     annotated.extension,
+    contextClick,
     history(),
     [listContinuation, firstTitle, findReplace()],
     // Avant les raccourcis de CodeMirror : Cmd+I y sélectionne l'élément parent.

@@ -2,7 +2,8 @@
 // choix du menu de la sélection (`doc/specs/annotations.md`, § 2.9 ; `doc/changes/annotations/technical-plan.md`, § 5.3).
 // Aucune règle d'annotation ici : Rust dit la cible de la sélection (passage neuf, annotation existante ou refus) et le
 // texte de chaque refus vient du catalogue ; la colonne ouvre la carte par son accès aux annotations. Une réponse de
-// Rust arrivée après que la note, le texte ou la sélection a changé n'ouvre rien : la plus récente demande l'emporte.
+// Rust arrivée après que la note, le texte ou la sélection a changé n'ouvre rien : la plus récente demande l'emporte. Le
+// geste n'est jamais perdu en silence : si rien ne s'ouvre parce que la sélection a changé, un message le dit.
 import type * as Bridge from "../bridge";
 import type { AnnotationTargetItem } from "../bridge";
 import type { MenuEntry } from "../components/assembled/context-menu";
@@ -31,9 +32,12 @@ export interface Annotating {
   annotate(): void;
   /**
    * Le choix « Annoter » du menu de la sélection de `pane` : rien si le contenu ne s'annote pas, ou si la réponse de Rust
-   * arrive après un changement de la note, du texte ou de la sélection ; grisé avec sa raison si Rust refuse.
+   * arrive après un changement de la note, du texte ou de la sélection ; grisé avec sa raison si Rust refuse. Choisi
+   * après un changement de la note, du texte ou de la sélection, il n'ouvre rien et le dit (`changed`).
    */
   entry(pane: Pane): Promise<MenuEntry | null>;
+  /** Dit que la sélection a changé avant que le geste aboutisse : rien ne s'est ouvert, il faut sélectionner de nouveau. */
+  changed(): void;
 }
 
 /**
@@ -61,10 +65,33 @@ function annotatingPane(pane: Pane) {
     : null;
 }
 
+/** Ouvre la carte que dit la cible ; un refus se dit par un message. */
+function openTarget(deps: AnnotatingDeps, pane: Pane, target: AnnotationTargetItem): void {
+  const annotations = annotatingPane(pane);
+  if (annotations === null) return;
+  if (target.kind === "new") annotations.begin(target.from, target.to);
+  else if (target.kind === "annotated") annotations.open(target.id);
+  else deps.show(refusalText(target.reason), "info");
+}
+
+function empty(pane: Pane): boolean {
+  const { from, to } = pane.editor.selectedRange();
+  return from === to;
+}
+
+function unavailable(pane: Pane): string | null {
+  if (annotatingPane(pane) === null) return refusalText("notAnnotable");
+  return empty(pane) ? refusalText("noSelection") : null;
+}
+
 export function createAnnotating(deps: AnnotatingDeps): Annotating {
   let latest = 0;
-  /** La cible de la sélection de `pane`, rien si Rust échoue ou si une réponse plus récente est attendue ou le contexte a changé. */
-  const targetOf = async (pane: Pane): Promise<AnnotationTargetItem | null> => {
+  const changed = () => deps.show(refusalText("position"), "info");
+  /**
+   * La cible de la sélection de `pane`, rien si Rust échoue ou si une réponse plus récente est attendue (elle seule
+   * répondra), ou si le contexte a changé (`said` : on dit alors que la sélection a changé).
+   */
+  const targetOf = async (pane: Pane, said: boolean): Promise<AnnotationTargetItem | null> => {
     const ticket = ++latest;
     const same = sameContext(pane);
     const { from, to } = pane.editor.selectedRange();
@@ -75,38 +102,29 @@ export function createAnnotating(deps: AnnotatingDeps): Annotating {
       if (ticket === latest) deps.error(error);
       return null;
     }
-    return ticket === latest && same() ? target : null;
+    if (ticket !== latest) return null;
+    if (same()) return target;
+    if (said) changed();
+    return null;
   };
-  /** Ouvre la carte que dit la cible ; un refus se dit par un message. */
-  const open = (pane: Pane, target: AnnotationTargetItem) => {
-    const annotations = annotatingPane(pane);
-    if (annotations === null) return;
-    if (target.kind === "new") annotations.begin(target.from, target.to);
-    else if (target.kind === "annotated") annotations.open(target.id);
-    else deps.show(refusalText(target.reason), "info");
-  };
-  const empty = (pane: Pane) => {
-    const { from, to } = pane.editor.selectedRange();
-    return from === to;
-  };
-  const unavailable = (pane: Pane): string | null => {
-    if (annotatingPane(pane) === null) return refusalText("notAnnotable");
-    return empty(pane) ? refusalText("noSelection") : null;
-  };
+  const open = (pane: Pane, target: AnnotationTargetItem) => openTarget(deps, pane, target);
   return {
     unavailable: () => unavailable(deps.columns.activePane()),
+    changed,
     annotate() {
       const pane = deps.columns.activePane();
       const annotations = annotatingPane(pane);
       if (annotations === null) return deps.show(refusalText("notAnnotable"), "info");
-      if (!empty(pane)) return void targetOf(pane).then((target) => target && open(pane, target));
+      if (!empty(pane))
+        return void targetOf(pane, true).then((target) => target && open(pane, target));
       // Sans sélection : l'annotation du passage où est le curseur s'ouvre, sinon il faut d'abord sélectionner.
       if (!annotations.openAtCursor()) deps.show(refusalText("noSelection"), "info");
     },
     async entry(pane) {
       if (annotatingPane(pane) === null) return null;
       const same = sameContext(pane);
-      const target = await targetOf(pane);
+      // Le menu de la sélection dit lui-même qu'il ne s'ouvre pas parce que la sélection a changé.
+      const target = await targetOf(pane, false);
       if (target === null) return null;
       const refused = target.kind === "refused" ? refusalText(target.reason) : null;
       return {
@@ -116,7 +134,9 @@ export function createAnnotating(deps: AnnotatingDeps): Annotating {
         ...(refused === null ? {} : { disabled: true, help: refused }),
         run: () => {
           // Un choix grisé ne se choisit pas : sa raison est déjà dite par sa bulle.
-          if (refused === null && same()) open(pane, target);
+          if (refused !== null) return;
+          if (same()) open(pane, target);
+          else changed();
         },
       };
     },

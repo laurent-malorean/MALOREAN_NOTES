@@ -4,6 +4,7 @@
 // menus du clic droit (icônes) se jouent juste avant la recherche, sur les notes et l'onglet laissés par les autres.
 import type { Scenario } from "../runner";
 import { annotationsScenarios } from "./annotations";
+import { annotationsTypedScenarios } from "./annotations-typed";
 import { canvasScenariosFor } from "./canvas";
 import { crmScenarios } from "./crm";
 import { crmTabsScenarios } from "./crm-tabs";
@@ -44,6 +45,7 @@ export function scenariosFor(env: Env): Scenario[] {
     ...menuIconsScenarios(),
     ...renameScenarios(env),
     ...annotationsScenarios(env),
+    ...annotationsTypedScenarios(),
     ...searchScenarios(env),
   ];
 }
