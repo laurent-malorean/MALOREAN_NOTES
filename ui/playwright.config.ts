@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
+import { freePort } from "./test-support/free-port";
 
-const PORT = 5174;
+// Port libre choisi au lancement : plusieurs dossiers de travail jouent leurs tests en même temps (fiche 0177).
+const PORT = freePort("MALOREAN_PORT_PARCOURS");
 
 // Parcours utilisateur complets, dans WebKit (le moteur de la fenêtre sur Mac).
 export default defineConfig({
