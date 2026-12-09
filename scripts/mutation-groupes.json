@@ -333,6 +333,18 @@
       ]
     },
     {
+      "nom": "api-codex",
+      "titre": "API : Codex (fiche 0176) et les notes modifiées par un assistant",
+      "crate": "api",
+      "parties": 2,
+      "fichiers": [
+        "crates/api/src/session/codex.rs",
+        "crates/api/src/session/changed_notes.rs",
+        "crates/api/src/commands/codex.rs",
+        "crates/api/src/dto/codex.rs"
+      ]
+    },
+    {
       "nom": "api-commandes",
       "titre": "API : commandes, erreurs et données échangées",
       "crate": "api",
