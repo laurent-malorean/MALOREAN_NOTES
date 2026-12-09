@@ -1,0 +1,132 @@
+/* Le panneau des annotations : titre, invite, liste de cartes. Il remplit la zone que la colonne lui donne (à côté du
+   texte, ou en bande dessous : `doc/developpement/design-system.md` § 5.6) et défile quand les cartes sont trop hautes.
+   Couleurs, espaces et tailles viennent du thème ; aucune couleur de la palette des 10 couleurs. */
+.annotations-panel {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-s);
+  background: var(--side-panel);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--ui-label-size);
+  line-height: var(--ui-line-height);
+}
+.annotations-title {
+  margin: var(--space-xs) 0;
+  font-size: var(--ui-label-size);
+  font-weight: var(--weight-strong);
+  color: var(--muted);
+}
+.annotations-empty {
+  margin: 0;
+  color: var(--muted);
+}
+.annotations-empty[hidden],
+.annotations-list[hidden] {
+  display: none;
+}
+.annotations-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+.annotation-item {
+  margin: 0;
+}
+
+/* Une carte d'annotation : la rangée du haut (citation, bouton de suppression), puis le texte. */
+.annotation-card {
+  box-sizing: border-box;
+  padding: var(--space-xs) var(--space-xs) var(--space-m) var(--space-m);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
+  background: var(--bg);
+}
+.annotation-card:hover {
+  background: var(--annotation-card-hover-background);
+}
+/* L'anneau de focus commun, dessiné en dedans : le panneau défile et couperait ce qui dépasse. */
+.annotation-card:focus-visible {
+  outline-offset: var(--focus-ring-inset);
+}
+/* En évidence (le curseur est dans son passage) ou en modification : bordure et fond teintés de l'accent. */
+.annotation-card-current,
+.annotation-card-editing {
+  border-color: var(--accent);
+  background: var(--annotation-card-active-background);
+}
+/* Un refus de Rust : bordure d'erreur ; la raison est écrite dans la ligne d'aide, la couleur ne la porte pas seule. */
+.annotation-card-refused {
+  border-color: var(--danger);
+}
+.annotation-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-height: var(--target-size);
+}
+.annotation-quote {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: var(--ui-small-size);
+}
+.annotation-delete {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-size);
+  height: var(--target-size);
+  padding: 0;
+}
+.annotation-delete svg {
+  width: var(--annotation-icon-size);
+  height: var(--annotation-icon-size);
+}
+.annotation-text {
+  margin: 0;
+  padding-right: var(--space-s);
+  min-height: 1lh;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.annotation-text[hidden] {
+  display: none;
+}
+.annotation-input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: var(--space-xs) var(--space-s);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  resize: none;
+  overflow: hidden;
+}
+.annotation-input:focus-visible {
+  outline-offset: var(--focus-ring-inset);
+}
+.annotation-card-refused .annotation-input {
+  border-color: var(--danger);
+}
+.annotation-help {
+  margin: var(--space-xs) var(--space-s) 0 0;
+  color: var(--muted);
+  font-size: var(--ui-detail-size);
+}

@@ -104,3 +104,23 @@
   height: 100%;
   background: var(--side-panel);
 }
+
+/* Le panneau des annotations dans le catalogue : sa zone a la largeur qu'il aurait dans la colonne (jetons du thème). */
+.catalog-annotations {
+  display: flex;
+  flex-direction: column;
+}
+.catalog-annotations-side {
+  width: var(--annotations-panel-min-width);
+}
+.catalog-annotations-wide {
+  width: var(--annotations-panel-max-width);
+}
+.catalog-annotations-band {
+  width: 36rem;
+  max-height: 12rem;
+  border-top: 1px solid var(--border);
+}
+.catalog-annotations-band .annotations-panel {
+  max-height: inherit;
+}
