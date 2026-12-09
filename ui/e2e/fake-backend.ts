@@ -11,7 +11,7 @@ import {
   fakeConnectionState,
 } from "./fake-connection";
 import { type FakeExports, fakeExport } from "./fake-export";
-import { fakeAnnotationsItem } from "./fake-annotations";
+import { fakeAnnotatedSearch, fakeAnnotationCommands } from "./fake-annotations";
 import { type FakeHistory, fakeHistory, keepFakeVersion, moveFakeVersions } from "./fake-history";
 import { type FakeMenu, fakeMenu, fakeMenuState } from "./fake-menu";
 import { type FakeMeaning, fakeMeaning, fakeMeaningState } from "./fake-meaning";
@@ -314,7 +314,7 @@ function searchNotes(query: string, order?: string) {
       .split(new RegExp(`(${words.join("|")})`, "i"))
       .filter(Boolean)
       .map((part) => ({ text: part, matched: words.includes(folded(part)) }));
-  const shown = (text: string) => ({ excerpt: excerpt(text), preview: text, inAnnotation: null });
+  const shown = (content: string) => fakeAnnotatedSearch(content, words, folded, excerpt);
   const sort = listOrder(order);
   return Object.entries(backend.notes)
     .filter(([, note]) => has(note.content))
@@ -478,8 +478,8 @@ const commands: Record<string, (args: Record<string, string>) => unknown> = {
       })),
   ...fakeWorkspaces(params, backend, backend.rememberedWorkspace),
   ...fakeExport(backend),
-  // La lecture des annotations du texte montré, par les mêmes cas que Rust (`fake-annotations.ts`).
-  read_annotations: ({ text = "" }) => fakeAnnotationsItem(text),
+  // Les annotations du texte montré et la cible d'« Annoter » (`fake-annotations.ts`).
+  ...fakeAnnotationCommands(),
   ...fakeHistory(backend, noteContent),
   list_notes: ({ folder = "", order }) =>
     Object.entries(backend.notes)

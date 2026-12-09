@@ -100,10 +100,15 @@ test("« ← » ramène à la note d'où l'on vient, à la même position ; « �
   await expect(back).toBeDisabled();
   await expect(forward).toBeDisabled();
   // Défilé vers le bas, le curseur posé sur « ligne 75 », le lien à l'écran.
-  await page
-    .locator(".cm-scroller")
-    .first()
-    .evaluate((element) => (element.scrollTop = element.scrollHeight));
+  // Un saut d'un coup en bas s'arrête à mi-chemin dans la zone du texte de la colonne (CodeMirror n'a pas mesuré les
+  // lignes hors écran) : on défile d'une page à la fois jusqu'à ce que « ligne 75 » soit dessinée.
+  const scroller = page.locator(".cm-scroller").first();
+  await expect
+    .poll(async () => {
+      await scroller.evaluate((element) => (element.scrollTop += element.clientHeight));
+      return page.locator(".cm-line", { hasText: "ligne 75" }).count();
+    })
+    .toBe(1);
   await page.locator(".cm-line", { hasText: "ligne 75" }).click();
   const link = page.locator(".cm-note-link", { hasText: "courses" });
   await expect(link).toBeVisible();

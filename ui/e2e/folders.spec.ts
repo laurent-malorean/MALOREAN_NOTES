@@ -113,7 +113,7 @@ test("« Renommer… » du clic droit sur un dossier : le nouveau nom s'affiche,
   await page.getByRole("menuitem", { name: "Renommer…" }).click();
   await page.locator("input.folder-input").fill("Perso");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("status")).toContainText("existe déjà");
+  await expect(page.locator(".status")).toContainText("existe déjà");
   await expect(folderNames(page)).toHaveText(["Toutes les notes", "Perso", "Projets", "Réunions"]);
 
   // La racine ne se renomme pas.

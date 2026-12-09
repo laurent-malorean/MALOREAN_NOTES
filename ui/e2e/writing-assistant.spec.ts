@@ -34,7 +34,12 @@ test("clic droit sur une sélection, Corriger : la proposition montre ses diffé
   await launch(page);
   await selectSecondLine(page);
   await page.locator(".cm-line").nth(1).click({ button: "right" });
-  await expect(page.getByRole("menuitem")).toHaveText(["Corriger", "Reformuler", "Résumer"]);
+  await expect(page.getByRole("menuitem")).toHaveText([
+    "Corriger",
+    "Reformuler",
+    "Résumer",
+    "AnnoterCmd+Maj+M",
+  ]);
   await page.getByRole("menuitem", { name: "Corriger" }).click();
   await expect(
     proposal(page).getByRole("heading", { name: "Corriger la sélection" }),

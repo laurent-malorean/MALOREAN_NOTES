@@ -6,7 +6,7 @@
 // trois espaces ne sont pas distingués, et un bloc n'est jamais plus fin que Rust ne le coupe.
 //
 // Les positions sont en unités UTF-16, comme celles de l'éditeur.
-import type { AnnotationsItem } from "../src/bridge/annotations";
+import type { AnnotationsItem, AnnotationTargetItem } from "../src/bridge/annotations";
 
 /** Une annotation lue : son passage (texte et place) et le texte de l'annotation. */
 export interface FakeAnnotation {
@@ -370,4 +370,82 @@ export function fakeAnnotationsItem(content: string): AnnotationsItem {
     definitionZone: span(definitionZone(content, found.definition)),
   }));
   return { annotable: true, annotations };
+}
+
+/** Les lettres de bord d'une sélection sont des espaces ou des fins de ligne : le passage neuf ne les contient pas. */
+const EDGE = /\s/;
+
+/** La sélection sans ses espaces et fins de ligne de bord. */
+function trimmed(content: string, from: number, to: number): Span {
+  let start = from;
+  let end = to;
+  while (start < end && EDGE.test(content[start] ?? "")) start += 1;
+  while (end > start && EDGE.test(content[end - 1] ?? "")) end -= 1;
+  return [start, end];
+}
+
+/**
+ * Ce que donnerait « Annoter » sur la sélection de `from` à `to`, comme `annotation_target` de Rust, en plus simple : le
+ * passage neuf est la sélection sans ses espaces de bord ; une annotation existante quand c'est exactement son passage ;
+ * refus pour aucune sélection, un chevauchement, une ligne vide au milieu (plusieurs blocs) ou un `==`. Le reste des refus
+ * (code, tableau, lien, balisage coupé…) n'est pas rejoué ici : Rust les décide, et ses cas sont dans `annotations-cases.json`.
+ */
+export function fakeAnnotationTarget(
+  content: string,
+  from: number,
+  to: number,
+): AnnotationTargetItem {
+  const [start, end] = trimmed(content, from, to);
+  const refused = (reason: "noSelection" | "overlap" | "notInOneBlock" | "marks") =>
+    ({ kind: "refused", reason }) as const;
+  if (start === end) return refused("noSelection");
+  const { annotations } = fakeAnnotations(content);
+  const same = annotations.find((found) => found.from === start && found.to === end);
+  if (same !== undefined) return { kind: "annotated", id: same.id };
+  const touching = (found: FakeAnnotation) =>
+    start < found.closing[1] && found.from - HIGHLIGHT.length < end;
+  if (annotations.some(touching)) return refused("overlap");
+  const text = content.slice(start, end);
+  if (/\n\s*\n/.test(text)) return refused("notInOneBlock");
+  return text.includes(HIGHLIGHT) ? refused("marks") : { kind: "new", from: start, to: end };
+}
+
+/**
+ * Le texte d'une note tel que la recherche le lit, comme Rust : sans les `==`, les renvois ni les définitions d'annotation ;
+ * et le texte de l'annotation trouvée quand ce texte propre n'a pas tous les `words` (sans majuscule ni accent, par `fold`) :
+ * la première annotation qui a un mot que le texte n'a pas ; `null` sinon. Rend ce que le résultat porte : l'extrait (de
+ * l'annotation trouvée, sinon du texte propre), l'aperçu (le texte propre) et l'annotation trouvée.
+ */
+export function fakeAnnotatedSearch(
+  content: string,
+  words: readonly string[],
+  fold: (text: string) => string,
+  excerpt: (text: string) => unknown,
+) {
+  const { annotations } = fakeAnnotations(content);
+  const removed = annotations.flatMap((found) => [
+    [found.from - HIGHLIGHT.length, found.from],
+    found.closing,
+    found.definition,
+  ]);
+  let text = "";
+  let at = 0;
+  for (const [from, to] of [...removed].sort((a, b) => a[0] - b[0])) {
+    text += content.slice(at, from);
+    at = to;
+  }
+  text += content.slice(at);
+  const missing = words.filter((word) => !fold(text).includes(word));
+  const found = annotations.find((one) => missing.some((word) => fold(one.text).includes(word)));
+  const inAnnotation = found?.text ?? null;
+  return { excerpt: excerpt(inAnnotation ?? text), preview: text, inAnnotation };
+}
+
+/** Les commandes des annotations du faux Rust : la lecture du texte montré et la cible d'« Annoter ». */
+export function fakeAnnotationCommands() {
+  return {
+    read_annotations: ({ text = "" }) => fakeAnnotationsItem(text),
+    annotation_target: ({ text = "", from = 0, to = 0 }) =>
+      fakeAnnotationTarget(String(text), Number(from), Number(to)),
+  };
 }

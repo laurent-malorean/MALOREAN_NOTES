@@ -19,8 +19,11 @@ const SLACK = 1.5;
 const ONE_LINE =
   'button, [role="tab"], [role="menuitem"], [role="option"], summary, .context-menu-label, .claude-tab-title';
 
-/** Du texte que l'utilisateur écrit ou dont le défilement est voulu (l'éditeur) : pas un libellé. */
-const NOT_LABELS = ".cm-editor, .terminal, [data-scrolls]";
+/**
+ * Du texte que l'utilisateur écrit ou dont le défilement est voulu (l'éditeur), ou que seuls les lecteurs d'écran lisent
+ * (rogné à un point par construction) : pas un libellé.
+ */
+const NOT_LABELS = ".cm-editor, .terminal, [data-scrolls], .screen-reader-only";
 
 function isShown(element: Element): boolean {
   const style = getComputedStyle(element);

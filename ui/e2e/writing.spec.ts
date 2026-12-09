@@ -158,7 +158,7 @@ test("Cmd+clic sur un lien ouvre la note visée, qui liste ses liens entrants", 
 test("un lien vers un titre absent le signale", async ({ page }) => {
   await launch(page, { "a.md": { content: "# A\nvoir [[Nulle part]]", modified: 1 } });
   await page.locator(".cm-note-link").click({ modifiers: ["Meta"] });
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.locator(".status")).toContainText(
     "Aucune note ne porte le titre « Nulle part ».",
   );
 });
