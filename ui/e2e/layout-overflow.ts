@@ -158,7 +158,19 @@ export function overflowsOf(page: Page): Promise<Overflow[]> {
   return page.evaluate(script) as Promise<Overflow[]>;
 }
 
+/**
+ * Attend que l'écran soit peint : une disposition qui suit une largeur par un `ResizeObserver` (la colonne à deux zones,
+ * `ui/src/screens/note-zones.ts`) se range après la mise en page qui suit un changement de largeur, avant que l'image
+ * soit peinte ; lue juste après une touche, la page montrerait encore un état que l'utilisateur ne voit jamais.
+ */
+function paintedFrame(page: Page): Promise<unknown> {
+  return page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+}
+
 /** Échoue si l'écran montre un texte coupé ou qui déborde ; `where` dit de quel écran il s'agit. */
 export async function expectNoOverflow(page: Page, where: string): Promise<void> {
+  await paintedFrame(page);
   expect(await overflowsOf(page), `texte coupé ou débordant : ${where}`).toEqual([]);
 }
