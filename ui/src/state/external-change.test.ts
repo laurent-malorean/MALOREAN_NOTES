@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keptPosition, reactionToChange, touchesNote } from "./external-change";
+import { isNoteNotFound, keptPosition, reactionToChange, touchesNote } from "./external-change";
 
 const disk = (content: string, fingerprint: string) => ({
   path: "a.md",
@@ -55,5 +55,15 @@ describe("curseur gardé au rechargement", () => {
 
   it("compte les fins de ligne Windows comme une seule", () => {
     expect(keptPosition("un\r\ndeux", 2, 1)).toBe("un\n".length + 1);
+  });
+});
+
+describe("lecture ratée au changement du disque", () => {
+  it("seule l'erreur « introuvable » de Rust veut dire que la note n'existe plus", () => {
+    expect(isNoteNotFound({ key: "erreurs-note-introuvable", params: {} })).toBe(true);
+    expect(isNoteNotFound({ key: "erreurs-stockage-indisponible", params: {} })).toBe(false);
+    expect(isNoteNotFound(new Error("disque illisible"))).toBe(false);
+    expect(isNoteNotFound(null)).toBe(false);
+    expect(isNoteNotFound("erreurs-note-introuvable")).toBe(false);
   });
 });
