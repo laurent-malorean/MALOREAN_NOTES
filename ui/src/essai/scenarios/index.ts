@@ -3,6 +3,7 @@
 // ouvre l'espace de travail `recherche` ; celui du sélecteur d'espace de travail ajoute `essai-bis` avant lui. Les
 // menus du clic droit (icônes) se jouent juste avant la recherche, sur les notes et l'onglet laissés par les autres.
 import type { Scenario } from "../runner";
+import { annotationsScenarios } from "./annotations";
 import { canvasScenariosFor } from "./canvas";
 import { crmScenarios } from "./crm";
 import { crmTabsScenarios } from "./crm-tabs";
@@ -42,6 +43,7 @@ export function scenariosFor(env: Env): Scenario[] {
     ...foldersHeightScenarios(),
     ...menuIconsScenarios(),
     ...renameScenarios(env),
+    ...annotationsScenarios(env),
     ...searchScenarios(env),
   ];
 }
