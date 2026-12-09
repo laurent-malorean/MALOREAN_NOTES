@@ -65,28 +65,30 @@ const many = (count: number): PanelAnnotation[] =>
   }));
 
 const box = (element: Element) => element.getBoundingClientRect();
+/** La zone du texte et celle du panneau ensemble : toute la place sous les étiquettes. */
+const row = (parts: ColumnParts) => parts.text?.parentElement as HTMLElement;
 const body = (parts: ColumnParts) => parts.element.querySelector(".note-body") as HTMLElement;
 const title = () => document.querySelector(".annotations-title") as HTMLElement;
 
 afterAll(() => page.viewport(1100, 700));
 
 describe("la colonne à deux zones", () => {
-  it("met la zone du texte entre les étiquettes et les liens entrants, la zone du panneau cachée dedans", () => {
+  it("met la zone du texte entre les étiquettes et les liens entrants, la zone du panneau cachée après elle", () => {
     const { parts, hiddenAtCreation } = mount(900, 500);
     const children = [...parts.element.children];
     const zones = body(parts);
     expect(children.indexOf(zones)).toBe(children.indexOf(parts.tags as HTMLElement) + 1);
     expect(children.indexOf(parts.backlinks)).toBe(children.indexOf(zones) + 1);
     expect(zones.contains(parts.text)).toBe(true);
-    expect(parts.text.contains(parts.annotations)).toBe(true);
+    expect(parts.annotations.previousElementSibling).toBe(parts.text);
     expect(hiddenAtCreation).toBe(true);
   });
 
   it("donne toute la place au texte quand le panneau est caché", () => {
     const { parts, editor } = mount(900, 500);
     parts.annotations.hidden = true;
-    expect(box(editor).width).toBe(box(parts.text).width);
-    expect(box(editor).height).toBe(box(parts.text).height);
+    expect(box(editor).width).toBe(box(row(parts)).width);
+    expect(box(editor).height).toBe(box(row(parts)).height);
   });
 
   it("cache la zone du texte avec l'éditeur pour une carte mentale, un canvas, un CRM, une fiche ou un agenda 12", () => {
@@ -119,7 +121,7 @@ describe("côte à côte à partir de 36 rem de colonne", () => {
       expect(Math.round(zone.width)).toBe(panel);
       expect(zone.left).toBeGreaterThanOrEqual(box(editor).right - 0.5);
       expect(zone.top).toBe(box(editor).top);
-      expect(zone.height).toBe(box(parts.text).height);
+      expect(zone.height).toBe(box(row(parts)).height);
       expect(Math.round(box(editor).width + zone.width)).toBe(column);
       expect(getComputedStyle(parts.annotations).borderLeftWidth).toBe("1px");
       expect(getComputedStyle(title()).display).not.toBe("none");
@@ -141,8 +143,8 @@ describe("en bande sous 36 rem de colonne", () => {
     panel.show(many(12));
     const zone = box(parts.annotations);
     expect(zone.top).toBeGreaterThanOrEqual(box(editor).bottom - 0.5);
-    expect(zone.width).toBe(box(parts.text).width);
-    expect(zone.height).toBeCloseTo(0.4 * box(parts.text).height, 0);
+    expect(zone.width).toBe(box(row(parts)).width);
+    expect(zone.height).toBeCloseTo(0.4 * box(row(parts)).height, 0);
     expect(panel.element.scrollHeight).toBeGreaterThan(panel.element.clientHeight);
     expect(getComputedStyle(parts.annotations).borderTopWidth).toBe("1px");
   });
@@ -151,7 +153,7 @@ describe("en bande sous 36 rem de colonne", () => {
     const { parts, panel } = mount(430, 540);
     panel.show([]);
     const empty = box(parts.annotations).height;
-    expect(empty).toBeLessThan(0.4 * box(parts.text).height);
+    expect(empty).toBeLessThan(0.4 * box(row(parts)).height);
     expect(empty).toBeGreaterThan(0);
   });
 

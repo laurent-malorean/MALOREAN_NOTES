@@ -2,7 +2,7 @@
 // défile jusqu'à lui, son début en haut de la vue s'il est plus haut qu'elle, centré sinon, sans déplacer le curseur ; son
 // fond est mis en évidence puis s'estompe (animation du thème, `--annotation-flash-duration`) et l'éditeur retire la
 // marque à la fin de l'animation, sur le modèle de l'entrée de cahier montrée (`research-notebook.ts`).
-import { EditorSelection, StateEffect, StateField } from "@codemirror/state";
+import { EditorSelection, type EditorState, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
 import type { TextSpanItem } from "../../bridge/annotations";
 import { annotationsIn } from "./annotation-field";
@@ -54,9 +54,9 @@ export function revealIn(view: EditorView, id: string): boolean {
 }
 
 /** L'annotation dont le passage contient la sélection principale (bords compris), s'il y en a une. */
-export function annotationAtCursor(view: EditorView): string | null {
-  const { from, to } = view.state.selection.main;
-  const found = annotationsIn(view.state).find(
+export function annotationAt(state: EditorState): string | null {
+  const { from, to } = state.selection.main;
+  const found = annotationsIn(state).find(
     ({ passage: { text } }) => text.from <= from && to <= text.to,
   );
   return found?.id ?? null;

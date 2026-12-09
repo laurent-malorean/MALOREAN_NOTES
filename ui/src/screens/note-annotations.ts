@@ -1,8 +1,9 @@
 // Les annotations d'une colonne (`doc/specs/annotations.md`, § 2.2 ; `doc/changes/annotations/technical-plan.md`,
 // § 3.4) : relie l'éditeur de la colonne et son panneau des annotations, posé dans la zone du panneau de la colonne à
-// deux zones. Ce que l'éditeur dit (la liste et ses changements, l'annotation en attente, la carte à ouvrir) va au
-// panneau ; ce que le panneau demande (aller au passage, enregistrer, valider, abandonner, supprimer, rendre le focus
-// au texte) va à l'éditeur. Aucune règle d'annotation ici : l'éditeur et Rust décident, le panneau montre.
+// deux zones. Ce que l'éditeur dit (la liste et ses changements, l'annotation en attente, la carte à ouvrir, celle du
+// passage où est le curseur) va au panneau ; ce que le panneau demande (aller au passage, enregistrer, valider,
+// abandonner, supprimer, rendre le focus au texte, mettre en évidence le passage de la carte qui a le focus) va à
+// l'éditeur. Aucune règle d'annotation ici : l'éditeur et Rust décident, le panneau montre.
 import type { AnnotationRefusalItem, AnnotationsItem } from "../bridge/annotations";
 import { createAnnotationsPanel } from "../components/assembled/annotations-panel";
 import type { Editor, EditorOptions } from "../editor/editor";
@@ -85,6 +86,7 @@ export function createNoteAnnotations(
     validate: () => refusal(gestures.validate()),
     abandon: () => gestures.abandon(),
     focusText: () => editor.focus(),
+    focused: (id) => gestures.highlight(id),
   });
   zone.append(panel.element);
   let alive = true;
@@ -116,6 +118,7 @@ export function createNoteAnnotations(
       later(() => panel.pend(pending));
     },
     open: (id) => later(() => panel.edit(id)),
+    current: (id) => later(() => panel.current(id)),
   });
   return {
     refresh,

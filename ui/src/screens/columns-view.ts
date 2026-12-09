@@ -200,18 +200,21 @@ function columnElement(
 
 /**
  * La colonne à deux zones (`doc/developpement/design-system.md` § 5.6) : l'enveloppe, conteneur de la règle `@container`
- * qui met le panneau à côté du texte ou en bande dessous, la zone du texte et, dedans, celle du panneau, cachée.
+ * qui met le panneau à côté du texte ou en bande dessous, puis la zone du texte et celle du panneau, cachée ; le panneau
+ * vient après le texte, donc Tab y passe depuis le texte.
  */
 function noteZones() {
   const body = document.createElement("div");
   body.className = "note-body";
+  const zones = document.createElement("div");
+  zones.className = "note-zones";
   const text = document.createElement("div");
-  text.className = "note-zones";
+  text.className = "note-text";
   const annotations = document.createElement("div");
   annotations.className = "annotations-zone";
   annotations.hidden = true;
-  text.append(annotations);
-  body.append(text);
+  zones.append(text, annotations);
+  body.append(zones);
   return { body, text, annotations };
 }
 

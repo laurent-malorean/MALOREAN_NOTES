@@ -21,8 +21,7 @@ function zonesIn(element: HTMLElement) {
   body.className = "note-body";
   const text = document.createElement("div");
   const annotations = document.createElement("div");
-  body.append(text);
-  text.append(annotations);
+  body.append(text, annotations);
   element.append(body);
   return { text, annotations };
 }

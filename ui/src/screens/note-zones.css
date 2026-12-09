@@ -1,7 +1,8 @@
 /* La colonne à deux zones (`doc/developpement/design-system.md` § 5.6) : le texte de la note et le panneau des
-   annotations. L'enveloppe (`.note-body`) est le conteneur de la règle `@container` ; la zone du texte (`.note-zones`)
-   tient l'éditeur et la zone du panneau. En dessous de 36 rem de colonne, le panneau est en bande sous le texte ; à
-   partir de 36 rem, à droite du texte. La bascule ne déplace aucun élément : rien ne perd son focus ni son défilement. */
+   annotations. L'enveloppe (`.note-body`) est le conteneur de la règle `@container` ; `.note-zones` tient la zone du
+   texte (`.note-text`, l'éditeur) puis celle du panneau. En dessous de 36 rem de colonne, le panneau est en bande sous
+   le texte ; à partir de 36 rem, à droite du texte. La bascule ne déplace aucun élément : rien ne perd son focus ni son
+   défilement. */
 .note-body {
   container: note-body / inline-size;
   flex: 1 1 0;
@@ -15,16 +16,21 @@
   display: flex;
   flex-direction: column;
 }
-/* L'éditeur prend la place que le panneau laisse (CodeMirror pose `display: flex` sur son élément). */
-.editor .note-zones > .cm-editor {
+/* La zone du texte prend la place que le panneau laisse ; l'éditeur la remplit. */
+.note-text {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.editor .note-text > .cm-editor {
   flex: 1 1 0;
   height: auto;
   min-height: 0;
-  min-width: 0;
 }
 /* En bande : sous le texte, sur toute la largeur, hauteur de son contenu au plus 40 % de la zone, puis défile. */
 .annotations-zone {
-  order: 1;
   flex: 0 1 auto;
   min-height: 0;
   max-height: var(--annotations-band-max-height);

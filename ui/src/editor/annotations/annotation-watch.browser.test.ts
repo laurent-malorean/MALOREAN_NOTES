@@ -118,6 +118,17 @@ describe("la nature de chaque changement de la liste des annotations", () => {
     expect(changes()).toEqual([{ id: "a-1111", kind: "removed" }]);
   });
 
+  it("dit supprimée, à la lecture, une annotation qu'un texte venu d'ailleurs retire ; rien pour celles qui restent", async () => {
+    const TWO =
+      "Le ==client==[^a-1111] a ==refusé==[^a-2222] hier.\n\n[^a-1111]: Prix ?\n[^a-2222]: Non.\n";
+    const { editor, changes } = await watched(TWO);
+    changes();
+    editor.reload("Le client a ==refusé==[^a-2222] hier.\n\n[^a-2222]: Non.\n");
+    expect(changes()).toEqual([]);
+    await annotationsShown();
+    expect(changes()).toEqual([{ id: "a-1111", kind: "removed" }]);
+  });
+
   it("ne dit rien de plus quand seules les places changent", async () => {
     const { view, changes, lists } = await watched(NOTE);
     type(view, 0, "A");

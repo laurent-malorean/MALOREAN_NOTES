@@ -14,10 +14,11 @@ import {
   annotationGestures,
   type GestureOutcome,
 } from "./annotation-gestures";
+import { focusExtension, highlightIn } from "./annotation-focus";
 import { annotationKeys } from "./annotation-keys";
 import { annotationLoader, type AnnotationsOf } from "./annotation-loader";
 import { pendingField } from "./annotation-pending";
-import { annotationAtCursor, revealExtension, revealIn } from "./annotation-reveal";
+import { annotationAt, revealExtension, revealIn } from "./annotation-reveal";
 import { annotationWatch, type AnnotationsWatcher } from "./annotation-watch";
 
 export type { AnnotationsOf } from "./annotation-loader";
@@ -55,6 +56,8 @@ export interface EditorAnnotations {
   remove(id: string): Promise<GestureOutcome>;
   /** Fait défiler jusqu'au passage de l'annotation `id` et le met en évidence ; faux s'il n'y est pas. */
   reveal(id: string): boolean;
+  /** Met en évidence le passage de l'annotation `id` (sa carte a le focus), sans défiler ; `null` : plus aucun. */
+  highlight(id: string | null): void;
   /** Dit à qui écoute d'ouvrir l'annotation du passage où est le curseur ; faux s'il n'est dans aucun passage. */
   openAtCursor(): boolean;
   /** Écoute la liste, l'annotation en attente et l'annotation à ouvrir ; rend de quoi cesser d'écouter. */
@@ -73,7 +76,7 @@ export function annotations(
 ) {
   const loader = read && annotationLoader(fromElsewhere, read);
   const gestures = annotationGestures(loader && commands);
-  const watching = annotationWatch();
+  const watching = annotationWatch(fromElsewhere);
   const extension: Extension = loader
     ? [
         annotationField,
@@ -84,6 +87,7 @@ export function annotations(
         pendingField,
         gestures.extension,
         revealExtension,
+        focusExtension,
         watching.extension,
       ]
     : [];
@@ -94,8 +98,9 @@ export function annotations(
       typedSinceRead: () => loader?.typedSinceRead(view) ?? false,
       ...gestures.parts(view),
       reveal: (id) => revealIn(view, id),
+      highlight: (id) => highlightIn(view, id),
       openAtCursor: () => {
-        const id = annotationAtCursor(view);
+        const id = annotationAt(view.state);
         if (id === null) return false;
         watching.open(id);
         return true;

@@ -2,6 +2,7 @@
 // attente validée avant de quitter la note (autre onglet, colonne fermée), deux colonnes sur la même note.
 import { EditorView } from "@codemirror/view";
 import { describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import {
   annotatedOutcome,
   delayedCommands,
@@ -170,6 +171,17 @@ describe("le panneau des annotations d'une colonne", () => {
     await settled();
     pane.destroy();
     expect(zone().childElementCount).toBe(0);
+  });
+
+  it("au clavier : Échap puis Tab passe du texte à la première carte, Maj+Tab y revient", async () => {
+    const { panes, cardsIn, editorView } = mount();
+    await (panes[0] as Pane).load("a.md");
+    await settled();
+    editorView().focus();
+    await userEvent.keyboard("{Escape}{Tab}");
+    expect(document.activeElement).toBe(cardsIn()[0]);
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(editorView().hasFocus).toBe(true);
   });
 
   it("deux colonnes sur la même note : la carte en modification de l'une se ferme quand l'autre supprime l'annotation", async () => {

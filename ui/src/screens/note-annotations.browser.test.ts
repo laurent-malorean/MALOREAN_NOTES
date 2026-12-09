@@ -1,12 +1,14 @@
 // La liaison de l'éditeur et du panneau des annotations d'une colonne : ce que l'éditeur dit va au panneau, ce que le
 // panneau demande va à l'éditeur ; réponses tardives (autre note, réponses inversées, colonne fermée, enregistrement
 // d'une carte) ignorées.
+import { undo } from "@codemirror/commands";
 import { EditorView } from "@codemirror/view";
 import { describe, expect, it } from "vitest";
 import {
   annotatedOutcome,
   changedOutcome,
   delayedCommands,
+  removedOutcome,
 } from "../../test-support/annotation-commands";
 import { lastCommand } from "../../test-support/annotation-editor";
 import { annotationsOf, delayedAnnotations } from "../../test-support/annotations-read";
@@ -260,3 +262,151 @@ describe("annotation en attente", () => {
 function annotatedEditorText() {
   return "Le ==client==[^a-5555] a refusé hier.\n\n[^a-5555]: Qui ?\n";
 }
+
+describe("les cartes", () => {
+  it("un clic sur une carte va au passage ; un clic sur son texte y va et la modifie ; Échap rend l'ancien texte", async () => {
+    const { parent, requests } = await mount();
+    (cards()[1]?.querySelector(".annotation-quote") as HTMLElement).click();
+    expect(parent.querySelector(".cm-annotation-flash")?.textContent).toBe("le devis");
+    expect(field()).toBeNull();
+    (cards()[0]?.querySelector(".annotation-text") as HTMLElement).click();
+    expect(parent.querySelector(".cm-annotation-flash")?.textContent).toBe("client");
+    expect(document.activeElement).toBe(field());
+    write("Autre");
+    press(field() as HTMLTextAreaElement, "Escape");
+    expect(field()).toBeNull();
+    expect(cards()[0]?.querySelector(".annotation-text")?.textContent).toBe("Prix ?");
+    expect(requests).toHaveLength(0);
+    expect(document.activeElement).toBe(cards()[0]);
+  });
+
+  it("Entrée enregistre : le texte de la note change, l'annonce dit « enregistrée », le focus revient à la carte", async () => {
+    const { editor, requests } = await mount();
+    const card = cards()[0] as HTMLElement;
+    card.focus();
+    press(card, "Enter");
+    write("Prix exact ?");
+    press(field() as HTMLTextAreaElement, "Enter");
+    lastCommand(requests).respond(changedOutcome(NOTE, "a-1111", "Prix exact ?"));
+    await settled();
+    await settled();
+    expect(editor.content()).toContain("[^a-1111]: Prix exact ?");
+    expect(cards()[0]?.querySelector(".annotation-text")?.textContent).toBe("Prix exact ?");
+    expect(status()).toBe("Annotation enregistrée");
+    expect(document.activeElement).toBe(cards()[0]);
+  });
+
+  it("un refus de Rust garde la carte en modification avec le texte tapé", async () => {
+    const { requests } = await mount();
+    (cards()[0]?.querySelector(".annotation-text") as HTMLElement).click();
+    write("Autre");
+    press(field() as HTMLTextAreaElement, "Enter");
+    lastCommand(requests).respond({ kind: "refused", reason: "unknownAnnotation" });
+    await settled();
+    expect(field()?.value).toBe("Autre");
+    expect(field()?.getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("le bouton « Supprimer l'annotation » la supprime : le passage reste, l'annonce dit « supprimée »", async () => {
+    const { editor, requests } = await mount();
+    const remove = cards()[1]?.querySelector<HTMLButtonElement>(
+      ".annotation-delete",
+    ) as HTMLButtonElement;
+    expect(remove.getAttribute("aria-label")).toBe("Supprimer l'annotation");
+    remove.click();
+    lastCommand(requests).respond(removedOutcome(NOTE, "a-2222"));
+    await settled();
+    await settled();
+    expect(editor.content()).toContain("a refusé le devis hier.");
+    expect(ids()).toEqual(["a-1111"]);
+    expect(status()).toBe("Annotation supprimée");
+  });
+
+  it("au clavier, la suppression passe le focus à la carte voisine, puis au texte quand il n'en reste aucune", async () => {
+    const { requests, view, editor } = await mount();
+    const remove = () =>
+      cards()[0]?.querySelector<HTMLButtonElement>(".annotation-delete") as HTMLButtonElement;
+    remove().focus();
+    remove().dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }));
+    lastCommand(requests).respond(removedOutcome(NOTE, "a-1111"));
+    await settled();
+    await settled();
+    expect(document.activeElement).toBe(cards()[0]);
+    remove().dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }));
+    lastCommand(requests).respond(removedOutcome(editor.content(), "a-2222"));
+    await settled();
+    await settled();
+    expect(view.hasFocus).toBe(true);
+  });
+
+  it("Échap sur une carte rend le focus au texte ; les flèches passent d'une carte à l'autre", async () => {
+    const { view } = await mount();
+    const [first, second] = cards() as [HTMLElement, HTMLElement];
+    first.focus();
+    press(first, "ArrowDown");
+    expect(document.activeElement).toBe(second);
+    press(second, "Escape");
+    expect(view.hasFocus).toBe(true);
+  });
+
+  it("le focus sur une carte met son passage en évidence dans le texte, sans le faire défiler", async () => {
+    const { parent } = await mount();
+    const card = cards()[1] as HTMLElement;
+    card.focus();
+    expect(parent.querySelector(".cm-annotation-focused")?.textContent).toBe("le devis");
+    (document.activeElement as HTMLElement).blur();
+    expect(parent.querySelector(".cm-annotation-focused")).toBeNull();
+  });
+
+  it("le curseur dans un passage met sa carte en évidence, jusqu'à ce qu'il en sorte", async () => {
+    const { view } = await mount();
+    view.dispatch({ selection: { anchor: NOTE.indexOf("devis") } });
+    await settled();
+    const current = () => cards().map((card) => card.classList.contains("annotation-card-current"));
+    expect(current()).toEqual([false, true]);
+    view.dispatch({ selection: { anchor: 0 } });
+    await settled();
+    expect(current()).toEqual([false, false]);
+  });
+
+  it("ouvrir l'annotation du curseur met sa carte en modification ; Entrée rend le focus au texte", async () => {
+    const { editor, view, requests } = await mount();
+    view.dispatch({ selection: { anchor: NOTE.indexOf("client") + 1 } });
+    expect(editor.annotations.openAtCursor()).toBe(true);
+    await settled();
+    expect(document.activeElement).toBe(field());
+    write("Prix ou délai ?");
+    press(field() as HTMLTextAreaElement, "Enter");
+    lastCommand(requests).respond(changedOutcome(NOTE, "a-1111", "Prix ou délai ?"));
+    await settled();
+    await settled();
+    expect(view.hasFocus).toBe(true);
+  });
+
+  it("une carte en modification se ferme quand son annotation disparaît (texte venu d'ailleurs)", async () => {
+    const { editor } = await mount();
+    (cards()[0]?.querySelector(".annotation-text") as HTMLElement).click();
+    write("Texte perdu");
+    editor.reload("Le client a refusé ==le devis==[^a-2222] hier.\n\n[^a-2222]: Délai ?\n");
+    await settled();
+    await settled();
+    expect(ids()).toEqual(["a-2222"]);
+    expect(field()).toBeNull();
+    expect(status()).toBe("Annotation supprimée");
+  });
+
+  it("annonce une annotation retirée avec son passage, puis rendue par Cmd+Z", async () => {
+    const { view } = await mount();
+    const from = NOTE.indexOf("client");
+    view.dispatch({ changes: { from, to: from + "client".length }, userEvent: "delete" });
+    await settled();
+    await settled();
+    expect(ids()).toEqual(["a-2222"]);
+    expect(status()).toBe("Annotation retirée avec son passage");
+    undo(view);
+    await settled();
+    await settled();
+    expect(ids()).toEqual(["a-1111", "a-2222"]);
+    expect(status()).toBe("Annotation ajoutée");
+  });
+});

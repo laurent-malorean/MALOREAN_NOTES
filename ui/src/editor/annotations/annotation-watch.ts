@@ -1,13 +1,15 @@
 // Ce que l'éditeur dit de ses annotations à qui l'écoute (le panneau des annotations et son annonce vocale) : chaque
-// nouvelle liste, avec la nature de chacun de ses changements, le début et la fin d'une annotation en attente, et
-// l'annotation à ouvrir. Un autre état montré (`editor.show`) remet la liste à « rien de lu ». Aucune règle de lecture
-// ici : on ne compare que des identifiants et des textes rendus par Rust.
-import type { EditorState, Transaction } from "@codemirror/state";
+// nouvelle liste, avec la nature de chacun de ses changements, le début et la fin d'une annotation en attente,
+// l'annotation à ouvrir et celle du passage où est le curseur. Un autre état montré (`editor.show`) remet la liste à
+// « rien de lu ». Aucune règle de lecture ici : on ne compare que des identifiants et des textes rendus par Rust.
+import type { AnnotationType, EditorState, Transaction } from "@codemirror/state";
 import { type EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import type { AnnotationsItem } from "../../bridge/annotations";
-import { readAfterTyping, removedAnnotation } from "./annotation-change";
+import { annotationChange, readAfterTyping, removedAnnotation } from "./annotation-change";
 import { readAnnotationsIn, setAnnotations } from "./annotation-field";
+import { isTyping } from "./annotation-filters";
 import { pendingIn } from "./annotation-pending";
+import { annotationAt } from "./annotation-reveal";
 
 /**
  * La nature d'un changement de la liste : annotation ajoutée (Annoter, ou rendue par un Cmd+Z), enregistrée (son texte a
@@ -31,15 +33,29 @@ export interface AnnotationsWatcher {
   pending?(active: boolean): void;
   /** L'annotation `id` est à ouvrir (curseur dans son passage). */
   open?(id: string): void;
+  /** Le curseur entre dans le passage de l'annotation `id`, ou sort de tout passage (`null`). */
+  current?(id: string | null): void;
 }
 
-/** Ce qui s'est passé depuis la dernière lecture posée : les annotations supprimées par « Supprimer ». */
+/**
+ * Ce qui s'est passé depuis la dernière lecture posée : les annotations supprimées par « Supprimer », et la liste d'où
+ * partent les changements dits à la lecture suivante.
+ */
 class Watch {
   private readonly removed = new Set<string>();
+  /**
+   * La liste dite en dernier pour une lecture ou pour un geste de l'utilisateur. Un texte venu d'ailleurs, annuler ou
+   * rétablir peut défaire puis refaire les passages avant que Rust les relise : rien n'est dit avant la lecture, qui
+   * compare à cette liste.
+   */
+  private base: AnnotationsItem | null = null;
+  /** L'annotation du passage où est le curseur, déjà dite. */
+  private at: string | null = null;
 
   constructor(
     view: EditorView,
     private readonly watchers: ReadonlySet<AnnotationsWatcher>,
+    private readonly fromElsewhere: AnnotationType<boolean>,
   ) {
     this.tell((watcher) => watcher.list?.(readAnnotationsIn(view.state), []));
   }
@@ -53,13 +69,39 @@ class Watch {
       if (id !== undefined) this.removed.add(id);
     }
     this.tellPending(update.startState, update.state);
+    this.tellList(update, read);
+    if (read) this.removed.clear();
+    this.tellCurrent(update.state);
+  }
+
+  /** La liste, si elle a changé, avec ses changements ; ceux d'un texte venu d'ailleurs attendent la lecture. */
+  private tellList(update: ViewUpdate, read: Transaction | undefined) {
     const before = readAnnotationsIn(update.startState);
     const after = readAnnotationsIn(update.state);
-    if (before !== after) {
-      const changes = before === null || after === null ? [] : this.changes(before, after, read);
-      this.tell((watcher) => watcher.list?.(after, changes));
-    }
-    if (read) this.removed.clear();
+    if (before === after) return;
+    const foreign = !read && update.transactions.some((t) => this.foreign(t));
+    const from = read ? this.base : before;
+    const changes =
+      from === null || after === null || foreign ? [] : this.changes(from, after, read);
+    if (!foreign) this.base = after;
+    this.tell((watcher) => watcher.list?.(after, changes));
+  }
+
+  /** L'annotation du passage où est le curseur, si elle a changé. */
+  private tellCurrent(state: EditorState) {
+    const at = annotationAt(state);
+    if (at === this.at) return;
+    this.at = at;
+    this.tell((watcher) => watcher.current?.(at));
+  }
+
+  /** Un changement du texte qui ne vient ni de la frappe de l'utilisateur ni d'un geste d'annotation. */
+  private foreign(transaction: Transaction): boolean {
+    return (
+      transaction.docChanged &&
+      transaction.annotation(annotationChange) !== true &&
+      !isTyping(transaction, this.fromElsewhere)
+    );
   }
 
   private tellPending(before: EditorState, after: EditorState) {
@@ -101,10 +143,10 @@ class Watch {
 }
 
 /** L'écoute des annotations d'un éditeur : son greffon, et de quoi s'abonner (rend de quoi se désabonner). */
-export function annotationWatch() {
+export function annotationWatch(fromElsewhere: AnnotationType<boolean>) {
   const watchers = new Set<AnnotationsWatcher>();
   return {
-    extension: ViewPlugin.define((view) => new Watch(view, watchers)),
+    extension: ViewPlugin.define((view) => new Watch(view, watchers, fromElsewhere)),
     /** Dit à qui écoute d'ouvrir l'annotation `id`. */
     open(id: string) {
       for (const watcher of watchers) watcher.open?.(id);

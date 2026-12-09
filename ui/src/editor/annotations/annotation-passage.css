@@ -36,3 +36,9 @@
     animation-timing-function: steps(1, end);
   }
 }
+
+/* Le passage de la carte d'annotation qui a le focus : le fond de la mise en évidence, tant que la carte le garde ; le
+   texte ne défile pas. */
+.editor .cm-annotation-focused {
+  background: var(--annotation-passage-current-background);
+}
