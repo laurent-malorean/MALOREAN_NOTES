@@ -217,6 +217,7 @@ fn while_running(
     thread::scope(|scope| {
         let running = scope.spawn(|| {
             session.send_to_codex("Bonjour", None, settings, |item| {
+                #[expect(clippy::unused_result_ok, reason = "code de test : le test a pu cesser d'écouter ; il vérifie ce qu'il a reçu")]
                 sender.send(item).ok();
             })
         });

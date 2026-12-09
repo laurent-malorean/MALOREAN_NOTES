@@ -77,7 +77,15 @@ impl Channel {
 
     /// Écrit `value` sur une ligne ; un programme déjà fini ne lit plus rien, et sa fin le dira.
     fn send(&mut self, value: &Value) {
+        #[expect(
+            clippy::unused_result_ok,
+            reason = "un programme déjà fini ne lit plus rien ; sa fin, lue sur sa sortie, le dit"
+        )]
         writeln!(self.input, "{value}").ok();
+        #[expect(
+            clippy::unused_result_ok,
+            reason = "un programme déjà fini ne lit plus rien ; sa fin, lue sur sa sortie, le dit"
+        )]
         self.input.flush().ok();
     }
 
@@ -269,6 +277,10 @@ impl CodexAppServer {
             })
             .and_then(Result::ok);
         drop(channel);
+        #[expect(
+            clippy::unused_result_ok,
+            reason = "la réponse est déjà lue ; la fin du programme n'apporte rien de plus"
+        )]
         child.wait().ok();
         Ok(answered)
     }
@@ -331,6 +343,10 @@ impl Codex for CodexAppServer {
             command.arg("logout").stderr(Stdio::null());
         })?;
         drop(stdin);
+        #[expect(
+            clippy::unused_result_ok,
+            reason = "la sortie est seulement vidée ; le code de fin, lu juste après, dit si la déconnexion a réussi"
+        )]
         std::io::copy(&mut BufReader::new(stdout), &mut std::io::sink()).ok();
         if self.wait()? {
             Ok(())
@@ -417,6 +433,10 @@ impl Codex for CodexAppServer {
         if let Some(child) = running.child.as_mut() {
             running.stopped = true;
             // Un programme déjà terminé ne peut plus être tué : le tour s'achève de lui-même.
+            #[expect(
+                clippy::unused_result_ok,
+                reason = "un programme déjà terminé ne peut plus être tué : le tour s'achève de lui-même"
+            )]
             child.kill().ok();
         }
     }
