@@ -3,7 +3,7 @@
 # (un petit programme shell qui vérifie son environnement et écrit un rapport), dans un faux dossier personnel :
 # la construction n'a pas lieu et rien de réel n'est touché. Le dernier contrôle construit l'interface deux fois (avec et sans code d'essai).
 #   rapport réussi -> sortie 0 ; échoué -> 1 avec la raison lisible ; aucun rapport, rapport illisible, programme
-#   bloqué (tué au délai) -> 2 ; espaces de travail préparés (image, deux PDF, carte mentale copiée à l'identique, 400 notes) ;
+#   bloqué (tué au délai), écran verrouillé (avant ou pendant) -> 2 ; espaces de travail préparés (image, deux PDF, carte mentale copiée à l'identique, 400 notes) ;
 #   préférences et notes de l'utilisateur intactes ; langue de l'interface de l'essai fixée au français ; modèle de sens cloné ; la barrière n'appelle pas l'essai.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -41,10 +41,22 @@ case "$FAKE" in
   report) printf '%s' "$FAKE_REPORT" > "$MALOREAN_ESSAI" ;;
   nothing) exit 0 ;;
   hang) sleep 60 ;;
+  lock) : > "$LOCK"; sleep 60 ;;
 esac
 APP
 chmod +x "$fake"
 export ESSAI_APPLICATION=$fake FAKE_FIXTURES=$ROOT/ui/test-support/essai
+# Faux ioreg : l'écran est verrouillé tant que le fichier $LOCK existe (jamais le vrai état du Mac, verrouillé ou non
+# pendant une CI).
+export LOCK=$work/ecran-verrouille
+mkdir -p "$work/bin"
+cat > "$work/bin/ioreg" <<'IOREG'
+#!/usr/bin/env bash
+printf '<key>CGSSessionScreenIsLocked</key>\n'
+if [ -e "$LOCK" ]; then printf '<true/>\n'; else printf '<false/>\n'; fi
+IOREG
+chmod +x "$work/bin/ioreg"
+export PATH=$work/bin:$PATH
 
 run() { FAKE=$1 FAKE_REPORT=${2:-} scripts/essai-application.sh >"$work/sortie.txt" 2>&1; }
 expect_exit() {
@@ -82,6 +94,19 @@ expect_output "délai de 4 s dépassé" "programme bloqué"
 [ $((SECONDS - before)) -lt 30 ] || fail "programme bloqué : le délai n'a pas été tenu"
 sleep 1
 ! pgrep -f "$work/fausse-application" >/dev/null || fail "programme bloqué : il tourne encore"
+
+# 3 bis. écran verrouillé : l'essai ne commence pas ; verrouillé en route, il s'arrête aussitôt et le dit
+: > "$LOCK"
+expect_exit 2 "écran verrouillé au lancement" report "$good_report"
+expect_output "écran verrouillé" "écran verrouillé au lancement"
+! grep -q "Lancement" "$work/sortie.txt" || fail "écran verrouillé au lancement : l'application a été lancée"
+rm -f "$LOCK"
+expect_exit 2 "écran verrouillé en route" lock
+expect_output "écran verrouillé" "écran verrouillé en route"
+! grep -q "délai de" "$work/sortie.txt" || fail "écran verrouillé en route : l'arrêt a attendu le délai"
+rm -f "$LOCK"
+sleep 1
+! pgrep -f "$work/fausse-application" >/dev/null || fail "écran verrouillé en route : l'application tourne encore"
 
 # 4. rien de l'utilisateur touché ; son modèle cloné pour l'essai
 grep -q "ceux de l utilisateur" "$SUPPORT/com.malorean.notes/preferences.json" || fail "les préférences de l'utilisateur ont changé"

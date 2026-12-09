@@ -6,11 +6,11 @@ use std::fmt;
 use crate::FileName;
 use crate::attachment_name::encoded;
 use crate::default_names::untitled;
+use crate::file_name::ATTACHMENT_SUFFIX;
 
 /// Ce qu'un nom de fichier du Mac ne peut pas contenir, remplacé dans le nom proposé.
 const REFUSED_IN_NAME: [char; 2] = ['/', ':'];
 const NAME_REPLACEMENT: &str = "-";
-const ATTACHMENT_SUFFIX: &str = ".assets";
 
 /// Le format d'un fichier exporté.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

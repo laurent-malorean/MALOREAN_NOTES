@@ -77,7 +77,8 @@ export interface CanvasViewOptions {
   readonly chooseMedia: () => Promise<string | null>;
   /** Demande un texte ; `null` si on annule. */
   readonly askText: (question: string, initial: string, confirm: string) => Promise<string | null>;
-  readonly copy: (text: string) => void;
+  /** Copie le texte dans le presse-papiers ; la promesse échoue si le presse-papiers le refuse. */
+  readonly copy: (text: string) => Promise<unknown>;
   /** Les actions « Canvas : exporter en image » et « Canvas : aller à un groupe » (bouton, menu du clic droit). */
   readonly exportImage: () => void;
   readonly goToGroup: () => void;

@@ -42,6 +42,7 @@ mod fs_trash;
 mod fs_watcher;
 mod json_preferences;
 mod json_preferences_damaged;
+mod json_preferences_discarded;
 mod local_socket;
 mod locales_catalogs;
 mod logged;

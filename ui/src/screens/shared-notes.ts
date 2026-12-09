@@ -4,7 +4,7 @@ import type { NoteContent } from "../bridge/generated/NoteContent";
 import type { SaveResult } from "../bridge/generated/SaveResult";
 import type { Editor } from "../editor/editor";
 import { type Autosave, createAutosave, type Scheduler, timerScheduler } from "../state/autosave";
-import { reactionToChange } from "../state/external-change";
+import { isNoteNotFound, reactionToChange } from "../state/external-change";
 import { VERSION_DELAY_MS } from "../state/history";
 
 /** Ce que les notes partagées demandent à Rust, par le pont. */
@@ -153,7 +153,14 @@ class SharedNoteList implements SharedNotes {
     const note = this.of.get(viewer);
     if (!note?.autosave) return;
     const editing = note.autosave;
-    const disk = await this.options.backend.readNote(note.path).catch(() => null);
+    let disk: NoteContent | null;
+    try {
+      disk = await this.options.backend.readNote(note.path);
+    } catch (error) {
+      // Seule une note introuvable est supprimée ; un disque qui ne se lit pas est une erreur dite telle quelle.
+      if (!isNoteNotFound(error)) return this.options.events.error(error);
+      disk = null;
+    }
     const reaction = reactionToChange(disk, editing.fingerprint(), editing.isIdle());
     if (reaction.kind === "reload") {
       editing.adopt(reaction.fingerprint);

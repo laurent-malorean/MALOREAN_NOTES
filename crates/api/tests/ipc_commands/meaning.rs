@@ -300,6 +300,10 @@ fn the_cancel_command_stops_the_download_in_progress() {
         Ok(Value::Null)
     );
     for _ in 0..8 {
+        #[expect(
+            clippy::unused_result_ok,
+            reason = "code de test : le téléchargement annulé a pu cesser d'attendre ses autorisations"
+        )]
         allow.send(()).ok();
     }
     let message = error_message(downloading.join().unwrap());

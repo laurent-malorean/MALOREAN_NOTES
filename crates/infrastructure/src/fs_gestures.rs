@@ -19,6 +19,8 @@ use serde::{Deserialize, Serialize};
 const FOLDER: &str = ".pending-gestures";
 const EXTENSION: &str = "json";
 const TEMPORARY_EXTENSION: &str = "tmp";
+/// Ce qui suit le nom d'un geste illisible mis de côté : il n'est plus lu comme un geste.
+const SET_ASIDE_SUFFIX: &str = ".illisible";
 
 /// Un pas, tel qu'il est écrit dans le fichier du geste.
 #[derive(Debug, Serialize, Deserialize)]
@@ -96,7 +98,8 @@ impl FsPendingGestures {
         Ok(ids)
     }
 
-    /// Le geste du fichier `id` ; rien s'il est illisible (il est alors retiré, et dit au journal).
+    /// Le geste du fichier `id` ; rien s'il est illisible (il est alors mis de côté, et dit au
+    /// journal).
     fn read(&self, id: GestureId) -> Result<Option<Gesture>, StoreError> {
         let text = fs::read_to_string(self.file(id)).map_err(|e| unavailable(&e))?;
         let steps: Option<Vec<GestureStep>> = serde_json::from_str::<Vec<StepFile>>(&text)
@@ -105,12 +108,29 @@ impl FsPendingGestures {
         if steps.is_none() {
             tracing::warn!(
                 operation = "read-pending-gesture",
-                result = "removed",
-                "geste en attente illisible : retiré"
+                result = "set-aside",
+                "geste en attente illisible : mis de côté"
             );
-            self.end(id)?;
+            self.set_aside(id)?;
         }
         Ok(steps.map(Gesture::new))
+    }
+
+    /// Met le fichier illisible du geste `id` de côté, sous un nom qui n'est plus celui d'un geste
+    /// et n'écrase aucune copie : `<id>.json.illisible`, sinon `-2`, `-3`… Il contient le texte des
+    /// notes que le geste devait réécrire : il n'est jamais effacé.
+    fn set_aside(&self, id: GestureId) -> Result<(), StoreError> {
+        let mut base = self.file(id).into_os_string();
+        base.push(SET_ASIDE_SUFFIX);
+        let mut free = PathBuf::from(&base);
+        let mut number = 1;
+        while free.exists() {
+            number += 1;
+            let mut name = base.clone();
+            name.push(format!("-{number}"));
+            free = PathBuf::from(name);
+        }
+        fs::rename(self.file(id), free).map_err(|e| unavailable(&e))
     }
 }
 

@@ -288,6 +288,7 @@ impl ClaudeCodeCli {
         self.turn().reason = errors.map(read_reason);
         // Un programme qui s'arrête sans tout lire ne garde pas le message : sa fin, lue sur sa
         // sortie, dit ce qu'il en est.
+        #[expect(clippy::unused_result_ok, reason = "sa fin, lue sur sa sortie, le dit")]
         stdin.write_all(message.as_bytes()).ok();
         Ok((stdout, guard))
     }
@@ -409,6 +410,10 @@ impl ClaudeCode for ClaudeCodeCli {
         })?;
         drop(stdin);
         // Ce qu'il écrit n'est pas lu : seule sa fin compte.
+        #[expect(
+            clippy::unused_result_ok,
+            reason = "ce que le programme écrit n'est pas lu : seule sa fin compte, rendue par `wait`"
+        )]
         std::io::copy(&mut BufReader::new(stdout), &mut std::io::sink()).ok();
         if self.wait()? {
             Ok(())
@@ -473,6 +478,10 @@ impl ClaudeCode for ClaudeCodeCli {
         if let Some(child) = turn.child.as_mut() {
             turn.stopped = true;
             // Un programme déjà terminé ne peut plus être tué : le tour s'achève de lui-même.
+            #[expect(
+                clippy::unused_result_ok,
+                reason = "un programme déjà terminé ne peut plus être tué : le tour s'achève de lui-même"
+            )]
             child.kill().ok();
         }
     }

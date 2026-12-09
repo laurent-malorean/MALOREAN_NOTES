@@ -1,31 +1,113 @@
 //! L'espace de travail dont l'historique suit les notes : chaque déplacement, renommage, mise
 //! à la corbeille et restauration fait par l'application emporte l'historique de la note (ou
 //! des notes du dossier) avec elle.
+//!
+//! Le fichier est la seule vérité, comme pour l'index : si l'historique ne peut pas suivre un
+//! changement déjà fait, le changement réussit quand même et le journal technique le dit
+//! (`follow-history`, `versions-left-behind`). Les versions restées derrière une note sont
+//! rattachées de nouveau au prochain déplacement de la même note.
 
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use domain::{AttachmentName, FileName, Folder, NotePath};
+use domain::{AttachmentName, FileName, Folder, HasErrorText, NotePath};
 
 use crate::{
-    AttachmentLocation, History, HistoryPlace, IndexedNote, NoteGuard, NoteStamp, NoteStore,
-    StoreError, StoredNote, TrashContents,
+    AppError, AttachmentLocation, History, HistoryPlace, IndexedNote, NoteGuard, NoteStamp,
+    NoteStore, StoreError, StoredNote, TrashContents,
 };
 
 use HistoryPlace::{Trash, Workspace};
+
+/// Une note désignée avec la place de son historique.
+type Placed = (HistoryPlace, NotePath);
+
+/// Pour une note, les places où des versions sont restées quand elle a changé de chemin.
+type LeftBehind = HashMap<Placed, Vec<Placed>>;
 
 /// L'espace de travail `store`, dont `history` suit les notes.
 #[derive(Debug, Clone)]
 pub struct VersionedStore {
     store: Arc<dyn NoteStore>,
     history: Arc<dyn History>,
+    left_behind: Arc<Mutex<LeftBehind>>,
 }
 
 impl VersionedStore {
     /// L'espace de travail `store`, dont l'historique `history` suit les notes.
     #[must_use]
     pub fn new(store: Arc<dyn NoteStore>, history: Arc<dyn History>) -> Self {
-        Self { store, history }
+        Self {
+            store,
+            history,
+            left_behind: Arc::default(),
+        }
     }
+
+    fn left_behind(&self) -> MutexGuard<'_, LeftBehind> {
+        self.left_behind
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// L'historique de la note `from` (et celui qu'elle avait laissé derrière elle) suit la note
+    /// arrivée à `to` ; ce qui ne suit pas reste noté pour le prochain déplacement.
+    fn follow_note(
+        &self,
+        (from_place, from): (HistoryPlace, &NotePath),
+        to: (HistoryPlace, &NotePath),
+    ) {
+        let mut places = vec![(from_place, from.clone())];
+        places.extend(
+            self.left_behind()
+                .remove(&(from_place, from.clone()))
+                .unwrap_or_default(),
+        );
+        let mut failure = None;
+        let still: Vec<Placed> = places
+            .into_iter()
+            .filter(|(place, note)| {
+                let moved = self.history.move_note_versions((*place, note), to);
+                moved.map_err(|error| failure = Some(error)).is_err()
+            })
+            .collect();
+        if let Some(error) = failure {
+            warn_left_behind(error);
+            self.left_behind().insert((to.0, to.1.clone()), still);
+        }
+    }
+
+    /// L'historique des notes du dossier `from` suit le dossier arrivé à `to` ; les versions
+    /// laissées derrière une de ses notes restent rattachées à la note, à son nouveau chemin.
+    fn follow_folder(&self, from: (HistoryPlace, &Folder), to: (HistoryPlace, &Folder)) {
+        if let Err(error) = self.history.move_folder_versions(from, to) {
+            warn_left_behind(error);
+        }
+        let mut left_behind = self.left_behind();
+        let inside: Vec<Placed> = left_behind
+            .keys()
+            .filter(|(place, note)| *place == from.0 && note.folder().is_within(from.1))
+            .cloned()
+            .collect();
+        for key in inside {
+            if let Some(places) = left_behind.remove(&key) {
+                let note = &key.1;
+                let moved = NotePath::new(note.folder().moved(from.1, to.1), note.name().clone());
+                left_behind.insert((to.0, moved), places);
+            }
+        }
+    }
+}
+
+/// Le journal technique dit qu'un historique n'a pas suivi sa note : le changement de fichier,
+/// déjà fait, n'est pas annulé.
+fn warn_left_behind(error: StoreError) {
+    tracing::warn!(
+        operation = "follow-history",
+        result = "versions-left-behind",
+        code = AppError::from(error).error_text().key(),
+        "l'historique n'a pas pu suivre une note déplacée : ses versions sont restées à l'ancien chemin"
+    );
 }
 
 impl NoteStore for VersionedStore {
@@ -59,8 +141,8 @@ impl NoteStore for VersionedStore {
 
     fn move_note(&self, from: &NotePath, to: &NotePath) -> Result<(), StoreError> {
         self.store.move_note(from, to)?;
-        self.history
-            .move_note_versions((Workspace, from), (Workspace, to))
+        self.follow_note((Workspace, from), (Workspace, to));
+        Ok(())
     }
 
     fn names(&self, folder: &Folder) -> Result<Vec<FileName>, StoreError> {
@@ -77,8 +159,8 @@ impl NoteStore for VersionedStore {
 
     fn move_folder(&self, from: &Folder, to: &Folder) -> Result<(), StoreError> {
         self.store.move_folder(from, to)?;
-        self.history
-            .move_folder_versions((Workspace, from), (Workspace, to))
+        self.follow_folder((Workspace, from), (Workspace, to));
+        Ok(())
     }
 
     fn trash(&self) -> Result<TrashContents, StoreError> {
@@ -87,26 +169,26 @@ impl NoteStore for VersionedStore {
 
     fn trash_note(&self, note: &NotePath, at: &NotePath) -> Result<(), StoreError> {
         self.store.trash_note(note, at)?;
-        self.history
-            .move_note_versions((Workspace, note), (Trash, at))
+        self.follow_note((Workspace, note), (Trash, at));
+        Ok(())
     }
 
     fn trash_folder(&self, folder: &Folder, at: &Folder) -> Result<(), StoreError> {
         self.store.trash_folder(folder, at)?;
-        self.history
-            .move_folder_versions((Workspace, folder), (Trash, at))
+        self.follow_folder((Workspace, folder), (Trash, at));
+        Ok(())
     }
 
     fn restore_note(&self, at: &NotePath, to: &NotePath) -> Result<(), StoreError> {
         self.store.restore_note(at, to)?;
-        self.history
-            .move_note_versions((Trash, at), (Workspace, to))
+        self.follow_note((Trash, at), (Workspace, to));
+        Ok(())
     }
 
     fn restore_folder(&self, at: &Folder, to: &Folder) -> Result<(), StoreError> {
         self.store.restore_folder(at, to)?;
-        self.history
-            .move_folder_versions((Trash, at), (Workspace, to))
+        self.follow_folder((Trash, at), (Workspace, to));
+        Ok(())
     }
 
     fn empty_trash(&self) -> Result<(), StoreError> {
@@ -271,5 +353,168 @@ mod tests {
         assert!(store.trash_note(&path("c.md"), &path("c.md")).is_err());
         assert_eq!(kept(&history, "a.md").as_deref(), Some("a.md"));
         assert_eq!(kept(&history, "b.md").as_deref(), Some("b.md"));
+    }
+
+    /// Un historique qui refuse de déplacer des versions tant que `failing` est vrai.
+    #[derive(Debug, Default)]
+    struct FlakyHistory {
+        kept: MemoryHistory,
+        failing: std::sync::atomic::AtomicBool,
+    }
+
+    impl FlakyHistory {
+        fn fail(&self, failing: bool) {
+            self.failing
+                .store(failing, std::sync::atomic::Ordering::SeqCst);
+        }
+
+        fn refused(&self) -> Result<(), StoreError> {
+            if self.failing.load(std::sync::atomic::Ordering::SeqCst) {
+                Err(StoreError::Unavailable("historique".into()))
+            } else {
+                Ok(())
+            }
+        }
+    }
+
+    impl History for FlakyHistory {
+        fn versions(&self, note: &NotePath) -> Result<Vec<Version>, StoreError> {
+            self.kept.versions(note)
+        }
+
+        fn read_version(&self, note: &NotePath, version: &Version) -> Result<String, StoreError> {
+            self.kept.read_version(note, version)
+        }
+
+        fn write_version(
+            &self,
+            note: &NotePath,
+            version: &Version,
+            content: &str,
+        ) -> Result<(), StoreError> {
+            self.kept.write_version(note, version, content)
+        }
+
+        fn remove_versions(&self, note: &NotePath, versions: &[Version]) -> Result<(), StoreError> {
+            self.kept.remove_versions(note, versions)
+        }
+
+        fn move_note_versions(
+            &self,
+            from: (HistoryPlace, &NotePath),
+            to: (HistoryPlace, &NotePath),
+        ) -> Result<(), StoreError> {
+            self.refused()?;
+            self.kept.move_note_versions(from, to)
+        }
+
+        fn move_folder_versions(
+            &self,
+            from: (HistoryPlace, &Folder),
+            to: (HistoryPlace, &Folder),
+        ) -> Result<(), StoreError> {
+            self.refused()?;
+            self.kept.move_folder_versions(from, to)
+        }
+
+        fn empty_trash(&self) -> Result<(), StoreError> {
+            self.kept.empty_trash()
+        }
+    }
+
+    /// Un espace de travail dont chaque note a une version, et dont l'historique refuse de suivre.
+    fn flaky(notes: &[&str]) -> (VersionedStore, Arc<FlakyHistory>) {
+        let contents: Vec<(&str, &str)> = notes.iter().map(|n| (*n, "# Note")).collect();
+        let history = Arc::new(FlakyHistory::default());
+        for note in notes {
+            history
+                .write_version(&path(note), &version(), note)
+                .unwrap();
+        }
+        history.fail(true);
+        let store = Arc::new(InMemoryNoteStore::with_notes(&contents));
+        (VersionedStore::new(store, history.clone()), history)
+    }
+
+    /// Les lignes du journal technique qui disent qu'un historique n'a pas suivi sa note.
+    fn left_behind(events: &[crate::testing::RecordedEvent]) -> usize {
+        events
+            .iter()
+            .filter(|event| {
+                event.level == tracing::Level::WARN
+                    && event.fields.get("operation").map(String::as_str) == Some("follow-history")
+                    && event.fields.get("result").map(String::as_str)
+                        == Some("versions-left-behind")
+                    && event.fields.get("code").map(String::as_str)
+                        == Some("erreurs-stockage-indisponible")
+            })
+            .count()
+    }
+
+    #[test]
+    fn a_move_whose_history_does_not_follow_still_succeeds_and_says_so_in_the_technical_log() {
+        let (store, _) = flaky(&["a.md", "Travail/b.md"]);
+        let events = crate::testing::recorded_events(|| {
+            store.move_note(&path("a.md"), &path("c.md")).unwrap();
+            store.trash_note(&path("c.md"), &path("c.md")).unwrap();
+            store.restore_note(&path("c.md"), &path("c.md")).unwrap();
+            store
+                .move_folder(&folder("Travail"), &folder("Boulot"))
+                .unwrap();
+            store
+                .trash_folder(&folder("Boulot"), &folder("Boulot"))
+                .unwrap();
+            store
+                .restore_folder(&folder("Boulot"), &folder("Boulot"))
+                .unwrap();
+        });
+        assert!(store.read(&path("c.md")).is_ok());
+        assert!(store.read(&path("Boulot/b.md")).is_ok());
+        assert_eq!(left_behind(&events), 6, "{events:?}");
+    }
+
+    #[test]
+    fn a_history_left_behind_follows_its_note_at_its_next_move() {
+        let (store, history) = flaky(&["a.md"]);
+        store.move_note(&path("a.md"), &path("b.md")).unwrap();
+        history.fail(false);
+        history
+            .write_version(
+                &path("b.md"),
+                &Version::parse("2026-11-19 10h00").unwrap(),
+                "b",
+            )
+            .unwrap();
+        store.move_note(&path("b.md"), &path("c.md")).unwrap();
+        assert_eq!(kept(&history.kept, "c.md").as_deref(), Some("a.md"));
+        assert_eq!(history.versions(&path("c.md")).unwrap().len(), 2);
+        assert_eq!(kept(&history.kept, "a.md"), None);
+    }
+
+    #[test]
+    fn a_history_left_behind_is_tried_again_until_it_follows() {
+        let (store, history) = flaky(&["a.md"]);
+        store.move_note(&path("a.md"), &path("b.md")).unwrap();
+        store.trash_note(&path("b.md"), &path("b.md")).unwrap();
+        history.fail(false);
+        store.restore_note(&path("b.md"), &path("c.md")).unwrap();
+        assert_eq!(kept(&history.kept, "c.md").as_deref(), Some("a.md"));
+    }
+
+    #[test]
+    fn a_history_left_behind_stays_with_its_note_when_its_folder_moves() {
+        let (store, history) = flaky(&["a.md"]);
+        store.create_folder(&folder("Travail")).unwrap();
+        store
+            .move_note(&path("a.md"), &path("Travail/a.md"))
+            .unwrap();
+        history.fail(false);
+        store
+            .move_folder(&folder("Travail"), &folder("Boulot"))
+            .unwrap();
+        store
+            .move_note(&path("Boulot/a.md"), &path("b.md"))
+            .unwrap();
+        assert_eq!(kept(&history.kept, "b.md").as_deref(), Some("a.md"));
     }
 }

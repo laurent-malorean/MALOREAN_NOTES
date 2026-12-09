@@ -1,0 +1,11 @@
+# Exceptions au contrôle des créations de dossiers (scripts/controle-creations-de-dossiers.sh, fiche 0171) : toute
+# création de dossier passe par `CreateFolder` ou `EnsureFolder`, sauf ici.
+# Une ligne par fichier : chemin | raison.
+# Une ligne qui ne correspond plus à rien est refusée : retirer l'exception avec le code qui la justifiait.
+crates/application/src/use_cases/folders.rs | le mécanisme lui-même : `CreateFolder` appelle `NoteStore::create_folder` après le refus du dossier des fiches ; `EnsureFolder` passe par lui
+crates/application/src/use_cases/crm_fiches.rs | les dossiers qu'un CRM ou un agenda 12 crée pour lui-même (son dossier des fiches et ses sous-dossiers) : la seule création qui a le droit d'entrer dans le dossier des fiches (fiche 0171)
+crates/application/src/indexed_store.rs | enveloppeur du port `NoteStore` : transmet la création reçue (décidée par le cas d'usage qui l'appelle)
+crates/application/src/favorites_store.rs | enveloppeur du port `NoteStore` : transmet la création reçue
+crates/application/src/keeping_store.rs | enveloppeur du port `NoteStore` : transmet la création reçue
+crates/application/src/versioned_store.rs | enveloppeur du port `NoteStore` : transmet la création reçue
+crates/api/src/commands/folders.rs | commande de l'écran « Nouveau dossier » : appelle `Session::create_folder`, qui passe par `CreateFolder`

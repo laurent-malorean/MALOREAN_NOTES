@@ -7,6 +7,7 @@ canvas-aller-groupe = Aller à un groupe
 canvas-changer-fichier = Changer le fichier
 canvas-ouvrir-lien = Ouvrir le lien externe
 canvas-copier-adresse = Copier l'adresse
+canvas-copie-impossible = L'adresse n'a pas pu être copiée dans le presse-papiers.
 canvas-changer-adresse = Changer l'adresse…
 canvas-zoomer-selection = Zoomer sur la sélection
 canvas-suivre-connexion = Suivre la connexion

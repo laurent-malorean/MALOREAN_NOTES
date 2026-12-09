@@ -67,6 +67,8 @@ export interface Mounted {
   notes: [string, boolean][];
   external: string[];
   copied: string[];
+  /** Le presse-papiers refuse la copie. */
+  copyRefused: boolean;
   notices: string[];
   /** Combien de fois le bouton « Exporter en image » et l'entrée « Aller à un groupe » ont lancé leur action. */
   launched: { exportImage: number; goToGroup: number };
@@ -148,6 +150,7 @@ export async function mount(canvas: CanvasItem = sample(), initial: Partial<Canv
     notes: [],
     external: [],
     copied: [],
+    copyRefused: false,
     notices: [],
     launched: { exportImage: 0, goToGroup: 0 },
     asked: [],
@@ -173,7 +176,10 @@ export async function mount(canvas: CanvasItem = sample(), initial: Partial<Canv
       m.asked.push([question, initialText, confirm]);
       return m.answers.text;
     },
-    copy: (text) => m.copied.push(text),
+    copy: async (text) => {
+      if (m.copyRefused) throw new Error("presse-papiers refusé");
+      m.copied.push(text);
+    },
     exportImage: () => void m.launched.exportImage++,
     goToGroup: () => void m.launched.goToGroup++,
     notice: (message) => m.notices.push(message),

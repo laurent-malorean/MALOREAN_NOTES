@@ -15,6 +15,8 @@ use domain::voice_shortcut::VoiceShortcut;
 use domain::{Folder, MeaningModel, NotePath};
 use serde::{Deserialize, Serialize};
 
+mod discarded;
+
 /// Un espace de travail tel qu'il est écrit dans le fichier.
 #[derive(Serialize, Deserialize)]
 struct StoredWorkspace {
@@ -275,6 +277,9 @@ pub struct JsonPreferences {
     lock: Mutex<()>,
     /// Un fichier illisible a été mis de côté depuis le lancement.
     set_aside: AtomicBool,
+    /// Les préférences isolées déjà dites écartées au journal depuis le lancement : chacune une
+    /// seule fois, pas à chaque lecture.
+    reported: Mutex<Vec<&'static str>>,
 }
 
 impl JsonPreferences {
@@ -285,12 +290,37 @@ impl JsonPreferences {
             file,
             lock: Mutex::new(()),
             set_aside: AtomicBool::new(false),
+            reported: Mutex::new(Vec::new()),
         }
     }
 
     /// Lit le fichier. Un fichier illisible est mis de côté en entier (`set_aside`), puis on repart
     /// des valeurs par défaut : il n'est jamais écrasé sans copie.
     fn load(&self) -> Result<Stored, StoreError> {
+        let stored = self.parsed()?;
+        self.report(&stored.discarded());
+        Ok(stored)
+    }
+
+    /// Dit au journal chaque préférence isolée écartée qu'il n'a pas encore dite : elle vaut sa
+    /// valeur par défaut, et le prochain enregistrement du même objet l'oubliera.
+    fn report(&self, discarded: &[&'static str]) {
+        let mut reported = self.reported.lock().unwrap_or_else(PoisonError::into_inner);
+        for setting in discarded {
+            if !reported.contains(setting) {
+                reported.push(setting);
+                tracing::warn!(
+                    operation = "read-preferences",
+                    result = "value-discarded",
+                    cause = *setting,
+                    "préférence illisible : sa valeur par défaut la remplace"
+                );
+            }
+        }
+    }
+
+    /// Le fichier tel qu'il est écrit ; voir [`Self::load`].
+    fn parsed(&self) -> Result<Stored, StoreError> {
         match fs::read(&self.file) {
             // Des préférences abîmées ne doivent pas empêcher le lancement : on repart de zéro.
             Ok(bytes) => Ok(serde_json::from_slice(&bytes).unwrap_or_else(|error| {
