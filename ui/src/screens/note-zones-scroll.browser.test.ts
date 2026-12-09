@@ -13,8 +13,8 @@ import "../style.css";
 const noop = () => {};
 const LONG = `# Lundi\n${Array.from({ length: 80 }, (_, i) => `ligne ${i}`).join("\n")}\nfin`;
 
-/** Une colonne de `width` sur `height` points, le vrai éditeur dans sa zone du texte, le panneau montré ou caché. */
-function mount(width: number, height: number, panelShown: boolean) {
+/** Une colonne de `width` sur `height` points, le vrai éditeur (avec `text`) dans sa zone du texte, le panneau montré ou caché. */
+function mount(width: number, height: number, panelShown: boolean, text = LONG) {
   const main = document.createElement("main");
   main.className = "editor";
   main.style.width = `${width}px`;
@@ -40,7 +40,7 @@ function mount(width: number, height: number, panelShown: boolean) {
   const shown = parts as unknown as Required<ColumnParts>;
   shown.annotations.hidden = !panelShown;
   const editor = createEditor(shown.text, () => {});
-  editor.show(LONG);
+  editor.show(text);
   const found = EditorView.findFromDOM(shown.text.querySelector(".cm-editor") as HTMLElement);
   if (!found) throw new Error("éditeur introuvable");
   return found;
@@ -100,5 +100,25 @@ describe("un saut d'un coup au bas d'une note longue dans la colonne à deux zon
     expect(line).toBeDefined();
     const shown = (line as HTMLElement).getBoundingClientRect();
     expect(shown.bottom).toBeLessThanOrEqual(scroller.getBoundingClientRect().bottom);
+  });
+});
+
+// Diviser une colonne ou réduire la fenêtre fait passer la colonne de « côte à côte » à « en bande ». Entre les deux,
+// le temps d'une mise en page, la zone du texte est presque nulle ; l'éditeur, qui vient d'être mis à jour, ignore le
+// changement de taille qui suit et gardait des hauteurs de lignes estimées pour cette largeur nulle : une note longue
+// devenait trois fois trop haute et ses lignes n'étaient plus dessinées où elles sont.
+describe("la colonne qui passe de côte à côte à en bande", () => {
+  it("garde à l'éditeur les hauteurs de ses lignes", async () => {
+    await page.viewport(1100, 700);
+    const wide = LONG.replaceAll("ligne", "ligne d'une note longue,");
+    const view = mount(1020, 640, true, wide);
+    view.dispatch({ selection: { anchor: view.state.doc.line(30).from } });
+    await frames();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    (document.querySelector("main") as HTMLElement).style.width = "300px";
+    view.dispatch({ selection: { anchor: view.state.doc.line(31).from } });
+    await frames();
+    await frames();
+    expect(view.contentHeight).toBeLessThan(view.state.doc.lines * view.defaultLineHeight * 1.5);
   });
 });

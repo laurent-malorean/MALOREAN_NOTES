@@ -28,6 +28,22 @@
   display: flex;
   flex-direction: column;
 }
+/* Panneau montré : la largeur de la zone du texte se calcule d'après celle de l'enveloppe seule (le panneau ôté à
+   partir de 36 rem, la valeur de `SIDE_BY_SIDE_FROM_REM`), sans attendre la classe `side-by-side`, posée une mise en
+   page plus tard. Sans cela, une colonne qu'on divise gardait un instant le côte à côte dans une largeur trop étroite :
+   l'éditeur qui se mesurait là estimait ses lignes pour une zone du texte presque nulle, et ne les corrigeait plus. */
+.note-zones:has(> .annotations-zone:not([hidden])) > .note-text {
+  --side-panel: min(
+    clamp(
+      var(--annotations-panel-min-width),
+      var(--annotations-panel-share),
+      var(--annotations-panel-max-width)
+    ),
+    max(0px, (100% - 36rem + 1px) * 999)
+  );
+  min-width: calc(100% - var(--side-panel));
+  max-width: calc(100% - var(--side-panel));
+}
 .editor .note-text > .cm-editor {
   flex: 1 1 0;
   height: auto;
