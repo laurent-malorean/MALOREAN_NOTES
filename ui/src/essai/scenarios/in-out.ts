@@ -28,9 +28,12 @@ async function openSettingsFirst(trial: Trial): Promise<boolean> {
   sideEntry.click();
   const tab = await until(
     "la catégorie « IN/OUT » des réglages",
-    () => find<HTMLElement>('.settings [role=tab][aria-selected="true"]'),
+    () => {
+      const selected = find<HTMLElement>('.settings [role=tab][aria-selected="true"]');
+      return selected?.textContent?.trim() === "IN/OUT" ? selected : undefined;
+    },
     WAIT,
-  ).catch(() => null);
+  ).catch(() => find<HTMLElement>('.settings [role=tab][aria-selected="true"]'));
   trial.check(
     "pas activé : les réglages s'ouvrent sur « IN/OUT »",
     tab?.textContent?.trim() === "IN/OUT",
