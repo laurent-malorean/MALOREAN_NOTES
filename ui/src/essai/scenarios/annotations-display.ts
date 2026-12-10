@@ -8,7 +8,14 @@ import { until } from "../wait";
 import { type Env, activeView, commandShift, find, noteWith, notesFolder, readText } from "./env";
 
 const WAIT = 20_000;
-const NOTE = "# Essai panneau masqué\n\nLe ==devis==[^a-1111] est parti.\n\n[^a-1111]: avant\n";
+/**
+ * La note de chaque scénario, sous son propre titre : deux notes au même texte se confondraient dans l'éditeur (la note
+ * d'avant, encore montrée, passerait pour celle qu'on vient d'ouvrir).
+ */
+const noteTitled = (title: string) =>
+  `# ${title}\n\nLe ==devis==[^a-1111] est parti.\n\n[^a-1111]: avant\n`;
+const HIDDEN_NOTE = noteTitled("Essai panneau masqué");
+const LINES_NOTE = noteTitled("Essai annotation de plusieurs lignes");
 const TYPED = "Vérifier le prix\n\nRelancer lundi";
 const WRITTEN = "[^a-1111]: Vérifier le prix\n\n    Relancer lundi\n";
 
@@ -17,12 +24,12 @@ const button = () => find<HTMLButtonElement>(".column.active .column-annotations
 const textWidth = () =>
   find<HTMLElement>(".column.active .note-text")?.getBoundingClientRect().width ?? 0;
 
-async function shown(env: Env): Promise<string> {
-  const path = await noteWith(env, "", NOTE);
+async function shown(env: Env, note: string): Promise<string> {
+  const path = await noteWith(env, "", note);
   env.open(path);
   await until(
     "la note dans l'éditeur",
-    () => (activeView()?.state.doc.toString() === NOTE ? true : null),
+    () => (activeView()?.state.doc.toString() === note ? true : null),
     WAIT,
   );
   await until("le panneau des annotations", () => (zone()?.hidden === false ? true : null), WAIT);
@@ -30,7 +37,7 @@ async function shown(env: Env): Promise<string> {
 }
 
 async function hideAndShow(env: Env, trial: Trial): Promise<void> {
-  await shown(env);
+  await shown(env, HIDDEN_NOTE);
   const toggle = button();
   trial.check(
     "le bouton des annotations est dans l'en-tête de la colonne",
@@ -64,7 +71,7 @@ async function hideAndShow(env: Env, trial: Trial): Promise<void> {
 }
 
 async function severalLines(env: Env, trial: Trial): Promise<void> {
-  const path = await shown(env);
+  const path = await shown(env, LINES_NOTE);
   find<HTMLElement>(".column.active .annotation-text")?.click();
   const field = await until(
     "la zone de texte de la carte",
