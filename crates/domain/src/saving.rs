@@ -62,8 +62,10 @@ pub fn plan_save(current: &FileName, content: &str, existing: &[FileName]) -> Sa
 /// son titre : seul son renommage emmène le dossier de ses fiches.
 fn keeps_created_name(content: &str) -> bool {
     let kind = ContentType::of(content);
-    matches!(kind, ContentType::Agenda12Event | ContentType::Reporting)
-        || kind.crm_kind().is_some_and(|crm| crm != CrmKind::Crm)
+    matches!(
+        kind,
+        ContentType::Agenda12Event | ContentType::Reporting | ContentType::In | ContentType::Out
+    ) || kind.crm_kind().is_some_and(|crm| crm != CrmKind::Crm)
 }
 
 /// Le chemin d'une note déplacée dans `into`, où se trouvent déjà les notes `existing` :

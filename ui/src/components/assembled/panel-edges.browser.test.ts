@@ -166,6 +166,27 @@ describe("bord des panneaux latéraux", () => {
     layout.mainArea.classList.remove("panels-hidden");
     expect(width(folders())).toBe(320);
   });
+
+  it("écran de l'IN/OUT montré : la liste des notes s'efface, seule l'entrée « IN/OUT » reste en évidence", () => {
+    mount(memoryStorage({ "malorean.panel-width.folders": "320" }));
+    const folder = document.createElement("button");
+    folder.className = "folder-item selected";
+    layout.foldersList.append(folder);
+    layout.inOutButton.classList.add("selected");
+    const background = (element: HTMLElement) => getComputedStyle(element).backgroundColor;
+    const highlighted = background(folder);
+    layout.mainArea.classList.add("in-out-shown");
+    expect(notes().offsetParent).toBeNull();
+    expect(width(folders())).toBe(320);
+    expect(box(layout.editor).left).toBe(box(folders()).right);
+    expect(background(folder)).not.toBe(highlighted);
+    expect(background(layout.inOutButton)).toBe(highlighted);
+    layout.mainArea.classList.add("panels-hidden");
+    expect(box(layout.editor).left).toBe(box(layout.mainArea).left);
+    layout.mainArea.classList.remove("in-out-shown", "panels-hidden");
+    expect(background(folder)).toBe(highlighted);
+    expect(width(notes())).toBeGreaterThan(0);
+  });
 });
 
 describe("bord de la colonne Claude Code", () => {

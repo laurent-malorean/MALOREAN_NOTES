@@ -153,7 +153,11 @@ pub fn replaced(
 ) -> Result<Replaced, RefusedReplacement> {
     if !matches!(
         kind,
-        ContentType::Note | ContentType::Agenda12Event | ContentType::Reporting
+        ContentType::Note
+            | ContentType::Agenda12Event
+            | ContentType::Reporting
+            | ContentType::In
+            | ContentType::Out
     ) {
         return Err(RefusedReplacement::NotANote(kind));
     }
@@ -372,7 +376,11 @@ mod tests {
         for kind in ContentType::ALL {
             if !matches!(
                 kind,
-                ContentType::Note | ContentType::Agenda12Event | ContentType::Reporting
+                ContentType::Note
+                    | ContentType::Agenda12Event
+                    | ContentType::Reporting
+                    | ContentType::In
+                    | ContentType::Out
             ) {
                 assert_eq!(
                     replaced(kind, "# T\nun", "un", "deux", false),

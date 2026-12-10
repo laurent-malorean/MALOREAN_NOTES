@@ -37,6 +37,8 @@ export interface ColumnsDeps {
   newPane(parts: ColumnParts): Pane;
   /** Les colonnes ont changé : la colonne active est peut-être une autre ; voici leur état. */
   changed(columns: Columns): void;
+  /** Une note est demandée (liste, recherche, lien, favoris), même si elle est déjà montrée. */
+  opened?(path: string): void;
   /** Ouvrir la fenêtre d'impression sur une note (menu d'un onglet). */
   printNote(path: string): void;
   /** Copier une note en texte mis en forme (menu d'un onglet). */
@@ -201,11 +203,15 @@ export function createOpenColumns(deps: ColumnsDeps): OpenColumns {
         const note = pane.note();
         if (note !== null && gone(note)) pane.forget();
       }),
-    showNote: (path) =>
-      change(noteShown(state.columns, path, positionIn(state, state.columns.active))),
-    openNote: (path) => change(noteOpened(state.columns, path)),
-    followNote: (path) =>
-      change(noteFollowed(state.columns, path, positionIn(state, state.columns.active))),
+    showNote: (path) => {
+      if (path !== null) deps.opened?.(path);
+      return change(noteShown(state.columns, path, positionIn(state, state.columns.active)));
+    },
+    openNote: (path) => (deps.opened?.(path), change(noteOpened(state.columns, path))),
+    followNote: (path) => {
+      deps.opened?.(path);
+      return change(noteFollowed(state.columns, path, positionIn(state, state.columns.active)));
+    },
     walk: (columnId, step) => walk(state, open, columnId, step),
   };
   const view = createColumnsView(deps.container, viewHandlers(state, deps, open));

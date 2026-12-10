@@ -20,6 +20,7 @@ import { fakeCanvases } from "./fake-canvas";
 import { fakeFavorites } from "./fake-favorites";
 import { fakeLanguage } from "./fake-language";
 import { fakeLinks } from "./fake-links";
+import { fakeInOut } from "./fake-in-out";
 import { fakeReporting } from "./fake-reporting";
 import { fakeAgenda12 } from "./fake-agenda-12";
 import { type FakeMcpServers, fakeMcpServers, fakeMcpServersState } from "./fake-mcp-servers";
@@ -552,6 +553,7 @@ Object.assign(
   commands,
   fakeLanguage(),
   fakeReporting(backend, () => (clock += 1)),
+  fakeInOut(),
 );
 commands.open_link_target = ({ target = "" }) => void backend.opened.push(target);
 commands.open_web_address = ({ address = "" }) => void backend.opened.push(address);

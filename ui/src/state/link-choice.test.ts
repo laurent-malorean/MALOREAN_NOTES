@@ -81,6 +81,8 @@ describe("icône d'un contenu liable", () => {
       agenda12: "note",
       agenda12Event: "note",
       reporting: "note",
+      in: "in-out",
+      out: "in-out",
     };
     for (const [type, icon] of Object.entries(icons)) {
       expect(linkIcon(item("x", { contentType: type as ContentTypeItem }))).toBe(icon);

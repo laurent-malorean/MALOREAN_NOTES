@@ -35,7 +35,8 @@ fn the_parts_are_those_of_the_pages_of_the_mcp_documentation_in_their_order() {
             "canvas",
             "crm",
             "agenda-12",
-            "reporting"
+            "reporting",
+            "in-out"
         ]
     );
 }

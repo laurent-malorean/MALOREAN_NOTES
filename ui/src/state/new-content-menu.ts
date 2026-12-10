@@ -3,9 +3,12 @@
 import { t } from "../i18n";
 import { COMMANDS, type CommandId } from "./commands";
 
-/** Le dessin de chaque entrée. */
+/**
+ * Le dessin de chaque entrée, et celui de l'IN/OUT (`in-out`), qui n'est pas une entrée du menu : il dessine le type
+ * d'un IN ou d'un OUT et l'entrée « IN/OUT » de la barre latérale.
+ */
 export type NewContentIcon =
-  "note" | "template" | "notebook" | "mind-map" | "canvas" | "crm" | "agenda-12";
+  "note" | "template" | "notebook" | "mind-map" | "canvas" | "crm" | "agenda-12" | "in-out";
 
 type NewContentCommand = Extract<
   CommandId,

@@ -18,6 +18,9 @@ use domain::{Folder, MeaningModel, NotePath};
 use serde::{Deserialize, Serialize};
 
 mod discarded;
+mod in_out;
+
+use in_out::StoredInOut;
 
 /// Un espace de travail tel qu'il est écrit dans le fichier.
 #[derive(Serialize, Deserialize)]
@@ -39,6 +42,9 @@ struct StoredWorkspace {
     /// illisible vaut sa valeur par défaut.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     reporting: Option<StoredReporting>,
+    /// Les réglages de son IN/OUT ; absents tant qu'ils sont ceux par défaut.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    in_out: Option<StoredInOut>,
 }
 
 /// Les réglages des reportings d'un espace de travail, tels qu'ils sont écrits : chaque partie
@@ -171,6 +177,17 @@ impl Stored {
         }
     }
 
+    /// Ce que `part` lit de chaque espace de travail gardé, avec son nom ; un nom ou une partie illisible est sauté.
+    fn per_workspace<T>(
+        &self,
+        part: impl Fn(&StoredWorkspace) -> Option<T>,
+    ) -> Vec<(WorkspaceName, T)> {
+        self.workspaces
+            .iter()
+            .filter_map(|w| Some((WorkspaceName::new(&w.name).ok()?, part(w)?)))
+            .collect()
+    }
+
     fn workspaces(&self) -> Workspaces {
         if self.workspaces.is_empty() {
             return self
@@ -195,30 +212,10 @@ impl Stored {
             .filter(|w| w.allowed)
             .filter_map(|w| WorkspaceName::new(&w.name).ok())
             .collect();
-        let templates: Vec<(WorkspaceName, Folder)> = self
-            .workspaces
-            .iter()
-            .filter_map(|w| {
-                let folder = Folder::parse(w.templates.as_deref()?).ok()?;
-                Some((WorkspaceName::new(&w.name).ok()?, folder))
-            })
-            .collect();
-        let favorites: Vec<(WorkspaceName, NotePath)> = self
-            .workspaces
-            .iter()
-            .filter_map(|w| {
-                let note = NotePath::parse(w.favorites.as_deref()?).ok()?;
-                Some((WorkspaceName::new(&w.name).ok()?, note))
-            })
-            .collect();
-        let reporting: Vec<(WorkspaceName, ReportingSettings)> = self
-            .workspaces
-            .iter()
-            .filter_map(|w| {
-                let settings = w.reporting.as_ref()?.settings();
-                Some((WorkspaceName::new(&w.name).ok()?, settings))
-            })
-            .collect();
+        let templates = self.per_workspace(|w| Folder::parse(w.templates.as_deref()?).ok());
+        let favorites = self.per_workspace(|w| NotePath::parse(w.favorites.as_deref()?).ok());
+        let reporting = self.per_workspace(|w| Some(w.reporting.as_ref()?.settings()));
+        let in_out = self.per_workspace(|w| Some(w.in_out.as_ref()?.settings()));
         let list = self
             .workspaces
             .iter()
@@ -229,6 +226,7 @@ impl Stored {
             .with_templates_folders(&templates)
             .with_favorites_notes(&favorites)
             .with_reporting_settings(&reporting)
+            .with_in_out_settings(&in_out)
     }
 
     fn of(workspaces: &Workspaces) -> Self {
@@ -245,6 +243,7 @@ impl Stored {
                     templates: workspaces.templates_folder(&w.name).map(Folder::to_path),
                     favorites: workspaces.favorites_note(&w.name).map(NotePath::to_path),
                     reporting: StoredReporting::of(&workspaces.reporting_settings(&w.name)),
+                    in_out: StoredInOut::of(workspaces.in_out_settings(&w.name)),
                 })
                 .collect(),
             active: workspaces.active().map(|w| w.name.as_str().to_owned()),

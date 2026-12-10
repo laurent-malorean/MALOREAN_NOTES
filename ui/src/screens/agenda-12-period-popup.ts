@@ -121,7 +121,7 @@ function yearOptions({ event, currentYear }: PopupModel, on: PopupHandlers): HTM
 function monthGrid({ event }: PopupModel, on: PopupHandlers): HTMLElement {
   const grid = h("div", "agenda-period-months");
   grid.setAttribute("role", "group");
-  grid.setAttribute("aria-label", t("agenda-periode-mois"));
+  grid.setAttribute("aria-label", t("commun-mois"));
   monthAbbreviations().forEach((abbreviation, index) => {
     const month = index + 1;
     const button = cell("months", month, "agenda-period-month", abbreviation);

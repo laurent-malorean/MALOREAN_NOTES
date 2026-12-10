@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { waitForNote } from "../journey";
 
-// Les onze écrans de la régression visuelle (fiche 0175) : un espace de travail figé (faux Rust des parcours),
+// Les douze écrans de la régression visuelle (fiche 0175) : un espace de travail figé (faux Rust des parcours),
 // une heure figée, puis, pour chaque écran, les gestes qui l'ouvrent et l'état qu'on attend avant la photo.
 
 type Notes = Record<string, { content: string; modified: number }>;
@@ -273,6 +273,30 @@ export const SCREENS: Screen[] = [
       await openFromList(page, "Labo", "Levures");
       await expect(page.locator(".notebook-entry")).toBeVisible();
       await expect(page.locator(".cm-content")).toContainText("Seconde fermentation");
+    },
+  },
+  {
+    name: "in-out",
+    size: { width: 1500, height: 900 },
+    open: async (page) => {
+      await page.evaluate(() => {
+        const weights = { small: 1, medium: 3, large: 10 };
+        sessionStorage.setItem("fake.in-out-settings", JSON.stringify({ active: true, weights }));
+        const one = (title: string, kind: string, size: string, month: number) => ({
+          ...{ title, kind, size, month, year: 2026, link: null, text: "" },
+          path: `in-out/2026-${month} ${title}.md`,
+        });
+        const entries = [
+          one("Lire Clean Architecture", "in", "large", 2),
+          one("Écrire un article sur Rust", "out", "small", 2),
+          one("Livrer la recherche par le sens", "out", "medium", 5),
+          one("Lire un article", "in", "small", 5),
+          one("Sortir la version 1", "out", "large", 11),
+        ];
+        sessionStorage.setItem("fake.in-out-entries", JSON.stringify(entries));
+      });
+      await page.locator(".folders").getByRole("button", { name: "IN/OUT" }).click();
+      await expect(page.locator(".in-out-row")).toHaveCount(5);
     },
   },
 ];

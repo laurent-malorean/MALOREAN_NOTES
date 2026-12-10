@@ -42,7 +42,6 @@ agenda-periode-sans-annee = Sans année
 agenda-periode-annee-lue = Année : { $annee }
 agenda-periode-sans-annee-lue = Année : sans année
 agenda-periode-annees = Années
-agenda-periode-mois = Mois
 agenda-periode-mois-entier = Mois entier
 agenda-periode-effacer-fin = Effacer la fin
 agenda-periode-jours-lus = Jours : { $mois }
@@ -61,7 +60,6 @@ agenda-calendrier-effacer = Effacer
 agenda-calendrier-format = JJ/MM/AAAA
 
 # Dates d'un événement (le résumé de la bande) : `$jour`, `$debut` et `$fin` sont dits par la langue (« 1er », « 2 »…).
-agenda-date-mois-annee = { $mois } { $annee }
 agenda-date-jour-mois = { $jour } { $mois }
 agenda-date-jour-mois-annee = { $jour } { $mois } { $annee }
 agenda-date-jours-mois = { $debut } – { $fin } { $mois }

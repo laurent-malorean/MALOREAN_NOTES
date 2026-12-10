@@ -43,11 +43,16 @@ pub enum ContentType {
     Agenda12Event,
     /// Un reporting de la semaine, déclaré par `type: reporting` : une note comme les autres, avec son repère de type.
     Reporting,
+    /// Un IN de l'IN/OUT, déclaré par `type: in` : ce qu'on apprend (spécification
+    /// `doc/specs/in-out.md`).
+    In,
+    /// Un OUT de l'IN/OUT, déclaré par `type: out` : ce qu'on produit.
+    Out,
 }
 
 impl ContentType {
     /// Tous les types de contenu : ce sur quoi porte une recherche par défaut.
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 16] = [
         Self::Note,
         Self::ResearchNotebook,
         Self::MindMap,
@@ -62,10 +67,12 @@ impl ContentType {
         Self::Agenda12,
         Self::Agenda12Event,
         Self::Reporting,
+        Self::In,
+        Self::Out,
     ];
 
     /// Les types qu'une note (un fichier) peut avoir.
-    pub const FILES: [Self; 12] = [
+    pub const FILES: [Self; 14] = [
         Self::Note,
         Self::ResearchNotebook,
         Self::MindMap,
@@ -78,6 +85,8 @@ impl ContentType {
         Self::Agenda12,
         Self::Agenda12Event,
         Self::Reporting,
+        Self::In,
+        Self::Out,
     ];
 
     /// Vrai si les passages de ce type de contenu peuvent être annotés : une note ordinaire
@@ -107,6 +116,8 @@ impl ContentType {
             Self::Agenda12 => AGENDA_TYPE,
             Self::Agenda12Event => EVENT_TYPE,
             Self::Reporting => reporting::TYPE,
+            Self::In => crate::in_out::IN_TYPE,
+            Self::Out => crate::in_out::OUT_TYPE,
         }
     }
 
@@ -224,7 +235,9 @@ mod tests {
                 "crm-projet",
                 "agenda-12",
                 "agenda-12-evenement",
-                "reporting"
+                "reporting",
+                "in",
+                "out"
             ]
         );
     }
@@ -254,6 +267,8 @@ mod tests {
             ContentType::Agenda12,
             ContentType::Agenda12Event,
             ContentType::Reporting,
+            ContentType::In,
+            ContentType::Out,
         ] {
             assert!(
                 !kind.is_annotable(),
@@ -297,8 +312,26 @@ mod tests {
                 ContentType::Agenda12,
                 ContentType::Agenda12Event,
                 ContentType::Reporting,
+                ContentType::In,
+                ContentType::Out,
             ]
         );
+    }
+
+    #[test]
+    fn an_in_and_an_out_have_the_type_their_header_declares_and_keep_their_titles() {
+        assert_eq!(
+            ContentType::of("---\ntype: in\n---\n# L\n"),
+            ContentType::In
+        );
+        assert_eq!(
+            ContentType::of("---\ntype: out\n---\n# E\n"),
+            ContentType::Out
+        );
+        assert_eq!(ContentType::of("---\ntype: IN\n---\n"), ContentType::Note);
+        assert!(!ContentType::In.has_unique_title());
+        assert!(!ContentType::Out.has_unique_title());
+        assert_eq!(ContentType::Out.crm_kind(), None);
     }
 
     #[test]

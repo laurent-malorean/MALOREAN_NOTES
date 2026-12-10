@@ -292,6 +292,9 @@ pub enum AppError {
     /// La date d'un événement est refusée ; la raison est lisible (fiche 0104).
     #[error("{0}")]
     EventDate(#[from] domain::agenda_12::DateError),
+    /// Un geste de l'IN/OUT refusé ; la raison est lisible (spécification `doc/specs/in-out.md`).
+    #[error("{0}")]
+    InOut(#[from] domain::in_out::InOutError),
     /// La recherche par le sens a reçu une question vide.
     #[error("la question est vide : écrivez ce que vous cherchez")]
     EmptyQuestion,

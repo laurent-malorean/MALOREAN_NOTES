@@ -26,6 +26,7 @@ mod health;
 #[cfg(test)]
 mod health_tests;
 mod history;
+mod in_out;
 mod index;
 mod link_choices;
 mod list_notes;
@@ -88,6 +89,9 @@ pub use health::{BuildDiagnostic, BuildFacts, CheckComponents, OpenSources};
 pub use history::{
     CompareVersion, KeepVersion, KeepVersionsBeforeChange, ListVersions, ReadVersion,
     RestoreVersion,
+};
+pub use in_out::{
+    AddInOrOut, ChangeInOrOut, DeleteInOrOut, InOrOutDraft, InOrOutRead, InOutView, ReadInOut,
 };
 pub use index::{ReadIndexStatus, RebuildIndex, RefreshIndex};
 pub use link_choices::{LinkChoices, LinkableContent};

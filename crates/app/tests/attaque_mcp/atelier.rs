@@ -12,7 +12,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use api::{AppScreen, Session};
+use api::{AppScreen, InOutSettingsItem, InOutWeightsItem, Session};
 use application::{ConnectionSocket, StoreError};
 use infrastructure::{
     FsConnectionKeys, FsExportStore, FsHistories, FsPendingGesturesOpener, FsWorkspaceOpener,
@@ -87,6 +87,8 @@ pub(crate) struct Seeds {
     pub(crate) notebook: String,
     pub(crate) agenda: String,
     pub(crate) event: String,
+    /// Un IN de l'IN/OUT, activé dans l'espace.
+    pub(crate) in_or_out: String,
     pub(crate) version: String,
     /// Les chemins des fiches du CRM : action, personne, entreprise, projet.
     pub(crate) fiches: Vec<String>,
@@ -217,6 +219,7 @@ impl Workshop {
     fn seed(&self) -> Seeds {
         self.session.set_templates_folder(Some("Modèles")).unwrap();
         self.session.choose_favorites_note("Favoris.md").unwrap();
+        let in_or_out = self.seed_in_or_out();
         let canvas = self.seed_canvas();
         self.made(
             "replace_in_note",
@@ -259,7 +262,29 @@ impl Workshop {
             ),
             agenda: "agenda.md".to_owned(),
             event: "agenda/rdv.md".to_owned(),
+            in_or_out,
         }
+    }
+
+    /// L'IN/OUT activé, et un IN ajouté par son outil ; rend le chemin de l'IN.
+    fn seed_in_or_out(&self) -> String {
+        self.session
+            .set_in_out_settings(InOutSettingsItem {
+                active: true,
+                weights: InOutWeightsItem {
+                    small: 1,
+                    medium: 3,
+                    large: 10,
+                },
+            })
+            .unwrap();
+        text_of(
+            &self.made(
+                "add_in_or_out",
+                &json!({ "title": "Lire", "kind": "in", "size": "small", "month": 1, "year": 2026 }),
+            ),
+            "path",
+        )
     }
 
     /// Un canvas avec une carte de chaque sorte, une flèche et un groupe.

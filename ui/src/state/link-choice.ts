@@ -22,6 +22,8 @@ const ICONS: Readonly<Record<ContentTypeItem, NewContentIcon>> = {
   agenda12: "note",
   agenda12Event: "note",
   reporting: "note",
+  in: "in-out",
+  out: "in-out",
 };
 
 /** L'icône d'un contenu liable, selon son type. */

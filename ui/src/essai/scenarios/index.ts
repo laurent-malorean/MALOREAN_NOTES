@@ -21,6 +21,7 @@ import { exportScenarios } from "./export";
 import { failureMessagesScenarios } from "./failure-messages";
 import { filesCaseScenarios } from "./files-case";
 import { foldersHeightScenarios } from "./folders-height";
+import { inOutScenarios } from "./in-out";
 import { journalScenarios } from "./journal";
 import { linkMenuScenarios } from "./link-menu";
 import { listsScenarios } from "./lists";
@@ -50,6 +51,7 @@ export function scenariosFor(env: Env): Scenario[] {
     ...linkMenuScenarios(env),
     ...tagFieldScenarios(env),
     ...settingsScenarios(env),
+    ...inOutScenarios(env),
     ...windowBarScenarios(),
     ...displayToolsScenarios(),
     ...workspaceSwitcherScenarios(env),

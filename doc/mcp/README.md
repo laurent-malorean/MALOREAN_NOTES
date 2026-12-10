@@ -1,13 +1,13 @@
 # Le serveur MCP de MALOREAN Notes
 
-MALOREAN Notes offre ses actions aux IA par un **serveur MCP local** nommé `malorean_notes`. Ce sont les **outils de l'application** : chercher avec l'index, lire et changer une note selon ses règles, ranger les dossiers, écrire dans un cahier de recherche, modifier une carte mentale, un canvas, un CRM ou un agenda 12, retrouver ou créer le reporting de la semaine et y ajouter une ligne. Une IA qui passe par eux respecte les règles de l'application (nom du fichier tiré du titre, historique des versions, corbeille, index à jour) au lieu d'écrire les fichiers à la main.
+MALOREAN Notes offre ses actions aux IA par un **serveur MCP local** nommé `malorean_notes`. Ce sont les **outils de l'application** : chercher avec l'index, lire et changer une note selon ses règles, ranger les dossiers, écrire dans un cahier de recherche, modifier une carte mentale, un canvas, un CRM ou un agenda 12, retrouver ou créer le reporting de la semaine et y ajouter une ligne, noter des IN et des OUT et lire les chiffres de l'IN/OUT. Une IA qui passe par eux respecte les règles de l'application (nom du fichier tiré du titre, historique des versions, corbeille, index à jour) au lieu d'écrire les fichiers à la main.
 
 Le même serveur, avec les mêmes outils, sert à deux endroits :
 
 - la **colonne Claude Code** de l'application, le temps d'un tour ;
 - une **IA extérieure branchée** : Claude Code hors de l'application, l'extension Claude de VS Code, Codex.
 
-Dans la liste de l'IA, chaque outil s'appelle `mcp__malorean_notes__<outil>` (par exemple `mcp__malorean_notes__search_notes`). Le serveur compte **75 outils**, listés plus bas.
+Dans la liste de l'IA, chaque outil s'appelle `mcp__malorean_notes__<outil>` (par exemple `mcp__malorean_notes__search_notes`). Le serveur compte **79 outils**, listés plus bas.
 
 ## Brancher une IA extérieure
 
@@ -46,7 +46,7 @@ Tout se fait dans les Réglages, catégorie **« Brancher une IA »**.
 
 ## Le protocole
 
-Une demande JSON-RPC par ligne, une réponse par ligne. Le serveur comprend `initialize` (sa présentation : la consigne de prudence après une lecture du web ou d'une source non fiable, puis la consigne générale sur les outils), `ping`, `tools/list` (les 75 outils, leur description et le schéma de leur entrée) et `tools/call`. Une autre méthode reçoit l'erreur `-32601` « unknown method ».
+Une demande JSON-RPC par ligne, une réponse par ligne. Le serveur comprend `initialize` (sa présentation : la consigne de prudence après une lecture du web ou d'une source non fiable, puis la consigne générale sur les outils), `ping`, `tools/list` (les 79 outils, leur description et le schéma de leur entrée) et `tools/call`. Une autre méthode reçoit l'erreur `-32601` « unknown method ».
 
 Un appel d'outil :
 
@@ -202,6 +202,13 @@ Dans les pages de ce dossier, les exemples donnent la partie `params` d'un appel
 
 - [`find_or_create_reporting`](reporting.md#find_or_create_reporting) : retrouve le reporting d'une semaine (celle d'aujourd'hui ou d'une date), ou le crée s'il n'existe pas.
 - [`add_reporting_entry`](reporting.md#add_reporting_entry) : ajoute une ligne à la fin de la section d'un jour du reporting de la semaine (retrouvé ou créé), sans rien réécrire d'autre.
+
+### IN/OUT ([page](in-out.md))
+
+- [`read_in_out`](in-out.md#read_in_out) : lit les chiffres d'une période (année civile, 3, 6 ou 12 mois glissants), mois par mois, ses IN et ses OUT et ses fichiers illisibles.
+- [`add_in_or_out`](in-out.md#add_in_or_out) : ajoute un IN ou un OUT (mois futur refusé).
+- [`change_in_or_out`](in-out.md#change_in_or_out) : modifie tout ce que porte un IN ou un OUT.
+- [`delete_in_or_out`](in-out.md#delete_in_or_out) : met un IN ou un OUT à la corbeille.
 
 ## Ajouter un outil
 
