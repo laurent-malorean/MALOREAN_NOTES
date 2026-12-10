@@ -20,6 +20,7 @@ mod gestures;
 mod health;
 mod history;
 mod in_out;
+mod inbox;
 mod index;
 mod interface_language;
 mod items;

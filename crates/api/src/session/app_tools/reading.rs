@@ -112,7 +112,7 @@ fn content_types(arguments: &Value) -> Result<Vec<ContentType>, String> {
                     format!(
                         "unknown content type: `{name}`; those of a note: `note`, \
                          `cahier-de-recherche`, `carte-mentale`, {crm_types}, \
-                         `agenda-12`, `agenda-12-evenement`, `reporting`, `in`, `out`"
+                         `agenda-12`, `agenda-12-evenement`, `reporting`, `in`, `out`, `inbox`"
                     )
                 })
         },
@@ -130,6 +130,7 @@ fn typed_name_of(content_type: ContentType) -> Option<&'static str> {
                 | ContentType::Reporting
                 | ContentType::In
                 | ContentType::Out
+                | ContentType::InboxItem
         );
     typed.then(|| content_type.name())
 }

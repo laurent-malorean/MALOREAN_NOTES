@@ -38,6 +38,7 @@ pub mod front_matter;
 pub mod health;
 pub mod history;
 pub mod in_out;
+pub mod inbox;
 pub mod journal;
 pub mod json;
 pub mod links;

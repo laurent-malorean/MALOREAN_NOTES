@@ -3,6 +3,7 @@
 use domain::crm::{is_in_fiche_folder, without_fiche_folders};
 use domain::folder::sort_for_display;
 use domain::in_out::without_in_out_folder;
+use domain::inbox::without_inbox_folder;
 use domain::{ContentType, Folder, FolderName};
 
 use super::crm_fiches::ensure_fiche_folder_accepts;
@@ -55,10 +56,8 @@ impl<'a> ListShownFolders<'a> {
     pub fn execute(&self) -> Result<Vec<Folder>, AppError> {
         let folders = ListFolders::new(self.store).execute()?;
         let notes = self.index.all_notes()?;
-        Ok(without_in_out_folder(
-            without_fiche_folders(folders, &notes),
-            &notes,
-        ))
+        let shown = without_in_out_folder(without_fiche_folders(folders, &notes), &notes);
+        Ok(without_inbox_folder(shown, &notes))
     }
 }
 
@@ -338,6 +337,21 @@ mod tests {
     fn the_in_out_folder_is_hidden_while_it_holds_only_ins_and_outs() {
         let store = InMemoryNoteStore::with_notes(&[
             ("in-out/a.md", "---\ntype: in\n---\n# A\n"),
+            ("x/b.md", "# B"),
+        ]);
+        let shown = ListShownFolders::new(&store, &indexed(&store))
+            .execute()
+            .unwrap();
+        assert_eq!(paths(&shown), ["x"]);
+    }
+
+    #[test]
+    fn the_inbox_folder_is_hidden_while_it_holds_only_items() {
+        let store = InMemoryNoteStore::with_notes(&[
+            (
+                "inbox/a.md",
+                "---\ntype: inbox\nsorte: texte\najout: 2026-12-10 18h30\n---\nA\n",
+            ),
             ("x/b.md", "# B"),
         ]);
         let shown = ListShownFolders::new(&store, &indexed(&store))

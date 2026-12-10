@@ -18,6 +18,7 @@ const FILE_TYPES: readonly FileContentType[] = [
   "reporting",
   "in",
   "out",
+  "inboxItem",
 ];
 
 describe("repère de type : la couleur de chaque type de contenu", () => {
@@ -35,6 +36,7 @@ describe("repère de type : la couleur de chaque type de contenu", () => {
     expect(typeColor("agenda12")).toBe("turquoise");
     expect(typeColor("in")).toBe("bleu");
     expect(typeColor("out")).toBe("orange");
+    expect(typeColor("inboxItem")).toBe("ardoise");
   });
 
   it("garde la couleur de son CRM aux fiches, et celle de son agenda 12 aux événements", () => {

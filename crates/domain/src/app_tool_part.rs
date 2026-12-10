@@ -39,6 +39,8 @@ pub enum AppToolPart {
     Reporting,
     /// L'IN/OUT.
     InOut,
+    /// L'Inbox.
+    Inbox,
 }
 
 // Les outils de chaque partie, dans l'ordre de sa page de `doc/mcp/`.
@@ -142,10 +144,11 @@ const IN_OUT: &[AppTool] = &[
     AppTool::ChangeInOrOut,
     AppTool::DeleteInOrOut,
 ];
+const INBOX: &[AppTool] = &[AppTool::AddToInbox];
 
 impl AppToolPart {
     /// Les parties, dans l'ordre de `doc/mcp/README.md`.
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 17] = [
         Self::WorkspacesAndScreen,
         Self::Search,
         Self::Notes,
@@ -162,6 +165,7 @@ impl AppToolPart {
         Self::Agenda12,
         Self::Reporting,
         Self::InOut,
+        Self::Inbox,
     ];
 
     /// Son identifiant, qui ne change jamais : l'interface en tire le titre de la partie dans le catalogue.
@@ -184,6 +188,7 @@ impl AppToolPart {
             Self::Agenda12 => "agenda-12",
             Self::Reporting => "reporting",
             Self::InOut => "in-out",
+            Self::Inbox => "inbox",
         }
     }
 
@@ -207,6 +212,7 @@ impl AppToolPart {
             Self::Agenda12 => AGENDA_12,
             Self::Reporting => REPORTING,
             Self::InOut => IN_OUT,
+            Self::Inbox => INBOX,
         }
     }
 }

@@ -16,6 +16,7 @@ mod canvas;
 mod crm;
 mod favorites;
 mod in_out;
+mod inbox;
 mod notebook;
 mod reporting;
 
@@ -76,13 +77,13 @@ fn search_notes() -> Described {
          (subfolders included), and/or of a content type (`note`, `cahier-de-recherche`, \
          `carte-mentale`, `crm` or a CRM record: `crm-entreprise`, `crm-personne`, `crm-action`, \
          `crm-projet`, `agenda-12` and its event `agenda-12-evenement`, `reporting`, a weekly \
-         reporting, or `in` and `out`, the IN and OUT of the IN/OUT). Returns 100 notes at most: path, title, folder, tags, and an excerpt around the words found; with `query`, \
+         reporting, `in` and `out`, the IN and OUT of the IN/OUT, or `inbox`, an item of the Inbox). Returns 100 notes at most: path, title, folder, tags, and an excerpt around the words found; with `query`, \
          also `matches`, the number of occurrences of the searched words in the whole text of \
          the note (inside words too): it helps to judge relevance, a single result may be a word \
          found by chance inside a longer word, and `read_note` reads the whole note to confirm \
          it; for a CRM or a record, also `type` and, for a record, `crm`, the path of its CRM; \
          for an agenda 12 or an event, also `type` and, for an event, `agenda`, the path of its \
-         agenda 12; for a weekly reporting, an IN or an OUT, also `type`.",
+         agenda 12; for a weekly reporting, an IN, an OUT or an item of the Inbox, also `type`.",
         input(
             json!({
                 "query": text("The words searched in the text of the notes, each also inside a longer word (`tomy` finds `anatomy`)."),
@@ -91,7 +92,7 @@ fn search_notes() -> Described {
                 "content_type": text(
                     "A content type: `note`, `cahier-de-recherche`, `carte-mentale`, `crm`, \
                      `crm-entreprise`, `crm-personne`, `crm-action`, `crm-projet`, `agenda-12`, \
-                     `agenda-12-evenement`, `reporting`, `in` or `out`."
+                     `agenda-12-evenement`, `reporting`, `in`, `out` or `inbox`."
                 ),
             }),
             &[],

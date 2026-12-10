@@ -65,6 +65,7 @@ commun-type-reporting = Report settimanale
 commun-type-in-out = IN/OUT
 commun-type-in = IN
 commun-type-out = OUT
+commun-type-inbox = Inbox
 
 # Commandes et menus : le même libellé pour la même action
 commun-reglages = Impostazioni

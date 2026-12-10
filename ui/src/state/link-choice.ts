@@ -24,6 +24,7 @@ const ICONS: Readonly<Record<ContentTypeItem, NewContentIcon>> = {
   reporting: "note",
   in: "in-out",
   out: "in-out",
+  inboxItem: "note",
 };
 
 /** L'icône d'un contenu liable, selon son type. */

@@ -57,7 +57,7 @@ fn seeded_content(tool: &str, field: &str, seeds: &Seeds) -> Option<String> {
         "path" => path_of(tool, seeds),
         "folder" if matches!(tool, "move_folder" | "move_note") => "Rangement".to_owned(),
         "folder" => seeds.folder.clone(),
-        "file" if tool == "add_attachment" => seeds.image.clone(),
+        "file" if matches!(tool, "add_attachment" | "add_to_inbox") => seeds.image.clone(),
         "file" => seeds.other_note.clone(),
         "template" => "Journal".to_owned(),
         "version" => seeds.version.clone(),

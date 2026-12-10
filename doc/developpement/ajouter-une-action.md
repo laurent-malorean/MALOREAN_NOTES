@@ -23,13 +23,13 @@ Une règle métier n'existe qu'à un endroit (le cas d'usage) : l'écran, l'outi
 
 ## Des nombres écrits en dur : ce qui change à chaque outil MCP ajouté
 
-Un outil de plus fait échouer, un par un, ces endroits (relevé du 10/12/2026 : 79 outils) :
+Un outil de plus fait échouer, un par un, ces endroits (relevé du 10/12/2026 : 80 outils) :
 
-- `AppTool::ALL: [Self; 79]` (`crates/domain/src/app_tools.rs`) : le compilateur le dit.
-- Dans `crates/domain/src/app_tools_tests.rs` : `CHANGING_NOTES: [&str; 61]` (les outils qui changent une note), `ALL_BEFORE_CRM = 53` et les `vec![path; n]` qui suivent (la position des outils par sorte d'argument).
+- `AppTool::ALL: [Self; 80]` (`crates/domain/src/app_tools.rs`) : le compilateur le dit.
+- Dans `crates/domain/src/app_tools_tests.rs` : `CHANGING_NOTES: [&str; 62]` (les outils qui changent une note), `ALL_BEFORE_CRM = 53` et les `vec![path; n]` qui suivent (la position des outils par sorte d'argument).
 - Dans `crates/api/src/session/app_tools/catalog_tests.rs` : `[(AppTool, &[&str]); 51]` (ce que chaque outil exige).
-- `assert_eq!(tools.len(), 79)` dans `crates/api/tests/ipc_commands/connection.rs`.
-- Les phrases « 79 outils » de `doc/mcp/README.md` (une seule, ligne 10, est vérifiée par un test : `documentation_tests.rs`), de `doc/specs/multilingue.md`, de `doc/specs/brancher-une-ia.md` et du `README.md` de la racine.
+- `assert_eq!(tools.len(), 80)` dans `crates/api/tests/ipc_commands/connection.rs`.
+- Les phrases « 80 outils » de `doc/mcp/README.md` (une seule, ligne 10, est vérifiée par un test : `documentation_tests.rs`), de `doc/specs/multilingue.md`, de `doc/specs/brancher-une-ia.md` et du `README.md` de la racine.
 
 `doc/developpement/derive-reference.json` (`mcp_outils`) n'est pas à toucher : la référence de la dérive ne change que sur demande de l'utilisateur ; la dérive n'est qu'un avertissement.
 
@@ -39,8 +39,8 @@ Un outil de plus fait échouer, un par un, ces endroits (relevé du 10/12/2026 :
 
 Une fonction a 60 lignes au plus (`too_many_lines`, seuil de `clippy.toml` ; `code.md` § 4). Trois listes d'outils y sont déjà, et un outil de plus les fait dépasser :
 
-- `AppTool::name` (`app_tools.rs`) : le motif établi est la chaîne de relais, `name` → `crm_name` → `agenda_12_name` → `in_out_name` ; un outil de plus commence un nouveau relais (par exemple `note_changing_name`).
-- `described` (`catalog.rs`) : même motif (`described` → `crm::described` → `agenda_12::described` → `in_out::described`, `catalog_mind_map.rs`) ; un nouveau relais (`described_apart`) ou un nouveau fichier de catalogue.
+- `AppTool::name` (`app_tools.rs`) : le motif établi est la chaîne de relais, `name` → `crm_name` → `agenda_12_name` → `in_out_name` (qui porte aussi l'outil de l'Inbox) ; un outil de plus commence un nouveau relais (par exemple `note_changing_name`).
+- `described` (`catalog.rs`) : même motif (`described` → `crm::described` → `agenda_12::described` → `in_out::described` → `inbox::described`, `catalog_mind_map.rs`) ; un nouveau relais (`described_apart`) ou un nouveau fichier de catalogue.
 - Le test `each_tool_requires_what_it_cannot_work_without` (`catalog_tests.rs`) : l'outil neuf se teste à côté, pas dans le grand tableau.
 
 ## Fichiers au bord de leur plafond

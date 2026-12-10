@@ -110,3 +110,4 @@ outils-mcp-read-in-out = Reads the figures of the IN/OUT for a period, with its 
 outils-mcp-add-in-or-out = Adds an IN or an OUT to the IN/OUT.
 outils-mcp-change-in-or-out = Changes an IN or an OUT of the IN/OUT.
 outils-mcp-delete-in-or-out = Moves an IN or an OUT of the IN/OUT to the trash.
+outils-mcp-add-to-inbox = Adds an item to the Inbox: a text, a web address, an image or a PDF.

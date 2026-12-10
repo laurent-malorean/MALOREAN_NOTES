@@ -24,6 +24,7 @@ mod favorites;
 mod folders;
 mod history;
 mod in_out;
+mod inbox;
 mod language;
 mod mcp_servers;
 mod meaning;

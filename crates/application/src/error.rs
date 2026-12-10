@@ -295,6 +295,9 @@ pub enum AppError {
     /// Un geste de l'IN/OUT refusé ; la raison est lisible (spécification `doc/specs/in-out.md`).
     #[error("{0}")]
     InOut(#[from] domain::in_out::InOutError),
+    /// Un geste de l'Inbox refusé ; la raison est lisible (spécification `doc/specs/inbox.md`).
+    #[error("{0}")]
+    Inbox(#[from] domain::inbox::InboxError),
     /// La recherche par le sens a reçu une question vide.
     #[error("la question est vide : écrivez ce que vous cherchez")]
     EmptyQuestion,

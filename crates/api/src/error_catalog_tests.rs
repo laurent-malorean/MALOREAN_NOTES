@@ -15,6 +15,7 @@ use domain::crm::{BodyError, InvalidDay, NameError, StageError};
 use domain::export::InvalidExportDestination;
 use domain::history::{InvalidVersion, Version};
 use domain::in_out::InOutError;
+use domain::inbox::InboxError;
 use domain::voice_input::VoiceFailure;
 use domain::voice_shortcut::ShortcutError;
 use domain::{
@@ -232,6 +233,21 @@ fn in_out_errors() -> Vec<AppError> {
     .collect()
 }
 
+fn inbox_errors() -> Vec<AppError> {
+    [
+        InboxError::Inactive,
+        InboxError::EmptyText,
+        InboxError::RefusedFile("liste.zip".into()),
+        InboxError::NotAnItem,
+        InboxError::Gone,
+        InboxError::NotAText,
+        InboxError::NotPastableHere,
+    ]
+    .into_iter()
+    .map(AppError::from)
+    .collect()
+}
+
 fn agenda_and_meaning_errors() -> Vec<AppError> {
     let mut errors: Vec<AppError> = Vec::new();
     for unreadable in [
@@ -343,6 +359,7 @@ fn api_errors() -> Vec<ApiError> {
     errors.extend(filled_folder_errors().into_iter().map(ApiError::from));
     errors.extend(agenda_and_meaning_errors().into_iter().map(ApiError::from));
     errors.extend(in_out_errors().into_iter().map(ApiError::from));
+    errors.extend(inbox_errors().into_iter().map(ApiError::from));
     errors.extend(assistant_errors().into_iter().map(ApiError::from));
     errors.extend([
         ApiError::from(ClaudeError::Missing),

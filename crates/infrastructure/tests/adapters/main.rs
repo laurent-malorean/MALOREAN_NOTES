@@ -45,6 +45,7 @@ mod json_preferences;
 mod json_preferences_damaged;
 mod json_preferences_discarded;
 mod json_preferences_servers;
+mod json_preferences_workspace_settings;
 mod local_socket;
 mod locales_catalogs;
 mod logged;

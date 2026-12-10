@@ -69,7 +69,7 @@ fn tool_names_are_distinct() {
 }
 
 /// Les outils qui changent des notes, dans l'ordre de `ALL`.
-const CHANGING_NOTES: [&str; 61] = [
+const CHANGING_NOTES: [&str; 62] = [
     "create_note",
     "create_folder",
     "rename_folder",
@@ -131,6 +131,7 @@ const CHANGING_NOTES: [&str; 61] = [
     "add_in_or_out",
     "change_in_or_out",
     "delete_in_or_out",
+    "add_to_inbox",
 ];
 
 #[test]
@@ -174,12 +175,12 @@ fn each_tool_says_what_it_targets() {
     assert_eq!(targets[..ALL_BEFORE_CRM], before_crm);
     // Les quinze outils du CRM (lire, puis changer) visent leur CRM, les trois de l'agenda 12 leur
     // agenda 12, puis viennent les deux outils du reporting (une semaine, aucun chemin), les quatre de
-    // l'IN/OUT (lire une période, ajouter par son titre, changer et supprimer par son chemin), puis les
-    // deux outils de l'écran.
+    // l'IN/OUT (lire une période, ajouter par son titre, changer et supprimer par son chemin), celui de
+    // l'Inbox (rien à montrer : un texte ou un fichier), puis les deux outils de l'écran.
     assert_eq!(targets[ALL_BEFORE_CRM..ALL_BEFORE_CRM + 18], [path; 18]);
     assert_eq!(
         targets[ALL_BEFORE_CRM + 18..],
-        [None, None, None, title, path, path, None, path]
+        [None, None, None, title, path, path, None, None, path]
     );
 }
 
@@ -434,7 +435,7 @@ fn the_four_in_out_tools_follow_the_reporting_read_first_and_only_reading_change
             "add_in_or_out",
             "change_in_or_out",
             "delete_in_or_out",
-            "viewed_note"
+            "add_to_inbox"
         ]
     );
     assert!(!AppTool::ReadInOut.changes_notes());
@@ -556,4 +557,22 @@ fn creating_a_research_notebook_comes_before_adding_an_entry() {
     let at = assert_creating_tool(AppTool::CreateResearchNotebook, "create_research_notebook");
     assert_eq!(AppTool::ALL[at - 1], AppTool::AddAttachment);
     assert_eq!(AppTool::ALL[at + 1], AppTool::AddEntry);
+}
+
+#[test]
+fn the_inbox_tool_follows_the_in_out_tools_and_changes_notes() {
+    let first = AppTool::ALL
+        .iter()
+        .position(|t| *t == AppTool::AddToInbox)
+        .unwrap();
+    assert_eq!(AppTool::ALL[first - 1], AppTool::DeleteInOrOut);
+    assert_eq!(AppTool::ALL[first + 1], AppTool::ViewedNote);
+    assert_eq!(AppTool::AddToInbox.name(), "add_to_inbox");
+    assert!(AppTool::AddToInbox.changes_notes());
+    assert!(!AppTool::AddToInbox.changes_a_crm());
+    assert_eq!(AppTool::AddToInbox.target_field(), None);
+    assert_eq!(
+        AppTool::AddToInbox.part(),
+        crate::app_tool_part::AppToolPart::Inbox
+    );
 }

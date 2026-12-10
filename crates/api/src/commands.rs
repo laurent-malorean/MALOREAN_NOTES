@@ -30,6 +30,7 @@ pub mod favorites;
 pub mod folders;
 pub mod history;
 pub mod in_out;
+pub mod inbox;
 pub mod language;
 pub mod links;
 pub mod mcp_servers;
@@ -421,6 +422,16 @@ pub fn invoke_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         in_out::add_in_or_out,
         in_out::change_in_or_out,
         in_out::delete_in_or_out,
+        inbox::inbox_settings,
+        inbox::set_inbox_settings,
+        inbox::read_inbox,
+        inbox::count_inbox,
+        inbox::read_inbox_item,
+        inbox::add_text_to_inbox,
+        inbox::add_file_to_inbox,
+        inbox::change_inbox_text,
+        inbox::delete_inbox_item,
+        inbox::paste_inbox_item,
         reporting::reporting_settings,
         reporting::set_reporting_settings,
         reporting::open_weekly_reporting,
