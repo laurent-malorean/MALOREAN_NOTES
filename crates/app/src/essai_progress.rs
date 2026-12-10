@@ -172,7 +172,7 @@ pub(crate) fn report_blocked(report: &Path, blocked: &Blocked) -> bool {
     written.is_ok()
 }
 
-/// La page de l'essai reste vue par WebKit même recouverte par une autre fenêtre (fiche 0177) ; le journal dit si
+/// La page de l'essai reste vue par WebKit même recouverte par une autre fenêtre (fiche 0181) ; le journal dit si
 /// c'est fait.
 fn keep_seen<R: Runtime>(app: &AppHandle<R>) {
     let asked = app.webview_windows().into_values().map(|window| {

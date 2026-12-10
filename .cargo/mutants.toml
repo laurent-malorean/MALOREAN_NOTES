@@ -41,7 +41,7 @@ exclude_globs = ["crates/application/src/testing/**", "crates/app/src/main.rs"]
 # Condition de retrait : (1) et (2) un simulateur de fenêtres et de sortie dans Tauri ; (3) la
 # suppression du raccourci `given.exists()`.
 #
-# motif : `keep_seen` (crate `app`, `essai_progress.rs`, fiche 0177) agit sur le WKWebView de la vraie fenêtre :
+# motif : `keep_seen` (crate `app`, `essai_progress.rs`, fiche 0181) agit sur le WKWebView de la vraie fenêtre :
 # le simulateur de Tauri n'a pas de page WebKit et n'exécute pas `with_webview` ; ce qu'elle appelle
 # (`keep_page_seen`) est testé à part, et seul l'essai de l'application réelle la joue (la page reste `visible`
 # dans le journal). Condition de retrait : une page WebKit dans le simulateur de Tauri.

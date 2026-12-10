@@ -4,12 +4,12 @@
 //! WebKit tient une fenêtre recouverte par une autre (l'éditeur de l'utilisateur, au premier plan pendant
 //! l'essai) pour cachée : la page passe en `hidden`, ses images (`requestAnimationFrame`) ne se dessinent plus et
 //! ses minuteries ralentissent. Les scénarios, qui attendent ce que l'écran montre, n'aboutissent plus (fiche
-//! 0177). L'application d'essai coupe donc cette détection pour sa seule page : la page reste vue et dessinée,
+//! 0181). L'application d'essai coupe donc cette détection pour sa seule page : la page reste vue et dessinée,
 //! où qu'elle soit sur l'écran. L'application livrée n'a pas ce code.
 
 #![expect(
     unsafe_code,
-    reason = "appel de WebKit (Objective-C) : couper la détection de la fenêtre recouverte de la page d'essai, fiche 0177"
+    reason = "appel de WebKit (Objective-C) : couper la détection de la fenêtre recouverte de la page d'essai, fiche 0181"
 )]
 
 use std::ffi::c_void;

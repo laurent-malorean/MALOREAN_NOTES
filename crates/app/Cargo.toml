@@ -28,7 +28,7 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 serde = { workspace = true, optional = true }
 base64 = { workspace = true, optional = true }
-# L'essai coupe la détection de la fenêtre recouverte de sa page (fiche 0177).
+# L'essai coupe la détection de la fenêtre recouverte de sa page (fiche 0181).
 objc2 = { workspace = true, optional = true }
 objc2-foundation = { workspace = true, optional = true }
 
