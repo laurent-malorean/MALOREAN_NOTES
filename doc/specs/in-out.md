@@ -1,6 +1,6 @@
 # IN/OUT
 
-Spécification fonctionnelle rédigée le 10/12/2026 avec l'utilisateur ; **le fonctionnement est validé par l'utilisateur le 10/12**. **Les écrans restent à définir** (§ 9) : ce document ne décrit que les règles. Le format des fichiers est décrit dans `doc/format/in-out.md`, seule référence sur ce point. Ce document se lit seul.
+Spécification fonctionnelle rédigée le 10/12/2026 avec l'utilisateur ; **le fonctionnement est validé par l'utilisateur le 10/12**. **L'écran principal est validé le 10/12** sur sa maquette (§ 9). Le format des fichiers est décrit dans `doc/format/in-out.md`, seule référence sur ce point. Ce document se lit seul.
 
 ## 1. Idée
 
@@ -108,9 +108,31 @@ Poids par défaut. Octobre : 4 SMALL IN (4 points) et 1 MEDIUM OUT (3 points). N
 
 Comme les autres contenus, les IA (outils MCP, Claude) peuvent lire les IN et les OUT, en ajouter, en modifier, en supprimer et lire les chiffres d'une période, avec les mêmes règles que l'écran (mois futur refusé, IN/OUT non activé refusé). La page de ces outils s'ajoute à `doc/mcp/`.
 
-## 9. Restent à définir avec les écrans
+## 9. Écrans
 
-- L'écran de l'IN/OUT : liste des IN et des OUT, choix de la période, chiffres et graphiques.
-- La fenêtre d'ajout et de modification d'un IN ou d'un OUT.
-- La façon de montrer un IN ou un OUT illisible.
-- Si le dossier `in-out/` se montre ou non dans l'arbre des dossiers.
+Écran principal validé par l'utilisateur le 10/12/2026 sur la maquette `doc/changes/in-out/maquette.html` (thèmes clair et sombre, fenêtres de 900×600, 1100×700 et 1500×900, état vide).
+
+### 9.1 Écran de l'IN/OUT
+
+Il s'ouvre dans la zone de contenu par l'entrée « IN/OUT » de la barre latérale. De haut en bas :
+
+- **La bande** : le titre « IN/OUT », le choix de la période, les boutons « + IN » et « + OUT ».
+- **Le choix de la période** : quatre choix, « Année » (avec la liste des années : l'année en cours et celles qui ont au moins un IN ou un OUT ; l'année en cours par défaut), « 3 mois », « 6 mois », « 12 mois ». Le dernier choix est gardé d'une ouverture à l'autre. Sous la bande, la période en clair (« janvier 2026 à décembre 2026 »).
+- **Les chiffres** : points IN (avec le nombre d'IN par taille), points OUT (de même), et l'équilibre de la période : une barre bleue et orange avec % IN et % OUT.
+- **Les deux graphiques**, côte à côte dans une fenêtre large, l'un sous l'autre dans une fenêtre plus étroite : la courbe des % IN et % OUT et les barres des points IN et OUT, mois par mois (§ 7.3). Les deux courbes sont gardées. Les mois de l'année en cours pas encore arrivés sont grisés. Au survol d'un point ou d'une barre, une bulle donne le mois et la valeur.
+- **La liste des IN et des OUT de la période**, groupée par mois, du plus récent au plus ancien :
+  - en tête de chaque mois, son nom, puis ses totaux bien visibles : une pastille bleue « IN n pts », une pastille orange « OUT n pts », une petite barre de l'équilibre du mois et ses % IN et % OUT ; un mois sans IN ni OUT n'apparaît pas ;
+  - une ligne par IN ou OUT : pastille IN ou OUT, taille, titre, icône de lien s'il en a un, points ; un clic ou Entrée ouvre la fenêtre de modification ;
+  - au-dessus de la liste, un filtre « Tous », « IN », « OUT » ; il ne change que la liste, jamais les chiffres ni les graphiques.
+- **Les fichiers illisibles** : un encadré orange en tête de la liste donne leur nombre, puis chaque fichier et la raison ; un clic ouvre le fichier comme une note, pour le corriger.
+- **État vide** (aucun IN ni OUT sur la période) : un texte qui rappelle ce qu'est un IN et un OUT, et les boutons « + IN » et « + OUT ».
+
+**Couleurs** : IN en bleu, OUT en orange, deux couleurs de la palette employées telles quelles (la palette n'est pas modifiée).
+
+### 9.2 Fenêtre d'ajout et de modification
+
+Sans maquette ; elle reprend la fenêtre du design system. « + IN » et « + OUT » l'ouvrent avec IN ou OUT déjà choisi ; un clic sur une ligne l'ouvre remplie. Champs : titre, IN ou OUT, taille (SMALL, MEDIUM, LARGE, avec leur poids), mois et année (le mois courant par défaut ; les mois futurs ne sont pas proposés), lien vers une note, texte. La modification propose aussi « Supprimer » (vers la corbeille).
+
+### 9.3 Le dossier `in-out/`
+
+Il ne se montre pas dans l'arbre des dossiers : on passe par l'entrée « IN/OUT ».
