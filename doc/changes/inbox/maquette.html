@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Inbox — maquette des écrans, à valider</title>
+<style>
+:root{
+  --bg:#fbfaf7;--side-panel:#f2f0eb;--text:#1f1f1f;--muted:#6b6b6b;--accent:#2f6fdf;
+  --selected:#e4e1d9;--border:#e2dfd7;--danger:#c0392b;--warning:#b35c00;--success:#1e7a3c;
+  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;--mono:ui-monospace,Menlo,monospace;
+  --space-xs:4px;--space-s:8px;--space-m:12px;--space-l:16px;--space-xl:24px;--radius-small:4px;--radius-medium:8px;
+  --ui-detail-size:11px;--ui-small-size:12px;--ui-label-size:13px;--weight-strong:600;--target-size:32px;
+  /* palette de l'application, employée telle quelle (jamais modifiée) */
+  --palette-bleu:#2563eb;--palette-orange:#f97316;--palette-vert:#22a447;--palette-violet:#9333ea;--palette-turquoise:#14b8b0;--palette-rose:#ec6aa8;
+  /* jetons proposés pour l'Inbox (hors palette) */
+  --inbox-card:var(--bg);
+  --inbox-thumb:color-mix(in srgb,var(--selected) 70%,var(--bg));
+  --inbox-cut:var(--accent);
+  --inbox-drop:color-mix(in srgb,var(--accent) 10%,var(--bg));
+  --counter-bg:color-mix(in srgb,var(--text) 12%,transparent);
+}
+:root[data-appearance="dark"]{
+  --bg:#1c1c1e;--side-panel:#242426;--text:#e8e6e1;--muted:#9a9890;--accent:#6fa0ff;
+  --selected:#34343a;--border:#333336;--warning:#f6b26b;--danger:#ff7b6b;--success:#6fd08c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:color-mix(in srgb,var(--side-panel) 60%,#888 8%);color:var(--text);font:14px/1.5 var(--sans);padding:24px 32px 64px}
+h1{font-size:22px;margin:0 0 4px}
+h2.doc{font-size:17px;margin:40px 0 6px}
+.lead{color:var(--muted);margin:0 0 12px;max-width:900px}
+.toolbar{position:sticky;top:0;z-index:30;display:flex;gap:8px;align-items:center;padding:8px 0;background:inherit;flex-wrap:wrap}
+.toolbar button{font:inherit;padding:4px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer}
+.toolbar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.toolbar .sep{width:12px}
+.q{display:block;background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:6px;padding:6px 10px;margin:6px 0;font-size:13px;max-width:900px}
+.q b{color:var(--accent)}
+code{font-family:var(--mono);font-size:12px}
+
+/* fenêtre */
+.win{position:relative;background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 2px 12px #0002;display:flex;height:900px;width:1500px;max-width:100%}
+.win.w1100{width:1100px;height:700px}
+.win.w900{width:900px;height:600px}
+
+/* barre latérale (existante, montrée pour situer l'entrée) */
+.side{width:220px;flex:none;background:var(--side-panel);border-right:1px solid var(--border);padding:var(--space-m) var(--space-s);display:flex;flex-direction:column;gap:2px;font-size:var(--ui-label-size)}
+.w900 .side{width:180px}
+.ws{font-weight:var(--weight-strong);padding:4px 8px 10px}
+.entry{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:6px;color:var(--text)}
+.entry svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.entry .lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry.on{background:var(--selected)}
+.entry.new{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.counter{font-size:var(--ui-detail-size);font-weight:var(--weight-strong);font-variant-numeric:tabular-nums;background:var(--counter-bg);color:var(--text);border-radius:9px;min-width:20px;height:18px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center}
+.stitle{font-size:var(--ui-detail-size);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:12px 8px 4px}
+.folder{padding:2px 8px 2px 24px;color:var(--text)}
+.side .grow{flex:1}
+
+/* écran Inbox */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.head{display:flex;align-items:baseline;gap:var(--space-s);padding:var(--space-m) var(--space-xl);border-bottom:1px solid var(--border)}
+.head h2{font-size:20px;margin:0}
+.head .n{color:var(--muted);font-size:var(--ui-label-size)}
+.body{flex:1;overflow:auto;padding:var(--space-l) var(--space-xl) var(--space-xl)}
+.inner{max-width:860px;margin:0 auto}
+
+/* champ « Écrire » */
+.write{border:1px solid var(--border);border-radius:var(--radius-medium);background:var(--inbox-card);margin-bottom:var(--space-l)}
+.write:focus-within{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.write textarea{display:block;width:100%;border:0;background:transparent;color:var(--text);font:14px/1.5 var(--sans);padding:10px 12px 4px;resize:none;min-height:48px;outline:none}
+.write .bar{display:flex;align-items:center;gap:var(--space-s);padding:4px 8px 8px 12px}
+.write .hint{flex:1;min-width:0;font-size:var(--ui-small-size);color:var(--muted)}
+.b{font:var(--ui-label-size) var(--sans);height:30px;padding:0 14px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;font-weight:var(--weight-strong);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.b:hover{background:var(--selected)}
+.b:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.b.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.b.primary:disabled{opacity:.45;cursor:not-allowed}
+.b kbd{font:var(--ui-detail-size) var(--sans);opacity:.8}
+
+/* groupes */
+.year{font-size:var(--ui-small-size);font-weight:700;color:var(--muted);letter-spacing:.04em;margin:var(--space-l) 0 var(--space-xs)}
+.year:first-child{margin-top:0}
+.week{display:flex;align-items:baseline;gap:var(--space-s);font-size:var(--ui-small-size);color:var(--muted);border-bottom:1px solid var(--border);padding:4px 0;margin:var(--space-m) 0 var(--space-s)}
+.week b{color:var(--text);font-size:var(--ui-label-size)}
+.week .now{font-size:var(--ui-detail-size);font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 5px}
+.week .grow{flex:1}
+
+/* carte d'un élément */
+.item{position:relative;display:flex;gap:var(--space-m);padding:var(--space-s);border:1px solid var(--border);border-radius:var(--radius-medium);background:var(--inbox-card);margin-bottom:var(--space-s);cursor:default}
+.item:hover{background:color-mix(in srgb,var(--selected) 45%,var(--bg))}
+.item:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+.item.cut{border:1.5px dashed var(--inbox-cut);opacity:.75}
+.thumb{width:112px;height:76px;flex:none;border-radius:6px;background:var(--inbox-thumb);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.w900 .thumb{width:84px;height:64px}
+.thumb svg{width:28px;height:28px}
+.thumb.photo{background:linear-gradient(135deg,#7fb3d5 0%,#a9cce3 40%,#f5cba7 70%,#e59866 100%)}
+.thumb.shot{background:linear-gradient(#f4f4f4 0 18px,#fff 18px);position:relative}
+.thumb.shot::before{content:"";position:absolute;left:8px;right:8px;top:26px;height:5px;border-radius:3px;background:#ccc;box-shadow:0 10px 0 #ddd,0 20px 0 #ddd,0 30px 0 #e6e6e6}
+.thumb.og{position:relative}
+.thumb.og span{font:700 22px var(--sans);color:#fff}
+.thumb.pdf{background:var(--inbox-thumb)}
+.page{width:46px;height:62px;background:#fff;border-radius:2px;box-shadow:0 1px 3px #0003;position:relative}
+.page::before{content:"";position:absolute;left:6px;right:6px;top:8px;height:4px;background:#444;border-radius:2px;box-shadow:0 8px 0 #bbb,0 14px 0 #bbb,0 20px 0 #bbb,0 26px 0 #bbb,0 32px 0 #ccc,0 38px 0 #ccc}
+.content{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.meta{display:flex;align-items:center;gap:6px;font-size:var(--ui-small-size);color:var(--muted)}
+.meta svg{width:13px;height:13px}
+.meta .when{margin-left:auto;font-variant-numeric:tabular-nums}
+.ttl{font-weight:var(--weight-strong);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lines{font-size:var(--ui-label-size);color:var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.lines.dim{color:var(--muted)}
+.url{font-size:var(--ui-small-size);color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:flex;flex-direction:column;gap:4px;flex:none;opacity:0;transition:opacity .1s}
+.item:hover .acts,.item:focus-within .acts,.item.cut .acts,.item.show .acts{opacity:1}
+.ib{width:var(--target-size);height:var(--target-size);border:1px solid transparent;background:none;color:var(--muted);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ib svg{width:16px;height:16px}
+.ib:hover{background:var(--selected);color:var(--text)}
+.ib:focus-visible{outline:2px solid var(--accent);outline-offset:-1px;opacity:1}
+.ib.danger:hover{color:var(--danger)}
+.ib[aria-pressed="true"]{color:var(--inbox-cut);border-color:var(--inbox-cut)}
+.cutnote{display:inline-flex;align-items:center;gap:6px;font-size:var(--ui-small-size);font-weight:var(--weight-strong);color:var(--inbox-cut);margin-top:2px}
+
+.empty{text-align:center;color:var(--muted);padding:60px 20px;font-size:var(--ui-label-size)}
+.empty svg{width:40px;height:40px;opacity:.6;display:block;margin:0 auto 8px}
+
+/* dépôt de fichiers */
+.drop{position:absolute;inset:8px;border:2px dashed var(--accent);border-radius:12px;background:color-mix(in srgb,var(--inbox-drop) 92%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--text);font-size:15px;font-weight:var(--weight-strong);z-index:5}
+.drop small{font-weight:400;color:var(--muted);font-size:var(--ui-label-size)}
+.drop svg{width:36px;height:36px;color:var(--accent)}
+
+/* notification (design system : une carte en haut à droite) */
+.toast{position:absolute;top:12px;right:12px;z-index:6;max-width:340px;border-radius:8px;padding:8px 12px 8px 14px;font-size:var(--ui-label-size);background:var(--bg);border:1px solid var(--border);border-left:4px solid var(--warning);box-shadow:0 4px 14px #0003;display:flex;gap:10px}
+.toast.ok{border-left-color:var(--success)}
+.toast .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0;height:20px}
+.undo{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:8px;padding:8px 14px;font-size:13px;display:flex;gap:14px;align-items:center;z-index:6;white-space:nowrap}
+.undo a{color:var(--bg);font-weight:700;text-decoration:underline;cursor:pointer}
+
+/* bulle d'aide */
+.tip{position:fixed;pointer-events:none;background:var(--text);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:4px;display:none;z-index:40;white-space:nowrap}
+
+/* scènes secondaires */
+.stage{position:relative;width:1100px;height:640px;max-width:100%;border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 2px 12px #0002;background:var(--bg)}
+.ghost{position:absolute;inset:0;padding:24px;color:var(--muted);font-size:13px}
+.scrim{position:absolute;inset:0;background:#0006}
+.panel{position:absolute;top:0;right:0;bottom:0;width:min(600px,100%);background:var(--bg);border-left:1px solid var(--border);display:flex;flex-direction:column;box-shadow:-4px 0 18px #0003}
+.ph{display:flex;align-items:center;gap:var(--space-s);padding:var(--space-m) var(--space-xl);border-bottom:1px solid var(--border)}
+.ph h3{margin:0;font-size:17px;flex:1}
+.ph small{color:var(--muted);font-size:var(--ui-small-size)}
+.pb{flex:1;overflow:auto;padding:var(--space-l) var(--space-xl)}
+.pf{display:flex;align-items:center;gap:var(--space-s);padding:var(--space-m) var(--space-xl);border-top:1px solid var(--border)}
+.pf .grow{flex:1}
+.x2{width:var(--target-size);height:var(--target-size);border:0;background:none;color:var(--muted);border-radius:6px;font-size:18px;cursor:pointer}
+.x2:hover{background:var(--selected);color:var(--text)}
+.md h4{font-size:18px;margin:0 0 8px}
+.md p{margin:0 0 8px}.md ul{margin:0 0 8px;padding-left:20px}
+.md .mm{border:1px solid var(--border);border-radius:6px;padding:10px;display:flex;gap:10px;align-items:center;justify-content:center;font-size:12px}
+.md .mm span{border:1px solid var(--accent);border-radius:4px;padding:2px 8px}
+.light{position:absolute;inset:0;background:#000c;display:flex;align-items:center;justify-content:center}
+.light .big{width:62%;height:72%;border-radius:6px}
+.light .cap{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:10px 14px;color:#eee;font-size:13px}
+.light .cap .grow{flex:1}
+.light .x2{color:#ddd}
+.light .b{background:#ffffff18;color:#fff;border-color:#ffffff30}
+
+/* note (pour le collage) */
+.notewin{display:flex;gap:16px;flex-wrap:wrap}
+.note{flex:1;min-width:320px;border:1px solid var(--border);border-radius:10px;background:var(--bg);box-shadow:0 2px 12px #0002;padding:20px 28px;font-size:15px;position:relative;min-height:320px}
+.note h4{font-size:22px;margin:0 0 10px}
+.note p{margin:0 0 10px}
+.note .cap{font-size:var(--ui-small-size);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.caret{display:inline-block;width:2px;height:18px;background:var(--accent);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.pasted{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:3px}
+.note a{color:var(--accent)}
+.note .img{width:280px;height:150px;border-radius:6px;margin:4px 0 10px}
+.pdfchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:13px}
+
+/* réglages */
+.settings{display:flex;width:900px;max-width:100%;height:340px;border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 2px 12px #0002;background:var(--bg)}
+.settings nav{width:200px;background:var(--side-panel);border-right:1px solid var(--border);padding:12px 8px;font-size:var(--ui-label-size)}
+.settings nav div{padding:5px 10px;border-radius:6px}
+.settings nav .on{background:var(--selected);font-weight:var(--weight-strong)}
+.settings section{flex:1;padding:20px 28px;font-size:var(--ui-label-size)}
+.settings h3{font-size:17px;margin:0 0 14px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px}
+.chk input{width:16px;height:16px}
+.help{font-size:var(--ui-small-size);color:var(--muted);margin:4px 0 14px 24px;max-width:520px}
+.field{display:flex;gap:10px;align-items:center;margin-left:24px}
+.field .ro{font-family:var(--mono);font-size:12px;border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--muted);background:var(--side-panel)}
+
+/* arbre des dossiers */
+.trees{display:flex;gap:24px;flex-wrap:wrap}
+.tree{width:240px;background:var(--side-panel);border:1px solid var(--border);border-radius:10px;padding:var(--space-m) var(--space-s);font-size:var(--ui-label-size);box-shadow:0 2px 12px #0002}
+.tree .folder.hid{color:var(--muted);text-decoration:line-through;opacity:.6}
+.tree .cap{font-size:var(--ui-small-size);color:var(--muted);padding:0 8px 8px}
+</style>
+</head>
+<body>
+<h1>Inbox : maquette des écrans, à valider</h1>
+<p class="lead">L'écran s'ouvre dans la zone de contenu par l'entrée « Inbox » de la barre latérale, juste sous Favoris. Données fictives : nous sommes le jeudi 10 décembre 2026 (semaine 50). Survolez un élément pour voir ses boutons ; un clic ou Entrée l'ouvre. Les bulles d'aide apparaissent au survol des boutons-icônes.</p>
+
+<div class="toolbar">
+  <span>Thème :</span>
+  <button data-theme="light" aria-pressed="true">Clair</button>
+  <button data-theme="dark" aria-pressed="false">Sombre</button>
+  <span class="sep"></span><span>Fenêtre :</span>
+  <button data-w="" aria-pressed="true">1500×900</button>
+  <button data-w="w1100" aria-pressed="false">1100×700</button>
+  <button data-w="w900" aria-pressed="false">900×600</button>
+  <span class="sep"></span><span>État :</span>
+  <button data-state="full" aria-pressed="true">Avec des éléments</button>
+  <button data-state="cut" aria-pressed="false">Un élément coupé</button>
+  <button data-state="drop" aria-pressed="false">Fichiers glissés</button>
+  <button data-state="refused" aria-pressed="false">Fichier refusé</button>
+  <button data-state="deleted" aria-pressed="false">Après « Supprimer »</button>
+  <button data-state="empty" aria-pressed="false">Vide</button>
+</div>
+
+<span class="q"><b>À valider 1 — Disposition :</b> de haut en bas : le titre « Inbox » et le nombre d'éléments, le champ « Écrire » (une ligne qui grandit avec le texte, bouton « Ajouter » et ⌘ Entrée), puis la liste groupée par année puis par semaine, la semaine en cours en premier (marquée « cette semaine »), le plus récent en haut dans chaque semaine. La liste est centrée, large de 860 points au plus, pour rester lisible dans une grande fenêtre.</span>
+<span class="q"><b>À valider 2 — Carte d'un élément :</b> une carte par élément, l'une sous l'autre : à gauche la vignette (image, image de la page, première page du PDF, icône pour un texte), à droite la sorte et le moment d'ajout, puis le titre et les trois premières lignes (ou l'adresse et le nom du site). Les boutons « Couper » et « Supprimer » apparaissent au survol et au focus clavier, à droite.</span>
+<span class="q"><b>À valider 3 — Compteur :</b> à droite de l'entrée « Inbox » de la barre latérale, une pastille grise avec le nombre d'éléments ; pas de pastille quand l'Inbox est vide. Gris et non rouge : c'est un stock à traiter, pas une alerte.</span>
+<span class="q"><b>À valider 4 — Élément coupé :</b> bordure en tirets à la couleur d'accent, carte un peu pâlie, et sous le texte « Coupé : collez-le dans une note (⌘V) ». Il reste à sa place dans la liste.</span>
+<span class="q"><b>À valider 5 — Glisser :</b> pendant qu'on glisse des fichiers sur l'écran, un cadre en tirets couvre l'écran : « Déposer dans l'Inbox » et les fichiers acceptés. Un fichier refusé est nommé dans une notification orange ; les autres sont ajoutés.</span>
+
+<h2 class="doc">L'écran</h2>
+<div class="win" id="win">
+  <nav class="side">
+    <div class="ws">Personnel ▾</div>
+    <div class="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span class="lbl">Favoris</span></div>
+    <div class="entry on new" title="Nouvelle entrée"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg><span class="lbl">Inbox</span><span class="counter" id="count" aria-label="éléments dans l'Inbox">8</span></div>
+    <div class="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h12M12 4l4 4-4 4M20 16H8M12 12l-4 4 4 4"/></svg><span class="lbl">IN/OUT</span></div>
+    <div class="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><span class="lbl">Récentes</span></div>
+    <div class="stitle">Dossiers</div>
+    <div class="folder">Projets</div><div class="folder">Lectures</div><div class="folder">Journal</div>
+    <div class="stitle">Étiquettes</div>
+    <div class="folder">#rust</div><div class="folder">#produit</div>
+    <div class="grow"></div>
+    <div class="entry">Corbeille</div><div class="entry">Réglages</div>
+  </nav>
+  <section class="main">
+    <div class="head"><h2>Inbox</h2><span class="n" id="headn">8 éléments</span></div>
+    <div class="body"><div class="inner" id="body"></div></div>
+    <div id="overlay"></div>
+  </section>
+</div>
+<div class="tip" id="tip"></div>
+
+<h2 class="doc">Ouvrir un élément</h2>
+<p class="lead">Un clic ou Entrée sur une carte ouvre l'élément en grand, pour décider où il va. Une adresse web s'ouvre dans le navigateur, un PDF dans le lecteur de PDF de l'application (déjà existant) : ces deux cas ne sont pas dessinés.</p>
+<div class="toolbar">
+  <span>Cas :</span>
+  <button data-open="text" aria-pressed="true">Un texte</button>
+  <button data-open="image" aria-pressed="false">Une image</button>
+</div>
+<span class="q"><b>À valider 6 — Texte :</b> la fenêtre d'action du design system (panneau collé à droite, 600 points au plus, fond assombri), le texte mis en forme comme dans une note, modifiable sur place ; il est enregistré au fil de la frappe, comme une note. En pied : « Supprimer » à gauche, « Couper » à droite. Échap ou la croix ferment.</span>
+<span class="q"><b>À valider 7 — Image :</b> l'image en grand sur un fond noir, son nom et son moment d'ajout en haut, avec « Couper », « Supprimer » et la croix. Échap ferme.</span>
+<div class="stage" id="openstage"></div>
+
+<h2 class="doc">Coller dans une note</h2>
+<p class="lead">Après « Couper » dans l'Inbox, on va dans une note et on colle (⌘V) à l'endroit du curseur. Ce qui est collé est surligné un court instant ; une notification verte « Collé depuis l'Inbox » le confirme, et le compteur de l'Inbox baisse.</p>
+<div class="toolbar">
+  <span>Sorte :</span>
+  <button data-paste="text" aria-pressed="true">Texte</button>
+  <button data-paste="url" aria-pressed="false">Adresse web</button>
+  <button data-paste="image" aria-pressed="false">Image</button>
+  <button data-paste="pdf" aria-pressed="false">PDF</button>
+  <button data-paste="cahier" aria-pressed="false">Image dans un cahier (refusé)</button>
+</div>
+<span class="q"><b>À valider 8 — Résultat du collage :</b> un texte arrive tel quel ; une adresse web devient un lien titré ; une image devient une pièce jointe affichée dans la note ; un PDF devient une pièce jointe avec son lien. Dans un cahier de recherche, une image ou un PDF est refusé avec une notification orange, et l'élément reste dans l'Inbox.</span>
+<div class="notewin" id="pastestage"></div>
+
+<h2 class="doc">Les réglages</h2>
+<span class="q"><b>À valider 9 — Catégorie « Inbox » :</b> une case « Activer l'Inbox », désactivée par défaut, avec son explication ; le dossier <code>inbox/</code> est montré mais pas modifiable. Tant que l'Inbox n'est pas activée, l'entrée de la barre latérale ouvre cette catégorie.</span>
+<div class="settings">
+  <nav><div>Affichage</div><div>Index</div><div>IN/OUT</div><div class="on">Inbox</div><div>Serveurs MCP</div></nav>
+  <section>
+    <h3>Inbox</h3>
+    <label class="chk"><input type="checkbox" id="act"> Activer l'Inbox</label>
+    <div class="help">Jetez vite un texte, une adresse web, une image ou un PDF, puis rangez chaque élément dans une note en le coupant et en le collant. Désactiver l'Inbox ne supprime aucun élément.</div>
+    <div class="field"><span>Dossier</span><span class="ro">inbox/</span><span style="color:var(--muted);font-size:var(--ui-small-size)">à la racine de l'espace de travail</span></div>
+  </section>
+</div>
+
+<h2 class="doc">Le dossier <code>inbox/</code> dans l'arbre des dossiers</h2>
+<span class="q"><b>À valider 10 — Dossier caché :</b> le dossier <code>inbox/</code> n'apparaît pas dans l'arbre des dossiers, comme celui de l'IN/OUT : on y accède par l'entrée « Inbox ».</span>
+<div class="trees">
+  <div class="tree"><div class="cap">Sur le disque</div>
+    <div class="folder">Journal</div><div class="folder hid">inbox</div><div class="folder hid">in-out</div><div class="folder">Lectures</div><div class="folder">Projets</div></div>
+  <div class="tree"><div class="cap">Dans la barre latérale</div>
+    <div class="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span class="lbl">Favoris</span></div>
+    <div class="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg><span class="lbl">Inbox</span><span class="counter">8</span></div>
+    <div class="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h12M12 4l4 4-4 4M20 16H8M12 12l-4 4 4 4"/></svg><span class="lbl">IN/OUT</span></div>
+    <div class="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><span class="lbl">Récentes</span></div>
+    <div class="stitle">Dossiers</div>
+    <div class="folder">Journal</div><div class="folder">Lectures</div><div class="folder">Projets</div></div>
+</div>
+
+<script>
+const ICON={
+  text:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7M9 8h3"/></svg>',
+  url:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  image:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>',
+  pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><text x="8" y="17" font-size="6" fill="currentColor" stroke="none" font-family="sans-serif" font-weight="700">PDF</text></svg>',
+  cut:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.6 8.6L20 18M8.6 15.4L20 6"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+  inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg>',
+};
+const KIND={text:'Texte',url:'Adresse web',image:'Image',pdf:'PDF'};
+// [id, sorte, semaine, quand, vignette, titre, lignes, site/adresse]
+const DATA=[
+ [1,'url','w50','aujourd\'hui, 09:42','og:#2563eb:L','Local-first software: you own your data, in spite of the cloud','Cloud apps like Google Docs and Trello are popular because they enable real-time collaboration with colleagues, and they make it easy for us to access our work from all of our devices. However, by centralizing data storage on servers…','inkandswitch.com'],
+ [2,'text','w50','aujourd\'hui, 08:15','','Idée : trier la liste des notes par couleur','Pouvoir trier la liste par couleur de l\'icône de type, pour grouper les CRM, les cartes et les cahiers.\n• garder l\'ordre alphabétique dans chaque couleur\n• à discuter avec la carte mentale',''],
+ [3,'image','w50','mardi 8 déc., 18:30','shot','capture-2026-12-08-1830.png','Capture d\'écran · 1 440 × 900',''],
+ [4,'url','w50','lundi 7 déc., 21:05','none','','','https://www.linkedin.com/posts/un-billet-sur-le-local-first-7271'],
+ [5,'pdf','w49','vendredi 4 déc., 12:10','pdf','facture-hebergement-novembre.pdf','12 pages',''],
+ [6,'image','w49','mercredi 2 déc., 07:55','photo','tableau-blanc-atelier.jpg','Photo · 4 032 × 3 024',''],
+ [7,'url','w47','jeudi 19 nov., 22:40','og:#9333ea:R','Rust for Rustaceans — No Starch Press','Rust for Rustaceans is for developers who have already learned the basics of Rust and want to take the next step: writing idiomatic, robust code…','nostarch.com'],
+ [8,'text','w52y25','lundi 22 déc. 2025, 10:03','','Liste de lectures 2026','1. Crafting Interpreters\n2. A Philosophy of Software Design\n3. Domain-Driven Design, la partie sur le contexte borné',''],
+];
+const WEEKS={w50:['2026','Semaine 50','7 au 13 décembre',true],w49:['2026','Semaine 49','30 novembre au 6 décembre',false],w47:['2026','Semaine 47','16 au 22 novembre',false],w52y25:['2025','Semaine 52','22 au 28 décembre',false]};
+let state='full';
+
+function thumb(d){
+  const t=d[4];
+  if(d[1]==='text') return `<div class="thumb">${ICON.text}</div>`;
+  if(t==='photo') return '<div class="thumb photo"></div>';
+  if(t==='shot') return '<div class="thumb shot"></div>';
+  if(t==='pdf') return '<div class="thumb pdf"><div class="page"></div></div>';
+  if(t.startsWith('og:')){const [,c,l]=t.split(':');return `<div class="thumb og" style="background:linear-gradient(135deg,${c},color-mix(in srgb,${c} 50%,#000))"><span>${l}</span></div>`;}
+  return `<div class="thumb">${ICON.url}</div>`;
+}
+function card(d,cut){
+  const [id,k,,when,,title,lines,site]=d;
+  let txt='';
+  if(k==='text'){txt=`<div class="ttl">${title}</div><div class="lines">${lines.split('\n').slice(0,3).join('<br>')}</div>`;}
+  else if(k==='url'){txt=title?`<div class="ttl">${title}</div><div class="lines">${lines}</div><div class="url">${site}</div>`:`<div class="url" style="font-size:var(--ui-label-size)">${site}</div><div class="lines dim">Aperçu indisponible : le site ne se laisse pas lire.</div>`;}
+  else {txt=`<div class="ttl">${title}</div><div class="lines dim">${lines}</div>`;}
+  return `<div class="item ${cut?'cut':''}" tabindex="0" data-tip="Ouvrir (Entrée)">
+    ${thumb(d)}
+    <div class="content"><div class="meta">${ICON[k]}${KIND[k]}<span class="when">${when}</span></div>${txt}${cut?`<span class="cutnote">${ICON.cut.replace('<svg','<svg width="13" height="13"')}Coupé : collez-le dans une note (⌘V)</span>`:''}</div>
+    <div class="acts"><button class="ib" aria-label="Couper" aria-pressed="${cut}" data-tip="Couper (⌘X)">${ICON.cut}</button><button class="ib danger" aria-label="Supprimer" data-tip="Supprimer (⌫)">${ICON.trash}</button></div>
+  </div>`;
+}
+function render(){
+  const body=document.getElementById('body'),ov=document.getElementById('overlay');
+  let data=DATA;
+  if(state==='deleted') data=DATA.filter(d=>d[0]!==5);
+  if(state==='empty') data=[];
+  const n=data.length;
+  const cnt=document.getElementById('count');cnt.style.display=n?'':'none';cnt.textContent=n;
+  document.getElementById('headn').textContent=n?`${n} élément${n>1?'s':''}`:'';
+  let h=`<div class="write"><textarea rows="1" placeholder="Écrire ou coller : un texte, une adresse web, une image, un PDF…" aria-label="Écrire dans l'Inbox"></textarea>
+    <div class="bar"><span class="hint">Ou glissez ici des images, des PDF, des fichiers .txt ou .md.</span><button class="b primary" disabled>Ajouter <kbd>⌘↩</kbd></button></div></div>`;
+  if(!n){
+    h+=`<div class="empty">${ICON.inbox}<b style="color:var(--text)">L'Inbox est vide.</b><br>Écrivez ou collez ci-dessus un texte, une adresse web, une image ou un PDF,<br>ou glissez des fichiers sur cet écran.</div>`;
+  } else {
+    let year='',week='';
+    data.forEach(d=>{const w=WEEKS[d[2]];
+      if(w[0]!==year){year=w[0];h+=`<div class="year">${year}</div>`;}
+      if(d[2]!==week){week=d[2];const c=data.filter(x=>x[2]===week).length;h+=`<div class="week"><b>${w[1]}</b><span>${w[2]}</span>${w[3]?'<span class="now">cette semaine</span>':''}<span class="grow"></span><span>${c} élément${c>1?'s':''}</span></div>`;}
+      h+=card(d,state==='cut'&&d[0]===3);
+    });
+  }
+  body.innerHTML=h;
+  ov.innerHTML='';
+  if(state==='drop') ov.innerHTML=`<div class="drop">${ICON.inbox}Déposer dans l'Inbox<small>3 fichiers · images, PDF, fichiers .txt et .md</small></div>`;
+  if(state==='refused') ov.innerHTML=`<div class="toast" role="status"><div><b>Fichier refusé : presentation.key</b><br>L'Inbox accepte les images, les PDF et les fichiers .txt et .md. Les 2 autres fichiers sont ajoutés.</div><button class="x" aria-label="Fermer">✕</button></div>`;
+  if(state==='deleted') ov.innerHTML=`<div class="undo">« facture-hebergement-novembre.pdf » mis à la corbeille <a>Annuler</a></div>`;
+  tips(document);
+}
+function tips(root){root.querySelectorAll('[data-tip]').forEach(e=>{e.onmousemove=ev=>{ev.stopPropagation();const t=document.getElementById('tip');t.textContent=e.dataset.tip;t.style.display='block';t.style.left=ev.clientX+12+'px';t.style.top=ev.clientY+14+'px';};e.onmouseleave=()=>document.getElementById('tip').style.display='none';});}
+document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.appearance=b.dataset.theme;document.querySelectorAll('[data-theme]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{document.getElementById('win').className='win '+b.dataset.w;document.querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{state=b.dataset.state;document.querySelectorAll('[data-state]').forEach(x=>x.setAttribute('aria-pressed',x===b));render();});
+render();
+
+/* ouvrir */
+function openCase(c){const st=document.getElementById('openstage');
+  if(c==='text'){st.innerHTML=`<div class="ghost">L'écran de l'Inbox, derrière.</div><div class="scrim"></div>
+  <aside class="panel" role="dialog" aria-label="Texte de l'Inbox">
+    <div class="ph"><h3>Texte</h3><small>aujourd'hui, 08:15</small><button class="x2" aria-label="Fermer" data-tip="Fermer (Échap)">✕</button></div>
+    <div class="pb md" contenteditable="true" spellcheck="false">
+      <h4>Idée : trier la liste des notes par couleur</h4>
+      <p>Pouvoir trier la liste par couleur de l'icône de type, pour grouper les CRM, les cartes et les cahiers.</p>
+      <ul><li>garder l'ordre alphabétique dans chaque couleur</li><li>à discuter avec la carte mentale</li></ul>
+      <div class="mm" contenteditable="false"><span>Liste</span>→<span>Tri par couleur</span>→<span>Groupes</span></div>
+    </div>
+    <div class="pf"><button class="b" style="color:var(--danger)">${ICON.trash.replace('<svg','<svg width="15" height="15"')}Supprimer</button><span class="grow"></span><button class="b primary">${ICON.cut.replace('<svg','<svg width="15" height="15"')}Couper</button></div>
+  </aside>`;}
+  else{st.innerHTML=`<div class="ghost">L'écran de l'Inbox, derrière.</div><div class="light" role="dialog" aria-label="Image de l'Inbox">
+    <div class="cap"><b>tableau-blanc-atelier.jpg</b><span>mercredi 2 déc., 07:55</span><span class="grow"></span><button class="b">${ICON.cut.replace('<svg','<svg width="15" height="15"')}Couper</button><button class="b">${ICON.trash.replace('<svg','<svg width="15" height="15"')}Supprimer</button><button class="x2" aria-label="Fermer" data-tip="Fermer (Échap)">✕</button></div>
+    <div class="big thumb photo"></div></div>`;}
+  tips(st);}
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-open]').forEach(x=>x.setAttribute('aria-pressed',x===b));openCase(b.dataset.open);});
+openCase('text');
+
+/* coller */
+function pasteCase(c){const st=document.getElementById('pastestage');
+  const before=`<div class="note"><div class="cap">Avant ⌘V</div><h4>Atelier produit du 2 décembre</h4><p>Ce qu'on a retenu de l'atelier :</p><p><span class="caret"></span></p></div>`;
+  let after='',toast='<div class="toast ok" role="status"><div>Collé depuis l\'Inbox. <b>7 éléments</b> restent.</div><button class="x" aria-label="Fermer">✕</button></div>';
+  if(c==='text') after=`<p class="pasted">Pouvoir trier la liste par couleur de l'icône de type, pour grouper les CRM, les cartes et les cahiers.</p>`;
+  if(c==='url') after=`<p><span class="pasted"><a href="#">Local-first software: you own your data, in spite of the cloud</a></span></p>`;
+  if(c==='image') after=`<div class="img thumb photo pasted"></div>`;
+  if(c==='pdf') after=`<p><span class="pasted pdfchip">${ICON.pdf.replace('<svg','<svg width="15" height="15"')}<a href="#">facture-hebergement-novembre.pdf</a></span></p>`;
+  if(c==='cahier'){
+    st.innerHTML=`<div class="note"><div class="cap">Cahier de recherche · zone de saisie</div><h4>Cahier : MALOREAN Notes</h4><p style="color:var(--muted)">… entrées du cahier …</p>
+      <div style="position:absolute;left:28px;right:28px;bottom:20px;border:1px solid var(--accent);border-radius:8px;padding:8px 10px;color:var(--muted)">Écrire une entrée…<span class="caret"></span></div>
+      <div class="toast" role="status"><div><b>Une image ne se colle pas dans un cahier de recherche.</b><br>Elle reste dans l'Inbox ; collez-la dans une note.</div><button class="x" aria-label="Fermer">✕</button></div></div>`;
+    return;}
+  st.innerHTML=before+`<div class="note"><div class="cap">Après ⌘V</div><h4>Atelier produit du 2 décembre</h4><p>Ce qu'on a retenu de l'atelier :</p>${after}<p><span class="caret"></span></p>${toast}</div>`;
+}
+document.querySelectorAll('[data-paste]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-paste]').forEach(x=>x.setAttribute('aria-pressed',x===b));pasteCase(b.dataset.paste);});
+pasteCase('text');
+</script>
+</body>
+</html>
