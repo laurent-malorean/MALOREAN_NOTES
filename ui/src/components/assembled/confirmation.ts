@@ -9,6 +9,10 @@ export interface ConfirmationOptions {
   readonly question: string;
   /** Le nom du bouton qui lance l'action. */
   readonly confirm: string;
+  /** Le nom du bouton qui ne fait rien ; « Annuler » sans lui. */
+  readonly refuse?: string;
+  /** Interrompue (son contexte a disparu), la fenêtre se ferme comme « Annuler » et répond faux. */
+  readonly signal?: AbortSignal;
 }
 
 /** Chaque bouton d'un formulaire « dialog » ferme la fenêtre, comme Échap. */
@@ -56,9 +60,9 @@ function show<T>(
 /** Ouvre la confirmation ; rend vrai si l'action est acceptée, faux si elle est refusée. */
 export function askConfirmation(
   dialog: HTMLDialogElement,
-  { question, confirm }: ConfirmationOptions,
+  { question, confirm, refuse, signal }: ConfirmationOptions,
 ): Promise<boolean> {
-  if (busy()) return Promise.resolve(false);
+  if (busy() || signal?.aborted === true) return Promise.resolve(false);
   const text = document.createElement("p");
   text.className = "confirmation-question";
   text.textContent = question;
@@ -67,12 +71,16 @@ export function askConfirmation(
   accept.addEventListener("click", () => (accepted = true));
   const buttons = document.createElement("div");
   buttons.className = "confirmation-buttons";
-  buttons.append(button(t("commun-annuler"), "link"), accept);
+  buttons.append(button(refuse ?? t("commun-annuler"), "link"), accept);
   // Chaque bouton d'un formulaire « dialog » ferme la fenêtre, comme Échap.
   const form = document.createElement("form");
   form.method = "dialog";
   form.append(text, buttons);
-  return show(dialog, form, accept, () => accepted);
+  const close = () => dialog.close();
+  signal?.addEventListener("abort", close, { once: true });
+  return show(dialog, form, accept, () => accepted).finally(() =>
+    signal?.removeEventListener("abort", close),
+  );
 }
 
 /** Demande comment clore l'événement `title` d'un agenda 12 (spécification § 7) : seul, avec son suivant, ou pas du tout (`null`). */

@@ -24,7 +24,14 @@ export const C: PanelAnnotation = { id: "a-3333", passage: "le budget", text: ""
 
 export type Refusal = AnnotationRefusalItem | null;
 
-export function harness(answer: () => Promise<Refusal> = () => Promise.resolve(null)) {
+/**
+ * Un panneau monté dans la page. `answer` répond aux enregistrements ; `discard` à la question « Abandonner ce texte ? »
+ * (par défaut : abandonner), avec le signal qui la ferme.
+ */
+export function harness(
+  answer: () => Promise<Refusal> = () => Promise.resolve(null),
+  discard: (signal: AbortSignal) => Promise<boolean> = () => Promise.resolve(true),
+) {
   const log: string[] = [];
   const callbacks: AnnotationsPanelCallbacks = {
     reveal: (id) => log.push(`reveal ${id}`),
@@ -40,6 +47,11 @@ export function harness(answer: () => Promise<Refusal> = () => Promise.resolve(n
     abandon: () => log.push("abandon"),
     focusText: () => log.push("focusText"),
     focused: (id) => log.push(`focused ${id}`),
+    hide: () => log.push("hide"),
+    confirmDiscard: (signal) => {
+      log.push("confirm");
+      return discard(signal);
+    },
   };
   const panel = createAnnotationsPanel(callbacks);
   document.body.append(panel.element);

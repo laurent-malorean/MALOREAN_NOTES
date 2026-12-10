@@ -139,6 +139,7 @@ describe("barre des menus", () => {
           "Mode focus Cmd+Shift+F",
           "Mode machine à écrire Cmd+Shift+T",
           "Plan de la note Cmd+Shift+O",
+          "Afficher / masquer les annotations Cmd+Shift+A",
           "Notes proches",
           "Colonne Claude Code Ctrl+Cmd+L",
           "Colonne Codex Ctrl+Cmd+X",

@@ -32,11 +32,11 @@ const content = (page: Page, path: string) =>
 const cards = (page: Page) => page.locator(".annotation-card");
 const pending = (page: Page) => page.locator(".annotation-input");
 
-/** Écrit le texte de l'annotation en attente et l'enregistre par Entrée. */
+/** Écrit le texte de l'annotation en attente et l'enregistre par Cmd+Entrée. */
 async function write(page: Page, remark: string) {
   await expect(pending(page)).toBeFocused();
   await page.keyboard.type(remark);
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("Meta+Enter");
 }
 
 test("annoter par le menu de la sélection : la carte en attente, puis le passage et la définition dans le fichier", async ({
@@ -126,7 +126,7 @@ test("modifier le texte d'une annotation, puis la supprimer : le passage reste",
   await expect(pending(page)).toBeFocused();
   await page.keyboard.press("Meta+a");
   await page.keyboard.type("Trop cher");
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("Meta+Enter");
   await expect
     .poll(() => content(page, "devis.md"))
     .toBe(ANNOTATED.replace("Pourquoi ?", "Trop cher"));

@@ -39,6 +39,8 @@ function panel(
     validate: () => Promise.resolve(null),
     abandon: nothing,
     focusText: nothing,
+    hide: nothing,
+    confirmDiscard: () => Promise.resolve(false),
   });
   fill(created);
   const box = document.createElement("div");

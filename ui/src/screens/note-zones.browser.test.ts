@@ -46,7 +46,8 @@ function mount(width: number, height: number) {
   editor.className = "cm-editor";
   shown.text.append(editor);
   const panel = createAnnotationsPanel({
-    ...{ reveal: noop, remove: noop, abandon: noop, focusText: noop },
+    ...{ reveal: noop, remove: noop, abandon: noop, focusText: noop, hide: noop },
+    confirmDiscard: () => Promise.resolve(true),
     change: () => Promise.resolve(null),
     validate: () => Promise.resolve(null),
   });
@@ -165,10 +166,13 @@ describe("en bande sous 36 rem de colonne", () => {
     expect(empty).toBeGreaterThan(0);
   });
 
-  it("ne dessine pas son titre, qui reste le nom du panneau", async () => {
+  it("dessine son titre, nom du panneau, avec le bouton qui le masque", async () => {
     const { panel } = mount(430, 540);
     panel.show([]);
-    expect(getComputedStyle(title()).display).toBe("none");
+    expect(getComputedStyle(title()).display).not.toBe("none");
+    expect(title().getBoundingClientRect().height).toBeGreaterThan(0);
+    const hide = panel.element.querySelector(".annotations-hide") as HTMLElement;
+    expect(hide.getBoundingClientRect().width).toBeGreaterThan(0);
     await expect
       .element(page.getByRole("complementary", { name: "Annotations" }))
       .toBeInTheDocument();

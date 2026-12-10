@@ -95,6 +95,10 @@
   --annotation-card-hover-background: color-mix(in srgb, var(--selected) 45%, var(--bg));
   --annotation-card-active-background: color-mix(in srgb, var(--accent) 8%, var(--bg));
   --annotation-icon-size: 16px;
+  /* Zone de texte d'une carte en modification : elle grandit avec son texte jusqu'à 8 lignes, puis défile. */
+  --annotation-input-max-lines: 8;
+  /* Pastille du nombre d'annotations, sur le bouton des annotations de l'en-tête d'une colonne. */
+  --annotation-count-size: 14px;
   /* Panneau des annotations : à côté du texte, 30 % de la colonne entre 220 et 340 px ; en bande sous le texte, 40 % de
      la hauteur de l'enveloppe au plus (le seuil de 36 rem de la bascule est `SIDE_BY_SIDE_FROM_REM`, `ui/src/screens/note-zones.ts`). */
   --annotations-panel-min-width: 220px;

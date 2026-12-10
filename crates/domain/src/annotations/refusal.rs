@@ -49,6 +49,10 @@ pub enum RefusedAnnotation {
     /// commentaire HTML jusqu'à la fin de la note, et les annotations suivantes ne seraient plus
     /// lues.
     CommentOpening,
+    /// Une ligne du texte de l'annotation, après la première, commence par une clôture de code
+    /// (`` ``` `` ou `~~~`) : écrite dans une définition, elle ouvrirait un bloc de code jusqu'à la
+    /// fin de la note, et les annotations suivantes ne seraient plus lues.
+    CodeFence,
     /// Aucune annotation de la note n'a cet identifiant (modifier, supprimer, retirer une
     /// orpheline).
     UnknownAnnotation,

@@ -37,3 +37,8 @@ export const changeAnnotation = (text: string, id: string, remark: string) =>
 /** Supprime l'annotation `id` (le texte du passage reste) : les changements à appliquer, ou un refus ; rien n'est écrit. */
 export const removeAnnotation = (text: string, id: string) =>
   invoke<AnnotationOutcomeItem>("remove_annotation", { text, id });
+/** Vrai si le panneau des annotations est montré, pour toutes les notes ; Rust donne la valeur par défaut (montré). */
+export const annotationsPanelShown = () => invoke<boolean>("annotations_panel_shown");
+/** Montre ou masque le panneau des annotations, pour toutes les notes ; le choix est gardé d'un lancement à l'autre. */
+export const chooseAnnotationsPanelShown = (shown: boolean) =>
+  invoke<null>("choose_annotations_panel_shown", { shown });

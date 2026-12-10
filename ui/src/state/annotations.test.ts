@@ -9,6 +9,7 @@ import {
   QUOTE_MAX_GRAPHEMES,
   quote,
   refusalText,
+  typedChange,
 } from "./annotations";
 
 describe("citation du passage", () => {
@@ -106,6 +107,31 @@ describe("issue d'un Entrée, d'un Échap ou d'un clic ailleurs dans la zone de 
     expect(editOutcome("", "")).toBe("revert");
     expect(editOutcome("", "Un texte")).toBe("save");
   });
+
+  it("plusieurs lignes : les espaces de fin de ligne et les retours à la ligne CRLF ne font pas un autre texte", () => {
+    expect(editOutcome("a\nb", "a  \r\nb\n")).toBe("unchanged");
+    expect(editOutcome("a\nb", "a\rb")).toBe("unchanged");
+    expect(editOutcome("a\nb", "a b")).toBe("save");
+    expect(editOutcome("a\n\nb", "a\nb")).toBe("save");
+    expect(editOutcome("a\n  b", "a\nb")).toBe("save");
+    expect(editOutcome(null, " \r\n \n")).toBe("abandon");
+  });
+});
+
+describe("texte tapé, changé ou non (Annuler demande confirmation)", () => {
+  it("rien de tapé, ou seulement des espaces et des lignes vides : pas de changement", () => {
+    expect(typedChange("", "")).toBe(false);
+    expect(typedChange("", "  \n ")).toBe(false);
+    expect(typedChange("Vérifier", "Vérifier  ")).toBe(false);
+    expect(typedChange("a\nb", "a\r\nb")).toBe(false);
+  });
+
+  it("un texte écrit ou modifié est un changement", () => {
+    expect(typedChange("", "a")).toBe(true);
+    expect(typedChange("Vérifier", "Vérifier le prix")).toBe(true);
+    expect(typedChange("Vérifier", "")).toBe(true);
+    expect(typedChange("a\nb", "a\n\nb")).toBe(true);
+  });
 });
 
 describe("annonce du panneau", () => {
@@ -152,6 +178,7 @@ describe("raison d'un refus", () => {
     unreadEnd: "La note finit par du code ou un commentaire non fermé",
     emptyText: "Écrivez le texte de l'annotation",
     commentOpening: "Le texte de l'annotation ne peut pas contenir « <!-- »",
+    codeFence: "Une ligne de l'annotation ne peut pas commencer par « ``` » ou « ~~~ »",
     unknownAnnotation: "Cette annotation n'existe plus",
   };
 

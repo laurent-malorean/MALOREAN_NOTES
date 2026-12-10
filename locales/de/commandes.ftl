@@ -23,6 +23,7 @@ commandes-corriger-la-selection = Auswahl korrigieren
 commandes-reformuler-la-selection = Auswahl umformulieren
 commandes-resumer-la-selection = Auswahl zusammenfassen
 commandes-annoter-la-selection = Auswahl anmerken
+commandes-afficher-masquer-les-annotations = Anmerkungen ein-/ausblenden
 commandes-mode-focus = Fokusmodus
 commandes-mode-machine-a-ecrire = Schreibmaschinenmodus
 commandes-colonne-claude-code = Claude-Code-Spalte

@@ -5,10 +5,14 @@
 // abandonner, supprimer, rendre le focus au texte, mettre en évidence le passage de la carte qui a le focus) va à
 // l'éditeur. Aucune règle d'annotation ici : l'éditeur et Rust décident, le panneau montre.
 import type { AnnotationRefusalItem, AnnotationsItem } from "../bridge/annotations";
-import { createAnnotationsPanel } from "../components/assembled/annotations-panel";
+import {
+  type AnnotationsPanelCallbacks,
+  createAnnotationsPanel,
+} from "../components/assembled/annotations-panel";
 import type { Editor, EditorOptions } from "../editor/editor";
 import type { GestureOutcome } from "../editor/annotations";
 import type { PanelAnnotation } from "../state/annotations";
+import { showAnnotationsButton } from "./annotations-button";
 
 /** Ce que Rust fait des annotations : les commandes du pont (`ui/src/bridge/annotations.ts`). */
 export interface AnnotationsBackend {
@@ -41,16 +45,34 @@ export function annotationOptions(
   };
 }
 
+/**
+ * Ce que l'application donne au panneau d'une colonne, en plus de Rust : l'affichage du panneau pour toutes les notes
+ * (sans lui, le panneau ne se masque pas : doublures des tests), la question « Abandonner ce texte ? » (sans elle, le
+ * texte est abandonné sans question) et le bouton de l'en-tête de la colonne (sans lui, aucun bouton).
+ */
+export interface AnnotationsView {
+  readonly display?: {
+    /** Le panneau est-il montré, pour toutes les notes ? `null` : pas encore lu. */
+    shown(): boolean | null;
+    choose(shown: boolean): void;
+    toggle(): void;
+    /** Suit l'affichage ; rend de quoi ne plus le suivre. */
+    watch(listener: () => void): () => void;
+  };
+  readonly confirmDiscard?: (signal: AbortSignal) => Promise<boolean>;
+  readonly button?: HTMLButtonElement;
+}
+
 export interface NoteAnnotations {
   /** Montre ou cache le panneau : seulement pour une note qu'on écrit (`shown`) et que Rust dit annotable. */
   refresh(): void;
-  /** La colonne annote : une note qu'on écrit, que Rust a dit annotable ; c'est aussi quand son panneau est montré. */
+  /** La colonne annote : une note qu'on écrit, que Rust a dit annotable (panneau montré ou masqué). */
   available(): boolean;
-  /** Ouvre la carte de l'annotation `id` en modification ; faux si l'annotation n'est pas lue. */
+  /** Ouvre la carte de l'annotation `id` en modification (le panneau masqué se montre) ; faux si elle n'est pas lue. */
   open(id: string): boolean;
-  /** Ouvre la carte de l'annotation du passage où est le curseur ; faux s'il n'est dans aucun passage. */
+  /** Ouvre la carte de l'annotation du passage où est le curseur (le panneau masqué se montre) ; faux sinon. */
   openAtCursor(): boolean;
-  /** Commence l'annotation en attente du passage de `from` à `to` : sa carte neuve s'ouvre, le curseur dedans. */
+  /** Commence l'annotation en attente de `from` à `to` (le panneau masqué se montre) : sa carte s'ouvre, curseur dedans. */
   begin(from: number, to: number): boolean;
   /** Avant de quitter la note : valide l'annotation en attente (une seconde au plus) ; rien à attendre sans elle. */
   settle(): Promise<void> | null;
@@ -74,6 +96,66 @@ function cardsOf(read: AnnotationsItem, text: string): PanelAnnotation[] {
   }));
 }
 
+/** Ce que le panneau demande : à l'éditeur de la colonne, et à l'application (masquer, « Abandonner ce texte ? »). */
+function panelCallbacks(editor: Editor, view: AnnotationsView): AnnotationsPanelCallbacks {
+  const gestures = editor.annotations;
+  return {
+    reveal: (id) => void gestures.reveal(id),
+    change: (id, text) => refusal(gestures.change(id, text)),
+    remove: (id) => void gestures.remove(id),
+    validate: () => refusal(gestures.validate()),
+    abandon: () => gestures.abandon(),
+    focusText: () => editor.focus(),
+    focused: (id) => gestures.highlight(id),
+    hide: () => {
+      view.display?.choose(false);
+      editor.focus();
+    },
+    confirmDiscard: view.confirmDiscard ?? (() => Promise.resolve(true)),
+  };
+}
+
+/**
+ * La zone du panneau et le bouton de la colonne suivent l'affichage du panneau, pour toutes les notes : `able` dit si la
+ * colonne annote, `count` le nombre d'annotations de la note. Sans affichage, le panneau est toujours montré.
+ */
+function displayLink(
+  zone: HTMLElement,
+  { display, button }: AnnotationsView,
+  able: () => boolean,
+  count: () => number,
+) {
+  /** Le panneau est montré pour toutes les notes ; `null` (pas encore lu) ne montre rien. */
+  const panelShown = () => (display === undefined ? true : display.shown() === true);
+  const refresh = () => {
+    zone.hidden = !(able() && panelShown());
+    if (button !== undefined)
+      showAnnotationsButton(
+        button,
+        able() && display?.shown() !== null
+          ? { available: true, shown: panelShown(), count: count() }
+          : { available: false },
+      );
+  };
+  const toggle = () => display?.toggle();
+  button?.addEventListener("click", toggle);
+  const unwatch = display?.watch(refresh);
+  /** Montre le panneau masqué (un geste qui ouvre une carte). */
+  const show = () => {
+    if (!panelShown()) display?.choose(true);
+  };
+  return {
+    refresh,
+    show,
+    /** Un geste d'annotation qui a ouvert une carte (`opened`) montre le panneau masqué. */
+    reveal: (opened: boolean) => (opened && show(), opened),
+    dispose: () => {
+      unwatch?.();
+      button?.removeEventListener("click", toggle);
+    },
+  };
+}
+
 /**
  * Le panneau des annotations de la colonne, posé dans `zone`, relié à `editor` ; `shown` dit si la colonne montre une
  * note qu'on écrit. Avant la première lecture, le panneau est caché ; à une autre note, il garde sa place (titre seul)
@@ -83,23 +165,16 @@ export function createNoteAnnotations(
   zone: HTMLElement,
   editor: Editor,
   shown: () => boolean,
+  view: AnnotationsView = {},
 ): NoteAnnotations {
   const gestures = editor.annotations;
-  const panel = createAnnotationsPanel({
-    reveal: (id) => void gestures.reveal(id),
-    change: (id, text) => refusal(gestures.change(id, text)),
-    remove: (id) => void gestures.remove(id),
-    validate: () => refusal(gestures.validate()),
-    abandon: () => gestures.abandon(),
-    focusText: () => editor.focus(),
-    focused: (id) => gestures.highlight(id),
-  });
+  const panel = createAnnotationsPanel(panelCallbacks(editor, view));
   zone.append(panel.element);
   let alive = true;
   let annotable = false;
-  const refresh = () => {
-    zone.hidden = !(alive && annotable && shown());
-  };
+  let count = 0;
+  const able = () => alive && annotable && shown();
+  const link = displayLink(zone, view, able, () => count);
   // L'éditeur parle pendant sa mise à jour : on ne lui répond, et on ne déplace le focus, qu'après.
   const later = (run: () => void) =>
     queueMicrotask(() => {
@@ -111,8 +186,9 @@ export function createNoteAnnotations(
       later(() => {
         if (read === null) panel.current(null);
         else annotable = read.annotable;
+        count = cards?.length ?? 0;
         panel.show(cards, changes);
-        refresh();
+        link.refresh();
       });
     },
     pending: (active) => {
@@ -127,15 +203,21 @@ export function createNoteAnnotations(
     current: (id) => later(() => panel.current(id)),
   });
   return {
-    refresh,
-    available: () => !zone.hidden,
-    ...{ open: gestures.open, openAtCursor: gestures.openAtCursor },
-    begin: (from, to) => gestures.begin(from, to, () => panel.pendingText()),
+    refresh: link.refresh,
+    available: able,
+    open: (id) => link.reveal(gestures.open(id)),
+    openAtCursor: () => link.reveal(gestures.openAtCursor()),
+    begin(from, to) {
+      if (able()) link.show();
+      return gestures.begin(from, to, () => panel.pendingText());
+    },
     settle: () => (gestures.pending() === null ? null : gestures.settle()),
     destroy() {
       alive = false;
       stop();
-      refresh();
+      link.dispose();
+      link.refresh();
+      panel.dispose();
       panel.element.remove();
     },
   };

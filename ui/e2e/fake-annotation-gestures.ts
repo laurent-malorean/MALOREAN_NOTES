@@ -27,12 +27,26 @@ const refused = (reason: AnnotationRefusalItem): AnnotationOutcomeItem => ({
   reason,
 });
 
-/** Le texte d'annotation écrit, comme `AnnotationText::new` : sur une ligne, sans espaces de bord, jamais vide. */
+/**
+ * Le texte d'annotation écrit, comme `AnnotationText::new` puis `written` : lignes rognées à droite, bords retirés,
+ * jamais vide, ni `<!--`, ni clôture de code après la première ligne ; chaque ligne suivante indentée de 4 espaces
+ * (une ligne vide reste vide).
+ */
 function remarkOf(remark: string): string | AnnotationRefusalItem {
-  const line = remark.replace(/\r\n|\r|\n/g, " ").trim();
-  if (line === "") return "emptyText";
-  return line.includes(COMMENT_OPENING) ? "commentOpening" : line;
+  const text = remark
+    .split(/\r\n|\r|\n/)
+    .map((line) => line.trimEnd())
+    .join("\n")
+    .trim();
+  if (text === "") return "emptyText";
+  if (text.includes(COMMENT_OPENING)) return "commentOpening";
+  const [first = "", ...rest] = text.split("\n");
+  if (rest.some((line) => /^\s*(```|~~~)/.test(line))) return "codeFence";
+  return [first, ...rest.map((line) => (line === "" ? "" : `    ${line}`))].join("\n");
 }
+
+const isRefusal = (text: string): text is AnnotationRefusalItem =>
+  text === "emptyText" || text === "commentOpening" || text === "codeFence";
 
 /** La fin (sans sa fin de ligne) de la dernière ligne non vide ; le début du texte s'il n'en a pas. */
 function lastLineEnd(content: string): number {
@@ -57,7 +71,7 @@ export function fakeAnnotate(
   id: string,
 ): AnnotationOutcomeItem {
   const text = remarkOf(remark);
-  if (text === "emptyText" || text === "commentOpening") return refused(text);
+  if (isRefusal(text)) return refused(text);
   const target = fakeAnnotationTarget(content, from, to);
   if (target.kind === "refused") return refused(target.reason);
   if (target.kind === "annotated") return { kind: "existing", id: target.id };
@@ -80,14 +94,14 @@ export function fakeAnnotate(
 const annotationOf = (content: string, id: string) =>
   fakeAnnotationsItem(content).annotations.find((found) => found.id === id);
 
-/** Changer le texte de l'annotation `id`, comme `change_text` de Rust : la définition réécrite sur une ligne. */
+/** Changer le texte de l'annotation `id`, comme `change_text` de Rust : la définition réécrite, lignes suivantes indentées. */
 export function fakeChangeAnnotation(
   content: string,
   id: string,
   remark: string,
 ): AnnotationOutcomeItem {
   const text = remarkOf(remark);
-  if (text === "emptyText" || text === "commentOpening") return refused(text);
+  if (isRefusal(text)) return refused(text);
   const found = annotationOf(content, id);
   if (found === undefined) return refused("unknownAnnotation");
   const { from, to } = found.definition;

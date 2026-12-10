@@ -1,0 +1,37 @@
+/* Le bouton des annotations de l'en-tête d'une colonne : la bulle, en accent quand le panneau est montré, et la
+   pastille du nombre d'annotations de la note, à côté d'elle (posée sur la bulle, elle la cachait). Couleurs du thème ; aucune de la palette. */
+.column-annotations {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  flex: none;
+}
+.column-annotations[hidden] {
+  display: none;
+}
+.column-annotations svg {
+  display: block;
+  width: var(--annotation-icon-size);
+  height: var(--annotation-icon-size);
+}
+.column-annotations[aria-pressed="true"] {
+  color: var(--accent);
+}
+.column-annotations-count {
+  min-width: var(--annotation-count-size);
+  height: var(--annotation-count-size);
+  padding: 0 var(--space-xs);
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--sans);
+  font-size: var(--ui-detail-size);
+  font-weight: var(--weight-strong);
+  line-height: var(--annotation-count-size);
+  text-align: center;
+  pointer-events: none;
+}
+.column-annotations-count[hidden] {
+  display: none;
+}

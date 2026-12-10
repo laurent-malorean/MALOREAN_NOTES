@@ -132,6 +132,8 @@ pub enum AnnotationRefusalItem {
     EmptyText,
     /// Le texte de l'annotation ouvre un commentaire HTML.
     CommentOpening,
+    /// Une ligne du texte, après la première, ouvre un bloc de code (`` ``` `` ou `~~~`).
+    CodeFence,
     /// Aucune annotation de la note n'a cet identifiant.
     UnknownAnnotation,
 }
@@ -348,6 +350,7 @@ impl From<RefusedAnnotation> for AnnotationRefusalItem {
             RefusedAnnotation::UnreadEnd => Self::UnreadEnd,
             RefusedAnnotation::EmptyText => Self::EmptyText,
             RefusedAnnotation::CommentOpening => Self::CommentOpening,
+            RefusedAnnotation::CodeFence => Self::CodeFence,
             RefusedAnnotation::UnknownAnnotation => Self::UnknownAnnotation,
         }
     }

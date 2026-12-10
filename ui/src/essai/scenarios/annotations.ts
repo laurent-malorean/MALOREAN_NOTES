@@ -94,7 +94,7 @@ async function annotate(passage: string, remark: string): Promise<number> {
   field.dispatchEvent(new Event("input", { bubbles: true }));
   const start = performance.now();
   field.dispatchEvent(
-    new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+    new KeyboardEvent("keydown", { key: "Enter", metaKey: true, bubbles: true, cancelable: true }),
   );
   return start;
 }

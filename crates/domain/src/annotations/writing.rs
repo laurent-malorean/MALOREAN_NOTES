@@ -77,14 +77,15 @@ pub fn annotate(
         AnnotationTarget::New(passage) => {
             let id = AnnotationId::fresh_with(content, draw);
             Annotating::Change(AnnotationChange {
-                changes: changes(content, &passage, &id, text.as_str()),
+                changes: changes(content, &passage, &id, &text.written()),
                 id,
             })
         }
     })
 }
 
-/// Les changements qui annotent `passage` sous l'identifiant `id` avec le texte `text`.
+/// Les changements qui annotent `passage` sous l'identifiant `id` avec le texte `text`, déjà mis en
+/// lignes de définition ([`AnnotationText::written`]).
 pub(super) fn changes(
     content: &str,
     passage: &Range<usize>,

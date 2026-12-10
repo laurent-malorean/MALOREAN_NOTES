@@ -237,13 +237,39 @@ function layoutOf(content: string, lines: Line[]): Layout {
   return layout;
 }
 
-function followsDefinition(line: Line | undefined): line is Line {
-  return (
-    line !== undefined &&
-    /^[ \t]/.test(line.text) &&
-    line.text.trim() !== "" &&
-    !FENCE.test(line.text)
-  );
+/** La largeur de l'indentation d'une ligne, une tabulation valant 4 espaces. */
+function indentWidth(text: string): number {
+  let width = 0;
+  for (const c of text) {
+    if (c === " ") width += 1;
+    else if (c === "\t") width += CODE_INDENT;
+    else break;
+  }
+  return width;
+}
+
+/** La ligne sans son indentation de suite : au plus 4 espaces, ou une tabulation qui les atteint. */
+function withoutIndent(text: string): string {
+  let width = 0;
+  let cut = 0;
+  for (const c of text) {
+    if (width >= CODE_INDENT || (c !== " " && c !== "\t")) break;
+    width = c === "\t" ? CODE_INDENT : width + 1;
+    cut += 1;
+  }
+  return text.slice(cut);
+}
+
+/**
+ * Si une ligne de suite commence à `lines[k]` : le nombre de lignes vides avant elle, comme `follow_after` de Rust. Juste
+ * après, une ligne indentée suffit ; après des lignes vides, il faut 4 espaces (ou une tabulation).
+ */
+function followAfter(lines: Line[], k: number): number | null {
+  let blanks = 0;
+  while ((lines[k + blanks]?.text.trim() ?? null) === "") blanks++;
+  const next = lines[k + blanks];
+  if (next === undefined || FENCE.test(next.text)) return null;
+  return indentWidth(next.text) >= (blanks === 0 ? 1 : CODE_INDENT) ? blanks : null;
 }
 
 /** Les définitions, la première de chaque identifiant. */
@@ -255,14 +281,19 @@ function readDefinitions(lines: Line[], layout: Layout, seconds: Span[] = []): D
     if (found === null || touches(layout.unread, line.start, line.start + MARKER)) continue;
     const parts = [(found[2] ?? "").trim()];
     let end = line.end;
-    while (followsDefinition(lines[k + 1])) {
-      k++;
-      parts.push((lines[k] as Line).text.trim());
+    for (
+      let blanks = followAfter(lines, k + 1);
+      blanks !== null;
+      blanks = followAfter(lines, k + 1)
+    ) {
+      parts.push(...Array<string>(blanks).fill(""));
+      k += blanks + 1;
+      parts.push(withoutIndent((lines[k] as Line).text).trimEnd());
       end = (lines[k] as Line).end;
     }
     const id = found[1] as string;
     if (!definitions.some((d) => d.id === id)) {
-      definitions.push({ id, text: parts.filter(Boolean).join(" "), lines: [line.start, end] });
+      definitions.push({ id, text: parts.join("\n").trim(), lines: [line.start, end] });
     } else seconds.push([line.start, end]);
   }
   return definitions;
@@ -511,9 +542,18 @@ export function fakeAnnotatedSearch(
   return { excerpt: excerpt(inAnnotation ?? text), preview: text, inAnnotation };
 }
 
-/** Les commandes de lecture des annotations du faux Rust : la lecture du texte montré et la cible d'« Annoter ». */
+/** L'affichage du panneau des annotations gardé par le faux Rust : il survit au rechargement de la page. */
+const PANEL_KEY = "fake.annotations-panel-shown";
+
+/**
+ * Les commandes de lecture des annotations du faux Rust : la lecture du texte montré, la cible d'« Annoter » et
+ * l'affichage du panneau (montré par défaut, comme Rust).
+ */
 export function fakeAnnotationReadCommands() {
   return {
+    annotations_panel_shown: () => sessionStorage.getItem(PANEL_KEY) !== "false",
+    choose_annotations_panel_shown: ({ shown }: { shown?: boolean }) =>
+      void sessionStorage.setItem(PANEL_KEY, String(shown)),
     read_annotations: ({ text = "" }) => fakeAnnotationsItem(text),
     annotation_target: ({ text = "", from = 0, to = 0 }) =>
       fakeAnnotationTarget(String(text), Number(from), Number(to)),

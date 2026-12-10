@@ -428,3 +428,22 @@ fn an_orphan_on_the_second_line_or_after_a_blank_first_line_is_removed_cleanly()
     assert_eq!(orphan_removed("\n[^a-9zzz]: x\n", "a-9zzz"), "\n");
     assert_eq!(orphan_removed("\n\n[^a-9zzz]: x\n", "a-9zzz"), "\n");
 }
+
+#[test]
+fn a_text_of_several_lines_replaces_the_definition_and_is_read_back_as_typed() {
+    let content = "==a==[^a-1111] ==b==[^a-2222]\n\n[^a-1111]: un\n    vieux\n[^a-2222]: deux\n";
+    let after = changed(content, "a-1111", "neuf\n\n  fin");
+    assert_eq!(
+        after,
+        "==a==[^a-1111] ==b==[^a-2222]\n\n[^a-1111]: neuf\n\n      fin\n[^a-2222]: deux\n"
+    );
+    let read = read_annotations(&after);
+    assert_eq!(read.annotations[0].text, "neuf\n\n  fin");
+    assert_eq!(read.annotations[1].text, "deux");
+}
+
+#[test]
+fn removing_a_definition_of_several_lines_with_blank_lines_leaves_the_clean_note() {
+    let content = "Un ==a==[^a-1111]\n\n[^a-1111]: un\n\n    deux\n\n\n    trois\n";
+    assert_eq!(removed(content, "a-1111"), "Un a\n");
+}

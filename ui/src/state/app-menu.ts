@@ -135,6 +135,7 @@ export const APP_MENU: readonly MenuDef[] = [
       { command: "toggle-focus" },
       { command: "toggle-typewriter" },
       { command: "toggle-outline" },
+      { command: "toggle-annotations" },
       { command: "toggle-related-notes" },
       { command: "toggle-claude-column" },
       { command: "toggle-codex-column" },

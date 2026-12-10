@@ -4,4 +4,4 @@
  * La raison pour laquelle « Annoter » est refusé, ou pour laquelle une annotation ne se change
  * pas : un code, dont le texte vu de l'utilisateur vient du catalogue de l'interface.
  */
-export type AnnotationRefusalItem = "notAnnotable" | "position" | "noSelection" | "notInOneBlock" | "code" | "overlap" | "marks" | "cutMarkup" | "header" | "noteTitle" | "table" | "noteLink" | "webAddress" | "comment" | "unreadEnd" | "emptyText" | "commentOpening" | "unknownAnnotation";
+export type AnnotationRefusalItem = "notAnnotable" | "position" | "noSelection" | "notInOneBlock" | "code" | "overlap" | "marks" | "cutMarkup" | "header" | "noteTitle" | "table" | "noteLink" | "webAddress" | "comment" | "unreadEnd" | "emptyText" | "commentOpening" | "codeFence" | "unknownAnnotation";

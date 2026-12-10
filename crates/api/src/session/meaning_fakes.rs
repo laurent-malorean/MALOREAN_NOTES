@@ -309,6 +309,15 @@ impl Preferences for BrokenPreferences {
     fn save_voice_beeps(&self, beeps: bool) -> Result<(), StoreError> {
         self.0.save_voice_beeps(beeps)
     }
+    fn annotations_panel(&self) -> Result<domain::annotations::AnnotationsPanel, StoreError> {
+        self.0.annotations_panel()
+    }
+    fn save_annotations_panel(
+        &self,
+        panel: domain::annotations::AnnotationsPanel,
+    ) -> Result<(), StoreError> {
+        self.0.save_annotations_panel(panel)
+    }
 
     fn allowed_servers(&self, assistant: Assistant) -> Result<Vec<ServerName>, StoreError> {
         self.0.allowed_servers(assistant)

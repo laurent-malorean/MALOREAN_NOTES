@@ -20,7 +20,9 @@ import {
 } from "../screens/note-pane";
 import type { Layout } from "../screens/layout";
 import type { SharedNotes } from "../screens/shared-notes";
-import type { AnnotationsBackend } from "../screens/note-annotations";
+import type { AnnotationsBackend, AnnotationsView } from "../screens/note-annotations";
+import { askConfirmation } from "../components/assembled/confirmation";
+import { t } from "../i18n";
 import { folderOf } from "../state/folders";
 import type * as Bridge from "../bridge";
 import type { OpenColumns } from "./columns";
@@ -57,6 +59,8 @@ export interface PanesDeps {
   readonly trash?: Pick<Trash, "trashEvent">;
   /** L'espace de travail ouvert : son dossier, et ce qui se relit quand les étiquettes d'un contenu changent. */
   readonly workspace: Pick<Workspace, "path" | "refreshTags" | "refreshList">;
+  /** L'affichage du panneau des annotations, pour toutes les notes ; sans lui, le panneau ne se masque pas. */
+  readonly annotationsDisplay?: AnnotationsView["display"];
   /** Règle l'éditeur d'une nouvelle colonne comme ceux des autres : mode focus, caractères par page. */
   configure(editor: Editor): void;
 }
@@ -126,13 +130,34 @@ function tagsOf(deps: PanesDeps): { tags?: PaneTags } {
   };
 }
 
-/** Ce que les annotations d'une colonne demandent à Rust ; rien si le pont ne les a pas (pont partiel des tests). */
-function annotationsOf({ backend }: PanesDeps): { annotations?: AnnotationsBackend } {
+/**
+ * Ce que les annotations d'une colonne demandent à Rust et à l'application ; rien si le pont ne les a pas (pont partiel
+ * des tests). « Abandonner ce texte ? » est une confirmation de la fenêtre, fermée si la carte n'est plus en modification.
+ */
+function annotationsOf({ backend, layout, annotationsDisplay }: PanesDeps): {
+  annotations?: AnnotationsBackend;
+  annotationsView?: Omit<AnnotationsView, "button">;
+} {
   const { readAnnotations, annotateSelection, changeAnnotation, removeAnnotation } = backend;
   if (!(readAnnotations && annotateSelection && changeAnnotation && removeAnnotation)) return {};
+  const dialog = layout?.confirmation;
   return {
     annotations: { readAnnotations, annotateSelection, changeAnnotation, removeAnnotation },
+    annotationsView: {
+      ...(annotationsDisplay === undefined ? {} : { display: annotationsDisplay }),
+      ...(dialog === undefined ? {} : { confirmDiscard: (signal) => askDiscard(dialog, signal) }),
+    },
   };
+}
+
+/** Demande s'il faut abandonner le texte tapé dans une carte d'annotation : vrai pour l'abandonner. */
+function askDiscard(dialog: HTMLDialogElement, signal: AbortSignal): Promise<boolean> {
+  return askConfirmation(dialog, {
+    question: t("annotations-abandonner-question"),
+    confirm: t("annotations-abandonner"),
+    refuse: t("annotations-continuer"),
+    signal,
+  });
 }
 
 /** Ce qui pose l'éditeur d'une colonne qui vient d'apparaître. */

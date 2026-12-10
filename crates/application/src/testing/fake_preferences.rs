@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, PoisonError};
 
 use domain::MeaningModel;
+use domain::annotations::AnnotationsPanel;
 use domain::assistant::Assistant;
 use domain::external_servers::ServerName;
 use domain::voice_shortcut::VoiceShortcut;
@@ -19,6 +20,7 @@ pub struct FakePreferences {
     interface_language: Mutex<Option<String>>,
     voice_shortcut: Mutex<VoiceShortcut>,
     voice_beeps: Mutex<bool>,
+    annotations_panel: Mutex<AnnotationsPanel>,
     allowed_servers: Mutex<Vec<ServerName>>,
     codex_allowed_servers: Mutex<Vec<ServerName>>,
     set_aside: AtomicBool,
@@ -34,6 +36,7 @@ impl Default for FakePreferences {
             interface_language: Mutex::new(None),
             voice_shortcut: Mutex::default(),
             voice_beeps: Mutex::new(false),
+            annotations_panel: Mutex::default(),
             allowed_servers: Mutex::default(),
             codex_allowed_servers: Mutex::default(),
             set_aside: AtomicBool::new(false),
@@ -170,6 +173,21 @@ impl Preferences for FakePreferences {
             .voice_beeps
             .lock()
             .unwrap_or_else(PoisonError::into_inner) = beeps;
+        Ok(())
+    }
+
+    fn annotations_panel(&self) -> Result<AnnotationsPanel, StoreError> {
+        Ok(*self
+            .annotations_panel
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner))
+    }
+
+    fn save_annotations_panel(&self, panel: AnnotationsPanel) -> Result<(), StoreError> {
+        *self
+            .annotations_panel
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = panel;
         Ok(())
     }
 

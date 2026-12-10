@@ -242,9 +242,9 @@ fn annotation_texts_follow_the_order_of_the_passages() {
 }
 
 #[test]
-fn an_empty_annotation_gives_no_text_and_a_continued_one_gives_one_line() {
+fn an_empty_annotation_gives_no_text_and_a_continued_one_keeps_its_lines() {
     let content = "==a==[^a-1111] ==b==[^a-2222]\n\n[^a-1111]:\n[^a-2222]: début\n  suite\n";
-    assert_eq!(annotation_texts(content), ["début suite"]);
+    assert_eq!(annotation_texts(content), ["début\nsuite"]);
 }
 
 #[test]

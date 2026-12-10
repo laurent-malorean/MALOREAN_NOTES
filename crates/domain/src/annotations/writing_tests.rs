@@ -215,9 +215,35 @@ fn spaces_at_the_edges_of_the_selection_stay_outside_the_passage() {
 }
 
 #[test]
-fn the_text_is_written_on_one_line() {
-    let once = annotated("Texte\n", "Texte", "  ligne 1\nligne 2  ", "1111");
-    assert_eq!(once, "==Texte==[^a-1111]\n\n[^a-1111]: ligne 1 ligne 2\n");
+fn a_text_of_several_lines_is_written_with_indented_continuation_lines() {
+    let once = annotated("Texte\n", "Texte", "  ligne 1\n\nligne 3  ", "1111");
+    assert_eq!(
+        once,
+        "==Texte==[^a-1111]\n\n[^a-1111]: ligne 1\n\n    ligne 3\n"
+    );
+}
+
+#[test]
+fn a_text_of_several_lines_is_read_back_as_it_was_written() {
+    let text = "ligne 1\n\n  ligne 3\n[^a-2222]: pas une définition\n# pas un titre";
+    let once = annotated("Texte\n", "Texte", text, "1111");
+    let read = read_annotations(&once);
+    assert_eq!(read.annotations.len(), 1);
+    assert_eq!(read.annotations[0].text, text);
+    assert!(read.orphans.is_empty());
+}
+
+#[test]
+fn a_second_annotation_is_glued_after_a_definition_of_several_lines() {
+    let once = annotated("Un deux\n", "Un", "a\n\nb", "1111");
+    let twice = annotated(&once, "deux", "c", "2222");
+    assert_eq!(
+        twice,
+        "==Un==[^a-1111] ==deux==[^a-2222]\n\n[^a-1111]: a\n\n    b\n[^a-2222]: c\n"
+    );
+    let read = read_annotations(&twice);
+    assert_eq!(read.annotations[0].text, "a\n\nb");
+    assert_eq!(read.annotations[1].text, "c");
 }
 
 #[test]

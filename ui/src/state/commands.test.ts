@@ -50,6 +50,7 @@ describe("palette de commandes", () => {
       ["toggle-focus", "Mode focus", "Cmd+Maj+F"],
       ["toggle-typewriter", "Mode machine à écrire", "Cmd+Maj+T"],
       ["toggle-outline", "Plan de la note", "Cmd+Maj+O"],
+      ["toggle-annotations", "Afficher / masquer les annotations", "Cmd+Maj+A"],
       ["toggle-related-notes", "Notes proches", null],
       ["toggle-claude-column", "Colonne Claude Code", "Ctrl+Cmd+L"],
       ["toggle-codex-column", "Colonne Codex", "Ctrl+Cmd+X"],

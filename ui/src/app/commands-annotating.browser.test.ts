@@ -16,6 +16,7 @@ const deps = {
   tags: { clear: () => false },
   voice: { toggle: () => undefined, escape: () => false, inField: () => false },
   annotating: { annotate: () => void log.push("annoter"), unavailable: () => reason },
+  annotationsDisplay: { toggle: () => void log.push("afficher / masquer les annotations") },
   run: () => undefined,
 } as unknown as CommandsDeps;
 const actions = connectCommands(deps);
@@ -86,5 +87,19 @@ describe("« Annoter la sélection »", () => {
     type("Annoter");
     option().click();
     expect(log).toEqual(["annoter"]);
+  });
+});
+
+describe("« Afficher / masquer les annotations »", () => {
+  it("la commande bascule le panneau des annotations", () => {
+    actions["toggle-annotations"]();
+    expect(log).toEqual(["afficher / masquer les annotations"]);
+  });
+
+  it("Cmd+Maj+A le bascule et garde la touche", () => {
+    expect(press(document.body, "a", { metaKey: true, shiftKey: true }).defaultPrevented).toBe(
+      true,
+    );
+    expect(log).toEqual(["afficher / masquer les annotations"]);
   });
 });

@@ -20,6 +20,7 @@ import { createMessages } from "./app/messages";
 import { createNewContents } from "./app/new-contents";
 import { createNoteActions } from "./app/note-actions";
 import { paneMaker } from "./app/panes";
+import { createAnnotationsDisplay } from "./app/annotations-display";
 import { createRecentNotes } from "./app/recent-notes";
 import { savingEvents } from "./app/saving";
 import { start } from "./app/start";
@@ -102,8 +103,10 @@ const favorites = createFavorites({
   ...{ backend: bridge, screen, columns, workspace, settings, picker: layout.picker, run },
   ...{ open: (path) => actions.open(path), show: messages.show },
 });
+const annotationsDisplay = createAnnotationsDisplay({ backend: bridge, error: messages.error });
 const newPane = paneMaker({
   ...{ backend: bridge, shared, workspace, related: meaning, layout, columns, trash },
+  annotationsDisplay,
   favorites: favorites.star,
   events: {
     ...{ openNote: (path) => actions.open(path), error: messages.error, show: messages.show },
@@ -124,6 +127,7 @@ const win = connectWindowDisplay(layout, { ...messages, window: bridge, storage:
 const commands = connectCommands({
   ...{ backend: bridge, screen, columns, writing, window: win, run },
   ...{ picker: layout.picker, searchField: layout.searchField, exporting, assistant, annotating },
+  annotationsDisplay,
   ...{ workspace, workspaces, templates, journal, folders, trash, settings, tags, recent, history },
   ...{ claude, codex, notebooks, reporting, meaning, voice },
 });

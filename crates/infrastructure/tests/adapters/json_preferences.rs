@@ -9,6 +9,7 @@ use application::testing::preferences_contract::preferences_contract;
 use application::{
     Preferences, StoreError, Workspace, WorkspaceLocation, WorkspaceName, Workspaces,
 };
+use domain::annotations::AnnotationsPanel;
 use domain::reporting::{ActiveDays, ReportingSettings, Weekday};
 use domain::{Folder, MeaningModel, NotePath};
 use infrastructure::JsonPreferences;
@@ -471,6 +472,41 @@ fn the_voice_beeps_are_written_only_when_they_are_wanted() {
     preferences.save_voice_beeps(false).unwrap();
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(!text.contains("voice_beeps"), "{text}");
+}
+
+#[test]
+fn the_annotations_panel_is_written_only_when_hidden_and_read_back_after_restart() {
+    let dir = TempDir::new().unwrap();
+    let file = dir.path().join("preferences.json");
+    let preferences = JsonPreferences::new(file.clone());
+    preferences
+        .save_annotations_panel(AnnotationsPanel::Hidden)
+        .unwrap();
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(
+        text.contains(r#""annotations_panel_shown": false"#),
+        "{text}"
+    );
+    assert_eq!(
+        JsonPreferences::new(file.clone())
+            .annotations_panel()
+            .unwrap(),
+        AnnotationsPanel::Hidden
+    );
+    preferences
+        .save_annotations_panel(AnnotationsPanel::Shown)
+        .unwrap();
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(!text.contains("annotations_panel"), "{text}");
+    std::fs::write(
+        &file,
+        r#"{ "version": 1, "annotations_panel_shown": true }"#,
+    )
+    .unwrap();
+    assert_eq!(
+        preferences.annotations_panel().unwrap(),
+        AnnotationsPanel::Shown
+    );
 }
 
 #[test]

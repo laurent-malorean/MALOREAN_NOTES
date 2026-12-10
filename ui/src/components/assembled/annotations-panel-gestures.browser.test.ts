@@ -170,12 +170,12 @@ describe("annotation en attente", () => {
     expect(quoteOf(cards()[0] as HTMLElement)).toBe(`«${NBSP}autre${NBSP}»`);
   });
 
-  it("Entrée valide : le texte se lit par `pendingText`, puis le focus revient au texte", async () => {
+  it("Cmd+Entrée valide : le texte se lit par `pendingText`, puis le focus revient au texte", async () => {
     const { panel, log } = harness();
     panel.pend(PENDING);
     type("Vérifier");
     expect(panel.pendingText()).toBe("Vérifier");
-    press(area() as HTMLElement, "Enter");
+    press(area() as HTMLElement, "Enter", { metaKey: true });
     expect(log).toEqual(["validate"]);
     await flush();
     expect(log).toEqual(["validate", "focusText"]);
@@ -190,16 +190,18 @@ describe("annotation en attente", () => {
     const { panel, log } = harness();
     panel.pend(PENDING);
     type("   ");
-    press(area() as HTMLElement, "Enter");
+    press(area() as HTMLElement, "Enter", { metaKey: true });
     expect(log).toEqual(["abandon", "focusText"]);
   });
 
-  it("Échap abandonne et rend le focus au texte, même avec du texte tapé", () => {
+  it("Échap avec du texte tapé demande la confirmation, puis abandonne et rend le focus au texte", async () => {
     const { panel, log } = harness();
     panel.pend(PENDING);
     type("Tapé");
     press(area() as HTMLElement, "Escape");
-    expect(log).toEqual(["abandon", "focusText"]);
+    expect(log).toEqual(["confirm"]);
+    await flush();
+    expect(log).toEqual(["confirm", "abandon", "focusText"]);
   });
 
   it("un clic ailleurs valide un texte non vide, sans reprendre le focus", async () => {
@@ -236,12 +238,12 @@ describe("annotation en attente", () => {
     const { panel } = harness(() => Promise.resolve(answers.shift() ?? null));
     panel.pend(PENDING);
     type("Voir <!--");
-    press(area() as HTMLElement, "Enter");
+    press(area() as HTMLElement, "Enter", { metaKey: true });
     await flush();
     expect(area()?.value).toBe("Voir <!--");
     expect(area()?.getAttribute("aria-invalid")).toBe("true");
     type("Voir");
-    press(area() as HTMLElement, "Enter");
+    press(area() as HTMLElement, "Enter", { metaKey: true });
     await flush();
   });
 
@@ -250,7 +252,7 @@ describe("annotation en attente", () => {
     const { panel } = harness(() => new Promise((resolve) => (answer = resolve)));
     panel.pend(PENDING);
     type("Tapé");
-    press(area() as HTMLElement, "Enter");
+    press(area() as HTMLElement, "Enter", { metaKey: true });
     panel.pend(null);
     panel.pend(PENDING);
     answer("commentOpening");

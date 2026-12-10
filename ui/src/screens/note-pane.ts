@@ -22,6 +22,7 @@ import { createMindMapPane, type MindMapBackend, type MindMapPane } from "./mind
 import type { ColumnParts } from "./columns-view";
 import {
   type AnnotationsBackend,
+  type AnnotationsView,
   annotationOptions,
   createNoteAnnotations,
   type NoteAnnotations,
@@ -130,6 +131,8 @@ export interface PaneOptions {
   readonly favorites?: PaneFavorites;
   /** Sans lui (ou sans zone du panneau dans la colonne), aucune annotation n'est lue ni montrée. */
   readonly annotations?: AnnotationsBackend;
+  /** L'affichage du panneau des annotations et la question « Abandonner ce texte ? » (`AnnotationsView`). */
+  readonly annotationsView?: Omit<AnnotationsView, "button">;
 }
 
 export interface Pane {
@@ -284,7 +287,10 @@ class NotePane implements Pane, Viewer {
     );
     this.annotations =
       parts.annotations && options.annotations
-        ? createNoteAnnotations(parts.annotations, this.editor, () => this.editsNote())
+        ? createNoteAnnotations(parts.annotations, this.editor, () => this.editsNote(), {
+            ...options.annotationsView,
+            button: parts.annotationsButton,
+          })
         : null;
   }
 
