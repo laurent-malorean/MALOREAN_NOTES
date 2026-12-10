@@ -339,6 +339,16 @@ describe("éditeur : la même note tapée dans une autre colonne", () => {
     expect(second.content()).toBe("abc!");
   });
 
+  it("en reprenant tout le texte, ne remplace que ce qui diffère : la sélection hors de ce morceau reste", () => {
+    const { first, second, one, other, typed } = mountPair("abc");
+    second.show("abc xyz");
+    other.dispatch({ selection: { anchor: 0, head: 2 } });
+    one.dispatch({ changes: { from: 3, insert: "!" } });
+    second.follow(typed[0] as ChangeSet, first.content());
+    expect(second.content()).toBe("abc!");
+    expect(other.state.selection.main).toMatchObject({ from: 0, to: 2 });
+  });
+
   it("garde son texte à sa place à l'écran quand l'autre écrit au-dessus", async () => {
     const lines = Array.from({ length: 200 }, (_, i) => `ligne ${i}`).join("\n");
     const { first, second, one, other, typed } = mountPair(lines);

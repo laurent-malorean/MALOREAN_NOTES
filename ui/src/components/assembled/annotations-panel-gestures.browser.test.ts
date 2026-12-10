@@ -131,6 +131,25 @@ describe("annotation en attente", () => {
     ]);
   });
 
+  it("déjà en attente, cite le nouveau passage à sa nouvelle place : le texte tapé et le focus restent", () => {
+    const { panel } = harness();
+    panel.show([A, B]);
+    panel.pend({ passage: "milieu", from: 50 });
+    type("Pourquoi ?");
+    const field = area() as HTMLTextAreaElement;
+    panel.pend({ passage: "tout au début", from: 0 });
+    const pending = cards()[0] as HTMLElement;
+    expect(pending.classList.contains("annotation-card-pending")).toBe(true);
+    expect(quoteOf(pending)).toBe(`«${NBSP}tout au début${NBSP}»`);
+    expect(pending.getAttribute("aria-label")).toBe(`Annotation sur «${NBSP}tout au début${NBSP}»`);
+    expect(area()).toBe(field);
+    expect(field.value).toBe("Pourquoi ?");
+    expect(field.getAttribute("aria-label")).toBe(
+      `Texte de l'annotation sur «${NBSP}tout au début${NBSP}»`,
+    );
+    expect(document.activeElement).toBe(field);
+  });
+
   it("la fin de l'annotation en attente retire sa carte ; pend(null) sans attente ne fait rien", () => {
     const { panel } = harness();
     panel.pend(null);

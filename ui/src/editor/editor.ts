@@ -53,7 +53,7 @@ import {
   researchNotebook,
   revealEntryIn,
 } from "./research-notebook";
-import { keptPosition } from "../state/external-change";
+import { differingPart, keptPosition } from "../state/external-change";
 import { firstMatch } from "../state/search-match";
 import type { NotePosition } from "../state/trail";
 
@@ -202,12 +202,16 @@ function showContent(view: EditorView, content: string, extensions: Extension[])
   view.scrollDOM.scrollTop = 0;
 }
 
-/** Montre la version relue sur le disque, le curseur gardé à la même ligne et à la même colonne. */
+/**
+ * Montre la version relue sur le disque, le curseur gardé à la même ligne et à la même colonne. Seul ce qui diffère est
+ * remplacé (fiche 0183) : ce qui suit le texte par ses positions (annotation en attente, annotations lues, carte en
+ * modification) reste en place quand la relecture ne le touche pas.
+ */
 function reload(view: EditorView, content: string) {
   const { doc, selection } = view.state;
   const line = doc.lineAt(selection.main.head);
   view.dispatch({
-    changes: { from: 0, to: doc.length, insert: content },
+    changes: differingPart(doc.toString(), content),
     selection: { anchor: keptPosition(content, line.number, selection.main.head - line.from) },
     annotations: elsewhere,
   });
@@ -216,7 +220,7 @@ function reload(view: EditorView, content: string) {
 /**
  * Suit ce qui a été tapé dans une autre colonne : le texte à l'écran reste en place, même si
  * l'autre colonne écrit au-dessus. Par prudence, un changement qui ne correspond plus au texte
- * montré est remplacé par le texte entier plutôt que refusé.
+ * montré est remplacé par le texte de l'autre colonne plutôt que refusé (seul ce qui diffère, fiche 0183).
  */
 function follower(view: EditorView) {
   /** La position à retrouver, tant que l'écran n'a pas été redessiné. */
@@ -232,7 +236,7 @@ function follower(view: EditorView) {
     const change =
       changes.length === length
         ? changes
-        : ChangeSet.of({ from: 0, to: length, insert: content }, length);
+        : ChangeSet.of(differingPart(view.state.doc.toString(), content), length);
     // Une position prise avant que l'écran ait rattrapé la frappe précédente serait fausse.
     pending = (pending ?? view.scrollSnapshot()).map(change);
     view.dispatch({ changes: change, effects: pending, annotations: elsewhere });

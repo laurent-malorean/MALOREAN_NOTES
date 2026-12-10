@@ -158,8 +158,11 @@ class SharedNoteList implements SharedNotes {
     const note = this.of.get(viewer);
     if (!note?.autosave) return;
     const editing = note.autosave;
+    const known = editing.fingerprint();
     const disk = await this.readDisk(note);
     if (disk === undefined) return;
+    // Un enregistrement fait pendant la lecture la rend périmée : elle est refaite (fiche 0183).
+    if (editing.fingerprint() !== known) return this.followDisk(viewer);
     const reaction = reactionToChange(disk, editing.fingerprint(), editing.isIdle());
     if (reaction.kind === "reload") {
       editing.adopt(reaction.fingerprint);

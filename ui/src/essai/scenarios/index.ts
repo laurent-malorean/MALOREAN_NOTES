@@ -6,6 +6,7 @@
 import type { Scenario } from "../runner";
 import { annotationsScenarios } from "./annotations";
 import { annotationsLinesScenarios } from "./annotations-lines";
+import { annotationsReloadScenarios } from "./annotations-reload";
 import { annotationsSplitScenarios } from "./annotations-split";
 import { annotationsTypedScenarios } from "./annotations-typed";
 import { canvasScenariosFor } from "./canvas";
@@ -57,6 +58,7 @@ export function scenariosFor(env: Env): Scenario[] {
     ...annotationsScenarios(env),
     ...annotationsTypedScenarios(),
     ...annotationsLinesScenarios(env),
+    ...annotationsReloadScenarios(env),
     ...listsScenarios(env),
     ...filesCaseScenarios(env),
     ...trashCaseScenarios(env),

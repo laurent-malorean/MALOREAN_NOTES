@@ -277,6 +277,7 @@ Dans un contenu non annotable, la commande « Annoter la sélection » de la pal
 #### Réponses tardives et conflits
 
 - **Réponse de Rust en retard** : ignorée si elle est plus ancienne que le texte tapé depuis. Une carte en modification se ferme si son annotation est supprimée (dans l'autre colonne, par exemple).
+- **Relecture de la note pendant qu'on annote** (10/12/2026, fiche 0183) : la note relue après un changement venu d'ailleurs ne remplace que ce qui diffère. L'annotation en attente reste ouverte avec son texte tapé et son focus ; si la relecture change son passage, sa carte cite le nouveau passage ; elle ne prend fin que si son passage est entièrement effacé. Validée avant la relecture, sa demande est refaite une fois sur le texte relu (comme tout geste en retard). Une carte en modification reste ouverte si son annotation est toujours là ; le panneau ne se vide jamais le temps de la relecture. Une lecture du disque partie avant un enregistrement (l'annotation qu'on vient d'écrire, par exemple) et revenue après lui n'est jamais montrée : elle est refaite.
 - **Note modifiée sur le disque** pendant qu'un texte non enregistré est à l'écran : les règles ordinaires des changements venus de l'extérieur s'appliquent.
 
 ### 2.9 Recommandations de l'architecte et du designer, retenues par défaut (07/12/2026)

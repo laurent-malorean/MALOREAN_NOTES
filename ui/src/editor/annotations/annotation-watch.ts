@@ -8,7 +8,7 @@ import type { AnnotationsItem } from "../../bridge/annotations";
 import { annotationChange, readAfterTyping, removedAnnotation } from "./annotation-change";
 import { readAnnotationsIn, setAnnotations } from "./annotation-field";
 import { isTyping } from "./annotation-filters";
-import { pendingIn } from "./annotation-pending";
+import { type PendingAnnotation, pendingIn } from "./annotation-pending";
 import { annotationAt } from "./annotation-reveal";
 
 /**
@@ -29,7 +29,7 @@ export interface AnnotationListChange {
 export interface AnnotationsWatcher {
   /** Une nouvelle liste (« rien de lu » : `null`) et ses changements depuis la précédente ; aucun quand seules les places changent. */
   list?(read: AnnotationsItem | null, changes: readonly AnnotationListChange[]): void;
-  /** Une annotation en attente commence (vrai) ou prend fin (faux). */
+  /** Une annotation en attente commence (vrai), son passage change (vrai de nouveau) ou elle prend fin (faux). */
   pending?(active: boolean): void;
   /** L'annotation `id` est à ouvrir (curseur dans son passage). */
   open?(id: string): void;
@@ -104,9 +104,16 @@ class Watch {
     );
   }
 
+  /** Le début ou la fin de l'annotation en attente, ou son passage changé (relecture, frappe). */
   private tellPending(before: EditorState, after: EditorState) {
-    const active = pendingIn(after) !== null;
-    if ((pendingIn(before) !== null) !== active) this.tell((watcher) => watcher.pending?.(active));
+    const was = pendingIn(before);
+    const is = pendingIn(after);
+    const moved = was !== null && is !== null && was !== is;
+    if (
+      (was !== null) !== (is !== null) ||
+      (moved && passageOf(before, was) !== passageOf(after, is))
+    )
+      this.tell((watcher) => watcher.pending?.(is !== null));
   }
 
   /**
@@ -141,6 +148,10 @@ class Watch {
     for (const watcher of this.watchers) say(watcher);
   }
 }
+
+/** Le texte du passage de l'annotation en attente. */
+const passageOf = (state: EditorState, pending: PendingAnnotation) =>
+  state.sliceDoc(pending.from, pending.to);
 
 /** L'écoute des annotations d'un éditeur : son greffon, et de quoi s'abonner (rend de quoi se désabonner). */
 export function annotationWatch(fromElsewhere: AnnotationType<boolean>) {
