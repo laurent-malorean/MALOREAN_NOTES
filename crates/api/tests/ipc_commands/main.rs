@@ -37,5 +37,6 @@ mod tags;
 mod templates;
 mod trash;
 mod voice;
+mod web_address;
 mod workspace_window;
 mod writing;

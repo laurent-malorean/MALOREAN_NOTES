@@ -1,5 +1,5 @@
 {
-  "commentaire": "Source unique des groupes de mutation (doc/decisions/0059). Un groupe : nom, titre, crate, fichiers (motifs cargo-mutants --file, chemins depuis la racine du dépôt, * ne traverse pas les dossiers, ** les traverse). Le groupe « autres » d'une crate (champ autres) mute tout fichier qu'aucun autre groupe de la crate ne nomme (--exclude de leurs motifs) : un fichier neuf n'échappe jamais. Un groupe trop long pour tenir sous 45 minutes sur GitHub se joue en parties (champ parties, N >= 2) : N travaux de même fichiers, de noms <nom>-<k>sur<N> (k de 1 à N), chacun une part de ses erreurs (cargo-mutants --shard, par tranches consécutives) ; viser au plus environ 160 erreurs listées par part pour domain et application, 40 pour infrastructure (macOS), 25 pour api (champ erreurs_max_par_partie de la crate, vérifié par scripts/test-ci-mutation-groupes.sh ; fiches 0149 et 0184). Nuits de mutation (fiche 0184) : machines[<machine>].nuits répartit les travaux de cette machine sur N nuits (le travail de rang k de la machine, k compté à partir de 0 dans l'ordre de la matrice, joue la nuit (k mod N) + 1) ; une machine à 1 nuit joue tout chaque nuit ; au plus travaux_max_par_nuit travaux d'une machine par nuit (5 machines macOS en même temps au plus sur GitHub : au-delà d'environ 6 heures d'attente, GitHub abandonne les travaux macOS restés sans machine). Rejeu des dépassements (fiche 0053) : machines[<machine>].rejeu dit si un travail de cette machine rejoue ses dépassements ; macOS ne les rejoue pas (fiche 0184 : 185 minutes de machine pour 4 dépassements tranchés sur 225, le 09/12), un dépassement persistant y reste un avertissement chiffré.",
+  "commentaire": "Source unique des groupes de mutation (doc/decisions/0059). Un groupe : nom, titre, crate, machine facultative (défaut : celle de sa crate, crates[<crate>].machine ; fiche 0184, complément du 10/12 : macOS pour ce qui dépend de macOS, Linux pour le reste), fichiers (motifs cargo-mutants --file, chemins depuis la racine du dépôt, * ne traverse pas les dossiers, ** les traverse). Le groupe « autres » d'une crate (champ autres) mute tout fichier qu'aucun autre groupe de la crate ne nomme (--exclude de leurs motifs) : un fichier neuf n'échappe jamais. Un groupe trop long pour tenir sous 45 minutes sur GitHub se joue en parties (champ parties, N >= 2) : N travaux de même fichiers, de noms <nom>-<k>sur<N> (k de 1 à N), chacun une part de ses erreurs (cargo-mutants --shard, par tranches consécutives) ; viser au plus environ 160 erreurs listées par part pour domain et application, 40 pour infrastructure (macOS), 25 pour api (champ erreurs_max_par_partie de la crate, vérifié par scripts/test-ci-mutation-groupes.sh ; fiches 0149 et 0184). Nuits de mutation (fiche 0184) : machines[<machine>].nuits répartit les travaux de cette machine sur N nuits (le travail de rang k de la machine, k compté à partir de 0 dans l'ordre de la matrice, joue la nuit (k mod N) + 1) ; une machine à 1 nuit joue tout chaque nuit ; au plus travaux_max_par_nuit travaux d'une machine par nuit (5 machines macOS en même temps au plus sur GitHub : au-delà d'environ 6 heures d'attente, GitHub abandonne les travaux macOS restés sans machine). Rejeu des dépassements (fiche 0053) : machines[<machine>].rejeu dit si un travail de cette machine rejoue ses dépassements ; macOS ne les rejoue pas (fiche 0184 : 185 minutes de machine pour 4 dépassements tranchés sur 225, le 09/12), un dépassement persistant y reste un avertissement chiffré.",
   "crates": {
     "domain": {
       "delai": 30,
@@ -15,7 +15,7 @@
     },
     "api": {
       "delai": 90,
-      "machine": "macos-latest",
+      "machine": "ubuntu-latest",
       "erreurs_max_par_partie": 25
     },
     "app": {
@@ -26,11 +26,11 @@
   "machines": {
     "ubuntu-latest": {
       "nuits": 1,
-      "travaux_max_par_nuit": 30,
+      "travaux_max_par_nuit": 120,
       "rejeu": true
     },
     "macos-latest": {
-      "nuits": 2,
+      "nuits": 1,
       "travaux_max_par_nuit": 44,
       "rejeu": false
     }
@@ -325,7 +325,6 @@
         "crates/api/src/commands/claude.rs",
         "crates/api/src/commands/connection.rs",
         "crates/api/src/commands/workspaces.rs",
-        "crates/api/src/commands/menu.rs",
         "crates/api/src/dto/claude*",
         "crates/api/src/dto/turn_settings.rs"
       ]
@@ -351,7 +350,6 @@
         "crates/api/src/commands.rs",
         "crates/api/src/commands/annotations.rs",
         "crates/api/src/commands/canvas.rs",
-        "crates/api/src/commands/export.rs",
         "crates/api/src/commands/folders.rs",
         "crates/api/src/commands/history.rs",
         "crates/api/src/commands/meaning.rs",
@@ -360,7 +358,6 @@
         "crates/api/src/commands/trash.rs",
         "crates/api/src/commands/writing.rs",
         "crates/api/src/error.rs",
-        "crates/api/src/pdf.rs",
         "crates/api/src/dto.rs",
         "crates/api/src/dto/annotations.rs",
         "crates/api/src/dto/canvas.rs",
@@ -399,6 +396,18 @@
         "crates/api/src/session/trash.rs",
         "crates/api/src/session/watching.rs",
         "crates/api/src/session/writing.rs"
+      ]
+    },
+    {
+      "nom": "api-macos",
+      "titre": "API : ce qui ne se construit ou ne se teste que sur macOS (export PDF et impression par WebKit, rôles des menus du Mac)",
+      "crate": "api",
+      "machine": "macos-latest",
+      "parties": 2,
+      "fichiers": [
+        "crates/api/src/pdf.rs",
+        "crates/api/src/commands/export.rs",
+        "crates/api/src/commands/menu.rs"
       ]
     },
     {

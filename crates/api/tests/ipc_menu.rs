@@ -1,18 +1,31 @@
 //! La barre des menus, construite et commandée comme le fait l'interface : nom, arguments JSON.
 //! Sans le lanceur de tests habituel (`harness = false`) : le Mac ne construit des menus que sur
 //! le fil principal du programme, celui de `main`.
+//! Sur le Mac seulement : hors macOS (où ne se joue que la mutation de nuit de l'api, fiche 0184),
+//! le simulateur de Tauri ne sait pas poser une barre des menus (`gtk_window` non écrit) et AppKit
+//! n'existe pas ; le programme n'y joue rien, et `commands/menu.rs` est muté sur macOS.
 
 #![expect(
     clippy::unwrap_used,
     reason = "code de test : un échec doit arrêter le test"
+)]
+#![cfg_attr(
+    not(target_os = "macos"),
+    expect(
+        dead_code,
+        reason = "hors macOS, `main` ne joue aucun test des menus : le reste du programme est inutilisé"
+    )
 )]
 
 mod common;
 
 use std::sync::{Arc, Mutex};
 
+#[cfg(target_os = "macos")]
 use objc2::MainThreadMarker;
+#[cfg(target_os = "macos")]
 use objc2::rc::Retained;
+#[cfg(target_os = "macos")]
 use objc2_app_kit::{NSApplication, NSMenu};
 
 use api::commands::invoke_handler;
@@ -114,6 +127,7 @@ fn describe(item: &MenuItemKind<MockRuntime>) -> (String, bool) {
 }
 
 /// Les titres des menus auxquels le Mac a donné le rôle de menu Fenêtre et de menu Aide.
+#[cfg(target_os = "macos")]
 fn roles() -> (Option<String>, Option<String>) {
     let mtm = MainThreadMarker::new().unwrap();
     let app = NSApplication::sharedApplication(mtm);
@@ -136,6 +150,7 @@ fn the_menus_written_by_the_interface_become_the_menu_bar() {
         .map(|item| (format!("« {item} »"), true))
         .collect();
     assert_eq!(bar[2].1, standard);
+    #[cfg(target_os = "macos")]
     assert_eq!(
         roles(),
         (Some("Fichier".to_owned()), Some("Aide".to_owned()))
@@ -207,26 +222,14 @@ fn a_function_key_alone_is_accepted_as_the_shortcut_of_a_menu_item() {
     }
 }
 
-/// « Malorean.net », dans la fenêtre « À propos », s'ouvre dans le navigateur ; rien d'autre.
-fn only_a_web_address_opens_in_the_browser() {
-    let window = window();
-    let refused = call(
-        &window,
-        "open_web_address",
-        json!({ "address": "file:///etc/passwd" }),
-    );
-    assert_eq!(
-        refused.unwrap_err()["message"],
-        "« file:///etc/passwd » n'est pas une adresse web"
-    );
-    assert!(BRIDGE_SOURCE.contains("\"open_web_address\", { address }"));
-}
-
+#[cfg(target_os = "macos")]
 fn main() {
     the_menus_written_by_the_interface_become_the_menu_bar();
     menu_items_are_greyed_and_enabled_by_their_command_id();
     greying_items_before_the_menu_bar_is_installed_does_nothing();
     a_chosen_menu_item_reaches_the_interface_as_its_command_id();
     a_function_key_alone_is_accepted_as_the_shortcut_of_a_menu_item();
-    only_a_web_address_opens_in_the_browser();
 }
+
+#[cfg(not(target_os = "macos"))]
+fn main() {}

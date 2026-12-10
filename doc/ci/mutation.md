@@ -2,6 +2,11 @@
 
 Mesures prises les 26 et 27/11/2026 en jouant les groupes de mutation en local, l'un après l'autre, avec `scripts/mutation-groupe.sh <groupe>` (le script que joue l'action GitHub `mutation`). Les groupes sont décrits dans `scripts/mutation-groupes.json` (32 groupes depuis le découpage du 27/11).
 
+## 10/12/2026 (soir) : l'api sur Linux, macOS en une nuit (fiche 0184, complément)
+
+- L'api se construit et se teste sous Linux (export PDF et impression refusés hors macOS, version jamais livrée) ; ses groupes passent sur Linux, sauf `api-macos` (export PDF, impression, rôles des menus : 2 parties).
+- Travaux macOS : 88 avant (44 par nuit, une nuit sur deux), 16 après, tous chaque nuit. Linux : 23 avant, 97 après (plafond 120).
+
 ## Nuits du 08 et du 09/12/2026 sur GitHub : travaux macOS abandonnés faute de machine (fiche 0184)
 
 - Linux : les 23 travaux finissent en 46 et 107 minutes. macOS : 5 travaux au plus en même temps ; 64 et 73 travaux joués (1 560 et 1 869 minutes de machine), 29 et 22 jamais lancés, annulés par GitHub (« The job was not acquired by Runner of type hosted even after multiple attempts ») à partir de 6 h 19 et 5 h 53 d'attente.
