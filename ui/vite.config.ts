@@ -14,7 +14,8 @@ const locales =
   (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env
     .MALOREAN_LOCALES ?? decodeURIComponent(new URL("../locales", import.meta.url).pathname);
 
-// Port fixe : Tauri charge l'interface depuis cette adresse en développement.
+// Port fixe : Tauri charge l'interface depuis cette adresse en développement (`tauri dev`). Les serveurs de test, eux,
+// n'ont jamais de port fixe (fiche 0177).
 export default defineConfig({
   clearScreen: false,
   define: { __ESSAI__: JSON.stringify(essai) },
@@ -42,6 +43,9 @@ export default defineConfig({
           name: "écran",
           include: ["src/**/*.browser.test.ts"],
           setupFiles: ["test-support/test-frame-setup.ts"],
+          // Le serveur des tests d'écran passe au port suivant si le sien est pris (port strict réservé à l'application de
+          // développement, ci-dessus) : plusieurs dossiers de travail jouent leurs tests en même temps (fiche 0177).
+          api: { strictPort: false },
           // WebKit : le même moteur que la fenêtre de l'application sur Mac.
           browser: {
             commands: { waitForTestFrame },

@@ -522,6 +522,10 @@ run_barrier() {
     step "Mutation par groupes : matrice, exhaustivité, travail GitHub (fiche 0059)"
     scripts/test-ci-mutation-groupes.sh
   fi
+  if printf '%s\n' "$changed" | grep -q -E '^(scripts/test-ports-paralleles\.sh|ui/(vite\.config\.ts|playwright(\.visuel)?\.config\.ts|test-support/free-port\.ts))$'; then
+    step "Ports des serveurs de test : six lancements simultanés, anciens ports fixes occupés (fiche 0177)"
+    scripts/test-ports-paralleles.sh
+  fi
   if [ -f Cargo.toml ] && printf '%s\n' "$changed" | rust_touched; then rust=1; fi
   # locales/ : le catalogue de textes (fiche 0110) est lu par l'interface, ses tests d'affichage le rejouent.
   if [ -f ui/package.json ] && printf '%s\n' "$changed" | grep -q -E '^(ui|locales)/'; then ui=1; fi
@@ -686,6 +690,10 @@ if [ -f Cargo.toml ]; then
   scripts/test-macos-minimum.sh
   step "Dérive du projet : chiffres, seuil de 15 %, référence (fiche 0168)"
   scripts/test-mesure-derive.sh
+fi
+if [ -f ui/package.json ]; then
+  step "Ports des serveurs de test : six lancements simultanés, anciens ports fixes occupés (fiche 0177)"
+  scripts/test-ports-paralleles.sh
 fi
 
 # Dérive du projet (fiche 0168) : un avertissement par indicateur en hausse de plus de 15 % par rapport à la référence ;
