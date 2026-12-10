@@ -3,8 +3,8 @@
 //   le dit. Le refus est celui de la vraie fenêtre (WebKit refuse l'écriture sans geste réel de l'utilisateur) ; le
 //   rapport mesure la réponse réelle du presse-papiers, que l'essai observe sans la remplacer.
 // - Note ouverte : une autre application y écrit des octets qui ne sont pas du texte (UTF-8) : la lecture échoue, la
-//   fenêtre montre l'erreur et jamais « supprimée ». Une autre note ouverte est réellement supprimée du disque :
-//   « supprimée », sans erreur.
+//   fenêtre montre l'erreur une seule fois et jamais « supprimée », l'onglet garde son titre lisible. Une autre note
+//   ouverte est réellement supprimée du disque : « supprimée » une seule fois, sans erreur.
 import { invoke } from "@tauri-apps/api/core";
 import type { Scenario, Trial } from "../runner";
 import { messageOf } from "../runner";
@@ -164,13 +164,21 @@ async function closeTab(path: string): Promise<void> {
 
 const shown = (messages: readonly string[]) => messages.join(" | ") || "aucun message";
 
+/** Combien de messages de cette gravité contiennent ce texte. */
+const count = (messages: readonly string[], kind: string, text: string) =>
+  messages.filter((m) => m.startsWith(kind) && m.includes(text)).length;
+
+/** Le titre que montre l'onglet de la note `path`. */
+const tabTitle = (path: string) =>
+  find(`.tab[title="${CSS.escape(path)}"] .tab-title`)?.textContent?.trim() ?? "aucun onglet";
+
 async function unreadable(env: Env, trial: Trial): Promise<void> {
   const { path, file } = await openedNote(env, UNREADABLE_TITLE);
   const messages = await messagesAfter(() => writeDisk(file, NOT_UTF8), UNREADABLE);
   trial.measure("messages", messages);
   trial.check(
-    "une note illisible montre l'erreur de lecture",
-    messages.some((m) => m.startsWith("toast-error") && m.includes(UNREADABLE)),
+    "une note illisible montre l'erreur de lecture, une seule fois",
+    count(messages, "toast-error", UNREADABLE) === 1,
     shown(messages),
   );
   trial.check(
@@ -180,6 +188,8 @@ async function unreadable(env: Env, trial: Trial): Promise<void> {
   );
   const text = activeView()?.state.doc.toString() ?? "";
   trial.check("l'éditeur garde le texte", text.includes(KEPT), text.slice(0, 80));
+  const title = tabTitle(path);
+  trial.check("l'onglet garde son titre lisible", title === UNREADABLE_TITLE, title);
   await closeTab(path);
   await invoke<null>("essai_remove_file", { path: file });
 }
@@ -192,8 +202,8 @@ async function deleted(env: Env, trial: Trial): Promise<void> {
   );
   trial.measure("messages", messages);
   trial.check(
-    "un fichier supprimé du disque est dit supprimé",
-    messages.some((m) => m.startsWith("toast-warning") && m.includes(DELETED)),
+    "un fichier supprimé du disque est dit supprimé, une seule fois",
+    count(messages, "toast-warning", DELETED) === 1,
     shown(messages),
   );
   trial.check(
@@ -212,11 +222,11 @@ export const failureMessagesScenarios = (env: Env): Scenario[] => [
     run: (t) => copyRefused(env, t),
   },
   {
-    name: "Note ouverte devenue illisible sur le disque : une erreur, pas « supprimée »",
+    name: "Note ouverte devenue illisible sur le disque : une erreur, pas « supprimée », titre gardé",
     run: (t) => unreadable(env, t),
   },
   {
-    name: "Note ouverte supprimée du disque : « supprimée », sans erreur",
+    name: "Note ouverte supprimée du disque : « supprimée » une fois, sans erreur",
     run: (t) => deleted(env, t),
   },
 ];

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isNoteNotFound, keptPosition, reactionToChange, touchesNote } from "./external-change";
+import {
+  isNoteNotFound,
+  isNoteUnreadable,
+  keptPosition,
+  reactionToChange,
+  touchesNote,
+} from "./external-change";
 
 const disk = (content: string, fingerprint: string) => ({
   path: "a.md",
@@ -65,5 +71,13 @@ describe("lecture ratée au changement du disque", () => {
     expect(isNoteNotFound(new Error("disque illisible"))).toBe(false);
     expect(isNoteNotFound(null)).toBe(false);
     expect(isNoteNotFound("erreurs-note-introuvable")).toBe(false);
+  });
+
+  it("seule l'erreur « pas un texte lisible » de Rust dit la note illisible", () => {
+    expect(isNoteUnreadable({ key: "erreurs-note-illisible", params: {} })).toBe(true);
+    expect(isNoteUnreadable({ key: "erreurs-note-introuvable", params: {} })).toBe(false);
+    expect(isNoteUnreadable(new Error("disque illisible"))).toBe(false);
+    expect(isNoteUnreadable(null)).toBe(false);
+    expect(isNoteUnreadable("erreurs-note-illisible")).toBe(false);
   });
 });

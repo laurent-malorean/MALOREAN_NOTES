@@ -4,7 +4,7 @@ import type { NoteContent } from "../bridge/generated/NoteContent";
 import type { SaveResult } from "../bridge/generated/SaveResult";
 import type { Editor } from "../editor/editor";
 import { type Autosave, createAutosave, type Scheduler, timerScheduler } from "../state/autosave";
-import { isNoteNotFound, reactionToChange } from "../state/external-change";
+import { isNoteNotFound, isNoteUnreadable, reactionToChange } from "../state/external-change";
 import { VERSION_DELAY_MS } from "../state/history";
 
 /** Ce que les notes partagées demandent à Rust, par le pont. */
@@ -76,6 +76,11 @@ interface Shared {
   read: Promise<NoteContent>;
   /** Annule la version programmée depuis la première frappe ; `null` si rien n'a été tapé depuis la dernière. */
   versionDue: (() => void) | null;
+  /**
+   * Ce qui a déjà été dit de la note sur le disque depuis sa dernière lecture ou son dernier enregistrement :
+   * supprimée ou illisible. Le suivi des fichiers peut annoncer deux fois le même changement : il n'est dit qu'une fois.
+   */
+  said: "deleted" | "unreadable" | null;
 }
 
 class SharedNoteList implements SharedNotes {
@@ -153,14 +158,8 @@ class SharedNoteList implements SharedNotes {
     const note = this.of.get(viewer);
     if (!note?.autosave) return;
     const editing = note.autosave;
-    let disk: NoteContent | null;
-    try {
-      disk = await this.options.backend.readNote(note.path);
-    } catch (error) {
-      // Seule une note introuvable est supprimée ; un disque qui ne se lit pas est une erreur dite telle quelle.
-      if (!isNoteNotFound(error)) return this.options.events.error(error);
-      disk = null;
-    }
+    const disk = await this.readDisk(note);
+    if (disk === undefined) return;
     const reaction = reactionToChange(disk, editing.fingerprint(), editing.isIdle());
     if (reaction.kind === "reload") {
       editing.adopt(reaction.fingerprint);
@@ -168,7 +167,34 @@ class SharedNoteList implements SharedNotes {
       for (const shown of note.viewers.keys()) shown.editor.reload(reaction.content);
       this.options.events.titled(note.path, reaction.title);
     } else if (reaction.kind === "conflict") await editing.flush();
-    else if (reaction.kind === "deleted") this.options.events.deleted();
+    else if (reaction.kind === "deleted")
+      this.sayOnce(note, "deleted", this.options.events.deleted);
+  }
+
+  /**
+   * La note telle qu'elle est sur le disque, `null` si elle est introuvable (supprimée) ; `undefined` si elle ne se lit
+   * pas : l'erreur est dite, une seule fois de suite pour une note illisible.
+   */
+  private async readDisk(note: Shared): Promise<NoteContent | null | undefined> {
+    try {
+      const disk = await this.options.backend.readNote(note.path);
+      note.said = null;
+      return disk;
+    } catch (error) {
+      // Seule une note introuvable est supprimée ; un disque qui ne se lit pas est une erreur dite telle quelle.
+      if (isNoteNotFound(error)) return null;
+      if (isNoteUnreadable(error))
+        this.sayOnce(note, "unreadable", () => this.options.events.error(error));
+      else this.options.events.error(error);
+      return undefined;
+    }
+  }
+
+  /** Dit ce qui arrive à la note sur le disque, sauf si c'est déjà ce qui en a été dit en dernier. */
+  private sayOnce(note: Shared, what: "deleted" | "unreadable", say: () => void): void {
+    if (note.said === what) return;
+    note.said = what;
+    say();
   }
 
   /** Une note qu'aucune colonne ne montrait : elle est lue, puis enregistrée à chaque frappe. */
@@ -181,6 +207,7 @@ class SharedNoteList implements SharedNotes {
       autosave: null,
       read: this.options.backend.readNote(path),
       versionDue: null,
+      said: null,
     };
     this.notes.set(path, note);
     note.read.then(
@@ -227,6 +254,7 @@ class SharedNoteList implements SharedNotes {
         }
         note.path = result.path;
         note.title = result.title;
+        note.said = null;
         for (const viewer of note.viewers.keys()) viewer.saved(result.path);
         this.options.events.saved(from, result);
       },

@@ -436,12 +436,15 @@ export function titlesKnown(
 /**
  * Des notes ont changé hors de l'application ; `workspace` est l'espace de travail après coup. Une seule
  * note ouverte partie et une seule note apparue (pas encore ouverte) : c'est un renommage, ses
- * onglets la suivent. Puis chaque note ouverte annoncée prend son titre dans tous ses onglets.
+ * onglets la suivent. Puis chaque note ouverte annoncée prend son titre dans tous ses onglets, sauf une note
+ * `unreadable` (pas un texte UTF-8) : le titre que la liste tire de ce qui s'en lit n'est pas lisible, ses onglets
+ * gardent celui qu'ils avaient (fiche 0014).
  */
 export function notesChangedOutside(
   columns: Columns,
   changed: readonly string[],
   workspace: readonly Pick<WorkspaceNoteItem, "path" | "title">[],
+  unreadable: ReadonlySet<string> = new Set(),
 ): Columns {
   const open = new Set(columns.list.flatMap((column) => column.tabs.map((tab) => tab.note)));
   const titles = new Map(workspace.map((note) => [note.path, note.title]));
@@ -454,7 +457,7 @@ export function notesChangedOutside(
       : columns;
   return changed.reduce((next, path) => {
     const title = titles.get(path);
-    return title === undefined ? next : noteTitled(next, path, title);
+    return title === undefined || unreadable.has(path) ? next : noteTitled(next, path, title);
   }, renamed);
 }
 

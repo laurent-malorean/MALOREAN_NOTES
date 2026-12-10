@@ -18,6 +18,7 @@ export type StartDeps = Omit<LaunchDeps, "error" | "bridge"> & {
       | "reopenLastWorkspace"
       | "onWorkspaceChanged"
       | "listAllNotes"
+      | "readNote"
       | "setWorkingLanguage"
       | "journalNames"
       | "appWarnings"

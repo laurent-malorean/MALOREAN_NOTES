@@ -54,6 +54,18 @@ describe("notes changées hors de l'application", () => {
     expect(notesChangedOutside(columns, ["a.md", "b.md", "c.md"], twoGone)).toEqual(columns);
   });
 
+  it("une note ouverte devenue illisible garde dans tous ses onglets le titre qu'elle avait", () => {
+    const workspace = [note("a.md", "A2"), note("b.md", "\uFFFDt\uFFFD")];
+    const next = notesChangedOutside(columns, ["a.md", "b.md"], workspace, new Set(["b.md"]));
+    expect(tabs(next)).toEqual([["a.md A2", "b.md B"], ["b.md B"]]);
+  });
+
+  it("une note illisible apparue reste le nouveau nom d'une note ouverte partie : ses onglets la suivent, titre gardé", () => {
+    const workspace = [note("a.md", "A"), note("c.md", "\uFFFD")];
+    const next = notesChangedOutside(columns, ["b.md", "c.md"], workspace, new Set(["c.md"]));
+    expect(tabs(next)).toEqual([["a.md A", "c.md B"], ["c.md B"]]);
+  });
+
   it("une note partie sans remplaçante garde ses onglets", () => {
     expect(notesChangedOutside(columns, ["b.md"], [note("a.md", "A")])).toEqual(columns);
   });
