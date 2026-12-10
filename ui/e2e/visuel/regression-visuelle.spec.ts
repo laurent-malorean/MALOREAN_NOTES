@@ -13,7 +13,8 @@ const APPEARANCES = [
 for (const screen of SCREENS)
   for (const { appearance, name } of APPEARANCES)
     test(`${screen.name}, thème ${name} : identique à sa photo de référence`, async ({ page }) => {
-      await launch(page, appearance);
+      if (screen.size) await page.setViewportSize(screen.size);
+      await launch(page, appearance, screen.notes);
       await screen.open(page);
       await expect(page).toHaveScreenshot(`${screen.name}-${name}.png`);
     });
