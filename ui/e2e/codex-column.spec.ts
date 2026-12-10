@@ -6,7 +6,7 @@ import { waitForNote } from "./journey";
 
 const WORKSPACE = { "a.md": { content: "# Alpha\nPremière note.", modified: 20 } };
 
-async function launch(page: Page, extra: Record<string, string> = {}) {
+async function launch(page: Page, extra: Record<string, string> = {}, title = "Alpha") {
   const params = new URLSearchParams({
     notes: JSON.stringify(WORKSPACE),
     folders: "[]",
@@ -14,7 +14,7 @@ async function launch(page: Page, extra: Record<string, string> = {}) {
     ...extra,
   });
   await page.goto(`/e2e/app.html?${params.toString()}`);
-  await waitForNote(page, "Alpha");
+  await waitForNote(page, title);
 }
 
 const column = (page: Page) => page.getByRole("region", { name: "Codex" });
@@ -168,4 +168,31 @@ test("au clavier, Tab atteint chaque bouton de la colonne Codex, chacun nommé a
       "title",
       /.+/,
     );
+});
+
+// La capture du guide (doc/guide/captures/ia/colonne-codex.png), avec le faux Codex et des notes inventées :
+// `MAQUETTES=../doc/guide/captures/ia npx playwright test e2e/codex-column.spec.ts -g capture --project=webkit`.
+const SHOTS = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env
+  .MAQUETTES;
+
+test.describe("capture du guide", () => {
+  test.use({ deviceScaleFactor: 2 });
+  test("la colonne Codex après une réponse", async ({ page }) => {
+    test.skip(SHOTS === undefined, "la capture ne se fait que sur demande (MAQUETTES)");
+    await page.setViewportSize({ width: 1280, height: 904 });
+    await page.addInitScript(() =>
+      localStorage.setItem("malorean.settings", JSON.stringify({ appearance: "light" })),
+    );
+    const note = "# Courses de la semaine\n\nPain, fromage, pommes.";
+    await launch(
+      page,
+      { notes: JSON.stringify({ "courses.md": { content: note, modified: 20 } }) },
+      "Courses de la semaine",
+    );
+    await page.keyboard.press("Meta+Control+X");
+    await send(page, "Fais-moi une liste à partir de mes courses");
+    await expect(conversation(page).locator(".claude-summary")).toBeVisible();
+    await page.mouse.move(0, 0);
+    await column(page).screenshot({ path: `${SHOTS}/colonne-codex.png` });
+  });
 });
