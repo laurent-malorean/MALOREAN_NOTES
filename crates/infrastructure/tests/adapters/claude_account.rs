@@ -11,6 +11,7 @@ use std::fs;
 use std::os::unix::fs::PermissionsExt;
 
 use application::testing::claude_contract::{ClaudeAccounts, claude_account_contract};
+use application::testing::waiting::WAITING_LIMIT;
 use application::{
     ClaudeAccount, ClaudeCode, ClaudeError, ClaudeStatus, ClaudeTurn, WorkspaceLocation,
 };
@@ -95,9 +96,10 @@ fn account(email: &str, organization: &str) -> ClaudeAccount {
 #[test]
 fn the_claude_code_program_honours_the_claude_account_contract() {
     let signing_in = FakeClaude::new("", "");
-    // Tant que son entrée reste ouverte, il attend qu'on colle un code : comme le vrai, qui
-    // attend le navigateur.
-    let waiting = FakeClaude::new("read code", "");
+    // Il attend, comme le vrai attend le navigateur, jusqu'à ce qu'on l'arrête ; jamais arrêté
+    // (arrêt supprimé par une erreur introduite), il finit seul après 10 s : le test échoue au lieu
+    // d'attendre.
+    let waiting = FakeClaude::new(&format!("exec sleep {}", WAITING_LIMIT.as_secs()), "");
     claude_account_contract(&ClaudeAccounts {
         workspace: signing_in.workspace(),
         signing_in: &signing_in.claude,

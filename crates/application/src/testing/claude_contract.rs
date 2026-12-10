@@ -16,6 +16,7 @@ use domain::claude::{
 };
 use domain::external_servers::{ExternalServer, ServerName};
 
+use crate::testing::waiting::WAITING_LIMIT;
 use crate::{ClaudeAccount, ClaudeCode, ClaudeError, ClaudeStatus, ClaudeTurn, WorkspaceLocation};
 
 /// Deux Claude Code préparés pour le contrat, dans l'espace de travail `workspace`.
@@ -184,7 +185,7 @@ fn a_running_turn_is_alone_and_stops_on_request(codes: &ClaudeCodes<'_>) {
                 },
             )
         });
-        received.recv().unwrap();
+        received.recv_timeout(WAITING_LIMIT).unwrap();
         let second = turn(codes.hanging, &codes.workspace, None);
         codes.hanging.stop();
         assert_eq!(second, (Err(ClaudeError::Busy), Vec::new()));
@@ -273,7 +274,7 @@ fn a_login_waiting_for_the_browser_is_alone_and_cancelled_on_request(
                 sender.send(address.to_owned()).unwrap();
             })
         });
-        received.recv().unwrap();
+        received.recv_timeout(WAITING_LIMIT).unwrap();
         let mut addresses = 0;
         let second = accounts.waiting.log_in(&mut |_| addresses += 1);
         let logged_out = accounts.waiting.log_out();

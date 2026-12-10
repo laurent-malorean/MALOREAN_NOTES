@@ -13,6 +13,7 @@ use std::process::Command;
 use std::time::Duration;
 
 use application::testing::claude_contract::{ClaudeCodes, claude_code_contract};
+use application::testing::waiting::WAITING_LIMIT;
 use application::{ClaudeCode, ClaudeError, ClaudeTurn, WorkspaceLocation};
 use domain::app_tools::AppToolsKey;
 use domain::claude::{
@@ -134,7 +135,9 @@ fn summary(outcome: TurnOutcome, milliseconds: u64, tokens: u64) -> ClaudeEvent 
 #[test]
 fn the_claude_code_program_honours_the_claude_code_contract() {
     let replaying = FakeClaude::new(RESUMED, "");
-    let hanging = FakeClaude::new(INIT, "exec sleep 30");
+    // Jamais arrêté (arrêt supprimé par une erreur introduite), il finit seul après 10 s : le test
+    // échoue au lieu d'attendre.
+    let hanging = FakeClaude::new(INIT, &format!("exec sleep {}", WAITING_LIMIT.as_secs()));
     claude_code_contract(&ClaudeCodes {
         workspace: replaying.workspace(),
         replaying: &replaying.claude,

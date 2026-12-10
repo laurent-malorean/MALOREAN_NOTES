@@ -10,6 +10,7 @@ use std::io::Cursor;
 use std::os::unix::net::UnixStream;
 use std::sync::Arc;
 
+use application::testing::waiting::in_time;
 use application::{ConnectionSocket, StoreError};
 use infrastructure::{LineAnswer, PermanentSocket, connection_folder, connection_socket, relay};
 use tempfile::TempDir;
@@ -18,15 +19,15 @@ fn answering() -> Arc<LineAnswer> {
     Arc::new(|key: &str, line: &str| Some(format!("{key} répond à {line}")))
 }
 
+/// Attendu au plus 10 s : une connexion que l'application ne libère jamais fait échouer le test au
+/// lieu de l'attendre.
 fn talk(home: &TempDir) -> std::io::Result<String> {
-    let mut output = Vec::new();
-    relay(
-        &connection_socket(home.path()),
-        "clé",
-        Cursor::new("un\n"),
-        &mut output,
-    )?;
-    Ok(String::from_utf8(output).unwrap())
+    let socket = connection_socket(home.path());
+    in_time("le relais", move || {
+        let mut output = Vec::new();
+        relay(&socket, "clé", Cursor::new("un\n"), &mut output)?;
+        Ok(String::from_utf8(output).unwrap())
+    })
 }
 
 #[test]

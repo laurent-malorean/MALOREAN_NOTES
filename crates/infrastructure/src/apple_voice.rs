@@ -256,7 +256,15 @@ impl Listening for AppleListening {
 
 impl Drop for AppleListening {
     /// Une écoute abandonnée ne laisse pas d'assistant derrière elle (le micro resterait pris).
+    /// L'entrée se ferme d'abord : un assistant qui attend « stop » s'arrête de lui-même, même si
+    /// le fil de lecture tient déjà l'assistant pour attendre sa fin.
     fn drop(&mut self) {
+        drop(
+            self.stdin
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .take(),
+        );
         #[expect(
             clippy::unused_result_ok,
             reason = "un assistant déjà terminé ne peut plus être tué : le micro est déjà libre"

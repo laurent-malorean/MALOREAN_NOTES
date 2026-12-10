@@ -14,6 +14,7 @@ use domain::claude::{ChangesAfterWeb, ClaudeEvent, ConversationId, Effort};
 use domain::codex::{CodexEffort, CodexModel, CodexTurnSettings};
 use domain::external_servers::{ExternalServer, ServerName};
 
+use crate::testing::waiting::WAITING_LIMIT;
 use crate::{Codex, CodexError, CodexModelInfo, CodexStatus, CodexTurn, WorkspaceLocation};
 
 /// Deux Codex préparés pour le contrat, dans l'espace de travail `workspace`.
@@ -133,7 +134,7 @@ fn a_running_turn_is_alone_and_stops_on_request(codexes: &Codexes<'_>) {
                 &mut |event| sender.send(event).unwrap(),
             )
         });
-        received.recv().unwrap();
+        received.recv_timeout(WAITING_LIMIT).unwrap();
         let second = turn(codexes.hanging, &codexes.workspace, None, &settings, None);
         codexes.hanging.stop();
         assert_eq!(second, (Err(CodexError::Busy), Vec::new()));

@@ -90,7 +90,20 @@ Mesure (cargo-mutants 27.1, `--test-workspace=false`, borne mémoire, 4 tâches,
 Restent, non rejoués sur le Mac (machines macOS de la nuit, coûteuses à muter ici) :
 
 - api : les attentes des tours de Claude Code (catalogue des outils du CRM, de l'agenda 12, envoi, arrêt et connexion de Claude) et du calcul du sens sont bornées par les changements ci-dessus ; la prochaine nuit dira combien de ces 37 erreurs passent d'un dépassement à une erreur attrapée ;
-- infrastructure : les numéros de geste et les copies mises de côté sont bornés ; ne sont pas traités l'horloge arrêtée (`system_clock`), la socket jamais libérée, la purge des modèles gardés, la lecture des événements de la voix, l'arrêt de Claude Code et les écritures supprimées du stockage sur disque (`fs_note_store`, 7) : chacune demande de lire le test qui l'attend.
+- infrastructure : les numéros de geste et les copies mises de côté sont bornés ; ne sont pas traités l'horloge arrêtée (`system_clock`), la socket jamais libérée, la purge des modèles gardés, la lecture des événements de la voix, l'arrêt de Claude Code et les écritures supprimées du stockage sur disque (`fs_note_store`, 7) : chacune demande de lire le test qui l'attend (bornées le 11/12, voir plus bas).
+
+## Complément du 11/12 : les attentes sans fin d'`infrastructure` bornées
+
+Les journaux des nuits des 08 et 09/12 nomment les erreurs d'`infrastructure` qui dépassent même le délai rejoué (360 s) ; chacune a été rapportée à l'attente qui la retenait, et cette attente est bornée (`doc/developpement/code.md`, « Boucles et attentes bornées ») :
+
+- **Horloge arrêtée** (`system_clock`, temps écoulé rendu nul) : l'attente des tests du modèle gardé comptait sur cette horloge ; elle passe par `application::testing::waiting` (un nombre de regards fixé, 10 s au plus), qui ne lit pas l'heure.
+- **Purge des modèles gardés** (`kept_models`, condition de la boucle inversée) : un fil de purge lancé après la fermeture attendait sans fin, et la fermeture attendait ce fil. La fermeture attend désormais le fil 2 s au plus (`STOP_LIMIT`, en général il s'arrête aussitôt), puis le laisse à lui-même avec un avertissement au journal ; cette borne a son test.
+- **Socket jamais libérée** (`local_socket`, connexion jamais oubliée) : le relais attendait la fin d'une connexion que l'application gardait. Les tests passent le relais et la commande de branchement par `in_time` (nouvelle aide de `application::testing::waiting` : un travail joué sur un fil à part, attendu 10 s au plus) et lisent les connexions ouvertes avec un délai de 10 s.
+- **Lecture des événements de la voix** (`apple_voice`, fin de lecture prise trop tôt) : le fil de lecture tenait l'assistant pour attendre sa fin pendant que l'écoute abandonnée attendait l'assistant. L'écoute ferme d'abord l'entrée de l'assistant (qui s'arrête alors de lui-même), puis le tue ; le test de l'abandon passe par `in_time`.
+- **Arrêt de Claude Code** (arrêt supprimé) : les faux Claude Code et Codex qui attendent finissent seuls après 10 s (`exec sleep 10` au lieu de `sleep 30` et d'une lecture sans fin de l'entrée), et les contrats attendent le premier événement d'un tour 10 s au plus (`recv_timeout`).
+- **Écritures supprimées du stockage sur disque** (`fs_note_store`, 7 erreurs : écriture, écriture atomique, liste, noms, lecture, dossier introuvable, chemin du dossier) : le test du fichier `.MD` arrivé pendant la surveillance comptait les annonces sans limite ; il en lit 20 au plus avant le renommage.
+
+Non mesuré sur le Mac (la mutation d'`infrastructure` y est trop lente pour ce travail) : la prochaine nuit macOS dira combien de ces erreurs passent de dépassement à erreur attrapée. Restent hors de ce travail les dépassements de Codex (`codex_channel`, `codex_app_server` : canal et conversation) et des gestes en cours (`fs_gestures`, déjà bornés le 10/12, à confirmer par la nuit).
 
 ## Conséquences
 
