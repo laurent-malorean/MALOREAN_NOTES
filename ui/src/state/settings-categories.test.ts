@@ -67,7 +67,7 @@ describe("catégories des réglages", () => {
       ["Saisie vocale"],
       ["Journal technique", "État des composants", "Diagnostic local"],
       ["Claude", "Serveurs MCP"],
-      ["Codex"],
+      ["Codex", "Serveurs MCP"],
       ["Index", "Recherche par le sens"],
       ["Brancher une IA", "Ce que les IA peuvent faire"],
     ]);
@@ -128,6 +128,15 @@ describe("catégories des réglages", () => {
       ["Index", "Recherche par le sens"],
       ["Brancher une IA", "Ce que les IA peuvent faire"],
     ]);
+  });
+
+  it("rangent une partie qui nomme sa catégorie dans celle-ci, même si une autre a son titre", () => {
+    const placed = placeInCategories([
+      { name: "Serveurs MCP" },
+      { name: "Serveurs MCP", category: "Codex" },
+      { name: "Serveurs MCP", category: "Inconnue" },
+    ]);
+    expect(placed.map((category) => category.length)).toEqual([0, 0, 0, 0, 0, 2, 1, 0, 0]);
   });
 
   it("mettent une partie inconnue dans la première catégorie", () => {

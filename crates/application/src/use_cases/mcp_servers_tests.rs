@@ -1,8 +1,8 @@
 use domain::external_servers::{ExternalServer, ServerState};
 
 use super::*;
-use crate::ClaudeAccount;
-use crate::testing::{FakeClaudeCode, FakePreferences};
+use crate::testing::{FakeClaudeCode, FakeCodex, FakePreferences};
+use crate::{ClaudeAccount, CodexAccount};
 
 fn name(text: &str) -> ServerName {
     ServerName::new(text).unwrap()
@@ -62,7 +62,7 @@ fn an_allowed_server_is_checked_in_the_list_and_kept_in_the_preferences() {
     servers.allow("claude.ai Noota").unwrap();
     assert_eq!(servers.allowed().unwrap(), [name("claude.ai Noota")]);
     assert_eq!(
-        preferences.allowed_servers().unwrap(),
+        preferences.allowed_servers(Assistant::ClaudeCode).unwrap(),
         [name("claude.ai Noota")]
     );
     let checked: Vec<bool> = listed(servers.list().unwrap())
@@ -102,7 +102,7 @@ fn a_server_that_is_no_longer_allowed_is_unchecked_and_the_others_stay() {
 fn an_allowed_server_that_claude_code_no_longer_knows_stays_checked_and_not_found() {
     let preferences = FakePreferences::default();
     preferences
-        .save_allowed_servers(&[name("claude.ai Notion")])
+        .save_allowed_servers(Assistant::ClaudeCode, &[name("claude.ai Notion")])
         .unwrap();
     let claude = claude();
     let servers = McpServers::new(Some(&claude), &preferences);
@@ -133,7 +133,10 @@ fn a_name_that_is_not_a_name_is_refused() {
         servers.allow("a\nb").unwrap_err().to_string(),
         "« a\nb » n'est pas un nom de serveur MCP"
     );
-    assert_eq!(preferences.allowed_servers().unwrap(), []);
+    assert_eq!(
+        preferences.allowed_servers(Assistant::ClaudeCode).unwrap(),
+        []
+    );
 }
 
 #[test]
@@ -212,4 +215,94 @@ fn without_any_claude_code_the_list_says_it_is_missing_and_choices_are_still_kep
     );
     servers.allow("claude.ai Noota").unwrap();
     assert_eq!(servers.allowed().unwrap(), [name("claude.ai Noota")]);
+}
+
+fn codex() -> FakeCodex {
+    FakeCodex::default().with_external_servers(vec![
+        server("node_repl", ServerState::Connected),
+        server("ChatGPT Google Drive", ServerState::Connected),
+        server("linear", ServerState::ToConnect),
+    ])
+}
+
+#[test]
+fn codex_lists_its_own_servers_with_its_own_choice() {
+    let (claude, codex, preferences) = (claude(), codex(), FakePreferences::default());
+    let claude_servers = McpServers::new(Some(&claude), &preferences);
+    let codex_servers = McpServers::for_codex(Some(&codex), &preferences);
+    codex_servers.allow("ChatGPT Google Drive").unwrap();
+    codex_servers.allow("ChatGPT Google Drive").unwrap();
+    claude_servers.allow("claude.ai Noota").unwrap();
+    assert_eq!(
+        listed(codex_servers.list().unwrap()),
+        [
+            (
+                "ChatGPT Google Drive".to_owned(),
+                ServerState::Connected,
+                true
+            ),
+            ("linear".to_owned(), ServerState::ToConnect, false),
+            ("node_repl".to_owned(), ServerState::Connected, false),
+        ]
+    );
+    assert_eq!(
+        preferences.allowed_servers(Assistant::Codex).unwrap(),
+        [name("ChatGPT Google Drive")]
+    );
+    assert_eq!(
+        codex_servers.allowed().unwrap(),
+        [name("ChatGPT Google Drive")]
+    );
+    assert_eq!(claude_servers.allowed().unwrap(), [name("claude.ai Noota")]);
+    codex_servers.disallow("ChatGPT Google Drive").unwrap();
+    codex_servers.disallow("ChatGPT Google Drive").unwrap();
+    assert_eq!(codex_servers.allowed().unwrap(), []);
+    assert_eq!(claude_servers.allowed().unwrap(), [name("claude.ai Noota")]);
+}
+
+#[test]
+fn codex_absent_logged_out_or_mute_says_so_and_sends_to_the_codex_column() {
+    let preferences = FakePreferences::default();
+    for (codex, reason) in [
+        (None, ServersUnavailable::CodexNotInstalled),
+        (
+            Some(FakeCodex::default().with_status(CodexStatus::Missing)),
+            ServersUnavailable::CodexNotInstalled,
+        ),
+        (
+            Some(FakeCodex::default().with_status(CodexStatus::LoggedOut)),
+            ServersUnavailable::CodexLoggedOut,
+        ),
+        (
+            Some(FakeCodex::default().with_status(CodexStatus::Failed)),
+            ServersUnavailable::CodexNotAnswering,
+        ),
+    ] {
+        let servers = McpServers::for_codex(
+            codex.as_ref().map(|codex| codex as &dyn Codex),
+            &preferences,
+        );
+        assert_eq!(
+            servers.list().unwrap(),
+            ServersListing::Unavailable(reason.clone())
+        );
+        assert!(reason.to_string().contains("colonne Codex"), "{reason}");
+    }
+}
+
+#[test]
+fn codex_that_does_not_give_its_list_says_why() {
+    let (codex, preferences) = (
+        FakeCodex::default()
+            .with_status(CodexStatus::Ready(CodexAccount::default()))
+            .failing_to_list_servers(),
+        FakePreferences::default(),
+    );
+    let listing = McpServers::for_codex(Some(&codex), &preferences)
+        .list()
+        .unwrap();
+    let ServersListing::Unavailable(ServersUnavailable::CodexListFailed(reason)) = listing else {
+        panic!("la liste ne devrait pas être lue : {listing:?}");
+    };
+    assert!(reason.contains("délai dépassé"));
 }

@@ -46,4 +46,16 @@ describe("pont vers Rust : les serveurs MCP extérieurs (fiche 0105)", () => {
       { command: "disallow_mcp_server", args: { name: "claude.ai Noota" } },
     ]);
   });
+
+  it("lit, coche et décoche les serveurs de Codex par leurs propres commandes (fiche 0176)", async () => {
+    const calls = recordCalls({ kind: "listed", servers: [] });
+    await bridge.listCodexMcpServers();
+    await bridge.allowCodexMcpServer("ChatGPT Google Drive");
+    await bridge.disallowCodexMcpServer("node_repl");
+    expect(calls).toEqual([
+      { command: "list_codex_mcp_servers", args: {} },
+      { command: "allow_codex_mcp_server", args: { name: "ChatGPT Google Drive" } },
+      { command: "disallow_codex_mcp_server", args: { name: "node_repl" } },
+    ]);
+  });
 });

@@ -537,6 +537,10 @@ run_barrier() {
     step "Compilation depuis zéro : travail GitHub hebdomadaire, installation de la page « Démarrer depuis zéro » (fiche 0180)"
     scripts/test-compilation-depuis-zero.sh
   fi
+  if touched '^(scripts/test-ports-paralleles\.sh|ui/(vite\.config\.ts|playwright(\.visuel)?\.config\.ts|test-support/free-port\.ts))$'; then
+    step "Ports des serveurs de test : six lancements simultanés, anciens ports fixes occupés (fiche 0177)"
+    scripts/test-ports-paralleles.sh
+  fi
   if [ -f Cargo.toml ] && touched "$RUST_PATHS"; then rust=1; fi
   # locales/ : le catalogue de textes (fiche 0110) est lu par l'interface, ses tests d'affichage le rejouent.
   if [ -f ui/package.json ] && touched '^(ui|locales)/'; then ui=1; fi
@@ -712,6 +716,10 @@ if [ -f Cargo.toml ]; then
   scripts/test-essai-application.sh
   step "Compilation depuis zéro : travail GitHub hebdomadaire, installation de la page « Démarrer depuis zéro » (fiche 0180)"
   scripts/test-compilation-depuis-zero.sh
+fi
+if [ -f ui/package.json ]; then
+  step "Ports des serveurs de test : six lancements simultanés, anciens ports fixes occupés (fiche 0177)"
+  scripts/test-ports-paralleles.sh
 fi
 
 # Dérive du projet (fiche 0168) : un avertissement par indicateur en hausse de plus de 15 % par rapport à la référence ;

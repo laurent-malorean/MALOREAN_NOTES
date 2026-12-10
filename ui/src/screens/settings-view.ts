@@ -163,7 +163,11 @@ export function openSettings(
   const names = [...new Set(SETTING_FIELDS.map((f) => f.group))];
   const elements = [...names.map((name) => group(name, editing)), ...extra];
   const placed = placeInCategories(
-    elements.map((element) => ({ name: groupName(element), element })),
+    elements.map((element) => ({
+      name: groupName(element),
+      category: element.dataset["settingsCategory"],
+      element,
+    })),
   );
   const panels = placed.map((category) => category.map((item) => item.element));
   // La croix vient après le contenu dans l'ordre de Tab (le premier Tab va à la catégorie ouverte) et se place en haut à droite.

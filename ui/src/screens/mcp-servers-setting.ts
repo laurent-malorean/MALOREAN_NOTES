@@ -1,19 +1,18 @@
-// Réglages, onglet « Claude », rubrique « Serveurs MCP » : les serveurs MCP extérieurs que Claude Code connaît, regroupés
-// par état (« Connectés » d'abord), une case par serveur, leur état en toutes lettres, « Actualiser » (fiche 0105,
-// spécification « serveurs-mcp » § 3). La phrase qui dit quoi faire pour un serveur « À connecter » est dite une seule fois.
+// Réglages, catégories « Claude » et « Codex », rubrique « Serveurs MCP » : les serveurs MCP extérieurs que l'assistant
+// connaît, regroupés par état (« Connectés » d'abord), une case par serveur, leur état en toutes lettres, « Actualiser »
+// (fiches 0105 et 0176, spécification « serveurs-mcp » § 3). La phrase qui dit quoi faire pour un serveur « À connecter »
+// est dite une seule fois.
 import type { McpServerItem } from "../bridge";
 import {
-  checkboxHelp,
+  CLAUDE_SERVERS,
   countText,
-  emptyText,
   foldText,
   groupServers,
-  introText,
-  loadingText,
   type McpServersState,
   refreshText,
   type ServerBlock,
   type ServerGroup,
+  type ServersAssistant,
   stateLabels,
   shown,
   titleText,
@@ -27,7 +26,7 @@ import { checkbox } from "../components/base/choice-input";
 export interface McpServersActions {
   /** Coche (`true`) ou décoche le serveur `name`. */
   readonly toggle: (name: string, allowed: boolean) => void;
-  /** Relit la liste auprès de Claude Code. */
+  /** Relit la liste auprès de l'assistant. */
   readonly refresh: () => void;
 }
 
@@ -63,9 +62,10 @@ function line(
   id: string,
   hintId: string | null,
   actions: McpServersActions,
+  help: string,
 ): HTMLLIElement {
   const box = checkbox({ id, checked: server.allowed });
-  box.title = checkboxHelp();
+  box.title = help;
   box.setAttribute("aria-labelledby", `${id}-name`);
   box.addEventListener("change", () => actions.toggle(server.name, box.checked));
   const name = document.createElement("label");
@@ -84,19 +84,30 @@ function line(
   return item;
 }
 
-/** Un bloc : sa phrase (une seule fois) puis ses lignes. `next` donne le numéro de la ligne suivante, pour des identifiants uniques. */
+/** Ce que les blocs d'une rubrique partagent : ses gestes, son assistant, et le numéro de l'élément suivant (identifiants uniques). */
+interface Rendering {
+  readonly actions: McpServersActions;
+  readonly assistant: ServersAssistant;
+  readonly next: () => number;
+}
+
+/** Le début des identifiants des éléments d'une rubrique : aucun pour Claude Code, le nom de l'autre assistant sinon. */
+const idPrefix = (assistant: ServersAssistant) =>
+  assistant.id === CLAUDE_SERVERS.id ? "" : `${assistant.id}-`;
+
+/** Un bloc : sa phrase (une seule fois) puis ses lignes. */
 function block(
   group: ServerGroup,
   one: ServerBlock,
   folded: boolean,
-  next: () => number,
-  actions: McpServersActions,
+  { actions, assistant, next }: Rendering,
 ): HTMLElement[] {
-  const id = `mcp-group-${group.state}-${next()}`;
+  const prefix = idPrefix(assistant);
+  const id = `${prefix}mcp-group-${group.state}-${next()}`;
   const hintId = one.hint ? `${id}-hint` : null;
   const elements: HTMLElement[] = one.hint ? [hint(one.hint, `${id}-hint`)] : [];
   const lines = shown(one, folded).map((server) =>
-    line(server, `mcp-server-${next()}`, hintId, actions),
+    line(server, `${prefix}mcp-server-${next()}`, hintId, actions, assistant.checkboxHelp()),
   );
   if (lines.length === 0) return elements;
   const list = document.createElement("ul");
@@ -121,8 +132,7 @@ function foldButton(hidden: number, folded: boolean, onClick: () => void): HTMLB
 function section(
   group: ServerGroup,
   unfolded: boolean,
-  next: () => number,
-  actions: McpServersActions,
+  rendering: Rendering,
   fold: () => void,
 ): HTMLElement {
   const folded = group.foldable && !unfolded;
@@ -134,7 +144,7 @@ function section(
   title.append(group.title, count);
   const part = document.createElement("section");
   part.className = `mcp-group mcp-group-${group.state}`;
-  part.append(title, ...group.blocks.flatMap((one) => block(group, one, folded, next, actions)));
+  part.append(title, ...group.blocks.flatMap((one) => block(group, one, folded, rendering)));
   const hidden = group.blocks.reduce(
     (total, one) => total + one.servers.length - shown(one, folded).length,
     0,
@@ -143,13 +153,16 @@ function section(
   return part;
 }
 
-/** La partie « Serveurs MCP » de l'écran de réglages. */
-export function mcpServersGroup(actions: McpServersActions): McpServersSetting {
+/** La partie « Serveurs MCP » de l'écran de réglages, pour `assistant`. */
+export function mcpServersGroup(
+  actions: McpServersActions,
+  assistant: ServersAssistant = CLAUDE_SERVERS,
+): McpServersSetting {
   const legend = document.createElement("legend");
   legend.textContent = titleText();
   const intro = document.createElement("p");
   intro.className = "setting-help mcp-intro";
-  intro.textContent = introText();
+  intro.textContent = assistant.intro();
   const refresh = textButton(refreshText(), { look: "tool", className: "mcp-refresh" });
   refresh.addEventListener("click", actions.refresh);
   const status = document.createElement("p");
@@ -171,9 +184,9 @@ export function mcpServersGroup(actions: McpServersActions): McpServersSetting {
     refresh.disabled = state.kind === "loading";
     status.classList.toggle("setting-error", state.kind === "unavailable");
     list.hidden = state.kind !== "listed" || state.servers.length === 0;
-    if (state.kind === "loading") status.textContent = loadingText();
+    if (state.kind === "loading") status.textContent = assistant.loading();
     else if (state.kind === "unavailable") status.textContent = state.message;
-    else if (state.servers.length === 0) status.textContent = emptyText();
+    else if (state.servers.length === 0) status.textContent = assistant.empty();
     else status.textContent = countText(state.servers);
     const servers = state.kind === "listed" ? state.servers : [];
     let index = 0;
@@ -182,8 +195,9 @@ export function mcpServersGroup(actions: McpServersActions): McpServersSetting {
       unfolded = !unfolded;
       render(true);
     };
+    const rendering: Rendering = { actions, assistant, next };
     list.replaceChildren(
-      ...groupServers(servers).map((group) => section(group, unfolded, next, actions, fold)),
+      ...groupServers(servers, assistant).map((group) => section(group, unfolded, rendering, fold)),
     );
     if (refocus) list.querySelector<HTMLElement>(".mcp-fold")?.focus();
   };

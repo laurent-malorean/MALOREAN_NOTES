@@ -95,15 +95,17 @@ export function saveTurnSettings(storage: PreferenceStorage, settings: TurnSetti
   }
 }
 
-/** Les réglages d'un tour de Claude : seul un modèle de Claude est gardé. */
+/** Les réglages d'un tour de Claude : seuls un modèle et un niveau d'effort de Claude sont gardés. */
 export const claudeSettings = ({ model, effort }: AssistantSettings): TurnSettingsItem => ({
   model: known(modelsText(), model),
-  effort,
+  effort: known(efforts(), effort),
 });
 
 /** Les modèles de Claude, pour la colonne d'assistant. */
 export const CLAUDE_MODELS: ModelCatalog = {
   models: modelsText,
+  efforts: () => efforts(),
+  settled: (settings) => ({ ...settings, effort: claudeSettings(settings).effort }),
   text: (settings, used) => settingsText(claudeSettings(settings), used),
   load: loadTurnSettings,
   save: (storage, settings) => saveTurnSettings(storage, claudeSettings(settings)),

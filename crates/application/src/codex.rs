@@ -6,7 +6,8 @@ use std::fmt::Debug;
 
 use domain::app_tools::AppToolsKey;
 use domain::claude::{ClaudeEvent, ConversationId};
-use domain::codex::{CodexModel, CodexTurnSettings};
+use domain::codex::{CodexEffort, CodexModel, CodexTurnSettings};
+use domain::external_servers::{ExternalServer, ServerName};
 
 use crate::WorkspaceLocation;
 
@@ -81,6 +82,8 @@ pub struct CodexModelInfo {
     pub model: CodexModel,
     /// Son nom montré (« GPT-6.1-Sol »).
     pub label: String,
+    /// Les niveaux d'effort qu'il déclare, du plus bas au plus haut (« Ultra » pour certains).
+    pub efforts: Vec<CodexEffort>,
 }
 
 /// Un tour à jouer : où, dans quelle conversation, avec quels réglages, et avec quelle clé des
@@ -95,6 +98,9 @@ pub struct CodexTurn<'a> {
     pub settings: &'a CodexTurnSettings,
     /// La clé du tour, si les outils de l'application sont offerts (fiche 0040).
     pub tools: Option<&'a AppToolsKey>,
+    /// Les serveurs MCP extérieurs que l'utilisateur a permis à Codex : les seuls ouverts, avec
+    /// le serveur de l'application (fiche 0105).
+    pub servers: &'a [ServerName],
 }
 
 /// Codex, lancé pour chaque tour dans le dossier de l'espace de travail.
@@ -109,6 +115,17 @@ pub trait Codex: Send + Sync + Debug {
     /// [`CodexError::Missing`] si Codex ne peut pas être lancé, [`CodexError::Failed`] s'il ne
     /// donne pas sa liste.
     fn models(&self) -> Result<Vec<CodexModelInfo>, CodexError>;
+
+    /// Les serveurs MCP extérieurs que Codex connaît sur ce Mac, avec leur état : les serveurs de
+    /// sa configuration qu'il utilise lui-même (sans ceux des greffons), puis les connecteurs du
+    /// compte ChatGPT branchés. Lus depuis le dossier personnel, jamais depuis l'espace de
+    /// travail ; le modèle n'est pas appelé.
+    ///
+    /// # Errors
+    ///
+    /// [`CodexError::Missing`] si Codex ne peut pas être lancé, [`CodexError::Failed`] s'il ne
+    /// donne pas sa liste.
+    fn external_servers(&self) -> Result<Vec<ExternalServer>, CodexError>;
 
     /// Déconnecte Codex de son compte, pour tout le Mac (application ChatGPT et Terminal compris).
     ///

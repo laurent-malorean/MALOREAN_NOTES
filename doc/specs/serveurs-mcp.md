@@ -144,6 +144,8 @@ Ce que le moteur offre à l'interface (fiche 0105). Les arguments sont en camelC
 - `allow_mcp_server({ name })` → rien : coche le serveur `name` (son `name`, pas `displayName`). Vaut dès le message suivant. Sans effet s'il est déjà coché. Erreurs : « « … » n'est pas un nom de serveur MCP » (nom vide ou sur plusieurs lignes) ; préférences illisibles ou impossibles à écrire.
 - `disallow_mcp_server({ name })` → rien : décoche. Vaut dès le message suivant ; le serveur introuvable décoché disparaît de la liste à la relecture. Sans effet s'il n'était pas coché. Mêmes erreurs.
 
+- **Colonne Codex** (ajouté le 10/12, fiche 0176) : `list_codex_mcp_servers()`, `allow_codex_mcp_server({ name })`, `disallow_codex_mcp_server({ name })`, mêmes types, mêmes règles et mêmes erreurs, sur la liste de Codex et un choix gardé à part (`codex_allowed_mcp_servers`) ; relu à chaque message envoyé à Codex. Le nom d'une application du compte ChatGPT branchée à Codex commence par « ChatGPT » (« ChatGPT Google Drive ») : `displayName` le retire, `connector` est vrai. Codex absent, pas connecté, muet ou en échec : `kind: "unavailable"`, texte `erreurs-serveurs-mcp-codex-…` qui renvoie à la colonne Codex.
+
 Les commandes ne rendent pas la liste : après un cochage, l'interface garde la ligne dans l'état voulu sans relire (la relecture dure) ; seule « Actualiser » relit.
 
 ### Événements

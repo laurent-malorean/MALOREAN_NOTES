@@ -3,11 +3,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { ClaudeEventItem } from "./generated/ClaudeEventItem";
+import type { CodexEffortItem } from "./generated/CodexEffortItem";
 import type { CodexModelItem } from "./generated/CodexModelItem";
 import type { CodexStatusItem } from "./generated/CodexStatusItem";
 import type { CodexTurnSettingsItem } from "./generated/CodexTurnSettingsItem";
 
-export type { CodexModelItem, CodexStatusItem, CodexTurnSettingsItem };
+export type { CodexEffortItem, CodexModelItem, CodexStatusItem, CodexTurnSettingsItem };
 
 /** Si Codex est installé et connecté, sinon pourquoi et quoi faire ; le modèle n'est pas appelé. */
 export const codexStatus = () => invoke<CodexStatusItem>("codex_status");
