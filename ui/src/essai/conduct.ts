@@ -1,7 +1,7 @@
 // Essai de l'application réelle (fiche 0054) : le déroulement d'un essai. Rust donne les emplacements ;
 // l'interface joue les scénarios, remet le rapport à Rust, puis demande à quitter. Sans emplacements
 // (application lancée normalement), il ne se passe rien.
-import { type Clock, type Scenario, playAll } from "./runner";
+import { type Clock, type Probes, type Scenario, playAll } from "./runner";
 import type { Report } from "./report";
 import type { WindowState } from "./window-state";
 
@@ -23,6 +23,9 @@ export interface Host {
   windowState?(): Promise<WindowState>;
   /** Ce que l'écran montre à l'instant, relevé quand un scénario échoue. */
   screenSnapshot?(): string;
+  /** Prévient Rust qu'un scénario commence (avec le rapport partiel à écrire s'il ne finit jamais), puis qu'il a fini. */
+  scenarioStarted?: Probes["started"];
+  scenarioFinished?: Probes["finished"];
   /** La mise en place des scénarios : prépare l'espace de travail, rend les scénarios à jouer. */
   prepare(settings: Settings): Promise<readonly Scenario[]>;
 }
@@ -65,6 +68,8 @@ export async function conduct(host: Host, clock: Clock): Promise<boolean> {
       viewport,
       state: host.windowState,
       snapshot: host.screenSnapshot,
+      started: host.scenarioStarted,
+      finished: host.scenarioFinished,
     });
     await host.writeReport(JSON.stringify(report, null, 2));
   } finally {

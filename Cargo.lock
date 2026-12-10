@@ -103,6 +103,8 @@ dependencies = [
  "application",
  "base64 0.23.1",
  "infrastructure",
+ "objc2",
+ "objc2-foundation",
  "serde",
  "serde_json",
  "tauri",

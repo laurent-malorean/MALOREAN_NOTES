@@ -24,6 +24,10 @@ use tracing_subscriber::util::SubscriberInitExt;
 
 #[cfg(feature = "essai")]
 mod essai;
+#[cfg(feature = "essai")]
+mod essai_progress;
+#[cfg(feature = "essai")]
+mod essai_window;
 
 const PREFERENCES_FILE: &str = "preferences.json";
 
@@ -281,7 +285,10 @@ fn setup(app: &mut tauri::App, log: &TechnicalLog) -> Result<(), Box<dyn std::er
     }
     app.manage(session);
     #[cfg(feature = "essai")]
-    app.manage(essai::Essai::from_environment());
+    {
+        app.manage(essai::Essai::from_environment());
+        essai_progress::watch(app.handle());
+    }
     Ok(())
 }
 

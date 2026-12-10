@@ -7,6 +7,8 @@
 #   scripts/essai-application.sh
 #
 # Une fenêtre de l'application s'ouvre quelques secondes sur l'écran, puis se ferme seule.
+# Le journal de l'essai (début et fin de chaque scénario, visibilité de la page) est gardé avec le rapport
+# (journal-essai.txt) ; un scénario bloqué plus de 120 s fait écrire par l'application un rapport partiel qui le nomme.
 # Code de sortie : 0 tout réussi ; 1 un scénario au moins a échoué ; 2 pas de rapport (délai, plantage, écran verrouillé).
 # Réglages : ESSAI_DELAI (secondes d'attente du rapport, 300 par défaut), CARGO_TARGET_DIR (dossier de
 # compilation), ESSAI_SORTIE (où garder le rapport et le journal, tmp/essai-application par défaut).
@@ -121,7 +123,11 @@ main() {
   pid=$!
   wait_for_report "$pid" "$report" || code=$?
   printf "Durée de l'essai : %d s\n" $((SECONDS - started))
-  if [ "$code" -eq 3 ]; then fail "délai de ${DELAY} s dépassé : l'application a été arrêtée sans rapport (journal : $KEEP/application.log)"; fi
+  # Le journal de l'essai (début et fin de chaque scénario, état de la page) est gardé même sans rapport : il dit où
+  # l'essai en était.
+  rm -f "$KEEP/journal-essai.txt"
+  [ ! -f "$work/journal-essai.txt" ] || cp "$work/journal-essai.txt" "$KEEP/journal-essai.txt"
+  if [ "$code" -eq 3 ]; then fail "délai de ${DELAY} s dépassé : l'application a été arrêtée sans rapport (journaux : $KEEP/application.log, $KEEP/journal-essai.txt)"; fi
   if [ "$code" -eq 5 ]; then fail "$LOCKED (journal : $KEEP/application.log)"; fi
   if [ "$code" -eq 4 ]; then fail "l'application s'est arrêtée sans écrire de rapport (journal : $KEEP/application.log)"; fi
   cp "$report" "$KEEP/rapport.json"

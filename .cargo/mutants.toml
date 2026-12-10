@@ -40,4 +40,9 @@ exclude_globs = ["crates/application/src/testing/**", "crates/app/src/main.rs"]
 # et la boucle recompose le même chemin, aucun comportement observable ne change (erreur équivalente).
 # Condition de retrait : (1) et (2) un simulateur de fenêtres et de sortie dans Tauri ; (3) la
 # suppression du raccourci `given.exists()`.
-exclude_re = ["choose_export_file -> Result<Option<ExportFile>, ApiError>", "choose_workspace_folder", "open_voice_privacy_settings", "save_diagnostic -> Result<Option<String>, ApiError>", "essai_quit", "replace \\|\\| with && in FsNoteStore::folder_path"]
+#
+# motif : `keep_seen` (crate `app`, `essai_progress.rs`, fiche 0177) agit sur le WKWebView de la vraie fenêtre :
+# le simulateur de Tauri n'a pas de page WebKit et n'exécute pas `with_webview` ; ce qu'elle appelle
+# (`keep_page_seen`) est testé à part, et seul l'essai de l'application réelle la joue (la page reste `visible`
+# dans le journal). Condition de retrait : une page WebKit dans le simulateur de Tauri.
+exclude_re = ["keep_seen", "choose_export_file -> Result<Option<ExportFile>, ApiError>", "choose_workspace_folder", "open_voice_privacy_settings", "save_diagnostic -> Result<Option<String>, ApiError>", "essai_quit", "replace \\|\\| with && in FsNoteStore::folder_path"]

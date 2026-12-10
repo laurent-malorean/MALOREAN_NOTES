@@ -43,6 +43,34 @@ export interface Probes {
   readonly viewport?: Viewport;
   readonly state?: StateProbe;
   readonly snapshot?: Snapshot;
+  /** Un scénario commence : son nom, et le rapport partiel à écrire s'il ne finit jamais (Rust le garde). */
+  readonly started?: (name: string, partial: Report) => Promise<unknown>;
+  /** Un scénario a fini. */
+  readonly finished?: (scenario: ScenarioReport) => Promise<unknown>;
+}
+
+/** L'erreur du scénario bloqué dans le rapport partiel : Rust l'écrit quand le scénario ne finit pas. */
+export const BLOCKED_IN_RUST =
+  "scénario bloqué : il n'a pas fini dans le délai que Rust surveille (rapport partiel écrit par Rust)";
+
+/** Le scénario `name`, tel que le rapport partiel le montre s'il ne finit jamais. */
+function blocked(name: string): ScenarioReport {
+  const none = { width: 0, height: 0 };
+  return {
+    name,
+    status: "échoué",
+    durationMs: 0,
+    checks: [],
+    measures: {},
+    notes: [],
+    error: BLOCKED_IN_RUST,
+    viewport: { start: none, end: none },
+  };
+}
+
+/** Un avis à Rust : refusé, il n'arrête pas l'essai (seule la surveillance en dépend). */
+async function tell(notice: Promise<unknown> | undefined): Promise<void> {
+  await notice?.catch(() => undefined);
 }
 
 /** Le message d'une erreur : celle de Rust arrive en objet `{ message }`, une autre peut n'être qu'un texte. */
@@ -120,16 +148,19 @@ export async function playAll(
 ): Promise<Report> {
   const started = clock.now();
   const played: ScenarioReport[] = [];
-  for (const scenario of scenarios)
-    played.push(
-      await playScenario(
-        scenario,
-        clock,
-        timeoutMs,
-        probes.viewport,
-        probes.state,
-        probes.snapshot,
-      ),
+  for (const scenario of scenarios) {
+    const partial = buildReport([...played, blocked(scenario.name)], window, clock.now() - started);
+    await tell(probes.started?.(scenario.name, partial));
+    const report = await playScenario(
+      scenario,
+      clock,
+      timeoutMs,
+      probes.viewport,
+      probes.state,
+      probes.snapshot,
     );
+    played.push(report);
+    await tell(probes.finished?.(report));
+  }
   return buildReport(played, window, clock.now() - started);
 }

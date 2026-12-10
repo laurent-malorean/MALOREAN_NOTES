@@ -3,7 +3,7 @@
 # (un petit programme shell qui vérifie son environnement et écrit un rapport), dans un faux dossier personnel :
 # la construction n'a pas lieu et rien de réel n'est touché. Le dernier contrôle construit l'interface deux fois (avec et sans code d'essai).
 #   rapport réussi -> sortie 0 ; échoué -> 1 avec la raison lisible ; aucun rapport, rapport illisible, programme
-#   bloqué (tué au délai), écran verrouillé (avant ou pendant) -> 2 ; espaces de travail préparés (image, deux PDF, carte mentale copiée à l'identique, 400 notes) ;
+#   bloqué (tué au délai, son journal de l'essai gardé), écran verrouillé (avant ou pendant) -> 2 ; espaces de travail préparés (image, deux PDF, carte mentale copiée à l'identique, 400 notes) ;
 #   préférences et notes de l'utilisateur intactes ; langue de l'interface de l'essai fixée au français ; modèle de sens cloné ; la barrière n'appelle pas l'essai.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -40,7 +40,7 @@ grep -q '"interface_language":"fr"' "$HOME/Library/Application Support/com.malor
 case "$FAKE" in
   report) printf '%s' "$FAKE_REPORT" > "$MALOREAN_ESSAI" ;;
   nothing) exit 0 ;;
-  hang) sleep 60 ;;
+  hang) printf '    1.0 s  début  Lecteur de PDF\n' > "$(dirname "$MALOREAN_ESSAI")/journal-essai.txt"; sleep 60 ;;
   lock) : > "$LOCK"; sleep 60 ;;
 esac
 APP
@@ -92,6 +92,8 @@ before=$SECONDS
 expect_exit 2 "programme bloqué" hang
 expect_output "délai de 4 s dépassé" "programme bloqué"
 [ $((SECONDS - before)) -lt 30 ] || fail "programme bloqué : le délai n'a pas été tenu"
+grep -q "début  Lecteur de PDF" "$ESSAI_SORTIE/journal-essai.txt" || fail "programme bloqué : le journal de l'essai n'est pas gardé"
+expect_output "journal-essai.txt" "programme bloqué : le message dit où lire le journal de l'essai"
 sleep 1
 ! pgrep -f "$work/fausse-application" >/dev/null || fail "programme bloqué : il tourne encore"
 
