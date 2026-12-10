@@ -116,40 +116,6 @@ pub(super) fn with_line_end(content: &str, lines: Range<usize>) -> Range<usize> 
     lines.start..lines.end + returns + feed
 }
 
-/// Ce qui part avec la définition `definition` (ses lignes, sans la fin de la dernière) quand son
-/// annotation est supprimée ou retirée.
-///
-/// Une définition suivie d'une ligne qui n'est pas vide part avec sa fin de ligne. Une définition
-/// suivie d'une ligne vide ou de la fin de la note est la dernière de son groupe : elle part avec
-/// le retour à la ligne qui la précède et, si la ligne qui la précède est vide (la séparation que
-/// « Annoter » écrit), avec cette ligne vide ; sa propre fin de ligne reste, c'est celle de la
-/// ligne d'avant. Ainsi annoter puis supprimer rend la note telle qu'elle était, et supprimer l'une
-/// de trois définitions collées laisse les deux autres collées.
-pub(super) fn definition_zone(content: &str, definition: &Range<usize>) -> Range<usize> {
-    let whole = with_line_end(content, definition.clone());
-    let next = content[whole.end..].split('\n').next().unwrap_or_default();
-    if !next.trim().is_empty() {
-        return whole;
-    }
-    let Some(previous_end) = line_end_before(content, definition.start) else {
-        return whole;
-    };
-    let previous_start = content[..previous_end].rfind('\n').map_or(0, |at| at + 1);
-    let start = if content[previous_start..previous_end].trim().is_empty() {
-        line_end_before(content, previous_start).unwrap_or(previous_start)
-    } else {
-        previous_end
-    };
-    start..definition.end
-}
-
-/// La fin (sans sa fin de ligne) de la ligne qui précède la position `at`, début d'une ligne ;
-/// rien au début du texte.
-fn line_end_before(content: &str, at: usize) -> Option<usize> {
-    let before = content[..at].strip_suffix('\n')?;
-    Some(before.strip_suffix('\r').unwrap_or(before).len())
-}
-
 #[cfg(test)]
 #[path = "text_tests.rs"]
 mod tests;

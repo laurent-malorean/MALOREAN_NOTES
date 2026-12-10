@@ -35,9 +35,7 @@ export function invalidRemovals(
   if (lost.length === 0) return { read, removal: null };
   const ids = new Set(lost.map(({ id }) => id));
   // Une zone que la frappe a détruite est sautée.
-  const changes = lost
-    .flatMap((annotation) => removedZones(state.doc, annotation))
-    .filter(({ from, to }) => from < to);
+  const changes = removedZones(state.doc, lost, followed);
   return {
     read: { ...read, annotations: read.annotations.filter(({ id }) => !ids.has(id)) },
     removal: { changes, annotations: annotationChange.of(true) },

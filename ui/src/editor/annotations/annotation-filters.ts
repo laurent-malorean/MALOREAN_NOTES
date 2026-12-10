@@ -16,6 +16,7 @@ import {
 } from "@codemirror/state";
 import type { AnnotationItem, TextSpanItem } from "../../bridge/annotations";
 import { definitionHidden } from "./annotation-decorations";
+import { goneSeparations } from "../../state/annotation-marks";
 import { annotationChange } from "./annotation-change";
 import { emptied, followedAnnotation, readAnnotationsIn } from "./annotation-field";
 
@@ -143,27 +144,43 @@ function keptMarks(transaction: Transaction, annotations: readonly AnnotationIte
 }
 
 /**
- * Ce qui part avec une annotation dont le passage est vidé : ses marques et ce que Rust a donné comme zone de sa
- * définition. Une zone qui contiendrait autre chose que la définition et des lignes vides (texte tapé à côté depuis la
- * dernière lecture) est réduite à la définition seule : rien de tapé ne part avec elle.
+ * Ce qui part avec les annotations `removed`, retirées ensemble, parmi les annotations suivies `all` : leurs marques et ce
+ * que Rust donne pour leurs définitions (zones, séparation d'un groupe qui part en entier, `definitionZones`). Une zone
+ * qui contiendrait autre chose que la définition et des lignes vides (texte tapé à côté depuis la dernière lecture) est
+ * réduite à la définition seule ; une séparation ne part que vide et collée à une zone qui part : rien de tapé ne part
+ * avec elles.
  */
-export function removedZones(doc: Text, annotation: AnnotationItem): TextSpanItem[] {
-  const { passage, definition, definitionZone: zone } = annotation;
-  const around =
-    doc.sliceString(zone.from, definition.from) + doc.sliceString(definition.to, zone.to);
-  const blank = zone.from <= definition.from && definition.to <= zone.to && around.trim() === "";
-  return [passage.opening, passage.closing, blank ? zone : definition];
+export function removedZones(
+  doc: Text,
+  removed: readonly AnnotationItem[],
+  all: readonly AnnotationItem[],
+): TextSpanItem[] {
+  const blank = (from: number, to: number) => doc.sliceString(from, to).trim() === "";
+  const marks = removed.flatMap(({ passage }) => [passage.opening, passage.closing]);
+  const definitions = removed.map(({ definition, definitionZone: zone }) => {
+    const around = zone.from <= definition.from && definition.to <= zone.to;
+    return around && blank(zone.from, definition.from) && blank(definition.to, zone.to)
+      ? zone
+      : definition;
+  });
+  const separations = goneSeparations(removed, all).filter(
+    ({ from, to }) => blank(from, to) && definitions.some((zone) => zone.from === to),
+  );
+  return [...marks, ...definitions, ...separations].filter(({ from, to }) => from < to);
 }
 
 /** Le retrait des annotations dont la frappe vide le passage, ajouté à la même transaction ; rien sinon. */
 function removals(transaction: Transaction): TransactionSpec | null {
   const read = readAnnotationsIn(transaction.startState);
   if (read === null) return null;
-  const changes = read.annotations
-    .filter((annotation) => emptied(annotation, transaction.changes))
-    .map((annotation) => followedAnnotation(annotation, transaction.changes))
-    .flatMap((annotation) => removedZones(transaction.newDoc, annotation))
-    .filter(({ from, to }) => from < to);
+  const all = read.annotations.map((annotation) =>
+    followedAnnotation(annotation, transaction.changes),
+  );
+  const removed = all.filter((_, at) =>
+    emptied(read.annotations[at] as AnnotationItem, transaction.changes),
+  );
+  if (removed.length === 0) return null;
+  const changes = removedZones(transaction.newDoc, removed, all);
   return changes.length === 0 ? null : { changes, sequential: true };
 }
 

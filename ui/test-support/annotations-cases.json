@@ -670,5 +670,67 @@
       "content": "---\ntype: carte-mentale\n# Note\n",
       "annotable": true
     }
+  ],
+  "removals": [
+    {
+      "name": "a paragraph with two passages: the whole group goes with its blank line",
+      "content": "Alpha ==a==[^a-1111] et ==b==[^a-2222].\n\nSuite.\n\n[^a-1111]: un\n[^a-2222]: deux\n",
+      "removed": ["a-1111", "a-2222"],
+      "result": "Alpha a et b.\n\nSuite.\n"
+    },
+    {
+      "name": "one of two glued definitions: the other stays after the blank line",
+      "content": "Alpha ==a==[^a-1111] et ==b==[^a-2222].\n\nSuite.\n\n[^a-1111]: un\n[^a-2222]: deux\n",
+      "removed": ["a-2222"],
+      "result": "Alpha ==a==[^a-1111] et b.\n\nSuite.\n\n[^a-1111]: un\n"
+    },
+    {
+      "name": "the middle one of three",
+      "content": "Un ==a==[^a-1111] ==b==[^a-2222] ==c==[^a-3333]\n\n[^a-1111]: un\n[^a-2222]: deux\n[^a-3333]: trois\n",
+      "removed": ["a-2222"],
+      "result": "Un ==a==[^a-1111] b ==c==[^a-3333]\n\n[^a-1111]: un\n[^a-3333]: trois\n"
+    },
+    {
+      "name": "the last two of three",
+      "content": "Un ==a==[^a-1111] ==b==[^a-2222] ==c==[^a-3333]\n\n[^a-1111]: un\n[^a-2222]: deux\n[^a-3333]: trois\n",
+      "removed": ["a-2222", "a-3333"],
+      "result": "Un ==a==[^a-1111] b c\n\n[^a-1111]: un\n"
+    },
+    {
+      "name": "the first and the last of three",
+      "content": "Un ==a==[^a-1111] ==b==[^a-2222] ==c==[^a-3333]\n\n[^a-1111]: un\n[^a-2222]: deux\n[^a-3333]: trois\n",
+      "removed": ["a-1111", "a-3333"],
+      "result": "Un a ==b==[^a-2222] c\n\n[^a-2222]: deux\n"
+    },
+    {
+      "name": "all three",
+      "content": "Un ==a==[^a-1111] ==b==[^a-2222] ==c==[^a-3333]\n\n[^a-1111]: un\n[^a-2222]: deux\n[^a-3333]: trois\n",
+      "removed": ["a-1111", "a-2222", "a-3333"],
+      "result": "Un a b c\n"
+    },
+    {
+      "name": "an orphan left in the group keeps the blank line",
+      "content": "Un ==a==[^a-1111]\n\n[^a-1111]: un\n[^a-9zzz]: orpheline\n",
+      "removed": ["a-1111"],
+      "result": "Un a\n\n[^a-9zzz]: orpheline\n"
+    },
+    {
+      "name": "a group followed by text keeps its blank line",
+      "content": "Un ==a==[^a-1111] ==b==[^a-2222]\n\n[^a-1111]: un\n[^a-2222]: deux\nSuite\n",
+      "removed": ["a-1111", "a-2222"],
+      "result": "Un a b\n\nSuite\n"
+    },
+    {
+      "name": "a group at the start of the note goes with its last line end",
+      "content": "[^a-1111]: un\n[^a-2222]: deux\n\n==a==[^a-1111] ==b==[^a-2222]\n",
+      "removed": ["a-1111", "a-2222"],
+      "result": "\na b\n"
+    },
+    {
+      "name": "CRLF line ends and continuation lines",
+      "content": "Un ==a==[^a-1111] ==b==[^a-2222]\r\n\r\n[^a-1111]: un\r\n    suite\r\n[^a-2222]: deux\r\n",
+      "removed": ["a-1111", "a-2222"],
+      "result": "Un a b\r\n"
+    }
   ]
 }

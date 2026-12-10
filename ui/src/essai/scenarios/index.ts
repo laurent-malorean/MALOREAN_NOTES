@@ -5,6 +5,7 @@
 // journal ouvre son propre espace de travail puis rouvre `essai`, juste avant la recherche.
 import type { Scenario } from "../runner";
 import { annotationsScenarios } from "./annotations";
+import { annotationsLinesScenarios } from "./annotations-lines";
 import { annotationsSplitScenarios } from "./annotations-split";
 import { annotationsTypedScenarios } from "./annotations-typed";
 import { canvasScenariosFor } from "./canvas";
@@ -55,6 +56,7 @@ export function scenariosFor(env: Env): Scenario[] {
     ...renameScenarios(env),
     ...annotationsScenarios(env),
     ...annotationsTypedScenarios(),
+    ...annotationsLinesScenarios(env),
     ...listsScenarios(env),
     ...filesCaseScenarios(env),
     ...trashCaseScenarios(env),

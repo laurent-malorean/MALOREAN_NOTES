@@ -4,6 +4,7 @@
 // simples des tests : elles ne servent qu'aux tests, jamais à l'application.
 import type { AnnotationOutcomeItem, AnnotationRefusalItem } from "../src/bridge/annotations";
 import type { AnnotationCommands } from "../src/editor/annotations";
+import { fakeRemoveAnnotation } from "../e2e/fake-annotation-gestures";
 import { fakeAnnotationsItem } from "../e2e/fake-annotations";
 
 /** Une demande de geste restée sans réponse : ce qui a été envoyé, et de quoi y répondre. */
@@ -73,14 +74,8 @@ export function changedOutcome(text: string, id: string, remark: string): Annota
 }
 
 /** Ce que Rust rend pour supprimer l'annotation `id` : ses marques et la zone de sa définition retirées. */
-export function removedOutcome(text: string, id: string): AnnotationOutcomeItem {
-  const { passage, definitionZone } = annotationOf(text, id);
-  const changes = [passage.opening, passage.closing, definitionZone].map((zone) => ({
-    ...zone,
-    insert: "",
-  }));
-  return { kind: "changed", id, changes };
-}
+export const removedOutcome = (text: string, id: string): AnnotationOutcomeItem =>
+  fakeRemoveAnnotation(text, id);
 
 /** Un refus de Rust. */
 export const refusedOutcome = (reason: AnnotationRefusalItem): AnnotationOutcomeItem => ({

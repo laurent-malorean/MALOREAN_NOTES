@@ -46,12 +46,32 @@ fn the_zones_of_a_passage_over_two_lines_after_an_emoji_are_in_utf16_units() {
                 block: span(0, 52),
             },
             definition: span(54, 75),
-            definition_zone: span(54, 76),
+            definition_zone: span(53, 75),
+            separation: None,
         }]
     );
     // Le texte compte 79 unités pour 84 octets : les positions en octets n'auraient pas passé.
     assert_eq!(TEXT.len(), 84);
     assert_eq!(units().utf16_len(), 79);
+}
+
+#[test]
+fn the_separation_of_a_group_after_an_emoji_is_in_utf16_units() {
+    let text = "😀 ==a==[^a-1111] ==b==[^a-2222]\n\n[^a-1111]: un\n[^a-2222]: deux\n";
+    let item = annotations_item(&read_annotations(text), &TextUnits::new(text));
+    let zones: Vec<(TextSpanItem, Option<TextSpanItem>)> = item
+        .annotations
+        .iter()
+        .map(|annotation| (annotation.definition_zone, annotation.separation))
+        .collect();
+    // 32 unités avant la ligne vide (l'emoji en compte 2 pour 4 octets).
+    assert_eq!(
+        zones,
+        [
+            (span(33, 47), Some(span(32, 33))),
+            (span(47, 63), Some(span(32, 33))),
+        ]
+    );
 }
 
 #[test]

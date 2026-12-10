@@ -59,6 +59,7 @@ export function followedAnnotation(
     },
     definition: followed(annotation.definition, changes),
     definitionZone: followed(annotation.definitionZone, changes),
+    separation: annotation.separation && followed(annotation.separation, changes),
   };
 }
 

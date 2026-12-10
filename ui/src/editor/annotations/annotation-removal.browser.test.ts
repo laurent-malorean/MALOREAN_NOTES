@@ -164,8 +164,8 @@ describe("un passage vidé retire son annotation dans la même frappe", () => {
       "Alpha ==a==[^a-1111] et ==b==[^a-2222].\n\nSuite.\n\n[^a-1111]: un\n[^a-2222]: deux\n";
     const { editor, view } = await mount(note);
     replace(view, 0, note.indexOf("Suite."), "", "delete.selection");
-    // Chaque définition part avec ce que Rust lui donne : la ligne vide de séparation reste.
-    expect(editor.content()).toBe("Suite.\n\n\n");
+    // Les deux définitions partent ensemble : leur groupe part en entier, avec sa ligne vide de séparation.
+    expect(editor.content()).toBe("Suite.\n");
     expect(ids(editor)).toEqual([]);
   });
 
@@ -218,7 +218,8 @@ describe("un passage vidé retire son annotation dans la même frappe", () => {
     view.dispatch({ selection: { anchor: NOTE.length } });
     view.dispatch(view.state.replaceSelection("X"), { userEvent: "input.type" });
     replace(view, TEXT, TEXT_END, "", "delete.selection");
-    expect(editor.content()).toBe("Le client a refusé  hier.\n\nUne autre ligne.\nX\n\n");
+    // La ligne vide n'en est plus une séparation (« X » y a été placé) : elle reste, avec « X ».
+    expect(editor.content()).toBe("Le client a refusé  hier.\n\nUne autre ligne.\nX\n");
   });
 
   it("sort de la lecture une annotation dont le passage est vidé, avant même que Rust relise", async () => {

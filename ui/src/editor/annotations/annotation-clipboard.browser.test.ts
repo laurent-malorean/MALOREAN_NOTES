@@ -63,10 +63,17 @@ describe("copier depuis une note annotée", () => {
     expect(clipboard(view, "copy", 3, NOTE.indexOf("\n"))).toBe("client a refusé le devis hier.");
   });
 
-  it("pose toute la note sans marques ni définition", async () => {
+  it("pose toute la note sans marques ni définition, sans fin de ligne de trop", async () => {
     const { view } = await mount();
     expect(clipboard(view, "copy", 0, NOTE.length)).toBe(
-      "Le client a refusé le devis hier.\n\nUne autre ligne.\n\n\n",
+      "Le client a refusé le devis hier.\n\nUne autre ligne.\n",
+    );
+  });
+
+  it("garde les fins de ligne copiées hors des définitions", async () => {
+    const { view } = await mount();
+    expect(clipboard(view, "copy", 0, NOTE.indexOf("Une autre"))).toBe(
+      "Le client a refusé le devis hier.\n\n",
     );
   });
 
