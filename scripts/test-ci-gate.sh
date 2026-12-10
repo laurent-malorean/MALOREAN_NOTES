@@ -10,7 +10,9 @@
 #   5. --livraison : refusée si du code n'est pas commité, refusée avec un survivant (le tag ne bouge pas), réussie
 #      sans survivant (le tag avance à HEAD) ;
 #   6. ménage du dossier de compilation à la fin de la barrière, réussie ou refusée (faux dossier de compilation) ;
-#      sans cela (CI_SANS_MENAGE), la barrière ne touche jamais au dossier de compilation.
+#      sans cela (CI_SANS_MENAGE), la barrière ne touche jamais au dossier de compilation ;
+#   8. sans modification par rapport à HEAD (clone neuf), la barrière joue tout (Rust, interface, toutes ses preuves de
+#      scripts), avec une modification seulement ce qu'elle touche ; --fonction joue toutes les preuves de la CI.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 readonly ROOT=$PWD
@@ -182,4 +184,50 @@ find "$T/debug/build/b/vieille" -exec touch -t "$old" {} +
 echo 'pas un manifeste' > Cargo.toml
 expect_fail "barrière refusée avec ménage"
 [ ! -d "$T/debug/build/b/vieille" ] || fail "la barrière refusée doit aussi faire le ménage"
+unset CARGO_TARGET_DIR MENAGE_SEUIL_KO MENAGE_NOMS_PROCESSUS MENAGE_MOTIF_PROCESSUS
+export CI_SANS_MENAGE=1
+
+# 8. sans modification par rapport à HEAD (clone neuf), la barrière joue tout : Rust, interface et toutes les preuves
+# des scripts ; avec une modification, seulement ce qu'elle touche. --fonction joue aussi toutes les preuves des
+# scripts de la CI. Dépôt à part avec Rust et interface factices : contrôles, preuves, cargo et npx remplacés par des
+# faux qui notent leur appel (les vraies preuves rejoueraient ce script sans fin).
+full=$(mktemp -d)
+calls=$(mktemp)
+cp -R "$ROOT/scripts" "$full/scripts"
+rm -f "$full/scripts/exceptions-de-configuration.txt"
+for stub in "$full"/scripts/test-*.sh "$full"/scripts/controle-*.sh; do
+  printf '#!/usr/bin/env bash\necho "%s" >> "$CALLS"\n' "scripts/$(basename "$stub")" > "$stub"
+done
+for stub in "$full"/scripts/controle-*.mjs; do printf 'process.exit(0);\n' > "$stub"; done
+mkdir -p "$full/bin" "$full/ui/src/bridge/generated"
+printf '#!/usr/bin/env bash\necho "cargo $*" >> "$CALLS"\n' > "$full/bin/cargo"
+printf '#!/usr/bin/env bash\necho "npx $*" >> "$CALLS"\n' > "$full/bin/npx"
+chmod +x "$full"/bin/* "$full"/scripts/*.sh
+printf '[workspace]\n' > "$full/Cargo.toml"
+printf '{}\n' > "$full/ui/package.json"
+printf '_SECRET\nCLAUDE.local.md\ntmp/\nbin/\n' > "$full/.gitignore"
+(
+  cd "$full"
+  export CALLS="$calls" PATH="$full/bin:$PATH"
+  git init -q . && git add -A && git -c user.name=t -c user.email=t@t commit -qm init
+  scripts/ci.sh >"$log" 2>&1 || { cat "$log"; fail "la barrière sans modification doit réussir"; }
+  grep -q 'la barrière joue tout' "$log" || { cat "$log"; fail "sans modification, la barrière doit dire qu'elle joue tout"; }
+  grep -q '^cargo clippy' "$calls" || fail "sans modification, la barrière doit jouer Clippy"
+  grep -q '^cargo llvm-cov' "$calls" || fail "sans modification, la barrière doit jouer les tests Rust avec couverture"
+  grep -q '^npx --no-install vitest' "$calls" || fail "sans modification, la barrière doit jouer les tests de l'interface"
+  for proof in $(sed -n '/^run_barrier()/,/^}/p' scripts/ci.sh | grep -o 'scripts/test-[a-z-]*\.sh' | sort -u); do
+    grep -qx "$proof" "$calls" || fail "sans modification, la barrière doit jouer $proof"
+  done
+  : > "$calls"
+  echo "x" > autre.txt
+  scripts/ci.sh >"$log" 2>&1 || { cat "$log"; fail "la barrière avec un fichier hors code doit réussir"; }
+  grep -q 'la barrière joue tout' "$log" && fail "avec une modification, la barrière ne joue que ce qu'elle touche"
+  grep -q -E '^(cargo|npx) |scripts/test-ci-gate' "$calls" && { cat "$calls"; fail "un fichier hors code ne joue ni Rust, ni interface, ni preuves des scripts"; }
+  : > "$calls"
+  scripts/ci.sh --fonction >"$log" 2>&1 || { cat "$log"; fail "--fonction doit réussir"; }
+  for proof in test-ci-gate test-ci-menage test-ci-rejeu test-ci-copie test-essai-application test-ci-doc-only test-compilation-depuis-zero; do
+    grep -qx "scripts/$proof.sh" "$calls" || fail "--fonction doit jouer scripts/$proof.sh"
+  done
+)
+rm -rf -- "$full" "$calls"
 printf '✓ ci-gate : tous les scénarios passent\n'

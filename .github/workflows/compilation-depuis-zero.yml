@@ -1,0 +1,81 @@
+# Compilation depuis zéro, chaque semaine (doc/decisions/0180) : prouve que le projet se compile et passe tous ses
+# contrôles ailleurs que sur le Mac du développeur. Clone neuf sur une machine macOS, outils installés comme le dit
+# doc/developpement/demarrer-depuis-zero.md (aucun cache, aucun secret), puis la fin de fonction complète
+# (`./scripts/ci.sh --fonction` : barrière en entier, couverture globale, parcours normaux et ralentis, régression
+# visuelle, preuves de tous les scripts de la CI). Un échec fait échouer le travail (GitHub envoie un e-mail) ; le
+# résumé de l'exécution dit les versions des outils, chaque étape de la CI, sa durée et son verdict.
+# Le dimanche à 05:43 UTC : loin de la mutation de nuit (02:17 UTC, jusqu'à 160 minutes par groupe).
+name: compilation-depuis-zero
+
+on:
+  schedule:
+    - cron: '43 5 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fonction:
+    name: clone neuf, ci.sh --fonction
+    runs-on: macos-latest
+    # Compilation de Rust et installation de cargo-llvm-cov et cargo-deny sans cache, puis la fin de fonction.
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      - name: Installer Rust stable et ses composants
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup component add rustfmt clippy llvm-tools-preview
+      - name: Installer Node 22
+        uses: actions/setup-node@v4.1.0
+        with:
+          node-version: 22
+      - name: Installer les outils de contrôle de Rust
+        run: cargo install cargo-llvm-cov cargo-deny --locked
+      - name: Installer l'interface et WebKit
+        working-directory: ui
+        run: |
+          npm ci
+          npx playwright install webkit
+      - name: Fin de fonction complète
+        id: fonction
+        run: |
+          set -o pipefail
+          debut=$(date +%s)
+          ./scripts/ci.sh --fonction 2>&1 | tee "$RUNNER_TEMP/fonction.log"
+          echo "duree=$(( $(date +%s) - debut ))" >> "$GITHUB_OUTPUT"
+      - name: Summary
+        if: always()
+        env:
+          VERDICT: ${{ steps.fonction.outcome }}
+          DUREE: ${{ steps.fonction.outputs.duree }}
+        run: |
+          {
+            echo "## Compilation depuis zéro : ${VERDICT}"
+            echo
+            echo "- Commit : \`${GITHUB_SHA}\`"
+            echo "- Machine : macOS $(sw_vers -productVersion), $(sysctl -n hw.ncpu) cœurs"
+            echo "- Outils : $(rustc --version), $(node --version), $(cargo llvm-cov --version 2>/dev/null || echo 'cargo-llvm-cov absent'), $(cargo deny --version 2>/dev/null || echo 'cargo-deny absent')"
+            echo "- Durée de \`./scripts/ci.sh --fonction\` : ${DUREE:-inconnue} s"
+            echo
+            echo "### Étapes de la CI et verdict"
+            echo
+            echo '```'
+            grep -E '^(▶|✓|✗|⚠)' "$RUNNER_TEMP/fonction.log" 2>/dev/null || echo "(la CI n'a pas démarré : voir les étapes d'installation)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Joindre les rapports d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4.4.3
+        with:
+          name: compilation-depuis-zero-rapports
+          path: |
+            ${{ runner.temp }}/fonction.log
+            build/test-results-visuel
+            build/vitest
+            build/test-results
+          if-no-files-found: ignore
