@@ -82,10 +82,20 @@ async function hideAndShow(env: Env, trial: Trial): Promise<void> {
   trial.check("Rust garde le panneau montré", await env.bridge.annotationsPanelShown());
 }
 
-/** Un clic de souris au milieu de `target`, comme l'utilisateur : appui, relâche, clic. */
+/**
+ * Un clic de souris au milieu de `target`, comme l'utilisateur : appui, relâche, clic. `detail` compte les clics : sans
+ * lui (0), CodeMirror lirait un triple clic et sélectionnerait toute la ligne.
+ */
 function clickIn(target: HTMLElement): void {
   const at = centreOf(rectOf(target));
-  const init = { bubbles: true, cancelable: true, button: 0, clientX: at.x, clientY: at.y };
+  const init = {
+    bubbles: true,
+    cancelable: true,
+    button: 0,
+    detail: 1,
+    clientX: at.x,
+    clientY: at.y,
+  };
   target.dispatchEvent(new MouseEvent("mousedown", init));
   target.dispatchEvent(new MouseEvent("mouseup", init));
   target.dispatchEvent(new MouseEvent("click", init));
@@ -110,6 +120,8 @@ async function clickShows(env: Env, trial: Trial): Promise<void> {
     find(".column.active .annotation-card-current") !== null,
   );
   trial.check("Rust garde le panneau montré", await env.bridge.annotationsPanelShown());
+  // En échec, le panneau resterait masqué pour les scénarios suivants : le bouton le remontre.
+  if (zone()?.hidden === true) button()?.click();
 }
 
 async function severalLines(env: Env, trial: Trial): Promise<void> {
