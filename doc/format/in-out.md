@@ -2,7 +2,7 @@
 
 Ce document est la seule description du format de fichiers de l'IN/OUT : son dossier et le fichier d'un IN ou d'un OUT. Il suffit pour lire ou écrire un IN ou un OUT avec un autre outil (Obsidian, un script, une IA) sans lire le code de l'application. Ce que l'application fait des IN et des OUT est dans `doc/specs/in-out.md`.
 
-Format proposé le 10/12/2026, avec la spécification ; à confirmer avec les écrans.
+Format validé par l'utilisateur le 10/12/2026, avec la spécification et ses écrans.
 
 Les règles communes à toute note (forme de l'en-tête, titre, liens entre notes, étiquettes, pièces jointes) sont dans `doc/format/note.md` ; l'espace de travail et la corbeille dans `doc/format/espace-de-travail.md`. Un IN ou un OUT est une note : tout ce qui vaut pour une note vaut pour lui, sauf ce que ce document précise.
 

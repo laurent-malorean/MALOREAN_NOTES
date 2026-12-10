@@ -1,6 +1,6 @@
 # IN/OUT
 
-Spécification fonctionnelle rédigée le 10/12/2026 avec l'utilisateur ; **le fonctionnement est validé par l'utilisateur le 10/12**. **L'écran principal est validé le 10/12** sur sa maquette (§ 9). Le format des fichiers est décrit dans `doc/format/in-out.md`, seule référence sur ce point. Ce document se lit seul.
+Spécification fonctionnelle rédigée le 10/12/2026 avec l'utilisateur ; **le fonctionnement est validé par l'utilisateur le 10/12**. **Les écrans sont validés le 10/12** sur leur maquette (§ 9). Le format des fichiers est décrit dans `doc/format/in-out.md`, seule référence sur ce point. Ce document se lit seul.
 
 ## 1. Idée
 
@@ -131,8 +131,19 @@ Il s'ouvre dans la zone de contenu par l'entrée « IN/OUT » de la barre latér
 
 ### 9.2 Fenêtre d'ajout et de modification
 
-Sans maquette ; elle reprend la fenêtre du design system. « + IN » et « + OUT » l'ouvrent avec IN ou OUT déjà choisi ; un clic sur une ligne l'ouvre remplie. Champs : titre, IN ou OUT, taille (SMALL, MEDIUM, LARGE, avec leur poids), mois et année (le mois courant par défaut ; les mois futurs ne sont pas proposés), lien vers une note, texte. La modification propose aussi « Supprimer » (vers la corbeille).
+Validée par l'utilisateur le 10/12/2026 sur la même maquette. Elle reprend la fenêtre d'action du design system (celle d'une action du CRM) : un panneau pleine hauteur collé au bord droit, large de 600 points au plus, sur un fond assombri. Titre : « Ajouter un IN », « Ajouter un OUT » ou « Modifier un IN », « Modifier un OUT ». Échap ou la croix ferment sans rien changer ; ⌘ Entrée enregistre.
+
+- **Champs, dans l'ordre** :
+  - IN ou OUT : boutons segmentés (« IN, ce qu'on apprend », « OUT, ce qu'on produit »), déjà choisi par « + IN » ou « + OUT », changeable ;
+  - titre : le focus y va à l'ouverture ;
+  - taille : boutons segmentés SMALL, MEDIUM, LARGE, chacun avec son poids ; dessous, les exemples de tailles pour IN ou pour OUT ;
+  - mois et année : deux listes ; le mois courant par défaut ; les mois futurs n'y sont pas ;
+  - lien vers une note, facultatif : « Choisir une note… » ouvre le sélecteur de lien existant ; une croix retire le lien ;
+  - texte, facultatif.
+- **Boutons** : « Annuler », et « Ajouter » (ajout) ou « Enregistrer » (modification).
+- **Titre vide** : le bouton reste actif ; un clic met le champ en rouge avec « Le titre est obligatoire. » dessous ; rien n'est écrit.
+- **Supprimer** : seulement en modification, à gauche du pied, sans confirmation : l'IN ou l'OUT va à la corbeille, la fenêtre se ferme, et un bandeau « Annuler » le remet (comme le retrait d'un favori).
 
 ### 9.3 Le dossier `in-out/`
 
-Il ne se montre pas dans l'arbre des dossiers : on passe par l'entrée « IN/OUT ».
+Validé par l'utilisateur le 10/12/2026 sur la même maquette. Le dossier `in-out/` ne se montre pas dans l'arbre des dossiers (comme le dossier des événements d'un agenda 12) : on passe par l'entrée « IN/OUT ». Ses fichiers restent trouvés par la recherche et s'ouvrent comme des notes. S'il contient une note ordinaire (ni IN ni OUT), posée à la main, il réapparaît dans l'arbre pour qu'elle reste atteignable.
