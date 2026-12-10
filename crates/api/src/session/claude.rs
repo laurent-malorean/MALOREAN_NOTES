@@ -130,6 +130,7 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
+    use application::testing::waiting::{OnDrop, wait_until};
     use application::testing::{
         FakeClaudeCode, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore,
     };
@@ -314,18 +315,18 @@ mod tests {
         let session = opened(&claude);
         let (sender, received) = mpsc::channel();
         thread::scope(|scope| {
+            // Le faux tour s'arrête même si le test échoue avant : le test échoue au lieu
+            // d'attendre sans fin.
+            let _stops = OnDrop(|| application::ClaudeCode::stop(&*claude));
             let running = scope.spawn(|| {
                 session.send_to_claude("Bonjour", None, TurnSettings::default(), |item| {
                     sender.send(item).unwrap();
                 })
             });
-            let (busy, _) = loop {
-                if !claude.requests().is_empty() {
-                    break turn(&session, "Encore");
-                }
-                thread::yield_now();
-            };
+            wait_until("le tour demandé", || !claude.requests().is_empty());
+            let (busy, _) = turn(&session, "Encore");
             session.stop_claude();
+            wait_until("le tour arrêté", || running.is_finished());
             assert_eq!(busy.unwrap_err().message, ClaudeError::Busy.to_string());
             assert_eq!(
                 running.join().unwrap().unwrap_err().message,

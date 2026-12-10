@@ -24,7 +24,12 @@ pub fn linked_targets(content: &str) -> Vec<&str> {
 pub(crate) fn link_spans(content: &str) -> Vec<(Range<usize>, Range<usize>)> {
     let mut spans = Vec::new();
     let mut from = 0;
-    while let Some(end) = content[from..].find(CLOSING).map(|at| from + at) {
+    // Au plus un tour par octet : chaque tour avance d'au moins un octet ; une position figée
+    // s'arrête au lieu de tourner sans fin (fiche 0184, complément du 10/12).
+    for _ in 0..content.len() {
+        let Some(end) = content[from..].find(CLOSING).map(|at| from + at) else {
+            break;
+        };
         if let Some(start) = content[from..end].rfind(OPENING).map(|at| from + at) {
             let inside = &content[start + OPENING.len()..end];
             let shown = inside.split(SHOWN_TEXT).next().unwrap_or_default();

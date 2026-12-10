@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use crate::{FileName, Moment};
+use crate::{FileName, Moment, NoFreeNumber};
 
 const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
 const FNV_PRIME: u64 = 0x0100_0000_01b3;
@@ -67,8 +67,15 @@ impl Fingerprint {
 
 /// Le nom de la copie de conflit de `original`, faite à `at` :
 /// `<nom> (conflit 2026-11-16 18h30).md`, ou le premier suffixe libre parmi `existing`.
-#[must_use]
-pub fn conflict_copy_name(original: &FileName, at: &Moment, existing: &[FileName]) -> FileName {
+///
+/// # Errors
+///
+/// [`NoFreeNumber`] : les numéros de 2 à [`crate::free_number::LAST_NUMBER`] sont tous pris.
+pub fn conflict_copy_name(
+    original: &FileName,
+    at: &Moment,
+    existing: &[FileName],
+) -> Result<FileName, NoFreeNumber> {
     let wanted = format!("{} (conflit {}).md", original.stem(), at.label());
     FileName::parse(&wanted)
         .unwrap_or_else(|_| {
@@ -92,7 +99,7 @@ mod tests {
     #[test]
     fn a_conflict_copy_never_takes_a_name_differing_only_by_case() {
         let taken = name("Courses (CONFLIT 2026-11-06 08h05).md");
-        let copy = conflict_copy_name(&name("courses.md"), &evening(), &[taken]);
+        let copy = conflict_copy_name(&name("courses.md"), &evening(), &[taken]).unwrap();
         assert_eq!(copy, name("courses (conflit 2026-11-06 08h05)-2.md"));
     }
 
@@ -139,7 +146,9 @@ mod tests {
     #[test]
     fn the_conflict_copy_is_named_after_the_note_and_the_moment() {
         assert_eq!(
-            conflict_copy_name(&name("courses.md"), &evening(), &[]).as_str(),
+            conflict_copy_name(&name("courses.md"), &evening(), &[])
+                .unwrap()
+                .as_str(),
             "courses (conflit 2026-11-06 08h05).md"
         );
     }
@@ -148,7 +157,9 @@ mod tests {
     fn a_second_conflict_in_the_same_minute_gets_a_suffix() {
         let taken = [name("courses (conflit 2026-11-06 08h05).md")];
         assert_eq!(
-            conflict_copy_name(&name("courses.md"), &evening(), &taken).as_str(),
+            conflict_copy_name(&name("courses.md"), &evening(), &taken)
+                .unwrap()
+                .as_str(),
             "courses (conflit 2026-11-06 08h05)-2.md"
         );
     }

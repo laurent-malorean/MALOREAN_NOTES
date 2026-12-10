@@ -123,7 +123,10 @@ fn a_gesture_that_cannot_be_kept_is_an_error_and_leaves_nothing() {
     let begun = pending.begin(&rewrite("Y"));
     let ended = pending.end(GestureId(1));
     fs::set_permissions(&folder, fs::Permissions::from_mode(WRITABLE_FOLDER)).unwrap();
-    assert!(matches!(begun, Err(StoreError::Unavailable(_))));
+    assert!(
+        matches!(&begun, Err(StoreError::Unavailable(cause)) if cause.contains("Permission denied")),
+        "{begun:?}"
+    );
     assert!(matches!(ended, Err(StoreError::Unavailable(_))));
     assert_eq!(pending.interrupted().unwrap().len(), 1);
 }
@@ -150,6 +153,26 @@ fn a_number_whose_temporary_file_is_there_is_not_taken() {
     let id = pending.begin(&rewrite("X")).unwrap();
     assert_eq!(id, GestureId(3));
     assert_eq!(pending.interrupted().unwrap(), [(id, rewrite("X"))]);
+}
+
+#[test]
+fn a_thousand_numbers_are_tried_at_most() {
+    let dir = TempDir::new().unwrap();
+    let folder = dir.path().join(".pending-gestures");
+    fs::create_dir(&folder).unwrap();
+    for number in 1..1000 {
+        fs::write(folder.join(format!("{number}.tmp")), "[]").unwrap();
+    }
+    let pending = FsPendingGestures::new(dir.path());
+    assert_eq!(pending.begin(&rewrite("X")).unwrap(), GestureId(1000));
+    pending.end(GestureId(1000)).unwrap();
+    fs::write(folder.join("1000.tmp"), "[]").unwrap();
+    assert_eq!(
+        pending.begin(&rewrite("Y")),
+        Err(StoreError::Unavailable(
+            "aucun numéro de geste libre : 1000 numéros essayés depuis 1".to_owned()
+        ))
+    );
 }
 
 #[test]

@@ -177,6 +177,10 @@ pub enum AppError {
     /// 0109).
     #[error("{0}")]
     VoiceShortcut(#[from] domain::voice_shortcut::ShortcutError),
+    /// Un nom ou un titre pris n'a plus de numéro libre : tous ceux essayés sont pris (fiche 0184,
+    /// complément du 10/12).
+    #[error("{0}")]
+    NoFreeNumber(#[from] domain::NoFreeNumber),
     /// L'entrée n'est pas ajoutée au cahier de recherche ; la raison est lisible.
     #[error("{0}")]
     EntryRefused(#[from] RefusedEntry),

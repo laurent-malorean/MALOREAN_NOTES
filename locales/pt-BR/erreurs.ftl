@@ -11,6 +11,7 @@ erreurs-nom-de-dossier-illisible = O nome da pasta “{ $chemin }” não pode s
 erreurs-emplacement-d-export-invalide = Local de exportação inválido: “{ $emplacement }”
 erreurs-empreinte-invalide = Impressão digital de nota inválida: “{ $empreinte }”
 erreurs-nom-de-note-invalide = Nome de nota inválido: “{ $nom }”
+erreurs-aucun-numero-libre = Nenhum número livre para “{ $nom }”: os números de 2 a { $dernier } estão todos ocupados
 erreurs-version-invalide = Versão inválida: “{ $version }”
 erreurs-jour-invalide = Dia inválido: “{ $jour }” (esperado: AAAA-MM-DD)
 erreurs-emplacement-vide = O local do espaço de trabalho está vazio

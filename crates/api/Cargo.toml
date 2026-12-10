@@ -7,7 +7,7 @@ publish.workspace = true
 
 [features]
 # Les appuis des tests d'intégration (`Session::wait_for_meaning`) ; absent de l'application livrée.
-testing = []
+testing = ["application/testing"]
 
 [dependencies]
 domain.workspace = true

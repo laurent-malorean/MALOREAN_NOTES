@@ -53,6 +53,27 @@ Le relevé « environ 25 » était celui d'une nuit plus ancienne : les journaux
 
 Ces dépassements ne sont pas des survivants (fiche 0053) : ils avertissent, sans faire échouer le groupe.
 
+## Complément du 10/12 (soir) : les dépassements persistants traités à leur cause
+
+Rejoué sur le Mac le soir du 10/12 (borne mémoire posée), les erreurs du relevé des nuits des 08 et 09/12 dépassent toujours leur délai, même celles qu'on croyait attrapées par la borne mémoire (texte brut, adresses web, lecteur JSON) : 51 sur 114 dans le domaine (délai 30 s), 42 sur 44 dans `application` (délai 60 s). Elles sont traitées par cause commune, sans changer ce que voit l'utilisateur dans les cas normaux (`doc/developpement/code.md`, « Boucles et attentes bornées ») :
+
+- **Numéro libre** (mot de l'ontologie) : une seule recherche du numéro d'un nom ou d'un titre pris, `domain::free_number::first_free`, pour les notes, les dossiers, les pièces jointes, les titres et les copies mises de côté (gestes, préférences) : de 2 à 10 001, puis le refus « aucun numéro libre » (`NoFreeNumber`, texte dans les six langues). Les fonctions qui en dépendent (enregistrement, déplacement, copie de conflit, fiches du CRM, arrivée d'un contenu) rendent ce refus au lieu de chercher sans fin.
+- **Identifiant tiré** : 100 tirages au plus pour un identifiant de canvas, puis un refus ; numéro de geste en attente : 1 000 essais au plus.
+- **Lecteurs qui avancent** : une boucle qui parcourt un texte fait au plus un tour par octet, caractère ou unité (lecteur JSON, liens, adresses web, commentaires et marques du texte brut, coupe en passages) ; les espaces et chiffres du JSON se comptent sans boucle sur la position.
+- **Jours** : le test qui parcourt treize années jour par jour fait un nombre de tours fixé (4 748) et vérifie le dernier jour atteint.
+- **Calcul du sens** : l'index qui rend encore le lot qu'il vient de ranger arrête le calcul sur une erreur.
+- **Attentes** : la garde d'une note attend 10 s au plus dans les tests d'`application` et s'arrête aussitôt si la tâche attend la garde qu'elle tient ; les tests attendent un état par `application::testing::waiting` (10 s au plus) ; un faux tour de Claude Code ou de Codex jamais arrêté finit en échec après 10 s ; les tests de l'api qui ouvrent un tour l'arrêtent même quand ils échouent ; l'attente du calcul du sens au repos et d'un lot devant la porte, dans les tests de l'api, est bornée à 10 s.
+
+Mesure (cargo-mutants 27.1, `--test-workspace=false`, borne mémoire, 4 tâches, mêmes erreurs du relevé plus celles du code nouveau) :
+
+- domaine, délai 30 s : avant, 114 erreurs jouées, **51 dépassements** (63 attrapées ; 3 non jouées, disque plein) ; après, 141 erreurs, 1 dépassement (la boucle intérieure de la coupe en passages), 140 attrapées, aucune survivante ; la boucle corrigée, ses 9 erreurs rejouées sont toutes attrapées : **0 dépassement** ; 15 minutes avant, 8 après ;
+- `application`, délai 60 s : avant, 44 erreurs, **42 dépassements** (2 attrapées) ; après, 49 erreurs, 2 dépassements (la garde reprise par la même tâche), 47 attrapées, aucune survivante ; la garde corrigée, ses 5 erreurs rejouées sont toutes attrapées : **0 dépassement** ; 13 minutes avant, 5 après.
+
+Restent, non rejoués sur le Mac (machines macOS de la nuit, coûteuses à muter ici) :
+
+- api : les attentes des tours de Claude Code (catalogue des outils du CRM, de l'agenda 12, envoi, arrêt et connexion de Claude) et du calcul du sens sont bornées par les changements ci-dessus ; la prochaine nuit dira combien de ces 37 erreurs passent d'un dépassement à une erreur attrapée ;
+- infrastructure : les numéros de geste et les copies mises de côté sont bornés ; ne sont pas traités l'horloge arrêtée (`system_clock`), la socket jamais libérée, la purge des modèles gardés, la lecture des événements de la voix, l'arrêt de Claude Code et les écritures supprimées du stockage sur disque (`fs_note_store`, 7) : chacune demande de lire le test qui l'attend.
+
 ## Conséquences
 
 - Les deux prochaines nuits disent si tout tient : aucun travail « sans bilan » faute de machine, durée de la partie macOS sous 5 heures. Le résumé dit les groupes de la nuit seulement : les travaux macOS de l'autre nuit n'y figurent pas, ni comme réussis ni comme manquants.

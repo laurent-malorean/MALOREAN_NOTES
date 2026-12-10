@@ -55,7 +55,7 @@ fn renaming_a_note_leaves_the_passage_and_the_annotation_of_a_level_two_title_al
 
 #[test]
 fn the_file_name_of_a_note_follows_its_title_and_never_a_mark() {
-    let plan = plan_save(&file("courses.md"), LEVEL_TWO, &[]);
+    let plan = plan_save(&file("courses.md"), LEVEL_TWO, &[]).unwrap();
     assert_eq!(plan.file_name().stem(), "courses");
     assert_eq!(plan.content(), LEVEL_TWO);
 }
@@ -76,7 +76,7 @@ fn a_passage_written_by_hand_in_the_title_is_not_read_and_the_title_stays_as_wri
 
 #[test]
 fn a_title_written_by_hand_gives_the_file_name_and_the_renaming_of_any_title() {
-    let plan = plan_save(&file("sans-titre.md"), HAND_WRITTEN, &[]);
+    let plan = plan_save(&file("sans-titre.md"), HAND_WRITTEN, &[]).unwrap();
     assert_eq!(
         plan.file_name(),
         &FileName::from_title(Title::of(HAND_WRITTEN).as_ref())

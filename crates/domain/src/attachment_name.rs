@@ -4,12 +4,12 @@ use std::fmt;
 
 use crate::FileName;
 use crate::file_name::comparison_key_of;
+use crate::free_number::{NoFreeNumber, first_free};
 
 /// Nom donné à un fichier glissé dont il ne reste rien de lisible.
 const FALLBACK_STEM: &str = "piece-jointe";
 const PASTED_IMAGE_STEM: &str = "image";
 const PASTED_DOCUMENT_STEM: &str = "document";
-const FIRST_DUPLICATE_SUFFIX: u32 = 2;
 /// Au-delà, le nom est coupé : un nom trop long dépasse ce que le disque accepte.
 const MAX_STEM_CHARS: usize = 100;
 /// Caractères remplacés dans un nom : ils couperaient le chemin, le lien Markdown ou l'adresse.
@@ -293,18 +293,25 @@ impl AttachmentName {
     }
 
     /// Ce nom, ou le premier `-2`, `-3`… qui n'est pas déjà pris.
-    #[must_use]
-    pub fn deduplicated(self, mut is_taken: impl FnMut(&Self) -> bool) -> Self {
+    ///
+    /// # Errors
+    ///
+    /// [`NoFreeNumber`] : les numéros de 2 à [`crate::free_number::LAST_NUMBER`] sont tous pris.
+    pub fn deduplicated(
+        self,
+        mut is_taken: impl FnMut(&Self) -> bool,
+    ) -> Result<Self, NoFreeNumber> {
         if !is_taken(&self) {
-            return self;
+            return Ok(self);
         }
-        (FIRST_DUPLICATE_SUFFIX..)
-            .map(|n| Self {
+        first_free(
+            &self.to_name(),
+            |n| Self {
                 stem: format!("{}-{n}", self.stem),
                 ..self.clone()
-            })
-            .find(|candidate| !is_taken(candidate))
-            .unwrap_or(self)
+            },
+            is_taken,
+        )
     }
 
     /// Vrai si les deux noms désignent le même fichier sur le Mac : sans tenir compte de la casse

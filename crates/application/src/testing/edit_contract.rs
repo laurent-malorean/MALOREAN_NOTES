@@ -49,9 +49,9 @@ fn race<S: NoteStore>(
     let slowed = SlowFirstWrite::new(store, flagged);
     thread::scope(|scope| {
         scope.spawn(|| slow(&slowed));
-        while !slowed.is_waiting() {
-            thread::yield_now();
-        }
+        // Borné : une écriture supprimée (erreur introduite par la mutation) n'attend jamais, et le
+        // test échoue au lieu d'attendre sans fin (fiche 0184, complément du 10/12).
+        super::waiting::wait_until("l'écriture ralentie", || slowed.is_waiting());
         scope.spawn(|| quick(&slowed));
     });
 }

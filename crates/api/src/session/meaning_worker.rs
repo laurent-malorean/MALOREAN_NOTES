@@ -140,15 +140,22 @@ impl MeaningWorker {
         );
     }
 
-    /// Attend qu'aucun calcul ne tourne ni ne soit demandé. Réservée aux tests.
+    /// Attend qu'aucun calcul ne tourne ni ne soit demandé. Réservée aux tests : un calcul qui ne
+    /// finit pas en [`application::testing::waiting::WAITING_LIMIT`] fait échouer le test au lieu
+    /// de le faire attendre sans fin (fiche 0184, complément du 10/12).
     #[cfg(any(test, feature = "testing"))]
     pub(super) fn wait_idle(&self) {
         let state = self.state();
-        drop(
-            self.idle
-                .wait_while(state, |state| state.running)
-                .unwrap_or_else(PoisonError::into_inner),
-        );
+        let (state, waited) = self
+            .idle
+            .wait_timeout_while(
+                state,
+                application::testing::waiting::WAITING_LIMIT,
+                |state| state.running,
+            )
+            .unwrap_or_else(PoisonError::into_inner);
+        drop(state);
+        assert!(!waited.timed_out(), "le calcul du sens ne finit pas");
     }
 
     fn work(&self) {

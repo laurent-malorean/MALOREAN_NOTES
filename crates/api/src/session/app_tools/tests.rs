@@ -4,6 +4,7 @@
 use std::sync::{Arc, mpsc};
 use std::thread;
 
+use application::testing::waiting::{OnDrop, WAITING_LIMIT, wait_until};
 use application::testing::{
     FakeClaudeCode, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore,
 };
@@ -96,6 +97,9 @@ fn the_key_of_a_turn_reaches_claude_code_and_opens_the_tools_until_the_end_of_th
     // Rien ne doit pouvoir échouer pendant que le tour attend : tout est relevé, le tour arrêté,
     // puis vérifié.
     let (key, during, other, busy, keys, after_busy, after) = thread::scope(|scope| {
+        // Le faux tour s'arrête même si le test échoue avant : le test échoue au lieu d'attendre
+        // sans fin.
+        let _stops = OnDrop(|| application::ClaudeCode::stop(&*claude));
         let running = scope.spawn(|| {
             session.send_to_claude("Bonjour", None, TurnSettings::default(), |item| {
                 #[expect(clippy::unused_result_ok, reason = "code de test : le test a pu cesser d'écouter ; il vérifie ce qu'il a reçu")]
@@ -106,7 +110,7 @@ fn the_key_of_a_turn_reaches_claude_code_and_opens_the_tools_until_the_end_of_th
             clippy::unused_result_ok,
             reason = "code de test : attendre le premier élément du tour ; un tour fini sans rien est vu par les vérifications qui suivent"
         )]
-        received.recv().ok();
+        received.recv_timeout(WAITING_LIMIT).ok();
         let key = claude.tools_keys().first().cloned().flatten();
         let key_text = key.as_ref().map_or("", AppToolsKey::as_str).to_owned();
         let during = session.answer_app_tools(&key_text, &listing);
@@ -116,6 +120,7 @@ fn the_key_of_a_turn_reaches_claude_code_and_opens_the_tools_until_the_end_of_th
         let keys = claude.tools_keys().len();
         let after_busy = session.answer_app_tools(&key_text, &listing);
         session.stop_claude();
+        wait_until("le tour arrêté", || running.is_finished());
         let _ended = running.join();
         let after = session.answer_app_tools(&key_text, &listing);
         (key, during, other, busy, keys, after_busy, after)

@@ -101,7 +101,7 @@ impl<'a> SaveNote<'a> {
             let text = on_disk.as_ref().map(|note| note.content.as_str());
             let conflict_copy = self.keep_changed_version(&edit, current, text, content, known)?;
             let existing = self.store.names(current.folder())?;
-            let plan = plan_save(current.name(), content, &existing);
+            let plan = plan_save(current.name(), content, &existing)?;
             match &on_disk {
                 Some(note) => edit.overwrite(note, plan.content())?,
                 None => edit.create(current, plan.content())?,
@@ -203,7 +203,7 @@ impl<'a> SaveNote<'a> {
             current.name(),
             &self.clock.now(),
             &existing,
-        ));
+        )?);
         edit.create(&copy, on_disk)?;
         Ok(Some(copy))
     }

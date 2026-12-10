@@ -14,6 +14,7 @@ use std::time::Duration;
 use api::Session;
 use api::commands::invoke_handler;
 use application::ClaudeStatus;
+use application::testing::waiting::{OnDrop, wait_until};
 use application::testing::{
     FakeClaudeCode, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore,
 };
@@ -253,6 +254,9 @@ fn a_running_turn_stops_under_the_name_used_by_the_interface() {
     let claude = Arc::new(FakeClaudeCode::hanging(vec![summary()]));
     let window = opened_window(&claude);
     std::thread::scope(|scope| {
+        // Le faux tour s'arrête même si le test échoue avant : le test échoue au lieu d'attendre
+        // sans fin.
+        let _stops = OnDrop(|| application::ClaudeCode::stop(&*claude));
         let running = scope.spawn(|| {
             call(
                 &window,
@@ -260,10 +264,9 @@ fn a_running_turn_stops_under_the_name_used_by_the_interface() {
                 json!({ "message": "Un", "conversation": null, "settings": { "model": null, "effort": null }, "changesAllowed": false }),
             )
         });
-        while claude.requests().is_empty() {
-            std::thread::yield_now();
-        }
+        wait_until("le tour demandé", || !claude.requests().is_empty());
         assert_eq!(call(&window, "stop_claude", json!({})), Ok(Value::Null));
+        wait_until("le tour arrêté", || running.is_finished());
         assert_eq!(
             running.join().unwrap(),
             Err(json!({ "message": "la réponse de Claude a été arrêtée" }))
@@ -342,11 +345,12 @@ fn the_answer_of_the_interface_reaches_the_tool_that_asked_what_the_user_is_look
     });
     let asking = &*session;
     let viewed = std::thread::scope(|scope| {
+        // Le faux tour s'arrête même si le test échoue avant : le test échoue au lieu d'attendre
+        // sans fin.
+        let _stops = OnDrop(|| application::ClaudeCode::stop(&*claude));
         let turn = scope
             .spawn(|| session.send_to_claude("Bonjour", None, TurnSettings::default(), |_| {}));
-        while claude.tools_keys().is_empty() {
-            std::thread::yield_now();
-        }
+        wait_until("la clé des outils", || !claude.tools_keys().is_empty());
         let key = claude.tools_keys()[0]
             .clone()
             .map(|key| key.as_str().to_owned());
@@ -354,16 +358,18 @@ fn the_answer_of_the_interface_reaches_the_tool_that_asked_what_the_user_is_look
                               "params": { "name": "viewed_note", "arguments": {} } })
         .to_string();
         let tool = scope.spawn(move || asking.answer_app_tools(&key.unwrap_or_default(), &request));
-        while asked.lock().unwrap().is_empty() {
-            std::thread::yield_now();
-        }
+        wait_until("la question de l'outil", || {
+            !asked.lock().unwrap().is_empty()
+        });
         let answer = call(
             &window,
             "answer_view",
             json!({ "request": 0, "note": "a.md", "selection": "Alpha" }),
         );
+        wait_until("la réponse de l'outil", || tool.is_finished());
         let viewed = tool.join();
         session.stop_claude();
+        wait_until("le tour arrêté", || turn.is_finished());
         let _ended = turn.join();
         (answer, viewed)
     });

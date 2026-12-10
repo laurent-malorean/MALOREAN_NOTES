@@ -71,11 +71,11 @@ pub(super) fn arrive(
             beside_folders && owns_a_folder(content),
             None,
         )?;
-        return Ok(arrival(content, name, &taken));
+        return Ok(arrival(content, name, &taken)?);
     }
     let mut taken = TakenTitles::default();
     for existing in store.names(folder)? {
         taken.add_name(&existing);
     }
-    Ok(arrival_by_name(content, name, &taken))
+    Ok(arrival_by_name(content, name, &taken)?)
 }

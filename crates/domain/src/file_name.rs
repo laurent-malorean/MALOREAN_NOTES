@@ -8,13 +8,13 @@ use unicode_normalization::char::is_combining_mark;
 
 use crate::Title;
 use crate::default_names::{UntitledStem, recognize_untitled, untitled_stem};
+use crate::free_number::{NoFreeNumber, first_free};
 
 const EXTENSION: &str = ".md";
 const CANVAS_EXTENSION: &str = ".canvas";
 /// Ce qui suit le nom d'une note dans le nom du dossier de ses pièces jointes (`voyage.assets`) :
 /// la seule écriture de cette fin, reprise par le refus d'un tel nom de dossier et par l'export.
 pub(crate) const ATTACHMENT_SUFFIX: &str = ".assets";
-const FIRST_DUPLICATE_SUFFIX: u32 = 2;
 
 /// Nom d'un fichier de note : un seul élément de chemin, se terminant par `.md` ou, pour un canvas,
 /// par `.canvas`.
@@ -108,15 +108,22 @@ impl FileName {
     }
 
     /// Ce nom, ou le premier `-2`, `-3`… qui n'est pas déjà pris.
-    #[must_use]
-    pub fn deduplicated(self, mut is_taken: impl FnMut(&Self) -> bool) -> Self {
+    ///
+    /// # Errors
+    ///
+    /// [`NoFreeNumber`] : les numéros de 2 à [`crate::free_number::LAST_NUMBER`] sont tous pris.
+    pub fn deduplicated(
+        self,
+        mut is_taken: impl FnMut(&Self) -> bool,
+    ) -> Result<Self, NoFreeNumber> {
         if !is_taken(&self) {
-            return self;
+            return Ok(self);
         }
-        (FIRST_DUPLICATE_SUFFIX..)
-            .map(|n| Self(format!("{}-{n}{}", self.stem(), self.extension())))
-            .find(|candidate| !is_taken(candidate))
-            .unwrap_or(self)
+        first_free(
+            self.as_str(),
+            |n| Self(format!("{}-{n}{}", self.stem(), self.extension())),
+            is_taken,
+        )
     }
 
     /// Vrai si les deux noms désignent le même fichier sur un disque qui ignore la casse et la forme
@@ -296,7 +303,8 @@ mod tests {
         let taken = ["note.md", "note-2.md"];
         let name = FileName::parse("note.md")
             .unwrap()
-            .deduplicated(|candidate| taken.contains(&candidate.as_str()));
+            .deduplicated(|candidate| taken.contains(&candidate.as_str()))
+            .unwrap();
         assert_eq!(name.as_str(), "note-3.md");
     }
 
@@ -327,8 +335,17 @@ mod tests {
     }
 
     #[test]
+    fn a_name_whose_numbers_are_all_taken_is_refused() {
+        let refused = FileName::parse("note.md").unwrap().deduplicated(|_| true);
+        assert_eq!(refused, Err(crate::NoFreeNumber("note.md".to_owned())));
+    }
+
+    #[test]
     fn free_name_is_kept() {
-        let name = FileName::parse("note.md").unwrap().deduplicated(|_| false);
+        let name = FileName::parse("note.md")
+            .unwrap()
+            .deduplicated(|_| false)
+            .unwrap();
         assert_eq!(name.as_str(), "note.md");
     }
 
@@ -360,7 +377,9 @@ mod tests {
             "sans-titre.canvas"
         );
         let taken = ["mon-idee-du-jour.canvas"];
-        let next = name.deduplicated(|candidate| taken.contains(&candidate.as_str()));
+        let next = name
+            .deduplicated(|candidate| taken.contains(&candidate.as_str()))
+            .unwrap();
         assert_eq!(next.as_str(), "mon-idee-du-jour-2.canvas");
         assert_eq!(next.attachment_folder(), "mon-idee-du-jour-2.assets");
     }

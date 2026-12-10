@@ -87,14 +87,20 @@ impl Gate {
         state.inside -= 1;
     }
 
-    /// Attend qu'un lot soit arrivé devant la porte.
+    /// Attend qu'un lot soit arrivé devant la porte, en
+    /// [`application::testing::waiting::WAITING_LIMIT`] au plus (sinon le test échoue).
     pub(super) fn wait_for_a_batch(&self) {
         let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        drop(
-            self.changed
-                .wait_while(state, |state| state.inside == 0)
-                .unwrap_or_else(PoisonError::into_inner),
-        );
+        let (state, waited) = self
+            .changed
+            .wait_timeout_while(
+                state,
+                application::testing::waiting::WAITING_LIMIT,
+                |state| state.inside == 0,
+            )
+            .unwrap_or_else(PoisonError::into_inner);
+        drop(state);
+        assert!(!waited.timed_out(), "aucun lot n'arrive devant la porte");
     }
 
     /// Ouvre la porte pour tous les lots, ceux qui attendent et ceux qui viendront.

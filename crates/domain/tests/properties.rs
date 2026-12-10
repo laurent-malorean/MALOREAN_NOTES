@@ -112,7 +112,7 @@ proptest! {
             .map(|i| if i == 0 { format!("{stem}.md") } else { format!("{stem}-{}.md", i + 1) })
             .collect();
         let name = FileName::parse(&format!("{stem}.md")).unwrap()
-            .deduplicated(|candidate| taken.iter().any(|t| t == candidate.as_str()));
+            .deduplicated(|candidate| taken.iter().any(|t| t == candidate.as_str())).unwrap();
         prop_assert!(!taken.iter().any(|t| t == name.as_str()));
     }
 
@@ -237,9 +237,9 @@ proptest! {
         let at = Moment::new(2026, 11, 16, hour, minute).unwrap();
         let mut existing = vec![original.clone()];
         for _ in 0..copies {
-            existing.push(conflict_copy_name(&original, &at, &existing));
+            existing.push(conflict_copy_name(&original, &at, &existing).unwrap());
         }
-        let copy = conflict_copy_name(&original, &at, &existing);
+        let copy = conflict_copy_name(&original, &at, &existing).unwrap();
         prop_assert!(!existing.contains(&copy));
         let expected_start = format!("{stem} (conflit 2026-11-16 ");
         prop_assert!(copy.as_str().starts_with(&expected_start));

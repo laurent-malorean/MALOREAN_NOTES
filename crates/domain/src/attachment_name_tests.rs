@@ -95,15 +95,25 @@ fn the_refusal_says_what_can_be_attached() {
 }
 
 #[test]
+fn an_attachment_whose_numbers_are_all_taken_is_refused() {
+    let refused = AttachmentName::dropped("photo.png")
+        .unwrap()
+        .deduplicated(|_| true);
+    assert_eq!(refused, Err(crate::NoFreeNumber("photo.png".to_owned())));
+}
+
+#[test]
 fn a_taken_name_gets_a_numbered_suffix() {
     let taken = ["photo.png", "photo-2.png"];
     let name = AttachmentName::dropped("photo.png")
         .unwrap()
-        .deduplicated(|c| taken.contains(&c.to_name().as_str()));
+        .deduplicated(|c| taken.contains(&c.to_name().as_str()))
+        .unwrap();
     assert_eq!(name.to_name(), "photo-3.png");
     let free = AttachmentName::dropped("photo.png")
         .unwrap()
-        .deduplicated(|_| false);
+        .deduplicated(|_| false)
+        .unwrap();
     assert_eq!(free.to_name(), "photo.png");
 }
 
@@ -161,14 +171,21 @@ fn a_name_equivalent_to_a_taken_one_gets_the_next_free_suffix() {
         move |candidate: &AttachmentName| names.iter().any(|n| n.same_file_as(candidate))
     };
     let dropped = |name: &str| AttachmentName::dropped(name).unwrap();
-    let first = dropped("\u{c9}T\u{c9}.png").deduplicated(present(&["\u{e9}t\u{e9}.png"]));
+    let first = dropped("\u{c9}T\u{c9}.png")
+        .deduplicated(present(&["\u{e9}t\u{e9}.png"]))
+        .unwrap();
     assert_eq!(first.to_name(), "\u{c9}T\u{c9}-2.png");
     let third = dropped("e\u{301}te\u{301}.png")
-        .deduplicated(present(&["\u{e9}t\u{e9}.png", "\u{c9}T\u{c9}-2.PNG"]));
+        .deduplicated(present(&["\u{e9}t\u{e9}.png", "\u{c9}T\u{c9}-2.PNG"]))
+        .unwrap();
     assert_eq!(third.to_name(), "e\u{301}te\u{301}-3.png");
-    let dotted = dropped("rapport.v2.PNG").deduplicated(present(&["RAPPORT.V2.png"]));
+    let dotted = dropped("rapport.v2.PNG")
+        .deduplicated(present(&["RAPPORT.V2.png"]))
+        .unwrap();
     assert_eq!(dotted.to_name(), "rapport.v2-2.png");
-    let gap = dropped("a.png").deduplicated(present(&["a.png", "a-3.png"]));
+    let gap = dropped("a.png")
+        .deduplicated(present(&["a.png", "a-3.png"]))
+        .unwrap();
     assert_eq!(gap.to_name(), "a-2.png");
 }
 
