@@ -12,6 +12,7 @@ mod id;
 mod inline;
 mod reading;
 mod refusal;
+mod removal;
 mod target;
 mod text;
 mod units;

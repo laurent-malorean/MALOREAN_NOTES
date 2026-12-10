@@ -8,7 +8,7 @@ use std::ops::Range;
 use super::blocks::PassageBlocks;
 use super::definitions::{DefinitionsRead, read_definitions};
 use super::id::AnnotationId;
-use super::text::definition_zone;
+use super::removal::{definition_zone, groups, separation};
 
 /// La marque qui ouvre et ferme un passage.
 const HIGHLIGHT: &str = "==";
@@ -43,9 +43,15 @@ pub struct Annotation {
     /// La première ligne de la définition et ses lignes de suite, sans la fin de la dernière ligne
     /// (en octets UTF-8).
     pub definition: Range<usize>,
-    /// Ce qui part avec la définition quand l'annotation est supprimée ou retirée : ses lignes, et
-    /// la fin de ligne ou la ligne vide qui la sépare du reste (en octets UTF-8).
+    /// La zone de la définition (en octets UTF-8) : ses lignes et la fin de ligne qui les sépare
+    /// de la ligne d'avant (au début du texte, leur propre fin de ligne). Elle part avec
+    /// l'annotation, seule ou avec d'autres.
     pub definition_zone: Range<usize>,
+    /// La séparation du groupe de définitions collées où est la sienne (en octets UTF-8) : la
+    /// ligne vide qui part quand toutes les annotations de ce groupe partent ensemble. Rien si le
+    /// groupe n'en a pas, ou s'il contient une définition qui n'est pas celle d'une annotation lue
+    /// (orpheline, seconde définition) : elle reste, la séparation aussi.
+    pub separation: Option<Range<usize>>,
 }
 
 /// Une définition qui n'a plus de passage : une annotation orpheline.
@@ -67,6 +73,23 @@ pub struct AnnotationsRead {
     /// Les lignes (sans la fin de la dernière) des secondes définitions d'un identifiant, dans
     /// l'ordre du texte : elles ne sont pas lues et les gestes les laissent telles quelles.
     pub seconds: Vec<Range<usize>>,
+}
+
+impl AnnotationsRead {
+    /// Les lignes de toutes les définitions d'annotation de la note (lues, orphelines, secondes),
+    /// dans l'ordre du texte.
+    #[must_use]
+    pub fn definitions(&self) -> Vec<Range<usize>> {
+        let mut all: Vec<Range<usize>> = self
+            .annotations
+            .iter()
+            .map(|annotation| annotation.definition.clone())
+            .chain(self.orphans.iter().map(|orphan| orphan.definition.clone()))
+            .chain(self.seconds.iter().cloned())
+            .collect();
+        all.sort_by_key(|lines| lines.start);
+        all
+    }
 }
 
 /// Les annotations de `content` : chaque passage lu ([`read_passages`]) relié à la première
@@ -113,6 +136,7 @@ pub(super) fn reading_of(content: &str) -> Reading {
                 passage,
                 text: definition.text,
                 definition_zone: definition_zone(content, &definition.lines),
+                separation: None,
                 definition: definition.lines,
             });
         } else {
@@ -126,14 +150,36 @@ pub(super) fn reading_of(content: &str) -> Reading {
             definition: definition.lines,
         })
         .collect();
+    let mut read = AnnotationsRead {
+        annotations,
+        orphans,
+        seconds,
+    };
+    with_separations(content, &mut read);
     Reading {
-        read: AnnotationsRead {
-            annotations,
-            orphans,
-            seconds,
-        },
+        read,
         loose,
         blocks,
+    }
+}
+
+/// Donne à chaque annotation la séparation de son groupe, si toutes les définitions du groupe sont
+/// celles d'annotations lues.
+fn with_separations(content: &str, read: &mut AnnotationsRead) {
+    for group in groups(content, &read.definitions()) {
+        let only_read = group.iter().all(|lines| {
+            read.annotations
+                .iter()
+                .any(|annotation| annotation.definition == *lines)
+        });
+        let Some(zone) = separation(content, &group).filter(|_| only_read) else {
+            continue;
+        };
+        for annotation in &mut read.annotations {
+            if group.contains(&annotation.definition) {
+                annotation.separation = Some(zone.clone());
+            }
+        }
     }
 }
 

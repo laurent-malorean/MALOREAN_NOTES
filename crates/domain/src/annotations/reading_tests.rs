@@ -277,9 +277,9 @@ fn a_passage_and_its_definition_make_an_annotation() {
 }
 
 #[test]
-fn the_zone_of_a_definition_is_what_leaves_with_it_when_its_annotation_is_removed() {
-    // La dernière définition de son groupe part avec la ligne vide qui la sépare du texte ; une
-    // définition suivie d'une autre part avec sa fin de ligne. Même règle que « Supprimer ».
+fn the_zone_of_a_definition_is_its_lines_and_the_line_end_before_them() {
+    // Chaque définition part avec la fin de ligne d'avant ; la ligne vide qui sépare le groupe du
+    // texte est sa séparation, la même pour les deux : elle part quand les deux partent.
     let content = "Un ==a==[^a-1111] et ==b==[^a-2222].\n\n[^a-1111]: un\n[^a-2222]: deux\n";
     let read = read_annotations(content);
     let zones: Vec<&str> = read
@@ -287,7 +287,41 @@ fn the_zone_of_a_definition_is_what_leaves_with_it_when_its_annotation_is_remove
         .iter()
         .map(|found| &content[found.definition_zone.clone()])
         .collect();
-    assert_eq!(zones, ["[^a-1111]: un\n", "\n[^a-2222]: deux"]);
+    assert_eq!(zones, ["\n[^a-1111]: un", "\n[^a-2222]: deux"]);
+    let separations: Vec<Option<Range<usize>>> = read
+        .annotations
+        .iter()
+        .map(|found| found.separation.clone())
+        .collect();
+    assert_eq!(separations, [Some(36..37), Some(36..37)]);
+}
+
+#[test]
+fn a_group_with_an_orphan_or_a_second_definition_gives_no_separation() {
+    for content in [
+        "==a==[^a-1111]\n\n[^a-1111]: un\n[^a-9zzz]: orpheline\n",
+        "==a==[^a-1111]\n\n[^a-1111]: un\n[^a-1111]: bis\n",
+    ] {
+        let read = read_annotations(content);
+        assert_eq!(read.annotations[0].separation, None, "{content:?}");
+    }
+    let content = "==a==[^a-1111]\n\n[^a-1111]: un\n";
+    assert_eq!(
+        read_annotations(content).annotations[0].separation,
+        Some(14..15)
+    );
+}
+
+#[test]
+fn the_definitions_are_every_annotation_definition_in_the_order_of_the_text() {
+    let content = "==a==[^a-1111]\n\n[^a-9zzz]: o\n[^a-1111]: un\n[^a-1111]: bis\n";
+    let read = read_annotations(content);
+    let all: Vec<&str> = read
+        .definitions()
+        .into_iter()
+        .map(|lines| &content[lines])
+        .collect();
+    assert_eq!(all, ["[^a-9zzz]: o", "[^a-1111]: un", "[^a-1111]: bis"]);
 }
 
 #[test]

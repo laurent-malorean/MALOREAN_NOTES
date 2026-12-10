@@ -55,9 +55,14 @@ pub struct AnnotationItem {
     pub passage: AnnotatedPassageItem,
     /// Sa définition `[^a-xxxx]: texte`, lignes de suite comprises, sans la fin de la dernière.
     pub definition: TextSpanItem,
-    /// Ce qui part avec la définition quand l'annotation est retirée : ses lignes, et la fin de
-    /// ligne ou la ligne vide qui la sépare du reste.
+    /// La zone de la définition : ses lignes et la fin de ligne qui les sépare de la ligne d'avant
+    /// (au début du texte, leur propre fin de ligne). Elle part avec l'annotation, seule ou avec
+    /// d'autres.
     pub definition_zone: TextSpanItem,
+    /// La séparation du groupe de définitions collées où est la sienne : la ligne vide qui part
+    /// quand toutes les annotations qui portent cette même séparation partent ensemble ; rien si
+    /// elle ne part jamais ainsi.
+    pub separation: Option<TextSpanItem>,
 }
 
 /// Les annotations d'une note, dans l'ordre de leurs passages.
@@ -227,6 +232,10 @@ fn annotation_item(annotation: &Annotation, units: &TextUnits) -> AnnotationItem
         passage: passage_item(&annotation.passage, units),
         definition: span(&annotation.definition, units),
         definition_zone: span(&annotation.definition_zone, units),
+        separation: annotation
+            .separation
+            .as_ref()
+            .map(|separation| span(separation, units)),
     }
 }
 

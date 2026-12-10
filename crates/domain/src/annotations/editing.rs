@@ -12,7 +12,7 @@ use super::annotation_text::AnnotationText;
 use super::id::AnnotationId;
 use super::reading::read_annotations;
 use super::refusal::RefusedAnnotation;
-use super::text::definition_zone;
+use super::removal::removed_zones;
 use super::writing::{AnnotationChange, TextChange};
 
 /// Changer le texte de l'annotation `id` : un seul changement, qui réécrit la définition sur une
@@ -45,22 +45,28 @@ pub fn change_text(
 
 /// Supprimer l'annotation `id` : le `==` d'ouverture, le `==` de fermeture avec son renvoi et la
 /// définition (lignes de suite comprises) disparaissent ; le texte du passage reste à sa place.
-/// Voir [`definition_zone`] pour ce qui part avec la définition.
+/// Ce qui part avec la définition suit la règle des retraits (`removal.rs`) : sa zone et, si elle
+/// est la seule de son groupe, la ligne vide qui la sépare du texte.
 ///
 /// # Errors
 ///
 /// [`RefusedAnnotation::UnknownAnnotation`] si aucune annotation de `content` n'a cet identifiant.
 pub fn remove(content: &str, id: &AnnotationId) -> Result<AnnotationChange, RefusedAnnotation> {
-    let annotation = read_annotations(content)
+    let read = read_annotations(content);
+    let annotation = read
         .annotations
-        .into_iter()
+        .iter()
         .find(|annotation| annotation.id == *id)
         .ok_or(RefusedAnnotation::UnknownAnnotation)?;
-    let mut zones = [
-        annotation.passage.opening,
-        annotation.passage.closing,
-        annotation.definition_zone,
-    ];
+    let mut zones = removed_zones(
+        content,
+        &read.definitions(),
+        std::slice::from_ref(&annotation.definition),
+    );
+    zones.extend([
+        annotation.passage.opening.clone(),
+        annotation.passage.closing.clone(),
+    ]);
     zones.sort_by_key(|zone| zone.start);
     Ok(deletions(id, zones))
 }
@@ -75,14 +81,19 @@ pub fn remove_orphan(
     content: &str,
     id: &AnnotationId,
 ) -> Result<AnnotationChange, RefusedAnnotation> {
-    let orphan = read_annotations(content)
+    let read = read_annotations(content);
+    let orphan = read
         .orphans
-        .into_iter()
+        .iter()
         .find(|orphan| orphan.id == *id)
         .ok_or(RefusedAnnotation::UnknownAnnotation)?;
     Ok(deletions(
         id,
-        [definition_zone(content, &orphan.definition)],
+        removed_zones(
+            content,
+            &read.definitions(),
+            std::slice::from_ref(&orphan.definition),
+        ),
     ))
 }
 

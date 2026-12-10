@@ -308,6 +308,7 @@ Le client a refusé ==le devis de mars==[^a-7k2q] pour des raisons de budget.
 - **Modifier** : seul le texte de la définition change.
 - **Supprimer** : les `==` et le renvoi sont retirés, le texte du passage reste ; la définition est retirée.
 - **Texte du passage supprimé** : l'annotation orpheline est retirée dans la même frappe.
+- **Plusieurs annotations retirées ensemble** (un paragraphe effacé d'un coup, toute la note copiée sans ses annotations) : chaque définition part avec ses lignes et la fin de ligne qui la sépare de la ligne d'avant ; quand toutes les définitions d'un groupe de définitions collées partent, la ligne vide qui le sépare du texte part aussi. Le résultat est le même que si on les retirait une à une : aucune ligne vide de trop, les définitions qui restent restent collées.
 - **Fin de ligne finale** : une note qui n'en avait pas en reçoit une par « Annoter », et la garde après « Supprimer » (c'est la seule exception au retour exact du texte). Une note qui en avait déjà une retrouve exactement son texte.
 - **Fins de ligne** : une note modifiée est écrite en `LF`, comme pour toute frappe.
 - Tout le reste du texte est conservé à l'octet près.

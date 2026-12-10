@@ -8,6 +8,7 @@
 //
 // Les positions sont en unités UTF-16, comme celles de l'éditeur.
 import type { AnnotationOutcomeItem, AnnotationRefusalItem } from "../src/bridge/annotations";
+import { definitionZones } from "../src/state/annotation-marks";
 import {
   fakeAnnotationReadCommands,
   fakeAnnotationsItem,
@@ -95,16 +96,19 @@ export function fakeChangeAnnotation(
 
 /** Supprimer l'annotation `id`, comme `remove` de Rust : ses marques et sa définition partent, le passage reste. */
 export function fakeRemoveAnnotation(content: string, id: string): AnnotationOutcomeItem {
-  const found = annotationOf(content, id);
+  const all = fakeAnnotationsItem(content).annotations;
+  const found = all.find((annotation) => annotation.id === id);
   if (found === undefined) return refused("unknownAnnotation");
-  const zones = [found.passage.opening, found.passage.closing, found.definitionZone];
-  return {
-    kind: "changed",
-    id,
-    changes: zones
-      .sort((a, b) => a.from - b.from)
-      .map(({ from, to }) => ({ from, to, insert: "" })),
-  };
+  // Comme Rust : la zone et la séparation qui se touchent ne font qu'un changement.
+  const merged: { from: number; to: number }[] = [];
+  for (const { from, to } of definitionZones([found], all).sort((a, b) => a.from - b.from)) {
+    const last = merged[merged.length - 1];
+    if (last && from <= last.to) last.to = Math.max(last.to, to);
+    else merged.push({ from, to });
+  }
+  merged.push(found.passage.opening, found.passage.closing);
+  merged.sort((a, b) => a.from - b.from);
+  return { kind: "changed", id, changes: merged.map(({ from, to }) => ({ from, to, insert: "" })) };
 }
 
 /** Le premier identifiant `a-0001`, `a-0002`… qu'aucun renvoi de `content` ne porte. */

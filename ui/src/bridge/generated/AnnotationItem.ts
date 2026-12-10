@@ -23,7 +23,14 @@ passage: AnnotatedPassageItem,
  */
 definition: TextSpanItem, 
 /**
- * Ce qui part avec la définition quand l'annotation est retirée : ses lignes, et la fin de
- * ligne ou la ligne vide qui la sépare du reste.
+ * La zone de la définition : ses lignes et la fin de ligne qui les sépare de la ligne d'avant
+ * (au début du texte, leur propre fin de ligne). Elle part avec l'annotation, seule ou avec
+ * d'autres.
  */
-definitionZone: TextSpanItem, };
+definitionZone: TextSpanItem, 
+/**
+ * La séparation du groupe de définitions collées où est la sienne : la ligne vide qui part
+ * quand toutes les annotations qui portent cette même séparation partent ensemble ; rien si
+ * elle ne part jamais ainsi.
+ */
+separation: TextSpanItem | null, };

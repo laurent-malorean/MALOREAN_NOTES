@@ -26,6 +26,8 @@ export interface FakeAnnotation {
 export interface FakeAnnotationsRead {
   annotations: FakeAnnotation[];
   orphans: string[];
+  /** Les lignes de toutes les définitions d'annotation (lues, orphelines, secondes). */
+  definitions: Span[];
 }
 
 type Span = readonly [number, number];
@@ -245,7 +247,7 @@ function followsDefinition(line: Line | undefined): line is Line {
 }
 
 /** Les définitions, la première de chaque identifiant. */
-function readDefinitions(lines: Line[], layout: Layout): Definition[] {
+function readDefinitions(lines: Line[], layout: Layout, seconds: Span[] = []): Definition[] {
   const definitions: Definition[] = [];
   for (let k = 0; k < lines.length; k++) {
     const line = lines[k] as Line;
@@ -261,7 +263,7 @@ function readDefinitions(lines: Line[], layout: Layout): Definition[] {
     const id = found[1] as string;
     if (!definitions.some((d) => d.id === id)) {
       definitions.push({ id, text: parts.filter(Boolean).join(" "), lines: [line.start, end] });
-    }
+    } else seconds.push([line.start, end]);
   }
   return definitions;
 }
@@ -307,7 +309,8 @@ function readPassages(content: string, layout: Layout): Passage[] {
 export function fakeAnnotations(content: string): FakeAnnotationsRead {
   const lines = linesOf(content);
   const layout = layoutOf(content, lines);
-  const definitions = readDefinitions(lines, layout);
+  const seconds: Span[] = [];
+  const definitions = readDefinitions(lines, layout, seconds);
   layout.unread.push(...definitions.map((definition) => definition.lines));
   const annotations: FakeAnnotation[] = [];
   const linked = new Set<string>();
@@ -329,6 +332,7 @@ export function fakeAnnotations(content: string): FakeAnnotationsRead {
   return {
     annotations,
     orphans: definitions.filter((d) => !linked.has(d.id)).map((d) => d.id),
+    definitions: [...definitions.map((d) => d.lines), ...seconds],
   };
 }
 
@@ -340,19 +344,61 @@ function lineEndBefore(content: string, at: number): number | null {
   return content[at - 2] === "\r" ? at - 2 : at - 1;
 }
 
+/** La fin de la définition `to` (sans la fin de sa dernière ligne), sa fin de ligne comprise. */
+function withLineEnd(content: string, to: number): number {
+  const returns = /^\r*/.exec(content.slice(to))?.[0].length ?? 0;
+  return to + returns + (content[to + returns] === "\n" ? 1 : 0);
+}
+
 /**
- * Ce qui part avec une définition quand son annotation est retirée, comme `definition_zone` de Rust : ses lignes avec
- * leur fin de ligne si une ligne non vide la suit ; sinon, la fin de ligne qui la précède, et la ligne vide d'avant.
+ * La zone d'une définition, comme `definition_zone` de Rust : ses lignes et la fin de ligne qui les sépare de la ligne
+ * d'avant ; au début du texte, ses lignes et leur propre fin de ligne.
  */
 function definitionZone(content: string, [from, to]: Span): Span {
-  const returns = /^\r*/.exec(content.slice(to))?.[0].length ?? 0;
-  const end = to + returns + (content[to + returns] === "\n" ? 1 : 0);
-  const next = content.slice(end).split("\n")[0] ?? "";
   const previousEnd = lineEndBefore(content, from);
-  if (next.trim() !== "" || previousEnd === null) return [from, end];
-  const previousStart = previousEnd === 0 ? 0 : content.lastIndexOf("\n", previousEnd - 1) + 1;
-  const blank = content.slice(previousStart, previousEnd).trim() === "";
-  return [blank ? (lineEndBefore(content, previousStart) ?? previousStart) : previousEnd, to];
+  return previousEnd === null ? [from, withLineEnd(content, to)] : [previousEnd, to];
+}
+
+/**
+ * La séparation du groupe de définitions collées `group`, comme `separation` de Rust : la ligne vide qui le précède quand
+ * le groupe finit la note ou qu'une ligne vide le suit ; au début du texte, la fin de ligne de sa dernière définition.
+ */
+function separationOf(content: string, group: readonly Span[]): Span | null {
+  const [first, last] = [group[0] as Span, group[group.length - 1] as Span];
+  const end = withLineEnd(content, last[1]);
+  if ((content.slice(end).split("\n")[0] ?? "").trim() !== "") return null;
+  const previousEnd = lineEndBefore(content, first[0]);
+  let zone: Span;
+  if (previousEnd === null) zone = [last[1], end];
+  else {
+    const previousStart = previousEnd === 0 ? 0 : content.lastIndexOf("\n", previousEnd - 1) + 1;
+    if (content.slice(previousStart, previousEnd).trim() !== "") return null;
+    zone = [lineEndBefore(content, previousStart) ?? previousStart, previousEnd];
+  }
+  return zone[0] < zone[1] ? zone : null;
+}
+
+/** Les groupes de définitions collées, comme `groups` de Rust : une définition qui commence juste après la précédente la rejoint. */
+function groupsOf(content: string, all: readonly Span[]): Span[][] {
+  const groups: Span[][] = [];
+  for (const lines of [...all].sort((a, b) => a[0] - b[0])) {
+    const group = groups[groups.length - 1];
+    const previous = group?.[group.length - 1];
+    if (group && previous && withLineEnd(content, previous[1]) === lines[0]) group.push(lines);
+    else groups.push([lines]);
+  }
+  return groups;
+}
+
+/** La séparation de chaque annotation, comme la lecture de Rust : rien si son groupe contient une autre définition. */
+function separationsOf(content: string, read: FakeAnnotationsRead): Map<string, Span | null> {
+  const separations = new Map<string, Span | null>();
+  for (const group of groupsOf(content, read.definitions)) {
+    const owners = group.map((lines) => read.annotations.find((a) => a.definition === lines));
+    const separation = owners.every(Boolean) ? separationOf(content, group) : null;
+    for (const owner of owners) if (owner) separations.set(owner.id, separation);
+  }
+  return separations;
 }
 
 /**
@@ -375,7 +421,9 @@ export function fakeAnnotable(content: string): boolean {
 /** La même lecture, dans la forme que rend `read_annotations` (`AnnotationsItem`) : pour les tests d'écran de l'éditeur. */
 export function fakeAnnotationsItem(content: string): AnnotationsItem {
   if (!fakeAnnotable(content)) return { annotable: false, annotations: [] };
-  const annotations = fakeAnnotations(content).annotations.map((found) => ({
+  const read = fakeAnnotations(content);
+  const separations = separationsOf(content, read);
+  const annotations = read.annotations.map((found) => ({
     id: found.id,
     text: found.text,
     passage: {
@@ -386,6 +434,7 @@ export function fakeAnnotationsItem(content: string): AnnotationsItem {
     },
     definition: span(found.definition),
     definitionZone: span(definitionZone(content, found.definition)),
+    separation: ((zone) => (zone ? span(zone) : null))(separations.get(found.id) ?? null),
   }));
   return { annotable: true, annotations };
 }

@@ -4,9 +4,13 @@
 //! comme le domaine, ou l'un des deux tests échoue. Les cas d'écriture (`writes` : annoter,
 //! modifier, supprimer) bornent de même les commandes d'écriture du faux
 //! (`ui/e2e/fake-annotation-gestures.ts`, joué par `ui/src/state/annotation-gestures-cases.test.ts`).
+//! Les cas de retraits (`removals` : plusieurs annotations retirées ensemble) bornent la réunion
+//! des zones et des séparations que fait l'écran (`ui/src/state/annotation-marks.ts`, joué par
+//! `ui/src/state/annotation-marks.test.ts`) : elle donne ce que donne la règle des retraits.
 
 use serde_json::Value;
 
+use super::removal::removed_zones;
 use super::writing::applied;
 use super::{
     Annotating, AnnotationChange, AnnotationId, AnnotationText, RefusedAnnotation, TextUnits,
@@ -171,6 +175,51 @@ fn the_domain_says_which_shared_contents_are_annotable() {
         assert_eq!(
             ContentType::of(content).is_annotable(),
             case["annotable"].as_bool().expect("annotable"),
+            "{}",
+            field(case, "name")
+        );
+    }
+}
+
+/// `content` sans les annotations `ids`, retirées ensemble : leurs marques et ce que la règle des
+/// retraits fait partir avec leurs définitions.
+fn removed_together(content: &str, ids: &[&str]) -> String {
+    let read = read_annotations(content);
+    let removed: Vec<_> = read
+        .annotations
+        .iter()
+        .filter(|annotation| ids.contains(&annotation.id.as_str()))
+        .collect();
+    assert_eq!(removed.len(), ids.len(), "{ids:?}");
+    let lines: Vec<_> = removed.iter().map(|a| a.definition.clone()).collect();
+    let mut zones = removed_zones(content, &read.definitions(), &lines);
+    for annotation in &removed {
+        zones.push(annotation.passage.opening.clone());
+        zones.push(annotation.passage.closing.clone());
+    }
+    zones.sort_by_key(|zone| zone.start);
+    let mut out = String::new();
+    let mut kept = 0;
+    for zone in zones {
+        out.push_str(&content[kept..zone.start]);
+        kept = zone.end;
+    }
+    out + &content[kept..]
+}
+
+#[test]
+fn the_domain_removes_together_every_shared_case() {
+    let shared: Value = serde_json::from_str(SHARED).expect("JSON valide");
+    let cases = list(&shared, "removals");
+    assert!(cases.len() >= 10);
+    for case in cases {
+        let ids: Vec<&str> = list(case, "removed")
+            .iter()
+            .map(|id| id.as_str().expect("identifiant"))
+            .collect();
+        assert_eq!(
+            removed_together(field(case, "content"), &ids),
+            field(case, "result"),
             "{}",
             field(case, "name")
         );
