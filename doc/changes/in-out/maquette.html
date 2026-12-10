@@ -99,8 +99,14 @@ svg.c text{font:10px var(--sans);fill:var(--muted)}
 .warn b{color:var(--warning)}
 .warn ul{margin:4px 0 0;padding-left:18px;color:var(--muted)}
 .month{margin-bottom:var(--space-m)}
-.mhead{display:flex;align-items:baseline;gap:var(--space-s);font-size:var(--ui-small-size);color:var(--muted);border-bottom:1px solid var(--border);padding:4px 0;margin-bottom:2px}
+.mhead{display:flex;align-items:center;gap:var(--space-s);font-size:var(--ui-small-size);color:var(--muted);border-bottom:1px solid var(--border);padding:4px 0;margin-bottom:2px}
 .mhead b{color:var(--text);font-size:var(--ui-label-size)}
+.mtot{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.mt{font-size:var(--ui-small-size);font-weight:700;color:#fff;border-radius:4px;padding:1px 8px}
+.mt.in{background:var(--in-color)}.mt.out{background:var(--out-color)}
+.mbar{display:flex;width:120px;height:8px;border-radius:4px;overflow:hidden;background:var(--selected)}
+.mbar div+div{border-left:2px solid var(--bg)}
+.mpct{font-size:var(--ui-small-size);color:var(--text);width:92px;text-align:right}
 .mhead .grow{flex:1}
 .row{display:flex;align-items:center;gap:var(--space-s);height:var(--target-size);padding:0 var(--space-s);border-radius:6px;font-size:var(--ui-label-size);cursor:default}
 .row:hover{background:var(--selected)}
@@ -258,7 +264,7 @@ function render(){
     const all=items.filter(d=>d[0]===x.y&&d[1]===x.m); if(!all.length) return;
     const list=all.filter(d=>filter==='all'||d[2]===filter); if(!list.length) return;
     const ms_=stats(all);
-    h+=`<div class="month"><div class="mhead"><b>${MONTHS[x.m-1][0].toUpperCase()+MONTHS[x.m-1].slice(1)} ${x.y}</b><span class="grow"></span><span>IN ${ms_.in} pt${ms_.in>1?'s':''} · OUT ${ms_.out} pt${ms_.out>1?'s':''}</span></div>`;
+    h+=`<div class="month"><div class="mhead"><b>${MONTHS[x.m-1][0].toUpperCase()+MONTHS[x.m-1].slice(1)} ${x.y}</b><span class="grow"></span>${(()=>{const q=pct(ms_.in,ms_.out);return `<span class="mtot"><span class="mt in">IN ${ms_.in} pt${ms_.in>1?'s':''}</span><span class="mt out">OUT ${ms_.out} pt${ms_.out>1?'s':''}</span><span class="mbar"><div style="width:${q[0]}%;background:var(--in-color)"></div><div style="width:${q[1]}%;background:var(--out-color)"></div></span><span class="mpct">${q[0]} % · ${q[1]} %</span></span>`;})()}</div>`;
     list.forEach(d=>{h+=`<div class="row" tabindex="0" title="Modifier"><span class="chip ${d[2]}">${d[2].toUpperCase()}</span><span class="size">${SIZE[d[3]]}</span><span class="title">${d[4]}</span>${d[5]?'<svg class="lnk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-label="A un lien"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>':'<span class="lnk"></span>'}<span class="pts">${W[d[3]]} pt${W[d[3]]>1?'s':''}</span></div>`;});
     h+='</div>';
   });
