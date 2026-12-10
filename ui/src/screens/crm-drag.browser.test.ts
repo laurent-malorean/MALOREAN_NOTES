@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { action, crm } from "../../test-support/crm-fixture";
+import { scrolledUntil } from "../../test-support/scroll-events";
 import {
   buttonNamed,
   callsTo,
@@ -199,7 +200,7 @@ describe("CRM : glisser jusqu'au bord du tableau", () => {
     const m = await mountCrm({ crm: board(), width: 700 });
     const area = document.querySelector(".crm-board") as HTMLElement;
     const gesture = drag(card("a"), edge(area, "right"));
-    await vi.waitFor(() => expect(area.scrollLeft).toBeGreaterThan(100));
+    await scrolledUntil(area, () => area.scrollLeft > 100);
     const at = edge(area, "right");
     pointer(document, "pointermove", at.x - 1, at.y);
     pointer(document, "pointermove", at.x, at.y);
@@ -217,7 +218,7 @@ describe("CRM : glisser jusqu'au bord du tableau", () => {
     const area = document.querySelector(".crm-board") as HTMLElement;
     area.scrollLeft = 300;
     const gesture = drag(card("p"), edge(area, "left"));
-    await vi.waitFor(() => expect(area.scrollLeft).toBeLessThan(250));
+    await scrolledUntil(area, () => area.scrollLeft < 250);
     const middle = { x: area.getBoundingClientRect().left + 300, y: 200 };
     pointer(document, "pointermove", middle.x, middle.y);
     const still = area.scrollLeft;

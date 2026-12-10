@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createEditor } from "../editor";
 import "../../theme.css";
 import "../../style.css";
+import { scrolledUntil } from "../../../test-support/scroll-events";
 
 /** Un éditeur sur `content` (ou, en lecture seule, sur un cahier de recherche) ; ce qu'il signale modifié est noté. */
 function mount(content: string, options: { readOnly?: boolean; height?: number } = {}) {
@@ -404,8 +405,7 @@ describe("la poignée : défilement", () => {
     handleOf(m.parent).dispatchEvent(pointer("pointerdown", start.left, start.top));
     document.dispatchEvent(pointer("pointermove", start.left, start.top + 10));
     document.dispatchEvent(pointer("pointermove", start.left, box.bottom - 10));
-    await new Promise((resolve) => setTimeout(resolve, 150));
-    expect(m.view.scrollDOM.scrollTop).toBeGreaterThan(0);
+    await scrolledUntil(m.view.scrollDOM, () => m.view.scrollDOM.scrollTop > 0);
     document.dispatchEvent(pointer("pointermove", start.left, box.top + 100));
     const stopped = m.view.scrollDOM.scrollTop;
     await new Promise((resolve) => setTimeout(resolve, 100));
@@ -432,8 +432,7 @@ describe("la poignée : défilement", () => {
     document.dispatchEvent(pointer("pointermove", start.left, start.top - 10));
     const before = m.view.scrollDOM.scrollTop;
     document.dispatchEvent(pointer("pointermove", start.left, box.top + 10));
-    await new Promise((resolve) => setTimeout(resolve, 150));
-    expect(m.view.scrollDOM.scrollTop).toBeLessThan(before);
+    await scrolledUntil(m.view.scrollDOM, () => m.view.scrollDOM.scrollTop < before);
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   });
 });
