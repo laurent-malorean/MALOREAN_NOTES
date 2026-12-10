@@ -74,6 +74,12 @@ pub(crate) fn answer(value: &Value) -> Result<Value, String> {
 /// Le nombre de pages au plus de `mcpServerStatus/list` lues pour la liste des serveurs.
 pub(crate) const STATUS_PAGES: u64 = 20;
 
+/// Le numéro de la première demande libre après les pages de `mcpServerStatus/list` (numéros 3
+/// à `STATUS_PAGES + 2`) : un numéro calculé dans une constante, pas à chaque appel, parce que
+/// tout autre numéro libre ferait aussi bien (une erreur introduite dans le calcul ne changerait
+/// rien d'observable).
+pub(crate) const AFTER_STATUS_PAGES: u64 = STATUS_PAGES + 3;
+
 /// Les entrées de `mcpServerStatus/list`, page après page (demandes 3 et suivantes, au plus
 /// [`STATUS_PAGES`]) ; sans lancer de conversation, sans lister les outils en détail. Rien si
 /// Codex ne répond pas.

@@ -248,8 +248,25 @@ fn logging_out_and_in_goes_through_codex() {
     ));
 }
 
+/// Le temps laissé au premier événement d'un tour, puis à son arrêt : bien au-delà de ce qu'il
+/// leur faut.
+const FIRST_EVENT_DELAY: Duration = Duration::from_secs(10);
+
+/// L'intervalle entre deux regards sur un tour arrêté.
+const STEP: Duration = Duration::from_millis(10);
+
+/// Vrai si le fil `running` finit dans le délai [`FIRST_EVENT_DELAY`].
+fn finishes<T>(running: &thread::ScopedJoinHandle<'_, T>) -> bool {
+    let steps = FIRST_EVENT_DELAY.as_millis() / STEP.as_millis();
+    (0..steps).any(|_| {
+        thread::sleep(STEP);
+        running.is_finished()
+    })
+}
+
 /// Pendant un tour de Codex qui a annoncé `events` et attend d'être arrêté, `during` reçoit la
-/// session et la clé du tour ; le tour est ensuite arrêté.
+/// session et la clé du tour ; le tour est ensuite arrêté, même si `during` échoue (sinon le
+/// test attendrait sans fin la fin du tour au lieu d'échouer).
 fn while_running(
     codex: &Arc<FakeCodex>,
     settings: &CodexTurnSettings,
@@ -264,10 +281,19 @@ fn while_running(
                 sender.send(item).ok();
             })
         });
-        received.recv().unwrap();
-        let key = codex.requests()[0].4.clone().unwrap();
-        during(&session, key.as_str());
+        let checked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            received.recv_timeout(FIRST_EVENT_DELAY).unwrap();
+            let key = codex.requests()[0].4.clone().unwrap();
+            during(&session, key.as_str());
+        }));
         session.stop_codex();
+        let stopped = finishes(&running);
+        // Le faux Codex est arrêté ici si la session ne l'a pas fait, pour que le test finisse.
+        application::Codex::stop(&**codex);
+        if let Err(failure) = checked {
+            std::panic::resume_unwind(failure);
+        }
+        assert!(stopped, "la session n'a pas arrêté le tour");
         assert_eq!(
             running.join().unwrap().unwrap_err().message,
             CodexError::Stopped.to_string()

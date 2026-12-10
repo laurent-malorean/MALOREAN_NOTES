@@ -65,6 +65,45 @@ mod tests {
         assert!(!keep_page_seen(pointer));
     }
 
+    /// Les appels reçus par la fausse page : le nom du réglage et sa valeur.
+    static CALLS: std::sync::Mutex<Vec<(&str, bool)>> = std::sync::Mutex::new(Vec::new());
+
+    objc2::define_class!(
+        // SAFETY: NSObject n'impose rien à ses sous-classes ; la fausse page n'a ni champ ni `Drop`.
+        #[unsafe(super(objc2_foundation::NSObject))]
+        #[name = "MaloreanEssaiFakePage"]
+        struct FakePage;
+
+        impl FakePage {
+            // SAFETY: la signature est celle que WebKit déclare : un argument BOOL, sans retour.
+            #[unsafe(method(_setWindowOcclusionDetectionEnabled:))]
+            fn set_occlusion(&self, enabled: bool) {
+                CALLS.lock().unwrap().push(("occlusion", enabled));
+            }
+
+            // SAFETY: la signature est celle de NSView : un argument BOOL, sans retour.
+            #[unsafe(method(setHidden:))]
+            fn set_hidden(&self, hidden: bool) {
+                CALLS.lock().unwrap().push(("hidden", hidden));
+            }
+        }
+    );
+
+    #[test]
+    fn a_page_that_knows_the_setting_stops_detecting_and_is_shown_again() {
+        // SAFETY: `new` d'une sous-classe de NSObject rend un objet neuf, possédé.
+        let page: objc2::rc::Retained<FakePage> =
+            unsafe { msg_send![<FakePage as objc2::ClassType>::class(), new] };
+        let pointer = objc2::rc::Retained::as_ptr(&page)
+            .cast_mut()
+            .cast::<c_void>();
+        assert!(keep_page_seen(pointer));
+        assert_eq!(
+            *CALLS.lock().unwrap(),
+            [("occlusion", false), ("hidden", true), ("hidden", false)]
+        );
+    }
+
     #[test]
     fn the_setting_is_the_one_of_webkit() {
         assert_eq!(

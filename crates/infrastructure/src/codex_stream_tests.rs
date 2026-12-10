@@ -134,6 +134,24 @@ fn the_context_is_the_last_request_of_the_conversation_on_the_model_window() {
 }
 
 #[test]
+fn a_model_window_of_zero_or_unknown_fills_no_context() {
+    let usage = |window: &str| {
+        line(&format!(
+            r#"{{"method":"thread/tokenUsage/updated","params":{{"threadId":"{MAIN}","tokenUsage":{{"total":{{"totalTokens":20}},"last":{{"totalTokens":10}}{window}}}}}}}"#
+        ))
+    };
+    assert!(usage(r#","modelContextWindow":0"#).is_empty());
+    assert!(usage("").is_empty());
+    assert_eq!(
+        usage(r#","modelContextWindow":1"#),
+        [ClaudeEvent::ContextFilled(ContextFill {
+            used: 10,
+            size: 1
+        })]
+    );
+}
+
+#[test]
 fn the_usage_limits_give_the_session_and_the_week() {
     let (_, events) = all_events(TURN);
     let limits = events.iter().find_map(|event| match event {
