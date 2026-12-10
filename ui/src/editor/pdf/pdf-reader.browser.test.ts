@@ -45,8 +45,15 @@ function mount(options: Partial<PdfReaderOptions> = {}, width = 700) {
   };
 }
 
-const ready = (m: ReturnType<typeof mount>) =>
-  vi.waitFor(() => expect(m.canvasOf(1)).not.toBeNull(), { timeout: 20_000 });
+/**
+ * Attendre ce que fait le vrai moteur de PDF (pdf.js : son module, son travailleur, le dessin d'une page) : sous un Mac
+ * chargé, son premier chargement prend plusieurs secondes, bien plus que la seconde d'attente par défaut de `vi.waitFor`
+ * (un fichier illisible y échouait, doc/developpement/code.md, « Temps de la CI »). Les faux moteurs, eux, gardent
+ * l'attente par défaut.
+ */
+const byEngine = (assertion: () => void) => vi.waitFor(assertion, { timeout: 20_000 });
+
+const ready = (m: ReturnType<typeof mount>) => byEngine(() => expect(m.canvasOf(1)).not.toBeNull());
 
 const key = (target: Element, init: KeyboardEventInit) => {
   const event = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init });
@@ -114,7 +121,7 @@ describe("le lecteur de PDF", () => {
     const m = mount();
     await ready(m);
     m.button("Page suivante").click();
-    await vi.waitFor(() => expect(m.canvasOf(2)).not.toBeNull(), { timeout: 20_000 });
+    await byEngine(() => expect(m.canvasOf(2)).not.toBeNull());
   });
 
   it("va à la page tapée, bornée entre 1 et le nombre de pages", async () => {
@@ -212,7 +219,7 @@ describe("le lecteur de PDF", () => {
     await ready(m);
     const before = (m.canvasOf(1) as HTMLCanvasElement).width;
     m.button("Zoom avant").click();
-    await vi.waitFor(() => expect((m.canvasOf(1) as HTMLCanvasElement).width).not.toBe(before));
+    await byEngine(() => expect((m.canvasOf(1) as HTMLCanvasElement).width).not.toBe(before));
     expect(m.reader.element.querySelectorAll('[data-page="1"] canvas')).toHaveLength(1);
   });
 

@@ -1,5 +1,6 @@
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+import { gestureFiles } from "./test-support/gesture-files";
 import { waitForTestFrame } from "./test-support/test-frame";
 
 // L'essai de l'application réelle (fiche 0054) : `MALOREAN_ESSAI_BUILD=1` construit l'interface avec le
@@ -13,6 +14,22 @@ const essai =
 const locales =
   (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env
     .MALOREAN_LOCALES ?? decodeURIComponent(new URL("../locales", import.meta.url).pathname);
+
+// Les tests d'écran se jouent dans WebKit, le même moteur que la fenêtre de l'application sur Mac. Un objet neuf par
+// projet : Vitest nomme l'instance d'après le premier projet qui la reçoit, et refuserait le second.
+const webkit = () => ({
+  commands: { waitForTestFrame },
+  enabled: true,
+  headless: true,
+  provider: playwright(),
+  instances: [{ browser: "webkit" as const }],
+});
+
+// Les fichiers à gestes réels se jouent après tous les autres, sur 4 pages à la fois : leurs gestes n'attendent plus
+// derrière le chargement des modules des autres pages (test-support/gesture-files.ts, doc/developpement/code.md,
+// « Temps de la CI » : sous charge, le plus lent passe de 15 s à moins de 2 s ; 2 pages font de même, 8 jusqu'à 3,6 s).
+const gestures = gestureFiles(new URL("./", import.meta.url));
+const GESTURE_PAGES = 4;
 
 // Port fixe : Tauri charge l'interface depuis cette adresse en développement (`tauri dev`). Les serveurs de test, eux,
 // n'ont jamais de port fixe (fiche 0177).
@@ -32,7 +49,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "logique",
-          include: ["src/**/*.test.ts"],
+          include: ["src/**/*.test.ts", "test-support/**/*.test.ts"],
           exclude: ["src/**/*.browser.test.ts"],
           environment: "node",
         },
@@ -42,18 +59,26 @@ export default defineConfig({
         test: {
           name: "écran",
           include: ["src/**/*.browser.test.ts"],
+          exclude: gestures,
           setupFiles: ["test-support/test-frame-setup.ts"],
           // Le serveur des tests d'écran passe au port suivant si le sien est pris (port strict réservé à l'application de
           // développement, ci-dessus) : plusieurs dossiers de travail jouent leurs tests en même temps (fiche 0177).
           api: { strictPort: false },
-          // WebKit : le même moteur que la fenêtre de l'application sur Mac.
-          browser: {
-            commands: { waitForTestFrame },
-            enabled: true,
-            headless: true,
-            provider: playwright(),
-            instances: [{ browser: "webkit" }],
-          },
+          browser: webkit(),
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "écran, gestes réels",
+          include: gestures,
+          setupFiles: ["test-support/test-frame-setup.ts"],
+          // Le serveur des tests d'écran passe au port suivant si le sien est pris (port strict réservé à l'application de
+          // développement, ci-dessus) : plusieurs dossiers de travail jouent leurs tests en même temps (fiche 0177).
+          api: { strictPort: false },
+          browser: webkit(),
+          sequence: { groupOrder: 1 },
+          maxWorkers: GESTURE_PAGES,
         },
       },
     ],
