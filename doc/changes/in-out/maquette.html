@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>IN/OUT — maquette de l'écran principal, à valider</title>
+<style>
+:root{
+  --bg:#fbfaf7;--side-panel:#f2f0eb;--text:#1f1f1f;--muted:#6b6b6b;--accent:#2f6fdf;
+  --selected:#e4e1d9;--border:#e2dfd7;--danger:#c0392b;--warning:#b35c00;
+  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  --space-xs:4px;--space-s:8px;--space-m:12px;--space-l:16px;--space-xl:24px;--radius-small:4px;--radius-medium:8px;
+  --ui-detail-size:11px;--ui-small-size:12px;--ui-label-size:13px;--weight-strong:600;--target-size:32px;
+  /* palette de l'application, employée telle quelle (jamais modifiée) */
+  --palette-bleu:#2563eb;--palette-orange:#f97316;--palette-ardoise:#64748b;
+  /* jetons proposés */
+  --in-color:var(--palette-bleu);--out-color:var(--palette-orange);
+  --chart-grid:color-mix(in srgb,var(--border) 80%,transparent);
+  --future-month:color-mix(in srgb,var(--selected) 45%,transparent);
+}
+:root[data-appearance="dark"]{
+  --bg:#1c1c1e;--side-panel:#242426;--text:#e8e6e1;--muted:#9a9890;--accent:#6fa0ff;
+  --selected:#34343a;--border:#333336;--warning:#f6b26b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:color-mix(in srgb,var(--side-panel) 60%,#888 8%);color:var(--text);font:14px/1.5 var(--sans);padding:24px 32px 64px}
+h1{font-size:22px;margin:0 0 4px}
+h2.doc{font-size:17px;margin:40px 0 6px}
+.lead{color:var(--muted);margin:0 0 12px;max-width:860px}
+.toolbar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:8px 0;background:inherit;flex-wrap:wrap}
+.toolbar button{font:inherit;padding:4px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer}
+.toolbar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.toolbar .sep{width:12px}
+.q{display:block;background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:6px;padding:6px 10px;margin:6px 0;font-size:13px;max-width:860px}
+.q b{color:var(--accent)}
+
+/* fenêtre */
+.win{background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 2px 12px #0002;display:flex;height:900px;width:1500px;max-width:100%}
+.win.w1100{width:1100px;height:700px}
+.win.w900{width:900px;height:600px}
+
+/* barre latérale (existante, montrée pour situer l'entrée) */
+.side{width:220px;flex:none;background:var(--side-panel);border-right:1px solid var(--border);padding:var(--space-m) var(--space-s);display:flex;flex-direction:column;gap:2px;font-size:var(--ui-label-size)}
+.w900 .side{width:180px}
+.ws{font-weight:var(--weight-strong);padding:4px 8px 10px}
+.entry{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:6px;color:var(--text)}
+.entry svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.entry.on{background:var(--selected)}
+.entry.new{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.stitle{font-size:var(--ui-detail-size);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:12px 8px 4px}
+.folder{padding:2px 8px 2px 24px;color:var(--text)}
+.side .grow{flex:1}
+
+/* écran IN/OUT */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.head{display:flex;align-items:center;gap:var(--space-s);padding:var(--space-m) var(--space-xl);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.head h2{font-size:20px;margin:0 var(--space-m) 0 0}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.seg button{font:var(--ui-label-size) var(--sans);border:0;background:var(--bg);color:var(--text);padding:0 10px;height:28px;cursor:pointer;border-right:1px solid var(--border)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--selected);font-weight:var(--weight-strong)}
+.seg select{font:var(--ui-label-size) var(--sans);border:0;background:transparent;color:inherit;padding:0 2px;height:26px}
+.head .grow{flex:1}
+.btn{font:var(--ui-label-size) var(--sans);height:28px;padding:0 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:var(--weight-strong)}
+.btn:hover{background:var(--selected)}
+.btn i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.body{flex:1;overflow:auto;padding:var(--space-l) var(--space-xl) var(--space-xl)}
+.range{font-size:var(--ui-small-size);color:var(--muted);margin-bottom:var(--space-m)}
+
+/* chiffres */
+.stats{display:grid;grid-template-columns:1fr 1fr 2fr;gap:var(--space-m);margin-bottom:var(--space-l)}
+.tile{border:1px solid var(--border);border-radius:var(--radius-medium);padding:var(--space-m)}
+.tile .k{font-size:var(--ui-small-size);color:var(--muted);display:flex;align-items:center;gap:6px}
+.tile .k i{width:8px;height:8px;border-radius:50%}
+.tile .v{font-size:28px;font-weight:var(--weight-strong);line-height:1.2;font-variant-numeric:tabular-nums}
+.tile .s{font-size:var(--ui-small-size);color:var(--muted);font-variant-numeric:tabular-nums}
+.w900 .stats{grid-template-columns:1fr 1fr}.w900 .balance{grid-column:1/-1}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 4px;background:var(--selected)}
+.bar div{height:100%}
+.bar div+div{border-left:2px solid var(--bg)}
+.blabels{display:flex;justify-content:space-between;font-size:var(--ui-label-size);font-variant-numeric:tabular-nums}
+
+/* graphiques */
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-m);margin-bottom:var(--space-l)}
+.w900 .charts,.w1100 .charts{grid-template-columns:1fr}
+.chart{border:1px solid var(--border);border-radius:var(--radius-medium);padding:var(--space-m)}
+.chart h3{font-size:var(--ui-label-size);margin:0 0 4px;font-weight:var(--weight-strong)}
+.legend{display:flex;gap:12px;font-size:var(--ui-small-size);color:var(--muted);margin-bottom:4px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:3px;border-radius:2px}
+.legend i.sq{height:10px;width:10px;border-radius:2px}
+svg.c{width:100%;height:190px;display:block;overflow:visible}
+svg.c text{font:10px var(--sans);fill:var(--muted)}
+.tip{position:fixed;pointer-events:none;background:var(--text);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:4px;display:none;z-index:20;white-space:nowrap}
+
+/* liste */
+.listhead{display:flex;align-items:center;gap:var(--space-s);margin:0 0 var(--space-s)}
+.listhead h3{font-size:var(--ui-label-size);margin:0;flex:1}
+.warn{border:1px solid var(--warning);border-radius:var(--radius-medium);padding:var(--space-s) var(--space-m);margin-bottom:var(--space-m);font-size:var(--ui-label-size);color:var(--text)}
+.warn b{color:var(--warning)}
+.warn ul{margin:4px 0 0;padding-left:18px;color:var(--muted)}
+.month{margin-bottom:var(--space-m)}
+.mhead{display:flex;align-items:baseline;gap:var(--space-s);font-size:var(--ui-small-size);color:var(--muted);border-bottom:1px solid var(--border);padding:4px 0;margin-bottom:2px}
+.mhead b{color:var(--text);font-size:var(--ui-label-size)}
+.mhead .grow{flex:1}
+.row{display:flex;align-items:center;gap:var(--space-s);height:var(--target-size);padding:0 var(--space-s);border-radius:6px;font-size:var(--ui-label-size);cursor:default}
+.row:hover{background:var(--selected)}
+.row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.chip{font-size:10px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:4px;color:#fff;flex:none;width:34px;text-align:center}
+.chip.in{background:var(--in-color)}
+.chip.out{background:var(--out-color)}
+.size{font-size:10px;font-weight:var(--weight-strong);color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:0 5px;flex:none;width:58px;text-align:center}
+.title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pts{font-size:var(--ui-small-size);color:var(--muted);font-variant-numeric:tabular-nums;width:48px;text-align:right}
+.lnk{width:16px;height:16px;color:var(--muted);flex:none}
+.empty{text-align:center;color:var(--muted);padding:60px 20px;font-size:var(--ui-label-size)}
+.empty .btn{margin:12px 4px 0}
+</style>
+</head>
+<body>
+<h1>IN/OUT : écran principal — maquette à valider</h1>
+<p class="lead">L'écran s'ouvre dans la zone de contenu quand on clique sur l'entrée « IN/OUT » de la barre latérale (juste sous Favoris). Données fictives, nous sommes le 10 décembre 2026, poids par défaut (SMALL 1, MEDIUM 3, LARGE 10). Les chiffres et les graphiques sont calculés dans la page à partir de la liste : changer de période les recalcule.</p>
+
+<div class="toolbar">
+  <span>Thème :</span>
+  <button data-theme="light" aria-pressed="true">Clair</button>
+  <button data-theme="dark" aria-pressed="false">Sombre</button>
+  <span class="sep"></span><span>Fenêtre :</span>
+  <button data-w="" aria-pressed="true">1500×900</button>
+  <button data-w="w1100" aria-pressed="false">1100×700</button>
+  <button data-w="w900" aria-pressed="false">900×600</button>
+  <span class="sep"></span><span>État :</span>
+  <button data-state="full" aria-pressed="true">Avec des IN et des OUT</button>
+  <button data-state="empty" aria-pressed="false">Vide</button>
+</div>
+
+<span class="q"><b>À valider 1 — Disposition :</b> de haut en bas : la bande (titre, choix de la période, boutons « + IN » et « + OUT »), les chiffres (points IN, points OUT, % IN / % OUT), les deux graphiques côte à côte (l'un sous l'autre sous 1500 points de large), puis la liste des IN et des OUT de la période, groupée par mois, du plus récent au plus ancien.</span>
+<span class="q"><b>À valider 2 — Couleurs :</b> IN en bleu, OUT en orange, deux couleurs de la palette employées telles quelles (la palette n'est pas modifiée).</span>
+<span class="q"><b>À valider 3 — Période :</b> un sélecteur à quatre choix : « Année » (avec la liste des années, l'année en cours par défaut), « 3 mois », « 6 mois », « 12 mois ». Le dernier choix est gardé d'une ouverture à l'autre.</span>
+<span class="q"><b>À valider 4 — Liste :</b> une ligne par IN ou OUT : pastille IN/OUT, taille, titre, icône de lien s'il y en a un, points. Un clic (ou Entrée) ouvre la fenêtre de modification. Filtre « Tous / IN / OUT » au-dessus de la liste ; il ne change pas les chiffres.</span>
+<span class="q"><b>À valider 5 — Illisibles :</b> un encadré orange en tête de la liste nomme les fichiers illisibles et la raison ; un clic ouvre le fichier comme une note pour le corriger.</span>
+<span class="q"><b>À valider 6 — Courbe :</b> comme % IN + % OUT font toujours 100, les deux courbes sont le reflet l'une de l'autre. Variante possible : une seule courbe (% OUT) avec la ligne des 50 %. Je garde les deux, comme demandé, sauf avis contraire.</span>
+
+<h2 class="doc">L'écran</h2>
+<div class="win" id="win">
+  <nav class="side">
+    <div class="ws">Personnel ▾</div>
+    <div class="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Favoris</div>
+    <div class="entry on new" title="Nouvelle entrée"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h12M12 4l4 4-4 4M20 16H8M12 12l-4 4 4 4"/></svg>IN/OUT</div>
+    <div class="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>Récentes</div>
+    <div class="stitle">Dossiers</div>
+    <div class="folder">Projets</div><div class="folder">Lectures</div><div class="folder">Journal</div>
+    <div class="stitle">Étiquettes</div>
+    <div class="folder">#rust</div><div class="folder">#produit</div>
+    <div class="grow"></div>
+    <div class="entry">Corbeille</div><div class="entry">Réglages</div>
+  </nav>
+  <section class="main">
+    <div class="head">
+      <h2>IN/OUT</h2>
+      <div class="seg" role="group" aria-label="Période" id="period">
+        <button data-p="year" aria-pressed="false">Année <select id="year" aria-label="Année"></select></button>
+        <button data-p="3" aria-pressed="false">3 mois</button>
+        <button data-p="6" aria-pressed="false">6 mois</button>
+        <button data-p="12" aria-pressed="true">12 mois</button>
+      </div>
+      <span class="grow"></span>
+      <button class="btn" title="Ajouter un IN (ce qu'on apprend)"><i style="background:var(--in-color)"></i>+ IN</button>
+      <button class="btn" title="Ajouter un OUT (ce qu'on produit)"><i style="background:var(--out-color)"></i>+ OUT</button>
+    </div>
+    <div class="body" id="body"></div>
+  </section>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const W={small:1,medium:3,large:10};
+const SIZE={small:'SMALL',medium:'MEDIUM',large:'LARGE'};
+const MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const MS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const NOW={y:2026,m:12};
+// [année, mois, in|out, taille, titre, lien]
+const DATA=[
+ [2025,1,'in','large','Lire « Designing Data-Intensive Applications »',1],
+ [2025,3,'out','medium','Écrire le guide d\'installation',0],
+ [2025,11,'in','small','Lire l\'article sur les CRDT',1],
+ [2025,12,'in','medium','Lire la partie 2 de « Rust for Rustaceans »',1],
+ [2025,12,'out','small','Écrire un billet sur Tauri 2',1],
+ [2026,1,'in','large','Lire « Rust for Rustaceans »',1],
+ [2026,1,'in','small','Lire l\'article « Local-first software »',1],
+ [2026,1,'out','small','Écrire un billet sur les CRDT',0],
+ [2026,2,'out','medium','Réaliser la recherche par les mots',1],
+ [2026,2,'in','small','Lire l\'article sur SQLite FTS5',0],
+ [2026,3,'in','medium','Lire la partie 1 de « A Philosophy of Software Design »',1],
+ [2026,3,'out','medium','Réaliser l\'historique des versions',0],
+ [2026,3,'out','small','Écrire la note d\'architecture',1],
+ [2026,4,'in','small','Lire l\'article « Mutation testing in Rust »',0],
+ [2026,5,'out','large','Sortir MALOREAN Notes 1.0',1],
+ [2026,5,'in','small','Lire l\'article sur CodeMirror 6',0],
+ [2026,6,'in','medium','Lire la partie 2 de « A Philosophy of Software Design »',1],
+ [2026,7,'in','small','Lire l\'article sur les embeddings locaux',0],
+ [2026,7,'in','small','Lire l\'article sur ONNX Runtime',0],
+ [2026,9,'out','medium','Réaliser la carte mentale',1],
+ [2026,9,'in','large','Lire « Domain-Driven Design »',1],
+ [2026,10,'in','small','Lire l\'article sur JSON Canvas',1],
+ [2026,10,'in','small','Lire l\'article sur Fluent',0],
+ [2026,10,'out','medium','Réaliser le canvas',1],
+ [2026,10,'out','medium','Réaliser le CRM',1],
+ [2026,11,'out','medium','Réaliser l\'agenda 12',1],
+ [2026,11,'out','small','Écrire la page MCP des annotations',0],
+ [2026,11,'in','medium','Lire la partie 1 de « Crafting Interpreters »',0],
+ [2026,12,'out','medium','Réaliser les annotations',1],
+ [2026,12,'in','small','Lire l\'article sur l\'atomic design',1],
+];
+const BAD=[['in-out/lire-sicp.md','taille absente'],['in-out/conference-rust.md','mois futur (mars 2027)']];
+let period='12',year=2026,filter='all',state='full';
+
+const key=(y,m)=>y*12+(m-1);
+function months(){ // liste des {y,m,future}
+  if(period==='year') return Array.from({length:12},(_,i)=>({y:year,m:i+1,future:key(year,i+1)>key(NOW.y,NOW.m)}));
+  const n=+period,end=key(NOW.y,NOW.m);
+  return Array.from({length:n},(_,i)=>{const k=end-n+1+i;return {y:Math.floor(k/12),m:k%12+1,future:false};});
+}
+function pct(a,b){ // % entiers qui font 100
+  const t=a+b; if(!t) return null; const i=Math.round(a*100/t); return [i,100-i];
+}
+function stats(items){const r={in:0,out:0,c:{in:{small:0,medium:0,large:0},out:{small:0,medium:0,large:0}}};
+  items.forEach(d=>{r[d[2]]+=W[d[3]];r.c[d[2]][d[3]]++;});return r;}
+
+function render(){
+  const body=document.getElementById('body');
+  const ms=months();
+  const inP=d=>ms.some(x=>!x.future&&x.y===d[0]&&x.m===d[1]);
+  const items=state==='empty'?[]:DATA.filter(inP);
+  const first=ms[0],last=ms[ms.length-1];
+  const rangeTxt=period==='year'?`Janvier à décembre ${year}`:`${MONTHS[first.m-1]} ${first.y} à ${MONTHS[last.m-1]} ${last.y} (mois en cours compris)`;
+  if(!items.length){
+    body.innerHTML=`<div class="range">${rangeTxt}</div><div class="empty">Aucun IN ni OUT sur cette période.<br>Un IN, c'est ce qu'on apprend ; un OUT, ce qu'on produit.<br>
+      <button class="btn"><i style="background:var(--in-color)"></i>+ IN</button><button class="btn"><i style="background:var(--out-color)"></i>+ OUT</button></div>`;
+    return;
+  }
+  const s=stats(items),p=pct(s.in,s.out);
+  const cnt=c=>`${c.small} SMALL · ${c.medium} MEDIUM · ${c.large} LARGE`;
+  let h=`<div class="range">${rangeTxt}</div><div class="stats">
+    <div class="tile"><div class="k"><i style="background:var(--in-color)"></i>Points IN</div><div class="v">${s.in}</div><div class="s">${cnt(s.c.in)}</div></div>
+    <div class="tile"><div class="k"><i style="background:var(--out-color)"></i>Points OUT</div><div class="v">${s.out}</div><div class="s">${cnt(s.c.out)}</div></div>
+    <div class="tile balance"><div class="k">Équilibre de la période</div>
+      <div class="bar"><div style="width:${p[0]}%;background:var(--in-color)"></div><div style="width:${p[1]}%;background:var(--out-color)"></div></div>
+      <div class="blabels"><span><b>${p[0]} %</b> IN</span><span><b>${p[1]} %</b> OUT</span></div></div></div>`;
+  h+=`<div class="charts">
+    <div class="chart"><h3>% IN et % OUT, mois par mois</h3><div class="legend"><span><i style="background:var(--in-color)"></i>% IN</span><span><i style="background:var(--out-color)"></i>% OUT</span><span>Mois sans IN ni OUT : aucun point</span></div>${lineChart(ms)}</div>
+    <div class="chart"><h3>Points IN et points OUT, mois par mois</h3><div class="legend"><span><i class="sq" style="background:var(--in-color)"></i>Points IN</span><span><i class="sq" style="background:var(--out-color)"></i>Points OUT</span><span>Mois sans IN ni OUT : aucune barre</span></div>${barChart(ms)}</div>
+  </div>`;
+  h+=`<div class="listhead"><h3>Les IN et les OUT de la période</h3>
+    <div class="seg" role="group" aria-label="Filtre" id="filter">
+      <button data-f="all" aria-pressed="${filter==='all'}">Tous</button><button data-f="in" aria-pressed="${filter==='in'}">IN</button><button data-f="out" aria-pressed="${filter==='out'}">OUT</button></div></div>`;
+  h+=`<div class="warn"><b>2 fichiers illisibles</b>, laissés de côté dans les chiffres :<ul>${BAD.map(b=>`<li>${b[0]} : ${b[1]}</li>`).join('')}</ul></div>`;
+  [...ms].reverse().forEach(x=>{
+    const all=items.filter(d=>d[0]===x.y&&d[1]===x.m); if(!all.length) return;
+    const list=all.filter(d=>filter==='all'||d[2]===filter); if(!list.length) return;
+    const ms_=stats(all);
+    h+=`<div class="month"><div class="mhead"><b>${MONTHS[x.m-1][0].toUpperCase()+MONTHS[x.m-1].slice(1)} ${x.y}</b><span class="grow"></span><span>IN ${ms_.in} pt${ms_.in>1?'s':''} · OUT ${ms_.out} pt${ms_.out>1?'s':''}</span></div>`;
+    list.forEach(d=>{h+=`<div class="row" tabindex="0" title="Modifier"><span class="chip ${d[2]}">${d[2].toUpperCase()}</span><span class="size">${SIZE[d[3]]}</span><span class="title">${d[4]}</span>${d[5]?'<svg class="lnk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-label="A un lien"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>':'<span class="lnk"></span>'}<span class="pts">${W[d[3]]} pt${W[d[3]]>1?'s':''}</span></div>`;});
+    h+='</div>';
+  });
+  body.innerHTML=h;
+  body.querySelectorAll('#filter button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render();});
+  body.querySelectorAll('[data-tip]').forEach(e=>{e.onmousemove=ev=>{const t=document.getElementById('tip');t.textContent=e.dataset.tip;t.style.display='block';t.style.left=ev.clientX+12+'px';t.style.top=ev.clientY+12+'px';};e.onmouseleave=()=>document.getElementById('tip').style.display='none';});
+}
+function monthData(x){const all=DATA.filter(d=>d[0]===x.y&&d[1]===x.m);return all.length?stats(all):null;}
+const VW=600,VH=190,L=30,R=8,T=10,B=24;
+function xs(n,i){return L+(VW-L-R)*(i+0.5)/n;}
+function axis(ms,max,unit){
+  let g='';const n=ms.length,step=(VW-L-R)/n;
+  ms.forEach((x,i)=>{ if(x.future) g+=`<rect x="${L+step*i}" y="${T}" width="${step}" height="${VH-T-B}" fill="var(--future-month)"/>`;
+    g+=`<text x="${xs(n,i)}" y="${VH-8}" text-anchor="middle">${MS[x.m-1]}${(i===0||x.m===1)?' '+String(x.y).slice(2):''}</text>`;});
+  [0,.5,1].forEach(f=>{const y=VH-B-(VH-T-B)*f;g+=`<line x1="${L}" x2="${VW-R}" y1="${y}" y2="${y}" stroke="var(--chart-grid)"/><text x="${L-4}" y="${y+3}" text-anchor="end">${Math.round(max*f)}${unit}</text>`;});
+  return g;
+}
+function lineChart(ms){
+  const n=ms.length;let g=axis(ms,100,' %');
+  ['in','out'].forEach((k,ki)=>{let seg=[],paths=[],dots='';
+    ms.forEach((x,i)=>{const s=x.future?null:monthData(x);
+      if(!s){if(seg.length)paths.push(seg);seg=[];return;}
+      const v=pct(s.in,s.out)[ki],X=xs(n,i),Y=VH-B-(VH-T-B)*v/100;seg.push([X,Y]);
+      dots+=`<circle cx="${X}" cy="${Y}" r="3.5" fill="var(--${k}-color)" data-tip="${MONTHS[x.m-1]} ${x.y} : ${v} % ${k.toUpperCase()}"/>`;});
+    if(seg.length)paths.push(seg);
+    paths.forEach(p=>{if(p.length>1)g+=`<polyline fill="none" stroke="var(--${k}-color)" stroke-width="2" points="${p.map(q=>q.join(',')).join(' ')}"/>`;});
+    g+=dots;});
+  return `<svg class="c" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="none">${g}</svg>`;
+}
+function barChart(ms){
+  const n=ms.length,step=(VW-L-R)/n;
+  let max=1;ms.forEach(x=>{const s=x.future?null:monthData(x);if(s)max=Math.max(max,s.in,s.out);});
+  max=Math.ceil(max/2)*2;
+  let g=axis(ms,max,'');
+  const bw=Math.min(14,step*0.32);
+  ms.forEach((x,i)=>{const s=x.future?null:monthData(x);if(!s)return;
+    [['in',s.in,-1],['out',s.out,1]].forEach(([k,v,d])=>{if(!v)return;const h=(VH-T-B)*v/max,X=xs(n,i)+(d<0?-bw-1:1);
+      g+=`<rect x="${X}" y="${VH-B-h}" width="${bw}" height="${h}" rx="2" fill="var(--${k}-color)" data-tip="${MONTHS[x.m-1]} ${x.y} : ${v} point${v>1?'s':''} ${k.toUpperCase()}"/>`;});});
+  return `<svg class="c" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="none">${g}</svg>`;
+}
+const ysel=document.getElementById('year');[2026,2025].forEach(y=>ysel.add(new Option(y,y)));
+ysel.onchange=e=>{year=+ysel.value;period='year';sync();};
+ysel.onclick=e=>e.stopPropagation();
+function sync(){document.querySelectorAll('#period button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===period));render();}
+document.querySelectorAll('#period button').forEach(b=>b.onclick=()=>{period=b.dataset.p;sync();});
+document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.appearance=b.dataset.theme;document.querySelectorAll('[data-theme]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{document.getElementById('win').className='win '+b.dataset.w;document.querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{state=b.dataset.state;document.querySelectorAll('[data-state]').forEach(x=>x.setAttribute('aria-pressed',x===b));render();});
+sync();
+</script>
+</body>
+</html>
