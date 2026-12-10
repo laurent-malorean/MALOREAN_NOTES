@@ -35,11 +35,19 @@ export function reactionToChange(disk: NoteContent | null, known: string, idle: 
 /** La clé de l'erreur de Rust quand la note n'existe plus : la seule lecture ratée qui veut dire « supprimée ». */
 export const NOTE_NOT_FOUND = "erreurs-note-introuvable";
 
+/** La clé de l'erreur de Rust quand la note n'est pas un texte lisible (UTF-8) : elle n'est pas ouverte. */
+export const NOTE_UNREADABLE = "erreurs-note-illisible";
+
 /** L'erreur dit-elle que la note n'existe plus (et non que le disque ne se lit pas) ? */
-export const isNoteNotFound = (error: unknown): boolean =>
-  typeof error === "object" &&
-  error !== null &&
-  (error as { key?: unknown }).key === NOTE_NOT_FOUND;
+export const isNoteNotFound = (error: unknown): boolean => hasKey(error, NOTE_NOT_FOUND);
+
+/** L'erreur dit-elle que la note n'est pas un texte lisible (UTF-8) ? */
+export const isNoteUnreadable = (error: unknown): boolean => hasKey(error, NOTE_UNREADABLE);
+
+/** L'erreur de Rust porte-t-elle cette clé du catalogue ? */
+function hasKey(error: unknown, key: string): boolean {
+  return typeof error === "object" && error !== null && (error as { key?: unknown }).key === key;
+}
 
 /** Le changement annoncé concerne-t-il la note ouverte ? */
 export const touchesNote = (changed: readonly string[], open: string | null): boolean =>

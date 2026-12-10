@@ -1,6 +1,7 @@
 import { EditorView } from "@codemirror/view";
 import { describe, expect, it, vi } from "vitest";
 import { fakeBackend, mountColumns as mount } from "../../test-support/pane-fixture";
+import { NOTE_UNREADABLE } from "../state/external-change";
 import { createSharedNotes } from "./shared-notes";
 import { createPane } from "./note-pane";
 
@@ -335,6 +336,65 @@ describe("colonne : la note a changé sur le disque", () => {
     expect(m.events).toEqual([]);
     expect(m.errors).toEqual(["disque illisible"]);
     expect(text(m)).toBe("# A");
+  });
+
+  it("supprimée ailleurs, annoncée deux fois par le suivi des fichiers : ne le dit qu'une fois", async () => {
+    const m = mount();
+    await m.pane.load("a.md");
+    Reflect.deleteProperty(m.notes, "a.md");
+    await m.pane.followDisk();
+    await m.pane.followDisk();
+    expect(m.events).toEqual(["supprimée"]);
+  });
+
+  it("recréée par une frappe puis supprimée de nouveau : le redit", async () => {
+    const m = mount();
+    await m.pane.load("a.md");
+    Reflect.deleteProperty(m.notes, "a.md");
+    await m.pane.followDisk();
+    m.type("!");
+    m.fire();
+    await m.pane.flush();
+    expect(m.notes["a.md"]).toBe("# A!");
+    Reflect.deleteProperty(m.notes, "a.md");
+    await m.pane.followDisk();
+    expect(m.events.filter((event) => event === "supprimée")).toHaveLength(2);
+  });
+
+  it("revenue sur le disque puis supprimée de nouveau : le redit", async () => {
+    const m = mount();
+    await m.pane.load("a.md");
+    Reflect.deleteProperty(m.notes, "a.md");
+    await m.pane.followDisk();
+    m.notes["a.md"] = "# A";
+    await m.pane.followDisk();
+    Reflect.deleteProperty(m.notes, "a.md");
+    await m.pane.followDisk();
+    expect(m.events).toEqual(["supprimée", "supprimée"]);
+  });
+
+  it("devenue illisible, annoncée deux fois : l'erreur n'est dite qu'une fois, puis redite si elle revient", async () => {
+    const m = mount();
+    await m.pane.load("a.md");
+    const unreadable = Object.assign(new Error("a.md illisible"), { key: NOTE_UNREADABLE });
+    const read = vi.spyOn(m.backend, "readNote").mockRejectedValue(unreadable);
+    await m.pane.followDisk();
+    await m.pane.followDisk();
+    expect(m.errors).toEqual(["a.md illisible"]);
+    read.mockRestore();
+    await m.pane.followDisk();
+    vi.spyOn(m.backend, "readNote").mockRejectedValue(unreadable);
+    await m.pane.followDisk();
+    expect(m.errors).toEqual(["a.md illisible", "a.md illisible"]);
+  });
+
+  it("un disque qui ne se lit pas pour une autre cause : chaque échec est dit", async () => {
+    const m = mount();
+    await m.pane.load("a.md");
+    m.backend.failRead = true;
+    await m.pane.followDisk();
+    await m.pane.followDisk();
+    expect(m.errors).toEqual(["disque illisible", "disque illisible"]);
   });
 });
 

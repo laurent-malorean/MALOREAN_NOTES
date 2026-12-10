@@ -6,7 +6,7 @@ use domain::links::LinkIndex;
 use domain::{ContentType, Modified, NotePath};
 
 use super::ListAllNotes;
-use crate::{AppError, NoteIndex, NoteStore};
+use crate::{AppError, NoteIndex, NoteStore, StoreError};
 
 /// Une note dont un lien désigne la note ouverte.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -49,10 +49,17 @@ impl<'a> NoteLinks<'a> {
     ///
     /// # Errors
     ///
-    /// [`AppError::NoteNotFound`] si la note n'existe pas, [`AppError::StorageUnavailable`]
-    /// si l'espace de travail ou l'index ne peut pas être lu.
+    /// [`AppError::NoteNotFound`] si la note n'existe pas (son dossier non plus, peut-être),
+    /// [`AppError::StorageUnavailable`] si l'espace de travail ou l'index ne peut pas être lu. Le
+    /// texte de la note n'est pas lu : une note illisible (pas en UTF-8) a ses liens entrants.
     pub fn backlinks(&self, path: &NotePath) -> Result<Vec<LinkingNote>, AppError> {
-        self.store.read(path)?;
+        let exists = match self.store.names(path.folder()) {
+            Err(StoreError::FolderNotFound(_)) => false,
+            names => names?.contains(path.name()),
+        };
+        if !exists {
+            return Err(AppError::NoteNotFound(path.clone()));
+        }
         let notes = ListAllNotes::new(self.index).execute()?;
         let links = LinkIndex::new(
             notes
@@ -208,6 +215,31 @@ mod tests {
             NoteLinks::new(&store, &indexed(&store)).backlinks(&path("absente.md")),
             Err(AppError::NoteNotFound(_))
         ));
+    }
+
+    #[test]
+    fn backlinks_of_a_note_in_a_missing_folder_are_refused_as_a_missing_note() {
+        let store = InMemoryNoteStore::with_notes(&[]);
+        assert!(matches!(
+            NoteLinks::new(&store, &indexed(&store)).backlinks(&path("Parti/absente.md")),
+            Err(AppError::NoteNotFound(_))
+        ));
+    }
+
+    #[test]
+    fn backlinks_of_a_note_whose_text_does_not_read_are_still_given() {
+        // Une note devenue illisible (pas un texte UTF-8) reste listée : ses liens entrants aussi.
+        let store = InMemoryNoteStore::with_notes(&[
+            ("courses.md", "# Courses"),
+            ("a.md", "# Lundi\n[[Courses]]"),
+        ]);
+        let index = indexed(&store);
+        store.fail_reads_of(&path("courses.md"));
+        let notes = NoteLinks::new(&store, &index)
+            .backlinks(&path("courses.md"))
+            .unwrap();
+        assert_eq!(notes.len(), 1);
+        assert_eq!(notes[0].path, path("a.md"));
     }
 
     #[test]
