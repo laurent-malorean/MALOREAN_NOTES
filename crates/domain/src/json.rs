@@ -140,6 +140,9 @@ pub fn write_string(text: &str, out: &mut String) {
     out.push('"');
 }
 
+/// L'erreur d'une boucle de lecture qui a fait plus de tours que le texte n'a de caractères.
+const STUCK: &str = "lecture qui n'avance plus";
+
 struct Reader {
     chars: Vec<char>,
     at: usize,
@@ -158,9 +161,24 @@ impl Reader {
     }
 
     fn skip_space(&mut self) {
-        while matches!(self.peek(), Some(' ' | '\t' | '\n' | '\r')) {
-            self.at += 1;
-        }
+        self.at += self.count_while(|c| matches!(c, ' ' | '\t' | '\n' | '\r'));
+    }
+
+    /// Le nombre de caractères qui suivent la position et vérifient `wanted` : compté sans boucle
+    /// sur la position, il finit toujours (fiche 0184, complément du 10/12).
+    fn count_while(&self, wanted: impl Fn(char) -> bool) -> usize {
+        self.chars
+            .iter()
+            .skip(self.at)
+            .take_while(|c| wanted(**c))
+            .count()
+    }
+
+    /// Le nombre de tours au plus d'une boucle de lecture : chaque tour lit au moins un caractère
+    /// (une chaîne, un tableau ou un objet ont déjà lu leur marque d'ouverture). Une boucle qui le
+    /// dépasse n'avance plus : elle s'arrête sur une erreur au lieu de tourner sans fin.
+    fn most_steps(&self) -> usize {
+        self.chars.len()
     }
 
     fn expect(&mut self, wanted: char, reason: &'static str) -> Result<(), JsonError> {
@@ -204,7 +222,7 @@ impl Reader {
             self.at += 1;
             return Ok(Json::Object(fields));
         }
-        loop {
+        for _ in 0..self.most_steps() {
             self.skip_space();
             let key = self.string()?;
             self.skip_space();
@@ -221,6 +239,7 @@ impl Reader {
                 _ => return Err(self.error("virgule ou accolade attendue")),
             }
         }
+        Err(self.error(STUCK))
     }
 
     fn array(&mut self, depth: usize) -> Result<Json, JsonError> {
@@ -231,7 +250,7 @@ impl Reader {
             self.at += 1;
             return Ok(Json::Array(items));
         }
-        loop {
+        for _ in 0..self.most_steps() {
             items.push(self.value(depth + 1)?);
             self.skip_space();
             match self.peek() {
@@ -243,6 +262,7 @@ impl Reader {
                 _ => return Err(self.error("virgule ou crochet attendu")),
             }
         }
+        Err(self.error(STUCK))
     }
 
     fn number(&mut self) -> Result<Json, JsonError> {
@@ -270,9 +290,7 @@ impl Reader {
     }
 
     fn digits(&mut self) {
-        while matches!(self.peek(), Some('0'..='9')) {
-            self.at += 1;
-        }
+        self.at += self.count_while(|c| c.is_ascii_digit());
     }
 
     fn some_digits(&mut self) -> Result<(), JsonError> {
@@ -286,7 +304,7 @@ impl Reader {
     fn string(&mut self) -> Result<String, JsonError> {
         self.expect('"', "chaîne attendue")?;
         let mut text = String::new();
-        loop {
+        for _ in 0..self.most_steps() {
             let c = self.peek().ok_or_else(|| self.error("chaîne non fermée"))?;
             if (c as u32) < 0x20 {
                 return Err(self.error("caractère de contrôle dans une chaîne"));
@@ -298,6 +316,7 @@ impl Reader {
                 c => text.push(c),
             }
         }
+        Err(self.error(STUCK))
     }
 
     fn escape(&mut self) -> Result<char, JsonError> {

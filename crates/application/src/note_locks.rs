@@ -5,10 +5,21 @@
 use std::collections::HashMap;
 use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, ThreadId};
+use std::time::Duration;
 
 use domain::NotePath;
 
 use crate::NoteGuard;
+
+/// L'attente au plus d'une garde prise par une autre tâche. Dans l'application, sans fin : la tâche
+/// qui la tient la rend toujours. Dans les tests, 10 secondes : une garde jamais rendue (erreur
+/// introduite par la mutation) arrête le test au lieu de le faire tourner jusqu'au délai de la
+/// mutation (fiche 0184, complément du 10/12).
+const MOST_WAIT: Duration = if cfg!(test) {
+    Duration::from_secs(10)
+} else {
+    Duration::MAX
+};
 
 /// La clé de garde d'une note : son chemin sans casse ni forme Unicode, comme le disque du Mac.
 #[must_use]
@@ -76,11 +87,22 @@ impl NoteLocks {
                     holder.depth += 1;
                     return;
                 }
-                Some(_) => {
-                    held = self
+                Some(holder) => {
+                    // Attendre la garde qu'on tient soi-même ne finirait jamais : arrêt tout de
+                    // suite plutôt qu'une attente sans fin.
+                    assert_ne!(
+                        holder.task, task,
+                        "une tâche attendrait la garde d'une note qu'elle tient déjà"
+                    );
+                    let (next, waited) = self
                         .released
-                        .wait(held)
+                        .wait_timeout(held, MOST_WAIT)
                         .unwrap_or_else(PoisonError::into_inner);
+                    assert!(
+                        !waited.timed_out(),
+                        "la garde d'une note n'est jamais rendue"
+                    );
+                    held = next;
                 }
             }
         }
@@ -164,6 +186,11 @@ mod tests {
         );
         drop(outer);
         assert_eq!(locks.count(), 0);
+    }
+
+    #[test]
+    fn in_the_tests_a_guard_is_awaited_ten_seconds_at_most() {
+        assert_eq!(MOST_WAIT, Duration::from_secs(10));
     }
 
     #[test]

@@ -2,6 +2,8 @@
 
 use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 
+use super::waiting::WAITING_LIMIT;
+
 use domain::app_tools::AppToolsKey;
 use domain::claude::{ClaudeEvent, ConversationId};
 use domain::codex::CodexTurnSettings;
@@ -21,6 +23,9 @@ pub type CodexRequest = (
     Option<AppToolsKey>,
     Vec<ServerName>,
 );
+
+/// La cause d'un faux tour que personne n'a arrêté à temps.
+const NEVER_STOPPED: &str = "le faux tour n'a jamais été arrêté";
 
 #[derive(Debug, Default)]
 struct Turn {
@@ -179,14 +184,18 @@ impl FakeCodex {
 
     /// Attend d'être arrêté si `waits`, puis termine le tour ou la connexion.
     fn end(&self, waits: bool) -> Result<(), CodexError> {
-        let mut turn = self.turn();
-        while waits && !turn.stopped {
-            turn = self
-                .stopped
-                .wait(turn)
-                .unwrap_or_else(PoisonError::into_inner);
-        }
+        let turn = self.turn();
+        // Borné : un tour que la session n'arrête jamais (erreur introduite par la mutation) finit
+        // en échec après [`WAITING_LIMIT`], et le test échoue au lieu d'attendre sans fin (fiche
+        // 0184, complément du 10/12).
+        let (mut turn, waited) = self
+            .stopped
+            .wait_timeout_while(turn, WAITING_LIMIT, |turn| waits && !turn.stopped)
+            .unwrap_or_else(PoisonError::into_inner);
         turn.running = false;
+        if waited.timed_out() {
+            return Err(CodexError::Failed(NEVER_STOPPED.to_owned()));
+        }
         if turn.stopped {
             Err(CodexError::Stopped)
         } else {

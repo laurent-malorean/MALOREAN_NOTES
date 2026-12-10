@@ -5,6 +5,7 @@
 
 use std::collections::HashSet;
 
+use crate::free_number::{NoFreeNumber, first_free};
 use crate::title::{Title, displayed_title_of_note, retitled};
 use crate::{FileName, attachments::relink};
 
@@ -32,15 +33,19 @@ impl TakenTitles {
     }
 
     /// Ce titre, ou le premier `Titre 2`, `Titre 3`… qui n'est pas pris.
-    #[must_use]
-    pub fn numbered(&self, title: &str) -> String {
+    ///
+    /// # Errors
+    ///
+    /// [`NoFreeNumber`] : les numéros de 2 à [`crate::free_number::LAST_NUMBER`] sont tous pris.
+    pub fn numbered(&self, title: &str) -> Result<String, NoFreeNumber> {
         if !self.contains(title) {
-            return title.to_owned();
+            return Ok(title.to_owned());
         }
-        (2..)
-            .map(|n| format!("{title} {n}"))
-            .find(|candidate| !self.contains(candidate))
-            .unwrap_or_else(|| title.to_owned())
+        first_free(
+            title,
+            |n| format!("{title} {n}"),
+            |candidate| self.contains(candidate),
+        )
     }
 }
 
@@ -59,31 +64,45 @@ pub struct Arrival {
 /// une note dont le titre `#` est pris le change dans son texte ; une note sans titre `#` (celui de
 /// son fichier) et un canvas (dont le titre est son nom) ne changent que de nom de fichier. Un nom
 /// pris, sous un titre libre, reçoit le premier suffixe `-2`, `-3`… libre.
-#[must_use]
-pub fn arrival(content: &str, name: &FileName, taken: &TakenTitles) -> Arrival {
+///
+/// # Errors
+///
+/// [`NoFreeNumber`] : aucun numéro libre pour le titre ou le nom.
+pub fn arrival(
+    content: &str,
+    name: &FileName,
+    taken: &TakenTitles,
+) -> Result<Arrival, NoFreeNumber> {
     let title = displayed_title_of_note(content, name);
     if !taken.contains(&title) {
         return arrival_by_name(content, name, taken);
     }
-    let (content, new_name) = numbered_arrival(content, name, &taken.numbered(&title));
-    Arrival {
+    let (content, new_name) = numbered_arrival(content, name, &taken.numbered(&title)?);
+    Ok(Arrival {
         content: relink(&content, name, &new_name),
         name: new_name,
-    }
+    })
 }
 
 /// Comme [`arrival`], sans toucher au titre : seul le nom, s'il est pris, reçoit le premier suffixe
 /// `-2`, `-3`… libre. Pour ce dont le titre peut se répéter (fiches d'un CRM, événements d'un agenda
 /// 12).
-#[must_use]
-pub fn arrival_by_name(content: &str, name: &FileName, taken: &TakenTitles) -> Arrival {
+///
+/// # Errors
+///
+/// [`NoFreeNumber`] : aucun numéro libre pour le nom.
+pub fn arrival_by_name(
+    content: &str,
+    name: &FileName,
+    taken: &TakenTitles,
+) -> Result<Arrival, NoFreeNumber> {
     let free = name
         .clone()
-        .deduplicated(|candidate| taken.contains(candidate.stem()));
-    Arrival {
+        .deduplicated(|candidate| taken.contains(candidate.stem()))?;
+    Ok(Arrival {
         content: relink(content, name, &free),
         name: free,
-    }
+    })
 }
 
 /// Le texte et le nom d'un contenu qui prend le titre `numbered`.
@@ -121,14 +140,30 @@ mod tests {
     }
 
     #[test]
+    fn a_title_whose_numbers_are_all_taken_is_refused() {
+        let mut titles = taken(&[("plan.md", "# Plan")]);
+        for n in 2..=crate::free_number::LAST_NUMBER {
+            titles.add_name(&name(&format!("plan-{n}.md")));
+        }
+        assert_eq!(
+            titles.numbered("Plan"),
+            Err(crate::NoFreeNumber("Plan".to_owned()))
+        );
+        let refused = arrival("# Plan", &name("autre.md"), &titles);
+        assert_eq!(refused, Err(crate::NoFreeNumber("Plan".to_owned())));
+        let by_name = arrival_by_name("# Plan", &name("plan.md"), &titles);
+        assert_eq!(by_name, Err(crate::NoFreeNumber("plan.md".to_owned())));
+    }
+
+    #[test]
     fn a_free_title_is_kept() {
-        assert_eq!(taken(&[("a.md", "# A")]).numbered("B"), "B");
+        assert_eq!(taken(&[("a.md", "# A")]).numbered("B").unwrap(), "B");
     }
 
     #[test]
     fn a_taken_title_gets_the_first_free_number() {
         let titles = taken(&[("a.md", "# Cahier"), ("b.md", "# Cahier 2")]);
-        assert_eq!(titles.numbered("Cahier"), "Cahier 3");
+        assert_eq!(titles.numbered("Cahier").unwrap(), "Cahier 3");
     }
 
     #[test]
@@ -144,7 +179,7 @@ mod tests {
         let titles = taken(&[("cahier-2.md", "# Cahier")]);
         assert!(titles.contains("Cahier"));
         assert!(titles.contains("Cahier 2"));
-        assert_eq!(titles.numbered("Cahier"), "Cahier 3");
+        assert_eq!(titles.numbered("Cahier").unwrap(), "Cahier 3");
     }
 
     #[test]
@@ -162,7 +197,7 @@ mod tests {
 
     #[test]
     fn a_free_note_arrives_unchanged() {
-        let arrived = arrival("# Idée", &name("idee.md"), &taken(&[("a.md", "# A")]));
+        let arrived = arrival("# Idée", &name("idee.md"), &taken(&[("a.md", "# A")])).unwrap();
         assert_eq!(arrived.content, "# Idée");
         assert_eq!(arrived.name, name("idee.md"));
     }
@@ -170,7 +205,7 @@ mod tests {
     #[test]
     fn a_note_with_a_taken_title_gets_a_numbered_title_and_name() {
         let titles = taken(&[("idee.md", "# Idée")]);
-        let arrived = arrival("# Idée\ntexte", &name("idee.md"), &titles);
+        let arrived = arrival("# Idée\ntexte", &name("idee.md"), &titles).unwrap();
         assert_eq!(arrived.content, "# Idée 2\ntexte");
         assert_eq!(arrived.name, name("idee-2.md"));
     }
@@ -182,7 +217,8 @@ mod tests {
             "---\npinned: true\n---\n# Voyage\n![vue](voyage.assets/vue.png)",
             &name("voyage.md"),
             &titles,
-        );
+        )
+        .unwrap();
         assert_eq!(
             arrived.content,
             "---\npinned: true\n---\n# Voyage 2\n![vue](voyage-2.assets/vue.png)"
@@ -192,7 +228,7 @@ mod tests {
     #[test]
     fn a_note_without_title_only_changes_its_file_name() {
         let titles = taken(&[("import.md", "texte")]);
-        let arrived = arrival("autre texte", &name("import.md"), &titles);
+        let arrived = arrival("autre texte", &name("import.md"), &titles).unwrap();
         assert_eq!(arrived.content, "autre texte");
         assert_eq!(arrived.name, name("import-2.md"));
     }
@@ -200,7 +236,7 @@ mod tests {
     #[test]
     fn a_taken_file_name_under_a_free_title_gets_a_suffix() {
         let titles = taken(&[("a.md", "# Autre")]);
-        let arrived = arrival("# Mien\n![v](a.assets/v.png)", &name("a.md"), &titles);
+        let arrived = arrival("# Mien\n![v](a.assets/v.png)", &name("a.md"), &titles).unwrap();
         assert_eq!(arrived.content, "# Mien\n![v](a-2.assets/v.png)");
         assert_eq!(arrived.name, name("a-2.md"));
     }
@@ -209,17 +245,17 @@ mod tests {
     fn by_name_only_the_file_name_changes_even_when_the_title_is_taken() {
         let mut titles = TakenTitles::default();
         titles.add_note("# Salon", &name("salon.md"));
-        let arrived = arrival_by_name("# Salon\n", &name("autre.md"), &titles);
+        let arrived = arrival_by_name("# Salon\n", &name("autre.md"), &titles).unwrap();
         assert_eq!(arrived.name, name("autre.md"));
         assert_eq!(arrived.content, "# Salon\n");
-        let taken_name = arrival_by_name("# Salon\n", &name("salon.md"), &titles);
+        let taken_name = arrival_by_name("# Salon\n", &name("salon.md"), &titles).unwrap();
         assert_eq!(taken_name.name, name("salon-2.md"));
     }
 
     #[test]
     fn a_new_untitled_note_becomes_untitled_with_a_number() {
         let titles = taken(&[("sans-titre.md", ""), ("sans-titre-2.md", "")]);
-        let arrived = arrival("", &name("sans-titre.md"), &titles);
+        let arrived = arrival("", &name("sans-titre.md"), &titles).unwrap();
         assert_eq!(arrived.content, "");
         assert_eq!(arrived.name, name("sans-titre-3.md"));
     }
@@ -227,7 +263,7 @@ mod tests {
     #[test]
     fn a_canvas_only_changes_its_file_name() {
         let titles = taken(&[("plan.canvas", "{}")]);
-        let arrived = arrival("{}", &name("plan.canvas"), &titles);
+        let arrived = arrival("{}", &name("plan.canvas"), &titles).unwrap();
         assert_eq!(arrived.content, "{}");
         assert_eq!(arrived.name, name("plan-2.canvas"));
     }
@@ -235,7 +271,7 @@ mod tests {
     #[test]
     fn a_note_and_a_canvas_of_the_same_title_collide() {
         let titles = taken(&[("plan.canvas", "{}")]);
-        let arrived = arrival("# Plan", &name("plan.md"), &titles);
+        let arrived = arrival("# Plan", &name("plan.md"), &titles).unwrap();
         assert_eq!(arrived.name, name("plan-2.md"));
     }
 }

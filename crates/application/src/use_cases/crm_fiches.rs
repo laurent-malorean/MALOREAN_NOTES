@@ -305,7 +305,7 @@ pub(super) fn restore_with(
             Err(StoreError::FolderNotFound(_)) => Vec::new(),
             Err(error) => return Err(error.into()),
         };
-        store.restore_note(fiche, &moved_note(&wanted, wanted.folder(), &existing))?;
+        store.restore_note(fiche, &moved_note(&wanted, wanted.folder(), &existing)?)?;
     }
     restore_empty_folders(store, (&from_base, &to_base))
 }

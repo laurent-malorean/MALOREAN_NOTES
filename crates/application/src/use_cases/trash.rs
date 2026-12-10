@@ -71,7 +71,7 @@ impl<'a> Trash<'a> {
         if fiches.is_some() {
             taken = taken_with_folders(taken, &trashed.folders, &folder);
         }
-        let at = moved_note(note, &folder, &taken);
+        let at = moved_note(note, &folder, &taken)?;
         if at.name() != note.name() {
             let open = edit.open(note)?;
             let relinked = relink(&open.content, note.name(), at.name());
@@ -118,7 +118,7 @@ impl<'a> Trash<'a> {
             .zip(folder.name())
             .map(|(parent, name)| parent.spelled_like(&trashed.folders).join(name.clone()))
             .unwrap_or_else(|| folder.clone())
-            .deduplicated(|candidate| candidate.is_among(&trashed.folders));
+            .deduplicated(|candidate| candidate.is_among(&trashed.folders))?;
         self.store.trash_folder(folder, &at)?;
         Ok(at)
     }

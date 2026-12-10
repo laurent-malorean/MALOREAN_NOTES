@@ -197,8 +197,10 @@ mod tests {
     fn the_numbers_follow_the_iso_rule_on_every_day_of_several_years() {
         // Mesuré contre la règle ISO écrite autrement : le jeudi de la semaine donne l'année, et son rang dans l'année
         // (de 1 à 366) donne le numéro.
+        // Un nombre de tours fixé (les 4 748 jours de 2019 à 2031) : un calcul de jour faux ne
+        // fait jamais tourner la boucle sans fin (fiche 0184, complément du 10/12).
         let mut current = day("2019-01-01");
-        while current.year() < 2032 {
+        for _ in 0..4748 {
             let thursday = current.plus_days(3 - current.days_since_monday());
             let ordinal = day(&format!("{:04}-01-01", thursday.year())).days_until(thursday);
             let expected = u32::try_from(ordinal / 7 + 1).unwrap();
@@ -207,6 +209,7 @@ mod tests {
             assert_eq!(week.number(), expected, "{current}");
             current = current.plus_days(1);
         }
+        assert_eq!(current, day("2032-01-01"));
     }
 
     #[test]

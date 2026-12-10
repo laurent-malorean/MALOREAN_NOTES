@@ -84,7 +84,7 @@ impl<'a> RenameNote<'a> {
             return Ok(unchanged(note, content));
         }
         let taken = taken_in(self.store, note.folder(), false, Some(note))?;
-        let wanted = arrival(&content, &wanted, &taken).name;
+        let wanted = arrival(&content, &wanted, &taken)?.name;
         if &wanted == note.name() {
             return Ok(unchanged(note, content));
         }
@@ -111,12 +111,12 @@ impl<'a> RenameNote<'a> {
         // Un événement d'un agenda 12 garde son titre, même s'il est pris : le même titre peut revenir.
         if kind.has_unique_title() {
             let taken = taken_in(self.store, note.folder(), owns_a_folder, Some(note))?;
-            content = arrival(&content, note.name(), &taken).content;
+            content = arrival(&content, note.name(), &taken)?.content;
             if content == current {
                 return Ok(unchanged(note, current));
             }
         }
-        let planned = plan_save(note.name(), &content, &[]);
+        let planned = plan_save(note.name(), &content, &[])?;
         let renamed = note.renamed(planned.file_name().clone());
         let fiches = if owns_a_folder && renamed != *note {
             fiches_of(self.store, note)?

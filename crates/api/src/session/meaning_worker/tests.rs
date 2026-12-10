@@ -159,9 +159,9 @@ fn closing_stops_the_computation_between_two_batches_and_refuses_new_requests() 
     let generation = worker.generation.load(std::sync::atomic::Ordering::SeqCst);
     thread::scope(|scope| {
         let closing = scope.spawn(|| worker.shutdown());
-        while worker.generation.load(std::sync::atomic::Ordering::SeqCst) == generation {
-            thread::yield_now();
-        }
+        application::testing::waiting::wait_until("l'arrêt demandé", || {
+            worker.generation.load(std::sync::atomic::Ordering::SeqCst) != generation
+        });
         gate.open();
         closing.join().unwrap();
     });

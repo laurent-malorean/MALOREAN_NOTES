@@ -9,19 +9,25 @@ use std::collections::HashSet;
 use crate::canvas::{Canvas, CanvasArrow, CanvasCard, CardKind, Rect};
 pub use crate::canvas_edit_input::*;
 use crate::canvas_edit_input::{address, file_path, listed, position, refuse, size_of};
-use crate::random::random;
+use crate::random::{first_untaken, random};
 
 impl Canvas {
     /// Un identifiant neuf : 16 chiffres hexadécimaux minuscules, différent de tous ceux du canvas.
-    #[must_use]
-    pub fn fresh_id(&self) -> String {
+    ///
+    /// # Errors
+    ///
+    /// [`CanvasEditError`] : aucun identifiant libre en [`crate::random::MOST_DRAWS`] tirages.
+    pub fn fresh_id(&self) -> Result<String, CanvasEditError> {
         self.fresh_id_with(random)
     }
 
     /// Comme [`Canvas::fresh_id`], avec un tirage donné : le premier nombre qui ne donne pas un
     /// identifiant déjà pris.
-    #[must_use]
-    pub fn fresh_id_with(&self, mut draw: impl FnMut() -> u64) -> String {
+    ///
+    /// # Errors
+    ///
+    /// [`CanvasEditError`] : aucun identifiant libre en [`crate::random::MOST_DRAWS`] tirages.
+    pub fn fresh_id_with(&self, draw: impl FnMut() -> u64) -> Result<String, CanvasEditError> {
         let taken: HashSet<&str> = self
             .cards
             .iter()
@@ -30,11 +36,13 @@ impl Canvas {
             .chain(self.kept.card_ids())
             .chain(self.kept.arrows.iter().map(|kept| kept.arrow.id.as_str()))
             .collect();
-        loop {
-            let id = format!("{:016x}", draw());
-            if !taken.contains(id.as_str()) {
-                return id;
-            }
+        match first_untaken(
+            draw,
+            |n| format!("{n:016x}"),
+            |id| taken.contains(id.as_str()),
+        ) {
+            Some(id) => Ok(id),
+            None => refuse("no free identifier in this canvas: every draw was already taken"),
         }
     }
 
@@ -109,7 +117,7 @@ impl Canvas {
             }
         };
         let size = size_of(new.width, new.height, default)?;
-        let id = self.fresh_id();
+        let id = self.fresh_id()?;
         self.cards.push(CanvasCard {
             id: id.clone(),
             kind,
@@ -256,7 +264,7 @@ impl Canvas {
         }
         let (deduced_from, deduced_to) = crate::canvas::deduce_sides(from, to);
         let (from_end, to_end) = new.sense.unwrap_or(ArrowSense::Single).ends();
-        let id = self.fresh_id();
+        let id = self.fresh_id()?;
         self.arrows.push(CanvasArrow {
             id: id.clone(),
             from: new.from,
@@ -370,7 +378,7 @@ impl Canvas {
                 )
             }
         };
-        let id = self.fresh_id();
+        let id = self.fresh_id()?;
         self.kept.card_inserted_at(0);
         self.cards.insert(
             0,

@@ -147,10 +147,16 @@ fn cut(text: &str, how: Cut, grouped: bool) -> Vec<Chunk<'_>> {
     let units = units(text, how);
     let mut chunks = Vec::new();
     let mut index = 0;
-    while let Some(&(start, first_end)) = units.get(index) {
+    // Au plus un tour par unité : chaque tour en prend au moins une (fiche 0184, complément du
+    // 10/12).
+    for _ in 0..units.len() {
+        let Some(&(start, first_end)) = units.get(index) else {
+            break;
+        };
         let mut end = first_end;
         index += 1;
-        while let Some(&(_, next_end)) = units.get(index) {
+        // Les unités suivantes, lues une fois : la boucle ne dépend pas de la position.
+        for &(_, next_end) in units.iter().skip(index) {
             if !grouped || length(&text[start..next_end]) > MAX_PASSAGE_CHARS {
                 break;
             }

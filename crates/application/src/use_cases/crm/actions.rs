@@ -83,7 +83,7 @@ impl<'a> CreateAction<'a> {
             files.read(CrmKind::Project, project)?;
         }
         let taken = files.names(CrmKind::Action)?;
-        let file = action_file_name(today, &title, &taken);
+        let file = action_file_name(today, &title, &taken)?;
         let name = Reference::to(file.stem())
             .ok_or_else(|| AppError::InvalidReference(file.stem().to_owned()))?;
         let action = Action {
