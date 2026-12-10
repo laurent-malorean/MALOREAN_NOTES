@@ -11,7 +11,10 @@
 #   6. le travail GitHub : groupes en parallèle sans arrêt au premier échec, 160 minutes par groupe (étape de
 #      mutation coupée à 150), résumé toujours joué, actions épinglées ;
 #   7. le coût d'une erreur de l'api et d'infrastructure : peu de programmes de test à lier (fiches 0149 et 0152) ;
-#      et, si cargo-mutants est là, chaque partie d'un groupe de l'api a au plus erreurs_max_par_partie erreurs listées.
+#      et, si cargo-mutants est là, chaque partie d'un groupe de l'api a au plus erreurs_max_par_partie erreurs listées ;
+#   8. les nuits de mutation (fiche 0184) : chaque travail a sa nuit, les nuits d'une machine se partagent ses travaux
+#      sans doublon et à un près, au plus travaux_max_par_nuit travaux d'une machine par nuit, la nuit du jour tirée
+#      de la date, le travail GitHub joue la nuit du jour quand aucun groupe n'est nommé.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
@@ -27,7 +30,7 @@ all=$($G matrice)
   || fail "chaque entrée de la matrice a nom, titre, crate, machine et délai"
 [ "$(jq -r '.include[] | select(.nom == "domaine-canvas-1sur2") | "\(.crate) \(.machine) \(.delai)"' <<< "$all")" = "domain ubuntu-latest 30" ] || fail "le domaine : machine Linux, coupure 30 s"
 [ "$(jq -r '.include[] | select(.nom == "application-cas-d-usage-1sur3") | .delai' <<< "$all")" = 90 ] || fail "ailleurs que le domaine : coupure 90 s"
-[ "$(jq -r '.include[] | select(.nom == "api-session-1sur10") | .machine' <<< "$all")" = macos-latest ] || fail "api : machine macOS (Tauri, Accelerate)"
+[ "$(jq -r '.include[] | select(.nom == "api-session-1sur8") | .machine' <<< "$all")" = macos-latest ] || fail "api : machine macOS (Tauri, Accelerate)"
 [ "$(jq '[.include[] | select(.nom == "domaine-canvas")] | length' <<< "$all")" -eq 0 ] || fail "un groupe à parties n'est plus joué entier"
 one=$($G matrice domaine-sens)
 [ "$(jq '.include | length' <<< "$one")" -eq 1 ] || fail "un groupe nommé sans parties : une seule entrée"
@@ -40,13 +43,13 @@ for inconnu in domaine-canvas-3sur2 domaine-canvas-0sur2 domaine-canvas-1sur3 do
   if $G matrice "$inconnu" >/dev/null 2>&1; then fail "matrice : une partie qui n'existe pas est refusée : $inconnu"; fi
 done
 [ "$($G delai domaine-canvas-1sur2)" = 30 ] && [ "$($G delai domaine-canvas)" = 30 ] || fail "délai du domaine"
-[ "$($G delai api-autres-40sur40)" = 90 ] || fail "délai d'une partie : celui de la crate"
+[ "$($G delai api-autres-33sur33)" = 90 ] || fail "délai d'une partie : celui de la crate"
 entier=$($G arguments domaine-canvas)
 grep -q -e '--shard' <<< "$entier" && fail "le groupe entier n'a pas de --shard"
 [ "$($G arguments domaine-canvas-1sur2 | tail -2 | paste -sd' ' -)" = "--shard 0/2" ] || fail "la partie 1 sur 2 : --shard 0/2"
 [ "$($G arguments domaine-canvas-2sur2 | tail -2 | paste -sd' ' -)" = "--shard 1/2" ] || fail "la partie 2 sur 2 : --shard 1/2"
-[ "$($G arguments api-autres-3sur40 | tail -2 | paste -sd' ' -)" = "--shard 2/40" ] || fail "le groupe « autres » se joue aussi en parties"
-autres=$($G arguments api-autres-3sur40)
+[ "$($G arguments api-autres-3sur33 | tail -2 | paste -sd' ' -)" = "--shard 2/33" ] || fail "le groupe « autres » se joue aussi en parties"
+autres=$($G arguments api-autres-3sur33)
 grep -q -e '--exclude' <<< "$autres" || fail "une partie du groupe « autres » exclut les fichiers des autres groupes"
 
 # 2. fichier sain
@@ -261,4 +264,56 @@ programmes=$(find crates/api/tests -maxdepth 1 -name '*.rs' | wc -l | tr -d ' ')
 programmes=$(find crates/infrastructure/tests -maxdepth 1 -name '*.rs' | wc -l | tr -d ' ')
 [ "$programmes" -le 6 ] || fail "crates/infrastructure/tests : $programmes programmes de test (6 au plus) : ranger les nouveaux tests dans tests/adapters/ (fiche 0152)"
 [ -f crates/infrastructure/tests/adapters/main.rs ] || fail "les tests des adaptateurs sont réunis dans tests/adapters/main.rs"
-printf '✓ mutation par groupes : matrice, exhaustivité, groupe, résumé, travail GitHub, coût de l'"'"'api et d'"'"'infrastructure\n'
+# 8. nuits de mutation (fiche 0184)
+F=scripts/mutation-groupes.json
+for m in $(jq -r '[.crates[].machine] | unique[]' "$F"); do
+  jq -e --arg m "$m" '.machines[$m] | (.nuits | type == "number" and . >= 1 and . == floor) and (.travaux_max_par_nuit | type == "number" and . >= 1)' "$F" >/dev/null \
+    || fail "la machine $m a ses nuits (entier, au moins 1) et son plafond de travaux par nuit"
+done
+[ "$(jq '.machines["ubuntu-latest"].nuits' "$F")" -eq 1 ] || fail "Linux (20 machines en même temps) : tout chaque nuit"
+[ "$(jq '.machines["macos-latest"].nuits' "$F")" -eq 2 ] || fail "macOS (5 machines en même temps) : en deux nuits"
+[ "$(jq '.machines["macos-latest"].travaux_max_par_nuit' "$F")" -eq 44 ] || fail "macOS : au plus 44 travaux par nuit (44 x 30 minutes mesurées / 5 machines = 4 h 24, sous les 5 h 53 d'attente après lesquelles GitHub abandonne)"
+[ "$(jq '.machines["ubuntu-latest"].travaux_max_par_nuit' "$F")" -eq 30 ] || fail "Linux : au plus 30 travaux par nuit"
+[ "$(jq '.crates.api.erreurs_max_par_partie' "$F")" -eq 25 ] || fail "api : parties de 25 erreurs listées au plus"
+[ "$(jq '[.include[] | select(.nuit | type != "number")] | length' <<< "$all")" -eq 0 ] || fail "chaque travail de la matrice dit sa nuit"
+N=$(jq '[.machines[].nuits] | max' "$F")
+[ "$($G nuit 0)" = 1 ] && [ "$($G nuit "$N")" = 1 ] && [ "$($G nuit 1)" = 2 ] && [ "$($G nuit 20432)" = $((20432 % N + 1)) ] \
+  || fail "la nuit du jour : jour modulo le nombre de nuits, plus 1"
+for faux in nuit-0 "nuit-$((N + 1))" nuit-x; do
+  if $G matrice "$faux" >/dev/null 2>&1; then fail "une nuit qui n'existe pas est refusée : $faux"; fi
+done
+if $G nuit x >/dev/null 2>&1; then fail "un jour qui n'est pas un nombre est refusé"; fi
+: > "$work/nuits"
+for k in $(seq 1 "$N"); do
+  nuitk=$($G matrice "nuit-$k")
+  jq -r '.include[] | .nom' <<< "$nuitk" >> "$work/nuits"
+  for m in $(jq -r '.machines | keys[]' "$F"); do
+    n=$(jq --arg m "$m" '[.include[] | select(.machine == $m)] | length' <<< "$nuitk")
+    max=$(jq --arg m "$m" '.machines[$m].travaux_max_par_nuit' "$F")
+    [ "$n" -le "$max" ] || fail "nuit $k : $n travaux $m, plus de $max : augmenter ses nuits ou grossir ses parties"
+  done
+  [ "$(jq '[.include[] | select(.machine == "ubuntu-latest")] | length' <<< "$nuitk")" -eq "$(jq '[.include[] | select(.machine == "ubuntu-latest")] | length' <<< "$all")" ] \
+    || fail "nuit $k : tous les travaux Linux"
+done
+# chaque travail d'une machine à plusieurs nuits joue une seule de ses nuits ; un travail d'une machine à 1 nuit, chaque nuit
+attendu=$(jq --argjson n "$N" --slurpfile f "$F" '[.include[] | if $f[0].machines[.machine].nuits == 1 then $n else 1 end] | add' <<< "$all")
+[ "$(wc -l < "$work/nuits" | tr -d ' ')" -eq "$attendu" ] || fail "les nuits se partagent les travaux sans doublon"
+[ "$(sort -u "$work/nuits" | wc -l | tr -d ' ')" -eq "$(jq '.include | length' <<< "$all")" ] || fail "la réunion des nuits est la matrice entière"
+# répartition : rang du travail parmi ceux de sa machine, modulo ses nuits (vérifié sur un fichier de groupes d'essai)
+cat > "$work/groupes.json" <<'JSON'
+{"crates": {"l": {"delai": 30, "machine": "lin"}, "m": {"delai": 90, "machine": "mac"}},
+ "machines": {"lin": {"nuits": 1, "travaux_max_par_nuit": 9}, "mac": {"nuits": 3, "travaux_max_par_nuit": 9}},
+ "groupes": [{"nom": "m-a", "titre": "a", "crate": "m", "parties": 4, "fichiers": ["crates/m/a.rs"]},
+             {"nom": "l-b", "titre": "b", "crate": "l", "fichiers": ["crates/l/b.rs"]},
+             {"nom": "m-c", "titre": "c", "crate": "m", "fichiers": ["crates/m/c.rs"]}]}
+JSON
+essai=$(MUTATION_GROUPES="$work/groupes.json" $G matrice)
+[ "$(jq -r '[.include[] | "\(.nom)=\(.nuit)"] | join(" ")' <<< "$essai")" = "m-a-1sur4=1 m-a-2sur4=2 m-a-3sur4=3 m-a-4sur4=1 l-b=1 m-c=2" ] \
+  || fail "répartition des nuits : rang parmi les travaux de la machine, modulo ses nuits, plus 1"
+[ "$(MUTATION_GROUPES="$work/groupes.json" $G matrice nuit-2 | jq -r '[.include[].nom] | join(" ")')" = "m-a-2sur4 l-b m-c" ] \
+  || fail "la nuit 2 : les travaux macOS de la nuit 2 et tous les travaux Linux"
+[ "$(MUTATION_GROUPES="$work/groupes.json" $G nuit 5)" = 3 ] || fail "la nuit du jour suit le plus grand nombre de nuits"
+grep -q -F -e 'GROUPE="nuit-$(scripts/mutation-groupes.sh nuit "$(( $(date -u +%s) / 86400 ))")"' "$wf" \
+  || fail "travail GitHub : sans groupe nommé, la nuit du jour (jours depuis 1970)"
+
+printf '✓ mutation par groupes : matrice, exhaustivité, groupe, résumé, travail GitHub, coût de l'"'"'api et d'"'"'infrastructure, nuits\n'

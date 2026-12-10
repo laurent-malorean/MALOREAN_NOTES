@@ -49,6 +49,10 @@ Chaque test a été vérifié : l'erreur est rejouée à la main sur la ligne, l
 - `crates/api/src/session/app_tools/crm.rs`, ligne 523 (`+` devenu `-` et `*` dans le compte des textes coupés) : test `the_cut_texts_of_actions_people_and_companies_are_all_counted` (une action, une personne, une entreprise coupées : « 3 record(s) have a cut text »).
 - `crates/api/src/session/app_tools/crm_changing.rs`, ligne 488 (`change_person` : garde de l'e-mail toujours vraie, et `&&` devenu `||`) : test `only_an_email_is_checked_against_the_other_persons` (un autre champ qui reçoit l'e-mail d'une autre personne : aucun avertissement).
 
+## Mise à jour du 10/12/2026 : nuits de mutation (fiche 0184)
+
+- Les 08 et 09/12, 29 et 22 travaux macOS n'ont jamais eu de machine (5 au plus en même temps ; GitHub abandonne après 5 h 53 à 6 h 19 d'attente). Tout macOS demande environ 8 h 30 de machine par nuit : les travaux macOS se jouent désormais en deux nuits, Linux chaque nuit ; l'api passe à des parties de 25 erreurs (70 travaux au lieu de 83), `infrastructure` fusionne deux paires de petits groupes ; 84 travaux macOS, 42 par nuit. Détail et mesures dans la fiche 0184.
+
 ## Points ouverts
 
 - **`infrastructure` a le même défaut** : 25 programmes de test dans `crates/infrastructure/tests/`. Non touché ici (`fs_note_store`, `json_preferences` et l'export sont dans la zone d'autres travaux en cours). À regrouper de la même façon quand ces travaux sont fusionnés ; `ipc.rs` et `ipc_export.rs` de l'api aussi.

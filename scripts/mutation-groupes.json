@@ -1,5 +1,5 @@
 {
-  "commentaire": "Source unique des groupes de mutation (doc/decisions/0059). Un groupe : nom, titre, crate, fichiers (motifs cargo-mutants --file, chemins depuis la racine du dépôt, * ne traverse pas les dossiers, ** les traverse). Le groupe « autres » d'une crate (champ autres) mute tout fichier qu'aucun autre groupe de la crate ne nomme (--exclude de leurs motifs) : un fichier neuf n'échappe jamais. Un groupe trop long pour tenir sous 45 minutes sur GitHub se joue en parties (champ parties, N >= 2) : N travaux de même fichiers, de noms <nom>-<k>sur<N> (k de 1 à N), chacun une part de ses erreurs (cargo-mutants --shard, par tranches consécutives) ; viser au plus environ 160 erreurs listées par part pour domain et application, 40 pour infrastructure (macOS), 20 pour api (champ erreurs_max_par_partie de la crate, vérifié par scripts/test-ci-mutation-groupes.sh ; fiche 0149).",
+  "commentaire": "Source unique des groupes de mutation (doc/decisions/0059). Un groupe : nom, titre, crate, fichiers (motifs cargo-mutants --file, chemins depuis la racine du dépôt, * ne traverse pas les dossiers, ** les traverse). Le groupe « autres » d'une crate (champ autres) mute tout fichier qu'aucun autre groupe de la crate ne nomme (--exclude de leurs motifs) : un fichier neuf n'échappe jamais. Un groupe trop long pour tenir sous 45 minutes sur GitHub se joue en parties (champ parties, N >= 2) : N travaux de même fichiers, de noms <nom>-<k>sur<N> (k de 1 à N), chacun une part de ses erreurs (cargo-mutants --shard, par tranches consécutives) ; viser au plus environ 160 erreurs listées par part pour domain et application, 40 pour infrastructure (macOS), 25 pour api (champ erreurs_max_par_partie de la crate, vérifié par scripts/test-ci-mutation-groupes.sh ; fiches 0149 et 0184). Nuits de mutation (fiche 0184) : machines[<machine>].nuits répartit les travaux de cette machine sur N nuits (le travail de rang k de la machine, k compté à partir de 0 dans l'ordre de la matrice, joue la nuit (k mod N) + 1) ; une machine à 1 nuit joue tout chaque nuit ; au plus travaux_max_par_nuit travaux d'une machine par nuit (5 machines macOS en même temps au plus sur GitHub : au-delà d'environ 6 heures d'attente, GitHub abandonne les travaux macOS restés sans machine).",
   "crates": {
     "domain": {
       "delai": 30,
@@ -16,11 +16,21 @@
     "api": {
       "delai": 90,
       "machine": "macos-latest",
-      "erreurs_max_par_partie": 20
+      "erreurs_max_par_partie": 25
     },
     "app": {
       "delai": 300,
       "machine": "macos-latest"
+    }
+  },
+  "machines": {
+    "ubuntu-latest": {
+      "nuits": 1,
+      "travaux_max_par_nuit": 30
+    },
+    "macos-latest": {
+      "nuits": 2,
+      "travaux_max_par_nuit": 44
     }
   },
   "groupes": [
@@ -228,20 +238,13 @@
       ]
     },
     {
-      "nom": "infrastructure-calcul-surveillance",
-      "titre": "Infrastructure : calcul des vecteurs, garde du web et surveillance",
+      "nom": "infrastructure-calcul-historique",
+      "titre": "Infrastructure : calcul des vecteurs, garde du web, surveillance et historique des versions",
       "crate": "infrastructure",
       "fichiers": [
         "crates/infrastructure/src/candle_embedder.rs",
         "crates/infrastructure/src/web_guard*",
-        "crates/infrastructure/src/fs_watcher.rs"
-      ]
-    },
-    {
-      "nom": "infrastructure-historique",
-      "titre": "Infrastructure : historique des versions",
-      "crate": "infrastructure",
-      "fichiers": [
+        "crates/infrastructure/src/fs_watcher.rs",
         "crates/infrastructure/src/fs_history.rs"
       ]
     },
@@ -255,18 +258,11 @@
       ]
     },
     {
-      "nom": "infrastructure-claude-lancement",
-      "titre": "Infrastructure : lancement de Claude Code",
+      "nom": "infrastructure-claude",
+      "titre": "Infrastructure : lancement et flux de Claude Code",
       "crate": "infrastructure",
       "fichiers": [
-        "crates/infrastructure/src/claude_code_cli*"
-      ]
-    },
-    {
-      "nom": "infrastructure-claude-flux",
-      "titre": "Infrastructure : flux de Claude Code",
-      "crate": "infrastructure",
-      "fichiers": [
+        "crates/infrastructure/src/claude_code_cli*",
         "crates/infrastructure/src/claude_stream*"
       ]
     },
@@ -287,14 +283,14 @@
       "nom": "infrastructure-autres",
       "titre": "Infrastructure : tout fichier qu'aucun autre groupe ne nomme",
       "crate": "infrastructure",
-      "parties": 4,
+      "parties": 6,
       "autres": true
     },
     {
       "nom": "api-outils-lecture",
       "titre": "API : outils de l'application, lecture et catalogue",
       "crate": "api",
-      "parties": 9,
+      "parties": 8,
       "fichiers": [
         "crates/api/src/session/app_tools.rs",
         "crates/api/src/session/app_tools/catalog.rs",
@@ -307,7 +303,7 @@
       "nom": "api-outils-ecran",
       "titre": "API : outils de l'application, modification et écran",
       "crate": "api",
-      "parties": 6,
+      "parties": 5,
       "fichiers": [
         "crates/api/src/session/app_tools/changing.rs",
         "crates/api/src/session/app_tools/screen.rs"
@@ -317,7 +313,7 @@
       "nom": "api-claude-reglages",
       "titre": "API : Claude, connexion, réglages et espaces de travail",
       "crate": "api",
-      "parties": 7,
+      "parties": 6,
       "fichiers": [
         "crates/api/src/session.rs",
         "crates/api/src/session/claude.rs",
@@ -348,7 +344,7 @@
       "nom": "api-commandes",
       "titre": "API : commandes, erreurs et données échangées",
       "crate": "api",
-      "parties": 9,
+      "parties": 8,
       "fichiers": [
         "crates/api/src/commands.rs",
         "crates/api/src/commands/annotations.rs",
@@ -377,7 +373,7 @@
       "nom": "api-session",
       "titre": "API : session des notes, du sens et de l'historique",
       "crate": "api",
-      "parties": 10,
+      "parties": 8,
       "fichiers": [
         "crates/api/src/session/annotations.rs",
         "crates/api/src/session/attachments.rs",
@@ -407,7 +403,7 @@
       "nom": "api-autres",
       "titre": "API : tout fichier qu'aucun autre groupe ne nomme",
       "crate": "api",
-      "parties": 40,
+      "parties": 33,
       "autres": true
     },
     {
