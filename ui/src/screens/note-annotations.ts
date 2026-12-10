@@ -140,9 +140,9 @@ function displayLink(
   const toggle = () => display?.toggle();
   button?.addEventListener("click", toggle);
   const unwatch = display?.watch(refresh);
-  /** Montre le panneau masqué (un geste qui ouvre une carte). */
+  /** Montre le panneau masqué (un geste qui ouvre une carte, un clic dans un passage), si la colonne annote. */
   const show = () => {
-    if (!panelShown()) display?.choose(true);
+    if (able() && !panelShown()) display?.choose(true);
   };
   return {
     refresh,
@@ -156,10 +156,17 @@ function displayLink(
   };
 }
 
+/** Le passage de l'annotation en attente (`active`), lu dans le texte, pour sa carte ; rien sans elle. */
+function pendingPassage(editor: Editor, active: boolean) {
+  const span = active ? editor.annotations.pending() : null;
+  return span && { passage: editor.content().slice(span.from, span.to), from: span.from };
+}
+
 /**
  * Le panneau des annotations de la colonne, posé dans `zone`, relié à `editor` ; `shown` dit si la colonne montre une
  * note qu'on écrit. Avant la première lecture, le panneau est caché ; à une autre note, il garde sa place (titre seul)
- * jusqu'à la lecture, qui dit si elle est annotable.
+ * jusqu'à la lecture, qui dit si elle est annotable. Un clic dans un passage montre le panneau masqué, puis le fait
+ * défiler jusqu'à la carte du passage (§ 2.2).
  */
 export function createNoteAnnotations(
   zone: HTMLElement,
@@ -192,15 +199,12 @@ export function createNoteAnnotations(
       });
     },
     pending: (active) => {
-      const span = active ? gestures.pending() : null;
-      const pending = span && {
-        passage: editor.content().slice(span.from, span.to),
-        from: span.from,
-      };
+      const pending = pendingPassage(editor, active);
       later(() => panel.pend(pending));
     },
     open: (id) => later(() => panel.edit(id)),
     current: (id) => later(() => panel.current(id)),
+    clicked: (id) => later(() => (link.show(), panel.current(id))),
   });
   return {
     refresh: link.refresh,
@@ -208,7 +212,7 @@ export function createNoteAnnotations(
     open: (id) => link.reveal(gestures.open(id)),
     openAtCursor: () => link.reveal(gestures.openAtCursor()),
     begin(from, to) {
-      if (able()) link.show();
+      link.show();
       return gestures.begin(from, to, () => panel.pendingText());
     },
     settle: () => (gestures.pending() === null ? null : gestures.settle()),

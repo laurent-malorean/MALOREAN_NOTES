@@ -1,6 +1,6 @@
 // Ce que l'éditeur dit de ses annotations à qui l'écoute (le panneau des annotations et son annonce vocale) : chaque
 // nouvelle liste, avec la nature de chacun de ses changements, le début et la fin d'une annotation en attente,
-// l'annotation à ouvrir et celle du passage où est le curseur. Un autre état montré (`editor.show`) remet la liste à
+// l'annotation à ouvrir, celle du passage où est le curseur et celle du passage où l'on clique. Un autre état montré (`editor.show`) remet la liste à
 // « rien de lu ». Aucune règle de lecture ici : on ne compare que des identifiants et des textes rendus par Rust.
 import type { AnnotationType, EditorState, Transaction } from "@codemirror/state";
 import { type EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
@@ -35,6 +35,11 @@ export interface AnnotationsWatcher {
   open?(id: string): void;
   /** Le curseur entre dans le passage de l'annotation `id`, ou sort de tout passage (`null`). */
   current?(id: string | null): void;
+  /**
+   * Un clic (sans Ctrl ni Cmd) a posé la sélection dans le passage de l'annotation `id` ; dit à chaque clic, même quand le
+   * curseur y était déjà (`doc/specs/annotations.md`, § 2.2 : le panneau masqué se montre).
+   */
+  clicked?(id: string): void;
 }
 
 /**
@@ -93,6 +98,13 @@ class Watch {
     if (at === this.at) return;
     this.at = at;
     this.tell((watcher) => watcher.current?.(at));
+  }
+
+  /** Un clic du bouton principal, sans Ctrl (menu du Mac) ni Cmd (lien), qui a laissé la sélection dans un passage. */
+  click(event: MouseEvent, state: EditorState) {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey) return;
+    const at = annotationAt(state);
+    if (at !== null) this.tell((watcher) => watcher.clicked?.(at));
   }
 
   /** Un changement du texte qui ne vient ni de la frappe de l'utilisateur ni d'un geste d'annotation. */
@@ -157,7 +169,14 @@ const passageOf = (state: EditorState, pending: PendingAnnotation) =>
 export function annotationWatch(fromElsewhere: AnnotationType<boolean>) {
   const watchers = new Set<AnnotationsWatcher>();
   return {
-    extension: ViewPlugin.define((view) => new Watch(view, watchers, fromElsewhere)),
+    extension: ViewPlugin.define((view) => new Watch(view, watchers, fromElsewhere), {
+      eventHandlers: {
+        click(event, view) {
+          this.click(event, view.state);
+          return false;
+        },
+      },
+    }),
     /** Dit à qui écoute d'ouvrir l'annotation `id`. */
     open(id: string) {
       for (const watcher of watchers) watcher.open?.(id);
