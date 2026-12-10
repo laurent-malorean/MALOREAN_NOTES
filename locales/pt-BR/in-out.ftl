@@ -1,5 +1,5 @@
 # IN/OUT: a entrada da barra lateral, a tela, a janela de adicionar e editar, os ajustes. Chaves: `in-out-…`.
-# "IN/OUT", "IN", "OUT", "SMALL", "MEDIUM" e "LARGE" são escritos assim em todos os idiomas.
+# “IN/OUT”, “IN”, “OUT”, “SMALL”, “MEDIUM” e “LARGE” são escritos assim em todos os idiomas.
 
 # Entrada da barra lateral
 in-out-entree-aide = Equilibrar o que se aprende e o que se produz
@@ -82,7 +82,7 @@ in-out-aucune-note = Nenhuma nota
 in-out-choisir-une-note = Escolher uma nota…
 in-out-retirer-le-lien = Remover o link
 in-out-texte = Texto
-in-out-supprime = "{ $titre }" movido para a lixeira
+in-out-supprime = “{ $titre }” movido para a lixeira
 
 # Ajustes
 in-out-activer = Ativar o IN/OUT

@@ -1,7 +1,7 @@
-# IN/OUT : l'entrée de la barre latérale, l'écran, la fenêtre d'ajout et de modification, les réglages. Clés : `in-out-…`.
+# IN/OUT: the side entry, the screen, the add and edit window, the settings. Keys: `in-out-…`.
 # "IN/OUT", "IN", "OUT", "SMALL", "MEDIUM" and "LARGE" are written this way in every language.
 
-# Entrée de la barre latérale
+# Side entry
 in-out-entree-aide = Balance what you learn and what you produce
 
 # Screen band
