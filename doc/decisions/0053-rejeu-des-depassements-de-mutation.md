@@ -16,6 +16,10 @@ Constat mesuré le 24/11/2026 : sur la crate `infrastructure`, 89 contrôles sur
 - **Le crochet après commit ne rejoue rien** : il tourne en arrière-plan avec une coupure de 30 s et doit rester court et non bloquant ; un rejeu quadruplé rallongerait un travail qu'on ne surveille pas. Ses dépassements restent comptés dans son bilan.
 - **Nuit** : le rejeu ne porte que sur les dépassements (6 sur 992 à la première exécution), dans la limite des 90 minutes du travail (étape limitée à 75 minutes pour que le bilan soit toujours joint). Durée ajoutée : au plus (nombre de dépassements x 120 s) / 4 tâches en parallèle, soit environ 3 minutes pour 6 dépassements (calcul, pas encore mesuré sur GitHub) ; si le rejeu seul dépasse ce qui reste, l'étape est coupée et le travail échoue.
 
+## Exception du 10/12/2026 : pas de rejeu sur les machines macOS de la nuit (fiche 0184)
+
+Mesuré la nuit du 09/12 : le rejeu a coûté 185 minutes de machine macOS (301 en tout) et n'a tranché que 4 dépassements sur 225 rejoués. Sur macOS (5 machines en même temps au plus), ce temps manque aux travaux restés sans machine. Le réglage `machines.<machine>.rejeu` de `scripts/mutation-groupes.json` dit si les travaux d'une machine rejouent : **Linux oui, macOS non**. Un travail macOS garde ses dépassements tels quels : avertissement chiffré, jamais un succès ni un échec ; son bilan dit `rejeu: false` (avant = après) et le résumé « sans rejeu ». `scripts/ci.sh` (sur le Mac) rejoue toujours, comme décidé plus haut. Vérifié par `scripts/test-ci-mutation-groupes.sh`.
+
 ## Conséquences
 
 - Les survivants cachés derrière un délai trop serré apparaissent à la livraison, sans rejeu à la main.

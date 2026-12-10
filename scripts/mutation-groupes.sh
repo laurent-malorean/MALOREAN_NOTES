@@ -4,7 +4,8 @@
 #                                           (une entrée par partie d'un groupe à parties), ou le seul groupe nommé
 #                                           (toutes ses parties), ou la seule partie nommée, ou « nuit-<k> » : les
 #                                           travaux de la nuit k (fiche 0184) ; erreur si inconnu. Chaque entrée dit
-#                                           sa nuit (champ nuit, de 1 à machines[<machine>].nuits)
+#                                           sa nuit (champ nuit, de 1 à machines[<machine>].nuits) et si elle rejoue
+#                                           ses dépassements (champ rejeu, celui de sa machine : fiches 0053 et 0184)
 #   mutation-groupes.sh nuit <jour>         la nuit k du jour donné (jours depuis le 1er janvier 1970) : jour modulo
 #                                           le plus grand nombre de nuits d'une machine, plus 1
 #   mutation-groupes.sh arguments <groupe>  les arguments de cargo-mutants du groupe, un par ligne : --package <crate>,
@@ -12,6 +13,8 @@
 #                                           chaque fichier nommé par un autre groupe de la crate (groupe « autres »),
 #                                           puis, pour la partie k sur N d'un groupe à parties (« <nom>-<k>sur<N> »),
 #                                           --shard <k-1>/<N> (cargo-mutants compte les parts à partir de 0)
+#   mutation-groupes.sh rejeu <groupe>      « true » si le travail rejoue ses dépassements (machines[<machine>].rejeu
+#                                           de sa machine), « false » sinon (macOS, fiche 0184)
 #   mutation-groupes.sh delai <groupe>      la coupure des erreurs qui bouclent (secondes) de la crate du groupe
 #   mutation-groupes.sh compter [groupe]    le nombre d'erreurs listées de chaque groupe (cargo mutants --list) : lent
 #                                           à compiler presque rien, utile pour dimensionner les groupes
@@ -52,7 +55,7 @@ groupe() {
 # Le plus grand nombre de nuits d'une machine : les nuits vont de 1 à ce nombre (fiche 0184).
 nuits() { jq -e '[.machines[].nuits] | max' "$file"; }
 
-cmd=${1:?commande : matrice | nuit | arguments | delai | compter}
+cmd=${1:?commande : matrice | nuit | arguments | rejeu | delai | compter}
 shift
 case "$cmd" in
   matrice)
@@ -75,7 +78,7 @@ case "$cmd" in
              crate: $g.crate, machine: $f.crates[$g.crate].machine, delai: $f.crates[$g.crate].delai, groupe: $g.nom} ]
       | reduce .[] as $e ({rang: {}, travaux: []};
           ($f.machines[$e.machine].nuits // error("machine sans nuits : \($e.machine)")) as $n
-          | .travaux += [$e + {nuit: ((.rang[$e.machine] // 0) % $n + 1)}]
+          | .travaux += [$e + {nuit: ((.rang[$e.machine] // 0) % $n + 1), rejeu: ($f.machines[$e.machine].rejeu != false)}]
           | .rang[$e.machine] = ((.rang[$e.machine] // 0) + 1))
       | {include: [ .travaux[]
           | select($nuit == 0 or .nuit == (($nuit - 1) % $f.machines[.machine].nuits) + 1)
@@ -103,6 +106,10 @@ case "$cmd" in
     if [ "$part" -gt 0 ]; then
       printf -- '--shard\n%s/%s\n' "$((part - 1))" "$(jq -r '.parties' <<< "$g")"
     fi
+    ;;
+  rejeu)
+    resoudre "${1:?nom du groupe}" > /dev/null
+    "$0" matrice "$1" | jq -r '[.include[].rejeu] | if all then "true" else "false" end'
     ;;
   delai)
     g=$(groupe "${1:?nom du groupe}")
