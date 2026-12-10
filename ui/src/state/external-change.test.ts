@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  differingPart,
   isNoteNotFound,
   isNoteUnreadable,
   keptPosition,
@@ -79,5 +80,39 @@ describe("lecture ratée au changement du disque", () => {
     expect(isNoteUnreadable(new Error("disque illisible"))).toBe(false);
     expect(isNoteUnreadable(null)).toBe(false);
     expect(isNoteUnreadable("erreurs-note-illisible")).toBe(false);
+  });
+});
+
+describe("seul ce qui diffère est remplacé à la relecture", () => {
+  it("garde le début et la fin communs", () => {
+    expect(differingPart("# A\n\nLe texte.\n", "# A bis\n\nLe texte.\n")).toEqual({
+      from: 3,
+      to: 3,
+      insert: " bis",
+    });
+    expect(differingPart("abcXdef", "abcYYdef")).toEqual({ from: 3, to: 4, insert: "YY" });
+    expect(differingPart("abcdef", "abef")).toEqual({ from: 2, to: 4, insert: "" });
+  });
+
+  it("ne change rien pour un texte identique, et remplace tout ce qui n'a rien de commun", () => {
+    expect(differingPart("même", "même")).toEqual({ from: 4, to: 4, insert: "" });
+    expect(differingPart("abc", "xyz")).toEqual({ from: 0, to: 3, insert: "xyz" });
+    expect(differingPart("", "neuf")).toEqual({ from: 0, to: 0, insert: "neuf" });
+    expect(differingPart("vieux", "")).toEqual({ from: 0, to: 5, insert: "" });
+  });
+
+  it("ne compte pas deux fois un morceau à la fois au début et à la fin (texte répété)", () => {
+    expect(differingPart("aa", "aaa")).toEqual({ from: 2, to: 2, insert: "a" });
+    expect(differingPart("aaa", "aa")).toEqual({ from: 2, to: 3, insert: "" });
+  });
+
+  it("ne coupe jamais un caractère écrit sur deux (émoji)", () => {
+    expect(differingPart("x😀y", "x😁y")).toEqual({ from: 1, to: 3, insert: "😁" });
+    expect(differingPart("x😀y", "x😀z")).toEqual({ from: 3, to: 4, insert: "z" });
+    expect(differingPart("\ud83d\ude00", "\ud83e\ude00")).toEqual({
+      from: 0,
+      to: 2,
+      insert: "\ud83e\ude00",
+    });
   });
 });

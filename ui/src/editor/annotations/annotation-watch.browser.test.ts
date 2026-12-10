@@ -137,14 +137,21 @@ describe("la nature de chaque changement de la liste des annotations", () => {
     expect(changes()).toEqual([]);
   });
 
-  it("dit quand une annotation en attente commence et prend fin", async () => {
+  it("dit quand une annotation en attente commence, quand son passage change et quand elle prend fin", async () => {
     const { editor, view, pending } = await watched(PLAIN);
     editor.annotations.begin(3, 9, () => "");
     type(view, 5, "x");
     editor.annotations.abandon();
     editor.annotations.begin(3, 9, () => "");
     erase(view, 3, 10);
-    expect(pending).toEqual([true, false, true, false]);
+    expect(pending).toEqual([true, true, false, true, false]);
+  });
+
+  it("ne redit rien quand le passage en attente se déplace sans changer (frappe avant lui)", async () => {
+    const { editor, view, pending } = await watched(PLAIN);
+    editor.annotations.begin(3, 9, () => "");
+    type(view, 0, "x");
+    expect(pending).toEqual([true]);
   });
 
   it("ne dit plus rien après qu'on a cessé d'écouter", async () => {

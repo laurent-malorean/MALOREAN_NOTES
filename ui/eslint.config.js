@@ -62,6 +62,14 @@ export default tseslint.config(
           message:
             "Une date ou un nombre suit la langue de l'interface : src/i18n/dates.ts (fiche 0120).",
         },
+        {
+          // Remplacer tout le texte d'un éditeur efface ce qui suit ses positions (annotation en attente, annotations
+          // lues, carte en modification, sélection) : une relecture ne remplace que ce qui diffère (fiche 0183).
+          selector:
+            "ObjectExpression:has(> Property[key.name='from'][value.value=0]):has(> Property[key.name='to'][value.property.name='length']):has(> Property[key.name='insert'])",
+          message:
+            "Ne remplacez pas tout le texte : differingPart de src/state/external-change.ts ne remplace que ce qui diffère (fiche 0183).",
+        },
       ],
     },
   },

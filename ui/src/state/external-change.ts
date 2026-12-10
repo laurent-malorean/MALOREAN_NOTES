@@ -61,3 +61,26 @@ export function keptPosition(content: string, line: number, column: number): num
   // Stryker disable next-line OptionalChaining: la ligne visée existe toujours ; TypeScript exige le cas contraire.
   return before + Math.min(column, lines[target - 1]?.length ?? 0);
 }
+
+/** Le code d'un caractère est-il la première ou la seconde moitié d'un caractère écrit sur deux (émoji, etc.) ? */
+const isHighHalf = (code: number) => code >= 0xd800 && code <= 0xdbff;
+const isLowHalf = (code: number) => code >= 0xdc00 && code <= 0xdfff;
+
+/**
+ * Le seul morceau de `before` qui change pour donner `after` : tout sauf leur début et leur fin communs, sans couper un
+ * caractère écrit sur deux. Une relecture ne remplace que lui (fiche 0183).
+ */
+export function differingPart(before: string, after: string) {
+  const shortest = Math.min(before.length, after.length);
+  let start = 0;
+  while (start < shortest && before[start] === after[start]) start++;
+  if (start > 0 && isHighHalf(before.charCodeAt(start - 1))) start--;
+  let end = 0;
+  while (
+    end < shortest - start &&
+    before[before.length - 1 - end] === after[after.length - 1 - end]
+  )
+    end++;
+  if (end > 0 && isLowHalf(before.charCodeAt(before.length - end))) end--;
+  return { from: start, to: before.length - end, insert: after.slice(start, after.length - end) };
+}

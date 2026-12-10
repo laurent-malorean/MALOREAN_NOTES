@@ -50,7 +50,10 @@ export interface AnnotationsPanel {
   readonly element: HTMLElement;
   /** La liste lue (`null` : pas encore lue) et la nature de ses changements, dite aux lecteurs d'écran. */
   show(cards: readonly PanelAnnotation[] | null, changes?: readonly PanelChange[]): void;
-  /** L'annotation en attente (sa carte neuve, vide, prend le focus) ; `null` : elle prend fin. */
+  /**
+   * L'annotation en attente (sa carte neuve, vide, prend le focus) ; `null` : elle prend fin. Déjà en attente, sa carte
+   * cite seulement le passage donné, à sa place : le texte tapé et le focus restent.
+   */
   pend(pending: PanelPending | null): void;
   /** Le texte tapé dans la carte de l'annotation en attente ; vide sans elle. */
   pendingText(): string;
@@ -90,6 +93,7 @@ interface Session {
 
 interface PendingView {
   readonly li: HTMLLIElement;
+  readonly cite: HTMLElement;
   readonly from: number;
   readonly session: Session;
 }
@@ -524,24 +528,41 @@ class Panel implements AnnotationsPanel {
   }
 
   pend(next: PanelPending | null): void {
+    if (next !== null && this.pending !== null) return this.repend(this.pending, next);
     this.dropPending();
     if (next === null) {
       this.chrome();
       return;
     }
     if (this.editing !== null) this.finish(this.editing, "blur");
-    const { li, card, remove } = frame(next.passage);
+    const { li, card, cite, remove } = frame(next.passage);
     card.classList.add("annotation-card-pending");
     const session = this.startSession(null, card, next.passage, "text");
     remove.addEventListener("click", (event) => {
       event.stopPropagation();
       this.finish(session, "escape");
     });
-    this.pending = { li, from: next.from, session };
+    this.pending = { li, cite, from: next.from, session };
     this.layout();
     this.chrome();
     session.field.focus();
     grow(session.field);
+  }
+
+  /** Le passage de l'annotation en attente a changé (relu ailleurs) : sa carte le cite, son texte et le focus restent. */
+  private repend(pending: PendingView, next: PanelPending): void {
+    const { session } = pending;
+    session.card.setAttribute(
+      "aria-label",
+      t("annotations-carte", { passage: quote(next.passage) }),
+    );
+    pending.cite.textContent = t("annotations-citation", { texte: quote(next.passage) });
+    session.field.setAttribute(
+      "aria-label",
+      t("annotations-texte", { passage: quote(next.passage) }),
+    );
+    this.pending = { ...pending, from: next.from };
+    this.layout();
   }
 
   pendingText(): string {

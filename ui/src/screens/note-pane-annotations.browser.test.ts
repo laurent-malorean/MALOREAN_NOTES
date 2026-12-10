@@ -82,8 +82,11 @@ function mount(count = 1, notes: Record<string, string> = { "a.md": NOTE, "b.md"
     EditorView.findFromDOM(
       parts[index]?.element.querySelector(".cm-editor") as HTMLElement,
     ) as EditorView;
-  return { panes, parts, zone, cardsIn, editorView, requests, notes: fake.notes, timer };
+  return { panes, parts, zone, cardsIn, editorView, requests, notes: fake.notes, timer, fake };
 }
+
+const press = (target: Element, key: string) =>
+  target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
 
 const write = (field: HTMLTextAreaElement, text: string) => {
   field.value = text;
@@ -205,5 +208,127 @@ describe("le panneau des annotations d'une colonne", () => {
     expect(editorView(1).state.doc.toString()).toBe("# A\n\nLe client a refusé hier.\n");
     expect(cardsIn(1)).toHaveLength(0);
     expect(zone(1).querySelector(".annotation-input")).toBeNull();
+  });
+});
+
+describe("annoter pendant une relecture de la note (réponses de Rust retardées ou inversées)", () => {
+  /** La note changée ailleurs pendant que la colonne annote : seul son titre change, le passage annoté reste. */
+  const ELSEWHERE = NOTE.replace("# A", "# A bis");
+  const from = NOTE.indexOf("refusé");
+  const shift = ELSEWHERE.length - NOTE.length;
+
+  /** La colonne montre `a.md`, son annotation en attente sur « refusé », le texte « Quand ? » écrit dans sa carte. */
+  async function pending() {
+    const mounted = mount();
+    const pane = mounted.panes[0] as Pane;
+    await pane.load("a.md");
+    await settled();
+    pane.annotations?.begin(from, from + "refusé".length);
+    await settled();
+    write(mounted.zone().querySelector(".annotation-input") as HTMLTextAreaElement, "Quand ?");
+    return { ...mounted, pane, input: () => mounted.zone().querySelector(".annotation-input") };
+  }
+
+  it("garde l'annotation en attente, et son texte, quand la relecture arrive pendant qu'on l'écrit", async () => {
+    const { pane, input, requests, notes, fake } = await pending();
+    const open = fake.hold("lire a.md");
+    const following = pane.followDisk();
+    notes["a.md"] = ELSEWHERE;
+    open();
+    await following;
+    await settled();
+    expect(pane.editor.content()).toBe(ELSEWHERE);
+    expect((input() as HTMLTextAreaElement | null)?.value).toBe("Quand ?");
+    press(input() as HTMLTextAreaElement, "Enter");
+    await settled();
+    expect(lastCommand(requests)).toMatchObject({
+      name: "annotate",
+      text: ELSEWHERE,
+      from: from + shift,
+      to: from + shift + "refusé".length,
+      remark: "Quand ?",
+    });
+  });
+
+  it("la carte en attente cite le passage relu quand la relecture le change, sans perdre son texte ni le focus", async () => {
+    const { pane, input, zone, notes } = await pending();
+    notes["a.md"] = NOTE.replace("refusé", "réfuté");
+    await pane.followDisk();
+    await settled();
+    const card = zone().querySelector(".annotation-card-pending") as HTMLElement;
+    expect(card.querySelector(".annotation-quote")?.textContent).toContain("réfuté");
+    expect(card.getAttribute("aria-label")).toContain("réfuté");
+    expect(input()?.getAttribute("aria-label")).toContain("réfuté");
+    expect((input() as HTMLTextAreaElement).value).toBe("Quand ?");
+    expect(document.activeElement).toBe(input());
+  });
+
+  it("écrit l'annotation validée quand la relecture arrive avant la réponse de Rust", async () => {
+    const { pane, input, requests, notes, cardsIn } = await pending();
+    press(input() as HTMLTextAreaElement, "Enter");
+    await settled();
+    const first = lastCommand(requests);
+    notes["a.md"] = ELSEWHERE;
+    await pane.followDisk();
+    await settled();
+    first.respond(annotatedOutcome(NOTE, from, from + 6, "a-2222", "Quand ?"));
+    await settled();
+    const second = lastCommand(requests);
+    expect(second).toMatchObject({ name: "annotate", text: ELSEWHERE, from: from + shift });
+    second.respond(
+      annotatedOutcome(ELSEWHERE, from + shift, from + shift + 6, "a-2222", "Quand ?"),
+    );
+    await settled();
+    await settled();
+    expect(pane.editor.content()).toContain("==refusé==[^a-2222]");
+    expect(cardsIn().map((card) => card.dataset["annotation"])).toEqual(["a-1111", "a-2222"]);
+  });
+
+  it("ne remontre pas une version du disque lue avant que l'annotation y soit enregistrée", async () => {
+    const { pane, input, requests, notes, fake, timer } = await pending();
+    press(input() as HTMLTextAreaElement, "Enter");
+    await settled();
+    lastCommand(requests).respond(annotatedOutcome(NOTE, from, from + 6, "a-2222", "Quand ?"));
+    await settled();
+    const annotated = pane.editor.content();
+    // La lecture part avant l'enregistrement et rend la version d'avant ; sa réponse arrive après.
+    let answer = () => {};
+    const late = new Promise<void>((resolve) => (answer = resolve));
+    const { readNote } = fake.backend;
+    Object.assign(fake.backend, {
+      readNote: (path: string) => {
+        const before = readNote(path);
+        Object.assign(fake.backend, { readNote });
+        return late.then(() => before);
+      },
+    });
+    const following = pane.followDisk();
+    timer.fire();
+    await settled();
+    expect(notes["a.md"]).toBe(annotated);
+    answer();
+    await following;
+    await settled();
+    expect(pane.editor.content()).toBe(annotated);
+  });
+
+  it("garde ouverte la carte en modification d'une annotation que la relecture ne touche pas", async () => {
+    const { panes, zone, cardsIn, notes } = mount();
+    const pane = panes[0] as Pane;
+    await pane.load("a.md");
+    await settled();
+    (cardsIn()[0]?.querySelector(".annotation-text") as HTMLElement).click();
+    write(zone().querySelector(".annotation-input") as HTMLTextAreaElement, "Prix ou délai ?");
+    const shown: number[] = [];
+    const watching = new MutationObserver(() => shown.push(cardsIn().length));
+    watching.observe(zone(), { childList: true, subtree: true });
+    notes["a.md"] = ELSEWHERE;
+    await pane.followDisk();
+    await settled();
+    watching.disconnect();
+    expect((zone().querySelector(".annotation-input") as HTMLTextAreaElement | null)?.value).toBe(
+      "Prix ou délai ?",
+    );
+    expect(shown).not.toContain(0);
   });
 });

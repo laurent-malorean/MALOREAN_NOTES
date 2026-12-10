@@ -229,6 +229,7 @@ async function buttonScenario(trial: Trial): Promise<void> {
   const editor = view();
   editor.focus();
   editor.dispatch({
+    // eslint-disable-next-line no-restricted-syntax -- le scénario pose son texte de départ, ce n'est pas une relecture
     changes: { from: 0, to: editor.state.doc.length, insert: "mot" },
     selection: { anchor: 0, head: 3 },
   });
