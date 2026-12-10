@@ -23,6 +23,9 @@ readonly WORK="${MUTATION_WORK:-${HOME}/Library/Caches/malorean-notes-mutation}"
 readonly MUTANTS=${MUTANTS_BIN:-cargo mutants}
 readonly DOMAIN_TIMEOUT=30
 mkdir -p "$DIR"
+# Borne mémoire de chaque programme de test (scripts/borne-memoire.sh, fiche 0182) : une erreur qui boucle en
+# remplissant une liste est tuée seule au lieu de remplir la mémoire du Mac.
+export "$(scripts/borne-memoire.sh --variable)" || exit 1
 
 process() {
   local sha=$1 base diff out json total tested missed result=OK details="" stats=""

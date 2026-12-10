@@ -98,6 +98,8 @@ run_mutants() {
   # Les copies mutées se construisent lints coupés (.cargo/mutants.toml, `cap_lints`).
   # Sans dossier de compilation commun : les copies mutées en parallèle le partageraient et leurs résultats
   # se mélangeraient (faux survivants).
+  # Borne mémoire de chaque programme de test (scripts/borne-memoire.sh, fiche 0182), le rejeu compris.
+  export "$(scripts/borne-memoire.sh --variable)" || fail "borne mémoire des tests de la mutation impossible à poser"
   env -u CARGO_TARGET_DIR "${MUTANTS_CMD[@]}" --all-features --jobs 4 "$@" || status=$?
   case "$status" in
     0 | "$MUTANTS_MISSED" | "$MUTANTS_TIMEOUT") ;;
@@ -470,10 +472,11 @@ run_barrier() {
     step "Aucune modification par rapport à HEAD (clone neuf, ou tout est commité) : la barrière joue tout"
   fi
   if touched '^scripts/'; then
-    step "Scripts de CI changés : scénarios de la barrière, du ménage, du rejeu des dépassements et de la copie figée"
+    step "Scripts de CI changés : scénarios de la barrière, du ménage, du rejeu des dépassements, de la borne mémoire et de la copie figée"
     scripts/test-ci-gate.sh
     scripts/test-ci-menage.sh
     scripts/test-ci-rejeu.sh
+    scripts/test-borne-memoire.sh
     scripts/test-ci-copie.sh
     scripts/test-essai-application.sh
   fi
@@ -708,10 +711,11 @@ if [ -f Cargo.toml ]; then
   # Les preuves des scripts de la CI eux-mêmes : la fin de fonction joue tout (le travail de GitHub « compilation
   # depuis zéro » l'appelle sur un clone neuf, fiche 0180). Dans les dépôts jetables de ces preuves (sans Cargo.toml),
   # elles ne se rejouent pas : elles s'appelleraient sans fin.
-  step "Scripts de CI : scénarios de la barrière, du ménage, du rejeu des dépassements, de la copie figée et de l'essai"
+  step "Scripts de CI : scénarios de la barrière, du ménage, du rejeu des dépassements, de la borne mémoire, de la copie figée et de l'essai"
   scripts/test-ci-gate.sh
   scripts/test-ci-menage.sh
   scripts/test-ci-rejeu.sh
+  scripts/test-borne-memoire.sh
   scripts/test-ci-copie.sh
   scripts/test-essai-application.sh
   step "Compilation depuis zéro : travail GitHub hebdomadaire, installation de la page « Démarrer depuis zéro » (fiche 0180)"
