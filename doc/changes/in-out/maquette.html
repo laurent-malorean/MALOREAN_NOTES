@@ -120,6 +120,52 @@ svg.c text{font:10px var(--sans);fill:var(--muted)}
 .lnk{width:16px;height:16px;color:var(--muted);flex:none}
 .empty{text-align:center;color:var(--muted);padding:60px 20px;font-size:var(--ui-label-size)}
 .empty .btn{margin:12px 4px 0}
+
+/* fenêtre d'ajout et de modification (disposition « fenêtre d'action », design system § 5.3) */
+.stage{position:relative;width:1100px;height:700px;max-width:100%;border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 2px 12px #0002;background:var(--bg)}
+.stage .ghost{position:absolute;inset:0;padding:24px;color:var(--muted);font-size:13px}
+.scrim{position:absolute;inset:0;background:#0006}
+.panel{position:absolute;top:0;right:0;bottom:0;width:min(600px,100%);background:var(--bg);border-left:1px solid var(--border);display:flex;flex-direction:column;box-shadow:-4px 0 18px #0003}
+.ph{display:flex;align-items:center;gap:var(--space-s);padding:var(--space-m) var(--space-xl);border-bottom:1px solid var(--border)}
+.ph h3{margin:0;font-size:17px;flex:1}
+.x{width:var(--target-size);height:var(--target-size);border:0;background:none;color:var(--muted);border-radius:6px;font-size:18px;cursor:pointer}
+.x:hover{background:var(--selected);color:var(--text)}
+.pb{flex:1;overflow:auto;padding:var(--space-l) var(--space-xl);display:flex;flex-direction:column;gap:var(--space-l)}
+.f label,.f .lab{display:block;font-size:var(--ui-label-size);font-weight:var(--weight-strong);margin-bottom:6px}
+.f .help{font-size:var(--ui-small-size);color:var(--muted);margin-top:4px}
+.f .err{font-size:var(--ui-small-size);color:var(--danger);margin-top:4px}
+.inp{width:100%;font:14px var(--sans);color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;height:34px;padding:0 10px}
+.inp:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.inp.bad{border-color:var(--danger)}
+textarea.inp{height:110px;padding:8px 10px;resize:vertical}
+.seg2{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.seg2 button{font:var(--ui-label-size) var(--sans);border:0;border-right:1px solid var(--border);background:var(--bg);color:var(--text);padding:0 14px;height:32px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.seg2 button:last-child{border-right:0}
+.seg2 button small{color:var(--muted);font-size:var(--ui-detail-size)}
+.seg2 button[aria-pressed="true"]{background:var(--selected);font-weight:var(--weight-strong)}
+.seg2 button.in[aria-pressed="true"]{background:var(--in-color);color:#fff}
+.seg2 button.out[aria-pressed="true"]{background:var(--out-color);color:#fff}
+.seg2 button[aria-pressed="true"] small{color:inherit;opacity:.85}
+.two{display:flex;gap:var(--space-s)}
+.two select{width:auto;min-width:10rem}
+.linkbox{display:flex;align-items:center;gap:var(--space-s);border:1px solid var(--border);border-radius:6px;height:34px;padding:0 4px 0 10px;font-size:14px}
+.linkbox .t{flex:1;color:var(--accent)}
+.linkbox .none{flex:1;color:var(--muted)}
+.pf{display:flex;align-items:center;gap:var(--space-s);padding:var(--space-m) var(--space-xl);border-top:1px solid var(--border)}
+.pf .grow{flex:1}
+.b{font:var(--ui-label-size) var(--sans);height:32px;padding:0 14px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;font-weight:var(--weight-strong)}
+.b:hover{background:var(--selected)}
+.b.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.b.primary:disabled{opacity:.45;cursor:not-allowed}
+.b.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--border))}
+.b.danger:hover{background:color-mix(in srgb,var(--danger) 10%,var(--bg))}
+.undo{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:8px;padding:8px 14px;font-size:13px;display:flex;gap:14px;align-items:center}
+.undo a{color:var(--bg);font-weight:700;text-decoration:underline;cursor:pointer}
+/* arbre des dossiers */
+.trees{display:flex;gap:24px;flex-wrap:wrap}
+.tree{width:240px;background:var(--side-panel);border:1px solid var(--border);border-radius:10px;padding:var(--space-m) var(--space-s);font-size:var(--ui-label-size);box-shadow:0 2px 12px #0002}
+.tree .folder.hid{color:var(--muted);text-decoration:line-through;opacity:.6}
+.tree .cap{font-size:var(--ui-small-size);color:var(--muted);padding:0 8px 8px}
 </style>
 </head>
 <body>
@@ -177,6 +223,35 @@ svg.c text{font:10px var(--sans);fill:var(--muted)}
   </section>
 </div>
 <div class="tip" id="tip"></div>
+
+<h2 class="doc">La fenêtre d'ajout et de modification</h2>
+<p class="lead">Elle reprend la « fenêtre d'action » du design system (celle d'une action du CRM) : un panneau pleine hauteur collé au bord droit, large de 600 points au plus, sur un fond assombri. Échap ou la croix ferment sans rien changer ; ⌘ Entrée enregistre.</p>
+<div class="toolbar">
+  <span>Cas :</span>
+  <button data-dlg="addin" aria-pressed="true">Ajouter un IN</button>
+  <button data-dlg="addout" aria-pressed="false">Ajouter un OUT</button>
+  <button data-dlg="edit" aria-pressed="false">Modifier un OUT</button>
+  <button data-dlg="error" aria-pressed="false">Titre manquant</button>
+  <button data-dlg="deleted" aria-pressed="false">Après « Supprimer »</button>
+</div>
+<span class="q"><b>À valider 7 — Champs, dans l'ordre :</b> IN ou OUT (boutons segmentés, déjà choisi par « + IN » ou « + OUT », changeable), titre (le focus y va à l'ouverture), taille (SMALL, MEDIUM, LARGE avec leur poids sous le nom), mois et année (deux listes ; le mois courant par défaut ; les mois futurs n'y sont pas), lien vers une note (« Choisir une note… » ouvre le sélecteur de lien existant), texte libre.</span>
+<span class="q"><b>À valider 8 — Erreur :</b> un titre vide : « Enregistrer » reste actif, et un clic met le champ en rouge avec « Le titre est obligatoire. » sous lui ; rien n'est écrit.</span>
+<span class="q"><b>À valider 9 — Supprimer :</b> seulement en modification, à gauche, sans confirmation : l'IN ou l'OUT va à la corbeille, la fenêtre se ferme et un bandeau « Annuler » le remet (comme le retrait d'un favori).</span>
+<div class="stage" id="stage"></div>
+
+<h2 class="doc">Le dossier <code>in-out/</code> dans l'arbre des dossiers</h2>
+<span class="q"><b>À valider 10 — Dossier caché :</b> le dossier <code>in-out/</code> n'apparaît pas dans l'arbre des dossiers (comme le dossier des événements d'un agenda 12) : on y accède par l'entrée « IN/OUT ». Ses fichiers restent trouvés par la recherche et s'ouvrent comme des notes. Si l'on y pose à la main une note ordinaire (ni IN ni OUT), le dossier réapparaît dans l'arbre pour qu'elle reste atteignable.</span>
+<div class="trees">
+  <div class="tree"><div class="cap">Sur le disque</div>
+    <div class="folder">Journal</div><div class="folder">Lectures</div><div class="folder hid">in-out</div><div class="folder">Projets</div></div>
+  <div class="tree"><div class="cap">Dans la barre latérale</div>
+    <div class="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Favoris</div>
+    <div class="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h12M12 4l4 4-4 4M20 16H8M12 12l-4 4 4 4"/></svg>IN/OUT</div>
+    <div class="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>Récentes</div>
+    <div class="stitle">Dossiers</div>
+    <div class="folder">Journal</div><div class="folder">Lectures</div><div class="folder">Projets</div></div>
+</div>
+
 
 <script>
 const W={small:1,medium:3,large:10};
@@ -314,6 +389,43 @@ document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{document.doc
 document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{document.getElementById('win').className='win '+b.dataset.w;document.querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
 document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{state=b.dataset.state;document.querySelectorAll('[data-state]').forEach(x=>x.setAttribute('aria-pressed',x===b));render();});
 sync();
+</script>
+
+<script>
+(function(){
+const MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function monthOpts(sel,y){let o='';for(let m=1;m<=12;m++){if(y===2026&&m>12)break;o+=`<option ${m===sel?'selected':''}>${MONTHS[m-1]}</option>`;}return o;}
+function yearOpts(sel){let o='';for(let y=2026;y>=2016;y--)o+=`<option ${y===sel?'selected':''}>${y}</option>`;return o+'<option>…</option>';}
+function panel(c){
+  const edit=c==='edit'||c==='deleted';
+  const side=c==='addin'?'in':'out';
+  const v=edit?{title:'Réaliser les annotations',size:'medium',m:12,y:2026,link:'Annotations',text:'Panneau à droite du texte, cartes modifiables, outil MCP.'}:{title:c==='error'?'':'',size:'small',m:12,y:2026,link:'',text:''};
+  const titleVal=edit?v.title:(c==='addin'?'Lire « Crafting Interpreters », partie 2':'');
+  const sz=k=>`<button aria-pressed="${v.size===k||(!edit&&c==='addin'&&k==='medium')}">${k.toUpperCase()}<small>${{small:1,medium:3,large:10}[k]} pt${k==='small'?'':'s'}</small></button>`;
+  const fix=(!edit&&c==='addin')?'medium':v.size;
+  return `<div class="ghost">L'écran IN/OUT, derrière.</div><div class="scrim"></div>
+  <aside class="panel" role="dialog" aria-label="${edit?'Modifier un OUT':side==='in'?'Ajouter un IN':'Ajouter un OUT'}">
+    <div class="ph"><h3>${edit?'Modifier un OUT':side==='in'?'Ajouter un IN':'Ajouter un OUT'}</h3><button class="x" title="Fermer (Échap)" aria-label="Fermer">✕</button></div>
+    <div class="pb">
+      <div class="f"><span class="lab">IN ou OUT</span><div class="seg2"><button class="in" aria-pressed="${side==='in'&&!edit}">IN<small>ce qu'on apprend</small></button><button class="out" aria-pressed="${side==='out'||edit}">OUT<small>ce qu'on produit</small></button></div></div>
+      <div class="f"><label for="ti">Titre</label><input id="ti" class="inp ${c==='error'?'bad':''}" value="${titleVal}" placeholder="${side==='in'?'Lire…':'Réaliser…, Écrire…, Sortir…'}">${c==='error'?'<div class="err">Le titre est obligatoire.</div>':''}</div>
+      <div class="f"><span class="lab">Taille</span><div class="seg2">${['small','medium','large'].map(k=>`<button aria-pressed="${fix===k}">${k.toUpperCase()}<small>${{small:1,medium:3,large:10}[k]} pt${k==='small'?'':'s'}</small></button>`).join('')}</div>
+        <div class="help">${side==='in'&&!edit?'SMALL : un article · MEDIUM : une partie de livre · LARGE : un livre':'SMALL : un article · MEDIUM : une fonction · LARGE : une application'}</div></div>
+      <div class="f"><span class="lab">Mois</span><div class="two"><select class="inp" aria-label="Mois">${monthOpts(v.m,v.y)}</select><select class="inp" aria-label="Année">${yearOpts(v.y)}</select></div>
+        <div class="help">Le mois en cours ou un mois passé ; les mois à venir ne sont pas proposés.</div></div>
+      <div class="f"><span class="lab">Lien vers une note <span style="font-weight:400;color:var(--muted)">(facultatif)</span></span>
+        <div class="linkbox">${v.link?`<span class="t">[[${v.link}]]</span><button class="x" title="Retirer le lien" aria-label="Retirer le lien">✕</button>`:'<span class="none">Aucune note</span><button class="b" style="height:26px">Choisir une note…</button>'}</div></div>
+      <div class="f"><label for="tx">Texte <span style="font-weight:400;color:var(--muted)">(facultatif)</span></label><textarea id="tx" class="inp">${v.text}</textarea></div>
+    </div>
+    <div class="pf">${edit?'<button class="b danger">Supprimer</button>':''}<span class="grow"></span><button class="b">Annuler</button><button class="b primary">${edit?'Enregistrer':'Ajouter'}</button></div>
+  </aside>`;
+}
+function show(c){const st=document.getElementById('stage');
+  if(c==='deleted'){st.innerHTML=`<div class="ghost">L'écran IN/OUT : la ligne « Réaliser les annotations » a disparu de décembre 2026, les chiffres et les graphiques sont recalculés.</div><div class="undo">« Réaliser les annotations » mis à la corbeille <a>Annuler</a></div>`;return;}
+  st.innerHTML=panel(c);}
+document.querySelectorAll('[data-dlg]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-dlg]').forEach(x=>x.setAttribute('aria-pressed',x===b));show(b.dataset.dlg);});
+show('addin');
+})();
 </script>
 </body>
 </html>
