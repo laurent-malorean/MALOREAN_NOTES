@@ -260,7 +260,7 @@ test("l'onglet « Codex » a sa rubrique, avec la liste de Codex, ses états et 
   await expect(rows.locator("label")).toHaveText([
     "Google Drive",
     "node_repl",
-    "Google Calendar",
+    "Dropbox",
     "linear",
   ]);
   await expect(section(page).locator(".mcp-hint")).toHaveText([

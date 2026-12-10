@@ -66,7 +66,7 @@ export function fakeMcpServersState(params: URLSearchParams): FakeMcpServers {
     codexMcpServers: {
       known: [
         { ...server("Google Drive", "connected"), name: `${CHATGPT}Google Drive` },
-        { ...server("Google Calendar", "toConnect"), name: `${CHATGPT}Google Calendar` },
+        { ...server("Dropbox", "toConnect"), name: `${CHATGPT}Dropbox` },
         server("node_repl", "connected", false),
         server("linear", "toConnect", false),
       ],
