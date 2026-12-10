@@ -26,6 +26,11 @@
   - L'échec du 03/12 (charge 57, suite entière) n'a pas été reproduit sous cette charge : la preuve est que le temps de l'ancien test suit la charge (×3 entre 68 et 145) parce qu'il attend le vrai moteur, avec une marge fixe d'une seconde, alors que le nouveau ne dépend plus d'elle (52 à 56 ms partout).
 - Pendant les 2e et 3e passages de toute la suite, 24 tests de clic et de survol (boutons, fenêtres de dialogue, cahier de recherche, agenda) ont échoué (aucun au 1er passage). Ces passages étaient lancés hors de `scripts/ci.sh`, donc sans `caffeinate` (`code.md`, « Temps de la CI », session du Mac inactive) ; leur cause n'est pas cherchée ici.
 
+## Autre test lié au temps, trouvé pendant la fin de fonction (10/12)
+
+- « Au clavier : Échap puis Tab passe du texte à la première carte » (panneau des annotations) a échoué une fois pendant `--fonction`, machine chargée par d'autres agents : le focus restait dans l'éditeur. Cause : CodeMirror ne laisse Tab quitter l'éditeur que dans les 2 secondes qui suivent Échap (horloge `Date.now`) ; la touche Tab, envoyée par le navigateur de test, arrivait plus tard. Preuve : la même suite de touches avec 2,1 s d'attente entre Échap et Tab échoue de la même façon avec l'horloge réelle et réussit avec l'horloge figée.
+- Correction : l'horloge (`Date` seule) est figée le temps des deux touches ; le test vérifie le chemin au clavier, pas la vitesse de la frappe. Aucun délai allongé. Sous la même charge (30 `yes`, charge moyenne de 17 à 117), 10 passages réussis sur 10, en 77 à 488 ms.
+
 ## Limites et ce qui reste à voir au premier lancement
 
 - Le premier vrai lancement se fera après la fusion dans `main` (planning et bouton « Run workflow » ne lisent que `main`). Durée, réussite et éventuels écarts de la machine GitHub ne sont pas encore mesurés.
