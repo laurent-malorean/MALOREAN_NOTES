@@ -9,7 +9,7 @@ export type FileContentType = Exclude<ContentTypeItem, "entry" | "node">;
 
 type PaletteColor = (typeof PALETTE)[number];
 
-/** La couleur de chaque type : une par famille, les fiches d'un CRM et les événements d'un agenda 12 gardent celle de leur conteneur, le reporting de la semaine a celle de l'Agenda 12. */
+/** La couleur de chaque type : une par famille, les fiches d'un CRM et les événements d'un agenda 12 gardent celle de leur conteneur, le reporting de la semaine a celle de l'Agenda 12 ; un IN est bleu et un OUT orange, comme sur l'écran de l'IN/OUT. */
 export const TYPE_COLORS: Readonly<Record<FileContentType, PaletteColor>> = {
   note: "ardoise",
   researchNotebook: "bleu",
@@ -23,6 +23,8 @@ export const TYPE_COLORS: Readonly<Record<FileContentType, PaletteColor>> = {
   agenda12: "turquoise",
   agenda12Event: "turquoise",
   reporting: "turquoise",
+  in: "bleu",
+  out: "orange",
 };
 
 /** La couleur d'un type de contenu ; celle de la note pour un type inconnu, à venir, ou absent. */

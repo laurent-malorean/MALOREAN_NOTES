@@ -123,6 +123,17 @@
     var(--button-hover-shade) var(--button-hover-amount)
   );
 
+  /* IN/OUT (spécification `doc/specs/in-out.md` § 9.1, design-system.md § 2.5) : IN en bleu, OUT en orange, deux
+     couleurs de la palette employées telles quelles ; une pastille est une teinte de sa couleur sous le texte du thème,
+     lisible en clair comme en sombre ; un mois pas encore arrivé est grisé ; les lignes de repère des graphiques. */
+  --in-out-in: var(--palette-bleu);
+  --in-out-out: var(--palette-orange);
+  --in-out-in-tint: color-mix(in srgb, var(--in-out-in) 22%, var(--bg));
+  --in-out-out-tint: color-mix(in srgb, var(--in-out-out) 22%, var(--bg));
+  --in-out-future-month: color-mix(in srgb, var(--selected) 45%, transparent);
+  --in-out-chart-grid: color-mix(in srgb, var(--border) 80%, transparent);
+  --in-out-chart-height: 190px;
+
   /* Déplacer un bloc de texte : le bloc glissé est voilé aux couleurs du fond (fiche 0106) */
   --block-dragged-veil: color-mix(in srgb, var(--bg) 65%, transparent);
 

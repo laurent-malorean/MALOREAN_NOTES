@@ -68,7 +68,7 @@ Une seule recherche, une seule liste : en haut les notes qui contiennent les mot
 
 ### Pilotable par un agent IA (MCP)
 
-L'application offre ses actions aux IA par un serveur [MCP](https://modelcontextprotocol.io) local : 75 outils pour chercher, lire, créer, ranger et modifier les notes, les cartes mentales, les cahiers, les canvas et le CRM. Un agent fait donc tout ce que fait l'utilisateur, avec les mêmes règles. La liste complète des outils et leurs paramètres : [`doc/mcp/`](doc/mcp/).
+L'application offre ses actions aux IA par un serveur [MCP](https://modelcontextprotocol.io) local : 79 outils pour chercher, lire, créer, ranger et modifier les notes, les cartes mentales, les cahiers, les canvas et le CRM. Un agent fait donc tout ce que fait l'utilisateur, avec les mêmes règles. La liste complète des outils et leurs paramètres : [`doc/mcp/`](doc/mcp/).
 
 - **Branchement en deux clics** : dans les Réglages, catégorie « Brancher une IA », créez une clé de branchement, puis copiez le bloc prêt à coller pour Claude (`.mcp.json`) ou pour Codex (`~/.codex/config.toml`). Pas à pas : [`doc/guide/ia.md`](doc/guide/ia.md#brancher-une-ia-extérieure).
 - **Sous votre contrôle** : aucun port réseau ouvert ; vous cochez les espaces de travail ouverts aux IA ; révoquer la clé coupe tout de suite les IA branchées.

@@ -19,6 +19,7 @@ function setup() {
     search: { type: (query) => log.push(`chercher ${query}`) },
     trash: { show: async () => void log.push("corbeille") },
     favorites: { open: async () => void log.push("favoris") },
+    inOut: { open: async () => void log.push("IN/OUT") },
     folders: { startCreation: () => log.push("nouveau dossier") },
     screen: recordedScreen().screen,
     templates: { newNote: async () => void log.push("note depuis un modèle") },
@@ -42,12 +43,14 @@ describe("boutons de la fenêtre", () => {
     const { layout, log } = setup();
     layout.addButton.click();
     layout.favoritesButton.click();
+    layout.inOutButton.click();
     layout.trashButton.click();
     layout.newFolderButton.click();
     await settle();
     expect(log).toEqual([
       "ajouter un espace de travail",
       "favoris",
+      "IN/OUT",
       "corbeille",
       "nouveau dossier",
     ]);

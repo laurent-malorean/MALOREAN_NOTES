@@ -504,3 +504,38 @@ fn a_file_written_before_the_interface_language_reads_as_automatic() {
     let (_dir, preferences) = written("{ \"meaning_model\": \"e5-large\" }");
     assert_eq!(preferences.interface_language().unwrap(), None);
 }
+
+#[test]
+fn the_in_out_settings_are_written_only_where_they_differ_and_an_unreadable_weight_is_the_default()
+{
+    use domain::in_out::{InOutSettings, Weight, Weights};
+    let (dir, preferences) = written(
+        r#"{ "workspaces": [
+            { "name": "Notes", "folder": "/Users/moi/Notes",
+              "in_out": { "active": true, "small": 0, "medium": 7, "large": 101 } }
+        ] }"#,
+    );
+    let name = WorkspaceName::new("Notes").unwrap();
+    let workspaces = preferences.workspaces().unwrap();
+    let read = workspaces.in_out_settings(&name);
+    assert_eq!(
+        read,
+        InOutSettings {
+            active: true,
+            weights: Weights {
+                medium: Weight::new(7).unwrap(),
+                ..Weights::default()
+            },
+        }
+    );
+    preferences.save_workspaces(&workspaces).unwrap();
+    let text = std::fs::read_to_string(dir.path().join("preferences.json")).unwrap();
+    assert!(text.contains(r#""medium": 7"#), "{text}");
+    assert!(!text.contains("small") && !text.contains("large"), "{text}");
+    let off = workspaces
+        .choosing_in_out_settings(&name, InOutSettings::default())
+        .unwrap();
+    preferences.save_workspaces(&off).unwrap();
+    let text = std::fs::read_to_string(dir.path().join("preferences.json")).unwrap();
+    assert!(!text.contains("in_out"), "{text}");
+}

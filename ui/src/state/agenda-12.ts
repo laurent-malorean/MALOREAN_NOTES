@@ -83,7 +83,7 @@ export function summaryDate({ month, day, year, end }: Agenda12EventItem): strin
   if (day === null) {
     return year === null
       ? monthNameOf(month)
-      : t("agenda-date-mois-annee", { mois: monthNameOf(month), annee: String(year) });
+      : t("commun-mois-annee", { mois: monthNameOf(month), annee: String(year) });
   }
   if (end === null) return dayMonth(day, month, year);
   if (end.month === month) return dayRange(day, end.day, month, year);

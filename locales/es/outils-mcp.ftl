@@ -106,3 +106,7 @@ outils-mcp-add-agenda-12-event = Añade un evento a una Agenda 12.
 outils-mcp-close-agenda-12-event = Finaliza un evento, con o sin copia para el año siguiente.
 outils-mcp-find-or-create-reporting = Encuentra el informe semanal de una semana o lo crea si no existe.
 outils-mcp-add-reporting-entry = Añade una línea a la sección de un día del informe semanal, y lo crea si no existe.
+outils-mcp-read-in-out = Lee las cifras del IN/OUT de un periodo, con sus IN y sus OUT.
+outils-mcp-add-in-or-out = Añade un IN o un OUT al IN/OUT.
+outils-mcp-change-in-or-out = Modifica un IN o un OUT del IN/OUT.
+outils-mcp-delete-in-or-out = Mueve un IN o un OUT del IN/OUT a la papelera.

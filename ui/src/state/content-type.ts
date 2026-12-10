@@ -19,6 +19,8 @@ const LABELS: Record<ContentTypeItem, () => string> = {
   agenda12: () => t("commun-type-agenda-12"),
   agenda12Event: () => t("menus-type-evenement"),
   reporting: () => t("commun-type-reporting"),
+  in: () => t("commun-type-in"),
+  out: () => t("commun-type-out"),
 };
 
 /** Le nom montré d'un type de contenu, sur chaque résultat de recherche. */
@@ -57,6 +59,8 @@ const ICONS: Record<ContentTypeItem, NewContentIcon> = {
   agenda12: "agenda-12",
   agenda12Event: "agenda-12",
   reporting: "agenda-12",
+  in: "in-out",
+  out: "in-out",
 };
 
 /** Le dessin du type de contenu d'un résultat de recherche. */

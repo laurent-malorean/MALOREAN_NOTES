@@ -152,6 +152,7 @@ impl HasErrorText for AppError {
             Self::EventUnreadable(error) => error.error_text(),
             Self::EventTitle(error) => error.error_text(),
             Self::EventDate(error) => error.error_text(),
+            Self::InOut(error) => error.error_text(),
             Self::Meaning(error) => error.error_text(),
             Self::MeaningIndex(error) => error.error_text(),
             Self::WorkspaceNotAllowed { .. }

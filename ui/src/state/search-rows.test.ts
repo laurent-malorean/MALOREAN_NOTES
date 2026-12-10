@@ -45,6 +45,8 @@ describe("familles de contenus", () => {
     expect(familyOf("agenda12Event")).toBe("agenda");
     expect(familyOf("note")).toBe("note");
     expect(familyOf("reporting")).toBe("note");
+    expect(familyOf("in")).toBe("note");
+    expect(familyOf("out")).toBe("note");
   });
 });
 

@@ -22,6 +22,7 @@ mod crm_trash;
 mod favorites;
 mod folders;
 mod history;
+mod in_out;
 mod language;
 mod mcp_servers;
 mod meaning;

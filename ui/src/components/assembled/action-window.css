@@ -1,0 +1,76 @@
+/* Fenêtre d'action (design system § 5.3, fiche 0084) : un panneau à droite de la fenêtre, sur toute sa hauteur.
+   Couleurs et polices viennent du thème ; les espacements, de la grille de 4 points du thème (--space-*).
+   Couche des fenêtres : au-dessus des colonnes et de la bande du haut, sous les menus et les messages. */
+.action-window {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-windows);
+  display: flex;
+  justify-content: flex-end;
+  font-family: var(--sans);
+}
+.action-window-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--shadow);
+}
+.action-window-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(600px, 100%);
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--ui-text-size);
+  line-height: var(--ui-line-height);
+  border-left: 1px solid var(--border);
+  box-shadow: -6px 0 24px var(--shadow);
+  outline: none;
+}
+.action-window-head,
+.action-window-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  padding: var(--space-m) var(--space-xl);
+}
+.action-window-head {
+  border-bottom: 1px solid var(--border);
+}
+.action-window-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--ui-title-size);
+  overflow-wrap: anywhere;
+}
+.action-window-close svg {
+  width: 16px;
+  height: 16px;
+}
+.action-window-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-l);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-l) var(--space-xl);
+}
+.action-window-foot {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+}
+.action-window-foot-start,
+.action-window-foot-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+}
+.action-window-foot-end {
+  margin-left: auto;
+}

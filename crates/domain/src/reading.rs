@@ -99,7 +99,11 @@ pub struct ReadableNote {
 pub fn readable(kind: ContentType, content: &str) -> Result<ReadableNote, RefusedReading> {
     if !matches!(
         kind,
-        ContentType::Note | ContentType::Agenda12Event | ContentType::Reporting
+        ContentType::Note
+            | ContentType::Agenda12Event
+            | ContentType::Reporting
+            | ContentType::In
+            | ContentType::Out
     ) {
         return Err(RefusedReading::NotANote(kind));
     }
@@ -179,7 +183,11 @@ mod tests {
             let refused = readable(kind, "# Titre");
             if matches!(
                 kind,
-                ContentType::Note | ContentType::Agenda12Event | ContentType::Reporting
+                ContentType::Note
+                    | ContentType::Agenda12Event
+                    | ContentType::Reporting
+                    | ContentType::In
+                    | ContentType::Out
             ) {
                 assert!(refused.is_ok());
             } else {

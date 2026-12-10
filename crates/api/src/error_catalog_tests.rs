@@ -14,6 +14,7 @@ use domain::agenda_12::{DateError, EventUnreadable, TitleError};
 use domain::crm::{BodyError, InvalidDay, NameError, StageError};
 use domain::export::InvalidExportDestination;
 use domain::history::{InvalidVersion, Version};
+use domain::in_out::InOutError;
 use domain::voice_input::VoiceFailure;
 use domain::voice_shortcut::ShortcutError;
 use domain::{
@@ -145,6 +146,10 @@ fn tool_only_errors() -> Vec<AppError> {
         },
         domain::replacing::RefusedReplacement::EmptyText.into(),
         domain::reporting::RefusedReportingLine::Empty.into(),
+        InOutError::UnknownKind("x".into()).into(),
+        InOutError::UnknownSize("x".into()).into(),
+        InOutError::WeightOutOfRange(0).into(),
+        InOutError::UnknownPeriod("x".into()).into(),
     ]
 }
 
@@ -212,6 +217,19 @@ fn voice_and_crm_errors() -> Vec<AppError> {
         errors.push(body.into());
     }
     errors
+}
+
+fn in_out_errors() -> Vec<AppError> {
+    [
+        InOutError::Inactive,
+        InOutError::FutureMonth,
+        InOutError::InvalidMonth,
+        InOutError::NotAnInOrOut,
+        InOutError::Gone,
+    ]
+    .into_iter()
+    .map(AppError::from)
+    .collect()
 }
 
 fn agenda_and_meaning_errors() -> Vec<AppError> {
@@ -324,6 +342,7 @@ fn api_errors() -> Vec<ApiError> {
     errors.extend(voice_and_crm_errors().into_iter().map(ApiError::from));
     errors.extend(filled_folder_errors().into_iter().map(ApiError::from));
     errors.extend(agenda_and_meaning_errors().into_iter().map(ApiError::from));
+    errors.extend(in_out_errors().into_iter().map(ApiError::from));
     errors.extend(assistant_errors().into_iter().map(ApiError::from));
     errors.extend([
         ApiError::from(ClaudeError::Missing),

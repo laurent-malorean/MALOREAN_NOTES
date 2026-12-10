@@ -17,16 +17,14 @@ fn integer(description: &str) -> Value {
     json!({ "type": "integer", "description": description })
 }
 
-/// Ce que fait l'un des trois outils de l'agenda 12, et l'entrée qu'il attend ; le dernier à qui le
-/// catalogue demande, après ceux du CRM.
+/// Ce que fait l'un des trois outils de l'agenda 12, et l'entrée qu'il attend ; le catalogue lui
+/// demande après ceux du CRM, et il passe la main à ceux de l'IN/OUT.
 pub(super) fn described(tool: AppTool) -> Described {
     match tool {
         AppTool::ReadAgenda12 => read_agenda_12(),
         AppTool::AddAgenda12Event => add_agenda_12_event(),
         AppTool::CloseAgenda12Event => close_agenda_12_event(),
-        _ => unreachable!(
-            "un outil qui n'est ni du CRM ni de l'agenda 12 est décrit par le catalogue"
-        ),
+        _ => super::in_out::described(tool),
     }
 }
 

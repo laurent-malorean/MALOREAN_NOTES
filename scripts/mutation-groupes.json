@@ -294,7 +294,7 @@
       "nom": "api-outils-lecture",
       "titre": "API : outils de l'application, lecture et catalogue",
       "crate": "api",
-      "parties": 9,
+      "parties": 10,
       "fichiers": [
         "crates/api/src/session/app_tools.rs",
         "crates/api/src/session/app_tools/catalog.rs",
@@ -407,7 +407,7 @@
       "nom": "api-autres",
       "titre": "API : tout fichier qu'aucun autre groupe ne nomme",
       "crate": "api",
-      "parties": 40,
+      "parties": 43,
       "autres": true
     },
     {

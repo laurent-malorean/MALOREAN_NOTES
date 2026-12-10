@@ -37,6 +37,8 @@ pub enum AppToolPart {
     Agenda12,
     /// Le reporting de la semaine.
     Reporting,
+    /// L'IN/OUT.
+    InOut,
 }
 
 // Les outils de chaque partie, dans l'ordre de sa page de `doc/mcp/`.
@@ -134,10 +136,16 @@ const AGENDA_12: &[AppTool] = &[
     AppTool::CloseAgenda12Event,
 ];
 const REPORTING: &[AppTool] = &[AppTool::FindOrCreateReporting, AppTool::AddReportingEntry];
+const IN_OUT: &[AppTool] = &[
+    AppTool::ReadInOut,
+    AppTool::AddInOrOut,
+    AppTool::ChangeInOrOut,
+    AppTool::DeleteInOrOut,
+];
 
 impl AppToolPart {
     /// Les parties, dans l'ordre de `doc/mcp/README.md`.
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 16] = [
         Self::WorkspacesAndScreen,
         Self::Search,
         Self::Notes,
@@ -153,6 +161,7 @@ impl AppToolPart {
         Self::Crm,
         Self::Agenda12,
         Self::Reporting,
+        Self::InOut,
     ];
 
     /// Son identifiant, qui ne change jamais : l'interface en tire le titre de la partie dans le catalogue.
@@ -174,6 +183,7 @@ impl AppToolPart {
             Self::Crm => "crm",
             Self::Agenda12 => "agenda-12",
             Self::Reporting => "reporting",
+            Self::InOut => "in-out",
         }
     }
 
@@ -196,6 +206,7 @@ impl AppToolPart {
             Self::Crm => CRM,
             Self::Agenda12 => AGENDA_12,
             Self::Reporting => REPORTING,
+            Self::InOut => IN_OUT,
         }
     }
 }

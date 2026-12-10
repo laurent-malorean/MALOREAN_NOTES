@@ -30,8 +30,10 @@ export interface Layout {
   /** Le choix du tri de la liste, au-dessus de la liste des notes. */
   readonly noteOrder: HTMLSelectElement;
   readonly newFolderButton: HTMLButtonElement;
-  /** L'entrée « Favoris », en tête de la barre latérale, au-dessus de « Récentes » : ouvre la note des favoris. */
+  /** L'entrée « Favoris », en tête de la barre latérale, au-dessus de « IN/OUT » : ouvre la note des favoris. */
   readonly favoritesButton: HTMLButtonElement;
+  /** L'entrée « IN/OUT », juste sous « Favoris » : ouvre l'écran de l'IN/OUT, ou ses réglages s'il n'est pas activé. */
+  readonly inOutButton: HTMLButtonElement;
   readonly trashButton: HTMLButtonElement;
   /** Le champ de recherche, dans la bande du haut, rangé à droite, avant le bloc d'outils d'affichage. */
   readonly searchField: HTMLInputElement;
@@ -120,6 +122,7 @@ const foldersHtml = (): string => `
         </header>
         <nav class="side-shortcuts">
           ${buttonSlot("favorites")}
+          ${buttonSlot("inOut")}
           ${buttonSlot("recent")}
         </nav>
         <div class="side-heading">
@@ -242,6 +245,9 @@ function layoutButtons(): Record<string, HTMLButtonElement> {
     favorites: sideEntry("favorites", "star", t("commun-favoris"), {
       help: t("fenetre-favoris-aide"),
     }),
+    inOut: sideEntry("inOut", "in-out", t("commun-type-in-out"), {
+      help: t("in-out-entree-aide"),
+    }),
     recent: sideEntry("recent", "history", t("commun-recentes"), {
       help: t("fenetre-recentes-aide"),
     }),
@@ -285,7 +291,7 @@ export function createLayout(root: HTMLElement): Layout {
     tagFilter: find(".tag-filter"),
     noteOrder: find(".note-order select"),
     newFolderButton: find("[data-new-folder]"),
-    favoritesButton: find("[data-favorites]"),
+    ...{ favoritesButton: find("[data-favorites]"), inOutButton: find("[data-in-out]") },
     trashButton: find("[data-trash]"),
     searchField: find(".search-field"),
     searchWindow: find(".search-window"),

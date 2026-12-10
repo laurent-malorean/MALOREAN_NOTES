@@ -35,8 +35,10 @@ fn each_tool_is_described_by_its_name_and_an_object_schema() {
                 "tags" | "projects" | "people" | "linked_notes" | "cards" => "array",
                 "limit" | "x" | "y" | "width" | "height" | "list" | "item" | "comment"
                 | "index" => "integer",
+                "months" => "integer",
                 "month" | "day" | "year" | "end_day" | "end_month"
-                    if tool.name().contains("agenda_12") =>
+                    if tool.name().contains("agenda_12")
+                        || tool.part() == domain::app_tool_part::AppToolPart::InOut =>
                 {
                     "integer"
                 }

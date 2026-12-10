@@ -40,13 +40,13 @@ for inconnu in domaine-canvas-3sur2 domaine-canvas-0sur2 domaine-canvas-1sur3 do
   if $G matrice "$inconnu" >/dev/null 2>&1; then fail "matrice : une partie qui n'existe pas est refusée : $inconnu"; fi
 done
 [ "$($G delai domaine-canvas-1sur2)" = 30 ] && [ "$($G delai domaine-canvas)" = 30 ] || fail "délai du domaine"
-[ "$($G delai api-autres-40sur40)" = 90 ] || fail "délai d'une partie : celui de la crate"
+[ "$($G delai api-autres-43sur43)" = 90 ] || fail "délai d'une partie : celui de la crate"
 entier=$($G arguments domaine-canvas)
 grep -q -e '--shard' <<< "$entier" && fail "le groupe entier n'a pas de --shard"
 [ "$($G arguments domaine-canvas-1sur2 | tail -2 | paste -sd' ' -)" = "--shard 0/2" ] || fail "la partie 1 sur 2 : --shard 0/2"
 [ "$($G arguments domaine-canvas-2sur2 | tail -2 | paste -sd' ' -)" = "--shard 1/2" ] || fail "la partie 2 sur 2 : --shard 1/2"
-[ "$($G arguments api-autres-3sur40 | tail -2 | paste -sd' ' -)" = "--shard 2/40" ] || fail "le groupe « autres » se joue aussi en parties"
-autres=$($G arguments api-autres-3sur40)
+[ "$($G arguments api-autres-3sur43 | tail -2 | paste -sd' ' -)" = "--shard 2/43" ] || fail "le groupe « autres » se joue aussi en parties"
+autres=$($G arguments api-autres-3sur43)
 grep -q -e '--exclude' <<< "$autres" || fail "une partie du groupe « autres » exclut les fichiers des autres groupes"
 
 # 2. fichier sain

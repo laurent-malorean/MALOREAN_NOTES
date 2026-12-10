@@ -26,7 +26,7 @@ mod search_text;
 mod stage;
 mod tally;
 mod text;
-mod under_title;
+pub(crate) mod under_title;
 mod week;
 
 pub use action::{Action, ActionPerson, Channel};
