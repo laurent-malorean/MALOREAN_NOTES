@@ -1,6 +1,6 @@
 # Inbox
 
-Spécification fonctionnelle rédigée le 10/12/2026 avec l'utilisateur ; **le fonctionnement est validé par l'utilisateur le 10/12** (questions et réponses du jour). **Les écrans restent à dessiner** sur une maquette (§ 9). Le format des fichiers sera décrit dans `doc/format/inbox.md`, seule référence sur ce point. Ce document se lit seul.
+Spécification fonctionnelle rédigée le 10/12/2026 avec l'utilisateur ; **le fonctionnement est validé par l'utilisateur le 10/12** (questions et réponses du jour). **Les écrans sont validés le 10/12** sur leur maquette (§ 9). Le format des fichiers sera décrit dans `doc/format/inbox.md`, seule référence sur ce point. Ce document se lit seul.
 
 ## 1. Idée
 
@@ -96,7 +96,7 @@ L'élément va à la corbeille, sans confirmation ; un bandeau « Annuler » le 
 
 ## 9. Écrans
 
-À dessiner sur une maquette, à faire valider par l'utilisateur (thèmes clair et sombre, fenêtres de 900×600, 1100×700 et 1500×900, état vide).
+Validés par l'utilisateur le 10/12/2026 sur la maquette `doc/changes/inbox/maquette.html` (thèmes clair et sombre, fenêtres de 900×600, 1100×700 et 1500×900, élément coupé, fichiers glissés, fichier refusé, après suppression, état vide ; ouverture d'un texte et d'une image ; collage de chaque sorte ; réglages ; dossier caché). La liste est centrée, large de 860 points au plus. Les boutons « Couper » et « Supprimer » d'une carte apparaissent au survol et au focus clavier. Le compteur de la barre latérale est une pastille grise. Un texte s'ouvre dans la fenêtre d'action du design system, modifiable sur place et enregistré au fil de la frappe, avec « Supprimer » et « Couper » en pied ; une image s'ouvre en grand sur fond noir. Un collage réussi est confirmé par une notification verte qui donne le nombre d'éléments restants.
 
 ### 9.1 Écran de l'Inbox
 
