@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createConversationTabsView, type ShownConversationTab } from "./claude-tabs-view";
 import "../theme.css";
 import "../style.css";
+import { scrollEnd } from "../../test-support/scroll-events";
 
 const BAR_WIDTH = 320;
 let bar: HTMLElement;
@@ -115,10 +116,14 @@ describe("barre des onglets de conversation : flèches", () => {
   it("un clic fait défiler d'un onglet, vers la droite puis vers la gauche", async () => {
     show(many(30, 1));
     const step = tabs()[0]?.getBoundingClientRect().width as number;
+    let ended = scrollEnd(scroller());
     arrow("right").click();
-    await vi.waitFor(() => expect(scroller().scrollLeft).toBeCloseTo(step, 0));
+    await ended;
+    expect(scroller().scrollLeft).toBeCloseTo(step, 0);
+    ended = scrollEnd(scroller());
     arrow("left").click();
-    await vi.waitFor(() => expect(scroller().scrollLeft).toBe(0));
+    await ended;
+    expect(scroller().scrollLeft).toBe(0);
     expect(shown).toEqual([]);
   });
 
