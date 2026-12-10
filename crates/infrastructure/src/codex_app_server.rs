@@ -22,7 +22,7 @@ use crate::assistant_program::{
 };
 use crate::claude_code_cli::{AppToolsRelay, claude_folders};
 use crate::claude_server_access::neutral_folder;
-use crate::codex_channel::{Channel, STATUS_PAGES, answer, server_statuses};
+use crate::codex_channel::{AFTER_STATUS_PAGES, Channel, answer, server_statuses};
 use crate::codex_launch::{
     LAUNCH, ThreadLaunch, approval, codex_effort, initialize, initialized, request, thread, turn,
     unknown, user_servers,
@@ -319,8 +319,8 @@ impl Codex for CodexAppServer {
             let statuses = server_statuses(channel)?;
             let installed = channel
                 .call(
-                    STATUS_PAGES + 3,
-                    &request(STATUS_PAGES + 3, "app/installed", json!({})),
+                    AFTER_STATUS_PAGES,
+                    &request(AFTER_STATUS_PAGES, "app/installed", json!({})),
                 )
                 .and_then(Result::ok)
                 .unwrap_or_default();

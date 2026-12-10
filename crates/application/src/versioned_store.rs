@@ -517,4 +517,24 @@ mod tests {
             .unwrap();
         assert_eq!(kept(&history.kept, "b.md").as_deref(), Some("a.md"));
     }
+
+    #[test]
+    fn a_history_left_behind_stays_when_a_folder_of_the_same_name_moves_elsewhere() {
+        let (store, history) = flaky(&["a.md", "Vieux/x.md"]);
+        store
+            .trash_folder(&folder("Vieux"), &folder("Travail"))
+            .unwrap();
+        store.create_folder(&folder("Travail")).unwrap();
+        store
+            .move_note(&path("a.md"), &path("Travail/a.md"))
+            .unwrap();
+        history.fail(false);
+        store
+            .restore_folder(&folder("Travail"), &folder("Ancien"))
+            .unwrap();
+        store
+            .move_note(&path("Travail/a.md"), &path("b.md"))
+            .unwrap();
+        assert_eq!(kept(&history.kept, "b.md").as_deref(), Some("a.md"));
+    }
 }
