@@ -42,6 +42,17 @@ impl CodexModel {
     }
 }
 
+/// Combien Codex réfléchit et travaille avant de répondre : les niveaux communs avec Claude, ou
+/// « Ultra », le plus haut, que seuls certains modèles de Codex déclarent (réflexion maximale avec
+/// délégation automatique à des sous-agents).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum CodexEffort {
+    /// Un niveau commun avec Claude.
+    Common(Effort),
+    /// Le plus haut, au-dessus de « Max ».
+    Ultra,
+}
+
 /// Les réglages d'un tour de Codex : le modèle et le niveau d'effort ; sans l'un ou l'autre, Codex
 /// garde son propre choix. Les modifications après une lecture du web sont retenues, sauf si
 /// l'utilisateur les autorise pour ce tour.
@@ -50,7 +61,7 @@ pub struct CodexTurnSettings {
     /// Le modèle choisi, s'il y en a un.
     pub model: Option<CodexModel>,
     /// Le niveau d'effort choisi, s'il y en a un.
-    pub effort: Option<Effort>,
+    pub effort: Option<CodexEffort>,
     /// Les modifications après une lecture du web : retenues, ou autorisées pour ce tour.
     pub changes_after_web: ChangesAfterWeb,
 }

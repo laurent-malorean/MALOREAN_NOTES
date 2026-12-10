@@ -72,6 +72,8 @@ impl Session {
         let opened = self.opened()?;
         let location = opened.location;
         let codex = self.codex()?;
+        // Le choix des serveurs est relu à chaque message : cocher ou décocher vaut au suivant.
+        let servers = self.allowed_codex_mcp_servers()?;
         // Les outils de l'application restent ouverts jusqu'à la fin du tour.
         let watch = WebWatch::new(settings.changes_after_web);
         let tools = self.open_tools_for(Assistant::Codex, opened.name, Some(watch));
@@ -83,6 +85,7 @@ impl Session {
                 conversation,
                 settings,
                 tools: key,
+                servers: &servers,
             },
             message,
             &mut |event| {

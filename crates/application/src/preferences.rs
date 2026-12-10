@@ -3,6 +3,7 @@
 use std::fmt::Debug;
 
 use domain::MeaningModel;
+use domain::assistant::Assistant;
 use domain::external_servers::ServerName;
 use domain::voice_shortcut::VoiceShortcut;
 
@@ -102,22 +103,27 @@ pub trait Preferences: Send + Sync + Debug {
     /// [`StoreError::Unavailable`] si les préférences ne peuvent pas être écrites.
     fn save_voice_beeps(&self, beeps: bool) -> Result<(), StoreError>;
 
-    /// Les serveurs MCP extérieurs que l'utilisateur a permis à Claude dans la colonne Claude Code
-    /// (fiche 0105), par leur nom ; aucun tant qu'il n'en a pas coché. Ils valent pour tous les
-    /// espaces de travail. Un nom illisible est oublié à la lecture.
+    /// Les serveurs MCP extérieurs que l'utilisateur a permis à `assistant` dans sa colonne
+    /// (fiches 0105 et 0176), par leur nom ; aucun tant qu'il n'en a pas coché. Chaque assistant a
+    /// les siens ; ils valent pour tous les espaces de travail. Un nom illisible est oublié à la
+    /// lecture.
     ///
     /// # Errors
     ///
     /// [`StoreError::Unavailable`] si les préférences ne peuvent pas être lues.
-    fn allowed_servers(&self) -> Result<Vec<ServerName>, StoreError>;
+    fn allowed_servers(&self, assistant: Assistant) -> Result<Vec<ServerName>, StoreError>;
 
-    /// Garde ces serveurs comme les seuls permis, à la place des précédents, sans toucher au reste
-    /// des préférences.
+    /// Garde ces serveurs comme les seuls permis à `assistant`, à la place des précédents, sans
+    /// toucher au reste des préférences (ni aux serveurs de l'autre assistant).
     ///
     /// # Errors
     ///
     /// [`StoreError::Unavailable`] si les préférences ne peuvent pas être écrites.
-    fn save_allowed_servers(&self, servers: &[ServerName]) -> Result<(), StoreError>;
+    fn save_allowed_servers(
+        &self,
+        assistant: Assistant,
+        servers: &[ServerName],
+    ) -> Result<(), StoreError>;
 
     /// Vrai si, depuis le lancement, un fichier de préférences illisible a été mis de côté : les
     /// réglages sont repartis de leurs valeurs par défaut, et l'ancien fichier est gardé à côté

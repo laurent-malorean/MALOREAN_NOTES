@@ -182,3 +182,29 @@ fn a_name_that_is_not_a_server_tool_has_no_label() {
         assert_eq!(external_tool_label(other), None, "{other}");
     }
 }
+
+#[test]
+fn a_chatgpt_connector_is_named_by_the_chatgpt_prefix_and_shown_without_it() {
+    let drive = ServerName::chatgpt_connector(" Google Drive ").unwrap();
+    assert_eq!(drive.as_str(), "ChatGPT Google Drive");
+    assert!(drive.is_connector());
+    assert!(!drive.is_claude_connector());
+    assert_eq!(drive.chatgpt_app(), Some("Google Drive"));
+    assert_eq!(drive.display(), "Google Drive");
+}
+
+#[test]
+fn a_chatgpt_connector_needs_a_name_on_one_line_and_only_its_prefix_makes_one() {
+    assert_eq!(ServerName::chatgpt_connector("  "), None);
+    assert_eq!(ServerName::chatgpt_connector("a\nb"), None);
+    for other in ["ChatGPT", "ChatGPTDrive", "node_repl", "claude.ai Noota"] {
+        assert_eq!(name(other).chatgpt_app(), None, "{other}");
+    }
+    assert!(name("claude.ai Noota").is_claude_connector());
+}
+
+#[test]
+fn a_chatgpt_connector_is_never_hidden_from_claude() {
+    let drive = ServerName::chatgpt_connector("Google Drive").unwrap();
+    assert!(hidden_connectors(&[drive], &[]).is_empty());
+}

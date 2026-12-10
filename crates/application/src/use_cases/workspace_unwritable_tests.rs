@@ -1,5 +1,6 @@
 //! Des préférences qui se lisent mais ne s'écrivent plus (doublure des tests des espaces de travail).
 
+use domain::assistant::Assistant;
 use domain::external_servers::ServerName;
 use domain::voice_shortcut::VoiceShortcut;
 
@@ -46,11 +47,15 @@ impl Preferences for Unwritable {
     fn save_voice_beeps(&self, beeps: bool) -> Result<(), StoreError> {
         self.0.save_voice_beeps(beeps)
     }
-    fn allowed_servers(&self) -> Result<Vec<ServerName>, StoreError> {
-        self.0.allowed_servers()
+    fn allowed_servers(&self, assistant: Assistant) -> Result<Vec<ServerName>, StoreError> {
+        self.0.allowed_servers(assistant)
     }
-    fn save_allowed_servers(&self, servers: &[ServerName]) -> Result<(), StoreError> {
-        self.0.save_allowed_servers(servers)
+    fn save_allowed_servers(
+        &self,
+        assistant: Assistant,
+        servers: &[ServerName],
+    ) -> Result<(), StoreError> {
+        self.0.save_allowed_servers(assistant, servers)
     }
     fn was_set_aside(&self) -> bool {
         self.0.was_set_aside()

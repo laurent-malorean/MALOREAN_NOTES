@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { CodexModelItem } from "../bridge";
 import { createCodexCatalog } from "./codex-models";
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -23,10 +24,12 @@ const refusing = {
   },
 };
 
-const MODELS = [
-  { id: "gpt-5.5", label: "GPT-5.5" },
-  { id: "gpt-5.4-mini", label: "GPT-5.4-Mini" },
+const MODELS: CodexModelItem[] = [
+  { id: "gpt-5.5", label: "GPT-5.5", efforts: ["low", "high", "max", "ultra"] },
+  { id: "gpt-5.4-mini", label: "GPT-5.4-Mini", efforts: [] },
 ];
+
+const COMMON = ["Low", "Medium", "High", "Extra high", "Max"];
 
 describe("les modèles de Codex (fiche 0176)", () => {
   it("liste les modèles que Codex a donnés, aucun avant", () => {
@@ -47,6 +50,57 @@ describe("les modèles de Codex (fiche 0176)", () => {
     expect(catalog.text({ model: null, effort: null }, "inconnu")).toBe("inconnu");
     expect(catalog.text({ model: null, effort: null }, null)).toBe("Modèle par défaut");
     expect(catalog.text({ model: "gpt-5.5", effort: "high" }, null)).toBe("GPT-5.5 · High");
+  });
+
+  it("propose les niveaux que le modèle déclare, « Ultra » compris ; les cinq communs sinon", () => {
+    const catalog = createCodexCatalog();
+    const labels = (model: string | null) => catalog.efforts(model).map(({ label }) => label);
+    expect(labels(null)).toEqual(COMMON);
+    catalog.known(MODELS);
+    expect(labels("gpt-5.5")).toEqual(["Low", "High", "Max", "Ultra"]);
+    expect(catalog.efforts("gpt-5.5").at(-1)?.value).toBe("ultra");
+    expect(labels("gpt-5.4-mini")).toEqual(COMMON);
+    expect(labels("inconnu")).toEqual(COMMON);
+    expect(labels(null)).toEqual(COMMON);
+  });
+
+  it("ramène un niveau que le modèle ne déclare pas au plus proche en dessous, sinon au plus bas", () => {
+    const catalog = createCodexCatalog();
+    catalog.known(MODELS);
+    const ultra = { model: "gpt-5.5", effort: "ultra" } as const;
+    expect(catalog.settled(ultra)).toBe(ultra);
+    expect(catalog.settled({ model: "gpt-5.4-mini", effort: "ultra" })).toEqual({
+      model: "gpt-5.4-mini",
+      effort: "max",
+    });
+    expect(catalog.settled({ model: null, effort: "ultra" })).toEqual({
+      model: null,
+      effort: "max",
+    });
+    expect(catalog.settled({ model: "gpt-5.5", effort: "medium" })).toEqual({
+      model: "gpt-5.5",
+      effort: "low",
+    });
+    expect(catalog.settled({ model: "gpt-5.5", effort: "extraHigh" })).toEqual({
+      model: "gpt-5.5",
+      effort: "high",
+    });
+    catalog.known([{ id: "haut", label: "Haut", efforts: ["high", "max"] }]);
+    expect(catalog.settled({ model: "haut", effort: "low" })).toEqual({
+      model: "haut",
+      effort: "high",
+    });
+    catalog.known(MODELS);
+    const none = { model: "gpt-5.4-mini", effort: null };
+    expect(catalog.settled(none)).toBe(none);
+    expect(catalog.text(ultra, null)).toBe("GPT-5.5 · Ultra");
+  });
+
+  it("garde « Ultra » d'un lancement à l'autre", () => {
+    const catalog = createCodexCatalog();
+    const storage = memoryStorage();
+    catalog.save(storage, { model: "gpt-5.5", effort: "ultra" });
+    expect(catalog.load(storage)).toEqual({ model: "gpt-5.5", effort: "ultra" });
   });
 
   it("garde le réglage d'un lancement à l'autre, et l'efface quand il revient au défaut", () => {

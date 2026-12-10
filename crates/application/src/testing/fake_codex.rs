@@ -5,19 +5,21 @@ use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 use domain::app_tools::AppToolsKey;
 use domain::claude::{ClaudeEvent, ConversationId};
 use domain::codex::CodexTurnSettings;
+use domain::external_servers::{ExternalServer, ServerName};
 
 use crate::{
     Codex, CodexAccount, CodexError, CodexModelInfo, CodexStatus, CodexTurn, WorkspaceLocation,
 };
 
 /// Un tour demandé : l'espace de travail, la conversation continuée, les réglages, le message, la
-/// clé des outils de l'application.
+/// clé des outils de l'application, les serveurs MCP extérieurs permis.
 pub type CodexRequest = (
     WorkspaceLocation,
     Option<ConversationId>,
     CodexTurnSettings,
     String,
     Option<AppToolsKey>,
+    Vec<ServerName>,
 );
 
 #[derive(Debug, Default)]
@@ -34,8 +36,11 @@ struct Turn {
 pub struct FakeCodex {
     status: Mutex<Option<CodexStatus>>,
     models: Vec<CodexModelInfo>,
+    /// Les serveurs MCP extérieurs qu'il connaît ; rien s'il ne donne pas sa liste.
+    servers: Option<Vec<ExternalServer>>,
     events: Vec<ClaudeEvent>,
     hangs: bool,
+    servers_fail: bool,
     signed_in_as: CodexAccount,
     login_waits: bool,
     auth_fails: bool,
@@ -97,6 +102,21 @@ impl FakeCodex {
     #[must_use]
     pub fn with_models(mut self, models: Vec<CodexModelInfo>) -> Self {
         self.models = models;
+        self
+    }
+
+    /// Le même Codex, qui connaît les serveurs MCP extérieurs `servers`.
+    #[must_use]
+    pub fn with_external_servers(mut self, servers: Vec<ExternalServer>) -> Self {
+        self.servers = Some(servers);
+        self
+    }
+
+    /// Le même Codex, qui ne donne pas la liste de ses serveurs MCP extérieurs.
+    #[must_use]
+    pub fn failing_to_list_servers(mut self) -> Self {
+        self.servers = None;
+        self.servers_fail = true;
         self
     }
 
@@ -188,6 +208,13 @@ impl Codex for FakeCodex {
         Ok(self.models.clone())
     }
 
+    fn external_servers(&self) -> Result<Vec<ExternalServer>, CodexError> {
+        if self.servers_fail {
+            return Err(CodexError::Failed("délai dépassé".to_owned()));
+        }
+        Ok(self.servers.clone().unwrap_or_default())
+    }
+
     fn log_out(&self) -> Result<(), CodexError> {
         if self.turn().running {
             return Err(CodexError::Busy);
@@ -226,6 +253,7 @@ impl Codex for FakeCodex {
                 turn.settings.clone(),
                 message.to_owned(),
                 turn.tools.cloned(),
+                turn.servers.to_vec(),
             ));
         if let Some(During(during)) = &self.during {
             during(turn.tools, on_event);
@@ -246,7 +274,8 @@ mod tests {
     use std::time::Duration;
 
     use domain::claude::{ChangesAfterWeb, Effort, TurnOutcome, TurnSummary};
-    use domain::codex::CodexModel;
+    use domain::codex::{CodexEffort, CodexModel};
+    use domain::external_servers::ServerState;
 
     use super::*;
     use crate::testing::codex_contract::{Codexes, codex_contract};
@@ -274,20 +303,42 @@ mod tests {
         vec![CodexModelInfo {
             model: CodexModel::new("gpt-6-luna").unwrap(),
             label: "GPT-6-Luna".to_owned(),
+            efforts: vec![CodexEffort::Common(Effort::Low), CodexEffort::Ultra],
+        }]
+    }
+
+    fn servers() -> Vec<ExternalServer> {
+        vec![ExternalServer {
+            name: ServerName::new("node_repl").unwrap(),
+            state: ServerState::Connected,
         }]
     }
 
     #[test]
     fn honours_the_codex_contract() {
-        let replaying = FakeCodex::replaying(turn_events()).with_models(models());
+        let replaying = FakeCodex::replaying(turn_events())
+            .with_models(models())
+            .with_external_servers(servers());
         let hanging = FakeCodex::hanging(vec![started()]);
         codex_contract(&Codexes {
             workspace: workspace(),
             replaying: &replaying,
             replayed: turn_events(),
             models: models(),
+            servers: servers(),
             hanging: &hanging,
         });
+    }
+
+    #[test]
+    fn a_codex_that_does_not_give_its_servers_says_why() {
+        assert!(matches!(
+            FakeCodex::default()
+                .failing_to_list_servers()
+                .external_servers(),
+            Err(CodexError::Failed(_))
+        ));
+        assert_eq!(FakeCodex::default().external_servers(), Ok(Vec::new()));
     }
 
     #[test]
@@ -344,9 +395,10 @@ mod tests {
         let key = AppToolsKey::new("clé").unwrap();
         let settings = CodexTurnSettings {
             model: None,
-            effort: Some(Effort::High),
+            effort: Some(CodexEffort::Common(Effort::High)),
             changes_after_web: ChangesAfterWeb::Allowed,
         };
+        let allowed = [ServerName::new("node_repl").unwrap()];
         let mut events = Vec::new();
         codex
             .send(
@@ -355,6 +407,7 @@ mod tests {
                     conversation: None,
                     settings: &settings,
                     tools: Some(&key),
+                    servers: &allowed,
                 },
                 "Un",
                 &mut |event| events.push(event),
@@ -363,7 +416,14 @@ mod tests {
         assert_eq!(events, [started()]);
         assert_eq!(
             codex.requests(),
-            [(workspace(), None, settings, "Un".to_owned(), Some(key))]
+            [(
+                workspace(),
+                None,
+                settings,
+                "Un".to_owned(),
+                Some(key),
+                allowed.to_vec()
+            )]
         );
     }
 }

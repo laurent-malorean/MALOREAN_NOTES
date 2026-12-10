@@ -35,8 +35,12 @@ export const CODEX_ACCOUNT = { email: "moi@example.com", plan: "plus" };
 export const CODEX_SIGN_IN_ADDRESS = "https://auth.openai.com/oauth/authorize?faux=1";
 /** Les modèles que le faux Codex offre au compte (noms de ceux du vrai, mesurés le 09/12). */
 export const CODEX_MODELS = [
-  { id: "gpt-6.1-sol", label: "GPT-6.1-Sol" },
-  { id: "gpt-6-luna", label: "GPT-6-Luna" },
+  {
+    id: "gpt-6.1-sol",
+    label: "GPT-6.1-Sol",
+    efforts: ["low", "medium", "high", "extraHigh", "max", "ultra"],
+  },
+  { id: "gpt-6-luna", label: "GPT-6-Luna", efforts: ["low", "medium", "high", "extraHigh", "max"] },
 ];
 
 /** Les messages de Rust, par vérification de la connexion qui empêche Codex de répondre. */

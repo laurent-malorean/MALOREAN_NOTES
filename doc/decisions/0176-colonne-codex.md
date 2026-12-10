@@ -52,7 +52,7 @@ Comme pour Claude Code : un tour = un lancement, dans le dossier de l'espace de 
 Options passées, sans jamais écrire la configuration de l'utilisateur :
 
 - au lancement : `-c notify=[]`, `-c project_doc_max_bytes=0` (aucune consigne `AGENTS.md` lue parmi les notes) ;
-- à `thread/start` et `thread/resume` : `sandbox: read-only`, `approvalPolicy: on-request`, le `config` ci-dessus (chaque serveur MCP de l'utilisateur fermé par son nom, les fonctions de Codex qui agissent hors des notes fermées, `web_search: live`) et le serveur de l'application, `malorean_notes`, joint par le même relais et la même clé de tour que pour Claude (fiche 0040), chacun de ses outils permis par son nom (`approval_mode = "approve"`).
+- à `thread/start` et `thread/resume` : `sandbox: read-only`, `approvalPolicy: on-request`, le `config` ci-dessus (chaque serveur MCP de l'utilisateur fermé par son nom, sauf ceux qu'il a cochés pour Codex, voir plus bas, les fonctions de Codex qui agissent hors des notes fermées, `web_search: live`) et le serveur de l'application, `malorean_notes`, joint par le même relais et la même clé de tour que pour Claude (fiche 0040), chacun de ses outils permis par son nom (`approval_mode = "approve"`).
 
 Codex n'a donc aucun outil pour lire un fichier ni lancer une commande : il lit les notes par les outils de l'application, et écrit par `apply_patch`, chaque modification étant soumise à l'application.
 
@@ -74,6 +74,30 @@ Réglage à part, catégorie « Codex » des Réglages, comme celui de Claude : 
 - **Les événements d'un tour** : le domaine a déjà les événements de la colonne Claude Code (conversation commencée, message, action lancée, issue, refus, retenue, sous-agent fini, modèle, limite, contexte, bilan) ; l'adaptateur de Codex traduit son protocole dans ces mêmes événements, et l'interface les reçoit dans le même type. Leur nom garde le mot « Claude » (`ClaudeEvent`, `ClaudeEventItem`) : les renommer touche plus de cinquante fichiers sans rien changer pour l'utilisateur ; renommage laissé à un travail à part, signalé à l'utilisateur.
 - **La session (`api`)** : les outils de l'application ont un tour par assistant (`Assistant::ClaudeCode`, `Assistant::Codex`), chacun avec sa clé ; Claude et Codex peuvent donc répondre en même temps. À l'écran, une seule colonne d'assistant s'affiche à la fois (afficher l'une masque l'autre, sa réponse continue) : mesuré, les deux ensemble coupent les textes de la note à 900 et 1100 de large. Les notes modifiées se déduisent des mêmes événements, par le même code.
 - **L'interface** : la colonne (vue, onglets, barre de saisie, menu du compte, carte des agents, charge) est une seule colonne d'assistant, créée deux fois avec la description de son assistant : ses commandes du pont, ses textes, son icône, ses modèles, ses clés de stockage. La colonne Claude Code ne change en rien pour l'utilisateur : mêmes textes, mêmes classes, mêmes noms accessibles.
+
+### Serveurs MCP extérieurs (ajouté le 10/12, à la demande de l'utilisateur : « une vraie copie de la colonne Claude »)
+
+La règle de la fiche 0105 (lister, cocher, n'ouvrir que les serveurs cochés) est la même pour les deux assistants : un seul cas d'usage `McpServers`, construit pour Claude Code ou pour Codex, avec un choix gardé à part par assistant dans les préférences (`allowed_mcp_servers`, `codex_allowed_mcp_servers`). Les états et les textes sont ceux de la rubrique de Claude Code ; les phrases « Codex absent, pas connecté, muet, lecture en échec » renvoient à la colonne Codex.
+
+Mesuré avec le vrai Codex (0.162.0-alpha.17.2), depuis le dossier personnel de l'utilisateur :
+
+| Demande | Réponse | Durée |
+|---|---|---|
+| `config/read` | `mcp_servers` : la description complète de chaque serveur de l'utilisateur (`command`, `args`, `url`, `enabled`…) | immédiate |
+| `mcpServerStatus/list` (`detail: "toolsAndAuthOnly"`, par pages) | par serveur : `name`, `pluginId`, `authStatus` (`notLoggedIn`, `oAuth`, `bearerToken`…), `tools`, `toolsError` | 0,55 s |
+| `app/installed` | les applications ChatGPT branchées à Codex : `id`, `runtimeName` (« Google Drive »), `enabled`, `callable` | 1,3 s |
+| `app/list` | 5 044 applications du catalogue | jusqu'à 85 s : écarté |
+
+Règles tirées de ces mesures (adaptateur `codex_servers`, fonctions pures) :
+
+- **La liste** : les serveurs de `config/read` qui ne sont ni désactivés (`enabled: false`), ni `malorean_notes`, ni `codex_apps` (le serveur qui porte les applications ChatGPT) ; ceux des extensions de Codex (`pluginId`) ne sont pas dans la configuration, donc pas listés ; état « à connecter » si `authStatus` vaut `notLoggedIn` ou `runtimeStatus` `authenticationRequired`, « en échec » si `toolsError`, `runtimeStatus` `failed` ou aucune réponse, sinon « connecté ». Puis les applications ChatGPT `enabled`, nommées « ChatGPT <runtimeName> » (un nom de serveur de Codex n'a jamais d'espace : pas de confusion), « connecté » si `callable`, sinon « à connecter ».
+- **Ouvrir un serveur coché** : sa description complète lue par `config/read`, avec `enabled: true` et `default_tools_approval_mode: "approve"`. Mesuré : une surcharge partielle (`enabled` seul) donne « invalid transport » ; sans `approve`, l'outil attend une demande d'accord que l'application refuse (« user rejected MCP tool call »). Vérifié avec un serveur d'essai dont l'outil a répondu.
+- **Ouvrir une application ChatGPT cochée** : `features.apps = true`, `apps._default.enabled = false` et `apps.<id> = { enabled: true, default_tools_approval_mode: "approve" }`, l'identifiant relu par `app/installed` au moment du tour. Vérifié : seuls les outils de l'application cochée sont offerts.
+- **À l'écran** : l'action d'une application ChatGPT se montre « application · action » (`appContext` de l'annonce), celle d'un autre serveur « serveur · outil ». L'une comme l'autre compte pour le garde-fou comme une lecture du web (`WebWatch`), comme pour Claude.
+
+### Niveau d'effort « Ultra »
+
+`model/list` donne pour chaque modèle `supportedReasoningEfforts` (liste de `{ reasoningEffort, description }`). Mesuré le 10/12 : `ultra` (« Maximum reasoning with automatic task delegation ») est déclaré par gpt-6.1-terra, gpt-6.1-sol, gpt-6-astra et gpt-6-sol, pas par gpt-6-luna ni gpt-5.6-luna. La barre de saisie propose les niveaux que le modèle choisi déclare (les cinq communs pour « Modèle par défaut ») ; passer à un modèle qui n'a pas le niveau choisi ramène au plus proche en dessous qu'il propose. Le domaine a son propre type (`CodexEffort` : les cinq niveaux communs avec Claude, plus `Ultra`), passé à Codex sous le nom `ultra`.
 
 ### Traduction des annonces de Codex
 
@@ -105,7 +129,7 @@ Mêmes emplacements que Claude Code (`/opt/homebrew/bin`, `/usr/local/bin`, `~/.
 - Les conversations de la colonne Codex sont gardées par Codex comme les siennes (elles apparaissent dans l'historique de Codex de l'application ChatGPT) : c'est ce qui permet de les continuer d'un tour à l'autre.
 - `codex app-server` est marqué « experimental » : un changement du protocole fait échouer le tour ; les annonces inconnues sont ignorées et les enregistrements des tests sont à refaire quand le format change.
 - Codex ne lit pas les pièces jointes (images, PDF) : aucun outil ne le lui permet.
-- Pas de serveurs MCP extérieurs cochés pour Codex (fiche 0105) ; pas de niveau d'effort « ultra ».
+- Les serveurs MCP extérieurs et le niveau « Ultra » sont dans la colonne Codex (sections ci-dessus, ajoutées le 10/12) ; les écarts restants avec la colonne Claude Code, et leur preuve, sont dans la spécification « colonne-codex » § 4.
 
 ## Contrôles
 

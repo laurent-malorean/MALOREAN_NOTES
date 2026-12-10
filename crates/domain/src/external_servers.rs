@@ -1,12 +1,17 @@
-//! Les serveurs MCP extérieurs (fiche 0105) : ceux que Claude Code connaît sur ce Mac, autres que
-//! celui de l'application, leur état, ceux que l'utilisateur a permis à Claude dans la colonne
-//! Claude Code, et le nom d'un outil de l'un d'eux tel qu'on le montre.
+//! Les serveurs MCP extérieurs (fiches 0105 et 0176) : ceux que Claude Code, ou Codex, connaît sur
+//! ce Mac, autres que celui de l'application, leur état, ceux que l'utilisateur a permis à
+//! l'assistant dans sa colonne, et le nom d'un outil de l'un d'eux tel qu'on le montre.
 
 use std::collections::BTreeSet;
 
 /// Le début du nom d'un connecteur du compte claude.ai, que Claude Code donne à chacun
 /// (« claude.ai Noota »).
 pub const CONNECTOR_PREFIX: &str = "claude.ai ";
+
+/// Le début du nom d'un connecteur du compte ChatGPT (une application de ChatGPT branchée au
+/// compte), que l'application donne à chacun pour Codex (« ChatGPT Google Drive ») : un serveur
+/// MCP de Codex n'a jamais d'espace dans son nom, il ne peut donc pas commencer ainsi.
+pub const CHATGPT_CONNECTOR_PREFIX: &str = "ChatGPT ";
 
 /// Le début du nom d'un serveur apporté par un plugin de Claude Code.
 const PLUGIN_PREFIX: &str = "plugin:";
@@ -37,10 +42,34 @@ impl ServerName {
         &self.0
     }
 
-    /// Est-ce un connecteur du compte claude.ai ?
+    /// Le connecteur du compte ChatGPT nommé `app` (« Google Drive ») ; rien si `app` n'est pas
+    /// un nom.
+    #[must_use]
+    pub fn chatgpt_connector(app: &str) -> Option<Self> {
+        Self::new(&format!("{CHATGPT_CONNECTOR_PREFIX}{}", app.trim()))
+            .filter(|name| name.chatgpt_app().is_some())
+    }
+
+    /// Est-ce un connecteur, du compte claude.ai ou du compte ChatGPT ?
     #[must_use]
     pub fn is_connector(&self) -> bool {
+        self.is_claude_connector() || self.chatgpt_app().is_some()
+    }
+
+    /// Est-ce un connecteur du compte claude.ai ?
+    #[must_use]
+    pub fn is_claude_connector(&self) -> bool {
         self.0.starts_with(CONNECTOR_PREFIX)
+    }
+
+    /// Le nom de l'application de ChatGPT d'un connecteur du compte ChatGPT (« Google Drive ») ;
+    /// rien pour un autre serveur.
+    #[must_use]
+    pub fn chatgpt_app(&self) -> Option<&str> {
+        self.0
+            .strip_prefix(CHATGPT_CONNECTOR_PREFIX)
+            .map(str::trim_start)
+            .filter(|app| !app.is_empty())
     }
 
     /// Est-ce un serveur apporté par un plugin de Claude Code ? Il n'est jamais proposé.
@@ -49,12 +78,14 @@ impl ServerName {
         self.0.starts_with(PLUGIN_PREFIX)
     }
 
-    /// Le nom montré : celui d'un connecteur sans le préfixe « claude.ai ».
+    /// Le nom montré : celui d'un connecteur sans le préfixe « claude.ai » ou « ChatGPT ».
     #[must_use]
     pub fn display(&self) -> &str {
-        self.0
-            .strip_prefix(CONNECTOR_PREFIX)
-            .map_or(self.0.as_str(), str::trim_start)
+        self.chatgpt_app().unwrap_or_else(|| {
+            self.0
+                .strip_prefix(CONNECTOR_PREFIX)
+                .map_or(self.0.as_str(), str::trim_start)
+        })
     }
 
     /// Le début du nom des outils de ce serveur chez Claude Code (`mcp__claude_ai_Noota`) : chaque
@@ -73,7 +104,7 @@ impl ServerName {
                 }
             })
             .collect();
-        let normalized = if self.is_connector() {
+        let normalized = if self.is_claude_connector() {
             let mut collapsed = String::new();
             for c in replaced.chars() {
                 if c != '_' || !collapsed.ends_with('_') {
@@ -88,7 +119,8 @@ impl ServerName {
     }
 }
 
-/// L'état d'un serveur, tel que Claude Code le dit quand l'application lit la liste.
+/// L'état d'un serveur, tel que l'assistant (Claude Code ou Codex) le dit quand l'application lit
+/// la liste.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ServerState {
     /// Le serveur répond.
@@ -155,12 +187,13 @@ pub fn listed_servers(known: Vec<ExternalServer>, allowed: &[ServerName]) -> Vec
     listed
 }
 
-/// Les connecteurs de `known` que l'utilisateur n'a pas permis : ceux que Claude ne doit pas voir.
+/// Les connecteurs claude.ai de `known` que l'utilisateur n'a pas permis : ceux que Claude ne doit
+/// pas voir.
 #[must_use]
 pub fn hidden_connectors(known: &[ServerName], allowed: &[ServerName]) -> Vec<ServerName> {
     known
         .iter()
-        .filter(|name| name.is_connector() && !allowed.contains(name))
+        .filter(|name| name.is_claude_connector() && !allowed.contains(name))
         .cloned()
         .collect()
 }
