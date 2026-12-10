@@ -1,6 +1,7 @@
 //! Commandes de l'export d'une note : le fichier choisi, puis le Markdown ou le PDF écrit ; et
 //! la fenêtre d'impression du Mac, sur le même rendu ; la copie mise en forme dans le presse-papiers.
 
+#[cfg(target_os = "macos")]
 use std::ffi::c_void;
 use std::sync::Arc;
 
@@ -10,6 +11,8 @@ use tauri::{AppHandle, Manager, Runtime, Webview};
 use tauri_plugin_dialog::DialogExt;
 
 use super::{SharedSession, in_background};
+#[cfg(not(target_os = "macos"))]
+use crate::pdf::on_page;
 use crate::{ApiError, ExportFile, ExportFormatItem};
 
 /// Ouvre la fenêtre d'enregistrement du Mac, le nom tiré du titre de la note, dans `folder`
@@ -162,7 +165,8 @@ pub async fn copy_plain_text(session: SharedSession<'_>, text: String) -> Result
 }
 
 /// Fait `print` sur le WKWebView et la NSWindow de la fenêtre, sur le fil principal, et rend
-/// son résultat sans bloquer ce fil.
+/// son résultat sans bloquer ce fil. Hors macOS (jamais livré), celle de `pdf_outside_macos.rs`.
+#[cfg(target_os = "macos")]
 async fn on_page<R: Runtime>(
     webview: Webview<R>,
     print: impl FnOnce(*mut c_void, *mut c_void) -> Result<(), String> + Send + 'static,

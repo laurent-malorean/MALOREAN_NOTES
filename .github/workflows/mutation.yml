@@ -7,8 +7,10 @@
 # fiche 0053 ; macOS ne rejoue pas, fiche 0184).
 # Un survivant fait échouer le groupe (GitHub envoie un e-mail) ; un dépassement persistant avertit.
 # Nuits de mutation (fiche 0184) : sans groupe nommé, la matrice est celle de la nuit du jour (« nuit-<k> », k tiré
-# de la date) : tous les travaux Linux chaque nuit, la moitié des travaux macOS une nuit sur deux (GitHub n'offre que
-# 5 machines macOS en même temps et abandonne les travaux restés plus d'environ 6 heures sans machine).
+# de la date) ; chaque machine a son nombre de nuits (GitHub n'offre que 5 machines macOS en même temps et abandonne
+# les travaux restés plus d'environ 6 heures sans machine). Machines (complément du 10/12) : macOS pour ce qui dépend
+# de macOS (infrastructure, app, export PDF et menus de l'api), Linux pour le reste, dont presque toute l'api (les
+# paquets GTK et WebKitGTK que Tauri demande sous Linux sont installés pour elle) ; aujourd'hui une seule nuit.
 name: mutation
 
 on:
@@ -17,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       groupe:
-        description: "Un seul groupe ou une partie (nom dans scripts/mutation-groupes.json), ou nuit-1, nuit-2 ; vide : la nuit du jour"
+        description: "Un seul groupe ou une partie (nom dans scripts/mutation-groupes.json), ou nuit-<k> ; vide : la nuit du jour"
         required: false
         default: ''
         type: string
@@ -58,6 +60,13 @@ jobs:
       - uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
+      - name: Installer les paquets GTK de Tauri (api sous Linux)
+        # Tauri (wry, muda, rfd) se lie à GTK et WebKitGTK 4.1 sous Linux : sans elles, l'api ne se construit pas.
+        if: runner.os == 'Linux' && matrix.crate == 'api'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev \
+            libjavascriptcoregtk-4.1-dev librsvg2-dev libxdo-dev
       - name: Installer Rust stable
         run: rustup toolchain install stable --profile minimal && rustup default stable
       - name: Retrouver cargo-mutants

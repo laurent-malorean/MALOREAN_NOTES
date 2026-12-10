@@ -15,7 +15,10 @@
 #   8. les nuits de mutation (fiche 0184) : chaque travail a sa nuit, les nuits d'une machine se partagent ses travaux
 #      sans doublon et à un près, au plus travaux_max_par_nuit travaux d'une machine par nuit, la nuit du jour tirée
 #      de la date, le travail GitHub joue la nuit du jour quand aucun groupe n'est nommé ; le rejeu des dépassements suit
-#      la machine (Linux oui, macOS non) et un travail macOS ne rejoue rien.
+#      la machine (Linux oui, macOS non) et un travail macOS ne rejoue rien ;
+#   9. les machines (fiche 0184, complément du 10/12) : la machine d'un groupe passe avant celle de sa crate ; l'api
+#      sur Linux sauf ce qui dépend de macOS ; tout fichier propre à macOS (objc2, ns_window, cfg target_os) est muté
+#      sur macOS.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
@@ -31,7 +34,13 @@ all=$($G matrice)
   || fail "chaque entrée de la matrice a nom, titre, crate, machine et délai"
 [ "$(jq -r '.include[] | select(.nom == "domaine-canvas-1sur2") | "\(.crate) \(.machine) \(.delai)"' <<< "$all")" = "domain ubuntu-latest 30" ] || fail "le domaine : machine Linux, coupure 30 s"
 [ "$(jq -r '.include[] | select(.nom == "application-cas-d-usage-1sur3") | .delai' <<< "$all")" = 90 ] || fail "ailleurs que le domaine : coupure 90 s"
-[ "$(jq -r '.include[] | select(.nom == "api-session-1sur8") | .machine' <<< "$all")" = macos-latest ] || fail "api : machine macOS (Tauri, Accelerate)"
+[ "$(jq -r '.include[] | select(.nom == "api-session-1sur8") | .machine' <<< "$all")" = ubuntu-latest ] || fail "api : machine Linux pour ce qui ne dépend pas de macOS (fiche 0184, complément du 10/12)"
+[ "$(jq -r '[.include[] | select(.nom | startswith("api-macos-")) | .machine] | unique | join(" ")' <<< "$all")" = macos-latest ] \
+  || fail "api : ce qui dépend de macOS (export PDF, impression, rôles des menus) reste sur macOS"
+[ "$(jq -r '[.include[] | select(.crate == "api" and (.nom | startswith("api-macos-") | not)) | .machine] | unique | join(" ")' <<< "$all")" = ubuntu-latest ] \
+  || fail "api : tout le reste sur Linux"
+[ "$(jq -r '[.include[] | select(.crate == "infrastructure" or .crate == "app") | .machine] | unique | join(" ")' <<< "$all")" = macos-latest ] \
+  || fail "infrastructure (Accelerate, objc2) et app : macOS"
 [ "$(jq '[.include[] | select(.nom == "domaine-canvas")] | length' <<< "$all")" -eq 0 ] || fail "un groupe à parties n'est plus joué entier"
 one=$($G matrice domaine-sens)
 [ "$(jq '.include | length' <<< "$one")" -eq 1 ] || fail "un groupe nommé sans parties : une seule entrée"
@@ -185,11 +194,11 @@ grep -q '::warning::3 dépassement(s) persistent' "$work/run.log" || fail "avert
 [ "$(jq '.rejeu' "$work/out/mutants.out/bilan.json")" = true ] || fail "Linux : le bilan dit que les dépassements sont rejoués"
 
 # macOS ne rejoue pas ses dépassements (fiche 0184) : aucun --iterate, dépassements avant = après, avertissement chiffré
-STUB_TIMEOUT=3 run api-codex-1sur2 "$work/out" || fail "macOS : des dépassements sans rejeu avertissent, sans échec"
+STUB_TIMEOUT=3 run api-macos-1sur2 "$work/out" || fail "macOS : des dépassements sans rejeu avertissent, sans échec"
 grep -q -e '--iterate' "$STUB_LOG" && fail "macOS : les dépassements ne sont pas rejoués"
 [ "$(jq -r '"\(.timeout) \(.avant) \(.apres) \(.rejeu)"' "$work/out/mutants.out/bilan.json")" = "3 3 3 false" ] || fail "macOS : bilan sans rejeu (avant = après)"
 grep -q '::warning::3 dépassement(s) persistent (sans rejeu sur cette machine' "$work/run.log" || fail "macOS : avertissement chiffré, sans rejeu"
-if STUB_MISSED=1 STUB_TIMEOUT=2 run api-codex-1sur2 "$work/out"; then fail "macOS sans rejeu : un survivant fait toujours échouer le groupe"; fi
+if STUB_MISSED=1 STUB_TIMEOUT=2 run api-macos-1sur2 "$work/out"; then fail "macOS sans rejeu : un survivant fait toujours échouer le groupe"; fi
 
 STUB_LISTED=0 run domaine-autres-1sur4 "$work/out" || fail "groupe sans erreur : succès"
 [ "$(jq -r '"\(.total) \(.missed)"' "$work/out/mutants.out/bilan.json")" = "0 0" ] || fail "groupe vide : bilan à zéro"
@@ -260,6 +269,8 @@ if command -v ruby >/dev/null 2>&1; then
   chk '.jobs.mutation["timeout-minutes"] == 160' "160 minutes par groupe"
   chk '[.jobs.mutation.steps[] | select(.name == "Mutation du groupe")][0]["timeout-minutes"] == 150' "étape de mutation coupée à 150 minutes (10 de moins que le travail : le bilan est toujours joint)"
   chk '.jobs.mutation["runs-on"] == "${{ matrix.machine }}"' "machine du groupe"
+  chk '[.jobs.mutation.steps[] | select((.if // "") | (contains("runner.os == '"'"'Linux'"'"'") and contains("matrix.crate == '"'"'api'"'"'"))) | .run | contains("libwebkit2gtk-4.1-dev") and contains("libgtk-3-dev")] == [true]' \
+    "l'api sous Linux : GTK et WebKitGTK 4.1 installés avant la mutation (fiche 0184, complément du 10/12)"
   chk '.jobs.resume.if | contains("always()")' "résumé toujours joué"
   chk '[.jobs.resume.steps[].name] | index("Summary") != null' "étape Summary"
 else
@@ -283,20 +294,21 @@ for m in $(jq -r '[.crates[].machine] | unique[]' "$F"); do
     || fail "la machine $m a ses nuits (entier, au moins 1) et son plafond de travaux par nuit"
 done
 [ "$(jq '.machines["ubuntu-latest"].nuits' "$F")" -eq 1 ] || fail "Linux (20 machines en même temps) : tout chaque nuit"
-[ "$(jq '.machines["macos-latest"].nuits' "$F")" -eq 2 ] || fail "macOS (5 machines en même temps) : en deux nuits"
+[ "$(jq '.machines["macos-latest"].nuits' "$F")" -eq 1 ] || fail "macOS (5 machines en même temps) : tout chaque nuit depuis que l'api joue sur Linux (16 travaux ; fiche 0184, complément du 10/12)"
 [ "$(jq '.machines["macos-latest"].travaux_max_par_nuit' "$F")" -eq 44 ] || fail "macOS : au plus 44 travaux par nuit (44 x 30 minutes mesurées / 5 machines = 4 h 24, sous les 5 h 53 d'attente après lesquelles GitHub abandonne)"
-[ "$(jq '.machines["ubuntu-latest"].travaux_max_par_nuit' "$F")" -eq 30 ] || fail "Linux : au plus 30 travaux par nuit"
+[ "$(jq '.machines["ubuntu-latest"].travaux_max_par_nuit' "$F")" -eq 120 ] || fail "Linux : au plus 120 travaux par nuit (120 x 30 minutes / 20 machines = 3 h)"
 # rejeu des dépassements (fiches 0053 et 0184) : Linux les rejoue, macOS non ; chaque travail suit sa machine
 [ "$(jq '.machines["ubuntu-latest"].rejeu' "$F")" = true ] || fail "Linux : les dépassements sont rejoués (fiche 0053)"
 [ "$(jq '.machines["macos-latest"].rejeu' "$F")" = false ] || fail "macOS : aucun rejeu des dépassements (fiche 0184 : 185 minutes de machine pour 4 dépassements tranchés sur 225)"
 [ "$(jq --slurpfile f "$F" '[.include[] | select(.rejeu != $f[0].machines[.machine].rejeu)] | length' <<< "$all")" -eq 0 ] \
   || fail "chaque travail rejoue ses dépassements selon sa machine"
-[ "$($G rejeu domaine-canvas-1sur2)" = true ] && [ "$($G rejeu api-codex-1sur2)" = false ] || fail "rejeu d'un travail : celui de sa machine"
+[ "$($G rejeu domaine-canvas-1sur2)" = true ] && [ "$($G rejeu api-codex-1sur2)" = true ] && [ "$($G rejeu api-macos-1sur2)" = false ] \
+  || fail "rejeu d'un travail : celui de sa machine (celle de son groupe d'abord)"
 if $G rejeu groupe-qui-n-existe-pas >/dev/null 2>&1; then fail "rejeu d'un groupe inconnu : refusé"; fi
 [ "$(jq '.crates.api.erreurs_max_par_partie' "$F")" -eq 25 ] || fail "api : parties de 25 erreurs listées au plus"
 [ "$(jq '[.include[] | select(.nuit | type != "number")] | length' <<< "$all")" -eq 0 ] || fail "chaque travail de la matrice dit sa nuit"
 N=$(jq '[.machines[].nuits] | max' "$F")
-[ "$($G nuit 0)" = 1 ] && [ "$($G nuit "$N")" = 1 ] && [ "$($G nuit 1)" = 2 ] && [ "$($G nuit 20432)" = $((20432 % N + 1)) ] \
+[ "$($G nuit 0)" = 1 ] && [ "$($G nuit "$N")" = 1 ] && [ "$($G nuit 1)" = $((1 % N + 1)) ] && [ "$($G nuit 20432)" = $((20432 % N + 1)) ] \
   || fail "la nuit du jour : jour modulo le nombre de nuits, plus 1"
 for faux in nuit-0 "nuit-$((N + 1))" nuit-x; do
   if $G matrice "$faux" >/dev/null 2>&1; then fail "une nuit qui n'existe pas est refusée : $faux"; fi
@@ -324,15 +336,61 @@ cat > "$work/groupes.json" <<'JSON'
  "machines": {"lin": {"nuits": 1, "travaux_max_par_nuit": 9}, "mac": {"nuits": 3, "travaux_max_par_nuit": 9}},
  "groupes": [{"nom": "m-a", "titre": "a", "crate": "m", "parties": 4, "fichiers": ["crates/m/a.rs"]},
              {"nom": "l-b", "titre": "b", "crate": "l", "fichiers": ["crates/l/b.rs"]},
-             {"nom": "m-c", "titre": "c", "crate": "m", "fichiers": ["crates/m/c.rs"]}]}
+             {"nom": "m-c", "titre": "c", "crate": "m", "fichiers": ["crates/m/c.rs"]},
+             {"nom": "l-d", "titre": "d", "crate": "l", "machine": "mac", "fichiers": ["crates/l/d.rs"]}]}
 JSON
 essai=$(MUTATION_GROUPES="$work/groupes.json" $G matrice)
-[ "$(jq -r '[.include[] | "\(.nom)=\(.nuit)"] | join(" ")' <<< "$essai")" = "m-a-1sur4=1 m-a-2sur4=2 m-a-3sur4=3 m-a-4sur4=1 l-b=1 m-c=2" ] \
+[ "$(jq -r '[.include[] | "\(.nom)=\(.nuit)"] | join(" ")' <<< "$essai")" = "m-a-1sur4=1 m-a-2sur4=2 m-a-3sur4=3 m-a-4sur4=1 l-b=1 m-c=2 l-d=3" ] \
   || fail "répartition des nuits : rang parmi les travaux de la machine, modulo ses nuits, plus 1"
+[ "$(jq -r '.include[] | select(.nom == "l-d") | "\(.machine) \(.delai)"' <<< "$essai")" = "mac 30" ] \
+  || fail "la machine d'un groupe passe avant celle de sa crate (le délai reste celui de la crate)"
 [ "$(MUTATION_GROUPES="$work/groupes.json" $G matrice nuit-2 | jq -r '[.include[].nom] | join(" ")')" = "m-a-2sur4 l-b m-c" ] \
   || fail "la nuit 2 : les travaux macOS de la nuit 2 et tous les travaux Linux"
 [ "$(MUTATION_GROUPES="$work/groupes.json" $G nuit 5)" = 3 ] || fail "la nuit du jour suit le plus grand nombre de nuits"
 grep -q -F -e 'GROUPE="nuit-$(scripts/mutation-groupes.sh nuit "$(( $(date -u +%s) / 86400 ))")"' "$wf" \
   || fail "travail GitHub : sans groupe nommé, la nuit du jour (jours depuis 1970)"
 
-printf '✓ mutation par groupes : matrice, exhaustivité, groupe, résumé, travail GitHub, coût de l'"'"'api et d'"'"'infrastructure, nuits\n'
+# 9. ce qui dépend de macOS se mute sur macOS (fiche 0184, complément du 10/12) : un fichier qui emploie objc2 ou la
+# fenêtre du Mac (ns_window), ou dont une partie (autre qu'une déclaration de module) ne se compile que sur un système
+# (cfg target_os), est dans un groupe joué sur macOS : sous Linux, ses erreurs introduites ne seraient pas compilées,
+# donc jamais attrapées. Les fichiers exclus de toute mutation (.cargo/mutants.toml) ne comptent pas.
+cat > "$work/mac.py" <<'PY'
+import json, os, re, sys
+f = json.load(open(sys.argv[2]))
+excl = re.findall(r'"([^"]+)"', re.search(r"^exclude_globs = \[(.*)\]$", open(".cargo/mutants.toml").read(), re.M).group(1))
+def rx(glob):
+    out, i = "", 0
+    while i < len(glob):
+        if glob[i:i+2] == "**": out += ".*"; i += 2
+        elif glob[i] == "*": out += "[^/]*"; i += 1
+        else: out += re.escape(glob[i]); i += 1
+    return re.compile("^" + out + "$")
+def mac_only(text):
+    if re.search(r"\bobjc2|ns_window\(", text): return True
+    lines = text.splitlines()
+    for i, l in enumerate(lines):
+        if re.match(r"\s*#\[cfg\(.*target_os", l):
+            nxt = next((x.strip() for x in lines[i+1:] if not x.strip().startswith(("#[", "//"))), "")
+            if not re.match(r"(pub(\(crate\))? )?mod \w+;", nxt): return True
+    return False
+bad = []
+for crate in sys.argv[1].split():
+    groups = [g for g in f["groupes"] if g["crate"] == crate]
+    for root, _, names in os.walk(f"crates/{crate}/src"):
+        for n in names:
+            p = os.path.join(root, n)
+            if not n.endswith(".rs") or n.endswith("_tests.rs") or any(rx(e).match(p) for e in excl): continue
+            if not mac_only(open(p).read()): continue
+            g = next((g for g in groups if any(rx(m).match(p) for m in g.get("fichiers", []))), None) \
+                or next(g for g in groups if g.get("autres"))
+            if g.get("machine", f["crates"][crate]["machine"]) != "macos-latest": bad.append(f"{p} : {g['nom']}")
+if bad: print("\n".join(bad)); sys.exit(1)
+PY
+python3 -I "$work/mac.py" "$CRATES" "$F" || fail "un fichier propre à macOS est muté sur Linux : le mettre dans un groupe macOS"
+# … et la preuve voit vraiment un fichier propre à macOS : le groupe api-macos remis sur la machine de sa crate (Linux)
+jq '(.groupes[] | select(.nom == "api-macos")) |= del(.machine)' "$F" > "$work/sans-mac.json"
+python3 -I "$work/mac.py" "$CRATES" "$work/sans-mac.json" > "$work/sans-mac.txt" && fail "le groupe api-macos sur Linux est refusé"
+grep -q 'crates/api/src/pdf.rs : api-macos' "$work/sans-mac.txt" && grep -q 'crates/api/src/commands/menu.rs : api-macos' "$work/sans-mac.txt" \
+  || fail "propre à macOS : objc2 (pdf.rs) et une fonction réservée à un système (menu.rs) sont vus"
+
+printf '✓ mutation par groupes : matrice, exhaustivité, groupe, résumé, travail GitHub, coût de l'"'"'api et d'"'"'infrastructure, nuits, machines\n'
