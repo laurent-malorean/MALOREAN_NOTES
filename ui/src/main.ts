@@ -21,6 +21,7 @@ import { createMessages } from "./app/messages";
 import { createNewContents } from "./app/new-contents";
 import { createNoteActions } from "./app/note-actions";
 import { paneMaker } from "./app/panes";
+import { createAnnotationsDisplay } from "./app/annotations-display";
 import { createRecentNotes } from "./app/recent-notes";
 import { savingEvents } from "./app/saving";
 import { start } from "./app/start";
@@ -110,16 +111,13 @@ const favorites = createFavorites({
 });
 const inOut = createInOut({
   ...{ ...messages, backend: bridge, screen, settings, picker: layout.picker, columns },
-  ...{
-    storage: localStorage,
-    area: layout.mainArea,
-    folders: layout.folders,
-    editor: layout.editor,
-  },
-  ...{ entry: layout.inOutButton, open: (path) => actions.open(path) },
+  ...{ storage: localStorage, area: layout.mainArea, folders: layout.folders },
+  ...{ entry: layout.inOutButton, editor: layout.editor, open: (path) => actions.open(path) },
 });
+const annotationsDisplay = createAnnotationsDisplay({ backend: bridge, error: messages.error });
 const newPane = paneMaker({
   ...{ backend: bridge, shared, workspace, related: meaning, layout, columns, trash },
+  annotationsDisplay,
   favorites: favorites.star,
   events: {
     ...{ openNote: (path) => actions.open(path), error: messages.error, show: messages.show },
@@ -141,8 +139,8 @@ const win = connectWindowDisplay(layout, { ...messages, window: bridge, storage:
 const commands = connectCommands({
   ...{ backend: bridge, screen, columns, writing, window: win, run },
   ...{ picker: layout.picker, searchField: layout.searchField, exporting, assistant, annotating },
+  ...{ annotationsDisplay, claude, codex, notebooks, reporting, meaning, voice },
   ...{ workspace, workspaces, templates, journal, folders, trash, settings, tags, recent, history },
-  ...{ claude, codex, notebooks, reporting, meaning, voice },
 });
 const columnBars = connectColumnBars(layout, { columns, run });
 const menu = connectAppMenu({ backend: bridge, actions: commands, assistant, ...messages });

@@ -35,7 +35,7 @@ describe("modifier le texte d'une annotation", () => {
     );
     expect(field.placeholder).toBe("Écrire l'annotation…");
     const help = document.getElementById(field.getAttribute("aria-describedby") ?? "");
-    expect(help?.textContent).toBe("Entrée enregistre, Échap annule");
+    expect(help?.textContent).toBe("⌘↩ enregistre");
     expect(card.classList.contains("annotation-card-editing")).toBe(true);
     expect(card.querySelector<HTMLElement>(".annotation-text")?.hidden).toBe(true);
     expect(cards()[1]?.querySelector(".annotation-input")).toBeNull();
@@ -68,7 +68,7 @@ describe("modifier le texte d'une annotation", () => {
     const card = cards()[0] as HTMLElement;
     card.querySelector<HTMLElement>(".annotation-text")?.click();
     type("Vérifier le prix");
-    press(area() as HTMLElement, "Enter");
+    press(area() as HTMLElement, "Enter", { metaKey: true });
     expect(log).toContain(`change ${A.id} Vérifier le prix`);
     await flush();
     expect(area()).toBeNull();
@@ -77,20 +77,16 @@ describe("modifier le texte d'une annotation", () => {
     expect(document.activeElement).toBe(card);
   });
 
-  it("Maj+Entrée enregistre aussi, et Entrée sans Maj ne tape jamais de retour à la ligne", async () => {
+  it("Cmd+Entrée enregistre ; Entrée et Maj+Entrée vont à la ligne sans rien enregistrer", async () => {
     const { panel, log } = harness();
     panel.show([A]);
     panel.edit(A.id);
     type("Un");
-    expect(press(area() as HTMLElement, "Enter")).toBe(false);
+    expect(press(area() as HTMLElement, "Enter")).toBe(true);
+    expect(press(area() as HTMLElement, "Enter", { shiftKey: true })).toBe(true);
+    expect(press(area() as HTMLElement, "Enter", { metaKey: true })).toBe(false);
     await flush();
-    panel.edit(A.id);
-    type("Deux");
-    press(area() as HTMLElement, "Enter", { shiftKey: true });
-    expect(log.filter((entry) => entry.startsWith("change"))).toEqual([
-      `change ${A.id} Un`,
-      `change ${A.id} Deux`,
-    ]);
+    expect(log.filter((entry) => entry.startsWith("change"))).toEqual([`change ${A.id} Un`]);
   });
 
   it("n'enregistre pas pendant une composition de texte (méthode de saisie)", () => {
@@ -98,7 +94,7 @@ describe("modifier le texte d'une annotation", () => {
     panel.show([A]);
     panel.edit(A.id);
     type("にほん");
-    press(area() as HTMLElement, "Enter", { isComposing: true });
+    press(area() as HTMLElement, "Enter", { metaKey: true, isComposing: true });
     expect(log.filter((entry) => entry.startsWith("change"))).toEqual([]);
     expect(area()).not.toBeNull();
   });
@@ -108,25 +104,27 @@ describe("modifier le texte d'une annotation", () => {
     panel.show([A]);
     panel.edit(A.id);
     type(`  ${A.text} `);
-    press(area() as HTMLElement, "Enter");
+    press(area() as HTMLElement, "Enter", { metaKey: true });
     await flush();
     expect(area()).toBeNull();
     panel.edit(A.id);
     type("   ");
-    press(area() as HTMLElement, "Enter");
+    press(area() as HTMLElement, "Enter", { metaKey: true });
     await flush();
     expect(area()).toBeNull();
     expect(textOf(cards()[0] as HTMLElement)).toBe(A.text);
     expect(log.filter((entry) => entry.startsWith("change"))).toEqual([]);
   });
 
-  it("Échap abandonne sans rien demander et rend le focus à la carte quand la modification en vient", () => {
+  it("Échap sur un texte changé demande la confirmation, puis rend le focus à la carte quand la modification en vient", async () => {
     const { panel, log } = harness();
     panel.show([A]);
     const card = cards()[0] as HTMLElement;
     press(card, "Enter");
     type("Abandonné");
     press(area() as HTMLElement, "Escape");
+    expect(log).toContain("confirm");
+    await flush();
     expect(area()).toBeNull();
     expect(textOf(card)).toBe(A.text);
     expect(document.activeElement).toBe(card);
@@ -147,7 +145,7 @@ describe("modifier le texte d'une annotation", () => {
     panel.show([A]);
     panel.edit(A.id);
     type("Nouveau");
-    press(area() as HTMLElement, "Enter");
+    press(area() as HTMLElement, "Enter", { metaKey: true });
     await flush();
     expect(log.at(-1)).toBe("focusText");
   });
@@ -228,7 +226,7 @@ describe("modifier le texte d'une annotation", () => {
     panel.show([A]);
     panel.edit(A.id);
     type("Voir <!-- ceci");
-    press(area() as HTMLElement, "Enter");
+    press(area() as HTMLElement, "Enter", { metaKey: true });
     await flush();
     const field = area() as HTMLTextAreaElement;
     expect(field.value).toBe("Voir <!-- ceci");
@@ -242,7 +240,7 @@ describe("modifier le texte d'une annotation", () => {
     expect(field.hasAttribute("aria-invalid")).toBe(false);
     expect(cards()[0]?.classList.contains("annotation-card-refused")).toBe(false);
     expect(document.getElementById(field.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
-      "Entrée enregistre, Échap annule",
+      "⌘↩ enregistre",
     );
   });
 
@@ -252,7 +250,7 @@ describe("modifier le texte d'une annotation", () => {
     panel.show([A]);
     panel.edit(A.id);
     type("Autre");
-    press(area() as HTMLElement, "Enter");
+    press(area() as HTMLElement, "Enter", { metaKey: true });
     panel.show(null);
     panel.show([A]);
     answer("commentOpening");
@@ -286,7 +284,7 @@ describe("modifier le texte d'une annotation", () => {
     panel.show([A]);
     panel.edit(A.id);
     type("Un");
-    press(area() as HTMLElement, "Enter");
+    press(area() as HTMLElement, "Enter", { metaKey: true });
     elsewhere.focus();
     answer(null);
     await flush();
@@ -300,8 +298,8 @@ describe("modifier le texte d'une annotation", () => {
     panel.show([A]);
     panel.edit(A.id);
     type("Un");
-    press(area() as HTMLElement, "Enter");
-    press(area() as HTMLElement, "Enter");
+    press(area() as HTMLElement, "Enter", { metaKey: true });
+    press(area() as HTMLElement, "Enter", { metaKey: true });
     expect(area()?.readOnly).toBe(true);
     expect(log.filter((entry) => entry.startsWith("change"))).toHaveLength(1);
   });

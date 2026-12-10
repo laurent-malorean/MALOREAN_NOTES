@@ -91,3 +91,31 @@ pub async fn remove_annotation(
     let session = Arc::clone(&session);
     in_background(move || Ok(session.remove_annotation(&text, &id))).await
 }
+
+/// Vrai si le panneau des annotations est montré (pour toutes les notes) ; vrai tant que rien
+/// n'est choisi.
+///
+/// # Errors
+///
+/// Le message de l'erreur, prêt à afficher : voir [`crate::Session::annotations_panel_shown`].
+#[tauri::command]
+pub async fn annotations_panel_shown(session: SharedSession<'_>) -> Result<bool, ApiError> {
+    let session = Arc::clone(&session);
+    in_background(move || session.annotations_panel_shown()).await
+}
+
+/// Montre (`true`) ou masque (`false`) le panneau des annotations, pour toutes les notes ; le choix
+/// est gardé d'un lancement à l'autre.
+///
+/// # Errors
+///
+/// Le message de l'erreur, prêt à afficher : voir
+/// [`crate::Session::choose_annotations_panel_shown`].
+#[tauri::command]
+pub async fn choose_annotations_panel_shown(
+    session: SharedSession<'_>,
+    shown: bool,
+) -> Result<(), ApiError> {
+    let session = Arc::clone(&session);
+    in_background(move || session.choose_annotations_panel_shown(shown)).await
+}

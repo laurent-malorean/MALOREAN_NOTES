@@ -132,23 +132,54 @@ fn an_unclosed_header_makes_the_whole_file_content() {
 fn indented_lines_that_follow_are_part_of_the_definition() {
     let content = "[^a-1111]: début\n    suite\n  fin\nautre";
     let found = read(content);
-    assert_eq!(found[0].1, "début suite fin");
+    assert_eq!(found[0].1, "début\nsuite\nfin");
     assert_eq!(found[0].2, "[^a-1111]: début\n    suite\n  fin");
-    assert_eq!(texts("[^a-1111]: a\n\tb"), ["a b"]);
-    assert_eq!(texts("[^a-1111]: a\n b\n"), ["a b"]);
+    assert_eq!(texts("[^a-1111]: a\n\tb"), ["a\nb"]);
+    assert_eq!(texts("[^a-1111]: a\n b\n"), ["a\nb"]);
 }
 
 #[test]
-fn continuation_lines_are_trimmed_and_joined_by_one_space() {
-    assert_eq!(texts("[^a-1111]:  a  \n     b   \n   c"), ["a b c"]);
+fn continuation_lines_lose_their_indentation_and_their_end_spaces() {
+    assert_eq!(texts("[^a-1111]:  a  \n     b   \n   c"), ["a\n b\nc"]);
+    assert_eq!(
+        texts("[^a-1111]: a\n      b\n\t  c\n \td"),
+        ["a\n  b\n  c\nd"]
+    );
 }
 
 #[test]
-fn a_blank_line_or_an_unindented_line_ends_the_definition() {
-    assert_eq!(texts("[^a-1111]: a\n\n    b"), ["a"]);
-    assert_eq!(texts("[^a-1111]: a\n   \n    b"), ["a"]);
+fn blank_lines_followed_by_a_line_indented_by_four_belong_to_the_definition() {
+    let content = "[^a-1111]: a\n\n    b\n\n\n    c\nautre";
+    let found = read(content);
+    assert_eq!(found[0].1, "a\n\nb\n\n\nc");
+    assert_eq!(found[0].2, "[^a-1111]: a\n\n    b\n\n\n    c");
+    assert_eq!(texts("[^a-1111]: a\n   \n    b"), ["a\n\nb"]);
+    assert_eq!(texts("[^a-1111]: a\n\n\tb"), ["a\n\nb"]);
+}
+
+#[test]
+fn blank_lines_that_end_the_definition_are_not_part_of_it() {
+    let found = read("[^a-1111]: a\n\n   b");
+    assert_eq!(found[0].1, "a");
+    assert_eq!(found[0].2, "[^a-1111]: a");
+    assert_eq!(read("[^a-1111]: a\n\n")[0].2, "[^a-1111]: a");
+    assert_eq!(read("[^a-1111]: a\n    b\n\nc")[0].2, "[^a-1111]: a\n    b");
+}
+
+#[test]
+fn an_unindented_line_ends_the_definition() {
     assert_eq!(texts("[^a-1111]: a\nb"), ["a"]);
     assert_eq!(texts("[^a-1111]: a\n> b"), ["a"]);
+    assert_eq!(texts("[^a-1111]: a\n\nb"), ["a"]);
+}
+
+#[test]
+fn a_line_that_looks_like_a_definition_or_a_heading_belongs_to_the_definition_when_indented() {
+    let content = "[^a-1111]: a\n    [^a-2222]: b\n    # Titre\n[^a-3333]: c";
+    let found = read(content);
+    assert_eq!(found.len(), 2);
+    assert_eq!(found[0].1, "a\n[^a-2222]: b\n# Titre");
+    assert_eq!(found[1].1, "c");
 }
 
 #[test]
@@ -169,7 +200,7 @@ fn an_empty_definition_is_read_with_an_empty_text() {
 #[test]
 fn two_definitions_in_a_row_are_both_read() {
     let content = "[^a-1111]: un\n[^a-2222]: deux\n    suite";
-    assert_eq!(texts(content), ["un", "deux suite"]);
+    assert_eq!(texts(content), ["un", "deux\nsuite"]);
 }
 
 #[test]
@@ -212,7 +243,7 @@ fn a_definition_in_code_is_neither_read_nor_a_second_one() {
 fn line_ends_never_leak_into_the_text_or_the_range() {
     let content = "a\r\n[^a-1111]: début\r\n    suite\r\nb\r\n";
     let found = read(content);
-    assert_eq!(found[0].1, "début suite");
+    assert_eq!(found[0].1, "début\nsuite");
     assert_eq!(found[0].2, "[^a-1111]: début\r\n    suite");
     assert!(!found[0].1.contains('\r'));
     assert_eq!(texts("[^a-1111]: texte\r\n"), ["texte"]);
@@ -231,7 +262,7 @@ fn the_last_line_needs_no_line_end() {
 fn unicode_is_read_whole() {
     let content = "👩‍💻 é\n[^a-1111]: café ☕ 日本語 👩‍💻\n    e\u{301}tude ☃";
     let found = read(content);
-    assert_eq!(found[0].1, "café ☕ 日本語 👩‍💻 e\u{301}tude ☃");
+    assert_eq!(found[0].1, "café ☕ 日本語 👩‍💻\ne\u{301}tude ☃");
     assert!(found[0].2.ends_with("☃"));
 }
 

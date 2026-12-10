@@ -41,7 +41,7 @@ fn an_annotated_note_is_cut_in_its_text_without_annotations_then_one_segment_per
             ),
             text("Courses > Suite", "Relancer Jean."),
             annotation("Courses", "Vérifier le délai"),
-            annotation("Courses", "À reprendre avant lundi"),
+            annotation("Courses", "À reprendre\navant lundi"),
         ]
     );
 }

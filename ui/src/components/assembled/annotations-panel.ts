@@ -5,7 +5,9 @@
 // (aller au passage, enregistrer, supprimer, valider, abandonner). Il n'appelle ni Rust ni l'éditeur.
 // Avant la première lecture il ne montre que son titre (`aria-busy`) : l'invite « Aucune annotation » vient après.
 // Une relecture ne recrée que ce qui change : une carte en modification garde sa zone de texte, son curseur et son
-// défilement. Entrée enregistre, Échap abandonne, un clic ailleurs enregistre (texte vide : abandon).
+// défilement. Entrée va à la ligne ; « Enregistrer » ou Cmd+Entrée enregistre ; « Annuler » ou Échap annule, après
+// confirmation si un texte a été tapé ou modifié ; un clic ailleurs enregistre (texte vide : abandon). Le bouton de
+// son en-tête le masque.
 import { t } from "../../i18n";
 import type { AnnotationRefusalItem } from "../../bridge/annotations";
 import {
@@ -20,11 +22,14 @@ import {
   pendingIndex,
   quote,
   refusalText,
+  typedChange,
 } from "../../state/annotations";
+import { commandShortcut } from "../../state/format-bar";
 import { iconButton } from "../base/button";
 import { h } from "../base/element";
 import { appIcon } from "../base/icon";
-import { reachable } from "../base/reachable";
+import { type AnnotationInput, annotationInput } from "./annotations-panel-input";
+import { frame, syncChildren } from "./annotations-panel-parts";
 import "./annotations-panel.css";
 
 /** Ce que le panneau demande à qui l'emploie. Les réponses sont `null` (rien à dire) ou la raison d'un refus de Rust. */
@@ -43,6 +48,13 @@ export interface AnnotationsPanelCallbacks {
   readonly focusText: () => void;
   /** Une carte prend le focus (`id`) ou le perd (`null`) : l'éditeur met son passage en évidence, sans défiler. */
   readonly focused?: (id: string | null) => void;
+  /** Masquer le panneau (bouton de son en-tête). */
+  readonly hide: () => void;
+  /**
+   * Demander s'il faut abandonner le texte tapé : vrai pour l'abandonner, faux pour continuer. `signal` est interrompu
+   * quand la carte n'est plus en modification (autre note, colonne fermée) : la question se ferme alors sans réponse.
+   */
+  readonly confirmDiscard: (signal: AbortSignal) => Promise<boolean>;
 }
 
 /** Le panneau : son élément, et ce qu'on lui dit. */
@@ -61,6 +73,8 @@ export interface AnnotationsPanel {
   edit(id: string): void;
   /** Met la carte de l'annotation `id` en évidence et la fait voir ; aucune avec `null`. */
   current(id: string | null): void;
+  /** Le panneau n'est plus montré nulle part (colonne fermée) : une question en cours se ferme. */
+  dispose(): void;
 }
 
 /** D'où la modification a commencé : le focus y revient à la fin. */
@@ -82,13 +96,17 @@ interface Session {
   readonly view: CardView | null;
   readonly card: HTMLElement;
   readonly field: HTMLTextAreaElement;
-  readonly help: HTMLElement;
+  readonly input: AnnotationInput;
+  /** Le texte au départ : « Annuler » demande confirmation si le texte tapé en diffère. */
+  readonly initial: string;
   readonly origin: Origin;
   /** La génération de la liste au départ : une autre note a été montrée depuis si elle a changé. */
   readonly generation: number;
   done: boolean;
   sending: boolean;
   returnFocus: boolean;
+  /** La question « Abandonner ce texte ? » en cours : le focus parti vers elle n'est pas un clic ailleurs. */
+  asking: AbortController | null;
 }
 
 interface PendingView {
@@ -100,43 +118,7 @@ interface PendingView {
 
 let serial = 0;
 
-/** La hauteur de la zone de texte suit son contenu (une ligne au départ). */
-function grow(field: HTMLTextAreaElement): void {
-  field.style.height = "auto";
-  if (field.scrollHeight > 0)
-    field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`;
-}
-
-/** Remet les enfants de `parent` dans l'ordre voulu en ne déplaçant que ce qui n'est pas à sa place (le focus reste). */
-function syncChildren(parent: HTMLElement, wanted: readonly HTMLElement[]): void {
-  for (const child of [...parent.children])
-    if (!wanted.includes(child as HTMLElement)) child.remove();
-  wanted.forEach((element, index) => {
-    if (parent.children[index] !== element)
-      parent.insertBefore(element, parent.children[index] ?? null);
-  });
-}
-
-/** Ce que la carte de l'annotation en attente et celle d'une annotation lue ont en commun. */
-function frame(passage: string) {
-  const li = h("li", "annotation-item");
-  const card = reachable(h("div", "annotation-card"));
-  card.setAttribute("role", "group");
-  card.setAttribute("aria-label", t("annotations-carte", { passage: quote(passage) }));
-  const head = h("div", "annotation-head");
-  const cite = h("div", "annotation-quote", t("annotations-citation", { texte: quote(passage) }));
-  cite.dir = "auto";
-  const remove = iconButton(appIcon("trash"), t("annotations-supprimer"), {
-    look: "icon",
-    className: "annotation-delete",
-  });
-  head.append(cite, remove);
-  card.append(head);
-  li.append(card);
-  return { li, card, cite, remove };
-}
-
-type Ending = "enter" | "escape" | "blur";
+type Ending = "save" | "escape" | "blur";
 
 /** Ce que devient la zone de texte quand on la quitte : `escape` rend toujours l'ancien texte (ou abandonne). */
 function outcomeOf(session: Session, how: Ending): EditOutcome {
@@ -166,7 +148,15 @@ class Panel implements AnnotationsPanel {
     title.id = `annotations-${this.panelNo}-title`;
     this.element.setAttribute("aria-labelledby", title.id);
     this.status.setAttribute("role", "status");
-    this.element.append(title, this.empty, this.list, this.status);
+    const hide = iconButton(appIcon("close"), t("annotations-masquer"), {
+      look: "icon",
+      className: "annotations-hide",
+      shortcut: commandShortcut("toggle-annotations"),
+    });
+    hide.addEventListener("click", () => callbacks.hide());
+    const header = h("div", "annotations-header");
+    header.append(title, hide);
+    this.element.append(header, this.empty, this.list, this.status);
     this.chrome();
   }
 
@@ -219,78 +209,91 @@ class Panel implements AnnotationsPanel {
   private refuse(session: Session, reason: AnnotationRefusalItem): void {
     session.card.classList.add("annotation-card-refused");
     session.field.setAttribute("aria-invalid", "true");
-    session.help.textContent = refusalText(reason);
+    session.input.help.textContent = refusalText(reason);
   }
 
   private clearRefusal(session: Session): void {
     session.card.classList.remove("annotation-card-refused");
     session.field.removeAttribute("aria-invalid");
-    session.help.textContent = t("annotations-aide-edition");
+    session.input.help.textContent = t("annotations-aide-edition");
   }
 
-  /** La zone de texte, sa ligne d'aide et le cadre de la modification, posés sur la carte. */
+  /** La zone de texte, ses boutons et le cadre de la modification, posés sur la carte. */
   private startSession(
     view: CardView | null,
     card: HTMLElement,
     passage: string,
     origin: Origin,
   ): Session {
-    const field = h("textarea", "annotation-input");
-    field.rows = 1;
-    field.value = view?.remark ?? "";
-    field.placeholder = t("annotations-texte-vide");
-    field.setAttribute("aria-label", t("annotations-texte", { passage: quote(passage) }));
-    const help = h("p", "annotation-help", t("annotations-aide-edition"));
-    help.id = this.nextId("help");
-    field.setAttribute("aria-describedby", help.id);
-    card.classList.add("annotation-card-editing");
-    card.append(field, help);
+    const initial = view?.remark ?? "";
     const session: Session = {
       view,
       card,
-      field,
-      help,
       origin,
+      initial,
       generation: this.generation,
       done: false,
       sending: false,
       returnFocus: false,
+      asking: null,
+      ...this.inputFor(initial, passage, () => session),
     };
-    field.addEventListener("keydown", (event) => this.onFieldKey(session, event));
-    field.addEventListener("input", () => {
-      this.clearRefusal(session);
-      grow(field);
-    });
+    const { field } = session;
+    card.classList.add("annotation-card-editing");
+    card.append(field, session.input.footer);
     field.addEventListener("focusout", (event) => {
       const to = event.relatedTarget;
-      if (!this.laying && !(to instanceof Node && card.contains(to))) this.finish(session, "blur");
+      if (this.laying || session.asking !== null) return;
+      if (!(to instanceof Node && card.contains(to))) this.finish(session, "blur");
     });
     this.editing = session;
     field.setSelectionRange(field.value.length, field.value.length);
     field.focus();
-    grow(field);
+    session.input.fit();
     return session;
   }
 
-  private onFieldKey(session: Session, event: KeyboardEvent): void {
-    // Safari dit `isComposing` faux sur l'Entrée qui valide une composition : son `keyCode` vaut alors 229.
-    const composing = event.isComposing || event.keyCode === 229;
-    if (event.key === "Enter" && !composing) {
-      event.preventDefault();
-      this.finish(session, "enter");
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      this.finish(session, "escape");
-    }
+  /** La saisie d'une session, reliée à elle (`session` la rend une fois créée). */
+  private inputFor(initial: string, passage: string, session: () => Session) {
+    const input = annotationInput(initial, passage, this.nextId("help"), {
+      save: () => this.finish(session(), "save"),
+      cancel: () => this.cancel(session()),
+      input: () => this.clearRefusal(session()),
+    });
+    return { input, field: input.field };
   }
 
-  /** La carte revient au repos : la zone de texte et son aide disparaissent. */
+  /** « Annuler » ou Échap : sans texte changé, on annule ; sinon on demande d'abord s'il faut l'abandonner. */
+  private cancel(session: Session): void {
+    if (session.done || session.sending || session.asking !== null) return;
+    if (!typedChange(session.initial, session.field.value)) {
+      this.finish(session, "escape");
+      return;
+    }
+    const asking = new AbortController();
+    session.asking = asking;
+    void this.callbacks.confirmDiscard(asking.signal).then((discard) => {
+      if (session.asking !== asking) return;
+      session.asking = null;
+      if (session.done || asking.signal.aborted) return;
+      if (discard) this.finish(session, "escape");
+      else session.field.focus();
+    });
+  }
+
+  /** La question en cours de `session`, s'il y en a une, se ferme sans réponse : son contexte a disparu. */
+  private stopAsking(session: Session): void {
+    session.asking?.abort();
+    session.asking = null;
+  }
+
+  /** La carte revient au repos : la zone de texte et ses boutons disparaissent. */
   private endEdit(session: Session): void {
     session.done = true;
+    this.stopAsking(session);
     if (this.editing === session) this.editing = null;
     session.field.remove();
-    session.help.remove();
+    session.input.footer.remove();
     session.card.classList.remove("annotation-card-editing", "annotation-card-refused");
     if (session.view !== null) session.view.text.hidden = false;
   }
@@ -298,6 +301,7 @@ class Panel implements AnnotationsPanel {
   private dropPending(): void {
     if (this.pending === null) return;
     this.pending.session.done = true;
+    this.stopAsking(this.pending.session);
     if (this.editing === this.pending.session) this.editing = null;
     this.pending.li.remove();
     this.pending = null;
@@ -308,7 +312,7 @@ class Panel implements AnnotationsPanel {
     else this.callbacks.focusText();
   }
 
-  /** Entrée, Échap ou le focus qui part : enregistrer, abandonner ou rendre l'ancien texte. */
+  /** Enregistrer, Échap ou le focus qui part : enregistrer, abandonner ou rendre l'ancien texte. */
   private finish(session: Session, how: Ending): void {
     if (session.done) return;
     if (session.sending) {
@@ -334,6 +338,7 @@ class Panel implements AnnotationsPanel {
   private send(session: Session): void {
     session.sending = true;
     session.field.readOnly = true;
+    session.input.saveButton.disabled = true;
     const answer =
       session.view === null
         ? this.callbacks.validate()
@@ -348,6 +353,7 @@ class Panel implements AnnotationsPanel {
       if (session.done) return;
       session.sending = false;
       session.field.readOnly = false;
+      session.input.fit();
       this.refuse(session, refusal);
     } else if (session.view === null) {
       if (session.returnFocus) this.callbacks.focusText();
@@ -474,6 +480,7 @@ class Panel implements AnnotationsPanel {
       if (alive.has(id)) continue;
       if (this.editing?.view === view) {
         this.editing.done = true;
+        this.stopAsking(this.editing);
         this.editing = null;
       }
       this.views.delete(id);
@@ -505,6 +512,7 @@ class Panel implements AnnotationsPanel {
     this.restore = null;
     if (this.editing !== null && this.editing.view !== null) {
       this.editing.done = true;
+      this.stopAsking(this.editing);
       this.editing = null;
     }
     this.views.clear();
@@ -546,7 +554,7 @@ class Panel implements AnnotationsPanel {
     this.layout();
     this.chrome();
     session.field.focus();
-    grow(session.field);
+    session.input.fit();
   }
 
   /** Le passage de l'annotation en attente a changé (relu ailleurs) : sa carte le cite, son texte et le focus restent. */
@@ -578,6 +586,10 @@ class Panel implements AnnotationsPanel {
     this.currentId = id;
     this.applyCurrent();
     if (id !== null) this.views.get(id)?.card.scrollIntoView({ block: "nearest" });
+  }
+
+  dispose(): void {
+    if (this.editing !== null) this.stopAsking(this.editing);
   }
 }
 

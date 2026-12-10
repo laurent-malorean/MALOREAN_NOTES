@@ -15,9 +15,10 @@ use super::refusal::RefusedAnnotation;
 use super::removal::removed_zones;
 use super::writing::{AnnotationChange, TextChange};
 
-/// Changer le texte de l'annotation `id` : un seul changement, qui réécrit la définition sur une
-/// seule ligne `[^a-xxxx]: texte` (ses lignes de suite écrites à la main disparaissent avec lui) ;
-/// la fin de ligne de la définition, le passage, son renvoi et le reste de la note sont intacts.
+/// Changer le texte de l'annotation `id` : un seul changement, qui réécrit la définition
+/// `[^a-xxxx]: texte`, ses lignes suivantes indentées de 4 espaces ([`AnnotationText::written`] ;
+/// les anciennes lignes de suite disparaissent avec lui) ; la fin de ligne de la définition, le
+/// passage, son renvoi et le reste de la note sont intacts.
 ///
 /// # Errors
 ///
@@ -38,7 +39,7 @@ pub fn change_text(
         changes: vec![TextChange {
             from: annotation.definition.start,
             to: annotation.definition.end,
-            insert: format!("[^{id}]: {}", text.as_str()),
+            insert: format!("[^{id}]: {}", text.written()),
         }],
     })
 }

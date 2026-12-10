@@ -3,6 +3,7 @@
 use std::fmt::Debug;
 
 use domain::MeaningModel;
+use domain::annotations::AnnotationsPanel;
 use domain::assistant::Assistant;
 use domain::external_servers::ServerName;
 use domain::voice_shortcut::VoiceShortcut;
@@ -102,6 +103,21 @@ pub trait Preferences: Send + Sync + Debug {
     ///
     /// [`StoreError::Unavailable`] si les préférences ne peuvent pas être écrites.
     fn save_voice_beeps(&self, beeps: bool) -> Result<(), StoreError>;
+
+    /// L'affichage du panneau des annotations, pour toutes les notes (`doc/specs/annotations.md`,
+    /// § 2.2) ; [`AnnotationsPanel::default`] (montré) tant que rien n'est choisi.
+    ///
+    /// # Errors
+    ///
+    /// [`StoreError::Unavailable`] si les préférences ne peuvent pas être lues.
+    fn annotations_panel(&self) -> Result<AnnotationsPanel, StoreError>;
+
+    /// Garde l'affichage du panneau des annotations, sans toucher au reste des préférences.
+    ///
+    /// # Errors
+    ///
+    /// [`StoreError::Unavailable`] si les préférences ne peuvent pas être écrites.
+    fn save_annotations_panel(&self, panel: AnnotationsPanel) -> Result<(), StoreError>;
 
     /// Les serveurs MCP extérieurs que l'utilisateur a permis à `assistant` dans sa colonne
     /// (fiches 0105 et 0176), par leur nom ; aucun tant qu'il n'en a pas coché. Chaque assistant a

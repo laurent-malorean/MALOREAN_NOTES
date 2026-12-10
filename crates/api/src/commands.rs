@@ -425,6 +425,8 @@ pub fn invoke_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         reporting::set_reporting_settings,
         reporting::open_weekly_reporting,
         annotations::read_annotations,
+        annotations::annotations_panel_shown,
+        annotations::choose_annotations_panel_shown,
         annotations::annotation_target,
         annotations::annotate_selection,
         annotations::change_annotation,

@@ -66,16 +66,19 @@ describe("contrat du panneau des annotations", () => {
     expectNamedButtons([...panel.element.querySelectorAll("button")]);
   });
 
-  it("n'a aucun état grisé : une carte n'est jamais inactive", () => {
+  it("une carte n'est jamais inactive : seul « Enregistrer » d'un texte vide est grisé", () => {
     const { panel } = harness();
     panel.show([A, B]);
     panel.edit(A.id);
-    panel.pend({ passage: "autre", from: 100 });
     expect(panel.element.querySelectorAll(":disabled")).toHaveLength(0);
+    panel.pend({ passage: "autre", from: 100 });
+    expect([...panel.element.querySelectorAll(":disabled")].map((b) => b.className)).toEqual([
+      "primary annotation-save",
+    ]);
     expect(panel.element.querySelectorAll("[aria-disabled]")).toHaveLength(0);
   });
 
-  it("Tab parcourt une carte puis son bouton, puis la carte suivante ; Maj+Tab depuis la première revient dans le texte", async () => {
+  it("Tab parcourt une carte puis son bouton, puis la carte suivante ; Maj+Tab depuis la première passe par « Masquer » puis revient dans le texte", async () => {
     const { panel } = harness();
     const text = textStandIn();
     panel.show([A, B]);
@@ -86,30 +89,34 @@ describe("contrat du panneau des annotations", () => {
     expect(document.activeElement).toBe(cards()[1]);
     (cards()[0] as HTMLElement).focus();
     await userEvent.tab({ shift: true });
+    expect(document.activeElement).toBe(panel.element.querySelector(".annotations-hide"));
+    await userEvent.tab({ shift: true });
     expect(document.activeElement).toBe(text);
   });
 
-  it("Entrée sur une carte la modifie ; Échap annule sans rien demander et rend le focus à la carte", async () => {
+  it("Entrée sur une carte la modifie ; Échap sur un texte changé demande confirmation, annule et rend le focus à la carte", async () => {
     const { panel, log } = harness();
     panel.show([A]);
     (cards()[0] as HTMLElement).focus();
     await userEvent.keyboard("{Enter}");
     expect(document.activeElement).toBe(area());
     await userEvent.keyboard("texte abandonné{Escape}");
+    await flush();
+    expect(log).toContain("confirm");
     expect(area()).toBeNull();
     expect(document.activeElement).toBe(cards()[0]);
     expect(log.filter((entry) => entry.startsWith("change"))).toEqual([]);
   });
 
-  it("Entrée enregistre le texte tapé, et le focus revient à la carte", async () => {
+  it("Cmd+Entrée enregistre le texte tapé, Entrée allant à la ligne, et le focus revient à la carte", async () => {
     const { panel, log } = harness();
     panel.show([A]);
     (cards()[0] as HTMLElement).focus();
     await userEvent.keyboard("{Enter}");
     type("");
-    await userEvent.keyboard("Un nouveau texte{Enter}");
+    await userEvent.keyboard("Un{Enter}nouveau texte{Meta>}{Enter}{/Meta}");
     await flush();
-    expect(log).toContain(`change ${A.id} Un nouveau texte`);
+    expect(log).toContain(`change ${A.id} Un\nnouveau texte`);
     expect(area()).toBeNull();
     expect(document.activeElement).toBe(cards()[0]);
   });

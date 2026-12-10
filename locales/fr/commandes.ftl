@@ -23,6 +23,7 @@ commandes-corriger-la-selection = Corriger la sélection
 commandes-reformuler-la-selection = Reformuler la sélection
 commandes-resumer-la-selection = Résumer la sélection
 commandes-annoter-la-selection = Annoter la sélection
+commandes-afficher-masquer-les-annotations = Afficher / masquer les annotations
 commandes-mode-focus = Mode focus
 commandes-mode-machine-a-ecrire = Mode machine à écrire
 commandes-colonne-claude-code = Colonne Claude Code

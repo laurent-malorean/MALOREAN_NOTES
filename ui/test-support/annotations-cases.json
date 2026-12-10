@@ -245,25 +245,49 @@
       "orphans": []
     },
     {
-      "name": "continuation lines are joined by spaces",
+      "name": "continuation lines are kept as lines, without their indentation",
       "content": "==a==[^a-1111]\n\n[^a-1111]: début\n    suite\n  fin\n\nautre\n",
       "annotations": [
         {
           "id": "a-1111",
           "passage": "a",
-          "text": "début suite fin"
+          "text": "début\nsuite\nfin"
         }
       ],
       "orphans": []
     },
     {
-      "name": "a blank line ends a definition",
-      "content": "==a==[^a-1111]\n\n[^a-1111]: début\n\n    pas la suite\n",
+      "name": "a blank line followed by a line indented by four is part of the definition",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: début\n\n    la suite\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "a",
+          "text": "début\n\nla suite"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "a blank line followed by a line indented by less than four ends a definition",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: début\n\n  pas la suite\n",
       "annotations": [
         {
           "id": "a-1111",
           "passage": "a",
           "text": "début"
+        }
+      ],
+      "orphans": []
+    },
+    {
+      "name": "an indented line that looks like a definition belongs to the definition above",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: un\n    [^a-2222]: deux\n",
+      "annotations": [
+        {
+          "id": "a-1111",
+          "passage": "a",
+          "text": "un\n[^a-2222]: deux"
         }
       ],
       "orphans": []
@@ -365,7 +389,7 @@
         {
           "id": "a-1111",
           "passage": "le devis",
-          "text": "Vérifier le prix"
+          "text": "Vérifier\nle prix"
         }
       ],
       "orphans": []
@@ -465,14 +489,14 @@
       "result": "Un ==mot==[^a-0005] ici\n\n[^a-0005]: x\n"
     },
     {
-      "name": "annotate: the remark is written on one line, without edge spaces",
+      "name": "annotate: the remark keeps its lines, written indented, without edge spaces",
       "content": "Un mot\n",
       "gesture": "annotate",
       "from": 3,
       "to": 6,
       "remark": "  deux\nlignes\r\nici  ",
       "id": "a-0006",
-      "result": "Un ==mot==[^a-0006]\n\n[^a-0006]: deux lignes ici\n"
+      "result": "Un ==mot==[^a-0006]\n\n[^a-0006]: deux\n    lignes\n    ici\n"
     },
     {
       "name": "annotate: positions in UTF-16 units",
@@ -555,12 +579,35 @@
       "refused": "noSelection"
     },
     {
-      "name": "change: the definition is rewritten on one line",
+      "name": "change: the definition is rewritten, its old continuation lines gone",
       "content": "==a==[^a-1111]\n\n[^a-1111]: un\n  suite\nFin\n",
       "gesture": "change",
       "id": "a-1111",
       "remark": "deux",
       "result": "==a==[^a-1111]\n\n[^a-1111]: deux\nFin\n"
+    },
+    {
+      "name": "change: a text of several lines is written with indented lines, blank lines kept",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: un\nFin\n",
+      "gesture": "change",
+      "id": "a-1111",
+      "remark": "deux\r\n\r\n  trois  \n",
+      "result": "==a==[^a-1111]\n\n[^a-1111]: deux\n\n      trois\nFin\n"
+    },
+    {
+      "name": "change: a line after the first that opens code is refused",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: un\n",
+      "gesture": "change",
+      "id": "a-1111",
+      "remark": "deux\n```",
+      "refused": "codeFence"
+    },
+    {
+      "name": "remove a definition of several lines with a blank line inside",
+      "content": "==a==[^a-1111]\n\n[^a-1111]: un\n\n    deux\n",
+      "gesture": "remove",
+      "id": "a-1111",
+      "result": "a\n"
     },
     {
       "name": "change an unknown annotation is refused",

@@ -162,3 +162,39 @@ fn a_kept_language_the_catalog_no_longer_has_reads_as_automatic() {
     preferences.save_interface_language(Some("ja")).unwrap();
     assert_eq!(call(&window, "interface_language", json!({})), Value::Null);
 }
+
+/// Le pont des annotations : les noms des commandes du panneau et de leurs arguments.
+const ANNOTATIONS_BRIDGE: &str = include_str!("../../../../ui/src/bridge/annotations.ts");
+
+#[test]
+fn the_annotations_panel_is_shown_until_hidden_and_kept_in_the_preferences() {
+    let (window, preferences) = window_with_preferences();
+    assert_eq!(
+        call(&window, "annotations_panel_shown", json!({})),
+        json!(true)
+    );
+    call(
+        &window,
+        "choose_annotations_panel_shown",
+        json!({ "shown": false }),
+    );
+    assert_eq!(
+        call(&window, "annotations_panel_shown", json!({})),
+        json!(false)
+    );
+    assert_eq!(
+        preferences.annotations_panel().unwrap(),
+        domain::annotations::AnnotationsPanel::Hidden
+    );
+    call(
+        &window,
+        "choose_annotations_panel_shown",
+        json!({ "shown": true }),
+    );
+    assert_eq!(
+        call(&window, "annotations_panel_shown", json!({})),
+        json!(true)
+    );
+    assert!(ANNOTATIONS_BRIDGE.contains("\"annotations_panel_shown\""));
+    assert!(ANNOTATIONS_BRIDGE.contains("\"choose_annotations_panel_shown\", { shown }"));
+}

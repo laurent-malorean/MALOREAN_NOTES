@@ -67,8 +67,10 @@ const quotes = () => cards().map((card) => card.querySelector(".annotation-quote
 const field = () => document.querySelector<HTMLTextAreaElement>(".annotation-input");
 const panel = () => document.querySelector(".annotations-panel") as HTMLElement;
 const status = () => panel().querySelector("[role=status]")?.textContent ?? "";
-const press = (target: Element, key: string) =>
-  target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+const press = (target: Element, key: string, modifiers: KeyboardEventInit = {}) =>
+  target.dispatchEvent(
+    new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...modifiers }),
+  );
 const write = (text: string) => {
   const area = field() as HTMLTextAreaElement;
   area.value = text;
@@ -182,7 +184,7 @@ describe("réponses tardives", () => {
     const { editor, requests, typed } = await mount();
     (cards()[0]?.querySelector(".annotation-text") as HTMLElement).click();
     write("Prix exact ?");
-    press(field() as HTMLTextAreaElement, "Enter");
+    press(field() as HTMLTextAreaElement, "Enter", { metaKey: true });
     const asked = lastCommand(requests);
     expect(asked).toMatchObject({ name: "change", id: "a-1111", remark: "Prix exact ?" });
     editor.show(OTHER);
@@ -204,7 +206,7 @@ describe("annotation en attente", () => {
     expect(quotes()[1]).toBe(quoted("refusé"));
     expect(document.activeElement).toBe(field());
     write("Pourquoi ?");
-    press(field() as HTMLTextAreaElement, "Enter");
+    press(field() as HTMLTextAreaElement, "Enter", { metaKey: true });
     const asked = lastCommand(requests);
     expect(asked).toMatchObject({ name: "annotate", from, remark: "Pourquoi ?" });
     asked.respond(annotatedOutcome(NOTE, from, from + 6, "a-4444", "Pourquoi ?"));
@@ -233,7 +235,7 @@ describe("annotation en attente", () => {
     annotations.begin(3, 9);
     await settled();
     write("a <!-- b");
-    press(field() as HTMLTextAreaElement, "Enter");
+    press(field() as HTMLTextAreaElement, "Enter", { metaKey: true });
     lastCommand(requests).respond({ kind: "refused", reason: "commentOpening" });
     await settled();
     expect(ids()).toEqual(["neuve"]);
@@ -264,7 +266,7 @@ function annotatedEditorText() {
 }
 
 describe("les cartes", () => {
-  it("un clic sur une carte va au passage ; un clic sur son texte y va et la modifie ; Échap rend l'ancien texte", async () => {
+  it("un clic sur une carte va au passage ; un clic sur son texte y va et la modifie ; Échap rend l'ancien texte après confirmation", async () => {
     const { parent, requests } = await mount();
     (cards()[1]?.querySelector(".annotation-quote") as HTMLElement).click();
     expect(parent.querySelector(".cm-annotation-flash")?.textContent).toBe("le devis");
@@ -274,6 +276,7 @@ describe("les cartes", () => {
     expect(document.activeElement).toBe(field());
     write("Autre");
     press(field() as HTMLTextAreaElement, "Escape");
+    await settled();
     expect(field()).toBeNull();
     expect(cards()[0]?.querySelector(".annotation-text")?.textContent).toBe("Prix ?");
     expect(requests).toHaveLength(0);
@@ -286,7 +289,7 @@ describe("les cartes", () => {
     card.focus();
     press(card, "Enter");
     write("Prix exact ?");
-    press(field() as HTMLTextAreaElement, "Enter");
+    press(field() as HTMLTextAreaElement, "Enter", { metaKey: true });
     lastCommand(requests).respond(changedOutcome(NOTE, "a-1111", "Prix exact ?"));
     await settled();
     await settled();
@@ -300,7 +303,7 @@ describe("les cartes", () => {
     const { requests } = await mount();
     (cards()[0]?.querySelector(".annotation-text") as HTMLElement).click();
     write("Autre");
-    press(field() as HTMLTextAreaElement, "Enter");
+    press(field() as HTMLTextAreaElement, "Enter", { metaKey: true });
     lastCommand(requests).respond({ kind: "refused", reason: "unknownAnnotation" });
     await settled();
     expect(field()?.value).toBe("Autre");
@@ -376,7 +379,7 @@ describe("les cartes", () => {
     await settled();
     expect(document.activeElement).toBe(field());
     write("Prix ou délai ?");
-    press(field() as HTMLTextAreaElement, "Enter");
+    press(field() as HTMLTextAreaElement, "Enter", { metaKey: true });
     lastCommand(requests).respond(changedOutcome(NOTE, "a-1111", "Prix ou délai ?"));
     await settled();
     await settled();

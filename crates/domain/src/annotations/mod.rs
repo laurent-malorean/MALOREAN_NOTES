@@ -10,6 +10,7 @@ mod definitions;
 mod editing;
 mod id;
 mod inline;
+mod panel;
 mod reading;
 mod refusal;
 mod removal;
@@ -22,6 +23,7 @@ pub use annotation_text::AnnotationText;
 pub use blocks::{PassageBlocks, UnreadKind, UnreadZone};
 pub use editing::{change_text, remove, remove_orphan};
 pub use id::{AnnotationId, InvalidAnnotationId};
+pub use panel::AnnotationsPanel;
 pub use reading::{
     AnnotatedPassage, Annotation, AnnotationsRead, OrphanAnnotation, read_annotations,
     read_passages,

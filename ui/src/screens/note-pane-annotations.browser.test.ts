@@ -85,8 +85,10 @@ function mount(count = 1, notes: Record<string, string> = { "a.md": NOTE, "b.md"
   return { panes, parts, zone, cardsIn, editorView, requests, notes: fake.notes, timer, fake };
 }
 
-const press = (target: Element, key: string) =>
-  target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+const press = (target: Element, key: string, modifiers: KeyboardEventInit = {}) =>
+  target.dispatchEvent(
+    new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...modifiers }),
+  );
 
 const write = (field: HTMLTextAreaElement, text: string) => {
   field.value = text;
@@ -176,7 +178,7 @@ describe("le panneau des annotations d'une colonne", () => {
     expect(zone().childElementCount).toBe(0);
   });
 
-  it("au clavier : Échap puis Tab passe du texte à la première carte, Maj+Tab y revient", async () => {
+  it("au clavier : Échap puis Tab passe du texte à « Masquer les annotations », puis à la première carte ; Maj+Tab y revient", async () => {
     const { panes, cardsIn, editorView } = mount();
     await (panes[0] as Pane).load("a.md");
     await settled();
@@ -190,8 +192,10 @@ describe("le panneau des annotations d'une colonne", () => {
     } finally {
       vi.useRealTimers();
     }
+    expect(document.activeElement?.classList.contains("annotations-hide")).toBe(true);
+    await userEvent.keyboard("{Tab}");
     expect(document.activeElement).toBe(cardsIn()[0]);
-    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    await userEvent.keyboard("{Shift>}{Tab}{Tab}{/Shift}");
     expect(editorView().hasFocus).toBe(true);
   });
 
@@ -239,7 +243,7 @@ describe("annoter pendant une relecture de la note (réponses de Rust retardées
     await settled();
     expect(pane.editor.content()).toBe(ELSEWHERE);
     expect((input() as HTMLTextAreaElement | null)?.value).toBe("Quand ?");
-    press(input() as HTMLTextAreaElement, "Enter");
+    press(input() as HTMLTextAreaElement, "Enter", { metaKey: true });
     await settled();
     expect(lastCommand(requests)).toMatchObject({
       name: "annotate",
@@ -265,7 +269,7 @@ describe("annoter pendant une relecture de la note (réponses de Rust retardées
 
   it("écrit l'annotation validée quand la relecture arrive avant la réponse de Rust", async () => {
     const { pane, input, requests, notes, cardsIn } = await pending();
-    press(input() as HTMLTextAreaElement, "Enter");
+    press(input() as HTMLTextAreaElement, "Enter", { metaKey: true });
     await settled();
     const first = lastCommand(requests);
     notes["a.md"] = ELSEWHERE;
@@ -286,7 +290,7 @@ describe("annoter pendant une relecture de la note (réponses de Rust retardées
 
   it("ne remontre pas une version du disque lue avant que l'annotation y soit enregistrée", async () => {
     const { pane, input, requests, notes, fake, timer } = await pending();
-    press(input() as HTMLTextAreaElement, "Enter");
+    press(input() as HTMLTextAreaElement, "Enter", { metaKey: true });
     await settled();
     lastCommand(requests).respond(annotatedOutcome(NOTE, from, from + 6, "a-2222", "Quand ?"));
     await settled();

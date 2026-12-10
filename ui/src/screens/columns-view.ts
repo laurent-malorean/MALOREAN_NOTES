@@ -9,6 +9,7 @@ import type { NoteRenaming } from "./note-menu";
 import { renderTabs } from "./tabs-view";
 import { iconButton } from "../components/base/button";
 import { noteZones } from "./note-zones";
+import { annotationsButton } from "./annotations-button";
 
 /** Ce qu'une colonne offre à l'éditeur qui s'y pose : son élément, la place des étiquettes, des liens entrants et des notes proches. */
 export interface ColumnParts {
@@ -25,6 +26,8 @@ export interface ColumnParts {
   readonly text?: HTMLElement;
   /** La zone du panneau des annotations, à côté du texte ou en bande dessous ; cachée tant qu'on ne la montre pas. */
   readonly annotations?: HTMLElement;
+  /** Le bouton des annotations, dans l'en-tête avant l'étoile : caché tant que la colonne ne lui donne pas d'état. */
+  readonly annotationsButton?: HTMLButtonElement;
 }
 
 /** Ce que les colonnes annoncent ou demandent. */
@@ -172,7 +175,8 @@ function columnElement(
   });
   split.addEventListener("click", () => handlers.split());
   const star = favoriteStarButton();
-  header.append(headerMicrophone(handlers.command), tabs, star, split);
+  const annotationsToggle = annotationsButton();
+  header.append(headerMicrophone(handlers.command), tabs, annotationsToggle, star, split);
   const format = document.createElement("div");
   format.className = "format-bar";
   format.hidden = true;
@@ -191,7 +195,10 @@ function columnElement(
   const { body, text, annotations } = noteZones();
   element.append(header, format, tags, body, backlinks, related);
   return {
-    parts: { element, format, tags, star, backlinks, related, text, annotations },
+    parts: {
+      ...{ element, format, tags, star, backlinks, related, text, annotations },
+      annotationsButton: annotationsToggle,
+    },
     tabs,
     split,
     divider: dividerElement(container, handlers),

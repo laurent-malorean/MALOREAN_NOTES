@@ -25,6 +25,7 @@ import type { OpenColumns } from "./columns";
 import type { CurrentScreen } from "./current-screen";
 import type { Exporting } from "./export";
 import type { Annotating } from "./annotating";
+import type { AnnotationsDisplay } from "./annotations-display";
 import type { NoteHistory } from "./history";
 import type { Meaning } from "./meaning";
 import { connectTapShortcut } from "./tap-shortcut";
@@ -76,6 +77,8 @@ export interface CommandsDeps {
   readonly assistant: Pick<WritingAssistance, "propose">;
   /** « Annoter » sur la sélection de la colonne active, et ce qui le grise dans la palette. */
   readonly annotating: Pick<Annotating, "annotate" | "unavailable">;
+  /** L'affichage du panneau des annotations, pour toutes les notes (absent du pont partiel de certains tests). */
+  readonly annotationsDisplay?: Pick<AnnotationsDisplay, "toggle">;
   /** La saisie vocale : le micro, et Échap qui l'arrête. */
   readonly voice: Pick<VoiceInput, "toggle" | "escape" | "inField">;
   /** La colonne Claude Code, affichée ou masquée. */
@@ -196,6 +199,7 @@ export function commandActions(deps: CommandsDeps): Readonly<Record<CommandId, (
     "toggle-focus": () => writing.toggleFocus(),
     "toggle-typewriter": () => writing.toggleTypewriter(),
     "toggle-outline": () => writing.toggleOutline(),
+    "toggle-annotations": () => deps.annotationsDisplay?.toggle(),
     "toggle-related-notes": () => deps.meaning.toggleRelated(),
     "toggle-claude-column": () => deps.claude.toggle(),
     "toggle-codex-column": () => deps.codex.toggle(),

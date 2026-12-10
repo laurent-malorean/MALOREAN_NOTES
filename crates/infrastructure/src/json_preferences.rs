@@ -9,6 +9,7 @@ use std::sync::{Mutex, PoisonError};
 use application::{
     Preferences, StoreError, Workspace, WorkspaceLocation, WorkspaceName, Workspaces,
 };
+use domain::annotations::AnnotationsPanel;
 use domain::assistant::Assistant;
 use domain::external_servers::ServerName;
 use domain::reporting::{ActiveDays, ReportingSettings, Weekday};
@@ -145,6 +146,10 @@ struct Stored {
     /// Les bips de la saisie vocale sont voulus (fiche 0109) ; absents tant qu'ils ne le sont pas.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     voice_beeps: bool,
+    /// Le panneau des annotations est-il montré (`doc/specs/annotations.md`, § 2.2) ; absent tant
+    /// que c'est l'affichage par défaut ([`AnnotationsPanel::default`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    annotations_panel_shown: Option<bool>,
     /// Les noms des serveurs MCP extérieurs permis à Claude dans la colonne Claude Code (fiche
     /// 0105) ; absents tant qu'aucun n'est coché.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -247,6 +252,7 @@ impl Stored {
             interface_language: None,
             voice_shortcut: None,
             voice_beeps: false,
+            annotations_panel_shown: None,
             allowed_mcp_servers: Vec::new(),
             codex_allowed_mcp_servers: Vec::new(),
         }
@@ -268,6 +274,7 @@ impl Stored {
             interface_language: self.interface_language,
             voice_shortcut: self.voice_shortcut,
             voice_beeps: self.voice_beeps,
+            annotations_panel_shown: self.annotations_panel_shown,
             allowed_mcp_servers: self.allowed_mcp_servers,
             codex_allowed_mcp_servers: self.codex_allowed_mcp_servers,
             ..Self::of(workspaces)
@@ -523,6 +530,21 @@ impl Preferences for JsonPreferences {
     fn save_voice_beeps(&self, beeps: bool) -> Result<(), StoreError> {
         self.update(|mut kept| {
             kept.voice_beeps = beeps;
+            kept.rewritten()
+        })
+    }
+
+    fn annotations_panel(&self) -> Result<AnnotationsPanel, StoreError> {
+        self.read(|stored| {
+            stored
+                .annotations_panel_shown
+                .map_or_else(AnnotationsPanel::default, AnnotationsPanel::of_shown)
+        })
+    }
+
+    fn save_annotations_panel(&self, panel: AnnotationsPanel) -> Result<(), StoreError> {
+        self.update(|mut kept| {
+            kept.annotations_panel_shown = (!panel.is_default()).then_some(panel.is_shown());
             kept.rewritten()
         })
     }

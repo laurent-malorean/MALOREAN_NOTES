@@ -247,6 +247,7 @@ fn every_refusal_has_its_own_code() {
         (RefusedAnnotation::UnreadEnd, "unreadEnd"),
         (RefusedAnnotation::EmptyText, "emptyText"),
         (RefusedAnnotation::CommentOpening, "commentOpening"),
+        (RefusedAnnotation::CodeFence, "codeFence"),
         (RefusedAnnotation::UnknownAnnotation, "unknownAnnotation"),
     ];
     for (refused, code) in all {

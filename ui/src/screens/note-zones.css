@@ -64,10 +64,6 @@
 .annotations-zone > .annotations-panel {
   flex: 1 1 auto;
 }
-/* Le titre n'est pas dessiné en bande : il reste le nom du panneau (`aria-labelledby`) pour les lecteurs d'écran. */
-.annotations-zone .annotations-title {
-  display: none;
-}
 .note-body.side-by-side .note-zones {
   flex-direction: row;
 }
@@ -81,7 +77,4 @@
   max-height: none;
   border-top: none;
   border-left: 1px solid var(--border);
-}
-.note-body.side-by-side .annotations-zone .annotations-title {
-  display: block;
 }

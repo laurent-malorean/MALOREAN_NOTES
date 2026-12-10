@@ -84,7 +84,7 @@ async function annotateDuringReload(env: Env, trial: Trial): Promise<void> {
   trial.check("son texte écrit est gardé", field?.value === REMARK, JSON.stringify(field?.value));
   if (field === null) return;
   field.dispatchEvent(
-    new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+    new KeyboardEvent("keydown", { key: "Enter", metaKey: true, bubbles: true, cancelable: true }),
   );
   const disk = await until(
     "l'annotation écrite sur le disque",

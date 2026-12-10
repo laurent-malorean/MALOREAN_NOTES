@@ -459,10 +459,10 @@ fn an_empty_definition_written_by_hand_is_an_empty_annotation() {
 }
 
 #[test]
-fn indented_lines_make_one_text_and_their_range_goes_with_the_definition() {
+fn indented_lines_make_one_text_of_several_lines_and_their_range_goes_with_the_definition() {
     let content = "==a==[^a-1111]\n\n[^a-1111]: début\n    suite\n\nfin";
     let read = read_annotations(content);
-    assert_eq!(read.annotations[0].text, "début suite");
+    assert_eq!(read.annotations[0].text, "début\nsuite");
     assert_eq!(
         &content[read.annotations[0].definition.clone()],
         "[^a-1111]: début\n    suite"
@@ -525,7 +525,7 @@ fn the_text_of_a_definition_is_never_read_as_a_passage() {
 fn crlf_never_leaks_into_a_passage_or_a_text() {
     let content = "Texte ==le devis==[^a-1111] fin\r\n\r\n[^a-1111]: Vérifier\r\n    le prix\r\n";
     let read = read_annotations(content);
-    assert_eq!(read.annotations[0].text, "Vérifier le prix");
+    assert_eq!(read.annotations[0].text, "Vérifier\nle prix");
     assert_eq!(
         &content[read.annotations[0].passage.text.clone()],
         "le devis"

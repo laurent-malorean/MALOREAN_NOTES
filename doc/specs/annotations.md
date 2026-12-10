@@ -11,14 +11,17 @@ Marquer des parties d'une note et y attacher une remarque courte, pour soi : « 
 ### 2.1 Annoter un passage
 
 - **Qui** : seules les **notes ordinaires** s'annotent. Un cahier de recherche (lecture seule), une carte mentale, un canvas et un CRM ne s'annotent pas : ils n'ont ni raccourci ni choix de menu pour annoter.
-- **Comment** (proposé) : on sélectionne un passage dans le texte, puis « Annoter » (clic droit sur la sélection, palette de commandes « Annoter la sélection », ou **Cmd+Maj+M**, libre aujourd'hui). Le passage est aussitôt surligné et une carte d'annotation vide s'ouvre dans le panneau, le curseur dans son texte. Entrée enregistre, Échap abandonne : une annotation abandonnée vide ne laisse rien dans la note.
+- **Comment** (proposé) : on sélectionne un passage dans le texte, puis « Annoter » (clic droit sur la sélection, palette de commandes « Annoter la sélection », ou **Cmd+Maj+M**, libre aujourd'hui). Le passage est aussitôt surligné et une carte d'annotation vide s'ouvre dans le panneau, le curseur dans son texte. Cmd+Entrée ou « Enregistrer » enregistre, Échap ou « Annuler » abandonne (§ 2.3) : une annotation abandonnée ne laisse rien dans la note.
 - **Un seul bloc** : la sélection doit tenir dans un seul bloc (un paragraphe, une puce, un titre…). Une sélection qui touche deux blocs est **refusée** : dans le menu, « Annoter » est grisé et dit pourquoi (« Sélectionnez un passage dans un seul paragraphe ») ; au raccourci et à la palette, un message d'information le dit (§ 2.9). Rien n'est découpé.
 - **Pas dans un bloc de code**, ni sur un passage qui en chevauche un autre : « Annoter » est grisé, avec la raison en bulle d'aide. Sélectionner exactement un passage déjà annoté ouvre son annotation au lieu d'en créer une.
 - **Sans sélection** (curseur seul), « Annoter » est grisé dans la palette ; le clic droit garde alors le menu du Mac (§ 2.9).
 
 ### 2.2 Le panneau des annotations
 
-- **Toujours montré** pour une note annotable, à droite du texte, dans la colonne de la note. Il n'a pas de bouton pour le cacher. Il se range à côté du plan de la note, qui reste un affichage à part (Cmd+Maj+O).
+- **Montré** pour une note annotable, à droite du texte, dans la colonne de la note. Il se range à côté du plan de la note, qui reste un affichage à part (Cmd+Maj+O).
+- **Masquer, afficher** (précisé le 10/12/2026) : un bouton-icône (une bulle) dans l'en-tête de la colonne, avant l'étoile des favoris, masque ou montre le panneau ; son nom et sa bulle d'aide disent ce que fait le clic (« Masquer les annotations » ou « Afficher les annotations », avec le raccourci) ; une pastille y dit le nombre d'annotations de la note (rien pour aucune). Le bouton n'est là que pour une note annotable qu'on écrit. L'en-tête du panneau a aussi un bouton « Masquer les annotations » (×), qui rend le focus au texte. Raccourci **Cmd+Maj+A** (libre aujourd'hui) et commande de la palette « Afficher / masquer les annotations » (menu Présentation).
+- **Panneau masqué** : le texte prend toute la largeur de la colonne ; les passages restent surlignés. « Annoter », Cmd+Maj+M dans un passage annoté ou l'ouverture d'une carte remontrent le panneau. Même chose en disposition en bande (colonne étroite, panneau sous le texte).
+- **Un réglage de l'application**, pour toutes les notes et toutes les colonnes : il est gardé d'un lancement à l'autre ; par défaut, le panneau est montré (valeur donnée par Rust seul). Tant que le réglage n'est pas lu, ni le panneau ni le bouton ne sont montrés.
 - **Une carte par annotation**, dans l'ordre où les passages apparaissent dans le texte. Chaque carte montre le passage cité (une ligne, coupé avec « … » s'il est long) et le texte de l'annotation.
 - **Panneau vide** : une note sans annotation montre un court texte d'invite (« Aucune annotation. Sélectionnez un passage, puis Annoter. »).
 - **Clic sur une carte** : voir § 2.9 (citation ou bord : le texte défile jusqu'au passage, mis en évidence 2,4 s ; texte de l'annotation : il défile et passe en modification). **Clic dans un passage surligné** : la carte correspondante est mise en évidence dans le panneau, et le panneau défile jusqu'à elle.
@@ -27,7 +30,9 @@ Marquer des parties d'une note et y attacher une remarque courte, pour soi : « 
 
 ### 2.3 Modifier, supprimer
 
-- **Modifier** : un clic sur le texte de l'annotation d'une carte le rend modifiable ; Entrée ou un clic ailleurs enregistre, Échap annule. Un retour à la ligne tapé est écrit comme une espace (une annotation tient sur une ligne dans le fichier).
+- **Modifier** : un clic sur le texte de l'annotation d'une carte le rend modifiable. Sous la zone de texte : « Enregistrer » (bouton principal, grisé tant que le texte est vide), « Annuler » (discret) et l'aide « ⌘↩ enregistre ». Cmd+Entrée, « Enregistrer » ou un clic ailleurs enregistre ; Échap ou « Annuler » annule.
+- **Plusieurs lignes** (précisé le 10/12/2026) : Entrée va à la ligne. La zone de texte grandit avec le texte jusqu'à 8 lignes, puis défile. La carte au repos montre les retours à la ligne. Écriture dans le fichier : § 2.8 et `doc/format/note.md`.
+- **Annuler un texte tapé** : si le texte a changé (une nouvelle annotation avec du texte, ou une annotation dont le texte diffère de celui d'avant), Échap ou « Annuler » demande « Abandonner ce texte ? » (« Abandonner » / « Continuer ») ; sinon l'annulation se fait sans question. Abandonner une nouvelle annotation retire sa carte et son surlignage, rien n'est écrit ; abandonner une modification rend l'ancien texte. « Continuer » rend la zone de texte, texte intact. La question se ferme d'elle-même, sans rien changer, si la carte disparaît entre-temps (autre note, colonne fermée, annotation supprimée ailleurs).
 - **Supprimer** : un bouton « Supprimer l'annotation » sur la carte (bouton-icône avec son nom et sa bulle d'aide). Le surlignage disparaît, **le texte du passage reste**. Pas de confirmation : l'historique des versions de la note permet de revenir en arrière.
 - **Si le texte du passage est supprimé** (le passage entier est effacé en tapant), l'annotation devient orpheline et est retirée avec lui, aussitôt.
 - **Si le passage est modifié** (on tape à l'intérieur), l'annotation le suit. **Si on tape juste avant ou juste après**, le texte tapé n'est pas dans le passage.
@@ -99,7 +104,7 @@ Chaque critère donne une entrée et le résultat attendu. Les exemples utilisen
 - **Définitions déjà présentes en fin de note.** Une note qui se termine déjà par `[^1]: source` puis `[^a-1111]: texte` → la carte d'annotation est lue ; les deux définitions restent intactes quand on annote ailleurs.
 - **Unicode.** Un passage `café ☕ 日本語 👩‍💻` (accents composés et décomposés, emoji, idéogrammes) précédé d'un emoji sur la même ligne, et une annotation faite de caractères du même genre → la carte d'annotation cite le passage entier et le texte entier ; le surlignage couvre exactement le passage.
 - **Caractères de Markdown dans l'annotation.** `[^a-1111]: voir [[Autre note]], **gras**, #étiquette | a [b]` → la carte d'annotation montre ce texte tel quel, sans lien cliquable ; il est écrit et relu sans changement ; « Autre note » ne reçoit pas de lien entrant de cette note, `étiquette` n'est ni une étiquette ni un nœud du graphe.
-- **Annotation très longue.** Une annotation de 500, puis de 5 000 caractères → écrite sur une seule ligne, relue à l'identique ; aucun caractère n'est coupé dans le fichier ni dans la carte d'annotation (le panneau défile).
+- **Annotation très longue.** Une annotation de 500, puis de 5 000 caractères sans retour à la ligne → écrite sur une seule ligne, relue à l'identique ; aucun caractère n'est coupé dans le fichier ni dans la carte d'annotation (le panneau défile).
 - **Cent annotations.** Une note de 100 annotations → 100 cartes d'annotation, dans l'ordre des passages, tous les identifiants différents.
 
 #### Écriture
@@ -110,8 +115,9 @@ Chaque critère donne une entrée et le résultat attendu. Les exemples utilisen
 - **Supprimer.** Supprimer une annotation → `==` et le renvoi disparaissent, le texte du passage reste à sa place, la définition disparaît ; tout le reste est intact. Supprimer la seule annotation retire aussi la ligne vide de séparation ; supprimer l'une de trois laisse les deux autres définitions collées.
 - **Annoter puis supprimer.** Pour une note qui se termine par une fin de ligne, annoter puis aussitôt supprimer → la note est intacte, comme avant le premier geste. Pour une note sans fin de ligne finale (`texte`), annoter puis supprimer → la note devient `texte` suivi d'une fin de ligne (la fin de ligne ajoutée par l'annotation reste) ; le texte hors fins de ligne est identique.
 - **Fins de ligne `CRLF`.** Annoter une note à fins de ligne `CRLF` → le fichier écrit est en `LF` ; le texte hors fins de ligne est identique à celui d'avant.
-- **Annotation vide.** Entrée sur une carte d'annotation vide abandonne, comme Échap : rien n'est écrit. Un texte fait seulement d'espaces est vide. `  Vérifier  ` est écrit `Vérifier` (espaces de bord retirés).
-- **Pas de retour à la ligne.** Dans une carte d'annotation, Entrée enregistre et Maj+Entrée ne fait rien de plus ; un texte de deux lignes collé (`ligne 1` retour `ligne 2`) → écrit sur une seule ligne, avec une espace à la place du retour à la ligne.
+- **Annotation vide.** Cmd+Entrée sur une carte d'annotation vide abandonne, comme Échap : rien n'est écrit ; « Enregistrer » est grisé. Un texte fait seulement d'espaces est vide. `  Vérifier  ` est écrit `Vérifier` (espaces de bord retirés).
+- **Plusieurs lignes.** Dans une carte d'annotation, Entrée va à la ligne et Cmd+Entrée enregistre ; `ligne 1` retour `ligne 2` → écrit `[^a-xxxx]: ligne 1` puis `    ligne 2` (4 espaces), relu à l'identique ; un texte de plusieurs lignes collé s'écrit de même. Une ligne vide au milieu reste (écrite vide, la ligne qui suit indentée de 4 espaces) ; les espaces de fin de chaque ligne et les lignes vides de bord sont retirés ; l'indentation propre d'une ligne est gardée après les 4 espaces. Une ligne qui ressemble à une définition (`[^a-2222]: x`), à un titre (`# Titre`) ou à une puce reste du texte de l'annotation, sans rien créer. Une ligne qui commence par ```` ``` ```` ou `~~~` après la première est refusée (« Une ligne de l'annotation ne peut pas commencer par « ``` » ou « ~~~ » ») : elle ouvrirait un bloc de code jusqu'à la fin de la note.
+- **Une seule ligne écrite avant.** Une annotation d'une ligne écrite par une version précédente reste lue telle quelle ; elle n'est réécrite que si on la modifie.
 - **Avant la validation.** « Annoter » sur une sélection, carte d'annotation ouverte, rien de saisi → le fichier n'est pas écrit (zéro écriture, même contenu) ; le passage n'est qu'un surlignage provisoire, sans `==` ni définition dans le texte. Texte saisi puis clic ailleurs dans le texte de la note → l'annotation est validée (écrite) ; carte d'annotation vide puis clic ailleurs → abandon, rien écrit. Texte saisi puis changement d'onglet ou fermeture de la colonne → validée. Texte saisi puis sortie de l'application → abandon, rien écrit.
 - **Identifiant.** Chaque identifiant écrit est `a-` suivi de 4 caractères parmi `a-z` et `0-9` ; deux annotations ajoutées dans la même note n'ont jamais le même ; un identifiant tiré qui est déjà un renvoi de la note (annotation, orpheline ou renvoi sans `==`) est tiré à nouveau.
 - **Identifiants nombreux.** Cent annotations ajoutées l'une après l'autre dans une note → cent identifiants différents, aucun ne reprend un renvoi déjà écrit.
@@ -192,6 +198,8 @@ Chaque critère donne une entrée et le résultat attendu. Les exemples utilisen
 - **Avant la première lecture.** Note ouverte, réponse de lecture pas encore arrivée → le panneau ne montre ni l'invite « Aucune annotation » ni liste ; l'invite n'apparaît qu'après une réponse qui dit « aucune annotation ».
 - **Autre onglet.** L'utilisateur passe, avant la réponse, à un onglet qui n'est pas une note annotable (canvas, CRM, cahier de recherche, carte mentale) → le panneau n'apparaît pas et la réponse est ignorée sans erreur.
 - **Colonne fermée.** La colonne est fermée avant la réponse → aucune erreur, aucun message.
+- **Question « Abandonner ce texte ? » dépassée.** La question est posée, puis la carte disparaît (autre note, colonne fermée, annotation supprimée ailleurs) → la question se ferme, sa réponse est ignorée, rien n'est écrit ni abandonné ailleurs.
+- **Réglage d'affichage pas encore lu.** Le panneau est masqué ou montré avant la réponse de Rust → le choix fait l'emporte sur la réponse, qui est ignorée.
 - **Enregistrement d'une carte d'annotation.** Une modification de carte d'annotation est envoyée, l'utilisateur change de note avant la réponse → la réponse ne modifie pas la nouvelle note ; aucun message d'erreur.
 - **Carte d'annotation en modification supprimée ailleurs.** La même note dans deux colonnes, une carte d'annotation en modification dans la première, l'annotation supprimée dans la seconde → la carte d'annotation de la première se ferme sans rien appliquer.
 - **Note modifiée sur le disque.** Un éditeur externe change le fichier pendant qu'un texte non enregistré est à l'écran → les règles ordinaires des changements venus de l'extérieur s'appliquent (version, copie de conflit), les annotations sont relues.
@@ -230,7 +238,7 @@ Réponses de l'utilisateur aux questions soulevées par le plan de test (recomma
 - **Passages écrits à la main qui se chevauchent ou s'imbriquent** : le premier valide dans le texte est lu ; les autres sont ignorés ; le texte reste intact.
 - **Un passage tient dans un seul bloc** (paragraphe, puce, titre…), comme décidé : un retour à la ligne simple à l'intérieur d'un même paragraphe est permis. Un passage qui traverse deux blocs n'est pas lu, et une sélection qui sort du bloc est refusée.
 - **Où est lue une définition** : n'importe où dans la note, si elle commence en colonne 1, hors bloc de code et hors citation. Les nouvelles définitions sont écrites en fin de note.
-- **Définition sur plusieurs lignes écrite à la main** : ses lignes de suite indentées font partie de l'annotation (comme GitHub). La carte montre le texte sur une ligne, les lignes jointes par des espaces ; une modification la réécrit sur une seule ligne ; une suppression retire toutes ses lignes.
+- **Définition sur plusieurs lignes** (revu le 10/12/2026) : ses lignes de suite font partie de l'annotation, comme une note de bas de page Markdown (GitHub) : une ligne indentée qui suit directement, ou, après des lignes vides, une ligne indentée de 4 espaces au moins (les lignes vides font alors partie du texte). La carte montre les lignes telles quelles (4 espaces d'indentation retirés) ; une modification réécrit le texte sur autant de lignes, chaque ligne de suite indentée de 4 espaces ; une suppression retire toutes ses lignes.
 - **Définition vide écrite à la main** (`[^a-xxxx]:` sans texte) : lue comme une annotation vide.
 
 #### Écriture
@@ -242,9 +250,9 @@ Réponses de l'utilisateur aux questions soulevées par le plan de test (recomma
 
 #### Écrire l'annotation
 
-- **Annotation vide** : Entrée sur une carte vide abandonne, comme Échap. Un texte fait seulement d'espaces est vide. Les espaces de bord sont retirés.
+- **Annotation vide** : Cmd+Entrée sur une carte vide abandonne, comme Échap ; « Enregistrer » est grisé. Un texte fait seulement d'espaces est vide. Les espaces de bord sont retirés.
 - **Avant la validation**, rien n'est écrit dans le fichier : l'annotation en attente n'est qu'un surlignage provisoire. Cliquer ailleurs ou changer d'onglet valide si le texte n'est pas vide, abandonne sinon.
-- **Pas de retour à la ligne** dans une carte : Entrée enregistre et Maj+Entrée ne fait rien de plus ; un texte collé voit ses retours à la ligne remplacés par des espaces.
+- **Plusieurs lignes** (revu le 10/12/2026) : Entrée va à la ligne, Cmd+Entrée enregistre ; un texte collé garde ses retours à la ligne. Une ligne de suite qui commence par ```` ``` ```` ou `~~~` est refusée. Échap ou « Annuler » sur un texte changé demande confirmation (§ 2.3).
 - **Pas de limite de longueur** : la carte montre tout le texte (le panneau défile).
 - **Texte brut** : le texte d'une carte est du texte brut. Un lien `[[…]]` ou une étiquette `#…` écrits dans une annotation ne comptent ni dans « Liens vers cette note », ni dans les étiquettes, ni dans le graphe.
 
@@ -358,7 +366,7 @@ Ces points étaient ouverts dans le plan technique ; l'utilisateur retient, pour
 
 ## 4. Textes
 
-Les textes de l'interface (« Annoter », « Annoter la sélection », « Supprimer l'annotation », « Annotations », l'invite du panneau, les raisons de « Annoter » grisé, « Dans une annotation ») sont à écrire dans les six catalogues (`locales/`), jamais en dur.
+Les textes de l'interface (« Annoter », « Annoter la sélection », « Supprimer l'annotation », « Annotations », l'invite du panneau, les raisons de « Annoter » grisé, « Dans une annotation », « Masquer les annotations », « Afficher les annotations », « Afficher / masquer les annotations », « ⌘↩ enregistre », « Abandonner ce texte ? », « Abandonner », « Continuer », le refus d'une ligne de bloc de code) sont à écrire dans les six catalogues (`locales/`), jamais en dur.
 
 ## 5. Vérifié
 

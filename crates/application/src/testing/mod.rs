@@ -33,6 +33,7 @@ pub mod meaning_contract;
 pub mod meaning_index_annotations_contract;
 pub mod meaning_index_contract;
 pub mod name_contract;
+mod preferences_annotations_contract;
 pub mod preferences_contract;
 mod slow_writing_store;
 mod trash_contract;

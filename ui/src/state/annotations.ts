@@ -71,15 +71,32 @@ export function focusAfterRemoval(ids: readonly string[], removed: string): stri
 export type EditOutcome = "save" | "abandon" | "revert" | "unchanged";
 
 /**
+ * Ce qui compte d'un texte tapé pour savoir s'il a changé : sans les espaces de fin de ligne ni les bords, retours à la
+ * ligne unifiés. Rust seul décide de ce qui s'écrit (`AnnotationText`) ; ceci ne sert qu'à ne rien demander pour rien.
+ */
+function meaningful(text: string): string {
+  return text
+    .split(/\r\n|\r|\n/)
+    .map((line) => line.trimEnd())
+    .join("\n")
+    .trim();
+}
+
+/** Vrai si le texte tapé diffère de celui de départ (`""` pour une annotation en attente) : l'annuler demande confirmation. */
+export function typedChange(initial: string, typed: string): boolean {
+  return meaningful(typed) !== meaningful(initial);
+}
+
+/**
  * L'issue d'une saisie. `previous` est le texte de l'annotation, `null` pour une annotation en attente. En attente :
  * un texte vide ou d'espaces abandonne. Existante : un texte vide rend l'ancien texte, le même texte ne change rien (rien
- * n'est écrit), un autre s'enregistre. Rust décide du reste (retours à la ligne, bords rognés).
+ * n'est écrit), un autre s'enregistre. Rust décide du reste (lignes, bords rognés).
  */
 export function editOutcome(previous: string | null, typed: string): EditOutcome {
-  const text = typed.trim();
+  const text = meaningful(typed);
   if (previous === null) return text === "" ? "abandon" : "save";
   if (text === "") return "revert";
-  return text === previous.trim() ? "unchanged" : "save";
+  return text === meaningful(previous) ? "unchanged" : "save";
 }
 
 const ANNOUNCEMENTS: Readonly<Record<PanelChange["kind"], () => string>> = {
@@ -116,6 +133,7 @@ const REFUSALS: Readonly<Record<AnnotationRefusalItem, () => string>> = {
   unreadEnd: () => t("annotations-refus-fin-de-note"),
   emptyText: () => t("annotations-refus-texte-vide"),
   commentOpening: () => t("annotations-refus-commentaire"),
+  codeFence: () => t("annotations-refus-cloture"),
   unknownAnnotation: () => t("annotations-refus-inconnue"),
 };
 

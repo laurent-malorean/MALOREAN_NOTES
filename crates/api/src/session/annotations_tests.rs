@@ -238,7 +238,7 @@ fn changing_the_text_rewrites_the_definition_in_one_change() {
     assert_eq!(changes.len(), 1);
     assert_eq!(
         apply(NOTE, &changes),
-        NOTE.replace("[^a-1111]: à voir", "[^a-1111]: autre remarque")
+        NOTE.replace("[^a-1111]: à voir", "[^a-1111]: autre\n    remarque")
     );
 }
 

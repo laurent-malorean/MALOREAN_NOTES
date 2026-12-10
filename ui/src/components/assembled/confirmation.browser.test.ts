@@ -135,4 +135,46 @@ describe("confirmation : clore un événement d'un agenda 12", () => {
     element.close();
     await expect(second).resolves.toBeNull();
   });
+
+  it("nomme le bouton qui ne fait rien par `refuse`, et ce bouton répond faux", async () => {
+    const element = dialog();
+    const answer = askConfirmation(element, {
+      question: "Abandonner ce texte ?",
+      confirm: "Abandonner",
+      refuse: "Continuer",
+    });
+    expect([...element.querySelectorAll("button")].map((b) => b.textContent)).toEqual([
+      "Continuer",
+      "Abandonner",
+    ]);
+    button(element, "Continuer").click();
+    await expect(answer).resolves.toBe(false);
+  });
+
+  it("se ferme et répond faux quand son signal est interrompu", async () => {
+    const element = dialog();
+    const stop = new AbortController();
+    const answer = askConfirmation(element, {
+      question: "Partir ?",
+      confirm: "Partir",
+      signal: stop.signal,
+    });
+    expect(element.open).toBe(true);
+    stop.abort();
+    await expect(answer).resolves.toBe(false);
+    expect(element.open).toBe(false);
+  });
+
+  it("n'ouvre rien et répond faux quand son signal est déjà interrompu", async () => {
+    const element = dialog();
+    const stop = new AbortController();
+    stop.abort();
+    const answer = askConfirmation(element, {
+      question: "Partir ?",
+      confirm: "Partir",
+      signal: stop.signal,
+    });
+    expect(element.open).toBe(false);
+    await expect(answer).resolves.toBe(false);
+  });
 });

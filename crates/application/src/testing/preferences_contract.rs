@@ -11,12 +11,13 @@ use domain::reporting::{ActiveDays, ReportingSettings, Weekday};
 use domain::voice_shortcut::VoiceShortcut;
 use domain::{Folder, MeaningModel, NotePath};
 
+use super::preferences_annotations_contract::annotations_panel_contract;
 use crate::{Preferences, Workspace, WorkspaceLocation, WorkspaceName, Workspaces};
 
 #[path = "preferences_in_out_contract.rs"]
 mod in_out;
 
-fn workspace(name: &str, folder: &str) -> Workspace {
+pub(super) fn workspace(name: &str, folder: &str) -> Workspace {
     Workspace {
         name: WorkspaceName::new(name).unwrap(),
         location: WorkspaceLocation::new(folder).unwrap(),
@@ -54,6 +55,7 @@ pub fn preferences_contract<P: Preferences>(fresh: impl Fn() -> P) {
     the_voice_shortcut_is_the_default_at_first_launch_and_is_read_back(&fresh());
     the_voice_beeps_are_off_at_first_launch_and_are_read_back(&fresh());
     the_voice_shortcut_and_beeps_survive_the_other_preferences(&fresh());
+    annotations_panel_contract(&fresh);
     no_server_is_allowed_at_first_launch_and_the_allowed_ones_are_read_back(&fresh());
     the_allowed_servers_survive_the_other_preferences(&fresh());
     each_assistant_has_its_own_allowed_servers(&fresh());
