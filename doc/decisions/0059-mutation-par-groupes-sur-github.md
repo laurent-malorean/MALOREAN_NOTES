@@ -54,6 +54,10 @@ Soit 28 groupes, de 32 à 230 erreurs listées (au plus 230, la cible étant 250
 
 - La nuit du 02/12 : 23 groupes de l'api coupés à 57 minutes (une erreur viable coûte 456 s de compilation, 25 programmes de test à lier à chaque erreur). La fiche 0149 réunit ces programmes, passe l'api à des parties de 20 erreurs au plus (77 travaux) et la coupure à 150 minutes (travail à 160) ; `domain` et `application` restent sur Linux, `infrastructure` et `api` sur macOS (raisons dans la fiche).
 
+## Mise à jour du 10/12/2026 : nuits de mutation (fiche 0184)
+
+- Les 08 et 09/12, 29 et 22 travaux macOS n'ont jamais eu de machine (5 au plus en même temps ; GitHub abandonne après 5 h 53 à 6 h 19 d'attente). Tout macOS demande environ 8 h 30 de machine par nuit : les travaux macOS se jouent désormais en deux nuits, Linux chaque nuit ; l'api passe à des parties de 25 erreurs (70 travaux au lieu de 83), `infrastructure` fusionne deux paires de petits groupes ; 84 travaux macOS, 42 par nuit. Détail et mesures dans la fiche 0184.
+
 ## Limites
 
 - **Les durées sur GitHub ne sont pas encore mesurées** pour `application`, `infrastructure` et `api` : le premier passage (à lancer à la main, onglet Actions) dit quels groupes dépassent 25 minutes ; on les coupe alors en deux dans le fichier de groupes (une ligne à changer, la matrice suit).

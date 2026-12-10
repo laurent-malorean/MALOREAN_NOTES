@@ -2,6 +2,12 @@
 
 Mesures prises les 26 et 27/11/2026 en jouant les groupes de mutation en local, l'un après l'autre, avec `scripts/mutation-groupe.sh <groupe>` (le script que joue l'action GitHub `mutation`). Les groupes sont décrits dans `scripts/mutation-groupes.json` (32 groupes depuis le découpage du 27/11).
 
+## Nuits du 08 et du 09/12/2026 sur GitHub : travaux macOS abandonnés faute de machine (fiche 0184)
+
+- Linux : les 23 travaux finissent en 46 et 107 minutes. macOS : 5 travaux au plus en même temps ; 64 et 73 travaux joués (1 560 et 1 869 minutes de machine), 29 et 22 jamais lancés, annulés par GitHub (« The job was not acquired by Runner of type hosted even after multiple attempts ») à partir de 6 h 19 et 5 h 53 d'attente.
+- Durées moyennes par travail (09/12) : api 24,8 minutes (compilation de départ 3,3, rejeu 2,5), `infrastructure` 31,5, domaine 33,7, `application` 35,6 (dont 15,9 de rejeu), `app` 18,4. Le rejeu n'a fait passer que 4 dépassements sur 225 en deux nuits.
+- Réglages : les travaux macOS en deux nuits (42 par nuit, environ 4 h 30 attendues), l'api en parties de 25 erreurs, deux fusions de groupes d'`infrastructure` (`infrastructure-calcul-historique`, `infrastructure-claude`), `infrastructure-autres` en 6 parties. 163 dépassements persistants classés dans la fiche 0184.
+
 ## Nuit du 02/12/2026 sur GitHub : l'api coupée à 57 minutes, recalibrée (fiche 0149)
 
 - 23 groupes de l'api sur 41 ont été coupés à 57 minutes : une erreur viable coûte en moyenne 456 s de compilation (781 mesures) pour 8 s de tests, une erreur non compilable 87 s (291 mesures) ; compilation de départ de 131 à 259 s ; `--jobs 4` sur des Macs à 3 cœurs, soit environ 114 s de machine par erreur viable.

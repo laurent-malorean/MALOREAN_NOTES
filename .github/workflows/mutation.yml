@@ -5,6 +5,9 @@
 # groupe (scripts/mutation-groupe.sh) : --all-features --jobs 4 --test-workspace=false, coupure des erreurs qui
 # bouclent à 30 s (domaine) ou 90 s (ailleurs), rejeu des dépassements (scripts/mutation-rejeu.sh, fiche 0053).
 # Un survivant fait échouer le groupe (GitHub envoie un e-mail) ; un dépassement persistant avertit.
+# Nuits de mutation (fiche 0184) : sans groupe nommé, la matrice est celle de la nuit du jour (« nuit-<k> », k tiré
+# de la date) : tous les travaux Linux chaque nuit, la moitié des travaux macOS une nuit sur deux (GitHub n'offre que
+# 5 machines macOS en même temps et abandonne les travaux restés plus d'environ 6 heures sans machine).
 name: mutation
 
 on:
@@ -13,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       groupe:
-        description: "Un seul groupe (nom dans scripts/mutation-groupes.json) ; vide : tous les groupes"
+        description: "Un seul groupe ou une partie (nom dans scripts/mutation-groupes.json), ou nuit-1, nuit-2 ; vide : la nuit du jour"
         required: false
         default: ''
         type: string
@@ -36,6 +39,8 @@ jobs:
         env:
           GROUPE: ${{ inputs.groupe }}
         run: |
+          if [ -z "$GROUPE" ]; then GROUPE="nuit-$(scripts/mutation-groupes.sh nuit "$(( $(date -u +%s) / 86400 ))")"; fi
+          echo "travaux : $GROUPE"
           matrice=$(scripts/mutation-groupes.sh matrice "$GROUPE")
           echo "$matrice"
           echo "matrice=$matrice" >> "$GITHUB_OUTPUT"

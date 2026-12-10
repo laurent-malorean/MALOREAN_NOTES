@@ -2,7 +2,11 @@
 # GROUPES DE MUTATION (doc/decisions/0059) : lit scripts/mutation-groupes.json, la source unique des groupes.
 #   mutation-groupes.sh matrice [groupe]    la matrice du travail de nuit en JSON ({"include":[...]}), tous les groupes
 #                                           (une entrée par partie d'un groupe à parties), ou le seul groupe nommé
-#                                           (toutes ses parties), ou la seule partie nommée (erreur si inconnu)
+#                                           (toutes ses parties), ou la seule partie nommée, ou « nuit-<k> » : les
+#                                           travaux de la nuit k (fiche 0184) ; erreur si inconnu. Chaque entrée dit
+#                                           sa nuit (champ nuit, de 1 à machines[<machine>].nuits)
+#   mutation-groupes.sh nuit <jour>         la nuit k du jour donné (jours depuis le 1er janvier 1970) : jour modulo
+#                                           le plus grand nombre de nuits d'une machine, plus 1
 #   mutation-groupes.sh arguments <groupe>  les arguments de cargo-mutants du groupe, un par ligne : --package <crate>,
 #                                           puis --file <motif> pour chaque fichier nommé, ou --exclude <motif> pour
 #                                           chaque fichier nommé par un autre groupe de la crate (groupe « autres »),
@@ -45,20 +49,43 @@ groupe() {
   jq -ce --arg nom "$base" '.groupes[] | select(.nom == $nom)' "$file"
 }
 
-cmd=${1:?commande : matrice | arguments | delai | compter}
+# Le plus grand nombre de nuits d'une machine : les nuits vont de 1 à ce nombre (fiche 0184).
+nuits() { jq -e '[.machines[].nuits] | max' "$file"; }
+
+cmd=${1:?commande : matrice | nuit | arguments | delai | compter}
 shift
 case "$cmd" in
   matrice)
     only=${1:-}
+    nuit=0
+    if [[ $only =~ ^nuit-([0-9]+)$ ]]; then
+      nuit=${BASH_REMATCH[1]}
+      { [ "$nuit" -ge 1 ] && [ "$nuit" -le "$(nuits)" ]; } || { echo "✗ nuit inconnue : $only (de 1 à $(nuits))" >&2; exit 1; }
+      only=""
+    fi
     [ -z "$only" ] || resoudre "$only" > /dev/null
-    jq -c --arg only "$only" '
+    # La nuit d'un travail : son rang parmi les travaux de sa machine, modulo les nuits de la machine, plus 1 ; la nuit k
+    # joue les travaux de chaque machine dont la nuit est ((k - 1) modulo ses nuits) + 1 (une machine à 1 nuit : tous).
+    jq -c --arg only "$only" --argjson nuit "$nuit" '
       . as $f
-      | {include: [ .groupes[] | . as $g
+      | [ .groupes[] | . as $g
           | (if (.parties // 1) >= 2 then range(1; .parties + 1) else 0 end) as $k
           | {nom: (if $k == 0 then $g.nom else "\($g.nom)-\($k)sur\($g.parties)" end),
              titre: (if $k == 0 then $g.titre else "\($g.titre) (partie \($k) sur \($g.parties))" end),
-             crate: $g.crate, machine: $f.crates[$g.crate].machine, delai: $f.crates[$g.crate].delai}
-          | select($only == "" or .nom == $only or $g.nom == $only) ]}' "$file"
+             crate: $g.crate, machine: $f.crates[$g.crate].machine, delai: $f.crates[$g.crate].delai, groupe: $g.nom} ]
+      | reduce .[] as $e ({rang: {}, travaux: []};
+          ($f.machines[$e.machine].nuits // error("machine sans nuits : \($e.machine)")) as $n
+          | .travaux += [$e + {nuit: ((.rang[$e.machine] // 0) % $n + 1)}]
+          | .rang[$e.machine] = ((.rang[$e.machine] // 0) + 1))
+      | {include: [ .travaux[]
+          | select($nuit == 0 or .nuit == (($nuit - 1) % $f.machines[.machine].nuits) + 1)
+          | select($only == "" or .nom == $only or .groupe == $only)
+          | del(.groupe) ]}' "$file"
+    ;;
+  nuit)
+    jour=${1:?jour (jours depuis le 1er janvier 1970)}
+    [[ $jour =~ ^[0-9]+$ ]] || { echo "✗ jour invalide : $jour" >&2; exit 1; }
+    echo $((jour % $(nuits) + 1))
     ;;
   arguments)
     resolu=$(resoudre "${1:?nom du groupe}") || exit 1
