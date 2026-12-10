@@ -6,7 +6,10 @@
 #   3. une machine macOS, lecture seule du dépôt, aucun secret, aucun cache (l'installation est celle d'un clone neuf) ;
 #   4. les commandes d'installation sont celles de doc/developpement/demarrer-depuis-zero.md, mot pour mot ;
 #   5. la fin de fonction complète (`./scripts/ci.sh --fonction`), sa sortie hors du dépôt (sinon le code « change pendant
-#      la CI »), un résumé écrit même en cas d'échec.
+#      la CI »), un résumé écrit même en cas d'échec ;
+#   6. un relevé de la machine toutes les 5 s pendant la fin de fonction (charge, mémoire libre, échange, processus les
+#      plus gourmands), hors du dépôt et joint aux rapports : un navigateur figé sur GitHub (10/12, fiche 0180) ne
+#      s'explique pas sans lui.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 readonly WF=.github/workflows/compilation-depuis-zero.yml
@@ -60,4 +63,13 @@ grep -qE '^\./scripts/ci\.sh --fonction 2>&1 \| tee "\$RUNNER_TEMP/' <<< "$runs"
 grep -q 'set -o pipefail' <<< "$runs" || fail "un échec de la CI doit faire échouer l'étape malgré tee (pipefail)"
 [ "$(q '[.jobs[].steps[] | select(.name == "Summary") | .if] | .[0]')" = 'always()' ] || fail "le résumé s'écrit même en cas d'échec"
 grep -q 'GITHUB_STEP_SUMMARY' "$WF" || fail "le résumé va dans GITHUB_STEP_SUMMARY"
+
+# 6. relevé de la machine pendant la fin de fonction, joint aux rapports
+grep -qF '"$RUNNER_TEMP/machine.log"' <<< "$runs" || fail "relevé de la machine : écrit dans \$RUNNER_TEMP/machine.log pendant la fin de fonction"
+for mesure in 'vm.loadavg' 'memory_pressure -Q' 'vm.swapusage' 'ps -Arco'; do
+  grep -qF -- "$mesure" <<< "$runs" || fail "relevé de la machine : « $mesure » manque"
+done
+grep -qE 'sleep 5' <<< "$runs" || fail "relevé de la machine : toutes les 5 s"
+[ "$(q '[.jobs[].steps[] | select(.uses != null and (.uses | startswith("actions/upload-artifact"))) | .with.path] | .[0]' | grep -c 'machine.log')" = 1 ] \
+  || fail "relevé de la machine : joint aux rapports d'échec"
 printf '✓ compilation depuis zéro : travail GitHub conforme\n'

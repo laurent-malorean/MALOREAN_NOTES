@@ -1,7 +1,8 @@
 import { playwright } from "@vitest/browser-playwright";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { gestureFiles } from "./test-support/gesture-files";
 import { waitForTestFrame } from "./test-support/test-frame";
+import { UnplayedFilesReporter } from "./test-support/unplayed-files";
 
 // L'essai de l'application réelle (fiche 0054) : `MALOREAN_ESSAI_BUILD=1` construit l'interface avec le
 // code d'essai ; sans elle, `__ESSAI__` est faux et le code d'essai n'entre pas dans l'application.
@@ -44,6 +45,9 @@ export default defineConfig({
   build: { target: "safari16", outDir: "../build/ui-dist", emptyOutDir: true },
   test: {
     attachmentsDir: "../build/vitest/attachments",
+    // Les rapporteurs habituels, plus celui qui nomme les fichiers qu'un navigateur figé a empêché de jouer
+    // (test-support/unplayed-files.ts) : sinon « Test Files 225 passed (454) » ne dit pas lesquels manquent.
+    reporters: [...configDefaults.reporters, new UnplayedFilesReporter()],
     projects: [
       {
         extends: true,

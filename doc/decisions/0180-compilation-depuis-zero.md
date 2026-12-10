@@ -31,6 +31,31 @@
 - « Au clavier : Échap puis Tab passe du texte à la première carte » (panneau des annotations) a échoué une fois pendant `--fonction`, machine chargée par d'autres agents : le focus restait dans l'éditeur. Cause : CodeMirror ne laisse Tab quitter l'éditeur que dans les 2 secondes qui suivent Échap (horloge `Date.now`) ; la touche Tab, envoyée par le navigateur de test, arrivait plus tard. Preuve : la même suite de touches avec 2,1 s d'attente entre Échap et Tab échoue de la même façon avec l'horloge réelle et réussit avec l'horloge figée.
 - Correction : l'horloge (`Date` seule) est figée le temps des deux touches ; le test vérifie le chemin au clavier, pas la vitesse de la frappe. Aucun délai allongé. Sous la même charge (30 `yes`, charge moyenne de 17 à 117), 10 passages réussis sur 10, en 77 à 488 ms.
 
+## Navigateur figé au deuxième lancement (10/12, exécution 48491359705, commit 3852fa7e)
+
+- **Constat** : machine `macos-26-arm64`. Les tests d'écran ont commencé à 07:01:56 UTC, pendant que Clippy compilait Rust (la CI joue Rust et l'interface en même temps). Le projet Vitest « écran » a joué 21 fichiers, puis « The browser orchestrator did not respond to a heartbeat ping for 30000ms » : Vitest a abandonné ce projet et ses 229 fichiers restants, sans les nommer ni les compter en échec (« Test Files 225 passed (454) »). Le projet « écran, gestes réels » est passé ensuite (41 fichiers). La couverture est tombée à 74,78 % des lignes, faute des fichiers non joués.
+- **Mécanisme prouvé** : Vitest envoie une sonde (ping WebSocket) toutes les 15 s et coupe le navigateur après deux sondes restées sans réponse. C'est le processus réseau de WebKit qui tient la connexion et répond, pas la page. Le prouvent ces mesures sur le Mac :
+  - une page qui bloque son fil 40 s passe sans erreur ;
+  - le processus des pages ne tient aucune connexion avec Vitest ; seul le processus réseau en tient une ;
+  - le processus réseau gelé 50 s donne exactement la même erreur, et les fichiers suivants du projet ne sont pas joués.
+- **Le commit 7ab1b64f (groupe des gestes réels) n'est pas la cause** :
+  - le blocage a eu lieu dans le premier groupe, dans le projet « écran », dont la configuration n'a pas changé (même nombre de pages) ;
+  - le commit ajoute seulement un second WebKit, préparé dès le départ et inactif jusqu'à son groupe : mesuré à 61 Mo et 0 % de processeur.
+- **Non reproduit sur le Mac**, avec une sonde par seconde ajoutée pour la mesure puis retirée :
+  - 3 passages de toute l'interface avec couverture, 2 pages, en priorité d'arrière-plan (`taskpolicy -c background`), charge de 8 à 11 au départ ;
+  - le processus réseau a toujours répondu en 2,2 s au plus, loin des 30 s.
+- **Hypothèses, de la plus probable à la moins probable** :
+  1. La machine GitHub (3 cœurs, 7 Go d'après l'image ; les cœurs sont dans le résumé de l'exécution, pas dans le journal) est saturée par la compilation de Rust, jouée en même temps : mémoire, échange ou disque. Le processus réseau de WebKit n'y est plus servi pendant 30 s.
+  2. Un blocage propre à WebKit, au hasard.
+  
+  Le journal ne permet pas de trancher : la sortie de la CI n'a pas d'heure par ligne, et rien ne dit ce que faisait la machine à ce moment-là.
+- **Corrections** :
+  1. **Un fichier non joué n'est plus muet.** Un rapporteur de Vitest (`ui/test-support/unplayed-files.ts`) compte et nomme, par projet, les fichiers restés en attente ou interrompus. Il fait aussi échouer le passage : « ✗ 229 fichiers de test n'ont pas été joués jusqu'au bout… ». La ligne commence par `✗` : le résumé de l'exécution GitHub la reprend.
+  2. **Le travail relève la machine toutes les 5 s** pendant la fin de fonction : charge, mémoire libre, échange et les 8 processus les plus gourmands. Le relevé est écrit dans `$RUNNER_TEMP/machine.log` et joint aux rapports d'échec. Le résumé donne aussi la mémoire de la machine. Au prochain blocage, le relevé départagera les hypothèses.
+  
+  Aucun délai n'a été allongé et aucun test n'a été désactivé.
+- **À décider si l'hypothèse 1 se confirme** : sur une machine de 4 cœurs ou moins, jouer Rust puis l'interface, au lieu des deux en même temps. Ce choix a été écarté sans preuve, car il allonge le travail.
+
 ## Limites et ce qui reste à voir au premier lancement
 
 - Le premier vrai lancement se fera après la fusion dans `main` (planning et bouton « Run workflow » ne lisent que `main`). Durée, réussite et éventuels écarts de la machine GitHub ne sont pas encore mesurés.
