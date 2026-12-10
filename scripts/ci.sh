@@ -4,13 +4,15 @@
 #                            fichiers, exceptions aux règles toutes motivées (scripts/controle-exceptions.mjs), mise en forme, lints, dépendances, tests avec couverture (Rust ≥ 95 %,
 #                            interface : seuils de Vitest), types partagés à jour, graphe des dépendances entre
 #                            crates et effets système seulement dans infrastructure (fiche 0148). Seulement ce qui a changé :
-#                            Rust si le code Rust ou ses réglages changent, interface si ui/ change. Pas de
+#                            Rust si le code Rust ou ses réglages changent, interface si ui/ change ; sans aucune
+#                            modification par rapport à HEAD (clone neuf, tout commité) : tout (fiche 0180). Pas de
 #                            parcours complets, pas de mutation. Un commit de documentation Markdown seule
 #                            (doc/**/*.md, README.md ; scripts/ci-doc-only.sh) ne joue que les contrôles du texte.
 #                            Autorise le commit et le push.
 #   scripts/ci.sh --fonction FIN DE FONCTION (moins de 10 minutes) : la barrière en entier (Rust et interface,
 #                            couverture globale) plus tous les parcours (normaux et lecture ralentie) et la régression
-#                            visuelle (scripts/regression-visuelle.sh, fiche 0175). Sans mutation.
+#                            visuelle (scripts/regression-visuelle.sh, fiche 0175) et les preuves de tous les scripts
+#                            de la CI ; joué chaque semaine sur un clone neuf par GitHub (fiche 0180). Sans mutation.
 #                            Termine par la dérive du projet (scripts/mesure-derive.sh --avertir, fiche 0168) : avertissements, jamais un refus.
 #   scripts/ci.sh --livraison  la fin de fonction, puis la mutation du domaine (crates/domain) et un échantillon
 #                            (un dixième, une erreur par fonction) du reste du code Rust, sur le diff depuis le tag
@@ -450,13 +452,24 @@ changed_files() {
 }
 
 # Rust est touché : du code Rust, ses réglages (Cargo, deny, .cargo) ou les types partagés qu'il génère.
-rust_touched() { grep -qE '^(crates/|Cargo\.(toml|lock)$|deny\.toml$|\.cargo/|rust-toolchain)'; }
+readonly RUST_PATHS='^(crates/|Cargo\.(toml|lock)$|deny\.toml$|\.cargo/|rust-toolchain)'
+
+# Sans modification par rapport à HEAD (clone neuf, ou tout déjà commité), rien ne dit quoi contrôler : la barrière
+# joue alors tout (Rust, interface, toutes ses preuves de scripts) au lieu de répondre « réussie » sans rien tester.
+BARRIER_CHANGED=""
+BARRIER_ALL=0
+# Le commit changerait-il un fichier qui répond à ce motif ? Toujours oui quand la barrière joue tout.
+touched() { [ "$BARRIER_ALL" -eq 1 ] || printf '%s\n' "$BARRIER_CHANGED" | grep -q -E "$1"; }
 
 # LA BARRIÈRE DE COMMIT.
 run_barrier() {
-  local changed rust=0 ui=0
-  changed=$(changed_files)
-  if printf '%s\n' "$changed" | grep -q '^scripts/'; then
+  local rust=0 ui=0
+  BARRIER_CHANGED=$(changed_files)
+  if [ -z "$BARRIER_CHANGED" ]; then
+    BARRIER_ALL=1
+    step "Aucune modification par rapport à HEAD (clone neuf, ou tout est commité) : la barrière joue tout"
+  fi
+  if touched '^scripts/'; then
     step "Scripts de CI changés : scénarios de la barrière, du ménage, du rejeu des dépassements et de la copie figée"
     scripts/test-ci-gate.sh
     scripts/test-ci-menage.sh
@@ -464,71 +477,73 @@ run_barrier() {
     scripts/test-ci-copie.sh
     scripts/test-essai-application.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^scripts/(inventaire-textes|controle-textes|doublons-textes|textes-en-dur|lib/(textes|modules|doublons)|test-inventaire-textes|test-controle-textes|test-doublons-textes)'; then
+  if touched '^scripts/(inventaire-textes|controle-textes|doublons-textes|textes-en-dur|lib/(textes|modules|doublons)|test-inventaire-textes|test-controle-textes|test-doublons-textes)'; then
     step "Inventaire et contrôles des textes : détecteurs, catalogue, seuil des textes en dur (fiche 0110)"
     scripts/test-inventaire-textes.sh
     scripts/test-controle-textes.sh
     scripts/test-doublons-textes.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^(scripts/(controle-graphe-crates|graphe-des-crates|test-controle-graphe-crates)|crates/[^/]+/Cargo\.toml$)'; then
+  if touched '^(scripts/(controle-graphe-crates|graphe-des-crates|test-controle-graphe-crates)|crates/[^/]+/Cargo\.toml$)'; then
     step "Graphe des crates : liaisons permises, effets système, exceptions (fiche 0148)"
     scripts/test-controle-graphe-crates.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-ecritures-de-notes|ecritures-de-notes-exceptions|test-controle-ecritures-de-notes)'; then
+  if touched '^scripts/(controle-ecritures-de-notes|ecritures-de-notes-exceptions|test-controle-ecritures-de-notes)'; then
     step "Écritures de notes : appel direct refusé, tests exceptés, exceptions motivées (fiche 0150)"
     scripts/test-controle-ecritures-de-notes.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-creations-de-dossiers|creations-de-dossiers-exceptions|test-controle-creations-de-dossiers)'; then
+  if touched '^scripts/(controle-creations-de-dossiers|creations-de-dossiers-exceptions|test-controle-creations-de-dossiers)'; then
     step "Créations de dossiers : appel direct refusé, tests exceptés, exceptions motivées (fiche 0171)"
     scripts/test-controle-creations-de-dossiers.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-echelles-du-theme|echelles-du-theme-exceptions|test-controle-echelles-du-theme)'; then
+  if touched '^scripts/(controle-echelles-du-theme|echelles-du-theme-exceptions|test-controle-echelles-du-theme)'; then
     step "Échelles du thème : valeurs en dur refusées, commentaires et thème exceptés, exceptions motivées (fiche 0164)"
     scripts/test-controle-echelles-du-theme.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^(scripts/(controle-composants|test-controle-composants)|ui/eslint\.config\.js$)'; then
+  if touched '^(scripts/(controle-composants|test-controle-composants)|ui/eslint\.config\.js$)'; then
     step "Composants : présence dans la page du design system, sens des dépendances refusé par ESLint (fiche 0164)"
     scripts/test-controle-composants.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-boutons|boutons-exceptions|test-controle-boutons)'; then
+  if touched '^scripts/(controle-boutons|boutons-exceptions|test-controle-boutons)'; then
     step "Contrôle des boutons changé : ses preuves"
     scripts/test-controle-boutons.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-tabulation|tabulation-exceptions|test-controle-tabulation)'; then
+  if touched '^scripts/(controle-tabulation|tabulation-exceptions|test-controle-tabulation)'; then
     step "Contrôle de la tabulation changé : ses preuves"
     scripts/test-controle-tabulation.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-exceptions|exceptions-de-configuration|lib/exceptions-|test-controle-exceptions)'; then
+  if touched '^scripts/(controle-exceptions|exceptions-de-configuration|lib/exceptions-|test-controle-exceptions)'; then
     step "Contrôle des exceptions changé : ses preuves"
     scripts/test-controle-exceptions.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^(scripts/(mesure-derive|test-mesure-derive|lib/mesure-derive)|doc/developpement/derive-reference\.json$)'; then
+  if touched '^(scripts/(mesure-derive|test-mesure-derive|lib/mesure-derive)|doc/developpement/derive-reference\.json$)'; then
     step "Dérive du projet : chiffres, seuil de 15 %, référence (fiche 0168)"
     scripts/test-mesure-derive.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^scripts/(controle-journal-technique|test-controle-journal-technique)'; then
+  if touched '^scripts/(controle-journal-technique|test-controle-journal-technique)'; then
     step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
     scripts/test-controle-journal-technique.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^(scripts/|\.github/workflows/|Cargo\.toml$|ui/package\.json$)'; then
+  if touched '^(scripts/|\.github/workflows/|Cargo\.toml$|ui/package\.json$)'; then
     step "Numéro de version : Cargo.toml et ui/package.json identiques (fiche 0083)"
     scripts/test-version-coherente.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^(scripts/|\.cargo/|\.github/workflows/|crates/app/(tauri\.conf\.json|build\.rs)$)'; then
+  if touched '^(scripts/|\.cargo/|\.github/workflows/|crates/app/(tauri\.conf\.json|build\.rs)$)'; then
     step "macOS minimum : 13.0 déclaré, contrôle de la construction (fiche 0115)"
     scripts/test-macos-minimum.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^(scripts/|\.github/workflows/)'; then
+  if touched '^(scripts/|\.github/workflows/)'; then
     step "Mutation par groupes : matrice, exhaustivité, travail GitHub (fiche 0059)"
     scripts/test-ci-mutation-groupes.sh
+    step "Compilation depuis zéro : travail GitHub hebdomadaire, installation de la page « Démarrer depuis zéro » (fiche 0180)"
+    scripts/test-compilation-depuis-zero.sh
   fi
-  if printf '%s\n' "$changed" | grep -q -E '^(scripts/test-ports-paralleles\.sh|ui/(vite\.config\.ts|playwright(\.visuel)?\.config\.ts|test-support/free-port\.ts))$'; then
+  if touched '^(scripts/test-ports-paralleles\.sh|ui/(vite\.config\.ts|playwright(\.visuel)?\.config\.ts|test-support/free-port\.ts))$'; then
     step "Ports des serveurs de test : six lancements simultanés, anciens ports fixes occupés (fiche 0177)"
     scripts/test-ports-paralleles.sh
   fi
-  if [ -f Cargo.toml ] && printf '%s\n' "$changed" | rust_touched; then rust=1; fi
+  if [ -f Cargo.toml ] && touched "$RUST_PATHS"; then rust=1; fi
   # locales/ : le catalogue de textes (fiche 0110) est lu par l'interface, ses tests d'affichage le rejouent.
-  if [ -f ui/package.json ] && printf '%s\n' "$changed" | grep -q -E '^(ui|locales)/'; then ui=1; fi
+  if [ -f ui/package.json ] && touched '^(ui|locales)/'; then ui=1; fi
   if [ "$rust" -eq 1 ] && [ "$ui" -eq 1 ]; then
     step "Rust et interface, en parallèle"
     run_both check_rust check_ui_core
@@ -690,6 +705,17 @@ if [ -f Cargo.toml ]; then
   scripts/test-macos-minimum.sh
   step "Dérive du projet : chiffres, seuil de 15 %, référence (fiche 0168)"
   scripts/test-mesure-derive.sh
+  # Les preuves des scripts de la CI eux-mêmes : la fin de fonction joue tout (le travail de GitHub « compilation
+  # depuis zéro » l'appelle sur un clone neuf, fiche 0180). Dans les dépôts jetables de ces preuves (sans Cargo.toml),
+  # elles ne se rejouent pas : elles s'appelleraient sans fin.
+  step "Scripts de CI : scénarios de la barrière, du ménage, du rejeu des dépassements, de la copie figée et de l'essai"
+  scripts/test-ci-gate.sh
+  scripts/test-ci-menage.sh
+  scripts/test-ci-rejeu.sh
+  scripts/test-ci-copie.sh
+  scripts/test-essai-application.sh
+  step "Compilation depuis zéro : travail GitHub hebdomadaire, installation de la page « Démarrer depuis zéro » (fiche 0180)"
+  scripts/test-compilation-depuis-zero.sh
 fi
 if [ -f ui/package.json ]; then
   step "Ports des serveurs de test : six lancements simultanés, anciens ports fixes occupés (fiche 0177)"

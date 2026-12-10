@@ -1,7 +1,7 @@
 // Le panneau des annotations dans une vraie colonne : montré pour une note qu'on écrit, caché sinon, l'annotation en
 // attente validée avant de quitter la note (autre onglet, colonne fermée), deux colonnes sur la même note.
 import { EditorView } from "@codemirror/view";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import {
   annotatedOutcome,
@@ -178,7 +178,15 @@ describe("le panneau des annotations d'une colonne", () => {
     await (panes[0] as Pane).load("a.md");
     await settled();
     editorView().focus();
-    await userEvent.keyboard("{Escape}{Tab}");
+    // CodeMirror ne laisse Tab quitter l'éditeur que dans les 2 s qui suivent Échap (horloge Date.now) : sur une machine
+    // chargée, la touche Tab envoyée par le navigateur de test arrivait parfois plus tard. L'horloge est figée le temps
+    // des deux touches : le test vérifie le chemin au clavier, pas la vitesse de la frappe.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      await userEvent.keyboard("{Escape}{Tab}");
+    } finally {
+      vi.useRealTimers();
+    }
     expect(document.activeElement).toBe(cardsIn()[0]);
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
     expect(editorView().hasFocus).toBe(true);
