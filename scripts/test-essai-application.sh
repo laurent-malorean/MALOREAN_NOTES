@@ -3,7 +3,7 @@
 # (un petit programme shell qui vérifie son environnement et écrit un rapport), dans un faux dossier personnel :
 # la construction n'a pas lieu et rien de réel n'est touché. Le dernier contrôle construit l'interface deux fois (avec et sans code d'essai).
 #   rapport réussi -> sortie 0 ; échoué -> 1 avec la raison lisible ; aucun rapport, rapport illisible, programme
-#   bloqué (tué au délai), écran verrouillé (avant ou pendant) -> 2 ; espaces de travail préparés (image, deux PDF, carte mentale copiée à l'identique, 400 notes) ;
+#   bloqué (tué au délai) -> 2 ; écran inutilisable (verrouillé, éteint, économiseur ; avant ou pendant) -> 3 ; espaces de travail préparés (image, deux PDF, carte mentale copiée à l'identique, 400 notes) ;
 #   préférences et notes de l'utilisateur intactes ; langue de l'interface de l'essai fixée au français ; modèle de sens cloné ; la barrière n'appelle pas l'essai.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -42,20 +42,37 @@ case "$FAKE" in
   nothing) exit 0 ;;
   hang) sleep 60 ;;
   lock) : > "$LOCK"; sleep 60 ;;
+  front) echo com.apple.loginwindow > "$FRONT"; sleep 60 ;;
 esac
 APP
 chmod +x "$fake"
 export ESSAI_APPLICATION=$fake FAKE_FIXTURES=$ROOT/ui/test-support/essai
-# Faux ioreg : l'écran est verrouillé tant que le fichier $LOCK existe (jamais le vrai état du Mac, verrouillé ou non
-# pendant une CI).
-export LOCK=$work/ecran-verrouille
+# Faux signaux de l'écran (jamais le vrai état du Mac, verrouillé ou non pendant une CI), chacun tenu par un fichier :
+# $LOCK -> clé CGSSessionScreenIsLocked à vrai (absente sinon, comme sur le Mac mesuré le 10/12) ; $FRONT -> application
+# au premier plan (celle de l'essai sinon) ; $ASLEEP -> écran éteint ; $SAVER -> économiseur d'écran lancé.
+export LOCK=$work/ecran-verrouille FRONT=$work/premier-plan ASLEEP=$work/ecran-eteint SAVER=$work/economiseur
 mkdir -p "$work/bin"
 cat > "$work/bin/ioreg" <<'IOREG'
 #!/usr/bin/env bash
-printf '<key>CGSSessionScreenIsLocked</key>\n'
-if [ -e "$LOCK" ]; then printf '<true/>\n'; else printf '<false/>\n'; fi
+printf '<key>kCGSSessionOnConsoleKey</key>\n<true/>\n'
+if [ -e "$LOCK" ]; then printf '<key>CGSSessionScreenIsLocked</key>\n<true/>\n'; fi
 IOREG
-chmod +x "$work/bin/ioreg"
+cat > "$work/bin/lsappinfo" <<'LSAPPINFO'
+#!/usr/bin/env bash
+case "$1" in
+  front) printf 'ASN:0x0-0x1001:\n' ;;
+  info) printf '"CFBundleIdentifier"="%s"\n' "$(cat "$FRONT" 2>/dev/null || echo com.malorean.notes.essai)" ;;
+esac
+LSAPPINFO
+cat > "$work/bin/osascript" <<'OSASCRIPT'
+#!/usr/bin/env bash
+if [ -e "$ASLEEP" ]; then echo 1; else echo 0; fi
+OSASCRIPT
+cat > "$work/bin/pgrep" <<'PGREP'
+#!/usr/bin/env bash
+if [ "$*" = "-x ScreenSaverEngine" ]; then [ -e "$SAVER" ]; else exec /usr/bin/pgrep "$@"; fi
+PGREP
+chmod +x "$work/bin/ioreg" "$work/bin/lsappinfo" "$work/bin/osascript" "$work/bin/pgrep"
 export PATH=$work/bin:$PATH
 
 run() { FAKE=$1 FAKE_REPORT=${2:-} scripts/essai-application.sh >"$work/sortie.txt" 2>&1; }
@@ -95,18 +112,40 @@ expect_output "délai de 4 s dépassé" "programme bloqué"
 sleep 1
 ! pgrep -f "$work/fausse-application" >/dev/null || fail "programme bloqué : il tourne encore"
 
-# 3 bis. écran verrouillé : l'essai ne commence pas ; verrouillé en route, il s'arrête aussitôt et le dit
+# 3 bis. écran inutilisable (sortie 3, distincte de « pas de rapport ») : l'essai ne commence pas ; devenu inutilisable
+# en route, il s'arrête aussitôt et dit pourquoi. Chaque signal suffit seul, la clé de verrouillage absente comprise.
+refused_at_launch() {
+  expect_exit 3 "$1 au lancement" report "$good_report"
+  expect_output "$2" "$1 au lancement"
+  ! grep -q "Lancement" "$work/sortie.txt" || fail "$1 au lancement : l'application a été lancée"
+}
+: > "$LOCK"; refused_at_launch "clé de verrouillage" "écran verrouillé"; rm -f "$LOCK"
+echo com.apple.loginwindow > "$FRONT"; refused_at_launch "fenêtre de connexion au premier plan" "écran verrouillé (fenêtre de connexion de macOS au premier plan)"; rm -f "$FRONT"
+: > "$ASLEEP"; refused_at_launch "écran éteint" "écran éteint"; rm -f "$ASLEEP"
+: > "$SAVER"; refused_at_launch "économiseur lancé" "économiseur d'écran actif"; rm -f "$SAVER"
+echo com.apple.ScreenSaver.Engine > "$FRONT"; refused_at_launch "économiseur au premier plan" "économiseur d'écran actif"; rm -f "$FRONT"
+for mode in lock front; do
+  expect_exit 3 "écran verrouillé en route ($mode)" "$mode"
+  expect_output "écran verrouillé" "écran verrouillé en route ($mode)"
+  ! grep -q "délai de" "$work/sortie.txt" || fail "écran verrouillé en route ($mode) : l'arrêt a attendu le délai"
+  rm -f "$LOCK" "$FRONT"
+  sleep 1
+  ! pgrep -f "$work/fausse-application" >/dev/null || fail "écran verrouillé en route ($mode) : l'application tourne encore"
+done
+# Attente de l'écran (ESSAI_ATTENTE_ECRAN) : déverrouillé pendant l'attente, l'essai se joue ; resté verrouillé, refus
+# au bout de l'attente, qui le dit.
 : > "$LOCK"
-expect_exit 2 "écran verrouillé au lancement" report "$good_report"
-expect_output "écran verrouillé" "écran verrouillé au lancement"
-! grep -q "Lancement" "$work/sortie.txt" || fail "écran verrouillé au lancement : l'application a été lancée"
+(sleep 2; rm -f "$LOCK") &
+ESSAI_ATTENTE_ECRAN=20 expect_exit 0 "écran déverrouillé pendant l'attente" report "$good_report"
+expect_output "Attente de l'écran" "écran déverrouillé pendant l'attente"
+wait
+: > "$LOCK"
+before=$SECONDS
+ESSAI_ATTENTE_ECRAN=2 expect_exit 3 "écran resté verrouillé pendant l'attente" report "$good_report"
+expect_output "écran verrouillé" "écran resté verrouillé pendant l'attente"
+expect_output "après 2 s d'attente" "écran resté verrouillé pendant l'attente"
+[ $((SECONDS - before)) -lt 20 ] || fail "écran resté verrouillé : l'attente n'a pas été tenue"
 rm -f "$LOCK"
-expect_exit 2 "écran verrouillé en route" lock
-expect_output "écran verrouillé" "écran verrouillé en route"
-! grep -q "délai de" "$work/sortie.txt" || fail "écran verrouillé en route : l'arrêt a attendu le délai"
-rm -f "$LOCK"
-sleep 1
-! pgrep -f "$work/fausse-application" >/dev/null || fail "écran verrouillé en route : l'application tourne encore"
 
 # 4. rien de l'utilisateur touché ; son modèle cloné pour l'essai
 grep -q "ceux de l utilisateur" "$SUPPORT/com.malorean.notes/preferences.json" || fail "les préférences de l'utilisateur ont changé"

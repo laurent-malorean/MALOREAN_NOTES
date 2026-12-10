@@ -62,3 +62,21 @@ Dix vérifications avaient été laissées « à tester à la main ». Les scén
 - **Renommage manqué** (`rename-failure.ts`) : un dossier de pièces jointes orphelin porte le nom que demande le nouveau titre tapé ; le texte est enregistré, la note garde son chemin, l'avertissement n'est ajouté qu'une fois en trois enregistrements.
 - **Annotations, colonne divisée** (`annotations-split.ts`) : une note de 300 paragraphes et 30 annotations, mode machine à écrire, colonne divisée : la hauteur annoncée du texte de chaque colonne reste à moins de 20 % de celle mesurée ligne à ligne, le bout du texte est atteint, la ligne en cours reste au milieu quand on écrit. Annoter par le clic droit, la palette et Cmd+Maj+M : `annotations-typed.ts`.
 - **Journal** (`journal.ts`) : un espace de travail à lui, avec un dossier `journal` et le réglage `Journal` : deux fois « Note du jour » par la palette écrivent une seule note dans `journal`, aucun dossier `Journal`, aucune erreur ; le journal puis le reporting réglés dans le dossier des fiches d'un CRM : un refus qui nomme le dossier ; l'espace de l'essai est rouvert à la fin.
+
+## Écran inutilisable : détection par plusieurs signaux, sortie 3 (10/12/2026, branche `detection-verrouillage`)
+
+Constat : le 10/12 à 00:08, la fenêtre de connexion de macOS était au premier plan, mais la clé `CGSSessionScreenIsLocked` (seul signal lu jusque-là, par `ioreg`) manquait : l'essai s'est lancé sans rien dire et s'est bloqué. Sur ce Mac (macOS 26), la clé n'apparaît pas dans le dictionnaire de la session : relevé à 04:30, session déverrouillée, `IOConsoleUsers` ne contient que `kCGSSessionOnConsoleKey = Yes`, `kCGSessionLoginDoneKey = Yes` et les identifiants ; `CGSessionCopyCurrentDictionary` (lu par JavaScript d'`osascript`, Python n'ayant pas `Quartz`) rend les mêmes clés. Sur Apple Silicon, `IODisplayWrangler` n'a plus d'état d'alimentation (`pmset -g powerstate IODisplayWrangler` : « Failed to get power state information »).
+
+Décision : l'écran est **inutilisable** si l'un de ces signaux le dit, chacun suffit seul :
+
+- la clé `CGSSessionScreenIsLocked` vaut vrai (`ioreg -n Root -d1 -a`) : « écran verrouillé » ;
+- l'application au premier plan (`lsappinfo front`) est `com.apple.loginwindow` : « écran verrouillé (fenêtre de connexion de macOS au premier plan) » ;
+- l'économiseur tourne (`ScreenSaverEngine`, ou `com.apple.ScreenSaver.Engine` au premier plan) : « économiseur d'écran actif » ;
+- l'écran principal dort (`CGDisplayIsAsleep(CGMainDisplayID())` par `osascript -l JavaScript`, 80 ms) ou l'état est illisible : « écran éteint ».
+
+Le script refuse de lancer l'application (après `ESSAI_ATTENTE_ECRAN` secondes d'attente, 0 par défaut) et l'arrête dès que l'écran devient inutilisable en route, avec la raison et la **sortie 3** (2 reste « pas de rapport » : délai, plantage, rapport illisible). Rien n'est assoupli : un état illisible refuse. Preuves : `scripts/test-essai-application.sh`, avec de faux `ioreg`, `lsappinfo`, `osascript` et `pgrep` (la clé absente comme sur ce Mac, chaque signal seul, verrouillé en route par la clé ou par la fenêtre de connexion, attente réussie et attente épuisée).
+
+Mesures (Mac Apple Silicon, 10/12) : à 04:30, session déverrouillée, Mac inactif depuis 81 min (`HIDIdleTime`), écran allumé : premier plan `org.mozilla.firefox`, `CGDisplayIsAsleep` = 0, `IOMobileFramebufferShim` de l'écran intégré `CurrentPowerState` = 1, aucun `ScreenSaverEngine`, clé de verrouillage absente. Le journal de `loginwindow` date les verrouillages : déverrouillé à 22:59:46 le 09/12, verrouillé à 01:14:35 (« kLWLockFromDisplayDim », écran éteint par la veille de l'affichage) et déverrouillé à 02:59:21 ; il ne montre aucun verrouillage autour de 00:08. Les signaux bruts de l'état verrouillé n'ont pas été relevés (l'écran n'a pas été verrouillé exprès : d'autres travaux pouvaient s'en servir).
+
+Reste ouvert : l'essai de nuit qui dépasse ses 300 s sans rapport, Mac inactif depuis une cinquantaine de minutes, session non signalée verrouillée. Le journal de l'alimentation montre l'écran éteint et rallumé plusieurs fois cette nuit-là (`pmset -g log`, « Display is turned off/on ») : un écran éteint est désormais refusé ou arrête l'essai en le disant ; si le dépassement revient écran allumé et déverrouillé, la cause est ailleurs.
+
