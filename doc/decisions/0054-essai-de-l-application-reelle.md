@@ -51,6 +51,14 @@ Constat du 03/12 : des scénarios échouent un essai sur dix environ, puis passe
 - **Cause non établie** : l'ouverture d'un contenu (CRM, carte mentale, canvas, note avec lecteur de PDF) qui n'aboutit pas à l'écran en 20 s, une fois sur 15 à 30 passages, sur des scénarios différents. À reprendre avec le relevé de l'écran de l'échec ; piste non vérifiée : deux chargements de colonne qui se chevauchent (`load` d'un panneau de note).
 
 
+## Scénario bloqué : journal et rapport partiel (09/12/2026)
+
+Constat du 09/12 : 4 essais sur 10 s'arrêtaient au délai du script (300 s) sans rapport ; le journal ne disait pas quel scénario se jouait, et le délai de 90 s d'un scénario, compté par une minuterie de la page, ne suffit pas quand WebKit retient cette page.
+
+- **Journal de l'essai** : l'interface prévient Rust du début et de la fin de chaque scénario (`essai_scenario_started`, `essai_scenario_finished`) et de chaque changement de visibilité de la page (`essai_visibility`) ; Rust l'écrit ligne à ligne dans `journal-essai.txt`, à côté du rapport : temps écoulé depuis le lancement, nom du scénario, statut et durée, visibilité de la page et focus. Le script le garde avec le rapport, même sans rapport. Ce n'est pas le journal technique (fiche 0153), qui ne garde ni nom ni valeur.
+- **Rapport partiel** : au début de chaque scénario, l'interface donne à Rust le rapport à écrire s'il ne finit jamais (les scénarios déjà joués, puis celui-ci, échoué, « scénario bloqué »). Un fil de Rust, indépendant des minuteries de la page, surveille le scénario en cours : au-delà de 120 s, il écrit ce rapport partiel et quitte. Le script lit alors un rapport qui nomme le scénario bloqué au lieu d'un arrêt muet.
+- La cause des blocages du 09/12 (la page d'essai, ouverte hors de l'écran visible, tenue pour cachée par WebKit) et sa correction (la page d'essai reste vue) : fiche 0181.
+
 ## Vérifications rendues automatiques (09/12/2026, branche `verifications-automatiques`)
 
 Dix vérifications avaient été laissées « à tester à la main ». Les scénarios ajoutés les jouent dans la vraie fenêtre, sur le vrai disque du Mac (qui ignore la casse) :

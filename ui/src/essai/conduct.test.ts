@@ -48,6 +48,17 @@ describe("essai : son déroulement", () => {
     });
   });
 
+  it("prévient Rust du début et de la fin de chaque scénario", async () => {
+    const told: string[] = [];
+    const { made } = host({
+      scenarioStarted: async (name, partial) =>
+        void told.push(`début ${name} ${partial.scenarios.length}`),
+      scenarioFinished: async (scenario) => void told.push(`fin ${scenario.name}`),
+    });
+    await conduct(made, clock);
+    expect(told).toEqual(["début un 1", "fin un"]);
+  });
+
   it("sans emplacements, l'application n'est pas lancée pour un essai : rien ne se passe", async () => {
     const { made, calls } = host({ settings: async () => null });
     expect(await conduct(made, clock)).toBe(false);

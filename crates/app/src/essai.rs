@@ -8,9 +8,10 @@
 
 use std::env;
 use std::fs;
-use std::io;
+use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+use std::time::Instant;
 
 use api::{ExportFile, Session};
 use base64::Engine as _;
@@ -18,6 +19,10 @@ use serde::Serialize;
 use tauri::ipc::Invoke;
 use tauri::{AppHandle, Runtime, State};
 
+use crate::essai_progress::{Progress, now};
+
+/// Le journal de l'essai, dans le dossier du rapport (le script le garde avec le rapport).
+const JOURNAL_FILE: &str = "journal-essai.txt";
 /// Le fichier où l'essai écrit son rapport (JSON).
 const REPORT_VARIABLE: &str = "MALOREAN_ESSAI";
 /// Le dossier de l'espace de travail temporaire de l'essai.
@@ -60,6 +65,10 @@ pub(crate) struct Essai {
     settings: Option<Settings>,
     /// Le fichier que la prochaine « fenêtre d'enregistrement » rendra.
     destination: Mutex<Option<String>>,
+    /// Le scénario en cours, surveillé par Rust (`essai_progress`).
+    pub(crate) progress: Progress,
+    /// Le lancement : chaque ligne du journal de l'essai dit le temps écoulé depuis.
+    launched: Instant,
 }
 
 impl Essai {
@@ -68,8 +77,47 @@ impl Essai {
         Self {
             settings: Settings::from_environment(|name| env::var(name).ok()),
             destination: Mutex::new(None),
+            progress: Progress::default(),
+            launched: now(),
         }
     }
+
+    /// Le journal de l'essai, à côté du rapport : le début et la fin de chaque scénario, avec l'état de la page.
+    pub(crate) fn journal_path(&self) -> Option<PathBuf> {
+        self.report_path()
+            .map(|report| report.with_file_name(JOURNAL_FILE))
+    }
+
+    /// Ajoute `text` au journal de l'essai, précédé du temps écoulé depuis le lancement ; rien sans essai. Une ligne
+    /// qui ne s'écrit pas est perdue : le journal aide à lire un essai, il n'en décide pas.
+    pub(crate) fn journal(&self, text: &str) {
+        let Some(path) = self.journal_path() else {
+            return;
+        };
+        let elapsed = now().saturating_duration_since(self.launched);
+        if append_line(&path, &format!("{:>7.1} s  {text}", elapsed.as_secs_f64())).is_err() {
+            tracing::warn!(
+                operation = "essai-journal",
+                result = "failed",
+                "ligne du journal de l'essai perdue"
+            );
+        }
+    }
+
+    /// Où écrire le rapport, si l'application est lancée pour un essai.
+    pub(crate) fn report_path(&self) -> Option<PathBuf> {
+        self.settings.as_ref().map(|s| PathBuf::from(&s.report))
+    }
+}
+
+/// Ajoute `line` à la fin du fichier `path` (créé s'il manque). Pas d'écriture atomique : le journal de l'essai grandit
+/// ligne à ligne dans le dossier temporaire de l'essai, et une ligne lue à moitié ne trompe personne.
+pub(crate) fn append_line(path: &Path, line: &str) -> io::Result<()> {
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)?;
+    writeln!(file, "{line}")
 }
 
 /// Écrit `report` à `path` d'un coup (fichier voisin puis renommage) : celui qui attend le rapport
@@ -195,6 +243,9 @@ fn own_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync + 'stat
         essai_write_file,
         essai_list_folder,
         essai_quit,
+        crate::essai_progress::essai_scenario_started,
+        crate::essai_progress::essai_scenario_finished,
+        crate::essai_progress::essai_visibility,
         choose_export_file
     ]
 }
@@ -220,6 +271,12 @@ pub(crate) fn handler<R: Runtime>(
 fn is_ours(command: &str, active: bool) -> bool {
     command.starts_with(OWN_PREFIX) || (active && command == EXPORT_DIALOG)
 }
+
+// Les preuves du suivi des scénarios (journal de l'essai, rapport partiel), à part : ce fichier resterait sinon
+// au-delà de la longueur permise.
+#[cfg(test)]
+#[path = "essai_progress_tests.rs"]
+mod progress_tests;
 
 #[cfg(test)]
 mod tests {
@@ -394,7 +451,7 @@ mod tests {
     }
 
     /// Une application simulée qui garde `essai` et une session sur un espace de travail en mémoire.
-    fn app_with(essai: Essai) -> tauri::App<MockRuntime> {
+    pub(super) fn app_with(essai: Essai) -> tauri::App<MockRuntime> {
         let session = Session::new(
             Arc::new(FakeOpener::new(Arc::new(
                 InMemoryNoteStore::with_notes(&[]),
@@ -409,14 +466,16 @@ mod tests {
             .unwrap_or_else(|error| unreachable!("{error}"))
     }
 
-    fn essai_with(settings: Option<Settings>) -> Essai {
+    pub(super) fn essai_with(settings: Option<Settings>) -> Essai {
         Essai {
             settings,
             destination: Mutex::new(None),
+            progress: Progress::default(),
+            launched: now(),
         }
     }
 
-    fn settings_for(report: &Path) -> Settings {
+    pub(super) fn settings_for(report: &Path) -> Settings {
         Settings {
             report: report.to_string_lossy().into_owned(),
             workspace: "/e".into(),

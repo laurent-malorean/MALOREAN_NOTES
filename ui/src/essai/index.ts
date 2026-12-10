@@ -41,6 +41,9 @@ async function prepare(app: AppHandles, settings: Settings) {
   return selectScenarios(scenariosFor(env), settings.scenarios);
 }
 
+/** La visibilité et le focus de la fenêtre, tels que le journal de l'essai les garde. */
+const seen = () => ({ visibility: document.visibilityState, focused: document.hasFocus() });
+
 export function start(app: AppHandles): void {
   // Le catalogue vivant du design system (fiche 0164) : écran caché, ouvert par une commande de développement.
   connectCatalogShortcut(window);
@@ -52,6 +55,22 @@ export function start(app: AppHandles): void {
     windowState: () => windowState(),
     screenSnapshot,
     prepare: (settings) => prepare(app, settings),
+    // Le journal de l'essai dit quel scénario se joue, et Rust écrit le rapport partiel d'un scénario bloqué.
+    scenarioStarted: (name, partial) =>
+      invoke("essai_scenario_started", {
+        name,
+        ...seen(),
+        partial: JSON.stringify(partial, null, 2),
+      }),
+    scenarioFinished: (scenario) =>
+      invoke("essai_scenario_finished", {
+        name: scenario.name,
+        status: scenario.status,
+        durationMs: Math.round(scenario.durationMs),
+        ...seen(),
+      }),
   };
+  // Une page cachée est ralentie par WebKit : le journal de l'essai dit quand elle l'est.
+  document.addEventListener("visibilitychange", () => void invoke("essai_visibility", seen()));
   void conduct(host, { now: () => performance.now() });
 }

@@ -12,7 +12,7 @@ path = "src/main.rs"
 [features]
 # L'essai de l'application réelle (fiche 0054) : absent de l'application livrée, que `tauri build`
 # construit sans cette fonctionnalité.
-essai = ["dep:serde", "dep:base64"]
+essai = ["dep:serde", "dep:base64", "dep:objc2", "dep:objc2-foundation"]
 
 [build-dependencies]
 tauri-build.workspace = true
@@ -28,6 +28,9 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 serde = { workspace = true, optional = true }
 base64 = { workspace = true, optional = true }
+# L'essai coupe la détection de la fenêtre recouverte de sa page (fiche 0181).
+objc2 = { workspace = true, optional = true }
+objc2-foundation = { workspace = true, optional = true }
 
 [dev-dependencies]
 application = { workspace = true, features = ["testing"] }

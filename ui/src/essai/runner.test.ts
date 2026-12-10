@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { playAll, playScenario, type Scenario } from "./runner";
+import { BLOCKED_IN_RUST, playAll, playScenario, type Scenario } from "./runner";
+import type { Report } from "./report";
 
 const WINDOW = { width: 1100, height: 720, engine: "test" };
 const steady = () => {
@@ -145,5 +146,34 @@ describe("essai : le jeu des scénarios", () => {
     const passed = await playScenario(passing, steady(), 1000, undefined, undefined, snapshot);
     expect(passed.notes).toEqual([]);
     expect((await playScenario(failing, steady())).notes).toEqual([]);
+  });
+
+  it("prévient du début de chaque scénario avec le rapport partiel qui le nomme bloqué, puis de sa fin", async () => {
+    const events: string[] = [];
+    const partials: Report[] = [];
+    const good: Scenario = { name: "un", run: async (t) => t.check("x", true) };
+    const next: Scenario = { name: "deux", run: async (t) => t.check("x", true) };
+    await playAll([good, next], WINDOW, steady(), 1000, {
+      started: async (name, partial) => void (events.push(`début ${name}`), partials.push(partial)),
+      finished: async (scenario) => void events.push(`fin ${scenario.name} ${scenario.status}`),
+    });
+    expect(events).toEqual(["début un", "fin un réussi", "début deux", "fin deux réussi"]);
+    expect(partials[0]?.scenarios.map((s) => [s.name, s.status])).toEqual([["un", "échoué"]]);
+    expect(partials[1]?.scenarios.map((s) => [s.name, s.status])).toEqual([
+      ["un", "réussi"],
+      ["deux", "échoué"],
+    ]);
+    expect([partials[1]?.passed, partials[1]?.failed]).toEqual([1, 1]);
+    expect(partials[1]?.window).toBe(WINDOW);
+    expect(partials[1]?.scenarios[1]?.error).toBe(BLOCKED_IN_RUST);
+  });
+
+  it("un avis de début ou de fin refusé n'arrête pas l'essai", async () => {
+    const good: Scenario = { name: "un", run: async (t) => t.check("x", true) };
+    const report = await playAll([good], WINDOW, steady(), 1000, {
+      started: () => Promise.reject(new Error("refusé")),
+      finished: () => Promise.reject(new Error("refusé")),
+    });
+    expect(report.passed).toBe(1);
   });
 });
