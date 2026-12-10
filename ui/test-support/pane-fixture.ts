@@ -132,7 +132,9 @@ export function fakeBackend(notes: Record<string, string>) {
         ? Promise.reject(new Error("historique plein"))
         : Promise.resolve(null);
     },
-    listBacklinks: (path) => answered("liens", path, backlinks),
+    // Comme Rust : les liens entrants d'une note absente sont refusés (« introuvable »).
+    listBacklinks: (path) =>
+      answered("liens", path, backlinks).then((found) => (readFrom(notes, path), found)),
     relatedNotes: (path) => answered("proches", path, related),
     attachFile: (path: string, file: File, origin: AttachmentOrigin) => {
       calls.push(`joindre ${path} ${file.name} ${origin.kind}`);

@@ -310,6 +310,23 @@ describe("colonne : la note a changé sur le disque", () => {
     expect(text(m)).toBe("# A");
   });
 
+  it("supprimée ailleurs : ses liens entrants, introuvables avec elle, se vident sans erreur", async () => {
+    const m = mount();
+    m.backlinks["a.md"] = [{ path: "b.md", title: "B", folder: "" }];
+    await m.pane.load("a.md");
+    await expect.poll(() => m.parts.backlinks.textContent).toContain("B");
+    Reflect.deleteProperty(m.notes, "a.md");
+    await m.pane.showBacklinks();
+    expect(m.parts.backlinks.textContent).not.toContain("B");
+  });
+
+  it("des liens entrants qui ne se lisent pas pour une autre raison : l'erreur remonte", async () => {
+    const m = mount();
+    await m.pane.load("a.md");
+    vi.spyOn(m.backend, "listBacklinks").mockRejectedValue(new Error("index illisible"));
+    await expect(m.pane.showBacklinks()).rejects.toThrow("index illisible");
+  });
+
   it("illisible sans avoir disparu : montre l'erreur de lecture, ne la dit pas supprimée", async () => {
     const m = mount();
     await m.pane.load("a.md");

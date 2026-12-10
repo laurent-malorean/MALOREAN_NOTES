@@ -15,6 +15,7 @@ import { crmFicheTitleScenarios } from "./crm-fiche-title";
 import { displayToolsScenarios } from "./display-tools";
 import type { Env } from "./env";
 import { exportScenarios } from "./export";
+import { failureMessagesScenarios } from "./failure-messages";
 import { filesCaseScenarios } from "./files-case";
 import { foldersHeightScenarios } from "./folders-height";
 import { journalScenarios } from "./journal";
@@ -60,6 +61,7 @@ export function scenariosFor(env: Env): Scenario[] {
     ...crmFicheTitleScenarios(env),
     ...renameFailureScenarios(env),
     ...annotationsSplitScenarios(env),
+    ...failureMessagesScenarios(env),
     ...journalScenarios(env),
     ...searchScenarios(env),
   ];

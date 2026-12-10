@@ -55,6 +55,13 @@ function linkedTitles(content: string, folded: (text: string) => string) {
 const typedOnly = (contentType: string) =>
   /^(crm|agenda12)/.test(contentType) ? { contentType } : {};
 
+/** La note `path`, ou l'erreur « introuvable » de Rust (avec sa clé du catalogue) si elle n'existe pas. */
+function existing(notes: Record<string, FakeNote>, path: string): FakeNote {
+  const note = notes[path];
+  if (!note) throw { key: "erreurs-note-introuvable", params: { chemin: path } };
+  return note;
+}
+
 export function fakeLinks(helpers: LinkHelpers): Record<string, Handler> {
   const { notes, titleOf, folded, folderOf } = helpers;
   /** Le nom qu'on écrit dans un lien : le titre, ou `nom.canvas`. */
@@ -100,7 +107,7 @@ export function fakeLinks(helpers: LinkHelpers): Record<string, Handler> {
     });
 
   const backlinks = ({ path = "" }) => {
-    const title = folded(titleOf(notes()[path]?.content ?? "") ?? "");
+    const title = folded(titleOf(existing(notes(), path).content) ?? "");
     return Object.entries(notes())
       .filter(
         ([other, note]) => other !== path && linkedTitles(note.content, folded).includes(title),
