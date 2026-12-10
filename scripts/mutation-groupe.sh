@@ -25,6 +25,9 @@ delai=$(scripts/mutation-groupes.sh delai "$nom") || exit 1
 crate=${args[1]}
 common=(--all-features --jobs "${MUTATION_JOBS:-4}" --test-workspace=false)
 mkdir -p "$bilan"
+# Borne mémoire de chaque programme de test (scripts/borne-memoire.sh, fiche 0182) : une erreur qui boucle en
+# remplissant une liste est tuée seule (attrapée) au lieu de faire mourir la machine ; le rejeu en hérite.
+export "$(scripts/borne-memoire.sh --variable)" || exit 1
 
 echec() { # le groupe échoue avant d'avoir un bilan : le résumé le distingue d'un groupe coupé
   echo "$1"
