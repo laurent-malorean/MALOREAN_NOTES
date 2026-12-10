@@ -1,11 +1,11 @@
 too-many-lines-threshold = 60
 cognitive-complexity-threshold = 10
 too-many-arguments-threshold = 6
-# motif : un test qui échoue doit arrêter le test, et `unwrap` est le moyen le plus court de le dire (doc/developpement/code.md, « Pas de plantage caché ») ; seul le code d'un `#[test]` ou d'un module de test est dispensé, `unwrap_used` reste en erreur dans tout le code de production (`Cargo.toml`, `[workspace.lints.clippy]`)
+# motif : un test qui échoue doit arrêter le test, et `unwrap` est le moyen le plus court de le dire (doc/developpement/code.md, « Pas de plantage caché ») ; seul le code compilé pour les tests est dispensé (fonction `#[test]`, module `#[cfg(test)]`, fichiers de `tests/`), `unwrap_used` reste en erreur dans tout le code de production (`Cargo.toml`, `[workspace.lints.clippy]`)
 allow-unwrap-in-tests = true
 # motif : même raison et même périmètre que `unwrap` : un `expect` dans un test arrête le test avec son message ; `expect_used` reste en erreur dans le code de production
 allow-expect-in-tests = true
-# motif : une assertion qui échoue est un `panic!`, c'est ainsi qu'un test dit qu'il échoue ; même périmètre : `panic` reste en erreur dans le code de production
+# motif : un test arrête par `panic!(…)` un cas qu'il ne doit jamais rencontrer (`let … else { panic!(…) }`, la branche d'un `match` sans objet), avec son message ; les assertions (`assert!`, `assert_eq!`) ne sont pas visées par ce lint ; même périmètre : `panic` reste en erreur dans le code de production
 allow-panic-in-tests = true
 disallowed-methods = [
   { path = "std::time::SystemTime::now", reason = "utiliser le port Clock" },
