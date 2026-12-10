@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { waitForNote } from "../journey";
 
-// Les huit écrans de la régression visuelle (fiche 0175) : un espace de travail figé (faux Rust des parcours),
+// Les onze écrans de la régression visuelle (fiche 0175) : un espace de travail figé (faux Rust des parcours),
 // une heure figée, puis, pour chaque écran, les gestes qui l'ouvrent et l'état qu'on attend avant la photo.
 
 type Notes = Record<string, { content: string; modified: number }>;
@@ -125,14 +125,14 @@ const NOTES: Notes = {
  * Lance l'application sur l'espace figé et attend la note ouverte au lancement. Le thème est choisi comme le ferait
  * l'utilisateur (le réglage « Apparence », gardé par la fenêtre) : les Réglages montrent le bon choix.
  */
-export async function launch(page: Page, appearance: "light" | "dark") {
+export async function launch(page: Page, appearance: "light" | "dark", extra: Notes = {}) {
   await page.clock.setFixedTime(FIXED_TIME);
   await page.addInitScript(
     (value) => localStorage.setItem("malorean.settings", JSON.stringify({ appearance: value })),
     appearance,
   );
   const params = new URLSearchParams({
-    notes: JSON.stringify(NOTES),
+    notes: JSON.stringify({ ...NOTES, ...extra }),
     folders: JSON.stringify(["Idées", "Labo", "Pro"]),
     remembered: "1",
   });
@@ -146,11 +146,47 @@ const openFromList = async (page: Page, folder: string, title: string) => {
   await page.locator(".note-item", { hasText: title }).click();
 };
 
-/** Un écran photographié : son nom (celui de ses photos) et les gestes qui l'amènent dans son état final. */
+/**
+ * Un écran photographié : son nom (celui de ses photos), les gestes qui l'amènent dans son état final, et, pour un écran
+ * qui en a besoin, la taille de sa fenêtre (1100 × 700 sinon) et ses notes à lui (ajoutées à l'espace figé, assez
+ * anciennes pour ne changer ni la note ouverte au lancement ni le haut de la liste des autres écrans).
+ */
 export interface Screen {
   name: string;
   open: (page: Page) => Promise<void>;
+  size?: { width: number; height: number };
+  notes?: Notes;
 }
+
+/** Assez long pour passer une fois à la ligne dans la note d'une fenêtre de 900 × 600 ; le haut et le bas des listes font deux photos. */
+const LONG = "un texte d'élément assez long pour passer à la ligne dans la largeur de la note";
+
+/** Les listes longues du retrait suspendu (fiche 0003) : chaque marque, l'imbrication, la citation. */
+const LISTS = [
+  "# Listes longues",
+  "",
+  `- puce ${LONG}`,
+  `1. premier ${LONG}`,
+  `10. dixième ${LONG}`,
+  `- [ ] case ${LONG}`,
+  `- [x] cochée ${LONG}`,
+  "- parent",
+  `  - sous-élément ${LONG}`,
+  `> - citée ${LONG}`,
+  "",
+].join("\n");
+
+const ANNOTATED = [
+  "# Devis annotés",
+  "",
+  "Le client a refusé ==le devis de mars==[^a-1111] pour des raisons de budget.",
+  "",
+  "La relance de ==la semaine prochaine==[^a-2222] reste à fixer avec l'équipe.",
+  "",
+  "[^a-1111]: Vérifier si c'est le prix ou le délai.",
+  "[^a-2222]: Proposer mardi ou jeudi matin.",
+  "",
+].join("\n");
 
 export const SCREENS: Screen[] = [
   {
@@ -199,6 +235,36 @@ export const SCREENS: Screen[] = [
     open: async (page) => {
       await openFromList(page, "Pro", "Salons");
       await expect(page.locator(".agenda-month")).toHaveCount(12);
+    },
+  },
+  {
+    name: "listes",
+    size: { width: 900, height: 600 },
+    notes: { "listes.md": { content: LISTS, modified: 0 } },
+    open: async (page) => {
+      await page.locator(".note-item", { hasText: "Listes longues" }).click();
+      await expect(page.locator(".cm-content")).toContainText("citée");
+    },
+  },
+  {
+    name: "listes-fin",
+    size: { width: 900, height: 600 },
+    notes: { "listes.md": { content: LISTS, modified: 0 } },
+    open: async (page) => {
+      await page.locator(".note-item", { hasText: "Listes longues" }).click();
+      await expect(page.locator(".cm-content")).toContainText("citée");
+      await page
+        .locator(".cm-scroller")
+        .evaluate((scroller) => (scroller.scrollTop = scroller.scrollHeight));
+      await expect(page.locator(".cm-line", { hasText: "citée" })).toBeInViewport();
+    },
+  },
+  {
+    name: "annotations",
+    notes: { "devis.md": { content: ANNOTATED, modified: 0 } },
+    open: async (page) => {
+      await page.locator(".note-item", { hasText: "Devis annotés" }).click();
+      await expect(page.locator(".annotation-card")).toHaveCount(2);
     },
   },
   {

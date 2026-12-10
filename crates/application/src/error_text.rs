@@ -293,6 +293,12 @@ impl HasErrorText for ServersUnavailable {
             Self::ListFailed(reason) => {
                 ErrorText::new("erreurs-serveurs-mcp-liste-echec").with("raison", reason)
             }
+            Self::CodexNotInstalled => ErrorText::new("erreurs-serveurs-mcp-codex-absent"),
+            Self::CodexLoggedOut => ErrorText::new("erreurs-serveurs-mcp-codex-deconnecte"),
+            Self::CodexNotAnswering => ErrorText::new("erreurs-serveurs-mcp-codex-muet"),
+            Self::CodexListFailed(reason) => {
+                ErrorText::new("erreurs-serveurs-mcp-codex-liste-echec").with("raison", reason)
+            }
         }
     }
 }
@@ -346,6 +352,18 @@ mod tests {
                 ServersUnavailable::NotAnswering,
                 "erreurs-serveurs-mcp-claude-muet",
             ),
+            (
+                ServersUnavailable::CodexNotInstalled,
+                "erreurs-serveurs-mcp-codex-absent",
+            ),
+            (
+                ServersUnavailable::CodexLoggedOut,
+                "erreurs-serveurs-mcp-codex-deconnecte",
+            ),
+            (
+                ServersUnavailable::CodexNotAnswering,
+                "erreurs-serveurs-mcp-codex-muet",
+            ),
         ];
         for (reason, key) in keys {
             assert_eq!(said(&reason), (key, vec![]));
@@ -354,6 +372,13 @@ mod tests {
             said(&ServersUnavailable::ListFailed("coupé".into())),
             (
                 "erreurs-serveurs-mcp-liste-echec",
+                vec![("raison", "coupé".to_owned())]
+            )
+        );
+        assert_eq!(
+            said(&ServersUnavailable::CodexListFailed("coupé".into())),
+            (
+                "erreurs-serveurs-mcp-codex-liste-echec",
                 vec![("raison", "coupé".to_owned())]
             )
         );

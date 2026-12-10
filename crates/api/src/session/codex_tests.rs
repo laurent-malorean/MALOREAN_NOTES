@@ -11,7 +11,8 @@ use domain::claude::{
     ActionId, ActionKind, ActionOutcome, ChangesAfterWeb, ClaudeAction, ClaudeEvent, Effort,
     TurnOutcome, TurnSummary,
 };
-use domain::codex::CodexModel;
+use domain::codex::{CodexEffort, CodexModel};
+use domain::external_servers::{ExternalServer, ServerName, ServerState};
 use serde_json::{Value, json};
 
 use super::*;
@@ -101,7 +102,7 @@ fn a_turn_is_played_in_the_open_workspace_with_the_app_tools_and_its_notes_annou
     ]));
     let settings = CodexTurnSettings {
         model: Some(CodexModel::new("gpt-6.1-sol").unwrap()),
-        effort: Some(Effort::High),
+        effort: Some(CodexEffort::Common(Effort::High)),
         changes_after_web: ChangesAfterWeb::Allowed,
     };
     let (end, items) = turn(&opened(&codex), &settings);
@@ -109,12 +110,52 @@ fn a_turn_is_played_in_the_open_workspace_with_the_app_tools_and_its_notes_annou
     assert!(items.contains(&ClaudeEventItem::ChangedNote {
         path: "courses.md".to_owned()
     }));
-    let (workspace, conversation, sent, message, key) = codex.requests().remove(0);
+    let (workspace, conversation, sent, message, key, servers) = codex.requests().remove(0);
     assert_eq!(workspace.as_str(), NOTES);
     assert_eq!(conversation, None);
     assert_eq!(sent, settings);
     assert_eq!(message, "Bonjour");
     assert!(key.is_some());
+    assert!(servers.is_empty());
+}
+
+#[test]
+fn the_servers_allowed_to_codex_reach_its_next_turn_and_not_claude() {
+    let codex = Arc::new(
+        FakeCodex::replaying(vec![summary()]).with_external_servers(vec![ExternalServer {
+            name: ServerName::new("ChatGPT Google Drive").unwrap(),
+            state: ServerState::Connected,
+        }]),
+    );
+    let session = opened(&codex);
+    let crate::McpServersItem::Listed { servers } = session.codex_mcp_servers().unwrap() else {
+        panic!("la liste de Codex devrait être lue");
+    };
+    assert_eq!(servers[0].display_name, "Google Drive");
+    assert!(servers[0].connector);
+    session
+        .allow_codex_mcp_server("ChatGPT Google Drive")
+        .unwrap();
+    turn(&session, &CodexTurnSettings::default()).0.unwrap();
+    assert_eq!(
+        codex.requests()[0].5,
+        [ServerName::new("ChatGPT Google Drive").unwrap()]
+    );
+    assert!(session.allowed_mcp_servers().unwrap().is_empty());
+    session
+        .disallow_codex_mcp_server("ChatGPT Google Drive")
+        .unwrap();
+    turn(&session, &CodexTurnSettings::default()).0.unwrap();
+    assert!(codex.requests()[1].5.is_empty());
+}
+
+#[test]
+fn the_codex_servers_without_codex_say_so() {
+    let without = session(None);
+    let crate::McpServersItem::Unavailable { text } = without.codex_mcp_servers().unwrap() else {
+        panic!("sans Codex, aucune liste");
+    };
+    assert_eq!(text.key, "erreurs-serveurs-mcp-codex-absent");
 }
 
 #[test]
@@ -166,6 +207,7 @@ fn the_status_and_the_models_come_from_codex() {
             .with_models(vec![CodexModelInfo {
                 model: CodexModel::new("gpt-6.1-sol").unwrap(),
                 label: "GPT-6.1-Sol".to_owned(),
+                efforts: vec![CodexEffort::Ultra],
             }]),
     );
     let session = opened(&codex);
@@ -180,7 +222,8 @@ fn the_status_and_the_models_come_from_codex() {
         session.codex_models().unwrap(),
         [CodexModelItem {
             id: "gpt-6.1-sol".to_owned(),
-            label: "GPT-6.1-Sol".to_owned()
+            label: "GPT-6.1-Sol".to_owned(),
+            efforts: vec![crate::CodexEffortItem::Ultra],
         }]
     );
 }

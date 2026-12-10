@@ -11,7 +11,8 @@ use std::thread;
 
 use domain::app_tools::AppToolsKey;
 use domain::claude::{ChangesAfterWeb, ClaudeEvent, ConversationId, Effort};
-use domain::codex::{CodexModel, CodexTurnSettings};
+use domain::codex::{CodexEffort, CodexModel, CodexTurnSettings};
+use domain::external_servers::{ExternalServer, ServerName};
 
 use crate::{Codex, CodexError, CodexModelInfo, CodexStatus, CodexTurn, WorkspaceLocation};
 
@@ -26,6 +27,8 @@ pub struct Codexes<'a> {
     pub replayed: Vec<ClaudeEvent>,
     /// Les modèles que donne `replaying`.
     pub models: Vec<CodexModelInfo>,
+    /// Les serveurs MCP extérieurs que donne `replaying`.
+    pub servers: Vec<ExternalServer>,
     /// Un Codex dont chaque tour annonce au moins un événement, puis attend d'être arrêté.
     pub hanging: &'a dyn Codex,
 }
@@ -54,6 +57,7 @@ fn turn(
             conversation,
             settings,
             tools,
+            servers: &[],
         },
         "Bonjour",
         &mut |event| events.push(event),
@@ -64,6 +68,10 @@ fn turn(
 fn a_connected_codex_is_ready_and_lists_its_models(codexes: &Codexes<'_>) {
     assert!(matches!(codexes.replaying.status(), CodexStatus::Ready(_)));
     assert_eq!(codexes.replaying.models(), Ok(codexes.models.clone()));
+    assert_eq!(
+        codexes.replaying.external_servers(),
+        Ok(codexes.servers.clone())
+    );
 }
 
 fn a_turn_gives_every_event_in_order(codexes: &Codexes<'_>) {
@@ -79,16 +87,22 @@ fn a_continued_conversation_with_settings_and_tools_gives_every_event_in_order(
     let conversation = ConversationId::new("conversation-1").unwrap();
     let settings = CodexTurnSettings {
         model: Some(CodexModel::new("gpt-6-luna").unwrap()),
-        effort: Some(Effort::Low),
+        effort: Some(CodexEffort::Common(Effort::Low)),
         changes_after_web: ChangesAfterWeb::Allowed,
     };
     let key = AppToolsKey::new("clé-du-tour").unwrap();
-    let (end, events) = turn(
-        codexes.replaying,
-        &codexes.workspace,
-        Some(&conversation),
-        &settings,
-        Some(&key),
+    let allowed = [ServerName::new("node_repl").unwrap()];
+    let mut events = Vec::new();
+    let end = codexes.replaying.send(
+        CodexTurn {
+            workspace: &codexes.workspace,
+            conversation: Some(&conversation),
+            settings: &settings,
+            tools: Some(&key),
+            servers: &allowed,
+        },
+        "Bonjour",
+        &mut |event| events.push(event),
     );
     assert_eq!(end, Ok(()));
     assert_eq!(events, codexes.replayed);
@@ -113,6 +127,7 @@ fn a_running_turn_is_alone_and_stops_on_request(codexes: &Codexes<'_>) {
                     conversation: None,
                     settings: &settings,
                     tools: None,
+                    servers: &[],
                 },
                 "Bonjour",
                 &mut |event| sender.send(event).unwrap(),

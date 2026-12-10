@@ -328,6 +328,32 @@ fn an_app_tool_names_its_target_and_another_server_its_tool() {
     );
 }
 
+/// L'action lancée par une ligne, si elle en lance une seule.
+fn kind_started(json: &str) -> Option<ActionKind> {
+    match &line(json)[..] {
+        [ClaudeEvent::ActionStarted { action, .. }] => Some(action.kind.clone()),
+        _ => None,
+    }
+}
+
+#[test]
+fn a_chatgpt_connector_names_its_application_and_its_action() {
+    assert_eq!(
+        kind_started(
+            r#"{"method":"item/started","params":{"threadId":"t","item":{"type":"mcpToolCall","id":"m","server":"codex_apps","tool":"google_calendar.search_events","appContext":{"connectorId":"connector_947e","appName":"Google Calendar","actionName":"search_events"}}}}"#
+        ),
+        Some(ActionKind::Other(
+            "Google Calendar · search_events".to_owned()
+        ))
+    );
+    assert_eq!(
+        kind_started(
+            r#"{"method":"item/started","params":{"threadId":"t","item":{"type":"mcpToolCall","id":"m","server":"codex_apps","tool":"drive.search","appContext":{"appName":"Google Drive"}}}}"#
+        ),
+        Some(ActionKind::Other("Google Drive · drive.search".to_owned()))
+    );
+}
+
 #[test]
 fn a_web_page_names_its_address() {
     let events = line(

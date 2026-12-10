@@ -9,6 +9,7 @@ use std::sync::{Mutex, PoisonError};
 use application::{
     Preferences, StoreError, Workspace, WorkspaceLocation, WorkspaceName, Workspaces,
 };
+use domain::assistant::Assistant;
 use domain::external_servers::ServerName;
 use domain::reporting::{ActiveDays, ReportingSettings, Weekday};
 use domain::voice_shortcut::VoiceShortcut;
@@ -142,9 +143,29 @@ struct Stored {
     /// 0105) ; absents tant qu'aucun n'est coché.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     allowed_mcp_servers: Vec<String>,
+    /// Les noms des serveurs MCP extérieurs permis à Codex dans la colonne Codex (fiche 0176) ;
+    /// absents tant qu'aucun n'est coché.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    codex_allowed_mcp_servers: Vec<String>,
 }
 
 impl Stored {
+    /// Les noms des serveurs permis à `assistant`.
+    const fn servers_of(&self, assistant: Assistant) -> &Vec<String> {
+        match assistant {
+            Assistant::ClaudeCode => &self.allowed_mcp_servers,
+            Assistant::Codex => &self.codex_allowed_mcp_servers,
+        }
+    }
+
+    /// Les noms des serveurs permis à `assistant`, à changer.
+    const fn servers_of_mut(&mut self, assistant: Assistant) -> &mut Vec<String> {
+        match assistant {
+            Assistant::ClaudeCode => &mut self.allowed_mcp_servers,
+            Assistant::Codex => &mut self.codex_allowed_mcp_servers,
+        }
+    }
+
     fn workspaces(&self) -> Workspaces {
         if self.workspaces.is_empty() {
             return self
@@ -228,6 +249,7 @@ impl Stored {
             voice_shortcut: None,
             voice_beeps: false,
             allowed_mcp_servers: Vec::new(),
+            codex_allowed_mcp_servers: Vec::new(),
         }
     }
 
@@ -248,6 +270,7 @@ impl Stored {
             voice_shortcut: self.voice_shortcut,
             voice_beeps: self.voice_beeps,
             allowed_mcp_servers: self.allowed_mcp_servers,
+            codex_allowed_mcp_servers: self.codex_allowed_mcp_servers,
             ..Self::of(workspaces)
         }
     }
@@ -505,10 +528,10 @@ impl Preferences for JsonPreferences {
         })
     }
 
-    fn allowed_servers(&self) -> Result<Vec<ServerName>, StoreError> {
+    fn allowed_servers(&self, assistant: Assistant) -> Result<Vec<ServerName>, StoreError> {
         self.read(|stored| {
             stored
-                .allowed_mcp_servers
+                .servers_of(assistant)
                 .iter()
                 .filter_map(|name| ServerName::new(name))
                 .collect()
@@ -519,9 +542,13 @@ impl Preferences for JsonPreferences {
         self.set_aside.load(Ordering::SeqCst)
     }
 
-    fn save_allowed_servers(&self, servers: &[ServerName]) -> Result<(), StoreError> {
+    fn save_allowed_servers(
+        &self,
+        assistant: Assistant,
+        servers: &[ServerName],
+    ) -> Result<(), StoreError> {
         self.update(|mut kept| {
-            kept.allowed_mcp_servers = servers
+            *kept.servers_of_mut(assistant) = servers
                 .iter()
                 .map(|name| name.as_str().to_owned())
                 .collect();

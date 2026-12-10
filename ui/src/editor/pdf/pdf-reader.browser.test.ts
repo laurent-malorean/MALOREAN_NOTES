@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { protectedPdf, readerPdf } from "../../../test-support/pdf-fixture";
+import { readerPdf } from "../../../test-support/pdf-fixture";
 import { percentText } from "../../i18n/dates";
 import "../../theme.css";
-import type { PageRender, PdfDocument } from "./pdf-engine";
+import { PdfFailed, type PageRender, type PdfDocument, type PdfFailure } from "./pdf-engine";
 import { createPdfReader, type PdfReader, type PdfReaderOptions } from "./pdf-reader";
 
 const readers: PdfReader[] = [];
@@ -45,8 +45,15 @@ function mount(options: Partial<PdfReaderOptions> = {}, width = 700) {
   };
 }
 
-const ready = (m: ReturnType<typeof mount>) =>
-  vi.waitFor(() => expect(m.canvasOf(1)).not.toBeNull(), { timeout: 20_000 });
+/**
+ * Attendre ce que fait le vrai moteur de PDF (pdf.js : son module, son travailleur, le dessin d'une page) : sous un Mac
+ * chargé, son premier chargement prend plusieurs secondes, bien plus que la seconde d'attente par défaut de `vi.waitFor`
+ * (un fichier illisible y échouait, doc/developpement/code.md, « Temps de la CI »). Les faux moteurs, eux, gardent
+ * l'attente par défaut.
+ */
+const byEngine = (assertion: () => void) => vi.waitFor(assertion, { timeout: 20_000 });
+
+const ready = (m: ReturnType<typeof mount>) => byEngine(() => expect(m.canvasOf(1)).not.toBeNull());
 
 const key = (target: Element, init: KeyboardEventInit) => {
   const event = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init });
@@ -114,7 +121,7 @@ describe("le lecteur de PDF", () => {
     const m = mount();
     await ready(m);
     m.button("Page suivante").click();
-    await vi.waitFor(() => expect(m.canvasOf(2)).not.toBeNull(), { timeout: 20_000 });
+    await byEngine(() => expect(m.canvasOf(2)).not.toBeNull());
   });
 
   it("va à la page tapée, bornée entre 1 et le nombre de pages", async () => {
@@ -212,7 +219,7 @@ describe("le lecteur de PDF", () => {
     await ready(m);
     const before = (m.canvasOf(1) as HTMLCanvasElement).width;
     m.button("Zoom avant").click();
-    await vi.waitFor(() => expect((m.canvasOf(1) as HTMLCanvasElement).width).not.toBe(before));
+    await byEngine(() => expect((m.canvasOf(1) as HTMLCanvasElement).width).not.toBe(before));
     expect(m.reader.element.querySelectorAll('[data-page="1"] canvas')).toHaveLength(1);
   });
 
@@ -283,8 +290,11 @@ describe("le lecteur de PDF", () => {
     expect(m.opened).toEqual(["ouvert"]);
   });
 
+  // Le moteur dit pourquoi un PDF ne s'ouvre pas (pdf-engine.browser.test.ts, avec le vrai pdf.js et les vrais fichiers) ;
+  // ici, le lecteur reçoit ce verdict tout de suite : charger pdf.js et son processus de travail à froid prend plus
+  // d'une seconde sur une machine chargée, et ce temps n'est pas ce que ces tests vérifient.
   it("un PDF protégé par un mot de passe : un message clair, les commandes de lecture grisées, l'ouverture possible", async () => {
-    const m = mount({ load: protectedPdf });
+    const m = mount({ engine: failingEngine("password") });
     await vi.waitFor(() => expect(m.reader.element.querySelector("[role=alert]")).not.toBeNull());
     expect(m.reader.element.textContent).toContain("protégé par un mot de passe");
     expect(m.area().hidden).toBe(true);
@@ -297,7 +307,7 @@ describe("le lecteur de PDF", () => {
   });
 
   it("un fichier illisible : un message clair", async () => {
-    const m = mount({ load: () => Promise.resolve(new TextEncoder().encode("pas un PDF")) });
+    const m = mount({ engine: failingEngine("unreadable") });
     await vi.waitFor(() => expect(m.reader.element.textContent).toContain("illisible"));
   });
 
@@ -311,6 +321,9 @@ describe("le lecteur de PDF", () => {
     await vi.waitFor(() => expect(m.reader.element.textContent).toContain("illisible"));
   });
 });
+
+/** Un moteur qui refuse le PDF pour cette raison, comme le vrai le fait (pdf-engine.browser.test.ts). */
+const failingEngine = (reason: PdfFailure) => () => Promise.reject(new PdfFailed(reason));
 
 /** Un faux moteur : `count` pages de 400 × 500, des dessins comptés, rien de dessiné. */
 function fakeEngine(count: number) {

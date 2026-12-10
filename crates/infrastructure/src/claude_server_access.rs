@@ -72,7 +72,7 @@ impl ServerAccess {
             return access;
         }
         let (connectors, added): (Vec<&ServerName>, Vec<&ServerName>) =
-            allowed.iter().partition(|name| name.is_connector());
+            allowed.iter().partition(|name| name.is_claude_connector());
         access.connector = !connectors.is_empty();
         if access.connector {
             access.hidden = hidden_connectors(&known(), allowed)
@@ -115,7 +115,7 @@ impl ServerAccess {
 
 /// Le dossier d'où l'on interroge `claude mcp` : le dossier personnel, jamais l'espace de
 /// travail, dont un `.mcp.json` ne doit rien changer à la liste.
-fn neutral_folder() -> PathBuf {
+pub(crate) fn neutral_folder() -> PathBuf {
     std::env::var_os("HOME").map_or_else(std::env::temp_dir, PathBuf::from)
 }
 

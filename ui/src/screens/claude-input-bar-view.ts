@@ -16,7 +16,6 @@ import { type ClaudeLoad, contextChip, type LoadChip, limitChip } from "../state
 import {
   type AttachedNote,
   CLAUDE_MODELS,
-  efforts,
   elapsedText,
   NO_SETTINGS,
   runningAgents,
@@ -106,8 +105,11 @@ function settingsPicker(
       group(t("claude-reglages-modele"), catalog.models(), settings.model, (model) =>
         choose({ ...settings, model }),
       ),
-      group(t("claude-reglages-effort"), efforts(), settings.effort, (effort) =>
-        choose({ ...settings, effort }),
+      group(
+        t("claude-reglages-effort"),
+        catalog.efforts(settings.model),
+        settings.effort,
+        (effort) => choose({ ...settings, effort }),
       ),
     );
   const showMenu = (open: boolean) => {

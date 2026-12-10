@@ -9,8 +9,10 @@
 # Une fenêtre de l'application s'ouvre quelques secondes sur l'écran, puis se ferme seule.
 # Le journal de l'essai (début et fin de chaque scénario, visibilité de la page) est gardé avec le rapport
 # (journal-essai.txt) ; un scénario bloqué plus de 120 s fait écrire par l'application un rapport partiel qui le nomme.
-# Code de sortie : 0 tout réussi ; 1 un scénario au moins a échoué ; 2 pas de rapport (délai, plantage, écran verrouillé).
-# Réglages : ESSAI_DELAI (secondes d'attente du rapport, 300 par défaut), CARGO_TARGET_DIR (dossier de
+# Code de sortie : 0 tout réussi ; 1 un scénario au moins a échoué ; 2 pas de rapport (délai, plantage) ; 3 écran
+# inutilisable pour une vraie fenêtre (verrouillé, éteint, économiseur ; avant le lancement ou en route).
+# Réglages : ESSAI_DELAI (secondes d'attente du rapport, 300 par défaut), ESSAI_ATTENTE_ECRAN (secondes d'attente d'un
+# écran utilisable avant le lancement, 0 par défaut : refus immédiat), CARGO_TARGET_DIR (dossier de
 # compilation), ESSAI_SORTIE (où garder le rapport et le journal, tmp/essai-application par défaut).
 # ESSAI_SCENARIOS="partie|autre partie" ne joue que les scénarios dont le nom contient l'une de ces parties (rejouer un
 # scénario instable sans les 38 autres ; un filtre qui ne retient rien est une erreur).
@@ -25,6 +27,7 @@ ROOT=$PWD
 readonly IDENTIFIER=com.malorean.notes.essai
 readonly PRODUCT="MALOREAN Notes Essai"
 readonly DELAY=${ESSAI_DELAI:-300}
+readonly SCREEN_WAIT=${ESSAI_ATTENTE_ECRAN:-0}
 readonly NOTE_COUNT=400
 readonly MODEL=e5-small
 readonly FIXTURES=ui/test-support/essai
@@ -84,17 +87,53 @@ prepare_data() {
   fi
 }
 
-# Écran verrouillé : la fenêtre n'est plus vue, WebKit ralentit sa page (minuteries, images), les scénarios attendent
+# Écran inutilisable : la fenêtre n'est plus vue, WebKit ralentit sa page (minuteries, images), les scénarios attendent
 # sans fin et l'application n'écrit pas de rapport dans le délai (constaté le 09/12 : arrêtée muette au bout de 300 s).
-# L'essai ne se joue donc que sur une session déverrouillée ; caffeinate ne déverrouille pas l'écran.
-screen_locked() { ioreg -n Root -d1 -a 2>/dev/null | grep -A1 CGSSessionScreenIsLocked | grep -q '<true/>'; }
-readonly LOCKED="écran verrouillé : la fenêtre cachée est ralentie par WebKit, l'essai ne peut pas aboutir ; le rejouer écran déverrouillé"
+# L'essai ne se joue donc que sur un écran allumé, sans économiseur, session déverrouillée ; caffeinate ne déverrouille
+# pas l'écran. Chaque signal suffit seul : la clé CGSSessionScreenIsLocked manque sur le Mac même quand la fenêtre de
+# connexion de macOS est au premier plan (constaté le 10/12 à 00:08, essai lancé puis bloqué sans le dire).
+front_application() { lsappinfo info -only bundleid "$(lsappinfo front 2>/dev/null)" 2>/dev/null | sed -n 's/.*="\(.*\)"/\1/p'; }
+display_asleep() {
+  [ "$(osascript -l JavaScript -e 'ObjC.import("CoreGraphics"); $.CGDisplayIsAsleep($.CGMainDisplayID())' 2>/dev/null)" != 0 ]
+}
+# Rend la raison pour laquelle l'écran n'est pas utilisable, rien s'il l'est.
+screen_unusable() {
+  local front
+  front=$(front_application)
+  if ioreg -n Root -d1 -a 2>/dev/null | grep -A1 CGSSessionScreenIsLocked | grep -q '<true/>'; then
+    echo "écran verrouillé"
+  elif [ "$front" = com.apple.loginwindow ]; then
+    echo "écran verrouillé (fenêtre de connexion de macOS au premier plan)"
+  elif [ "$front" = com.apple.ScreenSaver.Engine ] || pgrep -x ScreenSaverEngine >/dev/null 2>&1; then
+    echo "économiseur d'écran actif"
+  elif display_asleep; then
+    echo "écran éteint (veille de l'affichage, ou état de l'écran illisible)"
+  fi
+}
+# Sortie 3 : l'écran n'est pas utilisable pour une vraie fenêtre (distincte de 2, pas de rapport).
+unusable() { printf '✗ %s : la fenêtre cachée est ralentie par WebKit, l'\''essai ne peut pas aboutir ; le rejouer écran allumé et déverrouillé (ou ESSAI_ATTENTE_ECRAN=<secondes>)%s\n' "$1" "${2:-}" >&2; exit 3; }
+# Avant le lancement : attend au plus ESSAI_ATTENTE_ECRAN secondes (0 par défaut) que l'écran redevienne utilisable.
+wait_for_screen() {
+  local reason waited=0
+  reason=$(screen_unusable)
+  [ -n "$reason" ] || return 0
+  [ "$SCREEN_WAIT" -gt 0 ] || unusable "$reason"
+  step "Attente de l'écran ($reason), ${SCREEN_WAIT} s au plus"
+  while [ -n "$reason" ] && [ "$waited" -lt "$SCREEN_WAIT" ]; do
+    sleep 1; waited=$((waited + 1))
+    reason=$(screen_unusable)
+  done
+  [ -z "$reason" ] || unusable "$reason" " (après ${SCREEN_WAIT} s d'attente)"
+}
 
-# Attend le rapport, la fin du programme, le délai ou le verrouillage de l'écran ; tue le programme s'il tourne encore.
+# Attend le rapport, la fin du programme, le délai ou un écran devenu inutilisable (raison dans $screen_reason) ; tue le
+# programme s'il tourne encore.
+screen_reason=""
 wait_for_report() {
-  local pid=$1 report=$2 waited=0 locked=0
+  local pid=$1 report=$2 waited=0
   while [ ! -s "$report" ] && kill -0 "$pid" 2>/dev/null && [ "$waited" -lt "$DELAY" ]; do
-    if screen_locked; then locked=1; break; fi
+    screen_reason=$(screen_unusable)
+    [ -z "$screen_reason" ] || break
     sleep 1; waited=$((waited + 1))
   done
   [ -s "$report" ] || sleep 1
@@ -103,7 +142,7 @@ wait_for_report() {
     sleep 2
     kill -9 "$pid" 2>/dev/null || true
   fi
-  [ -s "$report" ] || { [ "$locked" -eq 1 ] && return 5; [ "$waited" -ge "$DELAY" ] && return 3 || return 4; }
+  [ -s "$report" ] || { [ -n "$screen_reason" ] && return 5; [ "$waited" -ge "$DELAY" ] && return 3 || return 4; }
 }
 
 work=""
@@ -116,7 +155,7 @@ main() {
   prepare_workspaces "$work/espace"
   prepare_data
   mkdir -p "$KEEP"
-  ! screen_locked || fail "$LOCKED"
+  wait_for_screen
   step "Lancement : une fenêtre de l'application s'ouvre quelques secondes sur l'écran (délai maximal ${DELAY} s)"
   local started=$SECONDS pid code=0
   MALOREAN_ESSAI="$report" MALOREAN_ESSAI_ESPACE="$work/espace" MALOREAN_ESSAI_SCENARIOS="${ESSAI_SCENARIOS:-}" "$APPLICATION" >"$KEEP/application.log" 2>&1 &
@@ -128,7 +167,7 @@ main() {
   rm -f "$KEEP/journal-essai.txt"
   [ ! -f "$work/journal-essai.txt" ] || cp "$work/journal-essai.txt" "$KEEP/journal-essai.txt"
   if [ "$code" -eq 3 ]; then fail "délai de ${DELAY} s dépassé : l'application a été arrêtée sans rapport (journaux : $KEEP/application.log, $KEEP/journal-essai.txt)"; fi
-  if [ "$code" -eq 5 ]; then fail "$LOCKED (journal : $KEEP/application.log)"; fi
+  if [ "$code" -eq 5 ]; then unusable "$screen_reason" " (journaux : $KEEP/application.log, $KEEP/journal-essai.txt)"; fi
   if [ "$code" -eq 4 ]; then fail "l'application s'est arrêtée sans écrire de rapport (journal : $KEEP/application.log)"; fi
   cp "$report" "$KEEP/rapport.json"
   step "Rapport ($KEEP/rapport.json)"

@@ -115,8 +115,10 @@ export function createInputBar(deps: InputBarDeps, view: () => InputBarShown): I
     });
   };
   return {
-    settings: () => settings,
-    chooseSettings: (next) => {
+    // Un niveau d'effort que le modèle ne déclare pas (« Ultra » gardé, puis un autre modèle) n'est jamais envoyé.
+    settings: () => deps.catalog.settled(settings),
+    chooseSettings: (chosen) => {
+      const next = deps.catalog.settled(chosen);
       settings = next;
       deps.catalog.save(deps.storage, next);
       view().showSettings(next);

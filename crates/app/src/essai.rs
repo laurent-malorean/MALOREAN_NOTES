@@ -123,13 +123,18 @@ pub(crate) fn append_line(path: &Path, line: &str) -> io::Result<()> {
 /// Écrit `report` à `path` d'un coup (fichier voisin puis renommage) : celui qui attend le rapport
 /// n'en lit jamais la moitié.
 pub(crate) fn write_report(path: &Path, report: &str) -> io::Result<()> {
+    write_whole(path, report.as_bytes())
+}
+
+/// Écrit `bytes` à `path` d'un coup (fichier voisin puis renommage), ses dossiers créés au besoin.
+fn write_whole(path: &Path, bytes: &[u8]) -> io::Result<()> {
     if let Some(folder) = path.parent() {
         fs::create_dir_all(folder)?;
     }
     let mut partial = path.as_os_str().to_owned();
     partial.push(".partiel");
     let partial = PathBuf::from(partial);
-    fs::write(&partial, report)?;
+    fs::write(&partial, bytes)?;
     fs::rename(&partial, path)
 }
 
@@ -177,6 +182,32 @@ pub(crate) fn essai_read_file(path: String) -> Result<String, String> {
     read_base64(Path::new(&path)).map_err(|error| format!("{path} : {error}"))
 }
 
+/// Écrit un fichier du disque comme le ferait une autre application (le Finder qui dépose un fichier) :
+/// `content` en base64, dossiers créés au besoin. Rien ne passe par l'application : son suivi des
+/// fichiers doit le voir lui-même.
+#[tauri::command]
+pub(crate) fn essai_write_file(path: String, content: String) -> Result<(), String> {
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(content)
+        .map_err(|error| format!("{path} : {error}"))?;
+    write_whole(Path::new(&path), &bytes).map_err(|error| format!("{path} : {error}"))
+}
+
+/// Les noms de ce que contient le dossier `folder`, cachés compris, dans l'ordre.
+pub(crate) fn list_names(folder: &Path) -> io::Result<Vec<String>> {
+    let mut names = fs::read_dir(folder)?
+        .map(|entry| entry.map(|e| e.file_name().to_string_lossy().into_owned()))
+        .collect::<io::Result<Vec<_>>>()?;
+    names.sort();
+    Ok(names)
+}
+
+/// Ce que contient le dossier `path` sur le disque : ce qu'un scénario vérifie sans passer par l'application.
+#[tauri::command]
+pub(crate) fn essai_list_folder(path: String) -> Result<Vec<String>, String> {
+    list_names(Path::new(&path)).map_err(|error| format!("{path} : {error}"))
+}
+
 /// Quitte l'application : l'essai est fini.
 #[tauri::command]
 pub(crate) fn essai_quit<R: Runtime>(app: AppHandle<R>) {
@@ -209,6 +240,8 @@ fn own_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync + 'stat
         essai_set_destination,
         essai_write_report,
         essai_read_file,
+        essai_write_file,
+        essai_list_folder,
         essai_quit,
         crate::essai_progress::essai_scenario_started,
         crate::essai_progress::essai_scenario_finished,
@@ -357,6 +390,56 @@ mod tests {
         assert_eq!(read_base64(&path)?, "iVBORw==");
         let missing = essai_read_file(folder.path().join("absent").to_string_lossy().into_owned());
         assert!(missing.is_err_and(|message| message.contains("absent")));
+        Ok(())
+    }
+
+    #[test]
+    fn a_file_is_written_whole_from_base64_with_its_folders() -> io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        let path = folder.path().join("Dépôt/Clients.MD");
+        let written = essai_write_file(path.to_string_lossy().into_owned(), "IyBDbGllbnRz".into());
+        assert_eq!(written, Ok(()));
+        assert_eq!(fs::read_to_string(&path)?, "# Clients");
+        assert_eq!(
+            list_names(&folder.path().join("Dépôt"))?,
+            vec!["Clients.MD"]
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn a_file_that_is_not_base64_or_cannot_be_written_is_refused() -> io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        let path = folder.path().join("a.md").to_string_lossy().into_owned();
+        let refused = essai_write_file(path.clone(), "pas du base64 !".into());
+        assert!(refused.is_err_and(|message| message.starts_with(&format!("{path} : "))));
+        assert!(!folder.path().join("a.md").exists());
+        let blocker = folder.path().join("fichier");
+        fs::write(&blocker, "x")?;
+        let under = blocker.join("b.md").to_string_lossy().into_owned();
+        let refused = essai_write_file(under.clone(), "eA==".into());
+        assert!(refused.is_err_and(|message| message.starts_with(&format!("{under} : "))));
+        Ok(())
+    }
+
+    #[test]
+    fn a_folder_is_listed_by_sorted_names_hidden_ones_included() -> io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        fs::create_dir(folder.path().join("travail 2"))?;
+        fs::write(folder.path().join("b.md"), "")?;
+        fs::write(folder.path().join(".cache"), "")?;
+        let listed = essai_list_folder(folder.path().to_string_lossy().into_owned());
+        assert_eq!(
+            listed,
+            Ok(vec![
+                ".cache".to_owned(),
+                "b.md".to_owned(),
+                "travail 2".to_owned()
+            ])
+        );
+        let missing = folder.path().join("absent").to_string_lossy().into_owned();
+        let refused = essai_list_folder(missing.clone());
+        assert!(refused.is_err_and(|message| message.starts_with(&format!("{missing} : "))));
         Ok(())
     }
 

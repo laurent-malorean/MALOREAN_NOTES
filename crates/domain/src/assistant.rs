@@ -40,10 +40,15 @@ impl WebWatch {
     }
 
     /// Suit un événement du tour : une action qui lit le web est notée dès son lancement (ce qui
-    /// la suit peut dépendre de la page lue).
+    /// la suit peut dépendre de la page lue). L'outil d'un serveur MCP extérieur (action « autre
+    /// outil » : un serveur ou un connecteur permis) compte comme une lecture du web, comme pour
+    /// Claude (fiche 0105) : sa réponse vient du dehors.
     pub fn follow(&mut self, event: &ClaudeEvent) {
         if let ClaudeEvent::ActionStarted { action, .. } = event
-            && matches!(action.kind, ActionKind::WebSearch | ActionKind::WebPage)
+            && matches!(
+                action.kind,
+                ActionKind::WebSearch | ActionKind::WebPage | ActionKind::Other(_)
+            )
         {
             self.web_read = true;
         }
@@ -118,6 +123,17 @@ mod tests {
         for kind in [ActionKind::WebSearch, ActionKind::WebPage] {
             assert!(watched(ChangesAfterWeb::HeldBack, &[started(kind)]).holds_back());
         }
+    }
+
+    #[test]
+    fn a_tool_of_an_external_server_counts_as_reading_the_web() {
+        let watch = watched(
+            ChangesAfterWeb::HeldBack,
+            &[started(ActionKind::Other(
+                "Google Drive · search".to_owned(),
+            ))],
+        );
+        assert!(watch.holds_back());
     }
 
     #[test]
