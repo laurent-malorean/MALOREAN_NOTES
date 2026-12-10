@@ -32,7 +32,9 @@ import { fakeEntryResults, fakeNotebook } from "./fake-notebook";
 import { fakeRenaming } from "./fake-rename";
 import { arrival, numberedTitle, shownTitle } from "./fake-unique-title";
 import { fakeFolderCounts, folderOf } from "./fake-folder-counts";
+import { type FakeFailures, failOnce, fakeFailuresState } from "./fake-failures";
 import { fakeTags } from "./fake-tags";
+import { fingerprintOf, folded, slug, tagsOf, titleOf, treeOrder } from "./fake-text";
 import { FIRST, fakeWorkspaces } from "./fake-workspaces";
 import { type FakeWriting, fakeWriting, fakeWritingState } from "./fake-writing";
 
@@ -52,6 +54,7 @@ export interface FakeBackend
     FakeConnection,
     FakeMcpServers,
     FakeAppStatus,
+    FakeFailures,
     FakeVoice {
   notes: Record<string, FakeNote>;
   folders: string[];
@@ -113,6 +116,7 @@ const backend: FakeBackend = {
   ...fakeVoiceState(params),
   ...fakeMcpServersState(params),
   ...fakeAppStatusState(params),
+  ...fakeFailuresState(params),
   searchDuration: 0,
   // Lecture ralentie : paramètre `readDelay` de l'adresse, ou `VITE_READ_DELAY` pour tous les parcours.
   readDelay: Number(params.get("readDelay") ?? import.meta.env.VITE_READ_DELAY ?? 0),
@@ -147,15 +151,6 @@ const JOURNAL_KEY = `malorean.journal:${workspace.path}`;
 if (params.get("journal") !== "1" && localStorage.getItem(JOURNAL_KEY) === null)
   localStorage.setItem(JOURNAL_KEY, JSON.stringify({ folder: "Journal", atLaunch: false }));
 
-const titleOf = (content: string) => /^# (.+)$/m.exec(content)?.[1]?.trim() ?? null;
-const slug = (title: string | null) =>
-  (title ?? "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "") || "sans-titre";
-
 const inFolder = (folder: string, name: string) => (folder ? `${folder}/${name}` : name);
 
 function freeName(folder: string, wanted: string, current?: string): string {
@@ -166,19 +161,8 @@ function freeName(folder: string, wanted: string, current?: string): string {
   return path;
 }
 
-/** Empreinte d'un contenu : l'interface la renvoie telle quelle, sa forme ne compte pas. */
-const fingerprintOf = (content: string) =>
-  [...content].reduce((hash, c) => (hash * 31 + c.charCodeAt(0)) >>> 0, 7).toString(16);
-
 const displayedTitle = (content: string) => titleOf(content) ?? "Sans titre";
 const shownAt = (path: string, content: string) => shownTitle(path, content);
-
-/** Les étiquettes d'un en-tête, seulement sous la forme `tags: [a, b]` (Rust lit toutes les formes). */
-const tagsOf = (content: string) =>
-  (/^---\n(?:.*\n)*?tags: \[(.*)\]\n(?:.*\n)*?---\n/.exec(content)?.[1] ?? "")
-    .split(",")
-    .map((tag) => tag.trim())
-    .filter((tag) => tag !== "");
 
 const listItem = ([path, note]: [string, FakeNote]) => ({
   path,
@@ -265,7 +249,9 @@ function save(path: string, content: string, fingerprint: string) {
   }
   const conflictCopy = keepChangedVersion(path, content, fingerprint);
   const tagsChanged = tagsOf(backend.notes[path]?.content ?? "").join() !== tagsOf(content).join();
-  const target = freeName(folderOf(path), wantedName(path, content), path);
+  // Comme Rust quand le renommage échoue après l'écriture : le texte est écrit, la note garde son chemin.
+  const missed = backend.renamingFails;
+  const target = missed === null ? freeName(folderOf(path), wantedName(path, content), path) : path;
   Reflect.deleteProperty(backend.notes, path);
   backend.notes[target] = { content, modified: (clock += 1) };
   moveFakeVersions(backend, path, target);
@@ -275,7 +261,7 @@ function save(path: string, content: string, fingerprint: string) {
     fingerprint: fingerprintOf(content),
     conflictCopy,
     tagsChanged,
-    renamingFailed: null,
+    renamingFailed: missed,
   };
 }
 
@@ -290,16 +276,6 @@ function moveFolder(from: string, to: string) {
   );
   return to;
 }
-
-const treeOrder = (a: string, b: string) =>
-  a
-    .toLowerCase()
-    .split("/")
-    .join("\u0000")
-    .localeCompare(b.toLowerCase().split("/").join("\u0000"));
-
-/** Sans majuscule ni accent, comme la vraie recherche. */
-const folded = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /**
  * Recherche simplifiée : toutes les notes qui contiennent tous les mots, chacune suivie des entrées
@@ -584,6 +560,7 @@ mockWindows("main");
 mockIPC(
   (command, args) => {
     backend.calls.push(command);
+    failOnce(backend, command);
     const windowCommand = windowCommands[command];
     if (windowCommand) return windowCommand((args ?? {}) as Record<string, unknown>);
     if (command === "attach_file") return attachFile(backend, args as unknown as AttachArgs);

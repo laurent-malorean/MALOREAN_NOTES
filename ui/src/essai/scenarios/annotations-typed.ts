@@ -5,10 +5,10 @@
 // d'après le titre et la relecture des annotations sont alors en cours) ou après une pause. Le panneau doit être montré
 // avec une taille, et la carte neuve ouverte, son champ focalisé. Chaque durée est mesurée, jamais estimée ; un échec
 // dit ce que le panneau a montré, de 100 en 100 ms.
-import { EditorView } from "@codemirror/view";
+import type { EditorView } from "@codemirror/view";
 import type { Scenario, Trial } from "../runner";
 import { pause, until } from "../wait";
-import { centreOf, find, findAll, rectOf, shownMessages } from "./env";
+import { activeView, centreOf, find, findAll, rectOf, shownMessages, typeText } from "./env";
 
 const WAIT = 20_000;
 /** Le temps laissé à la carte pour s'ouvrir, puis pour rester ouverte. */
@@ -33,11 +33,6 @@ const zone = () => find<HTMLElement>(".column.active .annotations-zone");
 const pendingField = () =>
   find<HTMLTextAreaElement>(".column.active .annotation-card-pending .annotation-input");
 
-function activeView(): EditorView | null {
-  const element = find<HTMLElement>(".column.active .cm-editor") ?? find<HTMLElement>(".cm-editor");
-  return element === null ? null : EditorView.findFromDOM(element);
-}
-
 /** « + Nouveau » puis « Note » : la note neuve est montrée, vide, dans la colonne active. */
 async function newNote(): Promise<EditorView> {
   find<HTMLElement>("[data-new-menu]")?.click();
@@ -56,23 +51,6 @@ async function newNote(): Promise<EditorView> {
     },
     WAIT,
   );
-}
-
-/**
- * Tape `text` touche après touche, chaque touche donnée à CodeMirror comme il donne une frappe (`input.type`) : dans la
- * fenêtre de l'essai, l'insertion de texte de WebKit (`insertText`) n'arrive pas jusqu'à l'éditeur.
- */
-async function typeText(view: EditorView, text: string): Promise<void> {
-  view.focus();
-  for (const char of text) {
-    const at = view.state.selection.main.head;
-    view.dispatch({
-      changes: { from: at, insert: char },
-      selection: { anchor: at + char.length },
-      userEvent: "input.type",
-    });
-    await pause(KEY_MS);
-  }
 }
 
 /** Ce que le panneau montre à l'instant, en une ligne. */
@@ -153,7 +131,7 @@ async function watchPanel(ms: number): Promise<string[]> {
 
 async function annotateTyped(trial: Trial, gesture: Gesture, wait: number): Promise<void> {
   const view = await newNote();
-  await typeText(view, `# ${TITLE}\n\n${PARAGRAPH}`);
+  await typeText(view, `# ${TITLE}\n\n${PARAGRAPH}`, KEY_MS);
   if (wait > 0) await pause(wait);
   const from = view.state.doc.toString().indexOf(PARAGRAPH);
   view.dispatch({
