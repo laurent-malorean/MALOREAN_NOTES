@@ -1,0 +1,113 @@
+# Inbox
+
+Spécification fonctionnelle rédigée le 10/12/2026 avec l'utilisateur ; **le fonctionnement est validé par l'utilisateur le 10/12** (questions et réponses du jour). **Les écrans restent à dessiner** sur une maquette (§ 9). Le format des fichiers sera décrit dans `doc/format/inbox.md`, seule référence sur ce point. Ce document se lit seul.
+
+## 1. Idée
+
+Jeter vite, sans réfléchir à leur place, ce qu'on veut garder : un petit texte, une adresse web, une image, un PDF. Puis **dépiler l'Inbox** : chaque élément est coupé de l'Inbox et collé dans la note où il doit aller ; collé, il quitte l'Inbox. Le but est une Inbox vide.
+
+## 2. Vocabulaire
+
+- **Inbox** : la fonction et son contenu, une seule par espace de travail. Écrit « Inbox » dans les six langues de l'application.
+- **Élément** (de l'Inbox) : une chose jetée dans l'Inbox. Il est d'une de ces quatre sortes : **texte**, **adresse web**, **image**, **PDF**.
+- **Aperçu** (d'un élément) : la petite carte qui montre un élément dans la liste de l'Inbox (§ 7).
+- **Couper** un élément : le préparer pour le coller dans une note ; il reste dans l'Inbox tant qu'il n'est pas collé (§ 8.2).
+
+Ces mots entrent dans `doc/ontology.md` avant le code.
+
+## 3. Principes
+
+- **Une seule Inbox par espace de travail.** Elle n'existe pas d'office : on l'active dans les réglages de l'espace de travail.
+- **Chaque élément est un fichier de l'espace de travail**, lisible hors de l'application : un texte est une note Markdown, une image et un PDF sont leur fichier.
+- **Un élément ne sort de l'Inbox que par un geste de l'utilisateur** : collé dans une note, ou supprimé.
+- **Les IA ajoutent, elles ne dépilent pas** : choisir où va un élément est le travail d'un humain (§ 10).
+
+## 4. Activation et réglages (par espace de travail)
+
+- Dans les réglages, une catégorie « Inbox », propre à l'espace de travail ouvert, avec **Activer l'Inbox**. **Désactivée par défaut.**
+- Le dossier de l'Inbox est **`inbox/`**, à la racine de l'espace de travail. Son nom **n'est pas modifiable**.
+- Désactiver l'Inbox ne supprime aucun élément ; la réactiver les retrouve.
+
+## 5. Place dans l'interface
+
+- L'Inbox a son entrée dans la barre latérale, **juste sous Favoris**.
+- À côté de l'entrée, **un compteur** donne le nombre d'éléments dans l'Inbox ; pas de compteur quand elle est vide.
+- Si l'Inbox n'est pas activée, l'entrée ouvre les réglages sur la catégorie « Inbox ».
+- Le dossier `inbox/` **ne se montre pas dans l'arbre des dossiers** (comme celui de l'IN/OUT) : on passe par l'entrée « Inbox ».
+
+## 6. Ajouter un élément
+
+### 6.1 Les gestes
+
+- **Écrire** : un champ en haut de l'écran de l'Inbox, où l'on tape ou colle un texte ; un bouton « Ajouter » et ⌘ Entrée l'ajoutent comme élément texte. Le texte est du Markdown (titres, listes, graphes… comme dans une note).
+- **Coller** dans l'écran de l'Inbox :
+  - un texte qui n'est qu'une adresse web devient un élément **adresse web** ;
+  - un autre texte devient un élément **texte** ;
+  - une image (capture d'écran, image copiée) devient un élément **image** ;
+  - un fichier image ou PDF copié dans le Finder devient un élément **image** ou **PDF**.
+- **Glisser** un ou plusieurs fichiers depuis le Finder sur l'écran de l'Inbox.
+
+### 6.2 Fichiers acceptés
+
+- **Images** (PNG, JPEG, GIF, WebP, HEIC, TIFF, SVG) et **PDF** : l'élément est une copie du fichier.
+- **Fichiers `.txt` et `.md`** : leur contenu devient un élément **texte** (Markdown), qu'on ouvre et modifie comme les autres.
+- Tout autre fichier est **refusé**, avec un message qui le nomme ; les autres fichiers du même geste sont ajoutés.
+- Il n'y a **aucun ajout depuis l'extérieur de l'application** (ni raccourci global, ni menu « Partager » du Mac) ; seules les IA ajoutent sans passer par l'écran (§ 10).
+
+### 6.3 Moment d'arrivée
+
+Chaque élément garde **le moment de son ajout**, qui le range dans sa semaine (§ 9.1).
+
+## 7. Aperçu d'un élément
+
+- **Texte** : les trois premières lignes.
+- **Adresse web** : l'image, le titre et les trois premières lignes de la page (son résumé, à défaut le début de l'article), et le nom du site.
+  - L'application lit la page sur Internet **une seule fois, à l'ajout**, et garde sur le disque le titre, le résumé, le nom du site et **une copie de l'image** : l'aperçu ne dépend plus du site ensuite.
+  - Si la page ne se lit pas (site qui bloque, réseau absent), l'aperçu montre **seulement l'adresse**, sans message d'erreur.
+- **Image** : l'image en vignette.
+- **PDF** : la première page en vignette et le nom du fichier.
+
+## 8. Les gestes sur un élément
+
+### 8.1 Ouvrir
+
+Un clic ou Entrée ouvre l'élément en grand, pour voir exactement ce qu'il est avant de décider où le mettre :
+
+- **texte** : ouvert en grand, mis en forme, **modifiable** ;
+- **adresse web** : ouverte dans le navigateur ;
+- **image** : affichée en grand ;
+- **PDF** : ouvert dans le lecteur de PDF de l'application.
+
+### 8.2 Couper puis coller
+
+- On **coupe** un seul élément à la fois (bouton « Couper » de l'élément, ou ⌘X sur l'élément choisi). Il est marqué « coupé » dans la liste, **mais il reste dans l'Inbox**.
+- On va dans une note et on **colle** (⌘V) : ce qui arrive dans la note dépend de la sorte de l'élément :
+  - **texte** : le texte lui-même ;
+  - **adresse web** : un lien, avec le titre de la page comme texte (l'adresse si la page n'a pas été lue) ;
+  - **image** ou **PDF** : le fichier devient une pièce jointe de la note, et son lien est inséré (l'image s'affiche comme une image collée).
+- **Collé, l'élément quitte l'Inbox** : il n'y est plus, et le compteur baisse.
+- **Où coller** : dans une note, toutes les sortes ; dans la zone de saisie d'une entrée de cahier de recherche, un texte ou une adresse web seulement (une image ou un PDF y est refusé avec un message, l'élément reste dans l'Inbox). Ailleurs, coller ne prend rien dans l'Inbox.
+- **Coupé sans être collé** : il reste dans l'Inbox. Couper un autre élément ou copier autre chose lui retire sa marque « coupé ».
+- **Pas d'annulation du collage** : ⌘Z dans la note retire ce qui a été collé, mais l'élément ne revient pas dans l'Inbox.
+
+### 8.3 Supprimer
+
+L'élément va à la corbeille, sans confirmation ; un bandeau « Annuler » le remet (comme le retrait d'un favori).
+
+## 9. Écrans
+
+À dessiner sur une maquette, à faire valider par l'utilisateur (thèmes clair et sombre, fenêtres de 900×600, 1100×700 et 1500×900, état vide).
+
+### 9.1 Écran de l'Inbox
+
+Il s'ouvre dans la zone de contenu par l'entrée « Inbox » de la barre latérale. De haut en bas :
+
+- le titre « Inbox » et le nombre d'éléments ;
+- le champ « Écrire » (§ 6.1) ;
+- la liste des éléments, **groupée par année puis par semaine** (semaine du lundi au dimanche), **la semaine en cours en premier**, puis la précédente, et ainsi de suite ; dans une semaine, le plus récent en haut ; une semaine sans élément n'apparaît pas ;
+- un élément : son aperçu (§ 7), son moment d'ajout, et ses boutons « Couper » et « Supprimer » ;
+- **état vide** : un texte qui dit que l'Inbox est vide et comment y jeter quelque chose.
+
+## 10. Les IA
+
+Les IA (outils MCP, Claude) peuvent **seulement ajouter** un élément à l'Inbox, avec les mêmes règles que l'écran (Inbox non activée refusée, fichiers refusés de même). Elles ne lisent, ne coupent, ni ne suppriment les éléments. La page de cet outil s'ajoute à `doc/mcp/`.
