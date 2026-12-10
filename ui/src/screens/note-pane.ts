@@ -8,6 +8,7 @@ import type { Dictation } from "../editor/voice/dictation";
 import type { OpenNoteLink } from "../editor/links/note-links";
 import { t } from "../i18n";
 import type { CardToReveal } from "../state/crm-reveal";
+import { isNoteNotFound } from "../state/external-change";
 import { entryReference, lineStart, notebookTitle } from "../state/research-notebook";
 import type { TagSuggestion } from "../state/tag-field";
 import { renderBacklinks } from "./backlinks-view";
@@ -453,7 +454,14 @@ class NotePane implements Pane, Viewer {
 
   async showBacklinks(): Promise<void> {
     const path = this.shown;
-    const notes = path === null ? [] : await this.options.backend.listBacklinks(path);
+    // Une note supprimée hors de l'application n'a plus de liens entrants : son absence n'est pas une erreur.
+    const notes =
+      path === null
+        ? []
+        : await this.options.backend.listBacklinks(path).catch((error: unknown) => {
+            if (isNoteNotFound(error)) return [];
+            throw error;
+          });
     if (this.shown === path)
       renderBacklinks(this.parts.backlinks, notes, this.options.events.openNote);
   }

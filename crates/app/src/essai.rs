@@ -193,6 +193,12 @@ pub(crate) fn essai_write_file(path: String, content: String) -> Result<(), Stri
     write_whole(Path::new(&path), &bytes).map_err(|error| format!("{path} : {error}"))
 }
 
+/// Supprime un fichier du disque comme une autre application (le Finder ou `rm`) : le suivi des fichiers doit le voir seul.
+#[tauri::command]
+pub(crate) fn essai_remove_file(path: String) -> Result<(), String> {
+    fs::remove_file(&path).map_err(|error| format!("{path} : {error}"))
+}
+
 /// Les noms de ce que contient le dossier `folder`, cachés compris, dans l'ordre.
 pub(crate) fn list_names(folder: &Path) -> io::Result<Vec<String>> {
     let mut names = fs::read_dir(folder)?
@@ -241,6 +247,7 @@ fn own_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync + 'stat
         essai_write_report,
         essai_read_file,
         essai_write_file,
+        essai_remove_file,
         essai_list_folder,
         essai_quit,
         crate::essai_progress::essai_scenario_started,
@@ -419,6 +426,19 @@ mod tests {
         let under = blocker.join("b.md").to_string_lossy().into_owned();
         let refused = essai_write_file(under.clone(), "eA==".into());
         assert!(refused.is_err_and(|message| message.starts_with(&format!("{under} : "))));
+        Ok(())
+    }
+
+    #[test]
+    fn a_file_is_removed_from_the_disk_and_a_missing_one_is_refused() -> io::Result<()> {
+        let folder = tempfile::tempdir()?;
+        let path = folder.path().join("Supprimée.md");
+        fs::write(&path, "x")?;
+        let text = path.to_string_lossy().into_owned();
+        assert_eq!(essai_remove_file(text.clone()), Ok(()));
+        assert!(!path.exists());
+        let refused = essai_remove_file(text.clone());
+        assert!(refused.is_err_and(|message| message.starts_with(&format!("{text} : "))));
         Ok(())
     }
 
