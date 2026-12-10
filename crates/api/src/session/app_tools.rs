@@ -15,6 +15,7 @@ mod crm_budget;
 mod crm_changing;
 mod favorites;
 mod folders;
+mod in_out;
 mod mcp;
 mod meaning;
 mod mind_map;
@@ -34,6 +35,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{MutexGuard, PoisonError};
 
 use application::{WorkspaceName, with_correlation};
+use domain::app_tool_part::AppToolPart;
 use domain::app_tools::{AppTool, AppToolsKey};
 use domain::assistant::{Assistant, HELD_BACK, WebWatch};
 use domain::claude::ClaudeEvent;
@@ -264,6 +266,9 @@ impl Session {
         if tool == AppTool::AddReportingEntry {
             return self.tool_add_reporting_entry(arguments);
         }
+        if tool.part() == AppToolPart::InOut {
+            return self.call_in_out_tool(tool, arguments);
+        }
         if tool.changes_notes() {
             return self.call_changing_tool(tool, arguments);
         }
@@ -378,6 +383,9 @@ mod reporting_entry_tests;
 
 #[cfg(test)]
 mod reporting_tests;
+
+#[cfg(test)]
+mod in_out_tests;
 
 #[cfg(test)]
 mod renaming_tests;

@@ -8,7 +8,9 @@ use crate::atelier::Seeds;
 use crate::champs::{Field, Kind};
 
 /// Les valeurs que prend un champ de ce nom partout : une couleur de la palette, un nom d'étape…
-const NAMED_VALUES: [(&str, &str); 14] = [
+const NAMED_VALUES: [(&str, &str); 16] = [
+    ("kind", "in"),
+    ("size", "small"),
     ("node", "0"),
     ("target", "0"),
     ("color", "rouge"),
@@ -36,6 +38,7 @@ fn path_of(tool: &str, seeds: &Seeds) -> String {
         name if name.contains("mind_map") => seeds.mind_map.clone(),
         name if name.contains("agenda_12") => seeds.agenda.clone(),
         name if name.contains("crm") => seeds.crm.clone(),
+        name if name.contains("in_or_out") => seeds.in_or_out.clone(),
         _ => seeds.note.clone(),
     }
 }
@@ -118,9 +121,14 @@ const ADDED: [(&str, &str); 3] = [
     ("move_mind_map_node", "place_y"),
 ];
 
+/// Les nombres que prend un champ de ce nom partout : une année sur quatre chiffres, passée.
+const NAMED_NUMBERS: [(&str, i64); 1] = [("year", 2026)];
+
 /// Une valeur plausible du type que le schéma déclare.
 fn plausible(field: &Field) -> Value {
-    if field.boolean {
+    if let Some((_, number)) = NAMED_NUMBERS.iter().find(|(name, _)| *name == field.name) {
+        json!(number)
+    } else if field.boolean {
         json!(true)
     } else if field.list {
         json!(["x"])

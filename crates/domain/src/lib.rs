@@ -37,6 +37,7 @@ mod folder_comparison;
 pub mod front_matter;
 pub mod health;
 pub mod history;
+pub mod in_out;
 pub mod journal;
 pub mod json;
 pub mod links;

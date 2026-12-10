@@ -26,6 +26,7 @@ test("change de catégorie à la souris et au clavier, et rouvre la dernière ca
     "Affichage",
     "Écriture",
     "Favoris",
+    "IN/OUT",
     "Saisie vocale",
     "Journal technique",
     "Claude",
@@ -50,6 +51,7 @@ test("change de catégorie à la souris et au clavier, et rouvre la dernière ca
   await page.keyboard.press("ArrowDown");
   await expect(tab("Favoris")).toHaveAttribute("aria-selected", "true");
   await expect(tab("Favoris")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");

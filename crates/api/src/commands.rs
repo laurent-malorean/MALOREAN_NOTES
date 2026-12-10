@@ -29,6 +29,7 @@ pub mod export;
 pub mod favorites;
 pub mod folders;
 pub mod history;
+pub mod in_out;
 pub mod language;
 pub mod links;
 pub mod mcp_servers;
@@ -414,6 +415,12 @@ pub fn invoke_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         voice::stop_voice_input,
         voice::open_voice_privacy_settings,
         claude::answer_view,
+        in_out::in_out_settings,
+        in_out::set_in_out_settings,
+        in_out::read_in_out,
+        in_out::add_in_or_out,
+        in_out::change_in_or_out,
+        in_out::delete_in_or_out,
         reporting::reporting_settings,
         reporting::set_reporting_settings,
         reporting::open_weekly_reporting,

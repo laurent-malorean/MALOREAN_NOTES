@@ -18,6 +18,7 @@ mod folders;
 mod gestures;
 mod health;
 mod history;
+mod in_out;
 mod index;
 mod interface_language;
 mod items;

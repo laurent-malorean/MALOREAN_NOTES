@@ -70,7 +70,7 @@ describe("mise en page", () => {
     expect(layout.claudeButton.getAttribute("aria-pressed")).toBe("false");
   });
 
-  it("range la barre latérale de haut en bas : l'espace de travail, Favoris et Récentes, Dossiers, Étiquettes, le pied", () => {
+  it("range la barre latérale de haut en bas : l'espace de travail, Favoris, IN/OUT et Récentes, Dossiers, Étiquettes, le pied", () => {
     const root = document.createElement("div");
     document.body.replaceChildren(root);
     const layout = createLayout(root);
@@ -84,8 +84,13 @@ describe("mise en page", () => {
     ]);
     expect(layout.workspaceSwitcher.parentElement?.className).toBe("side-panel-header");
     const shortcuts = layout.favoritesButton.parentElement as HTMLElement;
-    expect([...shortcuts.children]).toEqual([layout.favoritesButton, layout.recentButton]);
+    expect([...shortcuts.children]).toEqual([
+      layout.favoritesButton,
+      layout.inOutButton,
+      layout.recentButton,
+    ]);
     expect(layout.favoritesButton.textContent).toBe("Favoris");
+    expect(layout.inOutButton.textContent).toBe("IN/OUT");
     expect(layout.recentButton.textContent).toBe("Récentes");
     expect(layout.foldersFooter.children).toHaveLength(2);
     expect([...layout.foldersFooter.children]).toEqual([layout.trashButton, layout.settingsButton]);

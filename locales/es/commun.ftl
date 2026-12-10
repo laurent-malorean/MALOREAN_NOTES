@@ -59,6 +59,9 @@ commun-type-personne = Persona
 commun-type-projet = Proyecto
 commun-type-action = Acción
 commun-type-reporting = Informe semanal
+commun-type-in-out = IN/OUT
+commun-type-in = IN
+commun-type-out = OUT
 
 # Commandes et menus : le même libellé pour la même action
 commun-reglages = Ajustes
@@ -121,3 +124,5 @@ commun-zoom-arriere = Alejar
 commun-zoom-avant = Acercar
 commun-niveau-de-zoom = Nivel de zoom
 commun-tout-afficher = Mostrar todo
+commun-mois = Mes
+commun-mois-annee = { $mois } de { $annee }

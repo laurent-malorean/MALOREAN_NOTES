@@ -83,6 +83,7 @@ describe("l'écran de réglages lit ses textes dans le catalogue", () => {
       "Affichage",
       "Écriture",
       "Favoris",
+      "IN/OUT",
       "Saisie vocale",
       "Journal technique",
       "Claude",
@@ -104,7 +105,7 @@ describe("l'écran de réglages lit ses textes dans le catalogue", () => {
     expect(dialog.querySelector(".settings-preview-label")?.textContent).toBe("Preview");
     expect(names(dialog).slice(0, 2)).toEqual(["Display", "Writing"]);
     // Pas encore traduit : le français prend le relais.
-    expect(names(dialog)[7]).toBe("Index");
+    expect(names(dialog)[8]).toBe("Index");
     expect(dialog.querySelector("#setting-font")?.previousElementSibling?.textContent).toBe("Font");
     expect(dialog.querySelector("#setting-font input + span")?.textContent).toBe("Serif");
   });
@@ -131,12 +132,13 @@ describe("l'écran de réglages lit ses textes dans le catalogue", () => {
     expect(storage.items.get("malorean.settings-tab")).toBe("Affichage");
     dialog.querySelector<HTMLButtonElement>("#settings-tab-1")?.click();
     expect(storage.items.get("malorean.settings-tab")).toBe("Écriture");
-    dialog.querySelector<HTMLButtonElement>("#settings-tab-7")?.click();
+    dialog.querySelector<HTMLButtonElement>("#settings-tab-8")?.click();
     expect(storage.items.get("malorean.settings-tab")).toBe("Index");
     expect(SETTINGS_CATEGORIES.map((category) => category.id)).toEqual([
       "Affichage",
       "Écriture",
       "Favoris",
+      "IN/OUT",
       "Saisie vocale",
       "Journal technique",
       "Claude",

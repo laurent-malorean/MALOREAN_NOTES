@@ -24,6 +24,7 @@ function mount(start = workspaceScreen()) {
   const log: string[] = [];
   const panes: ReturnType<typeof fakePane>[] = [];
   const changed = vi.fn();
+  const opened: string[] = [];
   const errors: unknown[] = [];
   const printed: string[] = [];
   const copied: string[] = [];
@@ -40,6 +41,7 @@ function mount(start = workspaceScreen()) {
       return pane;
     },
     changed,
+    opened: (path) => opened.push(path),
     printNote: (path) => printed.push(path),
     copyNote: (path) => copied.push(path),
     copyMarkdown: (path) => markdown.push(path),
@@ -59,6 +61,7 @@ function mount(start = workspaceScreen()) {
   return {
     ...{ container, outline, screen, shown, columns, panes, log, changed, sections, tabs, notes },
     printed,
+    opened,
     copied,
     markdown,
     histories,
@@ -135,6 +138,16 @@ describe("colonnes et onglets de l'application", () => {
     expect(m.changed).toHaveBeenLastCalledWith(m.columns.current());
     expect(m.columns.activePane()).toBe(first);
     expect([...m.columns.panes().values()]).toEqual([first]);
+  });
+
+  it("une note demandée (liste, recherche, lien) est annoncée, même déjà montrée ; un changement d'onglet ne l'est pas", async () => {
+    const m = mount();
+    await m.columns.openNote("a.md");
+    await m.columns.showNote("a.md");
+    await m.columns.followNote("a.md");
+    await m.columns.showNote(null);
+    await m.columns.update((now) => ({ ...now }));
+    expect(m.opened).toEqual(["a.md", "a.md", "a.md"]);
   });
 
   it("l'écran ne se redessine que si la note de la colonne active change", async () => {

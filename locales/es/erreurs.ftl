@@ -106,6 +106,13 @@ erreurs-jour-inexistant = Este día no existe en este mes.
 erreurs-fin-sans-debut = El fin requiere un día de inicio.
 erreurs-fin-avant-debut = El fin es anterior al inicio.
 
+## IN/OUT
+erreurs-in-out-pas-active = IN/OUT no está activado en este espacio de trabajo.
+erreurs-in-out-mois-futur = Se rechaza un mes futuro.
+erreurs-in-out-mois-invalide = El mes va de 1 a 12 y el año se escribe con cuatro cifras.
+erreurs-in-out-pas-un-in-ou-out = Esta nota no es ni un IN ni un OUT.
+erreurs-in-out-disparu = Este IN u OUT ya no existe.
+
 ## Aide à l'écriture
 erreurs-selection-trop-longue = la selección supera los { $limite } caracteres: elige un pasaje más corto
 erreurs-assistant-refus = el modelo de Apple se ha negado a procesar este texto

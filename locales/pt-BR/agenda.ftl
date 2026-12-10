@@ -42,7 +42,6 @@ agenda-periode-sans-annee = Sem ano
 agenda-periode-annee-lue = Ano: { $annee }
 agenda-periode-sans-annee-lue = Ano: sem ano
 agenda-periode-annees = Anos
-agenda-periode-mois = Mês
 agenda-periode-mois-entier = Mês inteiro
 agenda-periode-effacer-fin = Limpar o fim
 agenda-periode-jours-lus = Dias: { $mois }
@@ -61,7 +60,6 @@ agenda-calendrier-effacer = Limpar
 agenda-calendrier-format = DD/MM/AAAA
 
 # Dates d'un événement (le résumé de la bande) : `$jour`, `$debut` et `$fin` sont dits par la langue (« 1er », « 2 »…).
-agenda-date-mois-annee = { $mois } de { $annee }
 agenda-date-jour-mois = { $jour } de { $mois }
 agenda-date-jour-mois-annee = { $jour } de { $mois } de { $annee }
 agenda-date-jours-mois = { $debut } a { $fin } de { $mois }

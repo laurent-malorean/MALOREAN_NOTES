@@ -73,6 +73,18 @@ describe("partie « Ce que les IA peuvent faire » de l'onglet « Brancher une I
     );
   });
 
+  it("titre la partie de l'IN/OUT « IN/OUT » et montre le résumé de son outil", () => {
+    const t = setup([
+      { name: "read_in_out", part: "in-out", summaryKey: "outils-mcp-read-in-out" },
+    ]);
+    expect(t.parts().map((part) => part.querySelector("summary")?.textContent)).toEqual([
+      "IN/OUT1 outil",
+    ]);
+    expect(t.frame.textContent).toContain(
+      "Lit les chiffres de l'IN/OUT d'une période, ses IN et ses OUT.",
+    );
+  });
+
   it("regroupe les outils par partie, dans l'ordre reçu, chaque partie avec son nombre d'outils", () => {
     const t = setup(TOOLS);
     expect(

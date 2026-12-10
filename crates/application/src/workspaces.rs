@@ -8,6 +8,7 @@
 //! `doc/specs/reporting-hebdomadaire.md`) : le dossier, le premier jour de la semaine, les jours actifs.
 
 use domain::favorites_note::{PlaceChange, followed};
+use domain::in_out::InOutSettings;
 use domain::reporting::ReportingSettings;
 use domain::{Folder, NotePath};
 
@@ -70,6 +71,9 @@ pub struct Workspaces {
     /// Pour chaque espace de la liste, dans le même ordre : les réglages de ses reportings
     /// (ceux par défaut tant qu'il n'en a pas choisi d'autres).
     reporting: Vec<ReportingSettings>,
+    /// Pour chaque espace de la liste, dans le même ordre : les réglages de son IN/OUT (pas activé,
+    /// poids par défaut, tant qu'il n'en a pas choisi d'autres).
+    in_out: Vec<InOutSettings>,
     active: Option<WorkspaceName>,
 }
 
@@ -94,12 +98,14 @@ impl Workspaces {
         let templates = vec![None; list.len()];
         let favorites = vec![None; list.len()];
         let reporting = vec![ReportingSettings::default(); list.len()];
+        let in_out = vec![InOutSettings::default(); list.len()];
         Self {
             list,
             allowed,
             templates,
             favorites,
             reporting,
+            in_out,
             active,
         }
     }
@@ -148,6 +154,7 @@ impl Workspaces {
         self.templates.push(None);
         self.favorites.push(None);
         self.reporting.push(ReportingSettings::default());
+        self.in_out.push(InOutSettings::default());
         Ok(self)
     }
 
@@ -205,6 +212,7 @@ impl Workspaces {
         self.templates.remove(index);
         self.favorites.remove(index);
         self.reporting.remove(index);
+        self.in_out.remove(index);
         Ok(self)
     }
 
@@ -344,6 +352,44 @@ impl Workspaces {
     ) -> Result<Self, AppError> {
         let index = self.index_of(name)?;
         self.reporting[index] = settings;
+        Ok(self)
+    }
+
+    /// La même liste, où les espaces qui portent ces noms ont ces réglages d'IN/OUT ; un nom inconnu
+    /// est oublié. Sert à relire ce qui a été gardé.
+    #[must_use]
+    pub fn with_in_out_settings(mut self, saved: &[(WorkspaceName, InOutSettings)]) -> Self {
+        for (workspace, in_out) in self.list.iter().zip(&mut self.in_out) {
+            if let Some((_, settings)) =
+                saved.iter().find(|(name, _)| name.same_as(&workspace.name))
+            {
+                *in_out = *settings;
+            }
+        }
+        self
+    }
+
+    /// Les réglages de l'IN/OUT de l'espace de travail `name` ; ceux par défaut s'il n'en a pas
+    /// choisi d'autres, ou s'il est inconnu.
+    #[must_use]
+    pub fn in_out_settings(&self, name: &WorkspaceName) -> InOutSettings {
+        self.index_of(name)
+            .map(|index| self.in_out[index])
+            .unwrap_or_default()
+    }
+
+    /// La même liste, les réglages de l'IN/OUT de l'espace de travail `name` devenus `settings`.
+    ///
+    /// # Errors
+    ///
+    /// [`AppError::WorkspaceNotFound`] si aucun ne porte ce nom.
+    pub fn choosing_in_out_settings(
+        mut self,
+        name: &WorkspaceName,
+        settings: InOutSettings,
+    ) -> Result<Self, AppError> {
+        let index = self.index_of(name)?;
+        self.in_out[index] = settings;
         Ok(self)
     }
 

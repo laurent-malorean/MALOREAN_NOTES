@@ -106,6 +106,13 @@ erreurs-jour-inexistant = This day doesn’t exist in this month.
 erreurs-fin-sans-debut = An end requires a start day.
 erreurs-fin-avant-debut = The end is before the start.
 
+## IN/OUT
+erreurs-in-out-pas-active = IN/OUT is not turned on in this workspace.
+erreurs-in-out-mois-futur = A future month is refused.
+erreurs-in-out-mois-invalide = The month goes from 1 to 12 and the year is written with four digits.
+erreurs-in-out-pas-un-in-ou-out = This note is neither an IN nor an OUT.
+erreurs-in-out-disparu = This IN or OUT no longer exists.
+
 ## Aide à l'écriture
 erreurs-selection-trop-longue = The selection is longer than { $limite } characters: choose a shorter passage
 erreurs-assistant-refus = Apple’s model refused to process this text

@@ -9,6 +9,7 @@ const TABS = [
   "Affichage",
   "Écriture",
   "Favoris",
+  "IN/OUT",
   "Saisie vocale",
   "Journal technique",
   "Claude",

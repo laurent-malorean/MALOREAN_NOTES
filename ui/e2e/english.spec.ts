@@ -50,6 +50,7 @@ test("les réglages, catégorie par catégorie", async ({ page }) => {
     "View",
     "Writing",
     "Favorites",
+    "IN/OUT",
     "Voice Input",
     "Technical Log",
     "Claude",

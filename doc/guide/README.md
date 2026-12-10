@@ -16,6 +16,7 @@ MALOREAN Notes est une application Mac pour écrire et ranger ses notes. Ce guid
 - **Dessiner mes idées sous forme d'arbre, du plus général au plus précis** : [La carte mentale](carte-mentale.md).
 - **Poser librement des cartes sur un grand tableau et les relier par des flèches** : [Le canvas](canvas.md).
 - **Suivre mes contacts, mes entreprises, mes projets et mes actions dans un tableau par étapes** : [Le CRM](crm.md).
+- **Équilibrer ce que j'apprends et ce que je produis, mois par mois** : [L'IN/OUT](in-out.md).
 
 ## Ranger et retrouver
 

@@ -172,6 +172,15 @@ pub enum AppTool {
     /// Ajouter une ligne à la fin de la section d'un jour du reporting de sa semaine (aujourd'hui sans date),
     /// retrouvé ou créé par la même implémentation que `FindOrCreateReporting`.
     AddReportingEntry,
+    /// Lire l'IN/OUT d'une période : ses chiffres, ses IN et ses OUT, ses fichiers illisibles
+    /// (spécification `doc/specs/in-out.md`).
+    ReadInOut,
+    /// Ajouter un IN ou un OUT, avec les règles de l'écran (mois futur refusé).
+    AddInOrOut,
+    /// Modifier tout ce que porte un IN ou un OUT.
+    ChangeInOrOut,
+    /// Supprimer un IN ou un OUT : il va à la corbeille.
+    DeleteInOrOut,
     /// Ce que l'utilisateur regarde : la note ouverte dans la colonne active, le texte
     /// sélectionné.
     ViewedNote,
@@ -181,7 +190,7 @@ pub enum AppTool {
 
 impl AppTool {
     /// Tous les outils de l'application, dans l'ordre où Claude les découvre.
-    pub const ALL: [Self; 75] = [
+    pub const ALL: [Self; 79] = [
         Self::ListWorkspaces,
         Self::SearchNotes,
         Self::SearchByMeaning,
@@ -255,6 +264,10 @@ impl AppTool {
         Self::CloseAgenda12Event,
         Self::FindOrCreateReporting,
         Self::AddReportingEntry,
+        Self::ReadInOut,
+        Self::AddInOrOut,
+        Self::ChangeInOrOut,
+        Self::DeleteInOrOut,
         Self::ViewedNote,
         Self::ShowNote,
     ];
@@ -354,6 +367,17 @@ impl AppTool {
             Self::ReadAgenda12 => "read_agenda_12",
             Self::AddAgenda12Event => "add_agenda_12_event",
             Self::CloseAgenda12Event => "close_agenda_12_event",
+            _ => self.in_out_name(),
+        }
+    }
+
+    /// Le nom de l'un des quatre outils de l'IN/OUT ; vide pour un autre outil.
+    const fn in_out_name(self) -> &'static str {
+        match self {
+            Self::ReadInOut => "read_in_out",
+            Self::AddInOrOut => "add_in_or_out",
+            Self::ChangeInOrOut => "change_in_or_out",
+            Self::DeleteInOrOut => "delete_in_or_out",
             _ => "",
         }
     }
@@ -398,6 +422,7 @@ impl AppTool {
                 | Self::ReadMindMap
                 | Self::ReadCrm
                 | Self::ReadAgenda12
+                | Self::ReadInOut
                 | Self::ListTemplates
                 | Self::ListVersions
                 | Self::ReadVersion
@@ -456,7 +481,8 @@ impl AppTool {
             | Self::CreateMindMap
             | Self::CreateCanvas
             | Self::CreateResearchNotebook
-            | Self::CreateCrm => Some("title"),
+            | Self::CreateCrm
+            | Self::AddInOrOut => Some("title"),
             Self::ListWorkspaces
             | Self::ListTags
             | Self::ListFolders
@@ -464,6 +490,7 @@ impl AppTool {
             | Self::ListFavorites
             | Self::FindOrCreateReporting
             | Self::AddReportingEntry
+            | Self::ReadInOut
             | Self::ViewedNote => None,
             _ => Some("path"),
         }

@@ -18,6 +18,7 @@ mod crm_change;
 mod favorites;
 mod health;
 mod history;
+mod in_out;
 mod links;
 mod mcp_servers;
 mod meaning;
@@ -67,6 +68,10 @@ pub use crm_change::{
 pub use favorites::{FavoritesNoteItem, RemovedLineItem};
 pub use health::{ComponentHealthItem, ComponentItem, HealthReasonItem, HealthStatusItem};
 pub use history::{DifferenceItem, DifferenceKind, VersionItem};
+pub use in_out::{
+    InOrOutDraftItem, InOrOutItem, InOrOutKindItem, InOutItem, InOutMonthItem, InOutPeriodItem,
+    InOutSettingsItem, InOutSizeItem, InOutTallyItem, InOutUnreadableItem, InOutWeightsItem,
+};
 pub use links::{LinkResolutionItem, LinkableItem};
 pub use mcp_servers::{McpServerItem, McpServersItem, ServerStateItem};
 pub use meaning::{

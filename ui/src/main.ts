@@ -11,6 +11,7 @@ import { createDialogs } from "./app/dialogs";
 import { createFoldMemory } from "./app/fold-memory";
 import { createFavorites } from "./app/favorites";
 import { createFolders } from "./app/folders";
+import { createInOut } from "./app/in-out";
 import { followColumns } from "./app/follow-columns";
 import { createLayoutMemory } from "./app/layout-memory";
 import { createWorkspace } from "./app/workspace";
@@ -43,8 +44,11 @@ const foldMemory = createFoldMemory(localStorage);
 const screen = createCurrentScreen((s) => (renderScreen(layout, s, actions), foldMemory.save(s)));
 const columns = createOpenColumns({
   ...{ container: layout.columns, outline: layout.outline, screen, newPane: (p) => newPane(p) },
+  opened: () => inOut.noteOpened(),
   changed: (now) =>
-    followColumns(now, { writing, layoutMemory, recent, menu, columnBars, claude, codex, voice }),
+    followColumns(now, {
+      ...{ writing, layoutMemory, recent, menu, columnBars, claude, codex, voice, inOut },
+    }),
   ...{ printNote: (path) => exporting.printNote(path), copyNote: (p) => exporting.copyNote(p) },
   ...{ copyMarkdown: (p) => exporting.copyMarkdown(p), showHistory: (p) => history.show(p) },
   renaming: { available: (p) => renaming.available(p), start: (p) => renaming.start(p) },
@@ -77,7 +81,9 @@ const settings = connectSettings(
   { documentElement: document.documentElement, ...layout },
   {
     ...{ ...messages, backend: bridge, columns, storage: localStorage },
-    groups: () => [templates, journal, reporting, workspace, meaning, voice, favorites, mcp, ai],
+    groups: () => [
+      ...[templates, journal, reporting, workspace, meaning, voice, favorites, inOut, mcp, ai],
+    ],
   },
 );
 const base = { backend: bridge, screen, columns, workspace };
@@ -102,6 +108,16 @@ const favorites = createFavorites({
   ...{ backend: bridge, screen, columns, workspace, settings, picker: layout.picker, run },
   ...{ open: (path) => actions.open(path), show: messages.show },
 });
+const inOut = createInOut({
+  ...{ ...messages, backend: bridge, screen, settings, picker: layout.picker, columns },
+  ...{
+    storage: localStorage,
+    area: layout.mainArea,
+    folders: layout.folders,
+    editor: layout.editor,
+  },
+  ...{ entry: layout.inOutButton, open: (path) => actions.open(path) },
+});
 const newPane = paneMaker({
   ...{ backend: bridge, shared, workspace, related: meaning, layout, columns, trash },
   favorites: favorites.star,
@@ -119,6 +135,7 @@ const actions: ScreenActions = screenActions({
 });
 connectButtons(layout, {
   ...{ ...messages, workspaces, search, trash, folders, actions, templates, screen, favorites },
+  inOut,
 });
 const win = connectWindowDisplay(layout, { ...messages, window: bridge, storage: localStorage });
 const commands = connectCommands({

@@ -246,6 +246,9 @@ impl<'a> ManageWorkspaces<'a> {
     }
 }
 
+#[path = "workspace_in_out.rs"]
+mod in_out;
+
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
