@@ -43,8 +43,17 @@ jobs:
           npx playwright install webkit
       - name: Fin de fonction complète
         id: fonction
+        # Relevé de la machine toutes les 5 s, joint aux rapports : la sortie de la CI n'est pas horodatée (Rust et
+        # interface s'écrivent à la fin de chacun), et un navigateur figé (10/12, fiche 0180) ne s'explique pas sans
+        # savoir ce que faisait la machine à ce moment-là.
         run: |
           set -o pipefail
+          while :; do
+            echo "=== $(date -u +%H:%M:%S) charge $(sysctl -n vm.loadavg) | $(memory_pressure -Q | tail -1) | échange $(sysctl -n vm.swapusage)"
+            ps -Arco pid,%cpu,rss,comm | head -9
+            sleep 5
+          done > "$RUNNER_TEMP/machine.log" 2>&1 &
+          trap 'kill $!' EXIT
           debut=$(date +%s)
           ./scripts/ci.sh --fonction 2>&1 | tee "$RUNNER_TEMP/fonction.log"
           echo "duree=$(( $(date +%s) - debut ))" >> "$GITHUB_OUTPUT"
@@ -58,7 +67,7 @@ jobs:
             echo "## Compilation depuis zéro : ${VERDICT}"
             echo
             echo "- Commit : \`${GITHUB_SHA}\`"
-            echo "- Machine : macOS $(sw_vers -productVersion), $(sysctl -n hw.ncpu) cœurs"
+            echo "- Machine : macOS $(sw_vers -productVersion), $(sysctl -n hw.ncpu) cœurs, $(( $(sysctl -n hw.memsize) / 1073741824 )) Go de mémoire"
             echo "- Outils : $(rustc --version), $(node --version), $(cargo llvm-cov --version 2>/dev/null || echo 'cargo-llvm-cov absent'), $(cargo deny --version 2>/dev/null || echo 'cargo-deny absent')"
             echo "- Durée de \`./scripts/ci.sh --fonction\` : ${DUREE:-inconnue} s"
             echo
@@ -75,6 +84,7 @@ jobs:
           name: compilation-depuis-zero-rapports
           path: |
             ${{ runner.temp }}/fonction.log
+            ${{ runner.temp }}/machine.log
             build/test-results-visuel
             build/vitest
             build/test-results
