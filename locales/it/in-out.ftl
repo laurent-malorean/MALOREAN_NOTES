@@ -20,8 +20,8 @@ in-out-points-in = Punti IN
 in-out-points-out = Punti OUT
 in-out-nombres = { $small } SMALL · { $medium } MEDIUM · { $large } LARGE
 in-out-equilibre = Equilibrio del periodo
-in-out-part-in = { $pourcent } % IN
-in-out-part-out = { $pourcent } % OUT
+in-out-part-in = { $pourcent }% IN
+in-out-part-out = { $pourcent }% OUT
 in-out-points =
     { $nombre ->
         [one] { $nombre } pt
@@ -43,8 +43,8 @@ in-out-filtre = Filtro dell'elenco
 in-out-filtre-tous = Tutti
 in-out-mois-in = IN { $points }
 in-out-mois-out = OUT { $points }
-in-out-mois-parts = { $in } % · { $out } %
-in-out-a-un-lien = Ha un collegamento a una nota
+in-out-mois-parts = { $in }% · { $out }%
+in-out-a-un-lien = Ha un link a una nota
 in-out-vide = Nessun IN né OUT in questo periodo.
 in-out-vide-rappel = Un IN è ciò che si impara; un OUT, ciò che si produce.
 
@@ -76,11 +76,11 @@ in-out-taille = Dimensione
 in-out-exemples-in = SMALL: un articolo · MEDIUM: una parte di un libro · LARGE: un libro
 in-out-exemples-out = SMALL: un articolo · MEDIUM: una funzione · LARGE: un'applicazione
 in-out-mois-aide = Il mese in corso o un mese passato; i mesi futuri non sono proposti.
-in-out-lien = Collegamento a una nota
+in-out-lien = Link a una nota
 in-out-facultatif = (facoltativo)
 in-out-aucune-note = Nessuna nota
 in-out-choisir-une-note = Scegli una nota…
-in-out-retirer-le-lien = Rimuovi il collegamento
+in-out-retirer-le-lien = Rimuovi il link
 in-out-texte = Testo
 in-out-supprime = «{ $titre }» spostato nel cestino
 
