@@ -31,7 +31,7 @@ describe("ce qui suit un changement des colonnes", () => {
       "claude false",
       "codex false",
       "saisie vocale true",
-      "IN/OUT false",
+      "IN/OUT true",
     ]);
   });
 });

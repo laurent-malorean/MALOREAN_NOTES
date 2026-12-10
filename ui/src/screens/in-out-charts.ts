@@ -121,7 +121,7 @@ export function barChart(months: readonly InOutMonthItem[]): HTMLElement {
     const rect = svgElement("rect", {
       ...{ x: bar.x, y: bar.y, width: bar.width, height: bar.height },
       rx: 2,
-      class: `in-out-bar ${bar.kind}`,
+      class: `in-out-chart-bar ${bar.kind}`,
     });
     const kind = t(bar.kind === "in" ? "commun-type-in" : "commun-type-out");
     const points = `${t("in-out-points", { nombre: bar.points })} ${kind}`;

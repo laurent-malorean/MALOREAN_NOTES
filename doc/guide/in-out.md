@@ -17,9 +17,11 @@ Chaque espace de travail a son propre IN/OUT. Le désactiver ne supprime rien ; 
 3. Si vous le voulez, liez une note (l'article lu, la note de la fonction livrée) et écrivez un texte.
 4. Cliquez sur **Ajouter**, ou tapez ⌘ Entrée.
 
-Pour modifier un IN ou un OUT, cliquez sur sa ligne dans la liste. **Supprimer** le met à la corbeille ; **Annuler**, dans le bandeau qui suit, le remet.
+L'IN ou l'OUT ajouté paraît aussitôt dans la liste, sur l'écran de l'IN/OUT, qui reste ouvert. Pour modifier un IN ou un OUT, cliquez sur sa ligne dans la liste. **Supprimer** le met à la corbeille ; **Annuler**, dans le bandeau qui suit, le remet.
 
 ## Lire les chiffres
+
+L'écran de l'IN/OUT prend la place de la liste des notes ; il se ferme quand une note s'ouvre, ou par un clic sur Favoris, Récentes, un dossier, une étiquette ou la corbeille.
 
 - Choisissez la **période** en haut : une année (l'année en cours par défaut, ou une autre dans la liste), ou les 3, 6 ou 12 derniers mois. Le choix est gardé pour la prochaine fois.
 - Les **points IN** et **points OUT** de la période, le nombre d'IN et d'OUT de chaque taille, et l'**équilibre** en pourcentage.

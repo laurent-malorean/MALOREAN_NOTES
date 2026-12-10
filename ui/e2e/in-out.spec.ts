@@ -1,6 +1,6 @@
 // IN/OUT (spécification `doc/specs/in-out.md`), à la souris et au clavier : l'entrée de la barre latérale ouvre les
 // réglages tant qu'il n'est pas activé, puis l'écran ; ajouter, modifier, filtrer, changer de période, supprimer ; une
-// note qui s'ouvre ferme l'écran. Rust est remplacé par le faux (mois courant : novembre 2026).
+// note qui s'ouvre (ici par la recherche, la liste des notes étant effacée) ou un clic sur un dossier ferme l'écran. Rust est remplacé par le faux (mois courant : novembre 2026).
 import { expect, type Page, test } from "@playwright/test";
 import { waitForNote } from "./journey";
 
@@ -58,6 +58,14 @@ test("pas activé, l'entrée ouvre les réglages ; activé, l'écran montre ce q
   await expect(tiles).toHaveText(["10", "1"]);
   await expect(screen(page).locator(".in-out-balance")).toContainText("91 % IN");
   await expect(screen(page).locator(".in-out-row")).toHaveCount(2);
+  await expect(page.locator(".notes-panel")).toBeHidden();
+  await expect(page.locator(".folders .selected")).toHaveCount(2);
+  await expect(entry(page)).toHaveCSS("font-weight", "600");
+  await page.locator(".folders-list .folder-item").first().click();
+  await expect(screen(page)).toBeHidden();
+  await expect(page.locator(".notes-panel")).toBeVisible();
+  await entry(page).click();
+  await expect(screen(page)).toBeVisible();
 
   await screen(page)
     .getByRole("group", { name: "Filtre de la liste" })
@@ -88,8 +96,10 @@ test("modifier, supprimer, changer de période ; une note qui s'ouvre ferme l'é
   await window(page).getByRole("button", { name: "Supprimer" }).click();
   await expect(screen(page).locator(".in-out-row")).toHaveCount(0);
 
-  await page.locator(".notes-list").getByText("Courses").click();
+  await page.locator("input.search-field").fill("pain");
+  await page.locator(".search-words .search-result", { hasText: "Courses" }).click();
   await expect(screen(page)).toBeHidden();
+  await expect(page.locator(".notes-panel")).toBeVisible();
   await expect(entry(page)).not.toHaveAttribute("aria-current", "page");
 });
 

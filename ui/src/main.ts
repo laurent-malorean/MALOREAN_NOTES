@@ -44,6 +44,7 @@ const foldMemory = createFoldMemory(localStorage);
 const screen = createCurrentScreen((s) => (renderScreen(layout, s, actions), foldMemory.save(s)));
 const columns = createOpenColumns({
   ...{ container: layout.columns, outline: layout.outline, screen, newPane: (p) => newPane(p) },
+  opened: () => inOut.noteOpened(),
   changed: (now) =>
     followColumns(now, {
       ...{ writing, layoutMemory, recent, menu, columnBars, claude, codex, voice, inOut },
@@ -108,15 +109,14 @@ const favorites = createFavorites({
   ...{ open: (path) => actions.open(path), show: messages.show },
 });
 const inOut = createInOut({
+  ...{ ...messages, backend: bridge, screen, settings, picker: layout.picker, columns },
   ...{
-    ...messages,
-    backend: bridge,
-    screen,
-    settings,
-    picker: layout.picker,
     storage: localStorage,
+    area: layout.mainArea,
+    folders: layout.folders,
+    editor: layout.editor,
   },
-  ...{ editor: layout.editor, entry: layout.inOutButton, open: (path) => actions.open(path) },
+  ...{ entry: layout.inOutButton, open: (path) => actions.open(path) },
 });
 const newPane = paneMaker({
   ...{ backend: bridge, shared, workspace, related: meaning, layout, columns, trash },

@@ -11,7 +11,7 @@ export interface ColumnFollowers {
   readonly claude: { follow(): void };
   readonly codex: { follow(): void };
   readonly voice: { follow(columns: Columns): void };
-  readonly inOut: { follow(): void };
+  readonly inOut: { follow(columns: Columns): void };
 }
 
 /** Les colonnes ont changé : chacun prend l'état `now`. */
@@ -24,5 +24,5 @@ export function followColumns(now: Columns, followers: ColumnFollowers): void {
   followers.claude.follow();
   followers.codex.follow();
   followers.voice.follow(now);
-  followers.inOut.follow();
+  followers.inOut.follow(now);
 }

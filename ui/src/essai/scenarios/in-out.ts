@@ -83,12 +83,40 @@ async function addAnIn(env: Env, trial: Trial): Promise<void> {
     files.some((name) => name.endsWith(".md")),
     JSON.stringify(files),
   );
+  await stillShownAfterTheDisk(trial);
   const tree = findAll(".folders-list .folder-name").map((e) => e.textContent ?? "");
   trial.check(
     "le dossier in-out ne se montre pas dans l'arbre",
     !tree.some((name) => name.trim() === "in-out"),
     JSON.stringify(tree),
   );
+}
+
+/** Délai laissé à la surveillance du disque (groupement de 300 ms côté Rust) pour annoncer le fichier écrit. */
+const DISK_MS = 1500;
+
+/**
+ * Le fichier de l'IN écrit, la surveillance du disque relit les colonnes : l'écran reste ouvert, seule l'entrée
+ * « IN/OUT » est en évidence et la liste des notes reste effacée (bug vu le 10/12 : l'ajout renvoyait sur « Toutes les
+ * notes »).
+ */
+async function stillShownAfterTheDisk(trial: Trial): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, DISK_MS));
+  trial.check("après l'annonce du disque, l'écran reste ouvert", screen() !== null);
+  const highlighted = findAll<HTMLElement>(".folders .selected").map((e) => e.textContent?.trim());
+  // En évidence : le fond de l'entrée « IN/OUT » ; une autre entrée marquée mais effacée a un fond transparent.
+  const shade = (e: Element) => getComputedStyle(e).backgroundColor;
+  const own = entry();
+  const shownHighlights = findAll<HTMLElement>(".folders .selected").filter(
+    (e) => own !== null && shade(e) === shade(own),
+  );
+  trial.check(
+    "seule l'entrée « IN/OUT » est en évidence",
+    shownHighlights.length === 1 && shownHighlights[0] === entry(),
+    JSON.stringify(highlighted),
+  );
+  const list = find<HTMLElement>(".notes-panel");
+  trial.check("la liste des notes est effacée", list !== null && list.offsetParent === null);
 }
 
 async function removeIt(trial: Trial): Promise<void> {

@@ -5,6 +5,7 @@ import { month, tally } from "../../test-support/in-out-fixture";
 import { barChart, charts, lineChart } from "./in-out-charts";
 import "../theme.css";
 import "../style.css";
+import "./in-out.css";
 
 const MONTHS = [month(1, tally(1, 3)), month(2, null), month(3, tally(2, 2)), month(4, null, true)];
 
@@ -25,9 +26,24 @@ describe("les graphiques de l'IN/OUT", () => {
 
   it("les barres : une par sorte qui a des points, avec sa bulle", () => {
     const svg = barChart(MONTHS);
-    const marks = [...svg.querySelectorAll(".in-out-bar")];
+    const marks = [...svg.querySelectorAll(".in-out-chart-bar")];
     expect(marks).toHaveLength(4);
     expect(marks[1]?.getAttribute("title")).toBe("janvier 2026 : 3 pts OUT");
+  });
+
+  it("chaque barre part de 0 : son pied est sur la ligne du 0, sa hauteur suit ses points", () => {
+    const plot = barChart([month(1, tally(10, 5))]);
+    plot.style.width = "600px";
+    document.body.replaceChildren(plot);
+    const zero = [...plot.querySelectorAll(".in-out-grid")].map((line) =>
+      line.getBoundingClientRect(),
+    )[0] as DOMRect;
+    const [high, low] = [...plot.querySelectorAll(".in-out-chart-bar")].map((bar) =>
+      bar.getBoundingClientRect(),
+    ) as [DOMRect, DOMRect];
+    expect(high.bottom).toBeCloseTo(zero.top, 0);
+    expect(low.bottom).toBeCloseTo(zero.top, 0);
+    expect(high.height).toBeCloseTo(low.height * 2, 0);
   });
 
   it("chaque graphique a son titre et sa légende", () => {

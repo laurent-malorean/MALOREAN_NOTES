@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { recordedScreen, settle, workspaceScreen } from "../../test-support/app-fixture";
 import { inOrOut, inOutOf } from "../../test-support/in-out-fixture";
 import type { InOutItem, InOutPeriodItem, InOutSettingsItem } from "../bridge";
+import { type Columns, columnsStarted, noteOpened } from "../state/columns";
 import { welcome, workspaceOpened } from "../state/screen";
 import { createInOut } from "./in-out";
 import "../theme.css";
@@ -27,10 +28,18 @@ function setup(options: Options = {}) {
   };
   const pending: { period: InOutPeriodItem | null; answer: (item: InOutItem) => void }[] = [];
   const { screen } = recordedScreen(workspaceScreen());
+  const area = document.createElement("section");
   const editor = document.createElement("div");
-  const entry = document.createElement("button");
+  const folders = document.createElement("aside");
+  folders.innerHTML = `<button data-in-out></button><button data-favorites></button>
+    <button data-recent></button><nav class="folders-list"><button class="folder-item"></button></nav>
+    <nav class="tags-list"><button class="tag-item"></button></nav><button data-trash></button>
+    <button data-settings></button>`;
+  const entry = folders.querySelector("[data-in-out]") as HTMLButtonElement;
   const picker = document.createElement("dialog");
-  document.body.replaceChildren(editor, entry, picker);
+  area.append(folders, editor);
+  document.body.replaceChildren(area, picker);
+  const columns = { now: noteOpened(columnsStarted, "Lecture.md") as Columns };
   const kept = new Map<string, string>();
   const fail = (name: string) => {
     if (options.failing === name) throw { message: `${name} refusé` };
@@ -63,9 +72,8 @@ function setup(options: Options = {}) {
     },
     screen,
     settings: { openCategory: (name) => log.push(`réglages ${name}`) },
-    editor,
-    entry,
-    picker,
+    columns: { current: () => columns.now },
+    ...{ area, folders, editor, entry, picker },
     storage: {
       getItem: (key) => kept.get(key) ?? null,
       setItem: (key, value) => void kept.set(key, value),
@@ -88,6 +96,9 @@ function setup(options: Options = {}) {
     messages,
     pending,
     screen,
+    area,
+    folders,
+    columns,
     editor,
     entry,
     picker,
@@ -124,19 +135,71 @@ describe("l'IN/OUT : l'entrée de la barre latérale", () => {
 
   it("une note qui s'ouvre ferme l'écran ; sans écran, rien ne change", async () => {
     const t = setup();
-    t.inOut.follow();
+    t.inOut.follow(noteOpened(t.columns.now, "Autre.md"));
     await t.inOut.open();
-    t.inOut.follow();
+    t.inOut.follow(noteOpened(t.columns.now, "Autre.md"));
     expect(t.shown()?.hidden).toBe(true);
     expect(t.entry.hasAttribute("aria-current")).toBe(false);
-    t.inOut.follow();
+    t.inOut.follow(noteOpened(t.columns.now, "Autre.md"));
+  });
+
+  it("écran montré : la liste des notes s'efface et seule l'entrée « IN/OUT » est en évidence", async () => {
+    const t = setup();
+    await t.inOut.open();
+    expect(t.area.classList.contains("in-out-shown")).toBe(true);
+    expect(t.entry.classList.contains("selected")).toBe(true);
+    t.inOut.follow(noteOpened(t.columns.now, "Autre.md"));
+    expect(t.area.classList.contains("in-out-shown")).toBe(false);
+    expect(t.entry.classList.contains("selected")).toBe(false);
+  });
+
+  it("les colonnes relues sans autre note montrée (un fichier écrit, relu du disque) gardent l'écran", async () => {
+    const t = setup();
+    await t.inOut.open();
+    t.inOut.follow({ ...t.columns.now });
+    t.button("+ IN").click();
+    expect(document.querySelector(".action-window")).not.toBeNull();
+    t.inOut.follow({ ...t.columns.now });
+    expect(t.shown()?.hidden).toBe(false);
+    expect(document.querySelector(".action-window")).not.toBeNull();
+    t.inOut.follow({ ...t.columns.now, active: 99 });
+    expect(t.shown()?.hidden).toBe(true);
+  });
+
+  it("la note déjà montrée sous l'écran, demandée de nouveau (recherche, lien), ferme l'écran", async () => {
+    const t = setup();
+    await t.inOut.open();
+    t.inOut.noteOpened();
+    expect(t.shown()?.hidden).toBe(true);
+  });
+
+  it("un clic sur Favoris, Récentes, un dossier, une étiquette ou la corbeille ferme l'écran ; pas les réglages", async () => {
+    const t = setup();
+    const click = (selector: string) =>
+      (t.folders.querySelector(selector) as HTMLButtonElement).click();
+    await t.inOut.open();
+    click("[data-settings]");
+    click("[data-in-out]");
+    expect(t.shown()?.hidden).toBe(false);
+    for (const selector of [
+      "[data-favorites]",
+      "[data-recent]",
+      ".folder-item",
+      ".tag-item",
+      "[data-trash]",
+    ]) {
+      await t.inOut.open();
+      expect(t.shown()?.hidden, selector).toBe(false);
+      click(selector);
+      expect(t.shown()?.hidden, selector).toBe(true);
+    }
   });
 
   it("une lecture arrivée après la fermeture n'est pas montrée", async () => {
     const t = setup({ held: true });
     const opening = t.inOut.open();
     await settle();
-    t.inOut.follow();
+    t.inOut.follow(noteOpened(t.columns.now, "Autre.md"));
     t.pending[0]?.answer(inOutOf());
     await opening;
     expect(t.shown()).toBeNull();
@@ -237,7 +300,7 @@ describe("l'IN/OUT : l'écran", () => {
     await settle();
     expect(t.log).toContain(`modifier ${inOrOut().path}`);
     (t.editor.querySelector(".in-out-row") as HTMLButtonElement).click();
-    t.inOut.follow();
+    t.inOut.follow(noteOpened(t.columns.now, "Autre.md"));
     expect(document.querySelector(".action-window")).toBeNull();
   });
 
@@ -263,7 +326,7 @@ describe("l'IN/OUT : l'écran", () => {
     await t.inOut.open();
     (t.editor.querySelector(".in-out-row") as HTMLButtonElement).click();
     t.button("Supprimer").click();
-    t.inOut.follow();
+    t.inOut.follow(noteOpened(t.columns.now, "Autre.md"));
     await settle();
     expect(t.messages).toEqual([]);
   });
@@ -314,7 +377,8 @@ function createInOutFrom(t: ReturnType<typeof setup>) {
     },
     screen: t.screen,
     settings: { openCategory: () => undefined },
-    ...{ editor: t.editor, entry: t.entry, picker: t.picker },
+    columns: { current: () => t.columns.now },
+    ...{ area: t.area, folders: t.folders, editor: t.editor, entry: t.entry, picker: t.picker },
     storage: {
       getItem: (key) => t.kept.get(key) ?? null,
       setItem: () => undefined,

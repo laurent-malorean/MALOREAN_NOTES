@@ -1,6 +1,8 @@
 // L'IN/OUT (spécification `doc/specs/in-out.md`) : l'entrée « IN/OUT » de la barre latérale ouvre l'écran sur la zone de
 // contenu, ou les réglages sur la catégorie « IN/OUT » tant qu'il n'est pas activé ; l'écran se ferme quand une note
-// s'ouvre. Ajouter, modifier et supprimer passent par Rust, qui garde les règles ; l'écran relit ensuite. Une réponse
+// s'ouvre. Tant qu'il est montré, la liste des notes s'efface et seule l'entrée « IN/OUT » est en évidence ; un clic
+// sur Favoris, Récentes, un dossier, une étiquette ou la corbeille le ferme. Des colonnes relues sans qu'une autre note
+// soit montrée (le fichier d'un IN écrit, puis relu du disque) le laissent ouvert. Ajouter, modifier et supprimer passent par Rust, qui garde les règles ; l'écran relit ensuite. Une réponse
 // arrivée après un autre choix, une fermeture ou un changement d'espace de travail est ignorée.
 import type * as Bridge from "../bridge";
 import type { InOrOutDraftItem, InOrOutItem, InOrOutKindItem, InOutItem } from "../bridge";
@@ -15,6 +17,7 @@ import {
   periodItem,
   savePeriod,
 } from "../state/in-out";
+import { type Columns, shownNote } from "../state/columns";
 import { IN_OUT_CATEGORY } from "../state/settings-categories";
 import type { PreferenceStorage } from "../state/focus-preference";
 import type { ActionWindow } from "../components/assembled/action-window";
@@ -37,6 +40,11 @@ export interface InOutDeps {
   >;
   readonly screen: Pick<CurrentScreen, "get">;
   readonly settings: Pick<AppSettings, "openCategory">;
+  readonly columns: { current(): Columns };
+  /** La zone principale : l'écran montré, elle efface la liste des notes et ses mises en évidence. */
+  readonly area: HTMLElement;
+  /** La barre latérale, dont certains clics ferment l'écran. */
+  readonly folders: HTMLElement;
   /** La zone de contenu, où l'écran se pose au-dessus des colonnes. */
   readonly editor: HTMLElement;
   /** L'entrée « IN/OUT » de la barre latérale, marquée tant que l'écran est montré. */
@@ -54,10 +62,24 @@ export interface InOutDeps {
 export interface InOut {
   /** Un clic sur l'entrée « IN/OUT » : l'écran, ou les réglages s'il n'est pas activé. */
   open(): Promise<void>;
-  /** Les colonnes ont changé (une note s'ouvre) : l'écran se ferme, une ouverture en route est abandonnée. */
-  follow(): void;
+  /**
+   * Les colonnes ont changé : si elles montrent une autre note (une note s'ouvre), l'écran se ferme et une ouverture en
+   * route est abandonnée.
+   */
+  follow(columns: Columns): void;
+  /** Une note est demandée, même celle déjà montrée sous l'écran : l'écran se ferme. */
+  noteOpened(): void;
   /** La catégorie « IN/OUT » des réglages ; rien sans espace de travail ouvert. */
   settingsGroups(): HTMLElement[];
+}
+
+/** Les clics de la barre latérale qui montrent autre chose que l'IN/OUT : ils ferment l'écran. */
+const CLOSING_CLICKS = "[data-favorites], [data-recent], [data-trash], .folders-list, .tags-list";
+
+/** Ce que montrent les colonnes : la colonne active et la note de chaque colonne. */
+function shownNotes(columns: Columns): string {
+  const notes = columns.list.map((column) => `${column.id}:${shownNote(column) ?? ""}`);
+  return JSON.stringify([columns.active, notes]);
 }
 
 /** Le nom de l'espace de travail ouvert, `null` sans espace. */
@@ -75,15 +97,21 @@ class InOutScreen implements InOut {
   private asked = 0;
   private shownIn: string | null = null;
   private window: ActionWindow | null = null;
+  /** Ce que montraient les colonnes au clic sur l'entrée : l'écran reste tant qu'elles le montrent. */
+  private over: string | null = null;
 
   constructor(private readonly deps: InOutDeps) {
     this.period = loadPeriod(deps.storage);
+    deps.folders.addEventListener("click", (event) => {
+      if ((event.target as Element).closest(CLOSING_CLICKS) !== null) this.close();
+    });
   }
 
   async open(): Promise<void> {
     const workspace = workspaceOf(this.deps.screen);
     if (workspace === null) return;
     const asked = ++this.asked;
+    this.over = shownNotes(this.deps.columns.current());
     const settings = await this.deps.backend.inOutSettings();
     if (asked !== this.asked || workspaceOf(this.deps.screen) !== workspace) return;
     if (!settings.active) return this.deps.settings.openCategory(IN_OUT_CATEGORY.id);
@@ -91,8 +119,13 @@ class InOutScreen implements InOut {
     await this.reload();
   }
 
-  follow(): void {
+  follow(columns: Columns): void {
+    if (shownNotes(columns) === this.over) return;
     // Une ouverture encore en route est abandonnée aussi : sa réponse ne doit pas recouvrir la note qui s'ouvre.
+    this.close();
+  }
+
+  noteOpened(): void {
     this.close();
   }
 
@@ -122,9 +155,18 @@ class InOutScreen implements InOut {
   private close(): void {
     this.asked++;
     this.shownIn = null;
+    this.over = null;
     this.window?.close();
     if (this.element !== null) this.element.hidden = true;
-    this.deps.entry.removeAttribute("aria-current");
+    this.mark(false);
+  }
+
+  /** L'écran montré ou non : l'entrée en évidence, la liste des notes effacée. */
+  private mark(shown: boolean): void {
+    this.deps.entry.classList.toggle("selected", shown);
+    this.deps.area.classList.toggle("in-out-shown", shown);
+    if (shown) this.deps.entry.setAttribute("aria-current", "page");
+    else this.deps.entry.removeAttribute("aria-current");
   }
 
   /** Relit l'IN/OUT de la période choisie et le montre, si rien n'a changé entre-temps. */
@@ -148,7 +190,7 @@ class InOutScreen implements InOut {
       this.deps.editor.append(this.element);
     }
     this.element.hidden = false;
-    this.deps.entry.setAttribute("aria-current", "page");
+    this.mark(true);
     renderInOut(
       this.element,
       { item: this.item, period: this.period, filter: this.filter },

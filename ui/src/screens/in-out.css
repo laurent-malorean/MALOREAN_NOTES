@@ -250,13 +250,13 @@
 }
 .in-out-line.in,
 .in-out-dot.in,
-.in-out-bar.in {
+.in-out-chart-bar.in {
   stroke: var(--in-out-in);
   fill: var(--in-out-in);
 }
 .in-out-line.out,
 .in-out-dot.out,
-.in-out-bar.out {
+.in-out-chart-bar.out {
   stroke: var(--in-out-out);
   fill: var(--in-out-out);
 }
