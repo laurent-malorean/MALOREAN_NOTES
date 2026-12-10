@@ -14,7 +14,8 @@
 #      et, si cargo-mutants est là, chaque partie d'un groupe de l'api a au plus erreurs_max_par_partie erreurs listées ;
 #   8. les nuits de mutation (fiche 0184) : chaque travail a sa nuit, les nuits d'une machine se partagent ses travaux
 #      sans doublon et à un près, au plus travaux_max_par_nuit travaux d'une machine par nuit, la nuit du jour tirée
-#      de la date, le travail GitHub joue la nuit du jour quand aucun groupe n'est nommé.
+#      de la date, le travail GitHub joue la nuit du jour quand aucun groupe n'est nommé ; le rejeu des dépassements suit
+#      la machine (Linux oui, macOS non) et un travail macOS ne rejoue rien.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
@@ -181,6 +182,14 @@ grep -q -e '--iterate' "$STUB_LOG" || fail "les dépassements sont rejoués"
 
 STUB_TIMEOUT=3 STUB_REPLAY=timeout run domaine-canvas-1sur2 "$work/out" || fail "dépassement persistant : avertissement, pas d'échec"
 grep -q '::warning::3 dépassement(s) persistent' "$work/run.log" || fail "avertissement chiffré"
+[ "$(jq '.rejeu' "$work/out/mutants.out/bilan.json")" = true ] || fail "Linux : le bilan dit que les dépassements sont rejoués"
+
+# macOS ne rejoue pas ses dépassements (fiche 0184) : aucun --iterate, dépassements avant = après, avertissement chiffré
+STUB_TIMEOUT=3 run api-codex-1sur2 "$work/out" || fail "macOS : des dépassements sans rejeu avertissent, sans échec"
+grep -q -e '--iterate' "$STUB_LOG" && fail "macOS : les dépassements ne sont pas rejoués"
+[ "$(jq -r '"\(.timeout) \(.avant) \(.apres) \(.rejeu)"' "$work/out/mutants.out/bilan.json")" = "3 3 3 false" ] || fail "macOS : bilan sans rejeu (avant = après)"
+grep -q '::warning::3 dépassement(s) persistent (sans rejeu sur cette machine' "$work/run.log" || fail "macOS : avertissement chiffré, sans rejeu"
+if STUB_MISSED=1 STUB_TIMEOUT=2 run api-codex-1sur2 "$work/out"; then fail "macOS sans rejeu : un survivant fait toujours échouer le groupe"; fi
 
 STUB_LISTED=0 run domaine-autres-1sur4 "$work/out" || fail "groupe sans erreur : succès"
 [ "$(jq -r '"\(.total) \(.missed)"' "$work/out/mutants.out/bilan.json")" = "0 0" ] || fail "groupe vide : bilan à zéro"
@@ -200,8 +209,10 @@ mkdir -p "$work/bilans/mutation-domaine-canvas" "$work/bilans/mutation-domaine-s
 echo '{"groupe":"domaine-canvas","crate":"domain","total":146,"caught":140,"missed":0,"timeout":1,"unviable":5,"avant":2,"apres":1,"duree_s":754}' > "$work/bilans/mutation-domaine-canvas/bilan.json"
 echo '{"groupe":"domaine-sens","crate":"domain","total":228,"caught":220,"missed":3,"timeout":0,"unviable":5,"avant":0,"apres":0,"duree_s":61}' > "$work/bilans/mutation-domaine-sens/bilan.json"
 echo 'en-cours' > "$work/bilans/mutation-api-coupe/statut.txt"
+mkdir -p "$work/bilans/mutation-api-mac"
+echo '{"groupe":"api-mac","crate":"api","total":20,"caught":17,"missed":0,"timeout":3,"unviable":0,"avant":3,"apres":3,"rejeu":false,"duree_s":600}' > "$work/bilans/mutation-api-mac/bilan.json"
 echo 'echec' > "$work/bilans/mutation-api-echec/statut.txt"
-matrice='{"include":[{"nom":"domaine-canvas"},{"nom":"domaine-sens"},{"nom":"api-session"},{"nom":"api-coupe"},{"nom":"api-echec"}]}'
+matrice='{"include":[{"nom":"domaine-canvas"},{"nom":"domaine-sens"},{"nom":"api-mac"},{"nom":"api-session"},{"nom":"api-coupe"},{"nom":"api-echec"}]}' 
 scripts/mutation-resume.sh "$work/bilans" "$matrice" > "$work/resume.md"
 r() { grep -q -F -e "$1" "$work/resume.md" || fail "résumé : $2"; }
 r '- **domaine-canvas** : 146 erreurs, 140 attrapées, 0 survivantes, 1 dépassements (2 avant rejeu), 5 non compilables, 12 min 34 s' "groupe complet sans survivant : une ligne chiffrée"
@@ -214,10 +225,11 @@ r '- **api-echec** : ÉCHEC AVANT LA FIN' "groupe en échec : distinct du groupe
 for g in api-session api-coupe api-echec; do
   grep -F -e "**$g**" "$work/resume.md" | grep -q -E '[0-9]+ (erreurs|attrapées|survivantes)' && fail "résumé : $g n'est jamais compté attrapé ni réussi"
 done
-r 'Total** : 5 groupes' "total : nombre de groupes"
-r '- groupes avec bilan : 2 ; coupés par GitHub : 1 ; en échec avant la fin : 1 ; sans bilan : 1' "total : les groupes sans résultat sont comptés à part, par cause"
-r '- erreurs au total : 374 ; attrapées : 360 ; survivantes : 3 ; non compilables : 10 ; dépassements persistants : 1' "total : les cinq nombres"
-r '- taux d'"'"'attrapées : 360 sur 364 (erreurs moins non compilables, groupes avec bilan seulement) = 98,9 %' "total : taux avec son dénominateur"
+r '- **api-mac** : 20 erreurs, 17 attrapées, 0 survivantes, 3 dépassements (sans rejeu), 0 non compilables, 10 min 0 s' "groupe d'une machine sans rejeu : dit « sans rejeu »"
+r 'Total** : 6 groupes' "total : nombre de groupes"
+r '- groupes avec bilan : 3 ; coupés par GitHub : 1 ; en échec avant la fin : 1 ; sans bilan : 1' "total : les groupes sans résultat sont comptés à part, par cause"
+r '- erreurs au total : 394 ; attrapées : 377 ; survivantes : 3 ; non compilables : 10 ; dépassements persistants : 4' "total : les cinq nombres"
+r '- taux d'"'"'attrapées : 377 sur 384 (erreurs moins non compilables, groupes avec bilan seulement) = 98,2 %' "total : taux avec son dénominateur"
 r '- sans résultat, ni réussis ni attrapés : api-session, api-coupe, api-echec' "total : les groupes sans résultat sont nommés"
 r '**Incomplet**' "total : un groupe sans résultat rend le résumé incomplet"
 if grep -q '^|' "$work/resume.md"; then fail "résumé : pas de tableau"; fi
@@ -274,6 +286,13 @@ done
 [ "$(jq '.machines["macos-latest"].nuits' "$F")" -eq 2 ] || fail "macOS (5 machines en même temps) : en deux nuits"
 [ "$(jq '.machines["macos-latest"].travaux_max_par_nuit' "$F")" -eq 44 ] || fail "macOS : au plus 44 travaux par nuit (44 x 30 minutes mesurées / 5 machines = 4 h 24, sous les 5 h 53 d'attente après lesquelles GitHub abandonne)"
 [ "$(jq '.machines["ubuntu-latest"].travaux_max_par_nuit' "$F")" -eq 30 ] || fail "Linux : au plus 30 travaux par nuit"
+# rejeu des dépassements (fiches 0053 et 0184) : Linux les rejoue, macOS non ; chaque travail suit sa machine
+[ "$(jq '.machines["ubuntu-latest"].rejeu' "$F")" = true ] || fail "Linux : les dépassements sont rejoués (fiche 0053)"
+[ "$(jq '.machines["macos-latest"].rejeu' "$F")" = false ] || fail "macOS : aucun rejeu des dépassements (fiche 0184 : 185 minutes de machine pour 4 dépassements tranchés sur 225)"
+[ "$(jq --slurpfile f "$F" '[.include[] | select(.rejeu != $f[0].machines[.machine].rejeu)] | length' <<< "$all")" -eq 0 ] \
+  || fail "chaque travail rejoue ses dépassements selon sa machine"
+[ "$($G rejeu domaine-canvas-1sur2)" = true ] && [ "$($G rejeu api-codex-1sur2)" = false ] || fail "rejeu d'un travail : celui de sa machine"
+if $G rejeu groupe-qui-n-existe-pas >/dev/null 2>&1; then fail "rejeu d'un groupe inconnu : refusé"; fi
 [ "$(jq '.crates.api.erreurs_max_par_partie' "$F")" -eq 25 ] || fail "api : parties de 25 erreurs listées au plus"
 [ "$(jq '[.include[] | select(.nuit | type != "number")] | length' <<< "$all")" -eq 0 ] || fail "chaque travail de la matrice dit sa nuit"
 N=$(jq '[.machines[].nuits] | max' "$F")

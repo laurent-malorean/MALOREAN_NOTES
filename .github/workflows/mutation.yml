@@ -3,7 +3,8 @@
 # tâche en tire la matrice, chaque groupe joue sa mutation sur sa machine (160 minutes au plus, étape de mutation
 # coupée à 150 ; réglage du projet, GitHub accepte 360 : fiche 0149), la dernière tâche résume. Réglage de chaque
 # groupe (scripts/mutation-groupe.sh) : --all-features --jobs 4 --test-workspace=false, coupure des erreurs qui
-# bouclent à 30 s (domaine) ou 90 s (ailleurs), rejeu des dépassements (scripts/mutation-rejeu.sh, fiche 0053).
+# bouclent à 30 s (domaine) ou 90 s (ailleurs), rejeu des dépassements sur Linux seulement (scripts/mutation-rejeu.sh,
+# fiche 0053 ; macOS ne rejoue pas, fiche 0184).
 # Un survivant fait échouer le groupe (GitHub envoie un e-mail) ; un dépassement persistant avertit.
 # Nuits de mutation (fiche 0184) : sans groupe nommé, la matrice est celle de la nuit du jour (« nuit-<k> », k tiré
 # de la date) : tous les travaux Linux chaque nuit, la moitié des travaux macOS une nuit sur deux (GitHub n'offre que

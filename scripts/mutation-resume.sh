@@ -7,6 +7,7 @@
 #   - « echec »    : l'outil ou le rejeu a échoué avant le bilan ;
 #   - aucun statut : l'artefact manque (le groupe n'a pas démarré, ou son artefact n'a pas été joint).
 # Un groupe sans bilan n'est jamais compté réussi ni attrapé : il est listé à part et rend le résumé « incomplet ».
+# Un groupe d'une machine sans rejeu des dépassements (bilan « rejeu » faux, macOS : fiche 0184) dit « sans rejeu ».
 # Le taux d'attrapées est calculé sur les seuls groupes avec bilan : attrapées / (erreurs - non compilables).
 # Termine par la dérive du projet (scripts/mesure-derive.sh --avertir, fiche 0168), avertissement seulement.
 # Rend toujours 0 : le verdict est celui des travaux de groupe, ce script ne fait que rapporter.
@@ -37,7 +38,7 @@ for nom in $(jq -r '.include[].nom' <<< "$matrice"); do
     continue
   fi
   avec=$((avec + 1))
-  line=$(jq -r '"\(.total) erreurs, \(.caught) attrapées, \(.missed) survivantes, \(.timeout) dépassements (\(.avant) avant rejeu), \(.unviable) non compilables, \(.duree_s / 60 | floor) min \(.duree_s % 60) s"' "$f")
+  line=$(jq -r '"\(.total) erreurs, \(.caught) attrapées, \(.missed) survivantes, \(.timeout) dépassements (\(if .rejeu == false then "sans rejeu" else "\(.avant) avant rejeu" end)), \(.unviable) non compilables, \(.duree_s / 60 | floor) min \(.duree_s % 60) s"' "$f")
   mark=""
   [ "$(jq '.missed' "$f")" -eq 0 ] || mark=" : **SURVIVANT**"
   printf -- '- **%s** : %s%s\n' "$nom" "$line" "$mark"

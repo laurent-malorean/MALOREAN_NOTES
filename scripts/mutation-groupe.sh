@@ -3,9 +3,10 @@
 #   mutation-groupe.sh <groupe> [<dossier de sortie>]     (sortie par défaut : out)
 # Les arguments du groupe viennent de scripts/mutation-groupes.sh (source : scripts/mutation-groupes.json).
 # Réglage : --all-features --jobs 4 --test-workspace=false, coupure des erreurs qui bouclent propre à la crate
-# (30 s domaine, 90 s ailleurs), rejeu une fois des dépassements (scripts/mutation-rejeu.sh, fiche 0053).
+# (30 s domaine, 90 s ailleurs), rejeu une fois des dépassements (scripts/mutation-rejeu.sh, fiche 0053) si la machine
+# du groupe les rejoue (machines[<machine>].rejeu ; macOS ne les rejoue pas, fiche 0184 : avant = après).
 # Écrit <sortie>/mutants.out/bilan.json : {groupe, crate, total, caught, missed, timeout, unviable, avant, apres,
-# duree_s}. Rend 1 s'il reste un survivant ou si l'outil échoue ; un dépassement persistant n'est qu'un avertissement.
+# rejeu, duree_s}. Rend 1 s'il reste un survivant ou si l'outil échoue ; un dépassement persistant n'est qu'un avertissement.
 # Un groupe sans aucune erreur à tester (groupe « autres » vide) réussit avec un bilan à zéro.
 # Écrit aussi <sortie>/mutants.out/statut.txt, lu par le résumé (scripts/mutation-resume.sh) quand le bilan manque :
 # « en-cours » dès que la mutation démarre (un groupe coupé par GitHub le garde : le script est tué, rien ne le change),
@@ -22,6 +23,7 @@ args=()
 while IFS= read -r a; do args+=("$a"); done < <(scripts/mutation-groupes.sh arguments "$nom") || exit 1
 [ "${#args[@]}" -gt 0 ] || { echo "::error::groupe inconnu : $nom"; exit 1; }
 delai=$(scripts/mutation-groupes.sh delai "$nom") || exit 1
+rejeu=$(scripts/mutation-groupes.sh rejeu "$nom") || exit 1
 crate=${args[1]}
 common=(--all-features --jobs "${MUTATION_JOBS:-4}" --test-workspace=false)
 mkdir -p "$bilan"
@@ -39,7 +41,8 @@ fin() { # écrit le bilan chiffré du groupe
   local avant=0 apres=0
   [ ! -f "$bilan/rejeu.txt" ] || { read -r avant apres < <(sed 's/AVANT=//; s/APRES=//' "$bilan/rejeu.txt"); }
   jq -c --arg g "$nom" --arg c "$crate" --argjson d "$((SECONDS - start))" --argjson av "${avant:-0}" --argjson ap "${apres:-0}" \
-    '{groupe: $g, crate: $c, total: .total_mutants, caught, missed, timeout, unviable, avant: $av, apres: $ap, duree_s: $d}' \
+    --argjson r "$rejeu" \
+    '{groupe: $g, crate: $c, total: .total_mutants, caught, missed, timeout, unviable, avant: $av, apres: $ap, rejeu: $r, duree_s: $d}' \
     "$json" > "$bilan/bilan.json"
   echo fini > "$bilan/statut.txt"
   cat "$bilan/bilan.json"
@@ -62,12 +65,20 @@ env -u CARGO_TARGET_DIR "${mutants[@]}" "${args[@]}" "${common[@]}" --timeout "$
 # Le verdict se lit dans le bilan : seuls un survivant ou une erreur de l'outil font échouer.
 [ -f "$json" ] || echec "::error::aucun bilan (code $code)"
 { [ "$code" -le 3 ] && [ "$code" -ne 1 ]; } || echec "::error::cargo-mutants a rendu le code $code"
-scripts/mutation-rejeu.sh "$out" "$delai" "${args[@]}" "${common[@]}" \
-  || echec "::error::le rejeu des dépassements a échoué"
+if [ "$rejeu" = true ]; then
+  scripts/mutation-rejeu.sh "$out" "$delai" "${args[@]}" "${common[@]}" \
+    || echec "::error::le rejeu des dépassements a échoué"
+  apres_quoi="après rejeu"
+else
+  # Machine sans rejeu (macOS, fiche 0184) : les dépassements de la passe sont les dépassements persistants.
+  t=$(jq '.timeout' "$json")
+  echo "AVANT=$t APRES=$t" > "$bilan/rejeu.txt"
+  apres_quoi="sans rejeu sur cette machine, fiche 0184"
+fi
 fin
 cat "$bilan/rejeu.txt"
 missed=$(jq '.missed' "$json")
 [ "$missed" -eq 0 ] || { echo "::error::$missed survivant(s) du groupe $nom :"; cat "$bilan/missed.txt"; exit 1; }
 timeouts=$(jq '.timeout' "$json")
-[ "$timeouts" -eq 0 ] || { echo "::warning::$timeouts dépassement(s) persistent après rejeu ($(cat "$bilan/rejeu.txt")) :"; cat "$bilan/timeout.txt"; }
+[ "$timeouts" -eq 0 ] || { echo "::warning::$timeouts dépassement(s) persistent ($apres_quoi ; $(cat "$bilan/rejeu.txt")) :"; cat "$bilan/timeout.txt"; }
 exit 0
