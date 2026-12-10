@@ -1,11 +1,22 @@
 // Essai de l'application réelle (fiche 0054) : masquer et montrer le panneau des annotations, et écrire une annotation
 // de plusieurs lignes (`doc/specs/annotations.md`, §§ 2.2 et 2.3). Le bouton des annotations de l'en-tête de la colonne
-// masque le panneau (le texte prend toute la largeur, le réglage est gardé par Rust), Cmd+Maj+A le remontre ; puis une
+// masque le panneau (le texte prend toute la largeur, le réglage est gardé par Rust), Cmd+Maj+A le remontre ; un clic
+// dans un passage annoté remontre aussi le panneau masqué, sur la carte du passage ; puis une
 // carte modifiée sur deux lignes, enregistrée par Cmd+Entrée, s'écrit sur le disque en note de bas de page Markdown
 // (ligne de suite indentée de 4 espaces).
 import type { Scenario, Trial } from "../runner";
 import { until } from "../wait";
-import { type Env, activeView, commandShift, find, noteWith, notesFolder, readText } from "./env";
+import {
+  type Env,
+  activeView,
+  centreOf,
+  commandShift,
+  find,
+  noteWith,
+  notesFolder,
+  readText,
+  rectOf,
+} from "./env";
 
 const WAIT = 20_000;
 /**
@@ -16,6 +27,7 @@ const noteTitled = (title: string) =>
   `# ${title}\n\nLe ==devis==[^a-1111] est parti.\n\n[^a-1111]: avant\n`;
 const HIDDEN_NOTE = noteTitled("Essai panneau masqué");
 const LINES_NOTE = noteTitled("Essai annotation de plusieurs lignes");
+const CLICK_NOTE = noteTitled("Essai clic dans un passage");
 const TYPED = "Vérifier le prix\n\nRelancer lundi";
 const WRITTEN = "[^a-1111]: Vérifier le prix\n\n    Relancer lundi\n";
 
@@ -70,6 +82,48 @@ async function hideAndShow(env: Env, trial: Trial): Promise<void> {
   trial.check("Rust garde le panneau montré", await env.bridge.annotationsPanelShown());
 }
 
+/**
+ * Un clic de souris au milieu de `target`, comme l'utilisateur : appui, relâche, clic. `detail` compte les clics : sans
+ * lui (0), CodeMirror lirait un triple clic et sélectionnerait toute la ligne.
+ */
+function clickIn(target: HTMLElement): void {
+  const at = centreOf(rectOf(target));
+  const init = {
+    bubbles: true,
+    cancelable: true,
+    button: 0,
+    detail: 1,
+    clientX: at.x,
+    clientY: at.y,
+  };
+  target.dispatchEvent(new MouseEvent("mousedown", init));
+  target.dispatchEvent(new MouseEvent("mouseup", init));
+  target.dispatchEvent(new MouseEvent("click", init));
+}
+
+async function clickShows(env: Env, trial: Trial): Promise<void> {
+  await shown(env, CLICK_NOTE);
+  button()?.click();
+  await until("le panneau masqué", () => (zone()?.hidden === true ? true : null), WAIT).catch(
+    () => null,
+  );
+  trial.check("le panneau est masqué", zone()?.hidden === true);
+  const passage = find<HTMLElement>(".column.active .cm-annotation-passage");
+  trial.check("le passage annoté est à l'écran", passage !== null);
+  if (passage !== null) clickIn(passage);
+  await until("le panneau montré", () => (zone()?.hidden === false ? true : null), WAIT).catch(
+    () => null,
+  );
+  trial.check("un clic dans le passage remontre le panneau", zone()?.hidden === false);
+  trial.check(
+    "la carte du passage est mise en évidence",
+    find(".column.active .annotation-card-current") !== null,
+  );
+  trial.check("Rust garde le panneau montré", await env.bridge.annotationsPanelShown());
+  // En échec, le panneau resterait masqué pour les scénarios suivants : le bouton le remontre.
+  if (zone()?.hidden === true) button()?.click();
+}
+
 async function severalLines(env: Env, trial: Trial): Promise<void> {
   const path = await shown(env, LINES_NOTE);
   find<HTMLElement>(".column.active .annotation-text")?.click();
@@ -111,6 +165,10 @@ export const annotationsDisplayScenarios = (env: Env): Scenario[] => [
   {
     name: "Annotations : masquer le panneau par le bouton de la colonne, le remontrer par Cmd+Maj+A",
     run: (t) => hideAndShow(env, t),
+  },
+  {
+    name: "Annotations : panneau masqué, un clic dans un passage le remontre sur sa carte",
+    run: (t) => clickShows(env, t),
   },
   {
     name: "Annotations : une annotation de plusieurs lignes, enregistrée par Cmd+Entrée",

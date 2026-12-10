@@ -1,7 +1,9 @@
 // Le panneau d'une colonne masqué ou montré (`doc/specs/annotations.md`, § 2.2) : l'affichage, commun à toutes les
 // notes, cache la zone du panneau sans rien changer au texte ; le bouton de l'en-tête de la colonne le bascule et dit
 // le nombre d'annotations ; un geste qui ouvre une carte montre le panneau masqué.
+import { EditorView } from "@codemirror/view";
 import { describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import { delayedCommands } from "../../test-support/annotation-commands";
 import { annotationsOf } from "../../test-support/annotations-read";
 import { createAnnotationsDisplay } from "../app/annotations-display";
@@ -58,6 +60,17 @@ async function mount({
   await settled();
   return { parent, zone, button, display, editor, annotations, saved, state };
 }
+
+const passageOf = (parent: HTMLElement, text: string) =>
+  [...parent.querySelectorAll<HTMLElement>(".cm-annotation-passage")].find(
+    (element) => element.textContent === text,
+  ) as HTMLElement;
+
+const viewOf = (parent: HTMLElement) =>
+  EditorView.findFromDOM(parent.querySelector(".cm-editor") as HTMLElement) as EditorView;
+
+const currentCard = (zone: HTMLElement) =>
+  zone.querySelector<HTMLElement>(".annotation-card-current");
 
 const badge = (button: HTMLElement) =>
   button.querySelector<HTMLElement>(".column-annotations-count");
@@ -129,6 +142,48 @@ describe("le panneau d'une colonne, masqué ou montré", () => {
     button.click();
     expect(annotations.open("a-2222")).toBe(true);
     expect(zone.hidden).toBe(false);
+  });
+
+  it("un clic dans un passage, panneau masqué, le montre sur la carte du passage, et le choix est gardé", async () => {
+    const { parent, zone, button, display, saved } = await mount();
+    button.click();
+    await userEvent.click(passageOf(parent, "le devis"));
+    await settled();
+    expect(display.shown()).toBe(true);
+    expect(zone.hidden).toBe(false);
+    expect(saved).toEqual([false, true]);
+    expect(currentCard(zone)?.textContent).toContain("le devis");
+  });
+
+  it("un clic dans le passage où est déjà le curseur montre aussi le panneau masqué", async () => {
+    const { parent, zone, button } = await mount();
+    await userEvent.click(passageOf(parent, "client"));
+    button.click();
+    await userEvent.click(passageOf(parent, "client"));
+    await settled();
+    expect(zone.hidden).toBe(false);
+    expect(currentCard(zone)?.textContent).toContain("client");
+  });
+
+  it("le curseur qui entre dans un passage au clavier ne montre pas le panneau masqué", async () => {
+    const { parent, zone, button } = await mount();
+    button.click();
+    viewOf(parent).dispatch({
+      selection: { anchor: NOTE.indexOf("client") + 1 },
+      userEvent: "select",
+    });
+    await settled();
+    expect(zone.hidden).toBe(true);
+  });
+
+  it("un clic dans un passage d'une note qu'on ne fait que lire ne montre pas le panneau", async () => {
+    const { parent, annotations, display, state } = await mount();
+    display.choose(false);
+    state.shown = false;
+    annotations.refresh();
+    await userEvent.click(passageOf(parent, "client"));
+    await settled();
+    expect(display.shown()).toBe(false);
   });
 
   it("une carte inconnue ne montre pas le panneau masqué", async () => {
