@@ -1,5 +1,6 @@
 /* Écran de réglages : une ligne par réglage (nom et aide à gauche, contrôle à droite), boutons segmentés, curseur, aperçu */
-.setting-row {
+/* `.setting.setting-row` : plus précis que `.setting` (style.css), il l'emporte quel que soit l'ordre de chargement des feuilles. */
+.setting.setting-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -28,7 +29,7 @@
 }
 
 /* Case à cocher en tête (`checkboxRow`, disposition `leading`) : la case puis son nom, l'aide dessous, alignée sur le nom */
-.setting-leading {
+.setting.setting-leading {
   grid-template-columns: auto 1fr;
   align-items: center;
   column-gap: var(--space-s);
