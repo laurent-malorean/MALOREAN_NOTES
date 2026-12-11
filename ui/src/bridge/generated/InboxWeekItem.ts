@@ -14,6 +14,18 @@ year: number,
  */
 number: number, 
 /**
+ * Son lundi, `2026-12-07`.
+ */
+monday: string, 
+/**
+ * Son dimanche, `2026-12-13`.
+ */
+sunday: string, 
+/**
+ * Vrai pour la semaine en cours (celle d'aujourd'hui, lue à l'horloge de Rust).
+ */
+current: boolean, 
+/**
  * Ses éléments.
  */
 items: Array<InboxItemItem>, };

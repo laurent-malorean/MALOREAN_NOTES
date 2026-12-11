@@ -9,6 +9,9 @@ use crate::{FileName, Moment};
 
 /// La longueur du nom tiré d'un moment, `2026-12-10-1830`, avant un éventuel `-2`.
 const MOMENT_STEM_CHARS: usize = 15;
+/// Le nombre de jours d'une semaine.
+const DAYS_PER_WEEK: i64 = 7;
+
 /// Le numéro d'un nom sans suffixe : le premier.
 const FIRST_NUMBER: u32 = 1;
 
@@ -34,6 +37,23 @@ impl IsoWeek {
             year: week.year(),
             number: week.number(),
         })
+    }
+
+    /// Son lundi : celui de la semaine du 4 janvier de son année (toujours la semaine 1), plus une
+    /// semaine par numéro.
+    #[must_use]
+    pub fn monday(self) -> Day {
+        let fourth = Day::new(self.year, 1, 4)
+            .unwrap_or_else(|_| unreachable!("le 4 janvier existe chaque année"));
+        fourth
+            .monday()
+            .plus_days(DAYS_PER_WEEK * (i64::from(self.number) - 1))
+    }
+
+    /// Son dimanche : le lundi plus six jours.
+    #[must_use]
+    pub fn sunday(self) -> Day {
+        self.monday().plus_days(DAYS_PER_WEEK - 1)
     }
 }
 
@@ -124,6 +144,17 @@ mod tests {
         assert!(IsoWeek::of(moment(2026, 2, 31, 9, 0)).is_err());
         assert!(week(2026, 1) > week(2025, 52));
         assert!(week(2026, 2) > week(2026, 1));
+    }
+
+    #[test]
+    fn a_week_gives_its_monday_and_its_sunday() {
+        let days = |week: IsoWeek| (week.monday().to_string(), week.sunday().to_string());
+        let pair = |monday: &str, sunday: &str| (monday.to_owned(), sunday.to_owned());
+        assert_eq!(days(week(2026, 50)), pair("2026-12-07", "2026-12-13"));
+        assert_eq!(days(week(2026, 49)), pair("2026-11-30", "2026-12-06"));
+        assert_eq!(days(week(2026, 1)), pair("2025-12-29", "2026-01-04"));
+        assert_eq!(days(week(2021, 1)), pair("2021-01-04", "2021-01-10"));
+        assert_eq!(days(week(2026, 53)), pair("2026-12-28", "2027-01-03"));
     }
 
     #[test]

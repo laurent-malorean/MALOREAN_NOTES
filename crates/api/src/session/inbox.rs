@@ -56,7 +56,9 @@ impl Session {
     pub fn read_inbox(&self) -> Result<InboxViewItem, ApiError> {
         let settings = self.inbox_settings_of_workspace()?;
         let store = self.store()?;
-        Ok(ReadInbox::new(&*store).execute(settings)?.into())
+        Ok(ReadInbox::new(&*store, &*self.clock)
+            .execute(settings)?
+            .into())
     }
 
     /// Le nombre d'éléments de l'Inbox : le compteur de la barre latérale.
@@ -67,7 +69,7 @@ impl Session {
     pub fn count_inbox(&self) -> Result<u32, ApiError> {
         let settings = self.inbox_settings_of_workspace()?;
         let store = self.store()?;
-        let count = ReadInbox::new(&*store).count(settings)?;
+        let count = ReadInbox::new(&*store, &*self.clock).count(settings)?;
         Ok(u32::try_from(count).unwrap_or(u32::MAX))
     }
 

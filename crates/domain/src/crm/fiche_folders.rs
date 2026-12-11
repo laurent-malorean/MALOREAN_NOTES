@@ -6,29 +6,10 @@
 use crate::{ContentType, FileName, Folder, FolderName, NotePath, NoteSummary};
 
 use super::CrmKind;
+use crate::reserved_folder::holds_only;
 
-/// Les dossiers à montrer : `folders` sans les dossiers des fiches d'un CRM ni ce qu'ils
-/// contiennent. Un dossier est un dossier de fiches quand il porte le nom du fichier d'un CRM
-/// (`clients/` pour `clients.md`, dans le même dossier parent) et que toutes les notes qu'il
-/// contient, sous-dossiers compris, sont des fiches du CRM. Une note ordinaire (ou un autre CRM)
-/// rangée dedans le laisse visible : rien n'est caché qui contienne autre chose que des fiches.
-/// Le dossier des événements d'un agenda 12 se cache de même (`salons/` pour `salons.md`, ses
-/// archives comprises) tant qu'il ne contient que des événements.
-/// `notes` : toutes les notes de l'espace de travail.
-#[must_use]
-pub fn without_fiche_folders(folders: Vec<Folder>, notes: &[NoteSummary]) -> Vec<Folder> {
-    let hidden: Vec<Folder> = folders
-        .iter()
-        .filter(|folder| is_fiche_folder(folder, notes))
-        .cloned()
-        .collect();
-    folders
-        .into_iter()
-        .filter(|folder| !hidden.iter().any(|hidden| folder.is_within(hidden)))
-        .collect()
-}
-
-/// Vrai si `folder` est un dossier de fiches (ou d'événements) caché par [`without_fiche_folders`],
+/// Vrai si `folder` est un dossier de fiches (ou d'événements) caché par
+/// [`crate::reserved_folder::shown_folders`],
 /// ou un de ses sous-dossiers : un dossier que les gestes sur les dossiers (renommer, déplacer,
 /// mettre à la corbeille) ne touchent pas, car il suit son CRM (fiche 0147).
 /// `notes` : toutes les notes de l'espace de travail.
@@ -45,8 +26,9 @@ pub fn is_in_fiche_folder(folder: &Folder, notes: &[NoteSummary]) -> bool {
 }
 
 /// Vrai si `folder` porte le nom du fichier d'un CRM ou d'un agenda 12 et ne contient que ses
-/// fiches ou ses événements.
-fn is_fiche_folder(folder: &Folder, notes: &[NoteSummary]) -> bool {
+/// fiches ou ses événements : la variante du dossier réservé propre à un CRM et à un agenda 12
+/// ([`crate::reserved_folder`]).
+pub(crate) fn is_fiche_folder(folder: &Folder, notes: &[NoteSummary]) -> bool {
     let Some(owner) = owner_of_fiche_folder(folder) else {
         return false;
     };
@@ -58,10 +40,9 @@ fn is_fiche_folder(folder: &Folder, notes: &[NoteSummary]) -> bool {
         .map(NoteSummary::content_type)
         .filter(|kind| matches!(kind, ContentType::Crm | ContentType::Agenda12))
         .any(|kind| {
-            notes
-                .iter()
-                .filter(|note| note.path().folder().is_within(folder))
-                .all(|note| fiche_folder_accepts(kind, note.content_type()))
+            holds_only(folder, notes, |note| {
+                fiche_folder_accepts(kind, note.content_type())
+            })
         })
 }
 
@@ -117,7 +98,7 @@ mod tests {
     }
 
     fn shown(paths: &[&str], notes: &[NoteSummary]) -> Vec<String> {
-        without_fiche_folders(folders(paths), notes)
+        crate::reserved_folder::shown_folders(folders(paths), notes)
             .iter()
             .map(Folder::to_path)
             .collect()
@@ -399,7 +380,7 @@ mod tests {
         for path in ["Clients", "clients/Personnes", "CLIENTS/PERSONNES"] {
             assert!(inside(path, &notes), "{path}");
         }
-        let shown = without_fiche_folders(
+        let shown = crate::reserved_folder::shown_folders(
             ["Clients", "Clients/Personnes"]
                 .map(|f| Folder::parse(f).unwrap())
                 .to_vec(),
@@ -428,7 +409,7 @@ mod tests {
             ];
             assert!(inside("Clients", &notes), "{file}");
             assert!(inside("Clients/personnes", &notes), "{file}");
-            let shown = without_fiche_folders(
+            let shown = crate::reserved_folder::shown_folders(
                 ["Clients", "Clients/personnes"]
                     .map(|f| Folder::parse(f).unwrap())
                     .to_vec(),

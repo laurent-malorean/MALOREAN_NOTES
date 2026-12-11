@@ -77,6 +77,20 @@ describe("les modèles de Codex (fiche 0176)", () => {
     expect(catalog.text(ultra, null)).toBe("GPT-5.5 · Ultra");
   });
 
+  it("n'envoie qu'un modèle de la liste que Codex a donnée, vérifiée par Rust ; un autre nom revient au modèle par défaut", () => {
+    const catalog = createCodexCatalog();
+    const gone = { model: "-x", effort: "high" } as const;
+    expect(catalog.settled(gone)).toEqual({ model: null, effort: "high" });
+    catalog.known(MODELS);
+    expect(catalog.settled(gone)).toEqual({ model: null, effort: "high" });
+    expect(catalog.settled({ model: "gpt 6", effort: null })).toEqual({
+      model: null,
+      effort: null,
+    });
+    const listed = { model: "gpt-5.4-mini", effort: "high" } as const;
+    expect(catalog.settled(listed)).toBe(listed);
+  });
+
   it("garde « Ultra » d'un lancement à l'autre", () => {
     const catalog = createCodexCatalog();
     const storage = memoryStorage();
@@ -95,14 +109,15 @@ describe("les modèles de Codex (fiche 0176)", () => {
     expect(catalog.load(storage)).toEqual({ model: null, effort: null });
   });
 
-  it("écarte un nom de modèle impossible et un niveau inconnu ; un stockage refusé ne casse rien", () => {
+  it("garde tel quel un nom de modèle ; écarte ce qui n'est pas un nom, un niveau inconnu ; un stockage refusé ne casse rien", () => {
     const catalog = createCodexCatalog();
     const stored = (value: unknown) =>
       catalog.load(memoryStorage({ "malorean.codexSettings": JSON.stringify(value) }));
-    expect(stored({ model: "-x", effort: "énorme" })).toEqual({ model: null, effort: null });
-    expect(stored({ model: "a b", effort: "high" })).toEqual({ model: null, effort: "high" });
-    expect(stored({ model: "x".repeat(65) })).toEqual({ model: null, effort: null });
-    expect(stored({ model: "x".repeat(64) })).toEqual({ model: "x".repeat(64), effort: null });
+    expect(stored({ model: "-x", effort: "énorme" })).toEqual({ model: "-x", effort: null });
+    expect(stored({ model: "gpt-5.5", effort: "high" })).toEqual({
+      model: "gpt-5.5",
+      effort: "high",
+    });
     expect(stored({ model: 12 })).toEqual({ model: null, effort: null });
     expect(catalog.load(memoryStorage({ "malorean.codexSettings": "{" }))).toEqual({
       model: null,

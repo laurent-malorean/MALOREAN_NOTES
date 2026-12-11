@@ -166,7 +166,7 @@ describe("l'écran de l'IN/OUT", () => {
       }),
     );
     const box = root.querySelector(".in-out-unreadable") as HTMLElement;
-    expect(box.querySelector(".in-out-unreadable-title")?.textContent).toMatch(
+    expect(box.querySelector(".unreadable-files-title")?.textContent).toMatch(
       /^2 fichiers illisibles, /,
     );
     const files = [...box.querySelectorAll<HTMLButtonElement>("button")];
@@ -186,7 +186,7 @@ describe("l'écran de l'IN/OUT", () => {
     const { root, log } = mount(empty);
     expect(root.querySelector(".in-out-figures")).toBeNull();
     const state = root.querySelector(".in-out-empty") as HTMLElement;
-    expect(state.firstElementChild?.className).toBe("in-out-unreadable");
+    expect(state.firstElementChild?.classList.contains("in-out-unreadable")).toBe(true);
     state.querySelector<HTMLButtonElement>(".in-out-add.out")?.click();
     expect(log).toEqual(["ajouter out"]);
     const bare = mount(inOutOf({ total: tally(0, 0), months: [], entries: [] }));

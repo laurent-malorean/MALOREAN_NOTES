@@ -5,8 +5,8 @@
 //! récent, décide avec les règles pures du domaine, puis écrit.
 
 use domain::inbox::{
-    InboxContent, InboxError, InboxItem, InboxSettings, InboxUnreadable, InboxWeek, Pasted,
-    WebPage, by_week, clean_text, inbox_folder, is_inbox_place, item_name, may_be_read,
+    InboxContent, InboxError, InboxItem, InboxSettings, InboxUnreadable, InboxWeek, IsoWeek,
+    Pasted, WebPage, by_week, clean_text, inbox_folder, is_inbox_place, item_name, may_be_read,
     new_content, pasted, preview_image_name, read_page, web_address_only, with_text,
 };
 use domain::{AttachmentName, ContentType, NotePath, RefusedAttachment, WebAddress};
@@ -55,6 +55,8 @@ pub struct InboxView {
     pub weeks: Vec<InboxWeek<InboxItemRead>>,
     /// Les éléments illisibles, avec leur raison, par chemin.
     pub unreadable: Unreadable,
+    /// La semaine en cours : celle d'aujourd'hui, lue à l'horloge.
+    pub current: IsoWeek,
 }
 
 /// Les éléments illisibles, avec leur raison, par chemin.
@@ -90,25 +92,28 @@ fn read_all(store: &dyn NoteStore) -> Result<(Vec<InboxItemRead>, Unreadable), A
 #[derive(Debug)]
 pub struct ReadInbox<'a> {
     store: &'a dyn NoteStore,
+    clock: &'a dyn Clock,
 }
 
 impl<'a> ReadInbox<'a> {
-    /// Le cas d'usage, branché sur l'espace de travail.
+    /// Le cas d'usage, branché sur l'espace de travail et l'horloge (la semaine en cours).
     #[must_use]
-    pub fn new(store: &'a dyn NoteStore) -> Self {
-        Self { store }
+    pub fn new(store: &'a dyn NoteStore, clock: &'a dyn Clock) -> Self {
+        Self { store, clock }
     }
 
-    /// L'Inbox, rangée par semaine (format § 4).
+    /// L'Inbox, rangée par semaine (format § 4), avec la semaine en cours.
     ///
     /// # Errors
     ///
     /// [`InboxError::Inactive`] si l'Inbox n'est pas activée ; [`AppError::StorageUnavailable`] si
-    /// le stockage ne répond pas.
+    /// le stockage ne répond pas ; [`AppError::CrmDay`] si l'horloge donne un jour qui n'existe pas.
     pub fn execute(&self, settings: InboxSettings) -> Result<InboxView, AppError> {
         settings.activated()?;
+        let current = IsoWeek::of(self.clock.now())?;
         let (items, unreadable) = read_all(self.store)?;
         Ok(InboxView {
+            current,
             count: items.len(),
             weeks: by_week(items, |read| {
                 (read.item.week, read.item.added, read.path.name())

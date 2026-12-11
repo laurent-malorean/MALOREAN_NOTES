@@ -3,9 +3,9 @@ import { NO_AGENTS, type SubAgent } from "./agent-map";
 import {
   attachedNotes,
   attachmentsSent,
+  CLAUDE_MODELS,
   efforts,
   elapsedText,
-  loadTurnSettings,
   modelsText,
   messageWithNotes,
   modelVersion,
@@ -16,7 +16,6 @@ import {
   openNoteFollowed,
   runningAgents,
   runningAgentsText,
-  saveTurnSettings,
   settingsText,
   titleFromPath,
 } from "./claude-input-bar";
@@ -90,32 +89,32 @@ describe("réglages du tour", () => {
 
   it("les réglages sont gardés d'un lancement à l'autre", () => {
     const storage = memoryStorage();
-    saveTurnSettings(storage, { model: "fable", effort: "max" });
-    expect(loadTurnSettings(storage)).toEqual({ model: "fable", effort: "max" });
+    CLAUDE_MODELS.save(storage, { model: "fable", effort: "max" });
+    expect(CLAUDE_MODELS.load(storage)).toEqual({ model: "fable", effort: "max" });
     expect([...storage.items.keys()]).toEqual(["malorean.claudeSettings"]);
-    saveTurnSettings(storage, { model: "haiku", effort: null });
-    expect(loadTurnSettings(storage)).toEqual({ model: "haiku", effort: null });
-    saveTurnSettings(storage, { model: null, effort: "low" });
-    expect(loadTurnSettings(storage)).toEqual({ model: null, effort: "low" });
+    CLAUDE_MODELS.save(storage, { model: "haiku", effort: null });
+    expect(CLAUDE_MODELS.load(storage)).toEqual({ model: "haiku", effort: null });
+    CLAUDE_MODELS.save(storage, { model: null, effort: "low" });
+    expect(CLAUDE_MODELS.load(storage)).toEqual({ model: null, effort: "low" });
   });
 
   it("revenir au défaut de Claude Code n'en garde rien", () => {
     const storage = memoryStorage();
-    saveTurnSettings(storage, { model: "opus", effort: "low" });
-    saveTurnSettings(storage, NO_SETTINGS);
+    CLAUDE_MODELS.save(storage, { model: "opus", effort: "low" });
+    CLAUDE_MODELS.save(storage, NO_SETTINGS);
     expect(storage.items.size).toBe(0);
-    expect(loadTurnSettings(storage)).toEqual(NO_SETTINGS);
+    expect(CLAUDE_MODELS.load(storage)).toEqual(NO_SETTINGS);
   });
 
   it("des réglages inconnus, illisibles ou refusés laissent le défaut de Claude Code", () => {
     const key = "malorean.claudeSettings";
-    expect(loadTurnSettings(memoryStorage({ [key]: '{"model":"gpt","effort":"--help"}' }))).toEqual(
-      NO_SETTINGS,
-    );
-    expect(loadTurnSettings(memoryStorage({ [key]: '{"model":"opus"' }))).toEqual(NO_SETTINGS);
-    expect(loadTurnSettings(memoryStorage({ [key]: "5" }))).toEqual(NO_SETTINGS);
-    expect(loadTurnSettings(refusing)).toEqual(NO_SETTINGS);
-    expect(() => saveTurnSettings(refusing, { model: "opus", effort: null })).not.toThrow();
+    expect(
+      CLAUDE_MODELS.load(memoryStorage({ [key]: '{"model":"gpt","effort":"--help"}' })),
+    ).toEqual(NO_SETTINGS);
+    expect(CLAUDE_MODELS.load(memoryStorage({ [key]: '{"model":"opus"' }))).toEqual(NO_SETTINGS);
+    expect(CLAUDE_MODELS.load(memoryStorage({ [key]: "5" }))).toEqual(NO_SETTINGS);
+    expect(CLAUDE_MODELS.load(refusing)).toEqual(NO_SETTINGS);
+    expect(() => CLAUDE_MODELS.save(refusing, { model: "opus", effort: null })).not.toThrow();
   });
 });
 

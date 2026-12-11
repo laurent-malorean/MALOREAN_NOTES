@@ -147,6 +147,12 @@ pub struct InboxWeekItem {
     pub year: i32,
     /// Son numéro dans l'année, de 1 à 53.
     pub number: u32,
+    /// Son lundi, `2026-12-07`.
+    pub monday: String,
+    /// Son dimanche, `2026-12-13`.
+    pub sunday: String,
+    /// Vrai pour la semaine en cours (celle d'aujourd'hui, lue à l'horloge de Rust).
+    pub current: bool,
     /// Ses éléments.
     pub items: Vec<InboxItemItem>,
 }
@@ -185,6 +191,9 @@ impl From<InboxView> for InboxViewItem {
                 .map(|week| InboxWeekItem {
                     year: week.week.year,
                     number: week.week.number,
+                    monday: week.week.monday().to_string(),
+                    sunday: week.week.sunday().to_string(),
+                    current: week.week == view.current,
                     items: week.items.iter().map(InboxItemItem::from).collect(),
                 })
                 .collect(),
@@ -282,21 +291,44 @@ mod tests {
     fn the_view_keeps_its_weeks_its_count_and_its_unreadable_items() {
         let view = InboxView {
             count: 1,
-            weeks: vec![InboxWeek {
-                week: IsoWeek {
-                    year: 2026,
-                    number: 50,
+            weeks: vec![
+                InboxWeek {
+                    week: IsoWeek {
+                        year: 2026,
+                        number: 50,
+                    },
+                    items: vec![read("inbox/a.md", InboxContent::Text("a".to_owned()))],
                 },
-                items: vec![read("inbox/a.md", InboxContent::Text("a".to_owned()))],
-            }],
+                InboxWeek {
+                    week: IsoWeek {
+                        year: 2026,
+                        number: 49,
+                    },
+                    items: vec![read("inbox/b.md", InboxContent::Text("b".to_owned()))],
+                },
+            ],
             unreadable: vec![(
                 NotePath::parse("inbox/z.md").unwrap(),
                 domain::inbox::InboxUnreadable::File,
             )],
+            current: IsoWeek {
+                year: 2026,
+                number: 50,
+            },
         };
         let shown = InboxViewItem::from(view);
         assert_eq!(shown.count, 1);
         assert_eq!((shown.weeks[0].year, shown.weeks[0].number), (2026, 50));
+        assert_eq!(
+            (
+                shown.weeks[0].monday.as_str(),
+                shown.weeks[0].sunday.as_str()
+            ),
+            ("2026-12-07", "2026-12-13")
+        );
+        assert!(shown.weeks[0].current);
+        assert!(!shown.weeks[1].current);
+        assert_eq!(shown.weeks[1].monday, "2026-11-30");
         assert_eq!(shown.weeks[0].items[0].path, "inbox/a.md");
         assert_eq!(
             shown.unreadable,

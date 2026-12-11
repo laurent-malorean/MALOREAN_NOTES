@@ -1,52 +1,24 @@
-// L'Inbox sans écran (spécification `doc/specs/inbox.md`) : la semaine ISO d'un jour, les dates d'une semaine, le
-// moment d'ajout dit comme on le lit (« aujourd'hui, 09:42 »), le titre et les lignes de la carte d'un élément, son nom
-// dans un message, et la façon d'envoyer un fichier collé ou glissé. Le groupement par semaine et l'ordre viennent de
-// Rust : rien n'est recalculé ici.
-import type { AttachmentOrigin, InboxItemItem, InboxWeekItem } from "../bridge";
+// L'Inbox sans écran (spécification `doc/specs/inbox.md`) : les dates d'une semaine, le moment d'ajout dit comme on le
+// lit (« aujourd'hui, 09:42 »), le titre et les lignes de la carte d'un élément, son nom dans un message, et la façon
+// d'envoyer un fichier collé ou glissé. Le groupement par semaine, l'ordre, le lundi et le dimanche de chaque semaine
+// et la semaine en cours viennent de Rust : rien n'est recalculé ici.
+import type { AttachmentOrigin, InboxItemItem } from "../bridge";
 import { t } from "../i18n";
 import { dateRangeText, dateText } from "../i18n/dates";
 
-const DAY_MS = 86_400_000;
+/** Le jour `2026-12-07` donné par Rust, à minuit UTC. */
+const utcDay = (day: string): number => {
+  const [year, month, date] = day.split("-").map(Number) as [number, number, number];
+  return Date.UTC(year, month - 1, date);
+};
 
-/** Une semaine ISO 8601 : son année (celle de son jeudi) et son numéro. */
-export interface IsoWeek {
-  readonly year: number;
-  readonly number: number;
-}
-
-/** La semaine ISO 8601 du jour local `date`. */
-export function isoWeekOf(date: Date): IsoWeek {
-  const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-  // Le jeudi de la même semaine (lundi = 1 … dimanche = 7) donne l'année de la semaine.
-  const weekday = new Date(day).getUTCDay() || 7;
-  const thursday = new Date(day + (4 - weekday) * DAY_MS);
-  const year = thursday.getUTCFullYear();
-  const number = Math.floor((thursday.getTime() - Date.UTC(year, 0, 1)) / (7 * DAY_MS)) + 1;
-  return { year, number };
-}
-
-/** Le lundi de la semaine ISO `week`, à minuit UTC. */
-export function mondayOf(week: IsoWeek): number {
-  // Le 4 janvier est toujours dans la semaine 1.
-  const fourth = Date.UTC(week.year, 0, 4);
-  const weekday = new Date(fourth).getUTCDay() || 7;
-  return fourth - (weekday - 1) * DAY_MS + (week.number - 1) * 7 * DAY_MS;
-}
-
-/** Les jours d'une semaine, du lundi au dimanche : « 7–13 décembre », « 30 novembre – 6 décembre ». */
-export function weekDatesText(week: IsoWeek): string {
-  const monday = mondayOf(week);
-  return dateRangeText(monday, monday + 6 * DAY_MS, {
+/** Les jours d'une semaine, du lundi au dimanche donnés par Rust : « 7–13 décembre », « 30 novembre – 6 décembre ». */
+export function weekDatesText(monday: string, sunday: string): string {
+  return dateRangeText(utcDay(monday), utcDay(sunday), {
     day: "numeric",
     month: "long",
     timeZone: "UTC",
   });
-}
-
-/** La semaine `week` est-elle celle du jour `now` ? */
-export function isCurrentWeek(week: Pick<InboxWeekItem, "year" | "number">, now: Date): boolean {
-  const current = isoWeekOf(now);
-  return current.year === week.year && current.number === week.number;
 }
 
 /** Un moment d'ajout gardé par Rust (`2026-12-10T18:30`, heure locale) ; `null` s'il ne se lit pas. */

@@ -58,6 +58,7 @@ pub mod reading;
 pub mod replacing;
 pub mod reporting;
 pub mod research_notebook;
+pub mod reserved_folder;
 pub mod saving;
 pub mod search;
 pub mod segments;

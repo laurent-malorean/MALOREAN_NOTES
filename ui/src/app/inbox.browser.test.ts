@@ -328,7 +328,7 @@ describe("l'Inbox : supprimer", () => {
   it("un élément illisible s'ouvre comme une note", async () => {
     const t = setup({ view: inboxOf({ unreadable: [{ path: "inbox/x.md", reason: "kind" }] }) });
     await t.inbox.open();
-    t.shown()?.querySelector<HTMLButtonElement>(".inbox-unreadable-file")?.click();
+    t.shown()?.querySelector<HTMLButtonElement>(".unreadable-files-file")?.click();
     expect(t.log.at(-1)).toBe("ouvrir inbox/x.md");
   });
 });

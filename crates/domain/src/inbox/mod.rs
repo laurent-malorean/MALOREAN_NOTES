@@ -13,7 +13,7 @@ mod web_page;
 mod week;
 
 pub use error::InboxError;
-pub use folder::{FOLDER, inbox_folder, is_inbox_place, without_inbox_folder};
+pub use folder::{FOLDER, inbox_folder, is_inbox_place};
 pub use item::{
     InboxContent, InboxItem, InboxKind, InboxUnreadable, PREVIEW_LINES, TYPE, WebPage, clean_text,
     web_address_only,

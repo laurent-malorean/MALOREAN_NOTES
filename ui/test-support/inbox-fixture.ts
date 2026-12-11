@@ -41,9 +41,19 @@ export const pdfItem = (over: Partial<InboxItemItem> = {}): InboxItemItem => ({
   ...over,
 });
 
-export const week = (year: number, number: number, items: InboxItemItem[]): InboxWeekItem => ({
-  ...{ year, number, items },
-});
+/** Le lundi et le dimanche des semaines des tests, comme Rust les donne. */
+const DAYS: Readonly<Record<string, readonly [string, string]>> = {
+  "2026-50": ["2026-12-07", "2026-12-13"],
+  "2026-49": ["2026-11-30", "2026-12-06"],
+  "2026-1": ["2025-12-29", "2026-01-04"],
+  "2025-52": ["2025-12-22", "2025-12-28"],
+};
+
+/** Une semaine des tests ; la semaine 50 de 2026 est la semaine en cours, comme Rust le dit le 10 décembre 2026. */
+export const week = (year: number, number: number, items: InboxItemItem[]): InboxWeekItem => {
+  const [monday, sunday] = DAYS[`${year}-${number}`] ?? ["", ""];
+  return { year, number, monday, sunday, current: year === 2026 && number === 50, items };
+};
 
 /** Une Inbox de cinq éléments : trois cette semaine, un la semaine 49, un en décembre 2025. */
 export const inboxOf = (over: Partial<InboxViewItem> = {}): InboxViewItem => ({

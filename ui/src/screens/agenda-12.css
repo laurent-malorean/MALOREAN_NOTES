@@ -150,22 +150,7 @@
   padding: 0 var(--space-m);
 }
 .agenda-unreadable {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   margin: var(--space-m) var(--space-xl) 0;
-  padding: var(--space-s) var(--space-m);
-  color: var(--warning);
-  background: color-mix(in srgb, var(--warning) 12%, var(--bg));
-  border-radius: var(--control-radius);
-}
-.agenda-unreadable-item {
-  min-height: var(--target-size);
-  padding: 0;
-  color: inherit;
-  background: none;
-  border: 0;
-  text-align: left;
 }
 
 /* La grille : les cases d'une même ligne gardent la même hauteur, une case trop pleine défile. */
