@@ -123,10 +123,7 @@ fn a_blocked_scenario_makes_rust_write_the_partial_report() -> io::Result<()> {
         .progress
         .start("PDF".into(), "{\"bloqué\":\"PDF\"}".into(), long_ago);
     watch(app.handle());
-    let waited = now();
-    while !report.exists() && waited.elapsed() < std::time::Duration::from_secs(10) {
-        std::thread::sleep(std::time::Duration::from_millis(50));
-    }
+    application::testing::waiting::wait_until("le rapport partiel", || report.exists());
     assert_eq!(fs::read_to_string(&report)?, "{\"bloqué\":\"PDF\"}");
     Ok(())
 }

@@ -183,7 +183,7 @@ fn changes_made_outside_the_app_reach_the_interface_as_an_event() {
         notes: vec![NotePath::parse("Travail/lundi.md").unwrap()],
     });
     let payload = received
-        .recv_timeout(std::time::Duration::from_secs(5))
+        .recv_timeout(application::testing::waiting::WAITING_LIMIT)
         .unwrap();
     let change: WorkspaceChanged = serde_json::from_str(&payload).unwrap();
     assert_eq!(change.notes, ["Travail/lundi.md"]);

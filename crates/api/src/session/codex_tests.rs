@@ -5,6 +5,7 @@ use std::sync::{Arc, mpsc};
 use std::thread;
 use std::time::Duration;
 
+use application::testing::waiting::{WAITING_LIMIT, reached_in_time};
 use application::testing::{FakeCodex, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore};
 use application::{CodexAccount, CodexModelInfo};
 use domain::claude::{
@@ -248,20 +249,10 @@ fn logging_out_and_in_goes_through_codex() {
     ));
 }
 
-/// Le temps laissé au premier événement d'un tour, puis à son arrêt : bien au-delà de ce qu'il
-/// leur faut.
-const FIRST_EVENT_DELAY: Duration = Duration::from_secs(10);
-
-/// L'intervalle entre deux regards sur un tour arrêté.
-const STEP: Duration = Duration::from_millis(10);
-
-/// Vrai si le fil `running` finit dans le délai [`FIRST_EVENT_DELAY`].
+/// Vrai si le fil `running` finit dans le délai de toute attente d'un test
+/// ([`WAITING_LIMIT`]).
 fn finishes<T>(running: &thread::ScopedJoinHandle<'_, T>) -> bool {
-    let steps = FIRST_EVENT_DELAY.as_millis() / STEP.as_millis();
-    (0..steps).any(|_| {
-        thread::sleep(STEP);
-        running.is_finished()
-    })
+    reached_in_time(|| running.is_finished())
 }
 
 /// Pendant un tour de Codex qui a annoncé `events` et attend d'être arrêté, `during` reçoit la
@@ -282,7 +273,7 @@ fn while_running(
             })
         });
         let checked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            received.recv_timeout(FIRST_EVENT_DELAY).unwrap();
+            received.recv_timeout(WAITING_LIMIT).unwrap();
             let key = codex.requests()[0].4.clone().unwrap();
             during(&session, key.as_str());
         }));

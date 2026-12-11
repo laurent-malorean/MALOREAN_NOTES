@@ -4,9 +4,10 @@
 use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
 use std::thread;
-use std::time::Duration;
 
 use domain::voice_input::{VoiceEvent, VoiceFailure};
+
+use super::waiting::WAITING_LIMIT;
 
 use crate::{
     Listening, Transcriber, VoiceAccess, VoiceCatalog, VoiceEvents, VoiceLanguage, VoiceSink,
@@ -239,12 +240,12 @@ impl RecordingVoiceEvents {
             .clone()
     }
 
-    /// Attend (cinq secondes au plus) que `condition` soit vraie des événements reçus ; rend les
-    /// événements reçus.
+    /// Attend ([`WAITING_LIMIT`] au plus, comme toute attente d'un test) que `condition` soit
+    /// vraie des événements reçus ; rend les événements reçus.
     pub fn wait_until(&self, condition: impl Fn(&[VoiceEvent]) -> bool) -> Vec<VoiceEvent> {
         let events = self.events.lock().unwrap_or_else(PoisonError::into_inner);
         self.arrived
-            .wait_timeout_while(events, Duration::from_secs(5), |events| !condition(events))
+            .wait_timeout_while(events, WAITING_LIMIT, |events| !condition(events))
             .unwrap_or_else(PoisonError::into_inner)
             .0
             .clone()
@@ -268,6 +269,8 @@ impl VoiceEvents for RecordingVoiceEvents {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use super::*;
 
     fn sink_into(events: &Arc<Mutex<Vec<VoiceEvent>>>) -> VoiceSink {
@@ -276,13 +279,9 @@ mod tests {
     }
 
     fn wait_for_end(events: &Arc<Mutex<Vec<VoiceEvent>>>) -> Vec<VoiceEvent> {
-        for _ in 0..500 {
-            let seen = events.lock().unwrap().clone();
-            if seen.last() == Some(&VoiceEvent::Ended) {
-                return seen;
-            }
-            thread::sleep(Duration::from_millis(10));
-        }
+        crate::testing::waiting::wait_until("la fin de l'écoute", || {
+            events.lock().unwrap().last() == Some(&VoiceEvent::Ended)
+        });
         events.lock().unwrap().clone()
     }
 

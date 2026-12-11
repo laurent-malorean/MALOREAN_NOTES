@@ -14,7 +14,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use application::testing::waiting::in_time;
+use application::testing::waiting::{in_time, reached_in_time, wait_until};
 use application::{Transcriber, VoiceAccess};
 use domain::voice_input::{VoiceEvent, VoiceFailure};
 use infrastructure::{AppleTranscriber, VOICE_HELPER};
@@ -148,13 +148,9 @@ fn collecting(events: &Events) -> application::VoiceSink {
 }
 
 fn wait_for_the_end(events: &Events) -> Vec<VoiceEvent> {
-    for _ in 0..500 {
-        let seen = events.lock().unwrap().clone();
-        if seen.last() == Some(&VoiceEvent::Ended) {
-            return seen;
-        }
-        thread::sleep(Duration::from_millis(10));
-    }
+    wait_until("la fin de l'écoute", || {
+        events.lock().unwrap().last() == Some(&VoiceEvent::Ended)
+    });
     events.lock().unwrap().clone()
 }
 
@@ -170,12 +166,9 @@ printf '{"event":"fixed","text":"Bon."}\n{"event":"ended"}\n'"#,
     let listening = transcriber
         .listen(Some("en-US"), collecting(&events))
         .unwrap();
-    for _ in 0..500 {
-        if events.lock().unwrap().len() >= 2 {
-            break;
-        }
-        thread::sleep(Duration::from_millis(10));
-    }
+    wait_until("les deux premiers événements", || {
+        events.lock().unwrap().len() >= 2
+    });
     assert_eq!(
         *events.lock().unwrap(),
         vec![
@@ -266,7 +259,7 @@ fn a_failure_told_by_the_helper_is_passed_on_before_the_end() {
 
 #[test]
 fn an_abandoned_listening_does_not_leave_the_helper_running() {
-    // L'assistant dort bien plus longtemps que le test n'attend (500 tours, au moins 5 secondes) : s'il
+    // L'assistant dort bien plus longtemps que le test n'attend (`WAITING_LIMIT`, 10 secondes) : s'il
     // n'est pas tué à l'abandon, il tourne encore à la fin de l'attente, même sur une machine lente
     // (avec un sommeil de 30 secondes, l'attente le dépassait et le test réussissait à tort).
     let (folder, transcriber) = scripted(
@@ -279,12 +272,9 @@ exec sleep 600"#,
         .listen(Some("fr-FR"), collecting(&events))
         .unwrap();
     let pid_file = folder.path().join("pid");
-    for _ in 0..500 {
-        if pid_file.exists() && !events.lock().unwrap().is_empty() {
-            break;
-        }
-        thread::sleep(Duration::from_millis(10));
-    }
+    wait_until("le départ de l'assistant", || {
+        pid_file.exists() && !events.lock().unwrap().is_empty()
+    });
     let pid = fs::read_to_string(&pid_file).unwrap().trim().to_owned();
     let signal = |signal: &str| {
         std::process::Command::new("kill")
@@ -297,11 +287,8 @@ exec sleep 600"#,
     // Abandonner l'écoute n'attend jamais sans fin, même quand le fil de lecture attend déjà la
     // fin de l'assistant.
     in_time("l'abandon de l'écoute", move || drop(listening));
-    for _ in 0..500 {
-        if !signal("-0") {
-            return;
-        }
-        thread::sleep(Duration::from_millis(10));
+    if reached_in_time(|| !signal("-0")) {
+        return;
     }
     signal("-9");
     panic!("l'assistant {pid} tourne encore");

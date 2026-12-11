@@ -10,6 +10,7 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};
 use std::time::Duration;
 
+use application::testing::waiting::WAITING_LIMIT;
 use application::use_cases::{
     ActionChange, ChangeAction, ChangeCanvas, CloseAgenda12Event, Closing, EditMindMap,
     ReplaceInNote,
@@ -26,22 +27,29 @@ use domain::mind_map::NodePath;
 use domain::mind_map_editing::new_node;
 use infrastructure::{FsHistory, FsNoteStore, FsWorkspaceWatcher, SystemClock};
 
-/// Le disque du Mac annonce les changements avec un peu de retard.
-const ARRIVAL: Duration = Duration::from_secs(10);
+/// Le disque du Mac annonce les changements avec un peu de retard : attendu comme tout état d'un
+/// test, au plus [`WAITING_LIMIT`].
+const ARRIVAL: Duration = WAITING_LIMIT;
 /// Temps pendant lequel on vérifie qu'un changement ignoré n'arrive pas.
 const SILENCE: Duration = Duration::from_millis(1500);
+/// Les annonces lues au plus dans une attente : une surveillance qui annoncerait sans fin fait
+/// échouer le test au lieu de le faire tourner jusqu'au délai de la mutation.
+const MOST_ANNOUNCEMENTS: usize = 100;
 
 /// Attend que tous les chemins de `notes` aient été annoncés, dans un même changement ou dans
 /// plusieurs ; chaque attente dure au plus [`ARRIVAL`].
 fn announces_all(received: &Receiver<WorkspaceChange>, notes: &[&str]) -> bool {
     let mut missing: Vec<NotePath> = notes.iter().map(|n| NotePath::parse(n).unwrap()).collect();
-    while !missing.is_empty() {
+    for _ in 0..MOST_ANNOUNCEMENTS {
+        if missing.is_empty() {
+            return true;
+        }
         let Ok(change) = received.recv_timeout(ARRIVAL) else {
             return false;
         };
         missing.retain(|note| !change.notes.contains(note));
     }
-    true
+    missing.is_empty()
 }
 
 fn watch(
@@ -66,7 +74,10 @@ fn watch(
 /// Chaque attente dure au plus [`ARRIVAL`] : sans annonce, la surveillance a échoué.
 fn announces(received: &Receiver<WorkspaceChange>, note: &str) -> bool {
     let wanted = NotePath::parse(note).unwrap();
-    while let Ok(change) = received.recv_timeout(ARRIVAL) {
+    for _ in 0..MOST_ANNOUNCEMENTS {
+        let Ok(change) = received.recv_timeout(ARRIVAL) else {
+            return false;
+        };
         if change.notes.contains(&wanted) {
             return true;
         }
@@ -132,9 +143,13 @@ fn changes_in_a_dependency_folder_are_not_announced() {
     .unwrap();
     // La création des dossiers, juste avant le départ, peut encore arriver (sans note) quand
     // la machine est chargée : seule compte l'annonce d'une note.
-    while let Ok(change) = received.recv_timeout(SILENCE) {
+    for _ in 0..MOST_ANNOUNCEMENTS {
+        let Ok(change) = received.recv_timeout(SILENCE) else {
+            return;
+        };
         assert_eq!(change.notes, []);
     }
+    panic!("la surveillance annonce sans fin");
 }
 
 #[test]

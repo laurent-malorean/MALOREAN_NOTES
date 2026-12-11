@@ -374,9 +374,9 @@ mod tests {
         let codex = FakeCodex::default().waiting_for_the_browser();
         std::thread::scope(|scope| {
             let login = scope.spawn(|| codex.log_in(&mut |_| {}));
-            while !codex.turn().running {
-                std::thread::yield_now();
-            }
+            crate::testing::waiting::wait_until("le départ de la connexion", || {
+                codex.turn().running
+            });
             assert_eq!(codex.log_out(), Err(CodexError::Busy));
             codex.stop();
             assert_eq!(login.join().unwrap(), Err(CodexError::Stopped));
