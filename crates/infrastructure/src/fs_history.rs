@@ -5,7 +5,7 @@
 //! avec elle quand on la vide.
 
 use std::fs;
-use std::io;
+use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -15,12 +15,11 @@ use domain::{Folder, FolderName, NotePath};
 
 use crate::fs_confinement::confined;
 use crate::fs_note_store::TRASH_FOLDER;
+use crate::fs_temporary::{AtOnce, write_at_once};
 
 /// Le dossier de l'historique : caché, il n'est ni listé, ni cherché, ni indexé, ni surveillé.
 const HISTORY_FOLDER: &str = ".history";
 const VERSION_EXTENSION: &str = ".md";
-/// Une version en cours d'écriture : un fichier caché, qui n'est pas une version.
-const TEMPORARY_PREFIX: &str = ".";
 
 /// L'historique des notes d'un espace de travail sur disque.
 #[derive(Debug)]
@@ -106,20 +105,16 @@ impl History for FsHistory {
     ) -> Result<(), StoreError> {
         let folder = self.note_path(HistoryPlace::Workspace, note);
         self.confine(&folder)?;
-        let temporary = folder.join(format!(
-            "{TEMPORARY_PREFIX}{}{VERSION_EXTENSION}",
-            version.id()
-        ));
+        // Écrite d'un coup : le fichier caché en cours d'écriture n'est pas une version.
         fs::create_dir_all(&folder)
-            .and_then(|()| fs::write(&temporary, content))
-            .and_then(|()| fs::rename(&temporary, self.version_path(note, version)))
-            .map_err(|error| {
-                // Nettoyage best-effort : l'erreur d'origine est celle que l'on rapporte.
-                if let Err(cleanup) = fs::remove_file(&temporary) {
-                    tracing::debug!(operation = "clean-temporary", cause = %cleanup, "version temporaire déjà absente");
-                }
-                unavailable(&error)
+            .and_then(|()| {
+                write_at_once(
+                    &self.version_path(note, version),
+                    AtOnce::default(),
+                    |file| file.write_all(content.as_bytes()),
+                )
             })
+            .map_err(|error| unavailable(&error))
     }
 
     fn remove_versions(&self, note: &NotePath, versions: &[Version]) -> Result<(), StoreError> {

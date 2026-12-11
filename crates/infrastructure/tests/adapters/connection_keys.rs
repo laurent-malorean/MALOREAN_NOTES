@@ -65,6 +65,76 @@ fn the_key_survives_a_restart_and_leaves_no_temporary_file() {
 }
 
 #[test]
+fn a_temporary_left_by_an_old_crash_never_makes_the_key_readable_by_others() {
+    let folder = TempDir::new().unwrap();
+    let file = folder.path().join("cle.json");
+    let leftover = folder.path().join("cle.json.enregistrement");
+    fs::write(&leftover, "reste").unwrap();
+    fs::set_permissions(&leftover, fs::Permissions::from_mode(0o644)).unwrap();
+
+    FsConnectionKeys::new(file.clone())
+        .save(&key("secret"))
+        .unwrap();
+
+    assert_eq!(
+        fs::metadata(&file).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+}
+
+#[test]
+fn a_link_left_under_a_temporary_name_never_receives_the_key() {
+    let folder = TempDir::new().unwrap();
+    let outside = folder.path().join("ailleurs.txt");
+    fs::write(&outside, "à moi").unwrap();
+    let file = folder.path().join("cle.json");
+    std::os::unix::fs::symlink(&outside, folder.path().join("cle.json.enregistrement")).unwrap();
+
+    FsConnectionKeys::new(file.clone())
+        .save(&key("secret"))
+        .unwrap();
+
+    assert_eq!(fs::read_to_string(&outside).unwrap(), "à moi");
+    assert!(
+        !fs::symlink_metadata(&file)
+            .unwrap()
+            .file_type()
+            .is_symlink()
+    );
+}
+
+#[test]
+fn keys_saved_at_the_same_time_all_succeed_and_leave_one_whole_private_key() {
+    let folder = TempDir::new().unwrap();
+    let file = folder.path().join("cle.json");
+    let secrets: Vec<String> = (0..8).map(|n| format!("secret-{n}")).collect();
+
+    std::thread::scope(|scope| {
+        for secret in &secrets {
+            let file = file.clone();
+            scope.spawn(move || {
+                let keys = FsConnectionKeys::new(file);
+                for _ in 0..25 {
+                    keys.save(&key(secret)).unwrap();
+                }
+            });
+        }
+    });
+
+    let kept = FsConnectionKeys::new(file.clone()).load().unwrap().unwrap();
+    assert!(secrets.iter().any(|secret| secret == kept.secret()));
+    assert_eq!(
+        fs::metadata(&file).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+    let names: Vec<_> = fs::read_dir(folder.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    assert_eq!(names, ["cle.json"]);
+}
+
+#[test]
 fn a_damaged_key_file_is_an_error_that_says_what_to_do_and_can_be_revoked() {
     let folder = TempDir::new().unwrap();
     let file = folder.path().join("cle.json");

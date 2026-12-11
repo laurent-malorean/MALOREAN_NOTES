@@ -257,7 +257,9 @@ fn an_interrupted_download_keeps_no_partial_file() {
     assert!(
         !names(support.path())
             .iter()
-            .any(|name| name.ends_with(".part"))
+            .any(|name| name.starts_with('.') || name.ends_with(".part")),
+        "{:?}",
+        names(support.path())
     );
     assert_eq!(models.state(MODEL), ModelState::NotDownloaded);
 }
@@ -314,6 +316,30 @@ fn a_leftover_temporary_file_is_replaced_by_the_next_attempt() {
     let models = model.folder(support.path(), &server);
     download(&models).unwrap();
     assert_eq!(names(support.path()), ALL_FILES);
+}
+
+#[test]
+fn an_old_temporary_file_left_by_a_crash_is_removed_and_a_recent_one_kept() {
+    let model = served();
+    let server = model.server();
+    let support = TempDir::new().unwrap();
+    let folder = support.path().join("models/e5-small");
+    fs::create_dir_all(&folder).unwrap();
+    let old = folder.join(".0123456789abcdef.enregistrement");
+    let recent = folder.join(".fedcba9876543210.enregistrement");
+    fs::write(&old, b"reste d'un arret brutal").unwrap();
+    fs::write(&recent, b"reception en cours ailleurs").unwrap();
+    let long_ago = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000_000);
+    fs::File::options()
+        .write(true)
+        .open(&old)
+        .unwrap()
+        .set_modified(long_ago)
+        .unwrap();
+    let models = model.folder(support.path(), &server);
+    download(&models).unwrap();
+    assert!(!old.exists());
+    assert!(recent.exists());
 }
 
 #[test]

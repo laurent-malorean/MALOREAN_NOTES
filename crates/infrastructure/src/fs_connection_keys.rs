@@ -2,17 +2,15 @@
 //! (fiche 0056), dans le dossier de configuration de l'application : jamais dans un espace de
 //! travail, jamais dans les notes, jamais dans le journal.
 
-use std::fs::{self, File, OpenOptions};
-use std::io::{self, Read, Write};
-use std::os::unix::fs::OpenOptionsExt;
+use std::fs::{self, File};
+use std::io::{self, Read, Write as _};
 use std::path::PathBuf;
 
 use application::{ConnectionKeys, SecretMaker, StoreError};
 use domain::connection_key::ConnectionKey;
 use serde::{Deserialize, Serialize};
 
-/// Le fichier est réservé au compte de l'utilisateur dès sa création.
-const PRIVATE_FILE: u32 = 0o600;
+use crate::fs_temporary::{AtOnce, write_at_once};
 
 /// Le nombre d'octets d'aléa d'un secret : 256 bits.
 const SECRET_BYTES: usize = 32;
@@ -75,18 +73,14 @@ impl ConnectionKeys for FsConnectionKeys {
             created: key.created_label(),
         })
         .map_err(|e| unavailable(&e))?;
-        // Écrite à côté puis renommée : jamais de demi-clé, et jamais lisible par un autre
-        // compte, même un instant.
-        let temporary = self.file.with_extension("json.enregistrement");
-        let written = OpenOptions::new()
-            .write(true)
-            .create(true)
-            .truncate(true)
-            .mode(PRIVATE_FILE)
-            .open(&temporary)
-            .and_then(|mut file| file.write_all(text.as_bytes()))
-            .and_then(|()| fs::rename(&temporary, &self.file));
-        written.map_err(|e| unavailable(&e))
+        // Écrite d'un coup : jamais de demi-clé, et jamais lisible par un autre compte, même un
+        // instant (fichier privé dès sa création).
+        let how = AtOnce {
+            private: true,
+            ..AtOnce::default()
+        };
+        write_at_once(&self.file, how, |file| file.write_all(text.as_bytes()))
+            .map_err(|e| unavailable(&e))
     }
 
     fn delete(&self) -> Result<(), StoreError> {

@@ -120,22 +120,19 @@ pub(crate) fn append_line(path: &Path, line: &str) -> io::Result<()> {
     writeln!(file, "{line}")
 }
 
-/// Écrit `report` à `path` d'un coup (fichier voisin puis renommage) : celui qui attend le rapport
-/// n'en lit jamais la moitié.
+/// Écrit `report` à `path` d'un coup : celui qui attend le rapport n'en lit jamais la moitié.
 pub(crate) fn write_report(path: &Path, report: &str) -> io::Result<()> {
     write_whole(path, report.as_bytes())
 }
 
-/// Écrit `bytes` à `path` d'un coup (fichier voisin puis renommage), ses dossiers créés au besoin.
+/// Écrit `bytes` à `path` d'un coup (fiche 0188), ses dossiers créés au besoin.
 fn write_whole(path: &Path, bytes: &[u8]) -> io::Result<()> {
     if let Some(folder) = path.parent() {
         fs::create_dir_all(folder)?;
     }
-    let mut partial = path.as_os_str().to_owned();
-    partial.push(".partiel");
-    let partial = PathBuf::from(partial);
-    fs::write(&partial, bytes)?;
-    fs::rename(&partial, path)
+    infrastructure::write_at_once(path, infrastructure::AtOnce::default(), |file| {
+        file.write_all(bytes)
+    })
 }
 
 /// Les emplacements de l'essai, ou rien si l'application n'est pas lancée pour un essai.
@@ -286,6 +283,10 @@ fn is_ours(command: &str, active: bool) -> bool {
 mod progress_tests;
 
 #[cfg(test)]
+#[path = "essai_report_tests.rs"]
+mod report_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use application::testing::{FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore};
@@ -351,31 +352,6 @@ mod tests {
         );
         let empty = Settings::from_environment(with(""));
         assert_eq!(empty.map(|settings| settings.scenarios), Some(None));
-    }
-
-    #[test]
-    fn the_report_is_written_whole_in_a_new_folder() -> io::Result<()> {
-        let folder = tempfile::tempdir()?;
-        let path = folder.path().join("sous/dossier/rapport.json");
-        write_report(&path, "{\"a\":1}")?;
-        assert_eq!(fs::read_to_string(&path)?, "{\"a\":1}");
-        write_report(&path, "{\"a\":2}")?;
-        assert_eq!(fs::read_to_string(&path)?, "{\"a\":2}");
-        let names: Vec<_> = fs::read_dir(path.parent().unwrap_or(folder.path()))?
-            .filter_map(Result::ok)
-            .map(|entry| entry.file_name())
-            .collect();
-        assert_eq!(names, ["rapport.json"]);
-        Ok(())
-    }
-
-    #[test]
-    fn a_report_that_cannot_be_written_is_an_error() -> io::Result<()> {
-        let folder = tempfile::tempdir()?;
-        let blocker = folder.path().join("fichier");
-        fs::write(&blocker, "x")?;
-        assert!(write_report(&blocker.join("rapport.json"), "{}").is_err());
-        Ok(())
     }
 
     #[test]
