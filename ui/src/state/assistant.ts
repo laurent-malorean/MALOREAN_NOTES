@@ -33,6 +33,45 @@ export interface ModelCatalog {
   save(storage: PreferenceStorage, settings: AssistantSettings): void;
 }
 
+/** Ce que le magasin a gardé, avant que l'assistant ne le reconnaisse. */
+export interface StoredSettings {
+  readonly model: unknown;
+  readonly effort: unknown;
+}
+
+const NOTHING_STORED: StoredSettings = { model: null, effort: null };
+
+/**
+ * Le seul magasin des réglages d'un tour, pour tous les assistants : une entrée par assistant (`malorean.claudeSettings`,
+ * `malorean.codexSettings`), effacée quand rien n'est choisi. `recognized` garde ce que l'assistant reconnaît ; rien
+ * de choisi s'il n'y a rien de gardé, si c'est illisible ou si le stockage est refusé.
+ */
+export function settingsStore(
+  assistant: "claude" | "codex",
+  recognized: (stored: StoredSettings) => AssistantSettings,
+): Pick<ModelCatalog, "load" | "save"> {
+  const key = `malorean.${assistant}Settings`;
+  return {
+    load: (storage) => {
+      try {
+        // Rien de gardé se lit « null », un objet vide : rien de choisi.
+        const stored = Object(JSON.parse(String(storage.getItem(key)))) as Record<string, unknown>;
+        return recognized({ model: stored["model"], effort: stored["effort"] });
+      } catch {
+        return recognized(NOTHING_STORED);
+      }
+    },
+    save: (storage, settings) => {
+      try {
+        if (settings.model === null && settings.effort === null) storage.removeItem(key);
+        else storage.setItem(key, JSON.stringify(settings));
+      } catch {
+        // Préférence de confort : la perdre n'empêche rien.
+      }
+    },
+  };
+}
+
 /** Les textes qui nomment l'assistant ou son compte. */
 export interface AssistantTexts {
   name(): string;

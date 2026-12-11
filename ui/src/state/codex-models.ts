@@ -3,16 +3,8 @@
 // certains) ; le réglage du tour est gardé d'un lancement à l'autre.
 import type { CodexEffortItem, CodexModelItem } from "../bridge";
 import { t } from "../i18n";
-import type { AssistantSettings, ModelCatalog, SettingChoice } from "./assistant";
+import { type ModelCatalog, type SettingChoice, settingsStore } from "./assistant";
 import { defaultModel, efforts, known, labelOf } from "./claude-input-bar";
-import type { PreferenceStorage } from "./focus-preference";
-
-const KEY = "malorean.codexSettings";
-
-/** Un nom qui peut être celui d'un modèle de Codex (le moteur refuse les autres). */
-const MODEL_NAME = /^[A-Za-z0-9._][A-Za-z0-9._-]{0,63}$/;
-
-const NOTHING: AssistantSettings = { model: null, effort: null };
 
 /** Tous les niveaux d'effort de Codex, du plus bas au plus haut : ceux de Claude, puis « Ultra ». */
 const allEfforts = (): readonly SettingChoice<CodexEffortItem>[] => [
@@ -40,7 +32,10 @@ export function createCodexCatalog(): CodexCatalog {
     },
     models: () => listed.map(({ id, label }) => ({ value: id, label })),
     efforts: effortsOf,
-    settled: (settings) => {
+    settled: (asked) => {
+      // Seul un modèle de la liste que Codex a donnée, vérifiée par Rust (`CodexModel`), est gardé.
+      const listedModel = asked.model === null || listed.some(({ id }) => id === asked.model);
+      const settings = listedModel ? asked : { ...asked, model: null };
       const offered = effortsOf(settings.model);
       if (settings.effort === null || offered.some(({ value }) => value === settings.effort))
         return settings;
@@ -57,25 +52,10 @@ export function createCodexCatalog(): CodexCatalog {
       const effortText = labelOf(allEfforts(), effort);
       return effortText === undefined ? modelText : `${modelText} · ${effortText}`;
     },
-    load: (storage: PreferenceStorage) => {
-      try {
-        const stored = Object(JSON.parse(String(storage.getItem(KEY)))) as Record<string, unknown>;
-        const model = stored["model"];
-        return {
-          model: typeof model === "string" && MODEL_NAME.test(model) ? model : null,
-          effort: known(allEfforts(), stored["effort"]),
-        };
-      } catch {
-        return NOTHING;
-      }
-    },
-    save: (storage, settings) => {
-      try {
-        if (settings.model === null && settings.effort === null) storage.removeItem(KEY);
-        else storage.setItem(KEY, JSON.stringify(settings));
-      } catch {
-        // Préférence de confort : la perdre n'empêche rien.
-      }
-    },
+    // Un nom gardé n'est pas vérifié ici : seul un modèle que Codex a donné (vérifié par Rust) est envoyé (`settled`).
+    ...settingsStore("codex", ({ model, effort }) => ({
+      model: typeof model === "string" ? model : null,
+      effort: known(allEfforts(), effort),
+    })),
   };
 }

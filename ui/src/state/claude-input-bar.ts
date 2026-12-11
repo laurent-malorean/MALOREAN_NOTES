@@ -4,8 +4,12 @@
 import type { ClaudeModelItem, EffortItem, TurnSettingsItem } from "../bridge";
 import { t } from "../i18n";
 import type { AgentMap } from "./agent-map";
-import type { AssistantSettings, ModelCatalog, SettingChoice } from "./assistant";
-import type { PreferenceStorage } from "./focus-preference";
+import {
+  type ModelCatalog,
+  type SettingChoice,
+  settingsStore,
+  type StoredSettings,
+} from "./assistant";
 
 export type { SettingChoice } from "./assistant";
 
@@ -64,39 +68,13 @@ export function settingsText(
   return effortText === undefined ? modelText : `${modelText} · ${effortText}`;
 }
 
-const KEY = "malorean.claudeSettings";
-
 /** Un choix connu de `choices`, sinon rien. */
 export function known<T>(choices: readonly SettingChoice<T>[], value: unknown): T | null {
   return choices.find((choice) => choice.value === value)?.value ?? null;
 }
 
-/** Les réglages gardés ; rien de choisi s'il n'y en a pas, s'ils sont illisibles ou si le stockage est refusé. */
-export function loadTurnSettings(storage: PreferenceStorage): TurnSettingsItem {
-  try {
-    // Rien de gardé se lit « null », un objet vide : rien de choisi.
-    const stored = Object(JSON.parse(String(storage.getItem(KEY)))) as Record<string, unknown>;
-    return {
-      model: known(modelsText(), stored["model"]),
-      effort: known(efforts(), stored["effort"]),
-    };
-  } catch {
-    return NO_SETTINGS;
-  }
-}
-
-/** Garde les réglages ; sans effet si le stockage est refusé. */
-export function saveTurnSettings(storage: PreferenceStorage, settings: TurnSettingsItem): void {
-  try {
-    if (settings.model === null && settings.effort === null) storage.removeItem(KEY);
-    else storage.setItem(KEY, JSON.stringify(settings));
-  } catch {
-    // Préférence de confort : la perdre n'empêche rien.
-  }
-}
-
 /** Les réglages d'un tour de Claude : seuls un modèle et un niveau d'effort de Claude sont gardés. */
-export const claudeSettings = ({ model, effort }: AssistantSettings): TurnSettingsItem => ({
+export const claudeSettings = ({ model, effort }: StoredSettings): TurnSettingsItem => ({
   model: known(modelsText(), model),
   effort: known(efforts(), effort),
 });
@@ -107,8 +85,7 @@ export const CLAUDE_MODELS: ModelCatalog = {
   efforts: () => efforts(),
   settled: (settings) => ({ ...settings, effort: claudeSettings(settings).effort }),
   text: (settings, used) => settingsText(claudeSettings(settings), used),
-  load: loadTurnSettings,
-  save: (storage, settings) => saveTurnSettings(storage, claudeSettings(settings)),
+  ...settingsStore("claude", claudeSettings),
 };
 
 /** Le nombre de sous-agents qui travaillent. */
