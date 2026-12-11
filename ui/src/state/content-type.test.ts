@@ -29,6 +29,11 @@ describe("type de contenu", () => {
     expect(typeIcon("out")).toBe("in-out");
   });
 
+  it("un élément de l'Inbox a son nom et le dessin d'une note", () => {
+    expect(contentTypeLabel("inboxItem")).toBe("Inbox");
+    expect(typeIcon("inboxItem")).toBe("note");
+  });
+
   it("un événement est suivi du titre de son agenda 12", () => {
     expect(placeLabel("agenda12Event", "Salons")).toBe("Événement · Salons");
   });

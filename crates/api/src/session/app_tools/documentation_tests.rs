@@ -25,7 +25,7 @@ const README: &str = include_str!(concat!(
 ));
 
 /// Les pages de `doc/mcp/`, une par partie ; `README.md` doit toutes les lier (un test le vérifie).
-const PAGES: [(&str, &str); 16] = [
+const PAGES: [(&str, &str); 17] = [
     page!("agenda-12.md"),
     page!("cahier-de-recherche.md"),
     page!("canvas.md"),
@@ -37,6 +37,7 @@ const PAGES: [(&str, &str); 16] = [
     page!("favoris.md"),
     page!("historique.md"),
     page!("in-out.md"),
+    page!("inbox.md"),
     page!("modeles.md"),
     page!("notes.md"),
     page!("pieces-jointes.md"),

@@ -13,15 +13,18 @@ use domain::annotations::AnnotationsPanel;
 use domain::assistant::Assistant;
 use domain::external_servers::ServerName;
 use domain::free_number::first_free;
-use domain::reporting::{ActiveDays, ReportingSettings, Weekday};
 use domain::voice_shortcut::VoiceShortcut;
 use domain::{Folder, MeaningModel, NotePath};
 use serde::{Deserialize, Serialize};
 
 mod discarded;
 mod in_out;
+mod inbox;
+mod reporting;
 
 use in_out::StoredInOut;
+use inbox::StoredInbox;
+use reporting::StoredReporting;
 
 /// Un espace de travail tel qu'il est écrit dans le fichier.
 #[derive(Serialize, Deserialize)]
@@ -46,70 +49,9 @@ struct StoredWorkspace {
     /// Les réglages de son IN/OUT ; absents tant qu'ils sont ceux par défaut.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     in_out: Option<StoredInOut>,
-}
-
-/// Les réglages des reportings d'un espace de travail, tels qu'ils sont écrits : chaque partie
-/// manque tant qu'elle est celle par défaut.
-#[derive(Default, Serialize, Deserialize)]
-struct StoredReporting {
-    /// Le dossier des reportings.
+    /// Les réglages de son Inbox ; absents tant qu'elle n'est pas activée.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    folder: Option<String>,
-    /// Le premier jour de la semaine : `monday`… `sunday`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    week_start: Option<String>,
-    /// Les jours actifs : `monday`… `sunday`, du lundi au dimanche.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    active_days: Option<Vec<String>>,
-}
-
-impl StoredReporting {
-    /// Les réglages lus : ce qui manque ou ne se lit pas vaut sa valeur par défaut.
-    fn settings(&self) -> ReportingSettings {
-        let default = ReportingSettings::default();
-        ReportingSettings {
-            folder: self
-                .folder
-                .as_deref()
-                .and_then(|folder| Folder::parse(folder).ok())
-                .unwrap_or(default.folder),
-            week_start: self
-                .week_start
-                .as_deref()
-                .and_then(Weekday::from_key)
-                .unwrap_or(default.week_start),
-            active_days: self
-                .active_days
-                .as_ref()
-                .and_then(|keys| {
-                    let days: Vec<Weekday> = keys
-                        .iter()
-                        .filter_map(|key| Weekday::from_key(key))
-                        .collect();
-                    ActiveDays::from_days(&days)
-                })
-                .unwrap_or(default.active_days),
-        }
-    }
-
-    /// Les réglages à écrire ; rien s'ils sont ceux par défaut.
-    fn of(settings: &ReportingSettings) -> Option<Self> {
-        let default = ReportingSettings::default();
-        let stored = Self {
-            folder: (settings.folder != default.folder).then(|| settings.folder.to_path()),
-            week_start: (settings.week_start != default.week_start)
-                .then(|| settings.week_start.key().to_owned()),
-            active_days: (settings.active_days != default.active_days).then(|| {
-                settings
-                    .active_days
-                    .days()
-                    .into_iter()
-                    .map(|day| day.key().to_owned())
-                    .collect()
-            }),
-        };
-        (settings != &default).then_some(stored)
-    }
+    inbox: Option<StoredInbox>,
 }
 
 /// La version du format du fichier, écrite à chaque enregistrement (fiche 0147).
@@ -217,6 +159,7 @@ impl Stored {
         let favorites = self.per_workspace(|w| NotePath::parse(w.favorites.as_deref()?).ok());
         let reporting = self.per_workspace(|w| Some(w.reporting.as_ref()?.settings()));
         let in_out = self.per_workspace(|w| Some(w.in_out.as_ref()?.settings()));
+        let inbox = self.per_workspace(|w| Some(w.inbox.as_ref()?.settings()));
         let list = self
             .workspaces
             .iter()
@@ -228,6 +171,7 @@ impl Stored {
             .with_favorites_notes(&favorites)
             .with_reporting_settings(&reporting)
             .with_in_out_settings(&in_out)
+            .with_inbox_settings(&inbox)
     }
 
     fn of(workspaces: &Workspaces) -> Self {
@@ -245,6 +189,7 @@ impl Stored {
                     favorites: workspaces.favorites_note(&w.name).map(NotePath::to_path),
                     reporting: StoredReporting::of(&workspaces.reporting_settings(&w.name)),
                     in_out: StoredInOut::of(workspaces.in_out_settings(&w.name)),
+                    inbox: StoredInbox::of(workspaces.inbox_settings(&w.name)),
                 })
                 .collect(),
             active: workspaces.active().map(|w| w.name.as_str().to_owned()),

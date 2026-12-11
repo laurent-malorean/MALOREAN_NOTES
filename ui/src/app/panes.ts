@@ -1,5 +1,6 @@
 // L'éditeur de chaque colonne : branché sur les notes partagées, réglé comme les autres colonnes.
 import type { Editor } from "../editor/editor";
+import type { InboxPasteTarget } from "../editor/inbox-paste";
 import { type Agenda12HostBackend, createAgenda12Host, hasAgenda12Backend } from "./agenda-12-host";
 import { type CanvasHostBackend, createCanvasHost, hasCanvasBackend } from "./canvas-host";
 import { type CrmHostBackend, createCrmHost, hasCrmBackend } from "./crm-host";
@@ -59,6 +60,8 @@ export interface PanesDeps {
   readonly trash?: Pick<Trash, "trashEvent">;
   /** L'espace de travail ouvert : son dossier, et ce qui se relit quand les étiquettes d'un contenu changent. */
   readonly workspace: Pick<Workspace, "path" | "refreshTags" | "refreshList">;
+  /** L'élément coupé de l'Inbox, que ⌘V colle dans la note d'une colonne ; sans lui, coller ne prend rien dans l'Inbox. */
+  readonly inbox?: InboxPasteTarget;
   /** L'affichage du panneau des annotations, pour toutes les notes ; sans lui, le panneau ne se masque pas. */
   readonly annotationsDisplay?: AnnotationsView["display"];
   /** Règle l'éditeur d'une nouvelle colonne comme ceux des autres : mode focus, caractères par page. */
@@ -176,6 +179,7 @@ export function paneMaker(deps: PanesDeps): (parts: ColumnParts) => Pane {
       ...linksOf(deps),
       ...tagsOf(deps),
       ...annotationsOf(deps),
+      ...(deps.inbox === undefined ? {} : { inbox: deps.inbox }),
       resolveImage: (src, note) =>
         imageIn(deps.workspace.path(), note, src, deps.backend.fileAddress),
     });

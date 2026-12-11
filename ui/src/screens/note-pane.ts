@@ -30,6 +30,7 @@ import {
 import { createNoteTags, type NoteTags } from "./note-tags";
 import { renderRelatedNotes } from "./related-view";
 import type { SharedNotes, Viewer } from "./shared-notes";
+import { type InboxPasteTarget, paneInboxPaste } from "../editor/inbox-paste";
 
 /** Ce qu'une colonne demande à Rust, par le pont. */
 export interface PaneBackend extends Partial<MindMapBackend> {
@@ -133,6 +134,8 @@ export interface PaneOptions {
   readonly annotations?: AnnotationsBackend;
   /** L'affichage du panneau des annotations et la question « Abandonner ce texte ? » (`AnnotationsView`). */
   readonly annotationsView?: Omit<AnnotationsView, "button">;
+  /** L'élément coupé de l'Inbox, collé par ⌘V dans la note montrée ; sans lui, coller ne prend rien dans l'Inbox. */
+  readonly inbox?: InboxPasteTarget;
 }
 
 export interface Pane {
@@ -267,6 +270,7 @@ class NotePane implements Pane, Viewer {
         resolveImage: (src) => options.resolveImage(src, this.shown),
         attachmentActions: {
           attach: (file, origin) => this.attach(file, origin),
+          ...paneInboxPaste(options.inbox, () => this.flushed()),
           open: (target) => {
             if (this.shown === null) return;
             const opening =
@@ -564,6 +568,12 @@ class NotePane implements Pane, Viewer {
     if (this.shown !== path) return;
     const at = lineStart(this.editor.content(), entry.line);
     this.editor.restore({ anchor: at, head: at, top: at, offset: 0 });
+  }
+
+  /** La note montrée, ce qui est tapé enregistré d'abord (pour viser son vrai nom) ; `null` si aucune ou en échec. */
+  private async flushed(): Promise<string | null> {
+    await this.flush().catch(this.options.events.error);
+    return this.shown;
   }
 
   /** Joint un fichier : ce qui est tapé est enregistré d'abord, pour viser le vrai nom de la note. */

@@ -17,6 +17,9 @@ use crate::{Preferences, Workspace, WorkspaceLocation, WorkspaceName, Workspaces
 #[path = "preferences_in_out_contract.rs"]
 mod in_out;
 
+#[path = "preferences_inbox_contract.rs"]
+mod inbox;
+
 pub(super) fn workspace(name: &str, folder: &str) -> Workspace {
     Workspace {
         name: WorkspaceName::new(name).unwrap(),
@@ -46,6 +49,7 @@ pub fn preferences_contract<P: Preferences>(fresh: impl Fn() -> P) {
     reporting_settings_are_read_back_and_the_default_ones_apply_at_first(&fresh());
     reporting_settings_follow_a_renaming_and_a_removal(&fresh());
     in_out::in_out_settings_are_read_back_and_inactive_at_first(&fresh());
+    inbox::inbox_settings_are_read_back_and_inactive_at_first(&fresh());
     favorites_notes_are_read_back_and_none_is_chosen_at_first(&fresh());
     favorites_notes_follow_a_renaming_and_a_removal(&fresh());
     the_voice_language_is_the_macs_at_first_launch_and_is_read_back(&fresh());

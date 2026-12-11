@@ -24,6 +24,8 @@ export interface FakeExports {
   copied: { html: string; text: string }[];
   /** Chaque texte Markdown posé seul dans le presse-papiers, en texte brut. */
   copiedMarkdown: string[];
+  /** Ce qu'une autre application a posé dans le presse-papiers après la dernière copie ; absent sinon. */
+  clipboard?: string;
 }
 
 const sheet = () => document.querySelector(".print-sheet")?.innerHTML ?? "";
@@ -77,7 +79,10 @@ export function fakeExport(exports: FakeExports): Record<string, Handler> {
     },
     copy_plain_text: ({ text = "" }) => {
       exports.copiedMarkdown.push(text);
+      delete exports.clipboard;
       return null;
     },
+    // Le presse-papiers du Mac : la dernière copie de l'application, sauf si un parcours y pose autre chose.
+    clipboard_plain_text: () => exports.clipboard ?? exports.copiedMarkdown.at(-1) ?? null,
   };
 }

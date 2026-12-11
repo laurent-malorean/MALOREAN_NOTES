@@ -65,6 +65,7 @@ commun-type-reporting = Report settimanale
 commun-type-in-out = IN/OUT
 commun-type-in = IN
 commun-type-out = OUT
+commun-type-inbox = Inbox
 
 # Commandes et menus : le même libellé pour la même action
 commun-reglages = Impostazioni
@@ -129,3 +130,6 @@ commun-niveau-de-zoom = Livello di zoom
 commun-tout-afficher = Mostra tutto
 commun-mois = Mese
 commun-mois-annee = { $mois } { $annee }
+
+# Un fichier illisible et sa raison, dans les encadrés des éléments laissés de côté (IN/OUT, Inbox)
+commun-fichier-illisible = { $chemin }: { $raison }

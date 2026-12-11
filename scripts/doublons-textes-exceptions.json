@@ -86,5 +86,13 @@
   {
     "cles": ["reglages-categorie-journal-technique", "reglages-composant-technical-log"],
     "pourquoi": "Nom de la catégorie des réglages et nom d'un composant dans la liste de l'état des composants (fiche 0169) : deux endroits distincts de l'écran, qu'une langue peut nommer différemment (« Protokoll » pour la catégorie, « Technisches Protokoll » pour le composant)."
+  },
+  {
+    "cles": ["in-out-texte", "inbox-sorte-texte"],
+    "pourquoi": "« Texte » nomme le champ facultatif du texte d'un IN ou d'un OUT, et la sorte d'un élément de l'Inbox (titre de sa carte et de sa fenêtre) : une langue peut écrire un champ et une sorte autrement."
+  },
+  {
+    "cles": ["inbox-dossier", "reglages-favoris-dossier-etiquette"],
+    "pourquoi": "« Dossier » nomme la ligne qui montre le dossier de l'Inbox, et le choix « dossier » (opposé à « étiquette ») de la note des favoris : une langue peut écrire un emplacement et un choix autrement."
   }
 ]

@@ -181,6 +181,11 @@ pub enum AppTool {
     ChangeInOrOut,
     /// Supprimer un IN ou un OUT : il va à la corbeille.
     DeleteInOrOut,
+    /// Ajouter un élément à l'Inbox : un texte (une adresse web s'il n'est qu'une adresse), ou une
+    /// image ou un PDF de l'espace de travail, avec les règles de l'écran (spécification
+    /// `doc/specs/inbox.md` § 10). Le seul outil de l'Inbox : les IA ne lisent, ne coupent ni ne
+    /// suppriment les éléments.
+    AddToInbox,
     /// Ce que l'utilisateur regarde : la note ouverte dans la colonne active, le texte
     /// sélectionné.
     ViewedNote,
@@ -190,7 +195,7 @@ pub enum AppTool {
 
 impl AppTool {
     /// Tous les outils de l'application, dans l'ordre où Claude les découvre.
-    pub const ALL: [Self; 79] = [
+    pub const ALL: [Self; 80] = [
         Self::ListWorkspaces,
         Self::SearchNotes,
         Self::SearchByMeaning,
@@ -268,6 +273,7 @@ impl AppTool {
         Self::AddInOrOut,
         Self::ChangeInOrOut,
         Self::DeleteInOrOut,
+        Self::AddToInbox,
         Self::ViewedNote,
         Self::ShowNote,
     ];
@@ -371,13 +377,14 @@ impl AppTool {
         }
     }
 
-    /// Le nom de l'un des quatre outils de l'IN/OUT ; vide pour un autre outil.
+    /// Le nom de l'un des quatre outils de l'IN/OUT ou de celui de l'Inbox ; vide pour un autre outil.
     const fn in_out_name(self) -> &'static str {
         match self {
             Self::ReadInOut => "read_in_out",
             Self::AddInOrOut => "add_in_or_out",
             Self::ChangeInOrOut => "change_in_or_out",
             Self::DeleteInOrOut => "delete_in_or_out",
+            Self::AddToInbox => "add_to_inbox",
             _ => "",
         }
     }
@@ -491,6 +498,7 @@ impl AppTool {
             | Self::FindOrCreateReporting
             | Self::AddReportingEntry
             | Self::ReadInOut
+            | Self::AddToInbox
             | Self::ViewedNote => None,
             _ => Some("path"),
         }

@@ -48,11 +48,13 @@ pub enum ContentType {
     In,
     /// Un OUT de l'IN/OUT, déclaré par `type: out` : ce qu'on produit.
     Out,
+    /// Un élément de l'Inbox, déclaré par `type: inbox` (spécification `doc/specs/inbox.md`).
+    InboxItem,
 }
 
 impl ContentType {
     /// Tous les types de contenu : ce sur quoi porte une recherche par défaut.
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 17] = [
         Self::Note,
         Self::ResearchNotebook,
         Self::MindMap,
@@ -69,10 +71,11 @@ impl ContentType {
         Self::Reporting,
         Self::In,
         Self::Out,
+        Self::InboxItem,
     ];
 
     /// Les types qu'une note (un fichier) peut avoir.
-    pub const FILES: [Self; 14] = [
+    pub const FILES: [Self; 15] = [
         Self::Note,
         Self::ResearchNotebook,
         Self::MindMap,
@@ -87,6 +90,7 @@ impl ContentType {
         Self::Reporting,
         Self::In,
         Self::Out,
+        Self::InboxItem,
     ];
 
     /// Vrai si les passages de ce type de contenu peuvent être annotés : une note ordinaire
@@ -118,6 +122,7 @@ impl ContentType {
             Self::Reporting => reporting::TYPE,
             Self::In => crate::in_out::IN_TYPE,
             Self::Out => crate::in_out::OUT_TYPE,
+            Self::InboxItem => crate::inbox::TYPE,
         }
     }
 
@@ -237,7 +242,8 @@ mod tests {
                 "agenda-12-evenement",
                 "reporting",
                 "in",
-                "out"
+                "out",
+                "inbox"
             ]
         );
     }
@@ -269,6 +275,7 @@ mod tests {
             ContentType::Reporting,
             ContentType::In,
             ContentType::Out,
+            ContentType::InboxItem,
         ] {
             assert!(
                 !kind.is_annotable(),
@@ -314,8 +321,19 @@ mod tests {
                 ContentType::Reporting,
                 ContentType::In,
                 ContentType::Out,
+                ContentType::InboxItem,
             ]
         );
+    }
+
+    #[test]
+    fn an_inbox_item_has_the_type_its_header_declares_and_keeps_its_name() {
+        assert_eq!(
+            ContentType::of("---\ntype: inbox\nsorte: texte\n---\nA\n"),
+            ContentType::InboxItem
+        );
+        assert!(!ContentType::InboxItem.has_unique_title());
+        assert!(!ContentType::InboxItem.is_annotable());
     }
 
     #[test]

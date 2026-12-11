@@ -20,6 +20,7 @@ mod gestures;
 mod health;
 mod history;
 mod in_out;
+mod inbox;
 mod index;
 mod interface_language;
 mod items;
@@ -127,6 +128,9 @@ pub struct Session {
     timer: OperationTimer,
     /// Ce que la vérification des composants demande au Mac (fiche 0169) ; sans lui, elle ne sait rien en dire.
     probes: Option<Arc<dyn application::HealthProbes>>,
+    /// La lecture d'une page web à l'ajout d'une adresse dans l'Inbox (fiche 0186) ; sans elle,
+    /// l'adresse reste seule.
+    web_pages: Arc<dyn application::WebPages>,
 }
 
 /// L'espace de travail ouvert : où il est, ses notes, leur index (de mots et de sens) et leur
@@ -191,6 +195,7 @@ impl Session {
             rebuilt: Mutex::default(),
             timer: OperationTimer::default(),
             probes: None,
+            web_pages: Arc::new(application::NoWebPages),
         }
     }
 

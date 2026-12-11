@@ -108,6 +108,17 @@ Il s'ouvre dans la zone de contenu par l'entrée « Inbox » de la barre latéra
 - un élément : son aperçu (§ 7), son moment d'ajout, et ses boutons « Couper » et « Supprimer » ;
 - **état vide** : un texte qui dit que l'Inbox est vide et comment y jeter quelque chose.
 
+### 9.2 Détails tranchés à la réalisation des écrans (11/12/2026)
+
+- **En-tête d'une semaine** : « Semaine 50 », ses jours écrits par la langue de l'interface (« 7–13 décembre », « 30 novembre – 6 décembre » ; la maquette écrivait « 7 au 13 décembre »), la marque « cette semaine » pour la semaine en cours, puis son nombre d'éléments. Les semaines sont celles de la norme ISO 8601 (l'année d'une semaine est celle de son jeudi).
+- **Moment d'ajout** d'une carte : « aujourd'hui, 08:15 », « hier, 18:30 », sinon le jour et l'heure (« mardi 8 déc., 18:30 ») ; l'année s'y ajoute pour une autre année.
+- **Une adresse web** dont la page n'a pas été lue (titre absent) : l'adresse seule et « Aperçu indisponible ».
+- **La lecture de la page** (11/12/2026, fiche `doc/decisions/0186-apercu-d-une-adresse-web-lu-a-l-ajout.md`) : seule une adresse collée (ou donnée par une IA) est lue, jamais un texte écrit dans le champ « Écrire » ; l'ajout attend la lecture (5 secondes au plus pour la page, autant pour son image) sans figer l'écran, puis l'élément paraît complet ; le titre, le résumé (environ trois lignes) et le nom du site viennent des balises de la page, à défaut de son titre, du début de l'article et du nom du site ; l'image est copiée si c'est un PNG, un JPEG, un GIF ou un WebP. Aucun cookie, et jamais une adresse du Mac ou du réseau local.
+- **Un PDF** s'ouvre en grand sur fond noir, dans le lecteur de PDF de l'application (comme une image), avec « Supprimer » ; sa vignette est sa première page.
+- **Couper** (11/12/2026, fiche `doc/decisions/0187-couper-coller-un-element-de-l-inbox.md`) : le bouton-icône « Couper » d'une carte (au survol et au focus clavier), ⌘X sur la carte choisie, ou « Couper » au pied de la fenêtre d'un texte et en haut de la vue en grand, qui se ferment. Couper met aussi dans le presse-papiers du Mac le texte, l'adresse ou le nom du fichier de l'élément. La carte coupée a une bordure en tirets de la couleur d'accent, est pâlie, et dit « Coupé : collez-le dans une note (⌘V) ». La marque tombe dès qu'on copie autre chose : tout de suite pour une copie faite dans l'application, au retour dans l'application pour une copie faite ailleurs. ⌘V sur l'écran de l'Inbox n'ajoute pas l'élément coupé une seconde fois.
+- **Coller** : ce qui arrive dans la note est surligné un court instant, puis une notification verte dit combien d'éléments restent dans l'Inbox ; un refus (une image ou un PDF dans la zone de saisie d'un cahier) est dit dans une notification orange, et l'élément reste coupé. Le texte d'un cahier, en lecture, ne reçoit rien : seule sa zone de saisie colle.
+- **Ce qui ferme l'écran** : une note qui s'ouvre, ou un clic sur Favoris, l'IN/OUT, Récentes, un dossier, une étiquette ou la corbeille ; l'IN/OUT et l'Inbox se ferment l'un l'autre.
+
 ## 10. Les IA
 
 Les IA (outils MCP, Claude) peuvent **seulement ajouter** un élément à l'Inbox, avec les mêmes règles que l'écran (Inbox non activée refusée, fichiers refusés de même). Elles ne lisent, ne coupent, ni ne suppriment les éléments. La page de cet outil s'ajoute à `doc/mcp/`.

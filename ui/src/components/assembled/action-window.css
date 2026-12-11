@@ -46,6 +46,11 @@
   font-size: var(--ui-title-size);
   overflow-wrap: anywhere;
 }
+.action-window-detail {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--ui-small-size);
+}
 .action-window-close svg {
   width: 16px;
   height: 16px;

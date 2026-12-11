@@ -32,6 +32,10 @@ impl Clipboard for InMemoryClipboard {
         *self.copied.lock().unwrap_or_else(PoisonError::into_inner) = Some((None, text.to_owned()));
         Ok(())
     }
+
+    fn plain_text(&self) -> Option<String> {
+        self.copied().map(|(_, text)| text)
+    }
 }
 
 #[cfg(test)]
@@ -43,12 +47,18 @@ mod tests {
         fn read(&self) -> Option<(Option<String>, String)> {
             self.copied()
         }
+
+        fn change_elsewhere(&self, text: &str) {
+            *self.copied.lock().unwrap_or_else(PoisonError::into_inner) =
+                Some((None, text.to_owned()));
+        }
     }
 
     #[test]
     fn honours_the_clipboard_contract() {
         let clipboard = InMemoryClipboard::default();
         assert_eq!(clipboard.copied(), None);
+        assert_eq!(clipboard.plain_text(), None);
         clipboard_contract(&clipboard);
     }
 }

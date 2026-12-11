@@ -54,7 +54,6 @@ in-out-illisibles =
         [one] 1 file illeggibile
        *[other] { $nombre } file illeggibili
     }, esclusi dalle cifre:
-in-out-illisible = { $chemin }: { $raison }
 in-out-raison-title = titolo assente
 in-out-raison-size = dimensione assente o non valida
 in-out-raison-month = mese assente o non valido

@@ -138,6 +138,34 @@
   --in-out-chart-grid: color-mix(in srgb, var(--border) 80%, transparent);
   --in-out-chart-height: 190px;
 
+  /* Inbox (spécification `doc/specs/inbox.md` § 9, maquette validée le 10/12/2026, design-system.md § 2.5) : la carte
+     d'un élément sur le fond, sa vignette sur une teinte du choix, le cadre de dépôt teinté d'accent, le compteur de la
+     barre latérale en pastille grise (un stock à traiter, pas une alerte), la vue en grand sur fond noir dans les deux
+     thèmes. Aucune couleur de la palette. */
+  --inbox-card: var(--bg);
+  --inbox-card-hover: color-mix(in srgb, var(--selected) 45%, var(--bg));
+  --inbox-thumb: color-mix(in srgb, var(--selected) 70%, var(--bg));
+  --inbox-drop: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  --inbox-count-background: color-mix(in srgb, var(--text) 12%, transparent);
+  --inbox-full-view-background: #000000d9;
+  --inbox-full-view-text: #eeeeee;
+  --inbox-full-view-button: #ffffff1f;
+  --inbox-full-view-border: #ffffff4d;
+  --inbox-list-width: 860px;
+  --inbox-cut: var(--accent);
+  --inbox-cut-opacity: 0.75;
+  --inbox-cut-border-width: 1.5px;
+  --inbox-thumb-width: 112px;
+  --inbox-thumb-height: 76px;
+  --inbox-thumb-icon-size: 28px;
+  --inbox-count-height: 18px;
+  --inbox-count-min-width: 20px;
+  --inbox-write-min-height: 48px;
+  --inbox-write-max-height: 40vh;
+  --inbox-empty-icon-size: 40px;
+  --inbox-drop-icon-size: 36px;
+  --inbox-meta-icon-size: 13px;
+
   /* Déplacer un bloc de texte : le bloc glissé est voilé aux couleurs du fond (fiche 0106) */
   --block-dragged-veil: color-mix(in srgb, var(--bg) 65%, transparent);
 

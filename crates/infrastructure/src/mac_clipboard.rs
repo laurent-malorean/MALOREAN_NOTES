@@ -59,6 +59,12 @@ impl Clipboard for MacClipboard {
     fn copy_plain_text(&self, text: &str) -> Result<(), StoreError> {
         self.put(&[(text, TEXT_TYPE)])
     }
+
+    fn plain_text(&self) -> Option<String> {
+        self.pasteboard()
+            .stringForType(&NSString::from_str(TEXT_TYPE))
+            .map(|text| text.to_string())
+    }
 }
 
 #[cfg(test)]
@@ -73,6 +79,11 @@ mod tests {
             let read = |kind: &str| pasteboard.stringForType(&NSString::from_str(kind));
             let html = read(HTML_TYPE).map(|html| html.to_string());
             Some((html, read(TEXT_TYPE)?.to_string()))
+        }
+
+        fn change_elsewhere(&self, text: &str) {
+            // Une autre application vide le presse-papiers puis y pose son texte.
+            self.put(&[(text, TEXT_TYPE)]).unwrap();
         }
     }
 

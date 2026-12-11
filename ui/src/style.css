@@ -159,17 +159,21 @@ button {
   user-select: none;
   -webkit-user-select: none;
 }
-/* L'écran de l'IN/OUT montré (spécification `doc/specs/in-out.md` § 9.1) : la liste des notes s'efface, la zone de
-   contenu prend sa place, et seule l'entrée « IN/OUT » reste en évidence dans la barre latérale. */
-.main-area.in-out-shown {
+/* L'écran de l'IN/OUT ou de l'Inbox montré (spécifications `doc/specs/in-out.md` § 9.1 et `doc/specs/inbox.md` § 9.1) :
+   la liste des notes s'efface, la zone de contenu prend sa place, et seule l'entrée de l'écran reste en évidence dans la
+   barre latérale. */
+.main-area.in-out-shown,
+.main-area.inbox-shown {
   grid-template-columns:
     clamp(var(--side-panel-min-width), var(--folders-width), var(--side-panel-max-width))
     minmax(0, 1fr) auto auto;
 }
-.main-area.in-out-shown > .notes-panel {
+.main-area.in-out-shown > .notes-panel,
+.main-area.inbox-shown > .notes-panel {
   display: none;
 }
-.main-area.in-out-shown .folders .selected:not([data-in-out], :hover) {
+.main-area.in-out-shown .folders .selected:not([data-in-out], :hover),
+.main-area.inbox-shown .folders .selected:not([data-inbox], :hover) {
   background: transparent;
   font-weight: inherit;
 }
@@ -1057,6 +1061,10 @@ button {
 /* Entrée montrée par un lien vers une entrée (fiche 0107) : toutes ses lignes prennent un fond qui
    s'estompe ; l'éditeur retire la marque à la fin de l'animation. Le fond ne touche pas la barre,
    qui est une image de fond. */
+/* Ce qui vient d'être collé depuis l'Inbox (fiche 0187) : surligné un court instant, comme une entrée montrée. */
+.editor .cm-inbox-pasted {
+  animation: entry-flash var(--entry-flash-duration) ease-out;
+}
 .editor .cm-line.entry-flash {
   animation: entry-flash var(--entry-flash-duration) ease-out;
 }

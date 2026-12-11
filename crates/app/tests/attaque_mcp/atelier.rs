@@ -12,7 +12,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use api::{AppScreen, InOutSettingsItem, InOutWeightsItem, Session};
+use api::{AppScreen, InOutSettingsItem, InOutWeightsItem, InboxSettingsItem, Session};
 use application::{ConnectionSocket, StoreError};
 use infrastructure::{
     FsConnectionKeys, FsExportStore, FsHistories, FsPendingGesturesOpener, FsWorkspaceOpener,
@@ -220,6 +220,9 @@ impl Workshop {
         self.session.set_templates_folder(Some("Modèles")).unwrap();
         self.session.choose_favorites_note("Favoris.md").unwrap();
         let in_or_out = self.seed_in_or_out();
+        self.session
+            .set_inbox_settings(InboxSettingsItem { active: true })
+            .unwrap();
         let canvas = self.seed_canvas();
         self.made(
             "replace_in_note",

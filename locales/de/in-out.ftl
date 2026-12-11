@@ -54,7 +54,6 @@ in-out-illisibles =
         [one] 1 unlesbare Datei
        *[other] { $nombre } unlesbare Dateien
     }, bei den Zahlen nicht berücksichtigt:
-in-out-illisible = { $chemin }: { $raison }
 in-out-raison-title = Titel fehlt
 in-out-raison-size = Größe fehlt oder ungültig
 in-out-raison-month = Monat fehlt oder ungültig

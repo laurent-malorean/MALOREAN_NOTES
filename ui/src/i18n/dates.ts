@@ -51,6 +51,13 @@ export function dayOfMonthText(day: number): string {
 export const dateText = (date: Date | number, options: Intl.DateTimeFormatOptions): string =>
   dateFormat(options).format(date);
 
+/** Deux dates en une plage, comme la langue l'écrit (« 7–13 décembre », « 30 nov. – 6 déc. ») : `Intl.DateTimeFormat.formatRange`. */
+export const dateRangeText = (
+  start: Date | number,
+  end: Date | number,
+  options: Intl.DateTimeFormatOptions,
+): string => dateFormat(options).formatRange(start, end);
+
 /** Comme `dateText`, avec le jour du mois dit par la langue (« 1er novembre 2026 » : `Intl` écrit « 1 novembre 2026 »). */
 export function longDateText(date: Date | number, options: Intl.DateTimeFormatOptions): string {
   return dateFormat(options)

@@ -151,6 +151,12 @@ impl Moment {
         format!("{:04}-{:02}-{:02}", self.year, self.month, self.day)
     }
 
+    /// Le moment à la norme ISO 8601, à la minute : `2026-11-16T18:30` (ce que l'interface reçoit).
+    #[must_use]
+    pub fn iso(&self) -> String {
+        format!("{}T{}", self.iso_date(), self.time())
+    }
+
     /// Le moment tel qu'on le lit : `2026-11-16 18h30`.
     pub(crate) fn label(&self) -> String {
         format!(

@@ -108,3 +108,26 @@ describe("contrat de la fenêtre d'action", () => {
     expect(save.getBoundingClientRect().right).toBeGreaterThan(1000);
   });
 });
+
+describe("contrat de la fenêtre d'action : le détail du titre", () => {
+  it("un détail s'écrit en petit après le titre, sans changer le nom de la fenêtre ; absent, rien", () => {
+    origin();
+    const window = openActionWindow({
+      title: "Texte",
+      detail: "aujourd'hui, 08:15",
+      body: [],
+      footEnd: [],
+    });
+    const detail = window.panel.querySelector(".action-window-detail");
+    expect(detail?.textContent).toBe("aujourd'hui, 08:15");
+    expect(detail?.previousElementSibling?.textContent).toBe("Texte");
+    expect(
+      spokenName(
+        document.getElementById(window.panel.getAttribute("aria-labelledby") ?? "") as Element,
+      ),
+    ).toBe("Texte");
+    window.close();
+    const plain = open();
+    expect(plain.window.panel.querySelector(".action-window-detail")).toBeNull();
+  });
+});

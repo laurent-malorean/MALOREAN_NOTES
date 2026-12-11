@@ -40,6 +40,8 @@ pub enum ContentTypeItem {
     In,
     /// Un OUT de l'IN/OUT.
     Out,
+    /// Un élément de l'Inbox.
+    InboxItem,
 }
 
 impl From<domain::ContentType> for ContentTypeItem {
@@ -61,6 +63,7 @@ impl From<domain::ContentType> for ContentTypeItem {
             domain::ContentType::Reporting => Self::Reporting,
             domain::ContentType::In => Self::In,
             domain::ContentType::Out => Self::Out,
+            domain::ContentType::InboxItem => Self::InboxItem,
         }
     }
 }

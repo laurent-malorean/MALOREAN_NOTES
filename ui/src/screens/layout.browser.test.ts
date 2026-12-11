@@ -70,7 +70,7 @@ describe("mise en page", () => {
     expect(layout.claudeButton.getAttribute("aria-pressed")).toBe("false");
   });
 
-  it("range la barre latérale de haut en bas : l'espace de travail, Favoris, IN/OUT et Récentes, Dossiers, Étiquettes, le pied", () => {
+  it("range la barre latérale de haut en bas : l'espace de travail, Favoris, Inbox, IN/OUT et Récentes, Dossiers, Étiquettes, le pied", () => {
     const root = document.createElement("div");
     document.body.replaceChildren(root);
     const layout = createLayout(root);
@@ -86,11 +86,21 @@ describe("mise en page", () => {
     const shortcuts = layout.favoritesButton.parentElement as HTMLElement;
     expect([...shortcuts.children]).toEqual([
       layout.favoritesButton,
+      layout.inboxButton,
       layout.inOutButton,
       layout.recentButton,
     ]);
     expect(layout.favoritesButton.textContent).toBe("Favoris");
     expect(layout.inOutButton.textContent).toBe("IN/OUT");
+    // Le compteur de l'Inbox, vide et caché tant qu'il n'est pas lu, n'entre pas dans le nom de l'entrée.
+    expect(layout.inboxButton.textContent).toBe("Inbox");
+    const count = layout.inboxButton.querySelector<HTMLElement>(".inbox-count");
+    expect(count?.hidden).toBe(true);
+    expect(count?.getAttribute("aria-hidden")).toBe("true");
+    expect(layout.inboxButton.title).toBe(
+      "Jeter vite un texte, une adresse web, une image ou un PDF",
+    );
+    expect(layout.inboxButton.querySelector("svg")).not.toBeNull();
     expect(layout.recentButton.textContent).toBe("Récentes");
     expect(layout.foldersFooter.children).toHaveLength(2);
     expect([...layout.foldersFooter.children]).toEqual([layout.trashButton, layout.settingsButton]);

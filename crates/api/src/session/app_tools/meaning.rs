@@ -47,6 +47,7 @@ pub(super) fn typed_name_of(content_type: ContentTypeItem) -> Option<&'static st
         ContentTypeItem::Reporting => return Some(domain::ContentType::Reporting.name()),
         ContentTypeItem::In => return Some(domain::ContentType::In.name()),
         ContentTypeItem::Out => return Some(domain::ContentType::Out.name()),
+        ContentTypeItem::InboxItem => return Some(domain::ContentType::InboxItem.name()),
         _ => return None,
     };
     Some(kind.name())

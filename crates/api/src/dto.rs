@@ -19,6 +19,7 @@ mod favorites;
 mod health;
 mod history;
 mod in_out;
+mod inbox;
 mod links;
 mod mcp_servers;
 mod meaning;
@@ -71,6 +72,10 @@ pub use history::{DifferenceItem, DifferenceKind, VersionItem};
 pub use in_out::{
     InOrOutDraftItem, InOrOutItem, InOrOutKindItem, InOutItem, InOutMonthItem, InOutPeriodItem,
     InOutSettingsItem, InOutSizeItem, InOutTallyItem, InOutUnreadableItem, InOutWeightsItem,
+};
+pub use inbox::{
+    InboxItemItem, InboxKindItem, InboxSettingsItem, InboxUnreadableItem, InboxViewItem,
+    InboxWeekItem,
 };
 pub use links::{LinkResolutionItem, LinkableItem};
 pub use mcp_servers::{McpServerItem, McpServersItem, ServerStateItem};

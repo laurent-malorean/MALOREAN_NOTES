@@ -9,6 +9,7 @@
 
 use domain::favorites_note::{PlaceChange, followed};
 use domain::in_out::InOutSettings;
+use domain::inbox::InboxSettings;
 use domain::reporting::ReportingSettings;
 use domain::{Folder, NotePath};
 
@@ -74,6 +75,9 @@ pub struct Workspaces {
     /// Pour chaque espace de la liste, dans le même ordre : les réglages de son IN/OUT (pas activé,
     /// poids par défaut, tant qu'il n'en a pas choisi d'autres).
     in_out: Vec<InOutSettings>,
+    /// Pour chaque espace de la liste, dans le même ordre : les réglages de son Inbox (pas activée
+    /// tant qu'il n'en a pas choisi d'autres).
+    inbox: Vec<InboxSettings>,
     active: Option<WorkspaceName>,
 }
 
@@ -99,6 +103,7 @@ impl Workspaces {
         let favorites = vec![None; list.len()];
         let reporting = vec![ReportingSettings::default(); list.len()];
         let in_out = vec![InOutSettings::default(); list.len()];
+        let inbox = vec![InboxSettings::default(); list.len()];
         Self {
             list,
             allowed,
@@ -106,6 +111,7 @@ impl Workspaces {
             favorites,
             reporting,
             in_out,
+            inbox,
             active,
         }
     }
@@ -155,6 +161,7 @@ impl Workspaces {
         self.favorites.push(None);
         self.reporting.push(ReportingSettings::default());
         self.in_out.push(InOutSettings::default());
+        self.inbox.push(InboxSettings::default());
         Ok(self)
     }
 
@@ -213,6 +220,7 @@ impl Workspaces {
         self.favorites.remove(index);
         self.reporting.remove(index);
         self.in_out.remove(index);
+        self.inbox.remove(index);
         Ok(self)
     }
 
@@ -390,6 +398,44 @@ impl Workspaces {
     ) -> Result<Self, AppError> {
         let index = self.index_of(name)?;
         self.in_out[index] = settings;
+        Ok(self)
+    }
+
+    /// La même liste, où les espaces qui portent ces noms ont ces réglages d'Inbox ; un nom inconnu
+    /// est oublié. Sert à relire ce qui a été gardé.
+    #[must_use]
+    pub fn with_inbox_settings(mut self, saved: &[(WorkspaceName, InboxSettings)]) -> Self {
+        for (workspace, inbox) in self.list.iter().zip(&mut self.inbox) {
+            if let Some((_, settings)) =
+                saved.iter().find(|(name, _)| name.same_as(&workspace.name))
+            {
+                *inbox = *settings;
+            }
+        }
+        self
+    }
+
+    /// Les réglages de l'Inbox de l'espace de travail `name` ; ceux par défaut (pas activée) s'il
+    /// n'en a pas choisi d'autres, ou s'il est inconnu.
+    #[must_use]
+    pub fn inbox_settings(&self, name: &WorkspaceName) -> InboxSettings {
+        self.index_of(name)
+            .map(|index| self.inbox[index])
+            .unwrap_or_default()
+    }
+
+    /// La même liste, les réglages de l'Inbox de l'espace de travail `name` devenus `settings`.
+    ///
+    /// # Errors
+    ///
+    /// [`AppError::WorkspaceNotFound`] si aucun ne porte ce nom.
+    pub fn choosing_inbox_settings(
+        mut self,
+        name: &WorkspaceName,
+        settings: InboxSettings,
+    ) -> Result<Self, AppError> {
+        let index = self.index_of(name)?;
+        self.inbox[index] = settings;
         Ok(self)
     }
 

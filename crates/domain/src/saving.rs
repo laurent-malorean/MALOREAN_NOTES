@@ -71,7 +71,11 @@ fn keeps_created_name(content: &str) -> bool {
     let kind = ContentType::of(content);
     matches!(
         kind,
-        ContentType::Agenda12Event | ContentType::Reporting | ContentType::In | ContentType::Out
+        ContentType::Agenda12Event
+            | ContentType::Reporting
+            | ContentType::In
+            | ContentType::Out
+            | ContentType::InboxItem
     ) || kind.crm_kind().is_some_and(|crm| crm != CrmKind::Crm)
 }
 
@@ -200,6 +204,14 @@ mod tests {
         // Un titre sans en-tête de reporting suit la règle des notes.
         let note = plan_save(&current, "# Semaine 49 : à ma façon\n", &[]).unwrap();
         assert_eq!(note.file_name(), &name("semaine-49-a-ma-facon.md"));
+    }
+
+    #[test]
+    fn an_inbox_item_keeps_the_name_of_its_moment_whatever_its_title() {
+        let content = "---\ntype: inbox\nsorte: texte\najout: 2026-12-10 18h30\n---\n# Un titre\n";
+        let current = name("2026-12-10-1830.md");
+        let plan = plan_save(&current, content, std::slice::from_ref(&current)).unwrap();
+        assert_eq!(plan.file_name(), &current);
     }
 
     #[test]

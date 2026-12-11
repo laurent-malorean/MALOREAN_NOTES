@@ -11,10 +11,10 @@ use application::{ConnectionSocket, HealthProbes};
 use infrastructure::{
     AppToolsRelay, AppleTranscriber, AppleWritingAssistant, CONNECT_OPTION, ClaudeCodeCli,
     CodexAppServer, FsConnectionKeys, FsExportStore, FsHistories, FsPendingGesturesOpener,
-    FsWorkspaceOpener, FsWorkspaceWatcher, JsonPreferences, KeptModels, LogLimits, MacClipboard,
-    MeaningIndexes, ModelFolder, PermanentSocket, RELAY_OPTION, SocketPlace, SystemClock,
-    SystemProbes, SystemSecretMaker, SystemUptime, TechnicalLog, claude_folders, codex_folders,
-    connect, level_named, log_filter, relay,
+    FsWorkspaceOpener, FsWorkspaceWatcher, HttpWebPages, JsonPreferences, KeptModels, LogLimits,
+    MacClipboard, MeaningIndexes, ModelFolder, PermanentSocket, RELAY_OPTION, SocketPlace,
+    SystemClock, SystemProbes, SystemSecretMaker, SystemUptime, TechnicalLog, claude_folders,
+    codex_folders, connect, level_named, log_filter, relay,
 };
 use tauri::{Manager, RunEvent};
 use tracing_subscriber::Layer;
@@ -219,6 +219,7 @@ fn base_session(
     .with_watcher(Arc::new(FsWorkspaceWatcher))
     .with_exports(Arc::new(FsExportStore))
     .with_clipboard(Arc::new(MacClipboard::default()))
+    .with_web_pages(Arc::new(HttpWebPages::default()))
     .with_writing_assistant(Arc::new(AppleWritingAssistant::installed()))
     .with_voice_input(
         Arc::new(AppleTranscriber::installed()),

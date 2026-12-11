@@ -36,7 +36,7 @@ Ces mots entrent dans `doc/ontology.md` avant le code. « IN/OUT », « IN », �
 
 ## 5. Place dans l'interface
 
-- L'IN/OUT a son entrée dans la barre latérale, **juste sous Favoris** (donc au-dessus de Récentes).
+- L'IN/OUT a son entrée dans la barre latérale, **sous Favoris** (donc au-dessus de Récentes) ; depuis le 11/12/2026, l'Inbox s'intercale entre les deux (`doc/specs/inbox.md`).
 - Si l'IN/OUT n'est pas activé, l'entrée ouvre les réglages sur la catégorie « IN/OUT ».
 
 ## 6. Un IN ou un OUT

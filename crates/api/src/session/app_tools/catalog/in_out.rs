@@ -107,8 +107,6 @@ pub(super) fn described(tool: AppTool) -> Described {
         AppTool::AddInOrOut => add_in_or_out(),
         AppTool::ChangeInOrOut => change_in_or_out(),
         AppTool::DeleteInOrOut => delete_in_or_out(),
-        _ => unreachable!(
-            "un outil qui n'est ni du CRM, ni de l'agenda 12, ni de l'IN/OUT est décrit par le catalogue"
-        ),
+        _ => super::inbox::described(tool),
     }
 }

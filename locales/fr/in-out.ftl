@@ -54,7 +54,6 @@ in-out-illisibles =
         [one] 1 fichier illisible
        *[other] { $nombre } fichiers illisibles
     }, laissés de côté dans les chiffres :
-in-out-illisible = { $chemin } : { $raison }
 in-out-raison-title = titre absent
 in-out-raison-size = taille absente ou invalide
 in-out-raison-month = mois absent ou invalide

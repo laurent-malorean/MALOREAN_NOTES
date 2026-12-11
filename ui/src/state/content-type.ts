@@ -21,6 +21,7 @@ const LABELS: Record<ContentTypeItem, () => string> = {
   reporting: () => t("commun-type-reporting"),
   in: () => t("commun-type-in"),
   out: () => t("commun-type-out"),
+  inboxItem: () => t("commun-type-inbox"),
 };
 
 /** Le nom montré d'un type de contenu, sur chaque résultat de recherche. */
@@ -61,6 +62,7 @@ const ICONS: Record<ContentTypeItem, NewContentIcon> = {
   reporting: "agenda-12",
   in: "in-out",
   out: "in-out",
+  inboxItem: "note",
 };
 
 /** Le dessin du type de contenu d'un résultat de recherche. */

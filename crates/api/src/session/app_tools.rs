@@ -16,6 +16,7 @@ mod crm_changing;
 mod favorites;
 mod folders;
 mod in_out;
+mod inbox;
 mod mcp;
 mod meaning;
 mod mind_map;
@@ -269,6 +270,9 @@ impl Session {
         if tool.part() == AppToolPart::InOut {
             return self.call_in_out_tool(tool, arguments);
         }
+        if tool == AppTool::AddToInbox {
+            return self.tool_add_to_inbox(arguments);
+        }
         if tool.changes_notes() {
             return self.call_changing_tool(tool, arguments);
         }
@@ -386,6 +390,9 @@ mod reporting_tests;
 
 #[cfg(test)]
 mod in_out_tests;
+
+#[cfg(test)]
+mod inbox_tests;
 
 #[cfg(test)]
 mod renaming_tests;

@@ -54,7 +54,6 @@ in-out-illisibles =
         [one] 1 unreadable file
        *[other] { $nombre } unreadable files
     }, left out of the figures:
-in-out-illisible = { $chemin }: { $raison }
 in-out-raison-title = missing title
 in-out-raison-size = missing or invalid size
 in-out-raison-month = missing or invalid month

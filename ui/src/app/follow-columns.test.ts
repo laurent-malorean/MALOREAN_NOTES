@@ -21,6 +21,7 @@ describe("ce qui suit un changement des colonnes", () => {
       codex: saying("codex"),
       voice: saying("saisie vocale"),
       inOut: saying("IN/OUT"),
+      inbox: saying("Inbox"),
     });
     expect(log).toEqual([
       "écriture machine",
@@ -32,6 +33,7 @@ describe("ce qui suit un changement des colonnes", () => {
       "codex false",
       "saisie vocale true",
       "IN/OUT true",
+      "Inbox true",
     ]);
   });
 });

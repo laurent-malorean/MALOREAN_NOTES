@@ -27,6 +27,7 @@ mod health;
 mod health_tests;
 mod history;
 mod in_out;
+mod inbox;
 mod index;
 mod link_choices;
 mod list_notes;
@@ -92,6 +93,10 @@ pub use history::{
 };
 pub use in_out::{
     AddInOrOut, ChangeInOrOut, DeleteInOrOut, InOrOutDraft, InOrOutRead, InOutView, ReadInOut,
+};
+pub use inbox::{
+    AddToInbox, ChangeInboxText, DeleteInboxItem, InboxAddition, InboxItemRead, InboxView,
+    PasteInboxItem, ReadInbox, ReadInboxItem,
 };
 pub use index::{ReadIndexStatus, RebuildIndex, RefreshIndex};
 pub use link_choices::{LinkChoices, LinkableContent};

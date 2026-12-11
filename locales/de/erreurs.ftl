@@ -114,6 +114,15 @@ erreurs-in-out-mois-invalide = Der Monat geht von 1 bis 12 und das Jahr wird mit
 erreurs-in-out-pas-un-in-ou-out = Diese Notiz ist weder ein IN noch ein OUT.
 erreurs-in-out-disparu = Dieses IN oder OUT existiert nicht mehr.
 
+## Inbox
+erreurs-inbox-pas-activee = Die Inbox ist in diesem Arbeitsbereich nicht aktiviert.
+erreurs-inbox-texte-vide = Der Text ist leer.
+erreurs-inbox-fichier-refuse = „{ $nom }“ wird abgelehnt: nur Bilder (PNG, JPEG, GIF, WebP, HEIC, TIFF, SVG), PDFs sowie .txt- und .md-Dateien.
+erreurs-inbox-pas-un-element = Diese Notiz ist kein Element der Inbox.
+erreurs-inbox-disparu = Dieses Element ist nicht mehr in der Inbox.
+erreurs-inbox-pas-un-texte = Dieses Element ist kein Text.
+erreurs-inbox-collage-refuse = Dieses Element lässt sich hier nicht einfügen: Es bleibt in der Inbox. Ein Bild oder ein PDF wird in eine Notiz eingefügt.
+
 ## Aide à l'écriture
 erreurs-selection-trop-longue = Die Auswahl ist länger als { $limite } Zeichen: Wähle eine kürzere Passage
 erreurs-assistant-refus = Das Modell von Apple hat sich geweigert, diesen Text zu verarbeiten

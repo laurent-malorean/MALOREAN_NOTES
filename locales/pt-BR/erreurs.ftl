@@ -114,6 +114,15 @@ erreurs-in-out-mois-invalide = O mês vai de 1 a 12 e o ano é escrito com quatr
 erreurs-in-out-pas-un-in-ou-out = Esta nota não é nem um IN nem um OUT.
 erreurs-in-out-disparu = Este IN ou OUT não existe mais.
 
+## Inbox
+erreurs-inbox-pas-activee = A Inbox não está ativada neste espaço de trabalho.
+erreurs-inbox-texte-vide = O texto está vazio.
+erreurs-inbox-fichier-refuse = “{ $nom }” é recusado: apenas imagens (PNG, JPEG, GIF, WebP, HEIC, TIFF, SVG), PDFs e arquivos .txt e .md.
+erreurs-inbox-pas-un-element = Esta nota não é um item da Inbox.
+erreurs-inbox-disparu = Este item não está mais na Inbox.
+erreurs-inbox-pas-un-texte = Este item não é um texto.
+erreurs-inbox-collage-refuse = Este item não pode ser colado aqui: ele fica na Inbox. Uma imagem ou um PDF é colado em uma nota.
+
 ## Aide à l'écriture
 erreurs-selection-trop-longue = A seleção tem mais de { $limite } caracteres: escolha um trecho mais curto
 erreurs-assistant-refus = O modelo da Apple recusou-se a processar este texto

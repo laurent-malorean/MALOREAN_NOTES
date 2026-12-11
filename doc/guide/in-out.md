@@ -4,7 +4,7 @@ L'IN/OUT vous aide à équilibrer ce que vous apprenez et ce que vous produisez.
 
 ## L'activer
 
-1. Cliquez sur **IN/OUT** dans la barre latérale, juste sous Favoris. Tant qu'il n'est pas activé, les réglages s'ouvrent sur la catégorie « IN/OUT ».
+1. Cliquez sur **IN/OUT** dans la barre latérale, sous Favoris et l'Inbox. Tant qu'il n'est pas activé, les réglages s'ouvrent sur la catégorie « IN/OUT ».
 2. Cochez **Activer l'IN/OUT**.
 3. Si vous le voulez, changez le **poids** de chaque taille : le nombre de points que vaut un IN ou un OUT de cette taille, de 1 à 100. Par défaut, SMALL vaut 1 point, MEDIUM 3 points, LARGE 10 points. Un nouveau poids recalcule tout, passé compris.
 

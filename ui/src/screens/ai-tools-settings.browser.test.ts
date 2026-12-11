@@ -85,6 +85,16 @@ describe("partie « Ce que les IA peuvent faire » de l'onglet « Brancher une I
     );
   });
 
+  it("titre la partie de l'Inbox « Inbox » et montre le résumé de son outil", () => {
+    const t = setup([
+      { name: "add_to_inbox", part: "inbox", summaryKey: "outils-mcp-add-to-inbox" },
+    ]);
+    expect(t.parts().map((part) => part.querySelector("summary")?.textContent)).toEqual([
+      "Inbox1 outil",
+    ]);
+    expect(t.frame.textContent).toContain("add_to_inbox");
+  });
+
   it("regroupe les outils par partie, dans l'ordre reçu, chaque partie avec son nombre d'outils", () => {
     const t = setup(TOOLS);
     expect(

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   compareText,
+  dateRangeText,
   dateText,
   dayOfMonthText,
   longDateText,
@@ -262,5 +263,16 @@ describe("la date relative d'un résultat de recherche", () => {
     expect(ago(2 * MINUTE)).toBe("2 min. ago");
     expect(relativeDateText(new Date(2026, 10, 29, 23, 0).getTime(), now)).toBe("yesterday");
     expect(relativeDateText(new Date(2026, 10, 24, 9, 0).getTime(), now)).toBe("Nov 24");
+  });
+});
+
+describe("plage de deux dates", () => {
+  it("s'écrit comme la langue l'écrit, d'un mois à l'autre aussi", () => {
+    const options = { day: "numeric", month: "long", timeZone: "UTC" } as const;
+    const range = (a: number, b: number) => dateRangeText(a, b, options).replace(/\s/g, " ");
+    expect(range(Date.UTC(2026, 11, 7), Date.UTC(2026, 11, 13))).toBe("7–13 décembre");
+    expect(range(Date.UTC(2026, 10, 30), Date.UTC(2026, 11, 6))).toBe("30 novembre – 6 décembre");
+    setLanguage("en");
+    expect(range(Date.UTC(2026, 11, 7), Date.UTC(2026, 11, 13))).toBe("December 7 – 13");
   });
 });

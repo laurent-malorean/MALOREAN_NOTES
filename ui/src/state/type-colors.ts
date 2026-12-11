@@ -25,6 +25,7 @@ export const TYPE_COLORS: Readonly<Record<FileContentType, PaletteColor>> = {
   reporting: "turquoise",
   in: "bleu",
   out: "orange",
+  inboxItem: "ardoise",
 };
 
 /** La couleur d'un type de contenu ; celle de la note pour un type inconnu, à venir, ou absent. */

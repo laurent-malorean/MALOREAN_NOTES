@@ -1,0 +1,71 @@
+/* La vue en grand de l'Inbox (spécification `doc/specs/inbox.md` § 9, design-system.md § 5.7) : fond noir sur toute la
+   fenêtre, dans la couche des fenêtres ; le nom et les boutons en haut, l'image ou le lecteur de PDF au centre. */
+.inbox-full-view {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-windows);
+  display: flex;
+  flex-direction: column;
+  background: var(--inbox-full-view-background);
+  color: var(--inbox-full-view-text);
+  font-family: var(--sans);
+  font-size: var(--ui-label-size);
+}
+.inbox-full-view-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m);
+  padding: var(--space-s) var(--space-l);
+}
+.inbox-full-view-name {
+  min-width: 0;
+  font-weight: var(--weight-strong);
+  overflow-wrap: anywhere;
+}
+.inbox-full-view-added {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+.inbox-full-view-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-m);
+  background: var(--inbox-full-view-button);
+  border: 1px solid var(--inbox-full-view-border);
+  border-radius: var(--radius-medium);
+  color: var(--inbox-full-view-text);
+  font: inherit;
+  font-weight: var(--weight-strong);
+}
+.inbox-full-view-button:hover {
+  background: var(--inbox-full-view-border);
+}
+.inbox-full-view .inbox-full-view-close {
+  color: var(--inbox-full-view-text);
+}
+.inbox-full-view svg {
+  width: 16px;
+  height: 16px;
+}
+.inbox-full-view-body {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 0 var(--space-xl) var(--space-xl);
+}
+.inbox-full-view-body > img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-small);
+}
+.inbox-full-view-body > .pdf-reader {
+  width: min(100%, var(--inbox-list-width));
+  height: 100%;
+  margin: 0;
+  color: var(--text);
+}

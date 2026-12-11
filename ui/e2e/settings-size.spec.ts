@@ -10,6 +10,7 @@ const TABS = [
   "Écriture",
   "Favoris",
   "IN/OUT",
+  "Inbox",
   "Saisie vocale",
   "Journal technique",
   "Claude",

@@ -31,12 +31,13 @@ const broken = {
 };
 
 describe("catégories des réglages", () => {
-  it("sont Affichage, Écriture, Favoris, IN/OUT, Saisie vocale, Journal technique, puis Claude, Codex, Index et Brancher une IA", () => {
+  it("sont Affichage, Écriture, Favoris, IN/OUT, Inbox, Saisie vocale, Journal technique, puis Claude, Codex, Index et Brancher une IA", () => {
     expect(SETTINGS_CATEGORIES.map((category) => category.name)).toEqual([
       "Affichage",
       "Écriture",
       "Favoris",
       "IN/OUT",
+      "Inbox",
       "Saisie vocale",
       "Journal technique",
       "Claude",
@@ -52,6 +53,7 @@ describe("catégories des réglages", () => {
       "Écriture",
       "Favoris",
       "IN/OUT",
+      "Inbox",
       "Saisie vocale",
       "Journal technique",
       "Claude",
@@ -67,6 +69,7 @@ describe("catégories des réglages", () => {
       ["Écriture", "Modèles", "Journal", "Reporting"],
       ["Favoris"],
       ["IN/OUT"],
+      ["Inbox"],
       ["Saisie vocale"],
       ["Journal technique", "État des composants", "Diagnostic local"],
       ["Claude", "Serveurs MCP"],
@@ -76,8 +79,9 @@ describe("catégories des réglages", () => {
     ]);
   });
 
-  it("rangent les six premières dans le groupe sans titre, les quatre autres sous « Intelligence »", () => {
+  it("rangent les sept premières dans le groupe sans titre, les quatre autres sous « Intelligence »", () => {
     expect(SETTINGS_CATEGORIES.map((category) => category.section)).toEqual([
+      "general",
       "general",
       "general",
       "general",
@@ -90,6 +94,7 @@ describe("catégories des réglages", () => {
       "intelligence",
     ]);
     expect(SETTINGS_CATEGORIES.map((_, index) => sectionTitle(index))).toEqual([
+      null,
       null,
       null,
       null,
@@ -127,6 +132,7 @@ describe("catégories des réglages", () => {
       ["Écriture", "Modèles", "Journal", "Reporting"],
       ["Favoris"],
       [],
+      [],
       ["Saisie vocale"],
       ["Journal technique"],
       ["Claude", "Serveurs MCP"],
@@ -142,12 +148,12 @@ describe("catégories des réglages", () => {
       { name: "Serveurs MCP", category: "Codex" },
       { name: "Serveurs MCP", category: "Inconnue" },
     ]);
-    expect(placed.map((category) => category.length)).toEqual([0, 0, 0, 0, 0, 0, 2, 1, 0, 0]);
+    expect(placed.map((category) => category.length)).toEqual([0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0]);
   });
 
   it("mettent une partie inconnue dans la première catégorie", () => {
     const placed = placeInCategories([{ name: "Autre" }, { name: "Claude" }]);
-    expect(placed.map((category) => category.length)).toEqual([1, 0, 0, 0, 0, 0, 1, 0, 0, 0]);
+    expect(placed.map((category) => category.length)).toEqual([1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]);
   });
 
   it("passent à la catégorie voisine avec les flèches haut et bas, en faisant le tour", () => {
@@ -169,9 +175,9 @@ describe("catégories des réglages", () => {
 
   it("rouvrent la dernière catégorie ouverte, gardée sous la clé d'avant les catégories", () => {
     const storage = memoryStorage();
-    saveSettingsCategory(storage, 8);
+    saveSettingsCategory(storage, 9);
     expect(storage.items.get("malorean.settings-tab")).toBe("Index");
-    expect(loadSettingsCategory(storage)).toBe(8);
+    expect(loadSettingsCategory(storage)).toBe(9);
   });
 
   it("retombent sur la première catégorie si rien n'est gardé, si la valeur est illisible ou si le stockage est refusé", () => {

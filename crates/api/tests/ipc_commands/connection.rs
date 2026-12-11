@@ -210,7 +210,7 @@ fn the_interface_lists_the_tools_by_part_with_the_key_of_their_summary() {
     let listed = call(&window, "list_app_tools").unwrap();
 
     let tools = listed.as_array().unwrap();
-    assert_eq!(tools.len(), 79);
+    assert_eq!(tools.len(), 80);
     assert_eq!(
         tools[0],
         json!({ "name": "list_workspaces", "part": "workspaces-and-screen",
@@ -222,10 +222,10 @@ fn the_interface_lists_the_tools_by_part_with_the_key_of_their_summary() {
         .collect();
     let mut grouped = parts.clone();
     grouped.dedup();
-    assert_eq!(grouped.len(), 16);
-    assert_eq!(parts.last(), Some(&"in-out"));
+    assert_eq!(grouped.len(), 17);
+    assert_eq!(parts.last(), Some(&"inbox"));
     assert_eq!(
         tools.last().unwrap()["summaryKey"],
-        "outils-mcp-delete-in-or-out"
+        "outils-mcp-add-to-inbox"
     );
 }

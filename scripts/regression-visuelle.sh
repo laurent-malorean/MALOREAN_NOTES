@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RÉGRESSION VISUELLE (doc/decisions/0175) : compare douze écrans, en thème clair et en thème sombre, à leurs photos de
+# RÉGRESSION VISUELLE (doc/decisions/0175) : compare treize écrans, en thème clair et en thème sombre, à leurs photos de
 # référence (ui/e2e/visuel/photos/), dans WebKit, sur des données, une heure et une fenêtre figées. Aucun pixel de
 # différence n'est permis. Jouée par `scripts/ci.sh --fonction`, pas par la barrière de commit.
 #
