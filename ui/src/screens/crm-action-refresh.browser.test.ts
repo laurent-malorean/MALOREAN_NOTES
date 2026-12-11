@@ -90,7 +90,7 @@ describe("fenêtre d'une action : le sélecteur de date", () => {
   it("enregistre une date écrite et pas encore validée quand la fenêtre se ferme", async () => {
     const m = await openedWindow();
     control<HTMLInputElement>("Date").value = "03/12/2026";
-    (document.querySelector(".crm-aw-close") as HTMLElement).click();
+    (document.querySelector(".action-window-close") as HTMLElement).click();
     await waitForGesture(m, 1);
     expect(sent(m)).toEqual([{ kind: "date", date: "2026-12-03" }]);
   });

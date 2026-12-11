@@ -84,7 +84,7 @@ test("Personnes : le tableau, déplier une personne, créer une personne", async
   );
   await shot(page, "personnes");
   await page.locator(".crm-sub .crm-line").click();
-  await expect(page.locator(".crm-aw-panel")).toBeVisible();
+  await expect(page.locator(".action-window-panel")).toBeVisible();
   await expect(page.locator('.crm-aw [data-field="title"]')).toHaveValue("Devis");
   await page.keyboard.press("Escape");
   await expect(page.locator(".crm-aw")).toHaveCount(0);

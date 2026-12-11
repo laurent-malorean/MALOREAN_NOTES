@@ -84,7 +84,7 @@ describe("fenêtre d'une action : mise à jour en direct (§ 10)", () => {
 
   it("attend la fin d'un clic en cours avant de redessiner, pour ne pas perdre le clic", async () => {
     const m = await openedWindow();
-    found(".crm-aw-body")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    found(".action-window-body")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
     await changedElsewhere(m, { tags: ["vip"] });
     await tick();
     expect(document.querySelector(".tag-chip")?.textContent).toBe("urgent×");
@@ -94,7 +94,7 @@ describe("fenêtre d'une action : mise à jour en direct (§ 10)", () => {
 
   it("une mise à jour annulée par le pointeur s'applique aussi", async () => {
     const m = await openedWindow();
-    found(".crm-aw-body")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    found(".action-window-body")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
     await changedElsewhere(m, { tags: ["vip"] });
     document.dispatchEvent(new PointerEvent("pointercancel"));
     await vi.waitFor(() => expect(document.querySelector(".tag-chip")?.textContent).toBe("vip×"));
@@ -150,14 +150,14 @@ describe("fenêtre d'une action : mise à jour en direct (§ 10)", () => {
 
   it("garde le défilement du panneau quand elle se redessine", async () => {
     const m = await openedWindow();
-    const body = found(".crm-aw-body") as HTMLElement;
+    const body = found(".action-window-body") as HTMLElement;
     body.style.height = "120px";
     body.scrollTop = 80;
     const before = body.scrollTop;
     expect(before).toBeGreaterThan(0);
     await changedElsewhere(m, { tags: ["vip"] });
     await vi.waitFor(() => expect(document.querySelector(".tag-chip")?.textContent).toBe("vip×"));
-    expect((found(".crm-aw-body") as HTMLElement).scrollTop).toBe(before);
+    expect((found(".action-window-body") as HTMLElement).scrollTop).toBe(before);
   });
 });
 

@@ -29,11 +29,11 @@ async function launch(page: Page) {
 
 const saved = (page: Page, path: string) =>
   page.evaluate((name) => window.backend.notes[name]?.content ?? null, path);
-const panel = (page: Page) => page.locator(".crm-aw-panel");
+const panel = (page: Page) => page.locator(".action-window-panel");
 /** Le micro de l'en-tête de la colonne, celui d'un contenu sans barre de mise en forme (CRM, canvas, carte mentale, fiche). */
 const headerMic = (page: Page) => page.locator(".column-header .column-microphone");
 /** Le micro de l'en-tête de la fenêtre d'une action : son fond assombri garde la souris, la bande du haut n'est pas atteignable. */
-const panelMic = (page: Page) => page.locator(".crm-aw-head .panel-microphone");
+const panelMic = (page: Page) => page.locator(".action-window-head .panel-microphone");
 
 async function openDevis(page: Page) {
   await launch(page);

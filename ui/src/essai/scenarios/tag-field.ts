@@ -114,7 +114,7 @@ function rectOfBar(at: string): Rect | null {
 
 /** Le panneau d'une fiche ne reste pas ouvert sur l'essai suivant : Échap le ferme. */
 function closePanel(): void {
-  find<HTMLElement>(".crm-fp .crm-aw-panel")?.dispatchEvent(
+  find<HTMLElement>(".crm-fp .action-window-panel")?.dispatchEvent(
     new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
   );
 }

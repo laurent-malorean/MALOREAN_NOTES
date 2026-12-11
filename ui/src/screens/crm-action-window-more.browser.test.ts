@@ -9,7 +9,7 @@ import {
   field,
   found,
   openedWindow,
-  panel,
+  panelName,
   sent,
   tick,
   waitForGesture,
@@ -173,7 +173,7 @@ describe("fenêtre d'une nouvelle action", () => {
 
   it("s'ouvre depuis un jour de Ma semaine, à la date du jour, statut TODO, un bouton « Enregistrer »", async () => {
     await openForDay();
-    expect(found(".crm-aw-heading")?.textContent).toBe(newTitle());
+    expect(found(".action-window-title")?.textContent).toBe(newTitle());
     expect(newTitle()).toBe("Nouvelle action");
     expect(control<HTMLInputElement>("Date").value).toBe("27/11/2026");
     expect(control<HTMLSelectElement>("Statut").value).toBe("TODO");
@@ -181,7 +181,7 @@ describe("fenêtre d'une nouvelle action", () => {
     expect(buttonIn(saveText())).not.toBeUndefined();
     expect(saveText()).toBe("Enregistrer");
     expect(document.querySelector(".crm-aw-delete")).toBeNull();
-    expect(panel().getAttribute("aria-label")).toBe("Nouvelle action");
+    expect(panelName()).toBe("Nouvelle action");
   });
 
   it("n'a ni liste à cocher ni commentaire", async () => {
@@ -317,7 +317,7 @@ describe("« + Ajouter une action » d'une colonne du Kanban", () => {
       "Marie Durand×",
     ]);
     expect(control<HTMLInputElement>("Date").value).toBe("25/11/2026");
-    expect(found(".crm-aw-heading")?.textContent).toBe("Nouvelle action");
+    expect(found(".action-window-title")?.textContent).toBe("Nouvelle action");
   });
 
   it("« Plus de détails » sans personne choisie ni titre ouvre une fenêtre sans personne", async () => {

@@ -1,5 +1,5 @@
-// La fiche d'une entreprise ou d'une personne dans son panneau (fiche 0144, spécification § 9) : un panneau à droite
-// du CRM, comme la fenêtre d'une action (§ 8), sur toute la hauteur, de 600 points au plus, qui défile. Un clic à côté
+// La fiche d'une entreprise ou d'une personne dans son panneau (fiche 0144, spécification § 9) : la fenêtre d'action du
+// design system (`components/assembled/action-window`), comme la fenêtre d'une action (§ 8), sans pied. Un clic à côté
 // ou Échap le ferme ; un seul panneau est ouvert à la fois (l'écran du CRM ferme le précédent). Le CRM lu et les gestes
 // viennent de l'écran du CRM : un geste de la fiche relit le CRM, la liste derrière se met à jour avec elle.
 import type { CrmItem } from "../bridge";
@@ -7,7 +7,10 @@ import { t } from "../i18n";
 import { crmFichePath, type FicheKind } from "../state/crm-fiche";
 import { type FicheHost, FicheRender } from "./crm-fiche-render";
 import type { FicheBackend } from "./crm-fiche-ui";
-import { actionButton } from "../components/base/button";
+import {
+  openActionWindow,
+  type ActionWindow as Frame,
+} from "../components/assembled/action-window";
 import { h } from "../components/base/element";
 import { panelMicrophone } from "./crm-dom";
 import { createNoteTags, type NoteTags, type NoteTagsDeps } from "./note-tags";
@@ -45,12 +48,13 @@ const exists = (crm: CrmItem, kind: FicheKind, name: string): boolean =>
   (kind === "company" ? crm.companies : crm.people).some((fiche) => fiche.name === name);
 
 class Panel implements FichePanel {
-  private readonly root = h("div", "crm-aw crm-fp");
-  private readonly panel = h("aside", "crm-aw-panel");
+  private readonly frame: Frame;
   private readonly render: FicheRender;
   private readonly tagBar = h("div", "tag-bar");
   private readonly noteTags: NoteTags | null;
   private open = true;
+  /** Le panneau se ferme sans enregistrer : la fiche n'existe plus. */
+  private discarding = false;
 
   constructor(
     crm: CrmItem,
@@ -62,24 +66,20 @@ class Panel implements FichePanel {
     this.render = new FicheRender({ backend: env.backend, target, host: env });
     this.tagBar.hidden = true;
     this.noteTags = this.tags();
-    const body = h("div", "crm-aw-body");
-    body.append(this.tagBar, this.render.element);
-    this.panel.tabIndex = -1;
-    this.panel.setAttribute("aria-label", HEADINGS[kind]());
-    this.panel.append(this.head(), body);
-    const backdrop = h("div", "crm-aw-backdrop");
-    backdrop.addEventListener("click", () => this.close());
-    this.root.append(backdrop, this.panel);
-    this.root.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      event.stopPropagation();
-      this.close();
+    this.render.update(crm);
+    this.frame = openActionWindow({
+      ...{ title: HEADINGS[kind](), className: "crm-aw crm-fp", headTools: [panelMicrophone()] },
+      ...{ body: [h("div", "crm-fp-content", this.tagBar, this.render.element)], footEnd: [] },
+      // Ce qui est tapé est enregistré en quittant le champ : le champ garde son curseur jusqu'ici.
+      closing: () => {
+        const active = document.activeElement;
+        if (this.discarding || !(active instanceof HTMLElement)) return;
+        if (this.frame.panel.contains(active)) active.blur();
+      },
+      closed: () => this.closed(),
     });
     // Un dessin retire le bouton qui avait le curseur : sans lui, Échap n'atteindrait plus le panneau.
-    this.root.addEventListener("focusout", () => setTimeout(this.refocus, 0));
-    this.render.update(crm);
-    document.body.append(this.root);
-    this.panel.focus();
+    this.frame.panel.addEventListener("focusout", () => setTimeout(this.refocus, 0));
   }
 
   update(crm: CrmItem): void {
@@ -89,32 +89,24 @@ class Panel implements FichePanel {
   }
 
   close(): void {
-    if (!this.open) return;
-    // Ce qui est tapé est enregistré en quittant le champ : le champ garde son curseur jusqu'ici.
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && this.root.contains(active)) active.blur();
-    this.dispose();
+    this.frame.close();
   }
 
   private readonly refocus = (): void => {
-    if (this.open && !this.root.contains(document.activeElement)) this.panel.focus();
+    const panel = this.frame.panel;
+    if (this.open && !panel.contains(document.activeElement)) panel.focus();
   };
 
+  /** La fiche n'existe plus : rien à enregistrer. */
   private dispose(): void {
-    this.open = false;
-    this.noteTags?.destroy();
-    this.root.remove();
-    this.env.closed();
+    this.discarding = true;
+    this.frame.close();
   }
 
-  private head(): HTMLElement {
-    const head = h("header", "crm-aw-head");
-    const close = actionButton("crm-aw-close link", t("commun-fermer"));
-    close.addEventListener("click", () => this.close());
-    const tools = h("div", "crm-aw-head-tools");
-    tools.append(panelMicrophone(), close);
-    head.append(h("h2", "crm-aw-heading", HEADINGS[this.kind]()), tools);
-    return head;
+  private closed(): void {
+    this.open = false;
+    this.noteTags?.destroy();
+    this.env.closed();
   }
 
   /** Le champ d'étiquettes de la fiche, le même que sous les onglets d'une note. */

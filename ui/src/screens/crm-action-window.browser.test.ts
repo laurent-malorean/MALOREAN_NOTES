@@ -13,6 +13,7 @@ import {
   openedWindow,
   optionTexts,
   panel,
+  panelName,
   root,
   sent,
   waitForGesture,
@@ -27,10 +28,10 @@ const text = (selector: string) => found(selector)?.textContent ?? null;
 describe("fenêtre d'une action : ouverture et fermeture", () => {
   it("s'ouvre d'un clic sur une carte du Kanban, sur l'action de la carte", async () => {
     await openedWindow("appel");
-    expect(text(".crm-aw-heading")).toBe(existingTitle());
+    expect(text(".action-window-title")).toBe(existingTitle());
     expect(existingTitle()).toBe("Action");
     expect(field<HTMLInputElement>("title").value).toBe("Appeler Marie");
-    expect(panel().getAttribute("aria-label")).toBe("Action");
+    expect(panelName()).toBe("Action");
   });
 
   it("s'ouvre d'un clic sur une carte de Ma semaine", async () => {
@@ -57,19 +58,19 @@ describe("fenêtre d'une action : ouverture et fermeture", () => {
     expect(box.height).toBe(around.height);
     expect(box.width).toBeLessThanOrEqual(600);
     expect(getComputedStyle(root()).position).toBe("fixed");
-    expect(getComputedStyle(found(".crm-aw-body") as HTMLElement).overflowY).toBe("auto");
+    expect(getComputedStyle(found(".action-window-body") as HTMLElement).overflowY).toBe("auto");
   });
 
   it("a dans son en-tête un micro pour la saisie vocale, qui ne prend pas le focus : le clic à côté ferme la fenêtre, la souris n'atteint pas la bande du haut (fiche 0140)", async () => {
     await openedWindow();
-    const microphone = found(".crm-aw-head .panel-microphone") as HTMLButtonElement;
+    const microphone = found(".action-window-head .panel-microphone") as HTMLButtonElement;
     expect(microphone.type).toBe("button");
     expect(microphone.className).toContain("format-button");
     expect(microphone.disabled).toBe(true);
     const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
     microphone.dispatchEvent(press);
     expect(press.defaultPrevented).toBe(true);
-    expect(microphone.nextElementSibling).toBe(found(".crm-aw-close"));
+    expect(microphone.nextElementSibling).toBe(found(".action-window-close"));
     expect(document.querySelector(".crm-aw")).not.toBeNull();
   });
 
@@ -85,7 +86,7 @@ describe("fenêtre d'une action : ouverture et fermeture", () => {
     press(field("title"), "Escape");
     expect(document.querySelector(".crm-aw")).toBeNull();
     await openedWindow();
-    (found(".crm-aw-backdrop") as HTMLElement).click();
+    (found(".action-window-backdrop") as HTMLElement).click();
     expect(document.querySelector(".crm-aw")).toBeNull();
     await openedWindow();
     press(field("title"), "a");
@@ -114,7 +115,9 @@ describe("fenêtre d'une action : ce qu'elle montre", () => {
       ...["Titre", "Statut", "Date", "Canal", "Personnes", "Projet", "Couleur", "Description"],
       ...["Checklists", "Étiquettes", "Notes liées", "Commentaires"],
     ]);
-    const order = [...document.querySelectorAll(".crm-aw-body > section")].map((s) => s.className);
+    const order = [...document.querySelectorAll(".action-window-body > section")].map(
+      (s) => s.className,
+    );
     expect(order.map((c) => c.replace("crm-aw-section ", ""))).toEqual([
       ...["crm-aw-title-section", "crm-aw-status", "crm-aw-people-section", "crm-aw-project"],
       ...["crm-aw-color", "crm-aw-description-section", "crm-aw-checklists"],

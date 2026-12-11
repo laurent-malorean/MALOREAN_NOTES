@@ -26,8 +26,9 @@ const draft = (title: string): CrmActionDraftItem => ({
   ...{ color: null, tags: [], linkedNotes: [], description: "" },
 });
 
-const panel = () => find<HTMLElement>(".crm-aw-panel");
-const control = (label: string) => find<HTMLElement>(`.crm-aw-panel [aria-label="${label}"]`);
+const panel = () => find<HTMLElement>(".action-window-panel");
+const control = (label: string) =>
+  find<HTMLElement>(`.action-window-panel [aria-label="${label}"]`);
 const text = (bytes: Uint8Array | null) => (bytes === null ? "" : new TextDecoder().decode(bytes));
 
 /** Un clic sur une carte, comme le fait la souris. */
@@ -173,7 +174,7 @@ async function actionScenario(env: Env, trial: Trial): Promise<void> {
     written !== null,
     text(await readDisk(file)).slice(0, 120),
   );
-  find<HTMLButtonElement>(".crm-aw-close")?.click();
+  find<HTMLButtonElement>(".action-window-close")?.click();
   await until("la fenêtre fermée", () => (panel() === null ? true : null), WAIT);
   trial.check("« Fermer » ferme la fenêtre", panel() === null, "");
 }
@@ -197,7 +198,7 @@ async function creationScenario(env: Env, trial: Trial): Promise<void> {
   await until("la fenêtre d'une nouvelle action", () => panel(), WAIT);
   trial.check(
     "sans personne, « + Ajouter une action » ouvre la fenêtre d'une nouvelle action",
-    find(".crm-aw-heading")?.textContent === "Nouvelle action",
+    find(".action-window-title")?.textContent === "Nouvelle action",
     "",
   );
   const title = control("Titre") as HTMLInputElement | null;

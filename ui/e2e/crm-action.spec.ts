@@ -47,7 +47,7 @@ async function launch(page: Page) {
 const saved = (page: Page, path: string) =>
   page.evaluate((name) => window.backend.notes[name]?.content ?? null, path);
 const card = (page: Page, title: string) => page.locator(".crm-card", { hasText: title });
-const panel = (page: Page) => page.locator(".crm-aw-panel");
+const panel = (page: Page) => page.locator(".action-window-panel");
 const DEVIS = "clients/actions/2026-11-20-devis.md";
 
 async function openDevis(page: Page) {
@@ -63,7 +63,7 @@ async function pointable(page: Page, control: Locator) {
   const box = await control.boundingBox();
   if (!box) throw new Error("contrôle absent de l'écran");
   const hit = await page.evaluate(
-    ([x, y]) => document.elementFromPoint(x ?? 0, y ?? 0)?.closest(".crm-aw-panel") !== null,
+    ([x, y]) => document.elementFromPoint(x ?? 0, y ?? 0)?.closest(".action-window-panel") !== null,
     [box.x + box.width / 2, box.y + box.height / 2],
   );
   expect(hit).toBe(true);
@@ -185,7 +185,7 @@ test("une nouvelle action se crée depuis un jour de Ma semaine, avec « Enregis
     .locator('.crm-column[data-day="2026-11-27"]')
     .getByRole("button", { name: "+ Ajouter une action" })
     .click();
-  await expect(page.locator(".crm-aw-heading")).toHaveText("Nouvelle action");
+  await expect(page.locator(".action-window-title")).toHaveText("Nouvelle action");
   await expect(panel(page).getByLabel("Date")).toHaveValue("27/11/2026");
   await panel(page).getByRole("textbox", { name: "Titre" }).fill("Relancer Marie");
   await panel(page).getByLabel("+ Ajouter une personne").selectOption("marie-durand");

@@ -37,16 +37,16 @@ const FIELDS = [
 describe("espacements : fenêtre d'une action", () => {
   it("sépare les blocs de 24 points, avec 24 points de marge intérieure et un en-tête et un pied de 16 sur 24", async () => {
     await openedWindow();
-    expect(gapsBetween(".crm-aw-body > section")).toEqual(
-      Array(gapsBetween(".crm-aw-body > section").length).fill(24),
+    expect(gapsBetween(".action-window-body > section")).toEqual(
+      Array(gapsBetween(".action-window-body > section").length).fill(24),
     );
-    const body = style(".crm-aw-body");
+    const body = style(".action-window-body");
     expect([body.paddingTop, body.paddingLeft, body.paddingRight]).toEqual([
       "24px",
       "24px",
       "24px",
     ]);
-    for (const part of [".crm-aw-head", ".crm-aw-foot"]) {
+    for (const part of [".action-window-head", ".action-window-foot"]) {
       expect([style(part).paddingTop, style(part).paddingLeft]).toEqual(["16px", "24px"]);
     }
   });
@@ -64,7 +64,12 @@ describe("espacements : fenêtre d'une action", () => {
     ]) {
       expect(box(selector).height, selector).toBeGreaterThanOrEqual(36);
     }
-    for (const selector of [".crm-aw-close", ".crm-aw-copy", ".crm-aw-no-color", ".crm-aw-edit"]) {
+    for (const selector of [
+      ".action-window-close",
+      ".crm-aw-copy",
+      ".crm-aw-no-color",
+      ".crm-aw-edit",
+    ]) {
       expect(box(selector).height, selector).toBeGreaterThanOrEqual(32);
     }
     for (const selector of [".crm-aw-remove", ".crm-aw-swatch"]) {
@@ -92,8 +97,8 @@ describe("espacements : fenêtre d'une action", () => {
 
   it("écrit le texte en 15 points sur 1,5 d'interligne, les titres de section en 15 points gras, les noms de champ en 13, le titre en 17 (échelles du thème)", async () => {
     await openedWindow();
-    expect(style(".crm-aw-panel").fontSize).toBe("15px");
-    expect(px(style(".crm-aw-panel").lineHeight)).toBe(22.5);
+    expect(style(".action-window-panel").fontSize).toBe("15px");
+    expect(px(style(".action-window-panel").lineHeight)).toBe(22.5);
     expect([
       style(".crm-aw-section-title").fontSize,
       style(".crm-aw-section-title").fontWeight,
@@ -197,7 +202,7 @@ describe("contraste : clair et sombre", () => {
     async (mode) => {
       document.documentElement.dataset.appearance = mode;
       await openedWindow();
-      const bg = style(".crm-aw-panel").backgroundColor;
+      const bg = style(".action-window-panel").backgroundColor;
       expect(
         ratio(style(".crm-aw-field > .crm-aw-label").color, bg),
         "texte discret",

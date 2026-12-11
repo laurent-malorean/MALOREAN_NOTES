@@ -200,11 +200,11 @@ async function ficheScenario(env: Env, trial: Trial, path: string, folder: strin
   trial.check("la fiche dit le nom", title.textContent === "Marie Durand", title.textContent ?? "");
   trial.check(
     "la fiche est dans un panneau, au-dessus du CRM qui reste montré",
-    find(".crm-fp .crm-aw-panel") !== null && find(".crm-people .crm-table") !== null,
+    find(".crm-fp .action-window-panel") !== null && find(".crm-people .crm-table") !== null,
   );
   reachable(trial, "le titre de la fiche", title);
   await editRole(env, trial, `${folder}/personnes/${marie?.name ?? "marie-durand"}.md`);
-  find<HTMLElement>(".crm-fp .crm-aw-panel")?.dispatchEvent(
+  find<HTMLElement>(".crm-fp .action-window-panel")?.dispatchEvent(
     new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
   );
   trial.check("Échap ferme le panneau de la fiche", find(".crm-fp") === null);

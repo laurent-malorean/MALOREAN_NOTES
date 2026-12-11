@@ -233,7 +233,7 @@ describe("fiche de personne : ses actions", () => {
     expect((windowField("title") as HTMLInputElement).value).toBe("Appeler Jean");
     button("Nouvelle action").click();
     expect(document.querySelectorAll(".crm-aw")).toHaveLength(1);
-    expect(q(".crm-aw-heading").textContent).toBe("Nouvelle action");
+    expect(q(".action-window-title").textContent).toBe("Nouvelle action");
     expect((windowField("title") as HTMLInputElement).value).toBe("");
     expect(q(".crm-aw-people").textContent).toContain("Jean Dupont");
   });
