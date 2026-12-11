@@ -20,28 +20,9 @@ import {
   settingsText,
   titleFromPath,
 } from "./claude-input-bar";
+import { memoryStorage, refusingStorage } from "../../test-support/storage";
 
-function memoryStorage(initial: Record<string, string> = {}) {
-  const items = new Map(Object.entries(initial));
-  return {
-    items,
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-  };
-}
-
-const refusing = {
-  getItem: () => {
-    throw new Error("refusé");
-  },
-  setItem: () => {
-    throw new Error("refusé");
-  },
-  removeItem: () => {
-    throw new Error("refusé");
-  },
-};
+const refusing = refusingStorage();
 
 describe("réglages du tour", () => {
   it("les modèles vont du plus léger au plus capable, les efforts du plus bas au plus haut", () => {

@@ -11,8 +11,8 @@ import {
   tabActivated,
   tabClosed,
 } from "./columns";
-import type { PreferenceStorage } from "./focus-preference";
 import { layoutRestored, loadLayout, savedLayout, saveLayout } from "./saved-layout";
+import { memoryStorage, refusingStorage } from "../../test-support/storage";
 
 const workspace = (...paths: string[]) =>
   paths.map((path) => ({ path, title: path.toUpperCase() }));
@@ -195,25 +195,9 @@ describe("disposition gardée", () => {
 });
 
 /** Un stockage en mémoire, qui peut refuser d'écrire ou de lire. */
-function memoryStorage(refused = false) {
-  const items = new Map<string, string>();
-  const storage: PreferenceStorage = {
-    getItem: (key) => {
-      if (refused) throw new Error("refusé");
-      return items.get(key) ?? null;
-    },
-    setItem: (key, value) => {
-      if (refused) throw new Error("refusé");
-      items.set(key, value);
-    },
-    removeItem: (key) => void items.delete(key),
-  };
-  return { storage, items };
-}
-
 describe("disposition gardée dans le stockage de l'interface", () => {
   it("chaque espace de travail a la sienne", () => {
-    const { storage } = memoryStorage();
+    const storage = memoryStorage();
     saveLayout(storage, "/notes", two);
     saveLayout(storage, "/autres", noteOpened(columnsStarted, "d.md"));
     expect(shape(loadLayout(storage, "/notes", ALL) as Columns)).toEqual(shape(two));
@@ -222,9 +206,9 @@ describe("disposition gardée dans le stockage de l'interface", () => {
   });
 
   it("un stockage refusé n'empêche rien : rien n'est gardé ni retrouvé", () => {
-    const { storage, items } = memoryStorage(true);
+    const storage = refusingStorage();
     expect(() => saveLayout(storage, "/notes", two)).not.toThrow();
-    expect(items.size).toBe(0);
+    expect(storage.items.size).toBe(0);
     expect(loadLayout(storage, "/notes", ALL)).toBeNull();
   });
 });

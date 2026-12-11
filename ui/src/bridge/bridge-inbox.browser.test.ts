@@ -1,22 +1,9 @@
 // Le pont vers l'Inbox (spécification `doc/specs/inbox.md`) : chaque fonction appelle la commande de Rust au nom et aux
 // arguments de `crates/api/src/commands/inbox.rs` (concordance vérifiée côté Rust par `crates/api/tests/ipc_commands/inbox.rs`).
-import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
+import { clearMocks } from "@tauri-apps/api/mocks";
 import { afterEach, describe, expect, it } from "vitest";
 import * as bridge from "./index";
-
-interface Call {
-  readonly command: string;
-  readonly args: unknown;
-}
-
-function recordCalls(answer: unknown = null): Call[] {
-  const calls: Call[] = [];
-  mockIPC((command, args) => {
-    calls.push({ command, args });
-    return answer;
-  });
-  return calls;
-}
+import { recordCalls } from "../../test-support/ipc-calls";
 
 afterEach(() => clearMocks());
 

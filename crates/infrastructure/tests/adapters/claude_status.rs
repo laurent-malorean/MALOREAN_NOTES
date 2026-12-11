@@ -11,6 +11,8 @@ use application::{ClaudeCode, ClaudeStatus};
 use infrastructure::{ClaudeCodeCli, claude_folders};
 use tempfile::TempDir;
 
+use crate::executable_script::executable_script;
+
 /// La réponse du vrai `claude auth status --json` pour un utilisateur connecté (2.1.311), avec
 /// son adresse et son organisation remplacées.
 const LOGGED_IN: &str = r#"{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty","email":"moi@example.com","orgId":"org-1","orgName":"Moi","subscriptionType":"team"}"#;
@@ -21,15 +23,13 @@ const LOGGED_OUT: &str = r#"{"loggedIn":false,"authMethod":"none","apiProvider":
 fn fake_claude(folder: &Path, answer: &str, exit: u8) -> PathBuf {
     let script = folder.join("claude");
     let dir = folder.display();
-    fs::write(
+    executable_script(
         &script,
         format!(
             "#!/bin/sh\n[ \"$1\" = --help ] && exec cat '{dir}/help'\n\
              printf '%s\\n' \"$@\" > '{dir}/args'\necho '{answer}'\nexit {exit}\n"
         ),
-    )
-    .unwrap();
-    fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+    );
     script
 }
 

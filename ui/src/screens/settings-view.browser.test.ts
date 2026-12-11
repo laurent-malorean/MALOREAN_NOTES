@@ -5,16 +5,7 @@ import { CATEGORY_SHOWN } from "../state/settings-categories";
 import { openSettings } from "./settings-view";
 import "../theme.css";
 import "../style.css";
-
-function memoryStorage(initial: Record<string, string> = {}) {
-  const items = new Map(Object.entries(initial));
-  return {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-    items,
-  };
-}
+import { memoryStorage } from "../../test-support/storage";
 
 function open(settings: Settings = DEFAULT_SETTINGS, storage = memoryStorage()) {
   const dialog = document.createElement("dialog");

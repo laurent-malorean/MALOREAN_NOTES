@@ -1,27 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { forgetPanelWidth, loadPanelWidth, savePanelWidth } from "./panel-width";
+import { memoryStorage, refusingStorage } from "../../test-support/storage";
 
-function memoryStorage(initial: Record<string, string> = {}) {
-  const items = new Map(Object.entries(initial));
-  return {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-    items,
-  };
-}
-
-const broken = {
-  getItem: (): string | null => {
-    throw new Error("stockage interdit");
-  },
-  setItem: () => {
-    throw new Error("stockage interdit");
-  },
-  removeItem: () => {
-    throw new Error("stockage interdit");
-  },
-};
+const broken = refusingStorage();
 
 describe("largeur d'un panneau", () => {
   it("sans largeur gardée, rien : le panneau garde sa largeur par défaut", () => {

@@ -3,7 +3,6 @@
 //! Le vrai `claude` n'est jamais lancé.
 
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
 use std::process::Command;
 use std::time::Duration;
 
@@ -17,6 +16,8 @@ use domain::claude::{
 };
 use infrastructure::{AppToolsRelay, ClaudeCodeCli};
 use tempfile::TempDir;
+
+use crate::executable_script::executable_script;
 
 /// Un flux enregistré avec le vrai `claude` : une conversation continuée.
 const RESUMED: &str = include_str!("../claude_streams/resumed.jsonl");
@@ -42,7 +43,7 @@ impl FakeClaude {
         fs::write(folder.path().join("stream.jsonl"), format!("{stream}\n")).unwrap();
         fs::write(folder.path().join("help"), FULL_HELP).unwrap();
         let script = folder.path().join("claude");
-        fs::write(
+        executable_script(
             &script,
             format!(
                 "#!/bin/sh\n[ \"$1\" = --help ] && exec cat '{dir}/help'\n\
@@ -56,9 +57,7 @@ impl FakeClaude {
                  previous=$argument; done\n\
                  cat > '{dir}/input'\ncat '{dir}/stream.jsonl'\n{ending}\n"
             ),
-        )
-        .unwrap();
-        fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+        );
         Self {
             claude: ClaudeCodeCli::new(script),
             folder,

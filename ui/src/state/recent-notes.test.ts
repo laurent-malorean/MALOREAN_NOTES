@@ -9,27 +9,9 @@ import {
   recentMoved,
   saveRecent,
 } from "./recent-notes";
+import { memoryStorage, refusingStorage } from "../../test-support/storage";
 
-function memoryStorage(values: Record<string, string> = {}) {
-  return {
-    values,
-    getItem: (key: string) => values[key] ?? null,
-    setItem: (key: string, value: string) => void (values[key] = value),
-    removeItem: (key: string) => void Reflect.deleteProperty(values, key),
-  };
-}
-
-const refused = {
-  getItem: () => {
-    throw new Error("refusé");
-  },
-  setItem: () => {
-    throw new Error("refusé");
-  },
-  removeItem: () => {
-    throw new Error("refusé");
-  },
-};
+const refused = refusingStorage();
 
 const many = (count: number) => Array.from({ length: count }, (_, i) => `n${i}.md`);
 
@@ -95,11 +77,11 @@ describe("notes récentes", () => {
   it("sont gardées pour chaque espace de travail", () => {
     const storage = memoryStorage();
     saveRecent(storage, "/a", ["b.md", "a.md"]);
-    expect(storage.values).toEqual({ "malorean.recent:/a": '["b.md","a.md"]' });
+    expect(Object.fromEntries(storage.items)).toEqual({ "malorean.recent:/a": '["b.md","a.md"]' });
     expect(loadRecent(storage, "/a")).toEqual(["b.md", "a.md"]);
     expect(loadRecent(storage, "/b")).toEqual([]);
     saveRecent(storage, "/a", []);
-    expect(storage.values).toEqual({});
+    expect(Object.fromEntries(storage.items)).toEqual({});
   });
 
   it("sont ignorées si la valeur gardée est illisible, et la limite s'applique", () => {

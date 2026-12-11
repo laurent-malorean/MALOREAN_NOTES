@@ -9,15 +9,7 @@ import {
 import { activeNote, columnsStarted, noteOpened } from "../state/columns";
 import { workspaceOpened, recentOn, type Screen, selectedNote, welcome } from "../state/screen";
 import { createRecentNotes } from "./recent-notes";
-
-function memoryStorage(values: Record<string, string> = {}) {
-  return {
-    values,
-    getItem: (key: string) => values[key] ?? null,
-    setItem: (key: string, value: string) => void (values[key] = value),
-    removeItem: (key: string) => void Reflect.deleteProperty(values, key),
-  };
-}
+import { memoryStorage } from "../../test-support/storage";
 
 const KEY = "malorean.recent:/lib";
 
@@ -52,7 +44,7 @@ describe("notes récentes de l'espace de travail", () => {
     t.visit("a.md");
     t.recent.visited(columnsStarted);
     expect(t.recent.paths()).toEqual(["a.md", "Travail/c.md"]);
-    expect(t.storage.values).toEqual({ [KEY]: '["a.md","Travail/c.md"]' });
+    expect(Object.fromEntries(t.storage.items)).toEqual({ [KEY]: '["a.md","Travail/c.md"]' });
   });
 
   it("au relancement, reprennent celles gardées pour l'espace de travail ouvert", () => {
@@ -64,19 +56,19 @@ describe("notes récentes de l'espace de travail", () => {
     const t = setup(welcome, { [KEY]: '["b.md"]' });
     t.visit("a.md");
     expect(t.recent.paths()).toEqual([]);
-    expect(t.storage.values).toEqual({ [KEY]: '["b.md"]' });
+    expect(Object.fromEntries(t.storage.items)).toEqual({ [KEY]: '["b.md"]' });
     t.screen.show(workspaceOpened({ name: "Autre", path: "/autre" }, [], []));
     t.visit("a.md");
     t.screen.show(workspaceScreen());
     expect(t.recent.paths()).toEqual(["b.md"]);
-    expect(t.storage.values["malorean.recent:/autre"]).toBe('["a.md"]');
+    expect(t.storage.items.get("malorean.recent:/autre")).toBe('["a.md"]');
   });
 
   it("une note renommée ou déplacée reste, sous son nouveau chemin", () => {
     const t = setup(workspaceScreen(), { [KEY]: '["b.md","a.md"]' });
     t.recent.moved((path) => (path === "b.md" ? "Travail/b.md" : path));
     expect(t.recent.paths()).toEqual(["Travail/b.md", "a.md"]);
-    expect(t.storage.values).toEqual({ [KEY]: '["Travail/b.md","a.md"]' });
+    expect(Object.fromEntries(t.storage.items)).toEqual({ [KEY]: '["Travail/b.md","a.md"]' });
   });
 
   it("les relire rend les notes dans leur ordre et oublie celles parties, pas celle ouverte entre-temps", async () => {
@@ -95,7 +87,7 @@ describe("notes récentes de l'espace de travail", () => {
     t.visit("partie.md");
     await answer;
     expect(t.recent.paths()).toEqual(["partie.md"]);
-    expect(t.storage.values[KEY]).toBe('["partie.md"]');
+    expect(t.storage.items.get(KEY)).toBe('["partie.md"]');
   });
 
   it("Récentes enregistre ce qui est tapé, montre les notes récentes et ouvre la première", async () => {

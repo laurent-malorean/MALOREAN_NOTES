@@ -2,20 +2,7 @@ import { clearMocks, mockConvertFileSrc, mockIPC, mockWindows } from "@tauri-app
 import { emit } from "@tauri-apps/api/event";
 import { afterEach, describe, expect, it } from "vitest";
 import * as bridge from "./index";
-
-interface Call {
-  readonly command: string;
-  readonly args: unknown;
-}
-
-function recordCalls(answer: unknown = null): Call[] {
-  const calls: Call[] = [];
-  mockIPC((command, args) => {
-    calls.push({ command, args });
-    return answer;
-  });
-  return calls;
-}
+import { recordCalls } from "../../test-support/ipc-calls";
 
 afterEach(() => clearMocks());
 

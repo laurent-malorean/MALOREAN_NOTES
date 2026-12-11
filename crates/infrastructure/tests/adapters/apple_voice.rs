@@ -3,7 +3,6 @@
 //! main : voir le test marqué `ignore` en bas de ce fichier.
 
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -15,18 +14,18 @@ use domain::voice_input::{VoiceEvent, VoiceFailure};
 use infrastructure::{AppleTranscriber, VOICE_HELPER};
 use tempfile::TempDir;
 
+use crate::executable_script::executable_script;
+
 /// Un assistant Swift remplacé par le script `body` ; il garde dans `dir/command` la commande
 /// reçue (`$1 $2`).
 fn scripted(body: &str) -> (TempDir, AppleTranscriber) {
     let folder = TempDir::new().unwrap();
     let script = folder.path().join("helper.sh");
     let dir = folder.path().display();
-    fs::write(
+    executable_script(
         &script,
         format!("#!/bin/sh\necho \"$1 $2\" > '{dir}/command'\n{body}\n"),
-    )
-    .unwrap();
-    fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+    );
     (folder, AppleTranscriber::new(script))
 }
 
