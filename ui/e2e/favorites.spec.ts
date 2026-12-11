@@ -40,7 +40,7 @@ const saved = (page: Page, path: string) =>
 const entry = (page: Page) => page.locator(".folders").getByRole("button", { name: "Favoris" });
 const settings = (page: Page) => page.getByRole("dialog", { name: "Réglages" });
 const toast = (page: Page, text: string) => page.locator(".toast", { hasText: text });
-const current = (dialog: Locator) => dialog.locator("output");
+const current = (dialog: Locator) => dialog.locator("output.favorites-current");
 const openNoteByTitle = (page: Page, title: string) =>
   page.locator(".note-item", { hasText: title }).first().click();
 

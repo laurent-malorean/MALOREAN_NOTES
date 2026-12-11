@@ -242,7 +242,7 @@ for (const language of LANGUAGES) {
         await launch(page, { build: "modified" }, theme);
         await page.getByRole("button", { name: language.settings, exact: true }).click();
         const settings = page.getByRole("dialog", { name: language.settings });
-        await settings.getByRole("tab", { name: language.tabs[5] as string }).click();
+        await settings.getByRole("tab", { name: language.tabs[6] as string }).click();
         await expect(settings.locator(".technical-log-commit")).toContainText("0aa67dc2e1ab");
         await expect(settings.locator(".component-health-row")).toHaveCount(6);
         await settings.locator(".diagnostic-buttons button").first().click();
