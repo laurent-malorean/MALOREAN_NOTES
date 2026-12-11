@@ -1,10 +1,5 @@
 //! Tests de contrat des préférences : joués à l'identique sur le faux et sur le vrai fichier.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use domain::assistant::Assistant;
 use domain::external_servers::ServerName;
 use domain::reporting::{ActiveDays, ReportingSettings, Weekday};

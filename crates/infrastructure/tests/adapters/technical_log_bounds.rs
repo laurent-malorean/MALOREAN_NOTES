@@ -2,11 +2,6 @@
 //! total, 14 jours ; un fichier se remplit jusqu'à sa limite pile, et l'élagage s'arrête à la
 //! limite pile.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 
 use infrastructure::{FILE_BYTES, FOLDER_BYTES, KEPT_DAYS, LogLimits};

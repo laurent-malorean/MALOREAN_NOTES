@@ -1,11 +1,6 @@
 //! L'index de sens SQLite respecte le contrat, partage le fichier de l'index de mots (les deux ne
 //! se contredisent jamais), survit d'un lancement à l'autre, et refuse les valeurs abîmées.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::sync::Arc;
 
 use application::testing::meaning_index_annotations_contract::meaning_index_annotations_contract;

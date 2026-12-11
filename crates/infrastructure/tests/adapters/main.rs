@@ -10,6 +10,11 @@
 //! chacun travaille dans son dossier temporaire, ses prises sont dans ce dossier, et la lecture de
 //! `HOME` est en lecture seule ; ils se jouent donc ensemble sans se gêner.
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "code de test : un échec doit arrêter le test ; déclaré une fois pour tout ce programme de test, `unwrap` reste refusé dans le code de production (doc/developpement/code.md, « Exceptions aux règles »)"
+)]
+
 mod apple_voice;
 mod apple_writing;
 mod claude_account;

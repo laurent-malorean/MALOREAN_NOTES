@@ -4,11 +4,6 @@
 //! « dehors » que seul un défaut de confinement atteindrait. Les outils sont appelés par le
 //! protocole MCP d'une IA branchée, comme le fait une IA extérieure.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec de préparation doit arrêter le test"
-)]
-
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 

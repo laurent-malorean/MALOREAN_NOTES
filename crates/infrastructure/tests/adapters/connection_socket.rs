@@ -1,11 +1,6 @@
 //! La prise de branchement (fiche 0056) : à chemin fixe sous le dossier personnel, ouverte et
 //! refermée à la demande, jamais deux fois.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::io::Cursor;
 use std::os::unix::net::UnixStream;
 use std::sync::Arc;

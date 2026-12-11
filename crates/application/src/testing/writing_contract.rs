@@ -2,11 +2,6 @@
 //! quand il est disponible. Le modèle ne répond jamais deux fois pareil : le contrat vérifie la
 //! forme des réponses, pas leurs mots exacts.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use domain::writing::{Passages, WritingAction};
 
 use crate::WritingAssistant;

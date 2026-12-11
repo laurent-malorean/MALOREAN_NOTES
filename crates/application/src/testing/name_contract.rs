@@ -1,11 +1,6 @@
 //! Contrat des noms : sur le Mac, `Courses.md` et `courses.md` (comme `é` composé ou décomposé)
 //! sont le même fichier ; le stockage, vrai ou faux, n'écrase jamais l'un par l'autre.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use domain::{FileName, Folder, NotePath};
 
 use crate::{NoteStore, StoreError};

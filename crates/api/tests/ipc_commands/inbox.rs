@@ -1,11 +1,6 @@
 //! Les commandes de l'Inbox, appelées comme le fait l'interface : les noms des commandes et des
 //! arguments, les champs en `camelCase`. L'horloge des tests est arrêtée le 16 novembre 2026 à 18h30.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::workspace_window::{call, error_message, ok, window};
 
 use api::{InboxItemItem, InboxSettingsItem, InboxViewItem, SavedNote};

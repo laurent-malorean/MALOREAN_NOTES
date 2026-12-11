@@ -1,10 +1,5 @@
 //! Contrat de l'écriture des exports : joué à l'identique sur le faux et sur le vrai disque.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use domain::AttachmentName;
 use domain::export::ExportDestination;
 

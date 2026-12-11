@@ -5,11 +5,6 @@
 //! Les vecteurs de référence ont été calculés avec Python (`sentence-transformers`) sur des
 //! textes neutres.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::path::{Path, PathBuf};
 

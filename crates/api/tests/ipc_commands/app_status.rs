@@ -4,11 +4,6 @@
 //! dans le Finder passe par un ouvreur que l'assemblage fournit (le plugin d'ouverture du Mac) : ici,
 //! un double note le chemin demandé, rien ne s'ouvre vraiment.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::path::PathBuf;

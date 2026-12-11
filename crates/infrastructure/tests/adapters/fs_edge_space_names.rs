@@ -2,11 +2,6 @@
 //! se gère comme les autres sur le vrai disque, et reste distinct de son frère sans espace
 //! (fiche 0161) : listé, lu, déplacé, jeté, restauré, indexé, avec ses pièces jointes.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::Path;

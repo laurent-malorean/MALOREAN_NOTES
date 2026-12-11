@@ -2,11 +2,6 @@
 //! `scripts/graphe-des-crates-exceptions.txt`) : il prépare les dossiers pièges et relève l'état
 //! exact d'un arbre, pour que chaque essai compare le disque d'avant et d'après une attaque.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec de préparation doit arrêter le test"
-)]
-
 use std::collections::BTreeMap;
 use std::fs;
 use std::os::unix::fs::symlink;

@@ -1,11 +1,6 @@
 //! Les commandes de la colonne Claude Code, appelées comme le fait l'interface (nom, arguments
 //! JSON), sur le faux Claude Code.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::{Arc, Mutex};

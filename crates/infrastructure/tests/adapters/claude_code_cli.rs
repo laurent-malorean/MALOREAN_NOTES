@@ -2,11 +2,6 @@
 //! arguments, son dossier, son entrée et son environnement, puis rejoue un flux enregistré.
 //! Le vrai `claude` n'est jamais lancé.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::process::Command;

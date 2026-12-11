@@ -1,10 +1,5 @@
 //! Les pièces jointes et les adresses ouvertes depuis une note, appelées comme le fait l'interface.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::workspace_window::{call, error_message, ok, window};
 
 use api::AttachedFile;

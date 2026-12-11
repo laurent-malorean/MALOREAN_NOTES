@@ -2,11 +2,6 @@
 //! découpeur de texte construit par code, poids tirés au hasard d'une graine fixée), pour jouer
 //! le vrai calcul sans télécharger de modèle.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::collections::HashMap;
 use std::fs;
 use std::path::Path;

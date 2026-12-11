@@ -2,11 +2,6 @@
 //! connexion, avec un faux Claude Code qui répond à `claude auth …` comme le vrai et garde son
 //! état dans un dossier jetable. Le vrai `claude` n'est jamais lancé.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 

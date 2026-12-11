@@ -2,11 +2,6 @@
 //! n'est pas un dossier de l'espace de travail (un fichier ordinaire) : l'erreur est « dossier déjà
 //! présent », rien ne bouge (fiche 0172).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 
 use application::{NoteStore, StoreError};

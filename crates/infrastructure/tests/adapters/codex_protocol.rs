@@ -3,11 +3,6 @@
 //! doit encore connaître chaque demande, annonce et champ que l'adaptateur emploie, et que les
 //! flux enregistrés et le faux Codex reprennent. Sans Codex installé, le test ne vérifie rien.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::Command;

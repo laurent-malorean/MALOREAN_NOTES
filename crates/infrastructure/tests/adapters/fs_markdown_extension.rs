@@ -5,11 +5,6 @@
 //! un volume qui la distingue (la CI de nuit) ; le cas de deux fichiers distincts ne se joue que
 //! sur ce dernier et passe son tour sur l'autre.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::cell::Cell;
 use std::fs;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};

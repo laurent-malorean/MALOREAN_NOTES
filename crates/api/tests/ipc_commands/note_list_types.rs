@@ -1,10 +1,5 @@
 //! La liste des notes dit le type de contenu de chaque élément (fiche 0125), pour le repère de type.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::Arc;

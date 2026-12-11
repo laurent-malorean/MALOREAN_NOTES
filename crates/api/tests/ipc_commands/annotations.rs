@@ -1,11 +1,6 @@
 //! Les annotations d'une note, appelées comme le fait l'interface : arguments en `camelCase`, texte
 //! montré en entier, positions en unités UTF-16, refus rendus dans la réponse (et non en erreur).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::workspace_window::{call, window};
 
 use serde_json::{Value, json};

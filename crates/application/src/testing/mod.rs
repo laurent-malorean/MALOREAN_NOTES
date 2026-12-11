@@ -1,5 +1,10 @@
 //! Faux en mémoire et tests de contrat, pour les tests des couches.
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "code de test : un échec doit arrêter le test ; déclaré une fois pour tout le module des faux et des tests de contrat, `unwrap` reste refusé dans le code de production (doc/developpement/code.md, « Exceptions aux règles »)"
+)]
+
 pub mod attachment_contract;
 pub mod claude_contract;
 pub mod clipboard_contract;

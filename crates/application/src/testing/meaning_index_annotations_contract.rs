@@ -3,11 +3,6 @@
 //! l'autre : rangé, attendu pour son vecteur, trouvé (`doc/specs/annotations.md`, recherche par le
 //! sens).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use domain::segments::{Segment, SegmentKind, annotated_segments};
 use domain::{MeaningModel, MeaningVector, NotePath};
 

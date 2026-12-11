@@ -1,11 +1,6 @@
 //! La prise locale des outils de l'application et le relais qui la joint (fiche 0040) : un
 //! échange complet, la prise réservée au compte de l'utilisateur, et aucun port réseau ouvert.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::io::{BufRead, BufReader, Cursor, Read, Write};
 use std::os::unix::fs::{FileTypeExt, PermissionsExt};

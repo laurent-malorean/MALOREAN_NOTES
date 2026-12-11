@@ -1,11 +1,6 @@
 //! Tests de contrat des préférences, affichage du panneau des annotations : joués à l'identique sur le faux et sur le
 //! vrai fichier, depuis le contrat des préférences.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use domain::MeaningModel;
 use domain::annotations::AnnotationsPanel;
 

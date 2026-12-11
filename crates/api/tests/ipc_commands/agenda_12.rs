@@ -1,11 +1,6 @@
 //! Les commandes de l'agenda 12, appelées comme le fait l'interface : nom, arguments JSON en camelCase,
 //! erreurs `{ message }` en français (fiche 0104). Le jour du Mac est le 16/11/2026.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::Arc;

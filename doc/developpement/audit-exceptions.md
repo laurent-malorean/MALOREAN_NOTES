@@ -120,7 +120,7 @@ Ni retirées ni ajoutées ; elles sont écrites ici pour être visibles.
 
 ## Faux positifs
 
-- Les 85 `#![expect(clippy::unwrap_used, …)]` ne sont pas redondants avec `allow-unwrap-in-tests` : `clippy.toml` dispense les fonctions de test, mais pas les aides d'un fichier de test ni les modules `testing/` des contrats (compilés avec la fonctionnalité `testing`). Sans elles Clippy échoue (garanti par `unfulfilled_lint_expectations`).
+- Les 85 `#![expect(clippy::unwrap_used, …)]` ne sont pas redondants avec `allow-unwrap-in-tests` : `clippy.toml` dispense les fonctions de test, mais pas les aides d'un fichier de test ni les modules `testing/` des contrats (compilés avec la fonctionnalité `testing`). Sans elles Clippy échoue (garanti par `unfulfilled_lint_expectations`). Depuis le 11/12/2026, elles sont regroupées : une seule par programme de test et une pour `testing/` (`doc/developpement/code.md`, « `unwrap` dans le code de test »).
 - Les trois `ts-expect-error`/`@vite-ignore` des tests ne sont pas des contournements : le premier vérifie qu'un code ne se compile pas.
 - Les entrées `exclude_re` ne sont pas de la mutation écartée « par commodité » : le simulateur de Tauri n'ouvre pas de fenêtre (voir « À décider » pour la part de logique de `choose_export_file`).
 

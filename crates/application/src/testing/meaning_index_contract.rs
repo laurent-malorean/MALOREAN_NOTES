@@ -1,10 +1,5 @@
 //! Contrat de l'index de sens : joué à l'identique sur l'index en mémoire et sur la base SQLite.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use domain::segments::{Segment, segments};
 use domain::{MeaningModel, MeaningVector, NotePath};
 

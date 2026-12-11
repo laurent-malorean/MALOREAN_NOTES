@@ -1,10 +1,5 @@
 //! Le moteur de sens sur de tout petits modèles : les deux familles d'architecture.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 
 use application::testing::meaning_contract::embedder_shape_contract;

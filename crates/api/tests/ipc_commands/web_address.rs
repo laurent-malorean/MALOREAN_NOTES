@@ -2,11 +2,6 @@
 //! Joué aussi hors macOS, pour la mutation de nuit de l'api sous Linux (fiche 0184) : ce test était
 //! dans `ipc_menu.rs`, qui ne joue que sur le Mac.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use api::commands::invoke_handler;

@@ -3,11 +3,6 @@
 //! le texte que l'index garde, les notes, les segments et les vecteurs de sens restent, chaque
 //! segment gardé est un segment de texte ; un index d'un autre format ou incohérent est refait.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::path::Path;
 use std::sync::Arc;
 

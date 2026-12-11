@@ -1,11 +1,6 @@
 //! Les commandes des canvas, appelées comme le fait l'interface : nom, arguments
 //! JSON.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::Arc;

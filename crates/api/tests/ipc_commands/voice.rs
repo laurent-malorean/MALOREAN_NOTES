@@ -1,11 +1,6 @@
 //! Les commandes de la saisie vocale, appelées comme le fait l'interface (nom, arguments JSON),
 //! sur le faux transcripteur (fiche 0103).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::{Arc, Mutex};

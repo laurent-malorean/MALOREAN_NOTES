@@ -1,10 +1,5 @@
 //! Les gestes en attente sur disque : le dossier caché `.pending-gestures/`, que rien ne voit.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 

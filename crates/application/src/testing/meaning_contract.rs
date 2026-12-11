@@ -2,11 +2,6 @@
 //! l'adaptateur réel. Le moteur a deux contrats : celui de la forme (valable pour tout modèle,
 //! même de poids tirés au hasard) et celui du sens (pour les vrais modèles et le faux).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::ops::ControlFlow;
 
 use domain::{MeaningModel, MeaningVector};

@@ -1,10 +1,5 @@
 //! Les commandes des favoris, appelées comme le fait l'interface (fiche 0102).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::Arc;

@@ -1,11 +1,6 @@
 //! Contrat de Codex : joué à l'identique sur le faux et sur l'adaptateur qui lance le programme
 //! `codex` (lui-même remplacé, dans les tests, par un faux Codex qui rejoue un flux enregistré).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::sync::mpsc;
 use std::thread;
 

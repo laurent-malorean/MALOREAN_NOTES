@@ -1,11 +1,6 @@
 //! Les commandes de la colonne Codex, appelées comme le fait l'interface (nom, arguments JSON en
 //! camelCase), sur le faux Codex (fiche 0176) : modèles, tour, arrêt, déconnexion et connexion.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::{Arc, Mutex};
