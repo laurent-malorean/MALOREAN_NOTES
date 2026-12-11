@@ -116,11 +116,12 @@ impl HasErrorText for AssistantError {
             Self::Stopped(_) => {
                 ErrorText::new(key("erreurs-claude-arrete", "erreurs-codex-arrete"))
             }
-            Self::Failed(_, reason) => ErrorText::new(key(
-                "erreurs-claude-sans-reponse",
-                "erreurs-codex-sans-reponse",
-            ))
-            .with("raison", reason),
+            Self::Failed(_, reason) if claude => {
+                ErrorText::new("erreurs-claude-sans-reponse").with("raison", reason)
+            }
+            Self::Failed(_, reason) => {
+                ErrorText::new("erreurs-codex-sans-reponse").with("raison", reason)
+            }
             Self::LogoutFailed(_) => ErrorText::new(key(
                 "erreurs-claude-deconnexion-echouee",
                 "erreurs-codex-deconnexion-echouee",
