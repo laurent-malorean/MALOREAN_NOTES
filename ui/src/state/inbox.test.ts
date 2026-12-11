@@ -6,10 +6,7 @@ import {
   addedText,
   cardText,
   fileOrigin,
-  isCurrentWeek,
-  isoWeekOf,
   itemName,
-  mondayOf,
   plainLine,
   weekDatesText,
 } from "./inbox";
@@ -18,35 +15,10 @@ afterEach(() => setLanguage("fr"));
 
 const spaces = (text: string) => text.replace(/\s/g, " ");
 
-describe("semaines ISO 8601", () => {
-  it("l'année d'une semaine est celle de son jeudi", () => {
-    expect(isoWeekOf(new Date(2026, 11, 10))).toEqual({ year: 2026, number: 50 });
-    expect(isoWeekOf(new Date(2026, 11, 13))).toEqual({ year: 2026, number: 50 });
-    expect(isoWeekOf(new Date(2026, 11, 14))).toEqual({ year: 2026, number: 51 });
-    expect(isoWeekOf(new Date(2025, 11, 29))).toEqual({ year: 2026, number: 1 });
-    expect(isoWeekOf(new Date(2027, 0, 1))).toEqual({ year: 2026, number: 53 });
-    expect(isoWeekOf(new Date(2026, 0, 4))).toEqual({ year: 2026, number: 1 });
-    expect(isoWeekOf(new Date(2026, 0, 5))).toEqual({ year: 2026, number: 2 });
-  });
-
-  it("le lundi d'une semaine, et ses jours du lundi au dimanche", () => {
-    expect(new Date(mondayOf({ year: 2026, number: 50 })).toISOString()).toBe(
-      "2026-12-07T00:00:00.000Z",
-    );
-    expect(new Date(mondayOf({ year: 2026, number: 1 })).toISOString()).toBe(
-      "2025-12-29T00:00:00.000Z",
-    );
-    expect(new Date(mondayOf({ year: 2021, number: 1 })).toISOString()).toBe(
-      "2021-01-04T00:00:00.000Z",
-    );
-    expect(spaces(weekDatesText({ year: 2026, number: 50 }))).toBe("7–13 décembre");
-    expect(spaces(weekDatesText({ year: 2026, number: 49 }))).toBe("30 novembre – 6 décembre");
-  });
-
-  it("la semaine en cours est celle du jour", () => {
-    expect(isCurrentWeek({ year: 2026, number: 50 }, NOW)).toBe(true);
-    expect(isCurrentWeek({ year: 2026, number: 49 }, NOW)).toBe(false);
-    expect(isCurrentWeek({ year: 2025, number: 50 }, NOW)).toBe(false);
+describe("jours d'une semaine", () => {
+  it("du lundi au dimanche donnés par Rust, dans la langue de l'interface", () => {
+    expect(spaces(weekDatesText("2026-12-07", "2026-12-13"))).toBe("7–13 décembre");
+    expect(spaces(weekDatesText("2026-11-30", "2026-12-06"))).toBe("30 novembre – 6 décembre");
   });
 });
 

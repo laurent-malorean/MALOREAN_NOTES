@@ -59,8 +59,8 @@ fn everything_is_refused_while_the_inbox_is_off() {
             .execute(off, InboxAddition::Written("a"))
             .map(drop),
     );
-    inactive(ReadInbox::new(&store).execute(off).map(drop));
-    inactive(ReadInbox::new(&store).count(off).map(drop));
+    inactive(ReadInbox::new(&store, &clock()).execute(off).map(drop));
+    inactive(ReadInbox::new(&store, &clock()).count(off).map(drop));
     inactive(ReadInboxItem::new(&store).execute(off, &item).map(drop));
     inactive(ChangeInboxText::new(&store).execute(off, &item, "b"));
     inactive(DeleteInboxItem::new(&store).execute(off, &item).map(drop));
@@ -217,7 +217,7 @@ fn the_inbox_is_read_by_week_with_its_count_and_its_unreadable_items() {
         ("inbox/plus/loin.md", TEXT_ITEM),
     ]);
     let now = added(&store, InboxAddition::Written("Neuf")).unwrap();
-    let view = ReadInbox::new(&store).execute(on()).unwrap();
+    let view = ReadInbox::new(&store, &clock()).execute(on()).unwrap();
     assert_eq!(view.count, 3);
     let weeks: Vec<(IsoWeek, Vec<String>)> = view
         .weeks
@@ -252,16 +252,23 @@ fn the_inbox_is_read_by_week_with_its_count_and_its_unreadable_items() {
         view.unreadable,
         [(path("inbox/casse.md"), InboxUnreadable::Added)]
     );
-    assert_eq!(ReadInbox::new(&store).count(on()).unwrap(), 3);
+    assert_eq!(
+        view.current,
+        IsoWeek {
+            year: 2026,
+            number: 50
+        }
+    );
+    assert_eq!(ReadInbox::new(&store, &clock()).count(on()).unwrap(), 3);
 }
 
 #[test]
 fn an_inbox_without_its_folder_is_empty() {
     let store = InMemoryNoteStore::default();
-    let view = ReadInbox::new(&store).execute(on()).unwrap();
+    let view = ReadInbox::new(&store, &clock()).execute(on()).unwrap();
     assert_eq!(view.count, 0);
     assert!(view.weeks.is_empty() && view.unreadable.is_empty());
-    assert_eq!(ReadInbox::new(&store).count(on()).unwrap(), 0);
+    assert_eq!(ReadInbox::new(&store, &clock()).count(on()).unwrap(), 0);
 }
 
 #[test]
@@ -375,7 +382,7 @@ fn a_pasted_text_or_address_gives_its_markdown_and_leaves_the_inbox() {
         paste("inbox/b.md", "cahier.md").unwrap(),
         "[Le titre](https://a.org)"
     );
-    assert_eq!(ReadInbox::new(&store).count(on()).unwrap(), 0);
+    assert_eq!(ReadInbox::new(&store, &clock()).count(on()).unwrap(), 0);
     assert_eq!(content(&store, "voyage.md"), "# Voyage\n");
 }
 

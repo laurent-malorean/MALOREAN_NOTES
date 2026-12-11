@@ -2,12 +2,18 @@
 // les éléments groupés par année puis par semaine (« Semaine 50 · 7–13 décembre », marque « cette semaine », nombre
 // d'éléments), une carte par élément, l'encadré des éléments illisibles, ou l'état vide. L'ordre et les groupes viennent
 // de Rust ; la liste ne calcule que des textes.
-import type { InboxItemItem, InboxKindItem, InboxUnreadableItem, InboxViewItem } from "../bridge";
+import type {
+  InboxItemItem,
+  InboxKindItem,
+  InboxUnreadableItem,
+  InboxViewItem,
+  InboxWeekItem,
+} from "../bridge";
 import { t } from "../i18n";
 import { iconButton, textButton } from "../components/base/button";
 import { h } from "../components/base/element";
 import { type AppIcon, appIcon } from "../components/base/icon";
-import { addedText, cardText, isCurrentWeek, weekDatesText } from "../state/inbox";
+import { addedText, cardText, weekDatesText } from "../state/inbox";
 
 /** Ce que la liste demande à l'écran. */
 export interface InboxListActions {
@@ -171,15 +177,14 @@ function card(item: InboxItemItem, now: Date, actions: InboxListActions): HTMLEl
 const count = (number: number) => t("inbox-elements", { nombre: number });
 
 /** L'en-tête d'une semaine : son numéro, ses jours, « cette semaine », son nombre d'éléments. */
-function weekHead(year: number, number: number, items: number, now: Date): HTMLElement {
+function weekHead(week: InboxWeekItem): HTMLElement {
   const head = h("h4", "inbox-week");
   head.append(
-    h("span", "inbox-week-number", t("inbox-semaine", { numero: number })),
-    h("span", "inbox-week-dates", weekDatesText({ year, number })),
+    h("span", "inbox-week-number", t("inbox-semaine", { numero: week.number })),
+    h("span", "inbox-week-dates", weekDatesText(week.monday, week.sunday)),
   );
-  if (isCurrentWeek({ year, number }, now))
-    head.append(h("span", "inbox-week-now", t("inbox-cette-semaine")));
-  head.append(h("span", "inbox-week-count", count(items)));
+  if (week.current) head.append(h("span", "inbox-week-now", t("inbox-cette-semaine")));
+  head.append(h("span", "inbox-week-count", count(week.items.length)));
   return head;
 }
 
@@ -238,7 +243,7 @@ export function inboxList(view: InboxViewItem, now: Date, actions: InboxListActi
       element.append(h("h3", "inbox-year", String(year)));
     }
     const group = h("section", "inbox-week-group");
-    group.append(weekHead(week.year, week.number, week.items.length, now));
+    group.append(weekHead(week));
     group.append(...week.items.map((item) => card(item, now, actions)));
     element.append(group);
   }

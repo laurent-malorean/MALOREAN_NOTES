@@ -2,7 +2,6 @@
 // l'autre comme les fichiers et les préférences de Rust, rangés par semaine à la lecture. Version simplifiée des règles
 // du domaine Rust (sorte d'un texte, fichiers acceptés), testées côté Rust.
 import type { InboxItemItem, InboxViewItem } from "../src/bridge";
-import { isoWeekOf } from "../src/state/inbox";
 
 const SETTINGS_KEY = "fake.inbox-settings";
 const ITEMS_KEY = "fake.inbox-items";
@@ -69,14 +68,29 @@ function addFile(name: string, content: string) {
   return added({ ...empty, kind, file: `${stem}.assets/${name}`, fileName: name });
 }
 
+const DAY_MS = 86_400_000;
+const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
+
+/** La semaine ISO 8601 du jour local `date`, comme Rust la donne : année de son jeudi, numéro, lundi et dimanche. */
+function weekOf(date: Date) {
+  const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  const weekday = new Date(day).getUTCDay() || 7;
+  const monday = day - (weekday - 1) * DAY_MS;
+  const thursday = new Date(monday + 3 * DAY_MS);
+  const year = thursday.getUTCFullYear();
+  const number = Math.floor((thursday.getTime() - Date.UTC(year, 0, 1)) / (7 * DAY_MS)) + 1;
+  return { year, number, monday: isoDay(monday), sunday: isoDay(monday + 6 * DAY_MS) };
+}
+
 function read(): InboxViewItem {
+  const current = weekOf(new Date());
   const all = items().sort((a, b) => b.added.localeCompare(a.added));
   const weeks: InboxViewItem["weeks"] = [];
   for (const item of all) {
-    const week = isoWeekOf(new Date(item.added));
+    const week = weekOf(new Date(item.added));
     const last = weeks.at(-1);
-    if (last?.year === week.year && last.number === week.number) last.items.push(item);
-    else weeks.push({ ...week, items: [item] });
+    if (last?.monday === week.monday) last.items.push(item);
+    else weeks.push({ ...week, current: week.monday === current.monday, items: [item] });
   }
   return { count: all.length, weeks, unreadable: [] };
 }
