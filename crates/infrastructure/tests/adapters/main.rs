@@ -24,6 +24,7 @@ mod connection_command;
 mod connection_keys;
 mod connection_socket;
 mod daily_note;
+mod executable_script;
 mod fs_agenda_12;
 mod fs_attachment_case;
 mod fs_attachments;

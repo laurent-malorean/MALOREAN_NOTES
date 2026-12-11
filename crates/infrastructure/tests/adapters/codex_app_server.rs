@@ -9,7 +9,6 @@
 )]
 
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::time::Duration;
 
@@ -27,6 +26,8 @@ use domain::external_servers::{ExternalServer, ServerName, ServerState};
 use infrastructure::{AppToolsRelay, CodexAppServer};
 use serde_json::Value;
 use tempfile::TempDir;
+
+use crate::executable_script::executable_script;
 
 /// Un tour enregistré avec le vrai Codex : outil de l'application, sous-agent, recherche sur le
 /// web, modification de deux fichiers (l'un hors de l'espace de travail), réponse.
@@ -60,7 +61,7 @@ impl FakeCodex {
         fs::write(folder.path().join("models.json"), MODELS).unwrap();
         fs::write(folder.path().join("servers.jsonl"), SERVERS).unwrap();
         let script = folder.path().join("codex");
-        fs::write(
+        executable_script(
             &script,
             format!(
                 "#!/bin/sh\nprintf '%s\\n' \"$@\" >> '{dir}/args'\n\
@@ -77,9 +78,7 @@ impl FakeCodex {
                  printf '%s\\n%s\\n%s\\n' \"$first\" \"$second\" \"$third\" > '{dir}/input'\n\
                  cat '{dir}/stream.jsonl'\n{ending}\ncat >> '{dir}/input'\n"
             ),
-        )
-        .unwrap();
-        fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+        );
         Self {
             codex: CodexAppServer::new(script),
             folder,

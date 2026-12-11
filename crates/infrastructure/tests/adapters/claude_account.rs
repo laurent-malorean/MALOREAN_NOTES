@@ -8,7 +8,6 @@
 )]
 
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
 
 use application::testing::claude_contract::{ClaudeAccounts, claude_account_contract};
 use application::testing::waiting::WAITING_LIMIT;
@@ -17,6 +16,8 @@ use application::{
 };
 use infrastructure::ClaudeCodeCli;
 use tempfile::TempDir;
+
+use crate::executable_script::executable_script;
 
 /// Ce que le vrai `claude auth login` écrit (2.1.311), adresse remplacée.
 const ADDRESS: &str = "https://claude.ai/oauth/authorize?code=true&state=faux";
@@ -51,7 +52,7 @@ impl FakeClaude {
         )
         .unwrap();
         let script = folder.path().join("claude");
-        fs::write(
+        executable_script(
             &script,
             format!(
                 "#!/bin/sh\nd='{dir}'\nprintf '%s ' \"$@\" >> \"$d/calls\"; echo >> \"$d/calls\"\n\
@@ -67,9 +68,7 @@ impl FakeClaude {
                    echo 'Login successful.';;\n\
                  esac\n"
             ),
-        )
-        .unwrap();
-        fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+        );
         Self {
             claude: ClaudeCodeCli::new(script),
             folder,

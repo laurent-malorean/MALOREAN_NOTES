@@ -9,7 +9,6 @@
 
 use std::fs;
 use std::io::Write;
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use application::testing::writing_contract::writing_assistant_contract;
@@ -18,20 +17,20 @@ use domain::writing::{Passages, WritingAction};
 use infrastructure::{AppleWritingAssistant, WRITING_HELPER};
 use tempfile::TempDir;
 
+use crate::executable_script::executable_script;
+
 /// Un assistant Swift remplacé par un script qui garde sa commande et son entrée, puis répond
 /// `reply`.
 fn scripted(reply: &str) -> (TempDir, AppleWritingAssistant) {
     let folder = TempDir::new().unwrap();
     let script = folder.path().join("helper.sh");
     let dir = folder.path().display();
-    fs::write(
+    executable_script(
         &script,
         format!(
             "#!/bin/sh\necho \"$1\" > '{dir}/command'\ncat > '{dir}/input'\nprintf '%s' '{reply}'\n"
         ),
-    )
-    .unwrap();
-    fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+    );
     (folder, AppleWritingAssistant::new(script))
 }
 

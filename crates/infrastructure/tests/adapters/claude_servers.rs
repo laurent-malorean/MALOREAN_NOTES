@@ -9,7 +9,6 @@
 )]
 
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
 
 use application::testing::claude_contract::{ClaudeServers, claude_servers_contract};
 use application::{ClaudeCode, ClaudeError, ClaudeTurn, WorkspaceLocation};
@@ -17,6 +16,8 @@ use domain::claude::{ChangesAfterWeb, TurnSettings};
 use domain::external_servers::{ExternalServer, ServerName, ServerState};
 use infrastructure::ClaudeCodeCli;
 use tempfile::TempDir;
+
+use crate::executable_script::executable_script;
 
 /// Ce que dit le vrai `claude mcp list`, les adresses raccourcies.
 const LIST: &str = "Checking MCP server health…
@@ -69,7 +70,7 @@ impl FakeClaude {
         fs::write(folder.path().join("mcp_list"), list).unwrap();
         fs::write(folder.path().join("mcp_get_mon-serveur"), GET).unwrap();
         let script = folder.path().join("claude");
-        fs::write(
+        executable_script(
             &script,
             format!(
                 "#!/bin/sh\n[ \"$1\" = --help ] && exec cat '{dir}/help'\n\
@@ -82,9 +83,7 @@ impl FakeClaude {
                  printf '%s\\n' \"$@\" > '{dir}/args'\ncat > '{dir}/input'\n\
                  echo '{SUMMARY}'\n"
             ),
-        )
-        .unwrap();
-        fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+        );
         Self {
             claude: ClaudeCodeCli::new(script),
             folder,
