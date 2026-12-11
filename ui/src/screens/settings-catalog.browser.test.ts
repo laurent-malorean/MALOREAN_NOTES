@@ -111,7 +111,7 @@ describe("l'écran de réglages lit ses textes dans le catalogue", () => {
       [...dialog.querySelectorAll(`#settings-panel-${index} legend`)].map((l) => l.textContent);
     expect(panel(0)).toEqual(["Display"]);
     expect(panel(1)).toEqual(["Writing", "Templates", "Journal"]);
-    expect(dialog.querySelector("#settings-panel-1 .setting-check label")?.textContent).toBe(
+    expect(dialog.querySelector("#settings-panel-1 .setting-leading label")?.textContent).toBe(
       "Create today's note at launch",
     );
     expect(dialog.querySelector("#settings-panel-1 select option")?.textContent).toBe("None");

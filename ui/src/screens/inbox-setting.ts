@@ -3,7 +3,7 @@
 // explication, puis le dossier `inbox/`, montré mais pas modifiable : son nom est fixe.
 import type { InboxSettingsItem } from "../bridge";
 import { t } from "../i18n";
-import { checkbox } from "../components/base/choice-input";
+import { checkboxRow, settingText } from "../components/assembled/settings-controls";
 import { h } from "../components/base/element";
 import "./inbox.css";
 
@@ -13,31 +13,19 @@ export const INBOX_FOLDER = "inbox/";
 /** Change les réglages ; dit si Rust les a gardés. */
 export type InboxSettingsChange = (next: InboxSettingsItem) => Promise<boolean>;
 
-function paragraph(id: string, text: string): HTMLParagraphElement {
-  const element = h("p", "setting-help", text);
-  element.id = id;
-  return element;
-}
-
 /** La ligne de la case « Activer l'Inbox » : un refus de Rust la remet comme avant. */
 function activeLine(settings: InboxSettingsItem, change: InboxSettingsChange): HTMLElement {
   let kept = settings;
-  const box = checkbox({ id: "setting-inboxActive", name: "inboxActive" });
-  box.checked = kept.active;
-  const label = h("label", "", t("inbox-activer"));
-  label.htmlFor = box.id;
-  const help = paragraph(`${box.id}-help`, t("inbox-activer-aide"));
-  box.setAttribute("aria-describedby", help.id);
-  box.addEventListener("change", () => {
-    const next = { ...kept, active: box.checked };
-    void change(next).then((accepted) => {
+  return checkboxRow({
+    ...{ id: "setting-inboxActive", name: "inboxActive", checked: kept.active },
+    ...{ label: t("inbox-activer"), help: t("inbox-activer-aide") },
+    change: async (active) => {
+      const next = { ...kept, active };
+      const accepted = await change(next);
       if (accepted) kept = next;
-      box.checked = kept.active;
-    });
-  });
-  const line = h("div", "setting setting-row");
-  line.append(label, box, help);
-  return line;
+      return accepted;
+    },
+  }).element;
 }
 
 /** La ligne du dossier : son nom, en lecture seule, et où il est. */
@@ -46,7 +34,7 @@ function folderLine(): HTMLElement {
   name.id = "setting-inboxFolder-name";
   const folder = h("output", "inbox-settings-folder", INBOX_FOLDER);
   folder.setAttribute("aria-labelledby", name.id);
-  const help = paragraph("setting-inboxFolder-help", t("inbox-dossier-aide"));
+  const help = settingText("setting-inboxFolder-help", "setting-help", t("inbox-dossier-aide"));
   folder.setAttribute("aria-describedby", help.id);
   const line = h("div", "setting setting-row");
   line.append(name, folder, help);

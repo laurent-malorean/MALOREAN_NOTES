@@ -6,7 +6,8 @@ import { t } from "../i18n";
 import { TapDetector, tapShortcutOf } from "../state/tap-shortcut";
 import { macSymbols, recordKey } from "../state/voice-shortcut";
 import { textButton } from "../components/base/button";
-import { checkbox } from "../components/base/choice-input";
+import { checkboxRow } from "../components/assembled/settings-controls";
+import { h } from "../components/base/element";
 
 /** Ce que l'utilisateur peut demander depuis l'onglet : chacun est lancé par l'application, qui relit ensuite l'état. */
 export interface VoiceSettingActions {
@@ -61,13 +62,6 @@ export interface VoiceSetting {
 const SELECT_ID = "setting-voiceLanguage";
 const SHORTCUT_ID = "setting-voiceShortcut";
 const BEEPS_ID = "setting-voiceBeeps";
-
-function paragraph(className: string, content = ""): HTMLParagraphElement {
-  const element = document.createElement("p");
-  element.className = className;
-  element.textContent = content;
-  return element;
-}
 
 function button(text: string, onClick: () => void): HTMLButtonElement {
   const element = textButton(text, { look: "tool" });
@@ -146,9 +140,9 @@ function shortcutLine(actions: VoiceSettingActions) {
   const row = document.createElement("div");
   row.className = "shortcut-row";
   row.append(key, reset);
-  const help = paragraph("setting-help", t("saisie-vocale-raccourci-aide"));
+  const help = h("p", "setting-help", t("saisie-vocale-raccourci-aide"));
   help.id = `${SHORTCUT_ID}-help`;
-  const error = paragraph("setting-error");
+  const error = h("p", "setting-error");
   error.setAttribute("role", "alert");
   const line = document.createElement("div");
   line.className = "setting";
@@ -195,18 +189,13 @@ function shortcutLine(actions: VoiceSettingActions) {
 
 /** La case des bips, avec son aide. */
 function beepsLine(actions: VoiceSettingActions) {
-  const box = checkbox({ id: BEEPS_ID, name: "voiceBeeps" });
-  box.setAttribute("aria-describedby", `${BEEPS_ID}-help`);
-  box.addEventListener("change", () => actions.chooseBeeps(box.checked));
-  const label = document.createElement("label");
-  label.htmlFor = BEEPS_ID;
-  label.textContent = t("saisie-vocale-bips-etiquette");
-  const help = paragraph("setting-help", t("saisie-vocale-bips-aide"));
-  help.id = `${BEEPS_ID}-help`;
-  const line = document.createElement("div");
-  line.className = "setting voice-beeps";
-  line.append(box, label, help);
-  return { line, show: (beeps: boolean) => void (box.checked = beeps) };
+  const beeps = checkboxRow({
+    ...{ id: BEEPS_ID, name: "voiceBeeps", checked: false, layout: "leading" },
+    ...{ label: t("saisie-vocale-bips-etiquette"), help: t("saisie-vocale-bips-aide") },
+    className: "voice-beeps",
+    change: (checked) => (actions.chooseBeeps(checked), true),
+  });
+  return { line: beeps.element, show: beeps.show };
 }
 
 /** La partie « Saisie vocale » de l'écran de réglages. */
@@ -222,7 +211,7 @@ export function voiceGroup(actions: VoiceSettingActions): VoiceSetting {
   select.addEventListener("change", () =>
     actions.choose(select.value === "" ? null : select.value),
   );
-  const help = paragraph("setting-help", t("saisie-vocale-langue-aide"));
+  const help = h("p", "setting-help", t("saisie-vocale-langue-aide"));
   select.setAttribute("aria-describedby", "setting-voiceLanguage-help");
   help.id = "setting-voiceLanguage-help";
   const line = document.createElement("div");
@@ -231,7 +220,7 @@ export function voiceGroup(actions: VoiceSettingActions): VoiceSetting {
   const status = document.createElement("p");
   status.className = "voice-status";
   status.setAttribute("role", "status");
-  const failure = paragraph("setting-error");
+  const failure = h("p", "setting-error");
   failure.setAttribute("role", "alert");
   const buttons = document.createElement("div");
   buttons.className = "favorites-actions";
@@ -242,7 +231,7 @@ export function voiceGroup(actions: VoiceSettingActions): VoiceSetting {
   const element = document.createElement("fieldset");
   element.append(
     ...[legend, line, status, failure, buttons, shortcut.line, beeps.line],
-    paragraph("setting-help", t("saisie-vocale-confidentialite")),
+    h("p", "setting-help", t("saisie-vocale-confidentialite")),
   );
   const showChoices = (choices: VoiceChoices | null) => {
     shortcut.line.hidden = choices === null;

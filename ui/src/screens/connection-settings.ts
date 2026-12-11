@@ -5,6 +5,7 @@ import type { AiWorkspaceItem, ConnectionInfo, ConnectionKeyItem } from "../brid
 import { t } from "../i18n";
 import { textButton } from "../components/base/button";
 import { checkbox } from "../components/base/choice-input";
+import { h } from "../components/base/element";
 
 /** Les fichiers où coller les blocs de configuration (documentation de Claude Code et de Codex). */
 export const CLAUDE_CONFIG_FILE = ".mcp.json";
@@ -42,17 +43,6 @@ export interface ConnectionHandlers {
 
 /** Combien de temps le bouton « Copier » dit « Copié » avant de redevenir « Copier ». */
 export const COPIED_FOR_MS = 2000;
-
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  text: string,
-): HTMLElementTagNameMap[K] {
-  const created = document.createElement(tag);
-  created.className = className;
-  created.textContent = text;
-  return created;
-}
 
 function button(text: string, label: string, onClick: () => void): HTMLButtonElement {
   const created = textButton(text, { look: "tool", label });
@@ -96,13 +86,13 @@ function copyable(
   copy: () => Promise<boolean>,
   where?: Where,
 ): HTMLElement {
-  const block = element("div", "connection-copyable", "");
-  const body = element(tag, "connection-text", text);
+  const block = h("div", "connection-copyable", "");
+  const body = h(tag, "connection-text", text);
   body.setAttribute("aria-label", title);
-  block.append(element("p", "setting-help", title));
+  block.append(h("p", "setting-help", title));
   if (where) {
-    const line = element("p", "setting-help connection-where", where.before);
-    line.append(element("code", "", where.file), where.after);
+    const line = h("p", "setting-help connection-where", where.before);
+    line.append(h("code", "", where.file), where.after);
     block.append(line);
   }
   block.append(body, copyButton(title, copy));
@@ -114,31 +104,31 @@ function workspaceChecks(
   workspaces: readonly AiWorkspaceItem[] | null,
   handlers: ConnectionHandlers,
 ): HTMLElement {
-  const block = element("div", "allowed-workspaces", "");
+  const block = h("div", "allowed-workspaces", "");
   block.append(
-    element("p", "setting-help allowed-workspaces-title", t("reglages-branchement-espaces-titre")),
+    h("p", "setting-help allowed-workspaces-title", t("reglages-branchement-espaces-titre")),
   );
-  block.append(element("p", "setting-help", t("reglages-branchement-espaces-aide")));
+  block.append(h("p", "setting-help", t("reglages-branchement-espaces-aide")));
   if (!workspaces) {
-    block.append(element("p", "setting-help", t("reglages-branchement-espaces-lecture")));
+    block.append(h("p", "setting-help", t("reglages-branchement-espaces-lecture")));
   } else if (workspaces.length === 0) {
-    block.append(element("p", "setting-help", t("reglages-branchement-espaces-vide")));
+    block.append(h("p", "setting-help", t("reglages-branchement-espaces-vide")));
   }
   for (const workspace of workspaces ?? []) {
     const box = checkbox({ checked: workspace.allowed });
     box.addEventListener("change", () => handlers.allow(workspace.name, box.checked));
     const label = document.createElement("label");
     label.className = "allowed-workspace";
-    label.append(box, element("span", "", workspace.name));
+    label.append(box, h("span", "", workspace.name));
     block.append(label);
   }
-  block.append(element("p", "setting-help connection-web-notice", t("reglages-branchement-web")));
+  block.append(h("p", "setting-help connection-web-notice", t("reglages-branchement-web")));
   return block;
 }
 
 function withKey(key: ConnectionKeyItem, handlers: ConnectionHandlers): HTMLElement[] {
   return [
-    element("p", "setting-help", t("reglages-branchement-cle-creee", { date: key.createdOn })),
+    h("p", "setting-help", t("reglages-branchement-cle-creee", { date: key.createdOn })),
     copyable(t("reglages-branchement-cle"), key.secret, "code", () => handlers.copy("key")),
     copyable(
       t("reglages-branchement-config-claude"),
@@ -174,9 +164,9 @@ export function renderConnectionSettings(
 ): void {
   const legend = document.createElement("legend");
   legend.textContent = t("reglages-categorie-branchement");
-  const purpose = element("p", "setting-help", t("reglages-branchement-objet"));
+  const purpose = h("p", "setting-help", t("reglages-branchement-objet"));
   const body = !info
-    ? [element("p", "setting-help", t("reglages-branchement-lecture"))]
+    ? [h("p", "setting-help", t("reglages-branchement-lecture"))]
     : info.key
       ? withKey(info.key, handlers)
       : [button(t("reglages-branchement-creer"), t("reglages-branchement-creer"), handlers.create)];

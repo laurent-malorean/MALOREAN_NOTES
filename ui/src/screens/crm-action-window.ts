@@ -1,5 +1,5 @@
-// La fenêtre d'une action (fiche 0062, spécification § 8) : un panneau à droite de la fenêtre de
-// l'application, qui crée, modifie, change le statut ou supprime une action. Une action existante
+// La fenêtre d'une action (fiche 0062, spécification § 8) : la fenêtre d'action du design system
+// (`components/assembled/action-window`), qui crée, modifie, change le statut ou supprime une action. Une action existante
 // s'enregistre à chaque geste (Rust écrit, l'écran relit) ; une nouvelle garde un brouillon et ne
 // s'écrit qu'à « Enregistrer ». La mise à jour venue d'ailleurs attend la fin d'une saisie (§ 10).
 import type { CrmActionChangeItem, CrmActionDraftItem, CrmItem } from "../bridge";
@@ -30,8 +30,11 @@ import {
   type WindowModel,
 } from "./crm-action-fields";
 import { linkedNotesSection, tagsSection } from "./crm-action-links";
+import {
+  openActionWindow,
+  type ActionWindow as Frame,
+} from "../components/assembled/action-window";
 import { actionButton } from "../components/base/button";
-import { h } from "../components/base/element";
 import { panelMicrophone } from "./crm-dom";
 import "./crm-action-window.css";
 
@@ -102,9 +105,8 @@ interface KeptFocus {
 }
 
 class Window implements ActionWindow {
-  private readonly root = h("div", "crm-aw");
-  private readonly panel = h("aside", "crm-aw-panel");
-  private readonly body = h("div", "crm-aw-body");
+  private readonly frame: Frame;
+  private readonly body: HTMLElement;
   private readonly drafts = new Map<string, string>();
   private crm: CrmItem;
   private draft: ActionFields;
@@ -114,6 +116,8 @@ class Window implements ActionWindow {
   private adding: string | null = null;
   private pointerDown = false;
   private open = true;
+  /** La fenêtre se ferme sans enregistrer ce qui est tapé (action disparue, enregistrée ou supprimée). */
+  private discarding = false;
   private saving = false;
   private readonly actions: WindowActions;
 
@@ -127,26 +131,28 @@ class Window implements ActionWindow {
     // Le CRM n'ouvre une action existante que si elle y est (`createActionWindow`).
     this.shown = this.model() as WindowModel;
     this.actions = this.makeActions();
-    this.panel.tabIndex = -1;
-    this.panel.setAttribute("aria-label", this.name === null ? newTitle() : existingTitle());
-    this.panel.append(this.head(), this.body, this.foot());
-    const backdrop = h("div", "crm-aw-backdrop");
-    backdrop.addEventListener("click", () => this.close());
-    this.root.append(backdrop, this.panel);
-    this.root.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      event.stopPropagation();
-      this.close();
+    this.frame = openActionWindow({
+      title: this.name === null ? newTitle() : existingTitle(),
+      className: "crm-aw",
+      headTools: [panelMicrophone()],
+      body: [],
+      ...this.foot(),
+      // Fermée par la croix, Échap ou le fond : ce qui est tapé d'une action existante est enregistré d'abord.
+      closing: () => {
+        if (!this.discarding && this.name !== null) this.commitTyped();
+      },
+      closed: () => this.closed(),
     });
-    this.root.addEventListener("pointerdown", () => (this.pointerDown = true), true);
-    this.root.addEventListener("focusout", () => setTimeout(this.settle, 0));
+    this.body = this.frame.body;
+    const panel = this.frame.panel;
+    panel.addEventListener("pointerdown", () => (this.pointerDown = true), true);
+    panel.addEventListener("focusout", () => setTimeout(this.settle, 0));
     document.addEventListener("pointerup", this.released);
     document.addEventListener("pointercancel", this.released);
     this.render(this.shown);
-    document.body.append(this.root);
     // Une nouvelle action commence par son titre ; une action existante n'a pas de champ en cours de saisie.
-    const title = this.panel.querySelector<HTMLElement>('[data-field="title"]');
-    (this.name === null && title !== null ? title : this.panel).focus();
+    const title = panel.querySelector<HTMLElement>('[data-field="title"]');
+    if (this.name === null && title !== null) title.focus();
   }
 
   get name(): string | null {
@@ -168,9 +174,7 @@ class Window implements ActionWindow {
   }
 
   close(): void {
-    if (!this.open) return;
-    if (this.name !== null) this.commitTyped();
-    this.dispose();
+    this.frame.close();
   }
 
   /** Le modèle de ce qui doit être montré ; `null` si l'action montrée n'existe plus. */
@@ -181,39 +185,29 @@ class Window implements ActionWindow {
     return { crm: this.crm, fields: fieldsOf(action, this.crm), action };
   }
 
+  /** Ferme la fenêtre sans enregistrer ce qui est tapé. */
   private dispose(): void {
+    this.discarding = true;
+    this.frame.close();
+  }
+
+  private closed(): void {
     this.open = false;
     document.removeEventListener("pointerup", this.released);
     document.removeEventListener("pointercancel", this.released);
-    this.root.remove();
     this.env.closed();
   }
 
-  private head(): HTMLElement {
-    const head = h("header", "crm-aw-head");
-    const close = actionButton("crm-aw-close link", closeText());
-    close.addEventListener("click", () => this.close());
-    const tools = h("div", "crm-aw-head-tools");
-    tools.append(panelMicrophone(), close);
-    head.append(
-      h("h2", "crm-aw-heading", this.name === null ? newTitle() : existingTitle()),
-      tools,
-    );
-    return head;
-  }
-
-  private foot(): HTMLElement {
-    const foot = h("footer", "crm-aw-foot");
+  /** Le pied : « Enregistrer » une nouvelle action, à droite ; « Supprimer » une action existante, à gauche. */
+  private foot(): { footStart: HTMLElement[]; footEnd: HTMLElement[] } {
     if (this.name === null) {
       const save = actionButton("crm-aw-save-action", saveText());
       save.addEventListener("click", () => void this.save());
-      foot.append(save);
-    } else {
-      const remove = actionButton("crm-aw-delete danger", deleteText());
-      remove.addEventListener("click", () => void this.remove());
-      foot.append(remove);
+      return { footStart: [], footEnd: [save] };
     }
-    return foot;
+    const remove = actionButton("crm-aw-delete danger", deleteText());
+    remove.addEventListener("click", () => void this.remove());
+    return { footStart: [remove], footEnd: [] };
   }
 
   /** Dessine le modèle ; le défilement, le champ qui a le curseur et le texte d'ajout sont retrouvés. */
@@ -257,7 +251,7 @@ class Window implements ActionWindow {
   /** Un champ de texte a le curseur : une saisie est en cours. Un champ d'ajout (`data-draft`) garde son texte à part : il ne retient pas le dessin, sinon la liste qu'on vient d'ajouter n'apparaîtrait qu'en quittant le champ. */
   private typing(): boolean {
     const active = document.activeElement;
-    if (!(active instanceof HTMLElement) || !this.root.contains(active)) return false;
+    if (!(active instanceof HTMLElement) || !this.frame.panel.contains(active)) return false;
     if (active.dataset.draft !== undefined) return false;
     return (
       active instanceof HTMLTextAreaElement ||

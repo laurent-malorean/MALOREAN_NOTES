@@ -1,8 +1,9 @@
 // Texte Markdown d'une ligne rendu en éléments mis en forme, sans les marques de syntaxe.
 import { markdownLanguage } from "@codemirror/lang-markdown";
 import type { SyntaxNode } from "@lezer/common";
+import { h, type NonButtonTag } from "../../components/base/element";
 
-const ELEMENT_FOR: Readonly<Record<string, string>> = {
+const ELEMENT_FOR: Readonly<Record<string, NonButtonTag>> = {
   StrongEmphasis: "strong",
   Emphasis: "em",
   Strikethrough: "s",
@@ -18,7 +19,7 @@ const TEXT_END = "]";
 function append(target: Node, node: SyntaxNode, text: string) {
   if (HIDDEN.has(node.name)) return;
   const tag = ELEMENT_FOR[node.name];
-  const container = tag ? document.createElement(tag) : target;
+  const container = tag ? h(tag, "") : target;
   let position = node.from;
   for (let child = node.firstChild; child; child = child.nextSibling) {
     container.appendChild(document.createTextNode(text.slice(position, child.from)));

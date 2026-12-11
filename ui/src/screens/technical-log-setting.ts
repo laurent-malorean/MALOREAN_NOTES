@@ -6,6 +6,7 @@ import type { AppBuildItem } from "../bridge";
 import { t } from "../i18n";
 import "./technical-log.css";
 import { textButton } from "../components/base/button";
+import { h } from "../components/base/element";
 
 /** Où en est la lecture du dossier du journal. */
 export type TechnicalLogState =
@@ -31,40 +32,29 @@ function commitText({ commit, modified }: AppBuildItem): string {
   return modified ? t("reglages-journal-technique-commit-modifie", { commit }) : commit;
 }
 
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const created = document.createElement(tag);
-  created.className = className;
-  if (text !== undefined) created.textContent = text;
-  return created;
-}
-
 /** Une ligne « intitulé, valeur » (liste de définition) : la valeur est un texte à lire et à copier, sa classe la retrouve. */
 function valueRow(valueClass: string, label: string): [HTMLElement, HTMLElement] {
-  const row = element("dl", "technical-log-row");
-  const value = element("dd", `technical-log-value ${valueClass}`);
-  row.append(element("dt", "technical-log-label", label), value);
+  const row = h("dl", "technical-log-row");
+  const value = h("dd", `technical-log-value ${valueClass}`);
+  row.append(h("dt", "technical-log-label", label), value);
   return [row, value];
 }
 
 /** La partie, vide de son état : `open` ouvre le dossier du journal dans le Finder ; `show` dit où en est la lecture du dossier. */
 export function technicalLogGroup(open: () => void): TechnicalLogSetting {
-  const fieldset = element("fieldset", "technical-log");
-  const legend = element("legend", "", t("reglages-categorie-journal-technique"));
-  const purpose = element("p", "setting-help", t("reglages-journal-technique-objet"));
-  const label = element("dt", "technical-log-label", t("reglages-journal-technique-dossier"));
-  const folder = element("dd", "technical-log-folder");
-  const error = element("p", "setting-error");
+  const fieldset = h("fieldset", "technical-log");
+  const legend = h("legend", "", t("reglages-categorie-journal-technique"));
+  const purpose = h("p", "setting-help", t("reglages-journal-technique-objet"));
+  const label = h("dt", "technical-log-label", t("reglages-journal-technique-dossier"));
+  const folder = h("dd", "technical-log-folder");
+  const error = h("p", "setting-error");
   error.setAttribute("role", "alert");
   const button = textButton(t("reglages-journal-technique-ouvrir"), {
     look: "tool",
     help: t("reglages-journal-technique-ouvrir-aide"),
   });
   button.addEventListener("click", open);
-  const row = element("dl", "technical-log-row");
+  const row = h("dl", "technical-log-row");
   row.append(label, folder);
   const [versionRow, version] = valueRow(
     "technical-log-version",
@@ -74,7 +64,7 @@ export function technicalLogGroup(open: () => void): TechnicalLogSetting {
     "technical-log-commit",
     t("reglages-journal-technique-commit"),
   );
-  const buildError = element("p", "setting-error technical-log-build-error");
+  const buildError = h("p", "setting-error technical-log-build-error");
   buildError.setAttribute("role", "alert");
   fieldset.append(legend, purpose, versionRow, commitRow, buildError, row, error, button);
   const show = (state: TechnicalLogState) => {

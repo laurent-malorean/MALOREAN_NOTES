@@ -103,7 +103,7 @@ test("fiche de personne : champs, notes, changer d'entreprise", async ({ page })
   await expect(page.locator(".crm-aw")).toHaveCount(0);
   await openJean(page);
   await click(page, "Nouvelle action");
-  await expect(page.locator(".crm-aw-heading")).toHaveText("Nouvelle action");
+  await expect(page.locator(".action-window-title")).toHaveText("Nouvelle action");
   await expect(page.locator(".crm-aw-people")).toContainText("Jean Dupont");
   await page.keyboard.press("Escape");
   await openJean(page);
@@ -113,7 +113,7 @@ test("fiche de personne : champs, notes, changer d'entreprise", async ({ page })
   await expect(page.locator(".crm-fiche-company .crm-name")).toHaveText("NODATA");
   expect(await savedContent(page, "clients/personnes/jean-dupont.md")).not.toContain("entreprise:");
   // Un clic à côté ferme le panneau ; Échap aussi.
-  await page.locator(".crm-aw-backdrop").click({ position: { x: 10, y: 10 } });
+  await page.locator(".action-window-backdrop").click({ position: { x: 10, y: 10 } });
   await expect(page.locator(".crm-fp")).toHaveCount(0);
   await openJean(page);
   await expect(page.locator(".crm-fp")).toHaveCount(1);

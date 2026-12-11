@@ -31,6 +31,7 @@ import {
 } from "./claude-input-bar-view";
 import { buttonSlot, iconButton, placeButtons, textButton } from "../components/base/button";
 import { composingKey } from "../components/base/composition";
+import { h } from "../components/base/element";
 
 export interface ClaudeColumnHandlers
   extends Omit<InputBarHandlers, "showAgentMap">, ConversationTabsHandlers {
@@ -184,13 +185,6 @@ function columnButtons({ id, texts, icon, command }: ColumnAssistant) {
   };
 }
 
-function element(tag: string, className: string, text = ""): HTMLElement {
-  const created = document.createElement(tag);
-  created.className = className;
-  created.textContent = text;
-  return created;
-}
-
 /** Une capitale au début d'un message d'erreur venu de Rust. */
 const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -206,7 +200,7 @@ interface Context {
 
 function reply(entry: { text: string; subAgent: boolean }, { handlers, rendered }: Context) {
   const sub = entry.subAgent ? " claude-sub-agent" : "";
-  const shown = element("div", `claude-entry claude-reply${sub}`, entry.text);
+  const shown = h("div", `claude-entry claude-reply${sub}`, entry.text);
   const html = rendered.get(entry.text);
   if (html === undefined) {
     void handlers.markdown(entry.text).then((made) => {
@@ -223,18 +217,18 @@ function reply(entry: { text: string; subAgent: boolean }, { handlers, rendered 
 
 function action(entry: Extract<ChatEntry, { kind: "action" }>, workspacePath: string) {
   const sub = entry.subAgent ? " claude-sub-agent" : "";
-  const shown = element("div", `claude-action claude-action-${entry.state}${sub}`);
-  shown.append(element("span", "claude-action-kind", entry.label));
+  const shown = h("div", `claude-action claude-action-${entry.state}${sub}`);
+  shown.append(h("span", "claude-action-kind", entry.label));
   if (entry.target !== null) {
-    shown.append(element("span", "claude-action-target", shownTarget(entry.target, workspacePath)));
+    shown.append(h("span", "claude-action-target", shownTarget(entry.target, workspacePath)));
   }
   const state = actionStates()[entry.state];
-  if (state !== null) shown.append(element("span", "claude-action-state", state));
+  if (state !== null) shown.append(h("span", "claude-action-state", state));
   return shown;
 }
 
 function changedNote(path: string, handlers: ClaudeColumnHandlers) {
-  const shown = element("div", "claude-changed-note", t("claude-note-modifiee"));
+  const shown = h("div", "claude-changed-note", t("claude-note-modifiee"));
   const open = textButton(path, { className: "claude-note-link", help: t("claude-note-ouvrir") });
   open.addEventListener("click", () => handlers.openNote(path));
   shown.append(open);
@@ -242,14 +236,10 @@ function changedNote(path: string, handlers: ClaudeColumnHandlers) {
 }
 
 function userMessage({ text, notes }: { text: string; notes: readonly string[] }) {
-  const shown = element("div", "claude-entry claude-user", text);
+  const shown = h("div", "claude-entry claude-user", text);
   if (notes.length > 0) {
     shown.append(
-      element(
-        "div",
-        "claude-user-notes",
-        t("claude-notes-jointes-message", { notes: notes.join(", ") }),
-      ),
+      h("div", "claude-user-notes", t("claude-notes-jointes-message", { notes: notes.join(", ") })),
     );
   }
   return shown;
@@ -267,28 +257,27 @@ function entryView(entry: ChatEntry, context: Context) {
       return changedNote(entry.path, context.handlers);
     case "summary":
       return entry.failure === null
-        ? element("div", "claude-summary", summaryText(entry.durationMs, entry.tokens))
-        : element("div", "claude-error", context.texts.failed(entry.failure));
+        ? h("div", "claude-summary", summaryText(entry.durationMs, entry.tokens))
+        : h("div", "claude-error", context.texts.failed(entry.failure));
     case "error":
-      return element("div", "claude-error", capitalized(entry.message));
+      return h("div", "claude-error", capitalized(entry.message));
     case "stopped":
-      return element("div", "claude-summary", stoppedText());
+      return h("div", "claude-summary", stoppedText());
   }
 }
 
 /** L'explication des modifications retenues, et le bouton qui les autorise, sauf `blocked`. */
 function heldBack(handlers: ClaudeColumnHandlers, blocked: boolean, texts: AssistantTexts) {
-  const shown = element("div", "claude-held-back");
+  const shown = h("div", "claude-held-back");
   shown.setAttribute("role", "alert");
-  const allow = element(
-    "button",
-    "tool claude-allow-changes",
-    t("claude-garde-fou-autoriser"),
-  ) as HTMLButtonElement;
-  allow.title = texts.allowHelp();
-  allow.disabled = blocked;
+  const allow = textButton(t("claude-garde-fou-autoriser"), {
+    look: "tool",
+    className: "claude-allow-changes",
+    help: texts.allowHelp(),
+    disabled: blocked,
+  });
   allow.addEventListener("click", () => handlers.allowChanges());
-  shown.append(element("p", "claude-held-back-text", texts.webHeldBack()), allow);
+  shown.append(h("p", "claude-held-back-text", texts.webHeldBack()), allow);
   return shown;
 }
 
@@ -375,10 +364,10 @@ export function createClaudeColumnView(
       otherRunning = otherTabRunning;
       const context = { texts, workspacePath, handlers, rendered };
       const entries = conversation.entries.map((entry) => entryView(entry, context));
-      if (entries.length === 0) entries.push(element("p", "claude-empty", texts.empty()));
-      if (running) entries.push(element("div", "claude-working", texts.working()));
+      if (entries.length === 0) entries.push(h("p", "claude-empty", texts.empty()));
+      if (running) entries.push(h("div", "claude-working", texts.working()));
       if (changesHeldBack(conversation)) entries.push(heldBack(handlers, otherRunning, texts));
-      if (otherRunning) entries.push(element("p", "claude-other-tab", texts.otherTabRunning()));
+      if (otherRunning) entries.push(h("p", "claude-other-tab", texts.otherTabRunning()));
       log.replaceChildren(...entries);
       log.scrollTop = log.scrollHeight;
       stop.hidden = !running;

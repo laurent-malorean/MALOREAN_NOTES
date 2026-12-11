@@ -4,6 +4,7 @@
 import type { DifferenceItem, ProposalItem } from "../bridge";
 import { t } from "../i18n";
 import { textButton } from "../components/base/button";
+import { h } from "../components/base/element";
 
 export interface ProposalOptions {
   /** Le nom de l'action : « Corriger », « Reformuler », « Résumer ». */
@@ -18,35 +19,24 @@ export interface ProposalOptions {
   readonly error: (error: unknown) => void;
 }
 
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  ...children: (string | Node)[]
-): HTMLElementTagNameMap[K] {
-  const created = document.createElement(tag);
-  created.className = className;
-  created.append(...children);
-  return created;
-}
-
 /** Une moitié de la fenêtre : son titre et son texte. */
 function side(title: string, content: HTMLElement): HTMLElement {
-  return element("section", "proposal-side", element("h3", "proposal-side-title", title), content);
+  return h("section", "proposal-side", h("h3", "proposal-side-title", title), content);
 }
 
 /** Les morceaux d'un côté : les communs, et ceux de `kind` surlignés. */
 function parts(differences: readonly DifferenceItem[], kind: "removed" | "added"): HTMLElement[] {
   return differences
     .filter((part) => part.kind === "same" || part.kind === kind)
-    .map((part) => element("span", `proposal-part ${part.kind}`, part.text));
+    .map((part) => h("span", `proposal-part ${part.kind}`, part.text));
 }
 
 /** Ouvre la fenêtre de la proposition dans `dialog` ; elle attend la réponse de Rust. */
 export function showProposal(dialog: HTMLDialogElement, options: ProposalOptions): void {
-  const selection = element("pre", "proposal-text");
-  const proposal = element("pre", "proposal-text", t("ecriture-proposition-en-cours"));
+  const selection = h("pre", "proposal-text");
+  const proposal = h("pre", "proposal-text", t("ecriture-proposition-en-cours"));
   proposal.setAttribute("role", "status");
-  const body = element(
+  const body = h(
     "div",
     "proposal-body",
     side(t("ecriture-selection"), selection),
@@ -55,12 +45,12 @@ export function showProposal(dialog: HTMLDialogElement, options: ProposalOptions
   const cancel = textButton(t("commun-annuler"), { look: "link", submit: true });
   const insert = textButton(t("ecriture-inserer-dessous"), { submit: true, disabled: true });
   const replace = textButton(t("commun-remplacer"), { submit: true, disabled: true });
-  const buttons = element("div", "confirmation-buttons", cancel, insert, replace);
+  const buttons = h("div", "confirmation-buttons", cancel, insert, replace);
   // Chaque bouton d'un formulaire « dialog » ferme la fenêtre, comme Échap.
   const form = document.createElement("form");
   form.method = "dialog";
   form.append(
-    element("h2", "proposal-title", t("ecriture-proposition-titre", { action: options.action })),
+    h("h2", "proposal-title", t("ecriture-proposition-titre", { action: options.action })),
     body,
     buttons,
   );

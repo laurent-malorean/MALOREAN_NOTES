@@ -29,12 +29,13 @@
   box-shadow: -6px 0 24px var(--shadow);
   outline: none;
 }
+/* Marges de la décision 0084 : en-tête et pied 16 sur 24, corps 24, 24 entre deux blocs du corps. */
 .action-window-head,
 .action-window-foot {
   display: flex;
   align-items: center;
   gap: var(--space-m);
-  padding: var(--space-m) var(--space-xl);
+  padding: var(--space-l) var(--space-xl);
 }
 .action-window-head {
   border-bottom: 1px solid var(--border);
@@ -51,6 +52,11 @@
   color: var(--muted);
   font-size: var(--ui-small-size);
 }
+/* La croix est une cible de clic de 32 points au moins (décision 0084). */
+.action-window-close {
+  min-width: var(--target-size);
+  min-height: var(--target-size);
+}
 .action-window-close svg {
   width: 16px;
   height: 16px;
@@ -59,10 +65,10 @@
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  gap: var(--space-l);
+  gap: var(--space-xl);
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-l) var(--space-xl);
+  padding: var(--space-xl);
 }
 .action-window-foot {
   justify-content: space-between;

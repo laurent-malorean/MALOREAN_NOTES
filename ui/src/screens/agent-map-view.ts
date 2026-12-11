@@ -8,24 +8,18 @@ import {
   agentMapHeadline,
   agentTree,
 } from "../state/agent-map";
+import { h } from "../components/base/element";
 
 export const agentMapTitle = () => t("claude-carte-agents-titre");
 export const noSubAgent = () => t("claude-carte-agents-vide");
 
-function element(tag: string, className: string, ...children: (string | Node)[]): HTMLElement {
-  const created = document.createElement(tag);
-  created.className = className;
-  created.append(...children);
-  return created;
-}
-
 function tree(branches: readonly AgentBranch[]): HTMLElement {
-  const list = element("ul", "claude-agent-tree");
+  const list = h("ul", "claude-agent-tree");
   for (const { agent, children } of branches) {
-    const node = element("li", `claude-agent claude-agent-${agent.state}`);
+    const node = h("li", `claude-agent claude-agent-${agent.state}`);
     node.append(
-      element("span", "claude-agent-description", agent.description),
-      element("span", "claude-agent-details", agentDetails(agent)),
+      h("span", "claude-agent-description", agent.description),
+      h("span", "claude-agent-details", agentDetails(agent)),
     );
     if (children.length > 0) node.append(tree(children));
     list.append(node);
@@ -39,9 +33,9 @@ function tree(branches: readonly AgentBranch[]): HTMLElement {
  * de nouveau une fois repliée. Vidée (nouvelle conversation), elle se replie et se cache.
  */
 export function createAgentMapView(details: HTMLDetailsElement): (map: AgentMap) => void {
-  const summary = element("summary", "claude-agents-summary");
-  const headline = element("span", "claude-agents-headline");
-  summary.append(element("span", "claude-agents-title", agentMapTitle()), headline);
+  const summary = h("summary", "claude-agents-summary");
+  const headline = h("span", "claude-agents-headline");
+  summary.append(h("span", "claude-agents-title", agentMapTitle()), headline);
   let empty = true;
   details.addEventListener("toggle", () => {
     if (!details.open && empty) details.hidden = true;
@@ -52,9 +46,7 @@ export function createAgentMapView(details: HTMLDetailsElement): (map: AgentMap)
     if (emptied) details.open = false;
     details.hidden = empty && !details.open;
     headline.textContent = agentMapHeadline(map);
-    const content = empty
-      ? element("p", "claude-agents-empty", noSubAgent())
-      : tree(agentTree(map));
+    const content = empty ? h("p", "claude-agents-empty", noSubAgent()) : tree(agentTree(map));
     details.replaceChildren(summary, content);
   };
 }

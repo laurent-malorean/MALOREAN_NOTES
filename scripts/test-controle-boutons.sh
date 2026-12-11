@@ -37,6 +37,18 @@ clean; code b.ts 'const b = document.createElement( `button` );'
 expect_ko "accents graves et espaces" 'ui/src/b.ts:1:'
 clean; code c.ts 'const html = `<div><button class="icon">×</button></div>`;'
 expect_ko "balise dans un gabarit" 'ui/src/c.ts:1: const html = `<div><button class="icon">×</button></div>`;'
+clean; code d.ts 'const allow = h(
+    "button",
+    "tool",
+  );'
+expect_ko "appel ouvert en fin de ligne, balise à la ligne suivante" 'bouton créé directement : ui/src/d.ts:2: "button",'
+clean; code d.ts 'const all = root.querySelectorAll(
+  "button",
+);
+const label = [
+  "button",
+];'
+expect_ok "recherche ouverte en fin de ligne, ou balise seule dans un tableau"
 clean; code c.ts 'const a = document.createElement("button"); const b = h("button", "x");'
 out=$(check || true)
 [ "$(printf '%s\n' "$out" | grep -c 'bouton créé directement')" = 2 ] || fail "deux créations sur une ligne : deux erreurs attendues ($out)"

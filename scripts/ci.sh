@@ -266,6 +266,9 @@ $hard_coded"
   step "Interface : aucun bouton créé hors du composant bouton, sauf exceptions motivées qui ne font que baisser (fiche 0164)"
   scripts/controle-boutons.sh
 
+  step "Interface : aucune copie de h, tout élément à balise variable passe par le composant élément (fiche 0164)"
+  scripts/controle-elements.sh
+
   step "Interface : tout bouton, lien, case à cocher, bouton radio et curseur atteint par Tab, sauf exceptions motivées qui ne font que baisser (fiche 0166)"
   scripts/controle-tabulation.sh
 
@@ -520,6 +523,10 @@ run_barrier() {
     step "Contrôle des boutons changé : ses preuves"
     scripts/test-controle-boutons.sh
   fi
+  if touched '^scripts/(controle-elements|test-controle-elements)'; then
+    step "Contrôle des copies de h changé : ses preuves"
+    scripts/test-controle-elements.sh
+  fi
   if touched '^scripts/(controle-tabulation|tabulation-exceptions|test-controle-tabulation)'; then
     step "Contrôle de la tabulation changé : ses preuves"
     scripts/test-controle-tabulation.sh
@@ -712,6 +719,8 @@ if [ -f Cargo.toml ]; then
   scripts/test-controle-composants.sh
   step "Boutons : création directe refusée, tests et composant exceptés, exceptions motivées qui ne font que baisser (fiche 0164)"
   scripts/test-controle-boutons.sh
+  step "Éléments : balise variable refusée hors du composant élément, tests exceptés (fiche 0164)"
+  scripts/test-controle-elements.sh
   step "Tabulation : élément hors de l'ordre de Tab refusé, composants, reachable et tabindex exceptés, exceptions motivées qui ne font que baisser (fiche 0166)"
   scripts/test-controle-tabulation.sh
   step "Composition : Entrée sans écarter la composition refusée, garde et exceptions motivées acceptées (fiche 0189)"

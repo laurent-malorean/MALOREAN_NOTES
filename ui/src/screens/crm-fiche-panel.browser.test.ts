@@ -35,10 +35,14 @@ describe("CRM : la fiche d'une personne ou d'une entreprise s'ouvre dans un pann
     expect(tabNamed("Personnes").getAttribute("aria-selected")).toBe("true");
     expect(m.stored).toEqual(["people"]);
     expect(panels()).toHaveLength(1);
-    expect(q(".crm-fp .crm-aw-heading").textContent).toBe("Personne");
+    expect(q(".crm-fp .action-window-title").textContent).toBe("Personne");
     expect(q(".crm-fp .crm-fiche-title").textContent).toBe("Jean Dupont");
     expect(q(".crm-fp").parentElement).toBe(document.body);
-    expect(q(".crm-fp .crm-aw-panel").getAttribute("aria-label")).toBe("Personne");
+    expect(
+      document.getElementById(
+        q(".crm-fp .action-window-panel").getAttribute("aria-labelledby") ?? "",
+      )?.textContent,
+    ).toBe("Personne");
     expect(document.querySelector(".crm-table")).not.toBeNull();
   });
 
@@ -46,9 +50,13 @@ describe("CRM : la fiche d'une personne ou d'une entreprise s'ouvre dans un pann
     const m = await opened("company", "acme");
     expect(m.view.tab()).toBe("companies");
     expect(tabNamed("Entreprises").getAttribute("aria-selected")).toBe("true");
-    expect(q(".crm-fp .crm-aw-heading").textContent).toBe("Entreprise");
+    expect(q(".crm-fp .action-window-title").textContent).toBe("Entreprise");
     expect(q(".crm-fp .crm-fiche-title").textContent).toBe("Acme");
-    expect(q(".crm-fp .crm-aw-panel").getAttribute("aria-label")).toBe("Entreprise");
+    expect(
+      document.getElementById(
+        q(".crm-fp .action-window-panel").getAttribute("aria-labelledby") ?? "",
+      )?.textContent,
+    ).toBe("Entreprise");
   });
 
   it("une fiche demandée remplace le panneau déjà ouvert : un seul à la fois", async () => {
@@ -96,19 +104,19 @@ describe("CRM : la fiche d'une personne ou d'une entreprise s'ouvre dans un pann
 describe("CRM : fermer le panneau d'une fiche", () => {
   it("Échap le ferme, un clic à côté aussi, et le bouton « Fermer »", async () => {
     await opened("person", "jean-dupont");
-    press(q(".crm-fp .crm-aw-panel"), "Escape");
+    press(q(".crm-fp .action-window-panel"), "Escape");
     expect(panels()).toHaveLength(0);
     const m = await opened("person", "jean-dupont");
-    q(".crm-fp .crm-aw-backdrop").click();
+    q(".crm-fp .action-window-backdrop").click();
     expect(panels()).toHaveLength(0);
     m.view.reveal({ kind: "person", name: "jean-dupont" });
-    button("Fermer").click();
+    q(".crm-fp .action-window-close").click();
     expect(panels()).toHaveLength(0);
   });
 
   it("le panneau prend le curseur, et Échap dans un champ en cours de saisie abandonne la saisie sans le fermer", async () => {
     await opened("person", "jean-dupont");
-    expect(document.activeElement).toBe(q(".crm-fp .crm-aw-panel"));
+    expect(document.activeElement).toBe(q(".crm-fp .action-window-panel"));
     (field("role").querySelector("button") as HTMLElement).click();
     const input = field("role").querySelector("input") as HTMLInputElement;
     expect(document.activeElement).toBe(input);
@@ -201,7 +209,7 @@ describe("CRM : tout ce que faisait l'onglet de la fiche se fait dans le panneau
     button("Changer d'entreprise").focus();
     button("Changer d'entreprise").click();
     await settle();
-    expect(q(".crm-fp .crm-aw-panel").contains(document.activeElement)).toBe(true);
+    expect(q(".crm-fp .action-window-panel").contains(document.activeElement)).toBe(true);
     button("Annuler").click();
     await settle();
     expect(m.errors).toEqual([]);

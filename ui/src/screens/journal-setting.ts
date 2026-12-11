@@ -2,15 +2,8 @@
 import { t } from "../i18n";
 import type { JournalSettings } from "../state/journal";
 import { folderChoiceLine } from "./folder-choice";
-import { checkbox } from "../components/base/choice-input";
-
-/** Une ligne de réglage : son nom, son champ, et son aide s'il en a une. */
-function line(label: HTMLLabelElement, ...parts: HTMLElement[]): HTMLElement {
-  const element = document.createElement("div");
-  element.className = "setting";
-  element.append(label, ...parts);
-  return element;
-}
+import { checkboxRow } from "../components/assembled/settings-controls";
+import { h } from "../components/base/element";
 
 /**
  * La partie « Journal » de l'écran de réglages : le dossier du journal (parmi `folders`, ou un nouveau), et la création de la note
@@ -36,22 +29,13 @@ export function journalGroup(
     choose: (chosen) => apply({ ...settings, folder: chosen as string }),
   });
 
-  const atLaunch = checkbox({
-    id: "setting-journalAtLaunch",
-    name: "journalAtLaunch",
-    checked: settings.atLaunch,
+  const atLaunch = checkboxRow({
+    ...{ id: "setting-journalAtLaunch", name: "journalAtLaunch", checked: settings.atLaunch },
+    ...{ label: t("reglages-journal-au-lancement"), layout: "leading" },
+    change: (checked) => (apply({ ...settings, atLaunch: checked }), true),
   });
-  atLaunch.addEventListener("change", () => apply({ ...settings, atLaunch: atLaunch.checked }));
-  const atLaunchLabel = document.createElement("label");
-  atLaunchLabel.htmlFor = atLaunch.id;
-  atLaunchLabel.textContent = t("reglages-journal-au-lancement");
-  const check = line(atLaunchLabel);
-  check.classList.add("setting-check");
-  check.prepend(atLaunch);
 
-  const fieldset = document.createElement("fieldset");
-  const legend = document.createElement("legend");
-  legend.textContent = t("reglages-groupe-journal");
-  fieldset.append(legend, folder, check);
+  const fieldset = h("fieldset", "");
+  fieldset.append(h("legend", "", t("reglages-groupe-journal")), folder, atLaunch.element);
   return fieldset;
 }

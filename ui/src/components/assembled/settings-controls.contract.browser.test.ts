@@ -12,7 +12,13 @@ import {
   type Settings,
 } from "../../state/settings";
 import { origin, tabbable } from "../../../test-support/contract";
-import { choiceField, type Editing, numberField } from "./settings-controls";
+import {
+  checkboxRow,
+  choiceField,
+  type Editing,
+  numberField,
+  numberRow,
+} from "./settings-controls";
 
 const field = (key: string) => SETTING_FIELDS.find((f) => f.key === key);
 
@@ -96,5 +102,92 @@ describe("contrat des contrôles des réglages", () => {
     expect(document.activeElement).toBe(select);
     expect(nameOf(select)).toBe(list.label);
     expect(helpOf(select)).toBe(list.help);
+  });
+
+  it("case à cocher : atteinte par Tab, nommée, avec son aide ; un refus la remet comme avant", async () => {
+    origin();
+    const asked: boolean[] = [];
+    const row = checkboxRow({
+      ...{ id: "setting-essai", name: "essai", label: "Activer", help: "Une aide", checked: false },
+      change: (checked) => (asked.push(checked), false),
+    });
+    document.body.append(row.element);
+    expect(tabbable(row.element)).toEqual([row.box]);
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement).toBe(row.box);
+    expect(nameOf(row.box)).toBe("Activer");
+    expect(helpOf(row.box)).toBe("Une aide");
+    await userEvent.keyboard(" ");
+    expect(asked).toEqual([true]);
+    expect(row.box.checked).toBe(false);
+  });
+
+  it("case à cocher : seule la réponse au dernier geste touche la case, la valeur gardée reste la dernière acceptée", async () => {
+    const answers: ((kept: boolean) => void)[] = [];
+    const row = checkboxRow({
+      ...{ id: "setting-essai", name: "essai", label: "Activer", checked: false },
+      change: () => new Promise<boolean>((resolve) => answers.push(resolve)),
+    });
+    document.body.append(row.element);
+    row.box.click();
+    row.box.click();
+    expect(row.box.checked).toBe(false);
+    answers[0]?.(true);
+    await Promise.resolve();
+    expect(row.box.checked).toBe(false);
+    answers[1]?.(false);
+    await Promise.resolve();
+    expect(row.box.checked).toBe(true);
+    row.show(false);
+    expect(row.box.checked).toBe(false);
+  });
+
+  it("case à cocher en tête : la case puis son nom, l'aide dessous ; à droite par défaut", () => {
+    const change = () => true;
+    const leading = checkboxRow({
+      id: "a",
+      name: "a",
+      label: "A",
+      checked: true,
+      layout: "leading",
+      change,
+    });
+    expect([...leading.element.children].map((e) => e.tagName)).toEqual(["INPUT", "LABEL"]);
+    expect(leading.element.className).toBe("setting setting-leading");
+    const right = checkboxRow({
+      id: "b",
+      name: "b",
+      label: "B",
+      help: "H",
+      checked: true,
+      className: "x",
+      change,
+    });
+    expect([...right.element.children].map((e) => e.tagName)).toEqual(["LABEL", "INPUT", "P"]);
+    expect(right.element.className).toBe("setting setting-row x");
+    expect(right.box.checked).toBe(true);
+  });
+
+  it("champ de nombre gardé par Rust : un refus arrivé plus tard le dit, le quitter le remet à la valeur gardée", async () => {
+    let answer: (kept: boolean) => void = () => undefined;
+    const input = () => document.querySelector("input") as HTMLInputElement;
+    document.body.append(
+      numberRow({
+        ...{ id: "setting-poids", name: "poids", label: "Poids", help: "Aide", error: "Refusé" },
+        value: () => 3,
+        change: () => new Promise<boolean>((resolve) => (answer = resolve)),
+      }),
+    );
+    expect(input().value).toBe("3");
+    input().value = "500";
+    input().dispatchEvent(new Event("input"));
+    expect(input().getAttribute("aria-invalid")).toBe("false");
+    answer(false);
+    await Promise.resolve();
+    expect(input().getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById("setting-poids-error")?.hidden).toBe(false);
+    input().dispatchEvent(new Event("change"));
+    expect(input().value).toBe("3");
+    expect(input().getAttribute("aria-invalid")).toBe("false");
   });
 });

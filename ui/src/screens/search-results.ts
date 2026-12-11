@@ -20,6 +20,7 @@ import {
   withRename,
 } from "./note-menu";
 import { textButton } from "../components/base/button";
+import { h } from "../components/base/element";
 
 /** Ce qu'une note trouvée peut demander : l'ouvrir, ici ou ailleurs, ou fermer son onglet. */
 export interface SearchResultActions extends NoteOpening {
@@ -42,13 +43,6 @@ const FOLDER_SEPARATOR = " / ";
 export function message(text: string): HTMLElement {
   const element = document.createElement("p");
   element.className = "search-message";
-  element.textContent = text;
-  return element;
-}
-
-function line(tag: string, className: string, text: string): HTMLElement {
-  const element = document.createElement(tag);
-  element.className = className;
   element.textContent = text;
   return element;
 }
@@ -91,8 +85,8 @@ function place(result: SearchResultItem, workspaceName: string): HTMLElement {
   const element = document.createElement("span");
   element.className = "search-place";
   element.append(
-    line("span", "search-folder", folder),
-    line("span", "search-date", relativeDateText(result.modified)),
+    h("span", "search-folder", folder),
+    h("span", "search-date", relativeDateText(result.modified)),
   );
   return element;
 }
@@ -108,7 +102,7 @@ function iconElement(result: SearchResultItem): HTMLElement {
 
 /** La ligne discrète qui dit qu'un résultat est trouvé par une annotation : au-dessus de l'extrait, et en tête de l'aperçu. */
 export function inAnnotationLine(): HTMLElement {
-  return line("span", "search-in-annotation", t("annotations-dans-une-annotation"));
+  return h("span", "search-in-annotation", t("annotations-dans-une-annotation"));
 }
 
 /** Le haut d'un résultat : titre, mention « aussi proche par le sens », dossier et date. */
@@ -116,7 +110,7 @@ function head(row: Row, context: ResultContext, meaning: boolean): HTMLElement {
   const element = document.createElement("span");
   element.className = "search-head";
   element.append(titleElement(row.result, meaning ? "" : context.query));
-  if (row.alsoMeaning) element.append(line("span", "search-also", t("recherche-aussi-sens")));
+  if (row.alsoMeaning) element.append(h("span", "search-also", t("recherche-aussi-sens")));
   element.append(place(row.result, context.workspaceName));
   return element;
 }
@@ -137,7 +131,7 @@ export function resultElement(
   body.className = "search-text";
   body.append(head(row, context, meaning));
   if (result.contentType !== "note")
-    body.append(line("span", "search-type", placeLabel(result.contentType, result.containerTitle)));
+    body.append(h("span", "search-type", placeLabel(result.contentType, result.containerTitle)));
   if (result.inAnnotation !== null) body.append(inAnnotationLine());
   const excerpt = excerptElement(result, meaning);
   if (excerpt !== null) body.append(excerpt);

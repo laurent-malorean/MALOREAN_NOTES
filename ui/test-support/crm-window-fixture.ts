@@ -66,7 +66,11 @@ export async function openedWindow(
 }
 
 export const root = () => document.querySelector<HTMLElement>(".crm-aw") as HTMLElement;
-export const panel = () => document.querySelector<HTMLElement>(".crm-aw-panel") as HTMLElement;
+export const panel = () =>
+  document.querySelector<HTMLElement>(".action-window-panel") as HTMLElement;
+/** Le nom de la fenêtre pour un lecteur d'écran : son titre, relié par `aria-labelledby`. */
+export const panelName = () =>
+  document.getElementById(panel().getAttribute("aria-labelledby") ?? "")?.textContent;
 export const found = (selector: string) =>
   document.querySelector<HTMLElement>(`.crm-aw ${selector}`);
 export const control = <T extends HTMLElement>(label: string): T =>

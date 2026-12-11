@@ -5,7 +5,8 @@
 # exclues), toute création directe d'un bouton :
 #   - un appel dont le premier argument est la balise `"button"` (`document.createElement("button")`, `h("button", …)`,
 #     un `element("button", …)` local…), sauf les fonctions qui cherchent sans créer (`querySelector`,
-#     `querySelectorAll`, `closest`, `matches`, `find`, `findAll`, `getElementsByTagName`) ;
+#     `querySelectorAll`, `closest`, `matches`, `find`, `findAll`, `getElementsByTagName`), y compris quand l'appel
+#     s'ouvre en fin de ligne et que la balise commence la ligne suivante (`h(` puis `"button",`) ;
 #   - une balise `<button` écrite dans un gabarit HTML.
 # Seules les créations écrites une à une, avec leur motif, dans scripts/boutons-exceptions.txt le peuvent (une ligne par
 # création : « fichier | motif ») ; un fichier qui a moins de créations que de lignes d'exception est refusé
@@ -39,12 +40,16 @@ find_creations() {
   [ -d "$ROOT/ui/src" ] || return 0
   find "$ROOT/ui/src" -name '*.ts' -not -name '*.test.ts' -not -path "$ROOT/$COMPONENT" | sort | while read -r file; do
     perl -ne '
-      BEGIN { $root = shift; }
+      BEGIN { $root = shift; $opened = ""; }
       ($name = $ARGV) =~ s/^\Q$root\E//;
-      next if /^\s*(\/\/|\/?\*)/;
+      $opened = "", next if /^\s*(\/\/|\/?\*)/;
       my $line = $_; chomp $line; (my $shown = $line) =~ s/^\s+//; $shown = substr($shown, 0, 90) . "…" if length($shown) > 90;
+      my $search = qr/^(querySelector|querySelectorAll|closest|matches|find|findAll|getElementsByTagName)$/;
+      # Un appel ouvert en fin de ligne précédente (`h(`), dont la balise `"button"` commence cette ligne.
+      print "$name\t$.\t$shown\n" if $opened ne "" && $opened !~ $search && $line =~ /^\s*["\x27`]button["\x27`]/;
+      $opened = $line =~ /([A-Za-z_\$][\w\$]*)\(\s*$/ ? $1 : "";
       while ($line =~ /([A-Za-z_\$][\w\$]*)\(\s*["\x27`]button["\x27`]/g) {
-        next if $1 =~ /^(querySelector|querySelectorAll|closest|matches|find|findAll|getElementsByTagName)$/;
+        next if $1 =~ $search;
         print "$name\t$.\t$shown\n";
       }
       while ($line =~ /<button\b/g) { print "$name\t$.\t$shown\n"; }

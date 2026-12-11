@@ -5,6 +5,7 @@
 // pas avec la langue, et son résumé d'une phrase, lu dans le catalogue. Rien ne s'y change : l'écran se lit seulement.
 import type { AppToolItem } from "../bridge";
 import { t } from "../i18n";
+import { h } from "../components/base/element";
 
 /** Le titre de chaque partie, lu dans le catalogue ; une partie inconnue de l'interface montre son identifiant. */
 const PART_TITLES: Readonly<Record<string, () => string>> = {
@@ -40,39 +41,21 @@ function byPart(tools: readonly AppToolItem[]): { id: string; tools: AppToolItem
   return parts;
 }
 
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  text: string,
-): HTMLElementTagNameMap[K] {
-  const created = document.createElement(tag);
-  created.className = className;
-  created.textContent = text;
-  return created;
-}
-
 /** Une partie repliable : son titre et le nombre de ses outils sur la ligne du titre, puis un outil par ligne. */
 function partDetails(part: { id: string; tools: AppToolItem[] }): HTMLElement {
-  const details = element("details", "ai-tools-part", "");
+  const details = h("details", "ai-tools-part", "");
   details.dataset.part = part.id;
-  const summary = element("summary", "ai-tools-part-title", "");
+  const summary = h("summary", "ai-tools-part-title", "");
   summary.append(
-    element("span", "ai-tools-part-name", partTitle(part.id)),
-    element(
-      "span",
-      "ai-tools-part-count",
-      t("reglages-outils-ia-compte", { nombre: part.tools.length }),
-    ),
+    h("span", "ai-tools-part-name", partTitle(part.id)),
+    h("span", "ai-tools-part-count", t("reglages-outils-ia-compte", { nombre: part.tools.length })),
   );
-  const list = element("ul", "ai-tools-list", "");
+  const list = h("ul", "ai-tools-list", "");
   for (const tool of part.tools) {
-    const row = element("li", "ai-tool", "");
+    const row = h("li", "ai-tool", "");
     // t-dynamique : clé envoyée par Rust (outils-mcp-…)
     const summary = t(tool.summaryKey);
-    row.append(
-      element("code", "ai-tool-name", tool.name),
-      element("span", "ai-tool-summary", summary),
-    );
+    row.append(h("code", "ai-tool-name", tool.name), h("span", "ai-tool-summary", summary));
     list.append(row);
   }
   details.append(summary, list);
@@ -81,9 +64,9 @@ function partDetails(part: { id: string; tools: AppToolItem[] }): HTMLElement {
 
 /** Toute la liste sous un seul titre, replié au départ : les parties, chacune repliable. */
 function allTools(tools: readonly AppToolItem[]): HTMLElement {
-  const details = element("details", "ai-tools", "");
+  const details = h("details", "ai-tools", "");
   details.append(
-    element("summary", "ai-tools-title", t("reglages-outils-ia-voir", { nombre: tools.length })),
+    h("summary", "ai-tools-title", t("reglages-outils-ia-voir", { nombre: tools.length })),
   );
   details.append(...byPart(tools).map(partDetails));
   return details;
@@ -100,9 +83,9 @@ export function aiToolsGroup(): HTMLElement {
 export function renderAiTools(fieldset: HTMLElement, tools: readonly AppToolItem[] | null): void {
   const legend = document.createElement("legend");
   legend.textContent = t("reglages-groupe-outils-ia");
-  const purpose = element("p", "setting-help", t("reglages-outils-ia-objet"));
+  const purpose = h("p", "setting-help", t("reglages-outils-ia-objet"));
   const body = tools
     ? [allTools(tools)]
-    : [element("p", "setting-help", t("reglages-outils-ia-lecture"))];
+    : [h("p", "setting-help", t("reglages-outils-ia-lecture"))];
   fieldset.replaceChildren(legend, purpose, ...body);
 }
