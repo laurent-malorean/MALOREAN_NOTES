@@ -183,6 +183,7 @@ mod tests {
         assert_eq!(number("2026-12-10-1830-12.md"), 12);
         assert_eq!(number("2026-12-10-1830-.md"), 1);
         assert_eq!(number("2026-12-10-1830-x2.md"), 1);
+        assert_eq!(number("2026-12-10-1830-+2.md"), 1);
         assert_eq!(number("2026-12-10-1830x2.md"), 1);
         assert_eq!(number("courses.md"), 1);
     }
