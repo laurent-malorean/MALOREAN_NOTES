@@ -25,7 +25,7 @@ L'écran de l'IN/OUT prend la place de la liste des notes ; il se ferme quand un
 
 - Choisissez la **période** en haut : une année (l'année en cours par défaut, ou une autre dans la liste), ou les 3, 6 ou 12 derniers mois. Le choix est gardé pour la prochaine fois.
 - Les **points IN** et **points OUT** de la période, le nombre d'IN et d'OUT de chaque taille, et l'**équilibre** en pourcentage.
-- La **courbe** montre la part IN et la part OUT mois par mois ; les **barres** montrent les points. Un mois sans IN ni OUT n'a ni point ni barre ; un mois à venir est grisé.
+- Le premier graphique montre la part IN et la part OUT mois par mois : une barre pleine par mois, le bleu de l'IN en bas, l'orange de l'OUT au-dessus ; le second montre les points en barres. Un mois sans IN ni OUT n'a aucune barre ; un mois à venir est grisé.
 - La **liste** range les IN et les OUT par mois, du plus récent au plus ancien ; le filtre **Tous**, **IN** ou **OUT** ne change qu'elle.
 
 ## Où sont rangés les IN et les OUT

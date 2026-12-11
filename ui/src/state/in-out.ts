@@ -137,36 +137,6 @@ export function valueY(value: number, max: number): number {
   return CHART.height - CHART.bottom - (span * value) / max;
 }
 
-/** Un point de la courbe : le mois, sa place, et la part. */
-export interface LinePoint {
-  readonly index: number;
-  readonly x: number;
-  readonly y: number;
-  readonly percent: number;
-}
-
-/**
- * Les morceaux de la courbe de la part `kind` : un mois sans IN ni OUT (ou futur) n'a pas de point et coupe la courbe.
- */
-export function lineSegments(
-  months: readonly InOutMonthItem[],
-  kind: InOrOutKindItem,
-): LinePoint[][] {
-  const segments: LinePoint[][] = [];
-  let current: LinePoint[] = [];
-  months.forEach((month, index) => {
-    const percent = kind === "in" ? month.tally?.percentIn : month.tally?.percentOut;
-    if (month.future || percent === null || percent === undefined) {
-      if (current.length > 0) segments.push(current);
-      current = [];
-      return;
-    }
-    current.push({ index, x: monthX(months.length, index), y: valueY(percent, 100), percent });
-  });
-  if (current.length > 0) segments.push(current);
-  return segments;
-}
-
 /** Le haut de l'axe des barres : le plus grand nombre de points d'un mois, arrondi au nombre pair au-dessus, 2 au moins. */
 export function barsMax(months: readonly InOutMonthItem[]): number {
   const most = Math.max(
@@ -176,7 +146,7 @@ export function barsMax(months: readonly InOutMonthItem[]): number {
   return Math.ceil(most / 2) * 2;
 }
 
-/** Une barre : le mois, sa sorte, sa place et sa taille, et ses points. */
+/** Une barre ou une partie de barre : le mois, sa sorte, sa place et sa taille, et sa valeur (points ou %). */
 export interface Bar {
   readonly index: number;
   readonly kind: InOrOutKindItem;
@@ -184,30 +154,72 @@ export interface Bar {
   readonly y: number;
   readonly width: number;
   readonly height: number;
-  readonly points: number;
+  readonly value: number;
 }
+
+/** La largeur d'une barre quand le graphique a `count` mois : 14 au plus, un peu moins du tiers d'un mois. */
+function barWidth(count: number): number {
+  return Math.min(14, ((CHART.width - CHART.left - CHART.right) / count) * 0.32);
+}
+
+/** Les chiffres d'un mois qui a des barres : aucun pour un mois sans IN ni OUT ou pas encore arrivé. */
+const counted = (month: InOutMonthItem) => (month.future ? null : month.tally);
 
 /** Les barres des points IN et OUT de chaque mois ; ni barre pour un mois sans IN ni OUT, ni barre de 0. */
 export function bars(months: readonly InOutMonthItem[]): Bar[] {
   const max = barsMax(months);
-  const step = (CHART.width - CHART.left - CHART.right) / months.length;
-  const width = Math.min(14, step * 0.32);
+  const width = barWidth(months.length);
   return months.flatMap((month, index) => {
-    const tally = month.future ? null : month.tally;
+    const tally = counted(month);
     if (tally === null) return [];
     const pairs: [InOrOutKindItem, number, number][] = [
       ["in", tally.pointsIn, -width - 1],
       ["out", tally.pointsOut, 1],
     ];
     return pairs
-      .filter(([, points]) => points > 0)
-      .map(([kind, points, shift]) => {
-        const y = valueY(points, max);
+      .filter(([, value]) => value > 0)
+      .map(([kind, value, shift]) => {
+        const y = valueY(value, max);
         return {
-          ...{ index, kind, points, width, y },
+          ...{ index, kind, value, width, y },
           x: monthX(months.length, index) + shift,
           height: CHART.height - CHART.bottom - y,
         };
       });
+  });
+}
+
+/**
+ * Les barres des % IN et % OUT : une barre pleine par mois compté, la part IN en bas, la part OUT au-dessus, chacune à
+ * sa part (celle que Rust donne) ; ni barre pour un mois sans IN ni OUT, ni partie de 0 %.
+ */
+export function shareBars(months: readonly InOutMonthItem[]): Bar[] {
+  const width = barWidth(months.length);
+  return months.flatMap((month, index) => {
+    const tally = counted(month);
+    if (tally?.percentIn === null || tally?.percentIn === undefined) return [];
+    const x = monthX(months.length, index) - width / 2;
+    const seam = valueY(tally.percentIn, 100);
+    const parts: Bar[] = [
+      {
+        index,
+        kind: "in",
+        x,
+        width,
+        y: seam,
+        height: CHART.height - CHART.bottom - seam,
+        value: tally.percentIn,
+      },
+      {
+        index,
+        kind: "out",
+        x,
+        width,
+        y: CHART.top,
+        height: seam - CHART.top,
+        value: tally.percentOut ?? 0,
+      },
+    ];
+    return parts.filter((part) => part.value > 0);
   });
 }

@@ -22,6 +22,7 @@ in-out-nombres = { $small } SMALL · { $medium } MEDIUM · { $large } LARGE
 in-out-equilibre = Equilíbrio do período
 in-out-part-in = { $pourcent }% IN
 in-out-part-out = { $pourcent }% OUT
+in-out-parts = { $pourcentIn }% IN, { $pourcentOut }% OUT
 in-out-points =
     { $nombre ->
         [one] { $nombre } pt
@@ -31,9 +32,8 @@ in-out-points =
 # Gráficos
 in-out-legende-in = % IN
 in-out-legende-out = % OUT
-in-out-courbe-titre = % IN e % OUT, mês a mês
+in-out-parts-titre = % IN e % OUT, mês a mês
 in-out-barres-titre = Pontos IN e pontos OUT, mês a mês
-in-out-courbe-vide = Mês sem IN nem OUT: nenhum ponto
 in-out-barres-vide = Mês sem IN nem OUT: nenhuma barra
 in-out-bulle = { $mois }: { $valeur }
 

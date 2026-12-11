@@ -1,11 +1,12 @@
-// Les deux graphiques de l'IN/OUT (spécification `doc/specs/in-out.md` § 7.3 et § 9.1) : la courbe des % IN et % OUT et
-// les barres des points IN et OUT, mois par mois. Un mois sans IN ni OUT n'a ni point ni barre ; un mois de l'année en
-// cours pas encore arrivé est grisé. Au survol d'un point ou d'une barre, la bulle d'aide donne le mois et la valeur.
-import type { InOrOutKindItem, InOutMonthItem } from "../bridge";
+// Les deux graphiques de l'IN/OUT (spécification `doc/specs/in-out.md` § 7.3 et § 9.1) : les barres des % IN et % OUT
+// (une barre pleine par mois, IN en bas, OUT au-dessus) et les barres des points IN et OUT, mois par mois. Un mois sans
+// IN ni OUT n'a aucune barre ; un mois de l'année en cours pas encore arrivé est grisé. Au survol d'une barre, la bulle
+// d'aide donne le mois et la valeur.
+import type { InOutMonthItem } from "../bridge";
 import { t } from "../i18n";
 import { monthName } from "../i18n/dates";
 import { h } from "../components/base/element";
-import { barsMax, bars, CHART, lineSegments, monthX, valueY } from "../state/in-out";
+import { type Bar, barsMax, bars, CHART, monthX, shareBars, valueY } from "../state/in-out";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -22,7 +23,7 @@ function svgElement<K extends keyof SVGElementTagNameMap>(
 const monthTitle = (month: InOutMonthItem) =>
   t("commun-mois-annee", { mois: monthName(month.month), annee: String(month.year) });
 
-/** La bulle d'aide d'un point ou d'une barre : le mois et la valeur (la bulle de l'application lit `title`). */
+/** La bulle d'aide d'une barre : le mois et la valeur (la bulle de l'application lit `title`). */
 function withHelp(element: SVGElement, month: InOutMonthItem, value: string): SVGElement {
   element.setAttribute("title", t("in-out-bulle", { mois: monthTitle(month), valeur: value }));
   element.classList.add("in-out-mark");
@@ -86,55 +87,53 @@ function surface(): Plot {
   return { element, svg };
 }
 
-/** La courbe des % IN et % OUT, mois par mois. */
-export function lineChart(months: readonly InOutMonthItem[]): HTMLElement {
-  const plot = surface();
-  const { svg } = plot;
-  axes(plot, months, 100, " %");
-  for (const kind of ["in", "out"] as const satisfies readonly InOrOutKindItem[]) {
-    const segments = lineSegments(months, kind);
-    for (const segment of segments.filter((points) => points.length > 1)) {
-      const points = segment.map((point) => `${point.x},${point.y}`).join(" ");
-      svg.append(svgElement("polyline", { points, class: `in-out-line ${kind}` }));
-    }
-    for (const point of segments.flat()) {
-      // Un trait de longueur nulle à bouts ronds : un rond qui ne s'étire pas avec le dessin.
-      const dot = svgElement("path", {
-        d: `M${point.x},${point.y}h0`,
-        class: `in-out-dot ${kind}`,
-      });
-      const share = t(kind === "in" ? "in-out-part-in" : "in-out-part-out", {
-        pourcent: point.percent,
-      });
-      svg.append(withHelp(dot, months[point.index] as InOutMonthItem, share));
-    }
+/** Dessine les barres d'un graphique, chacune avec sa bulle d'aide : `help` donne sa valeur. */
+function drawBars(
+  svg: SVGSVGElement,
+  months: readonly InOutMonthItem[],
+  drawn: readonly Bar[],
+  help: (bar: Bar) => string,
+) {
+  for (const bar of drawn) {
+    const rect = svgElement("rect", {
+      ...{ x: bar.x, y: bar.y, width: bar.width, height: bar.height },
+      rx: 2,
+      class: `in-out-chart-bar ${bar.kind}`,
+    });
+    svg.append(withHelp(rect, months[bar.index] as InOutMonthItem, help(bar)));
   }
+}
+
+/** Les barres des % IN et % OUT, mois par mois : chaque partie porte le nom du mois et ses deux parts. */
+export function shareChart(months: readonly InOutMonthItem[]): HTMLElement {
+  const plot = surface();
+  axes(plot, months, 100, " %");
+  drawBars(plot.svg, months, shareBars(months), (bar) => {
+    const tally = months[bar.index]?.tally;
+    return t("in-out-parts", {
+      pourcentIn: tally?.percentIn ?? 0,
+      pourcentOut: tally?.percentOut ?? 0,
+    });
+  });
   return plot.element;
 }
 
 /** Les barres des points IN et OUT, mois par mois. */
 export function barChart(months: readonly InOutMonthItem[]): HTMLElement {
   const plot = surface();
-  const { svg } = plot;
   axes(plot, months, barsMax(months), "");
-  for (const bar of bars(months)) {
-    const rect = svgElement("rect", {
-      ...{ x: bar.x, y: bar.y, width: bar.width, height: bar.height },
-      rx: 2,
-      class: `in-out-chart-bar ${bar.kind}`,
-    });
+  drawBars(plot.svg, months, bars(months), (bar) => {
     const kind = t(bar.kind === "in" ? "commun-type-in" : "commun-type-out");
-    const points = `${t("in-out-points", { nombre: bar.points })} ${kind}`;
-    svg.append(withHelp(rect, months[bar.index] as InOutMonthItem, points));
-  }
+    return `${t("in-out-points", { nombre: bar.value })} ${kind}`;
+  });
   return plot.element;
 }
 
 /** Une légende : une pastille et un nom par série, puis ce que dit un mois vide. */
-function legend(kind: "line" | "bars"): HTMLElement {
+function legend(kind: "shares" | "points"): HTMLElement {
   const element = h("div", "in-out-legend");
   const entries =
-    kind === "line"
+    kind === "shares"
       ? [
           ["in", t("in-out-legende-in")],
           ["out", t("in-out-legende-out")],
@@ -145,25 +144,25 @@ function legend(kind: "line" | "bars"): HTMLElement {
         ];
   for (const [series, name] of entries) {
     const entry = h("span", "in-out-legend-entry");
-    entry.append(h("i", `in-out-swatch ${kind} ${series}`), name as string);
+    entry.append(h("i", `in-out-swatch ${series}`), name as string);
     element.append(entry);
   }
-  element.append(h("span", "", t(kind === "line" ? "in-out-courbe-vide" : "in-out-barres-vide")));
+  element.append(h("span", "", t("in-out-barres-vide")));
   return element;
 }
 
 /** Les deux graphiques, chacun dans son cadre avec son titre et sa légende. */
 export function charts(months: readonly InOutMonthItem[]): HTMLElement {
   const both = h("div", "in-out-charts");
-  const frame = (title: string, kind: "line" | "bars", chart: HTMLElement) => {
+  const frame = (title: string, kind: "shares" | "points", chart: HTMLElement) => {
     const element = h("figure", "in-out-chart");
     const caption = h("figcaption", "in-out-chart-title", title);
     element.append(caption, legend(kind), chart);
     return element;
   };
   both.append(
-    frame(t("in-out-courbe-titre"), "line", lineChart(months)),
-    frame(t("in-out-barres-titre"), "bars", barChart(months)),
+    frame(t("in-out-parts-titre"), "shares", shareChart(months)),
+    frame(t("in-out-barres-titre"), "points", barChart(months)),
   );
   return both;
 }

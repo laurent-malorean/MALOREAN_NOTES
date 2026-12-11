@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { inOrOut, month, tally } from "../../test-support/in-out-fixture";
 import sharedYears from "../../test-support/in-out-years.json";
 import {
+  type Bar,
   bars,
   barsMax,
   CHART,
   CURRENT_YEAR,
-  lineSegments,
   listedMonths,
   loadPeriod,
   monthKept,
@@ -18,6 +18,7 @@ import {
   periodText,
   ROLLING_MONTHS,
   savePeriod,
+  shareBars,
   SIZES,
   valueY,
   yearsOffered,
@@ -153,22 +154,28 @@ describe("la géométrie des graphiques", () => {
     expect(valueY(50, 100)).toBe(88);
   });
 
-  it("la courbe est coupée par un mois sans IN ni OUT et s'arrête avant un mois futur", () => {
-    const segments = lineSegments(
-      [
-        month(1, tally(1, 1)),
-        month(2, tally(3, 1)),
-        month(3, null),
-        month(4, tally(0, 1)),
-        month(5, tally(1, 0), true),
-      ],
-      "in",
-    );
-    expect(segments.map((one) => one.map((point) => point.percent))).toEqual([[50, 75], [0]]);
-    expect(segments[1]?.[0]?.index).toBe(3);
-    const out = lineSegments([month(1, tally(3, 1))], "out");
-    expect(out[0]?.[0]?.percent).toBe(25);
-    expect(out[0]?.[0]?.y).toBe(valueY(25, 100));
+  it("une barre des parts par mois compté, pleine : IN en bas à sa part, OUT au-dessus", () => {
+    const drawn = shareBars([
+      month(1, tally(3, 10)),
+      month(2, null),
+      month(3, tally(0, 1)),
+      month(4, tally(1, 1), true),
+    ]);
+    expect(drawn.map((bar) => [bar.index, bar.kind, bar.value])).toEqual([
+      [0, "in", 23],
+      [0, "out", 77],
+      [2, "out", 100],
+    ]);
+    const [low, high, alone] = drawn as [Bar, Bar, Bar];
+    expect([low.width, low.x, high.x]).toEqual([14, monthX(4, 0) - 7, monthX(4, 0) - 7]);
+    expect([low.y, low.height]).toEqual([valueY(23, 100), 166 - valueY(23, 100)]);
+    expect([high.y, high.height]).toEqual([10, valueY(23, 100) - 10]);
+    expect([alone.y, alone.height]).toEqual([10, 156]);
+  });
+
+  it("les barres des parts ont la largeur des barres des points", () => {
+    const many = Array.from({ length: 13 }, (_, index) => month(index + 1, tally(1, 0)));
+    expect(shareBars(many)[0]?.width).toBe(bars(many)[0]?.width);
   });
 
   it("le haut de l'axe des barres est le plus grand nombre de points, pair, 2 au moins", () => {
@@ -185,7 +192,7 @@ describe("la géométrie des graphiques", () => {
       month(3, tally(1, 2)),
       month(4, tally(1, 1), true),
     ]);
-    expect(drawn.map((bar) => [bar.index, bar.kind, bar.points])).toEqual([
+    expect(drawn.map((bar) => [bar.index, bar.kind, bar.value])).toEqual([
       [0, "in", 2],
       [2, "in", 1],
       [2, "out", 2],
