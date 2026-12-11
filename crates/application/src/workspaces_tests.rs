@@ -39,6 +39,24 @@ fn names_are_compared_ignoring_case() {
     assert!(!name("Notes").same_as(&name("Notes 2")));
 }
 
+/// « Été » composé (NFC) et décomposé (NFD, ce que macOS donne souvent aux noms de dossiers) : un
+/// seul nom, par la règle de comparaison des noms du domaine (fiche 0172) ; les accents comptent.
+#[test]
+fn names_are_compared_ignoring_the_unicode_form() {
+    let composed = name("\u{c9}t\u{e9}");
+    let decomposed = name("E\u{301}te\u{301}");
+    assert!(composed.same_as(&decomposed));
+    assert!(decomposed.same_as(&name("\u{e9}T\u{c9}")));
+    assert!(!composed.same_as(&name("Ete")));
+    assert_eq!(
+        two()
+            .added(workspace("\u{c9}t\u{e9}", "/ete"))
+            .unwrap()
+            .added(workspace("E\u{301}te\u{301}", "/autre")),
+        Err(AppError::WorkspaceNameTaken("E\u{301}te\u{301}".into()))
+    );
+}
+
 #[test]
 fn nothing_is_known_at_first() {
     let workspaces = Workspaces::default();

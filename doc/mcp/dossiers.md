@@ -18,7 +18,7 @@ Tous les outils de cette page acceptent le paramètre facultatif `workspace` ([r
 
 ## `list_folders`
 
-L'arbre des dossiers de l'espace de travail, par leurs chemins depuis la racine, dans l'ordre de l'arbre de l'interface : chaque dossier suivi de ses sous-dossiers, par ordre alphabétique ; la racine n'y est pas, un dossier vide y est. Les dossiers cachés, les dossiers de pièces jointes (`….assets`), `node_modules`, la corbeille et les dossiers des fiches d'un CRM (`clients/` pour `clients.md`) n'en font pas partie. Les notes d'un dossier se listent avec `search_notes` (paramètre `folder`).
+L'arbre des dossiers de l'espace de travail, par leurs chemins depuis la racine, dans l'ordre de l'arbre de l'interface : chaque dossier suivi de ses sous-dossiers, par ordre alphabétique (sans tenir compte de la casse ni de la forme Unicode d'un accent) ; la racine n'y est pas, un dossier vide y est. Les dossiers cachés, les dossiers de pièces jointes (`….assets`), `node_modules`, la corbeille et les dossiers des fiches d'un CRM (`clients/` pour `clients.md`) n'en font pas partie. Les notes d'un dossier se listent avec `search_notes` (paramètre `folder`).
 
 **Paramètres** :
 

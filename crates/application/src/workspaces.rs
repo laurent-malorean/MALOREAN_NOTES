@@ -1,6 +1,6 @@
 //! Les espaces de travail connus : un nom et un dossier chacun, et celui qui est ouvert.
 //!
-//! Deux espaces de travail n'ont jamais le même nom (majuscules ignorées) ni le même dossier.
+//! Deux espaces de travail n'ont jamais le même nom (majuscules et forme Unicode ignorées) ni le même dossier.
 //! Chacun est autorisé ou non pour les IA (décoché au départ) : une IA branchée ne voit et ne vise
 //! que les espaces autorisés (fiche 0074). Chacun a aussi son dossier des modèles, s'il en a choisi un
 //! (fiche 0077) : gardé ici, là où l'interface, les IA branchées et la colonne Claude Code le lisent.
@@ -11,7 +11,7 @@ use domain::favorites_note::{PlaceChange, followed};
 use domain::in_out::InOutSettings;
 use domain::inbox::InboxSettings;
 use domain::reporting::ReportingSettings;
-use domain::{Folder, NotePath};
+use domain::{Folder, NotePath, comparison_key_of};
 
 use crate::{AppError, WorkspaceLocation};
 
@@ -40,10 +40,11 @@ impl WorkspaceName {
         &self.0
     }
 
-    /// Les deux noms désignent-ils le même espace de travail (majuscules ignorées) ?
+    /// Les deux noms désignent-ils le même espace de travail ? Casse et forme Unicode ignorées, par
+    /// la règle des noms du domaine ([`comparison_key_of`], fiche 0172) ; les accents comptent.
     #[must_use]
     pub fn same_as(&self, other: &Self) -> bool {
-        self.0.to_lowercase() == other.0.to_lowercase()
+        comparison_key_of(&self.0) == comparison_key_of(&other.0)
     }
 }
 

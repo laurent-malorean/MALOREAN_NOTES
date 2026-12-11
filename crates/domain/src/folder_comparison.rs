@@ -326,4 +326,32 @@ mod tests {
             Err(InvalidFolderName("/Journal".to_owned()))
         );
     }
+
+    /// Un nom à accent se range au même endroit qu'il soit composé (NFC) ou décomposé (NFD, ce que
+    /// macOS donne souvent) : la clé du tri est la clé de comparaison des noms (fiche 0172).
+    #[test]
+    fn folders_are_sorted_ignoring_the_unicode_form() {
+        let sorted = crate::folder::sort_for_display(vec![
+            folder("zoo"),
+            folder("\u{e9}tude"),
+            folder("e\u{301}cole"),
+            folder("E\u{301}cole/\u{e9}t\u{e9}"),
+            folder("E\u{301}cole/e\u{301}cho"),
+            folder("E\u{301}cole"),
+            folder("fin"),
+        ]);
+        let paths: Vec<String> = sorted.iter().map(Folder::to_path).collect();
+        assert_eq!(
+            paths,
+            [
+                "E\u{301}cole",
+                "E\u{301}cole/e\u{301}cho",
+                "E\u{301}cole/\u{e9}t\u{e9}",
+                "e\u{301}cole",
+                "\u{e9}tude",
+                "fin",
+                "zoo",
+            ]
+        );
+    }
 }

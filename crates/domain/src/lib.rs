@@ -75,7 +75,7 @@ pub use attachment_name::{
 pub use conflict::{Fingerprint, InvalidFingerprint};
 pub use content_type::ContentType;
 pub use error_text::{ErrorText, HasErrorText};
-pub use file_name::{FileName, InvalidFileName};
+pub use file_name::{FileName, InvalidFileName, comparison_key_of};
 pub use folder::{Folder, FolderName, InvalidFolderName, NotePath};
 pub use free_number::NoFreeNumber;
 pub use meaning::{Architecture, MeaningModel, ModelFile, ModelFileInfo};
