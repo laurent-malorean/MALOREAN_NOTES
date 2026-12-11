@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { agendaItem, eventItem, plainEvent } from "../../test-support/agenda-12-fixture";
 import { mount, PATH, SALON } from "../../test-support/agenda-12-view-mount";
 import { tabbable } from "../../test-support/contract";
+import { setLanguage } from "../i18n";
 import "../theme.css";
 import "../style.css";
 
@@ -150,6 +151,19 @@ describe("grille d'agenda 12 : créer un événement", () => {
     expect(names[0]).toBe("Ajouter un événement en janvier");
     expect(names[7]).toBe("Ajouter un événement en août");
     expect(names).toHaveLength(12);
+  });
+
+  it("le « + » nomme son mois dans la langue de l'interface", async () => {
+    setLanguage("en");
+    try {
+      const m = mount();
+      await m.view.reload();
+      const add = document.querySelector(".agenda-add");
+      expect(add?.getAttribute("aria-label")).toBe("Add an event in January");
+      expect(add?.getAttribute("title")).toBe("Add an event in January");
+    } finally {
+      setLanguage("fr");
+    }
   });
 
   it("le « + » crée l'événement du mois de sa case et l'ouvre, le curseur sur le titre", async () => {

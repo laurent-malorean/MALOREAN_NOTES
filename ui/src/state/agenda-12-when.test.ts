@@ -1,3 +1,4 @@
+import monthDays from "../../test-support/month-days.json";
 import { describe, expect, it } from "vitest";
 import {
   daysInMonth,
@@ -37,6 +38,11 @@ describe("le nombre de jours d'un mois", () => {
   it("donne 31, 30 et 28 ou 29 selon le mois", () => {
     const lengths = range(1, 12).map((month) => daysInMonth(month, 2027));
     expect(lengths).toEqual([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]);
+  });
+
+  it("donne le dernier jour de chaque mois comme Rust (corpus partagé)", () => {
+    for (const [month, year, last] of monthDays.cases as [number, number | null, number][])
+      expect(daysInMonth(month, year), `${month} ${year}`).toBe(last);
   });
 
   it("février a 29 jours sans année et dans une année bissextile seulement", () => {

@@ -4,6 +4,7 @@
 use std::fmt;
 
 use crate::Moment;
+use crate::agenda_12::Month;
 
 /// Un jour du calendrier grégorien, de l'an 1 à l'an 9999, sans heure ; les jours se rangent
 /// du plus ancien au plus récent.
@@ -48,8 +49,8 @@ impl Day {
     /// une date qui existe (29 février d'une année non bissextile, 31 avril…).
     pub fn new(year: i32, month: u32, day: u32) -> Result<Self, InvalidDay> {
         let valid = (MIN_YEAR..=MAX_YEAR).contains(&year)
-            && (1..=12).contains(&month)
-            && (1..=days_in_month(year, month)).contains(&day);
+            && Month::new(month)
+                .is_some_and(|month| (1..=month.last_day(Some(year))).contains(&day));
         if valid {
             Ok(Self { year, month, day })
         } else {
@@ -256,19 +257,6 @@ impl fmt::Display for DayTime {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{} {:02}:{:02}", self.day, self.hour, self.minute)
     }
-}
-
-fn days_in_month(year: i32, month: u32) -> u32 {
-    match month {
-        2 if is_leap(year) => 29,
-        2 => 28,
-        4 | 6 | 9 | 11 => 30,
-        _ => 31,
-    }
-}
-
-fn is_leap(year: i32) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
 #[cfg(test)]

@@ -260,3 +260,22 @@ fn a_moment_out_of_bounds_is_refused() {
         );
     }
 }
+
+#[test]
+fn the_screen_reads_the_months_of_a_research_notebook_with_these_names() {
+    let shared: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../ui/test-support/notebook-months.json"
+    ))
+    .unwrap();
+    let names: Vec<&str> = shared["months"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|name| name.as_str().unwrap())
+        .collect();
+    let months: Vec<&str> = crate::agenda_12::Month::ALL
+        .iter()
+        .map(|month| month.name())
+        .collect();
+    assert_eq!(names, months);
+}

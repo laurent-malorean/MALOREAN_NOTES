@@ -3,6 +3,7 @@
 use std::fmt;
 
 use crate::FileName;
+use crate::agenda_12::Month;
 use crate::file_name::comparison_key_of;
 use crate::free_number::{NoFreeNumber, first_free};
 
@@ -37,22 +38,6 @@ const KNOWN_TYPES: [(&str, AttachmentKind, &str); 9] = [
     ("tiff", AttachmentKind::Image, "image/tiff"),
     ("svg", AttachmentKind::Image, "image/svg+xml"),
     ("pdf", AttachmentKind::Pdf, "application/pdf"),
-];
-
-/// Les mois, en français, pour la date en toutes lettres.
-pub(crate) const MONTHS: [&str; 12] = [
-    "janvier",
-    "février",
-    "mars",
-    "avril",
-    "mai",
-    "juin",
-    "juillet",
-    "août",
-    "septembre",
-    "octobre",
-    "novembre",
-    "décembre",
 ];
 
 /// Date et heure locales à la minute, telles que les donne l'horloge ; les moments se rangent
@@ -114,9 +99,9 @@ impl Moment {
         } else {
             self.day.to_string()
         };
-        let month = MONTHS
-            .get(self.month as usize - 1)
-            .unwrap_or_else(|| unreachable!("le mois est entre 1 et 12"));
+        let month = Month::new(self.month)
+            .unwrap_or_else(|| unreachable!("le mois est entre 1 et 12"))
+            .name();
         format!("{day} {month} {}", self.year)
     }
 

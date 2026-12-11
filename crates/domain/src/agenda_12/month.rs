@@ -1,10 +1,13 @@
-//! Un mois de l'année, de janvier à décembre : la case d'un événement et le mois de sa fin.
+//! Un mois de l'année, de janvier à décembre : la case d'un événement, le mois de sa fin, son nom
+//! en français tel que les fichiers l'écrivent (date en toutes lettres, titres de mois d'un cahier de
+//! recherche) et son nombre de jours, pour tout le calendrier (le jour du CRM le suit aussi).
 
 /// Un mois, de 1 (janvier) à 12 (décembre).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Month(u32);
 
-/// Les noms des mois, de janvier à décembre.
+/// Les noms des mois, de janvier à décembre : les seuls de Rust. L'écran montre les siens par `Intl`
+/// et reconnaît ceux-ci dans un cahier de recherche (`ui/test-support/notebook-months.json`).
 const NAMES: [&str; 12] = [
     "janvier",
     "février",
@@ -70,7 +73,8 @@ impl Month {
     }
 }
 
-/// L'année est bissextile : divisible par 4, sauf les siècles qui ne le sont pas par 400.
+/// L'année est bissextile : divisible par 4, sauf les siècles qui ne le sont pas par 400 (la seule
+/// règle de Rust ; l'écran en garde une copie, gardée par `ui/test-support/month-days.json`).
 fn is_leap(year: i32) -> bool {
     (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
 }

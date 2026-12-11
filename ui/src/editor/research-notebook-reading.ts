@@ -113,10 +113,10 @@ class EntryTime extends WidgetType {
 
 const BLANK = /^\s*$/;
 // Les titres d'année, de mois et de jour du format (§ 3) : la marque puis une espace, jamais une tabulation, comme
-// tout titre que Rust lit (`doc/format/note.md`, « Titre »).
+// tout titre que Rust lit (`doc/format/note.md`, « Titre »). Les noms des mois sont ceux de Rust (`ui/test-support/notebook-months.json`).
 const DAY_TITLE = /^#### /;
 const YEAR_TITLE = /^## [ \t]*\d{4}[ \t]*$/;
-const MONTH_TITLE =
+export const MONTH_TITLE =
   /^### [ \t]*(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)[ \t]*$/i;
 /** Le retrait des lignes d'une entrée après la première (format, § 4.2). */
 const CONTINUATION = "  ";

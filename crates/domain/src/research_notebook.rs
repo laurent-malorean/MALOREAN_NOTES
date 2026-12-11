@@ -25,7 +25,7 @@
 
 use std::fmt;
 
-use crate::attachment_name::MONTHS;
+use crate::agenda_12::Month;
 use crate::front_matter::split;
 use crate::plain_text::{HEADING_MARK, Heading, heading};
 use crate::{ContentType, Modified, Moment, NotePath, NoteSummary};
@@ -162,8 +162,10 @@ fn number(text: &str, digits: usize) -> Option<u32> {
 
 fn month_of(name: &str) -> Option<u32> {
     let name = name.trim().to_lowercase();
-    let index = MONTHS.iter().position(|month| *month == name)?;
-    u32::try_from(index + 1).ok()
+    Month::ALL
+        .into_iter()
+        .find(|month| month.name() == name)
+        .map(Month::number)
 }
 
 fn day_of(heading: &str) -> Option<u32> {
@@ -343,9 +345,9 @@ fn capitalized(word: &str) -> String {
 /// Les titres à écrire avant une entrée du moment `at`, après le jour `day` du cahier.
 fn headings(day: Day, at: &Moment) -> Vec<String> {
     let (year, month, day_of_month, _, _) = at.parts();
-    let month_name = MONTHS
-        .get(month as usize - 1)
-        .unwrap_or_else(|| unreachable!("le mois est entre 1 et 12"));
+    let month_name = Month::new(month)
+        .unwrap_or_else(|| unreachable!("le mois est entre 1 et 12"))
+        .name();
     let weekday = WEEKDAYS
         .get(usize::try_from((at.days_since_epoch() + 3).rem_euclid(7)).unwrap_or_default())
         .unwrap_or_else(|| unreachable!("un jour de la semaine est entre 0 et 6"));

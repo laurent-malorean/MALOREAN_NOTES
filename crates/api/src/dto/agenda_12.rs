@@ -168,8 +168,6 @@ impl From<EventEntry> for Agenda12EventItem {
 pub struct Agenda12CellItem {
     /// Son mois, de 1 (janvier) à 12 (décembre).
     pub month: u32,
-    /// Le nom du mois en français, en minuscules (`février`).
-    pub name: String,
     /// Ses événements, dans l'ordre de la case.
     pub events: Vec<Agenda12EventItem>,
 }
@@ -178,7 +176,6 @@ impl From<CellView> for Agenda12CellItem {
     fn from(cell: CellView) -> Self {
         Self {
             month: cell.month.number(),
-            name: cell.month.name().to_owned(),
             events: cell
                 .events
                 .into_iter()

@@ -33,6 +33,8 @@ export function yearChoices(current: number, chosen: number | null): number[] {
   return chosen < current ? [chosen, ...years] : [...years, chosen];
 }
 
+// La règle de Rust (`Month::last_day`), redite pour dessiner le calendrier ; gardée par les mêmes cas des deux côtés
+// (`ui/test-support/month-days.json`).
 const isLeap = (year: number): boolean => year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
 const LENGTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
