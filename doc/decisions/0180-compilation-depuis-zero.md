@@ -54,7 +54,7 @@
   2. **Le travail relève la machine toutes les 5 s** pendant la fin de fonction : charge, mémoire libre, échange et les 8 processus les plus gourmands. Le relevé est écrit dans `$RUNNER_TEMP/machine.log` et joint aux rapports d'échec. Le résumé donne aussi la mémoire de la machine. Au prochain blocage, le relevé départagera les hypothèses.
   
   Aucun délai n'a été allongé et aucun test n'a été désactivé.
-- **À décider si l'hypothèse 1 se confirme** : sur une machine de 4 cœurs ou moins, jouer Rust puis l'interface, au lieu des deux en même temps. Ce choix a été écarté sans preuve, car il allonge le travail.
+- **Décidé le 11/12 (fiche 0191)**, après un second blocage (exécution 48722146806) : la machine de la compilation depuis zéro joue Rust puis l'interface (`CI_SEQUENTIEL=1`), et le relevé de la machine, qui s'arrêtait au premier relevé, est réparé.
 
 ## Limites et ce qui reste à voir au premier lancement
 

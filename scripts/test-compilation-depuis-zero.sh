@@ -9,7 +9,10 @@
 #      la CI »), un résumé écrit même en cas d'échec ;
 #   6. un relevé de la machine toutes les 5 s pendant la fin de fonction (charge, mémoire libre, échange, processus les
 #      plus gourmands), hors du dépôt et joint aux rapports : un navigateur figé sur GitHub (10/12, fiche 0180) ne
-#      s'explique pas sans lui.
+#      s'explique pas sans lui ; joué pour de vrai (sur macOS) comme GitHub le joue (`bash -e`, `pipefail`), la CI
+#      remplacée par une attente de 2 s : plusieurs relevés écrits, et plus aucun après la fin de l'étape (le 11/12,
+#      `ps | head -9` coupait son tube, « Broken pipe », et `-e` arrêtait le relevé après le premier, fiche 0191) ;
+#   7. Rust puis l'interface, jamais en même temps (CI_SEQUENTIEL=1 pour la fin de fonction, fiche 0191).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 readonly WF=.github/workflows/compilation-depuis-zero.yml
@@ -72,4 +75,22 @@ done
 grep -qE 'sleep 5' <<< "$runs" || fail "relevé de la machine : toutes les 5 s"
 [ "$(q '[.jobs[].steps[] | select(.uses != null and (.uses | startswith("actions/upload-artifact"))) | .with.path] | .[0]' | grep -c 'machine.log')" = 1 ] \
   || fail "relevé de la machine : joint aux rapports d'échec"
+if command -v memory_pressure >/dev/null 2>&1; then
+  step_run=$(q '[.jobs[].steps[] | select(.id == "fonction") | .run] | .[0]')
+  grep -qF './scripts/ci.sh --fonction' <<< "$step_run" || fail "relevé de la machine : étape « fonction » introuvable"
+  essai=$(mktemp -d)
+  trap 'rm -rf -- "$essai"' EXIT
+  sed -e 's#\./scripts/ci\.sh --fonction#sleep 2#' -e 's/sleep 5/sleep 0.2/' <<< "$step_run" > "$essai/etape.sh"
+  RUNNER_TEMP=$essai GITHUB_OUTPUT=$essai/sortie bash -e "$essai/etape.sh" >/dev/null 2>&1 || fail "relevé de la machine : l'étape échoue sans la CI"
+  releves=$(grep -c '^=== ' "$essai/machine.log" || true)
+  [ "$releves" -ge 4 ] || fail "relevé de la machine : $releves relevé(s) en 2 s au lieu de plusieurs (relevé arrêté : $(grep -v '^ ' "$essai/machine.log" | tail -1))"
+  sleep 0.5
+  [ "$(grep -c '^=== ' "$essai/machine.log")" = "$releves" ] || fail "relevé de la machine : il continue après la fin de l'étape"
+else
+  printf '(pas de memory_pressure : relevé de la machine non joué, seulement lu)\n'
+fi
+
+# 7. Rust puis l'interface sur la machine GitHub
+[ "$(q '[.jobs[].steps[] | select(.id == "fonction") | .env.CI_SEQUENTIEL] | .[0]')" = 1 ] \
+  || fail "la fin de fonction joue Rust puis l'interface (env CI_SEQUENTIEL: 1 sur l'étape « fonction »)"
 printf '✓ compilation depuis zéro : travail GitHub conforme\n'

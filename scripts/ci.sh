@@ -40,8 +40,9 @@
 #                            Lancé aussi à la fin de la barrière et de --fonction, réussies ou non ; son échec
 #                            ne fait jamais échouer la CI (CI_SANS_MENAGE=1 : pas de ménage, pour les tests)
 # Un passage qui voit le code changer pendant qu'il tourne (sans --copie) échoue : son verdict ne vaudrait pas
-# pour ce qui serait commité. Rust et interface se contrôlent en parallèle ; les types partagés sont régénérés
-# dans un dossier à part puis comparés aux types du dépôt.
+# pour ce qui serait commité. Rust et interface se contrôlent en parallèle (CI_SEQUENTIEL=1 : Rust puis
+# l'interface, pour une machine de peu de cœurs comme celle de la compilation depuis zéro sur GitHub, fiche 0191) ;
+# les types partagés sont régénérés dans un dossier à part puis comparés aux types du dépôt.
 # Rust : les copies mutées se construisent lints coupés (.cargo/mutants.toml), sinon une erreur
 # introduite qui laisse du code inutilisé ne compile pas et n'est jamais testée.
 set -euo pipefail
@@ -355,9 +356,25 @@ check_generated_types() {
     || fail "types générés pas à jour : lancer \`cargo test --workspace\` pour les régénérer, puis les commiter"
 }
 
+both_title() {
+  if [ "${CI_SEQUENTIEL:-}" = 1 ]; then echo "Rust puis interface, l'un après l'autre (CI_SEQUENTIEL=1)"; else echo "Rust et interface, en parallèle"; fi
+}
+
 # Joue deux fonctions en même temps ; leur sortie s'affiche à la fin de chacune, l'une après l'autre.
+# CI_SEQUENTIEL=1 : la seconde ne part qu'à la fin de la première (fiche 0191 : sur une machine GitHub de 3 cœurs, la
+# compilation de Rust affame WebKit), sortie affichée au fil de l'eau ; la seconde se joue même si la première échoue.
+# Chacune reste dans un sous-processus attendu par `wait` : `set -e` y garde son effet (il serait ignoré dans `( ) ||`).
 run_both() {
   local first_log second_log first_pid second_pid first_status=0 second_status=0
+  if [ "${CI_SEQUENTIEL:-}" = 1 ]; then
+    ("$1") &
+    wait "$!" || first_status=$?
+    ("$2") &
+    wait "$!" || second_status=$?
+    [ "$first_status" -eq 0 ] && [ "$second_status" -eq 0 ] \
+      || fail "contrôles en échec (${1#check_} : ${first_status}, ${2#check_} : ${second_status})"
+    return 0
+  fi
   first_log=$(mktemp)
   second_log=$(mktemp)
   ("$1") >"$first_log" 2>&1 &
@@ -569,7 +586,7 @@ run_barrier() {
   # locales/ : le catalogue de textes (fiche 0110) est lu par l'interface, ses tests d'affichage le rejouent.
   if [ -f ui/package.json ] && touched '^(ui|locales)/'; then ui=1; fi
   if [ "$rust" -eq 1 ] && [ "$ui" -eq 1 ]; then
-    step "Rust et interface, en parallèle"
+    step "$(both_title)"
     run_both check_rust check_ui_core
   else
     if [ "$rust" -eq 1 ]; then check_rust; fi
@@ -690,7 +707,7 @@ fi
 
 arm_cleanup
 if [ -f Cargo.toml ] && [ -f ui/package.json ]; then
-  step "Rust et interface, en parallèle"
+  step "$(both_title)"
   run_both check_rust check_ui
   check_generated_types
 else
