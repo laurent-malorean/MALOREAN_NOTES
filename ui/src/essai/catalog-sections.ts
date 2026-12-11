@@ -20,6 +20,7 @@ import { connectPanelEdges } from "../components/assembled/panel-edges";
 import { openPicker } from "../components/assembled/picker";
 import { multilineInput } from "../components/assembled/multiline-input";
 import { segmented } from "../components/assembled/segmented";
+import { unreadableFiles } from "../components/assembled/unreadable-files";
 import { choiceField, numberField } from "../components/assembled/settings-controls";
 import { tagField } from "../components/assembled/tag-field";
 import { createViewControls } from "../components/assembled/view-controls";
@@ -348,7 +349,7 @@ function panelEdges(): HTMLElement {
   return area;
 }
 
-/** Les boutons segmentés et la zone de saisie multiligne, dans leurs états. */
+/** Les boutons segmentés, la zone de saisie multiligne et l'encadré des fichiers illisibles, dans leurs états. */
 function choiceRows(): Row[] {
   return [
     {
@@ -375,6 +376,20 @@ function choiceRows(): Row[] {
         },
         DISABLED,
       ],
+    },
+    {
+      name: "Encadré des fichiers illisibles",
+      make: () =>
+        unreadableFiles({
+          title: "2 fichiers illisibles",
+          files: [
+            { path: "in-out/a.md", text: "in-out/a.md : titre absent" },
+            { path: "in-out/b.md", text: "in-out/b.md : mois futur" },
+          ],
+          open: () => {},
+        }) as HTMLElement,
+      states: [REST, HOVERED, FOCUSED],
+      target: first(".unreadable-files-file"),
     },
   ];
 }

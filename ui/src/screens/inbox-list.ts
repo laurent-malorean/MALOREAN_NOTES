@@ -2,15 +2,10 @@
 // les éléments groupés par année puis par semaine (« Semaine 50 · 7–13 décembre », marque « cette semaine », nombre
 // d'éléments), une carte par élément, l'encadré des éléments illisibles, ou l'état vide. L'ordre et les groupes viennent
 // de Rust ; la liste ne calcule que des textes.
-import type {
-  InboxItemItem,
-  InboxKindItem,
-  InboxUnreadableItem,
-  InboxViewItem,
-  InboxWeekItem,
-} from "../bridge";
+import type { InboxItemItem, InboxKindItem, InboxViewItem, InboxWeekItem } from "../bridge";
 import { t } from "../i18n";
 import { iconButton, textButton } from "../components/base/button";
+import { unreadableFiles } from "../components/assembled/unreadable-files";
 import { h } from "../components/base/element";
 import { type AppIcon, appIcon } from "../components/base/icon";
 import { addedText, cardText, weekDatesText } from "../state/inbox";
@@ -188,31 +183,6 @@ function weekHead(week: InboxWeekItem): HTMLElement {
   return head;
 }
 
-/** L'encadré des éléments illisibles : leur nombre, puis chacun et sa raison ; un clic l'ouvre comme une note. */
-function unreadable(files: readonly InboxUnreadableItem[], actions: InboxListActions) {
-  const box = h("div", "inbox-unreadable");
-  box.setAttribute("role", "note");
-  const list = h("ul", "inbox-unreadable-list");
-  for (const file of files) {
-    const open = textButton(
-      t("commun-fichier-illisible", {
-        chemin: file.path,
-        raison: REASONS[file.reason]?.() ?? file.reason,
-      }),
-      { look: "link", className: "inbox-unreadable-file" },
-    );
-    open.addEventListener("click", () => actions.openFile(file.path));
-    const line = h("li", "");
-    line.append(open);
-    list.append(line);
-  }
-  box.append(
-    h("p", "inbox-unreadable-title", t("inbox-illisibles", { nombre: files.length })),
-    list,
-  );
-  return box;
-}
-
 /** L'état vide : l'Inbox est vide, et comment y jeter quelque chose. */
 function empty(): HTMLElement {
   const element = h("div", "inbox-empty");
@@ -231,7 +201,19 @@ export const countText = (view: InboxViewItem): string =>
 /** La liste : l'encadré des illisibles, puis les semaines groupées par année, ou l'état vide. */
 export function inboxList(view: InboxViewItem, now: Date, actions: InboxListActions): HTMLElement {
   const element = h("div", "inbox-list");
-  if (view.unreadable.length > 0) element.append(unreadable(view.unreadable, actions));
+  const box = unreadableFiles({
+    title: t("inbox-illisibles", { nombre: view.unreadable.length }),
+    files: view.unreadable.map((file) => ({
+      path: file.path,
+      text: t("commun-fichier-illisible", {
+        chemin: file.path,
+        raison: REASONS[file.reason]?.() ?? file.reason,
+      }),
+    })),
+    open: (path) => actions.openFile(path),
+    className: "inbox-unreadable",
+  });
+  if (box !== null) element.append(box);
   if (view.weeks.length === 0) {
     element.append(empty());
     return element;

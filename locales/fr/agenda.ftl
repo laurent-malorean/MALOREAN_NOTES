@@ -16,7 +16,11 @@ agenda-aucune-archive = Aucun événement clos.
 agenda-rouvrir = Rouvrir
 agenda-rouvrir-nom = Rouvrir « { $titre } »
 agenda-clos-le = clos le { $jour }
-agenda-evenement-illisible = Événement illisible : { $chemin }
+agenda-illisibles =
+    { $nombre ->
+        [one] 1 événement illisible :
+       *[other] { $nombre } événements illisibles :
+    }
 agenda-ajouter-evenement = Ajouter un événement en { $mois }
 
 # Bande d'un événement

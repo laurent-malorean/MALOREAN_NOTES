@@ -251,7 +251,10 @@ describe("grille d'agenda 12 : événements illisibles, erreurs, relectures", ()
     await m.view.reload();
     const notice = document.querySelector(".agenda-unreadable") as HTMLElement;
     expect(notice.hidden).toBe(false);
-    expect(notice.textContent).toBe("Événement illisible : pro/salons/casse.md");
+    expect(notice.querySelector(".unreadable-files-title")?.textContent).toBe(
+      "1 événement illisible :",
+    );
+    expect(notice.querySelector("button")?.textContent).toBe("pro/salons/casse.md");
     notice.querySelector("button")?.click();
     expect(m.opened).toEqual(["pro/salons/casse.md false"]);
   });

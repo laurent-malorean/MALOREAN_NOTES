@@ -212,15 +212,15 @@ describe("l'écran de l'Inbox : la liste", () => {
       { path: "inbox/e.md", reason: "autre" },
     ];
     m.view.show({ count: 0, weeks: [], unreadable }, NOW, null);
-    expect(m.text(".inbox-unreadable-title")).toEqual(["5 éléments illisibles, laissés de côté :"]);
-    expect(m.text(".inbox-unreadable-file")).toEqual([
+    expect(m.text(".unreadable-files-title")).toEqual(["5 éléments illisibles, laissés de côté :"]);
+    expect(m.text(".unreadable-files-file")).toEqual([
       "inbox/a.md : sorte absente ou inconnue",
       "inbox/b.md : moment d'ajout absent ou faux",
       "inbox/c.md : adresse absente",
       "inbox/d.md : fichier absent ou d'une autre sorte",
       "inbox/e.md : autre",
     ]);
-    m.root.querySelector<HTMLButtonElement>(".inbox-unreadable-file")?.click();
+    m.root.querySelector<HTMLButtonElement>(".unreadable-files-file")?.click();
     expect(m.log).toEqual(["note inbox/a.md"]);
     expect(m.root.querySelector(".inbox-empty")).not.toBeNull();
   });

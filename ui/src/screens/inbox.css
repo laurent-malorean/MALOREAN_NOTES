@@ -305,25 +305,9 @@
   height: 16px;
 }
 
-/* Les éléments illisibles, comme les fichiers illisibles de l'IN/OUT. */
+/* L'encadré des éléments illisibles (composant `unreadable-files`) : sa place dans la liste. */
 .inbox-unreadable {
   margin-bottom: var(--space-l);
-  padding: var(--space-s) var(--space-m);
-  border: 1px solid var(--warning);
-  border-radius: var(--radius-medium);
-}
-.inbox-unreadable-title {
-  margin: 0 0 var(--space-xs);
-  color: var(--warning);
-  font-weight: var(--weight-strong);
-}
-.inbox-unreadable-list {
-  margin: 0;
-  padding-left: var(--space-l);
-}
-.inbox-unreadable-file {
-  text-align: left;
-  overflow-wrap: anywhere;
 }
 
 /* L'état vide. */

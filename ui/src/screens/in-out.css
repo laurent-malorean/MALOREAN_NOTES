@@ -272,22 +272,6 @@
 }
 .in-out-unreadable {
   margin-bottom: var(--space-m);
-  padding: var(--space-s) var(--space-m);
-  border: 1px solid var(--warning);
-  border-radius: var(--radius-medium);
-}
-.in-out-unreadable-title {
-  margin: 0;
-  color: var(--warning);
-  font-weight: var(--weight-strong);
-}
-.in-out-unreadable-list {
-  margin: var(--space-xs) 0 0;
-  padding-left: var(--space-l);
-}
-.in-out-unreadable-file {
-  text-align: left;
-  overflow-wrap: anywhere;
 }
 .in-out-month {
   margin-bottom: var(--space-m);
@@ -399,10 +383,6 @@
 }
 .in-out-empty p {
   margin: 0 0 var(--space-xs);
-}
-.in-out-empty .in-out-unreadable {
-  color: var(--text);
-  text-align: left;
 }
 .in-out-empty-buttons {
   display: flex;

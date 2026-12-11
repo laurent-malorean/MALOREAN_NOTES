@@ -7,6 +7,7 @@ import { t } from "../i18n";
 import { monthName, upperFirst } from "../i18n/dates";
 import { keepSegmentedFocus, segmented } from "../components/assembled/segmented";
 import { textButton } from "../components/base/button";
+import { unreadableFiles } from "../components/assembled/unreadable-files";
 import { h } from "../components/base/element";
 import { formatIcon } from "../components/base/icon";
 import { type ListFilter, listedMonths, type PeriodChoice, ROLLING_MONTHS } from "../state/in-out";
@@ -217,31 +218,21 @@ function monthHead(year: number, month: number, tally: InOutTallyItem): HTMLElem
   return head;
 }
 
-/** L'encadré des fichiers illisibles : leur nombre, puis chaque fichier et sa raison ; un clic l'ouvre comme une note. */
+/** L'encadré des fichiers illisibles ; rien quand il n'y en a pas. */
 function unreadable(state: InOutViewState, actions: InOutViewActions): HTMLElement | null {
   const files = state.item.unreadable;
-  if (files.length === 0) return null;
-  const box = h("div", "in-out-unreadable");
-  box.setAttribute("role", "note");
-  const list = h("ul", "in-out-unreadable-list");
-  for (const file of files) {
-    const open = textButton(
-      t("commun-fichier-illisible", {
+  return unreadableFiles({
+    title: t("in-out-illisibles", { nombre: files.length }),
+    files: files.map((file) => ({
+      path: file.path,
+      text: t("commun-fichier-illisible", {
         chemin: file.path,
         raison: REASONS[file.reason]?.() ?? file.reason,
       }),
-      { look: "link", className: "in-out-unreadable-file" },
-    );
-    open.addEventListener("click", () => actions.openFile(file.path));
-    const item = h("li", "");
-    item.append(open);
-    list.append(item);
-  }
-  box.append(
-    h("p", "in-out-unreadable-title", t("in-out-illisibles", { nombre: files.length })),
-    list,
-  );
-  return box;
+    })),
+    open: (path) => actions.openFile(path),
+    className: "in-out-unreadable",
+  });
 }
 
 function list(state: InOutViewState, actions: InOutViewActions): HTMLElement {

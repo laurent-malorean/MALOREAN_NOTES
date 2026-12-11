@@ -15,6 +15,7 @@ import { closedDay, COLUMN_CHOICES, LAYOUT_CHOICES, monthName } from "../state/a
 import { lineParts } from "./agenda-12-line";
 import { monthList } from "./agenda-12-list";
 import { segmented } from "../components/assembled/segmented";
+import { unreadableFiles } from "../components/assembled/unreadable-files";
 import { actionButton } from "../components/base/button";
 import { h } from "../components/base/element";
 import "./agenda-12.css";
@@ -171,17 +172,13 @@ class AgendaScreen implements Agenda12View {
 
   /** Les événements illisibles sont signalés, jamais modifiés : un clic ouvre leur note. */
   private renderUnreadable(data: Agenda12Item): void {
-    this.notice.hidden = data.unreadable.length === 0;
-    this.notice.replaceChildren(
-      ...data.unreadable.map((path) => {
-        const button = actionButton(
-          "agenda-unreadable-item",
-          t("agenda-evenement-illisible", { chemin: path }),
-        );
-        button.addEventListener("click", () => this.deps.open(path, false));
-        return button;
-      }),
-    );
+    const box = unreadableFiles({
+      title: t("agenda-illisibles", { nombre: data.unreadable.length }),
+      files: data.unreadable.map((path) => ({ path, text: path })),
+      open: (path) => this.deps.open(path, false),
+    });
+    this.notice.hidden = box === null;
+    this.notice.replaceChildren(...(box === null ? [] : [box]));
   }
 
   /** Les douze mois : en grille, ou en liste groupée par mois (§ 5.5). */
