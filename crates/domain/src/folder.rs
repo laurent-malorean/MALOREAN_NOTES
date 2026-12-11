@@ -187,14 +187,15 @@ impl Folder {
 }
 
 /// Les dossiers dans l'ordre de l'arbre : chaque dossier suivi de ses sous-dossiers,
-/// les frères par ordre alphabétique sans tenir compte de la casse.
+/// les frères par ordre alphabétique sans tenir compte de la casse ni de la forme Unicode (la clé
+/// de comparaison des noms, [`crate::comparison_key_of`]), puis par leur graphie.
 #[must_use]
 pub fn sort_for_display(mut folders: Vec<Folder>) -> Vec<Folder> {
     let key = |folder: &Folder| -> Vec<(String, String)> {
         folder
             .names()
             .iter()
-            .map(|n| (n.as_str().to_lowercase(), n.as_str().to_owned()))
+            .map(|n| (n.comparison_key(), n.as_str().to_owned()))
             .collect()
     };
     folders.sort_by_cached_key(key);

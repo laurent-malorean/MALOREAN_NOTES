@@ -11,6 +11,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
+use domain::diagnostic;
 use infrastructure::{
     ALLOWED_FIELDS, DEFAULT_LEVEL, LogLimits, LogTime, TechnicalLog, level_named, log_filter,
 };
@@ -249,9 +250,39 @@ fn a_word_that_looks_like_a_path_is_replaced() {
         .as_str()
         .unwrap()
         .to_owned();
-    assert!(!cause.contains("Users"), "{cause}");
-    assert!(cause.contains("<chemin>"));
-    assert!(cause.contains("(os error 2)"));
+    assert_eq!(cause, "No such file: <path>");
+}
+
+/// Le journal expurge par la règle du domaine, la seule (celle du diagnostic) : tout ce que la
+/// copie de l'infrastructure retirait (chemin, ligne unique, coupure) l'est encore,
+/// et ce qu'elle laissait passer (adresse, jeton, nom de fichier, texte cité) ne passe plus.
+#[test]
+fn a_value_is_scrubbed_by_the_rule_of_the_domain() {
+    let dir = TempDir::new().unwrap();
+    let log = journal(&dir, &Moving::at(NOON), LogLimits::default());
+    let values = [
+        "lecture C:\\Users\\moi refusée",
+        "envoi à laurent@example.com refusé",
+        "jeton sk-abcdef refusé",
+        "lecture de journal.md refusée",
+        "note « Mon journal intime » absente",
+        "ligne\nsuivante",
+    ];
+    recording(&log, || {
+        for value in values {
+            tracing::warn!(cause = value, "échec");
+        }
+    });
+    let lines = lines_of(&dir, "malorean-2026-12-02.jsonl");
+    for (line, value) in lines.iter().zip(values) {
+        assert_eq!(line["cause"], diagnostic::scrub_text(value), "{value}");
+    }
+    assert_eq!(lines[0]["cause"], "lecture <path>");
+    assert_eq!(lines[1]["cause"], "envoi à <address> refusé");
+    assert_eq!(lines[2]["cause"], "jeton <secret> refusé");
+    assert_eq!(lines[3]["cause"], "lecture de <file> refusée");
+    assert_eq!(lines[4]["cause"], "note <text> absente");
+    assert_eq!(lines[5]["cause"], "ligne suivante");
 }
 
 #[test]
@@ -274,7 +305,7 @@ fn a_value_is_one_line_and_is_cut_when_too_long() {
 fn the_exact_length_limit_is_kept_whole() {
     let dir = TempDir::new().unwrap();
     let log = journal(&dir, &Moving::at(NOON), LogLimits::default());
-    let exact = "a".repeat(300);
+    let exact = "é".repeat(300);
     recording(&log, || tracing::warn!(cause = %exact, "pile"));
     let cause = &lines_of(&dir, "malorean-2026-12-02.jsonl")[0]["cause"];
     assert_eq!(cause.as_str().unwrap(), exact);

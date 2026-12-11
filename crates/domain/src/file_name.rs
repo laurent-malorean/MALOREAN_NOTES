@@ -39,9 +39,11 @@ impl crate::HasErrorText for InvalidFileName {
     }
 }
 
-/// La clé de comparaison d'un nom de fichier ou de dossier : sans casse ni forme Unicode. La seule
-/// règle de « même nom » du Mac, pour les notes comme pour les dossiers (fiche 0172).
-pub(crate) fn comparison_key_of(name: &str) -> String {
+/// La clé de comparaison d'un nom de fichier, de dossier ou d'espace de travail : sans casse ni
+/// forme Unicode (`é` composé ou décomposé). La seule règle de « même nom » du Mac, pour les notes,
+/// les dossiers et les espaces de travail, et la clé du tri des dossiers (fiche 0172).
+#[must_use]
+pub fn comparison_key_of(name: &str) -> String {
     name.to_lowercase().nfd().collect()
 }
 

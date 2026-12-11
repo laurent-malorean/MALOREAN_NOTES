@@ -216,7 +216,8 @@ fn without_quoted(text: &str) -> String {
 /// Le texte sur une seule ligne, chaque mot jugé (adresse, jeton, nom de fichier, texte entre
 /// guillemets : masqués), coupé à [`VALUE_LIMIT`] caractères. Un chemin peut contenir des espaces
 /// (un nom de dossier de l'utilisateur) : au premier mot qui en a l'allure, tout le reste du texte
-/// est remplacé par la marque du chemin.
+/// est remplacé par la marque du chemin. C'est la seule règle d'expurgation du projet : le journal
+/// technique l'applique à chaque valeur qu'il écrit, le diagnostic à chaque valeur qu'il relit.
 #[must_use]
 pub fn scrub_text(text: &str) -> String {
     let cleaned = without_quoted(text);
