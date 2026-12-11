@@ -38,6 +38,17 @@ inbox-ouvrir-aide = Abrir (Intro)
 inbox-supprimer-aide = Eliminar (⌫)
 inbox-supprime = «{ $nom }» movido a la papelera
 
+# Cortar y pegar
+inbox-couper-aide = Cortar (⌘X)
+inbox-coupe = Cortado: péguelo en una nota (⌘V)
+inbox-colle = Pegado desde la Inbox.
+inbox-colle-reste =
+    { $nombre ->
+        [0] Pegado desde la Inbox. La Inbox está vacía.
+        [one] Pegado desde la Inbox. Queda 1 elemento.
+       *[other] Pegado desde la Inbox. Quedan { $nombre } elementos.
+    }
+
 # Soltar archivos
 inbox-deposer = Soltar en la Inbox
 inbox-deposer-detail =

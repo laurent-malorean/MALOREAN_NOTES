@@ -555,7 +555,10 @@ Object.assign(
   fakeLanguage(),
   fakeReporting(backend, () => (clock += 1)),
   fakeInOut(),
-  fakeInbox(commands.restore_note),
+  fakeInbox(commands.restore_note, {
+    content: (path) => backend.notes[path]?.content,
+    attach: (note, fileName) => attachFile(backend, { note, fileName, content: "eA==" }).markdown,
+  }),
 );
 commands.open_link_target = ({ target = "" }) => void backend.opened.push(target);
 commands.open_web_address = ({ address = "" }) => void backend.opened.push(address);

@@ -8,7 +8,7 @@ import { t } from "../i18n";
 import { textButton } from "../components/base/button";
 import { h } from "../components/base/element";
 import { appIcon } from "../components/base/icon";
-import { countText, inboxList, type InboxListActions } from "./inbox-list";
+import { countText, inboxList, type InboxListActions, markCut } from "./inbox-list";
 import "./inbox.css";
 
 /** Les gestes de l'écran. */
@@ -24,8 +24,10 @@ export interface InboxViewActions extends InboxListActions {
 export interface InboxView {
   /** L'écran, à poser sur la zone de contenu. */
   readonly element: HTMLElement;
-  /** Montre l'Inbox lue, `now` étant le moment de la lecture. */
-  show(view: InboxViewItem, now: Date): void;
+  /** Montre l'Inbox lue, `now` étant le moment de la lecture ; la carte de `cut` est marquée coupée. */
+  show(view: InboxViewItem, now: Date, cut: string | null): void;
+  /** Marque la carte de l'élément `path` comme coupée (`null` : aucune). */
+  markCut(path: string | null): void;
   /** Met le curseur dans le champ « Écrire ». */
   focusField(): void;
   /** Le collage `event` revient-il à l'écran ? Oui si le focus est dans l'écran ou nulle part ailleurs. */
@@ -136,10 +138,11 @@ export function createInboxView(actions: InboxViewActions): InboxView {
   body.append(inner);
   element.append(head, body, connectDrop(element, actions));
 
-  const show = (view: InboxViewItem, now: Date) => {
+  const show = (view: InboxViewItem, now: Date, cut: string | null) => {
     count.textContent = countText(view);
     const focused = list.contains(document.activeElement) ? focusedCard(list) : null;
     const next = inboxList(view, now, actions);
+    markCut(next, cut);
     list.replaceWith(next);
     list = next;
     if (focused !== null) refocus(list, focused, write.field);
@@ -161,7 +164,10 @@ export function createInboxView(actions: InboxViewActions): InboxView {
     !element.hidden &&
     element.isConnected &&
     (target === document.body || (target instanceof Node && element.contains(target)));
-  return { element, show, focusField: () => write.field.focus(), receives, paste };
+  return {
+    ...{ element, show, focusField: () => write.field.focus(), receives, paste },
+    markCut: (path) => markCut(list, path),
+  };
 }
 
 /** La place de la carte qui a le focus : son chemin et son rang. */

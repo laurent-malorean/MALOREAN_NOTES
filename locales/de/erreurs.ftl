@@ -120,7 +120,7 @@ erreurs-inbox-fichier-refuse = „{ $nom }“ wird abgelehnt: nur Bilder (PNG, J
 erreurs-inbox-pas-un-element = Diese Notiz ist kein Element der Inbox.
 erreurs-inbox-disparu = Dieses Element ist nicht mehr in der Inbox.
 erreurs-inbox-pas-un-texte = Dieses Element ist kein Text.
-erreurs-inbox-collage-refuse = Dieses Element kann hier nicht eingefügt werden.
+erreurs-inbox-collage-refuse = Dieses Element lässt sich hier nicht einfügen: Es bleibt in der Inbox. Ein Bild oder ein PDF wird in eine Notiz eingefügt.
 
 ## Aide à l'écriture
 erreurs-selection-trop-longue = Die Auswahl ist länger als { $limite } Zeichen: Wähle eine kürzere Passage

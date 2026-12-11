@@ -1061,6 +1061,10 @@ button {
 /* Entrée montrée par un lien vers une entrée (fiche 0107) : toutes ses lignes prennent un fond qui
    s'estompe ; l'éditeur retire la marque à la fin de l'animation. Le fond ne touche pas la barre,
    qui est une image de fond. */
+/* Ce qui vient d'être collé depuis l'Inbox (fiche 0187) : surligné un court instant, comme une entrée montrée. */
+.editor .cm-inbox-pasted {
+  animation: entry-flash var(--entry-flash-duration) ease-out;
+}
 .editor .cm-line.entry-flash {
   animation: entry-flash var(--entry-flash-duration) ease-out;
 }

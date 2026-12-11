@@ -13,6 +13,8 @@ import { addedText, cardText, isCurrentWeek, weekDatesText } from "../state/inbo
 export interface InboxListActions {
   open(item: InboxItemItem): void;
   remove(item: InboxItemItem): void;
+  /** Coupe l'élément (bouton « Couper » ou ⌘X sur sa carte). */
+  cut(item: InboxItemItem): void;
   /** Ouvre un élément illisible comme une note, pour le corriger. */
   openFile(path: string): void;
   /** L'adresse que la fenêtre charge pour un fichier de l'espace de travail (vignette d'une image). */
@@ -106,28 +108,62 @@ function content(item: InboxItemItem, now: Date): HTMLElement {
   return element;
 }
 
-/** Une carte : le bouton qui l'ouvre (vignette et texte), puis « Supprimer », montré au survol et au focus clavier. */
+/** « Coupé : collez-le dans une note (⌘V) », sous le texte d'une carte coupée ; caché sinon. */
+function cutNote(): HTMLElement {
+  const note = h("span", "inbox-item-cut-note");
+  note.hidden = true;
+  note.append(appIcon("cut"), h("span", "", t("inbox-coupe")));
+  return note;
+}
+
+/** Marque la carte de l'élément `path` comme coupée (`null` : aucune) ; les autres perdent leur marque. */
+export function markCut(list: HTMLElement, path: string | null): void {
+  for (const card of list.querySelectorAll<HTMLElement>(".inbox-item")) {
+    const cut = card.dataset.path === path;
+    card.classList.toggle("is-cut", cut);
+    card.querySelector(".inbox-item-cut")?.setAttribute("aria-pressed", String(cut));
+    const note = card.querySelector<HTMLElement>(".inbox-item-cut-note");
+    if (note !== null) note.hidden = !cut;
+  }
+}
+
+/** Un bouton-icône d'une carte, montré au survol et au focus clavier. */
+function cardButton(icon: AppIcon, name: string, help: string, className: string) {
+  return iconButton(appIcon(icon), name, { look: "icon", className, help });
+}
+
+/** Une carte : le bouton qui l'ouvre (vignette et texte), puis « Couper » et « Supprimer », montrés au survol et au focus clavier. */
 function card(item: InboxItemItem, now: Date, actions: InboxListActions): HTMLElement {
   const element = h("article", "inbox-item");
   element.dataset.path = item.path;
-  const open = textButton([thumbnail(item, actions), content(item, now)], {
+  const text = content(item, now);
+  text.append(cutNote());
+  const open = textButton([thumbnail(item, actions), text], {
     className: "inbox-item-open",
     help: t("inbox-ouvrir-aide"),
   });
   open.addEventListener("click", () => actions.open(item));
   open.addEventListener("keydown", (event) => {
+    if (event.metaKey && event.key.toLowerCase() === "x") {
+      event.preventDefault();
+      return actions.cut(item);
+    }
     if (event.key !== "Backspace" && event.key !== "Delete") return;
     event.preventDefault();
     actions.remove(item);
   });
-  const remove = iconButton(appIcon("trash"), t("commun-supprimer"), {
-    look: "icon",
-    className: "inbox-item-remove",
-    help: t("inbox-supprimer-aide"),
-  });
+  const cut = cardButton("cut", t("commun-couper"), t("inbox-couper-aide"), "inbox-item-cut");
+  cut.setAttribute("aria-pressed", "false");
+  cut.addEventListener("click", () => actions.cut(item));
+  const remove = cardButton(
+    "trash",
+    t("commun-supprimer"),
+    t("inbox-supprimer-aide"),
+    "inbox-item-remove",
+  );
   remove.addEventListener("click", () => actions.remove(item));
   const buttons = h("div", "inbox-item-actions");
-  buttons.append(remove);
+  buttons.append(cut, remove);
   element.append(open, buttons);
   return element;
 }

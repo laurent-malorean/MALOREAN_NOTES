@@ -120,7 +120,7 @@ erreurs-inbox-fichier-refuse = «{ $nom }» se rechaza: solo imágenes (PNG, JPE
 erreurs-inbox-pas-un-element = Esta nota no es un elemento de la Inbox.
 erreurs-inbox-disparu = Este elemento ya no está en la Inbox.
 erreurs-inbox-pas-un-texte = Este elemento no es un texto.
-erreurs-inbox-collage-refuse = Este elemento no se puede pegar aquí.
+erreurs-inbox-collage-refuse = Este elemento no se puede pegar aquí: se queda en la Inbox. Una imagen o un PDF se pega en una nota.
 
 ## Aide à l'écriture
 erreurs-selection-trop-longue = la selección supera los { $limite } caracteres: elige un pasaje más corto

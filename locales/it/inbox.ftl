@@ -38,6 +38,17 @@ inbox-ouvrir-aide = Apri (Invio)
 inbox-supprimer-aide = Elimina (⌫)
 inbox-supprime = «{ $nom }» spostato nel cestino
 
+# Taglia e incolla
+inbox-couper-aide = Taglia (⌘X)
+inbox-coupe = Tagliato: incollalo in una nota (⌘V)
+inbox-colle = Incollato dalla Inbox.
+inbox-colle-reste =
+    { $nombre ->
+        [0] Incollato dalla Inbox. La Inbox è vuota.
+        [one] Incollato dalla Inbox. Resta 1 elemento.
+       *[other] Incollato dalla Inbox. Restano { $nombre } elementi.
+    }
+
 # Rilascio di file
 inbox-deposer = Rilascia nella Inbox
 inbox-deposer-detail =

@@ -38,6 +38,17 @@ inbox-ouvrir-aide = Abrir (Return)
 inbox-supprimer-aide = Excluir (⌫)
 inbox-supprime = “{ $nom }” movido para a lixeira
 
+# Recortar e colar
+inbox-couper-aide = Recortar (⌘X)
+inbox-coupe = Recortado: cole-o em uma nota (⌘V)
+inbox-colle = Colado da Inbox.
+inbox-colle-reste =
+    { $nombre ->
+        [0] Colado da Inbox. A Inbox está vazia.
+        [one] Colado da Inbox. Resta 1 item.
+       *[other] Colado da Inbox. Restam { $nombre } itens.
+    }
+
 # Soltar arquivos
 inbox-deposer = Soltar na Inbox
 inbox-deposer-detail =

@@ -38,6 +38,17 @@ inbox-ouvrir-aide = Ouvrir (Entrée)
 inbox-supprimer-aide = Supprimer (⌫)
 inbox-supprime = « { $nom } » mis à la corbeille
 
+# Couper puis coller
+inbox-couper-aide = Couper (⌘X)
+inbox-coupe = Coupé : collez-le dans une note (⌘V)
+inbox-colle = Collé depuis l'Inbox.
+inbox-colle-reste =
+    { $nombre ->
+        [0] Collé depuis l'Inbox. L'Inbox est vide.
+        [one] Collé depuis l'Inbox. 1 élément reste.
+       *[other] Collé depuis l'Inbox. { $nombre } éléments restent.
+    }
+
 # Dépôt de fichiers
 inbox-deposer = Déposer dans l'Inbox
 inbox-deposer-detail =

@@ -13,6 +13,7 @@ function open() {
   const view = openFullView({
     ...{ name: "capture.png", added: "mardi 8 déc., 18:30", content: image },
     remove: () => log.push(`supprimer ${String(view.isOpen())}`),
+    cut: () => log.push(`couper ${String(view.isOpen())}`),
     closed: () => log.push("fermée"),
   });
   const root = document.querySelector<HTMLElement>(".inbox-full-view") as HTMLElement;

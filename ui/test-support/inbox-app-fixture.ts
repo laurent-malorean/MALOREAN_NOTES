@@ -23,6 +23,8 @@ export interface InboxAppOptions {
   /** L'entrée « Inbox » n'a pas de compteur. */
   uncounted?: boolean;
   view?: InboxViewItem;
+  /** Ce que rend le collage d'un élément ; un refus s'il est absent et `failing` vaut « coller ». */
+  pasted?: string;
 }
 
 /** Ce que le faux Rust a noté, et les réponses retenues qu'un test libère. */
@@ -38,6 +40,8 @@ function recorded(options: InboxAppOptions) {
     items: [] as ((item: InboxItemItem) => void)[],
     counts: [] as ((count: number) => void)[],
     saves: [] as (() => void)[],
+    /** Le texte brut du presse-papiers du Mac. */
+    clipboard: null as string | null,
   };
 }
 
@@ -111,6 +115,18 @@ function writes(record: Record) {
       if (options.failing === "changer") return Promise.reject({ message: "changer refusé" });
       return answer(null, options.heldSave, record.saves);
     },
+    copyPlainText: async (text: string) => (
+      log.push(`presse-papiers ${text}`),
+      (record.clipboard = text),
+      null
+    ),
+    clipboardPlainText: async () => record.clipboard,
+    pasteInboxItem: async (path: string, into: string) => {
+      if (record.options.failing === "coller")
+        throw { key: "erreurs-inbox-collage-refuse", params: { nom: path } };
+      log.push(`coller ${path} dans ${into}`);
+      return record.options.pasted ?? "collé";
+    },
     deleteInboxItem: async (path: string) => (log.push(`supprimer ${path}`), `.trash/${path}`),
     restoreNote: async (path: string) => (log.push(`restaurer ${path}`), null as never),
     openWebAddress: async (address: string) => (log.push(`navigateur ${address}`), null),
@@ -170,7 +186,7 @@ export function inboxApp(options: InboxAppOptions = {}) {
   const count = entry.querySelector(".inbox-count") as HTMLElement;
   const { pending, items, counts, saves } = record;
   return {
-    ...{ inbox, log, loads, errors, messages, pending, items, counts, saves, screen },
+    ...{ inbox, log, loads, errors, messages, pending, items, counts, saves, screen, record },
     ...{ area, folders, columns, editor, entry, count, shown, card, field },
   };
 }

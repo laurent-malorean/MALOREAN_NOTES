@@ -24,6 +24,7 @@ import { t } from "../i18n";
 import { longDateText, upperFirst } from "../i18n/dates";
 import { formatEntryNumber } from "../state/research-notebook";
 import { frontMatterEnd } from "./front-matter";
+import type { InboxPaste } from "./inbox-paste";
 import { type Day, dayOfAnchor, notebookReading } from "./research-notebook-reading";
 import type { EntryDictation } from "./voice/entry-dictation";
 import { NO_DICTATION } from "./voice/text-field";
@@ -57,7 +58,12 @@ export function entryDayLabel(date: Date): string {
 export type AddEntry = (text: string) => Promise<boolean>;
 
 /** La zone de saisie en bas de la page d'un cahier : le jour, le texte, le micro et le bouton « Ajouter l'entrée ». */
-function entryArea(addEntry: AddEntry, today: () => Date, dictation?: EntryDictation): Panel {
+function entryArea(
+  addEntry: AddEntry,
+  today: () => Date,
+  dictation?: EntryDictation,
+  inbox?: InboxPaste,
+): Panel {
   const dom = document.createElement("div");
   dom.className = "notebook-entry";
   const day = document.createElement("p");
@@ -82,6 +88,7 @@ function entryArea(addEntry: AddEntry, today: () => Date, dictation?: EntryDicta
   };
   text.addEventListener("input", fit);
   text.addEventListener("focus", fit);
+  if (inbox) pasteIntoEntry(text, inbox, fit);
   // La saisie vocale écrit dans ce champ tant que le cahier le montre, par sa propre dictée (`cleared`) : pas celle des champs ordinaires.
   if (dictation) {
     dictation.bind(text);
@@ -112,6 +119,23 @@ function entryArea(addEntry: AddEntry, today: () => Date, dictation?: EntryDicta
   box.append(text, microphone, add);
   dom.append(day, box);
   return { dom, top: false, destroy: () => dictation?.unbind() };
+}
+
+/**
+ * ⌘V dans la zone de saisie alors qu'un élément de l'Inbox est coupé : son texte ou son lien (Rust refuse une image ou
+ * un PDF, l'élément reste) arrive à la place de la sélection, si la zone est toujours à l'écran (fiche 0187).
+ */
+function pasteIntoEntry(text: HTMLTextAreaElement, inbox: InboxPaste, fit: () => void): void {
+  text.addEventListener("paste", (event) => {
+    if (!inbox.claims(event.clipboardData?.getData("text/plain") ?? "")) return;
+    event.preventDefault();
+    const { selectionStart, selectionEnd } = text;
+    void inbox.paste().then((markdown) => {
+      if (markdown === null || !text.isConnected) return;
+      text.setRangeText(markdown, selectionStart, selectionEnd, "end");
+      fit();
+    });
+  });
 }
 
 /** Copie la référence de l'entrée de ce numéro d'entrée (sa position dans le cahier, à partir de 1). */
@@ -328,6 +352,8 @@ export interface NotebookOptions {
   readonly addEntry?: AddEntry;
   readonly copyReference?: CopyReference;
   readonly entriesOf?: EntriesOf;
+  /** L'élément coupé de l'Inbox, collé dans la zone de saisie (le même que celui de la note). */
+  readonly attachmentActions?: { readonly inbox?: InboxPaste };
 }
 
 /**
@@ -344,7 +370,8 @@ export function researchNotebook(
 ): Extension {
   const { addEntry, copyReference: copy, entriesOf } = options;
   const notebook = (state: EditorState) => isResearchNotebook(state.doc);
-  const bar = addEntry && (() => entryArea(addEntry, today, dictation));
+  const inbox = options.attachmentActions?.inbox;
+  const bar = addEntry && (() => entryArea(addEntry, today, dictation, inbox));
   return [
     EditorState.readOnly.compute(["doc"], notebook),
     EditorState.changeFilter.of(

@@ -38,6 +38,7 @@ function mount(options: Options = {}) {
     addFiles: (files, pasted) =>
       log.push(`${pasted ? "coller" : "glisser"} ${files.map((f) => f.name).join(",")}`),
     open: (item: InboxItemItem) => log.push(`ouvrir ${item.path}`),
+    cut: (item: InboxItemItem) => log.push(`couper ${item.path}`),
     remove: (item: InboxItemItem) => log.push(`supprimer ${item.path}`),
     openFile: (path) => log.push(`note ${path}`),
     address: (path) => `asset://${path}`,
@@ -84,7 +85,7 @@ afterEach(() => document.body.replaceChildren());
 describe("l'écran de l'Inbox : la liste", () => {
   it("titre, nombre, années puis semaines, la semaine en cours marquée", () => {
     const m = mount();
-    m.view.show(inboxOf(), NOW);
+    m.view.show(inboxOf(), NOW, null);
     expect(m.root.getAttribute("aria-label")).toBe("Inbox");
     expect(m.text(".inbox-title")).toEqual(["Inbox"]);
     expect(m.text(".inbox-count-text")).toEqual(["5 éléments"]);
@@ -108,7 +109,7 @@ describe("l'écran de l'Inbox : la liste", () => {
 
   it("chaque carte : sorte, moment d'ajout, titre et lignes ; adresse ou site ; vignette", async () => {
     const m = mount();
-    m.view.show(inboxOf(), NOW);
+    m.view.show(inboxOf(), NOW, null);
     await settle();
     expect(m.text(".inbox-item-kind")).toEqual(["Adresse web", "Texte", "Image", "PDF", "Texte"]);
     expect(m.text(".inbox-item-added")).toEqual([
@@ -150,6 +151,7 @@ describe("l'écran de l'Inbox : la liste", () => {
     m.view.show(
       inboxOf({ count: 1, weeks: [week(2026, 50, [webItem({ title: null, image: null })])] }),
       NOW,
+      null,
     );
     expect(m.text(".inbox-item-address")).toEqual(["https://www.inkandswitch.com/local-first/"]);
     expect(m.text(".inbox-item-dim")).toEqual([
@@ -164,6 +166,7 @@ describe("l'écran de l'Inbox : la liste", () => {
     m.view.show(
       inboxOf({ count: 2, weeks: [week(2026, 50, [imageItem(), pdfItem()]), week(2026, 1, [])] }),
       NOW,
+      null,
     );
     const image = m.root.querySelector("img") as HTMLImageElement;
     image.dispatchEvent(new Event("error"));
@@ -181,6 +184,7 @@ describe("l'écran de l'Inbox : la liste", () => {
         weeks: [week(2026, 50, [imageItem({ file: null }), textItem({ preview: [] })])],
       }),
       NOW,
+      null,
     );
     expect(m.root.querySelector("img")).toBeNull();
     expect(m.root.querySelector(".inbox-item-title")?.textContent).toBe("capture.png");
@@ -190,7 +194,7 @@ describe("l'écran de l'Inbox : la liste", () => {
 
   it("vide : le texte de l'état vide, sans nombre", () => {
     const m = mount();
-    m.view.show({ count: 0, weeks: [], unreadable: [] }, NOW);
+    m.view.show({ count: 0, weeks: [], unreadable: [] }, NOW, null);
     expect(m.text(".inbox-count-text")).toEqual([""]);
     expect(m.text(".inbox-empty p")).toEqual([
       "L'Inbox est vide.",
@@ -207,7 +211,7 @@ describe("l'écran de l'Inbox : la liste", () => {
       { path: "inbox/d.md", reason: "file" },
       { path: "inbox/e.md", reason: "autre" },
     ];
-    m.view.show({ count: 0, weeks: [], unreadable }, NOW);
+    m.view.show({ count: 0, weeks: [], unreadable }, NOW, null);
     expect(m.text(".inbox-unreadable-title")).toEqual(["5 éléments illisibles, laissés de côté :"]);
     expect(m.text(".inbox-unreadable-file")).toEqual([
       "inbox/a.md : sorte absente ou inconnue",
@@ -225,7 +229,7 @@ describe("l'écran de l'Inbox : la liste", () => {
 describe("l'écran de l'Inbox : les gestes", () => {
   it("un clic ou Entrée ouvre ; « Supprimer », ⌫ ou Suppr suppriment", () => {
     const m = mount();
-    m.view.show(inboxOf(), NOW);
+    m.view.show(inboxOf(), NOW, null);
     const [first] = m.cards();
     const open = first?.querySelector<HTMLButtonElement>(".inbox-item-open") as HTMLButtonElement;
     open.click();
@@ -242,7 +246,7 @@ describe("l'écran de l'Inbox : les gestes", () => {
 
   it("tout est atteint par Tab ; chaque bouton est nommé, « Supprimer » avec sa bulle d'aide", () => {
     const m = mount();
-    m.view.show(inboxOf(), NOW);
+    m.view.show(inboxOf(), NOW, null);
     expect(outOfTabOrder(m.root)).toEqual([]);
     const reached = tabbable(m.root);
     expect(reached[0]).toBe(m.field);
@@ -255,7 +259,7 @@ describe("l'écran de l'Inbox : les gestes", () => {
 
   it("« Supprimer » paraît au focus clavier de la carte et au survol, pas au repos", () => {
     const m = mount();
-    m.view.show(inboxOf(), NOW);
+    m.view.show(inboxOf(), NOW, null);
     const actions = m.root.querySelector<HTMLElement>(".inbox-item-actions") as HTMLElement;
     expect(getComputedStyle(actions).opacity).toBe("0");
     m.root.querySelector<HTMLButtonElement>(".inbox-item-open")?.focus();
@@ -264,19 +268,23 @@ describe("l'écran de l'Inbox : les gestes", () => {
 
   it("après une relecture, le focus reste sur la carte, ou va à celle qui prend sa place, ou au champ", () => {
     const m = mount();
-    m.view.show(inboxOf(), NOW);
+    m.view.show(inboxOf(), NOW, null);
     m.cards()[1]?.querySelector<HTMLButtonElement>(".inbox-item-open")?.focus();
-    m.view.show(inboxOf(), NOW);
+    m.view.show(inboxOf(), NOW, null);
     expect(document.activeElement?.closest<HTMLElement>(".inbox-item")?.dataset.path).toBe(
       "inbox/2026-12-10-0815.md",
     );
-    m.view.show(inboxOf({ count: 2, weeks: [week(2026, 50, [webItem(), imageItem()])] }), NOW);
+    m.view.show(
+      inboxOf({ count: 2, weeks: [week(2026, 50, [webItem(), imageItem()])] }),
+      NOW,
+      null,
+    );
     expect(document.activeElement?.closest<HTMLElement>(".inbox-item")?.dataset.path).toBe(
       "inbox/2026-12-08-1830.md",
     );
-    m.view.show({ count: 0, weeks: [], unreadable: [] }, NOW);
+    m.view.show({ count: 0, weeks: [], unreadable: [] }, NOW, null);
     expect(document.activeElement).toBe(m.field);
-    m.view.show(inboxOf(), NOW);
+    m.view.show(inboxOf(), NOW, null);
     expect(document.activeElement).toBe(m.field);
   });
 });
@@ -357,7 +365,7 @@ describe("l'écran de l'Inbox : le champ « Écrire »", () => {
 describe("l'écran de l'Inbox : coller et glisser", () => {
   it("coller des fichiers les ajoute, même dans le champ ; un texte hors du champ est ajouté", () => {
     const m = mount();
-    m.view.show(inboxOf(), NOW);
+    m.view.show(inboxOf(), NOW, null);
     const image = new File(["x"], "image.png", { type: "image/png" });
     expect(m.view.paste(clipboard("", [image]))).toBe(true);
     const inField = clipboard("dans le champ");
@@ -370,7 +378,7 @@ describe("l'écran de l'Inbox : coller et glisser", () => {
 
   it("le collage revient à l'écran si le focus y est, ou nulle part ailleurs ; pas si l'écran est caché", () => {
     const m = mount();
-    m.view.show(inboxOf(), NOW);
+    m.view.show(inboxOf(), NOW, null);
     expect(m.view.receives(m.field)).toBe(true);
     expect(m.view.receives(document.body)).toBe(true);
     const elsewhere = document.createElement("input");
@@ -386,7 +394,7 @@ describe("l'écran de l'Inbox : coller et glisser", () => {
 
   it("glisser des fichiers montre le cadre de dépôt avec leur nombre ; le lâcher les ajoute", () => {
     const m = mount();
-    m.view.show(inboxOf(), NOW);
+    m.view.show(inboxOf(), NOW, null);
     const frame = m.root.querySelector<HTMLElement>(".inbox-drop") as HTMLElement;
     expect(frame.hidden).toBe(true);
     const files = [new File(["a"], "a.png"), new File(["b"], "b.pdf"), new File(["c"], "c.key")];

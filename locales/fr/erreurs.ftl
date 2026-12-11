@@ -120,7 +120,7 @@ erreurs-inbox-fichier-refuse = « { $nom } » est refusé : seulement les images
 erreurs-inbox-pas-un-element = Cette note n'est pas un élément de l'Inbox.
 erreurs-inbox-disparu = Cet élément n'est plus dans l'Inbox.
 erreurs-inbox-pas-un-texte = Cet élément n'est pas un texte.
-erreurs-inbox-collage-refuse = Cet élément ne se colle pas ici.
+erreurs-inbox-collage-refuse = Cet élément ne se colle pas ici : il reste dans l'Inbox. Une image ou un PDF se colle dans une note.
 
 ## Aide à l'écriture
 erreurs-selection-trop-longue = la sélection dépasse { $limite } caractères : choisissez un passage plus court

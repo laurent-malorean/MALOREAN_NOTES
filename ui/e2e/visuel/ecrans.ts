@@ -346,6 +346,13 @@ export const SCREENS: Screen[] = [
       });
       await page.locator(".folders [data-inbox]").click();
       await expect(page.locator(".inbox-item")).toHaveCount(5);
+      // L'adresse web est coupée : sa marque « coupé » est photographiée dans les deux thèmes (fiche 0187).
+      const web = page.locator(".inbox-item").nth(1);
+      await web.hover();
+      await web.getByRole("button", { name: "Couper" }).click();
+      await expect(web).toHaveClass(/is-cut/);
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await page.mouse.move(0, 0);
     },
   },
 ];

@@ -1,6 +1,6 @@
 // Les gestes sur un élément de l'Inbox (spécification `doc/specs/inbox.md` § 8) : l'ouvrir (un texte dans la fenêtre
 // d'action, modifiable et enregistré au fil de la frappe ; une image ou un PDF en grand ; une adresse web dans le
-// navigateur), et le supprimer (corbeille sans confirmation, bandeau « Annuler » qui le remet). Une réponse de Rust
+// navigateur), le couper depuis sa fenêtre, et le supprimer (corbeille sans confirmation, bandeau « Annuler » qui le remet). Une réponse de Rust
 // arrivée après la fermeture de l'écran, un autre élément ouvert ou un changement d'espace de travail est ignorée.
 import type * as Bridge from "../bridge";
 import type { InboxItemItem } from "../bridge";
@@ -48,6 +48,10 @@ export interface InboxContext {
   shownIn(): string | null;
   /** Relit le compteur, et l'écran s'il est montré ; une réponse d'un autre espace de travail est ignorée. */
   changed(): Promise<void>;
+  /** Coupe l'élément (« Couper » d'une fenêtre d'ouverture). */
+  cut(item: InboxItemItem): void;
+  /** L'élément a quitté l'Inbox : s'il était coupé, sa marque tombe. */
+  gone(path: string): void;
 }
 
 /** Une fenêtre ou une vue en grand ouverte sur un élément. */
@@ -147,6 +151,7 @@ export class InboxItems {
     const asked = ++this.asked;
     const read = await this.deps.backend.readInboxItem(item.path);
     if (asked !== this.asked || workspace === null || this.context.shownIn() !== workspace) return;
+    let text = read.text ?? "";
     const saver = textSaver(
       (text) => this.deps.backend.changeInboxText(item.path, text),
       (error) => {
@@ -157,8 +162,10 @@ export class InboxItems {
       text: read.text ?? "",
       added: addedText(read.added, this.now()),
       resolveImage: (src) => this.address(`${folderOf(item)}${src}`),
-      change: (text) => saver.type(text),
+      change: (typed) => ((text = typed), saver.type(typed)),
       remove: () => this.deps.run(saver.done().then(() => this.remove(item))),
+      // Le témoin coupé est le texte tel qu'il vient d'être tapé.
+      cut: () => this.deps.run(saver.done().then(() => this.context.cut({ ...read, text }))),
       closed: () => {
         if (this.opened === window) this.opened = null;
         this.deps.run(saver.done().then(() => this.context.changed()));
@@ -178,6 +185,7 @@ export class InboxItems {
     const view = openFullView({
       ...{ name, added: addedText(item.added, this.now()), content },
       remove: () => this.deps.run(this.remove(item)),
+      cut: () => this.context.cut(item),
       closed: () => {
         release?.();
         if (this.opened === view) this.opened = null;
@@ -200,6 +208,7 @@ export class InboxItems {
   async remove(item: InboxItemItem): Promise<void> {
     const workspace = this.context.shownIn();
     const trashed = await this.deps.backend.deleteInboxItem(item.path);
+    this.context.gone(item.path);
     if (workspace !== null && this.context.shownIn() === workspace)
       this.deps.show(t("inbox-supprime", { nom: itemName(item) }), "success", {
         label: t("commun-annuler"),

@@ -1,10 +1,11 @@
-// Coller ou glisser une image ou un PDF dans la note ; ouvrir la cible d'un lien Markdown (pièce
-// jointe, adresse web) par un clic sur son texte, ou un Cmd+clic.
+// Coller ou glisser une image ou un PDF dans la note ; coller l'élément coupé de l'Inbox (fiche 0187) ;
+// ouvrir la cible d'un lien Markdown (pièce jointe, adresse web) par un clic sur son texte, ou un Cmd+clic.
 import { syntaxTree } from "@codemirror/language";
 import { type EditorState, type Extension, StateField } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
 import type { AttachmentOrigin } from "../bridge";
+import { type InboxPaste, pastedFlash, showPasted } from "./inbox-paste";
 import { type LinkFinder, linkClicks } from "./links/link-click";
 
 export interface AttachmentActions {
@@ -12,6 +13,8 @@ export interface AttachmentActions {
   attach(file: File, origin: AttachmentOrigin): Promise<string | null>;
   /** Ouvre ce que vise la cible d'un lien de la note : pièce jointe ou adresse web. */
   open(target: string): void;
+  /** L'élément coupé de l'Inbox, collé par ⌘V ; sans lui, coller ne prend rien dans l'Inbox. */
+  readonly inbox?: InboxPaste;
 }
 
 const LINKS = new Set(["Link", "Image"]);
@@ -106,13 +109,40 @@ function afterPdfLine(state: EditorState, from: number, text: string) {
 
 const filesOf = (list: FileList | null | undefined): File[] => [...(list ?? [])];
 
+/** Insère à `at` ce que rend le collage de l'élément coupé, s'il réussit et si la même note est montrée. */
+async function insertFromInbox(view: EditorView, inbox: InboxPaste, at: number) {
+  const note = view.state.field(shownNote);
+  const markdown = await inbox.paste();
+  if (markdown === null || view.state.field(shownNote) !== note) return;
+  const from = Math.min(at, view.state.doc.length);
+  const { insert, anchor } = afterPdfLine(view.state, from, markdown);
+  view.dispatch({
+    changes: { from, insert },
+    selection: { anchor },
+    userEvent: "input.paste",
+    effects: showPasted.of({ from, to: from + markdown.length }),
+  });
+}
+
+/** Le ⌘V de l'élément coupé de l'Inbox : vrai s'il est pris (le collage ordinaire n'a pas lieu). */
+function pasteFromInbox(event: ClipboardEvent, view: EditorView, inbox?: InboxPaste): boolean {
+  if (inbox === undefined || view.state.readOnly) return false;
+  if (!inbox.claims(event.clipboardData?.getData("text/plain") ?? "")) return false;
+  const { from, to } = view.state.selection.main;
+  view.dispatch({ changes: { from, to } });
+  void insertFromInbox(view, inbox, from);
+  return true;
+}
+
 /** Un gestionnaire qui rend `true` a traité l'évènement : CodeMirror empêche alors l'action par défaut. */
 export function attachments(actions: AttachmentActions): Extension {
   return [
     shownNote,
+    pastedFlash,
     linkClicks(markdownLinkFinder((target) => actions.open(target))),
     EditorView.domEventHandlers({
       paste(event, view) {
+        if (pasteFromInbox(event, view, actions.inbox)) return true;
         const files = filesOf(event.clipboardData?.files);
         if (files.length === 0) return false;
         const { from, to } = view.state.selection.main;

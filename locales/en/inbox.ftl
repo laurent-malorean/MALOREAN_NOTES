@@ -38,6 +38,17 @@ inbox-ouvrir-aide = Open (Return)
 inbox-supprimer-aide = Delete (⌫)
 inbox-supprime = “{ $nom }” moved to the trash
 
+# Cut and paste
+inbox-couper-aide = Cut (⌘X)
+inbox-coupe = Cut: paste it into a note (⌘V)
+inbox-colle = Pasted from the Inbox.
+inbox-colle-reste =
+    { $nombre ->
+        [0] Pasted from the Inbox. The Inbox is empty.
+        [one] Pasted from the Inbox. 1 item left.
+       *[other] Pasted from the Inbox. { $nombre } items left.
+    }
+
 # File drop
 inbox-deposer = Drop into the Inbox
 inbox-deposer-detail =

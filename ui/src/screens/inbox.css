@@ -259,12 +259,43 @@
   opacity: 0;
 }
 .inbox-item:hover .inbox-item-actions,
-.inbox-item:focus-within .inbox-item-actions {
+.inbox-item:focus-within .inbox-item-actions,
+.inbox-item.is-cut .inbox-item-actions {
   opacity: 1;
 }
+/* L'élément coupé : bordure en tirets à l'accent, carte pâlie, « Coupé : collez-le dans une note (⌘V) » (fiche 0187). */
+.inbox-item.is-cut {
+  border: var(--inbox-cut-border-width) dashed var(--inbox-cut);
+  opacity: var(--inbox-cut-opacity);
+}
+.inbox-item-cut,
 .inbox-item-remove {
   width: var(--target-size);
   height: var(--target-size);
+}
+.inbox-item-cut:hover,
+.inbox-item-cut[aria-pressed="true"] {
+  color: var(--inbox-cut);
+}
+.inbox-item-cut svg {
+  width: 16px;
+  height: 16px;
+}
+.inbox-item-cut-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+  color: var(--inbox-cut);
+  font-size: var(--ui-small-size);
+  font-weight: var(--weight-strong);
+}
+.inbox-item-cut-note[hidden] {
+  display: none;
+}
+.inbox-item-cut-note svg {
+  width: var(--inbox-meta-icon-size);
+  height: var(--inbox-meta-icon-size);
 }
 .inbox-item-remove:hover {
   color: var(--danger);

@@ -2,17 +2,22 @@
 // l'écran sur la zone de contenu, ou les réglages sur la catégorie « Inbox » tant qu'elle n'est pas activée ; son
 // compteur dit le nombre d'éléments (absent à zéro). L'écran se ferme quand une note s'ouvre, ou sur un clic sur
 // Favoris, l'IN/OUT, Récentes, un dossier, une étiquette ou la corbeille ; tant qu'il est montré, la liste des notes
-// s'efface. Ajouter (écrire, coller, glisser), ouvrir et supprimer passent par Rust, qui garde les règles ; l'écran relit
-// ensuite. Une réponse arrivée après un autre choix, une fermeture ou un changement d'espace de travail est ignorée.
+// s'efface. Ajouter (écrire, coller, glisser), ouvrir, supprimer et coller dans une note passent par Rust, qui garde les
+// règles ; l'écran relit ensuite. Couper marque un élément (`InboxCut`, fiche 0187) : la marque tombe à une copie faite
+// dans l'application, ou au retour dans l'application si le presse-papiers a changé ; ⌘V sur l'écran ne rajoute pas
+// l'élément coupé. Une réponse arrivée après un autre choix, une fermeture ou un changement d'espace de travail est
+// ignorée.
 import type * as Bridge from "../bridge";
 import type { AttachmentOrigin, InboxItemItem } from "../bridge";
 import { t } from "../i18n";
+import type { InboxPasteTarget } from "../editor/inbox-paste";
 import { createInboxView, type InboxView } from "../screens/inbox-view";
 import { loadingInboxGroup } from "../screens/inbox-setting";
 import { type Columns, shownNote } from "../state/columns";
 import { fileOrigin } from "../state/inbox";
 import { INBOX_CATEGORY } from "../state/settings-categories";
 import type { CurrentScreen } from "./current-screen";
+import { InboxCut } from "./inbox-cut";
 import { InboxItems, type InboxItemsDeps } from "./inbox-items";
 import type { MessageAction, MessageKind } from "./messages";
 import type { AppSettings } from "./settings";
@@ -28,6 +33,9 @@ export interface InboxDeps extends Omit<InboxItemsDeps, "backend" | "show"> {
       | "addTextToInbox"
       | "addFileToInbox"
       | "errorMessage"
+      | "copyPlainText"
+      | "clipboardPlainText"
+      | "pasteInboxItem"
     >;
   readonly screen: Pick<CurrentScreen, "get">;
   readonly settings: Pick<AppSettings, "openCategory">;
@@ -56,6 +64,8 @@ export interface Inbox {
   settingsGroups(): HTMLElement[];
   /** Relit le compteur de la barre latérale. */
   refreshCount(): Promise<void>;
+  /** L'élément coupé, que ⌘V colle dans la note d'une colonne. */
+  readonly pasteTarget: InboxPasteTarget;
 }
 
 /** Les clics de la barre latérale qui montrent autre chose que l'Inbox : ils ferment l'écran. */
@@ -88,11 +98,20 @@ class InboxScreen implements Inbox {
   private over: string | null = null;
   private readonly items: InboxItems;
   private readonly count: HTMLElement;
+  private readonly cutting: InboxCut;
 
   constructor(private readonly deps: InboxDeps) {
+    this.cutting = new InboxCut({
+      ...{ backend: deps.backend, show: deps.show, error: deps.error },
+      workspace: () => workspaceOf(deps.screen),
+      marked: (path) => this.view?.markCut(path),
+      changed: () => this.changed(),
+    });
     this.items = new InboxItems(deps, {
       shownIn: () => this.shown,
       changed: () => this.changed(),
+      cut: (item) => this.deps.run(this.cutting.take(item)),
+      gone: (path) => this.cutting.gone(path),
     });
     this.count =
       deps.entry.querySelector<HTMLElement>(".inbox-count") ?? document.createElement("span");
@@ -104,9 +123,23 @@ class InboxScreen implements Inbox {
       if (this.view?.receives(document.activeElement)) event.preventDefault();
     });
     document.addEventListener("paste", (event) => {
-      if (this.view?.receives(document.activeElement) && this.view.paste(event))
-        event.preventDefault();
+      if (!this.view?.receives(document.activeElement)) return;
+      // L'élément coupé collé sur l'Inbox même : rien n'est ajouté une seconde fois.
+      const text = event.clipboardData?.getData("text/plain") ?? "";
+      if (this.cutting.claims(text) || this.view.paste(event)) event.preventDefault();
     });
+    this.followClipboard();
+  }
+
+  get pasteTarget(): InboxPasteTarget {
+    return this.cutting;
+  }
+
+  /** Copier autre chose retire la marque « coupé » : une copie dans l'application tout de suite, ailleurs au retour. */
+  private followClipboard(): void {
+    document.addEventListener("copy", () => this.cutting.clear());
+    document.addEventListener("cut", () => this.cutting.clear());
+    window.addEventListener("focus", () => this.deps.run(this.cutting.check()));
   }
 
   async open(): Promise<void> {
@@ -203,7 +236,7 @@ class InboxScreen implements Inbox {
     const view = this.view ?? this.createView();
     view.element.hidden = false;
     this.mark(true);
-    view.show(read, this.items.now());
+    view.show(read, this.items.now(), this.cutting.path());
     this.showCount(read.count);
   }
 
@@ -214,6 +247,7 @@ class InboxScreen implements Inbox {
       addFiles: (files, pasted) => this.deps.run(this.addFiles(files, pasted)),
       open: (item: InboxItemItem) => this.items.open(item),
       remove: (item: InboxItemItem) => this.deps.run(this.items.remove(item)),
+      cut: (item: InboxItemItem) => this.deps.run(this.cutting.take(item)),
       openFile: (path) => this.deps.open(path),
       address: (path) => this.items.address(path),
       pdfPage: (path) => this.items.pdfPage(path, THUMB_WIDTH),

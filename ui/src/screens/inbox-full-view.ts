@@ -1,6 +1,6 @@
 // La vue en grand (spécification `doc/specs/inbox.md` § 8.1 et § 9, maquette validée le 10/12/2026) : une image ou un PDF
 // de l'Inbox ouvert en grand sur fond noir, au-dessus de toute la fenêtre (couche des fenêtres). En haut : son nom, son
-// moment d'ajout, « Supprimer » et la croix « Fermer ». Échap, la croix ou un clic sur le fond noir ferment ; le focus va
+// moment d'ajout, « Couper », « Supprimer » et la croix « Fermer ». Échap, la croix ou un clic sur le fond noir ferment ; le focus va
 // à la croix à l'ouverture et revient à l'élément d'origine à la fermeture.
 import { t } from "../i18n";
 import { iconButton, textButton } from "../components/base/button";
@@ -17,6 +17,8 @@ export interface FullViewOptions {
   readonly content: HTMLElement;
   /** « Supprimer » : la vue se ferme, puis l'élément va à la corbeille. */
   remove(): void;
+  /** « Couper » : la vue se ferme, puis l'élément est coupé. */
+  cut(): void;
   /** La vue vient de se fermer (pour libérer le lecteur de PDF). */
   readonly closed?: () => void;
 }
@@ -37,6 +39,10 @@ export function openFullView(options: FullViewOptions): FullView {
   const remove = textButton([appIcon("trash"), t("commun-supprimer")], {
     className: "inbox-full-view-button",
   });
+  const cut = textButton([appIcon("cut"), t("commun-couper")], {
+    className: "inbox-full-view-button",
+    help: t("inbox-couper-aide"),
+  });
   const cross = iconButton(appIcon("close"), t("commun-fermer"), {
     look: "icon",
     className: "inbox-full-view-close",
@@ -45,6 +51,7 @@ export function openFullView(options: FullViewOptions): FullView {
   head.append(
     h("span", "inbox-full-view-name", options.name),
     h("span", "inbox-full-view-added", options.added),
+    cut,
     remove,
     cross,
   );
@@ -64,6 +71,10 @@ export function openFullView(options: FullViewOptions): FullView {
   remove.addEventListener("click", () => {
     close();
     options.remove();
+  });
+  cut.addEventListener("click", () => {
+    close();
+    options.cut();
   });
   body.addEventListener("click", (event) => {
     if (event.target === body) close();

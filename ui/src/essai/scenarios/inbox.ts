@@ -3,11 +3,13 @@
 // qu'elle n'est pas activée ; activée, elle pose l'écran sur la zone de contenu, sans rien qui le recouvre, le curseur
 // dans le champ « Écrire ». Un texte écrit et une image collée s'écrivent dans `inbox/` et paraissent dans la liste ; le
 // compteur suit ; l'image s'ouvre en grand et se charge ; « Supprimer » met à la corbeille et « Annuler » la remet ; une
-// note qui s'ouvre ferme l'écran. L'Inbox est désactivée à la fin.
+// note qui s'ouvre ferme l'écran. L'image coupée met son témoin dans le vrai presse-papiers du Mac ; collée dans une
+// note, elle en devient une pièce jointe qui s'affiche, et quitte l'Inbox (§ 8.2). L'Inbox est désactivée à la fin.
 import type { Scenario, Trial } from "../runner";
 import { until } from "../wait";
 import {
   type Env,
+  activeView,
   coverOf,
   find,
   findAll,
@@ -140,6 +142,69 @@ async function removeAndUndo(trial: Trial): Promise<void> {
   trial.check("« Annuler » remet l'élément", back !== null);
 }
 
+/** Coupe l'image : marquée, son témoin dans le presse-papiers du Mac. Rend ce témoin, `null` si elle n'est pas coupée. */
+async function cutTheImage(env: Env, trial: Trial): Promise<string | null> {
+  entry()?.click();
+  await until("l'écran de l'Inbox", screen, WAIT).catch(() => null);
+  const image = () => cards().find((each) => each.textContent?.includes("Image"));
+  image()?.querySelector<HTMLButtonElement>(".inbox-item-cut")?.click();
+  const marked = await until(
+    "l'image marquée « coupé »",
+    () => (image()?.classList.contains("is-cut") ? true : undefined),
+    WAIT,
+  ).catch(() => false);
+  trial.check("« Couper » marque l'image « coupé »", marked === true);
+  const marker = await env.bridge.clipboardPlainText();
+  trial.measure("presse-papiers après couper", marker);
+  trial.check("son témoin est dans le presse-papiers du Mac", marker !== null && marker !== "");
+  return marked === true ? marker : null;
+}
+
+/** ⌘V dans une note neuve : l'image y devient une pièce jointe qui s'affiche, et quitte l'Inbox. */
+async function pasteTheImage(env: Env, trial: Trial, marker: string): Promise<void> {
+  const path = await noteWith(env, "", "# Coller depuis l'Inbox\n\nfin\n");
+  env.open(path);
+  const view = await until(
+    "la note où coller",
+    () => (activeView()?.state.doc.toString().includes("Coller depuis") ? activeView() : null),
+    WAIT,
+  ).catch(() => null);
+  trial.check("la note où coller est ouverte", view !== null);
+  if (view === null) return;
+  view.dispatch({ selection: { anchor: view.state.doc.length } });
+  const data = new DataTransfer();
+  data.setData("text/plain", marker);
+  view.contentDOM.dispatchEvent(
+    new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }),
+  );
+  const inserted = await until(
+    "le lien de l'image collée",
+    () => (view.state.doc.toString().includes("![") ? true : undefined),
+    WAIT,
+  ).catch(() => false);
+  trial.check("⌘V insère le lien de l'image", inserted === true, view.state.doc.toString());
+  view.dispatch({ selection: { anchor: 0 } });
+  const shown = await until(
+    "l'image affichée dans la note",
+    () => {
+      const image = find<HTMLImageElement>(".column.active img.cm-lp-image");
+      return image?.complete && image.naturalWidth > 0 ? image : undefined;
+    },
+    WAIT,
+  ).catch(() => null);
+  trial.check("l'image collée s'affiche dans la note", shown !== null);
+  const left = await until(
+    "le compteur après le collage",
+    () => (count()?.textContent === "1" ? true : undefined),
+    WAIT,
+  ).catch(() => false);
+  trial.check(
+    "l'image quitte l'Inbox : le compteur dit 1",
+    left === true,
+    count()?.textContent ?? "",
+  );
+}
+
 async function run(env: Env, trial: Trial): Promise<void> {
   const start = await env.bridge.inboxSettings();
   if (start.active) await env.bridge.setInboxSettings({ active: false });
@@ -166,6 +231,8 @@ async function run(env: Env, trial: Trial): Promise<void> {
       WAIT,
     ).catch(() => false);
     trial.check("une note qui s'ouvre ferme l'écran", closed === true);
+    const marker = await cutTheImage(env, trial);
+    if (marker !== null) await pasteTheImage(env, trial, marker);
   } finally {
     await env.bridge.setInboxSettings({ active: false });
   }
@@ -173,7 +240,7 @@ async function run(env: Env, trial: Trial): Promise<void> {
 
 export const inboxScenarios = (env: Env): Scenario[] => [
   {
-    name: "Inbox : réglages d'abord, écran sur la zone de contenu, écrire, coller une image, ouvrir, supprimer, annuler",
+    name: "Inbox : réglages d'abord, écran sur la zone de contenu, écrire, coller une image, ouvrir, supprimer, annuler, couper l'image et la coller dans une note",
     run: (t) => run(env, t),
   },
 ];

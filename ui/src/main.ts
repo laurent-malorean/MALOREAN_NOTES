@@ -117,7 +117,7 @@ const { inOut, inbox } = createContentScreens({
 const annotationsDisplay = createAnnotationsDisplay({ backend: bridge, error: messages.error });
 const newPane = paneMaker({
   ...{ backend: bridge, shared, workspace, related: meaning, layout, columns, trash },
-  annotationsDisplay,
+  ...{ annotationsDisplay, inbox: inbox.pasteTarget },
   favorites: favorites.star,
   events: {
     ...{ openNote: (path) => actions.open(path), error: messages.error, show: messages.show },

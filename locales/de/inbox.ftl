@@ -38,6 +38,17 @@ inbox-ouvrir-aide = Öffnen (Eingabe)
 inbox-supprimer-aide = Löschen (⌫)
 inbox-supprime = „{ $nom }“ in den Papierkorb gelegt
 
+# Ausschneiden und einfügen
+inbox-couper-aide = Ausschneiden (⌘X)
+inbox-coupe = Ausgeschnitten: in eine Notiz einfügen (⌘V)
+inbox-colle = Aus der Inbox eingefügt.
+inbox-colle-reste =
+    { $nombre ->
+        [0] Aus der Inbox eingefügt. Die Inbox ist leer.
+        [one] Aus der Inbox eingefügt. Noch 1 Element.
+       *[other] Aus der Inbox eingefügt. Noch { $nombre } Elemente.
+    }
+
 # Dateien ablegen
 inbox-deposer = In der Inbox ablegen
 inbox-deposer-detail =

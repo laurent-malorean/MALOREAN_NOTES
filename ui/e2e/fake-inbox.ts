@@ -87,8 +87,31 @@ interface FileArgs {
   content?: string;
 }
 
+/** Ce que le collage d'un élément demande aux notes simulées. */
+export interface PasteNotes {
+  /** Le texte de la note, `undefined` si elle n'existe pas. */
+  content(path: string): string | undefined;
+  /** Joint le fichier `name` à la note ; rend le lien à insérer. */
+  attach(note: string, name: string): string;
+}
+
+const NOTEBOOK = /^---\ntype: cahier-de-recherche\n/;
+
+/** Le Markdown d'un élément collé dans `into` : un texte tel quel, un lien titré, une pièce jointe (pas dans un cahier). */
+function pasted(item: InboxItemItem, into: string, notes: PasteNotes): string {
+  const content = notes.content(into);
+  if (content === undefined) throw { key: "erreurs-note-introuvable", params: { chemin: into } };
+  if (item.kind === "text") return item.text ?? "";
+  if (item.kind === "webAddress") return `[${item.title ?? item.address}](${item.address})`;
+  if (NOTEBOOK.test(content)) throw { key: "erreurs-inbox-collage-refuse" };
+  return notes.attach(into, item.fileName ?? "fichier");
+}
+
 /** Les commandes de l'Inbox ; `restore` est la commande « Remettre » des notes, reprise pour les éléments. */
-export function fakeInbox(restore: ((args: Record<string, string>) => unknown) | undefined) {
+export function fakeInbox(
+  restore: ((args: Record<string, string>) => unknown) | undefined,
+  notes: PasteNotes,
+) {
   const settings = () => stored(SETTINGS_KEY, { active: false });
   return {
     inbox_settings: () => settings(),
@@ -119,6 +142,14 @@ export function fakeInbox(restore: ((args: Record<string, string>) => unknown) |
       if (item) trashed.set(`${TRASH}${path}`, item);
       keep(items().filter((each) => each.path !== path));
       return `${TRASH}${path}`;
+    },
+    paste_inbox_item: ({ path = "", into = "" }: { path?: string; into?: string }) => {
+      const item = items().find((each) => each.path === path);
+      if (!item) throw { message: `l'élément « ${path} » n'existe pas` };
+      const markdown = pasted(item, into, notes);
+      trashed.set(`${TRASH}${path}`, item);
+      keep(items().filter((each) => each.path !== path));
+      return markdown;
     },
     restore_note: (args: Record<string, string>) => {
       const item = trashed.get(args.path ?? "");

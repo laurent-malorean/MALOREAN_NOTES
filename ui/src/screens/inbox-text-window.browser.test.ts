@@ -16,6 +16,7 @@ function open() {
     resolveImage: (src) => `asset://${src}`,
     change: (text) => log.push(`changer ${text}`),
     remove: () => log.push("supprimer"),
+    cut: () => log.push("couper"),
     closed: () => log.push("fermée"),
   });
   return { log, from, window, panel: window.panel };
@@ -60,6 +61,7 @@ describe("la fenêtre d'un texte de l'Inbox", () => {
     const window = openInboxTextWindow({
       ...{ text: "Texte", added: "hier, 10:00" },
       ...{ change: () => undefined, remove: () => undefined, closed: () => undefined },
+      cut: () => undefined,
     });
     expect(window.panel.querySelector(".cm-content")?.textContent).toContain("Texte");
   });

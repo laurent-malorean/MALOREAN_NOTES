@@ -152,6 +152,9 @@
   --inbox-full-view-button: #ffffff1f;
   --inbox-full-view-border: #ffffff4d;
   --inbox-list-width: 860px;
+  --inbox-cut: var(--accent);
+  --inbox-cut-opacity: 0.75;
+  --inbox-cut-border-width: 1.5px;
   --inbox-thumb-width: 112px;
   --inbox-thumb-height: 76px;
   --inbox-thumb-icon-size: 28px;

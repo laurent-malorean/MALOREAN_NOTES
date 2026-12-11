@@ -243,7 +243,8 @@ export type MenuIcon =
   | "microphone"
   | "annotate"
   | "inbox"
-  | "pdf";
+  | "pdf"
+  | "cut";
 
 /** Les deux dessins du bouton des panneaux latéraux, dans la bande du haut : panneau plein (montrés), vide (cachés). */
 export type WindowIcon = "side-panels-shown" | "side-panels-hidden";
@@ -357,6 +358,12 @@ const APP_ICON_PATHS: Record<AppIcon, readonly string[]> = {
   inbox: ["M3 13l3-8h12l3 8v6H3z", "M3 13h5l1.5 2.5h5L16 13h5"],
   // Une feuille au coin plié et une page de texte en lignes serrées : un document à lire tel quel.
   pdf: [SHEET, "M14 3v5h5", "M9 11h3", "M9 14h6", "M9 17h6", "M9 11v6"],
+  cut: [
+    "M6 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+    "M6 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+    "M8.6 8.6L20 18",
+    "M8.6 15.4L20 6",
+  ],
 };
 
 /** Tous les noms du jeu. */
