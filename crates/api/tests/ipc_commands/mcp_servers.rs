@@ -1,11 +1,6 @@
 //! Les commandes des serveurs MCP extérieurs de la colonne Claude Code, appelées comme le fait
 //! l'interface (nom, arguments JSON en camelCase), sur le faux Claude Code (fiche 0105).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::Arc;

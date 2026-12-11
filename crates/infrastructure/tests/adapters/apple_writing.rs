@@ -2,11 +2,6 @@
 //! scripts qui répondent à sa place, puis le contrat joué sur le vrai modèle d'Apple quand ce Mac
 //! l'a (sinon le test le dit et s'arrête).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::io::Write;
 use std::os::unix::fs::PermissionsExt;

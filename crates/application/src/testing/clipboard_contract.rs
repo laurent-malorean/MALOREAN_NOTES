@@ -1,10 +1,5 @@
 //! Contrat du presse-papiers : joué à l'identique sur le faux et sur le vrai presse-papiers du Mac.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::Clipboard;
 
 /// Un presse-papiers, et de quoi relire ce qui y a été posé.

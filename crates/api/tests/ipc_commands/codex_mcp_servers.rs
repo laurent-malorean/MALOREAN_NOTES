@@ -2,11 +2,6 @@
 //! l'interface (nom, arguments JSON en camelCase), sur le faux Codex (fiche 0176) : la même
 //! rubrique que celle de Claude Code, avec la liste et le choix de Codex.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::Arc;

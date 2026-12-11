@@ -1,10 +1,5 @@
 //! Tests de contrat de la corbeille : joués à l'identique sur le faux et sur le vrai stockage.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use domain::{Folder, NotePath};
 
 use crate::{NoteStore, StoreError};

@@ -1,11 +1,6 @@
 //! Les commandes du reporting de la semaine, appelées comme le fait l'interface : les noms des commandes et des
 //! arguments, les champs en `camelCase`.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::Arc;

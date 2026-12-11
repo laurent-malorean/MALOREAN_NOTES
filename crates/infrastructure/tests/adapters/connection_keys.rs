@@ -2,11 +2,6 @@
 //! hors de tout espace de travail, relue après un redémarrage ; son secret vient de l'aléa du
 //! système.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 

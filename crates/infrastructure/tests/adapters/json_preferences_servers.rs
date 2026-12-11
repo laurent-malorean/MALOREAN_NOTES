@@ -1,11 +1,6 @@
 //! Les serveurs MCP extérieurs permis, gardés dans les préférences pour chaque assistant
 //! (fiches 0105 et 0176) : jamais dans un espace de travail, survivant à un redémarrage.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use application::{Preferences, Workspace, WorkspaceLocation, WorkspaceName, Workspaces};
 use domain::MeaningModel;
 use domain::assistant::Assistant;

@@ -1,10 +1,5 @@
 //! La corbeille sur disque : un dossier caché `.trash/` qui garde le chemin d'origine.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 
 use application::NoteStore;

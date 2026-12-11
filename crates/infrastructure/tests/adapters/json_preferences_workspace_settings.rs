@@ -1,11 +1,6 @@
 //! Les réglages de l'IN/OUT et de l'Inbox de chaque espace de travail, gardés dans les préférences :
 //! écrits seulement là où ils diffèrent de la valeur par défaut.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use application::{Preferences, WorkspaceName};
 use infrastructure::JsonPreferences;
 use tempfile::TempDir;

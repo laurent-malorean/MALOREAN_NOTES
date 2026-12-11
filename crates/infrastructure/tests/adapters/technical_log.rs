@@ -1,11 +1,6 @@
 //! Le journal technique (fiche 0153) : une ligne JSON par événement, des fichiers par jour et par
 //! taille, des bornes de conservation, et jamais un contenu confié à une opération.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;

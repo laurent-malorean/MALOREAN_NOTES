@@ -1,11 +1,6 @@
 //! Tests de contrat des gestes en attente : joués à l'identique sur le faux en mémoire et sur
 //! les gestes rangés sur le disque.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use domain::NotePath;
 
 use crate::{Gesture, GestureId, GestureStep, PendingGestures};

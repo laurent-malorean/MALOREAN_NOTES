@@ -1,11 +1,6 @@
 //! Un fichier de préférences illisible n'est jamais écrasé sans copie (fiche 0147) ; le fichier
 //! porte sa version ; deux enregistrements en même temps ne se perdent pas.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

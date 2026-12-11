@@ -1,11 +1,6 @@
 //! Les vérifications du vrai Mac (fiche 0169) : la prise des outils, le dossier du journal, ses
 //! lignes récentes. Lues à la demande, sans rien écrire.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::sync::Arc;

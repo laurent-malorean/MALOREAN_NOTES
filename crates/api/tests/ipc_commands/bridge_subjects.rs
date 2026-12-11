@@ -1,11 +1,6 @@
 //! Les commandes que les fichiers du pont par sujet (annotations, Claude, favoris, Inbox, sens, saisie vocale) appellent
 //! existent, comme `ipc.rs` le vérifie pour `index.ts`.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::sync::Arc;
 
 use api::Session;

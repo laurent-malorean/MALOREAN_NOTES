@@ -2,11 +2,6 @@
 //! répondent à sa place. Le vrai moteur (micro, boîtes de dialogue de macOS) ne se joue qu'à la
 //! main : voir le test marqué `ignore` en bas de ce fichier.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;

@@ -1,11 +1,6 @@
 //! L'index SQLite respecte le contrat de l'index, survit d'un lancement à l'autre, et se
 //! reconstruit vide s'il est abîmé ou d'un autre format.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 

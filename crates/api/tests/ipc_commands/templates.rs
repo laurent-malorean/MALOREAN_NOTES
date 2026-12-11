@@ -1,10 +1,5 @@
 //! Les commandes du dossier des modèles, appelées comme le fait l'interface (fiche 0077).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::Arc;

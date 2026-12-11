@@ -1,10 +1,5 @@
 //! Les commandes du CRM, appelées comme le fait l'interface : nom, arguments JSON (fiche 0058).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::Arc;

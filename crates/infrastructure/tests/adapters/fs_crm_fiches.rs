@@ -1,11 +1,6 @@
 //! Un CRM part à la corbeille, en revient et se déplace avec ses fiches, sur le disque (fiche 0091) :
 //! le dossier de ses fiches, ses pièces jointes comprises, ne reste jamais derrière.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::path::Path;
 

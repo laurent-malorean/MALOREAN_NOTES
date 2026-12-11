@@ -1,10 +1,5 @@
 //! Les commandes de « Brancher une IA », appelées comme le fait l'interface (fiche 0056).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::path::PathBuf;

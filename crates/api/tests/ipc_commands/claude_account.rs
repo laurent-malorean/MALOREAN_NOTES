@@ -1,11 +1,6 @@
 //! Le compte Claude de la colonne Claude Code (se connecter, se déconnecter, compte montré),
 //! appelé comme le fait l'interface (nom, arguments JSON), sur le faux Claude Code.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::{Arc, Mutex};

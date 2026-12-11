@@ -1,11 +1,6 @@
 //! La lecture d'une page web (fiche 0186), jouée sur un faux serveur local : jamais le vrai
 //! réseau. Bornes de délai, de taille et de redirections, types refusés, échecs silencieux.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec du faux serveur doit arrêter le test"
-)]
-
 use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};
 use std::thread;

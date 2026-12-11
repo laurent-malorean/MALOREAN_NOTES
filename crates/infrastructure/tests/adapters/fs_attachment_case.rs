@@ -6,11 +6,6 @@
 //! Aucun test ne crée deux fichiers qui ne diffèrent que par la casse : ils tiennent aussi sur un
 //! volume qui la distingue.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::path::Path;
 

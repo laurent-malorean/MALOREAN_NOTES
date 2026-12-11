@@ -3,11 +3,6 @@
 //! segment gardé devient un segment de texte avec sa clé et son vecteur, sans aucun calcul ; les
 //! notes écrites ensuite ont leurs segments d'annotation. Un index incohérent est refait.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::path::Path;
 use std::sync::Arc;
 

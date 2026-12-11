@@ -6,11 +6,6 @@
 //! sur un volume qui la distingue. Le seul cas qui n'y est pas joué (deux dossiers `Journal/` et
 //! `journal/` déjà présents côte à côte) est hors périmètre.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::path::Path;
 

@@ -1,10 +1,5 @@
 //! Surveillance d'un vrai dossier : les changements faits hors de l'application arrivent.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};

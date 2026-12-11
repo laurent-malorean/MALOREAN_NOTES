@@ -1,11 +1,6 @@
 //! Test de contrat du stockage de la clé de branchement : joué à l'identique sur le faux et sur
 //! le vrai fichier.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use domain::Moment;
 use domain::connection_key::ConnectionKey;
 

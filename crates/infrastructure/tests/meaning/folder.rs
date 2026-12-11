@@ -1,11 +1,6 @@
 //! Les modèles de sens du disque : téléchargement contre un serveur local (jamais le vrai
 //! réseau), vérification des fichiers, reprise, suppression.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::ops::ControlFlow;
 use std::os::unix::fs::PermissionsExt;

@@ -2,11 +2,6 @@
 //! jointes) : une fenêtre simulée dont l'espace de travail est rouvrable, et les trois aides qui
 //! appellent une commande comme le fait l'interface.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::Arc;

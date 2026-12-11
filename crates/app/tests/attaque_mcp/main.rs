@@ -6,6 +6,11 @@
 //! Un seul programme de test pour toute la crate (doc/developpement/code.md, « Peu de programmes
 //! de test par crate ») ; un module par sujet.
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "code de test : un échec doit arrêter le test ; déclaré une fois pour tout ce programme de test, `unwrap` reste refusé dans le code de production (doc/developpement/code.md, « Exceptions aux règles »)"
+)]
+
 mod arguments;
 mod atelier;
 mod bords;

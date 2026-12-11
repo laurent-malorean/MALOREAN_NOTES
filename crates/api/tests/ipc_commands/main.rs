@@ -4,6 +4,11 @@
 //! la mutation coûtaient presque tout le temps d'une partie (fiche 0149). `ipc.rs`, `ipc_export.rs` et
 //! `ipc_menu.rs` (sans le lanceur de tests habituel) restent à part.
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "code de test : un échec doit arrêter le test ; déclaré une fois pour tout ce programme de test, `unwrap` reste refusé dans le code de production (doc/developpement/code.md, « Exceptions aux règles »)"
+)]
+
 #[path = "../common/mod.rs"]
 mod common;
 

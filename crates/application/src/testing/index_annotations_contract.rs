@@ -2,11 +2,6 @@
 //! sur le vrai. L'index range le texte sans annotations puis le texte de chaque annotation : ni
 //! identifiant, ni marque, ni définition n'est cherché (`doc/specs/annotations.md`, § 2.4).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use domain::search::SearchQuery;
 use domain::{ContentType, Modified, NotePath};
 

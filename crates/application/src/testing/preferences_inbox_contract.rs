@@ -1,10 +1,5 @@
 //! Tests de contrat des préférences : les réglages de l'Inbox de chaque espace de travail.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use domain::inbox::InboxSettings;
 
 use super::workspace;

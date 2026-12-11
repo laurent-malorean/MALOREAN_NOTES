@@ -1,11 +1,6 @@
 //! L'historique sur disque : le dossier caché `.history/`, où chaque note a ses versions à son
 //! propre chemin, lisibles dans le Finder, et que ni la liste, ni l'index, ni la corbeille ne voient.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::sync::Arc;

@@ -1,10 +1,5 @@
 //! Les préférences survivent à un redémarrage, et lisent les fichiers écrits avant les espaces de travail.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use application::testing::preferences_contract::preferences_contract;
 use application::{
     Preferences, StoreError, Workspace, WorkspaceLocation, WorkspaceName, Workspaces,

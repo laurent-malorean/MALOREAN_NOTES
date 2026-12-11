@@ -1,11 +1,6 @@
 //! Le contrat des liens que l'index garde (fiche 0159) : joué à l'identique sur l'index en mémoire
 //! et sur le vrai.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use domain::{Modified, NotePath};
 
 use crate::{IndexedNote, NoteIndex, NoteStamp};

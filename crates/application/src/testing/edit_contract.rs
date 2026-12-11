@@ -3,11 +3,6 @@
 //! même si l'une est lente entre sa lecture et son écriture. Joué sur le faux et sur le vrai stockage ; chaque fonction prend `store_with`, qui fabrique un
 //! espace de travail contenant ces notes.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::thread;
 
 use domain::NotePath;

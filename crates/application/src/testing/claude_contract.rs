@@ -2,11 +2,6 @@
 //! programme `claude` (lui-même remplacé, dans les tests, par un faux Claude Code qui rejoue un
 //! flux enregistré).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::sync::mpsc;
 use std::thread;
 

@@ -2,11 +2,6 @@
 //! porte son nom, ses archives un sous-dossier ; clore, rouvrir, mettre à la corbeille et déplacer
 //! emmènent les fichiers et leurs pièces jointes, rien ne reste derrière.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::path::Path;
 

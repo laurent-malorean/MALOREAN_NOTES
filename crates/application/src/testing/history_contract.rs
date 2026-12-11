@@ -1,11 +1,6 @@
 //! Tests de contrat de l'historique : joués à l'identique sur le faux en mémoire et sur
 //! l'historique rangé sur le disque.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use domain::history::Version;
 use domain::{Folder, NotePath};
 

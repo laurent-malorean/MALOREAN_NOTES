@@ -1,11 +1,6 @@
 //! Le vrai stockage tient le contrat des modifications simultanées (fiche 0150) : aucune des deux
 //! modifications d'une même note n'est perdue.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::cell::RefCell;
 
 use application::NoteStore;

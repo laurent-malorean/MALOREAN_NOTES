@@ -2,11 +2,6 @@
 //! entrée ni sortie, c'est donc ici qu'on lit le disque pour prouver qu'ils concordent (les six langues
 //! sont embarquées, chacune a ses textes du reporting).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::path::{Path, PathBuf};
 

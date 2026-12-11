@@ -2,10 +2,6 @@
 //! réseau : il répond à chaque requête selon le bout d'adresse (le nom du fichier) demandé.
 
 #![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-#![expect(
     clippy::unused_result_ok,
     reason = "serveur de test : un client qui raccroche (il interrompt le téléchargement) n'est pas une erreur, et l'arrêt du serveur se fait au mieux"
 )]

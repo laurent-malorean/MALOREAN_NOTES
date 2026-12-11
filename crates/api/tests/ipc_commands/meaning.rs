@@ -1,11 +1,6 @@
 //! Les commandes de la recherche par le sens, appelées comme le fait l'interface (nom, arguments
 //! JSON), sur de faux modèles et un faux moteur de sens ; et les événements qu'elles envoient.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::{Arc, Mutex};

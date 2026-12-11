@@ -1,10 +1,5 @@
 //! Exports sur disque : contrat, et règles propres aux fichiers.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 
 use application::testing::export_contract::{ExportFolder, export_contract};

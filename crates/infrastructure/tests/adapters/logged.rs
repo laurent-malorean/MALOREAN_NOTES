@@ -1,11 +1,6 @@
 //! Ce que le journal technique écrit pendant un essai : l'aide commune des tests qui lisent le
 //! journal (fiche 0153).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 
 use infrastructure::{LogLimits, TechnicalLog};

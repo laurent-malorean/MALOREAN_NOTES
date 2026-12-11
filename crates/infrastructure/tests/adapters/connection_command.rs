@@ -1,11 +1,6 @@
 //! La commande de branchement d'une IA extérieure (fiche 0056) : elle joint l'application par la
 //! prise de branchement, ou dit à l'IA que l'application n'est pas lancée.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::io::Cursor;
 use std::sync::Arc;
 

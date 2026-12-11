@@ -3,11 +3,6 @@
 //! corbeille qui échoue après une restauration réussie ne la défait pas (audit des erreurs
 //! ignorées).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;

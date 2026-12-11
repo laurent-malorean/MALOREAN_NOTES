@@ -1,11 +1,6 @@
 //! Le stockage sur disque ne perd ni ne mélange une note : écritures simultanées, fichiers
 //! temporaires orphelins, dossiers liés vers l'extérieur de l'espace de travail.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::sync::{Arc, Barrier};

@@ -1,10 +1,5 @@
 //! La commande « Renommer… » d'un contenu, appelée comme le fait l'interface (fiche 0090).
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "code de test : un échec doit arrêter le test"
-)]
-
 use crate::common;
 
 use std::sync::Arc;
