@@ -409,6 +409,9 @@ pub trait Clipboard: Send + Sync + Debug {
     ///
     /// [`StoreError::Unavailable`] si le presse-papiers refuse le texte.
     fn copy_plain_text(&self, text: &str) -> Result<(), StoreError>;
+
+    /// Le texte brut du presse-papiers, posé par l'application ou une autre ; rien s'il n'en a pas.
+    fn plain_text(&self) -> Option<String>;
 }
 
 /// Donne le moment présent.

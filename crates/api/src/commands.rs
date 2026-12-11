@@ -398,6 +398,7 @@ pub fn invoke_handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         export::print_page,
         export::copy_rich_text,
         export::copy_plain_text,
+        export::clipboard_plain_text,
         language::set_working_language,
         language::journal_names,
         language::interface_language,

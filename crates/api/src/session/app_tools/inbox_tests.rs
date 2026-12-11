@@ -123,3 +123,19 @@ fn the_tool_aims_at_the_workspace_of_the_ai() {
     );
     assert!(world.travail.read(&NotePath::parse(FIRST).unwrap()).is_ok());
 }
+
+#[test]
+fn the_tool_and_the_screen_read_the_page_of_an_address_by_the_same_rule() {
+    let (session, store) = opened(true);
+    let web = application::testing::FakeWebPages::default().with_page(
+        "https://exemple.org/a",
+        r#"<meta property="og:title" content="Titre lu">"#,
+    );
+    let session = session.with_web_pages(Arc::new(web));
+    done(&session, json!({ "text": "https://exemple.org/a" }));
+    assert!(content(&store, FIRST).contains("titre: Titre lu\n"));
+    let screen = session
+        .add_text_to_inbox("https://exemple.org/a", true)
+        .unwrap();
+    assert!(content(&store, &screen.path).contains("titre: Titre lu\n"));
+}

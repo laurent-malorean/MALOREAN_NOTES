@@ -400,6 +400,8 @@ export const copyRichText = (html: string, text: string) =>
   invoke<null>("copy_rich_text", { html, text });
 /** Pose dans le presse-papiers du Mac le texte Markdown `text`, en texte brut seul. */
 export const copyPlainText = (text: string) => invoke<null>("copy_plain_text", { text });
+/** Le texte brut du presse-papiers du Mac en ce moment, `null` s'il n'en a pas. */
+export const clipboardPlainText = () => invoke<string | null>("clipboard_plain_text");
 /** Si l'assistant d'écriture (le modèle d'IA du Mac) peut répondre, sinon pourquoi. */
 export const assistantStatus = () => invoke<AssistantStatus>("assistant_status");
 /** Ce que l'assistant d'écriture propose pour la sélection ; rien n'est écrit dans la note. */

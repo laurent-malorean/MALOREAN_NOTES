@@ -24,10 +24,11 @@ mod fs_history;
 mod fs_note_store;
 mod fs_temporary;
 mod fs_watcher;
+#[cfg(target_os = "macos")]
+mod http_web_pages;
 mod json_preferences;
 mod kept_models;
 mod local_socket;
-#[cfg(target_os = "macos")]
 mod mac_clipboard;
 mod mcp_relay;
 mod model_folder;
@@ -50,10 +51,11 @@ pub use fs_gestures::{FsPendingGestures, FsPendingGesturesOpener};
 pub use fs_history::{FsHistories, FsHistory};
 pub use fs_note_store::{FsNoteStore, FsWorkspaceOpener};
 pub use fs_watcher::FsWorkspaceWatcher;
+#[cfg(target_os = "macos")]
+pub use http_web_pages::{HttpWebPages, WEB_BOUNDS, WebBounds};
 pub use json_preferences::JsonPreferences;
 pub use kept_models::{KEEP_DURATION, KeptModels};
 pub use local_socket::{LineAnswer, LocalSocket, SocketPlace};
-#[cfg(target_os = "macos")]
 pub use mac_clipboard::MacClipboard;
 pub use mcp_relay::{CONNECT_OPTION, RELAY_OPTION, connect, relay};
 pub use model_folder::ModelFolder;

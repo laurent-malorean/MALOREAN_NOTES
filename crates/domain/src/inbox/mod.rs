@@ -9,6 +9,7 @@ mod folder;
 mod item;
 mod item_write;
 mod settings;
+mod web_page;
 mod week;
 
 pub use error::InboxError;
@@ -19,4 +20,8 @@ pub use item::{
 };
 pub use item_write::{Pasted, new_content, pasted, with_text};
 pub use settings::InboxSettings;
+pub use web_page::{
+    PREVIEW_IMAGE_STEM, PREVIEW_IMAGE_TYPES, PageReading, SITE_CHARACTERS, SUMMARY_CHARACTERS,
+    TITLE_CHARACTERS, may_be_read, preview_image_name, read_page,
+};
 pub use week::{InboxWeek, IsoWeek, Placing, arrival_number, by_week, item_name};

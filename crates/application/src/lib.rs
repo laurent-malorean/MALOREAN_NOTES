@@ -33,6 +33,7 @@ pub mod testing;
 pub mod use_cases;
 mod versioned_store;
 mod voice;
+mod web_pages;
 pub mod workspaces;
 mod writing;
 
@@ -79,5 +80,6 @@ pub use versioned_store::VersionedStore;
 pub use voice::{
     Listening, Transcriber, VoiceAccess, VoiceCatalog, VoiceEvents, VoiceLanguage, VoiceSink,
 };
+pub use web_pages::{NoWebPages, WebImage, WebPages};
 pub use workspaces::{Workspace, WorkspaceName, Workspaces};
 pub use writing::{AssistError, Unavailability, WritingAssistant};

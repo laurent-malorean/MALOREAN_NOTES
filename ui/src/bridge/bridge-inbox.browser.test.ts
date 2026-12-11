@@ -21,6 +21,12 @@ function recordCalls(answer: unknown = null): Call[] {
 afterEach(() => clearMocks());
 
 describe("pont vers Rust : l'Inbox", () => {
+  it("relit le texte brut du presse-papiers, où l'élément coupé est posé", async () => {
+    const calls = recordCalls("a");
+    expect(await bridge.clipboardPlainText()).toBe("a");
+    expect(calls).toEqual([{ command: "clipboard_plain_text", args: {} }]);
+  });
+
   it("lit et choisit les réglages, lit l'Inbox, son nombre et un élément", async () => {
     const calls = recordCalls(null);
     await bridge.inboxSettings();

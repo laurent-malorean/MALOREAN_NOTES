@@ -161,6 +161,18 @@ pub async fn copy_plain_text(session: SharedSession<'_>, text: String) -> Result
     in_background(move || session.copy_plain_text(&text)).await
 }
 
+/// Le texte brut du presse-papiers du Mac en ce moment, `null` s'il n'en a pas : l'Inbox y
+/// vérifie que l'élément coupé y est toujours.
+///
+/// # Errors
+///
+/// Le message de l'erreur, prêt à afficher : voir [`crate::Session::clipboard_plain_text`].
+#[tauri::command]
+pub async fn clipboard_plain_text(session: SharedSession<'_>) -> Result<Option<String>, ApiError> {
+    let session = Arc::clone(&session);
+    in_background(move || session.clipboard_plain_text()).await
+}
+
 /// Fait `print` sur le WKWebView et la NSWindow de la fenêtre, sur le fil principal, et rend
 /// son résultat sans bloquer ce fil.
 async fn on_page<R: Runtime>(

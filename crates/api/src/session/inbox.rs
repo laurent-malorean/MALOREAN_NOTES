@@ -2,11 +2,13 @@
 //! réglages, ses éléments, et les gestes sur un élément (spécification `doc/specs/inbox.md`). Les
 //! mêmes méthodes servent à l'écran et à l'outil des IA.
 
-use application::AppError;
+use std::sync::Arc;
+
 use application::use_cases::{
     AddToInbox, AttachmentSource, ChangeInboxText, DeleteInboxItem, InboxAddition, PasteInboxItem,
     ReadInbox, ReadInboxItem,
 };
+use application::{AppError, WebPages};
 use domain::inbox::{InboxError, InboxSettings};
 use domain::{AttachmentName, Folder, NotePath};
 
@@ -14,6 +16,13 @@ use super::Session;
 use crate::{ApiError, InboxItemItem, InboxSettingsItem, InboxViewItem, SavedNote};
 
 impl Session {
+    /// La même session, qui lit la page d'une adresse web ajoutée à l'Inbox par `web_pages`.
+    #[must_use]
+    pub fn with_web_pages(mut self, web_pages: Arc<dyn WebPages>) -> Self {
+        self.web_pages = web_pages;
+        self
+    }
+
     /// Les réglages de l'Inbox de l'espace de travail ouvert ; relus dans les préférences à chaque
     /// appel.
     ///
@@ -133,7 +142,9 @@ impl Session {
     fn add_to_inbox(&self, addition: InboxAddition<'_>) -> Result<SavedNote, ApiError> {
         let settings = self.inbox_settings_of_workspace()?;
         let store = self.store()?;
-        let added = AddToInbox::new(&*store, &*self.clock).execute(settings, addition)?;
+        let added = AddToInbox::new(&*store, &*self.clock)
+            .reading(&*self.web_pages)
+            .execute(settings, addition)?;
         self.worker.request();
         Ok(SavedNote {
             path: added.to_path(),

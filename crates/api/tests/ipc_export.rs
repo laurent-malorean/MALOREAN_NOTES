@@ -210,6 +210,11 @@ fn copying_puts_the_html_and_the_plain_text_or_the_markdown_on_the_clipboard() {
         Some((None, "# Été\n\n*là*\n".to_owned()))
     );
     assert!(BRIDGE_SOURCE.contains("\"copy_plain_text\", { text }"));
+    assert_eq!(
+        call(&window, "clipboard_plain_text", json!({})).unwrap(),
+        json!("# Été\n\n*là*\n")
+    );
+    assert!(BRIDGE_SOURCE.contains("\"clipboard_plain_text\""));
 }
 
 #[test]
@@ -221,6 +226,11 @@ fn copying_without_a_clipboard_says_so() {
         "le presse-papiers n'est pas disponible"
     );
     let refused = call(&window, "copy_plain_text", json!({ "text": "" }));
+    assert_eq!(
+        refused.unwrap_err()["message"],
+        "le presse-papiers n'est pas disponible"
+    );
+    let refused = call(&window, "clipboard_plain_text", json!({}));
     assert_eq!(
         refused.unwrap_err()["message"],
         "le presse-papiers n'est pas disponible"

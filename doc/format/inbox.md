@@ -68,7 +68,8 @@ image: apercu.png
 
 - `adresse` : obligatoire, une adresse `http://` ou `https://`, sans espace.
 - `titre`, `resume`, `site` : facultatifs, ce qui a été lu de la page **une seule fois, à l'ajout** (son titre, son résumé ou le début de l'article, le nom du site). Absents si la page n'a pas pu être lue : l'aperçu montre alors l'adresse seule.
-- `image` : facultatif, le nom de la copie locale de l'image de la page, rangée dans le dossier de pièces jointes de l'élément (`2026-12-10-1832.assets/apercu.png`).
+- `image` : facultatif, le nom de la copie locale de l'image de la page, rangée dans le dossier de pièces jointes de l'élément (`2026-12-10-1832.assets/apercu.png`). L'application l'écrit `apercu.png`, `apercu.jpg`, `apercu.gif` ou `apercu.webp` (seuls types copiés) ; à la lecture, toute image est acceptée.
+- L'application coupe le titre à 200 caractères, le résumé à 300 et le site à 80 (`…` en fin), chacun sur une ligne (fiche `doc/decisions/0186-apercu-d-une-adresse-web-lu-a-l-ajout.md`).
 - Le texte sous l'en-tête répète l'adresse pour qu'elle soit cliquable dans un autre outil ; l'application ne le lit pas.
 
 ### 3.3 Image et PDF

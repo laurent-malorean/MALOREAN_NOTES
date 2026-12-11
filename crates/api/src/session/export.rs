@@ -221,6 +221,15 @@ impl Session {
         Ok(())
     }
 
+    /// Le texte brut du presse-papiers du Mac en ce moment, `None` s'il n'en a pas.
+    ///
+    /// # Errors
+    ///
+    /// Un [`ApiError`] dont le message dit ce qui a échoué : presse-papiers absent.
+    pub fn clipboard_plain_text(&self) -> Result<Option<String>, ApiError> {
+        Ok(self.clipboard()?.plain_text())
+    }
+
     fn clipboard(&self) -> Result<&dyn Clipboard, ApiError> {
         self.clipboard
             .as_deref()

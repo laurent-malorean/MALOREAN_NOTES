@@ -6,15 +6,15 @@
 
 use domain::inbox::{
     InboxContent, InboxError, InboxItem, InboxSettings, InboxUnreadable, InboxWeek, Pasted,
-    WebPage, by_week, clean_text, inbox_folder, is_inbox_place, item_name, new_content, pasted,
-    web_address_only, with_text,
+    WebPage, by_week, clean_text, inbox_folder, is_inbox_place, item_name, may_be_read,
+    new_content, pasted, preview_image_name, read_page, web_address_only, with_text,
 };
-use domain::{AttachmentName, ContentType, NotePath, RefusedAttachment};
+use domain::{AttachmentName, ContentType, NotePath, RefusedAttachment, WebAddress};
 
 use super::folders::EnsureFolder;
 use super::unique_titles::arrive;
 use super::{AttachFile, AttachmentSource, MAX_ATTACHMENT_MEGABYTES, Trash};
-use crate::{AppError, Clock, NoteEdit, NoteStore, StoreError};
+use crate::{AppError, Clock, NoteEdit, NoteStore, StoreError, WebPages};
 
 /// Les extensions d'un fichier dont le contenu devient un élément texte.
 const TEXT_EXTENSIONS: [&str; 2] = ["txt", "md"];
@@ -155,18 +155,54 @@ fn readable_item(store: &dyn NoteStore, path: &NotePath) -> Result<InboxItem, Ap
         .map_err(|_| InboxError::NotAnItem.into())
 }
 
+/// La copie locale de l'image d'une page, à écrire dans les pièces jointes de l'élément.
+type PreviewImage = (AttachmentName, Vec<u8>);
+
 /// Ajouter un élément à l'Inbox.
 #[derive(Debug)]
 pub struct AddToInbox<'a> {
     store: &'a dyn NoteStore,
     clock: &'a dyn Clock,
+    web: Option<&'a dyn WebPages>,
 }
 
 impl<'a> AddToInbox<'a> {
-    /// Le cas d'usage, branché sur l'espace de travail et l'horloge.
+    /// Le cas d'usage, branché sur l'espace de travail et l'horloge ; sans [`Self::reading`], une
+    /// adresse web garde l'adresse seule.
     #[must_use]
     pub fn new(store: &'a dyn NoteStore, clock: &'a dyn Clock) -> Self {
-        Self { store, clock }
+        Self {
+            store,
+            clock,
+            web: None,
+        }
+    }
+
+    /// La page d'une adresse web collée est lue une fois par `web` (fiche 0186).
+    #[must_use]
+    pub fn reading(mut self, web: &'a dyn WebPages) -> Self {
+        self.web = Some(web);
+        self
+    }
+
+    /// Ce que dit la page de `address` (titre, résumé, site) et la copie de son image ; rien
+    /// pour une adresse du Mac ou du réseau local, ou une page qui ne se lit pas.
+    fn read_page(&self, address: &WebAddress) -> (WebPage, Option<PreviewImage>) {
+        let Some(web) = self.web.filter(|_| may_be_read(address.as_str())) else {
+            return (WebPage::default(), None);
+        };
+        let Some(html) = web.page(address) else {
+            return (WebPage::default(), None);
+        };
+        let reading = read_page(&html, address);
+        let image = reading
+            .image
+            .filter(|image| may_be_read(image.as_str()))
+            .and_then(|image| web.image(&image))
+            .and_then(|image| Some((preview_image_name(&image.media_type)?, image.bytes)));
+        let mut page = reading.page;
+        page.image = image.as_ref().map(|(name, _)| name.clone());
+        (page, image)
     }
 
     /// Écrit l'élément que donne `addition` dans le dossier `inbox/` (créé avec le premier), sous
@@ -186,16 +222,15 @@ impl<'a> AddToInbox<'a> {
     ) -> Result<NotePath, AppError> {
         settings.activated()?;
         let added = self.clock.now();
+        let mut preview = None;
         let (content, file) = match addition {
             InboxAddition::Written(text) => (text_content(text)?, None),
             InboxAddition::Pasted(text) => match web_address_only(text) {
-                Some(address) => (
-                    InboxContent::WebAddress {
-                        address,
-                        page: WebPage::default(),
-                    },
-                    None,
-                ),
+                Some(address) => {
+                    let (page, image) = self.read_page(&address);
+                    preview = image;
+                    (InboxContent::WebAddress { address, page }, None)
+                }
                 None => (text_content(text)?, None),
             },
             InboxAddition::File { source, bytes } => {
@@ -226,6 +261,17 @@ impl<'a> AddToInbox<'a> {
             // L'élément sans son fichier serait trompeur : il part à la corbeille.
             Trash::new(self.store).put_note(&note)?;
             return Err(error.into());
+        }
+        if let Some((name, bytes)) = preview
+            && let Err(error) = self.store.write_attachment(&note, &name, &bytes)
+        {
+            // L'aperçu reste sans sa copie : la carte montre alors l'icône de la sorte.
+            tracing::warn!(
+                operation = "inbox_preview",
+                result = "failed",
+                cause = %error.technical_cause(),
+                "image d'aperçu non gardée"
+            );
         }
         Ok(note)
     }
@@ -441,3 +487,7 @@ impl<'a> PasteInboxItem<'a> {
 #[cfg(test)]
 #[path = "inbox_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "inbox_web_tests.rs"]
+mod web_tests;
