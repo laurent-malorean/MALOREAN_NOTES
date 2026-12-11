@@ -219,6 +219,14 @@ fn a_code_fence_inside_a_part_ends_up_in_the_description() {
 }
 
 #[test]
+fn an_indented_backquote_fence_hides_a_part_title_as_everywhere() {
+    let text = "Avant\n   ```\n#### Commentaires\n   ```\n";
+    let body = Body::parse(text);
+    assert_eq!(body.description, "Avant\n   ```\n#### Commentaires\n   ```");
+    assert!(body.comments.is_empty());
+}
+
+#[test]
 fn rewriting_without_change_keeps_each_part_as_it_was_written() {
     let text = "\nDescription.\n\n#### Commentaires\n- 2026-11-24 10:32 · Un\n    retrait de quatre\n\n#### Liste à cocher : L\n* [X] fait\n";
     let body = Body::parse(text);

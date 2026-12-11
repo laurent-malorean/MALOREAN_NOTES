@@ -147,10 +147,11 @@ Tout le reste du texte est conservé à l'octet près par ces opérations : autr
 ## Titre
 
 - Le **titre** est la première ligne du contenu qui commence exactement par `#` suivi d'une espace (`# `), en dehors des blocs de code.
-- La ligne doit commencer en colonne 1 : `  # Titre` (indenté) n'est pas un titre. `#Titre` (sans espace) n'en est pas un, ni `## Titre` (niveau 2), ni un titre souligné (`===`).
+- La ligne doit commencer en colonne 1 : `  # Titre` (indenté) n'est pas un titre. `#Titre` (sans espace) n'en est pas un, ni `#` suivi d'une tabulation, ni `## Titre` (niveau 2), ni un titre souligné (`===`).
+- **Une seule règle pour tous les titres `#`** : de `#` à `######` (niveaux 1 à 6), en colonne 1, puis une espace ou la fin de la ligne ; `#######`, `#` suivi d'une tabulation et `#mot` ne sont pas des titres. La même règle reconnaît le titre de la note, les sections de la recherche par le sens, les titres d'année, de mois et de jour d'un cahier de recherche, la fin de la section d'un jour du reporting, le texte propre d'un résultat de recherche et les marques de ligne de l'aide à l'écriture ; l'écran lit le titre d'un cahier de recherche ou d'une carte mentale de la même façon.
 - Le texte du titre est ce qui suit `# `, espaces autour retirés, `#` de fin retirés, et toute suite d'espaces ou de tabulations ramenée à une seule espace : `#   Mon   idée  ##` donne `Mon idée`.
 - Une ligne `# ` dont le texte est vide n'est pas un titre ; la recherche continue aux lignes suivantes.
-- **Blocs de code** : une ligne qui, espaces de tête retirées, commence par ` ``` ` ou `~~~` ouvre un bloc de code, et la suivante de ce genre le ferme ; un `#` dans un bloc n'est jamais un titre.
+- **Blocs de code** : une ligne qui, espaces de tête retirées, commence par ` ``` ` ou `~~~` ouvre un bloc de code, et la suivante de ce genre le ferme ; un `#` dans un bloc n'est jamais un titre. Cette clôture est la même partout (titre, sections de la recherche par le sens, texte propre, annotations, parties d'une action du CRM).
 - Les lignes de l'en-tête ne sont jamais un titre.
 
 ### Titre affiché

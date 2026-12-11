@@ -158,17 +158,43 @@ fn strip_block_mark(line: &str) -> &str {
     numbered(line).unwrap_or(line)
 }
 
-/// Le texte d'une ligne de titre (`#` à `######`, puis une espace ou la fin de la ligne).
-pub(crate) fn heading_text(line: &str) -> Option<&str> {
-    let hashes = line.chars().take_while(|c| *c == '#').count();
-    if !(1..=6).contains(&hashes) {
+/// Une ligne de titre Markdown : son niveau et son texte, marques de début retirées.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Heading<'a> {
+    /// Le nombre de `#` : 1 pour le titre d'une note, jusqu'à [`MAX_HEADING_LEVEL`].
+    pub level: usize,
+    /// Ce qui suit la marque et son espace, tel qu'écrit (vide pour `#` seul).
+    pub text: &'a str,
+}
+
+/// La marque d'un titre, répétée une fois par niveau.
+pub(crate) const HEADING_MARK: char = '#';
+/// Le niveau le plus profond d'un titre (`######`).
+pub(crate) const MAX_HEADING_LEVEL: usize = 6;
+/// Ce qui sépare la marque du texte d'un titre : une espace, jamais une tabulation
+/// (`doc/format/note.md`, « Titre »).
+const HEADING_SEPARATOR: char = ' ';
+
+/// Le titre que la ligne écrit, la seule règle d'un titre Markdown pour tout le domaine : en
+/// colonne 1, `#` à `######`, puis une espace ou la fin de la ligne. Une ligne indentée, `#tag`,
+/// `#` suivi d'une tabulation ou `#######` ne sont pas des titres.
+pub(crate) fn heading(line: &str) -> Option<Heading<'_>> {
+    let rest = line.trim_start_matches(HEADING_MARK);
+    let level = line.len() - rest.len();
+    if !(1..=MAX_HEADING_LEVEL).contains(&level) {
         return None;
     }
-    let rest = &line[hashes..];
-    if rest.is_empty() {
-        return Some(rest);
-    }
-    rest.strip_prefix(' ')
+    let text = if rest.is_empty() {
+        rest
+    } else {
+        rest.strip_prefix(HEADING_SEPARATOR)?
+    };
+    Some(Heading { level, text })
+}
+
+/// Le texte d'une ligne de titre (voir [`heading`]).
+pub(crate) fn heading_text(line: &str) -> Option<&str> {
+    heading(line).map(|found| found.text)
 }
 
 /// La suite d'une ligne de liste numérotée (`3. `, `3) `).
@@ -299,11 +325,46 @@ mod tests {
     }
 
     #[test]
+    fn a_heading_is_one_to_six_hashes_then_a_space_or_the_end_of_the_line() {
+        let found = |line| heading(line).map(|h| (h.level, h.text));
+        assert_eq!(found("# Titre"), Some((1, "Titre")));
+        assert_eq!(found("###### Six"), Some((6, "Six")));
+        assert_eq!(found("##"), Some((2, "")));
+        assert_eq!(found("#  deux espaces"), Some((1, " deux espaces")));
+    }
+
+    #[test]
+    fn seven_hashes_a_tab_a_glued_word_or_an_indentation_make_no_heading() {
+        for line in [
+            "####### sept",
+            "#\tTitre",
+            "#tag",
+            " # retrait",
+            "Titre",
+            "",
+        ] {
+            assert_eq!(heading(line), None, "{line:?}");
+        }
+    }
+
+    #[test]
+    fn a_code_fence_is_three_backquotes_or_tildes_after_any_indentation() {
+        assert!(is_code_fence("```"));
+        assert!(is_code_fence("~~~rust"));
+        assert!(is_code_fence("    ````"));
+        assert!(is_code_fence("\t~~~"));
+        assert!(!is_code_fence("``"));
+        assert!(!is_code_fence("~~"));
+        assert!(!is_code_fence("texte ```"));
+    }
+
+    #[test]
     fn heading_marks_go_but_a_hash_without_space_stays() {
         assert_eq!(plain_text("# Un\n## Deux\n###### Six"), "Un\nDeux\nSix");
         assert_eq!(plain_text("#tag"), "#tag");
         assert_eq!(plain_text("####### sept"), "####### sept");
         assert_eq!(plain_text("#\ntexte"), "texte");
+        assert_eq!(plain_text("#\tTitre"), "#\tTitre");
     }
 
     #[test]

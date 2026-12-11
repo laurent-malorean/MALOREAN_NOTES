@@ -9,6 +9,7 @@
 )]
 
 use domain::crm::{CrmKind, fiches_folder, owner_of_fiche_folder};
+use domain::title::Title;
 use domain::{Folder, FolderName, NotePath};
 use serde_json::Value;
 
@@ -16,6 +17,7 @@ const FOLDER_NAMES: &str = include_str!("../../../ui/test-support/folder-names.j
 const FOLDER_COMPARISON: &str = include_str!("../../../ui/test-support/folder-comparison.json");
 const FICHE_LAYOUT: &str = include_str!("../../../ui/test-support/fiche-layout.json");
 const MARKDOWN_EXTENSION: &str = include_str!("../../../ui/test-support/markdown-extension.json");
+const NOTE_TITLE: &str = include_str!("../../../ui/test-support/note-title.json");
 
 fn texts(shared: &Value, key: &str) -> Vec<String> {
     shared[key]
@@ -113,5 +115,18 @@ fn the_folder_the_screen_finds_for_a_markdown_file_is_the_one_rust_does() {
         // Et le chemin inverse : le fichier que Rust attend pour ce dossier est le même fichier.
         let owner = owner_of_fiche_folder(&Folder::parse(folder).unwrap()).unwrap();
         assert!(owner.same_note_as(&crm), "{file}");
+    }
+}
+
+#[test]
+fn the_screen_reads_the_title_of_a_note_the_way_rust_does() {
+    let shared: Value = serde_json::from_str(NOTE_TITLE).unwrap();
+    for case in shared["cases"].as_array().unwrap() {
+        let content = case[0].as_str().unwrap();
+        assert_eq!(
+            Title::of(content).as_ref().map(Title::as_str),
+            case[1].as_str(),
+            "{content:?}"
+        );
     }
 }

@@ -3,6 +3,7 @@
 //! l'ordre description, listes, commentaires, et ne réécrit que la partie touchée.
 
 use super::day::DayTime;
+use crate::plain_text::is_code_fence;
 
 const CHECKLIST_HEADER: &str = "#### Liste à cocher";
 const COMMENTS_HEADER: &str = "#### Commentaires";
@@ -12,7 +13,6 @@ const COMMENT_SEPARATOR: char = '·';
 /// Le retrait des lignes qui suivent la première d'un commentaire.
 const COMMENT_INDENT: &str = "  ";
 const BULLETS: [char; 3] = ['-', '*', '+'];
-const CODE_FENCES: [&str; 2] = ["```", "~~~"];
 
 /// Un élément à cocher d'une liste à cocher.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -89,12 +89,6 @@ fn header_kind(line: &str) -> Option<Kind> {
     }
     let rest = line.strip_prefix(CHECKLIST_HEADER)?;
     (rest.is_empty() || rest.trim_start().starts_with(NAME_MARK)).then_some(Kind::Checklist)
-}
-
-fn is_fence(line: &str) -> bool {
-    CODE_FENCES
-        .iter()
-        .any(|fence| line.trim_start().starts_with(fence))
 }
 
 fn is_blank(line: &str) -> bool {
@@ -199,7 +193,7 @@ fn read_raw(text: &str) -> Raw {
     let mut strays = Vec::new();
     let mut in_fence = false;
     for line in text.lines() {
-        let fence = is_fence(line);
+        let fence = is_code_fence(line);
         let kind = if in_fence { None } else { header_kind(line) };
         in_fence ^= fence;
         if let Some(kind) = kind {

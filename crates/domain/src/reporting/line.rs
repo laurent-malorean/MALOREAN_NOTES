@@ -6,6 +6,10 @@ use std::fmt;
 
 use super::WeekTexts;
 use crate::crm::Day;
+use crate::plain_text::heading;
+
+/// Le niveau le plus profond d'un titre qui ferme la section du jour (`## …`).
+const SECTION_LEVEL: usize = 2;
 
 /// Pourquoi une ligne n'est pas ajoutée ; rien n'est alors changé.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -78,8 +82,7 @@ pub struct WithLine {
 /// Une ligne qui ferme la section du jour : un titre de niveau 1 ou 2 (`# …`, `## …`). Les titres plus profonds
 /// restent dans la section.
 fn ends_a_section(line: &str) -> bool {
-    let line = line.trim_end();
-    line == "#" || line == "##" || line.starts_with("# ") || line.starts_with("## ")
+    heading(line.trim_end()).is_some_and(|found| found.level <= SECTION_LEVEL)
 }
 
 /// Où insérer une ligne dans la section dont le titre est `heading` : juste après son dernier contenu (ou après son
@@ -240,6 +243,18 @@ mod tests {
             )
         );
         assert!(result.contains("- deux\n\n\n## Mercredi"));
+    }
+
+    #[test]
+    fn a_hash_then_a_tab_or_a_level_three_heading_stays_in_the_section() {
+        for line in ["#\tPas un titre", "### Détail", "#mot"] {
+            let content = format!("# T\n\n## Lundi 30 novembre\n- un\n{line}\n");
+            assert_eq!(
+                added(&content, "2026-11-30", "deux"),
+                format!("# T\n\n## Lundi 30 novembre\n- un\n{line}\n- deux\n"),
+                "{line:?}"
+            );
+        }
     }
 
     #[test]

@@ -1,6 +1,7 @@
 // Carte mentale : le cadre de l'image qui montre toute la carte.
 import { titleFromPath } from "./claude-input-bar";
 import type { Rect } from "./mind-map-viewport";
+import { noteTitle } from "./note-title";
 
 /** La marge, en points, autour de la carte entière. */
 export const IMAGE_MARGIN = 40;
@@ -36,6 +37,5 @@ export function imageFrame(bounds: Rect | null): ImageFrame | null {
 
 /** Le titre de la carte (son premier titre `#`), sinon le nom de son fichier sans `.md` : le nom proposé pour l'image. */
 export function mapTitle(content: string, path: string): string {
-  const heading = /^#[ \t]+(.+)$/m.exec(content)?.[1]?.trim();
-  return heading ?? titleFromPath(path);
+  return noteTitle(content) ?? titleFromPath(path);
 }

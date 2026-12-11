@@ -196,6 +196,27 @@ fn only_entries_under_a_complete_day_are_read() {
 }
 
 #[test]
+fn a_hash_then_a_tab_is_not_a_year_month_or_day_heading() {
+    for headings in [
+        "##\t2026\n### Novembre\n#### Vendredi 20\n",
+        "## 2026\n###\tNovembre\n#### Vendredi 20\n",
+        "## 2026\n### Novembre\n####\tVendredi 20\n",
+    ] {
+        let content = format!("{HEADER}{headings}- 09:42 - un\n");
+        assert!(entries(&content).is_empty(), "{headings:?}");
+    }
+}
+
+#[test]
+fn a_level_five_heading_or_a_hash_word_ends_the_day() {
+    for line in ["##### Détail", "#mot"] {
+        let content =
+            format!("{HEADER}## 2026\n### Novembre\n#### Vendredi 20\n{line}\n- 09:42 - un\n");
+        assert!(entries(&content).is_empty(), "{line:?}");
+    }
+}
+
+#[test]
 fn a_year_heading_has_exactly_four_digits() {
     for year in ["20266", "+026"] {
         let content = format!("{HEADER}## {year}\n### Novembre\n#### Vendredi 20\n- 09:42 - un\n");
