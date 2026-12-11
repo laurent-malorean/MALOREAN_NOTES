@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inOrOut, month, tally } from "../../test-support/in-out-fixture";
+import sharedYears from "../../test-support/in-out-years.json";
 import {
   bars,
   barsMax,
@@ -40,6 +41,9 @@ const refusing = {
   },
   removeItem: () => undefined,
 };
+
+/** Les années du corpus partagé avec Rust : [année donnée, année déjà portée ou null, acceptée]. */
+const yearCases = sharedYears.cases as [number, number | null, boolean][];
 
 describe("la période de l'IN/OUT", () => {
   it("propose 3, 6 et 12 mois glissants, et les tailles dans l'ordre de l'écran", () => {
@@ -112,6 +116,14 @@ describe("les mois et les années de la fenêtre", () => {
     expect(monthsOffered(2026, 2026, 3)).toEqual([1, 2, 3]);
     expect(monthsOffered(2025, 2026, 3)).toHaveLength(12);
     expect(monthsOffered(2027, 2026, 3)).toEqual([]);
+  });
+
+  it("propose les années que Rust accepte (corpus partagé avec Rust)", () => {
+    for (const [year, kept, accepted] of yearCases)
+      expect(
+        yearsOffered(sharedYears.currentYear, kept).includes(year),
+        JSON.stringify([year, kept]),
+      ).toBe(accepted);
   });
 
   it("les années vont de l'année en cours à 1900, plus celle d'un IN ou d'un OUT plus ancien", () => {

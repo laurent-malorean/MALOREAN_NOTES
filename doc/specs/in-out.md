@@ -60,13 +60,13 @@ Ces mots entrent dans `doc/ontology.md` avant le code. « IN/OUT », « IN », �
 
 - Un IN ou un OUT est rangé dans un mois d'une année ; le jour n'est pas noté.
 - **Le mois courant est permis, un mois futur est refusé.** Le mois courant est celui de l'horloge du Mac au moment du geste.
-- Le passé n'a pas de limite (un livre lu en 2019 peut être noté).
+- **Un mois d'avant 1900 est refusé** (un livre lu en 2019 peut être noté) : 1900 est la plus ancienne année, pour l'écran comme pour les IA. Un IN ou un OUT qui porte déjà une année plus ancienne (fichier écrit à la main) la garde : en modification, les années permises vont jusqu'à la sienne.
 - Quand le mois change, un IN ou un OUT du mois qui vient de finir reste modifiable : c'est un mois passé.
 
 ### 6.4 Gestes
 
 - **Ajouter** un IN ou un OUT.
-- **Modifier** tout ce qu'il porte (titre, IN ou OUT, taille, mois et année, texte, lien), avec la même règle du mois futur refusé.
+- **Modifier** tout ce qu'il porte (titre, IN ou OUT, taille, mois et année, texte, lien), avec les mêmes règles du mois (ni futur, ni d'avant 1900 sauf l'année qu'il porte déjà).
 - **Supprimer** : l'IN ou l'OUT va à la corbeille, d'où on peut le restaurer comme toute note.
 
 ### 6.5 IN ou OUT illisible
@@ -106,7 +106,7 @@ Poids par défaut. Octobre : 4 SMALL IN (4 points) et 1 MEDIUM OUT (3 points). N
 
 ## 8. Les IA
 
-Comme les autres contenus, les IA (outils MCP, Claude) peuvent lire les IN et les OUT, en ajouter, en modifier, en supprimer et lire les chiffres d'une période, avec les mêmes règles que l'écran (mois futur refusé, IN/OUT non activé refusé). La page de ces outils s'ajoute à `doc/mcp/`.
+Comme les autres contenus, les IA (outils MCP, Claude) peuvent lire les IN et les OUT, en ajouter, en modifier, en supprimer et lire les chiffres d'une période, avec les mêmes règles que l'écran (mois futur ou d'avant 1900 refusé, IN/OUT non activé refusé). La page de ces outils s'ajoute à `doc/mcp/`.
 
 ## 9. Écrans
 
@@ -137,7 +137,7 @@ Validée par l'utilisateur le 10/12/2026 sur la même maquette. Elle reprend la 
   - IN ou OUT : boutons segmentés (« IN, ce qu'on apprend », « OUT, ce qu'on produit »), déjà choisi par « + IN » ou « + OUT », changeable ;
   - titre : le focus y va à l'ouverture ;
   - taille : boutons segmentés SMALL, MEDIUM, LARGE, chacun avec son poids ; dessous, les exemples de tailles pour IN ou pour OUT ;
-  - mois et année : deux listes ; le mois courant par défaut ; les mois futurs n'y sont pas ;
+  - mois et année : deux listes ; le mois courant par défaut ; les mois futurs n'y sont pas ; les années vont de l'année en cours à 1900 (ou à l'année plus ancienne de l'IN ou de l'OUT modifié) ;
   - lien vers une note, facultatif : « Choisir une note… » ouvre le sélecteur de lien existant ; une croix retire le lien ;
   - texte, facultatif.
 - **Boutons** : « Annuler », et « Ajouter » (ajout) ou « Enregistrer » (modification).

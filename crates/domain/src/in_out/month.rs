@@ -16,6 +16,10 @@ const FIRST_YEAR: i32 = 1000;
 const LAST_YEAR: i32 = 9999;
 
 impl YearMonth {
+    /// La plus ancienne année que l'on donne à un IN ou à un OUT (spécification § 6.3) : un mois
+    /// d'avant est refusé, sauf pour un IN ou un OUT qui porte déjà une année plus ancienne.
+    pub const OLDEST_YEAR: i32 = 1900;
+
     /// Le mois `month` (de 1 à 12) de l'année `year` (sur quatre chiffres) ; rien sinon.
     #[must_use]
     pub fn new(year: i32, month: u32) -> Option<Self> {
@@ -32,6 +36,15 @@ impl YearMonth {
     #[must_use]
     pub fn is_year(year: i32) -> bool {
         (FIRST_YEAR..=LAST_YEAR).contains(&year)
+    }
+
+    /// Ce mois peut-il être donné à un IN ou à un OUT qui porte le mois `kept` (aucun pour un
+    /// nouveau) ? Son année n'est pas avant [`Self::OLDEST_YEAR`], ni avant celle de `kept` quand
+    /// elle est plus ancienne.
+    #[must_use]
+    pub fn may_be_given(self, kept: Option<Self>) -> bool {
+        let oldest = kept.map_or(Self::OLDEST_YEAR, |kept| kept.year.min(Self::OLDEST_YEAR));
+        self.year >= oldest
     }
 
     /// Le mois du jour `day`.
@@ -87,6 +100,21 @@ mod tests {
         assert!(YearMonth::is_year(9999));
         assert!(!YearMonth::is_year(999));
         assert!(!YearMonth::is_year(10000));
+    }
+
+    #[test]
+    fn a_month_given_to_an_in_or_an_out_is_not_before_1900_unless_it_already_carries_an_older_year()
+    {
+        let month = |year| YearMonth::new(year, 6).unwrap();
+        assert_eq!(YearMonth::OLDEST_YEAR, 1900);
+        assert!(month(1900).may_be_given(None));
+        assert!(!month(1899).may_be_given(None));
+        assert!(month(2026).may_be_given(None));
+        assert!(month(1850).may_be_given(Some(month(1850))));
+        assert!(month(1899).may_be_given(Some(month(1850))));
+        assert!(!month(1849).may_be_given(Some(month(1850))));
+        assert!(!month(1899).may_be_given(Some(month(1950))));
+        assert!(month(1900).may_be_given(Some(month(1950))));
     }
 
     #[test]

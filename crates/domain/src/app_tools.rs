@@ -175,7 +175,7 @@ pub enum AppTool {
     /// Lire l'IN/OUT d'une période : ses chiffres, ses IN et ses OUT, ses fichiers illisibles
     /// (spécification `doc/specs/in-out.md`).
     ReadInOut,
-    /// Ajouter un IN ou un OUT, avec les règles de l'écran (mois futur refusé).
+    /// Ajouter un IN ou un OUT, avec les règles de l'écran (mois futur ou d'avant 1900 refusé).
     AddInOrOut,
     /// Modifier tout ce que porte un IN ou un OUT.
     ChangeInOrOut,

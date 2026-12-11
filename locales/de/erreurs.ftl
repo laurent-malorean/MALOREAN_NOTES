@@ -110,6 +110,7 @@ erreurs-fin-avant-debut = Das Ende liegt vor dem Beginn.
 ## IN/OUT
 erreurs-in-out-pas-active = IN/OUT ist in diesem Arbeitsbereich nicht aktiviert.
 erreurs-in-out-mois-futur = Ein zukünftiger Monat wird abgelehnt.
+erreurs-in-out-mois-trop-ancien = Ein Monat vor { $annee } wird abgelehnt.
 erreurs-in-out-mois-invalide = Der Monat geht von 1 bis 12 und das Jahr wird mit vier Ziffern geschrieben.
 erreurs-in-out-pas-un-in-ou-out = Diese Notiz ist weder ein IN noch ein OUT.
 erreurs-in-out-disparu = Dieses IN oder OUT existiert nicht mehr.

@@ -9,6 +9,9 @@ pub enum InOutError {
     Inactive,
     /// Le mois et l'année sont après le mois courant.
     FutureMonth,
+    /// L'année est avant la plus ancienne permise (`YearMonth::OLDEST_YEAR`) et avant celle que
+    /// l'IN ou l'OUT porte déjà.
+    TooOldMonth,
     /// Le mois ou l'année donnés ne sont pas un mois (1 à 12) d'une année sur quatre chiffres.
     InvalidMonth,
     /// La note n'est pas un IN ni un OUT du dossier `in-out/`.
@@ -30,6 +33,11 @@ impl fmt::Display for InOutError {
         match self {
             Self::Inactive => f.write_str("L'IN/OUT n'est pas activé dans cet espace de travail."),
             Self::FutureMonth => f.write_str("Un mois futur est refusé."),
+            Self::TooOldMonth => write!(
+                f,
+                "Un mois d'avant {} est refusé.",
+                super::YearMonth::OLDEST_YEAR
+            ),
             Self::InvalidMonth => {
                 f.write_str("Le mois va de 1 à 12 et l'année s'écrit sur quatre chiffres.")
             }
@@ -61,6 +69,8 @@ impl crate::HasErrorText for InOutError {
         match self {
             Self::Inactive => ErrorText::new("erreurs-in-out-pas-active"),
             Self::FutureMonth => ErrorText::new("erreurs-in-out-mois-futur"),
+            Self::TooOldMonth => ErrorText::new("erreurs-in-out-mois-trop-ancien")
+                .with("annee", super::YearMonth::OLDEST_YEAR),
             Self::InvalidMonth => ErrorText::new("erreurs-in-out-mois-invalide"),
             Self::NotAnInOrOut => ErrorText::new("erreurs-in-out-pas-un-in-ou-out"),
             Self::Gone => ErrorText::new("erreurs-in-out-disparu"),
@@ -81,6 +91,7 @@ mod tests {
         let said: Vec<String> = [
             InOutError::Inactive,
             InOutError::FutureMonth,
+            InOutError::TooOldMonth,
             InOutError::InvalidMonth,
             InOutError::NotAnInOrOut,
             InOutError::Gone,
@@ -97,6 +108,7 @@ mod tests {
             [
                 "L'IN/OUT n'est pas activé dans cet espace de travail.",
                 "Un mois futur est refusé.",
+                "Un mois d'avant 1900 est refusé.",
                 "Le mois va de 1 à 12 et l'année s'écrit sur quatre chiffres.",
                 "Cette note n'est ni un IN ni un OUT.",
                 "Cet IN ou cet OUT n'existe plus.",

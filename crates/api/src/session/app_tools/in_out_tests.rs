@@ -1,5 +1,5 @@
 //! Les outils de l'IN/OUT, joués par leur protocole sur des faux : les mêmes règles que l'écran (IN/OUT non activé
-//! refusé, mois futur refusé), la période, les clés écrites comme celles des autres outils.
+//! refusé, mois futur ou d'avant 1900 refusé), la période, les clés écrites comme celles des autres outils.
 
 use application::NoteStore;
 use domain::NotePath;
@@ -103,6 +103,17 @@ fn the_rules_of_the_screen_apply() {
     assert_eq!(
         world.refused("add_in_or_out", draft("Plus tard", "in", "small", 12)),
         "Un mois futur est refusé."
+    );
+    assert_eq!(
+        world.refused(
+            "add_in_or_out",
+            json!({ "title": "Trop ancien", "kind": "in", "size": "small", "month": 12, "year": 1899 })
+        ),
+        "Un mois d'avant 1900 est refusé."
+    );
+    world.found(
+        "add_in_or_out",
+        json!({ "title": "Le plus ancien", "kind": "in", "size": "small", "month": 1, "year": 1900 }),
     );
     assert_eq!(
         world.refused("add_in_or_out", draft("Mois", "in", "small", 13)),

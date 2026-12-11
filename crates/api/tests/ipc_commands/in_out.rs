@@ -140,6 +140,14 @@ fn an_in_is_changed_then_put_in_the_trash_and_restored() {
         json!({ "path": added.path, "draft": draft("Écrire", "out", 12) }),
     );
     assert_eq!(error_message(future), "Un mois futur est refusé.");
+    let mut draft_too_old = draft("Écrire", "out", 12);
+    draft_too_old["year"] = json!(1899);
+    let too_old = call(
+        &window,
+        "change_in_or_out",
+        json!({ "path": added.path, "draft": draft_too_old }),
+    );
+    assert_eq!(error_message(too_old), "Un mois d'avant 1900 est refusé.");
     let trashed: String = ok(call(
         &window,
         "delete_in_or_out",

@@ -110,6 +110,59 @@ fn the_current_month_is_allowed_and_a_future_one_refused() {
 }
 
 #[test]
+fn a_month_before_1900_is_refused_when_adding() {
+    let store = InMemoryNoteStore::default();
+    let clock = clock();
+    let add = AddInOrOut::new(&store, &clock);
+    let oldest = draft(
+        "Le plus ancien",
+        InOrOutKind::In,
+        Size::Large,
+        month(1900, 1),
+    );
+    assert!(add.execute(on(), &oldest).is_ok());
+    let older = draft("Trop ancien", InOrOutKind::In, Size::Large, month(1899, 12));
+    assert!(matches!(
+        add.execute(on(), &older),
+        Err(AppError::InOut(InOutError::TooOldMonth))
+    ));
+}
+
+#[test]
+fn a_change_keeps_an_older_year_already_carried_but_refuses_one_before_it() {
+    let store = InMemoryNoteStore::with_notes(&[
+        (
+            "in-out/vieux.md",
+            "---\ntype: in\ntaille: large\nmois: 5\nannee: 1850\n---\n# Vieux livre\n",
+        ),
+        (
+            "in-out/recent.md",
+            "---\ntype: in\ntaille: large\nmois: 5\nannee: 2020\n---\n# Récent\n",
+        ),
+    ]);
+    let clock = clock();
+    let change = ChangeInOrOut::new(&store, &clock);
+    let old = path("in-out/vieux.md");
+    for year in [1850, 1899] {
+        let kept = draft("Vieux livre", InOrOutKind::In, Size::Large, month(year, 5));
+        assert!(change.execute(on(), &old, &kept).is_ok(), "{year}");
+    }
+    let before = draft("Vieux livre", InOrOutKind::In, Size::Large, month(1849, 5));
+    assert!(matches!(
+        change.execute(on(), &old, &before),
+        Err(AppError::InOut(InOutError::TooOldMonth))
+    ));
+    let recent = path("in-out/recent.md");
+    let too_old = draft("Récent", InOrOutKind::In, Size::Large, month(1899, 12));
+    assert!(matches!(
+        change.execute(on(), &recent, &too_old),
+        Err(AppError::InOut(InOutError::TooOldMonth))
+    ));
+    let oldest = draft("Récent", InOrOutKind::In, Size::Large, month(1900, 1));
+    assert!(change.execute(on(), &recent, &oldest).is_ok());
+}
+
+#[test]
 fn an_empty_title_is_refused() {
     let store = InMemoryNoteStore::default();
     let empty = draft("  ", InOrOutKind::In, Size::Small, month(2026, 1));
