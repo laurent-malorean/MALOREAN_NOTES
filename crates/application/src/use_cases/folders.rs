@@ -1,9 +1,8 @@
 //! Ranger les notes dans des dossiers : les lister, en créer, les renommer, les déplacer.
 
-use domain::crm::{is_in_fiche_folder, without_fiche_folders};
+use domain::crm::is_in_fiche_folder;
 use domain::folder::sort_for_display;
-use domain::in_out::without_in_out_folder;
-use domain::inbox::without_inbox_folder;
+use domain::reserved_folder::shown_folders;
 use domain::{ContentType, Folder, FolderName};
 
 use super::crm_fiches::ensure_fiche_folder_accepts;
@@ -33,8 +32,9 @@ impl<'a> ListFolders<'a> {
     }
 }
 
-/// Les dossiers à montrer dans la liste des dossiers : tous, sauf les dossiers des fiches d'un CRM
-/// (fiche 0089). Ils restent sur le disque, et [`ListFolders`] les donne encore.
+/// Les dossiers à montrer dans la liste des dossiers : tous, sauf les dossiers réservés qui ne
+/// contiennent que ce qui leur est réservé (Inbox, IN/OUT, fiches d'un CRM, fiche 0089). Ils restent
+/// sur le disque, et [`ListFolders`] les donne encore.
 #[derive(Debug)]
 pub struct ListShownFolders<'a> {
     store: &'a dyn NoteStore,
@@ -56,8 +56,7 @@ impl<'a> ListShownFolders<'a> {
     pub fn execute(&self) -> Result<Vec<Folder>, AppError> {
         let folders = ListFolders::new(self.store).execute()?;
         let notes = self.index.all_notes()?;
-        let shown = without_in_out_folder(without_fiche_folders(folders, &notes), &notes);
-        Ok(without_inbox_folder(shown, &notes))
+        Ok(shown_folders(folders, &notes))
     }
 }
 

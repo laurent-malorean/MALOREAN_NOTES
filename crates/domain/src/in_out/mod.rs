@@ -15,6 +15,6 @@ pub use entry::{IN_TYPE, InOrOut, InOrOutKind, InOrOutUnreadable, OUT_TYPE, Size
 pub use entry_write::{changed_content, new_content};
 pub use error::InOutError;
 pub use figures::{InOutFigures, InOutPeriod, MonthFigures, Rolling, Shares, Tally, years};
-pub use folder::{FOLDER, in_out_folder, is_in_or_out_place, without_in_out_folder};
+pub use folder::{FOLDER, in_out_folder, is_in_or_out_place};
 pub use month::YearMonth;
 pub use weights::{InOutSettings, Weight, Weights};
