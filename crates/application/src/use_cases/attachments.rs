@@ -67,7 +67,7 @@ impl<'a> AttachFile<'a> {
         .map_err(AppError::AttachmentRefused)?;
         let existing = self.store.attachment_names(note)?;
         let name = wanted
-            .deduplicated(|candidate| existing.iter().any(|taken| taken.same_file_as(candidate)));
+            .deduplicated(|candidate| existing.iter().any(|taken| taken.same_file_as(candidate)))?;
         self.store.write_attachment(note, &name, bytes)?;
         Ok(name.markdown_link(note.name()))
     }

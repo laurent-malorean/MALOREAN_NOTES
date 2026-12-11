@@ -19,7 +19,12 @@ cap_lints = true
 # introduites survivraient toutes et feraient échouer le groupe `app-autres` chaque nuit ; seul l'essai de
 # l'application réelle le joue. La seule logique qu'il portait (`MeaningIndexes`) est dans `infrastructure`.
 # Condition de retrait : un test automatique de l'assemblage. Le reste de la crate `app` (`essai.rs`) est muté.
-exclude_globs = ["crates/application/src/testing/**", "crates/app/src/main.rs"]
+# `crates/api/src/pdf_outside_macos.rs` : la version hors macOS de l'export PDF et de l'impression, jamais livrée
+# (l'application est Mac uniquement), qui ne sert qu'à construire et tester le reste de l'api sous Linux pour la
+# mutation de nuit (fiche 0184, complément du 10/12). Sur le Mac elle n'est pas compilée : ses erreurs introduites
+# y survivraient toutes ; sous Linux, elles ne diraient rien de l'application livrée. Condition de retrait : une
+# application livrée hors macOS.
+exclude_globs = ["crates/application/src/testing/**", "crates/app/src/main.rs", "crates/api/src/pdf_outside_macos.rs"]
 
 # motif : commandes qui ouvrent une fenêtre de choix du Mac (enregistrement, dossier) : le simulateur de
 # Tauri n'a pas ces fenêtres, aucun test automatique ne peut les ouvrir ; seul l'appel de la fenêtre est

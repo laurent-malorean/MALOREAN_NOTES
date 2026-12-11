@@ -12,6 +12,7 @@ use application::{
 use domain::annotations::AnnotationsPanel;
 use domain::assistant::Assistant;
 use domain::external_servers::ServerName;
+use domain::free_number::first_free;
 use domain::voice_shortcut::VoiceShortcut;
 use domain::{Folder, MeaningModel, NotePath};
 use serde::{Deserialize, Serialize};
@@ -331,10 +332,12 @@ impl JsonPreferences {
         base.push(".abime");
         let base = PathBuf::from(base);
         let dated = self.dated(&base);
-        let candidates = std::iter::once(base).chain(dated.iter().flat_map(|dated| {
-            std::iter::once(dated.clone()).chain((2..).map(|number| numbered(dated, number)))
-        }));
-        let Some(free) = candidates.into_iter().find(|candidate| !candidate.exists()) else {
+        // La base, la base datée, puis ses numéros (numéro libre borné, fiche 0184).
+        let free = std::iter::once(base)
+            .chain(dated.clone())
+            .find(|candidate| !candidate.exists())
+            .or_else(|| numbered_free(&dated?));
+        let Some(free) = free else {
             return;
         };
         if let Err(error) = fs::rename(&self.file, &free) {
@@ -396,11 +399,14 @@ impl JsonPreferences {
     }
 }
 
-/// `dated` suivi de `-number`.
-fn numbered(dated: &Path, number: u32) -> PathBuf {
-    let mut name = dated.as_os_str().to_owned();
-    name.push(format!("-{number}"));
-    PathBuf::from(name)
+/// `dated` suivi du premier numéro libre, `-2`, `-3`… ; aucun quand tous sont pris.
+fn numbered_free(dated: &Path) -> Option<PathBuf> {
+    let numbered = |number| {
+        let mut name = dated.as_os_str().to_owned();
+        name.push(format!("-{number}"));
+        PathBuf::from(name)
+    };
+    first_free(&dated.to_string_lossy(), numbered, |path| path.exists()).ok()
 }
 
 impl Preferences for JsonPreferences {

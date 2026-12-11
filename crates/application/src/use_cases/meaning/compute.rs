@@ -34,6 +34,9 @@ pub enum ComputeOutcome {
     ModelNotDownloaded,
 }
 
+/// La cause d'un calcul arrêté parce que l'index rend encore le lot qu'il vient de ranger.
+const STUCK: &str = "le calcul n'avance plus : l'index rend encore les segments qui viennent de recevoir leur vecteur";
+
 /// Calcule les vecteurs de sens manquants d'un modèle, par lots de [`BATCH_SIZE`] segments, les
 /// plus anciennement gardés d'abord. Synchrone : l'appelant le lance où il veut (un fil
 /// d'arrière-plan) et peut l'arrêter à chaque avancement.
@@ -78,10 +81,18 @@ impl<'a> ComputeMeaning<'a> {
         if self.report(model, progress)?.is_break() {
             return Ok(ComputeOutcome::Stopped);
         }
+        let mut previous: Vec<SegmentId> = Vec::new();
         loop {
             let waiting = self.index.without_vector(model, BATCH_SIZE)?;
             if waiting.is_empty() {
                 return Ok(ComputeOutcome::Finished);
+            }
+            // Le lot rangé ne revient jamais : le même lot une seconde fois dit un index qui ne
+            // garde pas les vecteurs, et le calcul s'arrête au lieu de tourner sans fin (fiche
+            // 0184, complément du 10/12).
+            let ids: Vec<SegmentId> = waiting.iter().map(|pending| pending.id).collect();
+            if ids == previous {
+                return Err(MeaningError::ComputationFailed(STUCK.to_owned()).into());
             }
             let texts: Vec<String> = waiting
                 .iter()
@@ -96,12 +107,9 @@ impl<'a> ComputeMeaning<'a> {
                 ))
                 .into());
             }
-            let given: Vec<(SegmentId, MeaningVector)> = waiting
-                .iter()
-                .map(|pending| pending.id)
-                .zip(vectors)
-                .collect();
+            let given: Vec<(SegmentId, MeaningVector)> = ids.iter().copied().zip(vectors).collect();
             self.index.put_vectors(model, &given)?;
+            previous = ids;
             if self.report(model, progress)?.is_break() {
                 return Ok(ComputeOutcome::Stopped);
             }
@@ -352,6 +360,65 @@ mod tests {
                 "4 vecteurs reçus pour 5 segments".into()
             )))
         );
+        assert_eq!(with_vector(&fixture), 0);
+    }
+
+    /// Un index de sens qui ne garde aucun vecteur : il rend toujours le même lot.
+    #[derive(Debug)]
+    struct Forgetful(Arc<crate::MemoryMeaningIndex>);
+
+    impl MeaningIndex for Forgetful {
+        fn replace_segments(
+            &self,
+            note: &domain::NotePath,
+            segments: &[domain::segments::Segment],
+        ) -> Result<usize, MeaningIndexError> {
+            self.0.replace_segments(note, segments)
+        }
+        fn remove_note(&self, note: &domain::NotePath) -> Result<(), MeaningIndexError> {
+            self.0.remove_note(note)
+        }
+        fn clear(&self) -> Result<(), MeaningIndexError> {
+            self.0.clear()
+        }
+        fn clear_vectors(&self, model: MeaningModel) -> Result<(), MeaningIndexError> {
+            self.0.clear_vectors(model)
+        }
+        fn without_vector(
+            &self,
+            model: MeaningModel,
+            limit: usize,
+        ) -> Result<Vec<crate::PendingSegment>, MeaningIndexError> {
+            self.0.without_vector(model, limit)
+        }
+        fn put_vectors(
+            &self,
+            _: MeaningModel,
+            _: &[(SegmentId, MeaningVector)],
+        ) -> Result<(), MeaningIndexError> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn an_index_that_keeps_no_vector_stops_the_computation_after_the_same_batch_twice() {
+        let fixture = fixture(3);
+        let forgetful = Forgetful(Arc::clone(&fixture.meaning));
+        let mut reports = 0;
+        let outcome = ComputeMeaning::new(&forgetful, &*fixture.meaning, &fixture.models).execute(
+            MODEL,
+            &mut |_| {
+                reports += 1;
+                ControlFlow::Continue(())
+            },
+        );
+        assert_eq!(
+            outcome,
+            Err(AppError::Meaning(MeaningError::ComputationFailed(
+                STUCK.into()
+            )))
+        );
+        assert_eq!(reports, 2);
         assert_eq!(with_vector(&fixture), 0);
     }
 

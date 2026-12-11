@@ -11,6 +11,7 @@ erreurs-nom-de-dossier-illisible = Der Name des Ordners „{ $chemin }“ ist ni
 erreurs-emplacement-d-export-invalide = Ungültiger Exportort: „{ $emplacement }“
 erreurs-empreinte-invalide = Ungültiger Fingerabdruck der Notiz: „{ $empreinte }“
 erreurs-nom-de-note-invalide = Ungültiger Notizname: „{ $nom }“
+erreurs-aucun-numero-libre = Keine freie Nummer für „{ $nom }“: die Nummern 2 bis { $dernier } sind alle vergeben
 erreurs-version-invalide = Ungültige Version: „{ $version }“
 erreurs-jour-invalide = Ungültiger Tag: „{ $jour }“ (erwartet: JJJJ-MM-TT)
 erreurs-emplacement-vide = Der Ort des Arbeitsbereichs ist leer

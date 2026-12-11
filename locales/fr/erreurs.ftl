@@ -11,6 +11,7 @@ erreurs-nom-de-dossier-illisible = le nom du dossier « { $chemin } » est illis
 erreurs-emplacement-d-export-invalide = emplacement d'export invalide : « { $emplacement } »
 erreurs-empreinte-invalide = empreinte de note invalide : « { $empreinte } »
 erreurs-nom-de-note-invalide = nom de note invalide : « { $nom } »
+erreurs-aucun-numero-libre = aucun numéro libre pour « { $nom } » : les numéros de 2 à { $dernier } sont tous pris
 erreurs-version-invalide = version invalide : « { $version } »
 erreurs-jour-invalide = jour invalide : « { $jour } » (attendu : AAAA-MM-JJ)
 erreurs-emplacement-vide = l'emplacement de l'espace de travail est vide

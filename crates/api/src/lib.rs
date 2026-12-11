@@ -8,6 +8,10 @@ mod error;
 mod error_catalog_tests;
 #[cfg(target_os = "macos")]
 mod pdf;
+// Jamais livré : seulement pour tester l'api sous Linux (fiche 0184).
+#[cfg(not(target_os = "macos"))]
+#[path = "pdf_outside_macos.rs"]
+mod pdf;
 mod session;
 
 pub use dto::{

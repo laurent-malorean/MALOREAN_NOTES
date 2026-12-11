@@ -144,6 +144,7 @@ impl HasErrorText for AppError {
             Self::Voice(error) => error.error_text(),
             Self::VoiceShortcut(error) => error.error_text(),
             Self::EntryRefused(error) => error.error_text(),
+            Self::NoFreeNumber(error) => error.error_text(),
             Self::InvalidCanvas(error) => error.error_text(),
             Self::CrmDay(error) => error.error_text(),
             Self::CrmName(error) => error.error_text(),

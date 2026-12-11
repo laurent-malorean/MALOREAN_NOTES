@@ -12,6 +12,13 @@ use domain::MeaningModel;
 /// Le temps pendant lequel un modèle chargé reste en mémoire après son dernier usage.
 pub const KEEP_DURATION: Duration = Duration::from_secs(300);
 
+/// L'attente au plus de l'arrêt du fil de purge à la fermeture : il s'arrête aussitôt d'habitude ;
+/// au-delà, il est laissé à lui-même plutôt que de bloquer la fermeture (fiche 0184).
+const STOP_LIMIT: Duration = Duration::from_secs(2);
+
+/// L'intervalle entre deux regards sur l'arrêt du fil de purge.
+const STOP_STEP: Duration = Duration::from_millis(1);
+
 /// Le modèle chargé, avec le moment de son dernier usage.
 #[derive(Debug)]
 struct Kept {
@@ -131,9 +138,16 @@ impl Drop for KeptModels {
             state.kept = None;
         }
         self.shared.changed.notify_all();
-        if let Some(purger) = self.purger.take()
-            && purger.join().is_err()
-        {
+        let Some(purger) = self.purger.take() else {
+            return;
+        };
+        if !stopped_in_time(&purger) {
+            tracing::warn!(
+                operation = "purge-meaning-model",
+                result = "failed",
+                "le fil de purge du modèle de sens ne s'est pas arrêté à temps"
+            );
+        } else if purger.join().is_err() {
             tracing::warn!(
                 operation = "purge-meaning-model",
                 result = "failed",
@@ -141,6 +155,18 @@ impl Drop for KeptModels {
             );
         }
     }
+}
+
+/// Vrai dès que le fil `purger` est fini, faux s'il ne l'est pas encore après [`STOP_LIMIT`].
+fn stopped_in_time(purger: &JoinHandle<()>) -> bool {
+    let steps = STOP_LIMIT.as_millis() / STOP_STEP.as_millis();
+    (0..steps).any(|_| {
+        if purger.is_finished() {
+            return true;
+        }
+        thread::sleep(STOP_STEP);
+        false
+    }) || purger.is_finished()
 }
 
 impl MeaningModels for KeptModels {

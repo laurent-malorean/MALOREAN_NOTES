@@ -33,12 +33,30 @@ Durées mesurées par travail le 09/12 (journaux de cargo-mutants) :
 ## Complément du 10/12 : réglages de la nuit macOS (décidé pour l'utilisateur par l'agent coordinateur)
 
 6. **Pas de rejeu des dépassements sur macOS** : mesuré la nuit du 09/12, le rejeu a coûté 185 minutes de machine macOS et n'a tranché que 4 dépassements sur 225 rejoués (environ 15 % de la nuit macOS). Réglage par machine, `machines.<machine>.rejeu` de `scripts/mutation-groupes.json` : `false` pour macOS, `true` pour Linux. Chaque entrée de la matrice dit son rejeu (celui de sa machine) ; `scripts/mutation-groupe.sh` ne lance pas `scripts/mutation-rejeu.sh` sur une machine sans rejeu : ses dépassements restent des dépassements persistants, avertissement chiffré (« sans rejeu sur cette machine »), jamais un succès ni un échec ; le bilan dit `rejeu: false` (avant = après) et le résumé « sans rejeu ». Linux et `scripts/ci.sh` sur le Mac rejouent toujours (fiche 0053).
-7. **Une partie de l'api sur Linux, à l'essai : impossible sans changer le code de l'api, non fait** (détail ci-dessous).
+7. **Une partie de l'api sur Linux, à l'essai : impossible sans changer le code de l'api, non fait** (détail ci-dessous). *Dépassé le même jour par le point 9.*
 8. **Trois nuits pour macOS : pas maintenant, règle écrite** : si un travail macOS est de nouveau abandonné faute de machine (« The job was not acquired by Runner »), passer `machines.macos-latest.nuits` de 2 à 3 dans `scripts/mutation-groupes.json` (un seul réglage, plus la valeur que fixe la preuve `scripts/test-ci-mutation-groupes.sh`) : environ 2 h 50 par nuit, chaque travail macOS une nuit sur trois. Aucune autre décision n'est à reprendre : la répartition, la nuit du jour et les plafonds suivent ce nombre.
 
 ### Une partie de l'api sur Linux : mesuré impossible en l'état
 
 Essayé le 10/12 dans un conteneur Linux (Debian bookworm, Rust stable, bibliothèques GTK et WebKitGTK 4.1 installées comme le demanderait `ubuntu-latest`) : `cargo check -p api --all-features --tests` **échoue à compiler la crate elle-même**, avant tout test, avec 6 erreurs, toutes dans l'export PDF et l'impression (`commands/export.rs`) : le module d'impression (`pdf.rs`) n'existe que sur macOS, et la fenêtre de la page (`ns_window`) n'est offerte par Tauri que sur macOS. Le programme de test des menus (`tests/ipc_menu.rs`) emploie aussi `objc2` sans condition. cargo-mutants commence par compiler et tester la crate entière (`--test-workspace=false` compile tous ses programmes de test) : **aucune partie de l'api, quelle qu'elle soit, ne peut jouer sur Linux** tant que l'export PDF et l'impression n'ont pas de version hors macOS et que les tests des menus ne sont pas réservés à macOS. C'est un changement du code de l'application (une version de secours qui refuse l'export PDF et l'impression hors macOS, avec son test), pas un réglage de la mutation : laissé à une tâche à part. Aucune partie n'a donc été déplacée ; le travail GitHub n'installe pas les bibliothèques GTK.
+
+## Complément du 10/12 (soir, machines) : l'api sur Linux, macOS en une nuit (principe validé par l'utilisateur)
+
+Principe : la mutation de nuit teste sur macOS ce qui dépend de macOS, et sur Linux tout ce qui en est indépendant. L'application reste Mac uniquement ; rien ne change pour l'utilisateur.
+
+9. **L'api se construit et se teste sous Linux** : le code propre au Mac est mis de côté par `#[cfg(target_os = "macos")]` sans changer le comportement sur macOS : l'appel de la page et de la fenêtre pour imprimer (`on_page`, `commands/export.rs`) et le programme de test des menus (`tests/ipc_menu.rs`), qui ne joue rien hors macOS : il lit les rôles Fenêtre et Aide par `objc2`, et le simulateur de Tauri ne sait pas poser une barre des menus sous Linux (`gtk_window` non écrit : panique mesurée dans le conteneur). Son test de l'adresse web (« Malorean.net » s'ouvre dans le navigateur, rien d'autre), sans lien avec les menus, passe dans `tests/ipc_commands/web_address.rs` pour jouer aussi sous Linux (sinon les erreurs introduites dans `open_web_address`, mutées sous Linux, survivraient). Hors macOS, `pdf.rs` est remplacé par `pdf_outside_macos.rs`, jamais livré : export PDF et impression refusés (« l'impression n'existe que sur macOS »), avec son test ; le test d'IPC de l'impression attend ce refus hors macOS. Ce fichier est exclu de toute mutation (`.cargo/mutants.toml`, motif écrit : non compilé sur le Mac, ses erreurs y survivraient). Vérifié dans un conteneur Linux (Debian bookworm, Rust stable, GTK et WebKitGTK 4.1) : voir « Mesure sous Linux » ci-dessous.
+10. **Machine par groupe** : un groupe peut dire sa machine (`machine` dans `scripts/mutation-groupes.json`), qui passe avant celle de sa crate. La crate `api` passe sur `ubuntu-latest` ; un nouveau groupe **`api-macos`** (`pdf.rs`, `commands/export.rs`, `commands/menu.rs` : 27 erreurs listées, 2 parties) reste sur `macos-latest`, ses fichiers retirés de `api-commandes` et `api-claude-reglages`. `infrastructure` (Accelerate, `objc2`) et `app` restent sur macOS. Le travail GitHub installe GTK et WebKitGTK 4.1 sur Linux pour l'api seulement.
+11. **Contrôle automatique** (`scripts/test-ci-mutation-groupes.sh`, point 9 de ses preuves) : tout fichier de production qui emploie `objc2` ou `ns_window`, ou dont une partie autre qu'une déclaration de module porte un `cfg(target_os…)`, doit être dans un groupe joué sur macOS (sous Linux, ses erreurs introduites ne seraient pas compilées, donc jamais attrapées : `cargo-mutants` ne lit pas les `cfg` de système) ; la preuve vérifie aussi qu'elle refuse `api-macos` remis sur Linux.
+12. **macOS en une nuit** : **88 travaux macOS avant (44 par nuit, une nuit sur deux), 16 après (13 `infrastructure`, 1 `app`, 2 `api-macos`), tous chaque nuit** : `machines.macos-latest.nuits` repasse à 1 (environ 16 x 30 minutes / 5 machines = 1 h 40). Linux passe de 23 à 97 travaux par nuit (74 de l'api) ; son plafond `travaux_max_par_nuit` passe de 30 à 120 (120 x 30 minutes / 20 machines = 3 h). L'api est donc mutée chaque nuit, et non plus une nuit sur deux. Le mécanisme des nuits reste (point 8 : passer macOS à 2 ou 3 nuits si un travail est de nouveau abandonné faute de machine).
+13. **À confirmer par la prochaine nuit** : la durée d'une partie de l'api sous Linux (non mesurée sur GitHub ; machine Linux à 4 cœurs, compilation et liaison de Tauri avec GTK) ; si elle dépasse nettement 40 minutes, grossir le nombre de parties.
+
+### Mesure sous Linux (10/12)
+
+Conteneur Docker sur le Mac (Debian bookworm, arm64, Rust 1.100.1 stable, paquets `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `libsoup-3.0-dev`, `libjavascriptcoregtk-4.1-dev`, `librsvg2-dev`, `libxdo-dev`), dossier monté en lecture seule, types de l'interface générés hors du dépôt (`TS_RS_EXPORT_DIR`), après la fusion de `main` (attentes bornées des tests de l'api) :
+
+- `cargo clippy -p api --all-features --tests -- -D warnings` : aucun avertissement.
+- `cargo test -p api --all-features` : tout passe : 1 001 tests de la crate, 15 (`ipc.rs`), 177 (`ipc_commands`, dont l'adresse web), 8 (`ipc_export.rs`, l'impression refusée hors macOS), 4 (`ui_rules.rs`) ; `ipc_menu.rs` ne joue rien hors macOS.
+- Avant de réserver le programme des menus au Mac, sa construction de la barre des menus paniquait sous Linux dans le simulateur de Tauri (`gtk_window` : `unimplemented!()`).
 
 ## Dépassements persistants : lesquels restent attendus après la borne mémoire
 
@@ -53,6 +71,40 @@ Le relevé « environ 25 » était celui d'une nuit plus ancienne : les journaux
 
 Ces dépassements ne sont pas des survivants (fiche 0053) : ils avertissent, sans faire échouer le groupe.
 
+## Complément du 10/12 (soir) : les dépassements persistants traités à leur cause
+
+Rejoué sur le Mac le soir du 10/12 (borne mémoire posée), les erreurs du relevé des nuits des 08 et 09/12 dépassent toujours leur délai, même celles qu'on croyait attrapées par la borne mémoire (texte brut, adresses web, lecteur JSON) : 51 sur 114 dans le domaine (délai 30 s), 42 sur 44 dans `application` (délai 60 s). Elles sont traitées par cause commune, sans changer ce que voit l'utilisateur dans les cas normaux (`doc/developpement/code.md`, « Boucles et attentes bornées ») :
+
+- **Numéro libre** (mot de l'ontologie) : une seule recherche du numéro d'un nom ou d'un titre pris, `domain::free_number::first_free`, pour les notes, les dossiers, les pièces jointes, les titres et les copies mises de côté (gestes, préférences) : de 2 à 10 001, puis le refus « aucun numéro libre » (`NoFreeNumber`, texte dans les six langues). Les fonctions qui en dépendent (enregistrement, déplacement, copie de conflit, fiches du CRM, arrivée d'un contenu) rendent ce refus au lieu de chercher sans fin.
+- **Identifiant tiré** : 100 tirages au plus pour un identifiant de canvas, puis un refus ; numéro de geste en attente : 1 000 essais au plus.
+- **Lecteurs qui avancent** : une boucle qui parcourt un texte fait au plus un tour par octet, caractère ou unité (lecteur JSON, liens, adresses web, commentaires et marques du texte brut, coupe en passages) ; les espaces et chiffres du JSON se comptent sans boucle sur la position.
+- **Jours** : le test qui parcourt treize années jour par jour fait un nombre de tours fixé (4 748) et vérifie le dernier jour atteint.
+- **Calcul du sens** : l'index qui rend encore le lot qu'il vient de ranger arrête le calcul sur une erreur.
+- **Attentes** : la garde d'une note attend 10 s au plus dans les tests d'`application` et s'arrête aussitôt si la tâche attend la garde qu'elle tient ; les tests attendent un état par `application::testing::waiting` (10 s au plus) ; un faux tour de Claude Code ou de Codex jamais arrêté finit en échec après 10 s ; les tests de l'api qui ouvrent un tour l'arrêtent même quand ils échouent ; l'attente du calcul du sens au repos et d'un lot devant la porte, dans les tests de l'api, est bornée à 10 s.
+
+Mesure (cargo-mutants 27.1, `--test-workspace=false`, borne mémoire, 4 tâches, mêmes erreurs du relevé plus celles du code nouveau) :
+
+- domaine, délai 30 s : avant, 114 erreurs jouées, **51 dépassements** (63 attrapées ; 3 non jouées, disque plein) ; après, 141 erreurs, 1 dépassement (la boucle intérieure de la coupe en passages), 140 attrapées, aucune survivante ; la boucle corrigée, ses 9 erreurs rejouées sont toutes attrapées : **0 dépassement** ; 15 minutes avant, 8 après ;
+- `application`, délai 60 s : avant, 44 erreurs, **42 dépassements** (2 attrapées) ; après, 49 erreurs, 2 dépassements (la garde reprise par la même tâche), 47 attrapées, aucune survivante ; la garde corrigée, ses 5 erreurs rejouées sont toutes attrapées : **0 dépassement** ; 13 minutes avant, 5 après.
+
+Restent, non rejoués sur le Mac (machines macOS de la nuit, coûteuses à muter ici) :
+
+- api : les attentes des tours de Claude Code (catalogue des outils du CRM, de l'agenda 12, envoi, arrêt et connexion de Claude) et du calcul du sens sont bornées par les changements ci-dessus ; la prochaine nuit dira combien de ces 37 erreurs passent d'un dépassement à une erreur attrapée ;
+- infrastructure : les numéros de geste et les copies mises de côté sont bornés ; ne sont pas traités l'horloge arrêtée (`system_clock`), la socket jamais libérée, la purge des modèles gardés, la lecture des événements de la voix, l'arrêt de Claude Code et les écritures supprimées du stockage sur disque (`fs_note_store`, 7) : chacune demande de lire le test qui l'attend (bornées le 11/12, voir plus bas).
+
+## Complément du 11/12 : les attentes sans fin d'`infrastructure` bornées
+
+Les journaux des nuits des 08 et 09/12 nomment les erreurs d'`infrastructure` qui dépassent même le délai rejoué (360 s) ; chacune a été rapportée à l'attente qui la retenait, et cette attente est bornée (`doc/developpement/code.md`, « Boucles et attentes bornées ») :
+
+- **Horloge arrêtée** (`system_clock`, temps écoulé rendu nul) : l'attente des tests du modèle gardé comptait sur cette horloge ; elle passe par `application::testing::waiting` (un nombre de regards fixé, 10 s au plus), qui ne lit pas l'heure.
+- **Purge des modèles gardés** (`kept_models`, condition de la boucle inversée) : un fil de purge lancé après la fermeture attendait sans fin, et la fermeture attendait ce fil. La fermeture attend désormais le fil 2 s au plus (`STOP_LIMIT`, en général il s'arrête aussitôt), puis le laisse à lui-même avec un avertissement au journal ; cette borne a son test.
+- **Socket jamais libérée** (`local_socket`, connexion jamais oubliée) : le relais attendait la fin d'une connexion que l'application gardait. Les tests passent le relais et la commande de branchement par `in_time` (nouvelle aide de `application::testing::waiting` : un travail joué sur un fil à part, attendu 10 s au plus) et lisent les connexions ouvertes avec un délai de 10 s.
+- **Lecture des événements de la voix** (`apple_voice`, fin de lecture prise trop tôt) : le fil de lecture tenait l'assistant pour attendre sa fin pendant que l'écoute abandonnée attendait l'assistant. L'écoute ferme d'abord l'entrée de l'assistant (qui s'arrête alors de lui-même), puis le tue ; le test de l'abandon passe par `in_time`.
+- **Arrêt de Claude Code** (arrêt supprimé) : les faux Claude Code et Codex qui attendent finissent seuls après 10 s (`exec sleep 10` au lieu de `sleep 30` et d'une lecture sans fin de l'entrée), et les contrats attendent le premier événement d'un tour 10 s au plus (`recv_timeout`).
+- **Écritures supprimées du stockage sur disque** (`fs_note_store`, 7 erreurs : écriture, écriture atomique, liste, noms, lecture, dossier introuvable, chemin du dossier) : le test du fichier `.MD` arrivé pendant la surveillance comptait les annonces sans limite ; il en lit 20 au plus avant le renommage.
+
+Non mesuré sur le Mac (la mutation d'`infrastructure` y est trop lente pour ce travail) : la prochaine nuit macOS dira combien de ces erreurs passent de dépassement à erreur attrapée. Restent hors de ce travail les dépassements de Codex (`codex_channel`, `codex_app_server` : canal et conversation) et des gestes en cours (`fs_gestures`, déjà bornés le 10/12, à confirmer par la nuit).
+
 ## Conséquences
 
 - Les deux prochaines nuits disent si tout tient : aucun travail « sans bilan » faute de machine, durée de la partie macOS sous 5 heures. Le résumé dit les groupes de la nuit seulement : les travaux macOS de l'autre nuit n'y figurent pas, ni comme réussis ni comme manquants.
@@ -61,4 +113,4 @@ Ces dépassements ne sont pas des survivants (fiche 0053) : ils avertissent, san
 
 ## Points laissés à l'utilisateur
 
-- **L'api sur Linux** : demande d'abord une version hors macOS de l'export PDF et de l'impression, et des tests des menus réservés à macOS (voir plus haut) ; à décider comme une tâche du code. Ensuite seulement, une partie de l'api pourra passer sur `ubuntu-latest` à l'essai (avec l'installation des bibliothèques GTK et WebKitGTK dans le travail GitHub).
+- ~~**L'api sur Linux**~~ (fait le 10/12, points 9 à 13) : demandait d'abord une version hors macOS de l'export PDF et de l'impression, et des tests des menus réservés à macOS (voir plus haut) ; à décider comme une tâche du code. Ensuite seulement, une partie de l'api pourra passer sur `ubuntu-latest` à l'essai (avec l'installation des bibliothèques GTK et WebKitGTK dans le travail GitHub).

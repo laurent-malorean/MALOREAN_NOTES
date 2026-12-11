@@ -69,7 +69,12 @@ pub(crate) fn is_code_fence(line: &str) -> bool {
 pub(crate) fn comment_spans(text: &str) -> Vec<Range<usize>> {
     let mut spans = Vec::new();
     let mut from = 0;
-    while let Some(open) = text[from..].find(COMMENT_OPEN).map(|at| from + at) {
+    // Au plus un tour par octet : chaque tour avance d'au moins un octet ; une position figée
+    // s'arrête au lieu de tourner sans fin (fiche 0184, complément du 10/12).
+    for _ in 0..text.len() {
+        let Some(open) = text[from..].find(COMMENT_OPEN).map(|at| from + at) else {
+            break;
+        };
         let after = open + COMMENT_OPEN.len();
         let end = text[after..]
             .find(COMMENT_CLOSE)
@@ -124,13 +129,16 @@ fn is_table_rule(line: &str) -> bool {
 /// La ligne sans sa marque de bloc : `#`, `>`, puce, numéro, case à cocher.
 fn block_content(line: &str) -> &str {
     let mut rest = line;
-    loop {
+    // Au plus un tour par octet : chaque marque retirée raccourcit la ligne (fiche 0184,
+    // complément du 10/12).
+    for _ in 0..line.len() {
         let next = strip_block_mark(rest);
         if next == rest {
-            return rest;
+            break;
         }
         rest = next;
     }
+    rest
 }
 
 fn strip_block_mark(line: &str) -> &str {
@@ -184,7 +192,12 @@ fn links(text: &str) -> String {
     let chars: Vec<char> = text.chars().collect();
     let mut out = String::new();
     let mut i = 0;
-    while i < chars.len() {
+    // Au plus un tour par caractère : chaque tour avance d'au moins un caractère (fiche 0184,
+    // complément du 10/12).
+    for _ in 0..chars.len() {
+        if i >= chars.len() {
+            break;
+        }
         match link_at(&chars, i) {
             Some((shown, next)) => {
                 out.push_str(&shown);

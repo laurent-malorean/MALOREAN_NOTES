@@ -218,7 +218,7 @@ fn a_new_identifier_is_never_the_one_of_an_unknown_card() {
     .unwrap();
     let mut draws = [1, 2].into_iter();
     assert_eq!(
-        canvas.fresh_id_with(|| draws.next().unwrap()),
+        canvas.fresh_id_with(|| draws.next().unwrap()).unwrap(),
         "0000000000000002"
     );
 }

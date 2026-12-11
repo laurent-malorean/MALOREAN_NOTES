@@ -37,7 +37,7 @@ impl<'a> CreateCompany<'a> {
         let fiches = files.load()?;
         let name = Name::unique(name, fiches.companies.iter().map(|(_, c)| c.name.as_str()))?;
         let taken = files.names(CrmKind::Company)?;
-        let file = file_name_of(&name, &taken);
+        let file = file_name_of(&name, &taken)?;
         files.write_new(CrmKind::Company, &file, &Company::new_content(&name))
     }
 }

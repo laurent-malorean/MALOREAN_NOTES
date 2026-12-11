@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import { annotationsShown } from "../../../test-support/annotations-read";
 import { marked, mountGestures, type } from "../../../test-support/annotation-editor";
 
@@ -47,6 +48,45 @@ describe("l'annotation du passage où est le curseur", () => {
     expect(current).toEqual([]);
     await annotationsShown();
     expect(current).toEqual(["a-1111"]);
+  });
+});
+
+/** Un éditeur dont on écoute les clics dans un passage : chaque identifiant dit. */
+async function clickWatched() {
+  const mounted = await mountGestures(NOTE);
+  const clicked: string[] = [];
+  mounted.editor.annotations.watch({ clicked: (id) => clicked.push(id) });
+  return { ...mounted, clicked };
+}
+
+const passage = (parent: HTMLElement, text: string) =>
+  [...parent.querySelectorAll<HTMLElement>(".cm-annotation-passage")].find(
+    (element) => element.textContent === text,
+  ) as HTMLElement;
+
+describe("le clic dans un passage", () => {
+  it("est dit à chaque clic, même redit dans le même passage", async () => {
+    const { parent, clicked } = await clickWatched();
+    await userEvent.click(passage(parent, "client"));
+    await userEvent.click(passage(parent, "client"));
+    await userEvent.click(passage(parent, "le devis"));
+    expect(clicked).toEqual(["a-1111", "a-1111", "a-2222"]);
+  });
+
+  it("n'est pas dit pour un clic hors de tout passage, ni quand le curseur entre au clavier", async () => {
+    const { parent, view, clicked } = await clickWatched();
+    const line = parent.querySelector<HTMLElement>(".cm-line") as HTMLElement;
+    await userEvent.click(line, { position: { x: 2, y: 4 } });
+    view.dispatch({ selection: { anchor: CLIENT + 2 }, userEvent: "select" });
+    expect(view.state.selection.main.head).toBe(CLIENT + 2);
+    expect(clicked).toEqual([]);
+  });
+
+  it("n'est pas dit pour un Ctrl+clic (menu du Mac) ni un Cmd+clic (lien)", async () => {
+    const { parent, clicked } = await clickWatched();
+    await userEvent.click(passage(parent, "client"), { modifiers: ["Meta"] });
+    await userEvent.click(passage(parent, "client"), { modifiers: ["Control"] });
+    expect(clicked).toEqual([]);
   });
 });
 

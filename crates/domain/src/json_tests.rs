@@ -115,3 +115,40 @@ fn spaces_and_commas_between_items_are_skipped() {
     let object = parsed(" { \"a\" : [ 1 , 2 ] , \"b\" : \"x\" } ");
     assert_eq!(object.to_compact(), r#"{"a":[1,2],"b":"x"}"#);
 }
+
+#[test]
+fn a_reading_loop_turns_at_most_once_per_character_of_the_text() {
+    let reader = Reader {
+        chars: "[1,2]".chars().collect(),
+        at: 0,
+    };
+    assert_eq!(reader.most_steps(), 5);
+    // Au plus juste : chaque tour lit un caractère, jusqu'au dernier du texte.
+    assert_eq!(parsed(r#""ab""#), Json::String("ab".into()));
+    assert_eq!(
+        parsed("[1,2,3]"),
+        Json::Array(vec![
+            Json::Number("1".into()),
+            Json::Number("2".into()),
+            Json::Number("3".into()),
+        ])
+    );
+    assert_eq!(
+        parsed(r#"{"a":1,"b":2}"#),
+        Json::Object(vec![
+            ("a".into(), Json::Number("1".into())),
+            ("b".into(), Json::Number("2".into())),
+        ])
+    );
+}
+
+#[test]
+fn spaces_and_digits_are_counted_from_the_position() {
+    let reader = Reader {
+        chars: "x  \t\n\r12y".chars().collect(),
+        at: 1,
+    };
+    assert_eq!(reader.count_while(|c| c.is_whitespace()), 5);
+    assert_eq!(reader.count_while(|c| c == 'x'), 0);
+    assert_eq!(parsed(" \t\n\r 123 "), Json::Number("123".into()));
+}

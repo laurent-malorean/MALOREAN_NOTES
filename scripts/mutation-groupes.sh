@@ -6,6 +6,8 @@
 #                                           travaux de la nuit k (fiche 0184) ; erreur si inconnu. Chaque entrée dit
 #                                           sa nuit (champ nuit, de 1 à machines[<machine>].nuits) et si elle rejoue
 #                                           ses dépassements (champ rejeu, celui de sa machine : fiches 0053 et 0184)
+#                                           ; la machine d'un travail : celle de son groupe (champ machine), à défaut
+#                                           celle de sa crate (fiche 0184, complément du 10/12)
 #   mutation-groupes.sh nuit <jour>         la nuit k du jour donné (jours depuis le 1er janvier 1970) : jour modulo
 #                                           le plus grand nombre de nuits d'une machine, plus 1
 #   mutation-groupes.sh arguments <groupe>  les arguments de cargo-mutants du groupe, un par ligne : --package <crate>,
@@ -75,7 +77,7 @@ case "$cmd" in
           | (if (.parties // 1) >= 2 then range(1; .parties + 1) else 0 end) as $k
           | {nom: (if $k == 0 then $g.nom else "\($g.nom)-\($k)sur\($g.parties)" end),
              titre: (if $k == 0 then $g.titre else "\($g.titre) (partie \($k) sur \($g.parties))" end),
-             crate: $g.crate, machine: $f.crates[$g.crate].machine, delai: $f.crates[$g.crate].delai, groupe: $g.nom} ]
+             crate: $g.crate, machine: ($g.machine // $f.crates[$g.crate].machine), delai: $f.crates[$g.crate].delai, groupe: $g.nom} ]
       | reduce .[] as $e ({rang: {}, travaux: []};
           ($f.machines[$e.machine].nuits // error("machine sans nuits : \($e.machine)")) as $n
           | .travaux += [$e + {nuit: ((.rang[$e.machine] // 0) % $n + 1), rejeu: ($f.machines[$e.machine].rejeu != false)}]

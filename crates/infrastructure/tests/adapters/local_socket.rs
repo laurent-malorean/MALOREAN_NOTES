@@ -10,10 +10,12 @@ use std::fs;
 use std::io::{BufRead, BufReader, Cursor, Read, Write};
 use std::os::unix::fs::{FileTypeExt, PermissionsExt};
 use std::os::unix::net::UnixStream;
+use std::path::Path;
 use std::process::Command;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use application::testing::waiting::{WAITING_LIMIT, in_time};
 use infrastructure::{LineAnswer, LocalSocket, SocketPlace, relay};
 use tempfile::TempDir;
 
@@ -33,15 +35,23 @@ fn echoing(parent: &TempDir) -> (LocalSocket, Arc<Mutex<Vec<String>>>) {
     (socket, heard)
 }
 
+/// Ce que le relais rend pour `input`, avec la clé « clé » : attendu au plus 10 s, une connexion
+/// que l'application ne libère jamais fait échouer le test au lieu de l'attendre.
+fn relayed(socket: &Path, input: &'static str) -> std::io::Result<String> {
+    let socket = socket.to_path_buf();
+    in_time("le relais", move || {
+        let mut output = Vec::new();
+        relay(&socket, "clé", Cursor::new(input), &mut output)
+            .map(|()| String::from_utf8(output).unwrap())
+    })
+}
+
 #[test]
 fn the_relay_carries_each_line_to_the_application_and_each_answer_back() {
     let parent = TempDir::new().unwrap();
     let (socket, heard) = echoing(&parent);
-    let mut output = Vec::new();
-    let input = Cursor::new("un\nsilence\ndeux\n");
-    relay(&socket.path(), "clé", input, &mut output).unwrap();
     assert_eq!(
-        String::from_utf8(output).unwrap(),
+        relayed(&socket.path(), "un\nsilence\ndeux\n").unwrap(),
         "clé répond à un\nclé répond à deux\n"
     );
     assert_eq!(
@@ -71,7 +81,7 @@ fn a_closed_socket_is_gone_with_its_folder() {
     drop(socket);
     assert!(!path.parent().unwrap().exists());
     assert!(UnixStream::connect(&path).is_err());
-    assert!(relay(&path, "clé", Cursor::new("un\n"), Vec::new()).is_err());
+    assert!(relayed(&path, "un\n").is_err());
 }
 
 #[test]
@@ -80,6 +90,7 @@ fn a_connection_that_says_nothing_or_only_its_key_gets_no_answer() {
     let (socket, heard) = echoing(&parent);
     drop(UnixStream::connect(socket.path()).unwrap());
     let mut connection = UnixStream::connect(socket.path()).unwrap();
+    connection.set_read_timeout(Some(WAITING_LIMIT)).unwrap();
     writeln!(connection, "clé").unwrap();
     connection.shutdown(std::net::Shutdown::Write).unwrap();
     let mut answer = String::new();
@@ -92,10 +103,10 @@ fn a_connection_that_says_nothing_or_only_its_key_gets_no_answer() {
 fn no_network_port_is_opened_by_the_socket_or_the_relay() {
     let parent = TempDir::new().unwrap();
     let (socket, _) = echoing(&parent);
-    let mut output = Vec::new();
-    relay(&socket.path(), "clé", Cursor::new("un\n"), &mut output).unwrap();
+    relayed(&socket.path(), "un\n").unwrap();
     // Une connexion reste ouverte pendant qu'on regarde.
     let mut open = UnixStream::connect(socket.path()).unwrap();
+    open.set_read_timeout(Some(WAITING_LIMIT)).unwrap();
     writeln!(open, "clé\ndeux").unwrap();
     let mut answer = String::new();
     BufReader::new(&open).read_line(&mut answer).unwrap();
@@ -199,9 +210,10 @@ fn a_socket_can_be_opened_again_in_the_same_place_after_it_closed() {
             .unwrap()
             .serve(answering())
             .unwrap();
-        let mut output = Vec::new();
-        relay(&socket.path(), "clé", Cursor::new("un\n"), &mut output).unwrap();
-        assert_eq!(String::from_utf8(output).unwrap(), "clé répond à un\n");
+        assert_eq!(
+            relayed(&socket.path(), "un\n").unwrap(),
+            "clé répond à un\n"
+        );
     }
 }
 
@@ -217,9 +229,10 @@ fn a_socket_file_left_by_an_application_that_stopped_badly_is_replaced() {
         .serve(answering())
         .unwrap();
 
-    let mut output = Vec::new();
-    relay(&socket.path(), "clé", Cursor::new("un\n"), &mut output).unwrap();
-    assert_eq!(String::from_utf8(output).unwrap(), "clé répond à un\n");
+    assert_eq!(
+        relayed(&socket.path(), "un\n").unwrap(),
+        "clé répond à un\n"
+    );
 }
 
 #[test]
@@ -235,9 +248,7 @@ fn a_socket_that_another_instance_answers_on_is_left_alone() {
         .serve(answering());
 
     assert_eq!(second.unwrap_err().kind(), std::io::ErrorKind::AddrInUse);
-    let mut output = Vec::new();
-    relay(&first.path(), "clé", Cursor::new("un\n"), &mut output).unwrap();
-    assert_eq!(String::from_utf8(output).unwrap(), "clé répond à un\n");
+    assert_eq!(relayed(&first.path(), "un\n").unwrap(), "clé répond à un\n");
 }
 
 #[test]

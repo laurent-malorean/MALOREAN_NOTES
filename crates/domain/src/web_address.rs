@@ -44,11 +44,16 @@ pub(crate) fn web_address_spans(text: &str) -> Vec<std::ops::Range<usize>> {
     let lower = text.to_ascii_lowercase();
     let mut spans = Vec::new();
     let mut from = 0;
-    while let Some((start, scheme)) = SCHEMES
-        .iter()
-        .filter_map(|scheme| lower[from..].find(scheme).map(|at| (from + at, scheme)))
-        .min()
-    {
+    // Au plus un tour par octet : chaque tour avance d'au moins un octet ; une position figée
+    // s'arrête au lieu de tourner sans fin (fiche 0184, complément du 10/12).
+    for _ in 0..text.len() {
+        let Some((start, scheme)) = SCHEMES
+            .iter()
+            .filter_map(|scheme| lower[from..].find(scheme).map(|at| (from + at, scheme)))
+            .min()
+        else {
+            break;
+        };
         let rest = start + scheme.len();
         let end = text[rest..]
             .char_indices()

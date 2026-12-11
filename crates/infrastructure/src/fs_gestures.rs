@@ -13,6 +13,7 @@ use application::{
     WorkspaceLocation,
 };
 use domain::NotePath;
+use domain::free_number::first_free;
 use serde::{Deserialize, Serialize};
 
 /// Le dossier des gestes en attente : caché, il n'est ni listé, ni cherché, ni indexé.
@@ -21,6 +22,10 @@ const EXTENSION: &str = "json";
 const TEMPORARY_EXTENSION: &str = "tmp";
 /// Ce qui suit le nom d'un geste illisible mis de côté : il n'est plus lu comme un geste.
 const SET_ASIDE_SUFFIX: &str = ".illisible";
+/// Le nombre de numéros de geste essayés au plus, à partir du suivant du dernier : un numéro n'est
+/// pris que par un geste en cours ou son fichier temporaire, jamais 1 000 à la fois. Au-delà,
+/// l'enregistrement refuse au lieu de chercher sans fin (fiche 0184, complément du 10/12).
+const MOST_NUMBERS_TRIED: usize = 1_000;
 
 /// Un pas, tel qu'il est écrit dans le fichier du geste.
 #[derive(Debug, Serialize, Deserialize)]
@@ -123,12 +128,17 @@ impl FsPendingGestures {
         let mut base = self.file(id).into_os_string();
         base.push(SET_ASIDE_SUFFIX);
         let mut free = PathBuf::from(&base);
-        let mut number = 1;
-        while free.exists() {
-            number += 1;
-            let mut name = base.clone();
-            name.push(format!("-{number}"));
-            free = PathBuf::from(name);
+        if free.exists() {
+            free = first_free(
+                &free.to_string_lossy(),
+                |number| {
+                    let mut name = base.clone();
+                    name.push(format!("-{number}"));
+                    PathBuf::from(name)
+                },
+                |candidate| candidate.exists(),
+            )
+            .map_err(|e| unavailable(&e))?;
         }
         fs::rename(self.file(id), free).map_err(|e| unavailable(&e))
     }
@@ -141,8 +151,8 @@ impl PendingGestures for FsPendingGestures {
         fs::create_dir_all(&self.folder).map_err(|e| unavailable(&e))?;
         let steps: Vec<StepFile> = gesture.steps().iter().map(StepFile::from).collect();
         let text = serde_json::to_string(&steps).map_err(|e| unavailable(&e))?;
-        let mut next = self.ids()?.last().map_or(1, |last| last.0 + 1);
-        loop {
+        let first = self.ids()?.last().map_or(1, |last| last.0 + 1);
+        for next in (first..).take(MOST_NUMBERS_TRIED) {
             let id = GestureId(next);
             let temporary = self.file(id).with_extension(TEMPORARY_EXTENSION);
             let created = fs::OpenOptions::new()
@@ -162,10 +172,13 @@ impl PendingGestures for FsPendingGestures {
                     }
                     return Ok(id);
                 }
-                Err(error) if error.kind() == io::ErrorKind::AlreadyExists => next += 1,
+                Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
                 Err(error) => return Err(unavailable(&error)),
             }
         }
+        Err(unavailable(&format!(
+            "aucun numéro de geste libre : {MOST_NUMBERS_TRIED} numéros essayés depuis {first}"
+        )))
     }
 
     fn end(&self, id: GestureId) -> Result<(), StoreError> {

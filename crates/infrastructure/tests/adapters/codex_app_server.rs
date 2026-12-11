@@ -14,6 +14,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use application::testing::codex_contract::{Codexes, codex_contract};
+use application::testing::waiting::WAITING_LIMIT;
 use application::{Codex, CodexError, CodexModelInfo, CodexTurn, WorkspaceLocation};
 use domain::app_tools::AppToolsKey;
 use domain::claude::Effort;
@@ -255,7 +256,12 @@ fn opening() -> String {
 #[test]
 fn the_codex_program_honours_the_codex_contract() {
     let replaying = FakeCodex::new(RESUMED, "");
-    let hanging = FakeCodex::new(&opening(), "exec sleep 30");
+    // Jamais arrêté (arrêt supprimé par une erreur introduite), il finit seul après 10 s : le test
+    // échoue au lieu d'attendre.
+    let hanging = FakeCodex::new(
+        &opening(),
+        &format!("exec sleep {}", WAITING_LIMIT.as_secs()),
+    );
     codex_contract(&Codexes {
         workspace: replaying.workspace(),
         replaying: &replaying.codex,

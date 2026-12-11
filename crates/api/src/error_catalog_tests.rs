@@ -85,6 +85,7 @@ fn app_errors() -> Vec<AppError> {
         AppError::NoWorkspaceOpen,
         AppError::NoteNotFound(note()),
         AppError::NameTaken(note()),
+        AppError::NoFreeNumber(domain::NoFreeNumber("plan.md".into())),
         AppError::EmptyTitle,
         AppError::FicheNamedInItsScreen,
         AppError::NoteUnreadable(note()),

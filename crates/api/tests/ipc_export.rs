@@ -165,12 +165,18 @@ fn a_pdf_is_refused_outside_a_complete_path() {
 fn printing_asks_the_window_for_its_print_panel() {
     let window = window(&[], Arc::new(InMemoryExportStore::default()));
     // Le simulateur de Tauri n'a pas de WebKit : l'interface n'est jamais imprimée, et le dit.
+    // Hors macOS (jamais livré, seulement la mutation de nuit, fiche 0184) : l'impression n'existe pas.
+    let said = if cfg!(target_os = "macos") {
+        "erreur interne"
+    } else {
+        "l'impression n'a pas pu commencer : l'impression n'existe que sur macOS"
+    };
     let refused = call(&window, "print_page", json!({}));
     assert!(
         refused.unwrap_err()["message"]
             .as_str()
             .unwrap()
-            .starts_with("erreur interne")
+            .starts_with(said)
     );
     assert!(BRIDGE_SOURCE.contains("invoke<null>(\"print_page\")"));
 }

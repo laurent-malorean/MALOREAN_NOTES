@@ -252,7 +252,7 @@ impl<'a> AddToInbox<'a> {
             let existing = self.store.attachment_names(&note)?;
             *file = file.clone().deduplicated(|candidate| {
                 existing.iter().any(|taken| taken.same_file_as(candidate))
-            });
+            })?;
         }
         NoteEdit::new(self.store).create(&note, &new_content(&item, note.name()))?;
         if let (InboxContent::File(name), Some(bytes)) = (&item.content, file)

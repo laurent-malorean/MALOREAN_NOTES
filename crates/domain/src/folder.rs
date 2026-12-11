@@ -4,11 +4,11 @@ use std::fmt;
 
 use crate::FileName;
 use crate::file_name::ATTACHMENT_SUFFIX;
+use crate::free_number::{NoFreeNumber, first_free};
 
 const SEPARATOR: char = '/';
 /// Le dossier de dépendances : les paquets d'outils de programmation, pas des notes.
 const DEPENDENCY_FOLDER: &str = "node_modules";
-const FIRST_DUPLICATE_NUMBER: u32 = 2;
 /// Le plus long nom de dossier, en octets : la limite d'un nom sur le disque du Mac (255).
 const MAX_NAME_BYTES: usize = 255;
 /// Le plus long chemin de dossier depuis la racine, en octets : la moitié de la limite d'un chemin
@@ -157,18 +157,25 @@ impl Folder {
 
     /// Ce dossier, ou le premier `Nom 2`, `Nom 3`… qui n'est pas pris (comme le Finder).
     /// La racine reste la racine.
-    #[must_use]
-    pub fn deduplicated(self, mut is_taken: impl FnMut(&Self) -> bool) -> Self {
+    ///
+    /// # Errors
+    ///
+    /// [`NoFreeNumber`] : les numéros de 2 à [`crate::free_number::LAST_NUMBER`] sont tous pris.
+    pub fn deduplicated(
+        self,
+        mut is_taken: impl FnMut(&Self) -> bool,
+    ) -> Result<Self, NoFreeNumber> {
         let (Some(parent), Some(name)) = (self.parent(), self.name()) else {
-            return self;
+            return Ok(self);
         };
         if !is_taken(&self) {
-            return self;
+            return Ok(self);
         }
-        (FIRST_DUPLICATE_NUMBER..)
-            .map(|n| parent.join(FolderName(format!("{} {n}", name.as_str()))))
-            .find(|candidate| !is_taken(candidate))
-            .unwrap_or(self)
+        first_free(
+            &self.to_path(),
+            |n| parent.join(FolderName(format!("{} {n}", name.as_str()))),
+            is_taken,
+        )
     }
 
     /// Le chemin `a/b/c` ; vide pour la racine.
@@ -261,7 +268,7 @@ mod tests {
     #[test]
     fn a_free_folder_keeps_its_name() {
         assert_eq!(
-            folder("a/Projets").deduplicated(|_| false),
+            folder("a/Projets").deduplicated(|_| false).unwrap(),
             folder("a/Projets")
         );
     }
@@ -270,14 +277,25 @@ mod tests {
     fn a_taken_folder_gets_the_first_free_number_like_the_finder() {
         let taken = [folder("a/Projets"), folder("a/Projets 2")];
         assert_eq!(
-            folder("a/Projets").deduplicated(|f| taken.contains(f)),
+            folder("a/Projets")
+                .deduplicated(|f| taken.contains(f))
+                .unwrap(),
             folder("a/Projets 3")
         );
     }
 
     #[test]
+    fn a_folder_whose_numbers_are_all_taken_is_refused() {
+        let refused = folder("a/Projets").deduplicated(|_| true);
+        assert_eq!(refused, Err(crate::NoFreeNumber("a/Projets".to_owned())));
+    }
+
+    #[test]
     fn the_root_is_never_renamed() {
-        assert_eq!(Folder::root().deduplicated(|_| true), Folder::root());
+        assert_eq!(
+            Folder::root().deduplicated(|_| true).unwrap(),
+            Folder::root()
+        );
     }
 
     fn folder(path: &str) -> Folder {
@@ -363,9 +381,15 @@ mod tests {
         assert_eq!(bare.moved(&folder("Matériel "), &folder("Archives")), bare);
         // Un nom libre ne les confond pas : `Matériel` pris laisse `Matériel ` libre, et inversement.
         let taken = [bare.clone()];
-        assert_eq!(spaced.clone().deduplicated(|f| taken.contains(f)), spaced);
+        assert_eq!(
+            spaced.clone().deduplicated(|f| taken.contains(f)).unwrap(),
+            spaced
+        );
         let taken = [spaced.clone()];
-        assert_eq!(bare.clone().deduplicated(|f| taken.contains(f)), bare);
+        assert_eq!(
+            bare.clone().deduplicated(|f| taken.contains(f)).unwrap(),
+            bare
+        );
     }
 
     #[test]

@@ -11,6 +11,7 @@ erreurs-nom-de-dossier-illisible = The name of the folder “{ $chemin }” is u
 erreurs-emplacement-d-export-invalide = Invalid export location: “{ $emplacement }”
 erreurs-empreinte-invalide = Invalid note fingerprint: “{ $empreinte }”
 erreurs-nom-de-note-invalide = Invalid note name: “{ $nom }”
+erreurs-aucun-numero-libre = No free number for “{ $nom }”: numbers 2 to { $dernier } are all taken
 erreurs-version-invalide = Invalid version: “{ $version }”
 erreurs-jour-invalide = Invalid day: “{ $jour }” (expected: YYYY-MM-DD)
 erreurs-emplacement-vide = The workspace location is empty

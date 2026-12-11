@@ -38,6 +38,7 @@ mod preferences_annotations_contract;
 pub mod preferences_contract;
 mod slow_writing_store;
 mod trash_contract;
+pub mod waiting;
 pub mod writing_contract;
 
 pub use events::{RecordedEvent, recorded_events, with_subscriber};

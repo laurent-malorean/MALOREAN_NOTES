@@ -10,6 +10,7 @@ use std::io::Cursor;
 use std::sync::Arc;
 
 use application::ConnectionSocket;
+use application::testing::waiting::in_time;
 use infrastructure::{CONNECT_OPTION, LineAnswer, PermanentSocket, connect};
 use serde_json::{Value, json};
 use tempfile::TempDir;
@@ -35,9 +36,14 @@ fn with_the_application_running_each_line_goes_through_with_the_key() {
         Arc::new(|key: &str, line: &str| Some(json!({ "key": key, "line": line }).to_string()));
     socket.answer_with(answer);
     socket.open().unwrap();
-    let mut output = Vec::new();
+    let home_folder = home.path().to_path_buf();
 
-    connect(home.path(), "clé", Cursor::new("un\ndeux\n"), &mut output).unwrap();
+    // Attendu au plus 10 s : une connexion jamais libérée fait échouer le test.
+    let output = in_time("la commande de branchement", move || {
+        let mut output = Vec::new();
+        connect(&home_folder, "clé", Cursor::new("un\ndeux\n"), &mut output).unwrap();
+        output
+    });
 
     assert_eq!(
         lines(output),

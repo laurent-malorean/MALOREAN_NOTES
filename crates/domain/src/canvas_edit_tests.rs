@@ -43,10 +43,10 @@ pub(super) fn frame(canvas: &Canvas, id: &str) -> (i64, i64, i64, i64) {
 #[test]
 fn a_fresh_id_is_sixteen_lowercase_hexadecimal_digits_and_never_one_already_taken() {
     let canvas = base();
-    let id = canvas.fresh_id();
+    let id = canvas.fresh_id().unwrap();
     assert_eq!(id.len(), 16);
     assert!(id.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f')));
-    assert_ne!(canvas.fresh_id(), id);
+    assert_ne!(canvas.fresh_id().unwrap(), id);
     let taken = Canvas::parse(
         r#"{"nodes":[{"id":"0000000000000001","type":"text","text":"","x":0,"y":0,"width":1,"height":1}],
 "edges":[{"id":"0000000000000002","fromNode":"0000000000000001","toNode":"0000000000000001"}]}"#,
@@ -54,8 +54,22 @@ fn a_fresh_id_is_sixteen_lowercase_hexadecimal_digits_and_never_one_already_take
     .unwrap();
     let mut draws = [1, 2, 3, 4].into_iter();
     assert_eq!(
-        taken.fresh_id_with(|| draws.next().unwrap()),
+        taken.fresh_id_with(|| draws.next().unwrap()).unwrap(),
         "0000000000000003"
+    );
+}
+
+#[test]
+fn a_draw_that_only_gives_taken_ids_is_refused() {
+    let taken = Canvas::parse(
+        r#"{"nodes":[{"id":"0000000000000001","type":"text","text":"","x":0,"y":0,"width":1,"height":1}]}"#,
+    )
+    .unwrap();
+    assert_eq!(
+        taken.fresh_id_with(|| 1),
+        Err(CanvasEditError(
+            "no free identifier in this canvas: every draw was already taken".into()
+        ))
     );
 }
 
