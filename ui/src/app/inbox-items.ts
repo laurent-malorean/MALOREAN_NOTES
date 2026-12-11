@@ -9,6 +9,7 @@ import { createPdfReader } from "../editor/pdf/pdf-reader";
 import { openFullView } from "../screens/inbox-full-view";
 import { openInboxTextWindow } from "../screens/inbox-text-window";
 import { pdfFirstPage } from "../screens/inbox-thumbnail";
+import { createLatestSaver } from "../state/autosave";
 import { addedText, itemName } from "../state/inbox";
 import type { MessageAction } from "./messages";
 
@@ -57,27 +58,6 @@ export interface InboxContext {
 /** Une fenêtre ou une vue en grand ouverte sur un élément. */
 interface Opened {
   close(): void;
-}
-
-/** Enregistre au fil de la frappe : un texte à la fois, le dernier tapé l'emporte ; `done` attend la fin. */
-function textSaver(save: (text: string) => Promise<unknown>, failed: (error: unknown) => void) {
-  let waiting: string | null = null;
-  let running: Promise<void> | null = null;
-  const loop = async () => {
-    while (waiting !== null) {
-      const text = waiting;
-      waiting = null;
-      await save(text).catch(failed);
-    }
-    running = null;
-  };
-  return {
-    type(text: string) {
-      waiting = text;
-      running ??= loop();
-    },
-    done: () => running ?? Promise.resolve(),
-  };
 }
 
 /** Le dossier de la note d'un élément, avec sa barre finale (`inbox/`). */
@@ -152,23 +132,30 @@ export class InboxItems {
     const read = await this.deps.backend.readInboxItem(item.path);
     if (asked !== this.asked || workspace === null || this.context.shownIn() !== workspace) return;
     let text = read.text ?? "";
-    const saver = textSaver(
-      (text) => this.deps.backend.changeInboxText(item.path, text),
-      (error) => {
-        if (window.isOpen()) this.deps.error(error);
+    // Le même enregistrement que celui des notes, sans la pause : chaque frappe part aussitôt.
+    const saver = createLatestSaver(
+      async (text) => void (await this.deps.backend.changeInboxText(item.path, text)),
+      {
+        onError: (error) => {
+          if (window.isOpen()) this.deps.error(error);
+        },
       },
     );
     const window = openInboxTextWindow({
       text: read.text ?? "",
       added: addedText(read.added, this.now()),
       resolveImage: (src) => this.address(`${folderOf(item)}${src}`),
-      change: (typed) => ((text = typed), saver.type(typed)),
-      remove: () => this.deps.run(saver.done().then(() => this.remove(item))),
+      change: (typed) => {
+        text = typed;
+        saver.put(typed);
+        this.deps.run(saver.flush());
+      },
+      remove: () => this.deps.run(saver.flush().then(() => this.remove(item))),
       // Le témoin coupé est le texte tel qu'il vient d'être tapé.
-      cut: () => this.deps.run(saver.done().then(() => this.context.cut({ ...read, text }))),
+      cut: () => this.deps.run(saver.flush().then(() => this.context.cut({ ...read, text }))),
       closed: () => {
         if (this.opened === window) this.opened = null;
-        this.deps.run(saver.done().then(() => this.context.changed()));
+        this.deps.run(saver.flush().then(() => this.context.changed()));
       },
     });
     this.opened = window;

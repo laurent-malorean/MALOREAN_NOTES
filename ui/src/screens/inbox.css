@@ -2,20 +2,7 @@
    contenu, au-dessus des colonnes d'édition, comme celui de l'IN/OUT ; le titre en haut, le reste défile, dans une
    colonne centrée de `--inbox-list-width` au plus. Couleurs, polices, tailles et espacements viennent du thème. */
 .inbox-screen {
-  position: absolute;
-  inset: 0;
-  z-index: var(--layer-floating);
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--sans);
-  font-size: var(--ui-label-size);
   outline: none;
-}
-.inbox-screen[hidden] {
-  display: none;
 }
 .inbox-head {
   display: flex;

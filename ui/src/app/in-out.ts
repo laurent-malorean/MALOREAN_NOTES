@@ -17,16 +17,15 @@ import {
   periodItem,
   savePeriod,
 } from "../state/in-out";
-import { type Columns, shownNote } from "../state/columns";
+import type { Columns } from "../state/columns";
 import { IN_OUT_CATEGORY } from "../state/settings-categories";
 import type { PreferenceStorage } from "../state/focus-preference";
 import type { ActionWindow } from "../components/assembled/action-window";
-import type { CurrentScreen } from "./current-screen";
+import { ContentScreen, type ContentScreenDeps, workspaceOf } from "./content-screen";
 import { chooseLinkable } from "./link-picker";
 import type { MessageAction, MessageKind } from "./messages";
-import type { AppSettings } from "./settings";
 
-export interface InOutDeps {
+export interface InOutDeps extends ContentScreenDeps {
   readonly backend: Pick<
     typeof Bridge,
     | "inOutSettings"
@@ -38,17 +37,6 @@ export interface InOutDeps {
     | "restoreNote"
     | "listLinkable"
   >;
-  readonly screen: Pick<CurrentScreen, "get">;
-  readonly settings: Pick<AppSettings, "openCategory">;
-  readonly columns: { current(): Columns };
-  /** La zone principale : l'écran montré, elle efface la liste des notes et ses mises en évidence. */
-  readonly area: HTMLElement;
-  /** La barre latérale, dont certains clics ferment l'écran. */
-  readonly folders: HTMLElement;
-  /** La zone de contenu, où l'écran se pose au-dessus des colonnes. */
-  readonly editor: HTMLElement;
-  /** L'entrée « IN/OUT » de la barre latérale, marquée tant que l'écran est montré. */
-  readonly entry: HTMLElement;
   /** La fenêtre de choix au clavier, où l'on choisit la note liée. */
   readonly picker: HTMLDialogElement;
   readonly storage: PreferenceStorage;
@@ -73,61 +61,34 @@ export interface InOut {
   settingsGroups(): HTMLElement[];
 }
 
-/** Les clics de la barre latérale qui montrent autre chose que l'IN/OUT : ils ferment l'écran. */
-const CLOSING_CLICKS =
-  "[data-favorites], [data-inbox], [data-recent], [data-trash], .folders-list, .tags-list";
-
-/** Ce que montrent les colonnes : la colonne active et la note de chaque colonne. */
-function shownNotes(columns: Columns): string {
-  const notes = columns.list.map((column) => `${column.id}:${shownNote(column) ?? ""}`);
-  return JSON.stringify([columns.active, notes]);
-}
-
-/** Le nom de l'espace de travail ouvert, `null` sans espace. */
-function workspaceOf(screen: Pick<CurrentScreen, "get">): string | null {
-  const now = screen.get();
-  return now.kind === "workspace" ? now.workspace.name : null;
-}
-
 class InOutScreen implements InOut {
   private element: HTMLElement | null = null;
   private item: InOutItem | null = null;
   private period: PeriodChoice;
   private filter: ListFilter = "all";
-  /** Chaque lecture et chaque ouverture reçoit un numéro : seule la réponse de la dernière est montrée. */
-  private asked = 0;
-  private shownIn: string | null = null;
   private window: ActionWindow | null = null;
-  /** Ce que montraient les colonnes au clic sur l'entrée : l'écran reste tant qu'elles le montrent. */
-  private over: string | null = null;
+  private readonly contentScreen: ContentScreen;
 
   constructor(private readonly deps: InOutDeps) {
     this.period = loadPeriod(deps.storage);
-    deps.folders.addEventListener("click", (event) => {
-      if ((event.target as Element).closest(CLOSING_CLICKS) !== null) this.close();
+    this.contentScreen = new ContentScreen(deps, {
+      category: IN_OUT_CATEGORY.id,
+      active: async () => (await deps.backend.inOutSettings()).active,
+      reload: () => this.reload(),
+      closed: () => this.window?.close(),
     });
   }
 
   async open(): Promise<void> {
-    const workspace = workspaceOf(this.deps.screen);
-    if (workspace === null) return;
-    const asked = ++this.asked;
-    this.over = shownNotes(this.deps.columns.current());
-    const settings = await this.deps.backend.inOutSettings();
-    if (asked !== this.asked || workspaceOf(this.deps.screen) !== workspace) return;
-    if (!settings.active) return this.deps.settings.openCategory(IN_OUT_CATEGORY.id);
-    this.shownIn = workspace;
-    await this.reload();
+    await this.contentScreen.open();
   }
 
   follow(columns: Columns): void {
-    if (shownNotes(columns) === this.over) return;
-    // Une ouverture encore en route est abandonnée aussi : sa réponse ne doit pas recouvrir la note qui s'ouvre.
-    this.close();
+    this.contentScreen.follow(columns);
   }
 
   noteOpened(): void {
-    this.close();
+    this.contentScreen.close();
   }
 
   settingsGroups(): HTMLElement[] {
@@ -142,42 +103,19 @@ class InOutScreen implements InOut {
         } catch {
           return false;
         }
-        if (this.isShown())
-          this.deps.run(next.active ? this.reload() : Promise.resolve(this.close()));
+        if (this.contentScreen.isShown())
+          this.deps.run(next.active ? this.reload() : Promise.resolve(this.contentScreen.close()));
         return true;
       }),
     ];
   }
 
-  private isShown(): boolean {
-    return this.element !== null && !this.element.hidden;
-  }
-
-  private close(): void {
-    this.asked++;
-    this.shownIn = null;
-    this.over = null;
-    this.window?.close();
-    if (this.element !== null) this.element.hidden = true;
-    this.mark(false);
-  }
-
-  /** L'écran montré ou non : l'entrée en évidence, la liste des notes effacée. */
-  private mark(shown: boolean): void {
-    this.deps.entry.classList.toggle("selected", shown);
-    this.deps.area.classList.toggle("in-out-shown", shown);
-    if (shown) this.deps.entry.setAttribute("aria-current", "page");
-    else this.deps.entry.removeAttribute("aria-current");
-  }
-
   /** Relit l'IN/OUT de la période choisie et le montre, si rien n'a changé entre-temps. */
   private async reload(): Promise<void> {
-    const workspace = this.shownIn;
-    if (workspace === null) return;
-    const asked = ++this.asked;
-    const item = await this.deps.backend.readInOut(periodItem(this.period));
-    if (asked !== this.asked || this.shownIn !== workspace) return;
-    if (workspaceOf(this.deps.screen) !== workspace) return this.close();
+    const item = await this.contentScreen.read(() =>
+      this.deps.backend.readInOut(periodItem(this.period)),
+    );
+    if (item === null) return;
     this.item = item;
     this.render();
   }
@@ -188,10 +126,8 @@ class InOutScreen implements InOut {
       this.element = document.createElement("section");
       this.element.className = "in-out-screen";
       this.element.setAttribute("aria-label", t("commun-type-in-out"));
-      this.deps.editor.append(this.element);
     }
-    this.element.hidden = false;
-    this.mark(true);
+    this.contentScreen.show(this.element);
     renderInOut(
       this.element,
       { item: this.item, period: this.period, filter: this.filter },
@@ -217,7 +153,7 @@ class InOutScreen implements InOut {
   /** Ouvre la fenêtre d'ajout (`entry` vide) ou de modification. */
   private edit(kind: InOrOutKindItem, entry: InOrOutItem | null): void {
     const item = this.item;
-    const workspace = this.shownIn;
+    const workspace = this.contentScreen.shownIn();
     if (item === null || workspace === null) return;
     this.window?.close();
     this.window = openInOrOutWindow(
@@ -246,22 +182,22 @@ class InOutScreen implements InOut {
       if (entry === null) await this.deps.backend.addInOrOut(draft);
       else await this.deps.backend.changeInOrOut(entry.path, draft);
     } catch (error) {
-      if (this.shownIn === workspace) this.deps.error(error);
+      if (this.contentScreen.shownIn() === workspace) this.deps.error(error);
       return false;
     }
-    if (this.shownIn === workspace) this.deps.run(this.reload());
+    if (this.contentScreen.shownIn() === workspace) this.deps.run(this.reload());
     return true;
   }
 
   /** Met l'IN ou l'OUT à la corbeille ; le bandeau « Annuler » le remet. */
   private async remove(workspace: string, entry: InOrOutItem): Promise<void> {
     const trashed = await this.deps.backend.deleteInOrOut(entry.path);
-    if (this.shownIn !== workspace) return;
+    if (this.contentScreen.shownIn() !== workspace) return;
     this.deps.show(t("in-out-supprime", { titre: entry.title }), "success", {
       label: t("commun-annuler"),
       run: async () => {
         await this.deps.backend.restoreNote(trashed);
-        if (this.shownIn === workspace) await this.reload();
+        if (this.contentScreen.shownIn() === workspace) await this.reload();
       },
     });
     await this.reload();

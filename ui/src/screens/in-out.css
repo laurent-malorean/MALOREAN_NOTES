@@ -2,20 +2,7 @@
    d'édition ; la bande en haut, le reste défile. Les deux graphiques sont côte à côte dans une fenêtre large, l'un sous
    l'autre plus étroite. Couleurs, polices et espacements viennent du thème. */
 .in-out-screen {
-  position: absolute;
-  inset: 0;
-  z-index: var(--layer-floating);
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--sans);
-  font-size: var(--ui-label-size);
   container-type: inline-size;
-}
-.in-out-screen[hidden] {
-  display: none;
 }
 .in-out-band {
   display: flex;

@@ -20,7 +20,7 @@ describe("l'Inbox : l'entrée et le compteur", () => {
     expect(t.shown()?.getAttribute("aria-label")).toBe("Inbox");
     expect(t.entry.getAttribute("aria-current")).toBe("page");
     expect(t.entry.classList.contains("selected")).toBe(true);
-    expect(t.area.classList.contains("inbox-shown")).toBe(true);
+    expect(t.area.classList.contains("content-screen-shown")).toBe(true);
     expect(document.activeElement).toBe(t.field());
     expect(t.count.textContent).toBe("5");
     expect(t.count.hidden).toBe(false);
@@ -116,7 +116,7 @@ describe("l'Inbox : ce qui ferme l'écran", () => {
     expect(t.shown()?.hidden).toBe(false);
     t.inbox.follow(noteOpened(t.columns.now, "Autre.md"));
     expect(t.shown()?.hidden).toBe(true);
-    expect(t.area.classList.contains("inbox-shown")).toBe(false);
+    expect(t.area.classList.contains("content-screen-shown")).toBe(false);
   });
 
   it("un clic sur l'IN/OUT, Favoris ou un dossier ferme l'écran ; sur l'Inbox, non", async () => {

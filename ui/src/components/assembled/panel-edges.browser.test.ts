@@ -164,9 +164,10 @@ describe("bord des panneaux latéraux", () => {
     folder.className = "folder-item selected";
     layout.foldersList.append(folder);
     layout.inOutButton.classList.add("selected");
+    layout.inOutButton.setAttribute("aria-current", "page");
     const background = (element: HTMLElement) => getComputedStyle(element).backgroundColor;
     const highlighted = background(folder);
-    layout.mainArea.classList.add("in-out-shown");
+    layout.mainArea.classList.add("content-screen-shown");
     expect(notes().offsetParent).toBeNull();
     expect(width(folders())).toBe(320);
     expect(box(layout.editor).left).toBe(box(folders()).right);
@@ -174,7 +175,7 @@ describe("bord des panneaux latéraux", () => {
     expect(background(layout.inOutButton)).toBe(highlighted);
     layout.mainArea.classList.add("panels-hidden");
     expect(box(layout.editor).left).toBe(box(layout.mainArea).left);
-    layout.mainArea.classList.remove("in-out-shown", "panels-hidden");
+    layout.mainArea.classList.remove("content-screen-shown", "panels-hidden");
     expect(background(folder)).toBe(highlighted);
     expect(width(notes())).toBeGreaterThan(0);
   });
