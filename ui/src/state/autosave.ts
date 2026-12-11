@@ -41,15 +41,26 @@ export interface Autosave {
   adopt(fingerprint: string): void;
 }
 
+/** Un enregistrement à la fois, toujours le dernier texte remis. */
+export interface LatestSaver {
+  /** Remet un texte ; il remplace celui qui attendait encore. */
+  put(content: string): void;
+  /** Enregistre tout de suite ce qui attend ; la promesse se tient à la fin (un échec garde le texte pour la fois suivante). */
+  flush(): Promise<void>;
+  /** Rien n'attend d'être enregistré, et aucun enregistrement n'est en cours. */
+  isIdle(): boolean;
+}
+
 /**
- * Enregistrement automatique d'une note : un seul enregistrement à la fois,
- * toujours la dernière version, sous le nom de fichier le plus récent.
+ * Le cœur commun des enregistrements au fil de la frappe (notes, texte de l'Inbox) : un seul enregistrement à la fois,
+ * toujours le dernier texte ; après un échec, `onError` est appelé et le texte attend la prochaine remise ou `flush` ;
+ * `onIdle` quand plus rien n'attend (jamais après un échec).
  */
-export function createAutosave(options: AutosaveOptions): Autosave {
-  let path = options.path;
-  let fingerprint = options.fingerprint;
+export function createLatestSaver(
+  save: (content: string) => Promise<void>,
+  events: { onError?: (error: unknown) => void; onIdle?: () => void } = {},
+): LatestSaver {
   let unsaved: string | null = null;
-  let cancelTimer: (() => void) | null = null;
   let running: Promise<void> | null = null;
 
   const saveUntilDone = async () => {
@@ -57,36 +68,62 @@ export function createAutosave(options: AutosaveOptions): Autosave {
       const content = unsaved;
       unsaved = null;
       try {
-        const result = await options.save(path, content, fingerprint);
-        path = result.path;
-        fingerprint = result.fingerprint;
-        options.onSaved(result);
+        await save(content);
       } catch (error) {
         unsaved ??= content;
-        options.onError?.(error);
+        events.onError?.(error);
         return;
       }
     }
   };
 
+  return {
+    put(content) {
+      unsaved = content;
+    },
+    flush() {
+      running ??= saveUntilDone().finally(() => {
+        running = null;
+        if (unsaved === null) events.onIdle?.();
+      });
+      return running;
+    },
+    isIdle: () => unsaved === null && running === null,
+  };
+}
+
+/**
+ * Enregistrement automatique d'une note : un seul enregistrement à la fois,
+ * toujours la dernière version, sous le nom de fichier le plus récent.
+ */
+export function createAutosave(options: AutosaveOptions): Autosave {
+  let path = options.path;
+  let fingerprint = options.fingerprint;
+  let cancelTimer: (() => void) | null = null;
+  const saver = createLatestSaver(
+    async (content) => {
+      const result = await options.save(path, content, fingerprint);
+      path = result.path;
+      fingerprint = result.fingerprint;
+      options.onSaved(result);
+    },
+    { onError: options.onError, onIdle: options.onIdle },
+  );
+
   const start = (): Promise<void> => {
     cancelTimer?.();
     cancelTimer = null;
-    running ??= saveUntilDone().finally(() => {
-      running = null;
-      if (unsaved === null) options.onIdle?.();
-    });
-    return running;
+    return saver.flush();
   };
 
   return {
     edit(content) {
-      unsaved = content;
+      saver.put(content);
       cancelTimer?.();
       cancelTimer = options.scheduler.schedule(() => void start());
     },
     flush: start,
-    isIdle: () => unsaved === null && running === null,
+    isIdle: () => saver.isIdle(),
     fingerprint: () => fingerprint,
     adopt(known) {
       fingerprint = known;

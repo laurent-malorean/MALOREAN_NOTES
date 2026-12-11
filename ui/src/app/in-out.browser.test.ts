@@ -151,10 +151,10 @@ describe("l'IN/OUT : l'entrée de la barre latérale", () => {
   it("écran montré : la liste des notes s'efface et seule l'entrée « IN/OUT » est en évidence", async () => {
     const t = setup();
     await t.inOut.open();
-    expect(t.area.classList.contains("in-out-shown")).toBe(true);
+    expect(t.area.classList.contains("content-screen-shown")).toBe(true);
     expect(t.entry.classList.contains("selected")).toBe(true);
     t.inOut.follow(noteOpened(t.columns.now, "Autre.md"));
-    expect(t.area.classList.contains("in-out-shown")).toBe(false);
+    expect(t.area.classList.contains("content-screen-shown")).toBe(false);
     expect(t.entry.classList.contains("selected")).toBe(false);
   });
 

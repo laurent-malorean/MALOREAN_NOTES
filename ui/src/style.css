@@ -159,23 +159,36 @@ button {
   user-select: none;
   -webkit-user-select: none;
 }
-/* L'écran de l'IN/OUT ou de l'Inbox montré (spécifications `doc/specs/in-out.md` § 9.1 et `doc/specs/inbox.md` § 9.1) :
-   la liste des notes s'efface, la zone de contenu prend sa place, et seule l'entrée de l'écran reste en évidence dans la
-   barre latérale. */
-.main-area.in-out-shown,
-.main-area.inbox-shown {
+/* Un écran sur la zone de contenu montré (l'IN/OUT, l'Inbox ; design system § 5.1, `ui/src/app/content-screen.ts`) :
+   la liste des notes s'efface, la zone de contenu prend sa place, et seule l'entrée de l'écran (`aria-current`) reste
+   en évidence dans la barre latérale. L'écran se pose au-dessus des colonnes d'édition ; ce que chacun montre est dans
+   sa propre feuille de style. */
+.main-area.content-screen-shown {
   grid-template-columns:
     clamp(var(--side-panel-min-width), var(--folders-width), var(--side-panel-max-width))
     minmax(0, 1fr) auto auto;
 }
-.main-area.in-out-shown > .notes-panel,
-.main-area.inbox-shown > .notes-panel {
+.main-area.content-screen-shown > .notes-panel {
   display: none;
 }
-.main-area.in-out-shown .folders .selected:not([data-in-out], :hover),
-.main-area.inbox-shown .folders .selected:not([data-inbox], :hover) {
+.main-area.content-screen-shown .folders .selected:not([aria-current="page"], :hover) {
   background: transparent;
   font-weight: inherit;
+}
+.content-screen {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-floating);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--ui-label-size);
+}
+.content-screen[hidden] {
+  display: none;
 }
 .main-area.panels-hidden {
   grid-template-columns: minmax(0, 1fr) auto auto;

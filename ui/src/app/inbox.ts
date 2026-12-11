@@ -13,16 +13,15 @@ import { t } from "../i18n";
 import type { InboxPasteTarget } from "../editor/inbox-paste";
 import { createInboxView, type InboxView } from "../screens/inbox-view";
 import { loadingInboxGroup } from "../screens/inbox-setting";
-import { type Columns, shownNote } from "../state/columns";
+import type { Columns } from "../state/columns";
 import { fileOrigin } from "../state/inbox";
 import { INBOX_CATEGORY } from "../state/settings-categories";
-import type { CurrentScreen } from "./current-screen";
+import { ContentScreen, type ContentScreenDeps, workspaceOf } from "./content-screen";
 import { InboxCut } from "./inbox-cut";
 import { InboxItems, type InboxItemsDeps } from "./inbox-items";
 import type { MessageAction, MessageKind } from "./messages";
-import type { AppSettings } from "./settings";
 
-export interface InboxDeps extends Omit<InboxItemsDeps, "backend" | "show"> {
+export interface InboxDeps extends Omit<InboxItemsDeps, "backend" | "show">, ContentScreenDeps {
   readonly backend: InboxItemsDeps["backend"] &
     Pick<
       typeof Bridge,
@@ -37,17 +36,6 @@ export interface InboxDeps extends Omit<InboxItemsDeps, "backend" | "show"> {
       | "clipboardPlainText"
       | "pasteInboxItem"
     >;
-  readonly screen: Pick<CurrentScreen, "get">;
-  readonly settings: Pick<AppSettings, "openCategory">;
-  readonly columns: { current(): Columns };
-  /** La zone principale : l'écran montré, elle efface la liste des notes et ses mises en évidence. */
-  readonly area: HTMLElement;
-  /** La barre latérale, dont certains clics ferment l'écran. */
-  readonly folders: HTMLElement;
-  /** La zone de contenu, où l'écran se pose au-dessus des colonnes. */
-  readonly editor: HTMLElement;
-  /** L'entrée « Inbox » de la barre latérale, marquée tant que l'écran est montré, avec son compteur. */
-  readonly entry: HTMLElement;
   /** Ouvre une note dans la colonne active (un élément illisible, pour le corriger). */
   open(path: string): void;
   show(message: string, kind?: MessageKind, action?: MessageAction): void;
@@ -68,39 +56,26 @@ export interface Inbox {
   readonly pasteTarget: InboxPasteTarget;
 }
 
-/** Les clics de la barre latérale qui montrent autre chose que l'Inbox : ils ferment l'écran. */
-const CLOSING_CLICKS =
-  "[data-favorites], [data-in-out], [data-recent], [data-trash], .folders-list, .tags-list";
-
 /** La largeur, en pixels de page, de la vignette d'un PDF (celle de `--inbox-thumb-width`). */
 const THUMB_WIDTH = 112;
 
-/** Ce que montrent les colonnes : la colonne active et la note de chaque colonne. */
-function shownNotes(columns: Columns): string {
-  const notes = columns.list.map((column) => `${column.id}:${shownNote(column) ?? ""}`);
-  return JSON.stringify([columns.active, notes]);
-}
-
-/** Le nom de l'espace de travail ouvert, `null` sans espace. */
-function workspaceOf(screen: Pick<CurrentScreen, "get">): string | null {
-  const now = screen.get();
-  return now.kind === "workspace" ? now.workspace.name : null;
-}
-
 class InboxScreen implements Inbox {
   private view: InboxView | null = null;
-  /** Chaque lecture de l'écran et du compteur reçoit un numéro : seule la réponse de la dernière est montrée. */
-  private asked = 0;
+  /** Chaque lecture du compteur reçoit un numéro : seule la réponse de la dernière est montrée. */
   private counted = 0;
   private countedFor: string | null = null;
-  private shown: string | null = null;
-  /** Ce que montraient les colonnes au clic sur l'entrée : l'écran reste tant qu'elles le montrent. */
-  private over: string | null = null;
+  private readonly contentScreen: ContentScreen;
   private readonly items: InboxItems;
   private readonly count: HTMLElement;
   private readonly cutting: InboxCut;
 
   constructor(private readonly deps: InboxDeps) {
+    this.contentScreen = new ContentScreen(deps, {
+      category: INBOX_CATEGORY.id,
+      active: async () => (await deps.backend.inboxSettings()).active,
+      reload: () => this.reload(),
+      closed: () => this.items.close(),
+    });
     this.cutting = new InboxCut({
       ...{ backend: deps.backend, show: deps.show, error: deps.error },
       workspace: () => workspaceOf(deps.screen),
@@ -108,16 +83,13 @@ class InboxScreen implements Inbox {
       changed: () => this.changed(),
     });
     this.items = new InboxItems(deps, {
-      shownIn: () => this.shown,
+      shownIn: () => this.contentScreen.shownIn(),
       changed: () => this.changed(),
       cut: (item) => this.deps.run(this.cutting.take(item)),
       gone: (path) => this.cutting.gone(path),
     });
     this.count =
       deps.entry.querySelector<HTMLElement>(".inbox-count") ?? document.createElement("span");
-    deps.folders.addEventListener("click", (event) => {
-      if ((event.target as Element).closest(CLOSING_CLICKS) !== null) this.close();
-    });
     // Coller sans champ qui a le focus : WebKit n'envoie l'évènement que si `beforepaste` l'a accepté.
     document.addEventListener("beforepaste", (event) => {
       if (this.view?.receives(document.activeElement)) event.preventDefault();
@@ -143,28 +115,17 @@ class InboxScreen implements Inbox {
   }
 
   async open(): Promise<void> {
-    const workspace = workspaceOf(this.deps.screen);
-    if (workspace === null) return;
-    const asked = ++this.asked;
-    this.over = shownNotes(this.deps.columns.current());
-    const settings = await this.deps.backend.inboxSettings();
-    if (asked !== this.asked || workspaceOf(this.deps.screen) !== workspace) return;
-    if (!settings.active) return this.deps.settings.openCategory(INBOX_CATEGORY.id);
-    this.shown = workspace;
-    await this.reload();
-    this.view?.focusField();
+    if (await this.contentScreen.open()) this.view?.focusField();
   }
 
   follow(columns: Columns): void {
     const workspace = workspaceOf(this.deps.screen);
     if (workspace !== this.countedFor) this.deps.run(this.refreshCount());
-    if (shownNotes(columns) === this.over) return;
-    // Une ouverture encore en route est abandonnée aussi : sa réponse ne doit pas recouvrir la note qui s'ouvre.
-    this.close();
+    this.contentScreen.follow(columns);
   }
 
   noteOpened(): void {
-    this.close();
+    this.contentScreen.close();
   }
 
   settingsGroups(): HTMLElement[] {
@@ -179,7 +140,7 @@ class InboxScreen implements Inbox {
         } catch {
           return false;
         }
-        if (!next.active) this.close();
+        if (!next.active) this.contentScreen.close();
         this.deps.run(this.changed());
         return true;
       }),
@@ -204,38 +165,16 @@ class InboxScreen implements Inbox {
   }
 
   private async changed(): Promise<void> {
-    if (this.shown !== null) await this.reload();
+    if (this.contentScreen.shownIn() !== null) await this.reload();
     else await this.refreshCount();
-  }
-
-  private close(): void {
-    this.asked++;
-    this.shown = null;
-    this.over = null;
-    this.items.close();
-    if (this.view !== null) this.view.element.hidden = true;
-    this.mark(false);
-  }
-
-  /** L'écran montré ou non : l'entrée en évidence, la liste des notes effacée. */
-  private mark(shown: boolean): void {
-    this.deps.entry.classList.toggle("selected", shown);
-    this.deps.area.classList.toggle("inbox-shown", shown);
-    if (shown) this.deps.entry.setAttribute("aria-current", "page");
-    else this.deps.entry.removeAttribute("aria-current");
   }
 
   /** Relit l'Inbox et la montre, si rien n'a changé entre-temps ; le compteur suit. */
   private async reload(): Promise<void> {
-    const workspace = this.shown;
-    if (workspace === null) return;
-    const asked = ++this.asked;
-    const read = await this.deps.backend.readInbox();
-    if (asked !== this.asked || this.shown !== workspace) return;
-    if (workspaceOf(this.deps.screen) !== workspace) return this.close();
+    const read = await this.contentScreen.read(() => this.deps.backend.readInbox());
+    if (read === null) return;
     const view = this.view ?? this.createView();
-    view.element.hidden = false;
-    this.mark(true);
+    this.contentScreen.show(view.element);
     view.show(read, this.items.now(), this.cutting.path());
     this.showCount(read.count);
   }
@@ -252,7 +191,6 @@ class InboxScreen implements Inbox {
       address: (path) => this.items.address(path),
       pdfPage: (path) => this.items.pdfPage(path, THUMB_WIDTH),
     });
-    this.deps.editor.append(view.element);
     this.view = view;
     return view;
   }

@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SaveResult } from "../bridge/generated/SaveResult";
-import { AUTOSAVE_DELAY_MS, createAutosave, type Scheduler, timerScheduler } from "./autosave";
+import {
+  AUTOSAVE_DELAY_MS,
+  createAutosave,
+  createLatestSaver,
+  type Scheduler,
+  timerScheduler,
+} from "./autosave";
 
 /** Horloge manuelle : les délais ne s'écoulent que quand le test le décide. */
 function manualScheduler() {
@@ -361,5 +367,53 @@ describe("enregistrement automatique : empreinte de la note", () => {
     await autosave.flush();
     expect(log).toEqual(["erreur"]);
     expect(autosave.isIdle()).toBe(false);
+  });
+});
+
+describe("enregistrement du dernier texte, sans pause (texte de l'Inbox)", () => {
+  it("un seul enregistrement à la fois ; les textes remis pendant l'attente : seul le dernier part", async () => {
+    const saved: string[] = [];
+    const answers: (() => void)[] = [];
+    const saver = createLatestSaver(
+      (content) =>
+        new Promise<void>((done) => {
+          saved.push(content);
+          answers.push(done);
+        }),
+    );
+    expect(saver.isIdle()).toBe(true);
+    saver.put("a");
+    const first = saver.flush();
+    saver.put("ab");
+    saver.put("abc");
+    expect(saver.flush()).toBe(first);
+    expect(saver.isIdle()).toBe(false);
+    answers[0]?.();
+    await flushPromises();
+    answers[1]?.();
+    await first;
+    expect(saved).toEqual(["a", "abc"]);
+    expect(saver.isIdle()).toBe(true);
+  });
+
+  it("un échec est dit ; le texte attend et repart au `flush` suivant, sans `onIdle` entre-temps", async () => {
+    const log: string[] = [];
+    let failing = true;
+    const saver = createLatestSaver(
+      async (content) => {
+        if (failing) throw new Error(content);
+        log.push(`enregistré ${content}`);
+      },
+      {
+        onError: (error) => log.push(`erreur ${(error as Error).message}`),
+        onIdle: () => log.push("repos"),
+      },
+    );
+    saver.put("a");
+    await saver.flush();
+    expect(saver.isIdle()).toBe(false);
+    failing = false;
+    await saver.flush();
+    expect(log).toEqual(["erreur a", "enregistré a", "repos"]);
   });
 });
