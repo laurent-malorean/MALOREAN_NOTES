@@ -5,10 +5,8 @@
 
 use std::fmt;
 
-use crate::mind_map::{MindMap, MindNode, NodePath, PALETTE, Place, palette_name};
-
-/// Le nom qui retire la couleur d'un nœud (le choix « Sans couleur » du menu).
-pub const NO_COLOR: &str = "aucune";
+pub use crate::mind_map::NO_COLOR;
+use crate::mind_map::{MindMap, MindNode, NodePath, PALETTE, Place, palette_name, says_no_color};
 
 /// Où un nœud déplacé est déposé : les dépôts du glisser-déposer (spécification § 7.2).
 #[derive(Debug, Clone, PartialEq)]
@@ -191,7 +189,7 @@ fn detail_lines(detail: &str) -> Vec<String> {
 
 /// La couleur que dit `name` : `None` pour « aucune », sinon une couleur de la palette.
 fn checked_color(name: &str) -> Result<Option<String>, RefusedMindMapEdit> {
-    if name.trim().eq_ignore_ascii_case(NO_COLOR) {
+    if says_no_color(name) {
         return Ok(None);
     }
     palette_name(name)

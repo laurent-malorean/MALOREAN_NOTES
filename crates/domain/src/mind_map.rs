@@ -152,11 +152,22 @@ pub fn with_list(title: &str, list: &str) -> String {
     map.written_on(&start)
 }
 
-/// Le nom de la couleur de la palette que désigne `name` (espaces et majuscules ignorés).
+/// Le nom qui retire la couleur (le choix « Sans couleur » des menus), pour une carte mentale comme
+/// pour un canvas.
+pub const NO_COLOR: &str = "aucune";
+
+/// Le nom de la couleur de la palette que désigne `name` (espaces et majuscules ignorés) : la seule
+/// lecture d'un nom de couleur, pour la carte mentale, le canvas et le CRM.
 #[must_use]
 pub fn palette_name(name: &str) -> Option<&'static str> {
     let wanted = name.trim().to_lowercase();
     PALETTE.into_iter().find(|known| *known == wanted)
+}
+
+/// Vrai si `name` est [`NO_COLOR`] (espaces et majuscules ignorés, comme [`palette_name`]).
+#[must_use]
+pub fn says_no_color(name: &str) -> bool {
+    name.trim().eq_ignore_ascii_case(NO_COLOR)
 }
 
 impl MindMap {

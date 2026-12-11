@@ -1,7 +1,7 @@
 //! La palette du CRM : celle de l'application (une seule définition, `doc/specs/crm.md` § 3),
 //! reprise de la carte mentale ; le CRM n'y ajoute que les règles qui choisissent une couleur.
 
-use crate::mind_map::PALETTE;
+use crate::mind_map::{PALETTE, palette_name};
 
 /// Combien de couleurs a la palette.
 const COLORS: usize = PALETTE.len();
@@ -18,8 +18,8 @@ impl Color {
     /// palette.
     #[must_use]
     pub fn parse(name: &str) -> Option<Self> {
-        let wanted = name.trim().to_lowercase();
-        PALETTE.iter().position(|known| *known == wanted).map(Self)
+        let known = palette_name(name)?;
+        PALETTE.iter().position(|color| *color == known).map(Self)
     }
 
     /// Les dix couleurs, dans l'ordre des menus.

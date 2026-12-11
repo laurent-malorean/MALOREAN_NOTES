@@ -24,8 +24,8 @@ fn integer(description: &str) -> Value {
 
 fn color() -> Value {
     text(&format!(
-        "A color of the application palette: {}; `aucune` removes the color. No other color (no \
-         hexadecimal).",
+        "A color of the application palette: {}; `aucune` removes the color (capitals and spaces \
+         ignored). No other color (no hexadecimal).",
         PALETTE.join(", ")
     ))
 }

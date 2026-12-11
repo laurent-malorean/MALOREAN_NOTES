@@ -6,7 +6,8 @@ use std::fmt;
 
 use crate::canvas::{ArrowEnd, CanvasArrow, CardKind, Side};
 use crate::canvas_color::file_color;
-use crate::mind_map::PALETTE;
+pub use crate::mind_map::NO_COLOR;
+use crate::mind_map::{PALETTE, palette_name, says_no_color};
 use crate::web_address::WebAddress;
 
 /// La taille d'une carte texte neuve : celle d'Obsidian (`canvas.md`, § 4.1).
@@ -29,8 +30,6 @@ pub const GROUP_MARGIN: i64 = 20;
 /// La valeur la plus grande, en plus ou en moins, d'une position ou d'une taille : de quoi ne jamais
 /// déborder d'un entier.
 pub const LIMIT: i64 = 1_000_000_000;
-/// Ce que dit l'IA pour retirer la couleur.
-pub const NO_COLOR: &str = "aucune";
 
 /// Une largeur et une hauteur.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -67,16 +66,17 @@ pub enum ColorChoice {
 }
 
 impl ColorChoice {
-    /// Le choix que nomme `name` : un nom de la palette, ou [`NO_COLOR`].
+    /// Le choix que nomme `name` : un nom de la palette, ou [`NO_COLOR`], espaces et majuscules
+    /// ignorés, lu comme la carte mentale et le CRM le lisent.
     ///
     /// # Errors
     ///
     /// [`CanvasEditError`] qui cite les noms permis si `name` n'en est pas un.
     pub fn parse(name: &str) -> Result<Self, CanvasEditError> {
-        if name == NO_COLOR {
+        if says_no_color(name) {
             return Ok(Self::Without);
         }
-        match PALETTE.into_iter().find(|known| *known == name) {
+        match palette_name(name) {
             Some(known) => Ok(Self::Palette(known)),
             None => refuse(format!(
                 "`{name}` is not a palette color: {}, or `{NO_COLOR}` to remove the color",

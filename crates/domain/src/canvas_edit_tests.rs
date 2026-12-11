@@ -88,6 +88,14 @@ fn a_color_is_written_as_the_interface_writes_it_and_none_writes_nothing() {
 }
 
 #[test]
+fn a_color_is_read_like_the_mind_map_and_the_crm_read_it_whatever_its_case_and_spaces() {
+    assert_eq!(written(" Rouge ").as_deref(), Some("1"));
+    assert_eq!(written("BLEU").as_deref(), Some("#2563eb"));
+    assert_eq!(written(" Aucune "), None);
+    assert_eq!(ColorChoice::parse("AUCUNE"), Ok(ColorChoice::Without));
+}
+
+#[test]
 fn a_color_outside_the_palette_is_refused_with_the_names_that_are_allowed() {
     let refused = said(ColorChoice::parse("fuchsia"));
     assert!(refused.contains("`fuchsia` is not a palette color"));
