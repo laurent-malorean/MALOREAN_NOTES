@@ -1,15 +1,18 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS } from "../state/settings";
 import { openSettings } from "./settings-view";
-import { loadingTemplatesFolderGroup, templatesFolderGroup } from "./templates-setting";
+import { loadingTemplatesFolderGroup } from "./templates-setting";
 
-function open(current: string | null) {
+async function open(current: string | null) {
   const dialog = document.createElement("dialog");
   document.body.replaceChildren(dialog);
   const chosen: (string | null)[] = [];
-  const group = templatesFolderGroup(["Modèles", "Travail/Gabarits"], current, (folder) =>
-    chosen.push(folder),
+  const group = loadingTemplatesFolderGroup(
+    ["Modèles", "Travail/Gabarits"],
+    Promise.resolve(current),
+    (folder) => chosen.push(folder),
   );
+  await Promise.resolve();
   openSettings(dialog, DEFAULT_SETTINGS, () => undefined, [group], {
     getItem: () => null,
     setItem: () => {},
@@ -23,8 +26,8 @@ function open(current: string | null) {
 afterEach(() => document.body.replaceChildren());
 
 describe("réglage du dossier des modèles", () => {
-  it("a sa partie, après les autres réglages, avant la croix pour fermer", () => {
-    const { dialog, select } = open(null);
+  it("a sa partie, après les autres réglages, avant la croix pour fermer", async () => {
+    const { dialog, select } = await open(null);
     const legends = [...dialog.querySelectorAll("legend")].map((l) => l.textContent);
     expect(legends).toEqual(["Affichage", "Écriture", "Modèles", "Claude", "Codex"]);
     expect(dialog.querySelector("form")?.lastElementChild?.className).toBe("settings-close");
@@ -40,23 +43,25 @@ describe("réglage du dossier des modèles", () => {
     ]);
   });
 
-  it("propose aucun dossier, puis chaque dossier de l'espace de travail, et montre le choix en cours", () => {
-    const { select } = open("Travail/Gabarits");
+  it("propose aucun dossier, puis chaque dossier de l'espace de travail, et montre le choix en cours", async () => {
+    const { select } = await open("Travail/Gabarits");
     expect([...select.options].map((o) => [o.value, o.text])).toEqual([
       ["", "Aucun"],
       ["Modèles", "Modèles"],
       ["Travail/Gabarits", "⎿ Gabarits"],
     ]);
     expect(select.value).toBe("Travail/Gabarits");
-    expect(open(null).select.selectedOptions[0]?.text).toBe("Aucun");
+    expect((await open(null)).select.selectedOptions[0]?.text).toBe("Aucun");
   });
 
-  it("ne propose pas « Nouveau dossier… » : un modèle se range dans un dossier qui existe", () => {
-    expect([...open(null).select.options].map((o) => o.text)).not.toContain("Nouveau dossier…");
+  it("ne propose pas « Nouveau dossier… » : un modèle se range dans un dossier qui existe", async () => {
+    expect([...(await open(null)).select.options].map((o) => o.text)).not.toContain(
+      "Nouveau dossier…",
+    );
   });
 
-  it("garde dans la liste le dossier choisi qui n'existe plus", () => {
-    const { select } = open("Disparu/Gabarits");
+  it("garde dans la liste le dossier choisi qui n'existe plus", async () => {
+    const { select } = await open("Disparu/Gabarits");
     expect([...select.options].map((o) => o.value)).toEqual([
       "",
       "Modèles",
@@ -66,8 +71,8 @@ describe("réglage du dossier des modèles", () => {
     expect(select.value).toBe("Disparu/Gabarits");
   });
 
-  it("applique le dossier choisi, ou aucun", () => {
-    const { select, chosen } = open(null);
+  it("applique le dossier choisi, ou aucun", async () => {
+    const { select, chosen } = await open(null);
     select.value = "Modèles";
     select.dispatchEvent(new Event("change"));
     select.value = "";

@@ -18,16 +18,10 @@ import {
 /** Ce que la colonne dit pendant une connexion ou une déconnexion : on ne peut pas écrire à Claude. */
 export const signingIn = (texts: AssistantTexts = CLAUDE_TEXTS) => texts.accountChanging();
 
-export interface AccountDeps {
-  readonly backend: Pick<
-    typeof Bridge,
-    | "logOutOfClaude"
-    | "logInToClaude"
-    | "stopClaude"
-    | "onClaudeSignIn"
-    | "copyPlainText"
-    | "errorMessage"
-  >;
+/** Ce qu'il faut au compte d'un assistant : son moteur, ses textes, et ce qu'il dit à sa colonne. */
+export interface AssistantAccountDeps {
+  readonly backend: AccountBackend;
+  readonly texts: AssistantTexts;
   /** Montre dans la colonne pourquoi on ne peut pas écrire à Claude. */
   busy(reason: string): void;
   /** Revérifie la connexion de Claude Code, une fois la connexion ou la déconnexion finie. */
@@ -45,37 +39,11 @@ export interface AccountBackend extends Pick<typeof Bridge, "copyPlainText" | "e
   onSignIn(handler: (address: string) => void): Promise<unknown>;
 }
 
-/** Ce qu'il faut au compte d'un assistant : comme `AccountDeps`, avec son moteur et ses textes. */
-export interface AssistantAccountDeps extends Omit<AccountDeps, "backend"> {
-  readonly backend: AccountBackend;
-  readonly texts: AssistantTexts;
-}
-
 export interface Account {
   /** Montre le compte que donne la vérification de la connexion ; `null` : en cours. */
   showStatus(status: AssistantStatus | null): void;
   /** Suit le tour en cours : rien n'est possible pendant que Claude répond. */
   turnRunning(running: boolean): void;
-}
-
-/** Le compte Claude de la colonne Claude Code. */
-export function createAccount(
-  container: HTMLElement,
-  toggle: HTMLButtonElement,
-  deps: AccountDeps,
-): Account {
-  const { backend } = deps;
-  return createAssistantAccount(container, toggle, {
-    ...deps,
-    texts: CLAUDE_TEXTS,
-    backend: {
-      ...{ copyPlainText: backend.copyPlainText, errorMessage: backend.errorMessage },
-      logOut: () => backend.logOutOfClaude(),
-      logIn: () => backend.logInToClaude(),
-      stop: () => backend.stopClaude(),
-      onSignIn: (handler) => backend.onClaudeSignIn(handler),
-    },
-  });
 }
 
 /** Lance `call` : rien s'il aboutit, sinon le message de son erreur. */

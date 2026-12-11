@@ -35,17 +35,6 @@ export function definitionZones(
 }
 
 /**
- * Les zones de marques de ces annotations, retirées ensemble : pour chacune, le `==` d'ouverture, le `==` de fermeture et
- * son renvoi ; puis ce qui part avec leurs définitions (`definitionZones`).
- */
-export function markSpans(annotations: readonly AnnotationItem[]): TextSpanItem[] {
-  return [
-    ...annotations.flatMap(({ passage }) => [passage.opening, passage.closing]),
-    ...definitionZones(annotations, annotations),
-  ];
-}
-
-/**
  * `text` sans les marques de `annotations`. `text` peut n'être qu'un morceau du texte que Rust a lu : `base` est alors
  * sa place dans ce texte (en unités UTF-16), et les zones que ses bords coupent sont rognées. Seules les définitions
  * entières dans le morceau partent avec leurs zones (fin de ligne d'avant, séparation) ; une définition coupée par un

@@ -52,7 +52,7 @@ fn the_zones_of_a_passage_over_two_lines_after_an_emoji_are_in_utf16_units() {
     );
     // Le texte compte 79 unités pour 84 octets : les positions en octets n'auraient pas passé.
     assert_eq!(TEXT.len(), 84);
-    assert_eq!(units().utf16_len(), 79);
+    assert_eq!(TEXT.encode_utf16().count(), 79);
 }
 
 #[test]

@@ -4,7 +4,7 @@ import { DEFAULT_SETTINGS } from "../state/settings";
 import { SETTINGS_CATEGORIES } from "../state/settings-categories";
 import { journalGroup } from "./journal-setting";
 import { openSettings } from "./settings-view";
-import { templatesFolderGroup } from "./templates-setting";
+import { loadingTemplatesFolderGroup } from "./templates-setting";
 import "../theme.css";
 import "../style.css";
 
@@ -55,14 +55,15 @@ function memoryStorage(initial: Record<string, string> = {}) {
   };
 }
 
-function open(storage = memoryStorage()) {
+async function open(storage = memoryStorage()) {
   const dialog = document.createElement("dialog");
   document.body.replaceChildren(dialog);
   const extra = [
-    templatesFolderGroup([], null, () => undefined),
+    loadingTemplatesFolderGroup([], Promise.resolve(null), () => undefined),
     journalGroup([], { folder: "Journal", atLaunch: true }, () => undefined),
   ];
   openSettings(dialog, DEFAULT_SETTINGS, () => undefined, extra, storage);
+  await Promise.resolve();
   return { dialog, storage };
 }
 
@@ -70,8 +71,8 @@ const names = (dialog: HTMLElement) =>
   [...dialog.querySelectorAll("[role=tab]")].map((tab) => tab.textContent);
 
 describe("l'écran de réglages lit ses textes dans le catalogue", () => {
-  it("affiche le français du catalogue, mot pour mot", () => {
-    const { dialog } = open();
+  it("affiche le français du catalogue, mot pour mot", async () => {
+    const { dialog } = await open();
     expect(dialog.querySelector("h2")?.textContent).toBe("Réglages");
     expect(dialog.querySelector(".settings-close")?.getAttribute("aria-label")).toBe("Fermer");
     expect(dialog.querySelector("[role=tablist]")?.getAttribute("aria-label")).toBe(
@@ -94,10 +95,10 @@ describe("l'écran de réglages lit ses textes dans le catalogue", () => {
     ]);
   });
 
-  it("suit la langue de l'interface : titre, catégories, réglages, et le français prend le relais", () => {
+  it("suit la langue de l'interface : titre, catégories, réglages, et le français prend le relais", async () => {
     useCatalog(translatedCatalog());
     setLanguage("en");
-    const { dialog } = open();
+    const { dialog } = await open();
     expect(dialog.querySelector("h2")?.textContent).toBe("Settings");
     expect(dialog.querySelector(".settings-close")?.getAttribute("aria-label")).toBe("Close");
     expect(dialog.querySelector("[role=tablist]")?.getAttribute("aria-label")).toBe(
@@ -111,10 +112,10 @@ describe("l'écran de réglages lit ses textes dans le catalogue", () => {
     expect(dialog.querySelector("#setting-font input + span")?.textContent).toBe("Serif");
   });
 
-  it("range chaque partie dans sa catégorie, quelle que soit la langue", () => {
+  it("range chaque partie dans sa catégorie, quelle que soit la langue", async () => {
     useCatalog(translatedCatalog());
     setLanguage("en");
-    const { dialog } = open();
+    const { dialog } = await open();
     const panel = (index: number) =>
       [...dialog.querySelectorAll(`#settings-panel-${index} legend`)].map((l) => l.textContent);
     expect(panel(0)).toEqual(["Display"]);
@@ -125,10 +126,10 @@ describe("l'écran de réglages lit ses textes dans le catalogue", () => {
     expect(dialog.querySelector("#settings-panel-1 select option")?.textContent).toBe("None");
   });
 
-  it("garde l'identifiant français de la catégorie ouverte, pas son nom traduit", () => {
+  it("garde l'identifiant français de la catégorie ouverte, pas son nom traduit", async () => {
     useCatalog(translatedCatalog());
     setLanguage("en");
-    const { dialog, storage } = open();
+    const { dialog, storage } = await open();
     dialog.querySelector<HTMLButtonElement>("#settings-tab-0")?.click();
     expect(storage.items.get("malorean.settings-tab")).toBe("Affichage");
     dialog.querySelector<HTMLButtonElement>("#settings-tab-1")?.click();
@@ -150,17 +151,17 @@ describe("l'écran de réglages lit ses textes dans le catalogue", () => {
     ]);
   });
 
-  it("rouvre la catégorie gardée avant le changement de langue", () => {
+  it("rouvre la catégorie gardée avant le changement de langue", async () => {
     useCatalog(translatedCatalog());
     setLanguage("en");
-    const { dialog } = open(memoryStorage({ "malorean.settings-tab": "Écriture" }));
+    const { dialog } = await open(memoryStorage({ "malorean.settings-tab": "Écriture" }));
     expect(dialog.querySelector("[aria-selected=true]")?.textContent).toBe("Writing");
   });
 
-  it("dit l'erreur d'un nombre refusé dans la langue", () => {
+  it("dit l'erreur d'un nombre refusé dans la langue", async () => {
     useCatalog(translatedCatalog());
     setLanguage("en");
-    const { dialog } = open();
+    const { dialog } = await open();
     expect(dialog.querySelector(".setting-error")?.textContent).toBe(
       "A whole number between 100 and 100,000.",
     );

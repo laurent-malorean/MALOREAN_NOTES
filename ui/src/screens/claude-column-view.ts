@@ -64,11 +64,7 @@ export interface ClaudeColumnView extends Omit<InputBarView, "showAgents"> {
   showAgents(map: AgentMap): void;
 }
 
-export const checkingClaude = () => CLAUDE_TEXTS.checking();
-export const workingText = () => CLAUDE_TEXTS.working();
 export const stoppedText = () => t("claude-reponse-arretee");
-/** Pourquoi on ne peut pas envoyer : un seul tour à la fois (fiche 0032). */
-export const otherTabRunningText = () => CLAUDE_TEXTS.otherTabRunning();
 export const emptyText = () => CLAUDE_TEXTS.empty();
 
 /** Ce que dit la colonne quand le garde-fou du web a retenu des modifications (fiche 0032). */
