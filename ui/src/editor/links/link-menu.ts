@@ -8,6 +8,7 @@ import { t } from "../../i18n";
 import { matchingLinkable, writtenLink } from "../../state/link-choice";
 import { type LinkTrigger, linkTrigger } from "./link-trigger";
 import "./link-menu.css";
+import { h } from "../../components/base/element";
 
 /** Ce que montre une ligne du menu : l'icône du type, le titre, le dossier. */
 export interface LinkRow {
@@ -33,12 +34,6 @@ interface Open {
   readonly from: number;
   /** Position du curseur. */
   readonly to: number;
-}
-
-function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: string) {
-  const created = document.createElement(tag);
-  created.className = className;
-  return created;
 }
 
 class LinkMenu {
@@ -138,14 +133,14 @@ class LinkMenu {
   }
 
   private build(): HTMLElement {
-    const popup = element("div", "link-menu");
+    const popup = h("div", "link-menu");
     popup.style.visibility = "hidden";
     if (this.open?.trigger.kind === "slash") {
       popup.append(
-        Object.assign(element("div", "link-menu-title"), { textContent: t("editeur-lien-vers") }),
+        Object.assign(h("div", "link-menu-title"), { textContent: t("editeur-lien-vers") }),
       );
     }
-    const list = element("ul", "link-menu-list");
+    const list = h("ul", "link-menu-list");
     list.setAttribute("role", "listbox");
     list.setAttribute(
       "aria-label",
@@ -161,15 +156,14 @@ class LinkMenu {
 
   private line(item: LinkableItem, index: number): HTMLElement {
     const { label, detail, icon } = this.support.row(item);
-    const line = element("li", "link-menu-option");
+    const line = h("li", "link-menu-option");
     line.setAttribute("role", "option");
     line.setAttribute("aria-selected", String(index === this.active));
-    const name = element("span", "link-menu-label");
+    const name = h("span", "link-menu-label");
     if (icon) name.append(icon);
     name.append(label);
     line.append(name);
-    if (detail)
-      line.append(Object.assign(element("span", "link-menu-detail"), { textContent: detail }));
+    if (detail) line.append(Object.assign(h("span", "link-menu-detail"), { textContent: detail }));
     line.addEventListener("click", () => this.choose(item));
     return line;
   }

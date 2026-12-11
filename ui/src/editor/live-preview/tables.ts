@@ -3,6 +3,7 @@
 import { syntaxTree } from "@codemirror/language";
 import { type EditorState, type Range, StateField, type Transaction } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, WidgetType } from "@codemirror/view";
+import { h } from "../../components/base/element";
 import { renderInline } from "./inline";
 import { parseTable, type Table } from "./table";
 
@@ -34,8 +35,7 @@ class TableWidget extends WidgetType {
     return element;
   }
   private cell(row: HTMLTableRowElement, tag: "th" | "td", text: string, column: number) {
-    const cell = document.createElement(tag);
-    cell.append(renderInline(text));
+    const cell = h(tag, "", renderInline(text));
     // Stryker disable next-line StringLiteral: une valeur invalide est ignorée, comme la valeur vide.
     cell.style.textAlign = this.table.alignments[column] ?? "";
     row.append(cell);

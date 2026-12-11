@@ -4,7 +4,7 @@
 // un poids qu'il refuse est signalé sous le champ, qui revient à la dernière valeur gardée quand on le quitte.
 import type { InOutSettingsItem, InOutSizeItem } from "../bridge";
 import { t } from "../i18n";
-import { checkbox } from "../components/base/choice-input";
+import { checkboxRow, numberRow } from "../components/assembled/settings-controls";
 import { h } from "../components/base/element";
 import { SIZES } from "../state/in-out";
 
@@ -14,28 +14,13 @@ export const sizeName = (size: InOutSizeItem): string => size.toUpperCase();
 /** Change les réglages ; dit si Rust les a gardés. */
 export type InOutSettingsChange = (next: InOutSettingsItem) => Promise<boolean>;
 
-function paragraph(id: string, className: string, text: string): HTMLParagraphElement {
-  const element = h("p", className, text);
-  element.id = id;
-  return element;
-}
-
 /** La ligne de la case « Activer l'IN/OUT ». */
 function activeLine(settings: () => InOutSettingsItem, change: InOutSettingsChange): HTMLElement {
-  const box = checkbox({ id: "setting-inOutActive", name: "inOutActive" });
-  box.checked = settings().active;
-  const label = h("label", "", t("in-out-activer"));
-  label.htmlFor = box.id;
-  const help = paragraph(`${box.id}-help`, "setting-help", t("in-out-activer-aide"));
-  box.setAttribute("aria-describedby", help.id);
-  box.addEventListener("change", () => {
-    void change({ ...settings(), active: box.checked }).then((kept) => {
-      if (!kept) box.checked = settings().active;
-    });
-  });
-  const line = h("div", "setting setting-row");
-  line.append(label, box, help);
-  return line;
+  return checkboxRow({
+    ...{ id: "setting-inOutActive", name: "inOutActive", checked: settings().active },
+    ...{ label: t("in-out-activer"), help: t("in-out-activer-aide") },
+    change: (active) => change({ ...settings(), active }),
+  }).element;
 }
 
 /** La ligne du poids d'une taille : un entier ; un poids refusé par Rust est signalé. */
@@ -44,38 +29,17 @@ function weightLine(
   settings: () => InOutSettingsItem,
   change: InOutSettingsChange,
 ): HTMLElement {
-  const input = document.createElement("input");
-  input.id = `setting-inOutWeight-${size}`;
-  input.name = input.id;
-  input.inputMode = "numeric";
-  input.value = String(settings().weights[size]);
-  const label = h("label", "", t("in-out-poids", { taille: sizeName(size) }));
-  label.htmlFor = input.id;
-  const help = paragraph(`${input.id}-help`, "setting-help", t("in-out-poids-aide"));
-  const error = paragraph(`${input.id}-error`, "setting-error", t("in-out-poids-invalide"));
-  input.setAttribute("aria-describedby", `${help.id} ${error.id}`);
-  const showValid = (valid: boolean) => {
-    input.setAttribute("aria-invalid", String(!valid));
-    error.hidden = valid;
-  };
-  showValid(true);
-  input.addEventListener("input", () => {
-    const typed = input.value.trim();
-    if (!/^\d{1,9}$/.test(typed)) return showValid(false);
-    const next = { ...settings(), weights: { ...settings().weights, [size]: Number(typed) } };
-    void change(next).then((kept) => {
-      // Une réponse d'avant une autre frappe ne dit rien de ce qui est tapé maintenant.
-      if (input.value.trim() === typed) showValid(kept);
-    });
+  const id = `setting-inOutWeight-${size}`;
+  return numberRow({
+    ...{ id, name: id, label: t("in-out-poids", { taille: sizeName(size) }) },
+    ...{ help: t("in-out-poids-aide"), error: t("in-out-poids-invalide") },
+    value: () => settings().weights[size],
+    change: (typed) => {
+      const weight = typed.trim();
+      if (!/^\d{1,9}$/.test(weight)) return false;
+      return change({ ...settings(), weights: { ...settings().weights, [size]: Number(weight) } });
+    },
   });
-  input.addEventListener("change", () => {
-    if (input.getAttribute("aria-invalid") !== "true") return;
-    input.value = String(settings().weights[size]);
-    showValid(true);
-  });
-  const line = h("div", "setting setting-row");
-  line.append(label, input, help, error);
-  return line;
 }
 
 /**

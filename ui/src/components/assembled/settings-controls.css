@@ -27,6 +27,20 @@
   grid-column: 1 / -1;
 }
 
+/* Case à cocher en tête (`checkboxRow`, disposition `leading`) : la case puis son nom, l'aide dessous, alignée sur le nom */
+.setting-leading {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--space-s);
+}
+.setting-leading > input {
+  width: auto;
+  margin: 0;
+}
+.setting-leading > .setting-help {
+  grid-column: 2;
+}
+
 /* Chaque police se montre dans sa propre police (boutons segmentés : `segmented.css`) */
 .segmented[data-field="font"] [data-value="serif"] span {
   font-family: var(--serif);

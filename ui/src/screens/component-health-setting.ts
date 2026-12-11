@@ -6,6 +6,7 @@ import { textButton } from "../components/base/button";
 import { t } from "../i18n";
 import { healthLine } from "../state/component-health";
 import "./component-health.css";
+import { h } from "../components/base/element";
 
 /** Où en est la vérification. */
 export type HealthState =
@@ -19,51 +20,36 @@ export interface ComponentHealthSetting {
   show(state: HealthState): void;
 }
 
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const created = document.createElement(tag);
-  created.className = className;
-  if (text !== undefined) created.textContent = text;
-  return created;
-}
-
 /** Une ligne de la liste : le nom du composant, son état (pastille et mot) et la raison. */
 function row(item: ComponentHealthItem): HTMLElement {
   const line = healthLine(item);
-  const li = element("li", "component-health-row");
+  const li = h("li", "component-health-row");
   li.dataset["component"] = item.component;
-  const status = element("span", "component-health-status", line.statusText);
+  const status = h("span", "component-health-status", line.statusText);
   status.dataset["status"] = line.status;
   li.append(
-    element("span", "component-health-name", line.name),
+    h("span", "component-health-name", line.name),
     status,
-    element("span", "component-health-reason", line.reason),
+    h("span", "component-health-reason", line.reason),
   );
   return li;
 }
 
 /** La partie, au repos : `check` lance la vérification. */
 export function componentHealthGroup(check: () => void): ComponentHealthSetting {
-  const fieldset = element("fieldset", "component-health");
-  const legend = element("legend", "", t("reglages-composants-titre"));
-  const purpose = element("p", "setting-help", t("reglages-composants-objet"));
+  const fieldset = h("fieldset", "component-health");
+  const legend = h("legend", "", t("reglages-composants-titre"));
+  const purpose = h("p", "setting-help", t("reglages-composants-objet"));
   const button = textButton(t("reglages-composants-verifier"), {
     look: "tool",
     help: t("reglages-composants-verifier-aide"),
   });
   button.addEventListener("click", check);
-  const reading = element(
-    "p",
-    "setting-help component-health-reading",
-    t("reglages-composants-lecture"),
-  );
+  const reading = h("p", "setting-help component-health-reading", t("reglages-composants-lecture"));
   reading.setAttribute("role", "status");
-  const list = element("ul", "component-health-list");
+  const list = h("ul", "component-health-list");
   list.setAttribute("aria-label", t("reglages-composants-liste"));
-  const error = element("p", "setting-error");
+  const error = h("p", "setting-error");
   error.setAttribute("role", "alert");
   fieldset.append(legend, purpose, button, reading, list, error);
   const show = (state: HealthState) => {

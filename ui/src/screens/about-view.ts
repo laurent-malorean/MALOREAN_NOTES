@@ -4,17 +4,11 @@ import icon from "../assets/app-icon.png";
 import { t } from "../i18n";
 import packageInfo from "../../package.json";
 import { textButton } from "../components/base/button";
+import { h } from "../components/base/element";
 import { reachable } from "../components/base/reachable";
 
 /** Le site de MALOREAN. */
 export const MALOREAN_SITE = "https://malorean.net";
-
-function paragraph(className: string, text: string): HTMLParagraphElement {
-  const element = document.createElement("p");
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
 
 /** Ouvre la fenêtre « À propos » dans `dialog` ; `openWebAddress` ouvre le site dans le navigateur. */
 export function openAbout(dialog: HTMLDialogElement, openWebAddress: (address: string) => void) {
@@ -39,9 +33,9 @@ export function openAbout(dialog: HTMLDialogElement, openWebAddress: (address: s
   form.method = "dialog";
   form.append(
     image,
-    paragraph("about-name", t("commun-nom-application")),
-    paragraph("about-version", t("fenetre-version", { version: packageInfo.version })),
-    paragraph("about-author", t("fenetre-auteur")),
+    h("p", "about-name", t("commun-nom-application")),
+    h("p", "about-version", t("fenetre-version", { version: packageInfo.version })),
+    h("p", "about-author", t("fenetre-auteur")),
     site,
     buttons,
   );

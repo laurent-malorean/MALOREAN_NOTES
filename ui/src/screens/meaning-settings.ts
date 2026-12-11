@@ -5,6 +5,7 @@ import { downloadProgress } from "./download-progress";
 import { indexBar } from "./index-bar";
 import { textButton } from "../components/base/button";
 import { radioButton } from "../components/base/choice-input";
+import { h } from "../components/base/element";
 
 /** Ce que les réglages du sens peuvent demander. */
 export interface MeaningSettingsActions {
@@ -21,13 +22,6 @@ export interface MeaningSettingsView {
   readonly lines: readonly string[];
   /** L'avancement de l'index de sens, en pourcentage ; rien tant qu'il n'est pas lu. */
   readonly percent: number | null;
-}
-
-function text(tag: "span" | "p", className: string, content: string): HTMLElement {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.textContent = content;
-  return element;
 }
 
 function button(label: string, name: string, act: () => void): HTMLButtonElement {
@@ -62,9 +56,9 @@ function modelLine(row: ModelRow, actions: MeaningSettingsActions): HTMLElement 
   label.textContent = row.label;
   const line = document.createElement("div");
   line.className = "meaning-model";
-  line.append(radio, label, text("span", "meaning-weight", row.weight));
-  line.append(text("span", "meaning-status", row.status));
-  if (row.used) line.append(text("span", "meaning-used", t("reglages-sens-utilise")));
+  line.append(radio, label, h("span", "meaning-weight", row.weight));
+  line.append(h("span", "meaning-status", row.status));
+  if (row.used) line.append(h("span", "meaning-used", t("reglages-sens-utilise")));
   line.append(action(row, actions));
   return line;
 }
@@ -78,11 +72,11 @@ export function renderMeaningSettings(
   const legend = document.createElement("legend");
   legend.textContent = t("reglages-groupe-sens");
   if (view.rows.length === 0)
-    return fieldset.replaceChildren(legend, text("p", "setting-help", t("reglages-sens-lecture")));
+    return fieldset.replaceChildren(legend, h("p", "setting-help", t("reglages-sens-lecture")));
   const index = document.createElement("div");
   index.className = "meaning-index";
   if (view.percent !== null) index.append(indexBar(t("reglages-sens-barre"), view.percent));
-  index.append(...view.lines.map((line) => text("p", "setting-help", line)));
+  index.append(...view.lines.map((line) => h("p", "setting-help", line)));
   const rebuild = textButton(t("reglages-sens-reconstruire"), { look: "tool" });
   rebuild.addEventListener("click", actions.rebuild);
   fieldset.replaceChildren(

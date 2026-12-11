@@ -25,6 +25,7 @@ import {
 import "./pdf-reader.css";
 import { iconButton } from "../../components/base/button";
 import { composingKey } from "../../components/base/composition";
+import { h } from "../../components/base/element";
 
 export interface PdfReaderOptions {
   /** Le nom du fichier, pour le lecteur d'écran. */
@@ -55,15 +56,6 @@ function failureText(reason: PdfFailure): string {
   }
 }
 
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-): HTMLElementTagNameMap[K] {
-  const created = document.createElement(tag);
-  created.className = className;
-  return created;
-}
-
 /** Un bouton-icône : son nom d'aide (et son raccourci) dit ce qu'il fait. */
 function readerButton(
   icon: SVGElement,
@@ -82,16 +74,16 @@ function readerButton(
 const zoomValue = (choice: ZoomChoice) => String(choice);
 
 class Reader implements PdfReader {
-  readonly element = element("div", "pdf-reader");
+  readonly element = h("div", "pdf-reader");
   private readonly previous: HTMLButtonElement;
   private readonly next: HTMLButtonElement;
-  private readonly pageInput = element("input", "pdf-reader-page-input");
-  private readonly pageTotal = element("span", "pdf-reader-page-total");
+  private readonly pageInput = h("input", "pdf-reader-page-input");
+  private readonly pageTotal = h("span", "pdf-reader-page-total");
   private readonly zoomOut: HTMLButtonElement;
   private readonly zoomIn: HTMLButtonElement;
-  private readonly zoomList = element("select", "pdf-reader-zoom");
-  private readonly area = element("div", "pdf-reader-pages");
-  private readonly message = element("p", "pdf-reader-message");
+  private readonly zoomList = h("select", "pdf-reader-zoom");
+  private readonly area = h("div", "pdf-reader-pages");
+  private readonly message = h("p", "pdf-reader-message");
   private readonly places: HTMLElement[] = [];
   private readonly canvases = new Map<number, { canvas: HTMLCanvasElement; zoom: number }>();
   private readonly renders = new Map<number, PageRender>();
@@ -141,7 +133,7 @@ class Reader implements PdfReader {
   }
 
   private buildBar(open: HTMLButtonElement): HTMLElement {
-    const bar = element("div", "pdf-reader-bar");
+    const bar = h("div", "pdf-reader-bar");
     bar.setAttribute("role", "toolbar");
     this.pageInput.type = "text";
     this.pageInput.inputMode = "numeric";
@@ -165,11 +157,11 @@ class Reader implements PdfReader {
       const value = this.zoomList.value;
       this.setZoom(value === "auto" || value === "width" ? value : Number(value));
     });
-    const pages = element("span", "pdf-reader-pages-group");
+    const pages = h("span", "pdf-reader-pages-group");
     pages.append(this.previous, this.pageInput, this.pageTotal, this.next);
-    const zoom = element("span", "pdf-reader-zoom-group");
+    const zoom = h("span", "pdf-reader-zoom-group");
     zoom.append(this.zoomOut, this.zoomList, this.zoomIn);
-    const spacer = element("span", "pdf-reader-spacer");
+    const spacer = h("span", "pdf-reader-spacer");
     bar.append(pages, spacer, zoom, open);
     return bar;
   }
@@ -198,7 +190,7 @@ class Reader implements PdfReader {
     this.message.hidden = true;
     this.area.hidden = false;
     document.pages.forEach((size, index) => {
-      const place = element("div", "pdf-reader-page");
+      const place = h("div", "pdf-reader-page");
       place.dataset["page"] = String(index + 1);
       place.setAttribute("role", "img");
       place.setAttribute("aria-label", t("editeur-pdf-page-numero", { numero: index + 1 }));
@@ -282,7 +274,7 @@ class Reader implements PdfReader {
       size.width * this.zoom,
       size.height * this.zoom,
     );
-    const canvas = element("canvas", "pdf-reader-canvas");
+    const canvas = h("canvas", "pdf-reader-canvas");
     const zoom = this.zoom;
     const render = document.render(number, canvas, zoom, ratio);
     this.renders.set(number, render);

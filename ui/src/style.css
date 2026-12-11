@@ -2255,7 +2255,7 @@ input.dictating {
   display: block;
   padding: var(--space-s) var(--space-s);
 }
-/* Une case à cocher, suivie de son nom sur la même ligne. */
+/* Une case à cocher, suivie de son nom sur la même ligne (jours actifs du reporting ; une ligne de réglage : `.setting-leading`). */
 .setting-check {
   display: flex;
   align-items: center;
@@ -3145,18 +3145,6 @@ button.claude-chip:hover {
   border-color: var(--accent);
   outline: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
   outline-offset: 1px;
-}
-.voice-beeps {
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: var(--space-s);
-}
-.voice-beeps input {
-  width: auto;
-  margin: 0;
-}
-.voice-beeps .setting-help {
-  grid-column: 2;
 }
 
 /* Réglages, partie « Reporting » : les sept cases des jours actifs, sur une ou deux lignes ; la case grisée (le dernier jour actif) dit sa raison dessous */
