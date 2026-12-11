@@ -34,7 +34,9 @@ impl fmt::Display for InboxError {
             Self::NotAnItem => f.write_str("Cette note n'est pas un élément de l'Inbox."),
             Self::Gone => f.write_str("Cet élément n'est plus dans l'Inbox."),
             Self::NotAText => f.write_str("Cet élément n'est pas un texte."),
-            Self::NotPastableHere => f.write_str("Cet élément ne se colle pas ici."),
+            Self::NotPastableHere => f.write_str(
+                "Cet élément ne se colle pas ici : il reste dans l'Inbox. Une image ou un PDF se colle dans une note.",
+            ),
         }
     }
 }
@@ -87,7 +89,7 @@ mod tests {
                 "Cette note n'est pas un élément de l'Inbox.",
                 "Cet élément n'est plus dans l'Inbox.",
                 "Cet élément n'est pas un texte.",
-                "Cet élément ne se colle pas ici.",
+                "Cet élément ne se colle pas ici : il reste dans l'Inbox. Une image ou un PDF se colle dans une note.",
             ]
         );
     }
