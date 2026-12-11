@@ -68,6 +68,7 @@ export * from "./claude";
 export * from "./codex";
 export * from "./favorites";
 export * from "./in-out";
+export * from "./inbox";
 export * from "./index-status";
 export * from "./language";
 export * from "./mcp-servers";

@@ -24,6 +24,7 @@ const CATEGORY_ICONS: Readonly<Record<string, AppIcon>> = {
   Écriture: "edit",
   Favoris: "star",
   "IN/OUT": "in-out",
+  Inbox: "inbox",
   "Saisie vocale": "microphone",
   "Journal technique": "lines",
   Claude: "claude",

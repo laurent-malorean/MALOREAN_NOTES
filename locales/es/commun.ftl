@@ -127,3 +127,6 @@ commun-niveau-de-zoom = Nivel de zoom
 commun-tout-afficher = Mostrar todo
 commun-mois = Mes
 commun-mois-annee = { $mois } de { $annee }
+
+# Un fichier illisible et sa raison, dans les encadrés des éléments laissés de côté (IN/OUT, Inbox)
+commun-fichier-illisible = { $chemin }: { $raison }

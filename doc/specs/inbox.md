@@ -108,6 +108,15 @@ Il s'ouvre dans la zone de contenu par l'entrée « Inbox » de la barre latéra
 - un élément : son aperçu (§ 7), son moment d'ajout, et ses boutons « Couper » et « Supprimer » ;
 - **état vide** : un texte qui dit que l'Inbox est vide et comment y jeter quelque chose.
 
+### 9.2 Détails tranchés à la réalisation des écrans (11/12/2026)
+
+- **En-tête d'une semaine** : « Semaine 50 », ses jours écrits par la langue de l'interface (« 7–13 décembre », « 30 novembre – 6 décembre » ; la maquette écrivait « 7 au 13 décembre »), la marque « cette semaine » pour la semaine en cours, puis son nombre d'éléments. Les semaines sont celles de la norme ISO 8601 (l'année d'une semaine est celle de son jeudi).
+- **Moment d'ajout** d'une carte : « aujourd'hui, 08:15 », « hier, 18:30 », sinon le jour et l'heure (« mardi 8 déc., 18:30 ») ; l'année s'y ajoute pour une autre année.
+- **Une adresse web** dont la page n'a pas été lue (titre absent) : l'adresse seule et « Aperçu indisponible » ; la lecture de la page (titre, résumé, image) reste à faire côté Rust.
+- **Un PDF** s'ouvre en grand sur fond noir, dans le lecteur de PDF de l'application (comme une image), avec « Supprimer » ; sa vignette est sa première page.
+- **« Couper »** n'apparaît ni sur les cartes ni dans les fenêtres tant que le couper-coller (§ 8.2) n'est pas fait : un bouton qui ne fait rien tromperait. Il viendra avec lui.
+- **Ce qui ferme l'écran** : une note qui s'ouvre, ou un clic sur Favoris, l'IN/OUT, Récentes, un dossier, une étiquette ou la corbeille ; l'IN/OUT et l'Inbox se ferment l'un l'autre.
+
 ## 10. Les IA
 
 Les IA (outils MCP, Claude) peuvent **seulement ajouter** un élément à l'Inbox, avec les mêmes règles que l'écran (Inbox non activée refusée, fichiers refusés de même). Elles ne lisent, ne coupent, ni ne suppriment les éléments. La page de cet outil s'ajoute à `doc/mcp/`.

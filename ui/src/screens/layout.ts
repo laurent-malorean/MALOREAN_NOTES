@@ -30,9 +30,14 @@ export interface Layout {
   /** Le choix du tri de la liste, au-dessus de la liste des notes. */
   readonly noteOrder: HTMLSelectElement;
   readonly newFolderButton: HTMLButtonElement;
-  /** L'entrée « Favoris », en tête de la barre latérale, au-dessus de « IN/OUT » : ouvre la note des favoris. */
+  /** L'entrée « Favoris », en tête de la barre latérale, au-dessus de « Inbox » : ouvre la note des favoris. */
   readonly favoritesButton: HTMLButtonElement;
-  /** L'entrée « IN/OUT », juste sous « Favoris » : ouvre l'écran de l'IN/OUT, ou ses réglages s'il n'est pas activé. */
+  /**
+   * L'entrée « Inbox », juste sous « Favoris », avec son compteur (`.inbox-count`) : ouvre l'écran de l'Inbox, ou ses
+   * réglages si elle n'est pas activée.
+   */
+  readonly inboxButton: HTMLButtonElement;
+  /** L'entrée « IN/OUT », sous « Inbox » : ouvre l'écran de l'IN/OUT, ou ses réglages s'il n'est pas activé. */
   readonly inOutButton: HTMLButtonElement;
   readonly trashButton: HTMLButtonElement;
   /** Le champ de recherche, dans la bande du haut, rangé à droite, avant le bloc d'outils d'affichage. */
@@ -122,6 +127,7 @@ const foldersHtml = (): string => `
         </header>
         <nav class="side-shortcuts">
           ${buttonSlot("favorites")}
+          ${buttonSlot("inbox")}
           ${buttonSlot("inOut")}
           ${buttonSlot("recent")}
         </nav>
@@ -228,6 +234,13 @@ const sideEntry = (
     key,
   );
 
+/** Le compteur de l'entrée « Inbox » : une pastille grise, cachée tant qu'il n'y a rien à compter (lu par l'entrée). */
+function inboxCount(): HTMLSpanElement {
+  const count = part("inbox-count", "", true);
+  count.hidden = true;
+  return count;
+}
+
 /** Les boutons des gabarits, faits par le composant bouton, chacun posé à son emplacement (fiche 0164). */
 function layoutButtons(): Record<string, HTMLButtonElement> {
   const switcher = textButton([part("workspace-name", "")], { className: "workspace-switcher" });
@@ -244,6 +257,10 @@ function layoutButtons(): Record<string, HTMLButtonElement> {
     workspaceSwitcher: switcher,
     favorites: sideEntry("favorites", "star", t("commun-favoris"), {
       help: t("fenetre-favoris-aide"),
+    }),
+    inbox: sideEntry("inbox", "inbox", t("commun-type-inbox"), {
+      help: t("inbox-entree-aide"),
+      after: [inboxCount()],
     }),
     inOut: sideEntry("inOut", "in-out", t("commun-type-in-out"), {
       help: t("in-out-entree-aide"),
@@ -292,7 +309,7 @@ export function createLayout(root: HTMLElement): Layout {
     noteOrder: find(".note-order select"),
     newFolderButton: find("[data-new-folder]"),
     ...{ favoritesButton: find("[data-favorites]"), inOutButton: find("[data-in-out]") },
-    trashButton: find("[data-trash]"),
+    ...{ inboxButton: find("[data-inbox]"), trashButton: find("[data-trash]") },
     searchField: find(".search-field"),
     searchWindow: find(".search-window"),
     searchBackdrop: find(".search-backdrop"),

@@ -1,5 +1,5 @@
 // Essai de l'application réelle (fiche 0054) : l'IN/OUT dans la vraie fenêtre, sur le vrai disque (spécification
-// `doc/specs/in-out.md`). L'entrée « IN/OUT », sous Favoris, ouvre les réglages sur la catégorie « IN/OUT » tant qu'il
+// `doc/specs/in-out.md`). L'entrée « IN/OUT », sous l'Inbox, ouvre les réglages sur la catégorie « IN/OUT » tant qu'il
 // n'est pas activé ; activé, elle pose l'écran sur la zone de contenu, sans rien qui le recouvre. Un IN ajouté par la
 // fenêtre d'action s'écrit dans `in-out/` et paraît dans la liste ; le dossier `in-out` ne se montre pas dans l'arbre ;
 // « Supprimer » le retire ; une note qui s'ouvre ferme l'écran. L'IN/OUT est désactivé à la fin.
@@ -21,10 +21,10 @@ const rows = () => findAll<HTMLButtonElement>(".in-out-screen .in-out-row");
 
 async function openSettingsFirst(trial: Trial): Promise<boolean> {
   const sideEntry = entry();
-  trial.check("l'entrée « IN/OUT » est dans la barre latérale, sous Favoris", sideEntry !== null);
+  trial.check("l'entrée « IN/OUT » est dans la barre latérale, sous l'Inbox", sideEntry !== null);
   if (sideEntry === null) return false;
-  const favorites = find(".folders [data-favorites]");
-  trial.check("juste sous Favoris", sideEntry.previousElementSibling === favorites);
+  const inbox = find(".folders [data-inbox]");
+  trial.check("juste sous l'Inbox", sideEntry.previousElementSibling === inbox);
   sideEntry.click();
   const tab = await until(
     "la catégorie « IN/OUT » des réglages",

@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { waitForNote } from "../journey";
 
-// Les douze écrans de la régression visuelle (fiche 0175) : un espace de travail figé (faux Rust des parcours),
+// Les treize écrans de la régression visuelle (fiche 0175) : un espace de travail figé (faux Rust des parcours),
 // une heure figée, puis, pour chaque écran, les gestes qui l'ouvrent et l'état qu'on attend avant la photo.
 
 type Notes = Record<string, { content: string; modified: number }>;
@@ -297,6 +297,55 @@ export const SCREENS: Screen[] = [
       });
       await page.locator(".folders").getByRole("button", { name: "IN/OUT" }).click();
       await expect(page.locator(".in-out-row")).toHaveCount(5);
+    },
+  },
+  {
+    name: "inbox",
+    size: { width: 1500, height: 900 },
+    open: async (page) => {
+      await page.evaluate(() => {
+        const empty = {
+          ...{ text: null, preview: [], address: null, title: null, summary: null, site: null },
+          ...{ image: null, file: null, fileName: null },
+        };
+        const text = (path: string, added: string, lines: string[]) => ({
+          ...empty,
+          ...{ path, kind: "text", added, text: lines.join("\n"), preview: lines },
+        });
+        const items = [
+          text("inbox/2026-11-30-0815.md", "2026-11-30T08:15", [
+            "# Idée : trier la liste par couleur",
+            "Pouvoir trier la liste des notes par couleur, puis par date.",
+            "- garder l'ordre choisi d'une session à l'autre",
+          ]),
+          {
+            ...empty,
+            ...{ path: "inbox/2026-11-28-0942.md", kind: "webAddress", added: "2026-11-28T09:42" },
+            ...{ address: "https://www.inkandswitch.com/local-first/", site: "inkandswitch.com" },
+            title: "Local-first software: you own your data, in spite of the cloud",
+            summary:
+              "Cloud apps like Google Docs and Trello are popular because they enable real-time collaboration.",
+          },
+          {
+            ...empty,
+            ...{ path: "inbox/2026-11-27-1210.md", kind: "pdf", added: "2026-11-27T12:10" },
+            ...{ file: "inbox/2026-11-27-1210.assets/facture.pdf", fileName: "facture.pdf" },
+          },
+          {
+            ...empty,
+            ...{ path: "inbox/2026-11-25-1830.md", kind: "webAddress", added: "2026-11-25T18:30" },
+            address: "https://example.org/article-sans-apercu",
+          },
+          text("inbox/2025-12-22-1003.md", "2025-12-22T10:03", [
+            "Liste de lectures 2026",
+            "1. Crafting Interpreters",
+          ]),
+        ];
+        sessionStorage.setItem("fake.inbox-settings", JSON.stringify({ active: true }));
+        sessionStorage.setItem("fake.inbox-items", JSON.stringify(items));
+      });
+      await page.locator(".folders [data-inbox]").click();
+      await expect(page.locator(".inbox-item")).toHaveCount(5);
     },
   },
 ];

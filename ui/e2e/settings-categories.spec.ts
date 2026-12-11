@@ -27,6 +27,7 @@ test("change de catégorie à la souris et au clavier, et rouvre la dernière ca
     "Écriture",
     "Favoris",
     "IN/OUT",
+    "Inbox",
     "Saisie vocale",
     "Journal technique",
     "Claude",

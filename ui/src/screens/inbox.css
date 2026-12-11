@@ -1,0 +1,397 @@
+/* L'écran de l'Inbox (spécification `doc/specs/inbox.md` § 9.1, maquette validée le 10/12/2026) : posé sur la zone de
+   contenu, au-dessus des colonnes d'édition, comme celui de l'IN/OUT ; le titre en haut, le reste défile, dans une
+   colonne centrée de `--inbox-list-width` au plus. Couleurs, polices, tailles et espacements viennent du thème. */
+.inbox-screen {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-floating);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--ui-label-size);
+  outline: none;
+}
+.inbox-screen[hidden] {
+  display: none;
+}
+.inbox-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-s);
+  padding: var(--space-m) var(--space-xl);
+  border-bottom: 1px solid var(--border);
+}
+.inbox-title {
+  margin: 0;
+  font-size: var(--ui-heading-size);
+}
+.inbox-count-text {
+  color: var(--muted);
+}
+.inbox-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-l) var(--space-xl) var(--space-xl);
+}
+.inbox-inner {
+  max-width: var(--inbox-list-width);
+  margin: 0 auto;
+}
+
+/* Le champ « Écrire » : une ligne qui grandit avec le texte, jusqu'à `--inbox-write-max-height`, puis défile. */
+.inbox-write {
+  margin-bottom: var(--space-l);
+  background: var(--inbox-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
+}
+.inbox-write:focus-within {
+  border-color: var(--focus-ring-color);
+  box-shadow: 0 0 0 1px var(--focus-ring-color);
+}
+.inbox-write-field {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--inbox-write-min-height);
+  max-height: var(--inbox-write-max-height);
+  padding: var(--space-s) var(--space-m) var(--space-xs);
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--ui-text-size);
+  line-height: var(--ui-line-height);
+  resize: none;
+  outline: none;
+}
+.inbox-write-field::placeholder {
+  color: var(--muted);
+}
+.inbox-write-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-s) var(--space-s) var(--space-m);
+}
+.inbox-write-help {
+  flex: 1 1 12rem;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--ui-small-size);
+}
+.inbox-write-add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  margin-left: auto;
+  white-space: nowrap;
+}
+.inbox-write-shortcut {
+  font-family: var(--sans);
+  font-size: var(--ui-detail-size);
+  opacity: 0.8;
+}
+
+/* Les groupes : l'année, puis chaque semaine. */
+.inbox-year {
+  margin: var(--space-l) 0 var(--space-xs);
+  color: var(--muted);
+  font-size: var(--ui-small-size);
+  font-weight: var(--weight-strong);
+  letter-spacing: 0.04em;
+}
+.inbox-list > .inbox-year:first-child {
+  margin-top: 0;
+}
+.inbox-week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-s);
+  margin: var(--space-m) 0 var(--space-s);
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--ui-small-size);
+  font-weight: var(--weight-normal);
+}
+.inbox-week-number {
+  color: var(--text);
+  font-size: var(--ui-label-size);
+  font-weight: var(--weight-strong);
+}
+.inbox-week-now {
+  padding: 0 var(--space-xs);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-small);
+  color: var(--accent);
+  font-size: var(--ui-detail-size);
+  font-weight: var(--weight-strong);
+}
+.inbox-week-count {
+  margin-left: auto;
+}
+
+/* La carte d'un élément : le bouton qui l'ouvre (vignette et texte), puis « Supprimer » au survol et au focus. */
+.inbox-item {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  margin-bottom: var(--space-s);
+  background: var(--inbox-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
+}
+.inbox-item:hover {
+  background: var(--inbox-card-hover);
+}
+.inbox-item-open {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-m);
+  min-width: 0;
+  padding: var(--space-s);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-medium);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.inbox-item-open:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+.inbox-thumb {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--inbox-thumb-width);
+  height: var(--inbox-thumb-height);
+  overflow: hidden;
+  background: var(--inbox-thumb);
+  border-radius: var(--radius-small);
+  color: var(--muted);
+}
+.inbox-thumb > svg {
+  width: var(--inbox-thumb-icon-size);
+  height: var(--inbox-thumb-icon-size);
+  stroke-width: 1.6;
+}
+.inbox-thumb > img,
+.inbox-thumb > canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.inbox-thumb > canvas {
+  object-fit: contain;
+  background: var(--pdf-page-background, var(--bg));
+}
+.inbox-item-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+.inbox-item-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--muted);
+  font-size: var(--ui-small-size);
+}
+.inbox-item-meta > svg {
+  flex: none;
+  width: var(--inbox-meta-icon-size);
+  height: var(--inbox-meta-icon-size);
+  stroke-width: 1.6;
+}
+.inbox-item-added {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.inbox-item-title {
+  overflow: hidden;
+  font-size: var(--ui-text-size);
+  font-weight: var(--weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inbox-item-lines {
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: var(--ui-line-height);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+.inbox-item-line {
+  display: block;
+}
+.inbox-item-dim {
+  color: var(--muted);
+}
+.inbox-item-address {
+  overflow: hidden;
+  color: var(--accent);
+  font-size: var(--ui-small-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inbox-item-alone {
+  font-size: var(--ui-label-size);
+}
+.inbox-item-actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-s) var(--space-s) var(--space-s) 0;
+  opacity: 0;
+}
+.inbox-item:hover .inbox-item-actions,
+.inbox-item:focus-within .inbox-item-actions {
+  opacity: 1;
+}
+.inbox-item-remove {
+  width: var(--target-size);
+  height: var(--target-size);
+}
+.inbox-item-remove:hover {
+  color: var(--danger);
+}
+.inbox-item-remove svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Les éléments illisibles, comme les fichiers illisibles de l'IN/OUT. */
+.inbox-unreadable {
+  margin-bottom: var(--space-l);
+  padding: var(--space-s) var(--space-m);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-medium);
+}
+.inbox-unreadable-title {
+  margin: 0 0 var(--space-xs);
+  color: var(--warning);
+  font-weight: var(--weight-strong);
+}
+.inbox-unreadable-list {
+  margin: 0;
+  padding-left: var(--space-l);
+}
+.inbox-unreadable-file {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* L'état vide. */
+.inbox-empty {
+  padding: calc(2 * var(--space-2xl)) var(--space-l);
+  color: var(--muted);
+  text-align: center;
+}
+.inbox-empty > svg {
+  display: block;
+  width: var(--inbox-empty-icon-size);
+  height: var(--inbox-empty-icon-size);
+  margin: 0 auto var(--space-s);
+  opacity: 0.6;
+  stroke-width: 1.6;
+}
+.inbox-empty > p {
+  margin: 0;
+}
+.inbox-empty-title {
+  color: var(--text);
+  font-weight: var(--weight-strong);
+}
+
+/* Le cadre de dépôt, pendant qu'on glisse des fichiers sur l'écran. */
+.inbox-drop {
+  position: absolute;
+  inset: var(--space-s);
+  z-index: var(--layer-content);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  background: var(--inbox-drop);
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-large);
+  color: var(--text);
+  font-size: var(--ui-text-size);
+  font-weight: var(--weight-strong);
+  pointer-events: none;
+}
+.inbox-drop[hidden] {
+  display: none;
+}
+.inbox-drop > svg {
+  width: var(--inbox-drop-icon-size);
+  height: var(--inbox-drop-icon-size);
+  color: var(--accent);
+  stroke-width: 1.6;
+}
+.inbox-drop-detail {
+  color: var(--muted);
+  font-size: var(--ui-label-size);
+  font-weight: var(--weight-normal);
+}
+
+/* Réglages : le dossier de l'Inbox, en lecture seule, à la place d'un champ. */
+.setting-row > .inbox-settings-folder {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: var(--space-xs) var(--space-s);
+  background: var(--side-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--ui-small-size);
+}
+
+/* Le compteur de l'entrée « Inbox » de la barre latérale : une pastille grise, absente quand l'Inbox est vide. */
+.inbox-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--inbox-count-min-width);
+  height: var(--inbox-count-height);
+  margin-left: auto;
+  padding: 0 var(--space-xs);
+  background: var(--inbox-count-background);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-size: var(--ui-detail-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-strong);
+}
+.inbox-count[hidden] {
+  display: none;
+}
+
+/* La fenêtre d'un texte : l'éditeur prend toute la hauteur du corps de la fenêtre d'action. */
+.inbox-text-editor {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.inbox-text-editor > .cm-editor {
+  flex: 1 1 auto;
+  min-height: 100%;
+}

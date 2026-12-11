@@ -241,7 +241,9 @@ export type MenuIcon =
   | "zoom-selection"
   | "palette"
   | "microphone"
-  | "annotate";
+  | "annotate"
+  | "inbox"
+  | "pdf";
 
 /** Les deux dessins du bouton des panneaux latéraux, dans la bande du haut : panneau plein (montrés), vide (cachés). */
 export type WindowIcon = "side-panels-shown" | "side-panels-hidden";
@@ -351,6 +353,10 @@ const APP_ICON_PATHS: Record<AppIcon, readonly string[]> = {
   "zoom-selection": CANVAS_ICON_PATHS.focus,
   // Une bulle de dialogue (petite queue en bas à gauche) et une ligne de texte dedans (maquette validée le 08/12/2026).
   annotate: ["M4 5h16v11H9l-5 4z", "M8 10.5h8"],
+  // Un bac de réception : le bac et son creux (maquette de l'Inbox validée le 10/12/2026).
+  inbox: ["M3 13l3-8h12l3 8v6H3z", "M3 13h5l1.5 2.5h5L16 13h5"],
+  // Une feuille au coin plié et une page de texte en lignes serrées : un document à lire tel quel.
+  pdf: [SHEET, "M14 3v5h5", "M9 11h3", "M9 14h6", "M9 17h6", "M9 11v6"],
 };
 
 /** Tous les noms du jeu. */

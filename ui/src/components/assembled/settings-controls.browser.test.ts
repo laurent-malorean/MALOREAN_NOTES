@@ -167,7 +167,7 @@ describe("curseur de la taille du texte", () => {
 describe("la langue et les autres réglages à liste", () => {
   it("gardent leur liste déroulante, nom et aide à gauche, liste à droite", () => {
     const { dialog } = open();
-    dialog.querySelectorAll<HTMLElement>("[role=tab]")[6]?.click();
+    dialog.querySelectorAll<HTMLElement>("[role=tab]")[7]?.click();
     const select = dialog.querySelector<HTMLSelectElement>("select[name=claudeChangesAfterWeb]");
     const line = select?.closest<HTMLElement>(".setting-row") as HTMLElement;
     expect(select?.labels?.[0]?.textContent).toContain("Claude doit-il demander");

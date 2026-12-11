@@ -2,8 +2,9 @@
 // au plus, sur un fond assombri, dans la couche des fenêtres. Un titre et sa croix en tête, le contenu qui défile, une
 // rangée de boutons en pied (à gauche : un geste à part, comme « Supprimer » ; à droite : « Annuler » et l'action).
 // Échap, la croix ou un clic sur le fond ferment sans rien faire ; ⌘ Entrée lance l'action ; le focus va au champ
-// demandé à l'ouverture et revient à l'élément d'origine à la fermeture. Sert à la fenêtre d'un IN ou d'un OUT ; la
-// fenêtre d'une action du CRM a encore la sienne (`screens/crm-action-window.ts`), à rapprocher quand on la touche.
+// demandé à l'ouverture et revient à l'élément d'origine à la fermeture. Sert à la fenêtre d'un IN ou d'un OUT et à
+// celle d'un texte de l'Inbox ; la fenêtre d'une action du CRM a encore la sienne (`screens/crm-action-window.ts`), à
+// rapprocher quand on la touche.
 import { t } from "../../i18n";
 import { iconButton } from "../base/button";
 import { h } from "../base/element";
@@ -15,6 +16,8 @@ let opened = 0;
 export interface ActionWindowOptions {
   /** Le titre de la fenêtre, aussi son nom pour un lecteur d'écran. */
   readonly title: string;
+  /** Un détail écrit en petit après le titre (le moment d'ajout d'un élément de l'Inbox). */
+  readonly detail?: string;
   /** Le contenu, de haut en bas. */
   readonly body: readonly HTMLElement[];
   /** Les boutons à gauche du pied (un geste à part : « Supprimer »). */
@@ -55,7 +58,9 @@ export function openActionWindow(options: ActionWindowOptions): ActionWindow {
     className: "action-window-close",
   });
   const head = h("header", "action-window-head");
-  head.append(heading, cross);
+  head.append(heading);
+  if (options.detail !== undefined) head.append(h("small", "action-window-detail", options.detail));
+  head.append(cross);
   const body = h("div", "action-window-body");
   body.append(...options.body);
   const foot = h("footer", "action-window-foot");

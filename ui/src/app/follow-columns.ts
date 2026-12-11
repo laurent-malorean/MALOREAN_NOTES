@@ -1,5 +1,6 @@
 // Ce qui suit un changement des colonnes : l'éditeur machine à écrire, la disposition retenue, les notes
-// récentes, le menu, les flèches du parcours, les colonnes Claude Code et Codex, la saisie vocale et l'écran de l'IN/OUT.
+// récentes, le menu, les flèches du parcours, les colonnes Claude Code et Codex, la saisie vocale, l'écran de l'IN/OUT
+// et celui de l'Inbox (et son compteur).
 import type { Columns } from "../state/columns";
 
 export interface ColumnFollowers {
@@ -12,6 +13,7 @@ export interface ColumnFollowers {
   readonly codex: { follow(): void };
   readonly voice: { follow(columns: Columns): void };
   readonly inOut: { follow(columns: Columns): void };
+  readonly inbox: { follow(columns: Columns): void };
 }
 
 /** Les colonnes ont changé : chacun prend l'état `now`. */
@@ -25,4 +27,5 @@ export function followColumns(now: Columns, followers: ColumnFollowers): void {
   followers.codex.follow();
   followers.voice.follow(now);
   followers.inOut.follow(now);
+  followers.inbox.follow(now);
 }

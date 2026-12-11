@@ -21,6 +21,7 @@ import { fakeFavorites } from "./fake-favorites";
 import { fakeLanguage } from "./fake-language";
 import { fakeLinks } from "./fake-links";
 import { fakeInOut } from "./fake-in-out";
+import { fakeInbox } from "./fake-inbox";
 import { fakeReporting } from "./fake-reporting";
 import { fakeAgenda12 } from "./fake-agenda-12";
 import { type FakeMcpServers, fakeMcpServers, fakeMcpServersState } from "./fake-mcp-servers";
@@ -554,6 +555,7 @@ Object.assign(
   fakeLanguage(),
   fakeReporting(backend, () => (clock += 1)),
   fakeInOut(),
+  fakeInbox(commands.restore_note),
 );
 commands.open_link_target = ({ target = "" }) => void backend.opened.push(target);
 commands.open_web_address = ({ address = "" }) => void backend.opened.push(address);

@@ -1,4 +1,4 @@
-//! Les commandes que les fichiers du pont par sujet (annotations, Claude, favoris, sens, saisie vocale) appellent
+//! Les commandes que les fichiers du pont par sujet (annotations, Claude, favoris, Inbox, sens, saisie vocale) appellent
 //! existent, comme `ipc.rs` le vérifie pour `index.ts`.
 
 #![expect(
@@ -25,6 +25,7 @@ const SUBJECT_FILES: &str = concat!(
     include_str!("../../../../ui/src/bridge/annotations.ts"),
     include_str!("../../../../ui/src/bridge/claude.ts"),
     include_str!("../../../../ui/src/bridge/favorites.ts"),
+    include_str!("../../../../ui/src/bridge/inbox.ts"),
     include_str!("../../../../ui/src/bridge/meaning.ts"),
     include_str!("../../../../ui/src/bridge/voice.ts"),
 );

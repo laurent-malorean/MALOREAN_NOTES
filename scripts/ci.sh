@@ -332,7 +332,7 @@ check_ui_parcours() {
   (cd ui && VITE_READ_DELAY=100 npx --no-install playwright test)
 
   # Huit écrans, clair et sombre, comparés à leurs photos de référence, aucun pixel de différence (fiche 0175).
-  step "Interface : régression visuelle (16 photos de référence)"
+  step "Interface : régression visuelle (26 photos de référence)"
   scripts/regression-visuelle.sh
 }
 

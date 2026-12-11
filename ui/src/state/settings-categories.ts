@@ -23,12 +23,13 @@ export interface SettingsCategory {
 export const DISPLAY_CATEGORY = { id: "Affichage" } as const;
 export const FAVORITES_CATEGORY = { id: "Favoris" } as const;
 export const IN_OUT_CATEGORY = { id: "IN/OUT" } as const;
+export const INBOX_CATEGORY = { id: "Inbox" } as const;
 export const INDEX_CATEGORY = { id: "Index" } as const;
 export const CLAUDE_CATEGORY = { id: "Claude" } as const;
 export const CODEX_CATEGORY = { id: "Codex" } as const;
 const TECHNICAL_LOG_CATEGORY = { id: "Journal technique" } as const;
 
-/** Les catégories, dans l'ordre de la colonne : Affichage, Écriture, Favoris, IN/OUT, Saisie vocale, Journal technique, puis le groupe « Intelligence ». */
+/** Les catégories, dans l'ordre de la colonne : Affichage, Écriture, Favoris, IN/OUT, Inbox, Saisie vocale, Journal technique, puis le groupe « Intelligence ». */
 export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
   {
     id: DISPLAY_CATEGORY.id,
@@ -73,6 +74,16 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
     },
     get groups() {
       return [t("commun-type-in-out")];
+    },
+  },
+  {
+    id: INBOX_CATEGORY.id,
+    section: "general",
+    get name() {
+      return t("commun-type-inbox");
+    },
+    get groups() {
+      return [t("commun-type-inbox")];
     },
   },
   {

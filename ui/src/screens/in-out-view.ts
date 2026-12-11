@@ -229,7 +229,10 @@ function unreadable(state: InOutViewState, actions: InOutViewActions): HTMLEleme
   const list = h("ul", "in-out-unreadable-list");
   for (const file of files) {
     const open = textButton(
-      t("in-out-illisible", { chemin: file.path, raison: REASONS[file.reason]?.() ?? file.reason }),
+      t("commun-fichier-illisible", {
+        chemin: file.path,
+        raison: REASONS[file.reason]?.() ?? file.reason,
+      }),
       { look: "link", className: "in-out-unreadable-file" },
     );
     open.addEventListener("click", () => actions.openFile(file.path));

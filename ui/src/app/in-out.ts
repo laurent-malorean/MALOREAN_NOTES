@@ -1,7 +1,7 @@
 // L'IN/OUT (spécification `doc/specs/in-out.md`) : l'entrée « IN/OUT » de la barre latérale ouvre l'écran sur la zone de
 // contenu, ou les réglages sur la catégorie « IN/OUT » tant qu'il n'est pas activé ; l'écran se ferme quand une note
 // s'ouvre. Tant qu'il est montré, la liste des notes s'efface et seule l'entrée « IN/OUT » est en évidence ; un clic
-// sur Favoris, Récentes, un dossier, une étiquette ou la corbeille le ferme. Des colonnes relues sans qu'une autre note
+// sur Favoris, l'Inbox, Récentes, un dossier, une étiquette ou la corbeille le ferme. Des colonnes relues sans qu'une autre note
 // soit montrée (le fichier d'un IN écrit, puis relu du disque) le laissent ouvert. Ajouter, modifier et supprimer passent par Rust, qui garde les règles ; l'écran relit ensuite. Une réponse
 // arrivée après un autre choix, une fermeture ou un changement d'espace de travail est ignorée.
 import type * as Bridge from "../bridge";
@@ -23,7 +23,7 @@ import type { PreferenceStorage } from "../state/focus-preference";
 import type { ActionWindow } from "../components/assembled/action-window";
 import type { CurrentScreen } from "./current-screen";
 import { chooseLinkable } from "./link-picker";
-import type { MessageAction } from "./messages";
+import type { MessageAction, MessageKind } from "./messages";
 import type { AppSettings } from "./settings";
 
 export interface InOutDeps {
@@ -54,7 +54,7 @@ export interface InOutDeps {
   readonly storage: PreferenceStorage;
   /** Ouvre une note dans la colonne active, comme un clic sur la liste des notes. */
   open(path: string): void;
-  show(message: string, kind?: "success", action?: MessageAction): void;
+  show(message: string, kind?: MessageKind, action?: MessageAction): void;
   error(error: unknown): void;
   run(action: Promise<unknown>): void;
 }
@@ -74,7 +74,8 @@ export interface InOut {
 }
 
 /** Les clics de la barre latérale qui montrent autre chose que l'IN/OUT : ils ferment l'écran. */
-const CLOSING_CLICKS = "[data-favorites], [data-recent], [data-trash], .folders-list, .tags-list";
+const CLOSING_CLICKS =
+  "[data-favorites], [data-inbox], [data-recent], [data-trash], .folders-list, .tags-list";
 
 /** Ce que montrent les colonnes : la colonne active et la note de chaque colonne. */
 function shownNotes(columns: Columns): string {

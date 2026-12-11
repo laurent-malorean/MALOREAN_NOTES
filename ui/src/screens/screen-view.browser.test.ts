@@ -387,13 +387,14 @@ describe("affichage de Récentes", () => {
   });
   const opened = workspaceOpened(workspace, ["Travail"], [note("a.md", "Alpha")]);
 
-  it("l'entrée Récentes est sous Favoris et IN/OUT, au-dessus des dossiers ; un clic la demande", () => {
+  it("l'entrée Récentes est sous Favoris, l'Inbox et IN/OUT, au-dessus des dossiers ; un clic la demande", () => {
     const view = layout();
     const calls: string[] = [];
     renderScreen(view, opened, { ...ignore, showRecent: () => calls.push("récentes") });
     expect(view.recentButton.textContent).toBe("Récentes");
     expect(view.recentButton.previousElementSibling).toBe(view.inOutButton);
-    expect(view.inOutButton.previousElementSibling).toBe(view.favoritesButton);
+    expect(view.inOutButton.previousElementSibling).toBe(view.inboxButton);
+    expect(view.inboxButton.previousElementSibling).toBe(view.favoritesButton);
     expect(view.recentButton.parentElement?.nextElementSibling?.nextElementSibling).toBe(
       view.foldersList,
     );
