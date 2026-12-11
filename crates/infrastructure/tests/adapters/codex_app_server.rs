@@ -9,8 +9,9 @@ use std::time::Duration;
 
 use application::testing::codex_contract::{Codexes, codex_contract};
 use application::testing::waiting::WAITING_LIMIT;
-use application::{Codex, CodexError, CodexModelInfo, CodexTurn, WorkspaceLocation};
+use application::{AssistantError, Codex, CodexModelInfo, CodexTurn, WorkspaceLocation};
 use domain::app_tools::AppToolsKey;
+use domain::assistant::Assistant;
 use domain::claude::Effort;
 use domain::claude::{
     ActionId, ChangesAfterWeb, ClaudeEvent, ContextFill, ConversationId, LimitPeriod, TurnOutcome,
@@ -117,7 +118,7 @@ impl FakeCodex {
         settings: &CodexTurnSettings,
         tools: Option<&AppToolsKey>,
         message: &str,
-    ) -> (Result<(), CodexError>, Vec<ClaudeEvent>) {
+    ) -> (Result<(), AssistantError>, Vec<ClaudeEvent>) {
         self.turn_with(conversation, settings, tools, &[], message)
     }
 
@@ -130,7 +131,7 @@ impl FakeCodex {
         tools: Option<&AppToolsKey>,
         servers: &[ServerName],
         message: &str,
-    ) -> (Result<(), CodexError>, Vec<ClaudeEvent>) {
+    ) -> (Result<(), AssistantError>, Vec<ClaudeEvent>) {
         let mut events = Vec::new();
         let end = self.codex.send(
             CodexTurn {
@@ -485,12 +486,7 @@ fn a_conversation_codex_cannot_resume_fails_with_what_codex_said() {
         None,
         "Bonjour",
     );
-    assert_eq!(
-        end,
-        Err(CodexError::Failed(
-            "no rollout found for thread id conversation-1".to_owned()
-        ))
-    );
+    assert_eq!(end, failed("no rollout found for thread id conversation-1"));
     assert!(events.is_empty());
 }
 
@@ -502,12 +498,7 @@ fn a_conversation_codex_does_not_name_fails() {
         "",
     );
     let (end, events) = fake.turn(None, &CodexTurnSettings::default(), None, "Bonjour");
-    assert_eq!(
-        end,
-        Err(CodexError::Failed(
-            "Codex n'a pas commencé la conversation".to_owned()
-        ))
-    );
+    assert_eq!(end, failed("Codex n'a pas commencé la conversation"));
     assert!(events.is_empty());
 }
 
@@ -522,10 +513,7 @@ fn a_turn_codex_refuses_to_start_fails_with_what_codex_said() {
         "",
     );
     let (end, _) = fake.turn(None, &CodexTurnSettings::default(), None, "Bonjour");
-    assert_eq!(
-        end,
-        Err(CodexError::Failed("model not supported".to_owned()))
-    );
+    assert_eq!(end, failed("model not supported"));
 }
 
 #[test]
@@ -535,7 +523,7 @@ fn codex_ending_before_the_summary_fails_with_what_it_wrote_on_its_error_output(
         "echo 'un' >&2; echo 'quota dépassé' >&2; exit 1",
     );
     let (end, events) = fake.turn(None, &CodexTurnSettings::default(), None, "Bonjour");
-    assert_eq!(end, Err(CodexError::Failed("un quota dépassé".to_owned())));
+    assert_eq!(end, failed("un quota dépassé"));
     assert!(matches!(events[0], ClaudeEvent::ConversationStarted(_)));
 }
 
@@ -543,24 +531,14 @@ fn codex_ending_before_the_summary_fails_with_what_it_wrote_on_its_error_output(
 fn codex_ending_silently_before_the_summary_says_it_stopped() {
     let fake = FakeCodex::new(&opening(), "exit 0");
     let (end, _) = fake.turn(None, &CodexTurnSettings::default(), None, "Bonjour");
-    assert_eq!(
-        end,
-        Err(CodexError::Failed(
-            "Codex s'est arrêté avant la fin du tour".to_owned()
-        ))
-    );
+    assert_eq!(end, failed("Codex s'est arrêté avant la fin du tour"));
 }
 
 #[test]
 fn codex_ending_before_the_conversation_starts_says_it_stopped() {
     let fake = FakeCodex::new(r#"{"id":2,"result":{"config":{}}}"#, "exit 0");
     let (end, events) = fake.turn(None, &CodexTurnSettings::default(), None, "Bonjour");
-    assert_eq!(
-        end,
-        Err(CodexError::Failed(
-            "Codex s'est arrêté avant la fin du tour".to_owned()
-        ))
-    );
+    assert_eq!(end, failed("Codex s'est arrêté avant la fin du tour"));
     assert!(events.is_empty());
 }
 
@@ -569,7 +547,9 @@ fn a_missing_workspace_is_said_without_launching_codex() {
     let fake = FakeCodex::new(RESUMED, "");
     fs::remove_dir(fake.folder.path().join("Notes")).unwrap();
     let (end, _) = fake.turn(None, &CodexTurnSettings::default(), None, "Bonjour");
-    assert!(matches!(end, Err(CodexError::Failed(said)) if said.contains("introuvable")));
+    assert!(
+        matches!(end, Err(AssistantError::Failed(Assistant::Codex, said)) if said.contains("introuvable"))
+    );
     assert!(!fake.folder.path().join("args").exists());
 }
 
@@ -589,5 +569,10 @@ fn a_missing_program_is_said() {
         "Bonjour",
         &mut |event| events.push(event),
     );
-    assert_eq!(end, Err(CodexError::Missing));
+    assert_eq!(end, Err(AssistantError::Missing(Assistant::Codex)));
+}
+
+/// Un tour parti sans bilan, pour la raison `said`.
+fn failed(said: &str) -> Result<(), AssistantError> {
+    Err(AssistantError::Failed(Assistant::Codex, said.to_owned()))
 }

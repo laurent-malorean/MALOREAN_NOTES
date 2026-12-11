@@ -8,7 +8,8 @@ use application::testing::waiting::{OnDrop, WAITING_LIMIT, wait_until};
 use application::testing::{
     FakeClaudeCode, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore,
 };
-use application::{ClaudeError, WorkspaceName};
+use application::{AssistantError, WorkspaceName};
+use domain::assistant::Assistant;
 use domain::claude::{ClaudeEvent, ConversationId, TurnSettings};
 use serde_json::{Value, json};
 
@@ -132,7 +133,10 @@ fn the_key_of_a_turn_reaches_claude_code_and_opens_the_tools_until_the_end_of_th
         AppTool::ALL.len()
     );
     assert!(key_refused(&read(other)));
-    assert_eq!(busy.unwrap_err().message, ClaudeError::Busy.to_string());
+    assert_eq!(
+        busy.unwrap_err().message,
+        AssistantError::Busy(Assistant::ClaudeCode).to_string()
+    );
     assert_eq!(keys, 1);
     assert!(read(after_busy)["result"].is_object());
     assert!(key_refused(&read(after)));

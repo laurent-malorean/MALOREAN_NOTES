@@ -9,32 +9,7 @@ use domain::claude::{ClaudeEvent, ConversationId};
 use domain::codex::{CodexEffort, CodexModel, CodexTurnSettings};
 use domain::external_servers::{ExternalServer, ServerName};
 
-use crate::WorkspaceLocation;
-
-/// Ce qui peut empêcher un tour, une connexion ou une lecture d'aller jusqu'au bout.
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
-pub enum CodexError {
-    /// Codex ne peut pas être lancé.
-    #[error("Codex est introuvable : installez-le, puis rouvrez la colonne Codex")]
-    Missing,
-    /// Un tour ou une connexion est déjà en cours.
-    #[error("Codex répond déjà : attendez la fin de sa réponse ou arrêtez-la")]
-    Busy,
-    /// Le tour a été arrêté avant la fin de la réponse.
-    #[error("la réponse de Codex a été arrêtée")]
-    Stopped,
-    /// Codex s'est arrêté sans bilan ; la cause est lisible.
-    #[error("Codex s'est arrêté sans répondre : {0}")]
-    Failed(String),
-    /// Codex n'a pas pu se déconnecter.
-    #[error(
-        "la déconnexion n'a pas abouti : réessayez, ou tapez « codex logout » dans le Terminal"
-    )]
-    LogoutFailed,
-    /// La connexion n'a pas été menée à son terme dans le navigateur.
-    #[error("la connexion n'a pas abouti : réessayez, ou tapez « codex login » dans le Terminal")]
-    LoginFailed,
-}
+use crate::{AssistantError, WorkspaceLocation};
 
 /// Le compte ChatGPT avec lequel Codex est connecté : adresse et abonnement, si Codex les donne.
 /// Montré dans la colonne, jamais écrit dans le journal : sa forme de débogage les tait.
@@ -112,9 +87,9 @@ pub trait Codex: Send + Sync + Debug {
     ///
     /// # Errors
     ///
-    /// [`CodexError::Missing`] si Codex ne peut pas être lancé, [`CodexError::Failed`] s'il ne
+    /// [`AssistantError::Missing`] si Codex ne peut pas être lancé, [`AssistantError::Failed`] s'il ne
     /// donne pas sa liste.
-    fn models(&self) -> Result<Vec<CodexModelInfo>, CodexError>;
+    fn models(&self) -> Result<Vec<CodexModelInfo>, AssistantError>;
 
     /// Les serveurs MCP extérieurs que Codex connaît sur ce Mac, avec leur état : les serveurs de
     /// sa configuration qu'il utilise lui-même (sans ceux des greffons), puis les connecteurs du
@@ -123,17 +98,17 @@ pub trait Codex: Send + Sync + Debug {
     ///
     /// # Errors
     ///
-    /// [`CodexError::Missing`] si Codex ne peut pas être lancé, [`CodexError::Failed`] s'il ne
+    /// [`AssistantError::Missing`] si Codex ne peut pas être lancé, [`AssistantError::Failed`] s'il ne
     /// donne pas sa liste.
-    fn external_servers(&self) -> Result<Vec<ExternalServer>, CodexError>;
+    fn external_servers(&self) -> Result<Vec<ExternalServer>, AssistantError>;
 
     /// Déconnecte Codex de son compte, pour tout le Mac (application ChatGPT et Terminal compris).
     ///
     /// # Errors
     ///
-    /// [`CodexError::Missing`], [`CodexError::Busy`] si un tour ou une connexion est en cours,
-    /// [`CodexError::LogoutFailed`] s'il n'a pas pu.
-    fn log_out(&self) -> Result<(), CodexError>;
+    /// [`AssistantError::Missing`], [`AssistantError::Busy`] si un tour ou une connexion est en cours,
+    /// [`AssistantError::LogoutFailed`] s'il n'a pas pu.
+    fn log_out(&self) -> Result<(), AssistantError>;
 
     /// Connecte Codex à un compte ChatGPT, pour tout le Mac : Codex ouvre le navigateur sur la page
     /// de connexion ; `on_address` en reçoit l'adresse dès que Codex la donne. Rend la main une
@@ -141,9 +116,9 @@ pub trait Codex: Send + Sync + Debug {
     ///
     /// # Errors
     ///
-    /// [`CodexError::Missing`], [`CodexError::Busy`], [`CodexError::Stopped`] si elle a été
-    /// annulée, [`CodexError::LoginFailed`] si elle n'a pas abouti.
-    fn log_in(&self, on_address: &mut dyn FnMut(&str)) -> Result<(), CodexError>;
+    /// [`AssistantError::Missing`], [`AssistantError::Busy`], [`AssistantError::Stopped`] si elle a été
+    /// annulée, [`AssistantError::LoginFailed`] si elle n'a pas abouti.
+    fn log_in(&self, on_address: &mut dyn FnMut(&str)) -> Result<(), AssistantError>;
 
     /// Joue le tour `turn` : envoie `message` à Codex dans son espace de travail, en continuant sa
     /// conversation s'il y en a une, avec ses réglages, et donne à `on_event` chaque événement dès
@@ -152,14 +127,14 @@ pub trait Codex: Send + Sync + Debug {
     ///
     /// # Errors
     ///
-    /// [`CodexError::Missing`], [`CodexError::Busy`], [`CodexError::Stopped`] si le tour a été
-    /// arrêté, [`CodexError::Failed`] si Codex s'est arrêté sans bilan.
+    /// [`AssistantError::Missing`], [`AssistantError::Busy`], [`AssistantError::Stopped`] si le tour a été
+    /// arrêté, [`AssistantError::Failed`] si Codex s'est arrêté sans bilan.
     fn send(
         &self,
         turn: CodexTurn<'_>,
         message: &str,
         on_event: &mut dyn FnMut(ClaudeEvent),
-    ) -> Result<(), CodexError>;
+    ) -> Result<(), AssistantError>;
 
     /// Arrête le tour en cours, s'il y en a un (ce que Codex a déjà écrit reste écrit), ou annule
     /// la connexion en cours.

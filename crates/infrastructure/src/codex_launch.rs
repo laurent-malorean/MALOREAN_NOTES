@@ -11,9 +11,8 @@ use domain::codex::{CodexEffort, CodexTurnSettings};
 use domain::external_servers::ServerName;
 use serde_json::{Map, Value, json};
 
-use crate::claude_code_cli::AppToolsRelay;
+use crate::assistant_program::AppToolsRelay;
 use crate::claude_launch::effort_level;
-use crate::mcp_relay::RELAY_OPTION;
 
 /// Les options du lancement : aucune commande lancée à la fin d'un tour, aucune consigne
 /// `AGENTS.md` lue parmi les notes ; puis le protocole sur l'entrée et la sortie.
@@ -124,12 +123,10 @@ fn app_server(relay: &AppToolsRelay, key: &AppToolsKey) -> Value {
         .iter()
         .map(|tool| (tool.name().to_owned(), json!({"approval_mode": APPROVE})))
         .collect();
-    json!({
-        "enabled": true,
-        "command": relay.program,
-        "args": [RELAY_OPTION, relay.socket, key.as_str()],
-        "tools": tools,
-    })
+    let mut described = relay.description(key);
+    described["enabled"] = Value::Bool(true);
+    described["tools"] = Value::Object(tools);
+    described
 }
 
 /// Les réglages propres à la conversation : chaque serveur de l'utilisateur fermé sauf ceux

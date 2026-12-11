@@ -3,11 +3,11 @@
 
 use std::sync::Arc;
 
-use application::{ClaudeCode, ClaudeError, ClaudeStatus, ClaudeTurn};
+use application::{AssistantError, ClaudeCode, ClaudeStatus, ClaudeTurn};
+use domain::assistant::Assistant;
 use domain::claude::{ConversationId, TurnSettings};
 
 use super::Session;
-use super::changed_notes::ChangedNotes;
 use crate::{ApiError, ClaudeEventItem, ClaudeStatusItem};
 
 impl Session {
@@ -57,36 +57,27 @@ impl Session {
         message: &str,
         conversation: Option<&ConversationId>,
         settings: TurnSettings,
-        mut on_event: impl FnMut(ClaudeEventItem),
+        on_event: impl FnMut(ClaudeEventItem),
     ) -> Result<(), ApiError> {
-        let opened = self.opened()?;
-        let location = opened.location;
-        let claude = self.claude.as_ref().ok_or(ClaudeError::Missing)?;
-        // Les outils de l'application restent ouverts jusqu'à la fin du tour.
-        let tools = self.open_tools(opened.name);
-        let key = tools.as_ref().map(|tools| tools.key());
-        // Les serveurs MCP extérieurs que l'utilisateur a cochés, relus à chaque tour : cocher ou
-        // décocher vaut dès le message suivant (fiche 0105).
-        let servers = self.allowed_mcp_servers()?;
-        let mut notes = ChangedNotes::new(&location);
-        claude.send(
-            ClaudeTurn {
-                workspace: &location,
-                conversation,
-                settings,
-                tools: key,
-                servers: &servers,
+        self.play_assistant_turn(
+            Assistant::ClaudeCode,
+            self.claude.as_deref(),
+            None,
+            |claude, place, on_event| {
+                claude.send(
+                    ClaudeTurn {
+                        workspace: place.workspace,
+                        conversation,
+                        settings,
+                        tools: place.tools,
+                        servers: place.servers,
+                    },
+                    message,
+                    on_event,
+                )
             },
-            message,
-            &mut |event| {
-                let changed = notes.follow(&event);
-                on_event(ClaudeEventItem::from_event(event));
-                if let Some(path) = changed {
-                    on_event(ClaudeEventItem::ChangedNote { path });
-                }
-            },
-        )?;
-        Ok(())
+            on_event,
+        )
     }
 
     /// Déconnecte Claude Code de son compte Claude, pour tout le Mac.
@@ -96,7 +87,10 @@ impl Session {
     /// Un [`ApiError`] dont le message dit ce qui a empêché la déconnexion : Claude Code
     /// introuvable, occupé, ou qui n'a pas pu.
     pub fn log_out_of_claude(&self) -> Result<(), ApiError> {
-        let claude = self.claude.as_ref().ok_or(ClaudeError::Missing)?;
+        let claude = self
+            .claude
+            .as_ref()
+            .ok_or(AssistantError::Missing(Assistant::ClaudeCode))?;
         claude.log_out()?;
         Ok(())
     }
@@ -110,7 +104,10 @@ impl Session {
     /// Un [`ApiError`] dont le message dit ce qui a empêché la connexion : Claude Code
     /// introuvable, occupé, connexion annulée ou qui n'a pas abouti.
     pub fn log_in_to_claude(&self, mut on_address: impl FnMut(String)) -> Result<(), ApiError> {
-        let claude = self.claude.as_ref().ok_or(ClaudeError::Missing)?;
+        let claude = self
+            .claude
+            .as_ref()
+            .ok_or(AssistantError::Missing(Assistant::ClaudeCode))?;
         claude.log_in(&mut |address| on_address(address.to_owned()))?;
         Ok(())
     }
@@ -126,175 +123,37 @@ impl Session {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::mpsc;
-    use std::thread;
-    use std::time::Duration;
-
-    use application::testing::waiting::{OnDrop, wait_until};
     use application::testing::{
         FakeClaudeCode, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore,
     };
-    use domain::claude::{
-        ChangesAfterWeb, ClaudeAction, ClaudeModel, Effort, TurnOutcome, TurnSummary,
-    };
-
-    use domain::claude::{ActionId, ActionKind, ActionOutcome, ClaudeEvent};
+    use domain::claude::{ChangesAfterWeb, ClaudeEvent, ClaudeModel, Effort};
 
     use super::*;
-    use crate::ActionKindItem;
 
-    const NOTES: &str = "/Users/moi/Notes";
+    // Ce qui est commun aux deux colonnes est joué par le contrat de session des assistants
+    // (`assistant_turn_tests`) : ici, seuls les réglages propres à Claude Code.
 
-    fn id(text: &str) -> ActionId {
-        ActionId::new(text).unwrap()
-    }
-
-    fn started(conversation: &str) -> ClaudeEvent {
-        ClaudeEvent::ConversationStarted(ConversationId::new(conversation).unwrap())
-    }
-
-    fn action(action: &str, kind: ActionKind, target: &str) -> ClaudeEvent {
-        ClaudeEvent::ActionStarted {
-            agent: None,
-            action: ClaudeAction {
-                id: id(action),
-                kind,
-                target: Some(target.to_owned()),
-            },
-        }
-    }
-
-    fn finished(action: &str, outcome: ActionOutcome) -> ClaudeEvent {
-        ClaudeEvent::ActionFinished {
-            id: id(action),
-            outcome,
-        }
-    }
-
-    fn summary() -> ClaudeEvent {
-        ClaudeEvent::Summary(TurnSummary {
-            outcome: TurnOutcome::Succeeded,
-            duration: Duration::from_millis(1200),
-            tokens: 34,
-        })
-    }
-
-    fn session(claude: Option<Arc<FakeClaudeCode>>) -> Session {
+    #[test]
+    fn the_settings_of_each_turn_reach_claude_code_even_to_continue_the_conversation() {
+        let started = ClaudeEvent::ConversationStarted(ConversationId::new("c1").unwrap());
+        let claude = Arc::new(FakeClaudeCode::replaying(vec![started]));
         let opener = FakeOpener::new(Arc::new(InMemoryNoteStore::default()));
         let session = Session::new(
             Arc::new(opener),
             Arc::new(FakePreferences::default()),
             Arc::new(FixedClock::default()),
-        );
-        match claude {
-            Some(claude) => session.with_claude(claude),
-            None => session,
-        }
-    }
-
-    fn opened(claude: &Arc<FakeClaudeCode>) -> Session {
-        let session = session(Some(Arc::clone(claude)));
-        session.add_workspace("Notes", NOTES).unwrap();
-        session
-    }
-
-    fn turn(session: &Session, message: &str) -> (Result<(), ApiError>, Vec<ClaudeEventItem>) {
-        let mut items = Vec::new();
-        let end = session.send_to_claude(message, None, TurnSettings::default(), |item| {
-            items.push(item);
-        });
-        (end, items)
-    }
-
-    /// Les notes que l'interface apprend modifiées pendant un tour qui annonce `events`.
-    fn changed_notes(events: Vec<ClaudeEvent>) -> Vec<String> {
-        let claude = Arc::new(FakeClaudeCode::replaying(events));
-        let (_, items) = turn(&opened(&claude), "Range mes notes");
-        items
-            .into_iter()
-            .filter_map(|item| match item {
-                ClaudeEventItem::ChangedNote { path } => Some(path),
-                _ => None,
-            })
-            .collect()
-    }
-
-    fn conversations(claude: &FakeClaudeCode) -> Vec<Option<String>> {
-        claude
-            .requests()
-            .into_iter()
-            .map(|(_, conversation, _, _)| conversation.map(|id| id.as_str().to_owned()))
-            .collect()
-    }
-
-    #[test]
-    fn a_turn_is_played_in_the_open_workspace_and_relayed_to_the_interface() {
-        let claude = Arc::new(FakeClaudeCode::replaying(vec![started("c1"), summary()]));
-        let (end, items) = turn(&opened(&claude), "Bonjour");
-        assert_eq!(end, Ok(()));
-        assert_eq!(
-            items,
-            vec![
-                ClaudeEventItem::ConversationStarted {
-                    conversation: "c1".to_owned()
-                },
-                ClaudeEventItem::Summary {
-                    failure: None,
-                    duration_ms: 1200,
-                    tokens: 34,
-                }
-            ]
-        );
-        let (workspace, conversation, _, message) = claude.requests().remove(0);
-        assert_eq!(workspace.as_str(), NOTES);
-        assert_eq!(conversation, None);
-        assert_eq!(message, "Bonjour");
-    }
-
-    #[test]
-    fn nothing_is_sent_before_a_workspace_is_open() {
-        let claude = Arc::new(FakeClaudeCode::replaying(vec![summary()]));
-        let (end, items) = turn(&session(Some(Arc::clone(&claude))), "Bonjour");
-        assert_eq!(
-            end.unwrap_err().message,
-            "aucun espace de travail n'est ouvert"
-        );
-        assert!(items.is_empty());
-        assert!(claude.requests().is_empty());
-    }
-
-    #[test]
-    fn without_claude_code_the_turn_says_it_is_missing() {
-        let session = session(None);
-        session.add_workspace("Notes", NOTES).unwrap();
-        let (end, _) = turn(&session, "Bonjour");
-        assert_eq!(end.unwrap_err().message, ClaudeError::Missing.to_string());
-    }
-
-    #[test]
-    fn the_conversation_named_by_the_interface_is_continued() {
-        let claude = Arc::new(FakeClaudeCode::replaying(vec![started("c1"), summary()]));
-        let session = opened(&claude);
-        let c7 = ConversationId::new("c7").unwrap();
-        let settings = TurnSettings::default();
-        session
-            .send_to_claude("Un", Some(&c7), settings, |_| {})
-            .unwrap();
-        turn(&session, "Deux").0.unwrap();
-        assert_eq!(conversations(&claude), [Some("c7".to_owned()), None]);
-    }
-
-    #[test]
-    fn the_settings_of_each_turn_reach_claude_code_even_to_continue_the_conversation() {
-        let claude = Arc::new(FakeClaudeCode::replaying(vec![started("c1"), summary()]));
-        let session = opened(&claude);
+        )
+        .with_claude(Arc::clone(&claude) as Arc<dyn ClaudeCode>);
+        session.add_workspace("Notes", "/Users/moi/Notes").unwrap();
         let opus = TurnSettings {
             model: Some(ClaudeModel::Opus),
             effort: Some(Effort::Low),
             changes_after_web: ChangesAfterWeb::Allowed,
         };
         let c1 = ConversationId::new("c1").unwrap();
-        turn(&session, "Un").0.unwrap();
+        session
+            .send_to_claude("Un", None, TurnSettings::default(), |_| {})
+            .unwrap();
         session
             .send_to_claude("Deux", Some(&c1), opus, |_| {})
             .unwrap();
@@ -306,113 +165,6 @@ mod tests {
                 requests[1].2
             ),
             (Some("c1"), opus)
-        );
-    }
-
-    #[test]
-    fn a_running_turn_stops_on_request() {
-        let claude = Arc::new(FakeClaudeCode::hanging(vec![started("c1")]));
-        let session = opened(&claude);
-        let (sender, received) = mpsc::channel();
-        thread::scope(|scope| {
-            // Le faux tour s'arrête même si le test échoue avant : le test échoue au lieu
-            // d'attendre sans fin.
-            let _stops = OnDrop(|| application::ClaudeCode::stop(&*claude));
-            let running = scope.spawn(|| {
-                session.send_to_claude("Bonjour", None, TurnSettings::default(), |item| {
-                    sender.send(item).unwrap();
-                })
-            });
-            wait_until("le tour demandé", || !claude.requests().is_empty());
-            let (busy, _) = turn(&session, "Encore");
-            session.stop_claude();
-            wait_until("le tour arrêté", || running.is_finished());
-            assert_eq!(busy.unwrap_err().message, ClaudeError::Busy.to_string());
-            assert_eq!(
-                running.join().unwrap().unwrap_err().message,
-                ClaudeError::Stopped.to_string()
-            );
-        });
-        drop(sender);
-        let conversation = "c1".to_owned();
-        assert_eq!(
-            received.try_iter().collect::<Vec<_>>(),
-            [ClaudeEventItem::ConversationStarted { conversation }]
-        );
-    }
-
-    #[test]
-    fn stopping_without_claude_code_changes_nothing() {
-        session(None).stop_claude();
-    }
-
-    #[test]
-    fn each_note_written_or_edited_in_the_workspace_is_announced() {
-        let notes = changed_notes(vec![
-            action("w", ActionKind::Write, "/Users/moi/Notes/Projets/plan.md"),
-            finished("w", ActionOutcome::Succeeded),
-            action("e", ActionKind::Edit, "courses.md"),
-            finished("e", ActionOutcome::Succeeded),
-        ]);
-        assert_eq!(notes, ["Projets/plan.md", "courses.md"]);
-    }
-
-    #[test]
-    fn a_failed_or_refused_write_changes_no_note() {
-        let notes = changed_notes(vec![
-            action("w", ActionKind::Write, "/Users/moi/Notes/plan.md"),
-            ClaudeEvent::ActionRefused { id: id("w") },
-            finished("w", ActionOutcome::Failed),
-            finished("w", ActionOutcome::Succeeded),
-        ]);
-        assert!(notes.is_empty());
-    }
-
-    #[test]
-    fn reading_or_writing_outside_the_notes_changes_no_note() {
-        let notes = changed_notes(vec![
-            action("r", ActionKind::Read, "/Users/moi/Notes/plan.md"),
-            finished("r", ActionOutcome::Succeeded),
-            action("o", ActionKind::Write, "/Users/moi/Ailleurs/plan.md"),
-            finished("o", ActionOutcome::Succeeded),
-            action("t", ActionKind::Write, "/Users/moi/Notes/liste.txt"),
-            finished("t", ActionOutcome::Succeeded),
-            action(
-                "u",
-                ActionKind::Edit,
-                "/Users/moi/Notes/../Ailleurs/plan.md",
-            ),
-            finished("u", ActionOutcome::Succeeded),
-            finished("inconnue", ActionOutcome::Succeeded),
-        ]);
-        assert!(notes.is_empty());
-    }
-
-    #[test]
-    fn the_changed_note_follows_the_end_of_its_action() {
-        let claude = Arc::new(FakeClaudeCode::replaying(vec![
-            action("w", ActionKind::Write, "/Users/moi/Notes/plan.md"),
-            finished("w", ActionOutcome::Succeeded),
-        ]));
-        let (_, items) = turn(&opened(&claude), "Écris un plan");
-        assert_eq!(
-            items,
-            vec![
-                ClaudeEventItem::ActionStarted {
-                    agent: None,
-                    id: "w".to_owned(),
-                    action: ActionKindItem::Write,
-                    tool: None,
-                    target: Some("/Users/moi/Notes/plan.md".to_owned()),
-                },
-                ClaudeEventItem::ActionFinished {
-                    id: "w".to_owned(),
-                    succeeded: true,
-                },
-                ClaudeEventItem::ChangedNote {
-                    path: "plan.md".to_owned(),
-                },
-            ]
         );
     }
 }

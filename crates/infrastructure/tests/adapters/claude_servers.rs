@@ -6,7 +6,8 @@
 use std::fs;
 
 use application::testing::claude_contract::{ClaudeServers, claude_servers_contract};
-use application::{ClaudeCode, ClaudeError, ClaudeTurn, WorkspaceLocation};
+use application::{AssistantError, ClaudeCode, ClaudeTurn, WorkspaceLocation};
+use domain::assistant::Assistant;
 use domain::claude::{ChangesAfterWeb, TurnSettings};
 use domain::external_servers::{ExternalServer, ServerName, ServerState};
 use infrastructure::ClaudeCodeCli;
@@ -210,7 +211,8 @@ fn a_list_that_fails_without_a_server_is_an_error_and_an_empty_one_is_a_list() {
     let failing = FakeClaude::new("Something went wrong\n", 1);
     assert_eq!(
         failing.claude.external_servers(),
-        Err(ClaudeError::Failed(
+        Err(AssistantError::Failed(
+            Assistant::ClaudeCode,
             "« claude mcp list » n'a pas répondu".to_owned()
         ))
     );
@@ -221,7 +223,10 @@ fn a_list_that_fails_without_a_server_is_an_error_and_an_empty_one_is_a_list() {
 #[test]
 fn a_missing_program_gives_no_list() {
     let claude = ClaudeCodeCli::new("/nulle/part/claude");
-    assert_eq!(claude.external_servers(), Err(ClaudeError::Missing));
+    assert_eq!(
+        claude.external_servers(),
+        Err(AssistantError::Missing(Assistant::ClaudeCode))
+    );
 }
 
 #[test]

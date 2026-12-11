@@ -13,6 +13,7 @@ use domain::claude::{
 use domain::external_servers::external_tool_label;
 use serde_json::Value;
 
+use crate::stream_values::{action_id, rounded_percent, text};
 use crate::web_guard::HELD_BACK;
 
 /// Les compteurs de jetons du bilan, lus et écrits, additionnés.
@@ -80,16 +81,8 @@ impl StreamReader {
     }
 }
 
-fn text(value: &Value) -> Option<&str> {
-    value.as_str()
-}
-
 fn number(value: &Value) -> u64 {
     value.as_u64().unwrap_or(0)
-}
-
-fn action_id(value: &Value) -> Option<ActionId> {
-    text(value).and_then(|id| ActionId::new(id).ok())
 }
 
 /// L'action qui a lancé le sous-agent auteur de la ligne ; aucune pour Claude lui-même.
@@ -144,7 +137,7 @@ fn action(block: &Value) -> Option<ClaudeAction> {
 }
 
 /// L'outil de Claude Code par son nom (l'outil des sous-agents s'appelait `Task` avant `Agent`).
-fn kind(tool: &str) -> ActionKind {
+pub(crate) fn kind(tool: &str) -> ActionKind {
     match tool {
         "Read" => ActionKind::Read,
         "Glob" | "Grep" => ActionKind::Search,
@@ -275,11 +268,9 @@ fn usage_limits(value: &Value) -> Option<ClaudeEvent> {
         .then_some(ClaudeEvent::UsageLimits(UsageLimits { reached, windows }))
 }
 
-/// Une part (de 0 à 1) en pourcentage arrondi.
-///
-/// Un flottant converti en entier sature : une part négative donne 0.
+/// Une part (de 0 à 1) en pourcentage arrondi ; une part négative donne 0.
 fn percent(share: f64) -> u32 {
-    (share * 100.0).round() as u32
+    rounded_percent(share * 100.0)
 }
 
 /// Le remplissage du contexte : les jetons de la dernière requête de la réponse (lus, dont le

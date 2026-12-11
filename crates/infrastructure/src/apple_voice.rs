@@ -10,6 +10,8 @@ use std::thread;
 
 use application::{Listening, Transcriber, VoiceAccess, VoiceCatalog, VoiceLanguage, VoiceSink};
 use domain::voice_input::{VoiceEvent, VoiceFailure};
+
+use crate::assistant_program::kill_at_best;
 use serde::Deserialize;
 
 /// Le nom de l'assistant Swift, à côté du programme de l'application une fois livrée.
@@ -178,11 +180,8 @@ impl Transcriber for AppleTranscriber {
             .spawn()
             .map_err(|_| VoiceFailure::EngineMissing)?;
         let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
-            #[expect(
-                clippy::unused_result_ok,
-                reason = "l'assistant sans ses tuyaux est arrêté au mieux : l'erreur rendue est son absence"
-            )]
-            child.kill().ok();
+            // L'assistant sans ses tuyaux est arrêté au mieux : l'erreur rendue est son absence.
+            kill_at_best(&mut child);
             return Err(VoiceFailure::EngineMissing);
         };
         let child = Arc::new(Mutex::new(child));
@@ -265,15 +264,8 @@ impl Drop for AppleListening {
                 .unwrap_or_else(PoisonError::into_inner)
                 .take(),
         );
-        #[expect(
-            clippy::unused_result_ok,
-            reason = "un assistant déjà terminé ne peut plus être tué : le micro est déjà libre"
-        )]
-        self.child
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .kill()
-            .ok();
+        // Un assistant déjà terminé ne peut plus être tué : le micro est déjà libre.
+        kill_at_best(&mut self.child.lock().unwrap_or_else(PoisonError::into_inner));
     }
 }
 

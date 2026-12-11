@@ -4,8 +4,9 @@ use std::sync::Arc;
 
 use application::use_cases::AttachmentSource;
 use base64::Engine;
+use serde::Serialize;
 use tauri::ipc::Invoke;
-use tauri::{Runtime, State};
+use tauri::{Emitter, Runtime, State};
 
 use crate::{
     ApiError, AttachedFile, IndexOverviewItem, LinkingNoteItem, NoteContent, NoteListItem,
@@ -52,6 +53,24 @@ mod background;
 use background::in_background;
 
 type SharedSession<'a> = State<'a, Arc<Session>>;
+
+/// Envoie l'événement `event`, qui porte `payload`, à l'interface ; s'il ne part pas, le journal
+/// le dit (`operation` nomme ce qui n'est pas parti) et l'action continue.
+fn emit_or_warn<R: Runtime>(
+    app: &impl Emitter<R>,
+    event: &str,
+    payload: impl Serialize + Clone,
+    operation: &'static str,
+) {
+    if let Err(error) = app.emit(event, payload) {
+        tracing::warn!(
+            operation,
+            result = "failed",
+            cause = %error,
+            "événement non transmis à l'interface"
+        );
+    }
+}
 
 /// Les notes d'un dossier (`""` pour la racine), la plus récente en premier.
 ///

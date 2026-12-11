@@ -8,8 +8,9 @@ use std::time::Duration;
 
 use application::testing::claude_contract::{ClaudeCodes, claude_code_contract};
 use application::testing::waiting::WAITING_LIMIT;
-use application::{ClaudeCode, ClaudeError, ClaudeTurn, WorkspaceLocation};
+use application::{AssistantError, ClaudeCode, ClaudeTurn, WorkspaceLocation};
 use domain::app_tools::AppToolsKey;
+use domain::assistant::Assistant;
 use domain::claude::{
     ChangesAfterWeb, ClaudeEvent, ClaudeModel, ContextFill, ConversationId, Effort, TurnOutcome,
     TurnSettings, TurnSummary,
@@ -73,7 +74,7 @@ impl FakeClaude {
         &self,
         conversation: Option<&ConversationId>,
         message: &str,
-    ) -> (Result<(), ClaudeError>, Vec<ClaudeEvent>) {
+    ) -> (Result<(), AssistantError>, Vec<ClaudeEvent>) {
         self.turn_with(conversation, TurnSettings::default(), message)
     }
 
@@ -83,7 +84,7 @@ impl FakeClaude {
         conversation: Option<&ConversationId>,
         settings: TurnSettings,
         message: &str,
-    ) -> (Result<(), ClaudeError>, Vec<ClaudeEvent>) {
+    ) -> (Result<(), AssistantError>, Vec<ClaudeEvent>) {
         self.turn_offering(conversation, settings, None, message)
     }
 
@@ -94,7 +95,7 @@ impl FakeClaude {
         settings: TurnSettings,
         tools: Option<&AppToolsKey>,
         message: &str,
-    ) -> (Result<(), ClaudeError>, Vec<ClaudeEvent>) {
+    ) -> (Result<(), AssistantError>, Vec<ClaudeEvent>) {
         let mut events = Vec::new();
         let end = self.claude.send(
             ClaudeTurn {
@@ -466,7 +467,10 @@ fn claude_code_exiting_in_error_without_summary_fails_the_turn() {
     let fake = FakeClaude::new(INIT, "exit 3");
     assert_eq!(
         fake.turn(None, "Bonjour").0,
-        Err(ClaudeError::Failed("aucun bilan".to_owned()))
+        Err(AssistantError::Failed(
+            Assistant::ClaudeCode,
+            "aucun bilan".to_owned()
+        ))
     );
 }
 
@@ -475,7 +479,8 @@ fn claude_code_exiting_in_error_with_a_reason_gives_the_reason_instead_of_no_sum
     let fake = FakeClaude::new("", "echo \"error: unknown option '--x'\" >&2; exit 1");
     assert_eq!(
         fake.turn(None, "Bonjour").0,
-        Err(ClaudeError::Failed(
+        Err(AssistantError::Failed(
+            Assistant::ClaudeCode,
             "error: unknown option '--x'".to_owned()
         ))
     );
@@ -489,7 +494,10 @@ fn the_reason_keeps_only_the_last_lines_of_what_claude_code_says() {
     );
     assert_eq!(
         fake.turn(None, "Bonjour").0,
-        Err(ClaudeError::Failed("ligne 3 ligne 4 ligne 5".to_owned()))
+        Err(AssistantError::Failed(
+            Assistant::ClaudeCode,
+            "ligne 3 ligne 4 ligne 5".to_owned()
+        ))
     );
 }
 
@@ -514,7 +522,7 @@ fn a_missing_program_means_claude_code_is_missing() {
         "Bonjour",
         &mut |_| {},
     );
-    assert_eq!(end, Err(ClaudeError::Missing));
+    assert_eq!(end, Err(AssistantError::Missing(Assistant::ClaudeCode)));
 }
 
 #[test]
@@ -534,9 +542,10 @@ fn a_missing_workspace_fails_the_turn_without_launching_claude_code() {
     );
     assert_eq!(
         end,
-        Err(ClaudeError::Failed(format!(
-            "l'espace de travail {gone} est introuvable"
-        )))
+        Err(AssistantError::Failed(
+            Assistant::ClaudeCode,
+            format!("l'espace de travail {gone} est introuvable")
+        ))
     );
     assert!(!fake.folder.path().join("args").exists());
 }
@@ -573,7 +582,8 @@ fn a_turn_with_a_claude_code_that_lacks_an_option_says_so_and_does_not_launch_it
         FULL_HELP.replace("--setting-sources", ""),
     )
     .unwrap();
-    let Err(ClaudeError::Failed(reason)) = fake.turn(None, "Bonjour").0 else {
+    let Err(AssistantError::Failed(Assistant::ClaudeCode, reason)) = fake.turn(None, "Bonjour").0
+    else {
         panic!("le tour devait échouer");
     };
     assert!(reason.starts_with("Claude Code ne connaît pas --setting-sources"));

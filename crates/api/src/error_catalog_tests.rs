@@ -7,10 +7,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use application::use_cases::{MeaningUse, ServersUnavailable};
 use application::{
-    AppError, AssistError, ClaudeAccount, ClaudeError, ClaudeStatus, CodexAccount, CodexError,
-    CodexStatus, EmptyLocation, MeaningError, MeaningIndexError, StoreError, Unavailability,
+    AppError, AssistError, AssistantError, ClaudeAccount, ClaudeStatus, CodexAccount, CodexStatus,
+    EmptyLocation, MeaningError, MeaningIndexError, StoreError, Unavailability,
 };
 use domain::agenda_12::{DateError, EventUnreadable, TitleError};
+use domain::assistant::Assistant;
 use domain::crm::{BodyError, InvalidDay, NameError, StageError};
 use domain::export::InvalidExportDestination;
 use domain::history::{InvalidVersion, Version};
@@ -364,18 +365,21 @@ fn api_errors() -> Vec<ApiError> {
     errors.extend(inbox_errors().into_iter().map(ApiError::from));
     errors.extend(assistant_errors().into_iter().map(ApiError::from));
     errors.extend([
-        ApiError::from(ClaudeError::Missing),
-        ApiError::from(ClaudeError::Busy),
-        ApiError::from(ClaudeError::Stopped),
-        ApiError::from(ClaudeError::Failed("coupé".into())),
-        ApiError::from(ClaudeError::LogoutFailed),
-        ApiError::from(ClaudeError::LoginFailed),
-        ApiError::from(CodexError::Missing),
-        ApiError::from(CodexError::Busy),
-        ApiError::from(CodexError::Stopped),
-        ApiError::from(CodexError::Failed("coupé".into())),
-        ApiError::from(CodexError::LogoutFailed),
-        ApiError::from(CodexError::LoginFailed),
+        ApiError::from(AssistantError::Missing(Assistant::ClaudeCode)),
+        ApiError::from(AssistantError::Busy(Assistant::ClaudeCode)),
+        ApiError::from(AssistantError::Stopped(Assistant::ClaudeCode)),
+        ApiError::from(AssistantError::Failed(
+            Assistant::ClaudeCode,
+            "coupé".into(),
+        )),
+        ApiError::from(AssistantError::LogoutFailed(Assistant::ClaudeCode)),
+        ApiError::from(AssistantError::LoginFailed(Assistant::ClaudeCode)),
+        ApiError::from(AssistantError::Missing(Assistant::Codex)),
+        ApiError::from(AssistantError::Busy(Assistant::Codex)),
+        ApiError::from(AssistantError::Stopped(Assistant::Codex)),
+        ApiError::from(AssistantError::Failed(Assistant::Codex, "coupé".into())),
+        ApiError::from(AssistantError::LogoutFailed(Assistant::Codex)),
+        ApiError::from(AssistantError::LoginFailed(Assistant::Codex)),
         ApiError::unknown_codex_model(),
         ApiError::from(EmptyLocation),
         ApiError::from(InvalidFingerprint("zz".into())),

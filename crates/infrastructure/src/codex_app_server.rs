@@ -4,23 +4,18 @@
 //! modification de fichiers, et le ferme au `turn/completed` de la conversation.
 
 use std::ffi::OsStr;
-use std::io::BufReader;
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
-use std::sync::{Mutex, MutexGuard, PoisonError, mpsc};
-use std::thread::JoinHandle;
+use std::process::Stdio;
 
-use application::{Codex, CodexAccount, CodexError, CodexModelInfo, CodexStatus, CodexTurn};
-use domain::assistant::{FileChangeDecision, WebWatch, file_change_decision};
+use application::{AssistantError, Codex, CodexAccount, CodexModelInfo, CodexStatus, CodexTurn};
+use domain::assistant::{Assistant, FileChangeDecision, WebWatch, file_change_decision};
 use domain::claude::ClaudeEvent;
 use domain::codex::CodexModel;
 use domain::external_servers::{ExternalServer, ServerName};
 use serde_json::{Value, json};
 
-use crate::assistant_program::{
-    assistant_command, executable, forward_lines, read_reason, sign_in_address,
-};
-use crate::claude_code_cli::{AppToolsRelay, claude_folders};
+use crate::assistant_program::{AppToolsRelay, AssistantProgram};
+use crate::claude_code_cli::claude_folders;
 use crate::claude_server_access::neutral_folder;
 use crate::codex_channel::{AFTER_STATUS_PAGES, Channel, answer, server_statuses};
 use crate::codex_launch::{
@@ -60,23 +55,13 @@ pub fn codex_folders(home: Option<&Path>, path: Option<&OsStr>) -> Vec<PathBuf> 
     folders
 }
 
-/// Le tour ou la connexion en cours : le programme lancé, et s'il a été arrêté. Un seul à la fois.
-#[derive(Debug, Default)]
-struct Running {
-    child: Option<Child>,
-    stopped: bool,
-    /// Ce que le programme dit sur sa sortie d'erreur, lu à part jusqu'à sa fin.
-    reason: Option<JoinHandle<String>>,
-}
-
 /// Codex, par le programme `codex` installé sur le Mac.
 #[derive(Debug)]
 pub struct CodexAppServer {
-    /// Les programmes possibles, dans l'ordre : le premier qui peut être lancé sert.
-    candidates: Vec<PathBuf>,
+    /// Le programme `codex`, un seul en cours à la fois (tour ou connexion).
+    program: AssistantProgram,
     /// Le relais des outils de l'application, s'ils peuvent être offerts.
     relay: Option<AppToolsRelay>,
-    running: Mutex<Running>,
 }
 
 impl CodexAppServer {
@@ -100,9 +85,8 @@ impl CodexAppServer {
 
     fn from_candidates(candidates: Vec<PathBuf>) -> Self {
         Self {
-            candidates,
+            program: AssistantProgram::new(Assistant::Codex, CODEX_HOME, candidates),
             relay: None,
-            running: Mutex::default(),
         }
     }
 
@@ -114,78 +98,12 @@ impl CodexAppServer {
         self
     }
 
-    fn running(&self) -> MutexGuard<'_, Running> {
-        self.running.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-
-    fn program(&self) -> Option<&Path> {
-        executable(&self.candidates)
-    }
-
-    /// `codex`, réglé par `configure`, l'entrée et la sortie en tuyaux.
-    fn command(&self, configure: impl FnOnce(&mut Command)) -> Result<Command, CodexError> {
-        let program = self.program().ok_or(CodexError::Missing)?;
-        let mut command = assistant_command(program, CODEX_HOME);
-        command.stdin(Stdio::piped()).stdout(Stdio::piped());
-        configure(&mut command);
-        Ok(command)
-    }
-
-    /// Lance `codex`, réglé par `configure`, comme seul programme en cours (tour ou connexion) ;
-    /// rend son entrée et sa sortie.
-    fn launch(
-        &self,
-        configure: impl FnOnce(&mut Command),
-    ) -> Result<(ChildStdin, ChildStdout), CodexError> {
-        let mut running = self.running();
-        if running.child.is_some() {
-            return Err(CodexError::Busy);
-        }
-        let mut child = self.command(configure)?.spawn().map_err(|error| {
-            tracing::warn!(
-                operation = "launch-codex",
-                result = "failed",
-                cause = %error,
-                "le programme codex n'a pas pu être lancé"
-            );
-            CodexError::Missing
-        })?;
-        let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
-            unreachable!("l'entrée et la sortie sont demandées en tuyaux")
-        };
-        *running = Running {
-            child: Some(child),
-            stopped: false,
-            reason: None,
-        };
-        Ok((stdin, stdout))
-    }
-
-    /// Attend la fin du programme en cours : rend s'il a été arrêté, sinon s'il a réussi.
-    fn wait(&self) -> Result<bool, CodexError> {
-        let mut running = self.running();
-        let succeeded = running
-            .child
-            .take()
-            .is_some_and(|mut child| child.wait().is_ok_and(|status| status.success()));
-        if running.stopped {
-            Err(CodexError::Stopped)
-        } else {
-            Ok(succeeded)
-        }
-    }
-
     /// Ferme le programme du tour, attend sa fin, et dit comment le tour s'est terminé :
     /// `failure` si le tour n'est pas allé jusqu'à son bilan.
-    fn finish(&self, channel: Channel, failure: Option<String>) -> Result<(), CodexError> {
+    fn finish(&self, channel: Channel, failure: Option<String>) -> Result<(), AssistantError> {
         drop(channel);
-        self.wait()?;
-        let reason = self
-            .running()
-            .reason
-            .take()
-            .and_then(|reading| reading.join().ok())
-            .filter(|reason| !reason.is_empty());
+        self.program.wait()?;
+        let reason = self.program.reason();
         match failure {
             None => Ok(()),
             Some(failure) => {
@@ -196,14 +114,17 @@ impl CodexAppServer {
                     "le tour de Codex s'est terminé sans bilan"
                 );
                 let said = if failure == ENDED { reason } else { None };
-                Err(CodexError::Failed(said.unwrap_or(failure)))
+                Err(AssistantError::Failed(
+                    Assistant::Codex,
+                    said.unwrap_or(failure),
+                ))
             }
         }
     }
 
     /// Une courte session du protocole, hors des tours : présentation, puis la demande
     /// `method` ; rend sa réponse, rien si `codex` n'a pas répondu comme attendu.
-    fn ask(&self, method: &str, params: Value) -> Result<Option<Value>, CodexError> {
+    fn ask(&self, method: &str, params: Value) -> Result<Option<Value>, AssistantError> {
         Ok(self
             .ask_all(None, |channel| channel.call(2, &request(2, method, params)))?
             .and_then(Result::ok))
@@ -216,16 +137,17 @@ impl CodexAppServer {
         &self,
         folder: Option<&Path>,
         asked: impl FnOnce(&mut Channel) -> Option<T>,
-    ) -> Result<Option<T>, CodexError> {
+    ) -> Result<Option<T>, AssistantError> {
         let mut child = self
-            .command(|command| {
+            .program
+            .piped(|command| {
                 command.arg(LAUNCH[LAUNCH.len() - 1]).stderr(Stdio::null());
                 if let Some(folder) = folder {
                     command.current_dir(folder);
                 }
             })?
             .spawn()
-            .map_err(|_| CodexError::Missing)?;
+            .map_err(|_| AssistantError::Missing(Assistant::Codex))?;
         let (Some(input), Some(output)) = (child.stdin.take(), child.stdout.take()) else {
             unreachable!("l'entrée et la sortie sont demandées en tuyaux")
         };
@@ -279,10 +201,13 @@ impl Codex for CodexAppServer {
         }
     }
 
-    fn models(&self) -> Result<Vec<CodexModelInfo>, CodexError> {
-        let listed = self
-            .ask("model/list", json!({}))?
-            .ok_or_else(|| CodexError::Failed("Codex n'a pas donné ses modèles".to_owned()))?;
+    fn models(&self) -> Result<Vec<CodexModelInfo>, AssistantError> {
+        let listed = self.ask("model/list", json!({}))?.ok_or_else(|| {
+            AssistantError::Failed(
+                Assistant::Codex,
+                "Codex n'a pas donné ses modèles".to_owned(),
+            )
+        })?;
         Ok(listed["data"]
             .as_array()
             .into_iter()
@@ -309,7 +234,7 @@ impl Codex for CodexAppServer {
             .collect())
     }
 
-    fn external_servers(&self) -> Result<Vec<ExternalServer>, CodexError> {
+    fn external_servers(&self) -> Result<Vec<ExternalServer>, AssistantError> {
         let folder = neutral_folder();
         let workspace = folder.to_string_lossy().into_owned();
         let read = self.ask_all(Some(&folder), |channel| {
@@ -327,53 +252,19 @@ impl Codex for CodexAppServer {
             Some(external_servers(&config, &statuses, &installed))
         })?;
         read.ok_or_else(|| {
-            CodexError::Failed("Codex n'a pas donné la liste de ses serveurs MCP".to_owned())
+            AssistantError::Failed(
+                Assistant::Codex,
+                "Codex n'a pas donné la liste de ses serveurs MCP".to_owned(),
+            )
         })
     }
 
-    fn log_out(&self) -> Result<(), CodexError> {
-        let (stdin, stdout) = self.launch(|command| {
-            command.arg("logout").stderr(Stdio::null());
-        })?;
-        drop(stdin);
-        #[expect(
-            clippy::unused_result_ok,
-            reason = "la sortie est seulement vidée ; le code de fin, lu juste après, dit si la déconnexion a réussi"
-        )]
-        std::io::copy(&mut BufReader::new(stdout), &mut std::io::sink()).ok();
-        if self.wait()? {
-            Ok(())
-        } else {
-            Err(CodexError::LogoutFailed)
-        }
+    fn log_out(&self) -> Result<(), AssistantError> {
+        self.program.log_out(&["logout"])
     }
 
-    fn log_in(&self, on_address: &mut dyn FnMut(&str)) -> Result<(), CodexError> {
-        let (stdin, stdout) = self.launch(|command| {
-            command.arg("login").stderr(Stdio::piped());
-        })?;
-        // L'adresse peut être écrite sur l'une ou l'autre sortie : les deux sont lues.
-        let stderr = self
-            .running()
-            .child
-            .as_mut()
-            .and_then(|child| child.stderr.take());
-        let (lines, received) = mpsc::channel();
-        if let Some(stderr) = stderr {
-            forward_lines(stderr, lines.clone());
-        }
-        forward_lines(stdout, lines);
-        for line in received {
-            if let Some(address) = sign_in_address(&line) {
-                on_address(address);
-            }
-        }
-        drop(stdin);
-        if self.wait()? {
-            Ok(())
-        } else {
-            Err(CodexError::LoginFailed)
-        }
+    fn log_in(&self, on_address: &mut dyn FnMut(&str)) -> Result<(), AssistantError> {
+        self.program.log_in(&["login"], on_address)
     }
 
     fn send(
@@ -387,26 +278,21 @@ impl Codex for CodexAppServer {
         }: CodexTurn<'_>,
         message: &str,
         on_event: &mut dyn FnMut(ClaudeEvent),
-    ) -> Result<(), CodexError> {
+    ) -> Result<(), AssistantError> {
         let folder = Path::new(workspace.as_str());
         if !folder.is_dir() {
-            return Err(CodexError::Failed(format!(
-                "l'espace de travail {} est introuvable",
-                workspace.as_str()
-            )));
+            return Err(AssistantError::Failed(
+                Assistant::Codex,
+                format!("l'espace de travail {} est introuvable", workspace.as_str()),
+            ));
         }
-        let (input, output) = self.launch(|command| {
+        let (input, output) = self.program.launch(|command| {
             command
                 .args(LAUNCH)
                 .current_dir(folder)
                 .stderr(Stdio::piped());
         })?;
-        let errors = self
-            .running()
-            .child
-            .as_mut()
-            .and_then(|child| child.stderr.take());
-        self.running().reason = errors.map(read_reason);
+        self.program.read_reason();
         let mut channel = Channel::new(input, output);
         let failure = self.converse(
             &mut channel,
@@ -424,16 +310,7 @@ impl Codex for CodexAppServer {
     }
 
     fn stop(&self) {
-        let running = &mut *self.running();
-        if let Some(child) = running.child.as_mut() {
-            running.stopped = true;
-            // Un programme déjà terminé ne peut plus être tué : le tour s'achève de lui-même.
-            #[expect(
-                clippy::unused_result_ok,
-                reason = "un programme déjà terminé ne peut plus être tué : le tour s'achève de lui-même"
-            )]
-            child.kill().ok();
-        }
+        self.program.stop();
     }
 }
 

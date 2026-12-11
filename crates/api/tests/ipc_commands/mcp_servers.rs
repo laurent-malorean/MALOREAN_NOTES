@@ -10,7 +10,8 @@ use api::commands::invoke_handler;
 use application::testing::{
     FakeClaudeCode, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore,
 };
-use application::{ClaudeError, ClaudeStatus};
+use application::{AssistantError, ClaudeStatus};
+use domain::assistant::Assistant;
 use domain::claude::TurnSettings;
 use domain::external_servers::{ExternalServer, ServerName, ServerState};
 use serde_json::{Value, json};
@@ -219,7 +220,10 @@ fn without_claude_code_or_without_its_connection_the_rubric_gets_a_sentence() {
             "Claude Code n'est pas connecté à votre abonnement Claude : connectez-le dans la colonne Claude Code, puis cliquez sur « Actualiser ».".to_owned()
         )
     );
-    let silent = Arc::new(FakeClaudeCode::default().failing_to_list_servers(ClaudeError::Missing));
+    let silent = Arc::new(
+        FakeClaudeCode::default()
+            .failing_to_list_servers(AssistantError::Missing(Assistant::ClaudeCode)),
+    );
     let (_session, window) = window_of(&silent);
     assert_eq!(
         unavailable_text(&window),

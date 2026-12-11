@@ -4,13 +4,12 @@
 
 use std::sync::Arc;
 
-use application::{Codex, CodexError, CodexStatus, CodexTurn};
+use application::{AssistantError, Codex, CodexStatus, CodexTurn};
 use domain::assistant::{Assistant, WebWatch};
 use domain::claude::ConversationId;
 use domain::codex::CodexTurnSettings;
 
 use super::Session;
-use super::changed_notes::ChangedNotes;
 use crate::{ApiError, ClaudeEventItem, CodexModelItem, CodexStatusItem};
 
 impl Session {
@@ -22,8 +21,10 @@ impl Session {
         self
     }
 
-    fn codex(&self) -> Result<&Arc<dyn Codex>, CodexError> {
-        self.codex.as_ref().ok_or(CodexError::Missing)
+    fn codex(&self) -> Result<&Arc<dyn Codex>, AssistantError> {
+        self.codex
+            .as_ref()
+            .ok_or(AssistantError::Missing(Assistant::Codex))
     }
 
     /// Si Codex peut répondre, sinon pourquoi et quoi faire, prêt à afficher. Le modèle n'est
@@ -67,37 +68,27 @@ impl Session {
         message: &str,
         conversation: Option<&ConversationId>,
         settings: &CodexTurnSettings,
-        mut on_event: impl FnMut(ClaudeEventItem),
+        on_event: impl FnMut(ClaudeEventItem),
     ) -> Result<(), ApiError> {
-        let opened = self.opened()?;
-        let location = opened.location;
-        let codex = self.codex()?;
-        // Le choix des serveurs est relu à chaque message : cocher ou décocher vaut au suivant.
-        let servers = self.allowed_codex_mcp_servers()?;
-        // Les outils de l'application restent ouverts jusqu'à la fin du tour.
-        let watch = WebWatch::new(settings.changes_after_web);
-        let tools = self.open_tools_for(Assistant::Codex, opened.name, Some(watch));
-        let key = tools.as_ref().map(|tools| tools.key());
-        let mut notes = ChangedNotes::new(&location);
-        codex.send(
-            CodexTurn {
-                workspace: &location,
-                conversation,
-                settings,
-                tools: key,
-                servers: &servers,
+        self.play_assistant_turn(
+            Assistant::Codex,
+            self.codex.as_deref(),
+            Some(WebWatch::new(settings.changes_after_web)),
+            |codex, place, on_event| {
+                codex.send(
+                    CodexTurn {
+                        workspace: place.workspace,
+                        conversation,
+                        settings,
+                        tools: place.tools,
+                        servers: place.servers,
+                    },
+                    message,
+                    on_event,
+                )
             },
-            message,
-            &mut |event| {
-                self.follow_tools_turn(Assistant::Codex, &event);
-                let changed = notes.follow(&event);
-                on_event(ClaudeEventItem::from_event(event));
-                if let Some(path) = changed {
-                    on_event(ClaudeEventItem::ChangedNote { path });
-                }
-            },
-        )?;
-        Ok(())
+            on_event,
+        )
     }
 
     /// Déconnecte Codex de son compte ChatGPT, pour tout le Mac.

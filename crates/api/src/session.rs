@@ -3,6 +3,7 @@
 mod agenda_12;
 mod annotations;
 mod app_tools;
+mod assistant_turn;
 pub(crate) use agenda_12::agenda_12_countries;
 pub use app_tools::AppScreen;
 pub use meaning::MeaningEvents;

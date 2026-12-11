@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use tauri::{AppHandle, Emitter, Manager, Runtime};
+use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_dialog::DialogExt;
 
-use super::{SharedSession, WORKSPACE_CHANGED_EVENT, in_background};
+use super::{SharedSession, WORKSPACE_CHANGED_EVENT, emit_or_warn, in_background};
 use crate::{ApiError, ChosenFolder, Session, WorkspaceInfo, WorkspaceItem};
 
 /// Un espace de travail vient d'être ouvert : la fenêtre peut charger ses fichiers (images des
@@ -22,14 +22,12 @@ fn follow_workspace<R: Runtime>(
         .map_err(|e| ApiError::internal(&e))?;
     let interface = app.clone();
     let watched = session.watch_workspace(move |change| {
-        if let Err(error) = interface.emit(WORKSPACE_CHANGED_EVENT, change) {
-            tracing::warn!(
-                operation = "send-workspace-change",
-                result = "failed",
-                cause = %error,
-                "changement de l'espace de travail non transmis à l'interface"
-            );
-        }
+        emit_or_warn(
+            &interface,
+            WORKSPACE_CHANGED_EVENT,
+            change,
+            "send-workspace-change",
+        );
     });
     if let Err(error) = watched {
         tracing::warn!(

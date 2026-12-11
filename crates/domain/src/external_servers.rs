@@ -210,7 +210,14 @@ pub fn external_tool_label(tool: &str) -> Option<String> {
     let server = server
         .strip_prefix(CONNECTOR_TOOL_PREFIX)
         .map_or_else(|| server.to_owned(), |named| named.replace('_', " "));
-    Some(format!("{server} · {name}"))
+    Some(tool_label(&server, name))
+}
+
+/// Le nom montré d'un outil d'un serveur MCP extérieur, pour les deux assistants : le serveur (ou
+/// le connecteur), un point médian, puis l'outil (« Noota · search_records »).
+#[must_use]
+pub fn tool_label(server: &str, tool: &str) -> String {
+    format!("{server} · {tool}")
 }
 
 #[cfg(test)]

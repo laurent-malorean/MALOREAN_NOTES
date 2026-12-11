@@ -3,9 +3,9 @@
 
 use std::sync::Arc;
 
-use tauri::{AppHandle, Emitter, Runtime};
+use tauri::{AppHandle, Runtime};
 
-use super::{SharedSession, in_background};
+use super::{SharedSession, emit_or_warn, in_background};
 use crate::{
     ApiError, MeaningEvents, MeaningOverviewItem, MeaningProgressItem, MeaningSearchItem,
     ModelDownloadItem, NoteListItem,
@@ -25,25 +25,21 @@ pub struct TauriMeaningEvents<R: Runtime>(pub AppHandle<R>);
 
 impl<R: Runtime> MeaningEvents for TauriMeaningEvents<R> {
     fn meaning_progress(&self, progress: MeaningProgressItem) {
-        if let Err(error) = self.0.emit(MEANING_PROGRESS_EVENT, progress) {
-            tracing::warn!(
-                operation = "send-meaning-progress",
-                result = "failed",
-                cause = %error,
-                "avancement du calcul du sens non transmis à l'interface"
-            );
-        }
+        emit_or_warn(
+            &self.0,
+            MEANING_PROGRESS_EVENT,
+            progress,
+            "send-meaning-progress",
+        );
     }
 
     fn model_download(&self, progress: ModelDownloadItem) {
-        if let Err(error) = self.0.emit(MODEL_DOWNLOAD_EVENT, progress) {
-            tracing::warn!(
-                operation = "send-download-progress",
-                result = "failed",
-                cause = %error,
-                "avancement du téléchargement non transmis à l'interface"
-            );
-        }
+        emit_or_warn(
+            &self.0,
+            MODEL_DOWNLOAD_EVENT,
+            progress,
+            "send-download-progress",
+        );
     }
 }
 

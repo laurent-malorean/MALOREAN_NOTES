@@ -3,9 +3,9 @@
 
 use std::sync::Arc;
 
-use tauri::{AppHandle, Emitter, Runtime};
+use tauri::{AppHandle, Runtime};
 
-use super::{SharedSession, in_background};
+use super::{SharedSession, emit_or_warn, in_background};
 use crate::dto::{codex_turn_settings, continued_conversation};
 use crate::{ApiError, CodexModelItem, CodexStatusItem, CodexTurnSettingsItem};
 
@@ -63,14 +63,7 @@ pub async fn send_to_codex<R: Runtime>(
     let settings = codex_turn_settings(settings, changes_allowed)?;
     in_background(move || {
         session.send_to_codex(&message, conversation.as_ref(), &settings, |event| {
-            if let Err(error) = app.emit(CODEX_EVENT, event) {
-                tracing::warn!(
-                    operation = "send-codex-event",
-                    result = "failed",
-                    cause = %error,
-                    "événement de Codex non transmis à l'interface"
-                );
-            }
+            emit_or_warn(&app, CODEX_EVENT, event, "send-codex-event");
         })
     })
     .await
@@ -102,14 +95,7 @@ pub async fn log_in_to_codex<R: Runtime>(
     let session = Arc::clone(&session);
     in_background(move || {
         session.log_in_to_codex(|address| {
-            if let Err(error) = app.emit(CODEX_SIGN_IN, address) {
-                tracing::warn!(
-                    operation = "send-sign-in-address",
-                    result = "failed",
-                    cause = %error,
-                    "adresse de connexion non transmise à l'interface"
-                );
-            }
+            emit_or_warn(&app, CODEX_SIGN_IN, address, "send-sign-in-address");
         })
     })
     .await
