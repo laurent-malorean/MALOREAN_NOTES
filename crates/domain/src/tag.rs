@@ -2,8 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use unicode_normalization::UnicodeNormalization;
-use unicode_normalization::char::is_combining_mark;
+use crate::folded_text::folded;
 
 use crate::FileName;
 use crate::canvas::{Canvas, CanvasError};
@@ -109,7 +108,7 @@ pub fn writable_tag(tag: &str) -> Option<String> {
 /// Vrai si les deux étiquettes sont la même, majuscules et accents ignorés.
 #[must_use]
 pub fn same_tag(a: &str, b: &str) -> bool {
-    sort_key(a) == sort_key(b)
+    folded(a) == folded(b)
 }
 
 /// La note avec `new_tags` pour étiquettes, le reste du texte inchangé : la clé `tags` de son
@@ -181,17 +180,8 @@ pub fn tag_counts<'a>(notes: impl IntoIterator<Item = &'a [String]>) -> Vec<(Str
         .into_iter()
         .map(|(tag, count)| (tag.to_owned(), count))
         .collect();
-    sorted.sort_by_cached_key(|(tag, _)| (sort_key(tag), tag.clone()));
+    sorted.sort_by_cached_key(|(tag, _)| (folded(tag), tag.clone()));
     sorted
-}
-
-/// Le texte (étiquette, titre) en minuscules et sans accents, pour le classement alphabétique.
-pub(crate) fn sort_key(tag: &str) -> String {
-    tag.chars()
-        .flat_map(char::to_lowercase)
-        .nfd()
-        .filter(|c| !is_combining_mark(*c))
-        .collect()
 }
 
 #[cfg(test)]

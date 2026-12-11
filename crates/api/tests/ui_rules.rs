@@ -8,7 +8,9 @@
     reason = "code de test : un échec doit arrêter le test"
 )]
 
+use domain::agenda_12::Month;
 use domain::crm::{Color, CrmKind, fiches_folder, owner_of_fiche_folder};
+use domain::folded_text::folded;
 use domain::in_out::YearMonth;
 use domain::title::Title;
 use domain::{Folder, FolderName, NotePath};
@@ -21,6 +23,8 @@ const MARKDOWN_EXTENSION: &str = include_str!("../../../ui/test-support/markdown
 const NOTE_TITLE: &str = include_str!("../../../ui/test-support/note-title.json");
 const IN_OUT_YEARS: &str = include_str!("../../../ui/test-support/in-out-years.json");
 const TAG_COLOR: &str = include_str!("../../../ui/test-support/tag-color.json");
+const FOLDED_TEXT: &str = include_str!("../../../ui/test-support/folded-text.json");
+const MONTH_DAYS: &str = include_str!("../../../ui/test-support/month-days.json");
 
 fn texts(shared: &Value, key: &str) -> Vec<String> {
     shared[key]
@@ -148,6 +152,15 @@ fn the_screen_colors_a_tag_the_way_rust_does() {
 }
 
 #[test]
+fn the_screen_folds_a_text_the_way_rust_does() {
+    let shared: Value = serde_json::from_str(FOLDED_TEXT).unwrap();
+    for case in shared["cases"].as_array().unwrap() {
+        let text = case[0].as_str().unwrap();
+        assert_eq!(folded(text), case[1].as_str().unwrap(), "{text:?}");
+    }
+}
+
+#[test]
 fn the_screen_offers_the_years_of_an_in_or_an_out_that_rust_accepts() {
     let shared: Value = serde_json::from_str(IN_OUT_YEARS).unwrap();
     let month = |year: &Value| YearMonth::new(i32::try_from(year.as_i64().unwrap()).unwrap(), 1);
@@ -163,5 +176,16 @@ fn the_screen_offers_the_years_of_an_in_or_an_out_that_rust_accepts() {
             case[2].as_bool().unwrap(),
             "{case}"
         );
+    }
+}
+
+#[test]
+fn the_screen_knows_the_last_day_of_a_month_the_way_rust_does() {
+    let shared: Value = serde_json::from_str(MONTH_DAYS).unwrap();
+    for case in shared["cases"].as_array().unwrap() {
+        let month = u32::try_from(case[0].as_u64().unwrap()).unwrap();
+        let year = case[1].as_i64().map(|year| i32::try_from(year).unwrap());
+        let last = Month::new(month).unwrap().last_day(year);
+        assert_eq!(u64::from(last), case[2].as_u64().unwrap(), "{case}");
     }
 }

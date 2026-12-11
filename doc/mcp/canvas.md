@@ -8,7 +8,7 @@ Règles communes aux dix gestes :
 
 - **Les règles de l'interface** : le canvas est lu, sa version d'avant est gardée dans l'historique des versions (`list_versions` et `restore_version` annulent un changement), le geste est appliqué, puis le canvas est enregistré comme par l'interface (fusion si le fichier a changé entre-temps) ; l'index suit et le canvas ouvert à l'écran se met à jour. Un geste refusé n'écrit rien.
 - **Les identifiants** sont ceux du format (16 chiffres hexadécimaux), donnés par `read_canvas` ; ils ne sont jamais réutilisés.
-- **Une couleur** est un nom exact de la palette de l'application : rouge, orange, jaune, vert, turquoise, bleu, violet, rose, marron, ardoise ; `aucune` retire la couleur. Jamais un hexadécimal. Sinon : « `…` is not a palette color: rouge, orange, …, or `aucune` to remove the color ».
+- **Une couleur** est un nom de la palette de l'application : rouge, orange, jaune, vert, turquoise, bleu, violet, rose, marron, ardoise ; `aucune` retire la couleur ; espaces et majuscules ignorés, comme pour la carte mentale et le CRM. Jamais un hexadécimal. Sinon : « `…` is not a palette color: rouge, orange, …, or `aucune` to remove the color ».
 - **Positions et tailles** sont des entiers de -1 000 000 000 à 1 000 000 000 ; une taille vaut au moins 1. `x`, `y` désignent le coin haut gauche, l'axe `y` vers le bas.
 - **Un groupe** est une carte de type `group` ; les cartes qui en font partie sont celles entièrement dans son cadre.
 - Les étiquettes d'un canvas (propriété `tags` à la racine du fichier) se changent avec [`add_tags` et `remove_tags`](etiquettes-et-epingles.md).

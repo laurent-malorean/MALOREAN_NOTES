@@ -4,7 +4,6 @@
 use std::fmt;
 
 use unicode_normalization::UnicodeNormalization;
-use unicode_normalization::char::is_combining_mark;
 
 use crate::Title;
 use crate::default_names::{UntitledStem, recognize_untitled, untitled_stem};
@@ -201,16 +200,9 @@ fn extension_of(name: &str) -> Option<&str> {
 
 /// Le texte en minuscules sans accent, ses mots réunis par `-` (`Sem título` donne `sem-titulo`).
 pub(crate) fn kebab_case(text: &str) -> String {
-    let ascii: String = text
-        .nfd()
-        .filter(|c| !is_combining_mark(*c))
-        .map(|c| {
-            if c.is_ascii_alphanumeric() {
-                c.to_ascii_lowercase()
-            } else {
-                ' '
-            }
-        })
+    let ascii: String = crate::folded_text::folded(text)
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { ' ' })
         .collect();
     ascii.split_whitespace().collect::<Vec<_>>().join("-")
 }

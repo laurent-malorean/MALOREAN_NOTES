@@ -4,7 +4,7 @@
 //! notes (`read_note`, `replace_in_note`).
 
 use application::use_cases::EventDraft;
-use domain::agenda_12::EventEnd;
+use domain::agenda_12::{EventEnd, Month};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -140,7 +140,10 @@ impl AgendaRead {
             .into_iter()
             .map(|cell| CellRead {
                 month: cell.month,
-                name: cell.name,
+                name: Month::new(cell.month)
+                    .unwrap_or_else(|| unreachable!("une case est un mois de 1 à 12"))
+                    .name()
+                    .to_owned(),
                 events: keep(cell.events),
             })
             .collect();

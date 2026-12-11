@@ -1,0 +1,17 @@
+{
+  "comment": "Les noms des mois que le format du cahier de recherche écrit et lit (doc/format/cahier-de-recherche.md, § 3) : Rust les écrit et les lit, l'écran reconnaît les titres de mois avec les mêmes.",
+  "months": [
+    "janvier",
+    "février",
+    "mars",
+    "avril",
+    "mai",
+    "juin",
+    "juillet",
+    "août",
+    "septembre",
+    "octobre",
+    "novembre",
+    "décembre"
+  ]
+}

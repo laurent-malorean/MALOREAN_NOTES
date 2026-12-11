@@ -7,6 +7,7 @@ import { countryName } from "../i18n/countries";
 import { dayOfMonthText, monthName as monthNameOf, upperFirst } from "../i18n/dates";
 import { declaredType } from "./declared-type";
 import { formatDate } from "./date-picker";
+import { folded } from "./folded-text";
 
 /** Les valeurs de `type:` d'un agenda 12 et d'un événement, comme Rust les écrit. */
 const AGENDA_TYPE = "agenda-12";
@@ -37,9 +38,6 @@ export function touchesAgenda12(path: string, changed: readonly string[]): boole
 
 /** Le nom d'un mois (1 à 12), avec sa majuscule : « Février ». */
 export const monthName = (month: number): string => upperFirst(monthNameOf(month));
-
-/** Sans majuscule ni accent, pour chercher en tapant. */
-const folded = (text: string): string => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** Les pays dont le nom contient ce qui est tapé (ou dont le code est exactement cela), dans l'ordre de la liste. */
 export function matchingCountries(countries: readonly CountryItem[], query: string): CountryItem[] {

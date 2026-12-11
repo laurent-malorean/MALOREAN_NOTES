@@ -109,10 +109,8 @@ fn an_agenda_is_created_and_read_with_the_argument_names_used_by_the_interface()
     assert_eq!(read["columns"], 4);
     assert_eq!(read["layout"], "grid");
     assert_eq!(read["cells"].as_array().unwrap().len(), 12);
-    assert_eq!(
-        read["cells"][0],
-        json!({ "month": 1, "name": "janvier", "events": [] })
-    );
+    // Le nom du mois, l'écran le prend à `Intl`, dans sa langue : Rust ne l'envoie pas.
+    assert_eq!(read["cells"][0], json!({ "month": 1, "events": [] }));
     assert_eq!(read["archives"], json!([]));
     assert_eq!(read["unreadable"], json!([]));
     assert_eq!(read["tags"], json!([]));

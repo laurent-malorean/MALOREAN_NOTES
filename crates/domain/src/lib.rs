@@ -32,6 +32,7 @@ pub mod external_servers;
 pub mod favorites;
 pub mod favorites_note;
 pub mod file_name;
+pub mod folded_text;
 pub mod folder;
 mod folder_comparison;
 pub mod free_number;

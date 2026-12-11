@@ -4,7 +4,6 @@ import { lookupsOf } from "./crm-card";
 import {
   actionLine,
   countText,
-  fold,
   matchesName,
   parseUnfolded,
   serializeUnfolded,
@@ -14,7 +13,6 @@ import {
 
 describe("recherche par nom des listes", () => {
   it("ne compte ni les majuscules ni les accents", () => {
-    expect(fold("Éléonore  DÛ")).toBe("eleonore  du");
     expect(matchesName("Éléonore Dupré", "eleo")).toBe(true);
     expect(matchesName("Éléonore Dupré", "DUPRE")).toBe(true);
     expect(matchesName("Éléonore Dupré", "durand")).toBe(false);

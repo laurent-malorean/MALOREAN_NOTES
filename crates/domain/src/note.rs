@@ -3,11 +3,12 @@
 use std::borrow::Cow;
 use std::cmp::Ordering;
 
+use crate::folded_text::folded;
 use crate::front_matter::is_pinned;
 use crate::links::indexed_links;
 use crate::mind_map::searchable_text;
 use crate::search::{NoteFound, SearchQuery, count, search, search_note};
-use crate::tag::{file_tags, sort_key};
+use crate::tag::file_tags;
 use crate::title::displayed_title_of_note;
 use crate::{ContentType, NotePath, agenda_12, annotations, canvas, crm};
 
@@ -32,8 +33,8 @@ pub enum NoteOrder {
 pub fn compare(a: &NoteSummary, b: &NoteSummary, order: NoteOrder) -> Ordering {
     let by_order = match order {
         NoteOrder::Modified => b.modified.cmp(&a.modified),
-        NoteOrder::Title => sort_key(&a.title)
-            .cmp(&sort_key(&b.title))
+        NoteOrder::Title => folded(&a.title)
+            .cmp(&folded(&b.title))
             .then_with(|| a.title.cmp(&b.title)),
     };
     b.pinned

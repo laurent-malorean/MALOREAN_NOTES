@@ -10,6 +10,7 @@ import type {
   SavedNote,
 } from "../bridge";
 import { t } from "../i18n";
+import { monthName as monthInText } from "../i18n/dates";
 import { closedDay, COLUMN_CHOICES, LAYOUT_CHOICES, monthName } from "../state/agenda-12";
 import { lineParts } from "./agenda-12-line";
 import { monthList } from "./agenda-12-list";
@@ -220,8 +221,9 @@ class AgendaScreen implements Agenda12View {
 
   /** Le « + » d'un mois : crée son événement. */
   private addButton(cell: Agenda12CellItem): HTMLButtonElement {
-    const add = actionButton("agenda-add", "+", t("agenda-ajouter-evenement", { mois: cell.name }));
-    add.title = t("agenda-ajouter-evenement", { mois: cell.name });
+    const name = t("agenda-ajouter-evenement", { mois: monthInText(cell.month) });
+    const add = actionButton("agenda-add", "+", name);
+    add.title = name;
     add.addEventListener("click", () => void this.create(cell.month));
     return add;
   }

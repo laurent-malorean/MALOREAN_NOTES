@@ -312,7 +312,7 @@ Ce que le moteur offre à l'interface (fiche 0104). Les commandes agissent sur l
   - `cells` : toujours 12 `Agenda12CellItem`, de janvier à décembre ;
   - `archives` : les événements clos, du plus récemment clos au plus ancien (§ 8), jamais filtrés ;
   - `unreadable` : les chemins des événements illisibles (sans titre ou sans mois lisible), laissés de côté et signalés, jamais modifiés ni effacés.
-- `Agenda12CellItem` : `{ month, name, events }` : `month` de 1 à 12, `name` en français et en minuscules (`février`), `events` dans l'ordre de la case (§ 5.2). Avec un filtre, seuls les événements qui portent l'étiquette.
+- `Agenda12CellItem` : `{ month, events }` : `month` de 1 à 12 (l'écran en écrit le nom dans sa langue, par `Intl`), `events` dans l'ordre de la case (§ 5.2). Avec un filtre, seuls les événements qui portent l'étiquette.
 - `Agenda12EventItem` : `{ path, title, month, day, year, end, country, city, tags, closedOn, line }` : un événement.
   - `month` : le mois de début, de 1 à 12 ; `day`, `year`, `end`, `country`, `city` : `null` s'ils sont absents ; `tags` : liste, éventuellement vide ;
   - `end` : `Agenda12EndItem` `{ day, month }`, `month` étant le mois du début quand la fin tombe le même mois ; une fin le jour du début n'existe pas (`null`) ;

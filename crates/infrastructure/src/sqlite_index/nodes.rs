@@ -2,8 +2,9 @@
 //! cahier de recherche, chacun avec sa carte pour conteneur.
 
 use application::StoreError;
+use domain::folded_text::folded;
 use domain::mind_map::{NodePath, indexed_node_entries, node_summary};
-use domain::search::{SearchQuery, folded};
+use domain::search::SearchQuery;
 use domain::{Modified, NoteSummary};
 use rusqlite::{Connection, params, params_from_iter};
 

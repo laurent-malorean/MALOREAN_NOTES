@@ -10,10 +10,6 @@ export type Agenda12CellItem = {
  */
 month: number, 
 /**
- * Le nom du mois en français, en minuscules (`février`).
- */
-name: string, 
-/**
  * Ses événements, dans l'ordre de la case.
  */
 events: Array<Agenda12EventItem>, };

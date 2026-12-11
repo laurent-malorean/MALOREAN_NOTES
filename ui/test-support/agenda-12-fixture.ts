@@ -14,11 +14,6 @@ export const COUNTRIES: CountryItem[] = [
   { code: "CI", name: "Côte d'Ivoire", flag: "🇨🇮" },
 ];
 
-const MONTH_NAMES = [
-  ...["janvier", "février", "mars", "avril", "mai", "juin"],
-  ...["juillet", "août", "septembre", "octobre", "novembre", "décembre"],
-];
-
 /** Un événement ; ce que `overrides` change est repris dans sa ligne. */
 export function eventItem(overrides: Partial<Agenda12EventItem> = {}): Agenda12EventItem {
   const base: Agenda12EventItem = {
@@ -64,9 +59,8 @@ export function agendaItem(
     columns: 4,
     layout: "grid",
     tags: ["salon"],
-    cells: MONTH_NAMES.map((name, index) => ({
+    cells: Array.from({ length: 12 }, (_, index) => ({
       month: index + 1,
-      name,
       events: events.filter((event) => event.month === index + 1),
     })),
     archives: [],

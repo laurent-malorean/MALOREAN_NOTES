@@ -6,17 +6,14 @@ import { t } from "../i18n";
 type TallyItem = CrmPersonItem["tally"];
 import { shortDay } from "./crm-days";
 import type { Lookups } from "./crm-card";
+import { folded } from "./folded-text";
 
 /** Le nom de l'entreprise des personnes qui n'en ont pas. */
 export const NODATA = "NODATA";
 
-/** Un texte sans majuscules ni accents : la recherche d'une liste ne les compte pas. */
-export const fold = (text: string): string =>
-  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-
-/** Le nom `title` répond à la recherche `query` (vide : tout répond). */
+/** Le nom `title` répond à la recherche `query` (vide : tout répond), majuscules et accents ignorés. */
 export const matchesName = (title: string, query: string): boolean =>
-  fold(title).includes(fold(query.trim()));
+  folded(title).includes(folded(query.trim()));
 
 /** « 1 personne », « 2 personnes », « 1 ouverte », « 2 ouvertes » : le pluriel dès 2. */
 export const countText = (count: number, word: "personne" | "ouverte"): string =>
