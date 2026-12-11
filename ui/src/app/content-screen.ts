@@ -142,6 +142,8 @@ export class ContentScreen {
 
   /** L'écran montré ou non : l'entrée en évidence, la liste des notes effacée. */
   private mark(shown: boolean): void {
+    // La zone principale est commune aux écrans : un écran qui n'était pas montré n'y retire rien.
+    if (!shown && !this.deps.entry.hasAttribute("aria-current")) return;
     this.deps.entry.classList.toggle("selected", shown);
     this.deps.area.classList.toggle("content-screen-shown", shown);
     if (shown) this.deps.entry.setAttribute("aria-current", "page");

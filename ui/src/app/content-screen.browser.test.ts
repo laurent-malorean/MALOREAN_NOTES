@@ -190,6 +190,30 @@ describe("écran sur la zone de contenu : fermer", () => {
     }
   });
 
+  it("fermer un autre écran qui n'est pas montré laisse la marque de celui qui l'est", async () => {
+    const t = setup();
+    const other = new ContentScreen(
+      {
+        screen: t.screen,
+        settings: { openCategory: () => undefined },
+        columns: { current: () => t.columns.now },
+        ...{ area: t.area, folders: t.folders, editor: t.editor },
+        entry: t.folders.querySelector("[data-in-out]") as HTMLElement,
+      },
+      {
+        category: "IN/OUT",
+        active: async () => true,
+        reload: async () => undefined,
+        closed: () => undefined,
+      },
+    );
+    await t.contentScreen.open();
+    other.close();
+    other.follow(noteOpened(t.columns.now, "Autre.md"));
+    expect(t.area.classList.contains("content-screen-shown")).toBe(true);
+    expect(t.entry.getAttribute("aria-current")).toBe("page");
+  });
+
   it("une ouverture en route est abandonnée par une note qui s'ouvre", async () => {
     const t = setup({ heldSettings: true });
     const opening = t.contentScreen.open();

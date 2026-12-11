@@ -383,7 +383,7 @@ Un écran ouvert par son entrée de la barre latérale, posé sur la zone de con
 Contrat de comportement (vérifié par `ui/src/app/content-screen.browser.test.ts`) :
 
 - **Ouvrir** : sans espace de travail, rien ; l'écran pas activé, l'entrée ouvre les réglages sur sa catégorie ; activé, l'écran est lu, posé une seule fois dans la zone de contenu, montré, et l'entrée marquée.
-- **Fermer** : une autre note montrée par les colonnes (des colonnes relues sur la même note le laissent), une note demandée, ou un clic sur une autre entrée de la barre latérale (Favoris, IN/OUT, Inbox, Récentes, dossier, étiquette, corbeille ; jamais sa propre entrée ni le bouton des réglages) ; la fenêtre ouverte depuis l'écran se ferme avec lui.
+- **Fermer** : une autre note montrée par les colonnes (des colonnes relues sur la même note le laissent), une note demandée, ou un clic sur une autre entrée de la barre latérale (Favoris, IN/OUT, Inbox, Récentes, dossier, étiquette, corbeille ; jamais sa propre entrée ni le bouton des réglages) ; la fenêtre ouverte depuis l'écran se ferme avec lui. La zone principale est commune : un écran qui n'est pas montré, fermé (par exemple quand les colonnes changent), ne retire pas la marque de celui qui l'est.
 - **Réponses tardives** : chaque ouverture et chaque lecture reçoit un numéro ; des réglages ou une lecture arrivés après une fermeture, une autre ouverture ou une autre lecture sont ignorés ; une lecture arrivée après un changement d'espace de travail ferme l'écran.
 
 ## 6. Catalogue vivant (fiche 0164)
