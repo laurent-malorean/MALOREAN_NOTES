@@ -79,6 +79,11 @@ fn a_missing_title_size_or_month_makes_it_unreadable_with_its_reason() {
             InOrOutUnreadable::Month,
         ),
         (
+            "taille: small\nmois: +3\nannee: 2026",
+            "# T",
+            InOrOutUnreadable::Month,
+        ),
+        (
             "taille: small\nmois: \nannee: 2026",
             "# T",
             InOrOutUnreadable::Month,

@@ -278,6 +278,16 @@ fn the_agenda_12_its_events_and_the_reporting_have_their_type_name() {
 }
 
 #[test]
+fn an_in_an_out_and_an_inbox_item_have_their_type_name() {
+    use super::meaning::typed_name_of;
+    use crate::ContentTypeItem;
+
+    assert_eq!(typed_name_of(ContentTypeItem::In), Some("in"));
+    assert_eq!(typed_name_of(ContentTypeItem::Out), Some("out"));
+    assert_eq!(typed_name_of(ContentTypeItem::InboxItem), Some("inbox"));
+}
+
+#[test]
 fn a_container_is_a_crm_for_a_crm_record_an_agenda_for_an_event_and_nothing_else() {
     use super::meaning::containers_of;
     use crate::ContentTypeItem;

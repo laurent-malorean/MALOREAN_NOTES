@@ -170,7 +170,11 @@ fn a_login_waiting_for_the_browser_is_cancelled_by_stop() {
         let running = scope.spawn(|| call(&window, "log_in_to_claude"));
         received.recv().unwrap();
         assert_eq!(call(&window, "stop_claude"), Ok(Value::Null));
-        assert!(running.join().unwrap().is_err());
+        // Le message, pas seulement l'échec : la fausse connexion jamais annulée échoue aussi.
+        assert_eq!(
+            running.join().unwrap(),
+            Err(json!({ "message": "la réponse de Claude a été arrêtée" }))
+        );
     });
     // Annulée, la connexion n'a rien changé : Claude Code reste connecté.
     assert_eq!(

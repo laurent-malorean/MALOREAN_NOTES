@@ -52,6 +52,8 @@ const ENTITIES: [(&str, &str); 7] = [
     ("nbsp", " "),
     ("hellip", "…"),
 ];
+/// La longueur la plus grande d'une entité lue, sans `&` ni `;`, en octets.
+const ENTITY_LENGTH: usize = 10;
 /// La marque d'un texte coupé.
 const ELLIPSIS: char = '…';
 /// Les suffixes des noms du réseau local.
@@ -334,17 +336,17 @@ fn without_tags(html: &str) -> String {
 fn decoded(text: &str) -> String {
     let mut out = String::new();
     let mut rest = text;
-    while let Some(at) = rest.find('&') {
-        out.push_str(&rest[..at]);
-        let after = &rest[at + 1..];
-        let entity = after.find(';').filter(|end| *end <= 10).and_then(|end| {
-            let replaced = entity_char(&after[..end])?;
-            Some((replaced, end))
-        });
+    // Découpe sans calcul d'indice : le reste raccourcit à chaque tour, même sous mutation.
+    while let Some((before, after)) = rest.split_once('&') {
+        out.push_str(before);
+        let entity = after
+            .split_once(';')
+            .filter(|(name, _)| name.len() <= ENTITY_LENGTH)
+            .and_then(|(name, next)| Some((entity_char(name)?, next)));
         match entity {
-            Some((replaced, end)) => {
+            Some((replaced, next)) => {
                 out.push_str(&replaced);
-                rest = &after[end + 1..];
+                rest = next;
             }
             None => {
                 out.push('&');

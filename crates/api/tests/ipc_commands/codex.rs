@@ -126,7 +126,12 @@ fn a_running_turn_of_codex_stops_under_the_name_used_by_the_interface() {
         // Le faux Codex est arrêté ici si la commande ne l'a pas fait, pour que le test finisse.
         application::Codex::stop(&*codex);
         assert!(stopped, "la commande n'a pas arrêté le tour");
-        assert!(running.join().unwrap().is_err());
+        // Le message, pas seulement l'échec : le faux tour jamais arrêté échoue aussi, au bout
+        // du même délai que l'attente.
+        assert_eq!(
+            running.join().unwrap(),
+            Err(json!({ "message": "la réponse de Codex a été arrêtée" }))
+        );
     });
     assert!(BRIDGE_SOURCE.contains("\"stop_codex\""));
 }

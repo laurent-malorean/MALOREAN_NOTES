@@ -193,6 +193,10 @@ fn entities_are_decoded_and_unknown_ones_kept() {
         "a & b <> \"' \u{a0}… éé &copy; & x &#zz;".replace('\u{a0}', " ")
     );
     assert_eq!(decoded("&verylongentityname;"), "&verylongentityname;");
+    assert_eq!(ENTITY_LENGTH, 10);
+    assert_eq!(decoded("&#000000233;"), "é", "dix caractères : lue");
+    assert_eq!(decoded("&#0000000233;"), "&#0000000233;", "onze : gardée");
+    assert_eq!(decoded("&;&amp"), "&;&amp");
 }
 
 #[test]
@@ -257,4 +261,40 @@ fn the_host_is_lowercased_without_user_nor_port() {
     assert_eq!(host("sans protocole"), None);
     assert_eq!(without_www("www.a.org".to_owned()), "a.org");
     assert_eq!(without_www("a.www.org".to_owned()), "a.www.org");
+}
+
+#[test]
+fn a_tag_is_found_with_or_without_attributes_but_not_inside_a_longer_name() {
+    let html = "<p>Un</p><pre>x</pre><p class=\"a\">Deux</p><p/>";
+    assert_eq!(tags(html, "p"), [(0, 2), (21, 33), (42, 45)]);
+}
+
+#[test]
+fn attributes_glued_after_a_quote_keep_their_name() {
+    assert_eq!(
+        attributes(r#" property="og:title"content="Collé""#),
+        [
+            ("property".to_owned(), "og:title".to_owned()),
+            ("content".to_owned(), "Collé".to_owned())
+        ]
+    );
+}
+
+#[test]
+fn a_greater_than_sign_outside_a_tag_is_text() {
+    assert_eq!(without_tags("3 > 2 <b>et</b> 1"), "3 > 2  et  1");
+}
+
+#[test]
+fn a_space_in_the_first_half_does_not_end_the_cut_text() {
+    assert_eq!(
+        cut("a bcdefghij", 7),
+        "a bcde…",
+        "espace avant la moitié : coupe au caractère"
+    );
+    assert_eq!(
+        cut("ab cdefgh", 6),
+        "ab cd…",
+        "espace à la moitié exacte : coupe au caractère"
+    );
 }

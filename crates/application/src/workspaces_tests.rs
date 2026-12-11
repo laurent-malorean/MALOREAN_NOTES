@@ -425,3 +425,36 @@ fn saved_reporting_settings_are_given_ignoring_case_and_unknown_names_are_forgot
         ReportingSettings::default()
     );
 }
+
+#[test]
+fn saved_in_out_settings_are_given_ignoring_case_and_unknown_names_are_forgotten() {
+    let chosen = InOutSettings {
+        active: true,
+        ..InOutSettings::default()
+    };
+    let workspaces = two().with_in_out_settings(&[
+        (name("TRAVAIL"), chosen),
+        (name("Perso"), InOutSettings::default()),
+    ]);
+    assert_eq!(names(&workspaces), ["Notes", "Travail"]);
+    assert_eq!(workspaces.in_out_settings(&name("Travail")), chosen);
+    assert_eq!(
+        workspaces.in_out_settings(&name("Notes")),
+        InOutSettings::default()
+    );
+}
+
+#[test]
+fn saved_inbox_settings_are_given_ignoring_case_and_unknown_names_are_forgotten() {
+    let chosen = InboxSettings { active: true };
+    let workspaces = two().with_inbox_settings(&[
+        (name("TRAVAIL"), chosen),
+        (name("Perso"), InboxSettings::default()),
+    ]);
+    assert_eq!(names(&workspaces), ["Notes", "Travail"]);
+    assert_eq!(workspaces.inbox_settings(&name("Travail")), chosen);
+    assert_eq!(
+        workspaces.inbox_settings(&name("Notes")),
+        InboxSettings::default()
+    );
+}
