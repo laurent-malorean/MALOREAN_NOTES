@@ -4,6 +4,7 @@
 import type { CrmFiltersItem, CrmItem } from "../bridge";
 import { t } from "../i18n";
 import { declaredType } from "./declared-type";
+import { folded } from "./folded-text";
 
 /** La valeur de `type:` d'un CRM, comme Rust l'écrit. */
 const CRM_TYPE = "crm";
@@ -57,8 +58,6 @@ export function isFiltered(filters: CrmFiltersItem): boolean {
 export function toggled(list: readonly string[], item: string): string[] {
   return list.includes(item) ? list.filter((entry) => entry !== item) : [...list, item];
 }
-
-const folded = (text: string): string => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /**
  * Les filtres amputés de ce que le CRM n'a plus (projet supprimé, étiquette retirée de la dernière

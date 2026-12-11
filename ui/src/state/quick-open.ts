@@ -1,18 +1,10 @@
 // Ouverture rapide : les notes dont le titre correspond à ce qui est tapé.
 import type { WorkspaceNoteItem } from "../bridge";
+import { folded } from "./folded-text";
 import { recentFirst } from "./recent-notes";
 
 /** Au-delà, les notes ne sont pas proposées : il faut taper davantage. */
 export const MAX_QUICK_OPEN_RESULTS = 50;
-
-/** Sans majuscule ni accent, pour comparer ce qui est tapé et les titres. */
-// Stryker disable MethodExpression: tout en majuscules ou tout en minuscules, la comparaison donne le même résultat.
-const folded = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{Mn}/gu, "")
-    .toLowerCase();
-// Stryker restore MethodExpression
 
 /**
  * Les éléments dont `textOf` contient chaque mot de `query` (majuscules et accents ignorés) ;

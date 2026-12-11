@@ -2,8 +2,9 @@
 //! son cahier pour conteneur.
 
 use application::StoreError;
+use domain::folded_text::folded;
 use domain::research_notebook::{entry_summary, indexed_entries};
-use domain::search::{SearchQuery, folded};
+use domain::search::SearchQuery;
 use domain::{Modified, NoteSummary};
 use rusqlite::{Connection, params, params_from_iter};
 

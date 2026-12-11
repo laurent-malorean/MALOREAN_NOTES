@@ -2,9 +2,6 @@
 //! accent, son extension `.canvas` et son numéro d'entrée `#0007`. Les règles de comparaison des
 //! noms sont ici ; l'index des liens (`links.rs`) s'en sert pour désigner un contenu.
 
-use unicode_normalization::UnicodeNormalization;
-use unicode_normalization::char::is_combining_mark;
-
 /// Sépare le dossier du nom dans un lien : `[[Dossier/titre]]`.
 pub(super) const FOLDER_SEPARATOR: char = '/';
 /// L'extension qui fait d'un nom celui d'un canvas : `[[nom.canvas]]`.
@@ -75,13 +72,7 @@ pub(super) fn entry_number_in(target: &str) -> Option<(&str, usize)> {
 pub(super) fn folded(title: &str) -> Vec<String> {
     title
         .split_whitespace()
-        .map(|word| {
-            word.chars()
-                .flat_map(char::to_lowercase)
-                .nfd()
-                .filter(|c| !is_combining_mark(*c))
-                .collect()
-        })
+        .map(crate::folded_text::folded)
         .collect()
 }
 

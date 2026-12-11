@@ -8,7 +8,7 @@ use super::event::Agenda12Event;
 use super::month::Month;
 use crate::NotePath;
 use crate::crm::folded;
-use crate::tag::{same_tag, sort_key};
+use crate::tag::same_tag;
 
 /// Un événement lu avec le chemin de sa note.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -87,7 +87,7 @@ pub fn event_tags(events: &[PlacedEvent]) -> Vec<String> {
             found.push(tag.clone());
         }
     }
-    found.sort_by_key(|tag| (sort_key(tag), tag.clone()));
+    found.sort_by_key(|tag| (crate::folded_text::folded(tag), tag.clone()));
     found
 }
 

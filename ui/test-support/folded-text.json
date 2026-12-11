@@ -1,0 +1,17 @@
+{
+  "comment": "Le texte sans majuscules ni accents, tel que Rust (domain::folded_text::folded) et l'écran (ui/src/state/folded-text.ts) le rendent pour comparer ou chercher : les mêmes cas des deux côtés.",
+  "cases": [
+    ["", ""],
+    ["Un bel Été, İ", "un bel ete, i"],
+    ["  ÉTÉ  Œuvre ", "  ete  œuvre "],
+    ["Été", "ete"],
+    ["Ça, à, ç & Co !", "ca, a, c & co !"],
+    ["ŞİRKET Ñandú", "sirket nandu"],
+    ["ΟΔΟΣ", "οδοσ"],
+    ["Straße", "straße"],
+    ["क्षि", "कष"],
+    ["Ålesund Ø", "alesund ø"],
+    ["한국", "\u1112\u1161\u11ab\u1100\u116e\u11a8"],
+    ["e-mail 42", "e-mail 42"]
+  ]
+}

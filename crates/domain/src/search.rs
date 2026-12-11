@@ -1,9 +1,7 @@
 //! Retrouver des notes par les mots qu'elles contiennent, sans tenir compte
 //! des majuscules ni des accents, et montrer un extrait autour du premier mot trouvé.
 
-use unicode_normalization::UnicodeNormalization;
-use unicode_normalization::char::is_combining_mark;
-
+use crate::folded_text::folded_char;
 use crate::plain_text::plain_text;
 
 mod note;
@@ -47,7 +45,7 @@ impl SearchQuery {
         (!words.is_empty()).then_some(Self { words })
     }
 
-    /// Les mots cherchés, sans majuscule ni accent, comme les donne [`folded`].
+    /// Les mots cherchés, sans majuscule ni accent, comme les donne [`crate::folded_text::folded`].
     #[must_use]
     pub fn words(&self) -> Vec<String> {
         self.words
@@ -55,13 +53,6 @@ impl SearchQuery {
             .map(|word| word.iter().collect())
             .collect()
     }
-}
-
-/// Le texte sans majuscule ni accent, tel que la recherche le compare : une note contient un mot
-/// cherché si son texte ainsi ramené contient le mot (voir [`SearchQuery::words`]).
-#[must_use]
-pub fn folded(text: &str) -> String {
-    Folded::of(text).chars.into_iter().collect()
 }
 
 impl Excerpt {
@@ -109,7 +100,7 @@ impl Folded {
             origin: Vec::new(),
         };
         for (index, c) in text.chars().enumerate() {
-            for plain in c.to_lowercase().nfd().filter(|c| !is_combining_mark(*c)) {
+            for plain in folded_char(c) {
                 folded.chars.push(plain);
                 folded.origin.push(index);
             }
@@ -233,6 +224,7 @@ fn merged(parts: Vec<ExcerptPart>) -> Vec<ExcerptPart> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::folded_text::folded;
     use ExcerptPart::{Match, Text};
 
     fn found(query: &str, content: &str) -> Option<Vec<ExcerptPart>> {
@@ -289,7 +281,7 @@ mod tests {
     fn words_and_text_are_folded_alike() {
         let query = SearchQuery::parse("  ÉTÉ  Œuvre ").unwrap();
         assert_eq!(query.words(), ["ete", "œuvre"]);
-        assert_eq!(folded("Un bel Été, İ"), "un bel ete, i");
+        assert_eq!(query.words(), [folded("ÉTÉ"), folded("Œuvre")]);
     }
 
     #[test]

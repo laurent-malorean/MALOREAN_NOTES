@@ -1,13 +1,12 @@
 // Le premier passage d'une note que trouve une recherche : où aller quand on ouvre un résultat.
 
+import { folded as fold } from "./folded-text";
+
 /** Un passage du texte : de `from` (compris) à `to` (exclu), en positions du texte d'origine. */
 interface Span {
   readonly from: number;
   readonly to: number;
 }
-
-/** Sans accents ni majuscules, comme l'index. */
-const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /** Le texte sans accents ni majuscules, avec, pour chaque lettre de ce texte, le début et la fin de la lettre d'origine. */
 function foldedPlaces(text: string) {

@@ -1,19 +1,13 @@
 //! Comparer des textes comme le CRM : sans majuscules, sans accents, et pour les noms sans
 //! ponctuation.
 
-use unicode_normalization::UnicodeNormalization;
-use unicode_normalization::char::is_combining_mark;
-
 /// Le texte sans majuscules ni accents, ses espaces ramenés à une seule et sans espaces autour :
 /// ce qui compte pour qu'un statut, une étape ou un canal soit le même qu'un autre.
 pub(crate) fn folded(text: &str) -> String {
-    let plain: String = text
-        .chars()
-        .flat_map(char::to_lowercase)
-        .nfd()
-        .filter(|c| !is_combining_mark(*c))
-        .collect();
-    plain.split_whitespace().collect::<Vec<_>>().join(" ")
+    crate::folded_text::folded(text)
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// Le nom sans majuscules, sans accents et sans ponctuation : ce qui compte pour que deux
