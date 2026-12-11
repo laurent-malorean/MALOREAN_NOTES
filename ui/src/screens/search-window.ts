@@ -11,6 +11,7 @@ import {
 import type { Layout } from "./layout";
 import { renderFilters, renderList, renderPreview, type SearchListActions } from "./search-list";
 import "./search-window.css";
+import { composingKey } from "../components/base/composition";
 
 /** Ce que la fenêtre peut demander : ce que demande un résultat, fermer la recherche, ouvrir Réglages > Index. */
 export interface SearchWindowActions extends SearchListActions {
@@ -141,14 +142,14 @@ function connectKeys(layout: KeyLayout, close: () => void): void {
   const arrows = (event: KeyboardEvent) => {
     const step = ({ ArrowDown: 1, ArrowUp: -1 } as const)[event.key as "ArrowDown" | "ArrowUp"];
     const current = view();
-    if (step === undefined || current === undefined || event.isComposing) return false;
+    if (step === undefined || current === undefined || composingKey(event)) return false;
     event.preventDefault();
     moveChoice(current, step);
     return true;
   };
   field.addEventListener("keydown", (event) => {
     const current = view();
-    if (arrows(event) || event.key !== "Enter" || current === undefined || event.isComposing)
+    if (arrows(event) || event.key !== "Enter" || current === undefined || composingKey(event))
       return;
     event.preventDefault();
     openChosen(current, event.metaKey);

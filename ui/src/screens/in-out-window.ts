@@ -13,6 +13,7 @@ import type {
 import { t } from "../i18n";
 import { monthName, upperFirst } from "../i18n/dates";
 import { type ActionWindow, openActionWindow } from "../components/assembled/action-window";
+import { multilineInput } from "../components/assembled/multiline-input";
 import { segmented } from "../components/assembled/segmented";
 import { iconButton, textButton } from "../components/base/button";
 import { h } from "../components/base/element";
@@ -175,12 +176,10 @@ function sizeChoice(
   });
 }
 
-/** Le texte, facultatif. */
+/** Le texte, facultatif : une zone de saisie multiligne (⌘ Entrée y lance l'action de la fenêtre). */
 function textField(initial: string): HTMLTextAreaElement {
-  const text = document.createElement("textarea");
+  const text = multilineInput({ className: "in-out-input in-out-text", value: initial }).field;
   text.id = "in-out-text";
-  text.className = "in-out-input in-out-text";
-  text.value = initial;
   return text;
 }
 

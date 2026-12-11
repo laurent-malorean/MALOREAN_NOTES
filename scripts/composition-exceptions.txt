@@ -1,0 +1,5 @@
+# Fichiers qui réagissent à Entrée sans écarter la composition d'un caractère (scripts/controle-composition.sh,
+# fiche 0188) : une ligne par fichier, « fichier | motif ». Entrée n'y arrive jamais pendant une composition.
+ui/src/screens/canvas-keyboard.ts | Entrée sur une carte du canvas qui a le focus, jamais dans un champ de texte (l'édition d'une carte est dans canvas-edit.ts, qui l'écarte)
+ui/src/components/assembled/annotations-panel.ts | Entrée sur une carte d'annotation qui a le focus, jamais dans un champ de texte (la saisie est la zone de saisie multiligne)
+ui/src/editor/links/link-menu.ts | raccourci de l'éditeur (CodeMirror), qui ne joue aucun raccourci pendant une composition

@@ -1,4 +1,5 @@
 // Fenêtre de choix : on tape pour filtrer, les flèches ou un clic choisissent, Entrée valide ;
+import { composingKey } from "../base/composition";
 // Échap ou un clic à côté la ferment.
 // Sert à l'ouverture rapide, à la palette de commandes et au choix d'un modèle de note.
 
@@ -119,6 +120,7 @@ export function openPicker<T>(dialog: HTMLDialogElement, options: PickerOptions<
   const MOVES: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
   input.addEventListener("input", filter);
   input.addEventListener("keydown", (event) => {
+    if (composingKey(event)) return;
     const move = MOVES[event.key];
     if (move !== undefined) {
       active = nextUsable(move);

@@ -87,6 +87,22 @@ describe("contrat de la fenêtre d'action", () => {
     expect(done).toEqual(["submit"]);
   });
 
+  it("⌘ Entrée pendant la composition d'un caractère ne lance pas l'action, ni juste après sa fin", () => {
+    const { done, field } = open();
+    const cmdEnter = (extra: KeyboardEventInit = {}) =>
+      field.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", metaKey: true, bubbles: true, ...extra }),
+      );
+    cmdEnter({ isComposing: true });
+    field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+    field.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "é" }));
+    cmdEnter();
+    expect(done).toEqual([]);
+    field.dispatchEvent(new KeyboardEvent("keyup", { key: "Enter", bubbles: true }));
+    cmdEnter();
+    expect(done).toEqual(["submit"]);
+  });
+
   it("chaque bouton est atteint par Tab, dans l'ordre : croix, contenu, pied ; la croix est nommée", () => {
     const { window } = open();
     expect(outOfTabOrder(window.panel)).toEqual([]);

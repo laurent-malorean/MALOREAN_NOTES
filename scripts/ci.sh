@@ -268,6 +268,9 @@ $hard_coded"
 
   step "Interface : tout bouton, lien, case à cocher, bouton radio et curseur atteint par Tab, sauf exceptions motivées qui ne font que baisser (fiche 0166)"
   scripts/controle-tabulation.sh
+
+  step "Interface : Entrée ne valide rien pendant la composition d'un caractère (accent, méthode de saisie), sauf exceptions motivées (fiche 0188)"
+  scripts/controle-composition.sh
 }
 
 check_rust() {
@@ -514,6 +517,10 @@ run_barrier() {
     step "Contrôle de la tabulation changé : ses preuves"
     scripts/test-controle-tabulation.sh
   fi
+  if touched '^scripts/(controle-composition|composition-exceptions|test-controle-composition)'; then
+    step "Contrôle de la composition changé : ses preuves"
+    scripts/test-controle-composition.sh
+  fi
   if touched '^scripts/(controle-exceptions|exceptions-de-configuration|lib/exceptions-|test-controle-exceptions)'; then
     step "Contrôle des exceptions changé : ses preuves"
     scripts/test-controle-exceptions.sh
@@ -698,6 +705,8 @@ if [ -f Cargo.toml ]; then
   scripts/test-controle-boutons.sh
   step "Tabulation : élément hors de l'ordre de Tab refusé, composants, reachable et tabindex exceptés, exceptions motivées qui ne font que baisser (fiche 0166)"
   scripts/test-controle-tabulation.sh
+  step "Composition : Entrée sans écarter la composition refusée, garde et exceptions motivées acceptées (fiche 0188)"
+  scripts/test-controle-composition.sh
   step "Journal technique : champs permis, message fixe, tests exceptés (fiche 0153)"
   scripts/test-controle-journal-technique.sh
   step "Exceptions aux règles : exception sans motif refusée, motif accepté, citations ignorées"

@@ -30,6 +30,7 @@ import type { EntryDictation } from "./voice/entry-dictation";
 import { NO_DICTATION } from "./voice/text-field";
 import { textButton } from "../components/base/button";
 import { microphoneButton } from "../components/assembled/format-bar";
+import { multilineInput } from "../components/assembled/multiline-input";
 
 /** Le nom du type de contenu des cahiers de recherche, tel que l'écrit leur en-tête. */
 const NOTEBOOK_TYPE = "cahier-de-recherche";
@@ -74,33 +75,11 @@ function entryArea(
   showDay();
   const box = document.createElement("div");
   box.className = "notebook-entry-box";
-  const text = document.createElement("textarea");
-  text.className = "notebook-entry-text";
-  text.rows = 1;
-  text.style.setProperty("--entry-rows", String(ENTRY_ROWS));
-  text.placeholder = t("cahier-de-recherche-entree-invite", { raccourci: ADD_SHORTCUT });
-  text.setAttribute("aria-label", t("cahier-de-recherche-entree-nom"));
-  text.addEventListener("focus", showDay);
-  // Une ligne quand elle est vide, puis la hauteur de son texte (le style fixe le maximum : elle défile au-delà).
-  const fit = () => {
-    text.style.height = "auto";
-    text.style.height = `${text.scrollHeight}px`;
-  };
-  text.addEventListener("input", fit);
-  text.addEventListener("focus", fit);
-  if (inbox) pasteIntoEntry(text, inbox, fit);
-  // La saisie vocale écrit dans ce champ tant que le cahier le montre, par sa propre dictée (`cleared`) : pas celle des champs ordinaires.
-  if (dictation) {
-    dictation.bind(text);
-    text.setAttribute(NO_DICTATION, "");
-  }
-  // L'application le règle (état, bulle) et le lance comme le micro de la bande du haut : `app/voice-input.ts`.
-  const microphone = microphoneButton("notebook-entry-microphone");
   const add = textButton(t("cahier-de-recherche-ajouter"), { look: "primary" });
+  // Un ajout à la fois : la zone écarte un second ⌘↩ pendant l'ajout, le bouton est grisé le temps de l'ajout.
   const submit = () => {
-    if (add.disabled) return;
     add.disabled = true;
-    void addEntry(text.value)
+    return addEntry(text.value)
       .then((added) => {
         if (added) {
           text.value = "";
@@ -110,12 +89,27 @@ function entryArea(
       })
       .finally(() => (add.disabled = false));
   };
-  add.addEventListener("click", submit);
-  text.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" || !event.metaKey || event.isComposing) return;
-    event.preventDefault();
-    submit();
+  const entry = multilineInput({
+    className: "notebook-entry-text",
+    label: t("cahier-de-recherche-entree-nom"),
+    placeholder: t("cahier-de-recherche-entree-invite", { raccourci: ADD_SHORTCUT }),
+    submit,
   });
+  const text = entry.field;
+  text.style.setProperty("--entry-rows", String(ENTRY_ROWS));
+  text.addEventListener("focus", showDay);
+  // Une ligne quand elle est vide, puis la hauteur de son texte (le style fixe le maximum : elle défile au-delà).
+  const fit = entry.fit;
+  text.addEventListener("focus", fit);
+  if (inbox) pasteIntoEntry(text, inbox, fit);
+  // La saisie vocale écrit dans ce champ tant que le cahier le montre, par sa propre dictée (`cleared`) : pas celle des champs ordinaires.
+  if (dictation) {
+    dictation.bind(text);
+    text.setAttribute(NO_DICTATION, "");
+  }
+  // L'application le règle (état, bulle) et le lance comme le micro de la bande du haut : `app/voice-input.ts`.
+  const microphone = microphoneButton("notebook-entry-microphone");
+  add.addEventListener("click", entry.send);
   box.append(text, microphone, add);
   dom.append(day, box);
   return { dom, top: false, destroy: () => dictation?.unbind() };

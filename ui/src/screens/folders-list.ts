@@ -11,6 +11,7 @@ import { type Dragged, dragged, startDragging, stopDragging } from "./dragging";
 import { renameLabel } from "./note-menu";
 import { showFullNameWhenTruncated } from "./truncated-name";
 import { textButton } from "../components/base/button";
+import { composingKey } from "../components/base/composition";
 
 /** Ce que l'utilisateur peut demander depuis la liste des dossiers. */
 export interface FolderActions {
@@ -229,6 +230,7 @@ function nameInput(initial: string, onDone: (name: string) => void, close: () =>
     if (name) onDone(name);
   };
   input.addEventListener("keydown", (event) => {
+    if (composingKey(event)) return;
     if (event.key === "Enter") finish(input.value.trim());
     if (event.key === "Escape") finish(null);
   });

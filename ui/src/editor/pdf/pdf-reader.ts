@@ -24,6 +24,7 @@ import {
 } from "./pdf-zoom";
 import "./pdf-reader.css";
 import { iconButton } from "../../components/base/button";
+import { composingKey } from "../../components/base/composition";
 
 export interface PdfReaderOptions {
   /** Le nom du fichier, pour le lecteur d'écran. */
@@ -353,6 +354,7 @@ class Reader implements PdfReader {
   }
 
   private onPageKey(event: KeyboardEvent): void {
+    if (composingKey(event)) return;
     if (event.key === "Enter") {
       const number = typedPage(this.pageInput.value, this.places.length);
       if (number !== null) this.goTo(number);

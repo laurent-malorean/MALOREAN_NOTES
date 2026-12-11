@@ -3,6 +3,7 @@
 import { t } from "../i18n";
 import { actionButton } from "../components/base/button";
 import { h } from "../components/base/element";
+import { composingKey } from "../components/base/composition";
 
 /** Le champ d'étape ouvert : le renommage d'une étape, ou l'ajout d'une nouvelle. */
 export type StageEdit =
@@ -28,6 +29,7 @@ function stageInput(edit: StageEdit, act: StageActions, blurred: () => boolean):
   input.spellcheck = false;
   input.addEventListener("input", () => act.typed(input.value));
   input.addEventListener("keydown", (event) => {
+    if (composingKey(event)) return;
     if (event.key === "Enter") act.commit();
     if (event.key === "Escape") {
       event.stopPropagation();

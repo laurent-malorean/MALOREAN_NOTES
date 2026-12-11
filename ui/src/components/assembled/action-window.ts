@@ -5,6 +5,7 @@
 // demandé à l'ouverture et revient à l'élément d'origine à la fermeture. Sert à la fenêtre d'un IN ou d'un OUT et à
 // celle d'un texte de l'Inbox ; la fenêtre d'une action du CRM a encore la sienne (`screens/crm-action-window.ts`), à
 // rapprocher quand on la touche.
+import { watchComposition } from "../base/composition";
 import { t } from "../../i18n";
 import { iconButton } from "../base/button";
 import { h } from "../base/element";
@@ -82,7 +83,10 @@ export function openActionWindow(options: ActionWindowOptions): ActionWindow {
   };
   cross.addEventListener("click", close);
   backdrop.addEventListener("click", close);
+  // La touche qui compose un caractère (accent, méthode de saisie) ne ferme ni ne valide la fenêtre.
+  const composing = watchComposition(root);
   root.addEventListener("keydown", (event) => {
+    if (composing(event)) return;
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();

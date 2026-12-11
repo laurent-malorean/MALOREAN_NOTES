@@ -56,6 +56,18 @@ describe("saisie d'une annotation sur plusieurs lignes", () => {
     expect(changes(log)).toEqual([]);
   });
 
+  it("WebKit : Cmd+Entrée arrivé juste après la fin d'une composition n'enregistre pas", () => {
+    const { panel, log } = harness();
+    panel.show([A]);
+    panel.edit(A.id);
+    type("café");
+    const field = area() as HTMLElement;
+    field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+    field.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "é" }));
+    press(field, "Enter", { metaKey: true });
+    expect(changes(log)).toEqual([]);
+  });
+
   it("la zone grandit avec son texte jusqu'à 8 lignes, puis défile", () => {
     const { panel } = harness();
     panel.show([A]);

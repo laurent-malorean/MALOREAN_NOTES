@@ -5,6 +5,7 @@ import { actionButton } from "../components/base/button";
 import { h } from "../components/base/element";
 import { section, type WindowActions, type WindowModel } from "./crm-action-fields";
 import { tagField } from "../components/assembled/tag-field";
+import { composingKey } from "../components/base/composition";
 
 /** La clé du texte en cours de saisie dans le champ des étiquettes. */
 const TAG_KEY = "tag";
@@ -49,6 +50,7 @@ export function addControl(
     act.adding.set(null);
   };
   input.addEventListener("keydown", (event) => {
+    if (composingKey(event)) return;
     if (event.key === "Enter") {
       event.preventDefault();
       send();

@@ -19,6 +19,7 @@ import {
   newBar,
   unfoldButton,
 } from "./crm-lists-ui";
+import { composingKey } from "../components/base/composition";
 
 /** La clé, dans ce qui est déplié, du projet de ce nom de fichier. */
 export const projectUnfoldKey = (name: string) => `projects:${name}`;
@@ -68,6 +69,7 @@ function renameField(ctx: ListsContext, project: CrmProjectItem, value: string):
     () => void (ctx.state.renaming = { project: project.name, value: input.value }),
   );
   input.addEventListener("keydown", (event) => {
+    if (composingKey(event)) return;
     if (event.key === "Enter") void commitRename(ctx, project, input.value.trim());
     if (event.key === "Escape") {
       event.stopPropagation();

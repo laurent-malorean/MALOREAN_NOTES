@@ -12,6 +12,7 @@ import { actionButton } from "../components/base/button";
 import { h } from "../components/base/element";
 import { dateField } from "../components/assembled/date-picker";
 import { personChoices } from "./crm-quick-add";
+import { composingKey } from "../components/base/composition";
 
 /** Ce que la fenêtre montre : les fiches du CRM, les champs, l'action lue (rien pour une nouvelle). */
 export interface WindowModel {
@@ -196,6 +197,7 @@ export function titleSection(model: WindowModel, act: WindowActions): HTMLElemen
   title.dataset.field = "title";
   title.addEventListener("change", () => act.commit("title", title));
   title.addEventListener("keydown", (event) => {
+    if (composingKey(event)) return;
     if (event.key !== "Enter") return;
     event.preventDefault();
     act.enter(title);

@@ -436,9 +436,10 @@
 .in-out-input[aria-invalid="true"] {
   border-color: var(--danger);
 }
+/* Le texte : une zone de saisie multiligne qui grandit avec lui, puis défile */
 .in-out-text {
   min-height: 7rem;
-  resize: vertical;
+  max-height: 20rem;
 }
 .in-out-error {
   margin: 0;

@@ -307,6 +307,22 @@ describe("fenêtre d'une action existante : enregistrement à chaque geste", () 
     expect(sent(m)).toHaveLength(1);
   });
 
+  it("Entrée qui termine la composition d'un accent n'enregistre pas le titre", async () => {
+    const m = await openedWindow();
+    const title = field<HTMLInputElement>("title");
+    title.value = "Café";
+    const enter = new KeyboardEvent("keydown", {
+      key: "Enter",
+      isComposing: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    title.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(false);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(sent(m)).toEqual([]);
+  });
+
   it("enregistre la description en quittant le champ, une description inchangée n'envoie rien", async () => {
     const m = await openedWindow();
     commit(control("Description"), "Pour 3 postes");

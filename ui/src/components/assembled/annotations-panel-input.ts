@@ -7,6 +7,7 @@ import { t } from "../../i18n";
 import { quote } from "../../state/annotations";
 import { textButton } from "../base/button";
 import { h } from "../base/element";
+import { multilineInput } from "./multiline-input";
 
 /** Ce que la saisie demande à qui l'emploie. */
 export interface AnnotationInputCallbacks {
@@ -30,13 +31,6 @@ export interface AnnotationInput {
   fit(): void;
 }
 
-/** La hauteur de la zone de texte suit son contenu ; au-delà de 8 lignes, la feuille de style la borne et elle défile. */
-function grow(field: HTMLTextAreaElement): void {
-  field.style.height = "auto";
-  if (field.scrollHeight > 0)
-    field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`;
-}
-
 /** Un bouton qui agit au clic sans prendre le focus : la zone de texte le garde. */
 function keepingFocus(button: HTMLButtonElement, run: () => void): HTMLButtonElement {
   button.addEventListener("mousedown", (event) => event.preventDefault());
@@ -54,11 +48,19 @@ export function annotationInput(
   helpId: string,
   callbacks: AnnotationInputCallbacks,
 ): AnnotationInput {
-  const field = h("textarea", "annotation-input");
-  field.rows = 1;
-  field.value = initial;
-  field.placeholder = t("annotations-texte-vide");
-  field.setAttribute("aria-label", t("annotations-texte", { passage: quote(passage) }));
+  const input = multilineInput({
+    className: "annotation-input",
+    label: t("annotations-texte", { passage: quote(passage) }),
+    placeholder: t("annotations-texte-vide"),
+    value: initial,
+    submit: callbacks.save,
+    cancel: callbacks.cancel,
+    input: () => {
+      saveButton.disabled = field.value.trim() === "";
+      callbacks.input();
+    },
+  });
+  const field = input.field;
   const help = h("p", "annotation-help", t("annotations-aide-edition"));
   help.id = helpId;
   field.setAttribute("aria-describedby", help.id);
@@ -73,25 +75,9 @@ export function annotationInput(
   const footer = h("div", "annotation-actions");
   footer.append(help, cancelButton, saveButton);
   const fit = () => {
-    grow(field);
+    input.fit();
     saveButton.disabled = field.value.trim() === "";
   };
-  field.addEventListener("keydown", (event) => {
-    // Safari dit `isComposing` faux sur l'Entrée qui valide une composition : son `keyCode` vaut alors 229.
-    const composing = event.isComposing || event.keyCode === 229;
-    if (event.key === "Enter" && event.metaKey && !composing) {
-      event.preventDefault();
-      callbacks.save();
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      callbacks.cancel();
-    }
-  });
-  field.addEventListener("input", () => {
-    fit();
-    callbacks.input();
-  });
   fit();
   return { field, footer, help, saveButton, cancelButton, fit };
 }

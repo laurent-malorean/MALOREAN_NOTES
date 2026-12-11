@@ -30,6 +30,7 @@ import {
   type InputBarView,
 } from "./claude-input-bar-view";
 import { buttonSlot, iconButton, placeButtons, textButton } from "../components/base/button";
+import { composingKey } from "../components/base/composition";
 
 export interface ClaudeColumnHandlers
   extends Omit<InputBarHandlers, "showAgentMap">, ConversationTabsHandlers {
@@ -310,7 +311,7 @@ function connectForm(
   };
   form.addEventListener("submit", (event) => (event.preventDefault(), submit()));
   input.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    if (event.key !== "Enter" || event.shiftKey || composingKey(event)) return;
     event.preventDefault();
     submit();
   });

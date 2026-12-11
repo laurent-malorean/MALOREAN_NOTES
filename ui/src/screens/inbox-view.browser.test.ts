@@ -339,6 +339,29 @@ describe("l'écran de l'Inbox : le champ « Écrire »", () => {
     expect(m.log).toEqual(["écrire Rappeler Paul", "écrire Relire\nla clause"]);
   });
 
+  it("⌘ Entrée pendant la composition d'un accent n'ajoute rien (isComposing, keyCode 229, juste après sa fin)", async () => {
+    const m = mount({ kept: true });
+    type(m.field, "café");
+    const cmdEnter = (extra: KeyboardEventInit = {}, keyCode?: number) => {
+      const event = new KeyboardEvent("keydown", {
+        key: "Enter",
+        metaKey: true,
+        bubbles: true,
+        cancelable: true,
+        ...extra,
+      });
+      if (keyCode !== undefined) Object.defineProperty(event, "keyCode", { value: keyCode });
+      m.field.dispatchEvent(event);
+    };
+    cmdEnter({ isComposing: true });
+    cmdEnter({}, 229);
+    m.field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+    m.field.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "é" }));
+    cmdEnter();
+    await settle();
+    expect(m.log).toEqual([]);
+  });
+
   it("refusé, le texte reste ; tapé pendant l'ajout, le nouveau texte reste", async () => {
     const refused = mount({ kept: false });
     type(refused.field, "Rappeler Paul");

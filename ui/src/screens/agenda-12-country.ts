@@ -6,6 +6,7 @@ import { sortedCountries } from "../i18n/countries";
 import { countryText, matchingCountries } from "../state/agenda-12";
 import { actionButton } from "../components/base/button";
 import { h } from "../components/base/element";
+import { composingKey } from "../components/base/composition";
 
 export interface CountryFieldDeps {
   /** Les pays de la norme, lus une fois, à la première ouverture de la liste. */
@@ -105,6 +106,7 @@ class CountryChoice implements CountryField {
   }
 
   private key(event: KeyboardEvent): void {
+    if (composingKey(event)) return;
     if (event.key === "Escape") return this.close();
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
