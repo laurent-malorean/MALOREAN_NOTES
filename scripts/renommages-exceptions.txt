@@ -1,0 +1,9 @@
+# Les fichiers qui peuvent renommer un fichier sans passer par `write_at_once` (scripts/controle-ecritures-d-un-coup.sh,
+# fiche 0188) : « fichier | nombre de renommages | raison ». Un renommage de plus est refusé ; un de moins rend
+# l'exception périmée.
+crates/infrastructure/src/fs_temporary.rs | 1 | le mécanisme lui-même : le fichier temporaire à nom unique prend la place du fichier visé
+crates/infrastructure/src/fs_note_store.rs | 2 | renommer une note, renommer un dossier : un vrai fichier change de nom, rien n'est écrit
+crates/infrastructure/src/fs_note_store/moving.rs | 4 | déplacer une note ou un dossier (et défaire le déplacement raté) : rien n'est écrit
+crates/infrastructure/src/fs_history.rs | 2 | l'historique suit la note déplacée ou renommée : des versions déjà écrites changent de dossier
+crates/infrastructure/src/fs_gestures.rs | 1 | un geste illisible mis de côté sous un nom libre, jamais effacé
+crates/infrastructure/src/json_preferences.rs | 1 | des préférences illisibles mises de côté sous un nom libre, jamais effacées

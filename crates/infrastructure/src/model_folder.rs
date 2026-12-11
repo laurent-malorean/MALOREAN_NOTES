@@ -4,7 +4,7 @@
 //! fichier qui porte son vrai nom est entier et vérifié, jamais à moitié écrit.
 
 use std::fs::{self, File};
-use std::io::{ErrorKind, Read, Write};
+use std::io::{self, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -17,6 +17,7 @@ use reqwest::blocking::Client;
 use sha2::{Digest, Sha256};
 
 use crate::candle_embedder::CandleEmbedder;
+use crate::fs_temporary::{AtOnce, ORPHAN_AGE, remove_orphans, write_at_once};
 
 /// L'adresse de base des modèles : celle de `MeaningModel::download_url`.
 const HUGGING_FACE: &str = "https://huggingface.co";
@@ -27,6 +28,10 @@ const CHUNK: usize = 262_144;
 /// Le temps au bout duquel un téléchargement est abandonné, même lent (le client bloquant ne sait
 /// pas mesurer le silence entre deux octets) : 2,2 Go à 1 Mb/s tiennent dedans.
 const DURATION_LIMIT: Duration = Duration::from_secs(21_600);
+
+/// Ce qui suivait le nom du fichier en cours de réception, avant l'écriture d'un coup (fiche 0188) :
+/// un reste d'un arrêt brutal est retiré au téléchargement suivant.
+const OLD_PART_SUFFIX: &str = ".part";
 
 /// Le temps laissé pour joindre le serveur.
 const CONNECTION: Duration = Duration::from_secs(30);
@@ -166,7 +171,7 @@ impl Reception<'_> {
         if received != info.size() || format!("{:x}", hasher.finalize()) != info.sha256() {
             return Err(refused);
         }
-        part.sync_all().map_err(|e| failed(model, e))
+        Ok(())
     }
 }
 
@@ -193,6 +198,8 @@ impl MeaningModels for ModelFolder {
         }
         let folder = self.folder(model);
         fs::create_dir_all(&folder).map_err(|e| failed(model, e))?;
+        // Les fichiers en cours de réception qu'un arrêt brutal a laissés : jamais repris.
+        remove_orphans(&folder, ORPHAN_AGE);
         let client = Client::builder()
             .timeout(DURATION_LIMIT)
             .connect_timeout(CONNECTION)
@@ -213,22 +220,25 @@ impl MeaningModels for ModelFolder {
                 continue;
             }
             let name = info.file().name();
-            let part = folder.join(format!("{name}.part"));
+            let old_part = folder.join(format!("{name}{OLD_PART_SUFFIX}"));
+            if let Err(cleanup) = fs::remove_file(&old_part) {
+                tracing::debug!(operation = "clean-temporary", cause = %cleanup, "aucun reste d'une réception d'avant");
+            }
             let url = self.address(model, info);
-            let mut file = File::create(&part).map_err(|e| failed(model, e))?;
-            let received = reception.receive(&client, &url, info, &mut file);
-            drop(file);
-            let kept = received
-                .and_then(|()| fs::rename(&part, folder.join(name)).map_err(|e| failed(model, e)));
-            if let Err(error) = kept {
-                // Ignoré exprès : si le fichier temporaire a déjà disparu, il n'y a rien à effacer.
-                #[expect(
-                    clippy::unused_result_ok,
-                    reason = "un fichier temporaire déjà disparu n'a rien à effacer ; l'erreur du téléchargement est rendue"
-                )]
-                fs::remove_file(&part).ok();
+            // La réception reçue d'un coup ; son refus (taille, somme, interruption) est gardé tel quel.
+            let mut refused = None;
+            let kept = write_at_once(&folder.join(name), AtOnce::default(), |file| {
+                reception
+                    .receive(&client, &url, info, file)
+                    .map_err(|error| {
+                        refused = Some(error);
+                        io::Error::other("réception refusée")
+                    })
+            });
+            if let Some(error) = refused {
                 return Err(error);
             }
+            kept.map_err(|e| failed(model, e))?;
         }
         Ok(())
     }

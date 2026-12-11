@@ -17,6 +17,8 @@ use domain::voice_shortcut::VoiceShortcut;
 use domain::{Folder, MeaningModel, NotePath};
 use serde::{Deserialize, Serialize};
 
+use crate::fs_temporary::{AtOnce, write_at_once};
+
 mod discarded;
 mod in_out;
 mod inbox;
@@ -359,20 +361,17 @@ impl JsonPreferences {
         Some(PathBuf::from(name))
     }
 
-    /// Écrit le fichier : un fichier temporaire à nom unique dans le même dossier, puis le
-    /// renommage.
+    /// Écrit le fichier d'un coup, lisible par le seul compte de l'utilisateur.
     fn save(&self, stored: &Stored) -> Result<(), StoreError> {
         let parent = self.file.parent().unwrap_or_else(|| Path::new("."));
         fs::create_dir_all(parent).map_err(|e| unavailable(&e))?;
         let text = serde_json::to_string_pretty(stored).map_err(|e| unavailable(&e))?;
-        let mut temporary = tempfile::NamedTempFile::new_in(parent).map_err(|e| unavailable(&e))?;
-        temporary
-            .write_all(text.as_bytes())
-            .map_err(|e| unavailable(&e))?;
-        temporary
-            .persist(&self.file)
-            .map(drop)
-            .map_err(|e| unavailable(&e.error))
+        let how = AtOnce {
+            private: true,
+            ..AtOnce::default()
+        };
+        write_at_once(&self.file, how, |file| file.write_all(text.as_bytes()))
+            .map_err(|e| unavailable(&e))
     }
 
     /// Lit une valeur du fichier, sans qu'un enregistrement ne s'y glisse.

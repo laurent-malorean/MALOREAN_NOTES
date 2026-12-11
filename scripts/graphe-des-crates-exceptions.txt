@@ -5,6 +5,7 @@
 crates/app/build.rs | fs | script de construction : crée le dossier des assistants Swift et écrit un assistant de remplacement avant la compilation, hors de l'application
 crates/app/build.rs | process | script de construction : lance `swiftc` avant la compilation, hors de l'application
 crates/app/src/essai_progress_tests.rs | fs | test seulement (fiche 0054) : relit le journal de l'essai et le rapport partiel écrits dans un dossier temporaire
+crates/app/src/essai_report_tests.rs | fs | test seulement (fiche 0188) : relit le rapport de l'essai écrit d'un coup dans un dossier temporaire et le dossier qui le contient
 crates/app/src/essai.rs | fs | essai de l'application réelle (fiche 0054) : écrit son rapport de scénarios, atomiquement, hors de tout espace de travail ; absent de l'application livrée
 crates/app/src/main.rs | process | assemblage : code de sortie du relais des outils et de l'application, seul endroit qui arrête le processus
 crates/app/tests/attaque_mcp/disque.rs | fs | test seulement (fiche 0156) : prépare les dossiers pièges (liens symboliques, dossier fermé) d'un espace de travail temporaire et relève l'état exact de l'arbre avant et après chaque attaque ; seul fichier des essais d'attaque qui touche au disque

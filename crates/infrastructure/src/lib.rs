@@ -50,6 +50,7 @@ pub use fs_export_store::FsExportStore;
 pub use fs_gestures::{FsPendingGestures, FsPendingGesturesOpener};
 pub use fs_history::{FsHistories, FsHistory};
 pub use fs_note_store::{FsNoteStore, FsWorkspaceOpener};
+pub use fs_temporary::{AtOnce, write_at_once};
 pub use fs_watcher::FsWorkspaceWatcher;
 #[cfg(target_os = "macos")]
 pub use http_web_pages::{HttpWebPages, WEB_BOUNDS, WebBounds};

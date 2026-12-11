@@ -1,9 +1,9 @@
 //! Espace de travail Markdown sur disque : un fichier `.md` par note, rangé dans des dossiers.
 
 use std::fs;
-use std::io;
+use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use application::{
     AttachmentLocation, IndexedNote, NoteGuard, NoteLocks, NoteStamp, NoteStore, StoreError,
@@ -11,11 +11,7 @@ use application::{
 };
 use domain::{AttachmentName, FileName, Folder, Modified, NotePath};
 
-use crate::fs_temporary::{discard, remove_orphans, write_temporary};
-
-/// Un fichier temporaire plus ancien est celui d'une écriture interrompue par un arrêt : une
-/// écriture n'en dure pas le dixième.
-const ORPHAN_AGE: Duration = Duration::from_secs(3600);
+use crate::fs_temporary::{AtOnce, ORPHAN_AGE, remove_orphans, write_at_once};
 /// La corbeille : un dossier caché à la racine, comme dans Obsidian ; elle n'est donc jamais
 /// listée parmi les dossiers de l'espace de travail.
 pub(crate) const TRASH_FOLDER: &str = ".trash";
@@ -54,9 +50,8 @@ impl FsNoteStore {
         remove_orphans(&self.root, ORPHAN_AGE)
     }
 
-    /// Écrit un fichier temporaire à nom unique, le met sur le disque, puis le met à la place de
-    /// la note : jamais de note à moitié écrite, jamais de temporaire partagé entre deux
-    /// écritures. Avec `date`, le fichier garde cette date de modification.
+    /// Écrit la note d'un coup : jamais de note à moitié écrite, jamais de temporaire partagé
+    /// entre deux écritures. Avec `date`, le fichier garde cette date de modification.
     fn write_atomically(
         &self,
         note: &NotePath,
@@ -66,12 +61,14 @@ impl FsNoteStore {
         self.check_inside(note.folder())?;
         let _guard = self.locks.lock(&[note]);
         self.refuse_other_file_of_that_name(note)?;
-        let temporary = write_temporary(&self.folder_path(note.folder()), content.as_bytes(), date)
-            .map_err(unavailable)?;
-        fs::rename(&temporary, self.path(note)).map_err(|error| {
-            discard(&temporary);
-            unavailable(error)
+        let how = AtOnce {
+            date,
+            ..AtOnce::default()
+        };
+        write_at_once(&self.path(note), how, |file| {
+            file.write_all(content.as_bytes())
         })
+        .map_err(unavailable)
     }
 
     fn path(&self, note: &NotePath) -> PathBuf {
@@ -507,11 +504,13 @@ impl NoteStore for FsNoteStore {
         if Self::entry_with_equivalent_name(&folder, name)? {
             return Err(StoreError::AttachmentAlreadyExists(file_name));
         }
-        let temporary = write_temporary(&folder, bytes, None).map_err(unavailable)?;
-        let linked = fs::hard_link(&temporary, folder.join(&file_name));
-        // Le fichier temporaire part dans tous les cas : seul le lien sous le vrai nom reste.
-        discard(&temporary);
-        linked.map_err(|error| link_failure(error, file_name))
+        // Écrite d'un coup sans jamais remplacer une pièce jointe qui serait arrivée entre-temps.
+        let how = AtOnce {
+            keep_existing: true,
+            ..AtOnce::default()
+        };
+        write_at_once(&folder.join(&file_name), how, |file| file.write_all(bytes))
+            .map_err(|error| link_failure(error, file_name))
     }
 
     fn attachment_location(

@@ -283,6 +283,9 @@ check_rust() {
   step "Rust : toute création de dossier passe par CreateFolder ou EnsureFolder (fiche 0171)"
   scripts/controle-creations-de-dossiers.sh
 
+  step "Rust : toute écriture d'un coup passe par write_at_once, temporaire à nom unique (fiche 0188)"
+  scripts/controle-ecritures-d-un-coup.sh
+
   step "Rust : le journal technique ne reçoit que des champs permis, sans valeur dans le message (fiche 0153)"
   scripts/controle-journal-technique.sh
 
@@ -498,6 +501,10 @@ run_barrier() {
     step "Créations de dossiers : appel direct refusé, tests exceptés, exceptions motivées (fiche 0171)"
     scripts/test-controle-creations-de-dossiers.sh
   fi
+  if touched '^scripts/(controle-ecritures-d-un-coup|renommages-exceptions|test-controle-ecritures-d-un-coup)'; then
+    step "Écritures d'un coup : renommage à la main refusé, tests exceptés, exceptions comptées et motivées (fiche 0188)"
+    scripts/test-controle-ecritures-d-un-coup.sh
+  fi
   if touched '^scripts/(controle-echelles-du-theme|echelles-du-theme-exceptions|test-controle-echelles-du-theme)'; then
     step "Échelles du thème : valeurs en dur refusées, commentaires et thème exceptés, exceptions motivées (fiche 0164)"
     scripts/test-controle-echelles-du-theme.sh
@@ -690,6 +697,8 @@ if [ -f Cargo.toml ]; then
   scripts/test-controle-ecritures-de-notes.sh
   step "Créations de dossiers : appel direct refusé, tests exceptés, exceptions motivées (fiche 0171)"
   scripts/test-controle-creations-de-dossiers.sh
+  step "Écritures d'un coup : renommage à la main refusé, tests exceptés, exceptions comptées et motivées (fiche 0188)"
+  scripts/test-controle-ecritures-d-un-coup.sh
   step "Échelles du thème : valeurs en dur refusées, commentaires et thème exceptés, exceptions motivées (fiche 0164)"
   scripts/test-controle-echelles-du-theme.sh
   step "Composants : présence dans la page du design system, sens des dépendances refusé par ESLint (fiche 0164)"
