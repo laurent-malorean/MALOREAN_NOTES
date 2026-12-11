@@ -4,12 +4,12 @@
 # (`./scripts/ci.sh --fonction` : barrière en entier, couverture globale, parcours normaux et ralentis, régression
 # visuelle, preuves de tous les scripts de la CI). Un échec fait échouer le travail (GitHub envoie un e-mail) ; le
 # résumé de l'exécution dit les versions des outils, chaque étape de la CI, sa durée et son verdict.
-# Le dimanche à 05:43 UTC : loin de la mutation de nuit (02:17 UTC, jusqu'à 160 minutes par groupe).
+# Le samedi à 05:43 UTC (dimanche jusqu'au 11/12/2026, avancé d'un jour à la demande de l'utilisateur) : loin de la mutation de nuit (02:17 UTC, jusqu'à 160 minutes par groupe).
 name: compilation-depuis-zero
 
 on:
   schedule:
-    - cron: '43 5 * * 0'
+    - cron: '43 5 * * 6'
   workflow_dispatch:
 
 permissions:
