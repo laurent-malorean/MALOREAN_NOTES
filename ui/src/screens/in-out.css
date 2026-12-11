@@ -185,11 +185,8 @@
 .in-out-swatch {
   display: inline-block;
   width: 10px;
-  height: 3px;
-  border-radius: var(--radius-small);
-}
-.in-out-swatch.bars {
   height: 10px;
+  border-radius: var(--radius-small);
 }
 .in-out-swatch.in {
   background: var(--in-out-in);
@@ -230,31 +227,13 @@
 .in-out-grid {
   stroke: var(--in-out-chart-grid);
 }
-.in-out-line {
-  fill: none;
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-.in-out-line.in,
-.in-out-dot.in,
 .in-out-chart-bar.in {
   stroke: var(--in-out-in);
   fill: var(--in-out-in);
 }
-.in-out-line.out,
-.in-out-dot.out,
 .in-out-chart-bar.out {
   stroke: var(--in-out-out);
   fill: var(--in-out-out);
-}
-.in-out-line.in,
-.in-out-line.out {
-  fill: none;
-}
-.in-out-dot {
-  stroke-width: 8;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
 }
 
 /* Liste */

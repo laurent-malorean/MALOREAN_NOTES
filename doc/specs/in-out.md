@@ -89,20 +89,20 @@ Un fichier d'IN ou d'OUT modifié à la main peut être faux : type, taille, moi
 
 ### 7.3 Détail mois par mois
 
-Pour la période choisie, un point par mois :
+Pour la période choisie, mois par mois :
 
-- **une courbe des % IN et % OUT** de chaque mois ;
+- **un graphique en barres des % IN et % OUT** : une barre par mois, toujours pleine à 100 %, la part IN (bleu) en bas, la part OUT (orange) au-dessus, chacune à sa part du mois (3 points IN et 10 points OUT : 23 % de bleu en bas, 77 % d'orange au-dessus) ; il a l'allure du graphique des points (mêmes couleurs, même largeur de barre, mêmes axes) ; changé le 11/12/2026 à la demande de l'utilisateur, il remplace la courbe des parts ;
 - **un graphique en barres des points IN et des points OUT** de chaque mois.
 
-**Un mois sans IN ni OUT n'a aucun indicateur** : ni point sur la courbe, ni barre (pas de 0). Les mois de l'année civile en cours qui ne sont pas encore arrivés n'en ont pas non plus.
+**Un mois sans IN ni OUT n'a aucun indicateur** : aucune barre (pas de 0) dans aucun des deux graphiques. Les mois de l'année civile en cours qui ne sont pas encore arrivés n'en ont pas non plus.
 
 ### 7.4 Exemple
 
 Poids par défaut. Octobre : 4 SMALL IN (4 points) et 1 MEDIUM OUT (3 points). Novembre : 1 LARGE IN (10 points). Décembre : aucun IN ni OUT.
 
 - 3 mois glissants en décembre : 14 points IN, 3 points OUT ; 82 % IN, 18 % OUT.
-- Courbe : octobre 57 % IN / 43 % OUT, novembre 100 % IN / 0 % OUT, décembre sans point.
-- Barres : octobre 4 IN et 3 OUT, novembre 10 IN et 0 OUT, décembre sans barre.
+- Barres des parts : octobre 57 % IN en bas et 43 % OUT au-dessus, novembre 100 % IN (barre toute bleue), décembre sans barre.
+- Barres des points : octobre 4 IN et 3 OUT, novembre 10 IN et 0 OUT, décembre sans barre.
 
 ## 8. Les IA
 
@@ -119,7 +119,7 @@ Il s'ouvre dans la zone de contenu par l'entrée « IN/OUT » de la barre latér
 - **La bande** : le titre « IN/OUT », le choix de la période, les boutons « + IN » et « + OUT ».
 - **Le choix de la période** : quatre choix, « Année » (avec la liste des années : l'année en cours et celles qui ont au moins un IN ou un OUT ; l'année en cours par défaut), « 3 mois », « 6 mois », « 12 mois ». Le dernier choix est gardé d'une ouverture à l'autre. Sous la bande, la période en clair (« janvier 2026 à décembre 2026 »).
 - **Les chiffres** : points IN (avec le nombre d'IN par taille), points OUT (de même), et l'équilibre de la période : une barre bleue et orange avec % IN et % OUT.
-- **Les deux graphiques**, côte à côte dans une fenêtre large, l'un sous l'autre dans une fenêtre plus étroite : la courbe des % IN et % OUT et les barres des points IN et OUT, mois par mois (§ 7.3). Les deux courbes sont gardées. Les mois de l'année en cours pas encore arrivés sont grisés. Au survol d'un point ou d'une barre, une bulle donne le mois et la valeur.
+- **Les deux graphiques**, côte à côte dans une fenêtre large, l'un sous l'autre dans une fenêtre plus étroite : les barres des % IN et % OUT et les barres des points IN et OUT, mois par mois (§ 7.3). Chaque légende finit par « Mois sans IN ni OUT : aucune barre ». Les mois de l'année en cours pas encore arrivés sont grisés. Au survol d'une barre, une bulle donne le mois et la valeur : pour une barre des parts, le mois et ses deux parts (« octobre 2026 : 57 % IN, 43 % OUT »).
 - **La liste des IN et des OUT de la période**, groupée par mois, du plus récent au plus ancien :
   - en tête de chaque mois, son nom, puis ses totaux bien visibles : une pastille bleue « IN n pts », une pastille orange « OUT n pts », une petite barre de l'équilibre du mois et ses % IN et % OUT ; un mois sans IN ni OUT n'apparaît pas ;
   - une ligne par IN ou OUT : pastille IN ou OUT, taille, titre, icône de lien s'il en a un, points ; un clic ou Entrée ouvre la fenêtre de modification ;
