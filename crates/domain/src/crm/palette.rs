@@ -35,7 +35,11 @@ impl Color {
     }
 
     /// La couleur d'une étiquette, choisie d'après son nom et la même partout : la somme des codes
-    /// Unicode de son nom en minuscules, modulo 10, donne le rang dans la palette (0 = rouge).
+    /// Unicode de son nom, chaque caractère mis en minuscule seul, modulo 10, donne le rang dans la
+    /// palette (0 = rouge). La règle de référence : l'écran la recopie pour colorer sans attendre
+    /// (`tagColor`), et le corpus `ui/test-support/tag-color.json`, joué des deux côtés, garde les
+    /// deux d'accord ; seul ce test l'appelle, d'où l'appui de test.
+    #[cfg(any(test, feature = "testing"))]
     #[must_use]
     pub fn of_tag(tag: &str) -> Self {
         let sum: usize = tag

@@ -1,0 +1,23 @@
+{
+  "comment": "La couleur d'une étiquette (doc/specs/crm.md § 3) : la somme des codes Unicode de son nom, chaque caractère mis en minuscule seul, modulo 10, donne le rang dans la palette (0 = rouge). L'écran (tagColor) et Rust (Color::of_tag) donnent la même couleur pour les mêmes noms.",
+  "cases": [
+    ["a", "rose"],
+    ["urgent", "orange"],
+    ["URGENT", "orange"],
+    ["Urgent", "orange"],
+    ["é", "vert"],
+    ["É", "vert"],
+    ["salon", "orange"],
+    ["d", "rouge"],
+    ["", "rouge"],
+    ["😀", "jaune"],
+    ["ΟΔΟΣ", "ardoise"],
+    ["İstanbul", "orange"],
+    ["Straße", "violet"],
+    ["STRASSE", "vert"],
+    ["Projet Été 2026", "marron"],
+    ["ǅ", "turquoise"],
+    ["perso", "vert"],
+    ["loisirs", "vert"]
+  ]
+}
