@@ -43,17 +43,28 @@ jobs:
           npx playwright install webkit
       - name: Fin de fonction complète
         id: fonction
-        # Relevé de la machine toutes les 5 s, joint aux rapports : la sortie de la CI n'est pas horodatée (Rust et
-        # interface s'écrivent à la fin de chacun), et un navigateur figé (10/12, fiche 0180) ne s'explique pas sans
-        # savoir ce que faisait la machine à ce moment-là.
+        # Rust puis l'interface, jamais en même temps (fiche 0191) : sur cette machine de 3 cœurs, la compilation de
+        # Rust affamait WebKit (« browser orchestrator did not respond to a heartbeat ping », 10 et 11/12). Sur le Mac
+        # du développeur, rien ne change : les deux restent en parallèle.
+        env:
+          CI_SEQUENTIEL: 1
+        # Relevé de la machine toutes les 5 s, joint aux rapports : un navigateur figé (fiche 0180) ne s'explique pas
+        # sans savoir ce que faisait la machine à ce moment-là. Il tourne dans son propre sous-processus, sans `-e` ni
+        # `pipefail` (GitHub joue l'étape avec `bash -e`) : une commande du relevé en échec ne l'arrête plus (le 11/12,
+        # `ps | head -9` coupait son tube, « Broken pipe », et le relevé s'arrêtait au premier ; `sed -n` lit tout).
+        # Son arrêt en fin d'étape ne fait jamais échouer l'étape.
         run: |
           set -o pipefail
-          while :; do
-            echo "=== $(date -u +%H:%M:%S) charge $(sysctl -n vm.loadavg) | $(memory_pressure -Q | tail -1) | échange $(sysctl -n vm.swapusage)"
-            ps -Arco pid,%cpu,rss,comm | head -9
-            sleep 5
-          done > "$RUNNER_TEMP/machine.log" 2>&1 &
-          trap 'kill $!' EXIT
+          (
+            set +e +o pipefail
+            while :; do
+              echo "=== $(date -u +%H:%M:%S) charge $(sysctl -n vm.loadavg) | $(memory_pressure -Q | tail -1) | échange $(sysctl -n vm.swapusage)"
+              ps -Arco pid,%cpu,rss,comm | sed -n 1,9p
+              sleep 5
+            done
+          ) > "$RUNNER_TEMP/machine.log" 2>&1 &
+          releve=$!
+          trap 'kill "$releve" 2>/dev/null || true' EXIT
           debut=$(date +%s)
           ./scripts/ci.sh --fonction 2>&1 | tee "$RUNNER_TEMP/fonction.log"
           echo "duree=$(( $(date +%s) - debut ))" >> "$GITHUB_OUTPUT"

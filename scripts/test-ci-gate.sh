@@ -12,7 +12,8 @@
 #   6. ménage du dossier de compilation à la fin de la barrière, réussie ou refusée (faux dossier de compilation) ;
 #      sans cela (CI_SANS_MENAGE), la barrière ne touche jamais au dossier de compilation ;
 #   8. sans modification par rapport à HEAD (clone neuf), la barrière joue tout (Rust, interface, toutes ses preuves de
-#      scripts), avec une modification seulement ce qu'elle touche ; --fonction joue toutes les preuves de la CI.
+#      scripts), avec une modification seulement ce qu'elle touche ; --fonction joue toutes les preuves de la CI ;
+#   9. CI_SEQUENTIEL=1 (machine de la compilation depuis zéro, fiche 0191) : Rust puis l'interface, jamais en même temps.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 readonly ROOT=$PWD
@@ -200,7 +201,8 @@ for stub in "$full"/scripts/test-*.sh "$full"/scripts/controle-*.sh; do
 done
 for stub in "$full"/scripts/controle-*.mjs; do printf 'process.exit(0);\n' > "$stub"; done
 mkdir -p "$full/bin" "$full/ui/src/bridge/generated"
-printf '#!/usr/bin/env bash\necho "cargo $*" >> "$CALLS"\n' > "$full/bin/cargo"
+# Un cargo lent sur demande (CARGO_LENT) : en parallèle, l'interface commencerait avant la fin de Rust.
+printf '#!/usr/bin/env bash\n[ -z "${CARGO_LENT:-}" ] || sleep 1\necho "cargo $*" >> "$CALLS"\n' > "$full/bin/cargo"
 printf '#!/usr/bin/env bash\necho "npx $*" >> "$CALLS"\n' > "$full/bin/npx"
 chmod +x "$full"/bin/* "$full"/scripts/*.sh
 printf '[workspace]\n' > "$full/Cargo.toml"
@@ -228,6 +230,18 @@ printf '_SECRET\nCLAUDE.local.md\ntmp/\nbin/\n' > "$full/.gitignore"
   for proof in test-ci-gate test-ci-menage test-ci-rejeu test-ci-copie test-essai-application test-ci-doc-only test-compilation-depuis-zero; do
     grep -qx "scripts/$proof.sh" "$calls" || fail "--fonction doit jouer scripts/$proof.sh"
   done
+  # 9. Rust puis l'interface : tous les appels de cargo précèdent le premier de npx, et un échec de Rust refuse quand même
+  : > "$calls"
+  CI_SEQUENTIEL=1 CARGO_LENT=1 scripts/ci.sh --fonction >"$log" 2>&1 || { cat "$log"; fail "--fonction l'un après l'autre doit réussir"; }
+  grep -q "Rust puis interface, l'un après l'autre" "$log" || { cat "$log"; fail "CI_SEQUENTIEL=1 doit dire que Rust et l'interface se jouent l'un après l'autre"; }
+  last_cargo=$(grep -n '^cargo ' "$calls" | tail -1 | cut -d: -f1)
+  first_npx=$(grep -n '^npx ' "$calls" | head -1 | cut -d: -f1)
+  [ -n "$last_cargo" ] && [ -n "$first_npx" ] && [ "$last_cargo" -lt "$first_npx" ] \
+    || { cat "$calls"; fail "CI_SEQUENTIEL=1 : l'interface ne commence qu'après la fin de Rust"; }
+  printf '#!/usr/bin/env bash\necho "cargo $*" >> "$CALLS"\nexit 1\n' > bin/cargo
+  : > "$calls"
+  if CI_SEQUENTIEL=1 scripts/ci.sh --fonction >"$log" 2>&1; then cat "$log"; fail "CI_SEQUENTIEL=1 : un échec de Rust doit refuser"; fi
+  grep -q '^npx ' "$calls" || fail "CI_SEQUENTIEL=1 : l'interface se joue même après un échec de Rust, comme en parallèle"
 )
 rm -rf -- "$full" "$calls"
 printf '✓ ci-gate : tous les scénarios passent\n'
