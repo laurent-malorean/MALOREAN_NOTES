@@ -105,7 +105,11 @@ export function monthsOffered(year: number, currentYear: number, currentMonth: n
   return Array.from({ length: last }, (_, index) => index + 1);
 }
 
-/** La première année que la liste des années de la fenêtre propose. */
+/**
+ * La première année que la liste des années de la fenêtre propose : copie de la règle de Rust
+ * (`YearMonth::OLDEST_YEAR`, qui refuse une année plus ancienne), gardée d'accord par le corpus
+ * `test-support/in-out-years.json` joué des deux côtés.
+ */
 export const OLDEST_YEAR = 1900;
 
 /** Les années que la fenêtre propose, de l'année en cours à 1900, plus `kept` (l'année d'un IN ou d'un OUT plus ancien). */

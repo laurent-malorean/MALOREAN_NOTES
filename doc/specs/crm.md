@@ -79,7 +79,7 @@ Rendu d'une carte qui a une couleur d'action :
 - **Fond** : un mélange de 18 % de la couleur et de 82 % du fond de la carte.
 - **Texte** : la couleur du texte du thème, inchangée.
 
-**Couleur d'un projet** : sa pastille et son étiquette sur la carte. **Couleur d'une étiquette** : l'une des 10 couleurs, choisie d'après son nom, la même partout : la somme des codes Unicode de son nom en minuscules, modulo 10, donne le rang dans la palette (0 = rouge).
+**Couleur d'un projet** : sa pastille et son étiquette sur la carte. **Couleur d'une étiquette** : l'une des 10 couleurs, choisie d'après son nom, la même partout : la somme des codes Unicode de son nom, chaque caractère mis en minuscule seul (un « Σ » final reste « σ »), modulo 10, donne le rang dans la palette (0 = rouge). La règle est celle de Rust ; l'écran en garde une copie pour colorer sans attendre, et un corpus de noms joué des deux côtés (`ui/test-support/tag-color.json`) les garde d'accord.
 
 ## 4. Fichiers
 

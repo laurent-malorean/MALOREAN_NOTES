@@ -206,7 +206,7 @@ Dans les pages de ce dossier, les exemples donnent la partie `params` d'un appel
 ### IN/OUT ([page](in-out.md))
 
 - [`read_in_out`](in-out.md#read_in_out) : lit les chiffres d'une période (année civile, 3, 6 ou 12 mois glissants), mois par mois, ses IN et ses OUT et ses fichiers illisibles.
-- [`add_in_or_out`](in-out.md#add_in_or_out) : ajoute un IN ou un OUT (mois futur refusé).
+- [`add_in_or_out`](in-out.md#add_in_or_out) : ajoute un IN ou un OUT (mois futur ou d'avant 1900 refusé).
 - [`change_in_or_out`](in-out.md#change_in_or_out) : modifie tout ce que porte un IN ou un OUT.
 - [`delete_in_or_out`](in-out.md#delete_in_or_out) : met un IN ou un OUT à la corbeille.
 

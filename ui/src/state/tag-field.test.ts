@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
+import shared from "../../test-support/tag-color.json";
 import { noteCount, tagChoices, tagColor, withoutTag, withTag } from "./tag-field";
 
+const cases = shared.cases as [string, string][];
+
 describe("couleur d'une étiquette", () => {
+  it("est celle que Rust donne (corpus partagé avec Rust)", () => {
+    for (const [tag, color] of cases) expect(tagColor(tag), JSON.stringify(tag)).toBe(color);
+  });
+
   it("vient de la somme des codes de son nom en minuscules, modulo 10", () => {
     // « a » = 97 : 97 mod 10 = 7, la huitième couleur (rose).
     expect(tagColor("a")).toBe("rose");

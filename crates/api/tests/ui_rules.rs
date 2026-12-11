@@ -8,7 +8,8 @@
     reason = "code de test : un échec doit arrêter le test"
 )]
 
-use domain::crm::{CrmKind, fiches_folder, owner_of_fiche_folder};
+use domain::crm::{Color, CrmKind, fiches_folder, owner_of_fiche_folder};
+use domain::in_out::YearMonth;
 use domain::title::Title;
 use domain::{Folder, FolderName, NotePath};
 use serde_json::Value;
@@ -18,6 +19,8 @@ const FOLDER_COMPARISON: &str = include_str!("../../../ui/test-support/folder-co
 const FICHE_LAYOUT: &str = include_str!("../../../ui/test-support/fiche-layout.json");
 const MARKDOWN_EXTENSION: &str = include_str!("../../../ui/test-support/markdown-extension.json");
 const NOTE_TITLE: &str = include_str!("../../../ui/test-support/note-title.json");
+const IN_OUT_YEARS: &str = include_str!("../../../ui/test-support/in-out-years.json");
+const TAG_COLOR: &str = include_str!("../../../ui/test-support/tag-color.json");
 
 fn texts(shared: &Value, key: &str) -> Vec<String> {
     shared[key]
@@ -127,6 +130,38 @@ fn the_screen_reads_the_title_of_a_note_the_way_rust_does() {
             Title::of(content).as_ref().map(Title::as_str),
             case[1].as_str(),
             "{content:?}"
+        );
+    }
+}
+
+#[test]
+fn the_screen_colors_a_tag_the_way_rust_does() {
+    let shared: Value = serde_json::from_str(TAG_COLOR).unwrap();
+    for case in shared["cases"].as_array().unwrap() {
+        let tag = case[0].as_str().unwrap();
+        assert_eq!(
+            Color::of_tag(tag).name(),
+            case[1].as_str().unwrap(),
+            "{tag:?}"
+        );
+    }
+}
+
+#[test]
+fn the_screen_offers_the_years_of_an_in_or_an_out_that_rust_accepts() {
+    let shared: Value = serde_json::from_str(IN_OUT_YEARS).unwrap();
+    let month = |year: &Value| YearMonth::new(i32::try_from(year.as_i64().unwrap()).unwrap(), 1);
+    for case in shared["cases"].as_array().unwrap() {
+        let given = month(&case[0]).unwrap();
+        let kept = if case[1].is_null() {
+            None
+        } else {
+            month(&case[1])
+        };
+        assert_eq!(
+            given.may_be_given(kept),
+            case[2].as_bool().unwrap(),
+            "{case}"
         );
     }
 }

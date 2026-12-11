@@ -225,6 +225,7 @@ fn in_out_errors() -> Vec<AppError> {
     [
         InOutError::Inactive,
         InOutError::FutureMonth,
+        InOutError::TooOldMonth,
         InOutError::InvalidMonth,
         InOutError::NotAnInOrOut,
         InOutError::Gone,

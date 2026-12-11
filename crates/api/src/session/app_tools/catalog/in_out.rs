@@ -65,7 +65,7 @@ fn add_in_or_out() -> Described {
     (
         "Adds an IN (what the user learns) or an OUT (what they produce) to the IN/OUT of the \
          workspace, with the rules of the screen: a title, IN or OUT, a size, a month and a year that \
-         cannot be after the current month. It is a note of the folder `in-out/` (created if needed), \
+         cannot be after the current month nor before 1900. It is a note of the folder `in-out/` (created if needed), \
          named after its title without taking an existing name. Refused while the IN/OUT is not \
          activated in the Settings of the workspace. Returns `path`.",
         input(draft(), &DRAFT_REQUIRED),
@@ -76,7 +76,8 @@ fn change_in_or_out() -> Described {
     (
         "Changes an IN or an OUT of the IN/OUT: it is given everything it carries (title, IN or OUT, \
          size, month and year, link, text), with the same rules as when adding (a month after the \
-         current month is refused). Only what differs is rewritten in its note; the rest of the file is \
+         current month is refused, and so is a year before 1900 unless the IN or OUT already carries an \
+         older one). Only what differs is rewritten in its note; the rest of the file is \
          kept. Refused while the IN/OUT is not activated, or if the note is not an IN or an OUT of \
          `in-out/`. Returns `path`.",
         input(

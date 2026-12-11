@@ -1,0 +1,14 @@
+{
+  "comment": "Les années que l'on donne à un IN ou à un OUT (doc/specs/in-out.md § 6.3) : pas avant 1900, sauf pour un IN ou un OUT qui porte déjà une année plus ancienne (alors pas avant elle). Chaque cas : [année donnée, année que l'IN ou l'OUT porte déjà ou null pour un nouveau, acceptée]. L'écran (yearsOffered, l'année en cours étant 2026) et Rust (YearMonth::may_be_given) disent la même chose.",
+  "currentYear": 2026,
+  "cases": [
+    [1900, null, true],
+    [1899, null, false],
+    [2026, null, true],
+    [1850, 1850, true],
+    [1899, 1850, true],
+    [1849, 1850, false],
+    [1899, 1950, false],
+    [1900, 1950, true]
+  ]
+}

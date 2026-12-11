@@ -1,7 +1,8 @@
 //! L'IN/OUT (spécification `doc/specs/in-out.md`) : lire ses IN et ses OUT et les chiffres d'une
 //! période, ajouter, modifier ou mettre à la corbeille un IN ou un OUT. Les mêmes règles pour
-//! l'écran et pour les IA : l'IN/OUT doit être activé, un mois futur est refusé. Chaque cas d'usage
-//! lit le fichier le plus récent, décide avec les règles pures du domaine, puis écrit.
+//! l'écran et pour les IA : l'IN/OUT doit être activé, un mois futur ou d'avant 1900 est refusé.
+//! Chaque cas d'usage lit le fichier le plus récent, décide avec les règles pures du domaine, puis
+//! écrit.
 
 use domain::agenda_12::clean_title;
 use domain::crm::Day;
@@ -40,11 +41,15 @@ pub struct InOrOutDraft {
 }
 
 impl InOrOutDraft {
-    /// L'IN ou l'OUT que décrit le brouillon, quand `now` est le mois courant.
-    fn entry(&self, now: YearMonth) -> Result<InOrOut, AppError> {
+    /// L'IN ou l'OUT que décrit le brouillon, quand `now` est le mois courant et que l'IN ou l'OUT
+    /// porte déjà le mois `kept` (aucun pour un nouveau).
+    fn entry(&self, now: YearMonth, kept: Option<YearMonth>) -> Result<InOrOut, AppError> {
         let title = clean_title(&self.title)?;
         if self.month > now {
             return Err(InOutError::FutureMonth.into());
+        }
+        if !self.month.may_be_given(kept) {
+            return Err(InOutError::TooOldMonth.into());
         }
         Ok(InOrOut {
             title,
@@ -195,6 +200,7 @@ impl<'a> AddInOrOut<'a> {
     ///
     /// [`InOutError::Inactive`] si l'IN/OUT n'est pas activé ; [`AppError::EventTitle`] si le titre
     /// est vide ou sur plusieurs lignes ; [`InOutError::FutureMonth`] pour un mois futur ;
+    /// [`InOutError::TooOldMonth`] pour un mois d'avant 1900 ;
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(
         &self,
@@ -202,7 +208,7 @@ impl<'a> AddInOrOut<'a> {
         draft: &InOrOutDraft,
     ) -> Result<NotePath, AppError> {
         settings.activated()?;
-        let entry = draft.entry(current_month(self.clock)?)?;
+        let entry = draft.entry(current_month(self.clock)?, None)?;
         let folder = in_out_folder();
         ensure_folder(self.store, &folder)?;
         CreateNote::new(self.store).with_content(&folder, &new_content(&entry))
@@ -254,6 +260,7 @@ impl<'a> ChangeInOrOut<'a> {
     /// [`InOutError::Inactive`] si l'IN/OUT n'est pas activé ; [`InOutError::Gone`] s'il n'existe
     /// plus ; [`InOutError::NotAnInOrOut`] si la note n'en est pas un ; [`AppError::EventTitle`] si
     /// le titre est refusé ; [`InOutError::FutureMonth`] pour un mois futur ;
+    /// [`InOutError::TooOldMonth`] pour un mois d'avant 1900 et d'avant celui qu'il porte ;
     /// [`AppError::StorageUnavailable`] si le stockage ne répond pas.
     pub fn execute(
         &self,
@@ -262,10 +269,14 @@ impl<'a> ChangeInOrOut<'a> {
         draft: &InOrOutDraft,
     ) -> Result<(), AppError> {
         settings.activated()?;
-        let entry = draft.entry(current_month(self.clock)?)?;
+        let now = current_month(self.clock)?;
         let edit = NoteEdit::new(self.store);
         edit.hold(&[path]);
         let content = read_in_or_out(self.store, path)?;
+        let kept = InOrOut::read(&content, now)
+            .and_then(Result::ok)
+            .map(|carried| carried.month);
+        let entry = draft.entry(now, kept)?;
         let written = changed_content(&content, &entry);
         if written != content {
             edit.overwrite(&edit.open(path)?, &written)?;

@@ -7,7 +7,8 @@ Un IN est ce qu'on apprend (lire un article, une partie de livre, un livre), un 
 Règles communes :
 
 - **L'IN/OUT doit être activé** dans les Réglages de l'espace de travail visé (catégorie « IN/OUT ») : sinon chaque outil est refusé (« L'IN/OUT n'est pas activé dans cet espace de travail. »). Les poids des tailles (par défaut SMALL 1, MEDIUM 3, LARGE 10 points) se règlent au même endroit et ne se changent pas par les outils.
-- **Un mois futur est refusé** : le mois et l'année ne peuvent pas venir après le mois courant de l'horloge du Mac ; le passé n'a pas de limite. Le mois va de 1 à 12, l'année s'écrit sur quatre chiffres.
+- **Un mois futur est refusé** : le mois et l'année ne peuvent pas venir après le mois courant de l'horloge du Mac. Le mois va de 1 à 12, l'année s'écrit sur quatre chiffres.
+- **Un mois d'avant 1900 est refusé** (« Un mois d'avant 1900 est refusé. »), comme à l'écran ; `change_in_or_out` accepte une année plus ancienne si l'IN ou l'OUT en porte déjà une (fichier écrit à la main), jusqu'à la sienne.
 - **Les chiffres sont calculés à la lecture** : les points d'un IN ou d'un OUT sont le poids de sa taille au moment de la lecture ; la part de l'IN et de l'OUT se calcule sur les points, en entiers dont la somme fait 100.
 - **Un fichier illisible** (titre, taille, mois ou année absent ou faux, ou mois futur) est laissé de côté par `read_in_out`, qui le nomme dans `unreadable` ; aucun outil ne le change ni ne l'efface de lui-même.
 - `add_in_or_out`, `change_in_or_out` et `delete_in_or_out` créent, changent ou mettent à la corbeille une note : ils sont **retenus par le garde-fou du web**. `read_in_out` ne change rien.

@@ -7,10 +7,16 @@ import { PALETTE } from "./palette";
 /** Un mot de couleur de la palette, par son nom. */
 export type ColorName = (typeof PALETTE)[number];
 
-/** La couleur d'une étiquette, d'après son nom : la somme des codes de son nom en minuscules, modulo 10. */
+/**
+ * La couleur d'une étiquette, d'après son nom : la somme des codes de son nom, chaque caractère mis en
+ * minuscule seul (un « Σ » final reste « σ »), modulo 10. Copie de la règle de Rust (`Color::of_tag`),
+ * gardée ici pour colorer sans attendre ; le corpus `test-support/tag-color.json`, joué des deux côtés,
+ * garde les deux d'accord.
+ */
 export function tagColor(tag: string): ColorName {
   let sum = 0;
-  for (const letter of tag.toLowerCase()) sum += letter.codePointAt(0) as number;
+  for (const character of tag)
+    for (const letter of character.toLowerCase()) sum += letter.codePointAt(0) as number;
   return PALETTE[sum % PALETTE.length] as ColorName;
 }
 
