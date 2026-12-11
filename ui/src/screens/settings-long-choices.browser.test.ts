@@ -8,6 +8,7 @@ import { DEFAULT_SETTINGS } from "../state/settings";
 import { openSettings } from "./settings-view";
 import "../theme.css";
 import "../style.css";
+import { memoryStorage } from "../../test-support/storage";
 
 afterEach(() => {
   setLanguage("fr");
@@ -19,15 +20,6 @@ const SIZES = [
   [1100, 700],
   [1500, 900],
 ] as const;
-
-function memoryStorage() {
-  const items = new Map<string, string>();
-  return {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-  };
-}
 
 /** Les Réglages ouverts sur la catégorie « Claude » ; la liste du réglage. */
 function openClaudeCategory(): HTMLSelectElement {

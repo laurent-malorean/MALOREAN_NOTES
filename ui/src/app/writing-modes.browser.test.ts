@@ -3,16 +3,7 @@ import { fakeColumns, fakePane } from "../../test-support/app-fixture";
 import { createLayout } from "../screens/layout";
 import { columnSplit, columnsStarted } from "../state/columns";
 import { connectWritingModes } from "./writing-modes";
-
-function memoryStorage(initial: Record<string, string> = {}) {
-  const items = new Map(Object.entries(initial));
-  return {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-    items,
-  };
-}
+import { memoryStorage } from "../../test-support/storage";
 
 function setup(stored: Record<string, string> = {}) {
   const layout = createLayout(document.createElement("div"));

@@ -7,6 +7,7 @@ import { openSettings } from "./settings-view";
 import { loadingTemplatesFolderGroup } from "./templates-setting";
 import "../theme.css";
 import "../style.css";
+import { memoryStorage } from "../../test-support/storage";
 
 afterEach(() => {
   useCatalog();
@@ -42,16 +43,6 @@ function translatedCatalog() {
       "reglages-journal-au-lancement = Create today's note at launch",
       "reglages-modeles-aucun = None",
     ].join("\n"),
-  };
-}
-
-function memoryStorage(initial: Record<string, string> = {}) {
-  const items = new Map(Object.entries(initial));
-  return {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-    items,
   };
 }
 

@@ -1,15 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { connectWindowDisplay, type WindowControl } from "./window-display";
-
-function memoryStorage(initial: Record<string, string> = {}) {
-  const items = new Map(Object.entries(initial));
-  return {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-    items,
-  };
-}
+import { memoryStorage } from "../../test-support/storage";
 
 /** Une fenêtre simulée : son plein écran, et le changement de taille qu'elle annonce. */
 function fakeWindow(options: { failSet?: boolean; failAsk?: boolean; failListen?: boolean } = {}) {

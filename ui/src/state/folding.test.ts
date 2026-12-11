@@ -9,22 +9,9 @@ import {
   saveFolded,
   visibleFolders,
 } from "./folding";
-import type { PreferenceStorage } from "./focus-preference";
+import { memoryStorage, refusingStorage } from "../../test-support/storage";
 
 const FOLDERS = ["Perso", "Travail", "Travail/Réunions", "Travail/Réunions/2026", "Travaux"];
-
-function memoryStorage(refused = false) {
-  const items = new Map<string, string>();
-  const check = () => {
-    if (refused) throw new Error("stockage refusé");
-  };
-  const storage: PreferenceStorage = {
-    getItem: (key) => (check(), items.get(key) ?? null),
-    setItem: (key, value) => (check(), void items.set(key, value)),
-    removeItem: (key) => (check(), void items.delete(key)),
-  };
-  return { storage, items };
-}
 
 describe("dossiers pliés", () => {
   it("un dossier a des sous-dossiers s'il en contient au moins un, pas un dossier au nom voisin", () => {
@@ -113,41 +100,41 @@ describe("la racine de l'espace de travail se plie comme un dossier", () => {
   });
 
   it("pliée, elle est gardée d'un lancement à l'autre, sous le chemin vide", () => {
-    const { storage, items } = memoryStorage();
+    const storage = memoryStorage();
     saveFolded(storage, "/notes", [""]);
-    expect(items.get("malorean.folded:/notes")).toBe('[""]');
+    expect(storage.items.get("malorean.folded:/notes")).toBe('[""]');
     expect(loadFolded(storage, "/notes")).toEqual([""]);
   });
 });
 
 describe("dossiers pliés gardés", () => {
   it("chaque espace de travail garde les siens", () => {
-    const { storage, items } = memoryStorage();
+    const storage = memoryStorage();
     expect(loadFolded(storage, "/notes")).toEqual([]);
     saveFolded(storage, "/notes", ["Travail", "Perso"]);
     saveFolded(storage, "/autres", ["Archives"]);
     expect(loadFolded(storage, "/notes")).toEqual(["Travail", "Perso"]);
     expect(loadFolded(storage, "/autres")).toEqual(["Archives"]);
-    expect(items.get("malorean.folded:/notes")).toBe('["Travail","Perso"]');
+    expect(storage.items.get("malorean.folded:/notes")).toBe('["Travail","Perso"]');
   });
 
   it("aucun dossier plié efface ce qui était gardé", () => {
-    const { storage, items } = memoryStorage();
+    const storage = memoryStorage();
     saveFolded(storage, "/notes", ["Travail"]);
     saveFolded(storage, "/notes", []);
-    expect(items.size).toBe(0);
+    expect(storage.items.size).toBe(0);
   });
 
   it("une valeur illisible vaut aucun dossier plié", () => {
-    const { storage, items } = memoryStorage();
+    const storage = memoryStorage();
     for (const stored of ["{", '"Travail"', "{}", "[1]", '["a", null]', "null"]) {
-      items.set("malorean.folded:/notes", stored);
+      storage.items.set("malorean.folded:/notes", stored);
       expect(loadFolded(storage, "/notes")).toEqual([]);
     }
   });
 
   it("un stockage refusé ne garde rien et ne bloque rien", () => {
-    const { storage } = memoryStorage(true);
+    const storage = refusingStorage();
     expect(() => saveFolded(storage, "/notes", ["Travail"])).not.toThrow();
     expect(() => saveFolded(storage, "/notes", [])).not.toThrow();
     expect(loadFolded(storage, "/notes")).toEqual([]);

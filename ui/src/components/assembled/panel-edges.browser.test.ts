@@ -4,16 +4,7 @@ import { createLayout } from "../../screens/layout";
 import { connectPanelEdges } from "./panel-edges";
 import "../../theme.css";
 import "../../style.css";
-
-function memoryStorage(initial: Record<string, string> = {}) {
-  const items = new Map(Object.entries(initial));
-  return {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-    items,
-  };
-}
+import { memoryStorage } from "../../../test-support/storage";
 
 const root = document.createElement("div");
 root.style.height = "600px";

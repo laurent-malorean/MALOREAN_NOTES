@@ -1,26 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { EXPORT_FORMATS, loadExportFolder, saveExportFolder } from "./export";
+import { memoryStorage, refusingStorage } from "../../test-support/storage";
 
-function memoryStorage(values: Record<string, string> = {}) {
-  return {
-    values,
-    getItem: (key: string) => values[key] ?? null,
-    setItem: (key: string, value: string) => void (values[key] = value),
-    removeItem: (key: string) => void Reflect.deleteProperty(values, key),
-  };
-}
-
-const refused = {
-  getItem: () => {
-    throw new Error("refusé");
-  },
-  setItem: () => {
-    throw new Error("refusé");
-  },
-  removeItem: () => {
-    throw new Error("refusé");
-  },
-};
+const refused = refusingStorage();
 
 describe("export d'une note", () => {
   it("propose le PDF puis le Markdown", () => {
@@ -34,7 +16,9 @@ describe("export d'une note", () => {
     const storage = memoryStorage();
     expect(loadExportFolder(storage)).toBeNull();
     saveExportFolder(storage, "/Users/moi/Bureau");
-    expect(storage.values).toEqual({ "malorean.export-folder": "/Users/moi/Bureau" });
+    expect(Object.fromEntries(storage.items)).toEqual({
+      "malorean.export-folder": "/Users/moi/Bureau",
+    });
     expect(loadExportFolder(storage)).toBe("/Users/moi/Bureau");
   });
 

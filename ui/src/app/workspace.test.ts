@@ -18,6 +18,7 @@ import {
   welcome,
 } from "../state/screen";
 import { createWorkspace } from "./workspace";
+import { memoryStorage } from "../../test-support/storage";
 
 const content = (path: string, text: string): NoteContent => ({
   path,
@@ -128,16 +129,6 @@ function setup(
 /** Le tri demandé, noté seulement s'il n'est pas celui par défaut. */
 const sortedBy = (order: NoteOrder) => (order === "modified" ? "" : ` par ${order}`);
 
-function memoryStorage() {
-  const values: Record<string, string> = {};
-  return {
-    values,
-    getItem: (key: string) => values[key] ?? null,
-    setItem: (key: string, value: string) => void (values[key] = value),
-    removeItem: (key: string) => void Reflect.deleteProperty(values, key),
-  };
-}
-
 describe("espace de travail ouvert", () => {
   it("ne donne aucune partie de réglages sans espace de travail ouvert", () => {
     expect(setup(welcome).workspace.settingsGroups()).toEqual([]);
@@ -183,7 +174,7 @@ describe("espace de travail ouvert", () => {
 
   it("s'ouvre avec le tri gardé pour lui", async () => {
     const t = setup(welcome);
-    t.storage.values["malorean.order:/notes"] = "title";
+    t.storage.items.set("malorean.order:/notes", "title");
     await t.workspace.open({ name: "Notes", path: "/notes" });
     expect(t.calls[1]).toBe("notes de «» par title");
     expect(noteOrder(t.screen.get())).toBe("title");
@@ -199,7 +190,7 @@ describe("espace de travail ouvert", () => {
     await t.workspace.sortBy("title");
     expect(noteOrder(t.screen.get())).toBe("title");
     expect(t.calls).toEqual(["notes de «» par title", "chercher courses"]);
-    expect(t.storage.values).toEqual({ "malorean.order:/notes": "title" });
+    expect(Object.fromEntries(t.storage.items)).toEqual({ "malorean.order:/notes": "title" });
   });
 
   it("le filtre par étiquette suit le tri de la liste", async () => {

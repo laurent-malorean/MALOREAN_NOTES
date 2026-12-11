@@ -5,15 +5,7 @@ import { openSettings } from "../../screens/settings-view";
 import { emphasized } from "../../screens/settings-preview";
 import "../../theme.css";
 import "../../style.css";
-
-function memoryStorage() {
-  const items = new Map<string, string>();
-  return {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-  };
-}
+import { memoryStorage } from "../../../test-support/storage";
 
 function open(settings: Settings = DEFAULT_SETTINGS) {
   const dialog = document.createElement("dialog");

@@ -1,33 +1,12 @@
 import { describe, expect, it } from "vitest";
-import {
-  forgetTemplatesFolders,
-  type KeyedStorage,
-  storedTemplatesFolders,
-  templatesIn,
-} from "./templates-folder";
-
-function memoryStorage(refused = false) {
-  const items = new Map<string, string>();
-  const check = () => {
-    if (refused) throw new Error("stockage refusé");
-  };
-  const storage: KeyedStorage = {
-    get length() {
-      return (check(), items.size);
-    },
-    key: (index) => (check(), [...items.keys()][index] ?? null),
-    getItem: (key) => (check(), items.get(key) ?? null),
-    setItem: (key, value) => (check(), void items.set(key, value)),
-    removeItem: (key) => (check(), void items.delete(key)),
-  };
-  return { storage, items };
-}
+import { forgetTemplatesFolders, storedTemplatesFolders, templatesIn } from "./templates-folder";
+import { memoryStorage, refusingStorage } from "../../test-support/storage";
 
 describe("dossiers des modèles gardés autrefois par l'interface", () => {
   it("chaque espace de travail a le sien, rangé sous son dossier sur le disque", () => {
-    const { storage, items } = memoryStorage();
-    items.set("malorean.templates:/Users/moi/Notes", "Modèles");
-    items.set("malorean.templates:/Users/moi/Travail", "Perso/Gabarits");
+    const storage = memoryStorage();
+    storage.items.set("malorean.templates:/Users/moi/Notes", "Modèles");
+    storage.items.set("malorean.templates:/Users/moi/Travail", "Perso/Gabarits");
     expect(storedTemplatesFolders(storage)).toEqual([
       {
         key: "malorean.templates:/Users/moi/Notes",
@@ -43,31 +22,31 @@ describe("dossiers des modèles gardés autrefois par l'interface", () => {
   });
 
   it("ne retient que les clés des modèles, et pas un choix vide", () => {
-    const { storage, items } = memoryStorage();
-    items.set("malorean.journal:/Users/moi/Notes", '{"folder":"Journal"}');
-    items.set("malorean.templates-autre:/x", "Modèles");
-    items.set("malorean.templates:/Users/moi/Vide", "");
-    items.set("malorean.templates:/Users/moi/Notes", "Modèles");
+    const storage = memoryStorage();
+    storage.items.set("malorean.journal:/Users/moi/Notes", '{"folder":"Journal"}');
+    storage.items.set("malorean.templates-autre:/x", "Modèles");
+    storage.items.set("malorean.templates:/Users/moi/Vide", "");
+    storage.items.set("malorean.templates:/Users/moi/Notes", "Modèles");
     expect(storedTemplatesFolders(storage).map((stored) => stored.location)).toEqual([
       "/Users/moi/Notes",
     ]);
   });
 
   it("rien à reprendre sans clé", () => {
-    expect(storedTemplatesFolders(memoryStorage().storage)).toEqual([]);
+    expect(storedTemplatesFolders(memoryStorage())).toEqual([]);
   });
 
   it("oublier efface les clés données et rien d'autre", () => {
-    const { storage, items } = memoryStorage();
-    items.set("malorean.templates:/a", "A");
-    items.set("malorean.templates:/b", "B");
-    items.set("malorean.journal:/a", "{}");
+    const storage = memoryStorage();
+    storage.items.set("malorean.templates:/a", "A");
+    storage.items.set("malorean.templates:/b", "B");
+    storage.items.set("malorean.journal:/a", "{}");
     forgetTemplatesFolders(storage, ["malorean.templates:/a", "malorean.templates:/b"]);
-    expect([...items.keys()]).toEqual(["malorean.journal:/a"]);
+    expect([...storage.items.keys()]).toEqual(["malorean.journal:/a"]);
   });
 
   it("un stockage refusé ne donne rien et ne bloque rien", () => {
-    const { storage } = memoryStorage(true);
+    const storage = refusingStorage();
     expect(storedTemplatesFolders(storage)).toEqual([]);
     expect(() => forgetTemplatesFolders(storage, ["malorean.templates:/a"])).not.toThrow();
   });

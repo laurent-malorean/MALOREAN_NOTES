@@ -5,18 +5,9 @@ import { connectFoldersHandle } from "./folders-handle";
 import { renderTagsList } from "./tags-view";
 import "../theme.css";
 import "../style.css";
+import { memoryStorage } from "../../test-support/storage";
 
 const KEY = "malorean.folders-tree-height";
-
-function memoryStorage(initial: Record<string, string> = {}) {
-  const items = new Map(Object.entries(initial));
-  return {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-    items,
-  };
-}
 
 const root = document.createElement("div");
 let layout = createLayout(root);

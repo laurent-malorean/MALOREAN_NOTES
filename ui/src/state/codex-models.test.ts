@@ -1,28 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { CodexModelItem } from "../bridge";
 import { createCodexCatalog } from "./codex-models";
+import { memoryStorage, refusingStorage } from "../../test-support/storage";
 
-function memoryStorage(initial: Record<string, string> = {}) {
-  const items = new Map(Object.entries(initial));
-  return {
-    items,
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-  };
-}
-
-const refusing = {
-  getItem: () => {
-    throw new Error("refusé");
-  },
-  setItem: () => {
-    throw new Error("refusé");
-  },
-  removeItem: () => {
-    throw new Error("refusé");
-  },
-};
+const refusing = refusingStorage();
 
 const MODELS: CodexModelItem[] = [
   { id: "gpt-5.5", label: "GPT-5.5", efforts: ["low", "high", "max", "ultra"] },
