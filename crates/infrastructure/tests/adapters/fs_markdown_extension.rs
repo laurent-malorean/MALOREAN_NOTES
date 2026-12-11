@@ -307,8 +307,13 @@ fn a_file_added_while_the_app_watches_is_renamed_once_without_a_loop() {
     std::thread::sleep(Duration::from_millis(500));
 
     write(&dir, "Venu du Finder.MD", "# Venu\n");
+    // Au plus 20 annonces avant le renommage : une écriture supprimée par une erreur introduite,
+    // qui ferait annoncer sans fin, fait échouer le test au lieu de l'attendre.
     let mut announcements = 0;
-    while received.recv_timeout(Duration::from_secs(10)).is_ok() {
+    for _ in 0..20 {
+        if received.recv_timeout(Duration::from_secs(10)).is_err() {
+            break;
+        }
         announcements += 1;
         if entries(dir.path()).contains(&"Venu du Finder.md".to_owned()) {
             break;

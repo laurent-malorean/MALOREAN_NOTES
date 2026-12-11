@@ -14,6 +14,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
+use application::testing::waiting::in_time;
 use application::{Transcriber, VoiceAccess};
 use domain::voice_input::{VoiceEvent, VoiceFailure};
 use infrastructure::{AppleTranscriber, VOICE_HELPER};
@@ -293,7 +294,9 @@ exec sleep 600"#,
             .unwrap()
             .success()
     };
-    drop(listening);
+    // Abandonner l'écoute n'attend jamais sans fin, même quand le fil de lecture attend déjà la
+    // fin de l'assistant.
+    in_time("l'abandon de l'écoute", move || drop(listening));
     for _ in 0..500 {
         if !signal("-0") {
             return;

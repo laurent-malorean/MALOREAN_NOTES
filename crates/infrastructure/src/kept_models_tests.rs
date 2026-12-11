@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex, PoisonError, Weak};
 use std::thread;
 use std::time::Duration;
 
+use application::testing::waiting::reached_in_time;
 use application::testing::{FakeEmbedder, FakeMeaningModels, FakeUptime};
 use application::{Embedder, MeaningError, MeaningModels, ModelState, ProgressListener, Uptime};
 use domain::MeaningModel;
@@ -279,18 +280,6 @@ fn real_kept(models: &Arc<CountingModels>, duration: Duration) -> KeptModels {
     KeptModels::with_duration(models.clone(), Arc::new(SystemUptime::default()), duration)
 }
 
-/// Attend (au plus 10 s) que `condition` soit vraie.
-fn wait_until(condition: impl Fn() -> bool) -> bool {
-    let clock = SystemUptime::default();
-    while clock.elapsed() < Duration::from_secs(10) {
-        if condition() {
-            return true;
-        }
-        thread::sleep(Duration::from_millis(5));
-    }
-    condition()
-}
-
 #[test]
 fn the_model_is_freed_by_itself_after_the_delay_without_any_new_search() {
     let models = Arc::new(CountingModels::with(&[SMALL]));
@@ -298,7 +287,7 @@ fn the_model_is_freed_by_itself_after_the_delay_without_any_new_search() {
     drop(kept.open(SMALL).unwrap());
     assert!(models.last_is_alive());
     assert!(
-        wait_until(|| !models.last_is_alive()),
+        reached_in_time(|| !models.last_is_alive()),
         "plus aucune référence au modèle"
     );
     drop(kept.open(SMALL).unwrap());
@@ -313,7 +302,7 @@ fn the_purge_waits_while_the_model_is_in_use_then_frees_it() {
     thread::sleep(Duration::from_millis(250));
     assert!(models.last_is_alive());
     drop(in_use);
-    assert!(wait_until(|| !models.last_is_alive()));
+    assert!(reached_in_time(|| !models.last_is_alive()));
 }
 
 #[test]
@@ -325,6 +314,24 @@ fn dropping_the_kept_models_frees_the_model_and_stops_the_purge() {
     drop(kept);
     assert!(clock.elapsed() < Duration::from_secs(5), "le fil s'arrête");
     assert!(!models.last_is_alive());
+}
+
+#[test]
+fn closing_waits_two_seconds_at_most_for_the_purge_to_stop() {
+    assert_eq!(STOP_LIMIT, Duration::from_secs(2));
+    let (release, held) = std::sync::mpsc::channel::<()>();
+    let purge = thread::spawn(move || held.recv().unwrap_or_default());
+    let clock = SystemUptime::default();
+    assert!(
+        !stopped_in_time(&purge),
+        "une purge bloquée est laissée à elle-même"
+    );
+    assert!(clock.elapsed() >= STOP_LIMIT);
+    drop(release);
+    let clock = SystemUptime::default();
+    assert!(stopped_in_time(&purge), "une purge finie est vue");
+    assert!(clock.elapsed() < STOP_LIMIT);
+    purge.join().unwrap();
 }
 
 #[test]
