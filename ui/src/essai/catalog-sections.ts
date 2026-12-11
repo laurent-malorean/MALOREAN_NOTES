@@ -18,6 +18,8 @@ import { dateField } from "../components/assembled/date-picker";
 import { buildFormatBar } from "../components/assembled/format-bar";
 import { connectPanelEdges } from "../components/assembled/panel-edges";
 import { openPicker } from "../components/assembled/picker";
+import { multilineInput } from "../components/assembled/multiline-input";
+import { segmented } from "../components/assembled/segmented";
 import { choiceField, numberField } from "../components/assembled/settings-controls";
 import { tagField } from "../components/assembled/tag-field";
 import { createViewControls } from "../components/assembled/view-controls";
@@ -48,6 +50,23 @@ export interface Row {
 export interface Section {
   readonly title: string;
   readonly rows: readonly Row[];
+}
+
+/** Des boutons segmentés : les choix de l'apparence, le deuxième choisi ; grisés sur demande. */
+function segmentedExample(disabled: boolean): HTMLElement {
+  const appearance = SETTING_FIELDS.find((one) => one.key === "appearance") as ChoiceField;
+  const wrapper = document.createElement("div");
+  wrapper.append(
+    segmented({
+      name: "catalogue",
+      label: appearance.label,
+      choices: appearance.choices.map((choice) => ({ value: choice.value, content: choice.label })),
+      current: appearance.choices[1]?.value ?? "",
+      choose: () => {},
+      disabled,
+    }).element,
+  );
+  return wrapper;
 }
 
 const REST: State = { name: "repos" };
@@ -329,6 +348,37 @@ function panelEdges(): HTMLElement {
   return area;
 }
 
+/** Les boutons segmentés et la zone de saisie multiligne, dans leurs états. */
+function choiceRows(): Row[] {
+  return [
+    {
+      name: "Boutons segmentés",
+      make: () => segmentedExample(false),
+      states: [
+        REST,
+        { name: "survol", apply: (e) => HOVERED.apply?.(first(".segmented-option")(e)) },
+        { name: "focus clavier", apply: (e) => FOCUSED.apply?.(first("input")(e)) },
+        { name: "grisé", apply: (e) => e.replaceChildren(segmentedExample(true)) },
+      ],
+    },
+    {
+      name: "Zone de saisie multiligne",
+      make: () =>
+        multilineInput({ label: "Écrire", placeholder: "Écrire… (⌘↩ pour ajouter)" }).field,
+      states: [
+        { name: "vide" },
+        { name: "survol", apply: (e) => HOVERED.apply?.(e) },
+        { name: "focus clavier", apply: (e) => FOCUSED.apply?.(e) },
+        {
+          name: "rempli",
+          apply: (e) => ((e as HTMLTextAreaElement).value = "Rappeler Paul\nRelire la clause"),
+        },
+        DISABLED,
+      ],
+    },
+  ];
+}
+
 function bars(): Section {
   return {
     title: "Composants assemblés sans surface",
@@ -358,15 +408,7 @@ function bars(): Section {
         target: first("input"),
       },
       { name: "Réglage nombre refusé", make: refusedNumber, states: [{ name: "erreur" }] },
-      {
-        name: "Boutons segmentés",
-        make: () => choiceField(field("appearance") as ChoiceField, editing()),
-        states: [
-          REST,
-          { name: "survol", apply: (e) => HOVERED.apply?.(first(".segmented-option")(e)) },
-          { name: "focus clavier", apply: (e) => FOCUSED.apply?.(first("input")(e)) },
-        ],
-      },
+      ...choiceRows(),
       {
         name: "Liste déroulante",
         make: () => choiceField(field("claudeChangesAfterWeb") as ChoiceField, editing()),

@@ -40,6 +40,7 @@ const shot = async (page: Page, name: string) => {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agenda-12-liste-${name}.png` });
 };
 const click = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+const choose = (page: Page, name: string) => page.getByRole("radio", { name, exact: true }).click();
 const group = (page: Page, month: number) =>
   page.locator(`.agenda-month-group[data-month="${month}"]`);
 
@@ -63,18 +64,12 @@ test("basculer en liste, voir les groupes par mois, ouvrir un événement, reven
 }) => {
   await openSalons(page, NOTES);
   await expect(page.locator(".agenda-grid")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Vue grille" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByRole("radio", { name: "Vue grille" })).toBeChecked();
 
-  await click(page, "Vue liste");
+  await choose(page, "Vue liste");
   await expect(page.locator(".agenda-list")).toBeVisible();
   await expect(page.locator(".agenda-grid")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Vue liste" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByRole("radio", { name: "Vue liste" })).toBeChecked();
   await expect(page.locator(".agenda-columns")).toBeHidden();
   expect(await saved(page, "Pro/salons.md")).toContain("vue: liste");
   await expect(page.locator(".agenda-list .agenda-month")).toHaveText([
@@ -110,7 +105,7 @@ test("basculer en liste, voir les groupes par mois, ouvrir un événement, reven
   await click(page, "← Salons");
   await expect(page.locator(".agenda-list")).toBeVisible();
 
-  await click(page, "Vue grille");
+  await choose(page, "Vue grille");
   await expect(page.locator(".agenda-grid")).toBeVisible();
   await expect(page.locator(".agenda-list")).toHaveCount(0);
   await expect(page.locator(".agenda-columns")).toBeVisible();
@@ -123,10 +118,7 @@ test("l'agenda 12 gardé en liste s'ouvre en liste", async ({ page }) => {
     "Pro/salons.md": { content: "---\ntype: agenda-12\nvue: liste\n---\n# Salons\n", modified: 40 },
   });
   await expect(page.locator(".agenda-list")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Vue liste" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByRole("radio", { name: "Vue liste" })).toBeChecked();
 });
 
 for (const appearance of ["light", "dark"]) {
@@ -136,7 +128,7 @@ for (const appearance of ["light", "dark"]) {
     page,
   }) => {
     await openSalons(page, RICH, appearance);
-    await click(page, "Vue liste");
+    await choose(page, "Vue liste");
     await expect(page.locator(".agenda-list")).toBeVisible();
     await shot(page, `large-${name}`);
     await group(page, 12).scrollIntoViewIfNeeded();
@@ -180,7 +172,7 @@ for (const appearance of ["light", "dark"]) {
     page,
   }) => {
     await openSalons(page, RICH, appearance);
-    await click(page, "Vue liste");
+    await choose(page, "Vue liste");
     await page.setViewportSize({ width: 920, height: 900 });
     const column = await box(page.locator(".column").first());
     expect(column.width).toBeLessThan(560);

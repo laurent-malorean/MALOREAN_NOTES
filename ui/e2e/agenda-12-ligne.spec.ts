@@ -47,8 +47,8 @@ async function open(page: Page, appearance: string, columns: number) {
   await page.locator(".folder-item", { hasText: "Pro" }).click();
   await page.locator(".note-item", { hasText: "Salons" }).click();
   await expect(page.locator(".agenda-month")).toHaveCount(12);
-  await page.getByRole("button", { name: `${columns} colonnes` }).click();
-  await expect(page.locator(".agenda-columns-choice[aria-pressed='true']")).toHaveText(
+  await page.getByRole("radio", { name: `${columns} colonnes` }).click();
+  await expect(page.locator(".agenda-columns .segmented-option:has(input:checked)")).toHaveText(
     String(columns),
   );
 }
@@ -175,7 +175,7 @@ for (const appearance of ["light", "dark"]) {
     const archived = page.locator(".agenda-archives .agenda-line");
     expect((await archived.boundingBox())?.height).toBeLessThanOrEqual(34);
     await page.getByRole("button", { name: "Grille" }).click();
-    await page.getByRole("button", { name: "Vue liste" }).click();
+    await page.getByRole("radio", { name: "Vue liste" }).click();
     await expect(page.locator(".agenda-list")).toBeVisible();
     await shot(page, `liste-large-${name}`);
     const titles = await page

@@ -40,7 +40,7 @@ async function add(page: Page, kind: "IN" | "OUT", title: string, size: string) 
   await expect(window(page).getByRole("textbox", { name: "Titre" })).toBeFocused();
   await page.keyboard.type(title);
   await window(page)
-    .getByRole("button", { name: new RegExp(`^${size}`) })
+    .getByRole("radio", { name: new RegExp(`^${size}`) })
     .click();
   await window(page).getByRole("button", { name: "Ajouter" }).click();
   await expect(window(page)).toBeHidden();
@@ -68,8 +68,8 @@ test("pas activé, l'entrée ouvre les réglages ; activé, l'écran montre ce q
   await expect(screen(page)).toBeVisible();
 
   await screen(page)
-    .getByRole("group", { name: "Filtre de la liste" })
-    .getByRole("button", { name: "OUT" })
+    .getByRole("radiogroup", { name: "Filtre de la liste" })
+    .getByRole("radio", { name: "OUT" })
     .click();
   await expect(screen(page).locator(".in-out-row")).toHaveCount(1);
   await expect(tiles).toHaveText(["10", "1"]);
@@ -84,13 +84,13 @@ test("modifier, supprimer, changer de période ; une note qui s'ouvre ferme l'é
   await screen(page).locator(".in-out-row").first().click();
   await expect(window(page).getByRole("heading", { name: "Modifier un IN" })).toBeVisible();
   await window(page)
-    .getByRole("button", { name: /^MEDIUM/ })
+    .getByRole("radio", { name: /^MEDIUM/ })
     .click();
   await page.keyboard.press("Meta+Enter");
   await expect(window(page)).toBeHidden();
   await expect(screen(page).locator(".in-out-tile-value").first()).toHaveText("3");
 
-  await screen(page).getByRole("button", { name: "3 mois" }).click();
+  await screen(page).getByRole("radio", { name: "3 mois" }).click();
   await expect(screen(page).locator(".in-out-range")).toContainText("septembre 2026");
   await screen(page).locator(".in-out-row").first().click();
   await window(page).getByRole("button", { name: "Supprimer" }).click();

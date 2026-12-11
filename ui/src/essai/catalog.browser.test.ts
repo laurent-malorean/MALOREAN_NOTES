@@ -86,6 +86,7 @@ describe("catalogue vivant", () => {
       "Réserve gauche de la bande du haut",
       "Réglage nombre refusé",
       "Boutons segmentés",
+      "Zone de saisie multiligne",
       "Bords des panneaux",
     ])
       expect(names).toContain(name);
@@ -96,6 +97,14 @@ describe("catalogue vivant", () => {
     const root = mounted();
     const primary = rowNamed(root, "Bouton « primary »");
     expect(captions(primary)).toEqual(["repos", "survol", "focus clavier", "grisé"]);
+    const segments = rowNamed(root, "Boutons segmentés");
+    expect(captions(segments)).toEqual(["repos", "survol", "focus clavier", "grisé"]);
+    expect(
+      example(segments, "grisé").querySelector(".segmented")?.getAttribute("aria-disabled"),
+    ).toBe("true");
+    const multiline = rowNamed(root, "Zone de saisie multiligne");
+    expect(captions(multiline)).toEqual(["vide", "survol", "focus clavier", "rempli", "grisé"]);
+    expect((example(multiline, "grisé") as HTMLTextAreaElement).disabled).toBe(true);
     const icon = rowNamed(root, "Bouton-icône");
     const rest = getComputedStyle(example(icon, "repos")).color;
     expect(getComputedStyle(example(icon, "survol")).color).not.toBe(rest);

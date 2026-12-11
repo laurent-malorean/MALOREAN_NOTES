@@ -19,6 +19,7 @@ import {
 import { actionButton, textButton } from "../base/button";
 import { h } from "../base/element";
 import "./tag-field.css";
+import { composingKey } from "../base/composition";
 
 /** Le nom du bouton « × » d'une étiquette. */
 export const removeLabel = (tag: string): string => t("etiquettes-retirer", { nom: tag });
@@ -258,6 +259,7 @@ function keyed(
   add: (text: string) => void,
   cancel?: () => void,
 ): void {
+  if (composingKey(event)) return;
   if (event.key === "Enter") {
     event.preventDefault();
     add(suggestions.chosen ?? input.value);

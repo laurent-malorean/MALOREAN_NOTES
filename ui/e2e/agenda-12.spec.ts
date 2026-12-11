@@ -26,6 +26,7 @@ const cell = (page: Page, month: number) => page.locator(`.agenda-cell[data-mont
 const lines = (scope: Locator) => scope.locator(".agenda-line").allTextContents();
 const message = (page: Page) => page.locator(".agenda-band-message");
 const click = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+const choose = (page: Page, name: string) => page.getByRole("radio", { name, exact: true }).click();
 const confirmation = (page: Page) => page.getByRole("dialog", { name: "Confirmation" });
 const chevron = (page: Page) => page.getByRole("button", { name: "Nouveau contenu" });
 
@@ -56,7 +57,9 @@ test("un agenda 12 se crée par le menu de création et par le clic droit sur un
     ...["Janvier", "Février", "Mars", "Avril", "Mai", "Juin"],
     ...["Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"],
   ]);
-  await expect(page.locator(".agenda-columns-choice[aria-pressed='true']")).toHaveText("4");
+  await expect(page.locator(".agenda-columns .segmented-option:has(input:checked)")).toHaveText(
+    "4",
+  );
   await expect(page.locator(".agenda-line")).toHaveCount(0);
   await expect(page.locator(".cm-editor")).toBeHidden();
 
@@ -84,14 +87,16 @@ test("la grille range les lignes dans l'ordre, règle ses colonnes et filtre par
   );
   expect(next).not.toBe(later);
 
-  await click(page, "6 colonnes");
+  await choose(page, "6 colonnes");
   expect(await saved(page, "Pro/salons.md")).toContain("colonnes: 6");
-  await expect(page.locator(".agenda-columns-choice[aria-pressed='true']")).toHaveText("6");
+  await expect(page.locator(".agenda-columns .segmented-option:has(input:checked)")).toHaveText(
+    "6",
+  );
   const tops = await page
     .locator(".agenda-cell")
     .evaluateAll((cells) => cells.map((c) => Math.round(c.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(2);
-  await click(page, "3 colonnes");
+  await choose(page, "3 colonnes");
   await expect(page.locator(".agenda-grid")).toHaveCSS("grid-template-columns", /^(\S+ ){2}\S+$/);
 
   await page.locator(".agenda-filter").selectOption("salon");

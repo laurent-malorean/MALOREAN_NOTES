@@ -6,6 +6,7 @@ import { NO_DICTATION } from "../editor/voice/text-field";
 import { t } from "../i18n";
 import { chosenFolder, folderChoices, newFolderPath } from "../state/folder-choice";
 import { textButton } from "../components/base/button";
+import { composingKey } from "../components/base/composition";
 
 export interface FolderChoiceOptions {
   /** L'identifiant du contrôle ; son aide a le même, suivi de « -help ». */
@@ -61,6 +62,7 @@ function creationField(done: (name: string | null) => void, id: string) {
   const close = () => done(null);
   // Le champ est dans le formulaire des réglages : Entrée et Échap ne doivent ni l'envoyer ni fermer la fenêtre.
   input.addEventListener("keydown", (event) => {
+    if (composingKey(event)) return;
     if (event.key !== "Enter" && event.key !== "Escape") return;
     event.preventDefault();
     event.stopPropagation();

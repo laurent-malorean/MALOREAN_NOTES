@@ -74,7 +74,9 @@ describe("boutons segmentés", () => {
     expect(document.getElementById(font.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
       "Pour le texte des notes.",
     );
-    expect(radios(font).map((r) => r.name)).toEqual(["font", "font", "font"]);
+    const names = radios(font).map((r) => r.name);
+    expect(new Set(names).size).toBe(1);
+    expect(names[0]).toMatch(/^font-\d+$/);
     expect(radios(font).map((r) => r.value)).toEqual(["serif", "sans", "mono"]);
     expect(font.closest(".setting")?.className).toBe("setting setting-row");
   });

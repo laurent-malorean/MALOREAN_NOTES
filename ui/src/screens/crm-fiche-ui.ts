@@ -7,6 +7,7 @@ import type { Lookups } from "../state/crm-card";
 import type { FicheKind } from "../state/crm-fiche";
 import { actionButton } from "../components/base/button";
 import { h } from "../components/base/element";
+import { composingKey } from "../components/base/composition";
 
 /** Ce que les fiches demandent à Rust, par le pont. */
 export type FicheBackend = Pick<
@@ -96,6 +97,7 @@ function fieldInput(ctx: FicheContext, spec: FieldSpec, value: string): HTMLInpu
     () => void (ctx.state.editing = { key: spec.key, value: input.value }),
   );
   input.addEventListener("keydown", (event) => {
+    if (composingKey(event)) return;
     if (event.key === "Enter") commit(ctx, spec);
     if (event.key !== "Escape") return;
     event.stopPropagation();

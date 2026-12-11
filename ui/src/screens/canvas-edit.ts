@@ -4,6 +4,7 @@ import type { CanvasItem } from "../bridge";
 import { arrow, card, withArrowChanged, withCardChanged } from "../state/canvas-model";
 import type { Selectable } from "../state/canvas-model";
 import { curveOf } from "./canvas-arrows";
+import { composingKey } from "../components/base/composition";
 
 /** Ce que la saisie sur place demande à la vue. */
 export interface EditHost {
@@ -36,6 +37,7 @@ function inline(
   field.addEventListener("blur", finish);
   (field as HTMLElement).addEventListener("keydown", (event) => {
     event.stopPropagation();
+    if (composingKey(event)) return;
     const line = field instanceof HTMLInputElement && event.key === "Enter";
     if (event.key === "Escape" || line) {
       event.preventDefault();

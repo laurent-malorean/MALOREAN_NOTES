@@ -4,6 +4,7 @@ import type { FavoritesNoteItem } from "../bridge";
 import { t } from "../i18n";
 import { folderChoiceLine } from "./folder-choice";
 import { textButton } from "../components/base/button";
+import { composingKey } from "../components/base/composition";
 
 /** Ce que l'utilisateur peut demander depuis l'onglet : chacun est lancé par l'application, qui relit ensuite la note. */
 export interface FavoritesSettingActions {
@@ -87,6 +88,7 @@ function creationForm(actions: FavoritesSettingActions) {
   buttons.append(button(t("commun-creer"), create), button(t("commun-annuler"), close));
   // Le formulaire est dans celui des réglages : Entrée et Échap ne doivent ni l'envoyer ni fermer la fenêtre.
   input.addEventListener("keydown", (event) => {
+    if (composingKey(event)) return;
     if (event.key !== "Enter" && event.key !== "Escape") return;
     event.preventDefault();
     event.stopPropagation();

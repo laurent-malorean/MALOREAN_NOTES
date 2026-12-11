@@ -89,6 +89,10 @@ function setup(options: Options = {}) {
     [...document.querySelectorAll("button")].find((b) =>
       b.textContent?.trim().startsWith(name),
     ) as HTMLButtonElement;
+  const choice = (name: string) =>
+    [...document.querySelectorAll(".segmented-option")]
+      .find((label) => label.textContent?.trim() === name)
+      ?.querySelector("input") as HTMLInputElement;
   return {
     inOut,
     log,
@@ -105,6 +109,7 @@ function setup(options: Options = {}) {
     kept,
     shown,
     button,
+    choice,
   };
 }
 
@@ -231,8 +236,8 @@ describe("l'IN/OUT : l'écran", () => {
     await settle();
     t.pending[0]?.answer(inOutOf());
     await opening;
-    t.button("3 mois").click();
-    t.button("6 mois").click();
+    t.choice("3 mois").click();
+    t.choice("6 mois").click();
     expect(t.kept.get("malorean.in-out-period")).toBe("rolling:6");
     t.pending[2]?.answer(inOutOf({ years: [2026, 2025, 2024] }));
     t.pending[1]?.answer(inOutOf({ years: [2026] }));
@@ -255,7 +260,7 @@ describe("l'IN/OUT : l'écran", () => {
   it("le filtre ne relit rien ; un fichier illisible s'ouvre comme une note", async () => {
     const t = setup();
     await t.inOut.open();
-    t.button("OUT").click();
+    t.choice("OUT").click();
     expect(t.editor.querySelectorAll(".in-out-row")).toHaveLength(1);
     expect(t.log).toEqual(["lire null"]);
   });

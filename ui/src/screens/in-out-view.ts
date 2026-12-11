@@ -5,6 +5,7 @@
 import type { InOrOutItem, InOrOutKindItem, InOutItem, InOutTallyItem } from "../bridge";
 import { t } from "../i18n";
 import { monthName, upperFirst } from "../i18n/dates";
+import { keepSegmentedFocus, segmented } from "../components/assembled/segmented";
 import { textButton } from "../components/base/button";
 import { h } from "../components/base/element";
 import { formatIcon } from "../components/base/icon";
@@ -44,22 +45,6 @@ const points = (count: number) => t("in-out-points", { nombre: count });
 const monthTitle = (year: number, month: number) =>
   t("commun-mois-annee", { mois: monthName(month), annee: String(year) });
 
-/** Un bouton d'un groupe de boutons à choix (période, filtre), marqué quand il est le choix en vigueur. */
-function choice(text: string, pressed: boolean, choose: () => void): HTMLButtonElement {
-  const button = textButton(text, { className: "in-out-choice" });
-  button.setAttribute("aria-pressed", String(pressed));
-  button.addEventListener("click", choose);
-  return button;
-}
-
-function group(label: string, className: string, ...items: HTMLElement[]): HTMLElement {
-  const element = h("div", `in-out-choices ${className}`);
-  element.setAttribute("role", "group");
-  element.setAttribute("aria-label", label);
-  element.append(...items);
-  return element;
-}
-
 /** « + IN » ou « + OUT », avec sa pastille et sa bulle d'aide. */
 function addButton(kind: InOrOutKindItem, actions: InOutViewActions): HTMLButtonElement {
   const button = textButton(
@@ -89,17 +74,29 @@ function periodChoice(state: InOutViewState, actions: InOutViewActions): HTMLEle
   years.addEventListener("change", () =>
     actions.choosePeriod({ kind: "year", year: chosenYear() }),
   );
-  const year = choice(t("in-out-annee"), period.kind === "year", () =>
-    actions.choosePeriod({ kind: "year", year: chosenYear() }),
-  );
-  const rolling = ROLLING_MONTHS.map((months) =>
-    choice(
-      t("in-out-mois-glissants", { nombre: months }),
-      period.kind === "rolling" && period.months === months,
-      () => actions.choosePeriod({ kind: "rolling", months }),
-    ),
-  );
-  return group(t("in-out-periode"), "in-out-period", year, years, ...rolling);
+  const rolling = (value: string) => ROLLING_MONTHS.find((months) => String(months) === value);
+  const choices = segmented({
+    name: "in-out-period",
+    label: t("in-out-periode"),
+    className: "in-out-period",
+    choices: [
+      { value: "year", content: t("in-out-annee") },
+      ...ROLLING_MONTHS.map((months) => ({
+        value: String(months),
+        content: t("in-out-mois-glissants", { nombre: months }),
+      })),
+    ],
+    current: period.kind === "year" ? "year" : String(period.months),
+    choose: (value) => {
+      const months = rolling(value);
+      actions.choosePeriod(
+        months === undefined ? { kind: "year", year: chosenYear() } : { kind: "rolling", months },
+      );
+    },
+  });
+  const element = h("div", "in-out-period-choice");
+  element.append(choices.element, years);
+  return element;
 }
 
 function band(state: InOutViewState, actions: InOutViewActions): HTMLElement {
@@ -250,17 +247,18 @@ function unreadable(state: InOutViewState, actions: InOutViewActions): HTMLEleme
 function list(state: InOutViewState, actions: InOutViewActions): HTMLElement {
   const element = h("section", "in-out-list");
   const head = h("div", "in-out-list-head");
-  const filters = (["all", "in", "out"] as const).map((filter) =>
-    choice(
-      filter === "all" ? t("in-out-filtre-tous") : kindName(filter),
-      state.filter === filter,
-      () => actions.chooseFilter(filter),
-    ),
-  );
-  head.append(
-    h("h3", "in-out-list-title", t("in-out-liste-titre")),
-    group(t("in-out-filtre"), "", ...filters),
-  );
+  const filters = segmented<ListFilter>({
+    name: "in-out-filter",
+    label: t("in-out-filtre"),
+    className: "in-out-filter",
+    choices: (["all", "in", "out"] as const).map((filter) => ({
+      value: filter,
+      content: filter === "all" ? t("in-out-filtre-tous") : kindName(filter),
+    })),
+    current: state.filter,
+    choose: (filter) => actions.chooseFilter(filter),
+  });
+  head.append(h("h3", "in-out-list-title", t("in-out-liste-titre")), filters.element);
   element.append(head);
   const box = unreadable(state, actions);
   if (box !== null) element.append(box);
@@ -294,5 +292,5 @@ export function renderInOut(
   const { total } = state.item;
   if (total.percentIn === null) body.append(empty(state, actions));
   else body.append(figures(total), charts(state.item.months), list(state, actions));
-  root.replaceChildren(band(state, actions), body);
+  keepSegmentedFocus(root, () => root.replaceChildren(band(state, actions), body));
 }

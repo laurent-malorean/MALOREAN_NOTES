@@ -57,6 +57,7 @@ import {
 import { dropTarget, startDrag, startPan } from "./mind-map-drag";
 import { createViewControls, type ViewControls } from "../components/assembled/view-controls";
 import "./mind-map.css";
+import { composingKey } from "../components/base/composition";
 
 export interface MindMapDeps {
   /** Joue un geste sur le fichier : rend la carte qu'il dit ensuite et le chemin du nœud touché. */
@@ -417,7 +418,7 @@ class MindMapScreen implements MindMapView {
     if (event.key === "Escape") {
       event.preventDefault();
       this.finishEdit(true);
-    } else if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    } else if (event.key === "Enter" && !event.shiftKey && !composingKey(event)) {
       event.preventDefault();
       this.validate(true);
     } else if (event.key === "Tab") {

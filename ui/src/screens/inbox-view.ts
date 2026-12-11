@@ -5,6 +5,7 @@
 // saisie restent d'une relecture à l'autre : seule la liste est redessinée.
 import type { InboxViewItem } from "../bridge";
 import { t } from "../i18n";
+import { multilineInput } from "../components/assembled/multiline-input";
 import { textButton } from "../components/base/button";
 import { h } from "../components/base/element";
 import { appIcon } from "../components/base/icon";
@@ -42,43 +43,36 @@ const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes(FILES)
 /** Le champ « Écrire » : une zone de texte qui grandit, l'aide, « Ajouter » (grisé tant que le champ est vide). */
 function writeField(actions: InboxViewActions) {
   const element = h("div", "inbox-write");
-  const field = document.createElement("textarea");
-  field.className = "inbox-write-field";
-  field.rows = 1;
-  field.placeholder = t("inbox-ecrire");
-  field.setAttribute("aria-label", t("inbox-ecrire-nom"));
   const add = textButton([t("commun-ajouter"), h("kbd", "inbox-write-shortcut", "⌘↩")], {
     look: "primary",
     className: "inbox-write-add",
     help: t("inbox-ajouter-aide"),
   });
-  const fit = () => {
-    add.disabled = field.value.trim() === "";
-    field.style.height = "auto";
-    field.style.height = `${field.scrollHeight}px`;
-  };
-  // Un ajout à la fois : un second ⌘ Entrée pendant l'ajout ne l'envoie pas deux fois.
-  let adding = false;
-  const submit = () => {
+  // Un ajout à la fois (la zone écarte un second ⌘ Entrée pendant l'ajout) ; une frappe pendant l'ajout reste dans le
+  // champ : seul le texte envoyé s'efface.
+  const write = () => {
     const text = field.value;
-    if (text.trim() === "" || adding) return;
-    adding = true;
-    void actions.write(text).then((kept) => {
-      adding = false;
-      // Une frappe pendant l'ajout reste dans le champ : seul le texte envoyé s'efface.
+    if (text.trim() === "") return undefined;
+    return actions.write(text).then((kept) => {
       if (kept && field.value === text) {
         field.value = "";
         fit();
       }
     });
   };
-  field.addEventListener("input", fit);
-  field.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" || !event.metaKey) return;
-    event.preventDefault();
-    submit();
+  const input = multilineInput({
+    className: "inbox-write-field",
+    label: t("inbox-ecrire-nom"),
+    placeholder: t("inbox-ecrire"),
+    submit: write,
+    input: () => (add.disabled = field.value.trim() === ""),
   });
-  add.addEventListener("click", submit);
+  const field = input.field;
+  const fit = () => {
+    add.disabled = field.value.trim() === "";
+    input.fit();
+  };
+  add.addEventListener("click", () => input.send());
   const bar = h("div", "inbox-write-bar");
   bar.append(h("span", "inbox-write-help", t("inbox-ecrire-aide")), add);
   element.append(field, bar);

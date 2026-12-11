@@ -1,7 +1,8 @@
 // La fenêtre d'un IN ou d'un OUT (spécification `doc/specs/in-out.md` § 9.2) : ajout et modification, titre obligatoire,
 // mois sans mois futur, lien vers une note, « Supprimer » en modification ; Rust garde le reste des règles.
 import { afterEach, describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
+import { tabbable } from "../../test-support/contract";
 import { settle } from "../../test-support/app-fixture";
 import { inOrOut } from "../../test-support/in-out-fixture";
 import type { InOrOutDraftItem, InOrOutItem } from "../bridge";
@@ -36,9 +37,23 @@ function open(options: Options = {}) {
     [...panel.querySelectorAll("button")].find((b) =>
       b.textContent?.trim().startsWith(name),
     ) as HTMLButtonElement;
+  const choice = (name: string) =>
+    [...panel.querySelectorAll(".segmented-option")]
+      .find((label) => label.textContent?.trim().startsWith(name))
+      ?.querySelector("input") as HTMLInputElement;
   const title = panel.querySelector<HTMLInputElement>("#in-out-title") as HTMLInputElement;
   const selects = [...panel.querySelectorAll<HTMLSelectElement>(".in-out-month-pair select")];
-  return { window, panel, saved, log, button, title, months: selects[0], years: selects[1] };
+  return {
+    window,
+    panel,
+    saved,
+    log,
+    button,
+    choice,
+    title,
+    months: selects[0],
+    years: selects[1],
+  };
 }
 
 afterEach(() => document.body.replaceChildren());
@@ -48,13 +63,28 @@ describe("la fenêtre d'un IN ou d'un OUT", () => {
     const w = open();
     expect(w.panel.querySelector(".action-window-title")?.textContent).toBe("Ajouter un OUT");
     expect(document.activeElement).toBe(w.title);
-    expect(w.button("OUT").getAttribute("aria-pressed")).toBe("true");
-    expect(w.button("SMALL").getAttribute("aria-pressed")).toBe("true");
+    expect(w.choice("OUT").checked).toBe(true);
+    expect(w.choice("SMALL").checked).toBe(true);
     expect(w.months?.value).toBe("3");
     expect(w.years?.value).toBe("2026");
     expect([...(w.months?.options ?? [])].map((o) => o.value)).toEqual(["1", "2", "3"]);
     expect(w.button("Supprimer")).toBeUndefined();
     expect(w.title.placeholder).not.toBe("");
+  });
+
+  it("IN ou OUT et taille : une seule entrée de Tab chacun, les flèches choisissent", async () => {
+    const w = open();
+    const groups = [...w.panel.querySelectorAll<HTMLElement>("[role=radiogroup]")];
+    expect(groups.map((group) => group.getAttribute("aria-label"))).toEqual([
+      "IN ou OUT",
+      "Taille",
+    ]);
+    for (const group of groups) expect(tabbable(group)).toHaveLength(1);
+    w.choice("OUT").focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(w.choice("IN").checked).toBe(true);
+    expect(w.panel.querySelector(".action-window-title")?.textContent).toBe("Ajouter un IN");
+    expect(document.activeElement).toBe(w.choice("IN"));
   });
 
   it("un titre vide est signalé et rien n'est écrit", async () => {
@@ -71,9 +101,9 @@ describe("la fenêtre d'un IN ou d'un OUT", () => {
 
   it("écrit ce qui est choisi ; la fenêtre se ferme si Rust l'a gardé", async () => {
     const w = open({ chosen: "Serveur" });
-    w.button("IN").click();
+    w.choice("IN").click();
     expect(w.panel.querySelector(".action-window-title")?.textContent).toBe("Ajouter un IN");
-    w.button("LARGE").click();
+    w.choice("LARGE").click();
     w.title.value = "Signé";
     (w.years as HTMLSelectElement).value = "2025";
     w.years?.dispatchEvent(new Event("change"));
@@ -142,7 +172,7 @@ describe("la fenêtre d'un IN ou d'un OUT", () => {
     const w = open({ entry });
     expect(w.panel.querySelector(".action-window-title")?.textContent).toBe("Modifier un OUT");
     expect(w.title.value).toBe("Panne");
-    expect(w.button("MEDIUM").getAttribute("aria-pressed")).toBe("true");
+    expect(w.choice("MEDIUM").checked).toBe(true);
     expect(w.years?.value).toBe("1890");
     expect(w.months?.value).toBe("1");
     w.button("Enregistrer").click();

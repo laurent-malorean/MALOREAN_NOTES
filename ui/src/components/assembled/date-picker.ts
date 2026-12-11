@@ -21,6 +21,7 @@ import { appIcon } from "../base/icon";
 import { actionButton } from "../base/button";
 import { h } from "../base/element";
 import "./date-picker.css";
+import { composingKey } from "../base/composition";
 
 /** Le décalage entre le champ et le calendrier, en points. */
 const OFFSET = 4;
@@ -112,6 +113,7 @@ class DateField {
 
   private key(event: KeyboardEvent): void {
     const open = this.popup !== null;
+    if (composingKey(event)) return;
     if (event.key === "Tab") return this.close();
     if (event.key === "Escape" && open) {
       event.stopPropagation();

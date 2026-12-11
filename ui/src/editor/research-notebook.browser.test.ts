@@ -129,6 +129,26 @@ describe("cahier de recherche dans l'éditeur", () => {
     await expect.poll(() => text.value).toBe("");
   });
 
+  it("⌘↩ pendant la composition d'un accent, ou juste après sa fin (WebKit), n'ajoute rien", async () => {
+    const asked: string[] = [];
+    const { parent, editor } = mount({ addEntry: async (text) => (asked.push(text), true) });
+    editor.show(NOTEBOOK);
+    const text = parent.querySelector("textarea") as HTMLTextAreaElement;
+    text.value = "café";
+    text.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+    text.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "é" }));
+    text.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        metaKey: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await Promise.resolve();
+    expect(asked).toEqual([]);
+  });
+
   it("grandit avec son texte jusqu'à 8 lignes, puis défile, et reprend une ligne une fois vidée", async () => {
     const { parent, editor } = mount({ addEntry: async () => true });
     parent.className = "editor";
