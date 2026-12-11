@@ -5,14 +5,15 @@
 use std::sync::mpsc;
 use std::thread;
 
-use domain::app_tools::AppToolsKey;
-use domain::claude::{
-    ChangesAfterWeb, ClaudeEvent, ClaudeModel, ConversationId, Effort, TurnSettings,
-};
-use domain::external_servers::{ExternalServer, ServerName};
+use domain::assistant::Assistant;
+use domain::claude::{ClaudeEvent, TurnSettings};
+use domain::external_servers::ExternalServer;
 
+use crate::testing::assistant_contract::{AssistantCases, assistant_turns_contract};
 use crate::testing::waiting::WAITING_LIMIT;
-use crate::{ClaudeAccount, ClaudeCode, ClaudeError, ClaudeStatus, ClaudeTurn, WorkspaceLocation};
+use crate::{
+    AssistantError, ClaudeAccount, ClaudeCode, ClaudeStatus, ClaudeTurn, WorkspaceLocation,
+};
 
 /// Deux Claude Code préparés pour le contrat, dans l'espace de travail `workspace`.
 #[derive(Debug)]
@@ -27,164 +28,15 @@ pub struct ClaudeCodes<'a> {
     pub hanging: &'a dyn ClaudeCode,
 }
 
-/// Joue tout le contrat.
+/// Joue tout le contrat : celui des tours, commun aux assistants, et l'état d'un Claude Code
+/// connecté.
 pub fn claude_code_contract(codes: &ClaudeCodes<'_>) {
-    a_connected_claude_code_is_ready(codes);
-    a_turn_gives_every_event_in_order(codes);
-    a_continued_conversation_gives_every_event_in_order(codes);
-    a_conversation_continued_with_other_settings_gives_every_event_in_order(codes);
-    a_turn_offering_the_app_tools_gives_every_event_in_order(codes);
-    a_turn_offering_servers_gives_every_event_in_order(codes);
-    stopping_without_a_turn_changes_nothing(codes);
-    a_running_turn_is_alone_and_stops_on_request(codes);
-}
-
-/// Les événements d'un tour de `claude`, et comment il s'est terminé.
-fn turn(
-    claude: &dyn ClaudeCode,
-    workspace: &WorkspaceLocation,
-    conversation: Option<&ConversationId>,
-) -> (Result<(), ClaudeError>, Vec<ClaudeEvent>) {
-    turn_with(claude, workspace, conversation, TurnSettings::default())
-}
-
-/// Les événements d'un tour de `claude` joué avec `settings`, et comment il s'est terminé.
-fn turn_with(
-    claude: &dyn ClaudeCode,
-    workspace: &WorkspaceLocation,
-    conversation: Option<&ConversationId>,
-    settings: TurnSettings,
-) -> (Result<(), ClaudeError>, Vec<ClaudeEvent>) {
-    turn_offering(claude, workspace, conversation, settings, None)
-}
-
-/// Les événements d'un tour de `claude` joué avec `settings` et la clé des outils de
-/// l'application `tools`, et comment il s'est terminé.
-fn turn_offering(
-    claude: &dyn ClaudeCode,
-    workspace: &WorkspaceLocation,
-    conversation: Option<&ConversationId>,
-    settings: TurnSettings,
-    tools: Option<&AppToolsKey>,
-) -> (Result<(), ClaudeError>, Vec<ClaudeEvent>) {
-    let mut events = Vec::new();
-    let end = claude.send(
-        ClaudeTurn {
-            workspace,
-            conversation,
-            settings,
-            tools,
-            servers: &[],
-        },
-        "Bonjour",
-        &mut |event| {
-            events.push(event);
-        },
-    );
-    (end, events)
-}
-
-fn a_connected_claude_code_is_ready(codes: &ClaudeCodes<'_>) {
     assert!(matches!(codes.replaying.status(), ClaudeStatus::Ready(_)));
-}
-
-fn a_turn_gives_every_event_in_order(codes: &ClaudeCodes<'_>) {
-    let (end, events) = turn(codes.replaying, &codes.workspace, None);
-    assert_eq!(end, Ok(()));
-    assert_eq!(events, codes.replayed);
-}
-
-fn a_continued_conversation_gives_every_event_in_order(codes: &ClaudeCodes<'_>) {
-    let conversation = ConversationId::new("conversation-1").unwrap();
-    let (end, events) = turn(codes.replaying, &codes.workspace, Some(&conversation));
-    assert_eq!(end, Ok(()));
-    assert_eq!(events, codes.replayed);
-}
-
-fn a_conversation_continued_with_other_settings_gives_every_event_in_order(
-    codes: &ClaudeCodes<'_>,
-) {
-    let conversation = ConversationId::new("conversation-1").unwrap();
-    let settings = TurnSettings {
-        model: Some(ClaudeModel::Opus),
-        effort: Some(Effort::Max),
-        changes_after_web: ChangesAfterWeb::Allowed,
-    };
-    let (end, events) = turn_with(
-        codes.replaying,
-        &codes.workspace,
-        Some(&conversation),
-        settings,
-    );
-    assert_eq!(end, Ok(()));
-    assert_eq!(events, codes.replayed);
-}
-
-fn a_turn_offering_the_app_tools_gives_every_event_in_order(codes: &ClaudeCodes<'_>) {
-    let key = AppToolsKey::new("clé-du-tour").unwrap();
-    let settings = TurnSettings::default();
-    let (end, events) = turn_offering(
-        codes.replaying,
-        &codes.workspace,
-        None,
-        settings,
-        Some(&key),
-    );
-    assert_eq!(end, Ok(()));
-    assert_eq!(events, codes.replayed);
-}
-
-fn a_turn_offering_servers_gives_every_event_in_order(codes: &ClaudeCodes<'_>) {
-    let servers = [
-        ServerName::new("claude.ai Noota").unwrap(),
-        ServerName::new("mon serveur").unwrap(),
-    ];
-    let mut events = Vec::new();
-    let end = codes.replaying.send(
-        ClaudeTurn {
-            workspace: &codes.workspace,
-            conversation: None,
-            settings: TurnSettings::default(),
-            tools: None,
-            servers: &servers,
-        },
-        "Bonjour",
-        &mut |event| events.push(event),
-    );
-    assert_eq!(end, Ok(()));
-    assert_eq!(events, codes.replayed);
-}
-
-fn stopping_without_a_turn_changes_nothing(codes: &ClaudeCodes<'_>) {
-    codes.replaying.stop();
-    let (end, events) = turn(codes.replaying, &codes.workspace, None);
-    assert_eq!(end, Ok(()));
-    assert_eq!(events, codes.replayed);
-}
-
-fn a_running_turn_is_alone_and_stops_on_request(codes: &ClaudeCodes<'_>) {
-    let (sender, received) = mpsc::channel();
-    thread::scope(|scope| {
-        let running = scope.spawn(|| {
-            codes.hanging.send(
-                ClaudeTurn {
-                    workspace: &codes.workspace,
-                    conversation: None,
-                    settings: TurnSettings::default(),
-                    tools: None,
-                    servers: &[],
-                },
-                "Bonjour",
-                &mut |event| {
-                    sender.send(event).unwrap();
-                },
-            )
-        });
-        received.recv_timeout(WAITING_LIMIT).unwrap();
-        let second = turn(codes.hanging, &codes.workspace, None);
-        codes.hanging.stop();
-        assert_eq!(second, (Err(ClaudeError::Busy), Vec::new()));
-        assert_eq!(running.join().unwrap(), Err(ClaudeError::Stopped));
+    assistant_turns_contract(&AssistantCases {
+        workspace: &codes.workspace,
+        replaying: &codes.replaying,
+        replayed: &codes.replayed,
+        hanging: &codes.hanging,
     });
 }
 
@@ -273,12 +125,32 @@ fn a_login_waiting_for_the_browser_is_alone_and_cancelled_on_request(
         let mut addresses = 0;
         let second = accounts.waiting.log_in(&mut |_| addresses += 1);
         let logged_out = accounts.waiting.log_out();
-        let a_turn = turn(accounts.waiting, &accounts.workspace, None);
+        let mut events = Vec::new();
+        let a_turn = accounts.waiting.send(
+            ClaudeTurn {
+                workspace: &accounts.workspace,
+                conversation: None,
+                settings: TurnSettings::default(),
+                tools: None,
+                servers: &[],
+            },
+            "Bonjour",
+            &mut |event| events.push(event),
+        );
         accounts.waiting.stop();
-        assert_eq!((second, addresses), (Err(ClaudeError::Busy), 0));
-        assert_eq!(logged_out, Err(ClaudeError::Busy));
-        assert_eq!(a_turn, (Err(ClaudeError::Busy), Vec::new()));
-        assert_eq!(running.join().unwrap(), Err(ClaudeError::Stopped));
+        assert_eq!(
+            (second, addresses),
+            (Err(AssistantError::Busy(Assistant::ClaudeCode)), 0)
+        );
+        assert_eq!(logged_out, Err(AssistantError::Busy(Assistant::ClaudeCode)));
+        assert_eq!(
+            (a_turn, events),
+            (Err(AssistantError::Busy(Assistant::ClaudeCode)), Vec::new())
+        );
+        assert_eq!(
+            running.join().unwrap(),
+            Err(AssistantError::Stopped(Assistant::ClaudeCode))
+        );
     });
     assert!(matches!(accounts.waiting.status(), ClaudeStatus::Ready(_)));
 }

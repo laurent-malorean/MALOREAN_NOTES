@@ -8,7 +8,7 @@ use std::fmt::Display;
 
 use application::use_cases::ServersUnavailable;
 use application::{
-    AppError, ClaudeError, ClaudeStatus, CodexError, CodexStatus, EmptyLocation, Unavailability,
+    AppError, AssistantError, ClaudeStatus, CodexStatus, EmptyLocation, Unavailability,
 };
 use domain::export::InvalidExportDestination;
 use domain::history::InvalidVersion;
@@ -264,7 +264,7 @@ macro_rules! said_by_its_text {
 
 said_by_its_text!(
     AppError,
-    ClaudeError,
+    AssistantError,
     EmptyLocation,
     InvalidFingerprint,
     InvalidFileName,
@@ -272,7 +272,6 @@ said_by_its_text!(
     InvalidVersion,
     InvalidExportDestination,
     ClaudeStatus,
-    CodexError,
     CodexStatus,
     ServersUnavailable,
     Unavailability,

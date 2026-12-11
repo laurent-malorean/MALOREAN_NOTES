@@ -4,10 +4,10 @@
 use std::sync::Arc;
 
 use domain::voice_input::VoiceEvent;
-use tauri::{AppHandle, Emitter, Runtime};
+use tauri::{AppHandle, Runtime};
 use tauri_plugin_opener::OpenerExt;
 
-use super::{SharedSession, in_background};
+use super::{SharedSession, emit_or_warn, in_background};
 use crate::{ApiError, VoiceEventItem, VoiceInputStatusItem, VoiceSettingsItem};
 
 /// Événement envoyé à l'interface pendant la saisie vocale : il porte un
@@ -24,14 +24,12 @@ pub struct TauriVoiceEvents<R: Runtime>(pub AppHandle<R>);
 
 impl<R: Runtime> application::VoiceEvents for TauriVoiceEvents<R> {
     fn voice_event(&self, event: &VoiceEvent) {
-        if let Err(error) = self.0.emit(VOICE_INPUT_EVENT, VoiceEventItem::from(event)) {
-            tracing::warn!(
-                operation = "send-voice-event",
-                result = "failed",
-                cause = %error,
-                "événement de la saisie vocale non transmis à l'interface"
-            );
-        }
+        emit_or_warn(
+            &self.0,
+            VOICE_INPUT_EVENT,
+            VoiceEventItem::from(event),
+            "send-voice-event",
+        );
     }
 }
 

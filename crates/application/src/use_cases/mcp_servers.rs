@@ -7,9 +7,7 @@
 use domain::assistant::Assistant;
 use domain::external_servers::{ExternalServer, ListedServer, ServerName, listed_servers};
 
-use crate::{
-    AppError, ClaudeCode, ClaudeError, ClaudeStatus, Codex, CodexError, CodexStatus, Preferences,
-};
+use crate::{AppError, AssistantError, ClaudeCode, ClaudeStatus, Codex, CodexStatus, Preferences};
 
 /// Ce que la rubrique « Serveurs MCP » montre.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -107,7 +105,7 @@ fn claude_servers(
         return Err(unavailable(&status));
     }
     claude.external_servers().map_err(|error| match error {
-        ClaudeError::Missing => unavailable(&ClaudeStatus::Missing),
+        AssistantError::Missing(Assistant::ClaudeCode) => unavailable(&ClaudeStatus::Missing),
         error => ServersUnavailable::ListFailed(error.to_string()),
     })
 }
@@ -120,7 +118,7 @@ fn codex_servers(codex: Option<&dyn Codex>) -> Result<Vec<ExternalServer>, Serve
         return Err(codex_unavailable(&status));
     }
     codex.external_servers().map_err(|error| match error {
-        CodexError::Missing => ServersUnavailable::CodexNotInstalled,
+        AssistantError::Missing(Assistant::Codex) => ServersUnavailable::CodexNotInstalled,
         error => ServersUnavailable::CodexListFailed(error.to_string()),
     })
 }

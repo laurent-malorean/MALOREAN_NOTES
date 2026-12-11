@@ -8,6 +8,7 @@ use domain::codex::{CodexEffort, CodexModel};
 use domain::external_servers::ServerName;
 
 use super::*;
+use crate::mcp_relay::RELAY_OPTION;
 
 fn relay() -> AppToolsRelay {
     AppToolsRelay {

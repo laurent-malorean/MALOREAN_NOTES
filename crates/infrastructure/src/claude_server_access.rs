@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::thread;
 
-use application::ClaudeError;
+use application::AssistantError;
+use domain::assistant::Assistant;
 use domain::external_servers::{ExternalServer, ServerName, hidden_connectors};
 use serde_json::Value;
 
@@ -139,13 +140,15 @@ fn mcp_output(program: &Path, arguments: &[&str]) -> Option<(String, bool)> {
 ///
 /// # Errors
 ///
-/// [`ClaudeError::Missing`] si `claude` ne peut pas être lancé, [`ClaudeError::Failed`] s'il sort en
+/// [`AssistantError::Missing`] si `claude` ne peut pas être lancé, [`AssistantError::Failed`] s'il sort en
 /// erreur sans avoir dit aucun serveur.
-pub(crate) fn list_servers(program: &Path) -> Result<Vec<ExternalServer>, ClaudeError> {
-    let (output, succeeded) = mcp_output(program, &["list"]).ok_or(ClaudeError::Missing)?;
+pub(crate) fn list_servers(program: &Path) -> Result<Vec<ExternalServer>, AssistantError> {
+    let (output, succeeded) =
+        mcp_output(program, &["list"]).ok_or(AssistantError::Missing(Assistant::ClaudeCode))?;
     let servers = parse_list(&output);
     if servers.is_empty() && !succeeded {
-        return Err(ClaudeError::Failed(
+        return Err(AssistantError::Failed(
+            Assistant::ClaudeCode,
             "« claude mcp list » n'a pas répondu".to_owned(),
         ));
     }

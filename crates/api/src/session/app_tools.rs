@@ -144,7 +144,9 @@ impl Session {
     }
 
     /// Ouvre les outils de l'application pour un tour de Claude Code dans l'espace de travail
-    /// `workspace` ; rien si un tour de Claude Code les tient déjà (le tour sera refusé).
+    /// `workspace` ; rien si un tour de Claude Code les tient déjà (le tour sera refusé). Pour les
+    /// tests : un tour passe par [`Session::play_assistant_turn`].
+    #[cfg(test)]
     pub(super) fn open_tools(&self, workspace: WorkspaceName) -> Option<OpenTools<'_>> {
         self.open_tools_for(Assistant::ClaudeCode, workspace, None)
     }

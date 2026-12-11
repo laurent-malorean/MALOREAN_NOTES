@@ -4,7 +4,8 @@
 
 use std::path::Path;
 
-use application::{Codex, CodexError};
+use application::{AssistantError, Codex};
+use domain::assistant::Assistant;
 use domain::codex::CodexTurnSettings;
 use domain::external_servers::ServerName;
 use infrastructure::CodexAppServer;
@@ -27,11 +28,11 @@ fn a_codex_that_does_not_list_its_servers_says_so() {
     fake.write("servers.jsonl", r#"{"id":2,"error":{"message":"non"}}"#);
     assert!(matches!(
         fake.codex.external_servers(),
-        Err(CodexError::Failed(_))
+        Err(AssistantError::Failed(Assistant::Codex, _))
     ));
     assert_eq!(
         CodexAppServer::new("/introuvable/codex").external_servers(),
-        Err(CodexError::Missing)
+        Err(AssistantError::Missing(Assistant::Codex))
     );
 }
 

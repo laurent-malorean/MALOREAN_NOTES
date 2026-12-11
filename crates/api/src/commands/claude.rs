@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use tauri::{AppHandle, Emitter, Runtime};
+use tauri::{AppHandle, Runtime};
 
-use super::{SharedSession, in_background};
+use super::{SharedSession, emit_or_warn, in_background};
 use crate::dto::{continued_conversation, turn_settings};
 use crate::{ApiError, ClaudeStatusItem, TurnSettingsItem};
 
@@ -33,25 +33,11 @@ pub struct TauriScreen<R: Runtime>(pub AppHandle<R>);
 
 impl<R: Runtime> crate::AppScreen for TauriScreen<R> {
     fn show_note(&self, path: &str) {
-        if let Err(error) = self.0.emit(CLAUDE_SHOWS_NOTE, path) {
-            tracing::warn!(
-                operation = "send-note-to-show",
-                result = "failed",
-                cause = %error,
-                "note à montrer non transmise à l'interface"
-            );
-        }
+        emit_or_warn(&self.0, CLAUDE_SHOWS_NOTE, path, "send-note-to-show");
     }
 
     fn ask_view(&self, request: u64) {
-        if let Err(error) = self.0.emit(CLAUDE_ASKS_VIEW, request) {
-            tracing::warn!(
-                operation = "send-view-request",
-                result = "failed",
-                cause = %error,
-                "demande de la note regardée non transmise à l'interface"
-            );
-        }
+        emit_or_warn(&self.0, CLAUDE_ASKS_VIEW, request, "send-view-request");
     }
 }
 
@@ -116,14 +102,7 @@ pub async fn send_to_claude<R: Runtime>(
             conversation.as_ref(),
             turn_settings(settings, changes_allowed),
             |event| {
-                if let Err(error) = app.emit(CLAUDE_EVENT, event) {
-                    tracing::warn!(
-                        operation = "send-claude-event",
-                        result = "failed",
-                        cause = %error,
-                        "événement de Claude non transmis à l'interface"
-                    );
-                }
+                emit_or_warn(&app, CLAUDE_EVENT, event, "send-claude-event");
             },
         )
     })
@@ -156,14 +135,7 @@ pub async fn log_in_to_claude<R: Runtime>(
     let session = Arc::clone(&session);
     in_background(move || {
         session.log_in_to_claude(|address| {
-            if let Err(error) = app.emit(CLAUDE_SIGN_IN, address) {
-                tracing::warn!(
-                    operation = "send-sign-in-address",
-                    result = "failed",
-                    cause = %error,
-                    "adresse de connexion non transmise à l'interface"
-                );
-            }
+            emit_or_warn(&app, CLAUDE_SIGN_IN, address, "send-sign-in-address");
         })
     })
     .await

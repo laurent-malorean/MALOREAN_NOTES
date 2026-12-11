@@ -7,8 +7,9 @@ use std::fs;
 use application::testing::claude_contract::{ClaudeAccounts, claude_account_contract};
 use application::testing::waiting::WAITING_LIMIT;
 use application::{
-    ClaudeAccount, ClaudeCode, ClaudeError, ClaudeStatus, ClaudeTurn, WorkspaceLocation,
+    AssistantError, ClaudeAccount, ClaudeCode, ClaudeStatus, ClaudeTurn, WorkspaceLocation,
 };
+use domain::assistant::Assistant;
 use infrastructure::ClaudeCodeCli;
 use tempfile::TempDir;
 
@@ -141,7 +142,10 @@ fn logging_out_then_in_asks_claude_code_with_the_subscription_and_the_kept_varia
 #[test]
 fn a_failed_logout_says_so() {
     let fake = FakeClaude::new("", "exit 1");
-    assert_eq!(fake.claude.log_out(), Err(ClaudeError::LogoutFailed));
+    assert_eq!(
+        fake.claude.log_out(),
+        Err(AssistantError::LogoutFailed(Assistant::ClaudeCode))
+    );
 }
 
 #[test]
@@ -152,7 +156,7 @@ fn a_login_not_completed_says_so_and_leaves_claude_code_as_it_was() {
     let end = fake
         .claude
         .log_in(&mut |address| addresses.push(address.to_owned()));
-    assert_eq!(end, Err(ClaudeError::LoginFailed));
+    assert_eq!(end, Err(AssistantError::LoginFailed(Assistant::ClaudeCode)));
     assert_eq!(addresses, [ADDRESS]);
     assert_eq!(fake.claude.status(), ClaudeStatus::LoggedOut);
 }
@@ -161,8 +165,14 @@ fn a_login_not_completed_says_so_and_leaves_claude_code_as_it_was() {
 fn a_missing_program_cannot_log_in_nor_out() {
     let folder = TempDir::new().unwrap();
     let claude = ClaudeCodeCli::new(folder.path().join("claude"));
-    assert_eq!(claude.log_out(), Err(ClaudeError::Missing));
-    assert_eq!(claude.log_in(&mut |_| {}), Err(ClaudeError::Missing));
+    assert_eq!(
+        claude.log_out(),
+        Err(AssistantError::Missing(Assistant::ClaudeCode))
+    );
+    assert_eq!(
+        claude.log_in(&mut |_| {}),
+        Err(AssistantError::Missing(Assistant::ClaudeCode))
+    );
 }
 
 #[test]
@@ -181,5 +191,5 @@ fn after_a_login_a_turn_can_start() {
         "Bonjour",
         &mut |_| {},
     );
-    assert_ne!(end, Err(ClaudeError::Busy));
+    assert_ne!(end, Err(AssistantError::Busy(Assistant::ClaudeCode)));
 }

@@ -148,3 +148,41 @@ fn the_matcher_of_a_permitted_server_matches_its_tools_and_only_them() {
     assert_eq!(tools, ["WebSearch", "WebFetch", "mcp__claude_ai_Noota__.*"]);
     assert!(tools[2].ends_with("__.*"));
 }
+
+/// Vrai si le garde-fou de l'application (`WebWatch`, celui de Codex) retient les modifications
+/// après l'outil de Claude Code `tool`.
+fn watched_as_web(tool: &str) -> bool {
+    use domain::assistant::WebWatch;
+    use domain::claude::{ActionId, ChangesAfterWeb, ClaudeAction, ClaudeEvent};
+    let mut watch = WebWatch::new(ChangesAfterWeb::HeldBack);
+    watch.follow(&ClaudeEvent::ActionStarted {
+        agent: None,
+        action: ClaudeAction {
+            id: ActionId::new("a").unwrap(),
+            kind: crate::claude_stream::kind(tool),
+            target: None,
+        },
+    });
+    watch.holds_back()
+}
+
+#[test]
+fn the_web_tools_of_claude_are_those_the_app_watch_counts_as_reading_the_web() {
+    // Les deux listes « lire le web » (crochets de Claude Code et garde-fou de l'application)
+    // disent la même chose de chaque outil (fiche 0190).
+    for tool in WEB_TOOLS.split('|') {
+        assert!(watched_as_web(tool), "{tool}");
+    }
+    for tool in ["Read", "Glob", "Grep", "Write", "Edit", "Agent", "Task"] {
+        assert!(!WEB_TOOLS.split('|').any(|web| web == tool), "{tool}");
+        assert!(!watched_as_web(tool), "{tool}");
+    }
+    let server_tool = "mcp__claude_ai_Noota__search_records";
+    let reading = web_tools(&["mcp__claude_ai_Noota".to_owned()]);
+    assert!(reading.split('|').any(|pattern| {
+        pattern
+            .strip_suffix(".*")
+            .is_some_and(|prefix| server_tool.starts_with(prefix))
+    }));
+    assert!(watched_as_web(server_tool));
+}

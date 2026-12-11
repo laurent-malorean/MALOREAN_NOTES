@@ -1,16 +1,17 @@
 //! Faux Codex, en mémoire (voir `codex_contract`).
 
-use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
+use std::sync::{Mutex, PoisonError};
 
-use super::waiting::WAITING_LIMIT;
+use super::fake_assistant::{FakeRunning, FakeSignIn};
 
 use domain::app_tools::AppToolsKey;
+use domain::assistant::Assistant;
 use domain::claude::{ClaudeEvent, ConversationId};
 use domain::codex::CodexTurnSettings;
 use domain::external_servers::{ExternalServer, ServerName};
 
 use crate::{
-    Codex, CodexAccount, CodexError, CodexModelInfo, CodexStatus, CodexTurn, WorkspaceLocation,
+    AssistantError, Codex, CodexAccount, CodexModelInfo, CodexStatus, CodexTurn, WorkspaceLocation,
 };
 
 /// Un tour demandé : l'espace de travail, la conversation continuée, les réglages, le message, la
@@ -23,15 +24,6 @@ pub type CodexRequest = (
     Option<AppToolsKey>,
     Vec<ServerName>,
 );
-
-/// La cause d'un faux tour que personne n'a arrêté à temps.
-const NEVER_STOPPED: &str = "le faux tour n'a jamais été arrêté";
-
-#[derive(Debug, Default)]
-struct Turn {
-    running: bool,
-    stopped: bool,
-}
 
 /// Codex qui annonce toujours les mêmes événements à chaque tour, puis se termine, ou attend
 /// d'être arrêté ; il est prêt sauf si on lui donne un autre état, et garde chaque tour demandé.
@@ -47,10 +39,8 @@ pub struct FakeCodex {
     hangs: bool,
     servers_fail: bool,
     signed_in_as: CodexAccount,
-    login_waits: bool,
-    auth_fails: bool,
-    turn: Mutex<Turn>,
-    stopped: Condvar,
+    sign_in: FakeSignIn,
+    running: FakeRunning,
     requests: Mutex<Vec<CodexRequest>>,
     /// Appelé pendant chaque tour, avant ses événements : un test y joue ce qu'il faut pendant le
     /// tour (outils de l'application).
@@ -142,14 +132,14 @@ impl FakeCodex {
     /// Le même Codex, dont la connexion attend le navigateur jusqu'à être annulée.
     #[must_use]
     pub const fn waiting_for_the_browser(mut self) -> Self {
-        self.login_waits = true;
+        self.sign_in.waits = true;
         self
     }
 
     /// Le même Codex, qui ne parvient ni à se connecter, ni à se déconnecter.
     #[must_use]
     pub const fn failing_to_sign_in(mut self) -> Self {
-        self.auth_fails = true;
+        self.sign_in.fails = true;
         self
     }
 
@@ -161,48 +151,13 @@ impl FakeCodex {
             .clone()
     }
 
-    fn turn(&self) -> MutexGuard<'_, Turn> {
-        self.turn.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-
     fn set_status(&self, status: CodexStatus) {
         *self.status.lock().unwrap_or_else(PoisonError::into_inner) = Some(status);
     }
-
-    /// Commence un tour ou une connexion, seul : sinon, Codex est occupé.
-    fn begin(&self) -> Result<(), CodexError> {
-        let mut turn = self.turn();
-        if turn.running {
-            return Err(CodexError::Busy);
-        }
-        *turn = Turn {
-            running: true,
-            stopped: false,
-        };
-        Ok(())
-    }
-
-    /// Attend d'être arrêté si `waits`, puis termine le tour ou la connexion.
-    fn end(&self, waits: bool) -> Result<(), CodexError> {
-        let turn = self.turn();
-        // Borné : un tour que la session n'arrête jamais (erreur introduite par la mutation) finit
-        // en échec après [`WAITING_LIMIT`], et le test échoue au lieu d'attendre sans fin (fiche
-        // 0184, complément du 10/12).
-        let (mut turn, waited) = self
-            .stopped
-            .wait_timeout_while(turn, WAITING_LIMIT, |turn| waits && !turn.stopped)
-            .unwrap_or_else(PoisonError::into_inner);
-        turn.running = false;
-        if waited.timed_out() {
-            return Err(CodexError::Failed(NEVER_STOPPED.to_owned()));
-        }
-        if turn.stopped {
-            Err(CodexError::Stopped)
-        } else {
-            Ok(())
-        }
-    }
 }
+
+/// L'assistant que ce faux joue.
+const ME: Assistant = Assistant::Codex;
 
 impl Codex for FakeCodex {
     fn status(&self) -> CodexStatus {
@@ -213,35 +168,29 @@ impl Codex for FakeCodex {
             .unwrap_or_else(|| CodexStatus::Ready(CodexAccount::default()))
     }
 
-    fn models(&self) -> Result<Vec<CodexModelInfo>, CodexError> {
+    fn models(&self) -> Result<Vec<CodexModelInfo>, AssistantError> {
         Ok(self.models.clone())
     }
 
-    fn external_servers(&self) -> Result<Vec<ExternalServer>, CodexError> {
+    fn external_servers(&self) -> Result<Vec<ExternalServer>, AssistantError> {
         if self.servers_fail {
-            return Err(CodexError::Failed("délai dépassé".to_owned()));
+            return Err(AssistantError::Failed(
+                Assistant::Codex,
+                "délai dépassé".to_owned(),
+            ));
         }
         Ok(self.servers.clone().unwrap_or_default())
     }
 
-    fn log_out(&self) -> Result<(), CodexError> {
-        if self.turn().running {
-            return Err(CodexError::Busy);
-        }
-        if self.auth_fails {
-            return Err(CodexError::LogoutFailed);
-        }
+    fn log_out(&self) -> Result<(), AssistantError> {
+        self.sign_in.log_out(ME, &self.running)?;
         self.set_status(CodexStatus::LoggedOut);
         Ok(())
     }
 
-    fn log_in(&self, on_address: &mut dyn FnMut(&str)) -> Result<(), CodexError> {
-        self.begin()?;
-        on_address(Self::SIGN_IN_ADDRESS);
-        self.end(self.login_waits)?;
-        if self.auth_fails {
-            return Err(CodexError::LoginFailed);
-        }
+    fn log_in(&self, on_address: &mut dyn FnMut(&str)) -> Result<(), AssistantError> {
+        self.sign_in
+            .log_in(ME, &self.running, Self::SIGN_IN_ADDRESS, on_address)?;
         self.set_status(CodexStatus::Ready(self.signed_in_as.clone()));
         Ok(())
     }
@@ -251,8 +200,8 @@ impl Codex for FakeCodex {
         turn: CodexTurn<'_>,
         message: &str,
         on_event: &mut dyn FnMut(ClaudeEvent),
-    ) -> Result<(), CodexError> {
-        self.begin()?;
+    ) -> Result<(), AssistantError> {
+        self.running.begin(ME)?;
         self.requests
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -268,13 +217,11 @@ impl Codex for FakeCodex {
             during(turn.tools, on_event);
         }
         self.events.iter().cloned().for_each(&mut *on_event);
-        self.end(self.hangs)
+        self.running.end(ME, self.hangs)
     }
 
     fn stop(&self) {
-        let mut turn = self.turn();
-        turn.stopped = turn.running;
-        self.stopped.notify_all();
+        self.running.stop();
     }
 }
 
@@ -345,7 +292,7 @@ mod tests {
             FakeCodex::default()
                 .failing_to_list_servers()
                 .external_servers(),
-            Err(CodexError::Failed(_))
+            Err(AssistantError::Failed(Assistant::Codex, _))
         ));
         assert_eq!(FakeCodex::default().external_servers(), Ok(Vec::new()));
     }
@@ -375,11 +322,14 @@ mod tests {
         std::thread::scope(|scope| {
             let login = scope.spawn(|| codex.log_in(&mut |_| {}));
             crate::testing::waiting::wait_until("le départ de la connexion", || {
-                codex.turn().running
+                codex.running.is_running()
             });
-            assert_eq!(codex.log_out(), Err(CodexError::Busy));
+            assert_eq!(codex.log_out(), Err(AssistantError::Busy(Assistant::Codex)));
             codex.stop();
-            assert_eq!(login.join().unwrap(), Err(CodexError::Stopped));
+            assert_eq!(
+                login.join().unwrap(),
+                Err(AssistantError::Stopped(Assistant::Codex))
+            );
         });
     }
 
@@ -388,10 +338,16 @@ mod tests {
         let codex = FakeCodex::default()
             .with_status(CodexStatus::LoggedOut)
             .failing_to_sign_in();
-        assert_eq!(codex.log_in(&mut |_| {}), Err(CodexError::LoginFailed));
+        assert_eq!(
+            codex.log_in(&mut |_| {}),
+            Err(AssistantError::LoginFailed(Assistant::Codex))
+        );
         assert_eq!(codex.status(), CodexStatus::LoggedOut);
         let ready = FakeCodex::default().failing_to_sign_in();
-        assert_eq!(ready.log_out(), Err(CodexError::LogoutFailed));
+        assert_eq!(
+            ready.log_out(),
+            Err(AssistantError::LogoutFailed(Assistant::Codex))
+        );
     }
 
     #[test]

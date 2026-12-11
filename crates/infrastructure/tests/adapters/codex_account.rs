@@ -2,7 +2,8 @@
 //! Codex de `codex_app_server.rs`. Le vrai `codex login` ou `logout` n'est jamais lancé : il
 //! déconnecterait l'utilisateur.
 
-use application::{Codex, CodexAccount, CodexError, CodexStatus};
+use application::{AssistantError, Codex, CodexAccount, CodexStatus};
+use domain::assistant::Assistant;
 use infrastructure::CodexAppServer;
 use tempfile::TempDir;
 
@@ -62,16 +63,28 @@ fn codex_that_does_not_answer_as_expected_has_failed() {
 fn codex_that_is_not_installed_is_missing() {
     let codex = CodexAppServer::searching([TempDir::new().unwrap().path().to_owned()]);
     assert_eq!(codex.status(), CodexStatus::Missing);
-    assert_eq!(codex.models(), Err(CodexError::Missing));
-    assert_eq!(codex.log_out(), Err(CodexError::Missing));
-    assert_eq!(codex.log_in(&mut |_| {}), Err(CodexError::Missing));
+    assert_eq!(
+        codex.models(),
+        Err(AssistantError::Missing(Assistant::Codex))
+    );
+    assert_eq!(
+        codex.log_out(),
+        Err(AssistantError::Missing(Assistant::Codex))
+    );
+    assert_eq!(
+        codex.log_in(&mut |_| {}),
+        Err(AssistantError::Missing(Assistant::Codex))
+    );
 }
 
 #[test]
 fn codex_that_gives_no_models_fails() {
     let fake = FakeCodex::new("", "");
     fake.write("models.json", r#"{"id":2,"error":{"message":"non"}}"#);
-    assert!(matches!(fake.codex.models(), Err(CodexError::Failed(_))));
+    assert!(matches!(
+        fake.codex.models(),
+        Err(AssistantError::Failed(Assistant::Codex, _))
+    ));
     fake.write("models.json", r#"{"id":2,"result":{}}"#);
     assert_eq!(fake.codex.models(), Ok(Vec::new()));
 }
@@ -103,8 +116,14 @@ fn a_failed_login_or_logout_is_said() {
     let fake = FakeCodex::new("", "");
     fake.write("login", "exit 1\n");
     fake.write("logout", "exit 1\n");
-    assert_eq!(fake.codex.log_in(&mut |_| {}), Err(CodexError::LoginFailed));
-    assert_eq!(fake.codex.log_out(), Err(CodexError::LogoutFailed));
+    assert_eq!(
+        fake.codex.log_in(&mut |_| {}),
+        Err(AssistantError::LoginFailed(Assistant::Codex))
+    );
+    assert_eq!(
+        fake.codex.log_out(),
+        Err(AssistantError::LogoutFailed(Assistant::Codex))
+    );
 }
 
 #[test]

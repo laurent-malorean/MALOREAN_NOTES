@@ -8,6 +8,7 @@ use std::time::Duration;
 use application::testing::waiting::{WAITING_LIMIT, reached_in_time};
 use application::testing::{FakeCodex, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore};
 use application::{CodexAccount, CodexModelInfo};
+use domain::assistant::Assistant;
 use domain::claude::{
     ActionId, ActionKind, ActionOutcome, ChangesAfterWeb, ClaudeAction, ClaudeEvent, Effort,
     TurnOutcome, TurnSummary,
@@ -160,41 +161,17 @@ fn the_codex_servers_without_codex_say_so() {
 }
 
 #[test]
-fn the_conversation_named_by_the_interface_is_continued() {
-    let codex = Arc::new(FakeCodex::replaying(vec![summary()]));
-    let session = opened(&codex);
-    let c7 = ConversationId::new("c7").unwrap();
-    session
-        .send_to_codex("Un", Some(&c7), &CodexTurnSettings::default(), |_| {})
-        .unwrap();
-    assert_eq!(codex.requests()[0].1, Some(c7));
-}
-
-#[test]
-fn nothing_is_sent_before_a_workspace_is_open_nor_without_codex() {
-    let codex = Arc::new(FakeCodex::replaying(vec![summary()]));
-    let (end, _) = turn(
-        &session(Some(Arc::clone(&codex))),
-        &CodexTurnSettings::default(),
-    );
-    assert_eq!(
-        end.unwrap_err().message,
-        "aucun espace de travail n'est ouvert"
-    );
-    assert!(codex.requests().is_empty());
+fn without_codex_neither_models_nor_status_are_given() {
+    // Le tour sans espace de travail ni Codex : contrat de session des assistants.
     let without = session(None);
-    without.add_workspace("Notes", NOTES).unwrap();
-    let (end, _) = turn(&without, &CodexTurnSettings::default());
-    assert_eq!(end.unwrap_err().message, CodexError::Missing.to_string());
     assert_eq!(
         without.codex_models().unwrap_err().message,
-        CodexError::Missing.to_string()
+        AssistantError::Missing(Assistant::Codex).to_string()
     );
     assert!(matches!(
         without.codex_status(),
         CodexStatusItem::Unavailable { .. }
     ));
-    without.stop_codex();
 }
 
 #[test]
@@ -287,7 +264,7 @@ fn while_running(
         assert!(stopped, "la session n'a pas arrêté le tour");
         assert_eq!(
             running.join().unwrap().unwrap_err().message,
-            CodexError::Stopped.to_string()
+            AssistantError::Stopped(Assistant::Codex).to_string()
         );
     });
 }
@@ -333,14 +310,5 @@ fn without_a_web_read_changes_are_made_and_claude_can_hold_its_own_turn() {
         assert_ne!(claude.key().as_str(), key);
         let (_, failed) = called(session, claude.key().as_str(), "list_tags", json!({}));
         assert!(!failed);
-    });
-}
-
-#[test]
-fn a_second_turn_of_codex_is_refused_while_one_runs() {
-    let codex = Arc::new(FakeCodex::hanging(vec![summary()]));
-    while_running(&codex, &CodexTurnSettings::default(), |session, _| {
-        let (end, _) = turn(session, &CodexTurnSettings::default());
-        assert_eq!(end.unwrap_err().message, CodexError::Busy.to_string());
     });
 }

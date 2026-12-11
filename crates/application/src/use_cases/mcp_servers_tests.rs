@@ -1,3 +1,4 @@
+use domain::assistant::Assistant;
 use domain::external_servers::{ExternalServer, ServerState};
 
 use super::*;
@@ -181,15 +182,18 @@ fn without_claude_code_or_without_its_connection_the_list_says_what_to_do() {
 #[test]
 fn a_claude_code_that_gives_no_list_says_why() {
     let preferences = FakePreferences::default();
-    let missing = FakeClaudeCode::default().failing_to_list_servers(ClaudeError::Missing);
+    let missing = FakeClaudeCode::default()
+        .failing_to_list_servers(AssistantError::Missing(Assistant::ClaudeCode));
     assert_eq!(
         McpServers::new(Some(&missing), &preferences)
             .list()
             .unwrap(),
         ServersListing::Unavailable(unavailable(&ClaudeStatus::Missing))
     );
-    let failed = FakeClaudeCode::default()
-        .failing_to_list_servers(ClaudeError::Failed("délai dépassé".into()));
+    let failed = FakeClaudeCode::default().failing_to_list_servers(AssistantError::Failed(
+        Assistant::ClaudeCode,
+        "délai dépassé".into(),
+    ));
     assert_eq!(
         McpServers::new(Some(&failed), &preferences).list().unwrap(),
         ServersListing::Unavailable(ServersUnavailable::ListFailed(

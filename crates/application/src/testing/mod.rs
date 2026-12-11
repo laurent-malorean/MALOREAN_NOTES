@@ -5,6 +5,7 @@
     reason = "code de test : un échec doit arrêter le test ; déclaré une fois pour tout le module des faux et des tests de contrat, `unwrap` reste refusé dans le code de production (doc/developpement/code.md, « Exceptions aux règles »)"
 )]
 
+mod assistant_contract;
 pub mod attachment_contract;
 pub mod claude_contract;
 pub mod clipboard_contract;
@@ -14,6 +15,7 @@ pub mod contract;
 pub mod edit_contract;
 mod events;
 pub mod export_contract;
+mod fake_assistant;
 mod fake_claude;
 mod fake_clipboard;
 mod fake_codex;

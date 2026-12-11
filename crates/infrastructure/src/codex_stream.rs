@@ -14,7 +14,10 @@ use domain::claude::{
     ActionId, ActionKind, ActionOutcome, AgentState, ClaudeAction, ClaudeEvent, ContextFill,
     ConversationId, LimitPeriod, TurnOutcome, TurnSummary, UsageLimits, UsageWindow,
 };
+use domain::external_servers::tool_label;
 use serde_json::Value;
+
+use crate::stream_values::{action_id, rounded_percent, text};
 
 /// Les périodes de la limite d'utilisation, par leur durée en minutes.
 const PERIODS: [(u64, LimitPeriod); 2] = [(300, LimitPeriod::Session), (10_080, LimitPeriod::Week)];
@@ -43,14 +46,6 @@ pub(crate) struct CodexReader {
     before: u64,
     /// Le tour de la conversation est fini.
     finished: bool,
-}
-
-fn text(value: &Value) -> Option<&str> {
-    value.as_str()
-}
-
-fn action_id(value: &Value) -> Option<ActionId> {
-    text(value).and_then(|id| ActionId::new(id).ok())
 }
 
 fn started(
@@ -334,10 +329,10 @@ fn tool_kind(item: &Value) -> ActionKind {
         AppTool::named(tool).map_or_else(|| ActionKind::Other(tool.to_owned()), ActionKind::AppTool)
     } else if let Some(app) = text(&item["appContext"]["appName"]) {
         let action = text(&item["appContext"]["actionName"]).unwrap_or(tool);
-        ActionKind::Other(format!("{app} · {action}"))
+        ActionKind::Other(tool_label(app, action))
     } else {
         let server = text(&item["server"]).unwrap_or_default();
-        ActionKind::Other(format!("{server} · {tool}"))
+        ActionKind::Other(tool_label(server, tool))
     }
 }
 
@@ -380,7 +375,7 @@ fn usage_limits(limits: &Value) -> Option<ClaudeEvent> {
             let (_, period) = PERIODS.iter().find(|(length, _)| *length == minutes)?;
             Some(UsageWindow {
                 period: *period,
-                percent: percent(window["usedPercent"].as_f64()?),
+                percent: rounded_percent(window["usedPercent"].as_f64()?),
                 resets_at: window["resetsAt"].as_u64()?,
             })
         })
@@ -388,18 +383,6 @@ fn usage_limits(limits: &Value) -> Option<ClaudeEvent> {
     let reached = !limits["rateLimitReachedType"].is_null();
     (reached || !windows.is_empty())
         .then_some(ClaudeEvent::UsageLimits(UsageLimits { reached, windows }))
-}
-
-/// Un pourcentage arrondi.
-///
-/// Un flottant converti en entier sature : un pourcentage négatif donne 0.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "un pourcentage arrondi tient dans un u32 ; la conversion sature"
-)]
-fn percent(share: f64) -> u32 {
-    share.round() as u32
 }
 
 #[cfg(test)]

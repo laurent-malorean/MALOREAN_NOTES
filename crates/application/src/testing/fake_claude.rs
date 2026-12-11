@@ -1,14 +1,17 @@
 //! Faux Claude Code, en mémoire (voir `claude_contract`).
 
-use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
+use std::sync::{Mutex, PoisonError};
 
-use super::waiting::WAITING_LIMIT;
+use super::fake_assistant::{FakeRunning, FakeSignIn};
 
 use domain::app_tools::AppToolsKey;
+use domain::assistant::Assistant;
 use domain::claude::{ClaudeEvent, ConversationId, TurnSettings};
 use domain::external_servers::{ExternalServer, ServerName};
 
-use crate::{ClaudeAccount, ClaudeCode, ClaudeError, ClaudeStatus, ClaudeTurn, WorkspaceLocation};
+use crate::{
+    AssistantError, ClaudeAccount, ClaudeCode, ClaudeStatus, ClaudeTurn, WorkspaceLocation,
+};
 
 /// Un tour demandé : l'espace de travail, la conversation continuée, les réglages, le message.
 pub type ClaudeRequest = (
@@ -17,15 +20,6 @@ pub type ClaudeRequest = (
     TurnSettings,
     String,
 );
-
-/// La cause d'un faux tour que personne n'a arrêté à temps.
-const NEVER_STOPPED: &str = "le faux tour n'a jamais été arrêté";
-
-#[derive(Debug, Default)]
-struct Turn {
-    running: bool,
-    stopped: bool,
-}
 
 /// Claude Code qui annonce toujours les mêmes événements à chaque tour, puis se termine, ou
 /// attend d'être arrêté. Il est prêt, sauf s'il reçoit une autre vérification de la connexion. Il
@@ -37,13 +31,11 @@ pub struct FakeClaudeCode {
     events: Vec<ClaudeEvent>,
     hangs: bool,
     signed_in_as: ClaudeAccount,
-    login_waits: bool,
-    auth_fails: bool,
-    turn: Mutex<Turn>,
-    stopped: Condvar,
+    sign_in: FakeSignIn,
+    running: FakeRunning,
     requests: Mutex<Vec<ClaudeRequest>>,
     tools_keys: Mutex<Vec<Option<AppToolsKey>>>,
-    external: Option<Result<Vec<ExternalServer>, ClaudeError>>,
+    external: Option<Result<Vec<ExternalServer>, AssistantError>>,
     allowed_servers: Mutex<Vec<Vec<ServerName>>>,
 }
 
@@ -87,14 +79,14 @@ impl FakeClaudeCode {
     /// Le même Claude Code, dont la connexion attend le navigateur jusqu'à être annulée.
     #[must_use]
     pub const fn waiting_for_the_browser(mut self) -> Self {
-        self.login_waits = true;
+        self.sign_in.waits = true;
         self
     }
 
     /// Le même Claude Code, qui ne parvient ni à se connecter, ni à se déconnecter.
     #[must_use]
     pub const fn failing_to_sign_in(mut self) -> Self {
-        self.auth_fails = true;
+        self.sign_in.fails = true;
         self
     }
 
@@ -108,7 +100,7 @@ impl FakeClaudeCode {
 
     /// Le même Claude Code, qui ne donne pas la liste de ses serveurs MCP extérieurs : `error`.
     #[must_use]
-    pub fn failing_to_list_servers(mut self, error: ClaudeError) -> Self {
+    pub fn failing_to_list_servers(mut self, error: AssistantError) -> Self {
         self.external = Some(Err(error));
         self
     }
@@ -137,48 +129,13 @@ impl FakeClaudeCode {
             .clone()
     }
 
-    fn turn(&self) -> MutexGuard<'_, Turn> {
-        self.turn.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-
     fn set_status(&self, status: ClaudeStatus) {
         *self.status.lock().unwrap_or_else(PoisonError::into_inner) = Some(status);
     }
-
-    /// Commence un tour ou une connexion, seul : sinon, Claude Code est occupé.
-    fn begin(&self) -> Result<(), ClaudeError> {
-        let mut turn = self.turn();
-        if turn.running {
-            return Err(ClaudeError::Busy);
-        }
-        *turn = Turn {
-            running: true,
-            stopped: false,
-        };
-        Ok(())
-    }
-
-    /// Attend d'être arrêté si `waits`, puis termine le tour ou la connexion : arrêté ou non.
-    fn end(&self, waits: bool) -> Result<(), ClaudeError> {
-        let turn = self.turn();
-        // Borné : un tour que la session n'arrête jamais (erreur introduite par la mutation) finit
-        // en échec après [`WAITING_LIMIT`], et le test échoue au lieu d'attendre sans fin (fiche
-        // 0184, complément du 10/12).
-        let (mut turn, waited) = self
-            .stopped
-            .wait_timeout_while(turn, WAITING_LIMIT, |turn| waits && !turn.stopped)
-            .unwrap_or_else(PoisonError::into_inner);
-        turn.running = false;
-        if waited.timed_out() {
-            return Err(ClaudeError::Failed(NEVER_STOPPED.to_owned()));
-        }
-        if turn.stopped {
-            Err(ClaudeError::Stopped)
-        } else {
-            Ok(())
-        }
-    }
 }
+
+/// L'assistant que ce faux joue.
+const ME: Assistant = Assistant::ClaudeCode;
 
 impl ClaudeCode for FakeClaudeCode {
     fn status(&self) -> ClaudeStatus {
@@ -189,28 +146,19 @@ impl ClaudeCode for FakeClaudeCode {
             .unwrap_or_else(|| ClaudeStatus::Ready(ClaudeAccount::default()))
     }
 
-    fn external_servers(&self) -> Result<Vec<ExternalServer>, ClaudeError> {
+    fn external_servers(&self) -> Result<Vec<ExternalServer>, AssistantError> {
         self.external.clone().unwrap_or_else(|| Ok(Vec::new()))
     }
 
-    fn log_out(&self) -> Result<(), ClaudeError> {
-        if self.turn().running {
-            return Err(ClaudeError::Busy);
-        }
-        if self.auth_fails {
-            return Err(ClaudeError::LogoutFailed);
-        }
+    fn log_out(&self) -> Result<(), AssistantError> {
+        self.sign_in.log_out(ME, &self.running)?;
         self.set_status(ClaudeStatus::LoggedOut);
         Ok(())
     }
 
-    fn log_in(&self, on_address: &mut dyn FnMut(&str)) -> Result<(), ClaudeError> {
-        self.begin()?;
-        on_address(Self::SIGN_IN_ADDRESS);
-        self.end(self.login_waits)?;
-        if self.auth_fails {
-            return Err(ClaudeError::LoginFailed);
-        }
+    fn log_in(&self, on_address: &mut dyn FnMut(&str)) -> Result<(), AssistantError> {
+        self.sign_in
+            .log_in(ME, &self.running, Self::SIGN_IN_ADDRESS, on_address)?;
         self.set_status(ClaudeStatus::Ready(self.signed_in_as.clone()));
         Ok(())
     }
@@ -226,8 +174,8 @@ impl ClaudeCode for FakeClaudeCode {
         }: ClaudeTurn<'_>,
         message: &str,
         on_event: &mut dyn FnMut(ClaudeEvent),
-    ) -> Result<(), ClaudeError> {
-        self.begin()?;
+    ) -> Result<(), AssistantError> {
+        self.running.begin(ME)?;
         self.tools_keys
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -246,13 +194,11 @@ impl ClaudeCode for FakeClaudeCode {
                 message.to_owned(),
             ));
         self.events.iter().cloned().for_each(&mut *on_event);
-        self.end(self.hangs)
+        self.running.end(ME, self.hangs)
     }
 
     fn stop(&self) {
-        let mut turn = self.turn();
-        turn.stopped = turn.running;
-        self.stopped.notify_all();
+        self.running.stop();
     }
 }
 
@@ -329,10 +275,16 @@ mod tests {
         let claude = FakeClaudeCode::default()
             .with_status(ClaudeStatus::LoggedOut)
             .failing_to_sign_in();
-        assert_eq!(claude.log_in(&mut |_| {}), Err(ClaudeError::LoginFailed));
+        assert_eq!(
+            claude.log_in(&mut |_| {}),
+            Err(AssistantError::LoginFailed(Assistant::ClaudeCode))
+        );
         assert_eq!(claude.status(), ClaudeStatus::LoggedOut);
         let ready = FakeClaudeCode::default().failing_to_sign_in();
-        assert_eq!(ready.log_out(), Err(ClaudeError::LogoutFailed));
+        assert_eq!(
+            ready.log_out(),
+            Err(AssistantError::LogoutFailed(Assistant::ClaudeCode))
+        );
         assert_eq!(
             ready.status(),
             ClaudeStatus::Ready(ClaudeAccount::default())
@@ -381,8 +333,12 @@ mod tests {
         assert_eq!(FakeClaudeCode::default().external_servers(), Ok(Vec::new()));
         let claude = FakeClaudeCode::default().knowing_servers(vec![noota.clone()]);
         assert_eq!(claude.external_servers(), Ok(vec![noota]));
-        let failing = FakeClaudeCode::default().failing_to_list_servers(ClaudeError::Missing);
-        assert_eq!(failing.external_servers(), Err(ClaudeError::Missing));
+        let failing = FakeClaudeCode::default()
+            .failing_to_list_servers(AssistantError::Missing(Assistant::ClaudeCode));
+        assert_eq!(
+            failing.external_servers(),
+            Err(AssistantError::Missing(Assistant::ClaudeCode))
+        );
     }
 
     #[test]

@@ -5,25 +5,21 @@
 use std::ffi::OsStr;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
-use std::sync::mpsc;
-use std::sync::{Mutex, MutexGuard, PoisonError};
-use std::thread::JoinHandle;
+use std::process::{ChildStdout, Command, Stdio};
+use std::sync::{Mutex, PoisonError};
 
-use application::{ClaudeAccount, ClaudeCode, ClaudeError, ClaudeStatus, ClaudeTurn};
-use domain::app_tools::{APP_TOOLS_SERVER, AppToolsKey};
+use application::{AssistantError, ClaudeAccount, ClaudeCode, ClaudeStatus, ClaudeTurn};
+use domain::app_tools::APP_TOOLS_SERVER;
+use domain::assistant::Assistant;
 use domain::claude::ChangesAfterWeb;
 use domain::claude::ClaudeEvent;
 use domain::external_servers::{ExternalServer, ServerName};
 use serde_json::Value;
 
-use crate::assistant_program::{
-    assistant_command, executable, forward_lines, read_reason, sign_in_address,
-};
+use crate::assistant_program::{AppToolsRelay, AssistantProgram, assistant_command};
 use crate::claude_launch::{FORWARD_SUBAGENT_TEXT, Launch, arguments};
 use crate::claude_server_access::{ServerAccess, list_servers, mcp_config};
 use crate::claude_stream::StreamReader;
-use crate::mcp_relay::RELAY_OPTION;
 use crate::web_guard::WebGuard;
 
 /// Les options de `claude` dont l'application a besoin : si l'une manque à `claude --help`, ce
@@ -76,27 +72,6 @@ const SHARED_FOLDERS: [&str; 2] = ["/opt/homebrew/bin", "/usr/local/bin"];
 /// Les dossiers où l'installation de Claude Code range `claude`, dans le dossier personnel.
 const HOME_FOLDERS: [&str; 2] = [".local/bin", ".claude/local"];
 
-/// Le relais des outils de l'application (fiche 0040) : le programme que Claude Code lance pour
-/// les joindre, et la prise locale de l'application qu'il relie.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AppToolsRelay {
-    /// Le programme du relais : celui de l'application, lancé avec [`RELAY_OPTION`].
-    pub program: PathBuf,
-    /// La prise locale de l'application.
-    pub socket: PathBuf,
-}
-
-impl AppToolsRelay {
-    /// La description du serveur MCP de l'application, joint par le relais avec la clé du tour,
-    /// pour `--mcp-config`.
-    fn description(&self, key: &AppToolsKey) -> Value {
-        serde_json::json!({
-            "command": self.program,
-            "args": [RELAY_OPTION, self.socket, key.as_str()],
-        })
-    }
-}
-
 /// Ce que dit `claude auth status --json` : connecté ou non, et le compte. Jamais écrit dans le
 /// journal (pas de forme de débogage).
 #[derive(serde::Deserialize)]
@@ -107,20 +82,14 @@ struct AuthStatus {
     org_name: Option<String>,
 }
 
-/// Le tour ou la connexion en cours : le programme lancé, et s'il a été arrêté. Un seul à la fois.
-#[derive(Debug, Default)]
-struct Turn {
-    child: Option<Child>,
-    stopped: bool,
-    /// Ce que le programme du tour dit sur sa sortie d'erreur, lu à part jusqu'à sa fin.
-    reason: Option<JoinHandle<String>>,
-}
-
 /// `claude`, lancé avec les seules variables d'environnement gardées de l'application (fiche
 /// 0032), et le dossier de sa configuration.
 pub(crate) fn claude_command(program: &Path) -> Command {
-    assistant_command(program, "CLAUDE_CONFIG_DIR")
+    assistant_command(program, CONFIG_DIR)
 }
+
+/// La variable du dossier de la configuration de Claude Code, transmise s'il y en a une.
+const CONFIG_DIR: &str = "CLAUDE_CONFIG_DIR";
 
 /// Les dossiers où chercher `claude`, dans l'ordre : ceux où son installation le range, puis
 /// ceux du `PATH` (une application ouverte depuis le Finder n'a pas celui du Terminal).
@@ -137,26 +106,20 @@ pub fn claude_folders(home: Option<&Path>, path: Option<&OsStr>) -> Vec<PathBuf>
 /// Claude Code, par le programme `claude` installé sur le Mac.
 #[derive(Debug)]
 pub struct ClaudeCodeCli {
-    /// Les programmes possibles, dans l'ordre : le premier qui peut être lancé sert.
-    candidates: Vec<PathBuf>,
+    /// Le programme `claude`, un seul en cours à la fois (tour ou connexion).
+    program: AssistantProgram,
     /// Le relais des outils de l'application, s'ils peuvent être offerts.
     relay: Option<AppToolsRelay>,
     /// Les noms des serveurs MCP que Claude Code connaissait à la dernière lecture de la liste :
     /// ce que Claude ne doit pas voir en est déduit à chaque tour (fiche 0105).
     known: Mutex<Option<Vec<ServerName>>>,
-    turn: Mutex<Turn>,
 }
 
 impl ClaudeCodeCli {
     /// Claude Code lancé par le programme rangé à `program`.
     #[must_use]
     pub fn new(program: impl Into<PathBuf>) -> Self {
-        Self {
-            candidates: vec![program.into()],
-            relay: None,
-            known: Mutex::default(),
-            turn: Mutex::default(),
-        }
+        Self::from_candidates(vec![program.into()])
     }
 
     /// Le même Claude Code, qui offre les outils de l'application aux tours qui portent une clé,
@@ -171,24 +134,29 @@ impl ClaudeCodeCli {
     /// chaque usage : installé après le lancement de l'application, il est trouvé.
     #[must_use]
     pub fn searching(folders: impl IntoIterator<Item = PathBuf>) -> Self {
-        Self {
-            candidates: folders
+        Self::from_candidates(
+            folders
                 .into_iter()
                 .map(|folder| folder.join(PROGRAM))
                 .collect(),
+        )
+    }
+
+    fn from_candidates(candidates: Vec<PathBuf>) -> Self {
+        Self {
+            program: AssistantProgram::new(Assistant::ClaudeCode, CONFIG_DIR, candidates),
             relay: None,
             known: Mutex::default(),
-            turn: Mutex::default(),
         }
     }
 
     /// Le programme de Claude Code : le premier des possibles qui est un fichier exécutable.
     fn program(&self) -> Option<&Path> {
-        executable(&self.candidates)
+        self.program.program()
     }
 
     /// Les serveurs que dit `claude mcp list`, dont les noms sont gardés pour les tours.
-    fn list_servers(&self, program: &Path) -> Result<Vec<ExternalServer>, ClaudeError> {
+    fn list_servers(&self, program: &Path) -> Result<Vec<ExternalServer>, AssistantError> {
         let servers = list_servers(program)?;
         *self.known.lock().unwrap_or_else(PoisonError::into_inner) =
             Some(servers.iter().map(|server| server.name.clone()).collect());
@@ -210,10 +178,6 @@ impl ClaudeCodeCli {
         })
     }
 
-    fn turn(&self) -> MutexGuard<'_, Turn> {
-        self.turn.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-
     /// Lance le programme pour un tour et lui donne `message` ; rend sa sortie, et le garde-fou
     /// du web du tour, à garder jusqu'à sa fin (aucun si l'utilisateur a autorisé les
     /// modifications pour ce tour).
@@ -227,12 +191,12 @@ impl ClaudeCodeCli {
             servers,
         }: ClaudeTurn<'_>,
         message: &str,
-    ) -> Result<(ChildStdout, Option<WebGuard>), ClaudeError> {
+    ) -> Result<(ChildStdout, Option<WebGuard>), AssistantError> {
         if !Path::new(workspace.as_str()).is_dir() {
-            return Err(ClaudeError::Failed(format!(
-                "l'espace de travail {} est introuvable",
-                workspace.as_str()
-            )));
+            return Err(AssistantError::Failed(
+                Assistant::ClaudeCode,
+                format!("l'espace de travail {} est introuvable", workspace.as_str()),
+            ));
         }
         // Ce que ce Claude Code connaît : trop ancien, il le dit ; sinon les textes des sous-agents
         // ne sont suivis que s'il sait le faire.
@@ -240,10 +204,13 @@ impl ClaudeCodeCli {
         if let Some(help) = &help
             && let missing @ [_, ..] = missing_options(help).as_slice()
         {
-            return Err(ClaudeError::Failed(format!(
-                "Claude Code ne connaît pas {} : mettez-le à jour (« claude update » dans le Terminal)",
-                missing.join(", ")
-            )));
+            return Err(AssistantError::Failed(
+                Assistant::ClaudeCode,
+                format!(
+                    "Claude Code ne connaît pas {} : mettez-le à jour (« claude update » dans le Terminal)",
+                    missing.join(", ")
+                ),
+            ));
         }
         let forward_subagent_text = help.is_some_and(|help| help.contains(FORWARD_SUBAGENT_TEXT));
         let access = self
@@ -254,7 +221,10 @@ impl ClaudeCodeCli {
         let guard = match settings.changes_after_web {
             ChangesAfterWeb::HeldBack => {
                 Some(WebGuard::with_servers(&access.prefixes).map_err(|_| {
-                    ClaudeError::Failed("le garde-fou du web n'a pas pu être posé".to_owned())
+                    AssistantError::Failed(
+                        Assistant::ClaudeCode,
+                        "le garde-fou du web n'a pas pu être posé".to_owned(),
+                    )
                 })?)
             }
             ChangesAfterWeb::Allowed => None,
@@ -274,18 +244,13 @@ impl ClaudeCodeCli {
             forward_subagent_text,
             access: &access,
         };
-        let (mut stdin, stdout) = self.launch(|command| {
+        let (mut stdin, stdout) = self.program.launch(|command| {
             command
                 .args(arguments(&launch))
                 .current_dir(workspace.as_str())
                 .stderr(Stdio::piped());
         })?;
-        let errors = self
-            .turn()
-            .child
-            .as_mut()
-            .and_then(|child| child.stderr.take());
-        self.turn().reason = errors.map(read_reason);
+        self.program.read_reason();
         // Un programme qui s'arrête sans tout lire ne garde pas le message : sa fin, lue sur sa
         // sortie, dit ce qu'il en est.
         #[expect(clippy::unused_result_ok, reason = "sa fin, lue sur sa sortie, le dit")]
@@ -293,63 +258,10 @@ impl ClaudeCodeCli {
         Ok((stdout, guard))
     }
 
-    /// Lance `claude`, réglé par `configure`, comme seul programme en cours (tour ou connexion),
-    /// l'entrée et la sortie en tuyaux ; rend son entrée et sa sortie.
-    fn launch(
-        &self,
-        configure: impl FnOnce(&mut Command),
-    ) -> Result<(ChildStdin, ChildStdout), ClaudeError> {
-        let mut turn = self.turn();
-        if turn.child.is_some() {
-            return Err(ClaudeError::Busy);
-        }
-        let program = self.program().ok_or(ClaudeError::Missing)?;
-        let mut command = claude_command(program);
-        command.stdin(Stdio::piped()).stdout(Stdio::piped());
-        configure(&mut command);
-        let mut child = command.spawn().map_err(|error| {
-            tracing::warn!(
-                operation = "launch-claude",
-                result = "failed",
-                cause = %error,
-                "le programme claude n'a pas pu être lancé"
-            );
-            ClaudeError::Missing
-        })?;
-        let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
-            unreachable!("l'entrée et la sortie sont demandées en tuyaux")
-        };
-        *turn = Turn {
-            child: Some(child),
-            stopped: false,
-            reason: None,
-        };
-        Ok((stdin, stdout))
-    }
-
-    /// Attend la fin du programme en cours : rend s'il a été arrêté, sinon s'il a réussi.
-    fn wait(&self) -> Result<bool, ClaudeError> {
-        let mut turn = self.turn();
-        let succeeded = turn
-            .child
-            .take()
-            .is_some_and(|mut child| child.wait().is_ok_and(|status| status.success()));
-        if turn.stopped {
-            Err(ClaudeError::Stopped)
-        } else {
-            Ok(succeeded)
-        }
-    }
-
     /// Attend la fin du programme du tour et dit comment le tour s'est terminé.
-    fn finish(&self, summarized: bool) -> Result<(), ClaudeError> {
-        let succeeded = self.wait()?;
-        let reason = self
-            .turn()
-            .reason
-            .take()
-            .and_then(|reading| reading.join().ok())
-            .filter(|reason| !reason.is_empty());
+    fn finish(&self, summarized: bool) -> Result<(), AssistantError> {
+        let succeeded = self.program.wait()?;
+        let reason = self.program.reason();
         if succeeded || summarized {
             Ok(())
         } else {
@@ -359,7 +271,8 @@ impl ClaudeCodeCli {
                 result = "failed",
                 "le tour de Claude s'est terminé sans bilan ni succès"
             );
-            Err(ClaudeError::Failed(
+            Err(AssistantError::Failed(
+                Assistant::ClaudeCode,
                 reason.unwrap_or_else(|| "aucun bilan".to_owned()),
             ))
         }
@@ -399,59 +312,21 @@ impl ClaudeCode for ClaudeCodeCli {
         }
     }
 
-    fn external_servers(&self) -> Result<Vec<ExternalServer>, ClaudeError> {
-        let program = self.program().ok_or(ClaudeError::Missing)?;
+    fn external_servers(&self) -> Result<Vec<ExternalServer>, AssistantError> {
+        let program = self
+            .program()
+            .ok_or(AssistantError::Missing(Assistant::ClaudeCode))?;
         self.list_servers(program)
     }
 
-    fn log_out(&self) -> Result<(), ClaudeError> {
-        let (stdin, stdout) = self.launch(|command| {
-            command.args(["auth", "logout"]).stderr(Stdio::null());
-        })?;
-        drop(stdin);
-        // Ce qu'il écrit n'est pas lu : seule sa fin compte.
-        #[expect(
-            clippy::unused_result_ok,
-            reason = "ce que le programme écrit n'est pas lu : seule sa fin compte, rendue par `wait`"
-        )]
-        std::io::copy(&mut BufReader::new(stdout), &mut std::io::sink()).ok();
-        if self.wait()? {
-            Ok(())
-        } else {
-            Err(ClaudeError::LogoutFailed)
-        }
+    fn log_out(&self) -> Result<(), AssistantError> {
+        self.program.log_out(&["auth", "logout"])
     }
 
-    fn log_in(&self, on_address: &mut dyn FnMut(&str)) -> Result<(), ClaudeError> {
+    fn log_in(&self, on_address: &mut dyn FnMut(&str)) -> Result<(), AssistantError> {
         // Toujours l'abonnement Claude, jamais une facturation à l'usage (`--console`).
-        let (stdin, stdout) = self.launch(|command| {
-            command
-                .args(["auth", "login", "--claudeai"])
-                .stderr(Stdio::piped());
-        })?;
-        let stderr = self
-            .turn()
-            .child
-            .as_mut()
-            .and_then(|child| child.stderr.take());
-        let (lines, received) = mpsc::channel();
-        if let Some(stderr) = stderr {
-            forward_lines(stderr, lines.clone());
-        }
-        forward_lines(stdout, lines);
-        for line in received {
-            if let Some(address) = sign_in_address(&line) {
-                on_address(address);
-            }
-        }
-        // L'entrée reste ouverte jusqu'à la fin : fermée, `claude` cesserait d'attendre le
-        // navigateur (« Input ended before a code was pasted »).
-        drop(stdin);
-        if self.wait()? {
-            Ok(())
-        } else {
-            Err(ClaudeError::LoginFailed)
-        }
+        self.program
+            .log_in(&["auth", "login", "--claudeai"], on_address)
     }
 
     fn send(
@@ -459,7 +334,7 @@ impl ClaudeCode for ClaudeCodeCli {
         turn: ClaudeTurn<'_>,
         message: &str,
         on_event: &mut dyn FnMut(ClaudeEvent),
-    ) -> Result<(), ClaudeError> {
+    ) -> Result<(), AssistantError> {
         // Le garde-fou vit jusqu'à la fin du tour : son dossier est effacé avec lui.
         let (stdout, _guard) = self.start(turn, message)?;
         let mut summarized = false;
@@ -474,15 +349,6 @@ impl ClaudeCode for ClaudeCodeCli {
     }
 
     fn stop(&self) {
-        let turn = &mut *self.turn();
-        if let Some(child) = turn.child.as_mut() {
-            turn.stopped = true;
-            // Un programme déjà terminé ne peut plus être tué : le tour s'achève de lui-même.
-            #[expect(
-                clippy::unused_result_ok,
-                reason = "un programme déjà terminé ne peut plus être tué : le tour s'achève de lui-même"
-            )]
-            child.kill().ok();
-        }
+        self.program.stop();
     }
 }

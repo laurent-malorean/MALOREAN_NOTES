@@ -35,6 +35,7 @@ mod model_folder;
 mod permanent_socket;
 mod sqlite_index;
 mod sqlite_meaning_index;
+mod stream_values;
 mod system_clock;
 mod system_probes;
 mod technical_log;
@@ -42,8 +43,9 @@ mod web_guard;
 
 pub use apple_voice::{AppleTranscriber, VOICE_HELPER};
 pub use apple_writing::{AppleWritingAssistant, WRITING_HELPER};
+pub use assistant_program::AppToolsRelay;
 pub use candle_embedder::CandleEmbedder;
-pub use claude_code_cli::{AppToolsRelay, ClaudeCodeCli, claude_folders};
+pub use claude_code_cli::{ClaudeCodeCli, claude_folders};
 pub use codex_app_server::{CodexAppServer, codex_folders};
 pub use fs_connection_keys::{FsConnectionKeys, SystemSecretMaker};
 pub use fs_export_store::FsExportStore;
