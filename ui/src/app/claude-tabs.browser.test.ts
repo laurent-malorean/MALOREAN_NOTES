@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ClaudeEventItem } from "../bridge";
-import { emptyText, otherTabRunningText, workingText } from "../screens/claude-column-view";
+import { emptyText } from "../screens/claude-column-view";
+import { CLAUDE_TEXTS } from "../state/assistant";
 import { createLayout, type Layout } from "../screens/layout";
 import { allowChangesMessage } from "../state/claude-column";
 import { type ClaudeColumn, createClaudeColumn } from "./claude-column";
@@ -123,10 +124,10 @@ describe("onglets de conversation de la colonne Claude Code", () => {
     send("Un");
     newConversation();
     announce({ kind: "message", agent: null, text: "Réponse" });
-    expect(shown()).toEqual([emptyText(), otherTabRunningText()]);
+    expect(shown()).toEqual([emptyText(), CLAUDE_TEXTS.otherTabRunning()]);
     expect(titles()).toEqual(["● Un", "Nouvelle conversation"]);
     tab(1).click();
-    expect(shown()).toEqual(["Un", "Réponse", workingText()]);
+    expect(shown()).toEqual(["Un", "Réponse", CLAUDE_TEXTS.working()]);
   });
 
   it("pendant le tour d'un onglet, les autres refusent d'envoyer ; Arrêter vise celui qui répond", async () => {
@@ -168,7 +169,7 @@ describe("onglets de conversation de la colonne Claude Code", () => {
     expect(log).toEqual(["envoyer Un dans une neuve", "arrêter"]);
     expect(titles()).toEqual(["Nouvelle conversation"]);
     announce({ kind: "message", agent: null, text: "Trop tard" });
-    expect(shown()).toEqual([emptyText(), otherTabRunningText()]);
+    expect(shown()).toEqual([emptyText(), CLAUDE_TEXTS.otherTabRunning()]);
     turns[0]?.reject({ message: "arrêtée" });
     await settle();
     expect(shown()).toEqual([emptyText()]);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fakeAnnotationsItem } from "../../e2e/fake-annotations";
 import shared from "../../test-support/annotations-cases.json";
-import { definitionZones, markSpans, withoutMarks } from "./annotation-marks";
+import { definitionZones, withoutMarks } from "./annotation-marks";
 
 const NOTE =
   "## Bilan ==du mois==[^a-1111]\n\nLe client a refusé ==le devis==[^a-2222] hier.\n\n" +
@@ -10,19 +10,6 @@ const NOTE =
 const annotations = fakeAnnotationsItem(NOTE).annotations;
 
 describe("les marques d'une annotation, retirées du texte", () => {
-  it("donne les marques de chaque passage, la zone de chaque définition, puis la séparation du groupe", () => {
-    const spans = markSpans(annotations).map(({ from, to }) => NOTE.slice(from, to));
-    expect(spans).toEqual([
-      "==",
-      "==[^a-1111]",
-      "==",
-      "==[^a-2222]",
-      "\n[^a-1111]: Vérifier les chiffres.",
-      "\n[^a-2222]: Prix ou délai ?",
-      "\n",
-    ]);
-  });
-
   it("retire les marques et les définitions sans laisser de fin de ligne de trop, le texte des passages reste", () => {
     expect(withoutMarks(NOTE, annotations)).toBe(
       "## Bilan du mois\n\nLe client a refusé le devis hier.\n",

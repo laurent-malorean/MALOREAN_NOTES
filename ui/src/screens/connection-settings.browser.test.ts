@@ -4,21 +4,23 @@ import "../style.css";
 import type { AiWorkspaceItem, ConnectionInfo } from "../bridge";
 import {
   CLAUDE_CONFIG_FILE,
-  claudeConfigWhere,
   CODEX_CONFIG_FILE,
-  codexConfigWhere,
-  connectionLoading,
   COPIED_FOR_MS,
-  connectionPurpose,
   type Copyable,
   connectionSettingsGroup,
   renderConnectionSettings,
+} from "./connection-settings";
+import {
+  claudeConfigWhere,
+  codexConfigWhere,
+  connectionLoading,
+  connectionPurpose,
+  webReadingNotice,
   workspacesEmpty,
   workspacesHelp,
-  webReadingNotice,
   workspacesLoading,
   workspacesTitle,
-} from "./connection-settings";
+} from "../../test-support/connection-texts";
 import { outOfTabOrder } from "../../test-support/contract";
 
 afterEach(() => document.body.replaceChildren());

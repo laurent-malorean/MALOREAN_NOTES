@@ -29,21 +29,8 @@ function fieldset(): HTMLFieldSetElement {
 
 /**
  * La partie « Modèles » de l'écran de réglages : le dossier des modèles parmi `folders`, ou aucun.
- * Chaque choix est passé à `choose` dès qu'il est fait.
- */
-export function templatesFolderGroup(
-  folders: readonly string[],
-  current: string | null,
-  choose: (folder: string | null) => void,
-): HTMLElement {
-  const group = fieldset();
-  group.append(line(folders, current, choose));
-  return group;
-}
-
-/**
- * La même partie, dessinée aussitôt et remplie quand le choix en cours est connu (le moteur le
- * garde) ; si `current` échoue, la ligne ne paraît pas.
+ * Dessinée aussitôt, elle est remplie quand le choix en cours est connu (le moteur le garde) ; si
+ * `current` échoue, la ligne ne paraît pas. Chaque choix est passé à `choose` dès qu'il est fait.
  */
 export function loadingTemplatesFolderGroup(
   folders: readonly string[],

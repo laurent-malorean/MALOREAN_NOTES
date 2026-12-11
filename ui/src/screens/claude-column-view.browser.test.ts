@@ -4,12 +4,11 @@ import {
   type ClaudeColumnView,
   createClaudeColumnView,
   emptyText,
-  otherTabRunningText,
   stoppedText,
   webHeldBack,
-  workingText,
 } from "./claude-column-view";
 import { noSubAgent } from "./agent-map-view";
+import { CLAUDE_TEXTS } from "../state/assistant";
 import { outOfTabOrder } from "../../test-support/contract";
 
 const log: string[] = [];
@@ -168,9 +167,9 @@ describe("colonne Claude Code : les onglets de conversation", () => {
 
   it("pendant le tour d'un autre onglet, rien ne part d'ici et la colonne dit pourquoi", () => {
     view.render(NEW_CONVERSATION, "/Notes", true);
-    expect(shown()).toEqual([emptyText(), otherTabRunningText()]);
-    expect(find(".claude-other-tab").textContent).toBe(otherTabRunningText());
-    expect(otherTabRunningText()).toBe(
+    expect(shown()).toEqual([emptyText(), CLAUDE_TEXTS.otherTabRunning()]);
+    expect(find(".claude-other-tab").textContent).toBe(CLAUDE_TEXTS.otherTabRunning());
+    expect(CLAUDE_TEXTS.otherTabRunning()).toBe(
       "Claude répond dans un autre onglet de conversation : attendez la fin de sa réponse, ou arrêtez-la depuis cet onglet, pour envoyer un message ici.",
     );
     expect(button("send").hidden).toBe(false);
@@ -353,8 +352,8 @@ describe("colonne Claude Code : écrire et piloter le tour", () => {
 
   it("pendant un tour : Arrêter à la place d'Envoyer, rien ne part, Nouvelle conversation possible", () => {
     view.render({ entries: [{ kind: "user", text: "Un", notes: [] }], turn: "running" }, "/Notes");
-    expect(shown()).toEqual(["Un", workingText()]);
-    expect(find(".claude-working").textContent).toBe(workingText());
+    expect(shown()).toEqual(["Un", CLAUDE_TEXTS.working()]);
+    expect(find(".claude-working").textContent).toBe(CLAUDE_TEXTS.working());
     expect(button("send").hidden).toBe(true);
     expect(button("stop").hidden).toBe(false);
     expect(button("stop").disabled).toBe(false);

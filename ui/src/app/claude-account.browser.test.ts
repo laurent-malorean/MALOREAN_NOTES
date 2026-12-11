@@ -3,7 +3,8 @@ import { detailText } from "../bridge/error-message";
 import type { ClaudeStatusItem } from "../bridge";
 import { duringTurn } from "../screens/claude-account-view";
 import { everywhere } from "../state/claude-account";
-import { type Account, createAccount, signingIn } from "./claude-account";
+import { CLAUDE_TEXTS } from "../state/assistant";
+import { type Account, createAssistantAccount, signingIn } from "./claude-account";
 import { outOfTabOrder } from "../../test-support/contract";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -22,16 +23,17 @@ let copy: Promise<null>;
 let stop: Promise<null>;
 
 function create() {
-  return createAccount(container, toggle, {
+  return createAssistantAccount(container, toggle, {
+    texts: CLAUDE_TEXTS,
     backend: {
-      logOutOfClaude: () => (log.push("déconnecter"), logout),
-      logInToClaude: () =>
+      logOut: () => (log.push("déconnecter"), logout),
+      logIn: () =>
         new Promise((resolve, reject) => {
           log.push("connecter");
           login = { resolve: () => resolve(null), reject };
         }),
-      stopClaude: () => (log.push("arrêter"), stop),
-      onClaudeSignIn: async (handler) => ((signIn = handler), () => {}),
+      stop: () => (log.push("arrêter"), stop),
+      onSignIn: async (handler) => ((signIn = handler), () => {}),
       copyPlainText: (text) => (log.push(`copier ${text}`), copy),
       errorMessage: (error) => String((error as { message: string }).message),
     },

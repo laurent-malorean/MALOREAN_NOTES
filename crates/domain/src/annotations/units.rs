@@ -50,32 +50,6 @@ impl TextUnits {
         Self { stops }
     }
 
-    /// La longueur du texte en octets UTF-8.
-    #[must_use]
-    pub fn byte_len(&self) -> usize {
-        self.end().0
-    }
-
-    /// La longueur du texte en unités UTF-16.
-    #[must_use]
-    pub fn utf16_len(&self) -> usize {
-        self.end().1
-    }
-
-    /// La position en unités UTF-16 de la position `byte` en octets.
-    ///
-    /// # Errors
-    ///
-    /// [`RefusedPosition::OutOfText`] après la fin du texte ;
-    /// [`RefusedPosition::InsideCharacter`] au milieu d'un caractère.
-    pub fn to_utf16(&self, byte: usize) -> Result<usize, RefusedPosition> {
-        match self.stops.binary_search_by_key(&byte, |stop| stop.0) {
-            Ok(index) => Ok(self.stops[index].1),
-            Err(index) if index == self.stops.len() => Err(RefusedPosition::OutOfText),
-            Err(_) => Err(RefusedPosition::InsideCharacter),
-        }
-    }
-
     /// La position en unités UTF-16 du dernier endroit de coupe à `byte` ou avant : `byte` lui-même
     /// quand c'est un endroit de coupe, le début du caractère quand il tombe au milieu d'un
     /// caractère, la fin du texte après la fin. Une conversion qui ne refuse jamais, pour les
@@ -99,11 +73,6 @@ impl TextUnits {
             Err(index) if index == self.stops.len() => Err(RefusedPosition::OutOfText),
             Err(_) => Err(RefusedPosition::InsideSurrogatePair),
         }
-    }
-
-    /// Le dernier endroit : la fin du texte (la table n'est jamais vide).
-    fn end(&self) -> (usize, usize) {
-        self.stops.last().copied().unwrap_or_default()
     }
 }
 
