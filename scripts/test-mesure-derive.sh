@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Preuves de scripts/mesure-derive.sh (dérive du projet, fiche 0168), jouées sur un faux dépôt rangé dans un dossier
-# temporaire : chiffres exacts (production et test par crate et pour l'interface, fichiers, médiane, dix plus gros,
+# temporaire : chiffres exacts (production et test par crate et pour l'interface, scénarios de l'essai comptés en test,
+# CSS de l'interface à part, fichiers, médiane, dix plus gros,
 # outils MCP, commandes, exceptions), dossiers ignorés (worktrees, node_modules, target, build, generated), résultat
 # déterministe ; avertissement au-dessus de 15 % seulement (115 % exactement ne signale rien), une ligne par indicateur,
 # référence de 0, crate absente de la référence, baisse silencieuse ; référence absente ou illisible = un avertissement
@@ -61,6 +62,11 @@ fn g() {}'
   gen ui/src/c.browser.test.ts 4
   gen ui/e2e/e.ts 5
   gen ui/test-support/s.ts 6
+  # scénarios de l'essai de l'application réelle : du test ; CSS : compté à part, ni code ni test
+  gen crates/app/src/essai.rs 4
+  gen ui/src/essai/runner.ts 2
+  gen ui/src/style.css 3
+  gen ui/src/essai/catalog.css 1
   # ignorés
   gen ui/node_modules/m/x.ts 50
   gen ui/src/bridge/generated/g.ts 50
@@ -71,7 +77,7 @@ fn g() {}'
 
 # 1. Chiffres exacts.
 build_fake
-expected='{"version":1,"crates":{"api":{"production":8,"test":0},"app":{"production":11,"test":0},"domain":{"production":23,"test":22}},"interface":{"production":25,"test":18},"fichiers":{"nombre":18,"mediane":5,"plus_gros":[{"fichier":"ui/src/a.ts","lignes":20},{"fichier":"crates/domain/src/lib.rs","lignes":10},{"fichier":"crates/domain/src/app_tools.rs","lignes":9},{"fichier":"crates/api/src/commands.rs","lignes":8},{"fichier":"crates/app/src/main.rs","lignes":7},{"fichier":"crates/domain/src/inline.rs","lignes":6},{"fichier":"crates/domain/tests/it.rs","lignes":6},{"fichier":"ui/test-support/s.ts","lignes":6},{"fichier":"crates/domain/src/testing/fake.rs","lignes":5},{"fichier":"ui/e2e/e.ts","lignes":5}]},"mcp_outils":3,"commandes":3,"exceptions":2}'
+expected='{"version":1,"crates":{"api":{"production":8,"test":0},"app":{"production":11,"test":4},"domain":{"production":23,"test":22}},"interface":{"production":25,"test":20,"css":4},"fichiers":{"nombre":20,"mediane":5,"plus_gros":[{"fichier":"ui/src/a.ts","lignes":20},{"fichier":"crates/domain/src/lib.rs","lignes":10},{"fichier":"crates/domain/src/app_tools.rs","lignes":9},{"fichier":"crates/api/src/commands.rs","lignes":8},{"fichier":"crates/app/src/main.rs","lignes":7},{"fichier":"crates/domain/src/inline.rs","lignes":6},{"fichier":"crates/domain/tests/it.rs","lignes":6},{"fichier":"ui/test-support/s.ts","lignes":6},{"fichier":"crates/domain/src/testing/fake.rs","lignes":5},{"fichier":"ui/e2e/e.ts","lignes":5}]},"mcp_outils":3,"commandes":3,"exceptions":2}'
 [ "$(measure --json | jq -c .)" = "$expected" ] || fail "chiffres : $(measure --json | jq -c .)"
 
 # 2. Déterminisme : mêmes fichiers, mêmes octets, quel que soit l'ordre de création.
@@ -84,8 +90,9 @@ measure --json | cmp -s - "$work/un.json" || fail "une copie du dépôt donne d'
 # 3. Affichage lisible : chiffres, dix plus gros, sans tableau.
 text=$(measure)
 grep -q -F -- '- crate domain : 23 / 22' <<< "$text" || fail "affichage : crate domain"
-grep -q -F -- '- interface : 25 / 18' <<< "$text" || fail "affichage : interface"
-grep -q -F 'Fichiers (Rust et TypeScript) : 18, longueur médiane 5 lignes' <<< "$text" || fail "affichage : fichiers"
+grep -q -F -- '- interface : 25 / 20' <<< "$text" || fail "affichage : interface"
+grep -q -F -- "- CSS de l'interface : 4" <<< "$text" || fail "affichage : CSS de l'interface"
+grep -q -F 'Fichiers (Rust et TypeScript) : 20, longueur médiane 5 lignes' <<< "$text" || fail "affichage : fichiers"
 grep -q -F -- '- 20 lignes : ui/src/a.ts' <<< "$text" || fail "affichage : plus gros fichier"
 grep -q -F 'Outils MCP : 3' <<< "$text" || fail "affichage : outils"
 grep -q -F "Commandes de l'interface : 3" <<< "$text" || fail "affichage : commandes"
@@ -135,10 +142,13 @@ set_ref '.crates.domain.test = 10'
 expect_one 'Dérive du projet : les lignes de test de la crate domain passent de 10 à 22 (+120 %)'
 set_ref '.interface.production = 10'
 expect_one "Dérive du projet : les lignes de production de l'interface passent de 10 à 25 (+150 %)"
-set_ref '.interface.test = 9'
-expect_one "Dérive du projet : les lignes de test de l'interface passent de 9 à 18 (+100 %)"
-set_ref '.fichiers.nombre = 9'
-expect_one 'Dérive du projet : le nombre de fichiers passe de 9 à 18 (+100 %)'
+set_ref '.interface.test = 10'
+expect_one "Dérive du projet : les lignes de test de l'interface passent de 10 à 20 (+100 %)"
+set_ref '.interface.css = 2'
+expect_one "Dérive du projet : les lignes de CSS de l'interface passent de 2 à 4 (+100 %)"
+set_ref 'del(.interface.css)'; expect_one "$none" # référence d'avant le CSS : rien à comparer
+set_ref '.fichiers.nombre = 10'
+expect_one 'Dérive du projet : le nombre de fichiers passe de 10 à 20 (+100 %)'
 set_ref '.fichiers.mediane = 2'
 expect_one 'Dérive du projet : la longueur médiane des fichiers passe de 2 à 5 lignes (+150 %)'
 set_ref '.fichiers.plus_gros[0].lignes = 10'
@@ -172,6 +182,8 @@ jq '.exceptions = "beaucoup"' "$work/ref-base.json" > "$ref"; warn_out=$(measure
 grep -q 'format inattendu' <<< "$warn_out" || fail "nombre en texte : $warn_out"
 jq '.interface = {"production": 1}' "$work/ref-base.json" > "$ref"; warn_out=$(measure --avertir) || fail "interface incomplète : code de sortie 0"
 grep -q 'format inattendu' <<< "$warn_out" || fail "interface incomplète : $warn_out"
+jq '.interface.css = "beaucoup"' "$work/ref-base.json" > "$ref"; warn_out=$(measure --avertir) || fail "CSS en texte : code de sortie 0"
+grep -q 'format inattendu' <<< "$warn_out" || fail "CSS en texte : $warn_out"
 jq '.crates.api = {"production": -1, "test": 0}' "$work/ref-base.json" > "$ref"; warn_out=$(measure --avertir) || fail "nombre négatif : code de sortie 0"
 grep -q 'format inattendu' <<< "$warn_out" || fail "nombre négatif : $warn_out"
 

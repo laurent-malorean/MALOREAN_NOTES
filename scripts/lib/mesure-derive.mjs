@@ -26,7 +26,7 @@ function* walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
       if (!SKIPPED_DIRS.has(entry.name) && !entry.name.startsWith("mutants.out")) yield* walk(join(dir, entry.name));
-    } else if (entry.isFile() && /\.(rs|ts)$/.test(entry.name)) {
+    } else if (entry.isFile() && /\.(rs|ts|css)$/.test(entry.name)) {
       yield join(dir, entry.name);
     }
   }
@@ -38,13 +38,17 @@ function linesOf(text) {
   return lines;
 }
 
-function isRustTestFile(segments) {
+/** Les scénarios de l'essai de l'application réelle (fiche 0054) : du test, côté Rust comme côté interface. */
+const ESSAI_RUST = /^crates\/app\/src\/essai[^/]*\.rs$/;
+const ESSAI_INTERFACE = "ui/src/essai/";
+
+function isRustTestFile(path, segments) {
   const name = segments[segments.length - 1];
-  return segments.includes("tests") || segments.includes("testing") || name === "tests.rs" || name.endsWith("_tests.rs");
+  return ESSAI_RUST.test(path) || segments.includes("tests") || segments.includes("testing") || name === "tests.rs" || name.endsWith("_tests.rs");
 }
 
-function isInterfaceTestFile(segments) {
-  return segments.includes("e2e") || segments.includes("test-support") || segments[segments.length - 1].endsWith(".test.ts");
+function isInterfaceTestFile(path, segments) {
+  return path.startsWith(ESSAI_INTERFACE) || segments.includes("e2e") || segments.includes("test-support") || segments[segments.length - 1].endsWith(".test.ts");
 }
 
 /** Lignes d'un module de tests écrit dans le fichier (`#[cfg(test)]` puis `mod x {` jusqu'au `}` en colonne 0). */
@@ -68,11 +72,11 @@ function inlineTestLines(lines) {
 function split(path, lines) {
   const segments = path.split("/");
   if (path.endsWith(".rs")) {
-    if (isRustTestFile(segments)) return { production: 0, test: lines.length };
+    if (isRustTestFile(path, segments)) return { production: 0, test: lines.length };
     const test = inlineTestLines(lines);
     return { production: lines.length - test, test };
   }
-  return isInterfaceTestFile(segments) ? { production: 0, test: lines.length } : { production: lines.length, test: 0 };
+  return isInterfaceTestFile(path, segments) ? { production: 0, test: lines.length } : { production: lines.length, test: 0 };
 }
 
 function median(sorted) {
@@ -118,11 +122,16 @@ function countExceptions(root) {
 
 export function measure(root) {
   const crates = {};
-  const interfaceTotals = { production: 0, test: 0 };
+  const interfaceTotals = { production: 0, test: 0, css: 0 };
   const files = [];
   for (const full of walk(root)) {
     const path = relative(root, full).split("\\").join("/");
     const lines = linesOf(readFileSync(full, "utf8"));
+    if (path.endsWith(".css")) {
+      // Le CSS n'est ni du code ni du test : compté à part, hors du nombre et de la longueur des fichiers.
+      if (path.startsWith("ui/")) interfaceTotals.css += lines.length;
+      continue;
+    }
     files.push({ fichier: path, lignes: lines.length });
     const parts = split(path, lines);
     const [top, name] = path.split("/");
@@ -152,7 +161,8 @@ export function measure(root) {
 function describe(measured) {
   const out = ["Dérive du projet : mesure", "", "Lignes de production / de test :"];
   for (const [name, totals] of Object.entries(measured.crates)) out.push(`- crate ${name} : ${totals.production} / ${totals.test}`);
-  out.push(`- interface : ${measured.interface.production} / ${measured.interface.test}`, "");
+  out.push(`- interface : ${measured.interface.production} / ${measured.interface.test}`);
+  out.push(`- CSS de l'interface : ${measured.interface.css}`, "");
   out.push(`Fichiers (Rust et TypeScript) : ${measured.fichiers.nombre}, longueur médiane ${measured.fichiers.mediane} lignes`);
   out.push(`Les ${BIGGEST_COUNT} plus gros :`);
   for (const file of measured.fichiers.plus_gros) out.push(`- ${file.lignes} lignes : ${file.fichier}`);
@@ -166,7 +176,8 @@ const isTotals = (value) => isObject(value) && isCount(value.production) && isCo
 
 function readableReference(reference) {
   return isObject(reference) && reference.version === VERSION && isObject(reference.crates) && Object.values(reference.crates).every(isTotals)
-    && isTotals(reference.interface) && isObject(reference.fichiers) && isCount(reference.fichiers.nombre) && isCount(reference.fichiers.mediane)
+    && isTotals(reference.interface)
+    && (reference.interface.css === undefined || isCount(reference.interface.css)) && isObject(reference.fichiers) && isCount(reference.fichiers.nombre) && isCount(reference.fichiers.mediane)
     && Array.isArray(reference.fichiers.plus_gros) && reference.fichiers.plus_gros.length > 0 && isCount(reference.fichiers.plus_gros[0].lignes)
     && isCount(reference.mcp_outils) && isCount(reference.commandes) && isCount(reference.exceptions);
 }
@@ -182,6 +193,8 @@ function indicators(reference, now) {
   }
   list.push(["les lignes de production de l'interface", reference.interface.production, now.interface.production, "", ""]);
   list.push(["les lignes de test de l'interface", reference.interface.test, now.interface.test, "", ""]);
+  // Une référence d'avant le compte du CSS n'a rien à comparer : aucune ligne plutôt qu'une hausse depuis 0.
+  if (reference.interface.css !== undefined) list.push(["les lignes de CSS de l'interface", reference.interface.css, now.interface.css, "", ""]);
   list.push(["le nombre de fichiers", reference.fichiers.nombre, now.fichiers.nombre, "", ""]);
   list.push(["la longueur médiane des fichiers", reference.fichiers.mediane, now.fichiers.mediane, " lignes", ""]);
   const biggest = now.fichiers.plus_gros[0];

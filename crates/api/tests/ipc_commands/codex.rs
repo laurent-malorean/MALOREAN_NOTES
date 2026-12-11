@@ -9,12 +9,11 @@
 use crate::common;
 
 use std::sync::{Arc, Mutex};
-use std::thread;
-use std::time::Duration;
 
 use api::Session;
 use api::commands::invoke_handler;
 use application::CodexModelInfo;
+use application::testing::waiting::reached_in_time;
 use application::testing::{FakeCodex, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore};
 use domain::claude::{ClaudeEvent, ConversationId};
 use domain::codex::{CodexEffort, CodexModel};
@@ -27,22 +26,6 @@ use tauri::webview::InvokeRequest;
 use tauri::{Listener, WebviewWindow, WebviewWindowBuilder};
 
 const BRIDGE_SOURCE: &str = include_str!("../../../../ui/src/bridge/codex.ts");
-
-/// Le temps laissé à un tour arrêté pour rendre la main : bien au-delà de ce qu'il lui faut.
-const STOP_DELAY: Duration = Duration::from_secs(10);
-
-/// L'intervalle entre deux regards sur un tour.
-const STEP: Duration = Duration::from_millis(10);
-
-/// Vrai dès que `done` l'est, ou faux après [`STOP_DELAY`].
-fn within_delay(mut done: impl FnMut() -> bool) -> bool {
-    let steps = STOP_DELAY.as_millis() / STEP.as_millis();
-    done()
-        || (0..steps).any(|_| {
-            thread::sleep(STEP);
-            done()
-        })
-}
 
 /// Une fenêtre simulée sur un espace de travail ouvert, avec ce Codex.
 fn window(codex: &Arc<FakeCodex>) -> (Arc<Session>, WebviewWindow<MockRuntime>) {
@@ -141,10 +124,10 @@ fn a_running_turn_of_codex_stops_under_the_name_used_by_the_interface() {
     let (_, window) = window(&codex);
     std::thread::scope(|scope| {
         let running = scope.spawn(|| send(&window));
-        within_delay(|| !codex.requests().is_empty() || running.is_finished());
+        reached_in_time(|| !codex.requests().is_empty() || running.is_finished());
         assert_eq!(codex.requests().len(), 1, "le tour n'a pas commencé");
         assert_eq!(call(&window, "stop_codex", json!({})), Ok(Value::Null));
-        let stopped = within_delay(|| running.is_finished());
+        let stopped = reached_in_time(|| running.is_finished());
         // Le faux Codex est arrêté ici si la commande ne l'a pas fait, pour que le test finisse.
         application::Codex::stop(&*codex);
         assert!(stopped, "la commande n'a pas arrêté le tour");

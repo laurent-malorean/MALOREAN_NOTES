@@ -10,6 +10,7 @@
     reason = "code de test : un échec doit arrêter le test"
 )]
 
+use std::cell::Cell;
 use std::fs;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::Path;
@@ -17,6 +18,7 @@ use std::sync::Arc;
 use std::sync::mpsc::channel;
 use std::time::Duration;
 
+use application::testing::waiting::wait_until;
 use application::use_cases::{
     CreateNote, ListShownFolders, RebuildIndex, RefreshIndex, RenameFolder, TrashFolder,
 };
@@ -307,25 +309,22 @@ fn a_file_added_while_the_app_watches_is_renamed_once_without_a_loop() {
     std::thread::sleep(Duration::from_millis(500));
 
     write(&dir, "Venu du Finder.MD", "# Venu\n");
-    // Au plus 20 annonces avant le renommage : une écriture supprimée par une erreur introduite,
-    // qui ferait annoncer sans fin, fait échouer le test au lieu de l'attendre.
-    let mut announcements = 0;
-    for _ in 0..20 {
-        if received.recv_timeout(Duration::from_secs(10)).is_err() {
-            break;
+    // Le renommage et son annonce, attendus en un temps borné (`WAITING_LIMIT`) : une écriture
+    // supprimée par une erreur introduite, qui ferait annoncer sans fin, fait échouer le test au
+    // lieu de l'attendre.
+    let announcements = Cell::new(0);
+    wait_until("le renommage de « Venu du Finder.MD »", || {
+        while received.try_recv().is_ok() {
+            announcements.set(announcements.get() + 1);
         }
-        announcements += 1;
-        if entries(dir.path()).contains(&"Venu du Finder.md".to_owned()) {
-            break;
-        }
-    }
+        announcements.get() >= 1 && entries(dir.path()).contains(&"Venu du Finder.md".to_owned())
+    });
     // Après le renommage, le silence revient : aucune annonce ne s'enchaîne sans fin.
     let mut after_silence = 0;
     while received.recv_timeout(Duration::from_millis(3000)).is_ok() {
         after_silence += 1;
         assert!(after_silence < 5, "la surveillance boucle");
     }
-    assert!(announcements >= 1);
     assert_eq!(entries(dir.path()), ["Venu du Finder.md", "deja.md"]);
     assert_eq!(
         fs::read_to_string(dir.path().join("Venu du Finder.md")).unwrap(),

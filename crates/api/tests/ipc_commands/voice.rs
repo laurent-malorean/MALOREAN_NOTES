@@ -9,12 +9,11 @@
 use crate::common;
 
 use std::sync::{Arc, Mutex};
-use std::thread;
-use std::time::Duration;
 
 use api::Session;
 use api::commands::invoke_handler;
 use api::commands::voice::{TauriVoiceEvents, VOICE_INPUT_EVENT};
+use application::testing::waiting::wait_until;
 use application::testing::{
     FakeOpener, FakePreferences, FakeTranscriber, FakeUptime, FixedClock, InMemoryNoteStore,
 };
@@ -94,13 +93,13 @@ fn listening(window: &WebviewWindow<MockRuntime>) -> Arc<Mutex<Vec<Value>>> {
 }
 
 fn wait_for(received: &Arc<Mutex<Vec<Value>>>, kind: &str) -> Vec<Value> {
-    for _ in 0..500 {
-        let seen = received.lock().unwrap().clone();
-        if seen.last().is_some_and(|event| event["kind"] == kind) {
-            return seen;
-        }
-        thread::sleep(Duration::from_millis(10));
-    }
+    wait_until(&format!("l'événement « {kind} »"), || {
+        received
+            .lock()
+            .unwrap()
+            .last()
+            .is_some_and(|event| event["kind"] == kind)
+    });
     received.lock().unwrap().clone()
 }
 
