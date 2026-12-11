@@ -1,5 +1,6 @@
 // Cahier de recherche (fiches 0041 et 0095) : ce que l'interface calcule pour montrer une entrée.
 import { titleFromPath } from "./claude-input-bar";
+import { noteTitle } from "./note-title";
 
 /** Le numéro d'entrée tel qu'on l'écrit : 4 chiffres (`0007`), le nombre entier au-delà de 9999. */
 export function formatEntryNumber(number: number): string {
@@ -11,10 +12,9 @@ export function entryReference(title: string, number: number): string {
   return `[[${title}#${formatEntryNumber(number)}]]`;
 }
 
-/** Le titre du cahier : son premier titre `#` après l'en-tête, sinon le nom de son fichier sans `.md`. */
+/** Le titre du cahier : son titre `#` (règle de Rust, `noteTitle`), sinon le nom de son fichier sans `.md`. */
 export function notebookTitle(content: string, path: string): string {
-  const body = content.replace(/^---\r?\n[\s\S]*?\r?\n---/, "");
-  return /^#[ \t]+(.+)$/m.exec(body)?.[1]?.trim() ?? titleFromPath(path);
+  return noteTitle(content) ?? titleFromPath(path);
 }
 
 /** Où commence la ligne `line` (à partir de 0) du texte ; sa fin s'il a moins de lignes. */

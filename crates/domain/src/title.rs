@@ -5,9 +5,10 @@ use std::ops::Range;
 use crate::FileName;
 use crate::default_names::untitled;
 use crate::front_matter;
-use crate::plain_text::is_code_fence;
+use crate::plain_text::{HEADING_MARK, heading, is_code_fence};
 
-const HEADING_PREFIX: &str = "# ";
+/// Le niveau du titre d'une note : `#`.
+const TITLE_LEVEL: usize = 1;
 
 /// Premier titre `#` d'une note, hors en-tête et hors bloc de code.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -73,10 +74,11 @@ pub fn retitled(content: &str, title: &str) -> String {
 
 /// Le texte d'un titre `#`, espaces et tabulations ramenés à une seule espace.
 fn heading_text(line: &str) -> Option<String> {
-    let raw = line
-        .strip_prefix(HEADING_PREFIX)?
+    let raw = heading(line)
+        .filter(|found| found.level == TITLE_LEVEL)?
+        .text
         .trim()
-        .trim_end_matches('#');
+        .trim_end_matches(HEADING_MARK);
     let text = raw.split_whitespace().collect::<Vec<_>>().join(" ");
     (!text.is_empty()).then_some(text)
 }
@@ -218,6 +220,8 @@ mod tests {
         assert_eq!(Title::of("## Seulement un sous-titre\ntexte"), None);
         assert_eq!(Title::of(""), None);
         assert_eq!(Title::of("#sans espace"), None);
+        assert_eq!(Title::of("#\tavec une tabulation"), None);
+        assert_eq!(Title::of(" # en retrait"), None);
     }
 
     #[test]

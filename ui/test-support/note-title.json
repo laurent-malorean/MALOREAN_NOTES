@@ -1,0 +1,23 @@
+{
+  "comment": "Le titre d'une note (doc/format/note.md, « Titre ») : la première ligne `# ` en colonne 1, hors en-tête et hors bloc de code. L'écran (noteTitle, pour le titre d'un cahier de recherche et d'une carte mentale) et Rust (Title::of) donnent le même titre pour les mêmes textes ; null : pas de titre.",
+  "cases": [
+    ["# Titre", "Titre"],
+    ["Intro\n# Mon idée du jour\n## Sous-titre\n# Autre", "Mon idée du jour"],
+    ["#\tavec une tabulation\n# Vrai titre", "Vrai titre"],
+    ["## Seulement un sous-titre\ntexte", null],
+    ["#sans espace", null],
+    [" # en retrait", null],
+    ["####### sept", null],
+    ["", null],
+    ["```\n# commentaire shell\n```\n# Après le code", "Après le code"],
+    ["   ~~~\n# dans le code\n~~~\n# Après les tildes", "Après les tildes"],
+    ["````rust\n# code\n````\n# Après quatre", "Après quatre"],
+    ["``\n# Deux accents ne font pas de bloc", "Deux accents ne font pas de bloc"],
+    ["---\n# pas un titre\ntags: [a]\n---\n# Après l'en-tête", "Après l'en-tête"],
+    ["---\r\ntype: cahier-de-recherche\r\n---\r\n# CRLF\r\n", "CRLF"],
+    ["#   Mon   idée  ##", "Mon idée"],
+    ["# \n#\n# ##\n# Suite", "Suite"],
+    ["# A\tB", "A B"],
+    ["# Haut\rBas", "Haut"]
+  ]
+}

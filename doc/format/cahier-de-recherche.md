@@ -67,6 +67,7 @@ Les entrées sont rangées sous trois niveaux de titres, toujours écrits en dé
 
 - **Année** : après `## `, exactement 4 chiffres (espaces autour tolérés). `## 20266`, `## +026` ou `## 2026 bis` ne sont pas des titres d'année.
 - **Mois** : après `### `, le nom du mois seul, sans tenir compte des majuscules (`### novembre`, `### NOVEMBRE`) ; les accents sont obligatoires (`### Fevrier` n'est pas reconnu). `### Novembre 2026` ou `### Brumaire` ne sont pas des titres de mois.
+- **Marque** : chaque titre suit la règle commune des titres `#` (`doc/format/note.md`, « Titre ») : la marque, puis une espace ; `##` suivi d'une tabulation n'est pas un titre d'année (de même pour le mois et le jour), c'est une autre ligne commençant par `#`.
 - **Jour** : après `#### `, seul le **dernier mot** compte ; il doit être un nombre de 1 à 31, éventuellement suivi de `er`. Le jour de la semaine n'est ni exigé ni vérifié : `#### 20`, `#### jeudi 20` et `#### Vendredi 20` désignent tous le 20. `#### Jeudi` (sans numéro) et `#### Vendredi 32` ne sont pas des titres de jour.
 - Le numéro du jour n'est pas comparé au nombre de jours du mois : un `#### 31` sous `### Février` est accepté tel quel.
 

@@ -123,20 +123,23 @@ fn line_marks_are_set_aside_and_put_back_on_each_line_of_the_answer() {
 
 #[test]
 fn every_kind_of_line_mark_is_set_aside() {
-    let text = "## Titre\n> cité\n12. douze\n3) trois\n  * retrait\n1. [x] fait\n+ [X] plus";
+    let text =
+        "## Titre\n###### Six\n> cité\n12. douze\n3) trois\n  * retrait\n1. [x] fait\n+ [X] plus";
     assert_eq!(
         Passages::of(Correct, text).prompts(),
-        [framed("Titre\ncité\ndouze\ntrois\nretrait\nfait\nplus")]
+        [framed(
+            "Titre\nSix\ncité\ndouze\ntrois\nretrait\nfait\nplus"
+        )]
     );
 }
 
 #[test]
 fn what_only_looks_like_a_line_mark_is_sent() {
-    let text = "####### sept\n#collé\n-collé\n1.collé\n1234567890. long\n[ ] seule\n>collé\n\tpas de marque";
+    let text = "####### sept\n#\ttabulation\n#collé\n-collé\n1.collé\n1234567890. long\n[ ] seule\n>collé\n\tpas de marque";
     assert_eq!(
         Passages::of(Correct, text).prompts(),
         [framed(
-            "####### sept\n#collé\n-collé\n1.collé\n1234567890. long\n[ ] seule\n>collé\n\tpas de marque"
+            "####### sept\n#\ttabulation\n#collé\n-collé\n1.collé\n1234567890. long\n[ ] seule\n>collé\n\tpas de marque"
         )]
     );
 }

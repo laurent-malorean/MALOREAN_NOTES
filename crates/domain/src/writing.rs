@@ -2,6 +2,8 @@
 //! découpée en passages assez courts pour un petit modèle, et le texte refait à partir de ses
 //! réponses.
 
+use crate::plain_text::heading;
+
 /// Au-delà de ce nombre de caractères, un passage est coupé : le modèle d'Apple est petit, et
 /// la consigne, le passage et la réponse doivent tenir ensemble dans ce qu'il lit d'un coup.
 pub const MAX_PASSAGE_CHARS: usize = 1_500;
@@ -280,9 +282,8 @@ fn passage(text: &str, summary: bool) -> Passage {
 fn mark_length(line: &str) -> usize {
     let rest = line.trim_start_matches([' ', '\t']);
     let indent = line.len() - rest.len();
-    let hashes = rest.len() - rest.trim_start_matches('#').len();
-    let marker = if (1..=6).contains(&hashes) && rest[hashes..].starts_with(' ') {
-        hashes + 1
+    let marker = if let Some(found) = heading(rest) {
+        rest.len() - found.text.len()
     } else if rest.starts_with("> ") {
         2
     } else {

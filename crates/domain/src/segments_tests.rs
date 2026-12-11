@@ -79,6 +79,22 @@ fn a_hash_without_space_is_text_not_a_heading() {
 }
 
 #[test]
+fn a_hash_then_a_tab_is_text_not_a_heading_as_for_the_note_title() {
+    assert_eq!(
+        headings_and_texts("##\tSection\n\ntexte"),
+        vec![pair("Ma note", "##\tSection\n\ntexte")]
+    );
+}
+
+#[test]
+fn an_indented_fence_or_a_tilde_fence_hides_headings_as_everywhere() {
+    assert_eq!(
+        headings_and_texts("   ~~~\n## dans le code\n~~~"),
+        vec![pair("Ma note", "   ~~~\n## dans le code\n~~~")]
+    );
+}
+
+#[test]
 fn a_mark_without_title_is_text() {
     assert_eq!(
         headings_and_texts("## \n\ntexte"),

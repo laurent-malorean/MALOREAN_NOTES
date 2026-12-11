@@ -2,6 +2,7 @@
 
 use crate::annotations::text_and_annotation_texts;
 use crate::front_matter;
+use crate::plain_text::{HEADING_MARK, heading_text, is_code_fence};
 
 /// Au-delà de ce nombre de caractères, un segment est coupé : un petit modèle de sens lit un
 /// texte court, et un segment trop long noie son sujet.
@@ -143,23 +144,16 @@ pub fn annotated_segments(note_title: &str, content: &str) -> Vec<Segment> {
     found
 }
 
-const FENCES: [&str; 2] = ["```", "~~~"];
-const HEADING_MARK: char = '#';
-const MAX_HEADING_LEVEL: usize = 6;
-
 /// Le texte de chaque section, avec son titre ; `None` pour ce qui précède le premier titre et
 /// sous le titre de la note elle-même.
 fn sections(note_title: &str, body: &str) -> Vec<(Option<String>, String)> {
     let mut found = vec![(None, String::new())];
     let mut in_code = false;
     for line in body.lines() {
-        if FENCES
-            .iter()
-            .any(|fence| line.trim_start().starts_with(fence))
-        {
+        if is_code_fence(line) {
             in_code = !in_code;
         }
-        match heading(line).filter(|_| !in_code) {
+        match heading_title(line).filter(|_| !in_code) {
             Some(text) if text == note_title && found.len() == 1 => {}
             Some(text) => found.push((Some(text), String::new())),
             None => {
@@ -174,13 +168,11 @@ fn sections(note_title: &str, body: &str) -> Vec<(Option<String>, String)> {
 }
 
 /// Le texte du titre `#` de la ligne, sans ses marques ; rien si la ligne n'est pas un titre.
-fn heading(line: &str) -> Option<String> {
-    let rest = line.trim_start_matches(HEADING_MARK);
-    let level = line.len() - rest.len();
-    if level == 0 || level > MAX_HEADING_LEVEL || !rest.starts_with([' ', '\t']) {
-        return None;
-    }
-    let text = rest.trim().trim_end_matches(HEADING_MARK).trim();
+fn heading_title(line: &str) -> Option<String> {
+    let text = heading_text(line)?
+        .trim()
+        .trim_end_matches(HEADING_MARK)
+        .trim();
     (!text.is_empty()).then(|| text.to_owned())
 }
 

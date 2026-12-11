@@ -112,10 +112,12 @@ class EntryTime extends WidgetType {
 }
 
 const BLANK = /^\s*$/;
-const DAY_TITLE = /^####[ \t]/;
-const YEAR_TITLE = /^##[ \t]+\d{4}[ \t]*$/;
+// Les titres d'année, de mois et de jour du format (§ 3) : la marque puis une espace, jamais une tabulation, comme
+// tout titre que Rust lit (`doc/format/note.md`, « Titre »).
+const DAY_TITLE = /^#### /;
+const YEAR_TITLE = /^## [ \t]*\d{4}[ \t]*$/;
 const MONTH_TITLE =
-  /^###[ \t]+(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)[ \t]*$/i;
+  /^### [ \t]*(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)[ \t]*$/i;
 /** Le retrait des lignes d'une entrée après la première (format, § 4.2). */
 const CONTINUATION = "  ";
 const HIDDEN = Decoration.replace({});

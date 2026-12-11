@@ -27,12 +27,16 @@ use std::fmt;
 
 use crate::attachment_name::MONTHS;
 use crate::front_matter::split;
+use crate::plain_text::{HEADING_MARK, Heading, heading};
 use crate::{ContentType, Modified, Moment, NotePath, NoteSummary};
 
 const YEAR_HEADING: &str = "## ";
 const MONTH_HEADING: &str = "### ";
 const DAY_HEADING: &str = "#### ";
-const HEADING_MARK: char = '#';
+/// Les niveaux des titres d'année (`## `), de mois (`### `) et de jour (`#### `).
+const YEAR_LEVEL: usize = 2;
+const MONTH_LEVEL: usize = 3;
+const DAY_LEVEL: usize = 4;
 const ENTRY_MARK: &str = "- ";
 const TIME_SEPARATOR: &str = " - ";
 /// Le retrait des lignes d'une entrée après la première : celui du texte d'un élément de liste.
@@ -181,16 +185,8 @@ fn entry_of(line: &str) -> Option<Line<'_>> {
 }
 
 fn classify(line: &str) -> Line<'_> {
-    if let Some(rest) = line.strip_prefix(YEAR_HEADING) {
-        return number(rest.trim(), 4)
-            .and_then(|year| i32::try_from(year).ok())
-            .map_or(Line::OtherHeading, Line::Year);
-    }
-    if let Some(rest) = line.strip_prefix(MONTH_HEADING) {
-        return month_of(rest).map_or(Line::OtherHeading, Line::Month);
-    }
-    if let Some(rest) = line.strip_prefix(DAY_HEADING) {
-        return day_of(rest).map_or(Line::OtherHeading, Line::Day);
+    if let Some(found) = heading(line) {
+        return heading_line(found);
     }
     if line.starts_with(HEADING_MARK) {
         return Line::OtherHeading;
@@ -206,6 +202,19 @@ fn classify(line: &str) -> Line<'_> {
         return Line::Continuation(text);
     }
     entry_of(line).unwrap_or(Line::Other)
+}
+
+/// Un titre d'année, de mois ou de jour d'après son niveau ; un autre titre sinon.
+fn heading_line(found: Heading<'_>) -> Line<'_> {
+    let read = match found.level {
+        YEAR_LEVEL => number(found.text.trim(), 4)
+            .and_then(|year| i32::try_from(year).ok())
+            .map(Line::Year),
+        MONTH_LEVEL => month_of(found.text).map(Line::Month),
+        DAY_LEVEL => day_of(found.text).map(Line::Day),
+        _ => None,
+    };
+    read.unwrap_or(Line::OtherHeading)
 }
 
 /// Ce que dit la lecture d'un cahier : ses entrées, le jour de son dernier titre, et si sa
