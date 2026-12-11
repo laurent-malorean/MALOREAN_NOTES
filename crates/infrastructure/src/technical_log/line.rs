@@ -2,6 +2,7 @@
 
 use std::fmt::Debug;
 
+use domain::diagnostic;
 use jiff::Timestamp;
 use serde::Serialize;
 use serde::ser::{SerializeMap, Serializer};
@@ -27,13 +28,6 @@ pub const ALLOWED_FIELDS: [&str; 6] = [
 /// l'application pose une fois à l'entrée de chaque commande et de chaque appel d'outil (fiche
 /// 0167). Un nombre, jamais un texte : rien de ce que l'utilisateur écrit ne peut y passer.
 pub const ALLOWED_SPAN_FIELDS: [&str; 1] = ["correlation"];
-
-/// La longueur au-delà de laquelle une valeur est coupée, en caractères.
-const VALUE_LIMIT: usize = 300;
-
-/// Ce qui remplace un mot qui ressemble à un chemin : un chemin peut nommer une note ou un dossier
-/// de l'utilisateur.
-const PATH_MARK: &str = "<chemin>";
 
 /// Le champ qui est un nombre (une durée en millisecondes) ; tous les autres champs permis sont
 /// des textes.
@@ -98,7 +92,7 @@ impl Fields {
     }
 
     fn keep(&mut self, field: &Field, value: String) {
-        let value = scrubbed(&value);
+        let value = diagnostic::scrub_text(&value);
         let name = field.name();
         if name == MESSAGE_FIELD {
             self.message = value;
@@ -155,26 +149,6 @@ impl Visit for CorrelationNumber {
     }
 
     fn record_debug(&mut self, _: &Field, _: &dyn Debug) {}
-}
-
-/// Le texte sur une seule ligne, sans mot qui ressemble à un chemin, coupé à [`VALUE_LIMIT`].
-fn scrubbed(text: &str) -> String {
-    let words: Vec<&str> = text
-        .split_whitespace()
-        .map(|word| {
-            if word.contains(['/', '\\']) {
-                PATH_MARK
-            } else {
-                word
-            }
-        })
-        .collect();
-    let joined = words.join(" ");
-    if joined.chars().count() <= VALUE_LIMIT {
-        return joined;
-    }
-    let cut: String = joined.chars().take(VALUE_LIMIT).collect();
-    format!("{cut}…")
 }
 
 /// Le nom du niveau, tel qu'il s'écrit dans le journal.
