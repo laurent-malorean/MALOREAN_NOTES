@@ -35,12 +35,19 @@ async function openSettingsFirst(env: Env, trial: Trial): Promise<boolean> {
   const favorites = find(".folders [data-favorites]");
   trial.check("juste sous Favoris", sideEntry.previousElementSibling === favorites);
   sideEntry.click();
+  const tab = await until(
+    "la catégorie « Inbox » des réglages",
+    () => {
+      const selected = find<HTMLElement>('.settings [role=tab][aria-selected="true"]');
+      return selected?.textContent?.trim() === "Inbox" ? selected : undefined;
+    },
+    WAIT,
+  ).catch(() => find<HTMLElement>('.settings [role=tab][aria-selected="true"]'));
   const box = await until(
     "la case « Activer l'Inbox »",
     () => find<HTMLInputElement>("#setting-inboxActive"),
     WAIT,
   ).catch(() => null);
-  const tab = find<HTMLElement>('.settings [role=tab][aria-selected="true"]');
   trial.check(
     "pas activée : les réglages s'ouvrent sur « Inbox »",
     tab?.textContent?.trim() === "Inbox",
