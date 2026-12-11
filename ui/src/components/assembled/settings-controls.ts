@@ -9,7 +9,8 @@ import {
   type Settings,
   settingChanged,
 } from "../../state/settings";
-import { radioButton, slider } from "../base/choice-input";
+import { slider } from "../base/choice-input";
+import { segmented } from "./segmented";
 import "./settings-controls.css";
 
 /** Ce dont chaque champ a besoin : les réglages en cours, et de quoi en appliquer de nouveaux. */
@@ -107,44 +108,19 @@ function listControl(field: ChoiceField, { current, apply }: Editing): HTMLSelec
   return select;
 }
 
-/** Des boutons segmentés : un groupe de boutons radio, un par choix, appliqué au clic ou aux flèches. */
+/** Des boutons segmentés (composant du design system), appliqués au clic ou aux flèches. */
 function segmentedControl(field: ChoiceField, { current, apply }: Editing): HTMLElement {
-  const group = document.createElement("div");
-  group.className = "segmented";
-  group.setAttribute("role", "radiogroup");
-  group.dataset.field = field.key;
-  for (const choice of field.choices) {
-    const radio = radioButton({
-      name: field.key,
-      value: choice.value,
-      id: `setting-${field.key}-${choice.value}`,
-      checked: current()[field.key] === choice.value,
-    });
-    radio.addEventListener("change", () => {
-      stopAtChecked(group);
-      const next = radio.checked ? settingChanged(current(), field, choice.value) : null;
+  const { element } = segmented({
+    name: field.key,
+    choices: field.choices.map((choice) => ({ value: choice.value, content: choice.label })),
+    current: current()[field.key],
+    choose: (value) => {
+      const next = settingChanged(current(), field, value);
       if (next) apply(next);
-    });
-    const text = document.createElement("span");
-    text.textContent = choice.label;
-    const label = document.createElement("label");
-    label.className = "segmented-option";
-    label.dataset.value = choice.value;
-    label.append(radio, text);
-    group.append(label);
-  }
-  stopAtChecked(group);
-  return group;
-}
-
-/**
- * WebKit ne tabule sur un bouton radio que s'il porte un `tabindex` (réglage « Tabulation pour les éléments », éteint
- * par défaut dans la fenêtre de l'application) : le choix en vigueur est la seule entrée de Tab du groupe, les flèches
- * passent aux autres.
- */
-function stopAtChecked(group: HTMLElement): void {
-  for (const radio of group.querySelectorAll<HTMLInputElement>("input[type=radio]"))
-    radio.tabIndex = radio.checked ? 0 : -1;
+    },
+  });
+  element.dataset.field = field.key;
+  return element;
 }
 
 /** Un curseur à crans : un cran par choix, dans l'ordre ; le nom du cran est dit à côté et lu par les lecteurs d'écran. */

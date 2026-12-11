@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { agendaItem, eventItem, plainEvent } from "../../test-support/agenda-12-fixture";
 import { mount, PATH, SALON } from "../../test-support/agenda-12-view-mount";
+import { tabbable } from "../../test-support/contract";
 import "../theme.css";
 import "../style.css";
 
@@ -11,7 +12,7 @@ const cell = (month: number) =>
 const lines = (month: number) =>
   [...cell(month).querySelectorAll(".agenda-line")].map((line) => line.textContent);
 const columnButton = (count: number) =>
-  document.querySelector(`.agenda-columns-choice[data-columns="${count}"]`) as HTMLButtonElement;
+  document.querySelector(`.agenda-columns [data-value="${count}"] input`) as HTMLInputElement;
 const filter = () => document.querySelector(".agenda-filter") as HTMLSelectElement;
 const link = () => document.querySelector(".agenda-archives-link") as HTMLButtonElement;
 
@@ -67,11 +68,16 @@ describe("grille d'agenda 12 : les douze cases", () => {
 });
 
 describe("grille d'agenda 12 : le nombre de colonnes", () => {
-  it("montre 3, 4 et 6, le nombre de l'agenda 12 enfoncé, et dispose les cases sur ce nombre de colonnes", async () => {
+  it("montre 3, 4 et 6, le nombre de l'agenda 12 choisi, et dispose les cases sur ce nombre de colonnes", async () => {
     const m = mount(() => agendaItem([], { columns: 6 }));
     await m.view.reload();
-    const pressed = [3, 4, 6].map((n) => columnButton(n).getAttribute("aria-pressed"));
-    expect(pressed).toEqual(["false", "false", "true"]);
+    const checked = [3, 4, 6].map((n) => columnButton(n).checked);
+    expect(checked).toEqual([false, false, true]);
+    for (const name of [".agenda-columns", ".agenda-layout"])
+      expect(tabbable(document.querySelector(name) as HTMLElement)).toHaveLength(1);
+    expect(tabbable(document.querySelector(".agenda-columns") as HTMLElement)).toEqual([
+      columnButton(6),
+    ]);
     const grid = document.querySelector(".agenda-grid") as HTMLElement;
     const tops = new Set([...grid.children].map((c) => Math.round(c.getBoundingClientRect().top)));
     expect(tops.size).toBe(2);
@@ -84,9 +90,9 @@ describe("grille d'agenda 12 : le nombre de colonnes", () => {
     await m.view.reload();
     columns = 3;
     columnButton(3).click();
-    await vi.waitFor(() => expect(columnButton(3).getAttribute("aria-pressed")).toBe("true"));
+    await vi.waitFor(() => expect(columnButton(3).checked).toBe(true));
     expect(m.calls).toEqual([`lire ${PATH} null`, `colonnes ${PATH} 3`, `lire ${PATH} null`]);
-    expect(columnButton(4).getAttribute("aria-pressed")).toBe("false");
+    expect(columnButton(4).checked).toBe(false);
   });
 
   it("un refus du moteur est dit, et la grille est relue quand même", async () => {
@@ -287,7 +293,7 @@ describe("grille d'agenda 12 : sa présentation", () => {
     const bar = document.querySelector(".agenda-bar") as HTMLElement;
     expect([...bar.children].map((e) => e.className)).toEqual(["agenda-title-bar", "agenda-tools"]);
     const tools = [...(bar.querySelector(".agenda-tools") as HTMLElement).children];
-    expect(tools.map((e) => e.className.split(" ")[0])).toEqual([
+    expect(tools.map((e) => e.className.split(" ").find((c) => c.startsWith("agenda-")))).toEqual([
       "agenda-layout",
       "agenda-columns",
       "agenda-filter",

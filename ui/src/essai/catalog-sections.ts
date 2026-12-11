@@ -18,6 +18,7 @@ import { dateField } from "../components/assembled/date-picker";
 import { buildFormatBar } from "../components/assembled/format-bar";
 import { connectPanelEdges } from "../components/assembled/panel-edges";
 import { openPicker } from "../components/assembled/picker";
+import { segmented } from "../components/assembled/segmented";
 import { choiceField, numberField } from "../components/assembled/settings-controls";
 import { tagField } from "../components/assembled/tag-field";
 import { createViewControls } from "../components/assembled/view-controls";
@@ -48,6 +49,23 @@ export interface Row {
 export interface Section {
   readonly title: string;
   readonly rows: readonly Row[];
+}
+
+/** Des boutons segmentés : les choix de l'apparence, le deuxième choisi ; grisés sur demande. */
+function segmentedExample(disabled: boolean): HTMLElement {
+  const appearance = SETTING_FIELDS.find((one) => one.key === "appearance") as ChoiceField;
+  const wrapper = document.createElement("div");
+  wrapper.append(
+    segmented({
+      name: "catalogue",
+      label: appearance.label,
+      choices: appearance.choices.map((choice) => ({ value: choice.value, content: choice.label })),
+      current: appearance.choices[1]?.value ?? "",
+      choose: () => {},
+      disabled,
+    }).element,
+  );
+  return wrapper;
 }
 
 const REST: State = { name: "repos" };
@@ -360,11 +378,12 @@ function bars(): Section {
       { name: "Réglage nombre refusé", make: refusedNumber, states: [{ name: "erreur" }] },
       {
         name: "Boutons segmentés",
-        make: () => choiceField(field("appearance") as ChoiceField, editing()),
+        make: () => segmentedExample(false),
         states: [
           REST,
           { name: "survol", apply: (e) => HOVERED.apply?.(first(".segmented-option")(e)) },
           { name: "focus clavier", apply: (e) => FOCUSED.apply?.(first("input")(e)) },
+          { name: "grisé", apply: (e) => e.replaceChildren(segmentedExample(true)) },
         ],
       },
       {

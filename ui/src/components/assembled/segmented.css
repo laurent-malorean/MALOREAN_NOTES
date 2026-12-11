@@ -1,0 +1,71 @@
+/* Boutons segmentés : un groupe de boutons radio, un segment par choix ; l'effet est immédiat (fiche 0164) */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  background: var(--side-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+}
+.segmented .segmented-option {
+  position: relative;
+  display: flex;
+  margin: 0;
+  font-weight: var(--weight-normal);
+  cursor: pointer;
+}
+.segmented-option + .segmented-option {
+  border-left: 1px solid var(--border);
+}
+.segmented .segmented-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.segmented-option > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-l);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.segmented-option small {
+  color: var(--muted);
+  font-size: var(--ui-detail-size);
+  font-weight: var(--weight-normal);
+}
+.segmented-option:hover > span {
+  color: var(--text);
+  background: var(--button-hover-tool-background);
+}
+.segmented-option input:checked + span {
+  font-weight: var(--weight-strong);
+  color: var(--text);
+  background: var(--selected);
+}
+/* `:focus` et non `:focus-visible` : WebKit ne dit pas « visible » pour un bouton radio atteint aux flèches ; il ne le focalise pas au clic */
+.segmented-option input:focus + span {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-inset);
+}
+/* Grisé : rien ne se choisit, le choix en vigueur reste lisible */
+.segmented[aria-disabled="true"] {
+  opacity: var(--button-disabled-opacity);
+}
+.segmented[aria-disabled="true"] .segmented-option,
+.segmented[aria-disabled="true"] .segmented-option input {
+  cursor: default;
+}
+.segmented[aria-disabled="true"] .segmented-option:hover > span {
+  color: var(--muted);
+  background: transparent;
+}
+.segmented[aria-disabled="true"] .segmented-option input:checked + span {
+  background: var(--selected);
+}

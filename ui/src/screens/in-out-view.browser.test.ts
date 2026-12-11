@@ -1,7 +1,8 @@
 // L'écran de l'IN/OUT (spécification `doc/specs/in-out.md` § 9.1) : bande, chiffres, graphiques, liste groupée par mois,
 // filtre, fichiers illisibles et état vide ; chaque geste rend la main à l'application.
 import { describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
+import { tabbable } from "../../test-support/contract";
 import { inOrOut, inOutOf, month, tally } from "../../test-support/in-out-fixture";
 import type { InOutItem } from "../bridge";
 import { CURRENT_YEAR, type ListFilter, type PeriodChoice } from "../state/in-out";
@@ -38,7 +39,11 @@ function mount(
     [...root.querySelectorAll("button")].find(
       (b) => b.textContent?.trim() === name,
     ) as HTMLButtonElement;
-  return { root, log, button };
+  const choice = (name: string) =>
+    [...root.querySelectorAll(".segmented-option")]
+      .find((label) => label.textContent?.trim() === name)
+      ?.querySelector("input") as HTMLInputElement;
+  return { root, log, button, choice };
 }
 
 describe("l'écran de l'IN/OUT", () => {
@@ -75,11 +80,11 @@ describe("l'écran de l'IN/OUT", () => {
   });
 
   it("chaque geste rend la main : période, filtre, ajout, modification", () => {
-    const { root, log, button } = mount();
-    button("Année").click();
-    button("3 mois").click();
-    button("12 mois").click();
-    button("OUT").click();
+    const { root, log, button, choice } = mount();
+    choice("Année").click();
+    choice("3 mois").click();
+    choice("12 mois").click();
+    choice("OUT").click();
     button("+ IN").click();
     button("+ OUT").click();
     (root.querySelector(".in-out-row") as HTMLButtonElement).click();
@@ -89,7 +94,6 @@ describe("l'écran de l'IN/OUT", () => {
     years.value = "2026";
     years.dispatchEvent(new Event("change"));
     expect(log).toEqual([
-      'période {"kind":"year","year":null}',
       'période {"kind":"rolling","months":3}',
       'période {"kind":"rolling","months":12}',
       "filtre out",
@@ -102,17 +106,44 @@ describe("l'écran de l'IN/OUT", () => {
   });
 
   it("le choix en vigueur est marqué, et l'année choisie montrée", () => {
-    const { root, button } = mount(inOutOf(), { kind: "year", year: 2025 }, "in");
-    expect(button("Année").getAttribute("aria-pressed")).toBe("true");
-    expect(button("6 mois").getAttribute("aria-pressed")).toBe("false");
+    const { root, choice } = mount(inOutOf(), { kind: "year", year: 2025 }, "in");
+    expect(choice("Année").checked).toBe(true);
+    expect(choice("6 mois").checked).toBe(false);
     expect(root.querySelector<HTMLSelectElement>(".in-out-years")?.value).toBe("2025");
-    expect(button("IN").getAttribute("aria-pressed")).toBe("true");
-    expect(button("Tous").getAttribute("aria-pressed")).toBe("false");
+    expect(choice("IN").checked).toBe(true);
+    expect(choice("Tous").checked).toBe(false);
     expect(root.querySelectorAll(".in-out-row")).toHaveLength(1);
   });
 
+  it("période et filtre : une seule entrée de Tab chacun, les flèches choisissent, le focus reste après le redessin", async () => {
+    const { root, log } = mount();
+    const period = root.querySelector<HTMLElement>(".in-out-period") as HTMLElement;
+    const filter = root.querySelector<HTMLElement>(".in-out-filter") as HTMLElement;
+    expect(period.getAttribute("role")).toBe("radiogroup");
+    expect(period.getAttribute("aria-label")).toBe("Période");
+    expect(tabbable(period).map((one) => one.closest("label")?.textContent)).toEqual(["Année"]);
+    expect(tabbable(filter).map((one) => one.closest("label")?.textContent)).toEqual(["Tous"]);
+    (tabbable(period)[0] as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(log).toEqual(['période {"kind":"rolling","months":3}']);
+    renderInOut(
+      root,
+      { item: inOutOf(), period: { kind: "rolling", months: 3 }, filter: "all" },
+      {
+        choosePeriod: () => {},
+        chooseFilter: () => {},
+        add: () => {},
+        edit: () => {},
+        openFile: () => {},
+      },
+    );
+    const focused = document.activeElement as HTMLInputElement;
+    expect(root.contains(focused)).toBe(true);
+    expect(focused.closest("label")?.textContent).toBe("3 mois");
+  });
+
   it("en mois glissants, la période va du premier au dernier mois", () => {
-    const { root, button } = mount(
+    const { root, choice } = mount(
       inOutOf({
         months: [month(11, tally(1, 0), false, 2025), month(12, null, false, 2025), month(1, null)],
       }),
@@ -121,8 +152,8 @@ describe("l'écran de l'IN/OUT", () => {
     expect(root.querySelector(".in-out-range")?.textContent).toMatch(
       /^novembre 2025 à janvier 2026 /,
     );
-    expect(button("3 mois").getAttribute("aria-pressed")).toBe("true");
-    expect(button("Année").getAttribute("aria-pressed")).toBe("false");
+    expect(choice("3 mois").checked).toBe(true);
+    expect(choice("Année").checked).toBe(false);
   });
 
   it("les fichiers illisibles sont comptés et s'ouvrent comme une note", () => {

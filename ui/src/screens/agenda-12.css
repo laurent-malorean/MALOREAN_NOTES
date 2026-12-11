@@ -115,40 +115,11 @@
   align-items: center;
   gap: var(--space-m);
 }
-.agenda-layout,
-.agenda-columns {
-  display: flex;
+/* Vue et colonnes : boutons segmentés du design system, à la hauteur du filtre et des archives */
+.agenda-tools .segmented-option > span {
+  box-sizing: border-box;
   align-items: center;
-  gap: var(--format-button-gap);
-  padding: var(--format-pill-padding);
-  background: var(--format-pill-background);
-  border: 1px solid var(--border);
-  border-radius: var(--format-pill-radius);
-}
-.agenda-columns-choice,
-.agenda-layout-choice {
-  width: var(--format-button-size);
-  height: var(--format-button-size);
-  padding: 0;
-  color: var(--muted);
-  background: transparent;
-  border: 0;
-  border-radius: var(--format-button-radius);
-}
-.agenda-layout-choice {
-  width: auto;
-  padding: 0 var(--space-m);
-}
-.agenda-columns-choice:hover,
-.agenda-layout-choice:hover {
-  color: var(--text);
-  background: var(--selected);
-}
-.agenda-columns-choice[aria-pressed="true"],
-.agenda-layout-choice[aria-pressed="true"] {
-  color: var(--accent);
-  background: var(--selected);
-  font-weight: var(--weight-strong);
+  height: calc(var(--format-pill-height) - 2px);
 }
 .agenda-filter,
 .agenda-archives-link {

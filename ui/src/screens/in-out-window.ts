@@ -13,6 +13,7 @@ import type {
 import { t } from "../i18n";
 import { monthName, upperFirst } from "../i18n/dates";
 import { type ActionWindow, openActionWindow } from "../components/assembled/action-window";
+import { segmented } from "../components/assembled/segmented";
 import { iconButton, textButton } from "../components/base/button";
 import { h } from "../components/base/element";
 import { appIcon } from "../components/base/icon";
@@ -59,31 +60,6 @@ function field(name: string, control: HTMLElement, ...after: HTMLElement[]): HTM
   if (label instanceof HTMLLabelElement) label.htmlFor = control.id;
   element.append(label, control, ...after);
   return element;
-}
-
-/** Des boutons segmentés : un bouton par choix, le choisi marqué (`aria-pressed`). */
-function segmented<T extends string>(
-  label: string,
-  choices: readonly { value: T; content: (Node | string)[]; className?: string }[],
-  current: T,
-  choose: (value: T) => void,
-): { element: HTMLElement; set: (value: T) => void } {
-  const element = h("div", "in-out-segmented");
-  element.setAttribute("role", "group");
-  element.setAttribute("aria-label", label);
-  const buttons = choices.map((one) => {
-    const button = textButton(one.content, { className: `in-out-segment ${one.className ?? ""}` });
-    button.dataset.value = one.value;
-    button.addEventListener("click", () => (set(one.value), choose(one.value)));
-    return button;
-  });
-  const set = (value: T) =>
-    buttons.forEach((button) =>
-      button.setAttribute("aria-pressed", String(button.dataset.value === value)),
-    );
-  set(current);
-  element.append(...buttons);
-  return { element, set };
 }
 
 function select(label: string, values: readonly number[], text: (value: number) => string) {
@@ -163,9 +139,11 @@ function monthFields(start: InOrOutWindowStart) {
 
 /** Le choix IN ou OUT, chacun avec son sous-titre. */
 function kindChoice(kind: InOrOutKindItem, choose: (value: InOrOutKindItem) => void) {
-  return segmented(
-    t("in-out-sorte"),
-    (["in", "out"] as const).map((value) => ({
+  return segmented({
+    name: "in-out-kind",
+    label: t("in-out-sorte"),
+    className: "in-out-segmented",
+    choices: (["in", "out"] as const).map((value) => ({
       value,
       className: value,
       content: [
@@ -173,9 +151,9 @@ function kindChoice(kind: InOrOutKindItem, choose: (value: InOrOutKindItem) => v
         h("small", "", t(value === "in" ? "in-out-sorte-in" : "in-out-sorte-out")),
       ],
     })),
-    kind,
+    current: kind,
     choose,
-  );
+  });
 }
 
 /** Le choix de la taille, chacune avec son poids en points. */
@@ -184,15 +162,17 @@ function sizeChoice(
   weights: InOutWeightsItem,
   choose: (value: InOutSizeItem) => void,
 ) {
-  return segmented(
-    t("in-out-taille"),
-    SIZES.map((value) => ({
+  return segmented({
+    name: "in-out-size",
+    label: t("in-out-taille"),
+    className: "in-out-segmented",
+    choices: SIZES.map((value) => ({
       value,
       content: [sizeName(value), h("small", "", t("in-out-points", { nombre: weights[value] }))],
     })),
-    size,
+    current: size,
     choose,
-  );
+  });
 }
 
 /** Le texte, facultatif. */

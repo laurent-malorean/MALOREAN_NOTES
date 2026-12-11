@@ -146,7 +146,7 @@ for (const appearance of ["light", "dark"]) {
     await expect(page.getByRole("button", { name: /^Ajouter un événement en / })).toHaveCount(12);
     await expect(page.locator(".agenda-add-empty")).toHaveCount(9);
     await page.setViewportSize({ width: 920, height: 900 });
-    await page.getByRole("button", { name: "3 colonnes" }).click();
+    await page.getByRole("radio", { name: "3 colonnes" }).click();
     await expect(page.locator(".agenda-grid")).toHaveCSS(
       "grid-template-columns",
       /^\S+px \S+px \S+px$/,

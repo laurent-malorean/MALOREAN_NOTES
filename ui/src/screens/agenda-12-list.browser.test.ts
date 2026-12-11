@@ -7,7 +7,7 @@ import "../style.css";
 afterEach(() => document.body.replaceChildren());
 
 const layoutButton = (layout: "grid" | "list") =>
-  document.querySelector(`.agenda-layout-choice[data-layout="${layout}"]`) as HTMLButtonElement;
+  document.querySelector(`.agenda-layout [data-value="${layout}"] input`) as HTMLInputElement;
 const group = (month: number) =>
   document.querySelector(`.agenda-month-group[data-month="${month}"]`) as HTMLElement;
 const link = () => document.querySelector(".agenda-archives-link") as HTMLButtonElement;
@@ -26,15 +26,16 @@ async function mountList(
 }
 
 describe("vue liste d'agenda 12 : le choix de la vue", () => {
-  it("propose Grille et Liste, la vue de l'agenda 12 enfoncée, avec une bulle d'aide chacune", async () => {
+  it("propose Grille et Liste, la vue de l'agenda 12 choisie, avec une bulle d'aide chacune", async () => {
     const m = mount();
     await m.view.reload();
-    expect(layoutButton("grid").textContent).toBe("Grille");
-    expect(layoutButton("list").textContent).toBe("Liste");
+    expect(layoutButton("grid").closest("label")?.textContent).toBe("Grille");
+    expect(layoutButton("list").closest("label")?.textContent).toBe("Liste");
+    expect(layoutButton("list").getAttribute("aria-label")).toBe("Vue liste");
     expect(layoutButton("grid").title).toBe("Vue grille");
     expect(layoutButton("list").title).toBe("Vue liste");
-    expect(layoutButton("grid").getAttribute("aria-pressed")).toBe("true");
-    expect(layoutButton("list").getAttribute("aria-pressed")).toBe("false");
+    expect(layoutButton("grid").checked).toBe(true);
+    expect(layoutButton("list").checked).toBe(false);
     expect(document.querySelector(".agenda-grid")).not.toBeNull();
     expect(document.querySelector(".agenda-list")).toBeNull();
     expect(document.querySelector<HTMLElement>(".agenda")?.dataset.mode).toBe("grid");
@@ -42,7 +43,7 @@ describe("vue liste d'agenda 12 : le choix de la vue", () => {
 
   it("l'agenda 12 gardé en liste s'ouvre en liste", async () => {
     await mountList();
-    expect(layoutButton("list").getAttribute("aria-pressed")).toBe("true");
+    expect(layoutButton("list").checked).toBe(true);
     expect(document.querySelector(".agenda-grid")).toBeNull();
     expect(document.querySelector(".agenda-list")).not.toBeNull();
     expect(document.querySelector<HTMLElement>(".agenda")?.dataset.mode).toBe("list");
