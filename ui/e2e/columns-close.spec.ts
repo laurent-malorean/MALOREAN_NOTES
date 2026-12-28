@@ -126,3 +126,40 @@ test("« Fermer les autres » enregistre ce qui est tapé dans l'onglet qui se f
   await expect(tabs(page, 0)).toHaveCount(1);
   await expect.poll(() => savedCourses(page)).toBe("# Courses\n- pain bio");
 });
+
+test("« Fermer les onglets à droite » et « … à gauche » ne ferment que leur côté", async ({
+  page,
+}) => {
+  await fourTabs(page);
+  const names = await tabs(page, 0).allTextContents();
+  await tabs(page, 0).nth(2).click({ button: "right" });
+  await menuChoice(page, "Fermer les onglets à droite");
+  await expect(tabs(page, 0)).toHaveText(names.slice(0, 3));
+  await tabs(page, 0).nth(1).click({ button: "right" });
+  await menuChoice(page, "Fermer les onglets à gauche");
+  await expect(tabs(page, 0)).toHaveText(names.slice(1, 3));
+});
+
+test("un onglet épinglé résiste à toutes les fermetures, garde sa note, et reste épinglé au relancement", async ({
+  page,
+}) => {
+  await fourTabs(page);
+  await tabs(page, 0).first().click();
+  await waitForNote(columns(page).first(), "Courses");
+  await tabs(page, 0).first().click({ button: "right" });
+  await menuChoice(page, "Épingler l'onglet");
+  const pins = page.getByRole("button", { name: "Désépingler l'onglet" });
+  await expect(pins).toHaveCount(1);
+  await tabs(page, 0).first().click({ button: "right" });
+  await expect(page.getByRole("menuitem", { name: "Fermer", exact: true })).toBeDisabled();
+  await menuChoice(page, "Fermer tout");
+  await expect(tabs(page, 0)).toHaveText(["Courses"]);
+  // Une autre note choisie dans la liste s'ouvre à côté.
+  await page.locator(".note-item", { hasText: "Idée" }).click();
+  await expect(tabs(page, 0)).toHaveText(["Courses", "Idée×"]);
+  await waitForNote(columns(page).first(), "Idée");
+  await page.reload();
+  await expect(tabs(page, 0)).toHaveText(["Courses", "Idée×"]);
+  await pins.click();
+  await expect(tabs(page, 0)).toHaveText(["Courses×", "Idée×"]);
+});

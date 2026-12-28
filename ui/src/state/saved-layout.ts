@@ -7,7 +7,7 @@ import {
   type Columns,
   MAX_COLUMNS,
   type Tab,
-  tabClosed,
+  tabRemoved,
 } from "./columns";
 import type { PreferenceStorage } from "./focus-preference";
 
@@ -20,6 +20,8 @@ interface SavedColumn {
   readonly width: number;
   readonly tabs: readonly string[];
   readonly activeTab: number | null;
+  /** Les places des onglets épinglés ; absentes d'une disposition gardée avant l'épinglage (fiche 0192). */
+  readonly pinned: readonly number[];
 }
 
 /** La disposition gardée : ses colonnes de gauche à droite et la place de la colonne active. */
@@ -41,6 +43,7 @@ export function savedLayout(columns: Columns): string {
       tabs: column.tabs.map((tab) => tab.note),
       activeTab:
         column.activeTab === null ? null : column.tabs.findIndex((t) => t.id === column.activeTab),
+      pinned: column.tabs.flatMap((tab, index) => (tab.pinned === true ? [index] : [])),
     })),
   };
   return JSON.stringify(layout);
@@ -53,13 +56,18 @@ const isIndex = (value: unknown, length: number): value is number =>
 const fields = (value: unknown) => (value ?? {}) as Record<string, unknown>;
 
 function readColumn(value: unknown): SavedColumn | null {
-  const { width, tabs, activeTab } = fields(value);
+  const { width, tabs, activeTab, pinned } = fields(value);
   if (!Number.isFinite(width) || !((width as number) > 0)) return null;
   if (!Array.isArray(tabs) || !tabs.every((tab) => typeof tab === "string")) return null;
   const active = tabs.length === 0 ? activeTab === null : isIndex(activeTab, tabs.length);
-  return active
-    ? { width: width as number, tabs: tabs as string[], activeTab: activeTab as number | null }
-    : null;
+  if (!active) return null;
+  return {
+    width: width as number,
+    tabs: tabs as string[],
+    activeTab: activeTab as number | null,
+    // Des épingles illisibles ne font pas perdre la disposition : aucun onglet n'est épinglé.
+    pinned: Array.isArray(pinned) ? pinned : [],
+  };
 }
 
 /** La disposition gardée, si elle est lisible et de cette version. */
@@ -86,10 +94,11 @@ function rebuilt(layout: SavedLayout, titles: ReadonlyMap<string, string>): Colu
   let nextId = 0;
   const list = layout.columns.map((saved): Column => {
     const id = nextId++;
-    const tabs = saved.tabs.map((note): Tab => ({
+    const tabs = saved.tabs.map((note, index): Tab => ({
       id: nextId++,
       note,
       title: titles.get(note) ?? null,
+      ...(saved.pinned.includes(index) ? { pinned: true } : {}),
     }));
     const active = saved.activeTab === null ? null : (tabs[saved.activeTab] as Tab).id;
     return { id, tabs, activeTab: active, width: saved.width / total };
@@ -111,7 +120,7 @@ export function layoutRestored(
   const titles = new Map(workspace.map((note) => [note.path, note.title]));
   const columns = rebuilt(layout, titles);
   const gone = columns.list.flatMap((column) => column.tabs).filter((tab) => !titles.has(tab.note));
-  const kept = gone.reduce((next, tab) => tabClosed(next, tab.id), columns);
+  const kept = gone.reduce((next, tab) => tabRemoved(next, tab.id), columns);
   const closed = kept.list
     .filter((column) => column.tabs.length === 0)
     .reduce((next, column) => (next.list.length > 1 ? columnClosed(next, column.id) : next), kept);

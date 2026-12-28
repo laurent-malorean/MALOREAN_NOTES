@@ -35,10 +35,11 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-// Des actions qui ne font rien : seuls les menus intéressent ici. Sans `renaming`, le menu s'ouvre tout de suite.
+// Des actions qui ne font rien : seuls les menus intéressent ici. Sans `renaming`, le menu s'ouvre tout de suite ; sans
+// `tab`, il est celui d'une note.
 const nothing = new Proxy(
   {},
-  { get: (_, key) => (key === "renaming" ? undefined : () => {}) },
+  { get: (_, key) => (key === "renaming" || key === "tab" ? undefined : () => {}) },
 ) as never;
 
 const buttons = () => [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")];
@@ -171,7 +172,7 @@ describe("icônes de tous les menus du clic droit", () => {
     };
     renderTabs(list, column, nothing);
     rightClick(list.querySelector('[role="tab"]') as Element);
-    expect(buttons()).toHaveLength(10);
+    expect(buttons()).toHaveLength(13);
     expect(problems()).toEqual([]);
   });
 
@@ -213,7 +214,7 @@ describe("icônes de tous les menus du clic droit", () => {
     renderTabs(list, column, renamable);
     rightClick(list.querySelector('[role="tab"]') as Element);
     await vi.waitFor(() => expect(buttons().map(nameOf)).toContain("Renommer…"));
-    expect(buttons()).toHaveLength(11);
+    expect(buttons()).toHaveLength(14);
     expect(problems()).toEqual([]);
   });
 

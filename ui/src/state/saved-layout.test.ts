@@ -10,6 +10,7 @@ import {
   notesRemoved,
   tabActivated,
   tabClosed,
+  tabPinToggled,
 } from "./columns";
 import { layoutRestored, loadLayout, savedLayout, saveLayout } from "./saved-layout";
 import { memoryStorage, refusingStorage } from "../../test-support/storage";
@@ -186,6 +187,31 @@ describe("disposition gardée", () => {
         ALL,
       ),
     ).toBeNull();
+  });
+
+  it("un onglet épinglé se retrouve épinglé, les autres non", () => {
+    const pinned = tabPinToggled(two, two.list[0]?.tabs[1]?.id as number);
+    const restored = layoutRestored(savedLayout(pinned), ALL) as Columns;
+    const pins = restored.list.map((c) => c.tabs.map((tab) => tab.pinned === true));
+    expect(pins).toEqual([[false, true], [false]]);
+  });
+
+  /** Une colonne gardée avec ces épingles (les places des onglets épinglés). */
+  const pinnedLayout = (tabs: readonly string[], pinned: unknown) =>
+    JSON.stringify({ version: 1, active: 0, columns: [{ width: 1, tabs, activeTab: 0, pinned }] });
+
+  it("un onglet épinglé dont la note a disparu est oublié comme les autres", () => {
+    const restored = layoutRestored(pinnedLayout(["gone.md", "a.md"], [0, 1]), ALL) as Columns;
+    expect(restored.list[0]?.tabs).toEqual([{ id: 2, note: "a.md", title: "A.MD", pinned: true }]);
+  });
+
+  it("des épingles absentes ou illisibles sont ignorées, la disposition se retrouve quand même", () => {
+    for (const pins of [undefined, null, 3, "0", [5], ["0"]]) {
+      const restored = layoutRestored(pinnedLayout(["a.md"], pins), ALL) as Columns;
+      expect(restored.list[0]?.tabs, String(pins)).toEqual([
+        { id: 1, note: "a.md", title: "A.MD" },
+      ]);
+    }
   });
 
   it("trois colonnes se retrouvent", () => {

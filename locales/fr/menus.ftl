@@ -58,6 +58,10 @@ menus-note-ouvrir-a-gauche = Ouvrir à gauche
 menus-note-ouvrir-a-droite = Ouvrir à droite
 menus-note-fermer-les-autres = Fermer les autres
 menus-note-fermer-tout = Fermer tout
+menus-onglet-epingler = Épingler l'onglet
+menus-onglet-desepingler = Désépingler l'onglet
+menus-onglet-fermer-a-droite = Fermer les onglets à droite
+menus-onglet-fermer-a-gauche = Fermer les onglets à gauche
 
 # Type de contenu, sur chaque résultat de recherche
 menus-type-entree = Entrée

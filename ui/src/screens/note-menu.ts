@@ -1,17 +1,19 @@
 // Ouvrir une note depuis une liste : le clic, le Cmd+clic, et le menu du clic droit (où l'ouvrir,
 // ou la fermer), dans la liste ou sur un onglet.
 import { t } from "../i18n";
-import type { Placement } from "../state/columns";
+import type { Placement, TabGroup } from "../state/columns";
 import type { MenuEntry } from "../components/assembled/context-menu";
 
-/** Ce que le menu d'un onglet ajoute à « Fermer » : fermer les autres onglets de la colonne, ou tous. */
-export interface TabClosing {
-  /** Fermer les autres onglets de la colonne. */
-  others(): void;
-  /** Fermer tous les onglets de la colonne. */
-  all(): void;
-  /** L'onglet est seul dans sa colonne : « Fermer les autres » est grisé. */
-  readonly alone: boolean;
+/** Ce que le menu d'un onglet ajoute à celui d'une note : l'épingler, et fermer plusieurs onglets de sa colonne. */
+export interface TabChoices {
+  /** L'onglet est épinglé : « Fermer » est grisé, et le menu propose de le désépingler. */
+  readonly pinned: boolean;
+  /** Épingler l'onglet, ou le désépingler. */
+  togglePin(): void;
+  /** Y a-t-il un onglet à fermer dans ce groupe ? Sinon le choix est grisé. */
+  closable(group: TabGroup): boolean;
+  /** Fermer les onglets de ce groupe, sauf les épinglés. */
+  closeGroup(group: TabGroup): void;
 }
 
 /** Ce que le menu d'une note peut demander. */
@@ -20,8 +22,8 @@ export interface NoteMenuActions {
   place(placement: Placement): void;
   /** Fermer l'onglet de la note. */
   close(): void;
-  /** « Fermer les autres » et « Fermer tout » ; absent hors d'un onglet (liste des notes, résultats de recherche). */
-  closing?: TabClosing;
+  /** Les choix propres à un onglet ; absents ailleurs (liste des notes, résultats de recherche). */
+  tab?: TabChoices;
   /** Renommer la note ; absent quand elle ne se renomme pas par son menu (une fiche de CRM). */
   rename?(): void;
 }
@@ -58,16 +60,28 @@ export function withRename(
     .then((offered) => show(offered ? () => renaming.start(path) : undefined));
 }
 
-/** « Fermer les autres » (grisé pour un onglet seul) et « Fermer tout », juste sous « Fermer ». */
-function tabClosingEntries(closing: TabClosing): MenuEntry[] {
+/** « Épingler l'onglet », ou « Désépingler l'onglet » s'il l'est déjà. */
+function pinEntry(tab: TabChoices): MenuEntry {
+  return {
+    label: tab.pinned ? t("menus-onglet-desepingler") : t("menus-onglet-epingler"),
+    icon: tab.pinned ? "unpin" : "pin",
+    run: () => tab.togglePin(),
+  };
+}
+
+/** Les choix qui ferment plusieurs onglets, juste sous « Fermer » ; chacun est grisé s'il n'a rien à fermer. */
+function tabClosingEntries(tab: TabChoices): MenuEntry[] {
+  const entry = (label: string, group: TabGroup): MenuEntry => ({
+    label,
+    icon: "close",
+    disabled: !tab.closable(group),
+    run: () => tab.closeGroup(group),
+  });
   return [
-    {
-      label: t("menus-note-fermer-les-autres"),
-      icon: "close",
-      disabled: closing.alone,
-      run: () => closing.others(),
-    },
-    { label: t("menus-note-fermer-tout"), icon: "close", run: () => closing.all() },
+    entry(t("menus-onglet-fermer-a-droite"), "right"),
+    entry(t("menus-onglet-fermer-a-gauche"), "left"),
+    entry(t("menus-note-fermer-les-autres"), "others"),
+    entry(t("menus-note-fermer-tout"), "all"),
   ];
 }
 
@@ -85,8 +99,14 @@ export function noteMenu(actions: NoteMenuActions): MenuEntry[] {
       icon: "open-right",
       run: () => actions.place("right"),
     },
-    { label: t("commun-fermer"), icon: "close", run: () => actions.close() },
-    ...(actions.closing ? tabClosingEntries(actions.closing) : []),
+    ...(actions.tab ? [pinEntry(actions.tab)] : []),
+    {
+      label: t("commun-fermer"),
+      icon: "close",
+      disabled: actions.tab?.pinned === true,
+      run: () => actions.close(),
+    },
+    ...(actions.tab ? tabClosingEntries(actions.tab) : []),
     ...(actions.rename
       ? [{ label: renameLabel(), icon: "edit" as const, run: () => actions.rename?.() }]
       : []),

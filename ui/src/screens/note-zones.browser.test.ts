@@ -31,7 +31,7 @@ function mount(width: number, height: number) {
   const view = createColumnsView(container, {
     created: (_, created) => (parts = created),
     ...{ removed: noop, activate: noop, split: noop, resize: noop, activateTab: noop },
-    ...{ closeTab: noop, closeOtherTabs: noop, closeColumnTabs: noop, placeTab: noop },
+    ...{ closeTab: noop, closeTabs: noop, togglePin: noop, placeTab: noop },
     ...{ printNote: noop, copyNote: noop, copyMarkdown: noop, showHistory: noop },
     ...{ dropTab: noop, command: noop },
   });

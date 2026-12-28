@@ -27,8 +27,8 @@ function mount() {
     resize: (divider, delta) => resized.push({ divider, delta }),
     activateTab: (tab) => tabs.push(`activer ${tab}`),
     closeTab: (tab) => tabs.push(`fermer ${tab}`),
-    closeOtherTabs: (tab) => tabs.push(`fermer les autres ${tab}`),
-    closeColumnTabs: (tab) => tabs.push(`fermer tout ${tab}`),
+    closeTabs: (tab, group) => tabs.push(`fermer ${group} ${tab}`),
+    togglePin: (tab) => tabs.push(`épingler ${tab}`),
     placeTab: (tab, placement) => tabs.push(`placer ${tab} ${placement}`),
     printNote: (path) => tabs.push(`imprimer ${path}`),
     copyNote: (path) => tabs.push(`copier ${path}`),
@@ -251,13 +251,14 @@ describe("colonnes à l'écran", () => {
     expect(labels).toEqual(["B×", "c×"]);
     second.querySelector<HTMLElement>('[role="tab"]')?.click();
     second.querySelector<HTMLElement>(".tab-close")?.click();
-    for (const entry of [0, 4, 5, -4, -3, -2, -1]) menuChoice(second, entry);
+    for (const entry of [0, 3, 5, 8, -4, -3, -2, -1]) menuChoice(second, entry);
     expect(tabs).toEqual([
       "activer 3",
       "fermer 3",
       "placer 3 newTab",
-      "fermer les autres 3",
-      "fermer tout 3",
+      "épingler 3",
+      "fermer right 3",
+      "fermer all 3",
       "imprimer b.md",
       "copier b.md",
       "copier en Markdown b.md",

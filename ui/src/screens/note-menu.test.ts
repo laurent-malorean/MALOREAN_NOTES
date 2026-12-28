@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { TabGroup } from "../state/columns";
 import { noteMenu, renameLabel, withRename } from "./note-menu";
 
 describe("menu d'une note", () => {
@@ -18,56 +19,54 @@ describe("menu d'une note", () => {
     expect(asked).toEqual(["newTab", "left", "right", "fermer"]);
   });
 
-  it("sur un onglet, propose « Fermer les autres » puis « Fermer tout » juste sous « Fermer », avec l'icône de la croix", () => {
+  /** Le menu d'un onglet, épinglé ou non, dont seuls les groupes `closable` ont un onglet à fermer. */
+  function tabMenu(pinned: boolean, closable: readonly TabGroup[]) {
     const asked: string[] = [];
     const entries = noteMenu({
       place: () => undefined,
-      close: () => undefined,
-      closing: {
-        others: () => asked.push("les autres"),
-        all: () => asked.push("tout"),
-        alone: false,
+      close: () => asked.push("fermer"),
+      tab: {
+        pinned,
+        togglePin: () => asked.push("épingle"),
+        closable: (group) => closable.includes(group),
+        closeGroup: (group) => asked.push(group),
       },
       rename: () => undefined,
     });
-    expect(entries.map((entry) => entry.label)).toEqual([
-      "Ouvrir dans un nouvel onglet",
-      "Ouvrir à gauche",
-      "Ouvrir à droite",
-      "Fermer",
-      "Fermer les autres",
-      "Fermer tout",
-      "Renommer…",
+    return { asked, entries };
+  }
+
+  it("sur un onglet, propose de l'épingler, puis de fermer à droite, à gauche, les autres ou tout sous « Fermer »", () => {
+    const { asked, entries } = tabMenu(false, ["right", "left", "others", "all"]);
+    expect(entries.map((entry) => [entry.label, entry.icon, entry.disabled === true])).toEqual([
+      ["Ouvrir dans un nouvel onglet", "new-tab", false],
+      ["Ouvrir à gauche", "open-left", false],
+      ["Ouvrir à droite", "open-right", false],
+      ["Épingler l'onglet", "pin", false],
+      ["Fermer", "close", false],
+      ["Fermer les onglets à droite", "close", false],
+      ["Fermer les onglets à gauche", "close", false],
+      ["Fermer les autres", "close", false],
+      ["Fermer tout", "close", false],
+      ["Renommer…", "edit", false],
     ]);
-    expect(entries.slice(4, 6).map((entry) => entry.icon)).toEqual(["close", "close"]);
-    expect(entries.map((entry) => entry.disabled === true)).toEqual([
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-    ]);
-    entries[4]?.run();
-    entries[5]?.run();
-    expect(asked).toEqual(["les autres", "tout"]);
+    for (const entry of entries.slice(3, 9)) entry.run();
+    expect(asked).toEqual(["épingle", "fermer", "right", "left", "others", "all"]);
   });
 
-  it("pour un onglet seul dans sa colonne, « Fermer les autres » est grisé et « Fermer tout » reste", () => {
-    const entries = noteMenu({
-      place: () => undefined,
-      close: () => undefined,
-      closing: { others: () => undefined, all: () => undefined, alone: true },
-    });
-    expect(entries.map((entry) => [entry.label, entry.disabled === true])).toEqual([
-      ["Ouvrir dans un nouvel onglet", false],
-      ["Ouvrir à gauche", false],
-      ["Ouvrir à droite", false],
-      ["Fermer", false],
-      ["Fermer les autres", true],
-      ["Fermer tout", false],
-    ]);
+  it("chaque choix qui n'a rien à fermer est grisé, les autres non", () => {
+    for (const group of ["right", "left", "others", "all"] as const) {
+      const { entries } = tabMenu(false, [group]);
+      const open = entries.slice(5, 9).filter((entry) => entry.disabled !== true);
+      expect(open).toHaveLength(1);
+      open[0]?.run();
+    }
+  });
+
+  it("pour un onglet épinglé, propose de le désépingler et grise « Fermer »", () => {
+    const { entries } = tabMenu(true, ["others"]);
+    expect(entries[3]).toMatchObject({ label: "Désépingler l'onglet", icon: "unpin" });
+    expect(entries[4]).toMatchObject({ label: "Fermer", disabled: true });
   });
 
   it("propose « Renommer… », avec l'icône du crayon, quand on peut renommer la note", () => {

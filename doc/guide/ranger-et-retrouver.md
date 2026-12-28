@@ -77,14 +77,16 @@ Chaque note ouverte a son **onglet**. Les onglets sont rangés dans des **colonn
 - **Passer d'un onglet à l'autre** : cliquez dessus, ou **⌃⇥** (suivant) et **⌃⇧⇥** (précédent). **⌘T** demande le titre d'une note, comme l'ouverture rapide, et l'ouvre dans un nouvel onglet de la colonne active.
 - **La même note dans deux colonnes** reste synchronisée : ce que vous tapez d'un côté apparaît de l'autre.
 
-![Le menu d'un onglet : Fermer, Fermer les autres, Fermer tout](captures/ranger-et-retrouver/menu-d-un-onglet.png)
+![Le menu d'un onglet : l'épingler, le fermer, ou fermer plusieurs onglets ; à gauche, un onglet épinglé](captures/ranger-et-retrouver/menu-d-un-onglet.png)
 
 Pour **fermer** : la croix de l'onglet, ou **⌘W** (il ferme l'onglet, jamais la fenêtre). Le clic droit sur un onglet propose aussi :
 
-- **« Fermer les autres »** : ne garde que cet onglet dans sa colonne (grisé s'il est déjà seul).
-- **« Fermer tout »** : ferme tous les onglets de la colonne. La colonne disparaît, sauf si c'est la seule : elle reste alors vide.
+- **« Épingler l'onglet »** : l'onglet ne peut plus être fermé, et garde sa note ; une épingle remplace sa croix. Cliquez sur l'épingle pour le libérer.
+- **« Fermer les onglets à droite »**, **« Fermer les onglets à gauche »** : ferme ceux de ce côté, dans la même colonne.
+- **« Fermer les autres »** : ne garde que cet onglet dans sa colonne, avec les onglets épinglés (grisé s'il n'y a rien à fermer).
+- **« Fermer tout »** : ferme tous les onglets de la colonne, sauf les épinglés. La colonne disparaît, sauf si c'est la seule : elle reste alors vide.
 
-Fermer un onglet n'efface jamais la note, et ce que vous veniez de taper est enregistré avant la fermeture. Pour la rouvrir, passez par la liste, la recherche ou l'ouverture rapide. Au lancement suivant, l'application retrouve vos colonnes, leurs largeurs et leurs onglets.
+Fermer un onglet n'efface jamais la note, et ce que vous veniez de taper est enregistré avant la fermeture. Pour la rouvrir, passez par la liste, la recherche ou l'ouverture rapide. Au lancement suivant, l'application retrouve vos colonnes, leurs largeurs et leurs onglets, épinglés compris.
 
 ## Retrouver une note
 

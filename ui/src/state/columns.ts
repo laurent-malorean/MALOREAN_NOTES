@@ -25,6 +25,8 @@ export interface Tab {
   readonly title: string | null;
   /** Les notes montrées avant et après la sienne ; aucun tant qu'il n'a pas changé de note. */
   readonly trail?: Trail;
+  /** Épinglé : il ne se ferme pas et garde sa note, tant qu'on ne le désépingle pas. */
+  readonly pinned?: boolean;
 }
 
 /** Une colonne : son identifiant stable, ses onglets, son onglet actif (aucun sans onglet) et sa largeur. */
@@ -102,7 +104,8 @@ export function noteShown(
 /**
  * Suivre un lien : l'onglet actif de la colonne active montre la note, même si elle est ouverte
  * dans un autre onglet ; la note quittée entre dans son parcours, avec `position`. Sans onglet,
- * il s'en ouvre un ; sur la note déjà montrée, rien ne change.
+ * il s'en ouvre un ; sur la note déjà montrée, rien ne change. Un onglet épinglé garde sa note :
+ * l'autre s'ouvre à côté, dans son onglet ou un nouveau.
  */
 export function noteFollowed(
   columns: Columns,
@@ -117,6 +120,8 @@ export function noteFollowed(
     );
     return { ...next, nextId: columns.nextId + 1 };
   }
+  if (column.tabs.some((tab) => tab.id === column.activeTab && tab.pinned === true))
+    return noteOpened(columns, note);
   return changed(columns, (c) =>
     c.id !== column.id
       ? c
@@ -215,9 +220,9 @@ export function tabPlaced(columns: Columns, tabId: number, placement: Placement)
   return columns;
 }
 
-/** L'onglet de cette note dans la colonne active se ferme ; s'il n'y en a pas, rien ne change. */
+/** L'onglet non épinglé de cette note dans la colonne active se ferme ; s'il n'y en a pas, rien ne change. */
 export function noteClosed(columns: Columns, note: string): Columns {
-  const tab = activeColumn(columns).tabs.find((t) => t.note === note);
+  const tab = activeColumn(columns).tabs.find((t) => t.note === note && t.pinned !== true);
   return tab ? tabClosed(columns, tab.id) : columns;
 }
 
@@ -253,11 +258,20 @@ export function activeTabClosed(columns: Columns): Columns {
   return activeTab === null ? columns : tabClosed(columns, activeTab);
 }
 
-/**
- * L'onglet se ferme ; s'il était actif, son voisin de droite (sinon de gauche) le devient. Fermer
- * le dernier onglet d'une colonne ferme la colonne, sauf s'il ne reste qu'elle.
- */
+/** L'onglet se ferme (`tabRemoved`), sauf s'il est épinglé : rien ne change alors. */
 export function tabClosed(columns: Columns, tabId: number): Columns {
+  const pinned = columns.list.some((column) =>
+    column.tabs.some((tab) => tab.id === tabId && tab.pinned === true),
+  );
+  return pinned ? columns : tabRemoved(columns, tabId);
+}
+
+/**
+ * L'onglet quitte sa colonne, même épinglé (glissé ailleurs, note disparue) ; s'il était actif, son
+ * voisin de droite (sinon de gauche) le devient. Retirer le dernier onglet d'une colonne ferme la
+ * colonne, sauf s'il ne reste qu'elle.
+ */
+export function tabRemoved(columns: Columns, tabId: number): Columns {
   const next = changed(columns, (column) => tabsKept(column, (tab) => tab.id !== tabId));
   const emptied = columns.list.find((column) => {
     const [only, ...others] = column.tabs;
@@ -266,32 +280,45 @@ export function tabClosed(columns: Columns, tabId: number): Columns {
   return emptied && columns.list.length > 1 ? columnClosed(next, emptied.id) : next;
 }
 
-/**
- * « Fermer les autres » : tous les onglets de la colonne de cet onglet se ferment, sauf lui, qui
- * devient actif, et sa colonne aussi. Les autres colonnes ne changent pas. Un onglet seul dans sa
- * colonne, ou inconnu, ne change rien.
- */
-export function otherTabsClosed(columns: Columns, tabId: number): Columns {
-  const column = columns.list.find((c) => c.tabs.some((tab) => tab.id === tabId));
-  if (column === undefined || column.tabs.length === 1) return columns;
-  const kept = changed(columns, (c) =>
-    c.id === column.id ? { ...c, tabs: c.tabs.filter((tab) => tab.id === tabId) } : c,
-  );
-  return tabActivated(kept, tabId);
+/** Les onglets que vise un choix du menu d'un onglet : ceux à sa droite, à sa gauche, tous sauf lui, ou tous. */
+export type TabGroup = Side | "others" | "all";
+
+/** Les onglets de la colonne que ce choix du menu de l'onglet `tabId` ferme : jamais un onglet épinglé. */
+export function closableTabs(column: Column, tabId: number, group: TabGroup): readonly Tab[] {
+  const at = column.tabs.findIndex((tab) => tab.id === tabId);
+  const aimed = (index: number) => {
+    if (group === "all") return true;
+    if (group === "others") return index !== at;
+    return group === "right" ? index > at : index < at;
+  };
+  return column.tabs.filter((tab, index) => tab.pinned !== true && aimed(index));
 }
 
 /**
- * « Fermer tout » : tous les onglets de la colonne de cet onglet se ferment. Comme pour le dernier
- * onglet fermé un à un, la colonne se ferme, sauf s'il ne reste qu'elle, qui est alors vide. Les
- * autres colonnes ne changent pas. Un onglet inconnu ne change rien.
+ * « Fermer les onglets à droite », « … à gauche », « Fermer les autres », « Fermer tout » : les onglets visés de la
+ * colonne de cet onglet se ferment, sauf les épinglés. Les autres colonnes ne changent pas. L'onglet cliqué devient
+ * actif, et sa colonne aussi, avec « Fermer les autres » ou quand l'onglet actif s'est fermé. Une colonne vidée se
+ * ferme, sauf s'il ne reste qu'elle. Sans rien à fermer, ou pour un onglet inconnu, rien ne change.
  */
-export function columnTabsClosed(columns: Columns, tabId: number): Columns {
+export function tabsClosed(columns: Columns, tabId: number, group: TabGroup): Columns {
   const column = columns.list.find((c) => c.tabs.some((tab) => tab.id === tabId));
   if (column === undefined) return columns;
-  const emptied = changed(columns, (c) =>
-    c.id === column.id ? { ...c, tabs: [], activeTab: null } : c,
+  const closing = new Set(closableTabs(column, tabId, group));
+  if (closing.size === 0) return columns;
+  const kept = tabsKept(column, (tab) => !closing.has(tab));
+  const next = changed(columns, (c) => (c.id === column.id ? kept : c));
+  if (kept.tabs.length === 0) return columns.list.length > 1 ? columnClosed(next, column.id) : next;
+  if (group === "all") return next;
+  return group === "others" || kept.activeTab !== column.activeTab
+    ? tabActivated(next, tabId)
+    : next;
+}
+
+/** « Épingler l'onglet », « Désépingler l'onglet » : il garde sa place ; un onglet inconnu ne change rien. */
+export function tabPinToggled(columns: Columns, tabId: number): Columns {
+  return tabsChanged(columns, (tab) =>
+    tab.id === tabId ? { ...tab, pinned: tab.pinned !== true } : tab,
   );
-  return columns.list.length > 1 ? columnClosed(emptied, column.id) : emptied;
 }
 
 /**
@@ -335,7 +362,7 @@ export function tabDropped(columns: Columns, tabId: number, drop: TabDrop): Colu
   if (source.id === target.id && source.tabs.length === 1) return columns;
   if ("before" in drop && drop.before === tabId) return columns;
   const tab = source.tabs.find((t) => t.id === tabId) as Tab;
-  const left = tabClosed(columns, tabId);
+  const left = tabRemoved(columns, tabId);
   if ("side" in drop) {
     if (left.list.length >= MAX_COLUMNS) return columns;
     return columnAdded(columnActivated(left, target.id), drop.side, tab);
@@ -351,16 +378,13 @@ export function tabDropped(columns: Columns, tabId: number, drop: TabDrop): Colu
 
 /**
  * Une nouvelle colonne s'ouvre à droite de la colonne active, avec la moitié de sa largeur, sur
- * la même note dans un onglet à elle, et devient active. Rien ne change au-delà de trois colonnes.
+ * la même note dans un onglet à elle, jamais épinglé, et devient active. Rien ne change au-delà de trois colonnes.
  */
 export function columnSplit(columns: Columns): Columns {
   if (columns.list.length >= MAX_COLUMNS) return columns;
   const source = activeColumn(columns);
-  return columnAdded(
-    columns,
-    "right",
-    source.tabs.find((tab) => tab.id === source.activeTab),
-  );
+  const shown = source.tabs.find((tab) => tab.id === source.activeTab);
+  return columnAdded(columns, "right", shown?.pinned ? { ...shown, pinned: false } : shown);
 }
 
 /**

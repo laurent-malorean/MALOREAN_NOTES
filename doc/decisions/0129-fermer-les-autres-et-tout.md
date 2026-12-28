@@ -2,6 +2,7 @@
 
 - **Date** : 2026-11-30
 - **Statut** : acceptée
+- **Note (28/12/2026)** : `tabsClosed` remplace les deux fonctions, et un onglet peut être épinglé : voir la fiche 0192.
 - **Spécification** : `doc/specs/fermer-les-onglets.md`. Complète la fiche 0017.
 
 ## Décision
