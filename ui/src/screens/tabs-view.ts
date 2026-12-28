@@ -1,6 +1,12 @@
 // La barre d'onglets d'une colonne : un onglet par note ouverte, l'onglet actif mis en avant.
 import { t } from "../i18n";
-import type { Column, Placement, Tab } from "../state/columns";
+import {
+  closableTabs,
+  type Column,
+  type Placement,
+  type Tab,
+  type TabGroup,
+} from "../state/columns";
 import { nameOf } from "../state/folders";
 import { showContextMenu } from "../components/assembled/context-menu";
 import {
@@ -12,6 +18,7 @@ import {
   withRename,
 } from "./note-menu";
 import { iconButton } from "../components/base/button";
+import { appIcon } from "../components/base/icon";
 
 /** Ce qu'on peut demander depuis la barre d'onglets d'une colonne. */
 export interface TabActions {
@@ -19,10 +26,10 @@ export interface TabActions {
   activate(tabId: number): void;
   /** Fermer cet onglet. */
   close(tabId: number): void;
-  /** Fermer les autres onglets de la colonne de cet onglet. */
-  closeOthers(tabId: number): void;
-  /** Fermer tous les onglets de la colonne de cet onglet. */
-  closeAll(tabId: number): void;
+  /** Fermer ces onglets de la colonne de cet onglet, sauf les épinglés. */
+  closeGroup(tabId: number, group: TabGroup): void;
+  /** Épingler cet onglet, ou le désépingler. */
+  togglePin(tabId: number): void;
   /** Ouvrir la note de cet onglet à cet emplacement. */
   place(tabId: number, placement: Placement): void;
   /** On commence à glisser cet onglet, ou on a fini (`null`). */
@@ -47,7 +54,7 @@ export function tabLabel(tab: Tab): string {
 }
 
 /** Ouvre en `x`, `y` le menu de l'onglet : celui d'une note, puis imprimer, copier et l'historique. */
-function showTabMenu(x: number, y: number, tab: Tab, alone: boolean, actions: TabActions): void {
+function showTabMenu(x: number, y: number, tab: Tab, column: Column, actions: TabActions): void {
   const printing = {
     label: t("commun-imprimer-ellipse"),
     icon: "print" as const,
@@ -72,10 +79,11 @@ function showTabMenu(x: number, y: number, tab: Tab, alone: boolean, actions: Ta
     const menu = noteMenu({
       place: (placement) => actions.place(tab.id, placement),
       close: () => actions.close(tab.id),
-      closing: {
-        others: () => actions.closeOthers(tab.id),
-        all: () => actions.closeAll(tab.id),
-        alone,
+      tab: {
+        pinned: tab.pinned === true,
+        togglePin: () => actions.togglePin(tab.id),
+        closable: (group) => closableTabs(column, tab.id, group).length > 0,
+        closeGroup: (group) => actions.closeGroup(tab.id, group),
       },
       rename,
     });
@@ -85,11 +93,26 @@ function showTabMenu(x: number, y: number, tab: Tab, alone: boolean, actions: Ta
   });
 }
 
-function tabElement(tab: Tab, active: boolean, alone: boolean, actions: TabActions): HTMLElement {
+/** La croix de l'onglet ; à sa place, pour un onglet épinglé, l'épingle, qui le désépingle. */
+function tabButton(tab: Tab, actions: TabActions): HTMLButtonElement {
+  const pinned = tab.pinned === true;
+  const button = pinned
+    ? iconButton(appIcon("pin"), t("menus-onglet-desepingler"), { className: "tab-pin" })
+    : iconButton("×", t("commun-fermer-l-onglet"), { className: "tab-close" });
+  button.addEventListener("click", (event) => {
+    // L'onglet fermé ou désépinglé ne devient pas actif au passage.
+    event.stopPropagation();
+    if (pinned) actions.togglePin(tab.id);
+    else actions.close(tab.id);
+  });
+  return button;
+}
+
+function tabElement(tab: Tab, column: Column, actions: TabActions): HTMLElement {
   const element = document.createElement("div");
   element.className = "tab";
   element.setAttribute("role", "tab");
-  element.setAttribute("aria-selected", String(active));
+  element.setAttribute("aria-selected", String(tab.id === column.activeTab));
   element.title = tab.note;
   element.dataset.tab = String(tab.id);
   element.draggable = true;
@@ -98,18 +121,12 @@ function tabElement(tab: Tab, active: boolean, alone: boolean, actions: TabActio
   const label = document.createElement("span");
   label.className = "tab-title";
   label.textContent = tabLabel(tab);
-  const close = iconButton("×", t("commun-fermer-l-onglet"), { className: "tab-close" });
-  close.addEventListener("click", (event) => {
-    // L'onglet fermé ne devient pas actif au passage.
-    event.stopPropagation();
-    actions.close(tab.id);
-  });
   element.addEventListener("click", () => actions.activate(tab.id));
   element.addEventListener("contextmenu", (event) => {
     event.preventDefault();
-    showTabMenu(event.clientX, event.clientY, tab, alone, actions);
+    showTabMenu(event.clientX, event.clientY, tab, column, actions);
   });
-  element.append(label, close);
+  element.append(label, tabButton(tab, actions));
   return element;
 }
 
@@ -124,9 +141,5 @@ export function renderTabs(list: HTMLElement, column: Column, actions: TabAction
   const shown = JSON.stringify([column.tabs, column.activeTab]);
   if (drawn.get(list) === shown) return;
   drawn.set(list, shown);
-  list.replaceChildren(
-    ...column.tabs.map((tab) =>
-      tabElement(tab, tab.id === column.activeTab, column.tabs.length === 1, actions),
-    ),
-  );
+  list.replaceChildren(...column.tabs.map((tab) => tabElement(tab, column, actions)));
 }

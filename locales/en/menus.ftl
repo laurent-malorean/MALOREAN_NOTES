@@ -58,6 +58,10 @@ menus-note-ouvrir-a-gauche = Open on the Left
 menus-note-ouvrir-a-droite = Open on the Right
 menus-note-fermer-les-autres = Close Others
 menus-note-fermer-tout = Close All
+menus-onglet-epingler = Pin Tab
+menus-onglet-desepingler = Unpin Tab
+menus-onglet-fermer-a-droite = Close Tabs to the Right
+menus-onglet-fermer-a-gauche = Close Tabs to the Left
 
 # Type de contenu, sur chaque résultat de recherche
 menus-type-entree = Entry

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Column } from "../state/columns";
+import type { Column, Tab } from "../state/columns";
 import { closeContextMenu } from "../components/assembled/context-menu";
-import { renderTabs, tabLabel } from "./tabs-view";
+import { renderTabs, type TabActions, tabLabel } from "./tabs-view";
 import "../theme.css";
 import "../style.css";
 
@@ -21,20 +21,21 @@ function mount() {
   const list = document.createElement("div");
   document.body.replaceChildren(list);
   const asked: string[] = [];
-  renderTabs(list, column, {
+  const actions: TabActions = {
     activate: (tab) => asked.push(`activer ${tab}`),
     close: (tab) => asked.push(`fermer ${tab}`),
-    closeOthers: (tab) => asked.push(`fermer les autres ${tab}`),
-    closeAll: (tab) => asked.push(`fermer tout ${tab}`),
+    closeGroup: (tab, group) => asked.push(`fermer ${group} ${tab}`),
+    togglePin: (tab) => asked.push(`épingler ${tab}`),
     place: (tab, placement) => asked.push(`placer ${tab} ${placement}`),
     drag: (tab) => asked.push(`glisser ${tab}`),
     print: (note) => asked.push(`imprimer ${note}`),
     copy: (note) => asked.push(`copier ${note}`),
     copyMarkdown: (note) => asked.push(`copier en Markdown ${note}`),
     history: (note) => asked.push(`historique ${note}`),
-  });
+  };
+  renderTabs(list, column, actions);
   const tabs = [...list.querySelectorAll<HTMLElement>('[role="tab"]')];
-  return { list, asked, tabs };
+  return { list, asked, tabs, actions };
 }
 
 describe("onglets d'une colonne", () => {
@@ -98,8 +99,8 @@ describe("onglets d'une colonne", () => {
       {
         activate: () => {},
         close: () => {},
-        closeOthers: () => {},
-        closeAll: () => {},
+        closeGroup: () => {},
+        togglePin: () => {},
         place: () => {},
         drag: () => {},
         print: () => {},
@@ -116,8 +117,8 @@ describe("onglets d'une colonne", () => {
     const actions = {
       activate: () => {},
       close: () => {},
-      closeOthers: () => {},
-      closeAll: () => {},
+      closeGroup: () => {},
+      togglePin: () => {},
       place: () => {},
       drag: () => {},
       print: () => {},
@@ -152,7 +153,10 @@ describe("onglets d'une colonne", () => {
       "Ouvrir dans un nouvel onglet",
       "Ouvrir à gauche",
       "Ouvrir à droite",
+      "Épingler l'onglet",
       "Fermer",
+      "Fermer les onglets à droite",
+      "Fermer les onglets à gauche",
       "Fermer les autres",
       "Fermer tout",
       "Imprimer…",
@@ -162,11 +166,11 @@ describe("onglets d'une colonne", () => {
     ]);
     entries()[2]?.click();
     for (const [tab, entry] of [
-      [1, 3],
-      [1, 6],
-      [0, 7],
-      [1, 8],
-      [0, 9],
+      [1, 4],
+      [1, 9],
+      [0, 10],
+      [1, 11],
+      [0, 12],
     ] as const) {
       tabs[tab]?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
       entries()[entry]?.click();
@@ -181,17 +185,62 @@ describe("onglets d'une colonne", () => {
     ]);
   });
 
-  it("« Fermer les autres » et « Fermer tout » visent l'onglet cliqué", () => {
+  it("les choix qui ferment plusieurs onglets et l'épinglage visent l'onglet cliqué", () => {
     const { tabs, asked } = mount();
     const entries = () => [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")];
     for (const [tab, entry] of [
-      [0, 4],
-      [1, 5],
+      [0, 3],
+      [0, 5],
+      [1, 6],
+      [0, 7],
+      [1, 8],
     ] as const) {
       tabs[tab]?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
       entries()[entry]?.click();
     }
-    expect(asked).toEqual(["fermer les autres 1", "fermer tout 2"]);
+    expect(asked).toEqual([
+      "épingler 1",
+      "fermer right 1",
+      "fermer left 2",
+      "fermer others 1",
+      "fermer all 2",
+    ]);
+  });
+
+  it("un onglet épinglé montre une épingle à la place de la croix ; un clic dessus le désépingle sans l'activer", () => {
+    const { list, asked, actions } = mount();
+    const [first, second] = column.tabs as [Tab, Tab];
+    renderTabs(list, { ...column, tabs: [{ ...first, pinned: true }, second] }, actions);
+    const [pinned, other] = [...list.querySelectorAll<HTMLElement>('[role="tab"]')];
+    expect(pinned?.querySelector(".tab-close")).toBeNull();
+    expect(other?.querySelector(".tab-pin")).toBeNull();
+    const pin = pinned?.querySelector<HTMLButtonElement>(".tab-pin") as HTMLButtonElement;
+    expect(pin.getAttribute("aria-label")).toBe("Désépingler l'onglet");
+    expect(pin.querySelector("svg")?.getBoundingClientRect().width).toBeGreaterThanOrEqual(12);
+    // L'onglet n'est ni actif ni survolé : l'épingle se voit quand même.
+    expect(getComputedStyle(pin).visibility).toBe("visible");
+    pin.click();
+    expect(asked).toEqual(["épingler 1"]);
+  });
+
+  it("le menu d'un onglet épinglé propose de le désépingler ; « Fermer » est grisé, et ce qui n'a rien à fermer aussi", () => {
+    const { list, asked, actions } = mount();
+    const tabs = column.tabs.map((tab) => ({ ...tab, pinned: true }));
+    renderTabs(list, { ...column, tabs }, actions);
+    list
+      .querySelector('[role="tab"]')
+      ?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    const entries = [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")];
+    expect(entries.slice(3, 9).map((b) => [b.textContent, b.disabled])).toEqual([
+      ["Désépingler l'onglet", false],
+      ["Fermer", true],
+      ["Fermer les onglets à droite", true],
+      ["Fermer les onglets à gauche", true],
+      ["Fermer les autres", true],
+      ["Fermer tout", true],
+    ]);
+    entries[3]?.click();
+    expect(asked).toEqual(["épingler 1"]);
   });
 
   it("dans une colonne à un seul onglet, « Fermer les autres » est grisé ; « Fermer tout » ferme l'onglet", () => {
@@ -204,8 +253,8 @@ describe("onglets d'une colonne", () => {
       {
         activate: () => {},
         close: () => {},
-        closeOthers: (tab) => asked.push(`fermer les autres ${tab}`),
-        closeAll: (tab) => asked.push(`fermer tout ${tab}`),
+        closeGroup: (tab, group) => asked.push(`fermer ${group} ${tab}`),
+        togglePin: () => {},
         place: () => {},
         drag: () => {},
         print: () => {},
@@ -218,12 +267,15 @@ describe("onglets d'une colonne", () => {
       .querySelector('[role="tab"]')
       ?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     const entries = [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")];
-    expect(entries[4]?.textContent).toBe("Fermer les autres");
-    expect(entries[4]?.disabled).toBe(true);
-    expect(entries[5]?.disabled).toBe(false);
-    entries[4]?.click();
-    entries[5]?.click();
-    expect(asked).toEqual(["fermer tout 1"]);
+    expect(entries.slice(5, 9).map((b) => [b.textContent, b.disabled])).toEqual([
+      ["Fermer les onglets à droite", true],
+      ["Fermer les onglets à gauche", true],
+      ["Fermer les autres", true],
+      ["Fermer tout", false],
+    ]);
+    entries[7]?.click();
+    entries[8]?.click();
+    expect(asked).toEqual(["fermer all 1"]);
   });
 
   it("un onglet se glisse : son début et sa fin sont annoncés, il porte son identifiant", () => {
@@ -248,8 +300,8 @@ describe("onglets d'une colonne", () => {
       renderTabs(list, column, {
         activate: () => {},
         close: () => {},
-        closeOthers: () => {},
-        closeAll: () => {},
+        closeGroup: () => {},
+        togglePin: () => {},
         place: () => {},
         drag: () => {},
         print: () => {},
@@ -272,7 +324,10 @@ describe("onglets d'une colonne", () => {
         "Ouvrir dans un nouvel onglet",
         "Ouvrir à gauche",
         "Ouvrir à droite",
+        "Épingler l'onglet",
         "Fermer",
+        "Fermer les onglets à droite",
+        "Fermer les onglets à gauche",
         "Fermer les autres",
         "Fermer tout",
         "Renommer…",
@@ -281,7 +336,7 @@ describe("onglets d'une colonne", () => {
         "Copier en Markdown",
         "Historique…",
       ]);
-      [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")][6]?.click();
+      [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")][9]?.click();
       expect(t.started).toEqual(["Travail/reunion.md"]);
     });
 

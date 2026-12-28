@@ -191,6 +191,29 @@ describe("colonnes et onglets de l'application", () => {
     expect(m.notes()).toBe("b.md | c.md,c.md");
   });
 
+  it("un onglet s'épingle par son menu : le fermer ou fermer les autres le laisse, son épingle le libère", async () => {
+    const m = await twoColumns();
+    const choose = async (index: number, label: string) => {
+      m.tabs(0)[index]?.dispatchEvent(
+        new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
+      );
+      [...document.querySelectorAll<HTMLButtonElement>(".context-menu button")]
+        .find((button) => button.textContent === label)
+        ?.click();
+      await settle();
+    };
+    expect(m.notes()).toBe("a.md,b.md | c.md");
+    await choose(0, "Épingler l'onglet");
+    await choose(1, "Fermer les onglets à gauche");
+    await choose(1, "Fermer les autres");
+    expect(m.notes()).toBe("a.md,b.md | c.md");
+    await choose(0, "Fermer les onglets à droite");
+    expect(m.notes()).toBe("a.md | c.md");
+    m.tabs(0)[0]?.querySelector<HTMLElement>(".tab-pin")?.click();
+    await settle();
+    expect(m.tabs(0)[0]?.querySelector(".tab-close")).not.toBeNull();
+  });
+
   it("le menu d'un onglet imprime sa note, la copie en texte mis en forme ou en Markdown, ou montre son historique", async () => {
     const m = await twoColumns();
     const menu = () => {

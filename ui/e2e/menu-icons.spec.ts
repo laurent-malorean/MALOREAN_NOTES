@@ -24,7 +24,18 @@ const NOTE_MENU = [
 ];
 const TAB_MENU = NOTE_MENU.filter(
   (name) => !["Épingler", "Exporter…", "Placer dans la corbeille"].includes(name),
-).flatMap((name) => (name === "Fermer" ? [name, "Fermer les autres", "Fermer tout"] : [name]));
+).flatMap((name) =>
+  name === "Fermer"
+    ? [
+        "Épingler l'onglet",
+        name,
+        "Fermer les onglets à droite",
+        "Fermer les onglets à gauche",
+        "Fermer les autres",
+        "Fermer tout",
+      ]
+    : [name],
+);
 const FOLDER_MENU = [
   "Nouvelle note",
   "Nouvelle carte mentale",

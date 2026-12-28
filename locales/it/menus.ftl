@@ -58,6 +58,10 @@ menus-note-ouvrir-a-gauche = Apri a sinistra
 menus-note-ouvrir-a-droite = Apri a destra
 menus-note-fermer-les-autres = Chiudi le altre
 menus-note-fermer-tout = Chiudi tutte
+menus-onglet-epingler = Fissa scheda
+menus-onglet-desepingler = Rimuovi fissaggio della scheda
+menus-onglet-fermer-a-droite = Chiudi le schede a destra
+menus-onglet-fermer-a-gauche = Chiudi le schede a sinistra
 
 # Type de contenu, sur chaque résultat de recherche
 menus-type-entree = Voce

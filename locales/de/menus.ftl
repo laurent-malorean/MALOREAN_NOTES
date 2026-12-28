@@ -58,6 +58,10 @@ menus-note-ouvrir-a-gauche = Links öffnen
 menus-note-ouvrir-a-droite = Rechts öffnen
 menus-note-fermer-les-autres = Andere schließen
 menus-note-fermer-tout = Alle schließen
+menus-onglet-epingler = Tab anheften
+menus-onglet-desepingler = Tab lösen
+menus-onglet-fermer-a-droite = Tabs rechts schließen
+menus-onglet-fermer-a-gauche = Tabs links schließen
 
 # Type de contenu, sur chaque résultat de recherche
 menus-type-entree = Eintrag

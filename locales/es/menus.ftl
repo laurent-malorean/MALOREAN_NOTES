@@ -58,6 +58,10 @@ menus-note-ouvrir-a-gauche = Abrir a la izquierda
 menus-note-ouvrir-a-droite = Abrir a la derecha
 menus-note-fermer-les-autres = Cerrar las demás
 menus-note-fermer-tout = Cerrar todas
+menus-onglet-epingler = Fijar pestaña
+menus-onglet-desepingler = Desfijar pestaña
+menus-onglet-fermer-a-droite = Cerrar las pestañas a la derecha
+menus-onglet-fermer-a-gauche = Cerrar las pestañas a la izquierda
 
 # Type de contenu, sur chaque résultat de recherche
 menus-type-entree = Entrada
