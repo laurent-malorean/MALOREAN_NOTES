@@ -22,7 +22,7 @@ jobs:
     # Compilation de Rust et installation de cargo-llvm-cov et cargo-deny sans cache, puis la fin de fonction.
     timeout-minutes: 150
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Installer Rust stable et ses composants
@@ -31,9 +31,11 @@ jobs:
           rustup default stable
           rustup component add rustfmt clippy llvm-tools-preview
       - name: Installer Node 22
-        uses: actions/setup-node@v4.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
+          # Aucun cache : depuis sa version 5, l'action garde d'elle-même les paquets npm si on ne le lui interdit pas.
+          package-manager-cache: false
       - name: Installer les outils de contrôle de Rust
         run: cargo install cargo-llvm-cov cargo-deny --locked
       - name: Installer l'interface et WebKit
@@ -90,7 +92,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Joindre les rapports d'échec
         if: failure()
-        uses: actions/upload-artifact@v4.4.3
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: compilation-depuis-zero-rapports
           path: |

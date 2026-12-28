@@ -7,7 +7,8 @@
 #      (calcul des motifs, puis, si cargo-mutants est là, contre sa propre liste de fichiers) ;
 #   4. un groupe joué avec un faux cargo-mutants : arguments, coupure, bilan chiffré, survivant = échec,
 #      dépassement persistant = avertissement, groupe vide = succès ;
-#   5. le résumé dit chaque groupe, signale un survivant et un groupe sans bilan ;
+#   5. le résumé dit chaque groupe, signale un survivant et un groupe sans bilan ; les groupes annulés sans machine
+#      sont relancés seuls après une nuit programmée (scripts/mutation-relance.sh, complément du 28/12) ;
 #   6. le travail GitHub : groupes en parallèle sans arrêt au premier échec, 160 minutes par groupe (étape de
 #      mutation coupée à 150), résumé toujours joué, actions épinglées ;
 #   7. le coût d'une erreur de l'api et d'infrastructure : peu de programmes de test à lier (fiches 0149 et 0152) ;
@@ -242,6 +243,30 @@ r '- taux d'"'"'attrapées : 377 sur 384 (erreurs moins non compilables, groupes
 r '- sans résultat, ni réussis ni attrapés : api-session, api-coupe, api-echec' "total : les groupes sans résultat sont nommés"
 r '**Incomplet**' "total : un groupe sans résultat rend le résumé incomplet"
 if grep -q '^|' "$work/resume.md"; then fail "résumé : pas de tableau"; fi
+r 'aucune machine attribuée par GitHub' "groupe sans bilan : dit la cause la plus fréquente (pas de machine) et sa relance"
+
+# 5 bis. relance des groupes sans machine (complément du 28/12) : seuls les groupes annulés sans nom de machine
+echo '{"jobs":[{"name":"matrice","conclusion":"success","runner_name":"GitHub Actions 1"},
+  {"name":"infrastructure-index","conclusion":"cancelled","runner_name":""},
+  {"name":"app-autres","conclusion":"cancelled","runner_name":null},
+  {"name":"infrastructure-autres-5sur6","conclusion":"failure","runner_name":"GitHub Actions 7"},
+  {"name":"infrastructure-notes","conclusion":"cancelled","runner_name":"GitHub Actions 9"}]}
+{"jobs":[{"name":"domaine-sens","conclusion":"success","runner_name":"GitHub Actions 3"},
+  {"name":"infrastructure-calcul-historique","conclusion":"cancelled"},
+  {"name":"resume","conclusion":"cancelled","runner_name":""}]}' > "$work/travaux.json"
+[ "$(scripts/mutation-relance.sh groupes "$work/travaux.json" | tr '\n' ' ')" = "app-autres infrastructure-calcul-historique infrastructure-index " ] \
+  || fail "relance : seuls les groupes annulés sans machine, toutes pages réunies, sans matrice ni résumé"
+scripts/mutation-relance.sh >/dev/null 2>&1 && fail "relance : sans sous-commande, refusé"
+rwf=.github/workflows/mutation-relance.yml
+if command -v ruby >/dev/null 2>&1; then
+  ruby -ryaml -rjson -e 'puts JSON.generate(YAML.safe_load(File.read(ARGV[0]), aliases: true))' "$rwf" > "$work/rwf.json" || fail "le YAML de la relance est valide"
+  rchk() { jq -e "$1" "$work/rwf.json" >/dev/null || fail "relance GitHub : $2"; }
+  rchk '(.["true"] // .on).workflow_run.workflows == ["mutation"] and (.["true"] // .on).workflow_run.types == ["completed"]' "déclenchée à la fin de la mutation"
+  rchk '.jobs.relance.if | contains("workflow_run.event == '"'"'schedule'"'"'") and contains("run_attempt == 1")' "une seule relance : nuit programmée seulement"
+  rchk '.permissions.actions == "write"' "droit de lancer le travail de mutation"
+  rchk '[.jobs.relance.steps[].run // "" | contains("scripts/mutation-relance.sh groupes") and contains("gh workflow run mutation.yml")] | any' "liste tirée du script, chaque groupe relancé seul"
+fi
+grep -E '^\s*(- )?uses:' "$rwf" | grep -q -v -E '@v[0-9]+\.[0-9]+\.[0-9]+$' && fail "relance : une action n'est pas épinglée à une version exacte"
 
 # tous les groupes ont un bilan : complet, et un taux de 100 % seulement s'il est atteint
 mkdir -p "$work/bilans2/mutation-domaine-canvas"

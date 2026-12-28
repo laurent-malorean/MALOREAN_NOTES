@@ -5,7 +5,8 @@
 # le statut du groupe (statut.txt, même script) dit pourquoi, sans rien inventer :
 #   - « en-cours » : la mutation a démarré et n'a jamais fini (étape coupée par GitHub à 150 minutes, machine perdue) ;
 #   - « echec »    : l'outil ou le rejeu a échoué avant le bilan ;
-#   - aucun statut : l'artefact manque (le groupe n'a pas démarré, ou son artefact n'a pas été joint).
+#   - aucun statut : l'artefact manque (le groupe n'a pas démarré, souvent faute de machine macOS : il est alors relancé
+#     seul par .github/workflows/mutation-relance.yml ; ou son artefact n'a pas été joint).
 # Un groupe sans bilan n'est jamais compté réussi ni attrapé : il est listé à part et rend le résumé « incomplet ».
 # Un groupe d'une machine sans rejeu des dépassements (bilan « rejeu » faux, macOS : fiche 0184) dit « sans rejeu ».
 # Le taux d'attrapées est calculé sur les seuls groupes avec bilan : attrapées / (erreurs - non compilables).
@@ -32,7 +33,7 @@ for nom in $(jq -r '.include[].nom' <<< "$matrice"); do
         printf -- '- **%s** : ÉCHEC AVANT LA FIN (l'"'"'outil ou le rejeu a échoué : aucun résultat, ni réussi ni attrapé)\n' "$nom"
         echecs=$((echecs + 1)) ;;
       *)
-        printf -- '- **%s** : SANS BILAN (aucun artefact reçu : aucun résultat, ni réussi ni attrapé)\n' "$nom"
+        printf -- '- **%s** : SANS BILAN (aucun artefact reçu, le plus souvent aucune machine attribuée par GitHub ; relancé seul après une nuit programmée : aucun résultat, ni réussi ni attrapé)\n' "$nom"
         absents=$((absents + 1)) ;;
     esac
     continue
