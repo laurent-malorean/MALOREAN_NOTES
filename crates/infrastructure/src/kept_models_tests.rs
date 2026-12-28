@@ -326,7 +326,9 @@ fn closing_waits_two_seconds_at_most_for_the_purge_to_stop() {
         !stopped_in_time(&purge),
         "une purge bloquée est laissée à elle-même"
     );
-    assert!(clock.elapsed() >= STOP_LIMIT);
+    let waited = clock.elapsed();
+    assert!(waited >= STOP_LIMIT, "{waited:?}");
+    assert!(waited < STOP_LIMIT * 2, "attente bornée : {waited:?}");
     drop(release);
     let clock = SystemUptime::default();
     assert!(stopped_in_time(&purge), "une purge finie est vue");

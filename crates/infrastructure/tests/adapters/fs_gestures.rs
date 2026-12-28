@@ -189,3 +189,25 @@ fn a_second_unreadable_gesture_under_the_same_number_never_overwrites_the_first_
     );
     assert!(pending.interrupted().unwrap().is_empty());
 }
+
+/// Un fichier que la liste des gestes ne voit pas mais qui occupe le nom du numéro libre (sur un
+/// disque qui ne distingue pas la casse, comme celui du Mac : `1.JSON` est `1.json`) n'est jamais
+/// remplacé par le geste écrit : celui-ci échoue plutôt que d'écraser ce qui est là.
+#[test]
+fn a_file_already_under_the_free_number_is_never_overwritten() {
+    let dir = TempDir::new().unwrap();
+    let folder = dir.path().join(".pending-gestures");
+    fs::create_dir(&folder).unwrap();
+    fs::write(folder.join("1.JSON"), "déjà là").unwrap();
+    if !folder.join("1.json").exists() {
+        // motif : un disque qui distingue la casse n'a aucun nom à partager, le cas n'existe pas.
+        return;
+    }
+    let pending = FsPendingGestures::new(dir.path());
+    assert!(pending.begin(&rewrite("X")).is_err());
+    assert_eq!(
+        fs::read_to_string(folder.join("1.JSON")).unwrap(),
+        "déjà là"
+    );
+    assert!(!folder.join("1.tmp").exists(), "la réservation est retirée");
+}

@@ -1,0 +1,41 @@
+# Relance des groupes de la nuit restés sans machine (fiche 0059, complément du 28/12). Quand la mutation programmée
+# de la nuit se termine, chaque groupe annulé faute de machine (GitHub n'en a pas attribué : aucun nom de machine) est
+# relancé seul, par l'entrée « groupe » du travail de mutation. Une seule relance : seule une nuit programmée en
+# déclenche, jamais une exécution lancée à la main ou par cette relance. La liste vient de
+# scripts/mutation-relance.sh, testé par scripts/test-ci-mutation-groupes.sh.
+name: mutation-relance
+
+on:
+  workflow_run:
+    workflows: [mutation]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  relance:
+    if: github.event.workflow_run.event == 'schedule' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Relancer les groupes sans machine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" > travaux.json
+          groupes=$(scripts/mutation-relance.sh groupes travaux.json)
+          if [ -z "$groupes" ]; then
+            echo "Aucun groupe sans machine : rien à relancer." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "## Groupes relancés (sans machine la nuit)" >> "$GITHUB_STEP_SUMMARY"
+          for groupe in $groupes; do
+            gh workflow run mutation.yml --repo "$GITHUB_REPOSITORY" --ref main -f groupe="$groupe"
+            echo "- $groupe" | tee -a "$GITHUB_STEP_SUMMARY"
+          done

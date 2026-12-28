@@ -34,7 +34,7 @@ jobs:
     outputs:
       matrice: ${{ steps.matrice.outputs.matrice }}
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Lire les groupes
@@ -57,7 +57,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrice.outputs.matrice) }}
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Installer les paquets GTK de Tauri (api sous Linux)
@@ -71,7 +71,7 @@ jobs:
         run: rustup toolchain install stable --profile minimal && rustup default stable
       - name: Retrouver cargo-mutants
         id: cache
-        uses: actions/cache/restore@v4.2.0
+        uses: actions/cache/restore@v6.1.0
         with:
           path: ~/.cargo/bin/cargo-mutants
           key: cargo-mutants-27.1.0-${{ runner.os }}-${{ runner.arch }}
@@ -81,7 +81,7 @@ jobs:
       - name: Garder cargo-mutants
         # Séparé de la restauration : gardé même si la mutation échoue ensuite (survivant).
         if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4.2.0
+        uses: actions/cache/save@v6.1.0
         with:
           path: ~/.cargo/bin/cargo-mutants
           key: cargo-mutants-27.1.0-${{ runner.os }}-${{ runner.arch }}
@@ -93,7 +93,7 @@ jobs:
         run: scripts/mutation-groupe.sh "$GROUPE" out
       - name: Joindre le bilan
         if: always()
-        uses: actions/upload-artifact@v4.4.3
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: mutation-${{ matrix.nom }}
           path: out/mutants.out
@@ -105,11 +105,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Télécharger les bilans
-        uses: actions/download-artifact@v4.1.8
+        uses: actions/download-artifact@v8.0.2
         with:
           pattern: mutation-*
           path: bilans
