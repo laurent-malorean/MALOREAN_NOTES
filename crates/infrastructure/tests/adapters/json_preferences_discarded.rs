@@ -93,3 +93,23 @@ fn valid_preferences_log_nothing() {
     });
     assert!(discarded(&written).is_empty(), "{written}");
 }
+
+#[test]
+fn active_days_with_one_unknown_day_among_valid_ones_are_discarded() {
+    let dir = TempDir::new().unwrap();
+    let file = dir.path().join("preferences.json");
+    fs::write(
+        &file,
+        r#"{ "version": 1, "workspaces": [ { "name": "Notes", "folder": "/Users/moi/Notes",
+             "reporting": { "active_days": ["monday", "SECRET"] } } ], "active": "Notes" }"#,
+    )
+    .unwrap();
+    let preferences = JsonPreferences::new(file);
+    let written = logged(&dir, || {
+        preferences.workspaces().unwrap();
+    });
+    let lines = discarded(&written);
+    assert_eq!(lines.len(), 1, "{written}");
+    assert!(lines[0].contains("\"reporting-active-days\""), "{written}");
+    assert!(!written.contains("SECRET"), "{written}");
+}

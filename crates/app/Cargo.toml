@@ -34,6 +34,8 @@ objc2-foundation = { workspace = true, optional = true }
 
 [dev-dependencies]
 application = { workspace = true, features = ["testing"] }
+# Le journal falsifié du test de confidentialité est daté d'avant-hier : jamais plus vieux que la rétention.
+jiff.workspace = true
 tempfile.workspace = true
 serde_json.workspace = true
 tauri = { workspace = true, features = ["test"] }

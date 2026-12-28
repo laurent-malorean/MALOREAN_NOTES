@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 use api::{AppBuildItem, NoteOrderItem, Session};
 use application::testing::FlakyIndex;
-use application::{HealthProbes, IndexOpener, NoteIndex, StoreError, WorkspaceLocation};
+use application::{Clock, HealthProbes, IndexOpener, NoteIndex, StoreError, WorkspaceLocation};
 use infrastructure::{
     FsWorkspaceOpener, JsonPreferences, LogLimits, SystemClock, SystemProbes, TechnicalLog,
     log_filter,
@@ -87,6 +87,14 @@ fn tampered_lines(home: &str) -> String {
     .join("\n")
 }
 
+/// Deux jours avant aujourd'hui (date locale de l'horloge réelle ; deux jours plutôt qu'un, pour rester avant le jour UTC
+/// qui nomme les fichiers du journal) : un fichier daté en dur vieillit et finit supprimé par la rétention du journal
+/// (14 jours), le test ne verrait plus ses pièges.
+fn two_days_ago() -> jiff::civil::Date {
+    let today: jiff::civil::Date = SystemClock.now().iso()[..10].parse().unwrap();
+    today.checked_sub(jiff::Span::new().days(2)).unwrap()
+}
+
 /// La session sur un vrai dossier d'une note, de vraies préférences et un vrai journal.
 struct World {
     _dir: TempDir,
@@ -112,7 +120,7 @@ fn world() -> World {
     log.attach(logs.clone(), LogLimits::default()).unwrap();
     let home_text = home.to_str().unwrap().to_owned();
     fs::write(
-        logs.join("malorean-2026-12-04.jsonl"),
+        logs.join(format!("malorean-{}.jsonl", two_days_ago())),
         tampered_lines(&home_text) + "\n",
     )
     .unwrap();

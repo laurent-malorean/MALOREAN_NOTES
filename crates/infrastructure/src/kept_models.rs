@@ -9,6 +9,8 @@ use std::time::Duration;
 use application::{Embedder, MeaningError, MeaningModels, ModelState, ProgressListener, Uptime};
 use domain::MeaningModel;
 
+use crate::SystemUptime;
+
 /// Le temps pendant lequel un modèle chargé reste en mémoire après son dernier usage.
 pub const KEEP_DURATION: Duration = Duration::from_secs(300);
 
@@ -159,14 +161,14 @@ impl Drop for KeptModels {
 
 /// Vrai dès que le fil `purger` est fini, faux s'il ne l'est pas encore après [`STOP_LIMIT`].
 fn stopped_in_time(purger: &JoinHandle<()>) -> bool {
-    let steps = STOP_LIMIT.as_millis() / STOP_STEP.as_millis();
-    (0..steps).any(|_| {
-        if purger.is_finished() {
-            return true;
+    let clock = SystemUptime::default();
+    while !purger.is_finished() {
+        if clock.elapsed() >= STOP_LIMIT {
+            return false;
         }
         thread::sleep(STOP_STEP);
-        false
-    }) || purger.is_finished()
+    }
+    true
 }
 
 impl MeaningModels for KeptModels {
