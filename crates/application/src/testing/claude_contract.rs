@@ -5,7 +5,7 @@
 use std::sync::mpsc;
 use std::thread;
 
-use domain::assistant::Assistant;
+use domain::assistant::{Assistant, TurnId};
 use domain::claude::{ClaudeEvent, TurnSettings};
 use domain::external_servers::ExternalServer;
 
@@ -128,6 +128,7 @@ fn a_login_waiting_for_the_browser_is_alone_and_cancelled_on_request(
         let mut events = Vec::new();
         let a_turn = accounts.waiting.send(
             ClaudeTurn {
+                id: TurnId::new(1),
                 workspace: &accounts.workspace,
                 conversation: None,
                 settings: TurnSettings::default(),
@@ -137,7 +138,7 @@ fn a_login_waiting_for_the_browser_is_alone_and_cancelled_on_request(
             "Bonjour",
             &mut |event| events.push(event),
         );
-        accounts.waiting.stop();
+        accounts.waiting.stop(None);
         assert_eq!(
             (second, addresses),
             (Err(AssistantError::Busy(Assistant::ClaudeCode)), 0)

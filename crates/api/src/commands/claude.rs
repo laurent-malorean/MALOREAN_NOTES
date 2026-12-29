@@ -2,14 +2,15 @@
 
 use std::sync::Arc;
 
+use domain::assistant::TurnId;
 use tauri::{AppHandle, Runtime};
 
 use super::{SharedSession, emit_or_warn, in_background};
 use crate::dto::{continued_conversation, turn_settings};
-use crate::{ApiError, ClaudeStatusItem, TurnSettingsItem};
+use crate::{ApiError, ClaudeStatusItem, TurnEventItem, TurnSettingsItem, TurnStartItem};
 
 /// Événement envoyé à l'interface pour chaque événement de Claude d'un tour ; il porte un
-/// [`crate::ClaudeEventItem`].
+/// [`crate::TurnEventItem`].
 pub const CLAUDE_EVENT: &str = "claude-event";
 
 /// Événement envoyé à l'interface pendant une connexion de Claude Code : il porte l'adresse de la
@@ -73,7 +74,8 @@ pub async fn claude_status(session: SharedSession<'_>) -> Result<ClaudeStatusIte
     in_background(move || Ok(session.claude_status())).await
 }
 
-/// Envoie un message à Claude dans l'espace de travail ouvert, en continuant `conversation` (celle
+/// Commence le tour `turn` (numéro donné par l'interface, neuf à chaque message ; plusieurs tours
+/// peuvent courir en même temps, fiche 0195) : envoie un message à Claude dans l'espace de travail ouvert, en continuant sa conversation (celle
 /// de l'onglet de conversation, gardée de son début ; rien en commence une neuve), avec le modèle
 /// et le niveau d'effort choisis (`settings`) ; ses créations et modifications après une lecture du web sont
 /// retenues, sauf si `changes_allowed` (l'utilisateur les autorise pour ce tour). Claude a aussi les
@@ -89,20 +91,27 @@ pub async fn claude_status(session: SharedSession<'_>) -> Result<ClaudeStatusIte
 pub async fn send_to_claude<R: Runtime>(
     app: AppHandle<R>,
     session: SharedSession<'_>,
+    turn: TurnStartItem,
     message: String,
-    conversation: Option<String>,
     settings: TurnSettingsItem,
     changes_allowed: bool,
 ) -> Result<(), ApiError> {
     let session = Arc::clone(&session);
-    let conversation = continued_conversation(conversation)?;
+    let conversation = continued_conversation(turn.conversation)?;
+    let turn = TurnId::new(turn.id);
     in_background(move || {
         session.send_to_claude(
+            turn,
             &message,
             conversation.as_ref(),
             turn_settings(settings, changes_allowed),
             |event| {
-                emit_or_warn(&app, CLAUDE_EVENT, event, "send-claude-event");
+                emit_or_warn(
+                    &app,
+                    CLAUDE_EVENT,
+                    TurnEventItem::new(turn, event),
+                    "send-claude-event",
+                );
             },
         )
     })
@@ -141,17 +150,17 @@ pub async fn log_in_to_claude<R: Runtime>(
     .await
 }
 
-/// Arrête le tour en cours, s'il y en a un (ce que Claude a déjà écrit reste écrit), ou annule la
-/// connexion en cours.
+/// Arrête le tour `turn` s'il est en cours (ce que Claude a déjà écrit reste écrit) ; les autres tours
+/// continuent. Sans tour, annule la connexion en cours.
 ///
 /// # Errors
 ///
 /// Seulement une erreur interne, si le fil d'arrière-plan s'arrête.
 #[tauri::command]
-pub async fn stop_claude(session: SharedSession<'_>) -> Result<(), ApiError> {
+pub async fn stop_claude(session: SharedSession<'_>, turn: Option<u64>) -> Result<(), ApiError> {
     let session = Arc::clone(&session);
     in_background(move || {
-        session.stop_claude();
+        session.stop_claude(turn.map(TurnId::new));
         Ok(())
     })
     .await

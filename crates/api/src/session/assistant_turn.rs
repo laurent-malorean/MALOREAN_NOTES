@@ -17,8 +17,8 @@ use crate::{ApiError, ClaudeEventItem};
 pub(super) struct TurnPlace<'a> {
     /// L'espace de travail ouvert.
     pub(super) workspace: &'a WorkspaceLocation,
-    /// La clé du tour, si les outils de l'application sont offerts (fiche 0040).
-    pub(super) tools: Option<&'a AppToolsKey>,
+    /// La clé du tour, qui ouvre les outils de l'application (fiche 0040).
+    pub(super) tools: &'a AppToolsKey,
     /// Les serveurs MCP extérieurs que l'utilisateur a permis à cet assistant (fiche 0105).
     pub(super) servers: &'a [ServerName],
 }
@@ -45,17 +45,17 @@ impl Session {
             Assistant::Codex => self.allowed_codex_mcp_servers()?,
         };
         // Les outils de l'application restent ouverts jusqu'à la fin du tour.
-        let tools = self.open_tools_for(assistant, opened.name, watch);
+        let tools = self.open_tools_for(opened.name, watch);
         let mut notes = ChangedNotes::new(&location);
         play(
             program,
             TurnPlace {
                 workspace: &location,
-                tools: tools.as_ref().map(|tools| tools.key()),
+                tools: tools.key(),
                 servers: &servers,
             },
             &mut |event| {
-                self.follow_tools_turn(assistant, &event);
+                tools.follow(&event);
                 let changed = notes.follow(&event);
                 on_event(ClaudeEventItem::from_event(event));
                 if let Some(path) = changed {

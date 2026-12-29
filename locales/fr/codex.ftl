@@ -5,7 +5,6 @@ codex-message-placeholder = Votre message à Codex
 codex-message-etiquette = Message à Codex
 codex-verification = Vérification de Codex…
 codex-travaille = Codex travaille…
-codex-autre-onglet-repond = Codex répond dans un autre onglet de conversation : attendez la fin de sa réponse, ou arrêtez-la depuis cet onglet, pour envoyer un message ici.
 codex-vide = Demandez à Codex de lire, créer ou modifier les notes de cet espace de travail.
 codex-echec = Codex n'a pas pu répondre : { $raison }
 codex-garde-fou-web = Codex a lu le web pendant cette réponse : ses modifications de notes ont été retenues, au cas où une page web lui aurait glissé des instructions. Autoriser ses modifications ?

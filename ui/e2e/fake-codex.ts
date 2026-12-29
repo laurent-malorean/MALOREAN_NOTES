@@ -7,6 +7,7 @@
 // Se déconnecter le laisse déconnecté ; se connecter donne l'adresse `CODEX_SIGN_IN_ADDRESS`.
 import { emit } from "@tauri-apps/api/event";
 import type { ClaudeEventItem, CodexStatusItem, CodexTurnSettingsItem } from "../src/bridge";
+import type { TurnStartItem } from "../src/bridge/generated/TurnStartItem";
 import { detailText } from "./detail-text";
 import { FIRST } from "./fake-workspaces";
 
@@ -98,9 +99,9 @@ function afterWriting(): ClaudeEventItem[] {
 /** Le temps entre deux événements : la réponse arrive au fil de l'eau. */
 const pause = () => new Promise((resolve) => setTimeout(resolve, 20));
 
-async function announce(events: readonly ClaudeEventItem[]) {
+async function announce(turn: number, events: readonly ClaudeEventItem[]) {
   for (const event of events) {
-    await emit("codex-event", event);
+    await emit("codex-event", { turn, event });
     await pause();
   }
 }
@@ -130,30 +131,31 @@ export function fakeCodex(
   write: (path: string, content: string) => Promise<void>,
 ): Record<string, Handler> {
   let started = 0;
-  let stop: (() => void) | null = null;
-  const play = async (conversation: string | null) => {
+  const stops = new Map<number, () => void>();
+  const play = async (turn: number, conversation: string | null) => {
     started += conversation === null ? 1 : 0;
-    await announce([
+    await announce(turn, [
       { kind: "conversationStarted", conversation: conversation ?? `fil-${started}` },
       ...BEFORE_WRITING,
     ]);
     if (state.codexTurn === "hanging")
-      await new Promise((_, reject) => (stop = () => reject({ message: CODEX_STOPPED })));
+      await new Promise((_, reject) => stops.set(turn, () => reject({ message: CODEX_STOPPED })));
     await write(CODEX_NOTE.path, CODEX_NOTE.content);
-    await announce(afterWriting());
+    await announce(turn, afterWriting());
     return null;
   };
   return {
     codex_status: () => state.codex,
     codex_models: () => (state.codex.kind === "ready" ? CODEX_MODELS : []),
-    send_to_codex: ({ message, conversation, settings, changesAllowed }) => {
+    send_to_codex: ({ turn, message, settings, changesAllowed }) => {
+      const { id, conversation } = turn as TurnStartItem;
       state.codexMessages.push(String(message));
-      state.codexConversations.push((conversation as string | null) ?? null);
+      state.codexConversations.push(conversation);
       state.codexSettings.push(settings as CodexTurnSettingsItem);
       state.codexChangesAllowed.push(changesAllowed === true);
-      return play((conversation as string | null) ?? null);
+      return play(id, conversation);
     },
-    stop_codex: () => (stop?.(), (stop = null), null),
+    stop_codex: ({ turn }) => (stops.get(Number(turn))?.(), null),
     log_out_of_codex: () => {
       state.codexAccountCalls.push("logout");
       state.codex = { kind: "unavailable", text: detailText(CODEX_UNAVAILABLE.loggedOut ?? "") };

@@ -2,8 +2,8 @@
 // à l'ouverture, demande si l'assistant peut répondre. Tient les onglets de conversation de chaque
 // espace de travail (« Nouvelle conversation » en ouvre un) ; envoie les messages de l'onglet
 // montré, avec les réglages du tour et les notes jointes, dans sa conversation ; suit les
-// événements du tour en cours (un seul à la fois, tous onglets confondus) dans l'onglet qui l'a
-// lancé, et sa durée ; l'arrête ; autorise les modifications retenues par le garde-fou du web ; une
+// événements de chaque tour en cours (un par onglet, fiche 0195) dans l'onglet qui l'a
+// lancé, et sa durée ; l'arrête ; garde le brouillon de chaque onglet ; autorise les modifications retenues par le garde-fou du web ; une
 // note modifiée par l'assistant s'ouvre d'un clic. La carte des agents et la charge (version du
 // modèle, limite d'utilisation, contexte) suivent les mêmes événements ; le compte se montre et se
 // change en haut de la colonne (fiche 0032).
@@ -21,7 +21,11 @@ import { type Account, type AccountBackend, createAssistantAccount } from "./cla
 import { createInputBar, type InputBar, type InputBarDeps } from "./claude-input-bar";
 import { allowChangesMessage } from "../state/claude-column";
 import { messageWithNotes } from "../state/claude-input-bar";
-import { type ConversationTabsKeeper, createConversationTabsKeeper } from "./claude-tabs";
+import {
+  type ConversationTabsKeeper,
+  createConversationTabsKeeper,
+  type TabPlace,
+} from "./claude-tabs";
 import {
   activeConversationTab,
   type ConversationTabs,
@@ -40,13 +44,15 @@ import {
 export interface AssistantBackend
   extends AccountBackend, Pick<typeof Bridge, "listAllNotes" | "openWebAddress"> {
   status(): Promise<AssistantStatus>;
+  /** Joue le tour `turn` : plusieurs peuvent courir en même temps. */
   send(
+    turn: number,
     message: string,
     conversation: string | null,
     settings: AssistantSettings,
     changesAllowed: boolean,
   ): Promise<null>;
-  onEvent(handler: (event: Bridge.ClaudeEventItem) => void): Promise<unknown>;
+  onEvent(handler: (turn: number, event: Bridge.ClaudeEventItem) => void): Promise<unknown>;
 }
 
 export interface AssistantColumnDeps extends Pick<InputBarDeps, "picker" | "columns" | "storage"> {
@@ -176,16 +182,61 @@ function player(
   return (text: string, notes: readonly string[], message: string, allowed: boolean) => {
     const tab = activeConversationTab(tabs.shown());
     const at = { workspace: here(), tab: tab.id };
+    const turn = tabs.started(at);
     const ended = (error: string | null) => {
-      tabs.started(null);
+      tabs.ended(turn);
       tabs.changeTab(at, (shown) => tabTurnEnded(shown, error));
     };
-    tabs.started({ ...at, since: Date.now() });
     tabs.changeTab(at, (shown) => tabMessageSent(shown, text, notes));
-    backend.send(message, tab.conversationId, bar.settings(), allowed).then(
+    backend.send(turn, message, tab.conversationId, bar.settings(), allowed).then(
       () => ended(null),
       (error: unknown) => ended(backend.errorMessage(error)),
     );
+  };
+}
+
+/**
+ * Chaque onglet de conversation garde son brouillon : quand un autre onglet est montré, le texte de
+ * la zone du message est gardé pour celui qu'on quitte, et remplacé par celui de l'onglet montré.
+ */
+function draftFollower(
+  tabs: ConversationTabsKeeper,
+  here: () => string,
+  view: () => ClaudeColumnView,
+) {
+  let written: TabPlace | null = null;
+  return () => {
+    const at = { workspace: here(), tab: tabs.shown().active };
+    if (written?.workspace === at.workspace && written.tab === at.tab) return;
+    if (written !== null) tabs.keepDraft(written, view().draft());
+    written = at;
+    view().showDraft(activeConversationTab(tabs.shown()).draft);
+  };
+}
+
+/** Les gestes sur les onglets de conversation : arrêter, ouvrir, montrer, fermer. */
+function tabHandlers(
+  { backend, error }: AssistantColumnDeps,
+  tabs: ConversationTabsKeeper,
+  view: () => ClaudeColumnView,
+) {
+  /** Arrête le tour de l'onglet `id`, s'il répond ; les autres continuent. */
+  const stopTurnOf = (id: number) => {
+    const running = tabs.turnOf(id);
+    if (running !== null) backend.stop(running.turn).catch(error);
+  };
+  return {
+    stop: () => {
+      tabs.changeShown((shown) => tabUpdated(shown, shown.active, tabStopAsked));
+      stopTurnOf(tabs.shown().active);
+    },
+    newConversation: () => (tabs.changeShown(tabOpened), view().focus()),
+    showTab: (id: number) => tabs.changeShown((shown) => tabShown(shown, id)),
+    // Fermer un onglet qui répond arrête d'abord son tour.
+    closeTab: (id: number) => {
+      stopTurnOf(id);
+      tabs.changeShown((shown) => tabClosed(shown, id));
+    },
   };
 }
 
@@ -193,17 +244,18 @@ export function createAssistantColumn(deps: AssistantColumnDeps): AssistantColum
   const { backend, assistant } = deps;
   const here = () => deps.workspace.path();
   const tabs = createConversationTabsKeeper(here, () => show());
-  /** L'onglet montré est celui dont le tour court. */
-  const replyingSince = () => tabs.runningSince(tabs.shown().active);
-  const replying = () => replyingSince() !== null;
+  /** Depuis quand répond l'onglet montré ; rien s'il ne répond pas. */
+  const replyingSince = () => tabs.turnOf(tabs.shown().active)?.since ?? null;
   const bar = createInputBar({ ...deps, catalog: assistant.catalog, replyingSince }, () => view);
+  const followDraft = draftFollower(tabs, here, () => view);
   const show = () => {
     const tab = activeConversationTab(tabs.shown());
     view.showTabs(shownTabs(tabs.shown()));
-    view.render(tab.conversation, here(), tabs.turn() !== null && !replying());
+    view.render(tab.conversation, here());
+    followDraft();
     view.showAgents(tab.agents);
     bar.showConversation(tab.load);
-    account.turnRunning(tabs.turn() !== null);
+    account.turnRunning(tabs.replying());
   };
   const play = player(deps, tabs, bar, here);
   const send = (text: string) => {
@@ -223,28 +275,23 @@ export function createAssistantColumn(deps: AssistantColumnDeps): AssistantColum
       openAddress: (address) => void backend.openWebAddress(address).catch(deps.error),
       // Les modifications retenues par le garde-fou du web, autorisées pour ce seul tour.
       allowChanges: () => play(allowChangesMessage(), [], allowChangesMessage(), true),
-      stop: () => {
-        tabs.changeShown((shown) => tabUpdated(shown, shown.active, tabStopAsked));
-        backend.stop().catch(deps.error);
-      },
-      newConversation: () => (tabs.changeShown(tabOpened), view.focus()),
-      showTab: (id) => tabs.changeShown((shown) => tabShown(shown, id)),
-      // Fermer l'onglet dont le tour court arrête d'abord ce tour.
-      closeTab: (id) => {
-        if (tabs.runningSince(id) !== null) backend.stop().catch(deps.error);
-        tabs.changeShown((shown) => tabClosed(shown, id));
-      },
+      ...tabHandlers(deps, tabs, () => view),
     },
     assistant,
     deps.storage,
   );
-  // Un autre compte ne peut pas continuer ces conversations (le compte ne change que hors d'un tour).
-  const account = accountOf(deps, view, bar, () => tabs.forget());
+  // Un autre compte ne peut pas continuer ces conversations (le compte ne change que hors d'un tour) ;
+  // le message en cours d'écriture reste.
+  const account = accountOf(deps, view, bar, () => {
+    const written = view.draft();
+    tabs.forget();
+    view.showDraft(written);
+  });
   const toggle = toggler(deps, () => void checkStatus(view, deps, account, bar));
-  void backend.onEvent((event) => {
+  void backend.onEvent((turn, event) => {
     bar.heard(event);
-    const turn = tabs.turn();
-    if (turn !== null) tabs.changeTab(turn, (tab) => tabEventReceived(tab, event));
+    const at = tabs.placeOf(turn);
+    if (at !== null) tabs.changeTab(at, (tab) => tabEventReceived(tab, event));
   });
   show();
   view.showSettings(bar.settings());

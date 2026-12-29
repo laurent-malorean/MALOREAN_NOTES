@@ -18,7 +18,7 @@ let log: string[];
 let status: Promise<ClaudeStatusItem>;
 let turn: { resolve: () => void; reject: (error: unknown) => void };
 let announce: (event: ClaudeEventItem) => void;
-let workspacePath: string;
+let lastTurn: number, workspacePath: string;
 let columns: Columns;
 let stored: Map<string, string>;
 let sentSettings: TurnSettingsItem[], changesAllowed: boolean[];
@@ -47,15 +47,16 @@ function createColumn() {
   return createClaudeColumn({
     backend: {
       claudeStatus: () => (log.push("vérifier"), status),
-      sendToClaude: (message, _conversation, settings, allowed) =>
+      sendToClaude: (id, message, _conversation, settings, allowed) =>
         new Promise((resolve, reject) => {
+          lastTurn = id;
           log.push(`envoyer ${message}`);
           sentSettings.push(settings);
           changesAllowed.push(allowed);
           turn = { resolve: () => resolve(null), reject };
         }),
       stopClaude: async () => (log.push("arrêter"), null),
-      onClaudeEvent: async (handler) => ((announce = handler), () => {}),
+      onClaudeEvent: async (hear) => ((announce = (event) => hear(lastTurn, event)), () => {}),
       errorMessage: (error) => String((error as { message: string }).message),
       listAllNotes: async () => [
         { path: "a.md", title: "Alpha", folder: "" },
@@ -319,9 +320,8 @@ describe("colonne Claude Code : un tour", () => {
     send("Bonjour");
     workspacePath = "/Users/moi/Travail";
     column.follow();
-    expect(shown()).toEqual([CLAUDE_TEXTS.empty(), CLAUDE_TEXTS.otherTabRunning()]);
     announce({ kind: "message", agent: null, text: "Fait" });
-    expect(shown()).toEqual([CLAUDE_TEXTS.empty(), CLAUDE_TEXTS.otherTabRunning()]);
+    expect(shown()).toEqual([CLAUDE_TEXTS.empty()]);
     workspacePath = "/Users/moi/Notes";
     column.follow();
     expect(shown()).toEqual(["Bonjour", "Fait", "Claude travaille…"]);

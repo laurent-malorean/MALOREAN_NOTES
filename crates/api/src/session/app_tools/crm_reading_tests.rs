@@ -49,7 +49,7 @@ pub(super) fn clients() -> Session {
 }
 
 fn read_with(session: &Session, arguments: Value) -> Value {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     found(session, tools.key().as_str(), "read_crm", arguments)
 }
 
@@ -58,7 +58,7 @@ fn read(session: &Session) -> Value {
 }
 
 fn unread(session: &Session, arguments: Value) -> String {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     refused(session, tools.key().as_str(), "read_crm", arguments)
 }
 

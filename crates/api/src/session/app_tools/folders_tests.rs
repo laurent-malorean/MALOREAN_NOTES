@@ -14,13 +14,13 @@ use crate::session::Session;
 
 /// Joue `tool` pendant un tour ; rend ce qu'il rend, lu en JSON.
 pub(super) fn call(session: &Session, tool: &str, arguments: Value) -> Value {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     found(session, tools.key().as_str(), tool, arguments)
 }
 
 /// Joue `tool`, qui échoue ; rend pourquoi.
 pub(super) fn fails(session: &Session, tool: &str, arguments: Value) -> String {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     refused(session, tools.key().as_str(), tool, arguments)
 }
 

@@ -8,13 +8,13 @@ use crate::session::Session;
 
 /// Joue `tool` avec `arguments` pendant un tour ; rend ce qu'il rend, lu en JSON.
 fn done(session: &Session, tool: &str, arguments: serde_json::Value) -> serde_json::Value {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     found(session, tools.key().as_str(), tool, arguments)
 }
 
 /// Joue `tool`, qui échoue ; rend pourquoi.
 fn failed(session: &Session, tool: &str, arguments: serde_json::Value) -> String {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     refused(session, tools.key().as_str(), tool, arguments)
 }
 

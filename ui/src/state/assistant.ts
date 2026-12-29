@@ -80,7 +80,6 @@ export interface AssistantTexts {
   inputLabel(): string;
   checking(): string;
   working(): string;
-  otherTabRunning(): string;
   empty(): string;
   failed(reason: string): string;
   webHeldBack(): string;
@@ -114,7 +113,6 @@ export const CLAUDE_TEXTS: AssistantTexts = {
   inputLabel: () => t("claude-message-etiquette"),
   checking: () => t("claude-verification"),
   working: () => t("claude-travaille"),
-  otherTabRunning: () => t("claude-autre-onglet-repond"),
   empty: () => t("claude-vide"),
   failed: (raison) => t("claude-echec", { raison }),
   webHeldBack: () => t("claude-garde-fou-web"),
@@ -148,7 +146,6 @@ export const CODEX_TEXTS: AssistantTexts = {
   inputLabel: () => t("codex-message-etiquette"),
   checking: () => t("codex-verification"),
   working: () => t("codex-travaille"),
-  otherTabRunning: () => t("codex-autre-onglet-repond"),
   empty: () => t("codex-vide"),
   failed: (raison) => t("codex-echec", { raison }),
   webHeldBack: () => t("codex-garde-fou-web"),

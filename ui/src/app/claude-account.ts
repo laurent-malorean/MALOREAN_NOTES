@@ -35,14 +35,15 @@ export interface AssistantAccountDeps {
 export interface AccountBackend extends Pick<typeof Bridge, "copyPlainText" | "errorMessage"> {
   logOut(): Promise<null>;
   logIn(): Promise<null>;
-  stop(): Promise<null>;
+  /** Arrête le tour `turn` ; `null` annule la connexion en cours. */
+  stop(turn: number | null): Promise<null>;
   onSignIn(handler: (address: string) => void): Promise<unknown>;
 }
 
 export interface Account {
   /** Montre le compte que donne la vérification de la connexion ; `null` : en cours. */
   showStatus(status: AssistantStatus | null): void;
-  /** Suit le tour en cours : rien n'est possible pendant que Claude répond. */
+  /** Suit les tours en cours : rien n'est possible pendant que Claude répond, dans un onglet ou un autre. */
   turnRunning(running: boolean): void;
 }
 
@@ -90,7 +91,7 @@ export function createAssistantAccount(
   };
   const cancelLogin = () => {
     cancelled = true;
-    backend.stop().catch(deps.error);
+    backend.stop(null).catch(deps.error);
   };
   const copyAddress = (address: string) => void backend.copyPlainText(address).catch(deps.error);
   const show = createAccountView(

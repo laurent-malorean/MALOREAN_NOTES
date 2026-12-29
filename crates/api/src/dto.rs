@@ -27,6 +27,7 @@ mod menu;
 mod mind_map;
 mod reporting;
 mod templates;
+mod turn_event;
 mod turn_settings;
 mod voice;
 mod warnings;
@@ -89,6 +90,7 @@ pub use mind_map::{
 };
 pub use reporting::{ReportingSettingsItem, WeeklyReportingItem};
 pub use templates::TemplatesFolderItem;
+pub use turn_event::{TurnEventItem, TurnStartItem};
 pub use turn_settings::{ClaudeModelItem, EffortItem, TurnSettingsItem};
 pub(crate) use turn_settings::{continued_conversation, turn_settings};
 pub use voice::{

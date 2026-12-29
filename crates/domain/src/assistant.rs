@@ -4,13 +4,33 @@
 
 use crate::claude::{ActionKind, ChangesAfterWeb, ClaudeEvent};
 
-/// Un assistant, chacun dans sa colonne, avec son propre tour.
+/// Un assistant, chacun dans sa colonne, avec ses propres tours.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Assistant {
     /// Claude Code, d'Anthropic (fiche 0032).
     ClaudeCode,
     /// Codex, d'OpenAI (fiche 0176).
     Codex,
+}
+
+/// Le numéro d'un tour, donné par l'interface quand le tour commence : plusieurs conversations du
+/// même assistant peuvent répondre en même temps (fiche 0195), il dit laquelle annonce un événement
+/// et laquelle arrêter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct TurnId(u64);
+
+impl TurnId {
+    /// Le tour de numéro `number`.
+    #[must_use]
+    pub const fn new(number: u64) -> Self {
+        Self(number)
+    }
+
+    /// Son numéro.
+    #[must_use]
+    pub const fn number(self) -> u64 {
+        self.0
+    }
 }
 
 /// Ce que lit l'assistant quand le garde-fou du web retient une création ou une modification ;
@@ -89,6 +109,11 @@ pub fn file_change_decision(all_inside: bool, watch: &WebWatch) -> FileChangeDec
 mod tests {
     use super::*;
     use crate::claude::{ActionId, ClaudeAction};
+
+    #[test]
+    fn a_turn_keeps_its_number() {
+        assert_eq!(TurnId::new(7).number(), 7);
+    }
 
     fn started(kind: ActionKind) -> ClaudeEvent {
         ClaudeEvent::ActionStarted {

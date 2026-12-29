@@ -15,7 +15,6 @@ claude-envoyer-aide = Envoyer (Entrée)
 claude-verification = Vérification de Claude Code…
 claude-travaille = Claude travaille…
 claude-reponse-arretee = Réponse arrêtée
-claude-autre-onglet-repond = Claude répond dans un autre onglet de conversation : attendez la fin de sa réponse, ou arrêtez-la depuis cet onglet, pour envoyer un message ici.
 claude-vide = Demandez à Claude de lire, créer ou modifier les notes de cet espace de travail.
 claude-echec = Claude n'a pas pu répondre : { $raison }
 claude-notes-jointes-message = Notes jointes : { $notes }

@@ -7,6 +7,7 @@ import { createClaudeParts } from "./claude-parts";
 
 function setup() {
   const log: string[] = [];
+  let lastTurn = 0;
   const announce: Record<string, (event: ClaudeEventItem) => void> = {};
   const root = document.createElement("div");
   document.body.replaceChildren(root);
@@ -16,9 +17,12 @@ function setup() {
   const parts = createClaudeParts({
     backend: {
       claudeStatus: async () => ({ kind: "ready", email: "moi@example.com", organization: "Moi" }),
-      sendToClaude: () => new Promise(() => undefined),
+      sendToClaude: (turn) => ((lastTurn = turn), new Promise(() => undefined)),
       stopClaude: async () => null,
-      onClaudeEvent: async (handler) => ((announce["claude"] = handler), () => undefined),
+      onClaudeEvent: async (handler) => (
+        (announce["claude"] = (event) => handler(lastTurn, event)),
+        () => undefined
+      ),
       errorMessage: (error) => String(error),
       listAllNotes: async () => [],
       logOutOfClaude: async () => null,
@@ -50,9 +54,12 @@ function setup() {
         { kind: "ready", email: null, plan: null }
       ),
       codexModels: async () => [],
-      sendToCodex: () => new Promise(() => undefined),
+      sendToCodex: (turn) => ((lastTurn = turn), new Promise(() => undefined)),
       stopCodex: async () => null,
-      onCodexEvent: async (handler) => ((announce["codex"] = handler), () => undefined),
+      onCodexEvent: async (handler) => (
+        (announce["codex"] = (event) => handler(lastTurn, event)),
+        () => undefined
+      ),
       logOutOfCodex: async () => null,
       logInToCodex: async () => null,
       onCodexSignIn: async () => () => undefined,

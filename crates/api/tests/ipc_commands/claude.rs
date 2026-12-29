@@ -13,6 +13,7 @@ use application::testing::waiting::{OnDrop, wait_until};
 use application::testing::{
     FakeClaudeCode, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore,
 };
+use domain::assistant::TurnId;
 use domain::claude::{
     ChangesAfterWeb, ClaudeEvent, ClaudeModel, ConversationId, Effort, TurnOutcome, TurnSettings,
     TurnSummary,
@@ -116,15 +117,15 @@ fn each_event_of_a_turn_reaches_the_interface_under_the_names_it_uses() {
     let answer = call(
         &window,
         "send_to_claude",
-        json!({ "message": "Salut", "conversation": null, "settings": { "model": null, "effort": null }, "changesAllowed": false }),
+        json!({ "turn": { "id": 1, "conversation": null }, "message": "Salut", "settings": { "model": null, "effort": null }, "changesAllowed": false }),
     );
     assert_eq!(answer, Ok(Value::Null));
     assert_eq!(
         *received.lock().unwrap(),
         [
-            json!({ "kind": "conversationStarted", "conversation": "c1" }),
-            json!({ "kind": "message", "agent": null, "text": "Bonjour !" }),
-            json!({ "kind": "summary", "failure": null, "durationMs": 1500, "tokens": 20 }),
+            json!({ "turn": 1, "event": { "kind": "conversationStarted", "conversation": "c1" } }),
+            json!({ "turn": 1, "event": { "kind": "message", "agent": null, "text": "Bonjour !" } }),
+            json!({ "turn": 1, "event": { "kind": "summary", "failure": null, "durationMs": 1500, "tokens": 20 } }),
         ]
     );
     assert_eq!(claude.requests()[0].3, "Salut");
@@ -141,8 +142,8 @@ fn the_conversation_of_the_tab_is_continued_with_the_settings_of_the_turn() {
         &window,
         "send_to_claude",
         json!({
+            "turn": { "id": 1, "conversation": "c1" },
             "message": "Deux",
-            "conversation": "c1",
             "settings": { "model": "opus", "effort": "max" },
             "changesAllowed": true,
         }),
@@ -169,7 +170,7 @@ fn a_conversation_unlike_those_of_claude_code_is_refused_before_any_turn() {
     let refused = call(
         &window,
         "send_to_claude",
-        json!({ "message": "Un", "conversation": "--help", "settings": { "model": null, "effort": null }, "changesAllowed": false }),
+        json!({ "turn": { "id": 1, "conversation": "--help" }, "message": "Un", "settings": { "model": null, "effort": null }, "changesAllowed": false }),
     );
     assert_eq!(
         refused,
@@ -190,7 +191,7 @@ fn a_turn_without_a_workspace_answers_why_and_stopping_changes_nothing() {
     let refused = call(
         &without,
         "send_to_claude",
-        json!({ "message": "Salut", "conversation": null, "settings": { "model": null, "effort": null }, "changesAllowed": false }),
+        json!({ "turn": { "id": 1, "conversation": null }, "message": "Salut", "settings": { "model": null, "effort": null }, "changesAllowed": false }),
     )
     .unwrap_err();
     assert_eq!(
@@ -251,16 +252,25 @@ fn a_running_turn_stops_under_the_name_used_by_the_interface() {
     std::thread::scope(|scope| {
         // Le faux tour s'arrête même si le test échoue avant : le test échoue au lieu d'attendre
         // sans fin.
-        let _stops = OnDrop(|| application::ClaudeCode::stop(&*claude));
+        let _stops = OnDrop(|| application::ClaudeCode::stop(&*claude, Some(TurnId::new(1))));
         let running = scope.spawn(|| {
             call(
                 &window,
                 "send_to_claude",
-                json!({ "message": "Un", "conversation": null, "settings": { "model": null, "effort": null }, "changesAllowed": false }),
+                json!({ "turn": { "id": 1, "conversation": null }, "message": "Un", "settings": { "model": null, "effort": null }, "changesAllowed": false }),
             )
         });
         wait_until("le tour demandé", || !claude.requests().is_empty());
-        assert_eq!(call(&window, "stop_claude", json!({})), Ok(Value::Null));
+        // Arrêter un autre tour laisse celui-ci.
+        assert_eq!(
+            call(&window, "stop_claude", json!({ "turn": 2 })),
+            Ok(Value::Null)
+        );
+        assert!(!running.is_finished());
+        assert_eq!(
+            call(&window, "stop_claude", json!({ "turn": 1 })),
+            Ok(Value::Null)
+        );
         wait_until("le tour arrêté", || running.is_finished());
         assert_eq!(
             running.join().unwrap(),
@@ -342,9 +352,16 @@ fn the_answer_of_the_interface_reaches_the_tool_that_asked_what_the_user_is_look
     let viewed = std::thread::scope(|scope| {
         // Le faux tour s'arrête même si le test échoue avant : le test échoue au lieu d'attendre
         // sans fin.
-        let _stops = OnDrop(|| application::ClaudeCode::stop(&*claude));
-        let turn = scope
-            .spawn(|| session.send_to_claude("Bonjour", None, TurnSettings::default(), |_| {}));
+        let _stops = OnDrop(|| application::ClaudeCode::stop(&*claude, Some(TurnId::new(1))));
+        let turn = scope.spawn(|| {
+            session.send_to_claude(
+                TurnId::new(1),
+                "Bonjour",
+                None,
+                TurnSettings::default(),
+                |_| {},
+            )
+        });
         wait_until("la clé des outils", || !claude.tools_keys().is_empty());
         let key = claude.tools_keys()[0]
             .clone()
@@ -363,7 +380,7 @@ fn the_answer_of_the_interface_reaches_the_tool_that_asked_what_the_user_is_look
         );
         wait_until("la réponse de l'outil", || tool.is_finished());
         let viewed = tool.join();
-        session.stop_claude();
+        session.stop_claude(Some(TurnId::new(1)));
         wait_until("le tour arrêté", || turn.is_finished());
         let _ended = turn.join();
         (answer, viewed)

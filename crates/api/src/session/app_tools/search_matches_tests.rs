@@ -16,7 +16,7 @@ fn a_result_gives_the_number_of_occurrences_of_the_words_in_the_whole_note() {
         ("loin.md", &format!("# Loin\ntomy {long} TOMY")),
         ("autre.md", "# Autre\nrien"),
     ]);
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     let key = tools.key().as_str();
 
     let result = found(&session, key, "search_notes", json!({ "query": "tomy" }));
@@ -42,7 +42,7 @@ fn the_real_shape_of_a_result_carries_matches_next_to_the_excerpt() {
         "a.md",
         "---\ntags: [maison]\n---\n# Alpha\ndu pain frais, Pain",
     )]);
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     let key = tools.key().as_str();
 
     let result = found(&session, key, "search_notes", json!({ "query": "pain" }));
@@ -57,7 +57,7 @@ fn the_real_shape_of_a_result_carries_matches_next_to_the_excerpt() {
 #[test]
 fn without_words_there_is_no_count() {
     let session = opened(&[("a.md", "---\ntags: [maison]\n---\n# Alpha\npain")]);
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     let key = tools.key().as_str();
 
     for arguments in [
@@ -74,7 +74,7 @@ fn without_words_there_is_no_count() {
 #[test]
 fn a_tag_filter_does_not_stop_the_count() {
     let session = opened(&[("a.md", "---\ntags: [maison]\n---\n# Alpha\npain pain")]);
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     let key = tools.key().as_str();
 
     let result = found(
@@ -93,7 +93,7 @@ fn a_mind_map_node_gives_its_count_too() {
         "carte.md",
         "---\ntype: carte-mentale\n---\n# Carte\n\n- Racine\n  - Anatomy et tomy\n",
     )]);
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     let key = tools.key().as_str();
 
     let result = found(&session, key, "search_notes", json!({ "query": "tomy" }));

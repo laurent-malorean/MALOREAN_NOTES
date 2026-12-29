@@ -11,13 +11,13 @@ use std::sync::{Mutex, PoisonError};
 
 use application::{AssistantError, ClaudeAccount, ClaudeCode, ClaudeStatus, ClaudeTurn};
 use domain::app_tools::APP_TOOLS_SERVER;
-use domain::assistant::Assistant;
+use domain::assistant::{Assistant, TurnId};
 use domain::claude::ChangesAfterWeb;
 use domain::claude::ClaudeEvent;
 use domain::external_servers::{ExternalServer, ServerName};
 use serde_json::Value;
 
-use crate::assistant_program::{AppToolsRelay, AssistantProgram, assistant_command};
+use crate::assistant_program::{AppToolsRelay, AssistantProgram, Ended, assistant_command};
 use crate::claude_launch::{ARTIFACT_SWITCH, FORWARD_SUBAGENT_TEXT, Launch, arguments};
 use crate::claude_server_access::{ServerAccess, list_servers, mcp_config};
 use crate::claude_stream::StreamReader;
@@ -136,7 +136,7 @@ fn web_guard(
 /// Claude Code, par le programme `claude` installé sur le Mac.
 #[derive(Debug)]
 pub struct ClaudeCodeCli {
-    /// Le programme `claude`, un seul en cours à la fois (tour ou connexion).
+    /// Le programme `claude`, un par tour en cours.
     program: AssistantProgram,
     /// Le relais des outils de l'application, s'ils peuvent être offerts.
     relay: Option<AppToolsRelay>,
@@ -214,6 +214,7 @@ impl ClaudeCodeCli {
     fn start(
         &self,
         ClaudeTurn {
+            id,
             workspace,
             conversation,
             settings,
@@ -264,14 +265,14 @@ impl ClaudeCodeCli {
             forward_subagent_text,
             access: &access,
         };
-        let (mut stdin, stdout) = self.program.launch(|command| {
+        let (mut stdin, stdout) = self.program.launch(Some(id), |command| {
             command
                 .args(arguments(&launch))
                 .env(ARTIFACT_SWITCH.0, ARTIFACT_SWITCH.1)
                 .current_dir(workspace.as_str())
                 .stderr(Stdio::piped());
         })?;
-        self.program.read_reason();
+        self.program.read_reason(id);
         // Un programme qui s'arrête sans tout lire ne garde pas le message : sa fin, lue sur sa
         // sortie, dit ce qu'il en est.
         #[expect(clippy::unused_result_ok, reason = "sa fin, lue sur sa sortie, le dit")]
@@ -280,9 +281,8 @@ impl ClaudeCodeCli {
     }
 
     /// Attend la fin du programme du tour et dit comment le tour s'est terminé.
-    fn finish(&self, summarized: bool) -> Result<(), AssistantError> {
-        let succeeded = self.program.wait()?;
-        let reason = self.program.reason();
+    fn finish(&self, turn: TurnId, summarized: bool) -> Result<(), AssistantError> {
+        let Ended { succeeded, reason } = self.program.wait(Some(turn))?;
         if succeeded || summarized {
             Ok(())
         } else {
@@ -357,6 +357,7 @@ impl ClaudeCode for ClaudeCodeCli {
         on_event: &mut dyn FnMut(ClaudeEvent),
     ) -> Result<(), AssistantError> {
         // Le garde-fou vit jusqu'à la fin du tour : son dossier est effacé avec lui.
+        let id = turn.id;
         let (stdout, _guard) = self.start(turn, message)?;
         let mut summarized = false;
         let mut reader = StreamReader::default();
@@ -366,10 +367,10 @@ impl ClaudeCode for ClaudeCodeCli {
                 on_event(event);
             }
         }
-        self.finish(summarized)
+        self.finish(id, summarized)
     }
 
-    fn stop(&self) {
-        self.program.stop();
+    fn stop(&self, turn: Option<TurnId>) {
+        self.program.stop(turn);
     }
 }

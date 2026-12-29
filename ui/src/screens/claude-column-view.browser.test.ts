@@ -149,13 +149,6 @@ describe("colonne Claude Code : le garde-fou du web", () => {
     view.render(idle(user, { ...held, state: "refused" }), "/Notes");
     expect(find(".claude-held-back")).toBeNull();
   });
-
-  it("pendant le tour d'un autre onglet de conversation, l'autorisation attend", () => {
-    view.render(idle(user, held), "/Notes", true);
-    expect(find<HTMLButtonElement>(".claude-allow-changes").disabled).toBe(true);
-    view.render(idle(user, held), "/Notes");
-    expect(find<HTMLButtonElement>(".claude-allow-changes").disabled).toBe(false);
-  });
 });
 
 describe("colonne Claude Code : les onglets de conversation", () => {
@@ -173,26 +166,23 @@ describe("colonne Claude Code : les onglets de conversation", () => {
     expect(log).toEqual(["montrer 2", "fermer 1"]);
   });
 
-  it("pendant le tour d'un autre onglet, rien ne part d'ici et la colonne dit pourquoi", () => {
-    view.render(NEW_CONVERSATION, "/Notes", true);
-    expect(shown()).toEqual([emptyText(), CLAUDE_TEXTS.otherTabRunning()]);
-    expect(find(".claude-other-tab").textContent).toBe(CLAUDE_TEXTS.otherTabRunning());
-    expect(CLAUDE_TEXTS.otherTabRunning()).toBe(
-      "Claude répond dans un autre onglet de conversation : attendez la fin de sa réponse, ou arrêtez-la depuis cet onglet, pour envoyer un message ici.",
-    );
-    expect(button("send").hidden).toBe(false);
-    expect(button("send").disabled).toBe(true);
-    expect(input().disabled).toBe(false);
-    input().value = "Plus tard";
-    press("Enter");
-    button("send").click();
-    expect(log).toEqual([]);
-    expect(input().value).toBe("Plus tard");
-    view.showUnavailable(null);
-    expect(button("send").disabled).toBe(true);
-    view.render(NEW_CONVERSATION, "/Notes");
-    expect(button("send").disabled).toBe(false);
-    expect(find(".claude-other-tab")).toBeNull();
+  it("le brouillon se lit et se remplace ; la zone reprend sa hauteur", () => {
+    input().value = "Un";
+    expect(view.draft()).toBe("Un");
+    input().style.height = "1px";
+    view.showDraft("Deux\nlignes");
+    expect(input().value).toBe("Deux\nlignes");
+    expect(input().style.height).not.toBe("1px");
+  });
+
+  it("une conversation inchangée n'est pas redessinée ; dans un autre espace de travail, si", () => {
+    const conversation = idle({ kind: "user", text: "Un", notes: [] });
+    view.render(conversation, "/Notes");
+    const message = find(".claude-user");
+    view.render(conversation, "/Notes");
+    expect(find(".claude-user")).toBe(message);
+    view.render(conversation, "/Travail");
+    expect(find(".claude-user")).not.toBe(message);
   });
 });
 

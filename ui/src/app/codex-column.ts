@@ -51,9 +51,9 @@ function codexBackend(
       if (status.kind === "ready") catalog.known(await backend.codexModels().catch(() => []));
       return status;
     },
-    send: (message, conversation, settings, allowed) =>
-      backend.sendToCodex(message, conversation, settings, allowed),
-    stop: () => backend.stopCodex(),
+    send: (turn, message, conversation, settings, allowed) =>
+      backend.sendToCodex(turn, message, conversation, settings, allowed),
+    stop: (turn) => backend.stopCodex(turn),
     onEvent: (handler) => backend.onCodexEvent(handler),
     logOut: () => backend.logOutOfCodex(),
     logIn: () => backend.logInToCodex(),

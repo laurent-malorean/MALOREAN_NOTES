@@ -1,7 +1,7 @@
 //! Contrat de session commun aux deux colonnes d'assistant (fiche 0190) : chaque test est joué
 //! sur la colonne Claude Code et sur la colonne Codex, chacune avec son faux assistant.
 
-use std::sync::{Arc, mpsc};
+use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
@@ -10,6 +10,7 @@ use application::testing::{
     FakeClaudeCode, FakeCodex, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore,
 };
 use application::{ClaudeCode, Codex};
+use domain::assistant::TurnId;
 use domain::claude::{
     ActionId, ActionKind, ActionOutcome, ClaudeAction, ConversationId, TurnOutcome, TurnSettings,
     TurnSummary,
@@ -21,6 +22,10 @@ use crate::ActionKindItem;
 
 const NOTES: &str = "/Users/moi/Notes";
 
+/// Le tour joué par défaut, et un autre joué en même temps.
+const FIRST: TurnId = TurnId::new(1);
+const SECOND: TurnId = TurnId::new(2);
+
 /// Une colonne d'assistant, avec son faux assistant.
 trait Column: Sync {
     /// L'assistant de la colonne.
@@ -31,14 +36,15 @@ trait Column: Sync {
     fn send(
         &self,
         session: &Session,
+        turn: TurnId,
         message: &str,
         conversation: Option<&ConversationId>,
         on_event: &mut dyn FnMut(ClaudeEventItem),
     ) -> Result<(), ApiError>;
-    /// Arrête le tour de la colonne, par la session.
-    fn stop(&self, session: &Session);
+    /// Arrête le tour `turn` de la colonne, par la session.
+    fn stop(&self, session: &Session, turn: TurnId);
     /// Arrête le faux assistant lui-même.
-    fn halt(&self);
+    fn halt(&self, turn: TurnId);
     /// Les tours reçus par le faux assistant : espace de travail, conversation, message.
     fn requests(&self) -> Vec<(String, Option<String>, String)>;
 }
@@ -71,19 +77,26 @@ impl Column for ClaudeColumn {
     fn send(
         &self,
         session: &Session,
+        turn: TurnId,
         message: &str,
         conversation: Option<&ConversationId>,
         on_event: &mut dyn FnMut(ClaudeEventItem),
     ) -> Result<(), ApiError> {
-        session.send_to_claude(message, conversation, TurnSettings::default(), on_event)
+        session.send_to_claude(
+            turn,
+            message,
+            conversation,
+            TurnSettings::default(),
+            on_event,
+        )
     }
 
-    fn stop(&self, session: &Session) {
-        session.stop_claude();
+    fn stop(&self, session: &Session, turn: TurnId) {
+        session.stop_claude(Some(turn));
     }
 
-    fn halt(&self) {
-        ClaudeCode::stop(&*self.0);
+    fn halt(&self, turn: TurnId) {
+        ClaudeCode::stop(&*self.0, Some(turn));
     }
 
     fn requests(&self) -> Vec<(String, Option<String>, String)> {
@@ -120,20 +133,21 @@ impl Column for CodexColumn {
     fn send(
         &self,
         session: &Session,
+        turn: TurnId,
         message: &str,
         conversation: Option<&ConversationId>,
         on_event: &mut dyn FnMut(ClaudeEventItem),
     ) -> Result<(), ApiError> {
         let settings = CodexTurnSettings::default();
-        session.send_to_codex(message, conversation, &settings, on_event)
+        session.send_to_codex(turn, message, conversation, &settings, on_event)
     }
 
-    fn stop(&self, session: &Session) {
-        session.stop_codex();
+    fn stop(&self, session: &Session, turn: TurnId) {
+        session.stop_codex(Some(turn));
     }
 
-    fn halt(&self) {
-        Codex::stop(&*self.0);
+    fn halt(&self, turn: TurnId) {
+        Codex::stop(&*self.0, Some(turn));
     }
 
     fn requests(&self) -> Vec<(String, Option<String>, String)> {
@@ -186,7 +200,7 @@ fn turn(
     message: &str,
 ) -> (Result<(), ApiError>, Vec<ClaudeEventItem>) {
     let mut items = Vec::new();
-    let end = column.send(session, message, None, &mut |item| items.push(item));
+    let end = column.send(session, FIRST, message, None, &mut |item| items.push(item));
     (end, items)
 }
 
@@ -291,7 +305,7 @@ fn without_its_assistant_the_turn_says_it_is_missing() {
             AssistantError::Missing(column.assistant()).to_string()
         );
         // Arrêter sans assistant ne change rien.
-        column.stop(&session);
+        column.stop(&session, FIRST);
     }
 }
 
@@ -300,7 +314,9 @@ fn the_conversation_named_by_the_interface_is_continued() {
     for column in columns(&[started("c1"), summary()], false) {
         let session = opened(&*column);
         let c7 = ConversationId::new("c7").unwrap();
-        column.send(&session, "Un", Some(&c7), &mut |_| {}).unwrap();
+        column
+            .send(&session, FIRST, "Un", Some(&c7), &mut |_| {})
+            .unwrap();
         turn(&*column, &session, "Deux").0.unwrap();
         let conversations: Vec<_> = column
             .requests()
@@ -312,39 +328,44 @@ fn the_conversation_named_by_the_interface_is_continued() {
 }
 
 #[test]
-fn a_running_turn_is_alone_and_stops_on_request() {
+fn two_conversations_answer_at_once_and_each_stops_on_request() {
     for column in columns(&[started("c1")], true) {
         let column = &*column;
         let session = opened(column);
-        let (sender, received) = mpsc::channel();
         thread::scope(|scope| {
-            // Le faux tour s'arrête même si le test échoue avant : le test échoue au lieu
+            // Les faux tours s'arrêtent même si le test échoue avant : le test échoue au lieu
             // d'attendre sans fin.
-            let _stops = OnDrop(|| column.halt());
-            let running = scope.spawn(|| {
-                column.send(&session, "Bonjour", None, &mut |item| {
-                    sender.send(item).unwrap();
+            let _stops = OnDrop(|| [FIRST, SECOND].into_iter().for_each(|id| column.halt(id)));
+            let play = |id| {
+                let session = &session;
+                scope.spawn(move || {
+                    let mut items = Vec::new();
+                    let end = column.send(session, id, "Bonjour", None, &mut |item| {
+                        items.push(item);
+                    });
+                    (end.unwrap_err().message, items)
                 })
-            });
-            wait_until("le tour demandé", || !column.requests().is_empty());
+            };
+            let first = play(FIRST);
+            wait_until("le premier tour demandé", || column.requests().len() == 1);
+            let second = play(SECOND);
+            wait_until("le second tour demandé", || column.requests().len() == 2);
             let (busy, _) = turn(column, &session, "Encore");
-            column.stop(&session);
-            wait_until("le tour arrêté", || running.is_finished());
             assert_eq!(
                 busy.unwrap_err().message,
                 AssistantError::Busy(column.assistant()).to_string()
             );
-            assert_eq!(
-                running.join().unwrap().unwrap_err().message,
-                AssistantError::Stopped(column.assistant()).to_string()
-            );
+            let stopped = AssistantError::Stopped(column.assistant()).to_string();
+            let conversation = "c1".to_owned();
+            let announced = vec![ClaudeEventItem::ConversationStarted { conversation }];
+            column.stop(&session, FIRST);
+            wait_until("le premier tour arrêté", || first.is_finished());
+            assert!(!second.is_finished());
+            assert_eq!(first.join().unwrap(), (stopped.clone(), announced.clone()));
+            column.stop(&session, SECOND);
+            wait_until("le second tour arrêté", || second.is_finished());
+            assert_eq!(second.join().unwrap(), (stopped, announced));
         });
-        drop(sender);
-        let conversation = "c1".to_owned();
-        assert_eq!(
-            received.try_iter().collect::<Vec<_>>(),
-            [ClaudeEventItem::ConversationStarted { conversation }]
-        );
     }
 }
 

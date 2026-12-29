@@ -6,7 +6,7 @@ use std::sync::mpsc;
 use std::thread;
 
 use domain::app_tools::AppToolsKey;
-use domain::assistant::Assistant;
+use domain::assistant::{Assistant, TurnId};
 use domain::claude::{
     ChangesAfterWeb, ClaudeEvent, ClaudeModel, ConversationId, Effort, TurnSettings,
 };
@@ -19,6 +19,8 @@ use crate::{AssistantError, ClaudeCode, ClaudeTurn, Codex, CodexTurn, WorkspaceL
 /// Un tour demandé par le contrat, quel que soit l'assistant.
 #[derive(Debug, Clone, Copy)]
 pub(super) struct ContractTurn<'a> {
+    /// Le numéro du tour.
+    pub(super) id: TurnId,
     /// L'espace de travail où le tour est joué.
     pub(super) workspace: &'a WorkspaceLocation,
     /// La conversation continuée ; aucune en commence une neuve.
@@ -48,8 +50,8 @@ pub(super) trait AssistantTurns: Sync {
         on_event: &mut dyn FnMut(ClaudeEvent),
     ) -> Result<(), AssistantError>;
 
-    /// Arrête le tour en cours.
-    fn halt(&self);
+    /// Arrête le tour `turn` ; sans tour, la connexion.
+    fn halt(&self, turn: Option<TurnId>);
 }
 
 impl AssistantTurns for &dyn ClaudeCode {
@@ -73,6 +75,7 @@ impl AssistantTurns for &dyn ClaudeCode {
         };
         self.send(
             ClaudeTurn {
+                id: turn.id,
                 workspace: turn.workspace,
                 conversation: turn.conversation,
                 settings,
@@ -84,8 +87,8 @@ impl AssistantTurns for &dyn ClaudeCode {
         )
     }
 
-    fn halt(&self) {
-        self.stop();
+    fn halt(&self, turn: Option<TurnId>) {
+        self.stop(turn);
     }
 }
 
@@ -110,6 +113,7 @@ impl AssistantTurns for &dyn Codex {
         };
         self.send(
             CodexTurn {
+                id: turn.id,
                 workspace: turn.workspace,
                 conversation: turn.conversation,
                 settings: &settings,
@@ -121,8 +125,8 @@ impl AssistantTurns for &dyn Codex {
         )
     }
 
-    fn halt(&self) {
-        self.stop();
+    fn halt(&self, turn: Option<TurnId>) {
+        self.stop(turn);
     }
 }
 
@@ -146,12 +150,19 @@ pub(super) fn assistant_turns_contract(cases: &AssistantCases<'_>) {
     a_turn_offering_the_app_tools_gives_every_event_in_order(cases);
     a_turn_offering_servers_gives_every_event_in_order(cases);
     stopping_without_a_turn_changes_nothing(cases);
-    a_running_turn_is_alone_and_stops_on_request(cases);
+    several_turns_run_at_once_and_each_stops_on_request(cases);
 }
+
+/// Le tour joué par défaut.
+const FIRST: TurnId = TurnId::new(1);
+
+/// Un autre tour, joué en même temps.
+const SECOND: TurnId = TurnId::new(2);
 
 /// Un tour neuf, aux réglages par défaut, sans outils ni serveurs.
 const fn plain(workspace: &WorkspaceLocation) -> ContractTurn<'_> {
     ContractTurn {
+        id: FIRST,
         workspace,
         conversation: None,
         chosen_settings: false,
@@ -232,26 +243,46 @@ fn a_turn_offering_servers_gives_every_event_in_order(cases: &AssistantCases<'_>
 }
 
 fn stopping_without_a_turn_changes_nothing(cases: &AssistantCases<'_>) {
-    cases.replaying.halt();
+    cases.replaying.halt(None);
+    cases.replaying.halt(Some(FIRST));
     gives_every_event_in_order(cases, plain(cases.workspace));
 }
 
-fn a_running_turn_is_alone_and_stops_on_request(cases: &AssistantCases<'_>) {
+fn several_turns_run_at_once_and_each_stops_on_request(cases: &AssistantCases<'_>) {
     let assistant = cases.hanging.assistant();
-    let (sender, received) = mpsc::channel();
+    let (first_sender, first_received) = mpsc::channel();
+    let (second_sender, second_received) = mpsc::channel();
+    let second_turn = ContractTurn {
+        id: SECOND,
+        ..plain(cases.workspace)
+    };
     thread::scope(|scope| {
-        let running = scope.spawn(|| {
+        let first = scope.spawn(|| {
             cases.hanging.play(plain(cases.workspace), &mut |event| {
-                sender.send(event).unwrap()
+                first_sender.send(event).unwrap();
             })
         });
-        received.recv_timeout(WAITING_LIMIT).unwrap();
-        let second = played(cases.hanging, plain(cases.workspace));
-        cases.hanging.halt();
-        assert_eq!(second, (Err(AssistantError::Busy(assistant)), Vec::new()));
-        assert_eq!(
-            running.join().unwrap(),
-            Err(AssistantError::Stopped(assistant))
-        );
+        first_received.recv_timeout(WAITING_LIMIT).unwrap();
+        // Un autre tour commence et répond pendant le premier ; le même tour, non.
+        let second = scope.spawn(|| {
+            cases.hanging.play(second_turn, &mut |event| {
+                second_sender.send(event).unwrap();
+            })
+        });
+        let answered = second_received.recv_timeout(WAITING_LIMIT);
+        let again = played(cases.hanging, plain(cases.workspace));
+        // Annuler une connexion n'arrête aucun tour ; arrêter un tour laisse l'autre.
+        cases.hanging.halt(None);
+        let first_untouched = !first.is_finished();
+        cases.hanging.halt(Some(FIRST));
+        let first_end = first.join().unwrap();
+        let second_untouched = !second.is_finished();
+        cases.hanging.halt(Some(SECOND));
+        let second_end = second.join().unwrap();
+        assert!(answered.is_ok());
+        assert_eq!(again, (Err(AssistantError::Busy(assistant)), Vec::new()));
+        assert!(first_untouched && second_untouched);
+        assert_eq!(first_end, Err(AssistantError::Stopped(assistant)));
+        assert_eq!(second_end, Err(AssistantError::Stopped(assistant)));
     });
 }

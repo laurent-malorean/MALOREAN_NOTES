@@ -19,29 +19,29 @@ describe("pont vers Rust : Codex (fiche 0176)", () => {
 
   it("envoie un message avec ses réglages, et arrête le tour", async () => {
     const calls = recordCalls(null);
-    await bridge.sendToCodex("Bonjour", "fil-1", { model: "gpt-5.5", effort: "low" }, true);
-    await bridge.stopCodex();
+    await bridge.sendToCodex(7, "Bonjour", "fil-1", { model: "gpt-5.5", effort: "low" }, true);
+    await bridge.stopCodex(7);
     expect(calls).toEqual([
       {
         command: "send_to_codex",
         args: {
+          turn: { id: 7, conversation: "fil-1" },
           message: "Bonjour",
-          conversation: "fil-1",
           settings: { model: "gpt-5.5", effort: "low" },
           changesAllowed: true,
         },
       },
-      { command: "stop_codex", args: {} },
+      { command: "stop_codex", args: { turn: 7 } },
     ]);
   });
 
   it("transmet chaque événement de Codex annoncé par Rust", async () => {
     mockIPC(() => null, { shouldMockEvents: true });
     const received: string[] = [];
-    await bridge.onCodexEvent((event) => received.push(event.kind));
-    await emit("codex-event", { kind: "changedNote", path: "plan.md" });
-    await emit("claude-event", { kind: "changedNote", path: "autre.md" });
-    expect(received).toEqual(["changedNote"]);
+    await bridge.onCodexEvent((turn, event) => received.push(`${turn} ${event.kind}`));
+    await emit("codex-event", { turn: 7, event: { kind: "changedNote", path: "plan.md" } });
+    await emit("claude-event", { turn: 7, event: { kind: "changedNote", path: "autre.md" } });
+    expect(received).toEqual(["7 changedNote"]);
   });
 
   it("déconnecte et connecte Codex, et transmet l'adresse de connexion", async () => {

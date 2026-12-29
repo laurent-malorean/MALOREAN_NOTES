@@ -103,8 +103,8 @@ pub struct Session {
     /// Codex, pour la colonne Codex (fiche 0176).
     codex: Option<Arc<dyn application::Codex>>,
     /// Les outils de l'application, ouverts pendant un tour de la colonne Claude Code ou de la
-    /// colonne Codex : un tour par assistant.
-    tools_turns: Mutex<HashMap<domain::assistant::Assistant, app_tools::ToolsTurn>>,
+    /// colonne Codex : un par tour en cours (fiche 0195).
+    tools_turns: Mutex<Vec<app_tools::ToolsTurn>>,
     /// Ce qui branche une IA extérieure aux outils de l'application (fiche 0056).
     connection: Option<app_tools::Connection>,
     /// L'interface, pour les outils de l'application qui lui montrent une note ou lui demandent

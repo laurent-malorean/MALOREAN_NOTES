@@ -4,8 +4,6 @@ import { waitForNote } from "./journey";
 const WORKSPACE = { "a.md": { content: "# Alpha\nPremière note.", modified: 20 } };
 const TRAVAIL_FOLDER = "/Users/moi/Travail";
 const TRAVAIL = { "b.md": { content: "# Budget\nchiffres", modified: 40 } };
-const OTHER_TAB_RUNNING =
-  "Claude répond dans un autre onglet de conversation : attendez la fin de sa réponse, ou arrêtez-la depuis cet onglet, pour envoyer un message ici.";
 
 async function launch(page: Page, extra: Record<string, string> = {}) {
   const params = new URLSearchParams({
@@ -59,24 +57,36 @@ test("plusieurs conversations à la fois, chacune dans son onglet, à la souris"
   ]);
 });
 
-test("un seul tour à la fois : l'onglet qui répond porte un témoin, les autres refusent d'envoyer", async ({
+test("deux conversations répondent en même temps ; Arrêter ne vise que celle montrée", async ({
   page,
 }) => {
   await launch(page, { claudeTurn: "hanging" });
   await send(page, "Écris un plan");
   await expect(conversation(page).locator(".claude-reply")).toHaveText("Je regarde vos notes.");
   await newConversation(page);
-  await expect(tab(page, "Écris un plan").locator(".claude-tab-running")).toBeVisible();
-  await expect(conversation(page).locator(".claude-other-tab")).toHaveText(OTHER_TAB_RUNNING);
-  await expect(sendButton(page)).toBeDisabled();
+  await expect(sendButton(page)).toBeEnabled();
   await expect(column(page).getByRole("button", { name: "Arrêter" })).toBeHidden();
+  await send(page, "Résume Alpha");
+  await expect(conversation(page).locator(".claude-reply")).toHaveText("Je regarde vos notes.");
+  await expect(tab(page, "Écris un plan").locator(".claude-tab-running")).toBeVisible();
+  await expect(tab(page, "Résume Alpha").locator(".claude-tab-running")).toBeVisible();
   await tab(page, "Écris un plan").click();
   await column(page).getByRole("button", { name: "Arrêter" }).click();
   await expect(conversation(page).locator(".claude-summary")).toHaveText("Réponse arrêtée");
   await expect(tab(page, "Écris un plan").locator(".claude-tab-running")).toHaveCount(0);
+  await expect(tab(page, "Résume Alpha").locator(".claude-tab-running")).toBeVisible();
+  expect(await page.evaluate(() => window.backend.claudeMessages)).toHaveLength(2);
+});
+
+test("le message en cours d'écriture reste dans son onglet", async ({ page }) => {
+  await launch(page, { claudeTurn: "hanging" });
+  await send(page, "Écris un plan");
+  await newConversation(page);
+  await input(page).fill("Pas encore envoyé");
+  await tab(page, "Écris un plan").click();
+  await expect(input(page)).toHaveValue("");
   await tab(page, "Nouvelle conversation").click();
-  await expect(sendButton(page)).toBeEnabled();
-  expect(await page.evaluate(() => window.backend.claudeMessages)).toHaveLength(1);
+  await expect(input(page)).toHaveValue("Pas encore envoyé");
 });
 
 test("fermer l'onglet qui répond arrête sa réponse ; fermer le dernier laisse un onglet vide", async ({

@@ -442,7 +442,7 @@ fn the_key_of_a_turn_of_the_claude_column_is_not_the_key_of_the_connection_and_t
 {
     let Fixture { session, .. } = fixture();
     let key = session.create_connection_key().unwrap();
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
 
     assert!(refused(&asked(&session, tools.key().as_str(), &listing())));
     let turn_reply: Value = serde_json::from_str(

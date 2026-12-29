@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use application::{AssistantError, ClaudeCode, ClaudeStatus, ClaudeTurn};
-use domain::assistant::Assistant;
+use domain::assistant::{Assistant, TurnId};
 use domain::claude::{ConversationId, TurnSettings};
 
 use super::Session;
@@ -38,7 +38,7 @@ impl Session {
         }
     }
 
-    /// Joue un tour : envoie `message` à Claude dans l'espace de travail ouvert, en continuant
+    /// Joue le tour `turn` : envoie `message` à Claude dans l'espace de travail ouvert, en continuant
     /// `conversation` (celle de l'onglet de conversation ; rien en commence une neuve) avec le
     /// modèle et le niveau d'effort de `settings`, et donne à `on_event` chaque événement prêt pour
     /// l'interface dès qu'il arrive, dont le début de la conversation, avec chaque note modifiée
@@ -54,6 +54,7 @@ impl Session {
     /// parti sans bilan.
     pub fn send_to_claude(
         &self,
+        turn: TurnId,
         message: &str,
         conversation: Option<&ConversationId>,
         settings: TurnSettings,
@@ -66,10 +67,11 @@ impl Session {
             |claude, place, on_event| {
                 claude.send(
                     ClaudeTurn {
+                        id: turn,
                         workspace: place.workspace,
                         conversation,
                         settings,
-                        tools: place.tools,
+                        tools: Some(place.tools),
                         servers: place.servers,
                     },
                     message,
@@ -112,11 +114,11 @@ impl Session {
         Ok(())
     }
 
-    /// Arrête le tour en cours, s'il y en a un (ce que Claude a déjà écrit reste écrit), ou
-    /// annule la connexion en cours.
-    pub fn stop_claude(&self) {
+    /// Arrête le tour `turn` s'il est en cours (ce que Claude a déjà écrit reste écrit) ; les autres
+    /// tours continuent. Sans tour, annule la connexion en cours.
+    pub fn stop_claude(&self, turn: Option<TurnId>) {
         if let Some(claude) = &self.claude {
-            claude.stop();
+            claude.stop(turn);
         }
     }
 }
@@ -152,10 +154,10 @@ mod tests {
         };
         let c1 = ConversationId::new("c1").unwrap();
         session
-            .send_to_claude("Un", None, TurnSettings::default(), |_| {})
+            .send_to_claude(TurnId::new(1), "Un", None, TurnSettings::default(), |_| {})
             .unwrap();
         session
-            .send_to_claude("Deux", Some(&c1), opus, |_| {})
+            .send_to_claude(TurnId::new(1), "Deux", Some(&c1), opus, |_| {})
             .unwrap();
         let requests = claude.requests();
         assert_eq!(requests[0].2, TurnSettings::default());

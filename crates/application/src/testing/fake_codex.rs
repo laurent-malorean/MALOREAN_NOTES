@@ -5,7 +5,7 @@ use std::sync::{Mutex, PoisonError};
 use super::fake_assistant::{FakeRunning, FakeSignIn};
 
 use domain::app_tools::AppToolsKey;
-use domain::assistant::Assistant;
+use domain::assistant::{Assistant, TurnId};
 use domain::claude::{ClaudeEvent, ConversationId};
 use domain::codex::CodexTurnSettings;
 use domain::external_servers::{ExternalServer, ServerName};
@@ -201,7 +201,7 @@ impl Codex for FakeCodex {
         message: &str,
         on_event: &mut dyn FnMut(ClaudeEvent),
     ) -> Result<(), AssistantError> {
-        self.running.begin(ME)?;
+        self.running.begin(ME, Some(turn.id))?;
         self.requests
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -217,11 +217,11 @@ impl Codex for FakeCodex {
             during(turn.tools, on_event);
         }
         self.events.iter().cloned().for_each(&mut *on_event);
-        self.running.end(ME, self.hangs)
+        self.running.end(ME, Some(turn.id), self.hangs)
     }
 
-    fn stop(&self) {
-        self.running.stop();
+    fn stop(&self, turn: Option<TurnId>) {
+        self.running.stop(turn);
     }
 }
 
@@ -325,7 +325,7 @@ mod tests {
                 codex.running.is_running()
             });
             assert_eq!(codex.log_out(), Err(AssistantError::Busy(Assistant::Codex)));
-            codex.stop();
+            codex.stop(None);
             assert_eq!(
                 login.join().unwrap(),
                 Err(AssistantError::Stopped(Assistant::Codex))
@@ -368,6 +368,7 @@ mod tests {
         codex
             .send(
                 CodexTurn {
+                    id: TurnId::new(1),
                     workspace: &workspace(),
                     conversation: None,
                     settings: &settings,
