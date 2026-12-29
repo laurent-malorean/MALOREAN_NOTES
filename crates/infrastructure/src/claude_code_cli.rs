@@ -2,6 +2,7 @@
 //! de l'espace de travail, lui écrit le message sur son entrée et lit son flux JSON ligne à ligne
 //! (fiche 0032).
 
+use std::borrow::Cow;
 use std::ffi::OsStr;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
@@ -24,7 +25,7 @@ use crate::web_guard::{WebGuard, hook_settings};
 
 /// Les options de `claude` dont l'application a besoin : si l'une manque à `claude --help`, ce
 /// Claude Code est trop ancien et l'application le dit au lieu de le lancer pour rien.
-pub(crate) const REQUIRED_OPTIONS: [&str; 15] = [
+pub(crate) const REQUIRED_OPTIONS: [&str; 14] = [
     "--output-format",
     "--verbose",
     "--resume",
@@ -37,7 +38,6 @@ pub(crate) const REQUIRED_OPTIONS: [&str; 15] = [
     "--permission-mode",
     "--strict-mcp-config",
     "--mcp-config",
-    "--disable-slash-commands",
     "--setting-sources",
     "--settings",
 ];
@@ -61,6 +61,16 @@ pub(crate) fn missing_options(help: &str) -> Vec<&'static str> {
         .into_iter()
         .filter(|option| !help.contains(option))
         .collect()
+}
+
+/// Ce que Claude Code reçoit pour `message` : le message tel quel, précédé d'une espace s'il commence
+/// par `/`, sans quoi Claude Code le prendrait pour une de ses commandes (fiche 0194).
+fn never_a_command(message: &str) -> Cow<'_, str> {
+    if message.starts_with('/') {
+        Cow::Owned(format!(" {message}"))
+    } else {
+        Cow::Borrowed(message)
+    }
 }
 
 /// Le nom du programme de Claude Code.
@@ -265,7 +275,7 @@ impl ClaudeCodeCli {
         // Un programme qui s'arrête sans tout lire ne garde pas le message : sa fin, lue sur sa
         // sortie, dit ce qu'il en est.
         #[expect(clippy::unused_result_ok, reason = "sa fin, lue sur sa sortie, le dit")]
-        stdin.write_all(message.as_bytes()).ok();
+        stdin.write_all(never_a_command(message).as_bytes()).ok();
         Ok((stdout, guard))
     }
 

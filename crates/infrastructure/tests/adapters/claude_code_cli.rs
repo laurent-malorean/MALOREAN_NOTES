@@ -157,14 +157,14 @@ fn the_claude_code_program_honours_the_claude_code_contract() {
 
 /// Ce que dit `claude --help` : chaque option dont l'application a besoin.
 const FULL_HELP: &str = "--output-format --verbose --resume --model --effort --tools \\
-    --allowed-tools --disallowed-tools --append-system-prompt --permission-mode --strict-mcp-config --mcp-config --disable-slash-commands \\
+    --allowed-tools --disallowed-tools --append-system-prompt --permission-mode --strict-mcp-config --mcp-config \\
     --setting-sources --settings";
 
 /// Les arguments attendus après le flux JSON, la conversation éventuelle, le modèle et le niveau
 /// d'effort.
-const PERMISSIONS: &str = "--tools\nRead,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch,Artifact\n\
-    --allowed-tools\nWebSearch,WebFetch,Artifact\n\
-    --permission-mode\nacceptEdits\n--strict-mcp-config\n--disallowed-tools\nArtifactComments,ArtifactData\n--disable-slash-commands\n--setting-sources\n\n";
+const PERMISSIONS: &str = "--tools\nRead,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch,Artifact,Skill\n\
+    --allowed-tools\nWebSearch,WebFetch,Artifact,Skill(artifact-capabilities)\n\
+    --permission-mode\nacceptEdits\n--strict-mcp-config\n--disallowed-tools\nArtifactComments,ArtifactData\n--setting-sources\n\n";
 
 impl FakeClaude {
     /// Les arguments reçus, sans les crochets du garde-fou du web passés en dernier par
@@ -208,7 +208,8 @@ fn a_new_conversation_is_launched_with_the_stream_permission_and_web_guard_optio
         [
             "WebSearch|WebFetch",
             &format!("Write|Edit|{CHANGING_APP_TOOLS}"),
-            "Artifact"
+            "Artifact",
+            "Skill"
         ]
     );
 }
@@ -232,7 +233,7 @@ fn a_turn_with_a_key_offers_the_app_tools_by_the_relay_and_allows_each_of_them()
     let arguments = fake.arguments_and_guard().0;
     let (before, mcp) = arguments.split_once("--mcp-config\n").unwrap();
     let (mcp, after) = mcp.split_once('\n').unwrap();
-    let allowed = "WebSearch,WebFetch,Artifact,mcp__malorean_notes__list_workspaces,mcp__malorean_notes__search_notes,mcp__malorean_notes__search_by_meaning,mcp__malorean_notes__list_tags,mcp__malorean_notes__list_folders,\
+    let allowed = "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),mcp__malorean_notes__list_workspaces,mcp__malorean_notes__search_notes,mcp__malorean_notes__search_by_meaning,mcp__malorean_notes__list_tags,mcp__malorean_notes__list_folders,\
         mcp__malorean_notes__linking_notes,mcp__malorean_notes__read_note,mcp__malorean_notes__read_canvas,mcp__malorean_notes__list_templates,mcp__malorean_notes__list_versions,\
         mcp__malorean_notes__read_version,mcp__malorean_notes__create_note,\
         mcp__malorean_notes__create_folder,mcp__malorean_notes__rename_folder,mcp__malorean_notes__move_folder,mcp__malorean_notes__trash_folder,mcp__malorean_notes__create_note_from_template,mcp__malorean_notes__trash_note,\
@@ -241,13 +242,13 @@ fn a_turn_with_a_key_offers_the_app_tools_by_the_relay_and_allows_each_of_them()
         mcp__malorean_notes__add_tags,mcp__malorean_notes__remove_tags,mcp__malorean_notes__pin_note,\
         mcp__malorean_notes__unpin_note,mcp__malorean_notes__add_favorite,mcp__malorean_notes__remove_favorite,mcp__malorean_notes__list_favorites,mcp__malorean_notes__add_attachment,mcp__malorean_notes__create_research_notebook,mcp__malorean_notes__add_entry,\
         mcp__malorean_notes__create_mind_map,mcp__malorean_notes__read_mind_map,mcp__malorean_notes__add_mind_map_child,mcp__malorean_notes__add_mind_map_sibling,mcp__malorean_notes__add_mind_map_root,mcp__malorean_notes__edit_mind_map_node,mcp__malorean_notes__color_mind_map_node,mcp__malorean_notes__move_mind_map_node,mcp__malorean_notes__delete_mind_map_node,mcp__malorean_notes__create_crm,mcp__malorean_notes__read_crm,mcp__malorean_notes__create_crm_action,mcp__malorean_notes__change_crm_action,mcp__malorean_notes__move_crm_action,mcp__malorean_notes__delete_crm_action,mcp__malorean_notes__create_crm_person,mcp__malorean_notes__change_crm_person,mcp__malorean_notes__delete_crm_person,mcp__malorean_notes__create_crm_company,mcp__malorean_notes__change_crm_company,mcp__malorean_notes__delete_crm_company,mcp__malorean_notes__create_crm_project,mcp__malorean_notes__change_crm_project,mcp__malorean_notes__delete_crm_project,mcp__malorean_notes__change_crm_stages,mcp__malorean_notes__read_agenda_12,mcp__malorean_notes__add_agenda_12_event,mcp__malorean_notes__close_agenda_12_event,mcp__malorean_notes__find_or_create_reporting,mcp__malorean_notes__add_reporting_entry,mcp__malorean_notes__read_in_out,mcp__malorean_notes__add_in_or_out,mcp__malorean_notes__change_in_or_out,mcp__malorean_notes__delete_in_or_out,mcp__malorean_notes__add_to_inbox,mcp__malorean_notes__viewed_note,mcp__malorean_notes__show_note";
-    let (start, end) = PERMISSIONS.split_once("--disable").unwrap();
+    let (start, end) = PERMISSIONS.split_once("--setting-sources").unwrap();
     assert_eq!(
         format!("{before}{after}"),
         format!(
-            "-p\n--output-format\nstream-json\n--verbose\n{}--disable{end}",
+            "-p\n--output-format\nstream-json\n--verbose\n{}--setting-sources{end}",
             start.replace(
-                "--allowed-tools\nWebSearch,WebFetch,Artifact",
+                "--allowed-tools\nWebSearch,WebFetch,Artifact,Skill(artifact-capabilities)",
                 &format!("--allowed-tools\n{allowed}")
             )
         )
@@ -313,7 +314,7 @@ fn changes_allowed_by_the_user_launch_the_turn_without_the_web_guard() {
         arguments,
         format!("-p\n--output-format\nstream-json\n--verbose\n{PERMISSIONS}")
     );
-    assert_eq!(guarded_tools(&hooks), ["Artifact"]);
+    assert_eq!(guarded_tools(&hooks), ["Artifact", "Skill"]);
     assert!(!fake.folder.path().join("guard_alive").exists());
 }
 
@@ -352,6 +353,20 @@ fn the_message_is_written_on_its_input_never_given_as_an_option() {
     fake.turn(None, "--help\nAjoute « lait »").0.unwrap();
     assert_eq!(fake.received("input"), "--help\nAjoute « lait »");
     assert!(!fake.received("args").contains("--help"));
+}
+
+/// Claude Code prendrait un message qui commence par `/` pour une de ses commandes (fiche 0194).
+#[test]
+fn a_message_that_starts_with_a_slash_is_never_a_command() {
+    let fake = FakeClaude::new(SUMMARY, "");
+    for (message, given) in [
+        ("/context", " /context"),
+        (" /context", " /context"),
+        ("Voir /context", "Voir /context"),
+    ] {
+        fake.turn(None, message).0.unwrap();
+        assert_eq!(fake.received("input"), given);
+    }
 }
 
 /// Les seules variables d'environnement que Claude Code reçoit de l'application : de quoi

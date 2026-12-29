@@ -8,9 +8,9 @@ use domain::claude::{ClaudeModel, ConversationId, Effort, TurnSettings};
 use crate::claude_server_access::ServerAccess;
 
 /// Les seuls outils offerts à Claude : lire, chercher, créer et modifier des fichiers, lancer
-/// des sous-agents, chercher sur le web, lire des pages web et publier un artifact (fiche 0193) ;
-/// aucune commande système.
-pub(crate) const TOOLS: &str = "Read,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch,Artifact";
+/// des sous-agents, chercher sur le web, lire des pages web, publier un artifact (fiche 0193) et
+/// charger la compétence qui dit ce que sa page peut faire (fiche 0194) ; aucune commande système.
+pub(crate) const TOOLS: &str = "Read,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch,Artifact,Skill";
 
 /// Les outils que Claude Code ajoute de lui-même à côté de `Artifact` (commentaires et données d'un
 /// artifact), cachés : l'application n'ouvre que la publication.
@@ -28,8 +28,9 @@ pub(crate) const TOOL_SEARCH: &str = "ToolSearch";
 
 /// Les outils permis d'office : sans cela, chercher sur le web, lire une page ou publier demanderaient
 /// une autorisation, que personne ne donne : sans personne pour répondre, `claude -p` refuse
-/// d'office ce qui n'est pas permis (fichiers hors de l'espace de travail compris).
-pub(crate) const ALLOWED_TOOLS: &str = "WebSearch,WebFetch,Artifact";
+/// d'office ce qui n'est pas permis (fichiers hors de l'espace de travail compris). Une seule
+/// compétence est permise ; un crochet refuse les autres (`artifact_guard`).
+pub(crate) const ALLOWED_TOOLS: &str = "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities)";
 
 /// Option facultative, passée seulement si Claude Code la connaît : suivre les textes des
 /// sous-agents.
@@ -94,7 +95,7 @@ pub(crate) fn arguments(launch: &Launch<'_>) -> Vec<String> {
     arguments.extend(server_arguments(launch));
     // Aucun réglage du dossier ni de l'utilisateur : un `.claude/settings.json` posé parmi les
     // notes (crochets, permissions plus larges) ne doit rien changer ; `--settings` s'applique.
-    arguments.extend(["--disable-slash-commands", "--setting-sources", ""].map(str::to_owned));
+    arguments.extend(["--setting-sources", ""].map(str::to_owned));
     if launch.forward_subagent_text {
         arguments.push(FORWARD_SUBAGENT_TEXT.to_owned());
     }
