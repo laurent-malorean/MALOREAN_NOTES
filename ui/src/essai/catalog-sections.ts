@@ -18,6 +18,7 @@ import { dateField } from "../components/assembled/date-picker";
 import { buildFormatBar } from "../components/assembled/format-bar";
 import { connectPanelEdges } from "../components/assembled/panel-edges";
 import { openPicker } from "../components/assembled/picker";
+import { connectHeightHandle } from "../components/assembled/height-handle";
 import { multilineInput } from "../components/assembled/multiline-input";
 import { segmented } from "../components/assembled/segmented";
 import { unreadableFiles } from "../components/assembled/unreadable-files";
@@ -349,7 +350,19 @@ function panelEdges(): HTMLElement {
   return area;
 }
 
-/** Les boutons segmentés, la zone de saisie multiligne et l'encadré des fichiers illisibles, dans leurs états. */
+/** Une poignée de hauteur entre deux zones, sans effet. */
+function heightHandleExample(): HTMLElement {
+  const container = document.createElement("div");
+  connectHeightHandle({
+    ...{ label: "Hauteur", container, side: "above" },
+    place: (handle) => container.append(handle),
+    zone: { fix: nothing, release: nothing, bounds: () => ({ now: 100, min: 50, max: 200 }) },
+    kept: { load: () => null, save: nothing, forget: nothing },
+  });
+  return container;
+}
+
+/** Les boutons segmentés, la poignée de hauteur, la zone de saisie multiligne et l'encadré des fichiers illisibles, dans leurs états. */
 function choiceRows(): Row[] {
   return [
     {
@@ -361,6 +374,12 @@ function choiceRows(): Row[] {
         { name: "focus clavier", apply: (e) => FOCUSED.apply?.(first("input")(e)) },
         { name: "grisé", apply: (e) => e.replaceChildren(segmentedExample(true)) },
       ],
+    },
+    {
+      name: "Poignée de hauteur",
+      make: heightHandleExample,
+      states: [REST, HOVERED, FOCUSED],
+      target: first(".height-handle"),
     },
     {
       name: "Zone de saisie multiligne",

@@ -15,5 +15,4 @@ espaces-dossier-champ = Nombre o ruta (Personal/Cuaderno)
 espaces-dossier-champ-nom = Nombre de la nueva carpeta
 espaces-dossier-nom = Nombre de la carpeta
 espaces-arbre-hauteur = Altura del árbol de carpetas
-espaces-arbre-hauteur-aide = Arrastra para cambiar la altura; doble clic: altura predeterminada
 espaces-menu-nouveau-canvas = Nuevo canvas

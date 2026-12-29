@@ -7,6 +7,7 @@ claude-nouvelle-conversation = Neue Unterhaltung
 claude-nouvelle-conversation-aide = Neue Unterhaltung: einen leeren Unterhaltungs-Tab öffnen; die anderen Unterhaltungen bleiben in ihren Tabs
 claude-message-placeholder = Deine Nachricht an Claude
 claude-message-etiquette = Nachricht an Claude
+claude-saisie-hauteur = Höhe des Nachrichtenfelds
 claude-arreter = Stoppen
 claude-arreter-aide = Antwort stoppen
 claude-envoyer = Senden

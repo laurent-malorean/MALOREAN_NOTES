@@ -7,6 +7,7 @@ claude-nouvelle-conversation = Nouvelle conversation
 claude-nouvelle-conversation-aide = Nouvelle conversation : ouvrir un onglet de conversation vide ; les autres conversations restent dans leurs onglets
 claude-message-placeholder = Votre message à Claude
 claude-message-etiquette = Message à Claude
+claude-saisie-hauteur = Hauteur de la zone du message
 claude-arreter = Arrêter
 claude-arreter-aide = Arrêter la réponse
 claude-envoyer = Envoyer

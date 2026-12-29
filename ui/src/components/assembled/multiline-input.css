@@ -1,5 +1,6 @@
 /* Zone de saisie multiligne : elle grandit avec son texte (hauteur posée par `multiline-input.ts`), l'écran fixe son
-   maximum (`max-height`) et elle défile au-delà ; jamais tirée à la main. */
+   maximum (`max-height`) et elle défile au-delà ; seule une poignée de hauteur
+   (`height-handle.ts`) la règle à la main. */
 .multiline-input {
   box-sizing: border-box;
   resize: none;

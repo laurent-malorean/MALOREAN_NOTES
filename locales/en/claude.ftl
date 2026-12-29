@@ -7,6 +7,7 @@ claude-nouvelle-conversation = New Conversation
 claude-nouvelle-conversation-aide = New conversation: open an empty conversation tab; your other conversations stay in their tabs
 claude-message-placeholder = Your message to Claude
 claude-message-etiquette = Message to Claude
+claude-saisie-hauteur = Message field height
 claude-arreter = Stop
 claude-arreter-aide = Stop the response
 claude-envoyer = Send

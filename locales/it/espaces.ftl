@@ -15,5 +15,4 @@ espaces-dossier-champ = Nome o percorso (Personale/Quaderno)
 espaces-dossier-champ-nom = Nome della nuova cartella
 espaces-dossier-nom = Nome della cartella
 espaces-arbre-hauteur = Altezza dell’albero delle cartelle
-espaces-arbre-hauteur-aide = Trascina per cambiare l’altezza; doppio clic: altezza predefinita
 espaces-menu-nouveau-canvas = Nuovo canvas

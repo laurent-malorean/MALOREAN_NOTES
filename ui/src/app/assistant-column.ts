@@ -234,6 +234,7 @@ export function createAssistantColumn(deps: AssistantColumnDeps): AssistantColum
       },
     },
     assistant,
+    deps.storage,
   );
   // Un autre compte ne peut pas continuer ces conversations (le compte ne change que hors d'un tour).
   const account = accountOf(deps, view, bar, () => tabs.forget());

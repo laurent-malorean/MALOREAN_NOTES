@@ -7,6 +7,7 @@ claude-nouvelle-conversation = Nueva conversación
 claude-nouvelle-conversation-aide = Nueva conversación: abrir una pestaña de conversación vacía; las demás conversaciones se quedan en sus pestañas
 claude-message-placeholder = Tu mensaje para Claude
 claude-message-etiquette = Mensaje para Claude
+claude-saisie-hauteur = Altura del campo de mensaje
 claude-arreter = Detener
 claude-arreter-aide = Detener la respuesta
 claude-envoyer = Enviar

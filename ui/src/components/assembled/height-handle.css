@@ -1,0 +1,37 @@
+/* Poignée de hauteur : la ligne entre deux zones, avec son repère centré */
+.height-handle {
+  position: relative;
+  flex: none;
+  height: var(--height-handle-size);
+  background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat;
+  cursor: row-resize;
+  touch-action: none;
+}
+.height-handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--height-grip-width);
+  height: var(--height-grip-height);
+  transform: translate(-50%, -50%);
+  border-radius: var(--radius-pill);
+  background: var(--muted);
+}
+.height-handle:hover,
+.height-handle:focus-visible,
+.resizing-height > .height-handle {
+  background: var(--accent);
+  outline: none;
+}
+.height-handle:hover::after,
+.height-handle:focus-visible::after,
+.resizing-height > .height-handle::after {
+  background: var(--on-accent);
+}
+.resizing-height,
+.resizing-height * {
+  cursor: row-resize;
+  user-select: none;
+  -webkit-user-select: none;
+}

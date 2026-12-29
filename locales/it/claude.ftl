@@ -7,6 +7,7 @@ claude-nouvelle-conversation = Nuova conversazione
 claude-nouvelle-conversation-aide = Nuova conversazione: apre una scheda di conversazione vuota; le altre conversazioni restano nelle loro schede
 claude-message-placeholder = Il tuo messaggio per Claude
 claude-message-etiquette = Messaggio per Claude
+claude-saisie-hauteur = Altezza del campo del messaggio
 claude-arreter = Interrompi
 claude-arreter-aide = Interrompi la risposta
 claude-envoyer = Invia

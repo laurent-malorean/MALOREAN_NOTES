@@ -87,6 +87,7 @@ describe("catalogue vivant", () => {
       "Réglage nombre refusé",
       "Boutons segmentés",
       "Zone de saisie multiligne",
+      "Poignée de hauteur",
       "Bords des panneaux",
     ])
       expect(names).toContain(name);

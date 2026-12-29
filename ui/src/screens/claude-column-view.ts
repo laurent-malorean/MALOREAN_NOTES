@@ -17,7 +17,6 @@ import type { AgentMap } from "../state/agent-map";
 import { commandShortcut } from "../state/format-bar";
 import { createAgentMapView } from "./agent-map-view";
 import { CLAUDE_RAY_COUNT, claudeRay } from "../components/base/icon";
-import { escapeHtml } from "./claude-html";
 import {
   type ConversationTabsHandlers,
   createConversationTabsView,
@@ -31,6 +30,9 @@ import {
 } from "./claude-input-bar-view";
 import { buttonSlot, iconButton, placeButtons, textButton } from "../components/base/button";
 import { composingKey } from "../components/base/composition";
+import type { MultilineInput } from "../components/assembled/multiline-input";
+import type { PreferenceStorage } from "../state/focus-preference";
+import { createClaudeInput } from "./claude-input-height";
 import { h } from "../components/base/element";
 
 export interface ClaudeColumnHandlers
@@ -105,7 +107,7 @@ export interface ColumnAssistant extends AssistantOfBar {
   readonly command: CommandId;
 }
 
-const template = ({ id, texts }: ColumnAssistant) => `
+const template = ({ id }: ColumnAssistant) => `
   <header class="claude-header">
     ${buttonSlot("account")}
     <div class="claude-account" id="${id}-account-menu" hidden></div>
@@ -118,7 +120,6 @@ const template = ({ id, texts }: ColumnAssistant) => `
   <div class="claude-conversation" role="log" aria-live="polite"></div>
   <form class="claude-form">
     <div class="claude-composer">
-      <textarea class="claude-input" rows="3" placeholder="${escapeHtml(texts.placeholder())}" aria-label="${escapeHtml(texts.inputLabel())}" spellcheck="true"></textarea>
       <div class="claude-input-bar">
         <div class="claude-chips"></div>
         ${buttonSlot("stop")}
@@ -284,18 +285,19 @@ function heldBack(handlers: ClaudeColumnHandlers, blocked: boolean, texts: Assis
 /** Entrée (sans Maj ni composition) ou Envoyer fait partir le message, sauf `blocked`. */
 function connectForm(
   form: HTMLFormElement,
-  input: HTMLTextAreaElement,
+  { field, fit }: MultilineInput,
   send: (text: string) => void,
   blocked: () => boolean,
 ) {
   const submit = () => {
-    const text = input.value.trim();
+    const text = field.value.trim();
     if (text === "" || blocked()) return;
-    input.value = "";
+    field.value = "";
+    fit();
     send(text);
   };
   form.addEventListener("submit", (event) => (event.preventDefault(), submit()));
-  input.addEventListener("keydown", (event) => {
+  field.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" || event.shiftKey || composingKey(event)) return;
     event.preventDefault();
     submit();
@@ -328,7 +330,8 @@ function agentsAndBar(
 export function createClaudeColumnView(
   container: HTMLElement,
   handlers: ClaudeColumnHandlers,
-  assistant: ColumnAssistant = CLAUDE_COLUMN,
+  assistant: ColumnAssistant,
+  storage: PreferenceStorage,
 ): ClaudeColumnView {
   const { texts } = assistant;
   container.innerHTML = template(assistant);
@@ -337,7 +340,7 @@ export function createClaudeColumnView(
   const unavailable = find<HTMLElement>(".claude-unavailable");
   const log = find<HTMLElement>(".claude-conversation");
   const form = find<HTMLFormElement>(".claude-form");
-  const input = find<HTMLTextAreaElement>(".claude-input");
+  const input = createClaudeInput(assistant, container, storage);
   const send = find<HTMLButtonElement>("[data-send]");
   const stop = find<HTMLButtonElement>("[data-stop]");
   let running = false;
@@ -347,12 +350,8 @@ export function createClaudeColumnView(
   const showSend = () => {
     send.disabled = unavailableShown || otherRunning;
   };
-  connectForm(
-    form,
-    input,
-    (text) => handlers.send(text),
-    () => running || otherRunning,
-  );
+  const blocked = () => running || otherRunning;
+  connectForm(form, input, (text) => handlers.send(text), blocked);
   stop.addEventListener("click", () => handlers.stop());
   find("[data-new-conversation]").addEventListener("click", () => handlers.newConversation());
   find("[data-close]").addEventListener("click", () => handlers.close());
@@ -378,10 +377,10 @@ export function createClaudeColumnView(
     showUnavailable: (reason) => {
       unavailable.hidden = reason === null;
       unavailable.textContent = reason ?? "";
-      input.disabled = reason !== null;
+      input.field.disabled = reason !== null;
       unavailableShown = reason !== null;
       showSend();
     },
-    focus: () => input.focus(),
+    focus: () => input.field.focus(),
   };
 }
