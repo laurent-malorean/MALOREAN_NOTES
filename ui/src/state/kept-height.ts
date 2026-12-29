@@ -3,8 +3,12 @@
 // qui est gardé.
 import type { PreferenceStorage } from "./focus-preference";
 
-/** Les hauteurs gardées : l'arborescence des dossiers, la zone du message de Claude Code et celle de Codex. */
-export type HeightName = "folders-tree-height" | "claude-input-height" | "codex-input-height";
+/**
+ * Les hauteurs gardées : l'arborescence des dossiers, la zone du message de Claude Code et celle de Codex, la zone de saisie
+ * des cahiers de recherche.
+ */
+export type HeightName =
+  "folders-tree-height" | "claude-input-height" | "codex-input-height" | "notebook-entry-height";
 
 export interface KeptHeight {
   /** La hauteur gardée, en pixels ; rien s'il n'y en a pas, si elle est illisible ou refusée. */

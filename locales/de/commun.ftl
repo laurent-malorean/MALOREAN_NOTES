@@ -131,5 +131,5 @@ commun-mois-annee = { $mois } { $annee }
 # Un fichier illisible et sa raison, dans les encadrés des éléments laissés de côté (IN/OUT, Inbox)
 commun-fichier-illisible = { $chemin }: { $raison }
 
-# La bulle d'aide d'une poignée de hauteur (arborescence des dossiers, zone du message de Claude Code et de Codex)
+# La bulle d'aide d'une poignée de hauteur (arborescence des dossiers, zone du message de Claude Code et de Codex, zone de saisie du cahier)
 commun-hauteur-aide = Ziehen, um die Höhe zu ändern; Doppelklick: Standardhöhe

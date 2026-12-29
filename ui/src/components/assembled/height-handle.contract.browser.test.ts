@@ -16,7 +16,7 @@ function mount(side: "above" | "below" = "above", storage = memoryStorage()) {
   const container = document.createElement("div");
   document.body.append(container);
   const zone = { height: 100 };
-  connectHeightHandle({
+  const disconnect = connectHeightHandle({
     ...{ label: "Hauteur de l'essai", className: "essai-poignee", container, side },
     place: (handle) => container.append(handle),
     zone: {
@@ -36,7 +36,7 @@ function mount(side: "above" | "below" = "above", storage = memoryStorage()) {
     point(document, "pointerup", 300 + dy);
     return during;
   };
-  return { container, handle, zone, storage, drag, point };
+  return { container, handle, zone, storage, drag, point, disconnect };
 }
 
 afterEach(() => document.body.replaceChildren());
@@ -112,5 +112,16 @@ describe("contrat de la poignée de hauteur", () => {
     handle.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     expect(zone.height).toBe(100);
     expect(storage.items.size).toBe(0);
+  });
+
+  it("débranchée (sa zone quitte l'écran), elle ne suit plus la fenêtre", () => {
+    const { handle, zone, disconnect } = mount();
+    zone.height = 120;
+    window.dispatchEvent(new Event("resize"));
+    expect(handle.getAttribute("aria-valuenow")).toBe("120");
+    disconnect();
+    zone.height = 140;
+    window.dispatchEvent(new Event("resize"));
+    expect(handle.getAttribute("aria-valuenow")).toBe("120");
   });
 });

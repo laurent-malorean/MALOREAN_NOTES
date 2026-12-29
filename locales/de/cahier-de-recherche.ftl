@@ -13,3 +13,4 @@ cahier-de-recherche-badge-etat =
     } · schreibgeschützt
 cahier-de-recherche-aujourdhui = Heute · { $jour }
 cahier-de-recherche-entree-invite = Eintrag schreiben… ({ $raccourci } zum Hinzufügen)
+cahier-de-recherche-entree-hauteur = Höhe des Eingabefelds
