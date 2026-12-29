@@ -37,7 +37,8 @@ import {
 } from "../state/claude-tabs";
 
 /** L'assistant, vu du moteur : son état, ses tours, ses événements et son compte. */
-export interface AssistantBackend extends AccountBackend, Pick<typeof Bridge, "listAllNotes"> {
+export interface AssistantBackend
+  extends AccountBackend, Pick<typeof Bridge, "listAllNotes" | "openWebAddress"> {
   status(): Promise<AssistantStatus>;
   send(
     message: string,
@@ -219,6 +220,7 @@ export function createAssistantColumn(deps: AssistantColumnDeps): AssistantColum
     {
       ...{ send, openNote: deps.openNote, markdown, close: () => toggle() },
       ...{ chooseSettings: bar.chooseSettings, attach: bar.attach, detach: bar.detach },
+      openAddress: (address) => void backend.openWebAddress(address).catch(deps.error),
       // Les modifications retenues par le garde-fou du web, autorisées pour ce seul tour.
       allowChanges: () => play(allowChangesMessage(), [], allowChangesMessage(), true),
       stop: () => {

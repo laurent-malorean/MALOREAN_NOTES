@@ -162,9 +162,9 @@ const FULL_HELP: &str = "--output-format --verbose --resume --model --effort --t
 
 /// Les arguments attendus après le flux JSON, la conversation éventuelle, le modèle et le niveau
 /// d'effort.
-const PERMISSIONS: &str = "--tools\nRead,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch\n\
-    --allowed-tools\nWebSearch,WebFetch\n\
-    --permission-mode\nacceptEdits\n--strict-mcp-config\n--disable-slash-commands\n--setting-sources\n\n";
+const PERMISSIONS: &str = "--tools\nRead,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch,Artifact\n\
+    --allowed-tools\nWebSearch,WebFetch,Artifact\n\
+    --permission-mode\nacceptEdits\n--strict-mcp-config\n--disallowed-tools\nArtifactComments,ArtifactData\n--disable-slash-commands\n--setting-sources\n\n";
 
 impl FakeClaude {
     /// Les arguments reçus, sans les crochets du garde-fou du web passés en dernier par
@@ -207,7 +207,8 @@ fn a_new_conversation_is_launched_with_the_stream_permission_and_web_guard_optio
         guarded_tools(&hooks),
         [
             "WebSearch|WebFetch",
-            &format!("Write|Edit|{CHANGING_APP_TOOLS}")
+            &format!("Write|Edit|{CHANGING_APP_TOOLS}"),
+            "Artifact"
         ]
     );
 }
@@ -231,7 +232,7 @@ fn a_turn_with_a_key_offers_the_app_tools_by_the_relay_and_allows_each_of_them()
     let arguments = fake.arguments_and_guard().0;
     let (before, mcp) = arguments.split_once("--mcp-config\n").unwrap();
     let (mcp, after) = mcp.split_once('\n').unwrap();
-    let allowed = "WebSearch,WebFetch,mcp__malorean_notes__list_workspaces,mcp__malorean_notes__search_notes,mcp__malorean_notes__search_by_meaning,mcp__malorean_notes__list_tags,mcp__malorean_notes__list_folders,\
+    let allowed = "WebSearch,WebFetch,Artifact,mcp__malorean_notes__list_workspaces,mcp__malorean_notes__search_notes,mcp__malorean_notes__search_by_meaning,mcp__malorean_notes__list_tags,mcp__malorean_notes__list_folders,\
         mcp__malorean_notes__linking_notes,mcp__malorean_notes__read_note,mcp__malorean_notes__read_canvas,mcp__malorean_notes__list_templates,mcp__malorean_notes__list_versions,\
         mcp__malorean_notes__read_version,mcp__malorean_notes__create_note,\
         mcp__malorean_notes__create_folder,mcp__malorean_notes__rename_folder,mcp__malorean_notes__move_folder,mcp__malorean_notes__trash_folder,mcp__malorean_notes__create_note_from_template,mcp__malorean_notes__trash_note,\
@@ -246,7 +247,7 @@ fn a_turn_with_a_key_offers_the_app_tools_by_the_relay_and_allows_each_of_them()
         format!(
             "-p\n--output-format\nstream-json\n--verbose\n{}--disable{end}",
             start.replace(
-                "--allowed-tools\nWebSearch,WebFetch",
+                "--allowed-tools\nWebSearch,WebFetch,Artifact",
                 &format!("--allowed-tools\n{allowed}")
             )
         )
@@ -307,10 +308,12 @@ fn changes_allowed_by_the_user_launch_the_turn_without_the_web_guard() {
         ..TurnSettings::default()
     };
     fake.turn_with(None, settings, "Bonjour").0.unwrap();
+    let (arguments, hooks) = fake.arguments_and_guard();
     assert_eq!(
-        fake.received("args"),
+        arguments,
         format!("-p\n--output-format\nstream-json\n--verbose\n{PERMISSIONS}")
     );
+    assert_eq!(guarded_tools(&hooks), ["Artifact"]);
     assert!(!fake.folder.path().join("guard_alive").exists());
 }
 
@@ -407,7 +410,12 @@ fn kept_here() -> Vec<String> {
 fn claude_code_receives_only_the_kept_variables() {
     let fake = FakeClaude::new(SUMMARY, "");
     fake.turn(None, "Bonjour").0.unwrap();
-    assert_eq!(names(&fake.received("env")), kept_here());
+    // Pendant un tour, et là seulement, la variable qui allume l'outil des artifacts (fiche 0193).
+    let mut during_a_turn = kept_here();
+    during_a_turn.push("CLAUDE_CODE_ARTIFACT".to_owned());
+    during_a_turn.sort();
+    assert_eq!(names(&fake.received("env")), during_a_turn);
+    assert!(fake.received("env").contains("CLAUDE_CODE_ARTIFACT=1\n"));
     assert!(matches!(
         fake.claude.status(),
         application::ClaudeStatus::Ready(_)

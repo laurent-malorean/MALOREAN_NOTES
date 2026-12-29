@@ -235,10 +235,13 @@ fn without_a_permitted_server_nothing_is_read_and_only_the_app_server_is_let_thr
     fake.turn(&[], ChangesAfterWeb::Allowed);
     assert!(fake.mcp_calls().is_empty());
     assert!(fake.arguments().contains(&"--strict-mcp-config".to_owned()));
-    assert_eq!(fake.option("--disallowed-tools"), None);
+    assert_eq!(
+        fake.option("--disallowed-tools").as_deref(),
+        Some("ArtifactComments,ArtifactData")
+    );
     assert_eq!(
         fake.option("--allowed-tools").as_deref(),
-        Some("WebSearch,WebFetch")
+        Some("WebSearch,WebFetch,Artifact")
     );
 }
 
@@ -252,11 +255,13 @@ fn a_permitted_connector_arrives_by_itself_and_the_other_connectors_are_hidden()
     assert!(!arguments.contains(&"--strict-mcp-config".to_owned()));
     assert_eq!(
         fake.option("--allowed-tools").as_deref(),
-        Some("WebSearch,WebFetch,mcp__claude_ai_Noota")
+        Some("WebSearch,WebFetch,Artifact,mcp__claude_ai_Noota")
     );
     assert_eq!(
         fake.option("--disallowed-tools").as_deref(),
-        Some("mcp__claude_ai_Claude_Docs,mcp__claude_ai_Figma,mcp__claude_ai_Slack")
+        Some(
+            "ArtifactComments,ArtifactData,mcp__claude_ai_Claude_Docs,mcp__claude_ai_Figma,mcp__claude_ai_Slack"
+        )
     );
     assert!(fake.option("--tools").unwrap().ends_with(",ToolSearch"));
     let instructions = fake.option("--append-system-prompt").unwrap();
@@ -273,7 +278,9 @@ fn the_list_read_for_the_settings_is_reused_by_the_turns() {
     assert_eq!(fake.mcp_calls(), ["list"]);
     assert_eq!(
         fake.option("--disallowed-tools").as_deref(),
-        Some("mcp__claude_ai_Claude_Docs,mcp__claude_ai_Figma,mcp__claude_ai_Noota")
+        Some(
+            "ArtifactComments,ArtifactData,mcp__claude_ai_Claude_Docs,mcp__claude_ai_Figma,mcp__claude_ai_Noota"
+        )
     );
 }
 
@@ -288,11 +295,14 @@ fn every_connector_permitted_leaves_nothing_to_hide() {
     ]
     .map(name);
     fake.turn(&all, ChangesAfterWeb::Allowed);
-    assert_eq!(fake.option("--disallowed-tools"), None);
+    assert_eq!(
+        fake.option("--disallowed-tools").as_deref(),
+        Some("ArtifactComments,ArtifactData")
+    );
     assert_eq!(
         fake.option("--allowed-tools").as_deref(),
         Some(
-            "WebSearch,WebFetch,mcp__claude_ai_Claude_Docs,mcp__claude_ai_Figma,\
+            "WebSearch,WebFetch,Artifact,mcp__claude_ai_Claude_Docs,mcp__claude_ai_Figma,\
              mcp__claude_ai_Noota,mcp__claude_ai_Slack"
         )
     );
@@ -317,9 +327,12 @@ fn a_permitted_server_added_by_the_user_is_described_then_passed_by_the_applicat
     );
     assert_eq!(
         fake.option("--allowed-tools").as_deref(),
-        Some("WebSearch,WebFetch,mcp__mon-serveur")
+        Some("WebSearch,WebFetch,Artifact,mcp__mon-serveur")
     );
-    assert_eq!(fake.option("--disallowed-tools"), None);
+    assert_eq!(
+        fake.option("--disallowed-tools").as_deref(),
+        Some("ArtifactComments,ArtifactData")
+    );
 }
 
 #[test]
@@ -330,7 +343,7 @@ fn a_permitted_server_that_claude_code_no_longer_describes_is_not_opened() {
     assert_eq!(fake.option("--mcp-config"), None);
     assert_eq!(
         fake.option("--allowed-tools").as_deref(),
-        Some("WebSearch,WebFetch")
+        Some("WebSearch,WebFetch,Artifact")
     );
     assert_eq!(fake.option("--append-system-prompt"), None);
     assert!(!fake.option("--tools").unwrap().contains("ToolSearch"));
@@ -346,7 +359,7 @@ fn a_connector_and_an_added_server_are_opened_together() {
     assert!(!fake.arguments().contains(&"--strict-mcp-config".to_owned()));
     assert_eq!(
         fake.option("--allowed-tools").as_deref(),
-        Some("WebSearch,WebFetch,mcp__claude_ai_Noota,mcp__mon-serveur")
+        Some("WebSearch,WebFetch,Artifact,mcp__claude_ai_Noota,mcp__mon-serveur")
     );
     assert!(fake.option("--mcp-config").unwrap().contains("mon-serveur"));
 }

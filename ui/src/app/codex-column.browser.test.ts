@@ -53,6 +53,7 @@ function createColumn() {
       errorMessage: (error) => String((error as { message: string }).message),
       listAllNotes: async () => [],
       copyPlainText: async () => null,
+      openWebAddress: async () => null,
     },
     layout,
     workspace: { path: () => "/Users/moi/Notes" },

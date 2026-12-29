@@ -95,6 +95,7 @@ claude-action-ecriture = Scrittura
 claude-action-modification = Modifica
 claude-action-recherche-web = Ricerca sul web
 claude-action-page-web = Pagina web
+claude-action-artifact = Artifact
 claude-action-outil-application = Strumento dell’app
 claude-action-outil = Strumento
 claude-action-etat-en-erreur = in errore

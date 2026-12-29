@@ -11,8 +11,10 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use domain::app_tools::AppTool;
-use serde_json::json;
+use serde_json::{Value, json};
 use tempfile::TempDir;
+
+use crate::artifact_guard;
 
 /// Ce que Claude lit quand le garde-fou retient une création ou une modification : le texte du
 /// domaine, le même pour chaque assistant (fiche 0176).
@@ -54,8 +56,29 @@ pub(crate) struct WebGuard {
 }
 
 /// `text` entre apostrophes pour le shell, qui le prend tel quel.
-fn quoted(text: &str) -> String {
+pub(crate) fn quoted(text: &str) -> String {
     format!("'{}'", text.replace('\'', r"'\''"))
+}
+
+/// Ce qu'écrit un crochet qui refuse une action, pour la raison `reason`, lue par Claude.
+pub(crate) fn refusal(reason: &str) -> String {
+    json!({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": reason,
+        }
+    })
+    .to_string()
+}
+
+/// Les réglages de Claude Code qui posent les crochets d'un tour, pour `--settings` : celui des
+/// artifacts à chaque tour (fiche 0193), ceux du garde-fou du web s'il y en a un.
+pub(crate) fn hook_settings(guard: Option<&WebGuard>) -> String {
+    let mark = guard.map(WebGuard::quoted_mark);
+    let mut hooks = guard.map(WebGuard::hooks).unwrap_or_default();
+    hooks.push(artifact_guard::hook(mark.as_deref()));
+    json!({ "hooks": { "PreToolUse": hooks } }).to_string()
 }
 
 impl WebGuard {
@@ -88,35 +111,29 @@ impl WebGuard {
         self.folder.path().join("web-read")
     }
 
-    /// Les réglages de Claude Code qui posent les deux crochets, pour `--settings`.
-    pub(crate) fn settings(&self) -> String {
-        let mark = quoted(&self.mark().display().to_string());
-        let refusal = json!({
-            "hookSpecificOutput": {
-                "hookEventName": "PreToolUse",
-                "permissionDecision": "deny",
-                "permissionDecisionReason": HELD_BACK,
-            }
-        });
-        let refuse = quoted(&refusal.to_string());
-        json!({
-            "hooks": {
-                "PreToolUse": [
-                    {
-                        "matcher": self.web_tools,
-                        "hooks": [{ "type": "command", "command": format!("touch {mark}") }],
-                    },
-                    {
-                        "matcher": change_tools(),
-                        "hooks": [{
-                            "type": "command",
-                            "command": format!("if [ -e {mark} ]; then printf '%s' {refuse}; fi"),
-                        }],
-                    },
-                ]
-            }
-        })
-        .to_string()
+    /// La marque, entre apostrophes pour le shell.
+    fn quoted_mark(&self) -> String {
+        quoted(&self.mark().display().to_string())
+    }
+
+    /// Les deux crochets du garde-fou : la marque posée avant une lecture du web, la retenue avant
+    /// une création ou une modification.
+    fn hooks(&self) -> Vec<Value> {
+        let mark = self.quoted_mark();
+        let refuse = quoted(&refusal(HELD_BACK));
+        vec![
+            json!({
+                "matcher": self.web_tools,
+                "hooks": [{ "type": "command", "command": format!("touch {mark}") }],
+            }),
+            json!({
+                "matcher": change_tools(),
+                "hooks": [{
+                    "type": "command",
+                    "command": format!("if [ -e {mark} ]; then printf '%s' {refuse}; fi"),
+                }],
+            }),
+        ]
     }
 }
 

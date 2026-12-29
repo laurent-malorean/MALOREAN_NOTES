@@ -17,10 +17,10 @@ use domain::external_servers::{ExternalServer, ServerName};
 use serde_json::Value;
 
 use crate::assistant_program::{AppToolsRelay, AssistantProgram, assistant_command};
-use crate::claude_launch::{FORWARD_SUBAGENT_TEXT, Launch, arguments};
+use crate::claude_launch::{ARTIFACT_SWITCH, FORWARD_SUBAGENT_TEXT, Launch, arguments};
 use crate::claude_server_access::{ServerAccess, list_servers, mcp_config};
 use crate::claude_stream::StreamReader;
-use crate::web_guard::WebGuard;
+use crate::web_guard::{WebGuard, hook_settings};
 
 /// Les options de `claude` dont l'application a besoin : si l'une manque à `claude --help`, ce
 /// Claude Code est trop ancien et l'application le dit au lieu de le lancer pour rien.
@@ -101,6 +101,26 @@ pub fn claude_folders(home: Option<&Path>, path: Option<&OsStr>) -> Vec<PathBuf>
         .flat_map(|home| HOME_FOLDERS.map(|folder| home.join(folder)));
     let searched = path.into_iter().flat_map(std::env::split_paths);
     shared.into_iter().chain(personal).chain(searched).collect()
+}
+
+/// Le garde-fou du web d'un tour ; aucun si l'utilisateur a autorisé les modifications pour ce tour.
+fn web_guard(
+    changes: ChangesAfterWeb,
+    access: &ServerAccess,
+) -> Result<Option<WebGuard>, AssistantError> {
+    match changes {
+        ChangesAfterWeb::HeldBack => {
+            WebGuard::with_servers(&access.prefixes)
+                .map(Some)
+                .map_err(|_| {
+                    AssistantError::Failed(
+                        Assistant::ClaudeCode,
+                        "le garde-fou du web n'a pas pu être posé".to_owned(),
+                    )
+                })
+        }
+        ChangesAfterWeb::Allowed => Ok(None),
+    }
 }
 
 /// Claude Code, par le programme `claude` installé sur le Mac.
@@ -218,17 +238,7 @@ impl ClaudeCodeCli {
             .map_or_else(ServerAccess::default, |program| {
                 ServerAccess::open(program, servers, || self.known_servers(program))
             });
-        let guard = match settings.changes_after_web {
-            ChangesAfterWeb::HeldBack => {
-                Some(WebGuard::with_servers(&access.prefixes).map_err(|_| {
-                    AssistantError::Failed(
-                        Assistant::ClaudeCode,
-                        "le garde-fou du web n'a pas pu être posé".to_owned(),
-                    )
-                })?)
-            }
-            ChangesAfterWeb::Allowed => None,
-        };
+        let guard = web_guard(settings.changes_after_web, &access)?;
         let app = self.relay.as_ref().zip(tools);
         let mut described: Vec<(String, Value)> = app
             .map(|(relay, key)| (APP_TOOLS_SERVER.to_owned(), relay.description(key)))
@@ -240,13 +250,14 @@ impl ClaudeCodeCli {
             settings,
             mcp: (!described.is_empty()).then(|| mcp_config(described)),
             app_tools: app.is_some(),
-            hooks: guard.as_ref().map(WebGuard::settings),
+            hooks: hook_settings(guard.as_ref()),
             forward_subagent_text,
             access: &access,
         };
         let (mut stdin, stdout) = self.program.launch(|command| {
             command
                 .args(arguments(&launch))
+                .env(ARTIFACT_SWITCH.0, ARTIFACT_SWITCH.1)
                 .current_dir(workspace.as_str())
                 .stderr(Stdio::piped());
         })?;

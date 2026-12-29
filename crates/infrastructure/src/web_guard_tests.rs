@@ -8,7 +8,7 @@ use super::*;
 
 /// Les réglages du garde-fou, lus.
 fn settings_of(guard: &WebGuard) -> Value {
-    serde_json::from_str(&guard.settings()).unwrap()
+    serde_json::from_str(&hook_settings(Some(guard))).unwrap()
 }
 
 /// Le crochet joué avant les outils `tools`.
@@ -38,7 +38,7 @@ fn run(guard: &WebGuard, tools: &str) -> String {
 }
 
 #[test]
-fn only_the_two_hooks_are_set() {
+fn only_the_two_hooks_and_the_one_of_the_artifacts_are_set() {
     let guard = WebGuard::new().unwrap();
     let settings = settings_of(&guard);
     assert_eq!(settings.as_object().unwrap().len(), 1);
@@ -49,7 +49,27 @@ fn only_the_two_hooks_are_set() {
         .iter()
         .map(|entry| &entry["matcher"])
         .collect();
-    assert_eq!(matchers, ["WebSearch|WebFetch", change_tools().as_str()]);
+    assert_eq!(
+        matchers,
+        ["WebSearch|WebFetch", change_tools().as_str(), "Artifact"]
+    );
+}
+
+#[test]
+fn without_the_web_guard_only_the_hook_of_the_artifacts_is_set() {
+    let settings: Value = serde_json::from_str(&hook_settings(None)).unwrap();
+    let hooks = settings["hooks"]["PreToolUse"].as_array().unwrap();
+    assert_eq!(hooks.as_slice(), [artifact_guard::hook(None)]);
+}
+
+#[test]
+fn the_hook_of_the_artifacts_shares_the_mark_of_the_web_guard() {
+    let guard = WebGuard::new().unwrap();
+    let settings = settings_of(&guard);
+    assert_eq!(
+        *hook(&settings, "Artifact"),
+        artifact_guard::hook(Some(&guard.quoted_mark()))
+    );
 }
 
 #[test]
@@ -134,7 +154,7 @@ fn the_tools_of_a_permitted_server_count_as_a_web_read() {
         .map(|entry| &entry["matcher"])
         .collect();
     let reading = "WebSearch|WebFetch|mcp__claude_ai_Noota__.*|mcp__mon-serveur__.*";
-    assert_eq!(matchers, [reading, change_tools().as_str()]);
+    assert_eq!(matchers, [reading, change_tools().as_str(), "Artifact"]);
     assert_eq!(run(&guard, reading), "");
     assert!(!run(&guard, &change_tools()).is_empty());
 }

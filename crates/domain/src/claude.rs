@@ -79,6 +79,8 @@ pub enum ActionKind {
     WebSearch,
     /// Lire une page web.
     WebPage,
+    /// Publier une page sur claude.ai, ou se servir d'un artifact déjà publié (fiche 0193).
+    Artifact,
     /// Un outil de l'application (fiche 0040).
     AppTool(AppTool),
     /// Un outil que l'application ne connaît pas encore, par son nom ; pour un outil d'un serveur
@@ -94,7 +96,7 @@ pub struct ClaudeAction {
     /// Ce qu'elle fait.
     pub kind: ActionKind,
     /// Ce qu'elle vise, tel que Claude l'a écrit : le fichier, le motif cherché, la description
-    /// du sous-agent, la recherche sur le web, l'adresse de la page web.
+    /// du sous-agent, la recherche sur le web, l'adresse de la page web, la description de l'artifact.
     pub target: Option<String>,
 }
 

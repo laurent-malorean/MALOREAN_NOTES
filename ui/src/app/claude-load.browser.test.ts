@@ -33,6 +33,7 @@ beforeEach(() => {
       logInToClaude: async () => null,
       onClaudeSignIn: async () => () => {},
       copyPlainText: async () => null,
+      openWebAddress: async () => null,
       ...{ onClaudeShowsNote: async () => () => {}, onClaudeAsksView: async () => () => {} },
       answerView: async () => null,
     },

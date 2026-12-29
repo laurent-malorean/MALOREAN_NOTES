@@ -78,6 +78,7 @@ describe("conversation de la colonne Claude Code", () => {
       subAgent: "Sous-agent",
       webSearch: "Recherche sur le web",
       webPage: "Page web",
+      artifact: "Artifact",
       appTool: "Outil de l’application",
       other: "Outil",
     });
