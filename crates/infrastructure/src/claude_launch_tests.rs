@@ -28,7 +28,7 @@ fn chosen(model: Option<ClaudeModel>, effort: Option<Effort>) -> Vec<String> {
         ..TurnSettings::default()
     };
     let arguments = plain(settings, &ServerAccess::default());
-    arguments[4..arguments.len() - 14].to_vec()
+    arguments[4..arguments.len() - 13].to_vec()
 }
 
 #[test]
@@ -122,11 +122,11 @@ fn without_a_permitted_server_only_the_app_server_is_let_through() {
     assert!(arguments.contains(&"--strict-mcp-config".to_owned()));
     assert_eq!(
         value_of(&arguments, "--tools"),
-        Some("Read,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch,Artifact")
+        Some("Read,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch,Artifact,Skill")
     );
     assert_eq!(
         value_of(&arguments, "--allowed-tools"),
-        Some("WebSearch,WebFetch,Artifact")
+        Some("WebSearch,WebFetch,Artifact,Skill(artifact-capabilities)")
     );
     assert_eq!(
         value_of(&arguments, "--disallowed-tools"),
@@ -143,11 +143,11 @@ fn a_permitted_connector_arrives_by_itself_and_the_others_are_hidden() {
     assert!(!arguments.contains(&"--strict-mcp-config".to_owned()));
     assert_eq!(
         value_of(&arguments, "--tools"),
-        Some("Read,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch,Artifact,ToolSearch")
+        Some("Read,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch,Artifact,Skill,ToolSearch")
     );
     assert_eq!(
         value_of(&arguments, "--allowed-tools"),
-        Some("WebSearch,WebFetch,Artifact,mcp__claude_ai_Noota")
+        Some("WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),mcp__claude_ai_Noota")
     );
     assert_eq!(
         value_of(&arguments, "--disallowed-tools"),
@@ -183,7 +183,7 @@ fn a_permitted_server_added_by_the_user_is_passed_by_the_application_and_stays_s
     assert_eq!(value_of(&arguments, "--mcp-config"), Some(mcp.as_str()));
     assert_eq!(
         value_of(&arguments, "--allowed-tools"),
-        Some("WebSearch,WebFetch,Artifact,mcp__mon_serveur")
+        Some("WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),mcp__mon_serveur")
     );
     assert_eq!(
         value_of(&arguments, "--disallowed-tools"),

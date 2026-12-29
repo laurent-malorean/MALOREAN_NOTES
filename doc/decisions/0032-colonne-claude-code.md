@@ -17,6 +17,8 @@ Autorisations validées par l'utilisateur le 19/11 : Claude lit, crée et modifi
 
 **Révision du 29/12** : Claude peut publier un artifact sur claude.ai (fiche 0193) ; les options ci-dessous s'écrivent donc avec `Artifact` en plus, `--disallowed-tools ArtifactComments,ArtifactData`, et `--settings` à chaque tour.
 
+**Révision du 29/12, seconde** : Claude charge la compétence `artifact-capabilities` (fiche 0194) ; `--disable-slash-commands` n'est plus passé, et ce qu'il fermait l'est autrement : un crochet refuse toute autre compétence, un message qui commence par `/` reçoit une espace en tête.
+
 Trois façons de faire ont été pesées :
 
 - **Un terminal intégré** qui lance `claude` en mode interactif : rien à comprendre du dialogue, mais ce n'est pas une discussion de l'application — pas de notes modifiées cliquables, pas de carte des agents, un émulateur de terminal à embarquer. Écarté.
@@ -64,7 +66,7 @@ Vérifiées dans `claude --help` (2.1.311), sans appeler le modèle :
 | Rien hors du dossier de l'espace de travail | les outils de fichiers ne touchent que le dossier de travail : lire ou écrire plus loin demande une autorisation, refusée d'office ; `--tools` ne nomme aucun outil qui lance du code |
 | Ni les réglages de l'utilisateur ni ceux du dossier (qui pourraient autoriser davantage ou lancer un crochet) | `--setting-sources ""` : aucune source de réglages chargée ; `--settings` (garde-fou du web) s'applique quand même |
 | Pas d'autre serveur MCP que celui de l'application (fiche 0040), qui ne répond que sur ce Mac | `--strict-mcp-config`, et `--mcp-config` avec ce seul serveur ; chacun de ses outils permis par son nom dans `--allowed-tools` |
-| Pas de commandes ni de compétences lancées par un message qui commence par `/` | `--disable-slash-commands` |
+| Pas de commandes ni de compétences lancées par un message qui commence par `/` | une espace ajoutée en tête du message, et un crochet qui refuse toute compétence sauf `artifact-capabilities` (fiche 0194 ; avant le 29/12 : `--disable-slash-commands`) |
 | Après une lecture du web, aucune création ni modification sans l'accord de l'utilisateur | `--settings` avec les deux crochets du garde-fou du web, à chaque tour sauf celui que l'utilisateur autorise |
 
 Les sous-agents passent par les mêmes limites, garde-fou du web compris.
@@ -188,7 +190,7 @@ Sous la zone du message, une rangée de pastilles, comme Claude Code dans VS Cod
 - **Notes jointes** : la note ouverte dans la colonne active est jointe d'office (suivie à chaque changement des colonnes) ; sa croix la retire jusqu'à ce qu'une autre note s'ouvre. « + » ouvre la fenêtre de choix de l'ouverture rapide sur les notes de l'espace de travail ; les notes ainsi jointes sont retirées une fois le message parti. Le message envoyé se termine par « Notes jointes (chemins depuis l'espace de travail) : » et la liste de leurs chemins : Claude les lit lui-même, avec ses outils limités à l'espace de travail ; rien de leur contenu ne passe par l'application. La conversation montre sous le message les titres des notes jointes.
 - **Envoyer**, qui devient un carré d'arrêt (« Arrêter ») pendant la réponse.
 
-Pas de pastille des autorisations (« Auto » dans VS Code : elles sont fixes, voir plus haut) ni de commandes en `/` (`--disable-slash-commands`) : ces deux pastilles du module de VS Code restent dehors, voulu.
+Pas de pastille des autorisations (« Auto » dans VS Code : elles sont fixes, voir plus haut) ni de commandes en `/` (fiche 0194) : ces deux pastilles du module de VS Code restent dehors, voulu.
 
 Revue de la capture du module de VS Code (20/11) : « + », « / », une horloge (« 56m »), « ● 1 agent », « Opus 5.5 Medium », la note jointe et sa croix, « Auto », Envoyer. Tout y est, sauf « / » et « Auto » (ci-dessus) et l'horloge. Vérifié dans le code du module installé (`anthropic.claude-code` 2.1.328, sa page `webview/index.js`), l'horloge **n'est pas** le temps avant la remise à zéro de la limite : c'est le temps qui reste au **cache de la conversation** chez Anthropic (« Prompt cache warm, about 56 min left. »), compté depuis la dernière requête sur la durée de vie du cache (1 heure ou 5 minutes, lue dans `usage.cache_creation`) ; passé ce temps, le message suivant relit toute la conversation sans cache et use davantage la limite. Laissée de côté pour l'instant : elle ne dit pas où en est la limite, que la pastille de la limite d'utilisation montre ; à ajouter si l'utilisateur la veut (tout est dans le flux, sans appel de plus).
 

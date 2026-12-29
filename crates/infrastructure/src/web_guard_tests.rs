@@ -38,7 +38,7 @@ fn run(guard: &WebGuard, tools: &str) -> String {
 }
 
 #[test]
-fn only_the_two_hooks_and_the_one_of_the_artifacts_are_set() {
+fn only_the_two_hooks_and_those_of_the_artifacts_and_skills_are_set() {
     let guard = WebGuard::new().unwrap();
     let settings = settings_of(&guard);
     assert_eq!(settings.as_object().unwrap().len(), 1);
@@ -51,15 +51,23 @@ fn only_the_two_hooks_and_the_one_of_the_artifacts_are_set() {
         .collect();
     assert_eq!(
         matchers,
-        ["WebSearch|WebFetch", change_tools().as_str(), "Artifact"]
+        [
+            "WebSearch|WebFetch",
+            change_tools().as_str(),
+            "Artifact",
+            "Skill"
+        ]
     );
 }
 
 #[test]
-fn without_the_web_guard_only_the_hook_of_the_artifacts_is_set() {
+fn without_the_web_guard_the_hooks_of_the_artifacts_and_skills_stay() {
     let settings: Value = serde_json::from_str(&hook_settings(None)).unwrap();
     let hooks = settings["hooks"]["PreToolUse"].as_array().unwrap();
-    assert_eq!(hooks.as_slice(), [artifact_guard::hook(None)]);
+    assert_eq!(
+        hooks.as_slice(),
+        [artifact_guard::hook(None), artifact_guard::skill_hook()]
+    );
 }
 
 #[test]
@@ -154,7 +162,10 @@ fn the_tools_of_a_permitted_server_count_as_a_web_read() {
         .map(|entry| &entry["matcher"])
         .collect();
     let reading = "WebSearch|WebFetch|mcp__claude_ai_Noota__.*|mcp__mon-serveur__.*";
-    assert_eq!(matchers, [reading, change_tools().as_str(), "Artifact"]);
+    assert_eq!(
+        matchers,
+        [reading, change_tools().as_str(), "Artifact", "Skill"]
+    );
     assert_eq!(run(&guard, reading), "");
     assert!(!run(&guard, &change_tools()).is_empty());
 }

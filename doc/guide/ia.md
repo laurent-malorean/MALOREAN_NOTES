@@ -71,7 +71,7 @@ Le bouton rond en bas à droite envoie le message ; pendant la réponse, il devi
 - **Modifier le texte** d'une note, restaurer une ancienne version.
 - **Créer et modifier** une carte mentale, un canvas, un CRM ; **ajouter des entrées** à un cahier de recherche.
 - **Chercher sur le web** et lire des pages.
-- **Publier un artifact** : une page (tableau de bord, schéma, page interactive) sur votre compte claude.ai. Claude donne le lien ; un clic l'ouvre dans votre navigateur. La page est privée : pour la partager, passez par son menu Partager sur claude.ai. Son contenu quitte votre Mac pour claude.ai ; Claude ne peut pas la supprimer, vous le faites sur claude.ai.
+- **Publier un artifact** : une page (tableau de bord, schéma, page interactive) sur votre compte claude.ai. Elle peut avoir des commentaires ou des données partagés entre ses visiteurs, si vous le demandez ; Claude ne les relit pas depuis l'application. Claude donne le lien ; un clic l'ouvre dans votre navigateur. La page est privée : pour la partager, passez par son menu Partager sur claude.ai. Son contenu quitte votre Mac pour claude.ai ; Claude ne peut pas la supprimer, vous le faites sur claude.ai.
 
 ### Ce que Claude ne fait pas
 

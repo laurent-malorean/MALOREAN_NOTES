@@ -73,11 +73,12 @@ pub(crate) fn refusal(reason: &str) -> String {
 }
 
 /// Les réglages de Claude Code qui posent les crochets d'un tour, pour `--settings` : celui des
-/// artifacts à chaque tour (fiche 0193), ceux du garde-fou du web s'il y en a un.
+/// artifacts et celui des compétences à chaque tour (fiches 0193 et 0194), ceux du garde-fou du web s'il y en a un.
 pub(crate) fn hook_settings(guard: Option<&WebGuard>) -> String {
     let mark = guard.map(WebGuard::quoted_mark);
     let mut hooks = guard.map(WebGuard::hooks).unwrap_or_default();
     hooks.push(artifact_guard::hook(mark.as_deref()));
+    hooks.push(artifact_guard::skill_hook());
     json!({ "hooks": { "PreToolUse": hooks } }).to_string()
 }
 
