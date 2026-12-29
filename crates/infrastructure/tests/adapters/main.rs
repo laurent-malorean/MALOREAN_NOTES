@@ -19,6 +19,7 @@ mod apple_voice;
 mod apple_writing;
 mod claude_account;
 mod claude_code_cli;
+mod claude_endings;
 mod claude_servers;
 mod claude_status;
 mod codex_account;
