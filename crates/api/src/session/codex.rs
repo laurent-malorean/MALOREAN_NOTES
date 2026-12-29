@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use application::{AssistantError, Codex, CodexStatus, CodexTurn};
-use domain::assistant::{Assistant, WebWatch};
+use domain::assistant::{Assistant, TurnId, WebWatch};
 use domain::claude::ConversationId;
 use domain::codex::CodexTurnSettings;
 
@@ -51,7 +51,7 @@ impl Session {
             .collect())
     }
 
-    /// Joue un tour : envoie `message` à Codex dans l'espace de travail ouvert, en continuant
+    /// Joue le tour `turn` : envoie `message` à Codex dans l'espace de travail ouvert, en continuant
     /// `conversation` (rien en commence une neuve) avec les réglages `settings`, et donne à
     /// `on_event` chaque événement prêt pour l'interface dès qu'il arrive, avec chaque note
     /// modifiée par Codex. Pendant le tour, Codex a les outils de l'application dans cet espace de
@@ -65,6 +65,7 @@ impl Session {
     /// ouvert, Codex introuvable, déjà occupé, arrêté ou parti sans bilan.
     pub fn send_to_codex(
         &self,
+        turn: TurnId,
         message: &str,
         conversation: Option<&ConversationId>,
         settings: &CodexTurnSettings,
@@ -77,10 +78,11 @@ impl Session {
             |codex, place, on_event| {
                 codex.send(
                     CodexTurn {
+                        id: turn,
                         workspace: place.workspace,
                         conversation,
                         settings,
-                        tools: place.tools,
+                        tools: Some(place.tools),
                         servers: place.servers,
                     },
                     message,
@@ -116,11 +118,11 @@ impl Session {
         Ok(())
     }
 
-    /// Arrête le tour en cours de Codex, s'il y en a un (ce qu'il a déjà écrit reste écrit), ou
-    /// annule la connexion en cours.
-    pub fn stop_codex(&self) {
+    /// Arrête le tour `turn` s'il est en cours (ce que Codex a déjà écrit reste écrit) ; les autres
+    /// tours continuent. Sans tour, annule la connexion en cours.
+    pub fn stop_codex(&self, turn: Option<TurnId>) {
         if let Some(codex) = &self.codex {
-            codex.stop();
+            codex.stop(turn);
         }
     }
 }

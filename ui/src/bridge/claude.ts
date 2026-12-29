@@ -12,7 +12,9 @@ import type { ConnectionInfo } from "./generated/ConnectionInfo";
 import type { ConnectionKeyItem } from "./generated/ConnectionKeyItem";
 import type { EffortItem } from "./generated/EffortItem";
 import type { LimitPeriodItem } from "./generated/LimitPeriodItem";
+import type { TurnEventItem } from "./generated/TurnEventItem";
 import type { TurnSettingsItem } from "./generated/TurnSettingsItem";
+import type { TurnStartItem } from "./generated/TurnStartItem";
 import type { UsageWindowItem } from "./generated/UsageWindowItem";
 
 export type {
@@ -34,7 +36,8 @@ export type {
 /** Si Claude Code est installé et connecté, sinon pourquoi et quoi faire ; le modèle n'est pas appelé. */
 export const claudeStatus = () => invoke<ClaudeStatusItem>("claude_status");
 /**
- * Envoie un message à Claude dans l'espace de travail ouvert, en continuant `conversation` (celle
+ * Commence le tour `turn` (un numéro neuf ; plusieurs tours peuvent courir en même temps, fiche 0195) :
+ * envoie un message à Claude dans l'espace de travail ouvert, en continuant `conversation` (celle
  * de l'onglet de conversation, annoncée par `conversationStarted` ; `null` en commence une neuve),
  * avec le modèle et le niveau d'effort choisis ; se termine avec le tour. Après une lecture du web,
  * ses créations et modifications de notes sont retenues, sauf si `changesAllowed` (l'utilisateur
@@ -43,13 +46,23 @@ export const claudeStatus = () => invoke<ClaudeStatusItem>("claude_status");
  * arrivent par `onClaudeEvent`.
  */
 export const sendToClaude = (
+  turn: number,
   message: string,
   conversation: string | null,
   settings: TurnSettingsItem,
   changesAllowed: boolean,
-) => invoke<null>("send_to_claude", { message, conversation, settings, changesAllowed });
-/** Arrête le tour en cours (ce que Claude a déjà écrit reste écrit), ou annule la connexion en cours. */
-export const stopClaude = () => invoke<null>("stop_claude");
+) =>
+  invoke<null>("send_to_claude", {
+    turn: { id: turn, conversation } satisfies TurnStartItem,
+    message,
+    settings,
+    changesAllowed,
+  });
+/**
+ * Arrête le tour `turn` (ce que Claude a déjà écrit reste écrit), les autres continuent ; `null` annule
+ * la connexion en cours.
+ */
+export const stopClaude = (turn: number | null) => invoke<null>("stop_claude", { turn });
 /** Déconnecte Claude Code de son compte Claude, pour tout le Mac (Terminal et VS Code compris). */
 export const connectionInfo = () => invoke<ConnectionInfo>("connection_info");
 export const createConnectionKey = () => invoke<ConnectionInfo>("create_connection_key");
@@ -87,6 +100,6 @@ export const answerView = (request: number, note: string | null, selection: stri
   invoke<null>("answer_view", { request, note, selection });
 /** Même nom côté Rust (`CLAUDE_EVENT`). */
 const CLAUDE_EVENT = "claude-event";
-/** Prévient de chaque événement de Claude du tour en cours, dès qu'il arrive. */
-export const onClaudeEvent = (handler: (event: ClaudeEventItem) => void) =>
-  listen<ClaudeEventItem>(CLAUDE_EVENT, (event) => handler(event.payload));
+/** Prévient de chaque événement de Claude, dès qu'il arrive, avec le tour qui l'annonce. */
+export const onClaudeEvent = (handler: (turn: number, event: ClaudeEventItem) => void) =>
+  listen<TurnEventItem>(CLAUDE_EVENT, ({ payload }) => handler(payload.turn, payload.event));

@@ -5,7 +5,6 @@ codex-message-placeholder = Your message to Codex
 codex-message-etiquette = Message to Codex
 codex-verification = Checking Codex…
 codex-travaille = Codex is working…
-codex-autre-onglet-repond = Codex is responding in another conversation tab: wait for the response to finish, or stop it from that tab, to send a message here.
 codex-vide = Ask Codex to read, create or edit the notes in this workspace.
 codex-echec = Codex couldn’t respond: { $raison }
 codex-garde-fou-web = Codex read the web during this response: its note edits were held back, in case a web page slipped instructions to it. Allow its edits?

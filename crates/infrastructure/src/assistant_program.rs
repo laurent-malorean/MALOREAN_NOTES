@@ -1,9 +1,10 @@
 //! Ce que partagent les programmes des assistants que l'application lance, `claude` et `codex`
-//! (fiches 0176 et 0190) : l'environnement réduit, le programme trouvé parmi les possibles, un seul
-//! programme en cours à la fois (tour ou connexion) lancé, attendu et arrêté de la même façon, la
-//! raison d'un échec lue sur la sortie d'erreur, la connexion et la déconnexion, et l'adresse de
+//! (fiches 0176 et 0190) : l'environnement réduit, le programme trouvé parmi les possibles, les
+//! programmes en cours (un par tour, ou une connexion seule) lancés, attendus et arrêtés de la même
+//! façon, la raison d'un échec lue sur la sortie d'erreur, la connexion et la déconnexion, et l'adresse de
 //! connexion dans ce qu'ils écrivent.
 
+use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -13,7 +14,7 @@ use std::thread::{self, JoinHandle};
 
 use application::AssistantError;
 use domain::app_tools::AppToolsKey;
-use domain::assistant::Assistant;
+use domain::assistant::{Assistant, TurnId};
 use serde_json::Value;
 
 use crate::mcp_relay::RELAY_OPTION;
@@ -136,17 +137,28 @@ pub(crate) fn drain(output: impl Read) {
     std::io::copy(&mut BufReader::new(output), &mut std::io::sink()).ok();
 }
 
-/// Le programme en cours (tour ou connexion), et s'il a été arrêté.
-#[derive(Debug, Default)]
+/// Un programme en cours, et s'il a été arrêté.
+#[derive(Debug)]
 struct Running {
+    /// Le programme, jusqu'à ce qu'on attende sa fin.
     child: Option<Child>,
     stopped: bool,
     /// Ce que le programme dit sur sa sortie d'erreur, lu à part jusqu'à sa fin.
     reason: Option<JoinHandle<String>>,
 }
 
-/// Le programme d'un assistant : trouvé parmi les possibles, lancé avec l'environnement réduit, un
-/// seul à la fois (tour ou connexion), attendu et arrêté.
+/// Comment s'est terminé un programme que personne n'a arrêté.
+#[derive(Debug)]
+pub(crate) struct Ended {
+    /// Vrai s'il a réussi.
+    pub(crate) succeeded: bool,
+    /// Ce qu'il a dit sur sa sortie d'erreur, lue par [`AssistantProgram::read_reason`].
+    pub(crate) reason: Option<String>,
+}
+
+/// Le programme d'un assistant : trouvé parmi les possibles, lancé avec l'environnement réduit,
+/// attendu et arrêté. Plusieurs tours courent en même temps, chacun dans son programme (fiche
+/// 0195) ; une connexion ou une déconnexion est seule.
 #[derive(Debug)]
 pub(crate) struct AssistantProgram {
     assistant: Assistant,
@@ -154,7 +166,8 @@ pub(crate) struct AssistantProgram {
     own: &'static str,
     /// Les programmes possibles, dans l'ordre : le premier qui peut être lancé sert.
     candidates: Vec<PathBuf>,
-    running: Mutex<Running>,
+    /// Les programmes en cours, par tour ; sans tour, une connexion ou une déconnexion.
+    running: Mutex<HashMap<Option<TurnId>, Running>>,
 }
 
 impl AssistantProgram {
@@ -193,18 +206,25 @@ impl AssistantProgram {
         Ok(command)
     }
 
-    fn running(&self) -> MutexGuard<'_, Running> {
+    fn running(&self) -> MutexGuard<'_, HashMap<Option<TurnId>, Running>> {
         self.running.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Lance le programme, réglé par `configure`, comme seul programme en cours (tour ou
-    /// connexion), l'entrée et la sortie en tuyaux ; rend son entrée et sa sortie.
+    /// Lance le programme du tour `turn`, réglé par `configure`, l'entrée et la sortie en tuyaux ;
+    /// rend son entrée et sa sortie. Sans tour, c'est une connexion ou une déconnexion : elle
+    /// refuse de commencer pendant un tour, et aucun tour ne commence pendant elle.
     pub(crate) fn launch(
         &self,
+        turn: Option<TurnId>,
         configure: impl FnOnce(&mut Command),
     ) -> Result<(ChildStdin, ChildStdout), AssistantError> {
         let mut running = self.running();
-        if running.child.is_some() {
+        let busy = if turn.is_some() {
+            running.contains_key(&turn) || running.contains_key(&None)
+        } else {
+            !running.is_empty()
+        };
+        if busy {
             return Err(AssistantError::Busy(self.assistant));
         }
         let mut child = self.piped(configure)?.spawn().map_err(|error| {
@@ -227,56 +247,60 @@ impl AssistantProgram {
         let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
             unreachable!("l'entrée et la sortie sont demandées en tuyaux")
         };
-        *running = Running {
-            child: Some(child),
-            stopped: false,
-            reason: None,
-        };
+        running.insert(
+            turn,
+            Running {
+                child: Some(child),
+                stopped: false,
+                reason: None,
+            },
+        );
         Ok((stdin, stdout))
     }
 
-    /// La sortie d'erreur du programme en cours, si elle a été demandée en tuyau.
-    fn stderr(&self) -> Option<ChildStderr> {
+    /// La sortie d'erreur du programme de `turn`, si elle a été demandée en tuyau.
+    fn stderr(&self, turn: Option<TurnId>) -> Option<ChildStderr> {
         self.running()
-            .child
-            .as_mut()
+            .get_mut(&turn)
+            .and_then(|running| running.child.as_mut())
             .and_then(|child| child.stderr.take())
     }
 
-    /// Lit à part, jusqu'à sa fin, ce que le programme en cours dit sur sa sortie d'erreur :
-    /// [`Self::reason`] le rend.
-    pub(crate) fn read_reason(&self) {
-        let errors = self.stderr();
-        self.running().reason = errors.map(read_reason);
-    }
-
-    /// Ce que le programme du tour a dit sur sa sortie d'erreur, s'il a dit quelque chose.
-    pub(crate) fn reason(&self) -> Option<String> {
-        self.running()
-            .reason
-            .take()
-            .and_then(|reading| reading.join().ok())
-            .filter(|reason| !reason.is_empty())
-    }
-
-    /// Attend la fin du programme en cours : rend s'il a été arrêté, sinon s'il a réussi.
-    pub(crate) fn wait(&self) -> Result<bool, AssistantError> {
-        let mut running = self.running();
-        let succeeded = running
-            .child
-            .take()
-            .is_some_and(|mut child| child.wait().is_ok_and(|status| status.success()));
-        if running.stopped {
-            Err(AssistantError::Stopped(self.assistant))
-        } else {
-            Ok(succeeded)
+    /// Lit à part, jusqu'à sa fin, ce que le programme du tour dit sur sa sortie d'erreur :
+    /// [`Self::wait`] le rend.
+    pub(crate) fn read_reason(&self, turn: TurnId) {
+        let reading = self.stderr(Some(turn)).map(read_reason);
+        if let Some(running) = self.running().get_mut(&Some(turn)) {
+            running.reason = reading;
         }
     }
 
-    /// Arrête le programme en cours, s'il y en a un.
-    pub(crate) fn stop(&self) {
-        let running = &mut *self.running();
-        if let Some(child) = running.child.as_mut() {
+    /// Attend la fin du programme de `turn` : rend s'il a été arrêté, sinon s'il a réussi et ce
+    /// qu'il a dit. Les autres tours continuent, se lancent et s'arrêtent pendant l'attente.
+    pub(crate) fn wait(&self, turn: Option<TurnId>) -> Result<Ended, AssistantError> {
+        let child = self
+            .running()
+            .get_mut(&turn)
+            .and_then(|running| running.child.take());
+        let succeeded =
+            child.is_some_and(|mut child| child.wait().is_ok_and(|status| status.success()));
+        let ended = self.running().remove(&turn);
+        if ended.as_ref().is_some_and(|running| running.stopped) {
+            return Err(AssistantError::Stopped(self.assistant));
+        }
+        let reason = ended
+            .and_then(|running| running.reason)
+            .and_then(|reading| reading.join().ok())
+            .filter(|reason| !reason.is_empty());
+        Ok(Ended { succeeded, reason })
+    }
+
+    /// Arrête le programme de `turn` (sans tour, la connexion), s'il est en cours ; les autres
+    /// continuent.
+    pub(crate) fn stop(&self, turn: Option<TurnId>) {
+        if let Some(running) = self.running().get_mut(&turn)
+            && let Some(child) = running.child.as_mut()
+        {
             running.stopped = true;
             // Déjà terminé, le tour s'achève de lui-même.
             kill_at_best(child);
@@ -285,12 +309,12 @@ impl AssistantProgram {
 
     /// Déconnecte l'assistant par le programme lancé avec `arguments`.
     pub(crate) fn log_out(&self, arguments: &[&str]) -> Result<(), AssistantError> {
-        let (stdin, stdout) = self.launch(|command| {
+        let (stdin, stdout) = self.launch(None, |command| {
             command.args(arguments).stderr(Stdio::null());
         })?;
         drop(stdin);
         drain(stdout);
-        if self.wait()? {
+        if self.wait(None)?.succeeded {
             Ok(())
         } else {
             Err(AssistantError::LogoutFailed(self.assistant))
@@ -304,11 +328,11 @@ impl AssistantProgram {
         arguments: &[&str],
         on_address: &mut dyn FnMut(&str),
     ) -> Result<(), AssistantError> {
-        let (stdin, stdout) = self.launch(|command| {
+        let (stdin, stdout) = self.launch(None, |command| {
             command.args(arguments).stderr(Stdio::piped());
         })?;
         let (lines, received) = mpsc::channel();
-        if let Some(stderr) = self.stderr() {
+        if let Some(stderr) = self.stderr(None) {
             forward_lines(stderr, lines.clone());
         }
         forward_lines(stdout, lines);
@@ -320,7 +344,7 @@ impl AssistantProgram {
         // L'entrée reste ouverte jusqu'à la fin : fermée, `claude` cesserait d'attendre le
         // navigateur (« Input ended before a code was pasted »).
         drop(stdin);
-        if self.wait()? {
+        if self.wait(None)?.succeeded {
             Ok(())
         } else {
             Err(AssistantError::LoginFailed(self.assistant))
@@ -365,5 +389,64 @@ mod tests {
             .join()
             .unwrap();
         assert_eq!(reason, "deux trois quatre");
+    }
+
+    /// Un « assistant » qui attend la fin de son entrée, puis réussit.
+    fn waiting_program() -> AssistantProgram {
+        AssistantProgram::new(Assistant::Codex, "CODEX_HOME", vec!["/bin/cat".into()])
+    }
+
+    const FIRST: Option<TurnId> = Some(TurnId::new(1));
+    const SECOND: Option<TurnId> = Some(TurnId::new(2));
+
+    /// Pourquoi le programme de `turn` n'est pas lancé.
+    fn refused(program: &AssistantProgram, turn: Option<TurnId>) -> AssistantError {
+        program.launch(turn, |_| {}).map(|_| ()).unwrap_err()
+    }
+
+    #[test]
+    fn turns_run_at_once_and_a_sign_in_is_alone() {
+        let program = waiting_program();
+        let busy = AssistantError::Busy(Assistant::Codex);
+        let first = program.launch(FIRST, |_| {}).unwrap();
+        assert_eq!(refused(&program, FIRST), busy);
+        assert_eq!(refused(&program, None), busy);
+        let second = program.launch(SECOND, |_| {}).unwrap();
+        program.stop(FIRST);
+        assert_eq!(
+            program.wait(FIRST).unwrap_err(),
+            AssistantError::Stopped(Assistant::Codex)
+        );
+        assert_eq!(refused(&program, None), busy);
+        drop(second);
+        assert!(program.wait(SECOND).unwrap().succeeded);
+        drop(first);
+        let sign_in = program.launch(None, |_| {}).unwrap();
+        assert_eq!(refused(&program, FIRST), busy);
+        drop(sign_in);
+        assert!(program.wait(None).unwrap().succeeded);
+    }
+
+    #[test]
+    fn awaiting_the_end_of_a_turn_holds_back_no_other() {
+        let program = waiting_program();
+        let first = program.launch(FIRST, |_| {}).unwrap();
+        thread::scope(|scope| {
+            let program = &program;
+            let (sender, received) = mpsc::channel();
+            let awaiting = scope.spawn(|| program.wait(FIRST).map(|ended| ended.succeeded));
+            scope.spawn(move || {
+                let second = program.launch(SECOND, |_| {}).map(drop);
+                let ended = program.wait(SECOND).map(|ended| ended.succeeded);
+                sender.send((second, ended)).unwrap();
+            });
+            let other = received.recv_timeout(application::testing::waiting::WAITING_LIMIT);
+            let still_running = !awaiting.is_finished();
+            // Son entrée se ferme : le premier finit, même si l'autre a été retenu.
+            drop(first);
+            assert_eq!(other, Ok((Ok(()), Ok(true))));
+            assert!(still_running);
+            assert_eq!(awaiting.join().unwrap(), Ok(true));
+        });
     }
 }

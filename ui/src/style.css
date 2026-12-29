@@ -2667,7 +2667,6 @@ input.dictating {
 }
 .claude-empty,
 .claude-working,
-.claude-other-tab,
 .claude-summary {
   color: var(--muted);
   font-size: var(--claude-detail-text-size);

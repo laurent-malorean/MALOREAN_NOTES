@@ -153,7 +153,7 @@ fn failure(tool: AppTool, all: bool) -> Option<(String, Value)> {
     let mut notes = vec![("a.md", "# A\n\nA")];
     notes.extend(AGENDA);
     let session = opened(&notes);
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     let key = tools.key().as_str();
     let paths = Paths::create(&session, key);
     let schema = &tool_description(tool)["inputSchema"];

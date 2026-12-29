@@ -62,9 +62,9 @@ export function createClaudeColumn(deps: ClaudeColumnDeps): ClaudeColumn {
       listAllNotes: () => backend.listAllNotes(),
       openWebAddress: (address) => backend.openWebAddress(address),
       status: () => backend.claudeStatus(),
-      send: (message, conversation, settings, allowed) =>
-        backend.sendToClaude(message, conversation, claudeSettings(settings), allowed),
-      stop: () => backend.stopClaude(),
+      send: (turn, message, conversation, settings, allowed) =>
+        backend.sendToClaude(turn, message, conversation, claudeSettings(settings), allowed),
+      stop: (turn) => backend.stopClaude(turn),
       onEvent: (handler) => backend.onClaudeEvent(handler),
       logOut: () => backend.logOutOfClaude(),
       logIn: () => backend.logInToClaude(),

@@ -10,7 +10,7 @@ use application::testing::claude_contract::{ClaudeCodes, claude_code_contract};
 use application::testing::waiting::WAITING_LIMIT;
 use application::{AssistantError, ClaudeCode, ClaudeTurn, WorkspaceLocation};
 use domain::app_tools::AppToolsKey;
-use domain::assistant::Assistant;
+use domain::assistant::{Assistant, TurnId};
 use domain::claude::{
     ChangesAfterWeb, ClaudeEvent, ClaudeModel, ContextFill, ConversationId, Effort, TurnOutcome,
     TurnSettings, TurnSummary,
@@ -97,6 +97,7 @@ impl FakeClaude {
         let mut events = Vec::new();
         let end = self.claude.send(
             ClaudeTurn {
+                id: TurnId::new(1),
                 workspace: &self.workspace(),
                 conversation,
                 settings,
@@ -459,21 +460,23 @@ fn variables_of_the_application_other_than_the_kept_ones_never_reach_claude_code
     assert!(report.contains("1 passed"), "{report}");
 }
 
+/// Un tour neuf dans `workspace`, aux réglages par défaut.
+fn plain_turn(workspace: &WorkspaceLocation) -> ClaudeTurn<'_> {
+    ClaudeTurn {
+        id: TurnId::new(1),
+        workspace,
+        conversation: None,
+        settings: TurnSettings::default(),
+        tools: None,
+        servers: &[],
+    }
+}
+
 #[test]
 fn a_missing_program_means_claude_code_is_missing() {
     let fake = FakeClaude::new(SUMMARY, "");
     let claude = ClaudeCodeCli::new(fake.folder.path().join("introuvable"));
-    let end = claude.send(
-        ClaudeTurn {
-            workspace: &fake.workspace(),
-            conversation: None,
-            settings: TurnSettings::default(),
-            tools: None,
-            servers: &[],
-        },
-        "Bonjour",
-        &mut |_| {},
-    );
+    let end = claude.send(plain_turn(&fake.workspace()), "Bonjour", &mut |_| {});
     assert_eq!(end, Err(AssistantError::Missing(Assistant::ClaudeCode)));
 }
 
@@ -482,13 +485,7 @@ fn a_missing_workspace_fails_the_turn_without_launching_claude_code() {
     let fake = FakeClaude::new(SUMMARY, "");
     let gone = fake.folder.path().join("Disparu").display().to_string();
     let end = fake.claude.send(
-        ClaudeTurn {
-            workspace: &WorkspaceLocation::new(gone.clone()).unwrap(),
-            conversation: None,
-            settings: TurnSettings::default(),
-            tools: None,
-            servers: &[],
-        },
+        plain_turn(&WorkspaceLocation::new(gone.clone()).unwrap()),
         "Bonjour",
         &mut |_| {},
     );

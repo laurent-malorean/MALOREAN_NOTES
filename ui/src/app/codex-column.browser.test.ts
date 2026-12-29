@@ -24,7 +24,9 @@ let log: string[];
 let status: CodexStatusItem;
 let models: () => Promise<typeof MODELS>;
 let sent: { message: string; settings: CodexTurnSettingsItem; allowed: boolean }[];
-let announce: (event: ClaudeEventItem) => void;
+let announce: (event: ClaudeEventItem, turn?: number) => void;
+/** Le dernier tour envoyé, à qui vont les événements annoncés sans autre précision. */
+let lastTurn = 0;
 let signIn: (address: string) => void;
 let stored: Map<string, string>;
 let finishTurn: () => void;
@@ -40,13 +42,17 @@ function createColumn() {
     backend: {
       codexStatus: async () => (log.push("état"), status),
       codexModels: () => (log.push("modèles"), models()),
-      sendToCodex: (message, _conversation, settings, allowed) =>
+      sendToCodex: (turn, message, _conversation, settings, allowed) =>
         new Promise((resolve) => {
+          lastTurn = turn;
           sent.push({ message, settings, allowed });
           finishTurn = () => resolve(null);
         }),
       stopCodex: async () => (log.push("arrêter"), null),
-      onCodexEvent: async (handler) => ((announce = handler), () => {}),
+      onCodexEvent: async (handler) => (
+        (announce = (event, turn = lastTurn) => handler(turn, event)),
+        () => {}
+      ),
       logOutOfCodex: async () => (log.push("déconnecter"), null),
       logInToCodex: async () => (log.push("connecter"), null),
       onCodexSignIn: async (handler) => ((signIn = handler), () => {}),

@@ -1,7 +1,7 @@
 # 0190 — Le code commun de Claude Code et de Codex, côté Rust
 
 - **Date** : 2026-12-11
-- **Statut** : acceptée (qualité du code, sans changement de comportement ; complète la fiche 0176)
+- **Statut** : acceptée (qualité du code, sans changement de comportement ; complète la fiche 0176). Un programme par tour depuis la fiche 0195.
 
 ## Contexte
 

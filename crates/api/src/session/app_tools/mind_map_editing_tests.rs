@@ -10,13 +10,13 @@ use crate::session::Session;
 
 /// Joue l'outil pendant un tour ; rend ce qu'il rend, lu en JSON.
 pub(super) fn done(session: &Session, tool: &str, arguments: Value) -> Value {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     found(session, tools.key().as_str(), tool, arguments)
 }
 
 /// L'outil échoue ; rend pourquoi.
 pub(super) fn failed(session: &Session, tool: &str, arguments: Value) -> String {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     refused(session, tools.key().as_str(), tool, arguments)
 }
 
@@ -312,7 +312,7 @@ fn the_search_index_finds_the_new_node_with_its_path() {
         json!({ "path": "p.md", "node": "1", "title": "Bêta fermée" }),
     );
 
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     let result = found(
         &session,
         tools.key().as_str(),

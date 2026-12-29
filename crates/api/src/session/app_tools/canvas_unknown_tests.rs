@@ -34,7 +34,7 @@ fn with_unknown() -> (Session, String) {
 #[test]
 fn reading_skips_the_unknown_card_and_its_arrows_without_failing() {
     let (session, _) = with_unknown();
-    let tools = session.open_tools(super::tests::notes_workspace()).unwrap();
+    let tools = session.open_tools(super::tests::notes_workspace());
     let read = super::tests::found(
         &session,
         tools.key().as_str(),
@@ -129,7 +129,7 @@ fn a_null_in_an_optional_field_is_read_as_absent_by_the_tools() {
     let node =
         r#"{"id":"a","type":"text","text":"Un","x":0,"y":0,"width":100,"height":50,"color":null}"#;
     let session = opened(&[("board.canvas", &format!(r#"{{"nodes":[{node}]}}"#))]);
-    let tools = session.open_tools(super::tests::notes_workspace()).unwrap();
+    let tools = session.open_tools(super::tests::notes_workspace());
     let read = super::tests::found(
         &session,
         tools.key().as_str(),

@@ -433,8 +433,7 @@ fn the_claude_column_keeps_its_workspace_of_the_turn_as_the_default_even_if_not_
     let world = world();
     let tools = world
         .session
-        .open_tools(WorkspaceName::new("Travail").unwrap())
-        .unwrap();
+        .open_tools(WorkspaceName::new("Travail").unwrap());
     let key = tools.key().as_str().to_owned();
 
     let by_default = found(
@@ -470,8 +469,7 @@ fn the_claude_column_can_aim_at_another_allowed_workspace() {
     world.allow(&["Notes"]);
     let tools = world
         .session
-        .open_tools(WorkspaceName::new("Travail").unwrap())
-        .unwrap();
+        .open_tools(WorkspaceName::new("Travail").unwrap());
     let key = tools.key().as_str().to_owned();
 
     let in_notes = found(
@@ -492,7 +490,7 @@ fn the_claude_column_can_aim_at_another_allowed_workspace() {
 #[test]
 fn the_claude_column_still_refuses_a_turn_whose_workspace_is_no_longer_open() {
     let world = world();
-    let tools = world.session.open_tools(notes_workspace()).unwrap();
+    let tools = world.session.open_tools(notes_workspace());
     let key = tools.key().as_str().to_owned();
 
     let error = refused(&world.session, &key, "list_tags", json!({}));

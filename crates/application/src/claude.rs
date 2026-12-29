@@ -4,6 +4,7 @@
 use std::fmt::Debug;
 
 use domain::app_tools::AppToolsKey;
+use domain::assistant::TurnId;
 use domain::claude::{ClaudeEvent, ConversationId, TurnSettings};
 use domain::external_servers::{ExternalServer, ServerName};
 
@@ -59,6 +60,8 @@ pub enum ClaudeStatus {
 /// outils de l'application.
 #[derive(Debug, Clone, Copy)]
 pub struct ClaudeTurn<'a> {
+    /// Le numéro du tour, pour l'arrêter sans toucher aux autres.
+    pub id: TurnId,
     /// L'espace de travail, dossier courant de Claude Code.
     pub workspace: &'a WorkspaceLocation,
     /// La conversation à continuer ; aucune en commence une neuve.
@@ -114,12 +117,13 @@ pub trait ClaudeCode: Send + Sync + Debug {
     /// sa conversation s'il y en a une, avec ses réglages, et donne à `on_event` chaque événement
     /// de Claude dès qu'il arrive. Avec la clé du tour, Claude reçoit aussi les outils de
     /// l'application, si Claude Code sait les joindre (fiche 0040), et ceux des seuls serveurs MCP
-    /// extérieurs du tour (fiche 0105). Rend la main à la fin du tour.
+    /// extérieurs du tour (fiche 0105). Rend la main à la fin du tour ; plusieurs
+    /// tours peuvent courir en même temps, dans des conversations différentes.
     ///
     /// # Errors
     ///
-    /// [`AssistantError::Missing`] si Claude Code ne peut pas être lancé, [`AssistantError::Busy`] si un
-    /// tour est déjà en cours, [`AssistantError::Stopped`] si le tour a été arrêté,
+    /// [`AssistantError::Missing`] si Claude Code ne peut pas être lancé, [`AssistantError::Busy`] si ce
+    /// tour ou une connexion est déjà en cours, [`AssistantError::Stopped`] si le tour a été arrêté,
     /// [`AssistantError::Failed`] si Claude Code s'est arrêté sans bilan.
     fn send(
         &self,
@@ -128,7 +132,7 @@ pub trait ClaudeCode: Send + Sync + Debug {
         on_event: &mut dyn FnMut(ClaudeEvent),
     ) -> Result<(), AssistantError>;
 
-    /// Arrête le tour en cours, s'il y en a un (ce que Claude a déjà écrit reste écrit), ou
-    /// annule la connexion en cours.
-    fn stop(&self);
+    /// Arrête le tour `turn` s'il est en cours (ce que Claude a déjà écrit reste écrit) ; les autres
+    /// tours continuent. Sans tour, annule la connexion en cours.
+    fn stop(&self, turn: Option<TurnId>);
 }

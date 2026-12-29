@@ -30,7 +30,7 @@ fn a_file_the_mac_confuses_with_an_attachment_gets_a_suffix_and_overwrites_nothi
     ] {
         let attached = {
             session.set_templates_folder(Some("Modèles")).unwrap();
-            let tools = session.open_tools(notes_workspace()).unwrap();
+            let tools = session.open_tools(notes_workspace());
             found(
                 &session,
                 tools.key().as_str(),

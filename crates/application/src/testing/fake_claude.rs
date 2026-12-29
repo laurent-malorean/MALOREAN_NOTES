@@ -5,7 +5,7 @@ use std::sync::{Mutex, PoisonError};
 use super::fake_assistant::{FakeRunning, FakeSignIn};
 
 use domain::app_tools::AppToolsKey;
-use domain::assistant::Assistant;
+use domain::assistant::{Assistant, TurnId};
 use domain::claude::{ClaudeEvent, ConversationId, TurnSettings};
 use domain::external_servers::{ExternalServer, ServerName};
 
@@ -166,6 +166,7 @@ impl ClaudeCode for FakeClaudeCode {
     fn send(
         &self,
         ClaudeTurn {
+            id,
             workspace,
             conversation,
             settings,
@@ -175,7 +176,7 @@ impl ClaudeCode for FakeClaudeCode {
         message: &str,
         on_event: &mut dyn FnMut(ClaudeEvent),
     ) -> Result<(), AssistantError> {
-        self.running.begin(ME)?;
+        self.running.begin(ME, Some(id))?;
         self.tools_keys
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -194,11 +195,11 @@ impl ClaudeCode for FakeClaudeCode {
                 message.to_owned(),
             ));
         self.events.iter().cloned().for_each(&mut *on_event);
-        self.running.end(ME, self.hangs)
+        self.running.end(ME, Some(id), self.hangs)
     }
 
-    fn stop(&self) {
-        self.running.stop();
+    fn stop(&self, turn: Option<TurnId>) {
+        self.running.stop(turn);
     }
 }
 
@@ -349,6 +350,7 @@ mod tests {
             claude
                 .send(
                     ClaudeTurn {
+                        id: TurnId::new(1),
                         workspace: &workspace(),
                         conversation: None,
                         settings: TurnSettings::default(),
@@ -376,6 +378,7 @@ mod tests {
         claude
             .send(
                 ClaudeTurn {
+                    id: TurnId::new(1),
                     workspace: &workspace(),
                     conversation: None,
                     settings: TurnSettings::default(),
@@ -389,6 +392,7 @@ mod tests {
         claude
             .send(
                 ClaudeTurn {
+                    id: TurnId::new(1),
                     workspace: &workspace(),
                     conversation: Some(&conversation),
                     settings: opus,

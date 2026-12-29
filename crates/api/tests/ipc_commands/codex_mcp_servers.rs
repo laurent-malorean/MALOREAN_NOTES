@@ -9,6 +9,7 @@ use std::sync::Arc;
 use api::Session;
 use api::commands::invoke_handler;
 use application::testing::{FakeCodex, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore};
+use domain::assistant::TurnId;
 use domain::codex::CodexTurnSettings;
 use domain::external_servers::{ExternalServer, ServerName, ServerState};
 use serde_json::{Value, json};
@@ -158,7 +159,13 @@ fn the_servers_checked_for_codex_reach_its_next_turn_and_only_those() {
     call(&window, "allow_mcp_server", json!({ "name": "linear" })).unwrap();
     // Un serveur coché pour Claude Code n'est pas ouvert à Codex.
     session
-        .send_to_codex("Un", None, &CodexTurnSettings::default(), |_| {})
+        .send_to_codex(
+            TurnId::new(1),
+            "Un",
+            None,
+            &CodexTurnSettings::default(),
+            |_| {},
+        )
         .unwrap();
     let servers: Vec<Vec<String>> = fake
         .requests()

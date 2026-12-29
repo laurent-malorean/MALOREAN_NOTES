@@ -21,6 +21,7 @@
 import { emit } from "@tauri-apps/api/event";
 import { detailText } from "./detail-text";
 import type { ClaudeEventItem, ClaudeStatusItem, TurnSettingsItem } from "../src/bridge";
+import type { TurnStartItem } from "../src/bridge/generated/TurnStartItem";
 import { FIRST } from "./fake-workspaces";
 import { type FakeCodex, fakeCodex, fakeCodexState } from "./fake-codex";
 
@@ -247,12 +248,17 @@ function loadAnnounced(percent: number): ClaudeEventItem[] {
 const STEP = 20;
 const pause = () => new Promise((resolve) => setTimeout(resolve, STEP));
 
-async function announce(events: readonly ClaudeEventItem[]) {
-  for (const event of events) {
-    await emit("claude-event", event);
-    await pause();
-  }
-}
+type Announce = (events: readonly ClaudeEventItem[]) => Promise<void>;
+
+/** Annonce les événements du tour `turn`, au fil de l'eau. */
+const announcer =
+  (turn: number): Announce =>
+  async (events) => {
+    for (const event of events) {
+      await emit("claude-event", { turn, event });
+      await pause();
+    }
+  };
 
 export function fakeClaudeState(params: URLSearchParams): FakeClaude {
   const reason = CLAUDE_UNAVAILABLE[params.get("claude") ?? ""];
@@ -285,7 +291,12 @@ export function fakeClaudeState(params: URLSearchParams): FakeClaude {
  */
 function turnStarter(state: FakeClaude) {
   let started = 0;
-  return async (message: string, conversation: string | null, changesAllowed: boolean) => {
+  return async (
+    announce: Announce,
+    message: string,
+    conversation: string | null,
+    changesAllowed: boolean,
+  ) => {
     state.claudeMessages.push(message);
     state.claudeConversations.push(conversation);
     state.claudeChangesAllowed.push(changesAllowed);
@@ -304,7 +315,7 @@ function turnStarter(state: FakeClaude) {
 function toolsPlayer(state: FakeClaude) {
   let viewAnswered: (() => void) | null = null;
   return {
-    play: async () => {
+    play: async (announce: Announce) => {
       await announce(TOOLS_ASKING);
       const answered = new Promise<void>((resolve) => (viewAnswered = resolve));
       await emit("claude-asks-view", 1);
@@ -325,28 +336,53 @@ function toolsPlayer(state: FakeClaude) {
   };
 }
 
+/** Se déconnecter et se connecter ; la connexion peut attendre d'être annulée. */
+function accountCommands(
+  state: FakeClaude,
+  stopping: ReturnType<typeof stopper>,
+): Record<string, Handler> {
+  return {
+    log_out_of_claude: () => {
+      state.claudeAccountCalls.push("logout");
+      state.claude = { kind: "unavailable", text: detailText(CLAUDE_UNAVAILABLE.loggedOut ?? "") };
+      return null;
+    },
+    log_in_to_claude: async () => {
+      state.claudeAccountCalls.push("login");
+      stopping.reset(null);
+      await emit("claude-sign-in", CLAUDE_SIGN_IN_ADDRESS);
+      if (state.claudeLogin === "hanging") await stopping.hang(null);
+      if (state.claudeLogin === "failed") throw { message: CLAUDE_LOGIN_FAILED };
+      state.claude = { kind: "ready", ...CLAUDE_OTHER_ACCOUNT };
+      return null;
+    },
+  };
+}
+
 /**
  * Les commandes de Claude Code ; `write` écrit une note comme Claude, hors de l'application (le vrai
  * Rust l'apprend par la surveillance de l'espace de travail).
  */
 /**
- * Un tour qui attend d'être arrêté. « Arrêter » cliqué avant que le tour n'en soit là n'est pas
- * perdu : il s'arrête dès qu'il y arrive.
+ * Les tours (et la connexion, sans numéro) qui attendent d'être arrêtés, chacun à part. « Arrêter »
+ * cliqué avant qu'un tour n'en soit là n'est pas perdu : il s'arrête dès qu'il y arrive.
  */
 function stopper() {
-  let stop: (() => void) | null = null;
-  let asked = false;
+  const waiting = new Map<number | null, () => void>();
+  const asked = new Set<number | null>();
   return {
-    reset: () => void (asked = false),
-    hang: () =>
+    reset: (turn: number | null) => void asked.delete(turn),
+    hang: (turn: number | null) =>
       new Promise((_, reject) => {
-        stop = () => reject({ message: CLAUDE_STOPPED });
-        if (asked) stop();
+        const stop = () => reject({ message: CLAUDE_STOPPED });
+        if (asked.has(turn)) stop();
+        else waiting.set(turn, stop);
       }),
-    stop: () => {
+    stop: (turn: number | null) => {
+      const stop = waiting.get(turn);
       if (stop) stop();
-      else asked = true;
-      stop = null;
+      else asked.add(turn);
+      waiting.delete(turn);
     },
   };
 }
@@ -358,10 +394,16 @@ export function fakeClaude(
   const stopping = stopper();
   const start = turnStarter(state);
   const tools = toolsPlayer(state);
-  const play = async (message: string, conversation: string | null, changesAllowed: boolean) => {
-    stopping.reset();
-    await start(message, conversation, changesAllowed);
-    if (state.claudeTools) return tools.play().then(() => null);
+  const play = async (
+    turn: number,
+    message: string,
+    conversation: string | null,
+    changesAllowed: boolean,
+  ) => {
+    const announce = announcer(turn);
+    stopping.reset(turn);
+    await start(announce, message, conversation, changesAllowed);
+    if (state.claudeTools) return tools.play(announce).then(() => null);
     if (state.claudeWeb && !changesAllowed) return announce(WEB_HELD_BACK).then(() => null);
     if (state.claudeWeb) {
       await announce(WEB_ALLOWED_BEFORE);
@@ -369,7 +411,7 @@ export function fakeClaude(
       await announce(WEB_ALLOWED_AFTER);
       return null;
     }
-    const { hang } = stopping;
+    const hang = () => stopping.hang(turn);
     if (state.claudeAgents) {
       await announce(AGENTS_LAUNCHED);
       if (state.claudeTurn === "hanging") await hang();
@@ -390,24 +432,16 @@ export function fakeClaude(
     ...fakeCodex(state, write),
     answer_view: tools.answerView,
     claude_status: () => state.claude,
-    send_to_claude: ({ message, conversation, settings, changesAllowed }) => (
+    send_to_claude: ({ turn, message, settings, changesAllowed }) => (
       state.claudeSettings.push(settings as TurnSettingsItem),
-      play(String(message), (conversation as string | null) ?? null, changesAllowed === true)
+      play(
+        (turn as TurnStartItem).id,
+        String(message),
+        (turn as TurnStartItem).conversation,
+        changesAllowed === true,
+      )
     ),
-    stop_claude: () => (stopping.stop(), null),
-    log_out_of_claude: () => {
-      state.claudeAccountCalls.push("logout");
-      state.claude = { kind: "unavailable", text: detailText(CLAUDE_UNAVAILABLE.loggedOut ?? "") };
-      return null;
-    },
-    log_in_to_claude: async () => {
-      state.claudeAccountCalls.push("login");
-      stopping.reset();
-      await emit("claude-sign-in", CLAUDE_SIGN_IN_ADDRESS);
-      if (state.claudeLogin === "hanging") await stopping.hang();
-      if (state.claudeLogin === "failed") throw { message: CLAUDE_LOGIN_FAILED };
-      state.claude = { kind: "ready", ...CLAUDE_OTHER_ACCOUNT };
-      return null;
-    },
+    stop_claude: ({ turn }) => (stopping.stop(turn as number | null), null),
+    ...accountCommands(state, stopping),
   };
 }

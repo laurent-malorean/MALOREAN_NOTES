@@ -10,12 +10,12 @@ use super::workspaces_tests::world;
 use crate::session::Session;
 
 pub(super) fn done(session: &Session, tool: &str, arguments: Value) -> Value {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     found(session, tools.key().as_str(), tool, arguments)
 }
 
 pub(super) fn failed(session: &Session, tool: &str, arguments: Value) -> String {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     refused(session, tools.key().as_str(), tool, arguments)
 }
 
@@ -144,7 +144,7 @@ fn the_search_index_follows_the_cards_an_ai_adds() {
         json!({ "path": "board.canvas", "type": "text", "text": "marmelade", "x": 0, "y": 0 }),
     );
 
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     let result = found(
         &session,
         tools.key().as_str(),

@@ -457,19 +457,21 @@ describe("pont vers Rust : colonne Claude Code", () => {
   it("envoie un message dans la conversation de l'onglet, puis arrête le tour", async () => {
     const calls = recordCalls(null);
     await bridge.sendToClaude(
+      7,
       "Range mes notes",
       "c1",
       { model: "opus", effort: "extraHigh" },
       true,
     );
-    await bridge.sendToClaude("Bonjour", null, { model: null, effort: null }, false);
-    await bridge.stopClaude();
+    await bridge.sendToClaude(8, "Bonjour", null, { model: null, effort: null }, false);
+    await bridge.stopClaude(7);
+    await bridge.stopClaude(null);
     expect(calls).toEqual([
       {
         command: "send_to_claude",
         args: {
+          turn: { id: 7, conversation: "c1" },
           message: "Range mes notes",
-          conversation: "c1",
           settings: { model: "opus", effort: "extraHigh" },
           changesAllowed: true,
         },
@@ -477,22 +479,23 @@ describe("pont vers Rust : colonne Claude Code", () => {
       {
         command: "send_to_claude",
         args: {
+          turn: { id: 8, conversation: null },
           message: "Bonjour",
-          conversation: null,
           settings: { model: null, effort: null },
           changesAllowed: false,
         },
       },
-      { command: "stop_claude", args: {} },
+      { command: "stop_claude", args: { turn: 7 } },
+      { command: "stop_claude", args: { turn: null } },
     ]);
   });
 
   it("transmet chaque événement de Claude annoncé par Rust", async () => {
     mockIPC(() => null, { shouldMockEvents: true });
     const received: string[] = [];
-    await bridge.onClaudeEvent((event) => received.push(event.kind));
-    await emit("claude-event", { kind: "changedNote", path: "plan.md" });
-    expect(received).toEqual(["changedNote"]);
+    await bridge.onClaudeEvent((turn, event) => received.push(`${turn} ${event.kind}`));
+    await emit("claude-event", { turn: 7, event: { kind: "changedNote", path: "plan.md" } });
+    expect(received).toEqual(["7 changedNote"]);
   });
 
   it("déconnecte et connecte Claude Code, et transmet l'adresse de connexion", async () => {

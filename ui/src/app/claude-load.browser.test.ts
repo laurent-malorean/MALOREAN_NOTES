@@ -7,7 +7,9 @@ const MINUTE = 60_000;
 const NOW = 1_795_138_261_000;
 
 let layout: Layout;
-let announce: (event: ClaudeEventItem) => void;
+let announce: (event: ClaudeEventItem, turn?: number) => void;
+/** Le dernier tour envoyé, à qui vont les événements annoncés sans autre précision. */
+let lastTurn = 0;
 let workspacePath: string;
 let column: ClaudeColumn;
 
@@ -24,9 +26,12 @@ beforeEach(() => {
   column = createClaudeColumn({
     backend: {
       claudeStatus: async () => ({ kind: "ready", email: null, organization: null }),
-      sendToClaude: () => new Promise(() => {}),
+      sendToClaude: (turn) => ((lastTurn = turn), new Promise(() => {})),
       stopClaude: async () => null,
-      onClaudeEvent: async (handler) => ((announce = handler), () => {}),
+      onClaudeEvent: async (handler) => (
+        (announce = (event, turn = lastTurn) => handler(turn, event)),
+        () => {}
+      ),
       errorMessage: String,
       listAllNotes: async () => [],
       logOutOfClaude: async () => null,

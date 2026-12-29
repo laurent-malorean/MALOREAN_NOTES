@@ -11,7 +11,7 @@ use application::testing::codex_contract::{Codexes, codex_contract};
 use application::testing::waiting::WAITING_LIMIT;
 use application::{AssistantError, Codex, CodexModelInfo, CodexTurn, WorkspaceLocation};
 use domain::app_tools::AppToolsKey;
-use domain::assistant::Assistant;
+use domain::assistant::{Assistant, TurnId};
 use domain::claude::Effort;
 use domain::claude::{
     ActionId, ChangesAfterWeb, ClaudeEvent, ContextFill, ConversationId, LimitPeriod, TurnOutcome,
@@ -135,6 +135,7 @@ impl FakeCodex {
         let mut events = Vec::new();
         let end = self.codex.send(
             CodexTurn {
+                id: TurnId::new(1),
                 workspace: &self.workspace(),
                 conversation,
                 settings,
@@ -560,6 +561,7 @@ fn a_missing_program_is_said() {
     let mut events = Vec::new();
     let end = codex.send(
         CodexTurn {
+            id: TurnId::new(1),
             workspace: &fake.workspace(),
             conversation: None,
             settings: &CodexTurnSettings::default(),

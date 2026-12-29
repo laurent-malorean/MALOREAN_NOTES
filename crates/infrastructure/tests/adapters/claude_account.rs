@@ -9,7 +9,7 @@ use application::testing::waiting::WAITING_LIMIT;
 use application::{
     AssistantError, ClaudeAccount, ClaudeCode, ClaudeStatus, ClaudeTurn, WorkspaceLocation,
 };
-use domain::assistant::Assistant;
+use domain::assistant::{Assistant, TurnId};
 use infrastructure::ClaudeCodeCli;
 use tempfile::TempDir;
 
@@ -182,6 +182,7 @@ fn after_a_login_a_turn_can_start() {
     // Le faux ne connaît pas les tours : il sort sans bilan, mais il a bien été lancé.
     let end = fake.claude.send(
         ClaudeTurn {
+            id: TurnId::new(1),
             workspace: &fake.workspace(),
             conversation: None,
             settings: domain::claude::TurnSettings::default(),

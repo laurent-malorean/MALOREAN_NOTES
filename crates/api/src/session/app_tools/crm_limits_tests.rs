@@ -62,7 +62,7 @@ fn session_of(notes: &[(String, String)]) -> Session {
 }
 
 fn read(session: &Session) -> (Value, usize) {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     let read = found(
         session,
         tools.key().as_str(),
@@ -214,7 +214,7 @@ fn a_long_text_is_read_whole_once_the_filters_leave_room() {
     let notes = vec![action(1, &text), action(2, &text), action(3, "court")];
     let session = session_of(&notes);
 
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     let alone = found(
         &session,
         tools.key().as_str(),

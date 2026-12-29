@@ -7,7 +7,7 @@ use std::fs;
 
 use application::testing::claude_contract::{ClaudeServers, claude_servers_contract};
 use application::{AssistantError, ClaudeCode, ClaudeTurn, WorkspaceLocation};
-use domain::assistant::Assistant;
+use domain::assistant::{Assistant, TurnId};
 use domain::claude::{ChangesAfterWeb, TurnSettings};
 use domain::external_servers::{ExternalServer, ServerName, ServerState};
 use infrastructure::ClaudeCodeCli;
@@ -95,6 +95,7 @@ impl FakeClaude {
         self.claude
             .send(
                 ClaudeTurn {
+                    id: TurnId::new(1),
                     workspace: &self.workspace(),
                     conversation: None,
                     settings: TurnSettings {

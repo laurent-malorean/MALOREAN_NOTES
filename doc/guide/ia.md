@@ -93,7 +93,7 @@ Les autres pastilles vous renseignent :
 
 ### Plusieurs conversations
 
-Chaque conversation a son onglet en haut de la colonne. **« Nouvelle conversation »** en ouvre une vide ; un clic sur un onglet reprend la conversation là où elle en était. Claude ne répond qu'à une conversation à la fois : pendant ce temps, les autres onglets vous laissent écrire mais refusent d'envoyer, en disant pourquoi. Chaque espace de travail a ses onglets, retrouvés quand vous y revenez pendant la session (pas au relancement).
+Chaque conversation a son onglet en haut de la colonne. **« Nouvelle conversation »** en ouvre une vide ; un clic sur un onglet reprend la conversation là où elle en était. Plusieurs conversations peuvent répondre en même temps : un point signale chaque onglet qui répond, et « Arrêter » ne vise que celui que vous regardez. Chaque onglet garde le message que vous étiez en train d'écrire. Chaque espace de travail a ses onglets, retrouvés quand vous y revenez pendant la session (pas au relancement).
 
 ### Le compte Claude
 

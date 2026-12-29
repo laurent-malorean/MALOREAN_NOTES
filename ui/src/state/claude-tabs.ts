@@ -1,6 +1,6 @@
 // Onglets de conversation de la colonne Claude Code, comme dans le module de VS Code : chaque onglet
 // garde sa conversation (son identifiant chez Claude Code, ses messages, actions et notes
-// modifiées), sa carte des agents, son modèle et son remplissage du contexte, et son tour en cours.
+// modifiées), sa carte des agents, son modèle et son remplissage du contexte, son tour en cours et son brouillon.
 // La limite d'utilisation, celle de tout l'abonnement, n'y est pas (fiche 0032).
 import type { ClaudeEventItem } from "../bridge";
 import { t } from "../i18n";
@@ -25,6 +25,8 @@ export interface ConversationTab {
   readonly agents: AgentMap;
   /** Le modèle et le remplissage du contexte de sa conversation ; jamais la limite. */
   readonly load: ClaudeLoad;
+  /** Le texte écrit et pas encore envoyé, gardé quand un autre onglet est montré (fiche 0195). */
+  readonly draft: string;
 }
 
 /** Les onglets de conversation d'un espace de travail, et celui qui est montré. */
@@ -48,6 +50,7 @@ const emptyTab = (id: number): ConversationTab => ({
   conversation: NEW_CONVERSATION,
   agents: NO_AGENTS,
   load: NO_LOAD,
+  draft: "",
 });
 
 /** Un seul onglet, vide, montré. */

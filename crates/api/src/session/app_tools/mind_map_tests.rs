@@ -26,7 +26,7 @@ racines: [{x: 0, y: 0}, {x: 40.5, y: 320}]
 
 /// Lit la carte pendant un tour ; rend ce que l'outil rend, lu en JSON.
 fn read(session: &Session, path: &str) -> Value {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     found(
         session,
         tools.key().as_str(),
@@ -37,7 +37,7 @@ fn read(session: &Session, path: &str) -> Value {
 
 /// La lecture échoue ; rend pourquoi.
 fn unread(session: &Session, arguments: Value) -> String {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     refused(session, tools.key().as_str(), "read_mind_map", arguments)
 }
 

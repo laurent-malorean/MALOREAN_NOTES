@@ -38,12 +38,12 @@ fn opened(active: bool) -> (Session, Arc<InMemoryNoteStore>) {
 }
 
 fn done(session: &Session, arguments: serde_json::Value) -> serde_json::Value {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     found(session, tools.key().as_str(), "add_to_inbox", arguments)
 }
 
 fn failed(session: &Session, arguments: serde_json::Value) -> String {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     refused(session, tools.key().as_str(), "add_to_inbox", arguments)
 }
 

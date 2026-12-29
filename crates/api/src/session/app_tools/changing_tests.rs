@@ -13,13 +13,13 @@ use crate::session::Session;
 /// qu'il rend, lu en JSON.
 fn done(session: &Session, tool: &str, arguments: serde_json::Value) -> serde_json::Value {
     session.set_templates_folder(Some("Modèles")).unwrap();
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     found(session, tools.key().as_str(), tool, arguments)
 }
 
 /// Joue `tool`, qui échoue ; rend pourquoi.
 fn failed(session: &Session, tool: &str, arguments: serde_json::Value) -> String {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     refused(session, tools.key().as_str(), tool, arguments)
 }
 
@@ -76,7 +76,7 @@ fn a_note_is_created_from_a_template_named_by_its_title_or_its_file_name() {
         json!({ "template": "reunion", "title": "Bilan" }),
     );
     assert_eq!(by_file, json!({ "path": "bilan.md" }));
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     assert_eq!(
         refused(
             &session,

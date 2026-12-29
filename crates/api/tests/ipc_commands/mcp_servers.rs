@@ -11,7 +11,7 @@ use application::testing::{
     FakeClaudeCode, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore,
 };
 use application::{AssistantError, ClaudeStatus};
-use domain::assistant::Assistant;
+use domain::assistant::{Assistant, TurnId};
 use domain::claude::TurnSettings;
 use domain::external_servers::{ExternalServer, ServerName, ServerState};
 use serde_json::{Value, json};
@@ -250,7 +250,7 @@ fn the_servers_checked_reach_the_next_turn_and_only_those() {
     )
     .unwrap();
     session
-        .send_to_claude("Un", None, TurnSettings::default(), |_| {})
+        .send_to_claude(TurnId::new(1), "Un", None, TurnSettings::default(), |_| {})
         .unwrap();
     call(
         &window,
@@ -259,7 +259,13 @@ fn the_servers_checked_reach_the_next_turn_and_only_those() {
     )
     .unwrap();
     session
-        .send_to_claude("Deux", None, TurnSettings::default(), |_| {})
+        .send_to_claude(
+            TurnId::new(1),
+            "Deux",
+            None,
+            TurnSettings::default(),
+            |_| {},
+        )
         .unwrap();
     call(
         &window,
@@ -274,7 +280,13 @@ fn the_servers_checked_reach_the_next_turn_and_only_those() {
     )
     .unwrap();
     session
-        .send_to_claude("Trois", None, TurnSettings::default(), |_| {})
+        .send_to_claude(
+            TurnId::new(1),
+            "Trois",
+            None,
+            TurnSettings::default(),
+            |_| {},
+        )
         .unwrap();
     let names: Vec<Vec<String>> = fake
         .allowed_servers()

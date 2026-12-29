@@ -9,12 +9,12 @@ use crate::NoteOrderItem;
 use crate::session::Session;
 
 pub(super) fn done(session: &Session, tool: &str, arguments: Value) -> Value {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     found(session, tools.key().as_str(), tool, arguments)
 }
 
 pub(super) fn failed(session: &Session, tool: &str, arguments: Value) -> String {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     refused(session, tools.key().as_str(), tool, arguments)
 }
 
@@ -112,7 +112,7 @@ fn a_created_action_is_found_by_the_search_of_the_index() {
 
     created(&session, json!({ "title": "Relancer Acme" }));
 
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     let found = found(
         &session,
         tools.key().as_str(),

@@ -23,7 +23,7 @@ pub(super) fn board() -> Session {
 }
 
 fn read(session: &Session, path: &str) -> Value {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     found(
         session,
         tools.key().as_str(),
@@ -33,7 +33,7 @@ fn read(session: &Session, path: &str) -> Value {
 }
 
 fn unread(session: &Session, path: &str) -> String {
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     refused(
         session,
         tools.key().as_str(),
@@ -109,7 +109,7 @@ fn a_note_and_an_invalid_canvas_and_a_missing_one_are_refused_with_the_message_o
     assert!(unread(&session, "bad.canvas").starts_with("ce fichier n'est pas un canvas valide"));
     assert!(unread(&session, "absent.canvas").contains("absent.canvas"));
     assert!(unread(&session, "../x.canvas").contains("invalide"));
-    let tools = session.open_tools(notes_workspace()).unwrap();
+    let tools = session.open_tools(notes_workspace());
     assert_eq!(
         refused(&session, tools.key().as_str(), "read_canvas", json!({})),
         "`path` is missing"

@@ -54,9 +54,13 @@ export interface ClaudeColumnHandlers
 export interface ClaudeColumnView extends Omit<InputBarView, "showAgents"> {
   /**
    * Montre la conversation ; les cibles dans l'espace de travail `workspacePath` s'écrivent depuis
-   * lui. `otherTabRunning` : un autre onglet de conversation répond, on ne peut pas envoyer ici.
+   * lui. Inchangée, elle n'est pas redessinée : un autre onglet qui répond ne déplace rien ici.
    */
-  render(conversation: Conversation, workspacePath: string, otherTabRunning?: boolean): void;
+  render(conversation: Conversation, workspacePath: string): void;
+  /** Le texte de la zone du message, pas encore envoyé. */
+  draft(): string;
+  /** Remplace le texte de la zone du message. */
+  showDraft(text: string): void;
   /** Montre les onglets de conversation. */
   showTabs(tabs: readonly ShownConversationTab[]): void;
   /** Montre pourquoi Claude Code ne peut pas répondre, ou rien ; l'écriture n'est possible que sans raison. */
@@ -267,15 +271,14 @@ function entryView(entry: ChatEntry, context: Context) {
   }
 }
 
-/** L'explication des modifications retenues, et le bouton qui les autorise, sauf `blocked`. */
-function heldBack(handlers: ClaudeColumnHandlers, blocked: boolean, texts: AssistantTexts) {
+/** L'explication des modifications retenues, et le bouton qui les autorise. */
+function heldBack(handlers: ClaudeColumnHandlers, texts: AssistantTexts) {
   const shown = h("div", "claude-held-back");
   shown.setAttribute("role", "alert");
   const allow = textButton(t("claude-garde-fou-autoriser"), {
     look: "tool",
     className: "claude-allow-changes",
     help: texts.allowHelp(),
-    disabled: blocked,
   });
   allow.addEventListener("click", () => handlers.allowChanges());
   shown.append(h("p", "claude-held-back-text", texts.webHeldBack()), allow);
@@ -326,6 +329,32 @@ function agentsAndBar(
   return { ...bar, showAgents: (map: AgentMap) => (showMap(map), bar.showAgents(map)) };
 }
 
+/**
+ * Dessine la conversation dans `log`, et en montre la fin ; inchangée, elle n'est pas redessinée (un
+ * autre onglet répond : ce qu'on lit ici ne bouge pas).
+ */
+function conversationDrawer(
+  log: HTMLElement,
+  handlers: ClaudeColumnHandlers,
+  texts: AssistantTexts,
+) {
+  const rendered: RenderedMessages = new Map();
+  let drawn: Conversation | null = null;
+  let drawnIn = "";
+  return (conversation: Conversation, workspacePath: string) => {
+    if (drawn === conversation && drawnIn === workspacePath) return;
+    drawn = conversation;
+    drawnIn = workspacePath;
+    const context = { texts, workspacePath, handlers, rendered };
+    const entries = conversation.entries.map((entry) => entryView(entry, context));
+    if (entries.length === 0) entries.push(h("p", "claude-empty", texts.empty()));
+    if (conversation.turn !== "idle") entries.push(h("div", "claude-working", texts.working()));
+    if (changesHeldBack(conversation)) entries.push(heldBack(handlers, texts));
+    log.replaceChildren(...entries);
+    log.scrollTop = log.scrollHeight;
+  };
+}
+
 /** Remplit la colonne `container` et branche ses boutons et sa zone de message. */
 export function createClaudeColumnView(
   container: HTMLElement,
@@ -344,31 +373,26 @@ export function createClaudeColumnView(
   const send = find<HTMLButtonElement>("[data-send]");
   const stop = find<HTMLButtonElement>("[data-stop]");
   let running = false;
-  let otherRunning = false;
   let unavailableShown = false;
-  const rendered: RenderedMessages = new Map();
+  const draw = conversationDrawer(log, handlers, texts);
   const showSend = () => {
-    send.disabled = unavailableShown || otherRunning;
+    send.disabled = unavailableShown;
   };
-  const blocked = () => running || otherRunning;
-  connectForm(form, input, (text) => handlers.send(text), blocked);
+  connectForm(
+    form,
+    input,
+    (text) => handlers.send(text),
+    () => running,
+  );
   stop.addEventListener("click", () => handlers.stop());
   find("[data-new-conversation]").addEventListener("click", () => handlers.newConversation());
   find("[data-close]").addEventListener("click", () => handlers.close());
   return {
     ...agentsAndBar(find, handlers, assistant),
     showTabs: createConversationTabsView(find(".claude-tabs-bar"), handlers, texts),
-    render: (conversation, workspacePath, otherTabRunning = false) => {
+    render: (conversation, workspacePath) => {
       running = conversation.turn !== "idle";
-      otherRunning = otherTabRunning;
-      const context = { texts, workspacePath, handlers, rendered };
-      const entries = conversation.entries.map((entry) => entryView(entry, context));
-      if (entries.length === 0) entries.push(h("p", "claude-empty", texts.empty()));
-      if (running) entries.push(h("div", "claude-working", texts.working()));
-      if (changesHeldBack(conversation)) entries.push(heldBack(handlers, otherRunning, texts));
-      if (otherRunning) entries.push(h("p", "claude-other-tab", texts.otherTabRunning()));
-      log.replaceChildren(...entries);
-      log.scrollTop = log.scrollHeight;
+      draw(conversation, workspacePath);
       stop.hidden = !running;
       stop.disabled = conversation.turn === "stopping";
       send.hidden = running;
@@ -380,6 +404,11 @@ export function createClaudeColumnView(
       input.field.disabled = reason !== null;
       unavailableShown = reason !== null;
       showSend();
+    },
+    draft: () => input.field.value,
+    showDraft: (text) => {
+      input.field.value = text;
+      input.fit();
     },
     focus: () => input.field.focus(),
   };

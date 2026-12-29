@@ -5,6 +5,7 @@
 use std::fmt::Debug;
 
 use domain::app_tools::AppToolsKey;
+use domain::assistant::TurnId;
 use domain::claude::{ClaudeEvent, ConversationId};
 use domain::codex::{CodexEffort, CodexModel, CodexTurnSettings};
 use domain::external_servers::{ExternalServer, ServerName};
@@ -65,6 +66,8 @@ pub struct CodexModelInfo {
 /// outils de l'application.
 #[derive(Debug, Clone, Copy)]
 pub struct CodexTurn<'a> {
+    /// Le numéro du tour, pour l'arrêter sans toucher aux autres.
+    pub id: TurnId,
     /// L'espace de travail, dossier courant de Codex.
     pub workspace: &'a WorkspaceLocation,
     /// La conversation à continuer ; aucune en commence une neuve.
@@ -136,9 +139,9 @@ pub trait Codex: Send + Sync + Debug {
         on_event: &mut dyn FnMut(ClaudeEvent),
     ) -> Result<(), AssistantError>;
 
-    /// Arrête le tour en cours, s'il y en a un (ce que Codex a déjà écrit reste écrit), ou annule
-    /// la connexion en cours.
-    fn stop(&self);
+    /// Arrête le tour `turn` s'il est en cours (ce que Codex a déjà écrit reste écrit) ; les autres
+    /// tours continuent. Sans tour, annule la connexion en cours.
+    fn stop(&self, turn: Option<TurnId>);
 }
 
 #[cfg(test)]

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
 use application::{AssistantError, Codex, CodexAccount, CodexModelInfo, CodexStatus, CodexTurn};
-use domain::assistant::{Assistant, FileChangeDecision, WebWatch, file_change_decision};
+use domain::assistant::{Assistant, FileChangeDecision, TurnId, WebWatch, file_change_decision};
 use domain::claude::ClaudeEvent;
 use domain::codex::CodexModel;
 use domain::external_servers::{ExternalServer, ServerName};
@@ -58,7 +58,7 @@ pub fn codex_folders(home: Option<&Path>, path: Option<&OsStr>) -> Vec<PathBuf> 
 /// Codex, par le programme `codex` installé sur le Mac.
 #[derive(Debug)]
 pub struct CodexAppServer {
-    /// Le programme `codex`, un seul en cours à la fois (tour ou connexion).
+    /// Le programme `codex`, un par tour en cours.
     program: AssistantProgram,
     /// Le relais des outils de l'application, s'ils peuvent être offerts.
     relay: Option<AppToolsRelay>,
@@ -100,10 +100,14 @@ impl CodexAppServer {
 
     /// Ferme le programme du tour, attend sa fin, et dit comment le tour s'est terminé :
     /// `failure` si le tour n'est pas allé jusqu'à son bilan.
-    fn finish(&self, channel: Channel, failure: Option<String>) -> Result<(), AssistantError> {
+    fn finish(
+        &self,
+        turn: TurnId,
+        channel: Channel,
+        failure: Option<String>,
+    ) -> Result<(), AssistantError> {
         drop(channel);
-        self.program.wait()?;
-        let reason = self.program.reason();
+        let reason = self.program.wait(Some(turn))?.reason;
         match failure {
             None => Ok(()),
             Some(failure) => {
@@ -270,6 +274,7 @@ impl Codex for CodexAppServer {
     fn send(
         &self,
         CodexTurn {
+            id,
             workspace,
             conversation,
             settings,
@@ -286,13 +291,13 @@ impl Codex for CodexAppServer {
                 format!("l'espace de travail {} est introuvable", workspace.as_str()),
             ));
         }
-        let (input, output) = self.program.launch(|command| {
+        let (input, output) = self.program.launch(Some(id), |command| {
             command
                 .args(LAUNCH)
                 .current_dir(folder)
                 .stderr(Stdio::piped());
         })?;
-        self.program.read_reason();
+        self.program.read_reason(id);
         let mut channel = Channel::new(input, output);
         let failure = self.converse(
             &mut channel,
@@ -306,11 +311,11 @@ impl Codex for CodexAppServer {
             message,
             on_event,
         );
-        self.finish(channel, failure)
+        self.finish(id, channel, failure)
     }
 
-    fn stop(&self) {
-        self.program.stop();
+    fn stop(&self, turn: Option<TurnId>) {
+        self.program.stop(turn);
     }
 }
 

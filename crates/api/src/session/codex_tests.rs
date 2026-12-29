@@ -8,7 +8,7 @@ use std::time::Duration;
 use application::testing::waiting::{WAITING_LIMIT, reached_in_time};
 use application::testing::{FakeCodex, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore};
 use application::{CodexAccount, CodexModelInfo};
-use domain::assistant::Assistant;
+use domain::assistant::{Assistant, TurnId};
 use domain::claude::{
     ActionId, ActionKind, ActionOutcome, ChangesAfterWeb, ClaudeAction, ClaudeEvent, Effort,
     TurnOutcome, TurnSummary,
@@ -71,7 +71,9 @@ fn turn(
     settings: &CodexTurnSettings,
 ) -> (Result<(), ApiError>, Vec<ClaudeEventItem>) {
     let mut items = Vec::new();
-    let end = session.send_to_codex("Bonjour", None, settings, |item| items.push(item));
+    let end = session.send_to_codex(TurnId::new(1), "Bonjour", None, settings, |item| {
+        items.push(item)
+    });
     (end, items)
 }
 
@@ -244,7 +246,7 @@ fn while_running(
     let (sender, received) = mpsc::channel();
     thread::scope(|scope| {
         let running = scope.spawn(|| {
-            session.send_to_codex("Bonjour", None, settings, |item| {
+            session.send_to_codex(TurnId::new(1), "Bonjour", None, settings, |item| {
                 #[expect(clippy::unused_result_ok, reason = "code de test : le test a pu cesser d'écouter ; il vérifie ce qu'il a reçu")]
                 sender.send(item).ok();
             })
@@ -254,10 +256,10 @@ fn while_running(
             let key = codex.requests()[0].4.clone().unwrap();
             during(&session, key.as_str());
         }));
-        session.stop_codex();
+        session.stop_codex(Some(TurnId::new(1)));
         let stopped = finishes(&running);
         // Le faux Codex est arrêté ici si la session ne l'a pas fait, pour que le test finisse.
-        application::Codex::stop(&**codex);
+        application::Codex::stop(&**codex, Some(TurnId::new(1)));
         if let Err(failure) = checked {
             std::panic::resume_unwind(failure);
         }
@@ -306,7 +308,6 @@ fn without_a_web_read_changes_are_made_and_claude_can_hold_its_own_turn() {
         assert!(!failed, "{said}");
         // Le tour de Claude Code a ses propres outils, avec sa propre clé.
         let claude = session.open_tools(application::WorkspaceName::new("Notes").unwrap());
-        let claude = claude.unwrap();
         assert_ne!(claude.key().as_str(), key);
         let (_, failed) = called(session, claude.key().as_str(), "list_tags", json!({}));
         assert!(!failed);

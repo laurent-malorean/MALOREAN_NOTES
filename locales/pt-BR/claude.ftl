@@ -15,7 +15,6 @@ claude-envoyer-aide = Enviar (Return)
 claude-verification = Verificando o Claude Code…
 claude-travaille = O Claude está trabalhando…
 claude-reponse-arretee = Resposta interrompida
-claude-autre-onglet-repond = O Claude está respondendo em outra aba de conversa: espere a resposta terminar, ou pare-a nessa aba, para enviar uma mensagem aqui.
 claude-vide = Peça ao Claude para ler, criar ou editar as notas deste espaço de trabalho.
 claude-echec = O Claude não conseguiu responder: { $raison }
 claude-notes-jointes-message = Notas anexadas: { $notes }

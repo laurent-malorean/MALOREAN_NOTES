@@ -10,6 +10,7 @@ use api::commands::invoke_handler;
 use application::CodexModelInfo;
 use application::testing::waiting::reached_in_time;
 use application::testing::{FakeCodex, FakeOpener, FakePreferences, FixedClock, InMemoryNoteStore};
+use domain::assistant::TurnId;
 use domain::claude::{ClaudeEvent, ConversationId};
 use domain::codex::{CodexEffort, CodexModel};
 use serde_json::{Value, json};
@@ -74,7 +75,7 @@ fn send(window: &WebviewWindow<MockRuntime>) -> Result<Value, Value> {
     call(
         window,
         "send_to_codex",
-        json!({ "message": "Salut", "conversation": null, "settings": { "model": null, "effort": null }, "changesAllowed": false }),
+        json!({ "turn": { "id": 1, "conversation": null }, "message": "Salut", "settings": { "model": null, "effort": null }, "changesAllowed": false }),
     )
 }
 
@@ -106,7 +107,7 @@ fn each_event_of_a_turn_of_codex_reaches_the_interface_under_its_name() {
     assert_eq!(codex.requests()[0].3, "Salut");
     assert_eq!(
         *received.lock().unwrap(),
-        [json!({ "kind": "conversationStarted", "conversation": "c1" })]
+        [json!({ "turn": 1, "event": { "kind": "conversationStarted", "conversation": "c1" } })]
     );
     for name in ["\"send_to_codex\"", "\"codex-event\""] {
         assert!(BRIDGE_SOURCE.contains(name), "{name} absent du pont");
@@ -121,10 +122,13 @@ fn a_running_turn_of_codex_stops_under_the_name_used_by_the_interface() {
         let running = scope.spawn(|| send(&window));
         reached_in_time(|| !codex.requests().is_empty() || running.is_finished());
         assert_eq!(codex.requests().len(), 1, "le tour n'a pas commencé");
-        assert_eq!(call(&window, "stop_codex", json!({})), Ok(Value::Null));
+        assert_eq!(
+            call(&window, "stop_codex", json!({ "turn": 1 })),
+            Ok(Value::Null)
+        );
         let stopped = reached_in_time(|| running.is_finished());
         // Le faux Codex est arrêté ici si la commande ne l'a pas fait, pour que le test finisse.
-        application::Codex::stop(&*codex);
+        application::Codex::stop(&*codex, Some(TurnId::new(1)));
         assert!(stopped, "la commande n'a pas arrêté le tour");
         // Le message, pas seulement l'échec : le faux tour jamais arrêté échoue aussi, au bout
         // du même délai que l'attente.

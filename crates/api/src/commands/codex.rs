@@ -3,14 +3,17 @@
 
 use std::sync::Arc;
 
+use domain::assistant::TurnId;
 use tauri::{AppHandle, Runtime};
 
 use super::{SharedSession, emit_or_warn, in_background};
 use crate::dto::{codex_turn_settings, continued_conversation};
-use crate::{ApiError, CodexModelItem, CodexStatusItem, CodexTurnSettingsItem};
+use crate::{
+    ApiError, CodexModelItem, CodexStatusItem, CodexTurnSettingsItem, TurnEventItem, TurnStartItem,
+};
 
 /// Événement envoyé à l'interface pour chaque événement de Codex d'un tour ; il porte un
-/// [`crate::ClaudeEventItem`].
+/// [`crate::TurnEventItem`].
 pub const CODEX_EVENT: &str = "codex-event";
 
 /// Événement envoyé à l'interface pendant une connexion de Codex : il porte l'adresse de la page
@@ -39,7 +42,8 @@ pub async fn codex_models(session: SharedSession<'_>) -> Result<Vec<CodexModelIt
     in_background(move || session.codex_models()).await
 }
 
-/// Envoie un message à Codex dans l'espace de travail ouvert, en continuant `conversation` (rien
+/// Commence le tour `turn` (numéro donné par l'interface, neuf à chaque message ; plusieurs tours
+/// peuvent courir en même temps, fiche 0195) : envoie un message à Codex dans l'espace de travail ouvert, en continuant sa conversation (rien
 /// en commence une neuve), avec le modèle et le niveau d'effort choisis (`settings`) ; ses
 /// modifications après une lecture du web sont retenues, sauf si `changes_allowed`. Chaque
 /// événement du tour est envoyé à l'interface dès qu'il arrive ([`CODEX_EVENT`]). Rend la main à
@@ -53,17 +57,23 @@ pub async fn codex_models(session: SharedSession<'_>) -> Result<Vec<CodexModelIt
 pub async fn send_to_codex<R: Runtime>(
     app: AppHandle<R>,
     session: SharedSession<'_>,
+    turn: TurnStartItem,
     message: String,
-    conversation: Option<String>,
     settings: CodexTurnSettingsItem,
     changes_allowed: bool,
 ) -> Result<(), ApiError> {
     let session = Arc::clone(&session);
-    let conversation = continued_conversation(conversation)?;
+    let conversation = continued_conversation(turn.conversation)?;
+    let turn = TurnId::new(turn.id);
     let settings = codex_turn_settings(settings, changes_allowed)?;
     in_background(move || {
-        session.send_to_codex(&message, conversation.as_ref(), &settings, |event| {
-            emit_or_warn(&app, CODEX_EVENT, event, "send-codex-event");
+        session.send_to_codex(turn, &message, conversation.as_ref(), &settings, |event| {
+            emit_or_warn(
+                &app,
+                CODEX_EVENT,
+                TurnEventItem::new(turn, event),
+                "send-codex-event",
+            );
         })
     })
     .await
@@ -101,16 +111,17 @@ pub async fn log_in_to_codex<R: Runtime>(
     .await
 }
 
-/// Arrête le tour en cours de Codex, s'il y en a un, ou annule la connexion en cours.
+/// Arrête le tour `turn` s'il est en cours (ce que Codex a déjà écrit reste écrit) ; les autres tours
+/// continuent. Sans tour, annule la connexion en cours.
 ///
 /// # Errors
 ///
 /// Seulement une erreur interne, si le fil d'arrière-plan s'arrête.
 #[tauri::command]
-pub async fn stop_codex(session: SharedSession<'_>) -> Result<(), ApiError> {
+pub async fn stop_codex(session: SharedSession<'_>, turn: Option<u64>) -> Result<(), ApiError> {
     let session = Arc::clone(&session);
     in_background(move || {
-        session.stop_codex();
+        session.stop_codex(turn.map(TurnId::new));
         Ok(())
     })
     .await
