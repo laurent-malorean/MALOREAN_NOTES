@@ -6,7 +6,9 @@
 #   2. l'empreinte (--verifier) ignore data_fake/ (les essais de l'utilisateur dans l'application, jamais commités) ;
 #      un vrai changement de code l'invalide ;
 #   3. pendant un passage de la barrière : un fichier de data_fake/ écrit n'invalide pas le passage, un fichier de
-#      code écrit l'invalide.
+#      code écrit l'invalide ;
+#   4. les réglages passés à la copie (MUTATION_DIR, CI_IN_SNAPSHOT) s'arrêtent à elle : transmis aux preuves qu'elle
+#      joue, ils leur faisaient lire la vraie liste de suivi du dépôt au lieu de celle de leur dépôt jetable.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
@@ -19,7 +21,7 @@ rm -f "$work/scripts/exceptions-de-configuration.txt"
 printf '_SECRET\nCLAUDE.local.md\ntmp/\n' > "$work/.gitignore"
 # Contrôles joués par la barrière quand .github/workflows/ ou .cargo/ change : remplacés par des faux, dont l'un écrit
 # dans le fichier que STUB_ECRIT désigne, comme le ferait quelqu'un qui travaille pendant le passage.
-printf '#!/usr/bin/env bash\n[ -z "${STUB_ECRIT:-}" ] || echo "écrit pendant le passage" >> "$STUB_ECRIT"\n' > "$work/scripts/test-version-coherente.sh"
+printf '#!/usr/bin/env bash\n[ -z "${STUB_ECRIT:-}" ] || echo "écrit pendant le passage" >> "$STUB_ECRIT"\n[ -z "${STUB_ENV:-}" ] || env > "$STUB_ENV"\n' > "$work/scripts/test-version-coherente.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$work/scripts/test-ci-mutation-groupes.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$work/scripts/test-macos-minimum.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$work/scripts/test-compilation-depuis-zero.sh"
@@ -55,4 +57,12 @@ STUB_ECRIT="$work/data_fake/essai/ecrit.md" expect_pass "un fichier de data_fake
 [ -f data_fake/essai/ecrit.md ] || fail "le faux contrôle devait écrire dans data_fake/"
 STUB_ECRIT="$work/ecrit.txt" expect_fail "un fichier de code écrit pendant le passage l'invalide"
 grep -q 'le code a changé pendant la CI' "$log" || fail "le refus doit dire que le code a changé pendant la CI"
+
+# 4. les réglages de la copie ne passent pas aux preuves qu'elle joue (barrière lancée comme run_in_snapshot la lance)
+mkdir -p "$work/tmp"
+STUB_ENV="$work/tmp/env"
+export STUB_ENV
+MUTATION_DIR="$work/vrai-suivi" CI_IN_SNAPSHOT=1 expect_pass "la barrière réussit avec les réglages de la copie"
+[ -s "$STUB_ENV" ] || fail "la barrière devait jouer la preuve qui note son environnement"
+if grep -E '^(MUTATION_DIR|CI_IN_SNAPSHOT)=' "$STUB_ENV"; then fail "un réglage de la copie est transmis aux preuves"; fi
 printf '✓ ci-copie : tous les scénarios passent\n'

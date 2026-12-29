@@ -69,6 +69,9 @@ readonly GIT_DIR_OF_WORKTREE
 readonly VALIDATED_TREE_FILE="$GIT_DIR_OF_WORKTREE/ci-validated-tree"
 MUTATION_DIR=${MUTATION_DIR:-$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo .git)/ci-mutation}
 readonly MUTATION_DIR
+# Réglages reçus par la copie figée (run_in_snapshot) : ils s'arrêtent ici. Transmis aux preuves jouées plus bas, ils
+# leur feraient lire la vraie liste de suivi au lieu de celle de leur dépôt jetable (scripts/test-ci-copie.sh, 4).
+export -n MUTATION_DIR CI_IN_SNAPSHOT
 readonly SNAPSHOT_DIR=${CI_SNAPSHOT_DIR:-${HOME}/Library/Caches/malorean-notes-ci}
 readonly THEME_FILE=ui/src/theme.css
 # motif : assemblage de Tauri (branchement des adaptateurs, ouverture des prises, code de sortie), sans test automatique propre ; ses éléments sont testés à part et il se joue dans l'essai de l'application réelle (fiche 0054) ; exclu aussi de la mutation (fiche 0059).
