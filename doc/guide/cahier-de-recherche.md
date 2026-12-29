@@ -11,7 +11,7 @@ Sa règle est simple : **on n'écrit que tout en bas, et on ne modifie jamais ce
 1. Dans la liste des notes, cliquez sur « + Nouveau », puis sur « Cahier de recherche ». Vous pouvez aussi faire un clic droit sur un dossier et choisir « Nouveau cahier de recherche ».
 2. Donnez-lui un titre (« Titre du nouveau cahier de recherche »), puis cliquez sur « Créer ».
 3. Le cahier s'ouvre, vide. En bas de la page, une zone vous attend : « Écrire une entrée… (⌘↩ pour ajouter) ».
-4. Tapez votre observation. Vous pouvez écrire sur plusieurs lignes : la zone grandit avec votre texte, jusqu'à 8 lignes.
+4. Tapez votre observation. Vous pouvez écrire sur plusieurs lignes : la zone montre 5 lignes et grandit avec votre texte, jusqu'à 8 lignes. Pour l'agrandir davantage, tirez vers le haut la ligne qui la sépare du cahier ; un double-clic sur cette ligne lui rend sa hauteur d'origine.
 5. Cliquez sur « Ajouter l'entrée », ou tapez ⌘↩ (la touche ⌘ et la touche Entrée ensemble).
 6. L'entrée apparaît en bas du cahier, à la date et à l'heure de maintenant. La zone se vide, prête pour la suivante.
 

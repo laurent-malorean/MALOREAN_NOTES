@@ -213,23 +213,23 @@ test("la zone de saisie reste collée en bas quand on lit le cahier, grandit ave
   await page.locator(".cm-scroller").evaluate((el) => (el.scrollTop = el.scrollHeight));
   expect(await edge()).toBe(before);
   expect(before).toBeLessThan(60);
-  // Compacte : une ligne vide ; elle grandit avec le texte, jusqu'à un maximum, puis défile.
+  // Cinq lignes vides ; elle grandit avec le texte, jusqu'à un maximum, puis défile.
   const empty = (await text.boundingBox())?.height ?? 0;
-  expect(empty).toBeLessThan(60);
-  await text.fill("a\nb\nc");
-  const three = (await text.boundingBox())?.height ?? 0;
-  expect(three).toBeGreaterThan(empty + 20);
+  expect(empty).toBeGreaterThan(100);
+  await text.fill("a\nb\nc\nd\ne\nf\ng");
+  const seven = (await text.boundingBox())?.height ?? 0;
+  expect(seven).toBeGreaterThan(empty + 20);
   await text.fill(Array.from({ length: 30 }, (_, i) => `ligne ${i}`).join("\n"));
   const many = (await text.boundingBox())?.height ?? 0;
-  expect(many).toBeGreaterThan(three);
+  expect(many).toBeGreaterThan(seven);
   expect(many).toBeLessThan(8 * 40);
   expect(await text.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
-  // ⌘↩ ajoute l'entrée, comme le bouton ; la zone reprend une ligne.
+  // ⌘↩ ajoute l'entrée, comme le bouton ; la zone reprend ses cinq lignes.
   await text.fill("Houblon B");
   await text.press("Meta+Enter");
   await expect(page.locator(".status")).toContainText("Entrée ajoutée au cahier");
   await expect(text).toHaveValue("");
-  await expect.poll(async () => (await text.boundingBox())?.height ?? 0).toBeLessThan(60);
+  await expect.poll(async () => (await text.boundingBox())?.height ?? 0).toBe(empty);
   await expect(page.locator(".notebook-day")).toHaveText([
     "Lundi 23 novembre",
     "Mardi 24 novembre",
@@ -250,3 +250,49 @@ test("le micro de la zone de saisie porte le nom et la bulle de celui de la barr
   // Un cahier se lit : la barre de mise en forme n'y est pas (fiche 0138), sa zone d'entrée a son propre micro.
   await expect(page.getByRole("toolbar", { name: "Mise en forme" })).toHaveCount(0);
 });
+
+for (const appearance of ["light", "dark"]) {
+  test(`la zone de saisie montre 5 lignes, s'agrandit en tirant sa poignée, et garde sa hauteur (thème ${appearance})`, async ({
+    page,
+  }, info) => {
+    const text = entryArea(page).getByRole("textbox", { name: "Nouvelle entrée" });
+    const handle = page.getByRole("separator", { name: "Hauteur de la zone de saisie" });
+    const height = () => text.evaluate((field) => field.getBoundingClientRect().height);
+    await page.setViewportSize({ width: 1100, height: 700 });
+    await openNotebook(page, LONG_NOTEBOOK, appearance);
+    const line = await text.evaluate((f) => Number.parseFloat(getComputedStyle(f).lineHeight));
+    const before = await height();
+    expect(before).toBeGreaterThanOrEqual(5 * line);
+
+    const box = (await handle.boundingBox()) as { x: number; y: number; width: number };
+    await page.mouse.move(box.x + box.width / 2, box.y + 3);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, box.y + 3 - 100, { steps: 5 });
+    await page.mouse.up();
+    expect(Math.abs((await height()) - before - 100)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: info.outputPath("tiree.png") });
+
+    // L'application relancée, le cahier est rouvert, à la hauteur choisie.
+    await page.reload();
+    await expect(entryArea(page)).toBeVisible();
+    await page.evaluate(
+      (value) => (document.documentElement.dataset.appearance = value),
+      appearance,
+    );
+    await expect.poll(async () => Math.abs((await height()) - before - 100)).toBeLessThanOrEqual(1);
+    for (const size of [
+      { width: 900, height: 600 },
+      { width: 1500, height: 900 },
+    ]) {
+      await page.setViewportSize(size);
+      await expect(page.getByRole("button", { name: "Ajouter l'entrée" })).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(page.locator(".cm-status-bar")).toBeInViewport({ ratio: 1 });
+      await page.screenshot({ path: info.outputPath(`${size.width}.png`) });
+    }
+    await handle.dblclick();
+    await expect.poll(height).toBe(before);
+    await page.screenshot({ path: info.outputPath("defaut.png") });
+  });
+}

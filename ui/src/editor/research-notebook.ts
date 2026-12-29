@@ -22,9 +22,11 @@ import {
 import type { EntryItem } from "../bridge";
 import { t } from "../i18n";
 import { longDateText, upperFirst } from "../i18n/dates";
+import type { KeptHeight } from "../state/kept-height";
 import { formatEntryNumber } from "../state/research-notebook";
 import { frontMatterEnd } from "./front-matter";
 import type { InboxPaste } from "./inbox-paste";
+import { entryHeight } from "./notebook-entry-height";
 import { type Day, dayOfAnchor, notebookReading } from "./research-notebook-reading";
 import type { EntryDictation } from "./voice/entry-dictation";
 import { NO_DICTATION } from "./voice/text-field";
@@ -34,8 +36,6 @@ import { multilineInput } from "../components/assembled/multiline-input";
 
 /** Le nom du type de contenu des cahiers de recherche, tel que l'écrit leur en-tête. */
 const NOTEBOOK_TYPE = "cahier-de-recherche";
-/** Les lignes visibles de la zone de saisie quand elle a grandi au plus ; au-delà, elle défile. */
-const ENTRY_ROWS = 8;
 /** Le raccourci qui ajoute l'entrée, tel qu'on l'écrit dans l'invite (⌘ puis ↩). */
 const ADD_SHORTCUT = "\u2318\u21a9";
 /** La première clé `type:` au premier niveau de l'en-tête, sa valeur jusqu'au commentaire. */
@@ -58,12 +58,19 @@ export function entryDayLabel(date: Date): string {
 /** Ajoute l'entrée au cahier ; dit si elle l'a été (sinon le texte saisi est gardé). */
 export type AddEntry = (text: string) => Promise<boolean>;
 
+/** Ce dont la zone de saisie peut se passer. */
+interface EntryAreaOptions {
+  readonly dictation?: EntryDictation;
+  readonly inbox?: InboxPaste;
+  readonly kept?: KeptHeight;
+}
+
 /** La zone de saisie en bas de la page d'un cahier : le jour, le texte, le micro et le bouton « Ajouter l'entrée ». */
 function entryArea(
+  view: EditorView,
   addEntry: AddEntry,
   today: () => Date,
-  dictation?: EntryDictation,
-  inbox?: InboxPaste,
+  { dictation, inbox, kept }: EntryAreaOptions,
 ): Panel {
   const dom = document.createElement("div");
   dom.className = "notebook-entry";
@@ -94,12 +101,15 @@ function entryArea(
     label: t("cahier-de-recherche-entree-nom"),
     placeholder: t("cahier-de-recherche-entree-invite", { raccourci: ADD_SHORTCUT }),
     submit,
+    fitting: (take) => {
+      if (!height.sized()) take();
+    },
   });
   const text = entry.field;
-  text.style.setProperty("--entry-rows", String(ENTRY_ROWS));
   text.addEventListener("focus", showDay);
-  // Une ligne quand elle est vide, puis la hauteur de son texte (le style fixe le maximum : elle défile au-delà).
+  // La hauteur de son texte, entre les deux bornes du style (elle défile au-delà), ou celle choisie à la poignée.
   const fit = entry.fit;
+  const height = entryHeight(view, { area: dom, field: text, fit }, kept);
   text.addEventListener("focus", fit);
   if (inbox) pasteIntoEntry(text, inbox, fit);
   // La saisie vocale écrit dans ce champ tant que le cahier le montre, par sa propre dictée (`cleared`) : pas celle des champs ordinaires.
@@ -112,7 +122,11 @@ function entryArea(
   add.addEventListener("click", entry.send);
   box.append(text, microphone, add);
   dom.append(day, box);
-  return { dom, top: false, destroy: () => dictation?.unbind() };
+  const destroy = () => {
+    dictation?.unbind();
+    height.destroy();
+  };
+  return { dom, top: false, mount: height.mount, destroy };
 }
 
 /**
@@ -344,6 +358,8 @@ export async function revealEntryIn(
 /** Ce que l'éditeur reçoit de l'application pour un cahier de recherche ; chaque élément est facultatif. */
 export interface NotebookOptions {
   readonly addEntry?: AddEntry;
+  /** La hauteur choisie de la zone de saisie, gardée ; sans elle, pas de poignée de hauteur. */
+  readonly entryHeight?: KeptHeight;
   readonly copyReference?: CopyReference;
   readonly entriesOf?: EntriesOf;
   /** L'élément coupé de l'Inbox, collé dans la zone de saisie (le même que celui de la note). */
@@ -365,7 +381,10 @@ export function researchNotebook(
   const { addEntry, copyReference: copy, entriesOf } = options;
   const notebook = (state: EditorState) => isResearchNotebook(state.doc);
   const inbox = options.attachmentActions?.inbox;
-  const bar = addEntry && (() => entryArea(addEntry, today, dictation, inbox));
+  const bar =
+    addEntry &&
+    ((view: EditorView) =>
+      entryArea(view, addEntry, today, { dictation, inbox, kept: options.entryHeight }));
   return [
     EditorState.readOnly.compute(["doc"], notebook),
     EditorState.changeFilter.of(

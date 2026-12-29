@@ -5,6 +5,8 @@
 import type * as Bridge from "../bridge";
 import { t } from "../i18n";
 import { askName } from "../screens/name-prompt";
+import type { PreferenceStorage } from "../state/focus-preference";
+import { type KeptHeight, keptHeight } from "../state/kept-height";
 import { lineStart } from "../state/research-notebook";
 import { currentFolder } from "../state/screen";
 import type { OpenColumns } from "./columns";
@@ -19,6 +21,8 @@ export interface ResearchNotebooksDeps extends Pick<Messages, "show" | "error"> 
   readonly workspace: Pick<Workspace, "refreshList">;
   /** La fenêtre où s'ouvre la demande du titre d'un nouveau cahier : celle des confirmations. */
   readonly dialog: HTMLDialogElement;
+  /** Où se garde la hauteur choisie de la zone de saisie. */
+  readonly storage: PreferenceStorage;
 }
 
 export interface ResearchNotebooks {
@@ -28,6 +32,8 @@ export interface ResearchNotebooks {
   add(path: string, text: string): Promise<boolean>;
   /** Copie en texte brut la référence d'une entrée, un lien vers elle (`[[Levures#0007]]`), et le dit ; l'erreur est affichée. */
   copyReference(reference: string): Promise<void>;
+  /** La hauteur choisie de la zone de saisie, la même pour tous les cahiers. */
+  readonly entryHeight: KeptHeight;
 }
 
 const newNotebook = () => ({
@@ -82,5 +88,6 @@ export function createResearchNotebooks(deps: ResearchNotebooksDeps): ResearchNo
     create: (folder) => create(deps, folder),
     add: (path, text) => add(deps, path, text),
     copyReference: (reference) => copyReference(deps, reference),
+    entryHeight: keptHeight(deps.storage, "notebook-entry-height"),
   };
 }

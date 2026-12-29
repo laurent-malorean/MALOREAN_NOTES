@@ -13,3 +13,4 @@ cahier-de-recherche-badge-etat =
     } · lecture seule
 cahier-de-recherche-aujourdhui = Aujourd'hui · { $jour }
 cahier-de-recherche-entree-invite = Écrire une entrée… ({ $raccourci } pour ajouter)
+cahier-de-recherche-entree-hauteur = Hauteur de la zone de saisie

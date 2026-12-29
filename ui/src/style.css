@@ -1925,8 +1925,18 @@ button {
   background: var(--selected);
 }
 
-/* Zone de saisie collée au bas de la page d'un cahier de recherche : le jour, puis une boîte compacte (une ligne
-   vide, qui grandit avec le texte jusqu'à --entry-rows lignes, puis défile) avec le micro et « Ajouter l'entrée ». */
+/* Zone de saisie collée au bas de la page d'un cahier de recherche : le jour, puis une boîte (5 lignes, qui
+   grandit avec le texte jusqu'à 8, puis défile) avec le micro et « Ajouter l'entrée ». La poignée de hauteur, qui la
+   sépare du cahier, lui donne une autre hauteur ; --entry-room est la place que la fenêtre lui laisse. */
+.editor .cm-panels-bottom:has(> .notebook-entry > .height-handle) {
+  border-top: 0;
+}
+.editor .notebook-entry:has(> .height-handle) {
+  padding-top: 0;
+}
+.editor .notebook-entry > .height-handle {
+  margin: 0 calc(-1 * var(--space-l)) var(--space-xs);
+}
 .editor .notebook-entry {
   padding: var(--space-s) var(--space-l) var(--space-m);
 }
@@ -1954,15 +1964,26 @@ button {
   flex: 1;
   min-width: 0;
   box-sizing: border-box;
-  max-height: calc(var(--entry-rows) * var(--line-height) * 1em + 0.9rem);
+  --entry-row: calc(var(--line-height) * 1em);
+  --entry-padding: calc(2 * var(--space-s));
+  min-height: min(
+    5 * var(--entry-row) + var(--entry-padding),
+    max(var(--entry-row) + var(--entry-padding), var(--entry-room, 100vh))
+  );
+  max-height: min(8 * var(--entry-row) + var(--entry-padding), var(--entry-room, 100vh));
   padding: var(--space-s) 0;
   border: 0;
   outline: none;
   background: transparent;
   color: var(--text);
   font: inherit;
+  line-height: var(--line-height);
   resize: none;
   overflow-y: auto;
+}
+/* Hauteur réglée par la poignée de hauteur : seule la place laissée par le cahier la borne */
+.editor .notebook-entry-text.entry-sized {
+  max-height: var(--entry-room, 100vh);
 }
 /* Pendant la saisie vocale, la boîte prend la couleur du micro à l'écoute. */
 .editor .notebook-entry-box:has(.notebook-entry-text.dictating) {

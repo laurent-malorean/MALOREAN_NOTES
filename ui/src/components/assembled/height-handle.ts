@@ -1,7 +1,7 @@
 // Poignée de hauteur (`doc/developpement/design-system.md` § 4.2) : une ligne entre deux zones, avec un repère centré,
 // qui se tire à la souris ou se règle au clavier pour partager la hauteur ; un double-clic rend la hauteur par défaut.
 // La hauteur choisie est gardée. Ce que la hauteur change et ses bornes viennent de l'écran (`HeightZone`) : arborescence
-// des dossiers, zone du message des colonnes Claude Code et Codex.
+// des dossiers, zone du message des colonnes Claude Code et Codex, zone de saisie d'un cahier de recherche.
 import { t } from "../../i18n";
 import type { KeptHeight } from "../../state/kept-height";
 import "./height-handle.css";
@@ -45,8 +45,11 @@ function createHandle({ label, className }: HeightHandleOptions): HTMLElement {
   return handle;
 }
 
-/** Pose une poignée de hauteur ; la zone prend la hauteur gardée, s'il y en a une. */
-export function connectHeightHandle(options: HeightHandleOptions): void {
+/**
+ * Pose une poignée de hauteur ; la zone prend la hauteur gardée, s'il y en a une. Rend de quoi la débrancher de la
+ * fenêtre, pour une zone qui quitte l'écran avant elle.
+ */
+export function connectHeightHandle(options: HeightHandleOptions): () => void {
   const { container, zone, kept } = options;
   const down = options.side === "above" ? 1 : -1;
   const handle = createHandle(options);
@@ -108,4 +111,5 @@ export function connectHeightHandle(options: HeightHandleOptions): void {
     event.preventDefault();
     kept.save(resize(target));
   });
+  return () => window.removeEventListener("resize", describe);
 }

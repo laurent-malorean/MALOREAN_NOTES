@@ -6,6 +6,7 @@ import {
   settle,
   workspaceScreen,
 } from "../../test-support/app-fixture";
+import { memoryStorage } from "../../test-support/storage";
 import type { EntryItem } from "../bridge";
 import { columnsStarted, noteOpened } from "../state/columns";
 import { welcome } from "../state/screen";
@@ -31,6 +32,7 @@ function setup(open = "a.md") {
   const dialog = document.createElement("dialog");
   document.body.replaceChildren(dialog);
   const shown: string[] = [];
+  const storage = memoryStorage();
   const notebooks$ = createResearchNotebooks({
     backend: {
       addEntry: async (path, text) => {
@@ -52,10 +54,11 @@ function setup(open = "a.md") {
     columns: columns.open,
     workspace: { refreshList: async () => void log.push("liste") },
     dialog,
+    storage,
     show: (message, kind) => shown.push(kind ? `[${kind}] ${message}` : message),
     error: (error) => shown.push(`erreur ${String(error)}`),
   });
-  return { notebooks: notebooks$, log, screen, columns, pane, other, dialog, shown };
+  return { notebooks: notebooks$, log, screen, columns, pane, other, dialog, shown, storage };
 }
 
 const button = (dialog: HTMLDialogElement, label: string) =>
@@ -64,6 +67,13 @@ const button = (dialog: HTMLDialogElement, label: string) =>
   ) as HTMLButtonElement;
 
 describe("cahiers de recherche", () => {
+  it("garde la hauteur choisie de la zone de saisie sous son propre nom", () => {
+    const { notebooks, storage } = setup();
+    notebooks.entryHeight.save(240);
+    expect(storage.items).toEqual(new Map([["malorean.notebook-entry-height", "240"]]));
+    expect(notebooks.entryHeight.load()).toBe(240);
+  });
+
   it("ajoute l'entrée au cahier de la colonne, relit chaque colonne qui le montre et montre l'entrée", async () => {
     const s = setup("Labo/levures.md");
     expect(await s.notebooks.add("Labo/levures.md", "un")).toBe(true);

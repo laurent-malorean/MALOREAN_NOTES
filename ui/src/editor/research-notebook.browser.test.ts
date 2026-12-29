@@ -77,7 +77,7 @@ describe("cahier de recherche dans l'éditeur", () => {
     expect(entryDayLabel(new Date(2026, 11, 1))).toBe("Mardi 1er décembre");
   });
 
-  it("montre en bas, collée au bas de l'écran, une zone de saisie compacte : le jour et le texte", () => {
+  it("montre en bas, collée au bas de l'écran, une zone de saisie : le jour et le texte", () => {
     const { parent, editor } = mount({
       addEntry: async () => true,
       today: () => new Date(2026, 10, 23),
@@ -149,23 +149,26 @@ describe("cahier de recherche dans l'éditeur", () => {
     expect(asked).toEqual([]);
   });
 
-  it("grandit avec son texte jusqu'à 8 lignes, puis défile, et reprend une ligne une fois vidée", async () => {
+  it("grandit avec son texte de 5 à 8 lignes, puis défile, et reprend 5 lignes une fois vidée", async () => {
     const { parent, editor } = mount({ addEntry: async () => true });
     parent.className = "editor";
     editor.show(NOTEBOOK);
     const text = parent.querySelector("textarea") as HTMLTextAreaElement;
     await userEvent.click(text);
-    const one = text.getBoundingClientRect().height;
-    await userEvent.keyboard("a{Enter}b{Enter}c");
-    const three = text.getBoundingClientRect().height;
-    expect(three).toBeGreaterThan(one + 20);
-    await userEvent.keyboard("{Enter}d".repeat(20));
+    const line = Number.parseFloat(getComputedStyle(text).lineHeight);
+    const lines = () => (text.getBoundingClientRect().height - 16) / line;
+    expect(lines()).toBeCloseTo(5, 1);
+    await userEvent.keyboard("a{Enter}b{Enter}c{Enter}d{Enter}e");
+    expect(lines()).toBeCloseTo(5, 1);
+    expect(text.scrollHeight).toBeLessThanOrEqual(text.clientHeight + 1);
+    await userEvent.keyboard("{Enter}f{Enter}g");
+    expect(lines()).toBeCloseTo(7, 1);
+    await userEvent.keyboard("{Enter}h".repeat(20));
     const many = text.getBoundingClientRect().height;
-    expect(many).toBeGreaterThan(three);
-    expect(many).toBeLessThan(8 * 40);
+    expect(lines()).toBeCloseTo(8, 1);
     expect(text.scrollHeight).toBeGreaterThan(many);
     (parent.querySelector(".notebook-entry button.primary") as HTMLButtonElement).click();
-    await expect.poll(() => text.getBoundingClientRect().height).toBeCloseTo(one, 0);
+    await expect.poll(lines).toBeCloseTo(5, 1);
   });
 
   it("ajoute le texte saisi, puis vide la zone ; si l'ajout échoue, le texte reste", async () => {
