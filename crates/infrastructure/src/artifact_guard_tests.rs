@@ -11,8 +11,12 @@ use super::*;
 /// Joue le crochet pour l'usage `input` de l'outil ; rend ce qu'il écrit.
 fn run(mark: Option<&Path>, input: &Value) -> String {
     let mark = mark.map(|mark| quoted(&mark.display().to_string()));
-    let hook = hook(mark.as_deref());
-    assert_eq!(hook["matcher"], "Artifact");
+    play(&hook(mark.as_deref()), "Artifact", input)
+}
+
+/// Joue `hook`, posé sur l'outil `tool`, pour l'usage `input` ; rend ce qu'il écrit.
+fn play(hook: &Value, tool: &str, input: &Value) -> String {
+    assert_eq!(hook["matcher"], tool);
     assert_eq!(hook["hooks"][0]["type"], "command");
     let mut shell = Command::new("/bin/sh")
         .args(["-c", hook["hooks"][0]["command"].as_str().unwrap()])
@@ -20,7 +24,7 @@ fn run(mark: Option<&Path>, input: &Value) -> String {
         .stdout(Stdio::piped())
         .spawn()
         .unwrap();
-    let asked = json!({ "tool_name": "Artifact", "tool_input": input }).to_string();
+    let asked = json!({ "tool_name": tool, "tool_input": input }).to_string();
     shell
         .stdin
         .take()
@@ -90,4 +94,19 @@ fn a_text_that_quotes_an_action_is_not_taken_for_it() {
     });
     assert_eq!(run(Some(&mark), &publication), "");
     assert!(!mark.exists());
+}
+
+#[test]
+fn only_the_skill_of_the_artifact_capabilities_is_loaded() {
+    let load = |input: &Value| play(&skill_hook(), "Skill", input);
+    assert_eq!(load(&json!({ "skill": "artifact-capabilities" })), "");
+    for refused in [
+        json!({ "skill": "simplify" }),
+        json!({ "skill": "artifact-capabilities-2" }),
+        json!({ "skill": "x:artifact-capabilities" }),
+        json!({ "skill": "run", "args": "\"skill\":\"artifact-capabilities\"" }),
+        json!({}),
+    ] {
+        assert_eq!(reason(&load(&refused)), SKILL_REFUSED, "{refused}");
+    }
 }
