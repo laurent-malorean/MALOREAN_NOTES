@@ -60,6 +60,8 @@ pub enum ActionKindItem {
     WebSearch,
     /// Lire une page web.
     WebPage,
+    /// Publier un artifact, ou se servir d'un artifact déjà publié (fiche 0193).
+    Artifact,
     /// Un outil de l'application (fiche 0040) ; son nom suit.
     AppTool,
     /// Un outil que l'application ne connaît pas encore.
@@ -214,6 +216,7 @@ impl ClaudeEventItem {
             ActionKind::SubAgent => (ActionKindItem::SubAgent, None),
             ActionKind::WebSearch => (ActionKindItem::WebSearch, None),
             ActionKind::WebPage => (ActionKindItem::WebPage, None),
+            ActionKind::Artifact => (ActionKindItem::Artifact, None),
             ActionKind::AppTool(tool) => (ActionKindItem::AppTool, Some(tool.name().to_owned())),
             ActionKind::Other(name) => (ActionKindItem::Other, Some(name)),
         };
@@ -369,22 +372,18 @@ mod tests {
 
     #[test]
     fn each_kind_of_action_is_named_for_the_interface() {
-        assert_eq!(started(ActionKind::Read), (ActionKindItem::Read, None));
-        assert_eq!(started(ActionKind::Search), (ActionKindItem::Search, None));
-        assert_eq!(started(ActionKind::Write), (ActionKindItem::Write, None));
-        assert_eq!(started(ActionKind::Edit), (ActionKindItem::Edit, None));
-        assert_eq!(
-            started(ActionKind::SubAgent),
-            (ActionKindItem::SubAgent, None)
-        );
-        assert_eq!(
-            started(ActionKind::WebSearch),
-            (ActionKindItem::WebSearch, None)
-        );
-        assert_eq!(
-            started(ActionKind::WebPage),
-            (ActionKindItem::WebPage, None)
-        );
+        for (kind, item) in [
+            (ActionKind::Read, ActionKindItem::Read),
+            (ActionKind::Search, ActionKindItem::Search),
+            (ActionKind::Write, ActionKindItem::Write),
+            (ActionKind::Edit, ActionKindItem::Edit),
+            (ActionKind::SubAgent, ActionKindItem::SubAgent),
+            (ActionKind::WebSearch, ActionKindItem::WebSearch),
+            (ActionKind::WebPage, ActionKindItem::WebPage),
+            (ActionKind::Artifact, ActionKindItem::Artifact),
+        ] {
+            assert_eq!(started(kind), (item, None));
+        }
         assert_eq!(
             started(ActionKind::AppTool(AppTool::SearchNotes)),
             (ActionKindItem::AppTool, Some("search_notes".to_owned()))

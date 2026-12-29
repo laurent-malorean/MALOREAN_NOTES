@@ -8,24 +8,34 @@ use domain::claude::{ClaudeModel, ConversationId, Effort, TurnSettings};
 use crate::claude_server_access::ServerAccess;
 
 /// Les seuls outils offerts à Claude : lire, chercher, créer et modifier des fichiers, lancer
-/// des sous-agents, chercher sur le web et lire des pages web ; aucune commande système.
-pub(crate) const TOOLS: &str = "Read,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch";
+/// des sous-agents, chercher sur le web, lire des pages web et publier un artifact (fiche 0193) ;
+/// aucune commande système.
+pub(crate) const TOOLS: &str = "Read,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch,Artifact";
+
+/// Les outils que Claude Code ajoute de lui-même à côté de `Artifact` (commentaires et données d'un
+/// artifact), cachés : l'application n'ouvre que la publication.
+const HIDDEN_TOOLS: &str = "ArtifactComments,ArtifactData";
+
+/// La variable qui allume l'outil `Artifact`, éteint par défaut dans un Claude Code lancé par une
+/// application. Absente de la documentation de Claude Code (fiche 0193) : s'il cesse de la
+/// connaître, l'outil n'est plus offert, et le reste du tour ne change pas.
+pub(crate) const ARTIFACT_SWITCH: (&str, &str) = ("CLAUDE_CODE_ARTIFACT", "1");
 
 /// L'outil de plus offert quand des serveurs MCP extérieurs sont permis : les connecteurs arrivent
 /// quelques secondes après le début du tour, et Claude va chercher leurs outils par lui une fois
 /// prêts (sans lui, il répondait qu'ils n'existaient pas : fiche 0105).
 pub(crate) const TOOL_SEARCH: &str = "ToolSearch";
 
-/// Les outils permis d'office : sans cela, chercher sur le web et lire une page web demanderaient
+/// Les outils permis d'office : sans cela, chercher sur le web, lire une page ou publier demanderaient
 /// une autorisation, que personne ne donne : sans personne pour répondre, `claude -p` refuse
 /// d'office ce qui n'est pas permis (fichiers hors de l'espace de travail compris).
-pub(crate) const ALLOWED_TOOLS: &str = "WebSearch,WebFetch";
+pub(crate) const ALLOWED_TOOLS: &str = "WebSearch,WebFetch,Artifact";
 
 /// Option facultative, passée seulement si Claude Code la connaît : suivre les textes des
 /// sous-agents.
 pub(crate) const FORWARD_SUBAGENT_TEXT: &str = "--forward-subagent-text";
 
-/// Les outils permis d'office quand les outils de l'application sont offerts : ceux du web et,
+/// Les outils permis d'office quand les outils de l'application sont offerts : ceux du web, l'artifact et,
 /// nommés un par un, tous ceux de l'application ; rien de plus.
 pub(crate) fn allowed_tools_with_app_tools() -> String {
     AppTool::ALL
@@ -59,8 +69,8 @@ pub(crate) const fn effort_level(effort: Effort) -> &'static str {
 
 /// Ce qu'il faut pour écrire les arguments d'un tour : flux JSON, conversation continuée, modèle
 /// et niveau d'effort choisis, autorisations de Claude, les serveurs MCP qu'il reçoit (celui de
-/// l'application et les serveurs ajoutés par l'utilisateur, décrits dans `mcp`) et les crochets
-/// du garde-fou du web (`hooks`) s'il y en a un.
+/// l'application et les serveurs ajoutés par l'utilisateur, décrits dans `mcp`) et ses crochets
+/// (`hooks`).
 pub(crate) struct Launch<'a> {
     pub(crate) conversation: Option<&'a ConversationId>,
     pub(crate) settings: TurnSettings,
@@ -68,7 +78,7 @@ pub(crate) struct Launch<'a> {
     pub(crate) mcp: Option<String>,
     /// Les outils de l'application sont offerts, et permis d'office un par un.
     pub(crate) app_tools: bool,
-    pub(crate) hooks: Option<String>,
+    pub(crate) hooks: String,
     pub(crate) forward_subagent_text: bool,
     /// Les serveurs MCP extérieurs permis, ouverts ou cachés.
     pub(crate) access: &'a ServerAccess,
@@ -88,9 +98,7 @@ pub(crate) fn arguments(launch: &Launch<'_>) -> Vec<String> {
     if launch.forward_subagent_text {
         arguments.push(FORWARD_SUBAGENT_TEXT.to_owned());
     }
-    if let Some(hooks) = &launch.hooks {
-        arguments.extend(["--settings".to_owned(), hooks.clone()]);
-    }
+    arguments.extend(["--settings".to_owned(), launch.hooks.clone()]);
     arguments
 }
 
@@ -149,9 +157,13 @@ fn server_arguments(launch: &Launch<'_>) -> Vec<String> {
     if let Some(mcp) = &launch.mcp {
         arguments.extend(["--mcp-config".to_owned(), mcp.clone()]);
     }
-    if !access.hidden.is_empty() {
-        arguments.extend(["--disallowed-tools".to_owned(), access.hidden.join(",")]);
-    }
+    let hidden = access
+        .hidden
+        .iter()
+        .fold(HIDDEN_TOOLS.to_owned(), |hidden, prefix| {
+            format!("{hidden},{prefix}")
+        });
+    arguments.extend(["--disallowed-tools".to_owned(), hidden]);
     if access.opens_any() {
         arguments.extend(["--append-system-prompt".to_owned(), access.instructions()]);
     }

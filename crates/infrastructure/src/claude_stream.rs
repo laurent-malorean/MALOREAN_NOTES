@@ -13,6 +13,7 @@ use domain::claude::{
 use domain::external_servers::external_tool_label;
 use serde_json::Value;
 
+use crate::artifact_guard::{ARTIFACT_TOOL, DELETION_REFUSED};
 use crate::stream_values::{action_id, rounded_percent, text};
 use crate::web_guard::HELD_BACK;
 
@@ -25,10 +26,12 @@ const TOKEN_COUNTERS: [&str; 4] = [
 ];
 
 /// Ce que dit Claude Code d'une action dont l'outil, ou le sous-agent, est hors des autorisations
-/// (`--tools`) : elle est refusée, comme celles que les autorisations interdisent.
-const LEFT_OUT_MARKS: [&str; 2] = [
+/// (`--tools`) : elle est refusée, comme celles que les autorisations interdisent, et comme la
+/// suppression d'un artifact, que l'application refuse elle-même.
+const LEFT_OUT_MARKS: [&str; 3] = [
     "No such tool available",
     "denied by the current permission settings",
+    DELETION_REFUSED,
 ];
 
 /// Les périodes de la limite d'utilisation, sous leur nom dans le flux.
@@ -126,7 +129,7 @@ fn action(block: &Value) -> Option<ClaudeAction> {
     let field = match kind {
         ActionKind::Read | ActionKind::Write | ActionKind::Edit => "file_path",
         ActionKind::Search => "pattern",
-        ActionKind::SubAgent => "description",
+        ActionKind::SubAgent | ActionKind::Artifact => "description",
         ActionKind::WebSearch => "query",
         ActionKind::WebPage => "url",
         ActionKind::AppTool(tool) => tool.target_field().unwrap_or_default(),
@@ -146,6 +149,7 @@ pub(crate) fn kind(tool: &str) -> ActionKind {
         "Agent" | "Task" => ActionKind::SubAgent,
         "WebSearch" => ActionKind::WebSearch,
         "WebFetch" => ActionKind::WebPage,
+        ARTIFACT_TOOL => ActionKind::Artifact,
         other => AppTool::of_full_name(other).map_or_else(
             // Un outil d'un serveur MCP extérieur permis se montre « Noota · search_records ».
             || ActionKind::Other(external_tool_label(other).unwrap_or_else(|| other.to_owned())),

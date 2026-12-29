@@ -4,6 +4,7 @@
 
 mod apple_voice;
 mod apple_writing;
+mod artifact_guard;
 mod assistant_program;
 mod candle_embedder;
 mod claude_code_cli;

@@ -127,6 +127,7 @@ function columnHandlers() {
     stop: nothing,
     newConversation: nothing,
     allowChanges: nothing,
+    openAddress: nothing,
     close: nothing,
     openNote: nothing,
     markdown: (text: string) => Promise.resolve(text),

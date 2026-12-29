@@ -15,7 +15,7 @@ fn plain(settings: TurnSettings, access: &ServerAccess) -> Vec<String> {
         settings,
         mcp: None,
         app_tools: false,
-        hooks: None,
+        hooks: "{}".to_owned(),
         forward_subagent_text: false,
         access,
     })
@@ -28,7 +28,7 @@ fn chosen(model: Option<ClaudeModel>, effort: Option<Effort>) -> Vec<String> {
         ..TurnSettings::default()
     };
     let arguments = plain(settings, &ServerAccess::default());
-    arguments[4..arguments.len() - 10].to_vec()
+    arguments[4..arguments.len() - 14].to_vec()
 }
 
 #[test]
@@ -81,7 +81,7 @@ fn every_option_passed_to_claude_code_exists_in_the_installed_one() {
             settings,
             mcp: Some("{}".to_owned()),
             app_tools: true,
-            hooks: Some("{}".to_owned()),
+            hooks: "{}".to_owned(),
             forward_subagent_text: false,
             access,
         })
@@ -122,17 +122,17 @@ fn without_a_permitted_server_only_the_app_server_is_let_through() {
     assert!(arguments.contains(&"--strict-mcp-config".to_owned()));
     assert_eq!(
         value_of(&arguments, "--tools"),
-        Some("Read,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch")
+        Some("Read,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch,Artifact")
     );
     assert_eq!(
         value_of(&arguments, "--allowed-tools"),
-        Some("WebSearch,WebFetch")
+        Some("WebSearch,WebFetch,Artifact")
     );
-    for option in [
-        "--disallowed-tools",
-        "--append-system-prompt",
-        "--mcp-config",
-    ] {
+    assert_eq!(
+        value_of(&arguments, "--disallowed-tools"),
+        Some("ArtifactComments,ArtifactData")
+    );
+    for option in ["--append-system-prompt", "--mcp-config"] {
         assert!(!arguments.contains(&option.to_owned()), "{option}");
     }
 }
@@ -143,15 +143,15 @@ fn a_permitted_connector_arrives_by_itself_and_the_others_are_hidden() {
     assert!(!arguments.contains(&"--strict-mcp-config".to_owned()));
     assert_eq!(
         value_of(&arguments, "--tools"),
-        Some("Read,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch,ToolSearch")
+        Some("Read,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch,Artifact,ToolSearch")
     );
     assert_eq!(
         value_of(&arguments, "--allowed-tools"),
-        Some("WebSearch,WebFetch,mcp__claude_ai_Noota")
+        Some("WebSearch,WebFetch,Artifact,mcp__claude_ai_Noota")
     );
     assert_eq!(
         value_of(&arguments, "--disallowed-tools"),
-        Some("mcp__claude_ai_Slack")
+        Some("ArtifactComments,ArtifactData,mcp__claude_ai_Slack")
     );
     let instructions = value_of(&arguments, "--append-system-prompt").unwrap();
     assert!(instructions.contains(": Noota."), "{instructions}");
@@ -175,7 +175,7 @@ fn a_permitted_server_added_by_the_user_is_passed_by_the_application_and_stays_s
         settings: TurnSettings::default(),
         mcp: Some(mcp.clone()),
         app_tools: false,
-        hooks: None,
+        hooks: "{}".to_owned(),
         forward_subagent_text: false,
         access: &access,
     });
@@ -183,9 +183,12 @@ fn a_permitted_server_added_by_the_user_is_passed_by_the_application_and_stays_s
     assert_eq!(value_of(&arguments, "--mcp-config"), Some(mcp.as_str()));
     assert_eq!(
         value_of(&arguments, "--allowed-tools"),
-        Some("WebSearch,WebFetch,mcp__mon_serveur")
+        Some("WebSearch,WebFetch,Artifact,mcp__mon_serveur")
     );
-    assert!(!arguments.contains(&"--disallowed-tools".to_owned()));
+    assert_eq!(
+        value_of(&arguments, "--disallowed-tools"),
+        Some("ArtifactComments,ArtifactData")
+    );
     assert!(
         value_of(&arguments, "--tools")
             .unwrap()
@@ -213,7 +216,7 @@ fn the_app_tools_stay_allowed_one_by_one_next_to_the_permitted_servers() {
         settings: TurnSettings::default(),
         mcp: Some("{}".to_owned()),
         app_tools: true,
-        hooks: None,
+        hooks: "{}".to_owned(),
         forward_subagent_text: false,
         access: &connector_access(),
     });

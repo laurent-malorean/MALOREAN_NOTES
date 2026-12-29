@@ -15,6 +15,8 @@ Autorisations validées par l'utilisateur le 19/11 : Claude lit, crée et modifi
 
 **Révision du 27/11** : l'utilisateur peut permettre, serveur par serveur, des serveurs MCP extérieurs (connecteurs claude.ai, serveurs ajoutés à son Claude Code) ; tous les autres restent fermés (fiche 0105).
 
+**Révision du 29/12** : Claude peut publier un artifact sur claude.ai (fiche 0193) ; les options ci-dessous s'écrivent donc avec `Artifact` en plus, `--disallowed-tools ArtifactComments,ArtifactData`, et `--settings` à chaque tour.
+
 Trois façons de faire ont été pesées :
 
 - **Un terminal intégré** qui lance `claude` en mode interactif : rien à comprendre du dialogue, mais ce n'est pas une discussion de l'application — pas de notes modifiées cliquables, pas de carte des agents, un émulateur de terminal à embarquer. Écarté.

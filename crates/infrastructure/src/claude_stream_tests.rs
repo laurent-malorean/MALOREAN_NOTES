@@ -281,6 +281,13 @@ fn a_tool_or_a_sub_agent_left_out_by_the_permissions_is_refused() {
 }
 
 #[test]
+fn the_deletion_of_an_artifact_refused_by_the_application_is_said_refused() {
+    let said = format!("PreToolUse:Artifact hook error: {DELETION_REFUSED}");
+    let events = result_of(&serde_json::to_string(&said).unwrap());
+    assert!(matches!(events[0], ClaudeEvent::ActionRefused { .. }));
+}
+
+#[test]
 fn a_change_held_back_by_the_web_guard_is_said_so_then_fails() {
     let held_back = vec![
         ClaudeEvent::ChangeHeldBack { id: id("toolu_1") },
@@ -459,6 +466,13 @@ fn each_tool_of_claude_code_gives_its_kind_of_action_and_its_target() {
             r#"{"url":"https://example.com","prompt":"Titre"}"#
         ),
         action(ActionKind::WebPage, Some("https://example.com"))
+    );
+    assert_eq!(
+        action_of(
+            "Artifact",
+            r#"{"file_path":"/tmp/a.html","description":"Le budget"}"#
+        ),
+        action(ActionKind::Artifact, Some("Le budget"))
     );
     assert_eq!(
         action_of("NotebookEdit", r#"{"file_path":"/N/a.ipynb"}"#),

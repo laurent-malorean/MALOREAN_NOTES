@@ -48,6 +48,7 @@ export const actionLabels = (): Readonly<Record<ActionKindItem, string>> => ({
   subAgent: t("claude-sous-agent"),
   webSearch: t("claude-action-recherche-web"),
   webPage: t("claude-action-page-web"),
+  artifact: t("claude-action-artifact"),
   appTool: t("claude-action-outil-application"),
   other: t("claude-action-outil"),
 });

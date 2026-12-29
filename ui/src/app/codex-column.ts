@@ -32,6 +32,7 @@ export interface CodexColumnDeps extends Pick<
     | "errorMessage"
     | "listAllNotes"
     | "copyPlainText"
+    | "openWebAddress"
   >;
   readonly layout: Pick<Layout, "codexColumn" | "codexButton" | "picker">;
 }
@@ -44,6 +45,7 @@ function codexBackend(
   return {
     ...{ errorMessage: backend.errorMessage, copyPlainText: backend.copyPlainText },
     listAllNotes: () => backend.listAllNotes(),
+    openWebAddress: (address) => backend.openWebAddress(address),
     status: async () => {
       const status = await backend.codexStatus();
       if (status.kind === "ready") catalog.known(await backend.codexModels().catch(() => []));

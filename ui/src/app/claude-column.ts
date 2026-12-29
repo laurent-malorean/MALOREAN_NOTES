@@ -23,6 +23,7 @@ export interface ClaudeColumnDeps {
     | "logInToClaude"
     | "onClaudeSignIn"
     | "copyPlainText"
+    | "openWebAddress"
     | "onClaudeShowsNote"
     | "onClaudeAsksView"
     | "answerView"
@@ -59,6 +60,7 @@ export function createClaudeColumn(deps: ClaudeColumnDeps): ClaudeColumn {
     backend: {
       ...{ errorMessage: backend.errorMessage, copyPlainText: backend.copyPlainText },
       listAllNotes: () => backend.listAllNotes(),
+      openWebAddress: (address) => backend.openWebAddress(address),
       status: () => backend.claudeStatus(),
       send: (message, conversation, settings, allowed) =>
         backend.sendToClaude(message, conversation, claudeSettings(settings), allowed),

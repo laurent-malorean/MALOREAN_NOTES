@@ -45,6 +45,7 @@ beforeEach(() => {
       newConversation: () => log.push("nouvelle conversation"),
       close: () => log.push("masquer"),
       openNote: (path) => log.push(`ouvrir ${path}`),
+      openAddress: (address) => log.push(`navigateur ${address}`),
       markdown: async (text) => (markdowns.push(text), `<p><strong>${text}</strong></p>`),
       chooseSettings: (settings) => log.push(`régler ${JSON.stringify(settings)}`),
       attach: () => log.push("joindre"),
@@ -252,16 +253,12 @@ describe("colonne Claude Code : la conversation", () => {
     expect(markdowns).toEqual(["Salut"]);
   });
 
-  it("un lien d'un message de Claude ne fait pas quitter l'application", () => {
+  it("un lien d'un message de Claude s'ouvre dans le navigateur, sans quitter l'application", () => {
     view.render(idle({ kind: "claude", text: "Salut", subAgent: false }), "/Notes");
     const reply = find(".claude-reply");
     reply.innerHTML = '<a href="https://example.com">lien</a> texte';
-    const onLink = new MouseEvent("click", { bubbles: true, cancelable: true });
-    reply.querySelector("a")?.dispatchEvent(onLink);
-    expect(onLink.defaultPrevented).toBe(true);
-    const onText = new MouseEvent("click", { bubbles: true, cancelable: true });
-    reply.dispatchEvent(onText);
-    expect(onText.defaultPrevented).toBe(false);
+    find(".claude-reply a").click();
+    expect(log).toEqual(["navigateur https://example.com"]);
   });
 
   it("montre chaque action en bref : ce qu'elle fait, sa cible, un refus ou une erreur", () => {

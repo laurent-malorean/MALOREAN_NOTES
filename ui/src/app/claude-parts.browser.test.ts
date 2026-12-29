@@ -1,25 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { fakeColumns } from "../../test-support/app-fixture";
+import { fakeColumns, settle } from "../../test-support/app-fixture";
 import { createLayout } from "../screens/layout";
 import { columnsStarted } from "../state/columns";
+import type { ClaudeEventItem } from "../bridge";
 import { createClaudeParts } from "./claude-parts";
 
 function setup() {
   const log: string[] = [];
-  const layout = createLayout(document.createElement("div"));
+  const announce: Record<string, (event: ClaudeEventItem) => void> = {};
+  const root = document.createElement("div");
+  document.body.replaceChildren(root);
+  const layout = createLayout(root);
+  layout.mainArea.hidden = false;
   const columns = fakeColumns(columnsStarted);
   const parts = createClaudeParts({
     backend: {
       claudeStatus: async () => ({ kind: "ready", email: "moi@example.com", organization: "Moi" }),
-      sendToClaude: async () => null,
+      sendToClaude: () => new Promise(() => undefined),
       stopClaude: async () => null,
-      onClaudeEvent: async () => () => undefined,
+      onClaudeEvent: async (handler) => ((announce["claude"] = handler), () => undefined),
       errorMessage: (error) => String(error),
       listAllNotes: async () => [],
       logOutOfClaude: async () => null,
       logInToClaude: async () => null,
       onClaudeSignIn: async () => () => undefined,
       copyPlainText: async () => null,
+      openWebAddress: async (address) => {
+        log.push(`navigateur ${address}`);
+        throw new Error("aucun navigateur");
+      },
       onClaudeShowsNote: async () => () => undefined,
       onClaudeAsksView: async () => () => undefined,
       answerView: async () => null,
@@ -41,9 +50,9 @@ function setup() {
         { kind: "ready", email: null, plan: null }
       ),
       codexModels: async () => [],
-      sendToCodex: async () => null,
+      sendToCodex: () => new Promise(() => undefined),
       stopCodex: async () => null,
-      onCodexEvent: async () => () => undefined,
+      onCodexEvent: async (handler) => ((announce["codex"] = handler), () => undefined),
       logOutOfCodex: async () => null,
       logInToCodex: async () => null,
       onCodexSignIn: async () => () => undefined,
@@ -53,11 +62,11 @@ function setup() {
     storage: { getItem: () => null, setItem: () => undefined, removeItem: () => undefined },
     workspace: { path: () => "/Notes" },
     openNote: () => undefined,
-    error: () => undefined,
+    error: (error) => log.push(String(error)),
     dialog: layout.confirmation,
     run: (action) => void action,
   });
-  return { parts, log, layout };
+  return { parts, log, layout, announce };
 }
 
 describe("ce qui touche Claude et les IA", () => {
@@ -102,4 +111,25 @@ describe("la colonne Codex (fiche 0176)", () => {
     parts.claude.hide();
     expect(layout.claudeColumn.hidden).toBe(true);
   });
+});
+
+describe("un lien d'une réponse", () => {
+  it.each(["claude", "codex"] as const)(
+    "s'ouvre dans le navigateur, et un échec est dit (colonne %s)",
+    async (name) => {
+      const { parts, log, layout, announce } = setup();
+      const column = name === "claude" ? layout.claudeColumn : layout.codexColumn;
+      parts[name].toggle();
+      // L'assistant est prêt : le message part.
+      await settle();
+      (column.querySelector(".claude-input") as HTMLTextAreaElement).value = "Bonjour";
+      (column.querySelector("[data-send]") as HTMLElement).click();
+      const address = "https://claude.ai/artifact/x";
+      announce[name]?.({ kind: "message", agent: null, text: `Publié : ${address}` });
+      await expect.poll(() => column.querySelector(".claude-reply a")).not.toBeNull();
+      (column.querySelector(".claude-reply a") as HTMLElement).click();
+      await expect.poll(() => log).toContain("Error: aucun navigateur");
+      expect(log).toContain(`navigateur ${address}`);
+    },
+  );
 });

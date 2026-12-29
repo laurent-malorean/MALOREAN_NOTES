@@ -33,6 +33,7 @@ import { composingKey } from "../components/base/composition";
 import type { MultilineInput } from "../components/assembled/multiline-input";
 import type { PreferenceStorage } from "../state/focus-preference";
 import { createClaudeInput } from "./claude-input-height";
+import { followLinks, showReply } from "./claude-reply-links";
 import { h } from "../components/base/element";
 
 export interface ClaudeColumnHandlers
@@ -44,6 +45,8 @@ export interface ClaudeColumnHandlers
   allowChanges(): void;
   close(): void;
   openNote(path: string): void;
+  /** Ouvre l'adresse web d'un lien d'un message dans le navigateur du Mac. */
+  openAddress(address: string): void;
   /** Le HTML du Markdown d'un message de Claude. */
   markdown(text: string): Promise<string>;
 }
@@ -206,13 +209,10 @@ function reply(entry: { text: string; subAgent: boolean }, { handlers, rendered 
   if (html === undefined) {
     void handlers.markdown(entry.text).then((made) => {
       rendered.set(entry.text, made);
-      shown.innerHTML = made;
+      showReply(shown, made);
     });
-  } else shown.innerHTML = html;
-  // Un lien du message ne fait pas quitter l'application.
-  shown.addEventListener("click", (event) => {
-    if ((event.target as Element).closest("a")) event.preventDefault();
-  });
+  } else showReply(shown, html);
+  followLinks(shown, handlers.openAddress);
   return shown;
 }
 

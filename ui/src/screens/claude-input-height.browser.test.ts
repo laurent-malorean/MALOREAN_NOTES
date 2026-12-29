@@ -25,7 +25,13 @@ function mount(
     column,
     {
       ...{ stop: nothing, newConversation: nothing, close: nothing, openNote: nothing },
-      ...{ chooseSettings: nothing, attach: nothing, detach: nothing, allowChanges: nothing },
+      ...{
+        chooseSettings: nothing,
+        attach: nothing,
+        detach: nothing,
+        allowChanges: nothing,
+        openAddress: nothing,
+      },
       ...{ showTab: nothing, closeTab: nothing, markdown: async (text: string) => text },
       send: (text) => sent.push(text),
     },
