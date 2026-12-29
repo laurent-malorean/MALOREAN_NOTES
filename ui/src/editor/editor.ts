@@ -56,6 +56,7 @@ import {
 import { differingPart, keptPosition } from "../state/external-change";
 import { firstMatch } from "../state/search-match";
 import type { NotePosition } from "../state/trail";
+import type { KeptHeight } from "../state/kept-height";
 
 /**
  * Marque une transaction venue d'ailleurs que de la frappe dans cet éditeur — version du disque,
@@ -141,6 +142,8 @@ export interface EditorOptions {
   readonly links?: EditorLinks;
   /** Ajoute au cahier de recherche montré l'entrée saisie dans sa zone de saisie ; sans elle, pas de zone. */
   readonly addEntry?: AddEntry;
+  /** La hauteur choisie de la zone de saisie d'un cahier, gardée ; sans elle, pas de poignée de hauteur. */
+  readonly entryHeight?: KeptHeight;
   /** Copie la référence d'une entrée du cahier montré (clic sur son numéro) ; sans elle, pas de numéro d'entrée. */
   readonly copyReference?: CopyReference;
   /** Les entrées que Rust reconnaît dans le texte d'un cahier : les barres, les numéros d'entrée et « montrer une entrée » en dépendent ; sans lui, rien de cela. */

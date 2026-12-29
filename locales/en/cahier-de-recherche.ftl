@@ -13,3 +13,4 @@ cahier-de-recherche-badge-etat =
     } · read-only
 cahier-de-recherche-aujourdhui = Today · { $jour }
 cahier-de-recherche-entree-invite = Write an entry… ({ $raccourci } to add)
+cahier-de-recherche-entree-hauteur = Entry field height

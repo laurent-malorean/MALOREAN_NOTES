@@ -92,7 +92,9 @@ const base = { backend: bridge, screen, columns, workspace };
 const { templates, journal, reporting } = createWorkspaceContents({
   ...{ ...base, storage: localStorage, picker: layout.picker, show: messages.show, run },
 });
-const notebooks = createNewContents({ ...messages, ...base, dialog: layout.confirmation });
+const notebooks = createNewContents({
+  ...{ ...messages, ...base, dialog: layout.confirmation, storage: localStorage },
+});
 const { exporting, history, renaming } = createNoteActions({
   ...{ ...messages, backend: bridge, columns, recent, workspace, layout, storage: localStorage },
 });

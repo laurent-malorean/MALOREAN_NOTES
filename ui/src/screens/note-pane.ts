@@ -31,6 +31,7 @@ import { createNoteTags, type NoteTags } from "./note-tags";
 import { renderRelatedNotes } from "./related-view";
 import type { SharedNotes, Viewer } from "./shared-notes";
 import { type InboxPasteTarget, paneInboxPaste } from "../editor/inbox-paste";
+import type { KeptHeight } from "../state/kept-height";
 
 /** Ce qu'une colonne demande à Rust, par le pont. */
 export interface PaneBackend extends Partial<MindMapBackend> {
@@ -78,6 +79,8 @@ export interface NotebookActions {
   entriesIn(text: string): Promise<EntryItem[]>;
   /** Copier la référence d'une entrée (`[[Levures#0007]]`) : le clic sur son numéro d'entrée. */
   copyReference(reference: string): Promise<void>;
+  /** La hauteur choisie de la zone de saisie, la même pour tous les cahiers. */
+  readonly entryHeight?: KeptHeight;
 }
 
 /** Les notes proches, sous le texte : affichées ou non, et celles d'une note (fiche 0046). */
@@ -285,6 +288,7 @@ class NotePane implements Pane, Viewer {
         // La zone de saisie n'apparaît que sur un cahier montré : il y a toujours une note.
         addEntry: notebook && ((text) => notebook.add(this.shown as string, text)),
         copyReference: notebook && ((number) => this.copyReference(notebook, number)),
+        entryHeight: notebook?.entryHeight,
         entriesOf: notebook && ((text) => this.entriesIn(notebook, text)),
         ...annotationOptions(options.annotations, events.error),
       },
