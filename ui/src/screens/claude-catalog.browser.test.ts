@@ -4,9 +4,10 @@ import { agentMapHeadline } from "../state/agent-map";
 import { durationText, summaryText } from "../state/claude-column";
 import { countText } from "../state/mcp-servers";
 import { createAccountView } from "./claude-account-view";
-import { createClaudeColumnView } from "./claude-column-view";
+import { CLAUDE_COLUMN, createClaudeColumnView } from "./claude-column-view";
 import { createInputBarView } from "./claude-input-bar-view";
 import { createConversationTabsView } from "./claude-tabs-view";
+import { memoryStorage } from "../../test-support/storage";
 
 afterEach(() => {
   useCatalog();
@@ -43,7 +44,7 @@ const container = () => document.createElement("div");
 describe("la colonne Claude Code lit ses textes dans le catalogue", () => {
   it("affiche le français du catalogue, mot pour mot", () => {
     const column = container();
-    createClaudeColumnView(column, columnHandlers());
+    createClaudeColumnView(column, columnHandlers(), CLAUDE_COLUMN, memoryStorage());
     expect(column.querySelector("textarea")?.placeholder).toBe("Votre message à Claude");
     expect(column.querySelector("[data-send]")?.getAttribute("title")).toBe("Envoyer (Entrée)");
     expect(column.querySelector("[data-close]")?.getAttribute("aria-label")).toBe(
@@ -59,7 +60,7 @@ describe("la colonne Claude Code lit ses textes dans le catalogue", () => {
     useCatalog(translatedCatalog());
     setLanguage("en");
     const column = container();
-    createClaudeColumnView(column, columnHandlers());
+    createClaudeColumnView(column, columnHandlers(), CLAUDE_COLUMN, memoryStorage());
     expect(column.querySelector("textarea")?.placeholder).toBe("Your message to Claude");
     expect(column.querySelector("[data-send]")?.getAttribute("title")).toBe("Send (Enter)");
     // Pas encore traduit : le français prend le relais.

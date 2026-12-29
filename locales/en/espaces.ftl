@@ -15,5 +15,4 @@ espaces-dossier-champ = Name or path (Personal/Notebook)
 espaces-dossier-champ-nom = New folder name
 espaces-dossier-nom = Folder name
 espaces-arbre-hauteur = Folder tree height
-espaces-arbre-hauteur-aide = Drag to change the height; double-click: default height
 espaces-menu-nouveau-canvas = New Canvas

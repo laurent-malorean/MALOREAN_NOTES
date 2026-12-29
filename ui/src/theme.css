@@ -288,7 +288,10 @@
   --claude-column-max-width: min(40rem, 35vw);
   --claude-text-size: var(--ui-label-size);
   --claude-detail-text-size: var(--ui-detail-size);
-  --claude-input-max-height: 12rem;
+  /* Zone du message : elle grandit avec son texte entre ces deux hauteurs ; la conversation garde la sienne */
+  --claude-input-min-height: 4rem;
+  --claude-input-max-height: 16rem;
+  --claude-conversation-min-height: 8rem;
   --claude-agent-map-max-height: 14rem;
   --claude-account-disabled-opacity: 0.5;
   --claude-send-size: 1.75rem;
@@ -306,9 +309,9 @@
   /* Hauteur de l'arborescence réglée à la souris : minimums des deux zones, poignée et son repère */
   --folders-tree-min-height: 9rem;
   --folders-tags-min-height: 6rem;
-  --folders-handle-height: 7px;
-  --folders-grip-width: 2.5rem;
-  --folders-grip-height: 3px;
+  --height-handle-size: 7px;
+  --height-grip-width: 2.5rem;
+  --height-grip-height: 3px;
   --folder-indent: 0.9rem;
   --folder-icon-size: 15px;
   --folder-icon-stroke: 1.8;

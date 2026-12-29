@@ -15,5 +15,4 @@ espaces-dossier-champ = Nom ou chemin (Perso/Carnet)
 espaces-dossier-champ-nom = Nom du nouveau dossier
 espaces-dossier-nom = Nom du dossier
 espaces-arbre-hauteur = Hauteur de l'arborescence des dossiers
-espaces-arbre-hauteur-aide = Tirer pour changer la hauteur ; double-clic : hauteur par défaut
 espaces-menu-nouveau-canvas = Nouveau canvas

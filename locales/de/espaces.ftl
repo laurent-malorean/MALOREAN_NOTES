@@ -15,5 +15,4 @@ espaces-dossier-champ = Name oder Pfad (Privat/Notizbuch)
 espaces-dossier-champ-nom = Name des neuen Ordners
 espaces-dossier-nom = Name des Ordners
 espaces-arbre-hauteur = Höhe der Ordnerstruktur
-espaces-arbre-hauteur-aide = Ziehen, um die Höhe zu ändern; Doppelklick: Standardhöhe
 espaces-menu-nouveau-canvas = Neues Canvas

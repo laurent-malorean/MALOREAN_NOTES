@@ -15,5 +15,4 @@ espaces-dossier-champ = Nome ou caminho (Pessoal/Caderno)
 espaces-dossier-champ-nom = Nome da nova pasta
 espaces-dossier-nom = Nome da pasta
 espaces-arbre-hauteur = Altura da árvore de pastas
-espaces-arbre-hauteur-aide = Arraste para alterar a altura; clique duplo: altura padrão
 espaces-menu-nouveau-canvas = Novo canvas

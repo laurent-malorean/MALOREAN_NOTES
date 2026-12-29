@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { type ChatEntry, type Conversation, NEW_CONVERSATION } from "../state/claude-column";
 import {
+  CLAUDE_COLUMN,
   type ClaudeColumnView,
   createClaudeColumnView,
   emptyText,
@@ -10,6 +11,7 @@ import {
 import { noSubAgent } from "./agent-map-view";
 import { CLAUDE_TEXTS } from "../state/assistant";
 import { outOfTabOrder } from "../../test-support/contract";
+import { memoryStorage } from "../../test-support/storage";
 
 const log: string[] = [];
 let container: HTMLElement;
@@ -35,20 +37,25 @@ beforeEach(() => {
   markdowns = [];
   container = document.createElement("section");
   document.body.replaceChildren(container);
-  view = createClaudeColumnView(container, {
-    send: (text) => log.push(`envoyer ${text}`),
-    stop: () => log.push("arrêter"),
-    newConversation: () => log.push("nouvelle conversation"),
-    close: () => log.push("masquer"),
-    openNote: (path) => log.push(`ouvrir ${path}`),
-    markdown: async (text) => (markdowns.push(text), `<p><strong>${text}</strong></p>`),
-    chooseSettings: (settings) => log.push(`régler ${JSON.stringify(settings)}`),
-    attach: () => log.push("joindre"),
-    detach: (path) => log.push(`retirer ${path}`),
-    allowChanges: () => log.push("autoriser"),
-    showTab: (id) => log.push(`montrer ${id}`),
-    closeTab: (id) => log.push(`fermer ${id}`),
-  });
+  view = createClaudeColumnView(
+    container,
+    {
+      send: (text) => log.push(`envoyer ${text}`),
+      stop: () => log.push("arrêter"),
+      newConversation: () => log.push("nouvelle conversation"),
+      close: () => log.push("masquer"),
+      openNote: (path) => log.push(`ouvrir ${path}`),
+      markdown: async (text) => (markdowns.push(text), `<p><strong>${text}</strong></p>`),
+      chooseSettings: (settings) => log.push(`régler ${JSON.stringify(settings)}`),
+      attach: () => log.push("joindre"),
+      detach: (path) => log.push(`retirer ${path}`),
+      allowChanges: () => log.push("autoriser"),
+      showTab: (id) => log.push(`montrer ${id}`),
+      closeTab: (id) => log.push(`fermer ${id}`),
+    },
+    CLAUDE_COLUMN,
+    memoryStorage(),
+  );
 });
 
 describe("colonne Claude Code : l'en-tête", () => {

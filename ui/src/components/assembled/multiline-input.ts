@@ -2,7 +2,8 @@
 // lignes, qui grandit avec son texte (la feuille de style de l'écran fixe son maximum : au-delà, elle défile). Entrée va
 // à la ligne ; ⌘Entrée envoie, jamais pendant la composition d'un caractère (touche morte, méthode de saisie) ; un seul
 // envoi à la fois ; Échap annule. Grisée (`disabled`), rien ne part. Le seul point de création d'une zone de texte qui
-// envoie par ⌘Entrée : Inbox, cahier de recherche, annotation, fenêtre d'un IN ou d'un OUT.
+// envoie par ⌘Entrée : Inbox, cahier de recherche, annotation, fenêtre d'un IN ou d'un OUT. La zone du message de Claude
+// Code et de Codex l'emploie aussi, sans `submit` : elle envoie par Entrée.
 import { watchComposition } from "../base/composition";
 import "./multiline-input.css";
 
@@ -18,6 +19,8 @@ export interface MultilineInputOptions {
   readonly cancel?: () => void;
   /** Le texte a changé (frappe, collage), après que la zone a repris sa hauteur. */
   readonly input?: () => void;
+  /** Entoure chaque prise de hauteur : l'écran y garde son défilement, ou ne la fait pas (hauteur réglée à la main). */
+  readonly fitting?: (fit: () => void) => void;
 }
 
 export interface MultilineInput {
@@ -40,10 +43,14 @@ export function multilineInput(options: MultilineInputOptions): MultilineInput {
   if (options.label !== undefined) field.setAttribute("aria-label", options.label);
   const composing = watchComposition(field);
   let pending = false;
-  const fit = () => {
+  const takeHeight = () => {
     field.style.height = "auto";
     if (field.scrollHeight > 0)
       field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`;
+  };
+  const fit = () => {
+    if (options.fitting === undefined) takeHeight();
+    else options.fitting(takeHeight);
   };
   const send = () => {
     if (pending || field.disabled || options.submit === undefined) return;
