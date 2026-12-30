@@ -363,7 +363,10 @@ export function createClaudeColumnView(
   storage: PreferenceStorage,
 ): ClaudeColumnView {
   const { texts } = assistant;
+  // Le bord qui règle la largeur est posé au lancement, parfois avant ce remplissage : il reste.
+  const edges = container.querySelectorAll(":scope > .panel-edge");
   container.innerHTML = template(assistant);
+  container.append(...edges);
   placeButtons(container, columnButtons(assistant));
   const find = <T extends HTMLElement>(selector: string) => container.querySelector(selector) as T;
   const unavailable = find<HTMLElement>(".claude-unavailable");

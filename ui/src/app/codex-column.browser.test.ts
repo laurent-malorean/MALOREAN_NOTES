@@ -6,6 +6,7 @@ import type {
   CodexTurnSettingsItem,
 } from "../bridge";
 import { detailText } from "../bridge/error-message";
+import { connectPanelEdges } from "../components/assembled/panel-edges";
 import { createLayout, type Layout } from "../screens/layout";
 import { columnsStarted } from "../state/columns";
 import { type AssistantColumn } from "./assistant-column";
@@ -96,6 +97,15 @@ beforeEach(() => {
 });
 
 describe("colonne Codex (fiche 0176)", () => {
+  it("garde, une fois remplie, le bord posé au lancement qui règle sa largeur", () => {
+    connectPanelEdges(layout.mainArea, storage);
+    const edge = find(".panel-edge");
+    layout.codexButton.click();
+    expect(find(".claude-input")).not.toBeNull();
+    expect(layout.codexColumn.lastElementChild).toBe(edge);
+    expect(layout.codexColumn.querySelectorAll(".panel-edge")).toHaveLength(1);
+  });
+
   it("se remplit à sa première ouverture, par son bouton, et dit Codex partout", async () => {
     expect(layout.codexColumn.childElementCount).toBe(0);
     column.follow();

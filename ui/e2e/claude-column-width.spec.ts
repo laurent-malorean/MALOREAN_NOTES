@@ -1,9 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 import { dragEdge, edgesOf, sidePanelsButton, waitForNote, widthOf } from "./journey";
 
-// Largeur de la colonne Claude Code : on tire son bord gauche à la souris, la largeur reste entre
-// son minimum et son maximum, les colonnes d'édition prennent le reste, et elle revient au
-// relancement.
+// Largeur des colonnes Claude Code et Codex : on tire leur bord gauche à la souris, la largeur
+// reste entre son minimum et son maximum, les colonnes d'édition prennent le reste, et elle revient
+// au relancement.
 
 const NOTES = { "alpha.md": { content: "# Alpha\nPremière note.", modified: 20 } };
 
@@ -109,4 +109,33 @@ test("avec trois colonnes, panneaux cachés puis en plein écran, la largeur ré
   await dragEdge(page, claudeEdge(page), 100);
   expect(await widthOf(claude(page))).toBe(340);
   await expectColumnsBeforeClaude(page);
+});
+
+test("la colonne Codex se règle de la même façon, à sa propre largeur", async ({ page }) => {
+  const codex = page.getByRole("region", { name: "Codex" });
+  const codexEdge = page.getByRole("separator", { name: "Largeur de la colonne Codex" });
+  const openCodex = async () => {
+    await page.getByRole("button", { name: "Codex", exact: true }).click();
+    await expect(codex).toBeVisible();
+  };
+  await launch(page);
+  await openCodex();
+  expect(await widthOf(codex)).toBe(340);
+  await dragEdge(page, codexEdge, -80);
+  expect(await widthOf(codex)).toBe(420);
+
+  // Masquée puis remontrée, elle garde son bord ; la colonne Claude Code garde sa largeur.
+  await openClaude(page);
+  await expect(codex).toBeHidden();
+  expect(await widthOf(claude(page))).toBe(340);
+  await openCodex();
+  await dragEdge(page, codexEdge, 40);
+  expect(await widthOf(codex)).toBe(380);
+
+  await page.reload();
+  await waitForNote(page, "Alpha");
+  await openCodex();
+  expect(await widthOf(codex)).toBe(380);
+  await codexEdge.dblclick();
+  expect(await widthOf(codex)).toBe(340);
 });
