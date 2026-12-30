@@ -242,7 +242,9 @@ fn without_a_permitted_server_nothing_is_read_and_only_the_app_server_is_let_thr
     );
     assert_eq!(
         fake.option("--allowed-tools").as_deref(),
-        Some("WebSearch,WebFetch,Artifact,Skill(artifact-capabilities)")
+        Some(
+            "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),Read(//private/tmp/claude-*/bundled-skills/*/*/artifact-capabilities/**)"
+        )
     );
 }
 
@@ -256,7 +258,9 @@ fn a_permitted_connector_arrives_by_itself_and_the_other_connectors_are_hidden()
     assert!(!arguments.contains(&"--strict-mcp-config".to_owned()));
     assert_eq!(
         fake.option("--allowed-tools").as_deref(),
-        Some("WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),mcp__claude_ai_Noota")
+        Some(
+            "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),Read(//private/tmp/claude-*/bundled-skills/*/*/artifact-capabilities/**),mcp__claude_ai_Noota"
+        )
     );
     assert_eq!(
         fake.option("--disallowed-tools").as_deref(),
@@ -303,7 +307,7 @@ fn every_connector_permitted_leaves_nothing_to_hide() {
     assert_eq!(
         fake.option("--allowed-tools").as_deref(),
         Some(
-            "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),mcp__claude_ai_Claude_Docs,mcp__claude_ai_Figma,\
+            "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),Read(//private/tmp/claude-*/bundled-skills/*/*/artifact-capabilities/**),mcp__claude_ai_Claude_Docs,mcp__claude_ai_Figma,\
              mcp__claude_ai_Noota,mcp__claude_ai_Slack"
         )
     );
@@ -328,7 +332,9 @@ fn a_permitted_server_added_by_the_user_is_described_then_passed_by_the_applicat
     );
     assert_eq!(
         fake.option("--allowed-tools").as_deref(),
-        Some("WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),mcp__mon-serveur")
+        Some(
+            "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),Read(//private/tmp/claude-*/bundled-skills/*/*/artifact-capabilities/**),mcp__mon-serveur"
+        )
     );
     assert_eq!(
         fake.option("--disallowed-tools").as_deref(),
@@ -344,7 +350,9 @@ fn a_permitted_server_that_claude_code_no_longer_describes_is_not_opened() {
     assert_eq!(fake.option("--mcp-config"), None);
     assert_eq!(
         fake.option("--allowed-tools").as_deref(),
-        Some("WebSearch,WebFetch,Artifact,Skill(artifact-capabilities)")
+        Some(
+            "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),Read(//private/tmp/claude-*/bundled-skills/*/*/artifact-capabilities/**)"
+        )
     );
     assert_eq!(fake.option("--append-system-prompt"), None);
     assert!(!fake.option("--tools").unwrap().contains("ToolSearch"));
@@ -361,7 +369,7 @@ fn a_connector_and_an_added_server_are_opened_together() {
     assert_eq!(
         fake.option("--allowed-tools").as_deref(),
         Some(
-            "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),mcp__claude_ai_Noota,mcp__mon-serveur"
+            "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),Read(//private/tmp/claude-*/bundled-skills/*/*/artifact-capabilities/**),mcp__claude_ai_Noota,mcp__mon-serveur"
         )
     );
     assert!(fake.option("--mcp-config").unwrap().contains("mon-serveur"));
