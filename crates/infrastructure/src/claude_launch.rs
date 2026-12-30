@@ -29,8 +29,11 @@ pub(crate) const TOOL_SEARCH: &str = "ToolSearch";
 /// Les outils permis d'office : sans cela, chercher sur le web, lire une page ou publier demanderaient
 /// une autorisation, que personne ne donne : sans personne pour répondre, `claude -p` refuse
 /// d'office ce qui n'est pas permis (fichiers hors de l'espace de travail compris). Une seule
-/// compétence est permise ; un crochet refuse les autres (`artifact_guard`).
-pub(crate) const ALLOWED_TOOLS: &str = "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities)";
+/// compétence est permise ; un crochet refuse les autres (`artifact_guard`). Ses fichiers, que Claude
+/// Code pose hors de l'espace de travail, sont lus sans rien demander à chaque tour : Claude Code ne
+/// les ouvre de lui-même que pendant le tour qui charge la compétence (fiche 0194).
+pub(crate) const ALLOWED_TOOLS: &str = "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),\
+     Read(//private/tmp/claude-*/bundled-skills/*/*/artifact-capabilities/**)";
 
 /// Option facultative, passée seulement si Claude Code la connaît : suivre les textes des
 /// sous-agents.

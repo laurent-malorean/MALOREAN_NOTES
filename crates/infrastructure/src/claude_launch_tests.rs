@@ -126,7 +126,9 @@ fn without_a_permitted_server_only_the_app_server_is_let_through() {
     );
     assert_eq!(
         value_of(&arguments, "--allowed-tools"),
-        Some("WebSearch,WebFetch,Artifact,Skill(artifact-capabilities)")
+        Some(
+            "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),Read(//private/tmp/claude-*/bundled-skills/*/*/artifact-capabilities/**)"
+        )
     );
     assert_eq!(
         value_of(&arguments, "--disallowed-tools"),
@@ -147,7 +149,9 @@ fn a_permitted_connector_arrives_by_itself_and_the_others_are_hidden() {
     );
     assert_eq!(
         value_of(&arguments, "--allowed-tools"),
-        Some("WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),mcp__claude_ai_Noota")
+        Some(
+            "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),Read(//private/tmp/claude-*/bundled-skills/*/*/artifact-capabilities/**),mcp__claude_ai_Noota"
+        )
     );
     assert_eq!(
         value_of(&arguments, "--disallowed-tools"),
@@ -183,7 +187,9 @@ fn a_permitted_server_added_by_the_user_is_passed_by_the_application_and_stays_s
     assert_eq!(value_of(&arguments, "--mcp-config"), Some(mcp.as_str()));
     assert_eq!(
         value_of(&arguments, "--allowed-tools"),
-        Some("WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),mcp__mon_serveur")
+        Some(
+            "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),Read(//private/tmp/claude-*/bundled-skills/*/*/artifact-capabilities/**),mcp__mon_serveur"
+        )
     );
     assert_eq!(
         value_of(&arguments, "--disallowed-tools"),

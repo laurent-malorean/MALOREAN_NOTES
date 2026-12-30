@@ -162,7 +162,7 @@ const FULL_HELP: &str = "--output-format --verbose --resume --model --effort --t
 /// Les arguments attendus après le flux JSON, la conversation éventuelle, le modèle et le niveau
 /// d'effort.
 const PERMISSIONS: &str = "--tools\nRead,Write,Edit,Glob,Grep,Agent,WebSearch,WebFetch,Artifact,Skill\n\
-    --allowed-tools\nWebSearch,WebFetch,Artifact,Skill(artifact-capabilities)\n\
+    --allowed-tools\nWebSearch,WebFetch,Artifact,Skill(artifact-capabilities),Read(//private/tmp/claude-*/bundled-skills/*/*/artifact-capabilities/**)\n\
     --permission-mode\nacceptEdits\n--strict-mcp-config\n--disallowed-tools\nArtifactComments,ArtifactData\n--setting-sources\n\n";
 
 impl FakeClaude {
@@ -232,7 +232,7 @@ fn a_turn_with_a_key_offers_the_app_tools_by_the_relay_and_allows_each_of_them()
     let arguments = fake.arguments_and_guard().0;
     let (before, mcp) = arguments.split_once("--mcp-config\n").unwrap();
     let (mcp, after) = mcp.split_once('\n').unwrap();
-    let allowed = "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),mcp__malorean_notes__list_workspaces,mcp__malorean_notes__search_notes,mcp__malorean_notes__search_by_meaning,mcp__malorean_notes__list_tags,mcp__malorean_notes__list_folders,\
+    let allowed = "WebSearch,WebFetch,Artifact,Skill(artifact-capabilities),Read(//private/tmp/claude-*/bundled-skills/*/*/artifact-capabilities/**),mcp__malorean_notes__list_workspaces,mcp__malorean_notes__search_notes,mcp__malorean_notes__search_by_meaning,mcp__malorean_notes__list_tags,mcp__malorean_notes__list_folders,\
         mcp__malorean_notes__linking_notes,mcp__malorean_notes__read_note,mcp__malorean_notes__read_canvas,mcp__malorean_notes__list_templates,mcp__malorean_notes__list_versions,\
         mcp__malorean_notes__read_version,mcp__malorean_notes__create_note,\
         mcp__malorean_notes__create_folder,mcp__malorean_notes__rename_folder,mcp__malorean_notes__move_folder,mcp__malorean_notes__trash_folder,mcp__malorean_notes__create_note_from_template,mcp__malorean_notes__trash_note,\
@@ -247,7 +247,7 @@ fn a_turn_with_a_key_offers_the_app_tools_by_the_relay_and_allows_each_of_them()
         format!(
             "-p\n--output-format\nstream-json\n--verbose\n{}--setting-sources{end}",
             start.replace(
-                "--allowed-tools\nWebSearch,WebFetch,Artifact,Skill(artifact-capabilities)",
+                "--allowed-tools\nWebSearch,WebFetch,Artifact,Skill(artifact-capabilities),Read(//private/tmp/claude-*/bundled-skills/*/*/artifact-capabilities/**)",
                 &format!("--allowed-tools\n{allowed}")
             )
         )
