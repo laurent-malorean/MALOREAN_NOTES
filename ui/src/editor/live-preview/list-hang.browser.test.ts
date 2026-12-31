@@ -5,6 +5,7 @@ import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it } from "vitest";
 import { entriesOf, entriesShown } from "../../../test-support/notebook-entries";
 import { createEditor } from "../editor";
+import { LIST_HANG } from "./list-hang";
 import "../../theme.css";
 import "../../style.css";
 
@@ -184,6 +185,25 @@ describe("retrait suspendu : marque de l'élément", () => {
     await measured();
     expect(editor.content()).toBe(note);
     expect(view.state.doc.toString()).toBe(note);
+  });
+});
+
+describe("retrait suspendu : mesure répétée", () => {
+  it("mesurer de nouveau une ligne ne change jamais son retrait", async () => {
+    const marks = ["-", "1.", "2.", "7.", "10.", "123.", "- [ ]", "  -", "  1."];
+    const { parent, view } = mount(marks.map((mark) => `${mark} ${LONG}\n\ntexte\n\n`).join(""));
+    const hangs = () =>
+      [...parent.querySelectorAll<HTMLElement>(".cm-line")]
+        .filter((line) => line.textContent?.includes("un texte"))
+        .map((line) => line.style.getPropertyValue(LIST_HANG));
+    await measured();
+    const first = hangs();
+    expect(first).toHaveLength(marks.length);
+    for (let pass = 1; pass <= 4; pass += 1) {
+      view.dispatch({});
+      await measured();
+      expect(hangs(), `mesure ${pass + 1}`).toEqual(first);
+    }
   });
 });
 

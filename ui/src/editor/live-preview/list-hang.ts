@@ -16,7 +16,12 @@ const ENTRY_FIRST_LINE = "entry-bar-first";
 /** Au-delà de quatre espaces après la marque, le texte est un bloc de code : il commence une espace après la marque. */
 const MAX_GAP = 4;
 const TASK_MARKER = "TaskMarker";
-const EM_DECIMALS = 1000;
+/**
+ * L'arrondi du retrait en em, toujours vers le haut : WebKit tronque les longueurs à 1/64 de pixel et la position d'un
+ * caractère au pixel. Un retrait arrondi vers le bas (19,998 px pour 20) reculait le texte d'un pixel à la mesure
+ * suivante, qui changeait à son tour le retrait : il basculait sans fin.
+ */
+const EM_DECIMALS = 100_000;
 /** En dessous de ce retrait (en pixels), la marque n'a pas de largeur mesurable : la ligne n'a pas de retrait. */
 const MIN_HANG = 0.5;
 
@@ -81,7 +86,7 @@ function readHang(view: EditorView, line: HTMLElement): Hang {
     parseFloat(style.textIndent);
   const hang = left - first;
   if (hang < MIN_HANG) return none;
-  return { line, em: Math.round((hang / parseFloat(style.fontSize)) * EM_DECIMALS) / EM_DECIMALS };
+  return { line, em: Math.ceil((hang / parseFloat(style.fontSize)) * EM_DECIMALS) / EM_DECIMALS };
 }
 
 function measure(view: EditorView): Hang[] {

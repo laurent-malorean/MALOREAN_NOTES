@@ -4,6 +4,7 @@
 - **Statut** : acceptée
 - **Note (20/11/2026)** : les marques d'un lien entre notes sont cachées tant que le curseur ne touche pas le lien : voir la révision du 20/11 de la fiche 0016.
 - **Note (04/12/2026)** : les éléments de liste ont un retrait suspendu (les rangées suivantes d'un texte long s'alignent sous le début du texte, à tout niveau d'imbrication) : l'éditeur mesure la largeur de la marque sur la page et la pose sur la ligne (`--list-hang`), sans rien ajouter au document ; voir « Retrait suspendu » dans `doc/ontology.md`.
+- **Note (31/12/2026)** : le retrait suspendu s'arrondit toujours vers le haut, à cent millièmes d'em. WebKit tronque les longueurs à 1/64 de pixel et la position d'un caractère au pixel : un retrait arrondi vers le bas (19,998 px pour 20) reculait le texte d'un pixel à la mesure suivante, et le retrait basculait entre 19 et 20 px à chaque mesure. Mesurer de nouveau une ligne ne change plus son retrait (`list-hang.browser.test.ts`).
 
 ## Contexte
 
