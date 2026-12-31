@@ -106,6 +106,27 @@ test("Claude et Codex s'affichent côte à côte ; masquer Codex laisse sa répo
   await expect(conversation(page).locator(".claude-user")).toContainText("Écris une liste");
 });
 
+test("le bouton « Nouvelle conversation » se voit comme celui de Claude, et ouvre un second onglet", async ({
+  page,
+}) => {
+  await launch(page);
+  await page.keyboard.press("Meta+Control+L");
+  await page.keyboard.press("Meta+Control+X");
+  const fresh = (scope: ReturnType<typeof column>) =>
+    scope.getByRole("button", { name: "Nouvelle conversation", exact: true });
+  const size = async (scope: ReturnType<typeof column>) => {
+    const box = await fresh(scope).locator("svg").boundingBox();
+    return [Math.round(box?.width ?? 0), Math.round(box?.height ?? 0)];
+  };
+  expect(await size(claude(page))).toEqual([18, 18]);
+  expect(await size(column(page))).toEqual([18, 18]);
+  await send(page, "Coucou");
+  await expect(conversation(page).locator(".claude-summary")).toBeVisible();
+  await fresh(column(page)).click();
+  await expect(column(page).locator(".claude-tab")).toHaveCount(2);
+  await expect(conversation(page).locator(".claude-user")).toHaveCount(0);
+});
+
 test("Arrêter interrompt la réponse de Codex ; la conversation peut continuer", async ({
   page,
 }) => {

@@ -2522,6 +2522,11 @@ input.dictating {
   align-items: center;
   font-size: var(--claude-new-conversation-size);
 }
+/* L'icône de chaque assistant (Claude Code, Codex) à la même taille : sans elle, un dessin sans taille ne se voit pas. */
+.claude-new-conversation svg {
+  width: 1em;
+  height: 1em;
+}
 .claude-tab {
   display: flex;
   align-items: center;
