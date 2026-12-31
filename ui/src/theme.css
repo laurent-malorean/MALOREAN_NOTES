@@ -286,6 +286,8 @@
   /* Largeur de la colonne Claude Code réglée à la souris : les colonnes d'édition prennent le reste */
   --claude-column-min-width: 16rem;
   --claude-column-max-width: min(40rem, 35vw);
+  /* Ce que l'éditeur garde au moins quand Claude Code et Codex sont ouvertes côte à côte */
+  --editor-beside-assistants-min-width: min(16rem, 12vw);
   --claude-text-size: var(--ui-label-size);
   --claude-detail-text-size: var(--ui-detail-size);
   /* Zone du message : elle grandit avec son texte entre ces deux hauteurs ; la conversation garde la sienne */

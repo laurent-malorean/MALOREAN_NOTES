@@ -68,16 +68,12 @@ export interface AssistantColumnDeps extends Pick<InputBarDeps, "picker" | "colu
   changesAllowed(): boolean;
   /** Ouvre une note modifiée par l'assistant dans la colonne active. */
   openNote(path: string): void;
-  /** La colonne s'affiche : l'autre colonne d'assistant se masque (une seule à la fois). */
-  showing?(): void;
   error(error: unknown): void;
 }
 
 export interface AssistantColumn {
-  /** Affiche la colonne, ou la masque. */
+  /** Affiche la colonne, ou la masque ; ses tours en cours continuent. */
   toggle(): void;
-  /** Masque la colonne si elle est affichée ; son tour en cours continue. */
-  hide(): void;
   /**
    * Suit l'espace de travail ouvert (un autre montre ses onglets de conversation) et la note de la
    * colonne active, jointe au message.
@@ -111,10 +107,9 @@ async function checkStatus(
 }
 
 /** Affiche la colonne, ou la masque ; `shown` est appelé quand elle s'affiche. */
-function toggler({ column, button, showing }: AssistantColumnDeps, shown: () => void) {
+function toggler({ column, button }: AssistantColumnDeps, shown: () => void) {
   return () => {
     const hidden = !column.hidden;
-    if (!hidden) showing?.();
     column.hidden = hidden;
     button.setAttribute("aria-pressed", String(!hidden));
     if (!hidden) shown();
@@ -297,5 +292,5 @@ export function createAssistantColumn(deps: AssistantColumnDeps): AssistantColum
   view.showSettings(bar.settings());
   const follow = workspaceFollower(deps.workspace, bar, show);
   follow();
-  return { toggle, follow, hide: () => void (deps.column.hidden || toggle()) };
+  return { toggle, follow };
 }

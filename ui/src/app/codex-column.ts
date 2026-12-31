@@ -17,7 +17,7 @@ import {
 
 export interface CodexColumnDeps extends Pick<
   AssistantColumnDeps,
-  "columns" | "storage" | "workspace" | "openNote" | "showing" | "error"
+  "columns" | "storage" | "workspace" | "openNote" | "error"
 > {
   readonly backend: Pick<
     typeof Bridge,
@@ -83,5 +83,5 @@ export function createCodexColumn(deps: CodexColumnDeps): AssistantColumn {
     column.toggle();
   };
   layout.codexButton.addEventListener("click", toggle);
-  return { toggle, follow: () => column?.follow(), hide: () => column?.hide() };
+  return { toggle, follow: () => column?.follow() };
 }

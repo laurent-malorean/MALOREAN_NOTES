@@ -124,10 +124,9 @@ test("la colonne Codex se règle de la même façon, à sa propre largeur", asyn
   await dragEdge(page, codexEdge, -80);
   expect(await widthOf(codex)).toBe(420);
 
-  // Masquée puis remontrée, elle garde son bord ; la colonne Claude Code garde sa largeur.
-  await openClaude(page);
+  // Masquée puis remontrée, elle garde son bord et sa largeur.
+  await page.keyboard.press("Meta+Control+X");
   await expect(codex).toBeHidden();
-  expect(await widthOf(claude(page))).toBe(340);
   await openCodex();
   await dragEdge(page, codexEdge, 40);
   expect(await widthOf(codex)).toBe(380);
@@ -139,3 +138,52 @@ test("la colonne Codex se règle de la même façon, à sa propre largeur", asyn
   await codexEdge.dblclick();
   expect(await widthOf(codex)).toBe(340);
 });
+
+const codexColumn = (page: Page) => page.getByRole("region", { name: "Codex" });
+
+/** Les deux colonnes ouvertes ensemble, dans une fenêtre de `width` pixels. */
+async function openBoth(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 900 });
+  await launch(page);
+  await openClaude(page);
+  await page.keyboard.press("Meta+Control+X");
+  await expect(codexColumn(page)).toBeVisible();
+  await expect(claude(page)).toBeVisible();
+}
+
+test("Claude Code et Codex côte à côte : chacune se règle sans changer l'autre", async ({
+  page,
+}) => {
+  await openBoth(page, 2560);
+  const widths = async () => [await widthOf(claude(page)), await widthOf(codexColumn(page))];
+  expect(await widths()).toEqual([340, 340]);
+  await dragEdge(page, claudeEdge(page), -100);
+  expect(await widths()).toEqual([440, 340]);
+  const codexEdge = page.getByRole("separator", { name: "Largeur de la colonne Codex" });
+  await dragEdge(page, codexEdge, -200);
+  expect(await widths()).toEqual([440, 540]);
+  await dragEdge(page, codexEdge, 60);
+  expect(await widths()).toEqual([440, 480]);
+
+  // La note, puis Claude Code, puis Codex jusqu'au bord de la fenêtre.
+  const [note, first, second] = [
+    await edgesOf(page.locator(".editor")),
+    await edgesOf(claude(page)),
+    await edgesOf(codexColumn(page)),
+  ];
+  expect([note.right, first.right, second.right]).toEqual([first.left, second.left, 2560]);
+});
+
+for (const width of [900, 1100, 1500])
+  test(`côte à côte dans une fenêtre de ${width} : rien ne sort de la fenêtre, la note garde sa place`, async ({
+    page,
+  }) => {
+    await openBoth(page, width);
+    expect((await edgesOf(codexColumn(page))).right).toBe(width);
+    expect((await edgesOf(claude(page))).right).toBe((await edgesOf(codexColumn(page))).left);
+    expect(await widthOf(page.locator(".editor"))).toBeGreaterThanOrEqual(Math.floor(width * 0.12));
+    for (const name of ["Masquer la colonne Claude Code", "Masquer la colonne Codex"])
+      await page.getByRole("button", { name, exact: true }).click();
+    await expect(claude(page)).toBeHidden();
+    await expect(codexColumn(page)).toBeHidden();
+  });

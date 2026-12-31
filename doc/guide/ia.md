@@ -122,7 +122,7 @@ Dans **Réglages > Claude**, la rubrique **« Serveurs MCP »** liste les servic
 
 ## Codex dans la colonne
 
-La colonne Codex est la même conversation, avec Codex, l'agent d'OpenAI, au lieu de Claude. Elle s'ouvre par le bouton **« Codex »** de la bande du haut, à côté de « Claude », par **Présentation > Colonne Codex** ou par **Ctrl+Cmd+X**. Une seule des deux colonnes s'affiche à la fois : ouvrir la colonne Codex masque la colonne Claude Code, et inversement. Une réponse en cours continue dans la colonne masquée : Claude et Codex peuvent répondre en même temps. Chaque colonne a sa largeur, réglée en tirant son bord gauche.
+La colonne Codex est la même conversation, avec Codex, l'agent d'OpenAI, au lieu de Claude. Elle s'ouvre par le bouton **« Codex »** de la bande du haut, à côté de « Claude », par **Présentation > Colonne Codex** ou par **Ctrl+Cmd+X**. Les deux colonnes peuvent être ouvertes côte à côte, et Claude et Codex répondre en même temps. Une réponse en cours continue même si vous masquez sa colonne. Chaque colonne a sa largeur, réglée en tirant son bord gauche.
 
 ![La colonne Codex après une réponse : la question avec sa note jointe, les actions de Codex, la note modifiée, la réponse, puis la barre de saisie avec le modèle, la limite de la session et le contexte](captures/ia/colonne-codex.png)
 

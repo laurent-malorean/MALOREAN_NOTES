@@ -143,9 +143,14 @@ async function codexChecked(column: HTMLElement): Promise<boolean> {
   return !checking();
 }
 
+/** La colonne Claude Code est ouverte aussi, et la colonne Codex finit dans la fenêtre. */
+const besideClaude = (codex: HTMLElement) =>
+  find<HTMLElement>(".claude-column:not(.codex-column)")?.hidden === false &&
+  codex.getBoundingClientRect().right <= window.innerWidth;
+
 /**
- * Ouvre la colonne Codex, la colonne Claude Code ouverte (fiche 0176) : elle prend sa place (une seule colonne
- * d'assistant à la fois), la bande reste sur une ligne, et le vrai Codex finit de dire s'il est là (la zone du message
+ * Ouvre la colonne Codex, la colonne Claude Code ouverte (fiche 0176) : les deux restent côte à côte
+ * (fiche 0196), la bande reste sur une ligne, et le vrai Codex finit de dire s'il est là (la zone du message
  * s'active, ou la colonne dit pourquoi).
  */
 async function checkWithCodexColumn(trial: Trial): Promise<void> {
@@ -162,12 +167,13 @@ async function checkWithCodexColumn(trial: Trial): Promise<void> {
     trial.check("le vrai Codex a dit s'il est là", checked, codexSays(column) ?? "");
     trial.measure("Codex", codexSays(column) ?? "prêt");
     trial.check(
-      "la colonne Codex prend la place de la colonne Claude Code",
-      find<HTMLElement>(".claude-column:not(.codex-column)")?.hidden === true,
+      "les colonnes Claude Code et Codex sont côte à côte, dans la fenêtre",
+      besideClaude(column),
     );
     checkOneRow(trial, "colonne Codex ouverte");
   } finally {
     named("Codex")?.click();
+    named("Claude")?.click();
   }
 }
 
@@ -195,7 +201,7 @@ export function displayToolsScenarios(): Scenario[] {
       run: checkWithClaudeColumn,
     },
     {
-      name: "Colonne Codex : à la place de la colonne Claude Code, le vrai Codex vérifié",
+      name: "Colonne Codex : à côté de la colonne Claude Code, le vrai Codex vérifié",
       run: checkWithCodexColumn,
     },
   ];

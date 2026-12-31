@@ -117,11 +117,12 @@ button {
 .main-area {
   height: 100%;
   display: grid;
-  /* Les deux dernières pistes tiennent les colonnes Claude Code et Codex : vides, elles ne prennent aucune place. */
+  /* L'éditeur, puis les colonnes Claude Code et Codex : vides, leurs pistes ne prennent aucune place. */
+  --content-tracks: minmax(0, 1fr) auto auto;
   grid-template-columns:
     clamp(var(--side-panel-min-width), var(--folders-width), var(--side-panel-max-width))
     clamp(var(--side-panel-min-width), var(--notes-panel-width), var(--side-panel-max-width))
-    minmax(0, 1fr) auto auto;
+    var(--content-tracks);
   /* La bande du haut, puis, dessous, les listes, l'éditeur et la colonne Claude Code. */
   grid-template-rows: auto minmax(0, 1fr);
 }
@@ -129,6 +130,32 @@ button {
 .main-area > .editor,
 .main-area > .claude-column {
   grid-row: 2;
+}
+/* Claude Code et Codex côte à côte (fiche 0196) : chacune prend sa largeur ; quand la place manque, elles se
+   resserrent, l'éditeur garde un minimum et rien ne sort de la fenêtre */
+.main-area:has(> .claude-column:not(.codex-column, [hidden])):has(> .codex-column:not([hidden])) {
+  --content-tracks: minmax(var(--editor-beside-assistants-min-width), 1fr)
+    minmax(
+      0,
+      clamp(
+        var(--claude-column-min-width),
+        var(--claude-column-width),
+        var(--claude-column-max-width)
+      )
+    )
+    minmax(
+      0,
+      clamp(
+        var(--claude-column-min-width),
+        var(--codex-column-width),
+        var(--claude-column-max-width)
+      )
+    );
+}
+.main-area:has(> .claude-column:not(.codex-column, [hidden])):has(> .codex-column:not([hidden]))
+  > .claude-column {
+  width: auto;
+  min-width: 0;
 }
 .main-area > aside {
   position: relative;
@@ -166,7 +193,7 @@ button {
 .main-area.content-screen-shown {
   grid-template-columns:
     clamp(var(--side-panel-min-width), var(--folders-width), var(--side-panel-max-width))
-    minmax(0, 1fr) auto auto;
+    var(--content-tracks);
 }
 .main-area.content-screen-shown > .notes-panel {
   display: none;
@@ -191,7 +218,7 @@ button {
   display: none;
 }
 .main-area.panels-hidden {
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: var(--content-tracks);
 }
 .main-area.panels-hidden > aside {
   display: none;

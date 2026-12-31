@@ -1,6 +1,6 @@
 // Contrat des bords des panneaux (fiche 0164) : chaque bord se lit comme un séparateur nommé d'après son panneau, avec
 // sa bulle d'aide qui dit le geste (tirer, double-cliquer).
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import "../../theme.css";
 import "../../style.css";
@@ -44,7 +44,7 @@ function mountWindow() {
   return { layout, items, edge, width };
 }
 
-beforeAll(async () => {
+beforeEach(async () => {
   await page.viewport(1200, 800);
 });
 
@@ -129,6 +129,8 @@ describe("contrat des bords des panneaux", () => {
   });
 
   it("la colonne Codex a son propre bord et sa propre largeur, gardée à part de celle de Claude Code", async () => {
+    // Une fenêtre assez large pour les deux colonnes : aucune n'est resserrée.
+    await page.viewport(1600, 800);
     const { layout, items } = mountWindow();
     const claude = layout.claudeColumn;
     const codex = layout.codexColumn;

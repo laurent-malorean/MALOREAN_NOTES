@@ -110,7 +110,7 @@ function claudeColumn(language: Language, size: Size) {
   }
 }
 
-/** La colonne Codex (fiche 0176), à la place de la colonne Claude Code. */
+/** La colonne Codex (fiche 0176). */
 function codexColumn(language: Language, size: Size) {
   test("la colonne Codex : vide, avec son compte, après une réponse", async ({ page }) => {
     await launch(page, language, size);

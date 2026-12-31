@@ -1,7 +1,7 @@
 # 0176 — Colonne Codex : piloter `codex app-server`, une seule abstraction « assistant » pour les deux colonnes
 
 - **Date** : 2026-12-09
-- **Statut** : acceptée
+- **Statut** : acceptée. « Une seule colonne d'assistant à la fois » est remplacé par la fiche 0196.
 - **Complète** les fiches 0032 (colonne Claude Code), 0040 (outils de l'application) et 0135 (présentation de la colonne). Spécification : `doc/specs/colonne-codex.md`.
 
 ## Contexte
@@ -72,7 +72,7 @@ Réglage à part, catégorie « Codex » des Réglages, comme celui de Claude : 
 ### Une seule abstraction « assistant »
 
 - **Les événements d'un tour** : le domaine a déjà les événements de la colonne Claude Code (conversation commencée, message, action lancée, issue, refus, retenue, sous-agent fini, modèle, limite, contexte, bilan) ; l'adaptateur de Codex traduit son protocole dans ces mêmes événements, et l'interface les reçoit dans le même type. Leur nom garde le mot « Claude » (`ClaudeEvent`, `ClaudeEventItem`) : les renommer touche plus de cinquante fichiers sans rien changer pour l'utilisateur ; renommage laissé à un travail à part, signalé à l'utilisateur.
-- **La session (`api`)** : les outils de l'application ont un tour par assistant (plusieurs depuis la fiche 0195 ; `Assistant::ClaudeCode`, `Assistant::Codex`), chacun avec sa clé ; Claude et Codex peuvent donc répondre en même temps. À l'écran, une seule colonne d'assistant s'affiche à la fois (afficher l'une masque l'autre, sa réponse continue) : mesuré, les deux ensemble coupent les textes de la note à 900 et 1100 de large. Les notes modifiées se déduisent des mêmes événements, par le même code.
+- **La session (`api`)** : les outils de l'application ont un tour par assistant (plusieurs depuis la fiche 0195 ; `Assistant::ClaudeCode`, `Assistant::Codex`), chacun avec sa clé ; Claude et Codex peuvent donc répondre en même temps. À l'écran, les deux colonnes peuvent être ouvertes côte à côte (fiche 0196, qui remplace « une seule colonne à la fois »). Les notes modifiées se déduisent des mêmes événements, par le même code.
 - **L'interface** : la colonne (vue, onglets, barre de saisie, menu du compte, carte des agents, charge) est une seule colonne d'assistant, créée deux fois avec la description de son assistant : ses commandes du pont, ses textes, son icône, ses modèles, ses clés de stockage. La colonne Claude Code ne change en rien pour l'utilisateur : mêmes textes, mêmes classes, mêmes noms accessibles.
 
 ### Serveurs MCP extérieurs (ajouté le 10/12, à la demande de l'utilisateur : « une vraie copie de la colonne Claude »)
