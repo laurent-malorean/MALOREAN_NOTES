@@ -48,7 +48,14 @@ fn the_journal_of_the_essai_is_written_beside_the_report() -> io::Result<()> {
             Some("fin    un : réussi en 5 ms  (page hidden, focus non)")
         ]
     );
-    assert!(journal.starts_with("    0.0 s  "));
+    // Le temps écoulé, sur sept caractères : sa valeur dépend de la vitesse de la machine, jamais écrite en dur.
+    let elapsed = journal.split_once(" s  ").map(|(time, _)| time);
+    assert_eq!(elapsed.map(str::len), Some(7));
+    let seconds = elapsed.and_then(|time| time.trim_start().parse::<f64>().ok());
+    assert!(
+        seconds.is_some_and(|seconds| (0.0..60.0).contains(&seconds)),
+        "{journal}"
+    );
     Ok(())
 }
 

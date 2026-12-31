@@ -5,7 +5,7 @@ use std::thread;
 use std::time::Duration;
 
 use application::testing::waiting::reached_in_time;
-use application::testing::{FakeEmbedder, FakeMeaningModels, FakeUptime};
+use application::testing::{FakeEmbedder, FakeMeaningModels, FakeUptime, recorded_events};
 use application::{Embedder, MeaningError, MeaningModels, ModelState, ProgressListener, Uptime};
 use domain::MeaningModel;
 
@@ -314,6 +314,13 @@ fn dropping_the_kept_models_frees_the_model_and_stops_the_purge() {
     drop(kept);
     assert!(clock.elapsed() < Duration::from_secs(5), "le fil s'arrête");
     assert!(!models.last_is_alive());
+}
+
+#[test]
+fn a_purge_that_stops_in_time_leaves_nothing_in_the_technical_log() {
+    let models = Arc::new(CountingModels::with(&[SMALL]));
+    let kept = KeptModels::new(models, Arc::new(SystemUptime::default()));
+    assert_eq!(recorded_events(|| drop(kept)), []);
 }
 
 #[test]

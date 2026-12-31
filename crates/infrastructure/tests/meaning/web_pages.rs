@@ -7,6 +7,7 @@ use std::thread;
 use std::time::Duration;
 
 use application::WebPages;
+use application::testing::recorded_events;
 use domain::WebAddress;
 use infrastructure::{HttpWebPages, WEB_BOUNDS, WebBounds};
 
@@ -237,4 +238,51 @@ fn the_application_refuses_a_redirect_to_a_local_address() {
     let base = serve(vec![("/page", ok("text/html", b"x"))]);
     assert_eq!(HttpWebPages::default().page(&at(&base, "/page")), None);
     assert_eq!(WEB_BOUNDS.redirects, 5);
+}
+
+/// Les causes écrites au journal technique pendant la lecture de la page `address`, qui ne rend rien.
+fn causes_logged(address: &WebAddress) -> Vec<String> {
+    recorded_events(|| assert_eq!(pages().page(address), None))
+        .into_iter()
+        .filter(|event| {
+            event
+                .fields
+                .get("operation")
+                .is_some_and(|o| o == "read_web_page")
+        })
+        .map(|event| {
+            assert_eq!(event.fields["result"], "failed");
+            event.fields["cause"].clone()
+        })
+        .collect()
+}
+
+#[test]
+fn each_failed_reading_leaves_its_cause_in_the_technical_log() {
+    let base = serve(vec![
+        ("/pdf", ok("application/pdf", b"%PDF")),
+        ("/big", ok("text/html", &[b'a'; 101])),
+        ("/loop", redirect("/loop")),
+        (
+            "/slow",
+            Reply {
+                wait: Duration::from_millis(2_000),
+                ..ok("text/html", b"lent")
+            },
+        ),
+    ]);
+    for (path, cause) in [
+        ("/pdf", "type refusé"),
+        ("/big", "trop gros"),
+        ("/absent", "réponse en erreur"),
+        ("/loop", "trop de redirections"),
+        ("/slow", "délai dépassé"),
+    ] {
+        assert_eq!(causes_logged(&at(&base, path)), [cause], "{path}");
+    }
+    // Un port que plus personne n'écoute : la connexion est refusée.
+    let closed = TcpListener::bind("127.0.0.1:0").unwrap();
+    let nobody = format!("http://{}", closed.local_addr().unwrap());
+    drop(closed);
+    assert_eq!(causes_logged(&at(&nobody, "/")), ["connexion impossible"]);
 }
