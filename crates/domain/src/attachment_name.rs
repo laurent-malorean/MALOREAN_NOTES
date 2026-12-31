@@ -376,7 +376,10 @@ fn safe_stem(stem: &str) -> String {
         })
         .take(MAX_STEM_CHARS)
         .collect();
-    let trimmed = replaced.trim().trim_start_matches('.').trim();
+    // Points et espaces mêlés : une espace retirée peut découvrir un autre point (`. .x`).
+    let trimmed = replaced
+        .trim_start_matches(|c: char| c == '.' || c.is_whitespace())
+        .trim_end();
     if trimmed.is_empty() {
         FALLBACK_STEM.to_owned()
     } else {

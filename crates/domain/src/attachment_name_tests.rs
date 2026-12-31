@@ -68,6 +68,19 @@ fn a_dropped_name_is_made_safe() {
 }
 
 #[test]
+fn a_dropped_name_never_starts_with_a_dot_even_between_spaces() {
+    for (dropped, safe) in [
+        (".\u{2000}..png", "piece-jointe.png"),
+        (". .cache.png", "cache.png"),
+        (" . . a. b .png", "a. b.png"),
+    ] {
+        let name = AttachmentName::dropped(dropped).unwrap();
+        assert_eq!(name.to_name(), safe);
+        assert_eq!(AttachmentName::existing(safe), Some(name));
+    }
+}
+
+#[test]
 fn a_very_long_dropped_name_is_shortened() {
     let long = format!("{}.png", "é".repeat(300));
     let name = AttachmentName::dropped(&long).unwrap();
