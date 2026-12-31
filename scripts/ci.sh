@@ -555,6 +555,10 @@ run_barrier() {
     step "Contrôle de la composition changé : ses preuves"
     scripts/test-controle-composition.sh
   fi
+  if touched '^(scripts/(garde-passages-longs|test-garde-passages-longs)|\.claude/settings\.json$)'; then
+    step "Garde des passages longs changée : ses preuves"
+    scripts/test-garde-passages-longs.sh
+  fi
   if touched '^scripts/(controle-exceptions|exceptions-de-configuration|lib/exceptions-|test-controle-exceptions)'; then
     step "Contrôle des exceptions changé : ses preuves"
     scripts/test-controle-exceptions.sh
